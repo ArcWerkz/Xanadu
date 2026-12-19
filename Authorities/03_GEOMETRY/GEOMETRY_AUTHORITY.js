@@ -1,0 +1,225 @@
+
+"use strict";
+
+import DUNGEON_BUILDER from "./DUNGEON_BUILDER.js";
+import ARCHITECTURE from "./ARCHITECTURE.js";
+
+const AUTHORITY_ID = "GEOMETRY";
+const AUTHORITY_VERSION = "1.0.0";
+
+const state = {
+    status: "uninitialized",
+    spatial: null,
+    world: null,
+    builder: null,
+    architecture: null,
+    error: null
+};
+
+function initialize(context = {}) {
+    if (
+        state.status === "initialized" ||
+        state.status === "started"
+    ) {
+        return getSystems();
+    }
+
+    if (state.status === "failed") {
+        throw state.error;
+    }
+
+    try {
+        if (typeof context.getAuthority !== "function") {
+            throw new Error(
+                "[XANADU] Geometry requires runtime authority access."
+            );
+        }
+
+        const spatial = context.getAuthority("spatial");
+
+        if (!spatial) {
+            throw new Error(
+                "[XANADU] Spatial Authority is unavailable."
+            );
+        }
+
+        if (typeof spatial.getWorld !== "function") {
+            throw new Error(
+                "[XANADU] Spatial Authority does not expose its World."
+            );
+        }
+
+        const world = spatial.getWorld();
+
+        if (!world || !world.scene) {
+            throw new Error(
+                "[XANADU] Geometry could not access the world scene."
+            );
+        }
+
+        state.spatial = spatial;
+        state.world = world;
+
+        state.builder = DUNGEON_BUILDER.create();
+
+        state.architecture = ARCHITECTURE.create(
+            world.scene,
+            {
+                includeFloors: false
+            }
+        );
+
+        state.status = "initialized";
+        state.error = null;
+
+        console.info(
+            "[XANADU] Geometry Authority initialized.",
+            {
+                world: true,
+                dungeonBuilder: true,
+                architecture: true
+            }
+        );
+
+        return getSystems();
+
+    } catch (error) {
+        state.status = "failed";
+        state.error = error;
+        throw error;
+    }
+}
+
+function start() {
+    if (state.status !== "initialized") {
+        throw new Error(
+            "[XANADU] Geometry Authority must be initialized before starting."
+        );
+    }
+
+    state.status = "started";
+
+    console.info("[XANADU] Geometry Authority started.");
+
+    return getSystems();
+}
+
+function buildPlan(floorTiles, options = {}) {
+    if (!state.builder) {
+        throw new Error(
+            "[XANADU] Geometry Builder is unavailable."
+        );
+    }
+
+    return state.builder.buildPlan(floorTiles, options);
+}
+
+function build(floorTiles, options = {}) {
+    if (!state.builder || !state.architecture) {
+        throw new Error(
+            "[XANADU] Geometry systems are unavailable."
+        );
+    }
+
+    const plan = state.builder.buildPlan(
+        floorTiles,
+        options
+    );
+
+    const result = state.architecture.build(
+        plan,
+        options
+    );
+
+    return Object.freeze({
+        plan,
+        ...result
+    });
+}
+
+function getSystems() {
+    return Object.freeze({
+        spatial: state.spatial,
+        world: state.world,
+        builder: state.builder,
+        architecture: state.architecture
+    });
+}
+
+function getBuilder() {
+    return state.builder;
+}
+
+function getArchitecture() {
+    return state.architecture;
+}
+
+function getStatus() {
+    return Object.freeze({
+        id: AUTHORITY_ID,
+        version: AUTHORITY_VERSION,
+        status: state.status,
+        ready:
+            state.status === "initialized" ||
+            state.status === "started",
+        error: state.error
+            ? state.error.message
+            : null,
+        builder: state.builder
+            ? state.builder.getStatus()
+            : null,
+        architecture: state.architecture
+            ? state.architecture.getStatus()
+            : null
+    });
+}
+
+function shutdown() {
+    if (state.architecture) {
+        state.architecture.shutdown();
+    }
+
+    if (state.builder) {
+        state.builder.shutdown();
+    }
+
+    state.spatial = null;
+    state.world = null;
+    state.builder = null;
+    state.architecture = null;
+    state.error = null;
+    state.status = "uninitialized";
+
+    console.info("[XANADU] Geometry Authority shut down.");
+}
+
+const GEOMETRY_AUTHORITY = Object.freeze({
+    id: AUTHORITY_ID,
+    version: AUTHORITY_VERSION,
+    initialize,
+    start,
+    buildPlan,
+    build,
+    getSystems,
+    getBuilder,
+    getArchitecture,
+    getStatus,
+    shutdown
+});
+
+export {
+    AUTHORITY_ID,
+    AUTHORITY_VERSION,
+    initialize,
+    start,
+    buildPlan,
+    build,
+    getSystems,
+    getBuilder,
+    getArchitecture,
+    getStatus,
+    shutdown,
+    GEOMETRY_AUTHORITY
+};
+
+export default GEOMETRY_AUTHORITY;
