@@ -75,7 +75,7 @@ console.info("[XANADU] Rendering Authority registered.");
         console.info(
     "[XANADU] Core, World, Spatial, Geometry, and Rendering runtime startup completed."
 );
-        );
+        
 
     } catch (error) {
         console.error("[XANADU] Core entry point failed:", error);
