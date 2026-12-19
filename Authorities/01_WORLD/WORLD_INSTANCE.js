@@ -18,10 +18,20 @@
    - Floor-based collision
    - Pillar collision
    - Procedural floor and wall construction
+   - Material target registration
 
-   This module creates the initial environment.
-   It does not yet implement endless floor generation,
-   enemies, inventory, combat, or the HUD.
+   Material targets:
+   MAT-FLOOR-001
+   MAT-WALL-001
+   MAT-PILLAR-001
+
+   The World Instance owns the scene, camera,
+   renderer, and render loop.
+
+   Material Authority owns material construction
+   and application. Rendering Authority coordinates
+   rendering access.
+
    ========================================================= */
 
 "use strict";
@@ -62,6 +72,16 @@ export const CORRIDORS = Object.freeze([
     { id: "C3", x1: 29, x2: 13, z1: 34, z2: 34 },
     { id: "C4", x1: 8, x2: 8, z1: 29, z2: 13 }
 ]);
+
+/* =========================================================
+   MATERIAL IDENTIFIERS
+   ========================================================= */
+
+export const MATERIAL_IDS = Object.freeze({
+    FLOOR: "MAT-FLOOR-001",
+    WALL: "MAT-WALL-001",
+    PILLAR: "MAT-PILLAR-001"
+});
 
 /* =========================================================
    GRID CONSTRUCTION
@@ -210,6 +230,32 @@ export function createWorldInstance(options = {}) {
     const materials = createMaterials();
 
     /* -----------------------------------------------------
+       MATERIAL TARGET REGISTRY
+       ----------------------------------------------------- */
+
+    const materialTargets = {
+        [MATERIAL_IDS.FLOOR]: [],
+        [MATERIAL_IDS.WALL]: [],
+        [MATERIAL_IDS.PILLAR]: []
+    };
+
+    function registerMaterialTarget(mesh, materialId) {
+        const targets = materialTargets[materialId];
+
+        if (!targets) {
+            throw new Error(
+                `[XANADU] Unknown material target: ${materialId}`
+            );
+        }
+
+        mesh.userData.xanaduMaterialId = materialId;
+
+        targets.push(mesh);
+
+        return mesh;
+    }
+
+    /* -----------------------------------------------------
        LIGHTING
        ----------------------------------------------------- */
 
@@ -248,6 +294,8 @@ export function createWorldInstance(options = {}) {
                 : materials.floorB
         );
 
+        tile.name = `FLOOR_TILE_${x}_${z}`;
+
         tile.position.set(
             x + 0.5,
             -0.06,
@@ -255,6 +303,11 @@ export function createWorldInstance(options = {}) {
         );
 
         tile.receiveShadow = true;
+
+        registerMaterialTarget(
+            tile,
+            MATERIAL_IDS.FLOOR
+        );
 
         world.add(tile);
     }
@@ -307,6 +360,9 @@ export function createWorldInstance(options = {}) {
                 materials.wall
             );
 
+            wall.name =
+                `WALL_${direction.side.toUpperCase()}_${x}_${z}`;
+
             const wallX =
                 x + 0.5 + direction.x * 0.5;
 
@@ -321,6 +377,11 @@ export function createWorldInstance(options = {}) {
 
             wall.castShadow = true;
             wall.receiveShadow = true;
+
+            registerMaterialTarget(
+                wall,
+                MATERIAL_IDS.WALL
+            );
 
             world.add(wall);
         }
@@ -352,6 +413,8 @@ export function createWorldInstance(options = {}) {
                 materials.pillar
             );
 
+            pillar.name = `PILLAR_${x}_${z}`;
+
             pillar.position.set(
                 x + 0.5,
                 1.625,
@@ -360,6 +423,11 @@ export function createWorldInstance(options = {}) {
 
             pillar.castShadow = true;
             pillar.receiveShadow = true;
+
+            registerMaterialTarget(
+                pillar,
+                MATERIAL_IDS.PILLAR
+            );
 
             world.add(pillar);
 
@@ -585,12 +653,60 @@ export function createWorldInstance(options = {}) {
 
     render();
 
+    /* -----------------------------------------------------
+       MATERIAL TARGET ACCESS
+       ----------------------------------------------------- */
+
+    function getMaterialTargets() {
+        return Object.freeze({
+            [MATERIAL_IDS.FLOOR]: Object.freeze([
+                ...materialTargets[MATERIAL_IDS.FLOOR]
+            ]),
+
+            [MATERIAL_IDS.WALL]: Object.freeze([
+                ...materialTargets[MATERIAL_IDS.WALL]
+            ]),
+
+            [MATERIAL_IDS.PILLAR]: Object.freeze([
+                ...materialTargets[MATERIAL_IDS.PILLAR]
+            ])
+        });
+    }
+
+    function getMaterialTargetMeshes(materialId) {
+        const targets = materialTargets[materialId];
+
+        if (!targets) {
+            return Object.freeze([]);
+        }
+
+        return Object.freeze([...targets]);
+    }
+
+    function getMaterialTargetCounts() {
+        return Object.freeze({
+            [MATERIAL_IDS.FLOOR]:
+                materialTargets[MATERIAL_IDS.FLOOR].length,
+
+            [MATERIAL_IDS.WALL]:
+                materialTargets[MATERIAL_IDS.WALL].length,
+
+            [MATERIAL_IDS.PILLAR]:
+                materialTargets[MATERIAL_IDS.PILLAR].length
+        });
+    }
+
+    /* -----------------------------------------------------
+       STARTUP REPORT
+       ----------------------------------------------------- */
+
     console.info(
         "[XANADU] Prison Tower world instance created.",
         {
             floors: FLOOR_SET.size,
             rooms: ROOMS.length,
             corridors: CORRIDORS.length,
+            materialTargets: getMaterialTargetCounts(),
             player: { ...player }
         }
     );
@@ -616,6 +732,10 @@ export function createWorldInstance(options = {}) {
         getFloorCount() {
             return FLOOR_SET.size;
         },
+
+        getMaterialTargets,
+        getMaterialTargetMeshes,
+        getMaterialTargetCounts,
 
         shutdown() {
             running = false;
