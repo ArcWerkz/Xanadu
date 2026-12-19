@@ -1,23 +1,4 @@
 
-/* =========================================================
-   XANADU
-   WORLD AUTHORITY
-   Authority: 01_WORLD
-   File: WORLD_AUTHORITY.js
-
-   Responsibility:
-   - Initialize the World Instance.
-   - Own its lifecycle.
-   - Expose world access to dependent authorities.
-   - Shut down and release the World Instance.
-
-   Does not:
-   - Initialize or manage Core.
-   - Implement spatial rules.
-   - Construct geometry independently.
-   - Implement gameplay or interface systems.
-   ========================================================= */
-
 "use strict";
 
 import createWorldInstance from "./WORLD_INSTANCE.js";
@@ -36,8 +17,10 @@ const state = {
    ========================================================= */
 
 function initialize(context = {}) {
-    if (state.status === "initialized" ||
-        state.status === "started") {
+    if (
+        state.status === "initialized" ||
+        state.status === "started"
+    ) {
         return state.instance;
     }
 
@@ -46,7 +29,9 @@ function initialize(context = {}) {
     }
 
     try {
+        // Bootstrap supplies the world canvas through mounts.
         const canvas =
+            context.mounts?.world ||
             context.canvas ||
             document.getElementById(
                 context.canvasId || "world-canvas"
@@ -109,10 +94,8 @@ function start() {
         );
     }
 
-    /*
-     * WORLD_INSTANCE already owns its render loop.
-     * No second animation loop is created here.
-     */
+    // WORLD_INSTANCE owns its render loop.
+    // No second animation loop is created here.
 
     state.status = "started";
 
