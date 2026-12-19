@@ -1,14 +1,17 @@
 
 "use strict";
 
-import * as THREE from
-    "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
-
 import MATERIAL_REGISTRY from "./MATERIAL_REGISTRY.js";
 import SESSION_CACHE from "./SESSION_CACHE.js";
 import MATERIAL_PROCESSOR from "./MATERIAL_PROCESSOR.js";
 
-const MATERIAL_AUTHORITY_VERSION = "1.0.0";
+const MATERIAL_AUTHORITY_VERSION = "1.1.0";
+
+const PRIMARY_INPUTS = Object.freeze([
+    "diffuse",
+    "specular",
+    "ao"
+]);
 
 function createMaterialAuthority() {
     const state = {
@@ -46,7 +49,6 @@ function createMaterialAuthority() {
 
             state.world = context.world;
             state.scene = context.world.scene;
-
             state.cache = SESSION_CACHE.create();
 
             state.processor = MATERIAL_PROCESSOR.create(
@@ -56,20 +58,35 @@ function createMaterialAuthority() {
             for (const sourceSet of MATERIAL_REGISTRY.listSourceSets()) {
                 state.sourceSets.set(sourceSet.id, {
                     ...sourceSet,
-                    maps: { ...sourceSet.maps }
+                    maps: { ...sourceSet.maps },
+                    resources: {
+                        diffuse: null,
+                        specular: null,
+                        ao: null
+                    }
                 });
             }
 
-            // Optional source overrides supplied by the caller.
-            if (context.sources && typeof context.sources === "object") {
-                for (const [sourceSetId, maps] of Object.entries(
+            if (
+                context.sources &&
+                typeof context.sources === "object"
+            ) {
+                for (const [sourceSetId, inputs] of Object.entries(
                     context.sources
                 )) {
                     const sourceSet = state.sourceSets.get(sourceSetId);
 
                     if (!sourceSet) continue;
 
-                    Object.assign(sourceSet.maps, maps);
+                    for (const input of PRIMARY_INPUTS) {
+                        if (inputs[input] !== undefined) {
+                            assignSourceInput(
+                                sourceSet,
+                                input,
+                                inputs[input]
+                            );
+                        }
+                    }
                 }
             }
 
@@ -82,6 +99,7 @@ function createMaterialAuthority() {
                     materialProfiles:
                         MATERIAL_REGISTRY.listMaterialProfiles().length,
                     sourceSets: state.sourceSets.size,
+                    primaryInputs: [...PRIMARY_INPUTS],
                     sessionCache: true
                 }
             );
@@ -120,27 +138,13 @@ function createMaterialAuthority() {
         }
     }
 
-    function setSourceMap(materialId, mapType, url) {
-        assertReady();
-
+    function getSourceSet(materialId) {
         const profile =
             MATERIAL_REGISTRY.getMaterialProfile(materialId);
 
         if (!profile) {
             throw new Error(
                 `[XANADU] Unknown material identity: ${materialId}.`
-            );
-        }
-
-        if (!["albedo", "specular", "ao", "normal", "roughness"].includes(mapType)) {
-            throw new Error(
-                `[XANADU] Unsupported texture map type: ${mapType}.`
-            );
-        }
-
-        if (typeof url !== "string" || !url.trim()) {
-            throw new TypeError(
-                "[XANADU] Texture source must be a nonempty URL."
             );
         }
 
@@ -152,60 +156,132 @@ function createMaterialAuthority() {
             );
         }
 
-        sourceSet.maps[mapType] = url.trim();
+        return {
+            profile,
+            sourceSet
+        };
+    }
+
+    function assignSourceInput(sourceSet, input, source) {
+        if (!PRIMARY_INPUTS.includes(input)) {
+            throw new Error(
+                `[XANADU] Unsupported primary material input: ${input}.`
+            );
+        }
+
+        if (typeof source === "string") {
+            if (!source.trim()) {
+                throw new TypeError(
+                    `[XANADU] ${input} source URL cannot be empty.`
+                );
+            }
+
+            sourceSet.maps[input] = source.trim();
+            sourceSet.resources[input] = Object.freeze({
+                input,
+                kind: "url",
+                source: source.trim()
+            });
+
+            return;
+        }
+
+        if (typeof Blob !== "undefined" && source instanceof Blob) {
+            sourceSet.resources[input] = Object.freeze({
+                input,
+                kind: "blob",
+                source
+            });
+
+            sourceSet.maps[input] = null;
+
+            return;
+        }
+
+        if (
+            source &&
+            typeof source === "object" &&
+            typeof source.url === "string" &&
+            source.url.trim()
+        ) {
+            sourceSet.maps[input] = source.url.trim();
+            sourceSet.resources[input] = Object.freeze({
+                input,
+                kind: "url",
+                source: source.url.trim(),
+                label: source.label || null
+            });
+
+            return;
+        }
+
+        throw new TypeError(
+            `[XANADU] ${input} requires a URL, Blob, or URL resource descriptor.`
+        );
+    }
+
+    function setSourceInput(materialId, input, source) {
+        assertReady();
+
+        const { sourceSet } = getSourceSet(materialId);
+
+        assignSourceInput(sourceSet, input, source);
 
         return Object.freeze({
             materialId,
-            sourceSet: profile.sourceSet,
-            mapType,
-            assigned: true
+            sourceSet: sourceSet.id,
+            input,
+            assigned: true,
+            kind: sourceSet.resources[input].kind
         });
+    }
+
+    function setSourceMap(materialId, mapType, url) {
+        return setSourceInput(materialId, mapType, url);
+    }
+
+    function setSourceBlob(materialId, input, blob) {
+        return setSourceInput(materialId, input, blob);
     }
 
     function setSourceReference(materialId, sourceRef) {
         assertReady();
 
-        const profile =
-            MATERIAL_REGISTRY.getMaterialProfile(materialId);
-
-        if (!profile) {
-            throw new Error(
-                `[XANADU] Unknown material identity: ${materialId}.`
-            );
-        }
-
-        const sourceSet = state.sourceSets.get(profile.sourceSet);
-
-        if (!sourceSet) {
-            throw new Error(
-                `[XANADU] Source set is unavailable: ${profile.sourceSet}.`
-            );
-        }
+        const { sourceSet } = getSourceSet(materialId);
 
         sourceSet.sourceRef = sourceRef || null;
 
         return sourceSet.sourceRef;
     }
 
+    function getSourceInputs(materialId) {
+        assertReady();
+
+        const { sourceSet } = getSourceSet(materialId);
+
+        const result = {};
+
+        for (const input of PRIMARY_INPUTS) {
+            result[input] = sourceSet.resources[input]
+                ? Object.freeze({
+                    kind: sourceSet.resources[input].kind,
+                    assigned: true,
+                    label: sourceSet.resources[input].label || null
+                })
+                : Object.freeze({
+                    kind: null,
+                    assigned: false,
+                    label: null
+                });
+        }
+
+        return Object.freeze(result);
+    }
+
     async function loadMaterial(materialId) {
         assertReady();
 
-        const profile =
-            MATERIAL_REGISTRY.getMaterialProfile(materialId);
-
-        if (!profile) {
-            throw new Error(
-                `[XANADU] Unknown material identity: ${materialId}.`
-            );
-        }
-
-        const sourceSet = state.sourceSets.get(profile.sourceSet);
-
-        if (!sourceSet) {
-            throw new Error(
-                `[XANADU] Source set is unavailable: ${profile.sourceSet}.`
-            );
-        }
+        const { profile, sourceSet } = getSourceSet(materialId);
 
         return state.processor.createMaterial(
             profile,
@@ -244,7 +320,6 @@ function createMaterialAuthority() {
 
         mesh.material = material;
 
-        // Three.js AO maps require a second UV attribute.
         if (
             material.aoMap &&
             mesh.geometry &&
@@ -294,6 +369,7 @@ function createMaterialAuthority() {
             materialProfiles:
                 MATERIAL_REGISTRY.listMaterialProfiles().length,
             sourceSets: state.sourceSets.size,
+            primaryInputs: [...PRIMARY_INPUTS],
             processor: state.processor
                 ? state.processor.getStatus()
                 : null,
@@ -330,8 +406,11 @@ function createMaterialAuthority() {
     return Object.freeze({
         initialize,
         start,
+        setSourceInput,
         setSourceMap,
+        setSourceBlob,
         setSourceReference,
+        getSourceInputs,
         loadMaterial,
         loadAllMaterials,
         applyMaterial,
@@ -351,6 +430,7 @@ const MATERIAL_AUTHORITY = Object.freeze({
 
 export {
     MATERIAL_AUTHORITY_VERSION,
+    PRIMARY_INPUTS,
     createMaterialAuthority,
     MATERIAL_AUTHORITY
 };
