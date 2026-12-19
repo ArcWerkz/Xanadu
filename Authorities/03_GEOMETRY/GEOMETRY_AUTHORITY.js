@@ -3,6 +3,7 @@
 
 import DUNGEON_BUILDER from "./DUNGEON_BUILDER.js";
 import ARCHITECTURE from "./ARCHITECTURE.js";
+import MATERIAL_AUTHORITY from "./04_MATERIAL/MATERIAL_AUTHORITY.js";
 
 const AUTHORITY_ID = "GEOMETRY";
 const AUTHORITY_VERSION = "1.0.0";
@@ -14,6 +15,7 @@ const state = {
     builder: null,
     architecture: null,
     error: null
+    materialAuthority: null,
 };
 
 function initialize(context = {}) {
@@ -68,7 +70,15 @@ function initialize(context = {}) {
                 includeFloors: false
             }
         );
+       
+        // Initialize child Material Authority.
+state.materialAuthority = MATERIAL_AUTHORITY.create();
 
+state.materialAuthority.initialize({
+    world: state.world
+});
+
+state.materialAuthority.start();
         state.status = "initialized";
         state.error = null;
 
