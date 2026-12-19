@@ -1,7 +1,7 @@
 
 "use strict";
 
-const MATERIAL_REGISTRY_VERSION = "1.0.0";
+const MATERIAL_REGISTRY_VERSION = "1.1.0";
 
 const MATERIAL_IDS = Object.freeze({
     FLOOR: "MAT-FLOOR-001",
@@ -9,7 +9,13 @@ const MATERIAL_IDS = Object.freeze({
     PILLAR: "MAT-PILLAR-001"
 });
 
-// Source maps are deliberately separate from material identities.
+const PRIMARY_INPUTS = Object.freeze([
+    "diffuse",
+    "specular",
+    "ao"
+]);
+
+// Source maps are separate from material identities.
 // Wall and pillar share the same source-map set.
 const SOURCE_SETS = Object.freeze({
     FLOOR: Object.freeze({
@@ -17,11 +23,9 @@ const SOURCE_SETS = Object.freeze({
         source: "Meshy AI Texture Generator",
         sourceRef: null,
         maps: Object.freeze({
-            albedo: null,
+            diffuse: null,
             specular: null,
-            ao: null,
-            normal: null,
-            roughness: null
+            ao: null
         })
     }),
 
@@ -30,11 +34,9 @@ const SOURCE_SETS = Object.freeze({
         source: "Meshy AI Texture Generator",
         sourceRef: null,
         maps: Object.freeze({
-            albedo: null,
+            diffuse: null,
             specular: null,
-            ao: null,
-            normal: null,
-            roughness: null
+            ao: null
         })
     })
 });
@@ -45,16 +47,25 @@ const MATERIAL_PROFILES = Object.freeze({
         name: "Charcoal and Pale Checkerboard Marble",
         sourceSet: SOURCE_SETS.FLOOR.id,
         category: "floor",
+
         color: 0xffffff,
         roughness: 0.24,
         metalness: 0.05,
+
         normalScale: 0.35,
         aoStrength: 0.8,
+
         specularIntensity: 0.5,
-        specularInterpretation: "intensity",
-        repeat: Object.freeze({ x: 1, y: 1 }),
+        specularInterpretation: null,
+
+        repeat: Object.freeze({
+            x: 1,
+            y: 1
+        }),
+
         rotation: 0,
         flipY: true,
+
         description:
             "Checkerboard marble with grout, pale veining, and a polished surface."
     }),
@@ -64,16 +75,25 @@ const MATERIAL_PROFILES = Object.freeze({
         name: "Weathered Cool Grey Masonry",
         sourceSet: SOURCE_SETS.WALL.id,
         category: "wall",
+
         color: 0xffffff,
         roughness: 0.88,
         metalness: 0,
+
         normalScale: 0.78,
         aoStrength: 1,
+
         specularIntensity: 0.18,
-        specularInterpretation: "intensity",
-        repeat: Object.freeze({ x: 1, y: 1 }),
+        specularInterpretation: null,
+
+        repeat: Object.freeze({
+            x: 1,
+            y: 1
+        }),
+
         rotation: 0,
         flipY: true,
+
         description:
             "Cool grey aged masonry with sand erosion and irregular surface detail."
     }),
@@ -83,16 +103,25 @@ const MATERIAL_PROFILES = Object.freeze({
         name: "Weathered Vertical Masonry",
         sourceSet: SOURCE_SETS.WALL.id,
         category: "pillar",
+
         color: 0xffffff,
         roughness: 0.88,
         metalness: 0,
+
         normalScale: 0.78,
         aoStrength: 1,
+
         specularIntensity: 0.18,
-        specularInterpretation: "intensity",
-        repeat: Object.freeze({ x: 1, y: 2 }),
+        specularInterpretation: null,
+
+        repeat: Object.freeze({
+            x: 1,
+            y: 2
+        }),
+
         rotation: 0,
         flipY: true,
+
         description:
             "Vertical masonry derived from the wall source, with distinct vertical UV treatment and base erosion."
     })
@@ -127,6 +156,16 @@ function listSourceSets() {
 function validateRegistry() {
     const errors = [];
 
+    for (const sourceSet of Object.values(SOURCE_SETS)) {
+        for (const input of PRIMARY_INPUTS) {
+            if (!(input in sourceSet.maps)) {
+                errors.push(
+                    `Missing ${input} input in source set ${sourceSet.id}.`
+                );
+            }
+        }
+    }
+
     for (const profile of Object.values(MATERIAL_PROFILES)) {
         if (!getSourceSet(profile.sourceSet)) {
             errors.push(
@@ -152,6 +191,15 @@ function validateRegistry() {
                 `Invalid normal scale for material ${profile.id}.`
             );
         }
+
+        if (
+            !Number.isFinite(profile.aoStrength) ||
+            profile.aoStrength < 0
+        ) {
+            errors.push(
+                `Invalid AO strength for material ${profile.id}.`
+            );
+        }
     }
 
     return Object.freeze({
@@ -163,26 +211,34 @@ function validateRegistry() {
 const MATERIAL_REGISTRY = Object.freeze({
     version: MATERIAL_REGISTRY_VERSION,
     ids: MATERIAL_IDS,
+    primaryInputs: PRIMARY_INPUTS,
     sourceSets: SOURCE_SETS,
     profiles: MATERIAL_PROFILES,
+
     getMaterialProfile,
     getSourceSet,
     getMaterialSourceSet,
+
     listMaterialProfiles,
     listSourceSets,
+
     validate: validateRegistry
 });
 
 export {
     MATERIAL_REGISTRY_VERSION,
     MATERIAL_IDS,
+    PRIMARY_INPUTS,
     SOURCE_SETS,
     MATERIAL_PROFILES,
+
     getMaterialProfile,
     getSourceSet,
     getMaterialSourceSet,
+
     listMaterialProfiles,
     listSourceSets,
+
     validateRegistry,
     MATERIAL_REGISTRY
 };
