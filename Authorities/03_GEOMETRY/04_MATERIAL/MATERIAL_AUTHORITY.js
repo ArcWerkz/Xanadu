@@ -5,7 +5,7 @@ import MATERIAL_REGISTRY from "./MATERIAL_REGISTRY.js";
 import SESSION_CACHE from "./SESSION_CACHE.js";
 import MATERIAL_PROCESSOR from "./MATERIAL_PROCESSOR.js";
 
-const MATERIAL_AUTHORITY_VERSION = "1.1.0";
+const MATERIAL_AUTHORITY_VERSION = "1.2.0";
 
 const PRIMARY_INPUTS = Object.freeze([
     "diffuse",
@@ -100,6 +100,7 @@ function createMaterialAuthority() {
                         MATERIAL_REGISTRY.listMaterialProfiles().length,
                     sourceSets: state.sourceSets.size,
                     primaryInputs: [...PRIMARY_INPUTS],
+                    inputsLocked: false,
                     sessionCache: true
                 }
             );
@@ -122,7 +123,9 @@ function createMaterialAuthority() {
 
         state.status = "started";
 
-        console.info("[XANADU] Material Authority started.");
+        console.info(
+            "[XANADU] Material Authority started. Material inputs locked."
+        );
 
         return getStatus();
     }
@@ -134,6 +137,15 @@ function createMaterialAuthority() {
         ) {
             throw new Error(
                 "[XANADU] Material Authority is not ready."
+            );
+        }
+    }
+
+    function assertInputsUnlocked() {
+        if (state.status !== "initialized") {
+            throw new Error(
+                "[XANADU] Material inputs are locked. " +
+                "Inputs can only be assigned before the session starts."
             );
         }
     }
@@ -177,6 +189,7 @@ function createMaterialAuthority() {
             }
 
             sourceSet.maps[input] = source.trim();
+
             sourceSet.resources[input] = Object.freeze({
                 input,
                 kind: "url",
@@ -186,14 +199,17 @@ function createMaterialAuthority() {
             return;
         }
 
-        if (typeof Blob !== "undefined" && source instanceof Blob) {
+        if (
+            typeof Blob !== "undefined" &&
+            source instanceof Blob
+        ) {
+            sourceSet.maps[input] = null;
+
             sourceSet.resources[input] = Object.freeze({
                 input,
                 kind: "blob",
                 source
             });
-
-            sourceSet.maps[input] = null;
 
             return;
         }
@@ -205,6 +221,7 @@ function createMaterialAuthority() {
             source.url.trim()
         ) {
             sourceSet.maps[input] = source.url.trim();
+
             sourceSet.resources[input] = Object.freeze({
                 input,
                 kind: "url",
@@ -221,7 +238,7 @@ function createMaterialAuthority() {
     }
 
     function setSourceInput(materialId, input, source) {
-        assertReady();
+        assertInputsUnlocked();
 
         const { sourceSet } = getSourceSet(materialId);
 
@@ -245,7 +262,7 @@ function createMaterialAuthority() {
     }
 
     function setSourceReference(materialId, sourceRef) {
-        assertReady();
+        assertInputsUnlocked();
 
         const { sourceSet } = getSourceSet(materialId);
 
@@ -262,17 +279,15 @@ function createMaterialAuthority() {
         const result = {};
 
         for (const input of PRIMARY_INPUTS) {
-            result[input] = sourceSet.resources[input]
-                ? Object.freeze({
-                    kind: sourceSet.resources[input].kind,
-                    assigned: true,
-                    label: sourceSet.resources[input].label || null
-                })
-                : Object.freeze({
-                    kind: null,
-                    assigned: false,
-                    label: null
-                });
+            const resource = sourceSet.resources[input];
+
+            result[input] = Object.freeze({
+                kind: resource
+                    ? resource.kind
+                    : null,
+                assigned: Boolean(resource),
+                label: resource?.label || null
+            });
         }
 
         return Object.freeze(result);
@@ -366,6 +381,7 @@ function createMaterialAuthority() {
             ready:
                 state.status === "initialized" ||
                 state.status === "started",
+            inputsLocked: state.status === "started",
             materialProfiles:
                 MATERIAL_REGISTRY.listMaterialProfiles().length,
             sourceSets: state.sourceSets.size,
@@ -400,7 +416,9 @@ function createMaterialAuthority() {
         state.error = null;
         state.status = "uninitialized";
 
-        console.info("[XANADU] Material Authority shut down.");
+        console.info(
+            "[XANADU] Material Authority shut down. Session resources cleared."
+        );
     }
 
     return Object.freeze({
