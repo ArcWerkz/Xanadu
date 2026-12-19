@@ -6,6 +6,7 @@ import CORE_AUTHORITY from "./CORE_AUTHORITY.js";
 import WORLD_AUTHORITY from "../01_WORLD/WORLD_AUTHORITY.js";
 import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
 import GEOMETRY_AUTHORITY from "../03_GEOMETRY/GEOMETRY_AUTHORITY.js";
+import RENDERING_AUTHORITY from "../05_RENDERING/RENDERING_AUTHORITY.js";
 
 async function startXanadu() {
     const runtime = window.XANADU_RUNTIME;
@@ -58,12 +59,22 @@ async function startXanadu() {
 );
 
 console.info("[XANADU] Geometry Authority registered.");
+        runtime.registerAuthority(
+    "rendering",
+    RENDERING_AUTHORITY,
+    {
+        requires: ["geometry"]
+    }
+);
+
+console.info("[XANADU] Rendering Authority registered.");
 
         // Initialize and start authorities in dependency order.
         await runtime.start();
 
         console.info(
-            "[XANADU] Core, World, and Spatial runtime startup completed."
+    "[XANADU] Core, World, Spatial, Geometry, and Rendering runtime startup completed."
+);
         );
 
     } catch (error) {
