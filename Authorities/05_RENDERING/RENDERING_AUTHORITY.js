@@ -2,7 +2,25 @@
 "use strict";
 
 const AUTHORITY_ID = "RENDERING";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
+
+const MATERIAL_GROUPS = Object.freeze([
+    Object.freeze({
+        id: "MAT-FLOOR-001",
+        name: "floor",
+        target: "floor"
+    }),
+    Object.freeze({
+        id: "MAT-WALL-001",
+        name: "wall",
+        target: "wall"
+    }),
+    Object.freeze({
+        id: "MAT-PILLAR-001",
+        name: "pillar",
+        target: "pillar"
+    })
+]);
 
 const state = {
     status: "uninitialized",
@@ -12,6 +30,7 @@ const state = {
     camera: null,
     renderer: null,
     materialAuthority: null,
+    materialApplication: null,
     error: null
 };
 
@@ -68,12 +87,35 @@ function initialize(context = {}) {
             );
         }
 
+        if (
+            typeof materialAuthority.loadMaterial !== "function" ||
+            typeof materialAuthority.applyMaterial !== "function"
+        ) {
+            throw new Error(
+                "[XANADU] Material Authority does not expose the required material methods."
+            );
+        }
+
+        if (typeof world.getMaterialTargets !== "function") {
+            throw new Error(
+                "[XANADU] World does not expose registered material targets."
+            );
+        }
+
         state.geometry = geometry;
         state.world = world;
         state.scene = world.scene;
         state.camera = world.camera || null;
         state.renderer = world.renderer || null;
         state.materialAuthority = materialAuthority;
+
+        state.materialApplication = Object.freeze({
+            status: "pending",
+            groups: Object.freeze({}),
+            totalMeshes: 0,
+            appliedMeshes: 0,
+            error: null
+        });
 
         state.status = "initialized";
         state.error = null;
@@ -85,7 +127,8 @@ function initialize(context = {}) {
                 camera: Boolean(state.camera),
                 renderer: Boolean(state.renderer),
                 geometry: true,
-                materialAuthority: true
+                materialAuthority: true,
+                materialGroups: MATERIAL_GROUPS.length
             }
         );
 
@@ -121,11 +164,7 @@ function start() {
 }
 
 async function loadAndApplyMaterial(mesh, materialId) {
-    if (state.status !== "started") {
-        throw new Error(
-            "[XANADU] Rendering Authority is not started."
-        );
-    }
+    assertStarted();
 
     if (!mesh || !materialId) {
         throw new Error(
@@ -139,6 +178,145 @@ async function loadAndApplyMaterial(mesh, materialId) {
         mesh,
         materialId
     );
+}
+
+async function applyWorldMaterials() {
+    assertStarted();
+
+    if (state.materialApplication.status === "complete") {
+        return state.materialApplication;
+    }
+
+    if (state.materialApplication.status === "loading") {
+        throw new Error(
+            "[XANADU] World material application is already in progress."
+        );
+    }
+
+    state.materialApplication = Object.freeze({
+        status: "loading",
+        groups: Object.freeze({}),
+        totalMeshes: 0,
+        appliedMeshes: 0,
+        error: null
+    });
+
+    const groupResults = {};
+    let totalMeshes = 0;
+    let appliedMeshes = 0;
+
+    try {
+        const targets = state.world.getMaterialTargets();
+
+        if (!targets || typeof targets !== "object") {
+            throw new Error(
+                "[XANADU] World material targets are unavailable."
+            );
+        }
+
+        for (const group of MATERIAL_GROUPS) {
+            const meshes = targets[group.target];
+
+            if (!Array.isArray(meshes)) {
+                throw new Error(
+                    `[XANADU] World target group "${group.target}" is unavailable.`
+                );
+            }
+
+            totalMeshes += meshes.length;
+
+            if (meshes.length === 0) {
+                groupResults[group.target] = Object.freeze({
+                    materialId: group.id,
+                    meshCount: 0,
+                    applied: 0,
+                    status: "empty"
+                });
+
+                continue;
+            }
+
+            // Load each registered material once.
+            await state.materialAuthority.loadMaterial(group.id);
+
+            let groupApplied = 0;
+
+            for (const mesh of meshes) {
+                if (!mesh) {
+                    continue;
+                }
+
+                await state.materialAuthority.applyMaterial(
+                    mesh,
+                    group.id
+                );
+
+                groupApplied++;
+                appliedMeshes++;
+            }
+
+            groupResults[group.target] = Object.freeze({
+                materialId: group.id,
+                meshCount: meshes.length,
+                applied: groupApplied,
+                status: groupApplied === meshes.length
+                    ? "complete"
+                    : "partial"
+            });
+
+            console.info(
+                `[XANADU] ${group.name} material applied.`,
+                {
+                    materialId: group.id,
+                    applied: groupApplied,
+                    total: meshes.length
+                }
+            );
+        }
+
+        state.materialApplication = Object.freeze({
+            status: "complete",
+            groups: Object.freeze(groupResults),
+            totalMeshes,
+            appliedMeshes,
+            error: null
+        });
+
+        console.info(
+            "[XANADU] World material application completed.",
+            {
+                groups: Object.keys(groupResults).length,
+                totalMeshes,
+                appliedMeshes
+            }
+        );
+
+        return state.materialApplication;
+
+    } catch (error) {
+        state.materialApplication = Object.freeze({
+            status: "failed",
+            groups: Object.freeze(groupResults),
+            totalMeshes,
+            appliedMeshes,
+            error: error.message
+        });
+
+        console.error(
+            "[XANADU] World material application failed.",
+            error
+        );
+
+        throw error;
+    }
+}
+
+function assertStarted() {
+    if (state.status !== "started") {
+        throw new Error(
+            "[XANADU] Rendering Authority is not started."
+        );
+    }
 }
 
 function getSystems() {
@@ -168,6 +346,10 @@ function getMaterialAuthority() {
     return state.materialAuthority;
 }
 
+function getMaterialApplication() {
+    return state.materialApplication;
+}
+
 function getStatus() {
     return Object.freeze({
         id: AUTHORITY_ID,
@@ -182,7 +364,8 @@ function getStatus() {
         scene: Boolean(state.scene),
         camera: Boolean(state.camera),
         renderer: Boolean(state.renderer),
-        materialAuthority: Boolean(state.materialAuthority)
+        materialAuthority: Boolean(state.materialAuthority),
+        materialApplication: state.materialApplication
     });
 }
 
@@ -196,6 +379,7 @@ function shutdown() {
     state.camera = null;
     state.renderer = null;
     state.materialAuthority = null;
+    state.materialApplication = null;
     state.error = null;
     state.status = "uninitialized";
 
@@ -210,11 +394,13 @@ const RENDERING_AUTHORITY = Object.freeze({
     initialize,
     start,
     loadAndApplyMaterial,
+    applyWorldMaterials,
     getSystems,
     getScene,
     getCamera,
     getRenderer,
     getMaterialAuthority,
+    getMaterialApplication,
     getStatus,
     shutdown
 });
@@ -222,14 +408,17 @@ const RENDERING_AUTHORITY = Object.freeze({
 export {
     AUTHORITY_ID,
     AUTHORITY_VERSION,
+    MATERIAL_GROUPS,
     initialize,
     start,
     loadAndApplyMaterial,
+    applyWorldMaterials,
     getSystems,
     getScene,
     getCamera,
     getRenderer,
     getMaterialAuthority,
+    getMaterialApplication,
     getStatus,
     shutdown,
     RENDERING_AUTHORITY
