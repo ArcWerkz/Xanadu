@@ -14,8 +14,8 @@ const state = {
     world: null,
     builder: null,
     architecture: null,
-    error: null
     materialAuthority: null,
+    error: null
 };
 
 function initialize(context = {}) {
@@ -70,15 +70,16 @@ function initialize(context = {}) {
                 includeFloors: false
             }
         );
-       
+
         // Initialize child Material Authority.
-state.materialAuthority = MATERIAL_AUTHORITY.create();
+        state.materialAuthority = MATERIAL_AUTHORITY.create();
 
-state.materialAuthority.initialize({
-    world: state.world
-});
+        state.materialAuthority.initialize({
+            world: state.world
+        });
 
-state.materialAuthority.start();
+        state.materialAuthority.start();
+
         state.status = "initialized";
         state.error = null;
 
@@ -87,7 +88,8 @@ state.materialAuthority.start();
             {
                 world: true,
                 dungeonBuilder: true,
-                architecture: true
+                architecture: true,
+                materialAuthority: true
             }
         );
 
@@ -152,7 +154,7 @@ function getSystems() {
         spatial: state.spatial,
         world: state.world,
         builder: state.builder,
-        architecture: state.architecture
+        architecture: state.architecture,
         materialAuthority: state.materialAuthority
     });
 }
@@ -185,11 +187,18 @@ function getStatus() {
             : null,
         architecture: state.architecture
             ? state.architecture.getStatus()
+            : null,
+        materialAuthority: state.materialAuthority
+            ? state.materialAuthority.getStatus()
             : null
     });
 }
 
 function shutdown() {
+    if (state.materialAuthority) {
+        state.materialAuthority.shutdown();
+    }
+
     if (state.architecture) {
         state.architecture.shutdown();
     }
@@ -198,14 +207,11 @@ function shutdown() {
         state.builder.shutdown();
     }
 
-    if (state.materialAuthority) {
-    state.materialAuthority.shutdown();
-}
-
     state.spatial = null;
     state.world = null;
     state.builder = null;
     state.architecture = null;
+    state.materialAuthority = null;
     state.error = null;
     state.status = "uninitialized";
 
@@ -222,6 +228,7 @@ const GEOMETRY_AUTHORITY = Object.freeze({
     getSystems,
     getBuilder,
     getArchitecture,
+    getMaterialAuthority,
     getStatus,
     shutdown
 });
@@ -236,6 +243,7 @@ export {
     getSystems,
     getBuilder,
     getArchitecture,
+    getMaterialAuthority,
     getStatus,
     shutdown,
     GEOMETRY_AUTHORITY
