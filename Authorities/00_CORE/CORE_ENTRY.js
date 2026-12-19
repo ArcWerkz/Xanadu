@@ -3,6 +3,7 @@
 
 import "./BOOTSTRAP.js";
 import CORE_AUTHORITY from "./CORE_AUTHORITY.js";
+import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
 import WORLD_AUTHORITY from "../01_WORLD/WORLD_AUTHORITY.js";
 
 async function startXanadu() {
@@ -39,6 +40,16 @@ async function startXanadu() {
         );
 
         console.info("[XANADU] World Authority registered.");
+
+        
+        import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
+
+            runtime.registerAuthority(
+            "spatial",
+            SPATIAL_AUTHORITY,
+            { requires: ["world"] }
+                );
+
 
         // Runtime resolves dependencies, initializes,
         // and starts authorities in dependency order.
