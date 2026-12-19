@@ -153,6 +153,7 @@ function getSystems() {
         world: state.world,
         builder: state.builder,
         architecture: state.architecture
+        materialAuthority: state.materialAuthority
     });
 }
 
@@ -162,6 +163,10 @@ function getBuilder() {
 
 function getArchitecture() {
     return state.architecture;
+}
+
+function getMaterialAuthority() {
+    return state.materialAuthority;
 }
 
 function getStatus() {
@@ -192,6 +197,10 @@ function shutdown() {
     if (state.builder) {
         state.builder.shutdown();
     }
+
+    if (state.materialAuthority) {
+    state.materialAuthority.shutdown();
+}
 
     state.spatial = null;
     state.world = null;
