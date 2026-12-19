@@ -3,8 +3,8 @@
 
 import "./BOOTSTRAP.js";
 import CORE_AUTHORITY from "./CORE_AUTHORITY.js";
-import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
 import WORLD_AUTHORITY from "../01_WORLD/WORLD_AUTHORITY.js";
+import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
 
 async function startXanadu() {
     const runtime = window.XANADU_RUNTIME;
@@ -32,7 +32,7 @@ async function startXanadu() {
 
         console.info("[XANADU] Core Authority registered.");
 
-        // Register World as dependent on Core.
+        // Register World Authority.
         runtime.registerAuthority(
             "world",
             WORLD_AUTHORITY,
@@ -41,21 +41,21 @@ async function startXanadu() {
 
         console.info("[XANADU] World Authority registered.");
 
-        
-        import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
-
-            runtime.registerAuthority(
+        // Register Spatial Authority.
+        runtime.registerAuthority(
             "spatial",
             SPATIAL_AUTHORITY,
             { requires: ["world"] }
-                );
+        );
 
+        console.info("[XANADU] Spatial Authority registered.");
 
-        // Runtime resolves dependencies, initializes,
-        // and starts authorities in dependency order.
+        // Initialize and start authorities in dependency order.
         await runtime.start();
 
-        console.info("[XANADU] Core and World runtime startup completed.");
+        console.info(
+            "[XANADU] Core, World, and Spatial runtime startup completed."
+        );
 
     } catch (error) {
         console.error("[XANADU] Core entry point failed:", error);
