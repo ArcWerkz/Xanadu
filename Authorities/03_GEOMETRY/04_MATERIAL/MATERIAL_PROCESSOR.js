@@ -4,14 +4,12 @@
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
-const MATERIAL_PROCESSOR_VERSION = "1.0.0";
+const MATERIAL_PROCESSOR_VERSION = "1.1.0";
 
 const MAP_TYPES = Object.freeze([
-    "albedo",
+    "diffuse",
     "specular",
-    "ao",
-    "normal",
-    "roughness"
+    "ao"
 ]);
 
 function createMaterialProcessor(cache) {
@@ -26,7 +24,9 @@ function createMaterialProcessor(cache) {
     const state = {
         active: true,
         materials: new Map(),
-        warnings: []
+        warnings: [],
+        blobIds: new WeakMap(),
+        nextBlobId: 1
     };
 
     function assertActive() {
@@ -35,6 +35,27 @@ function createMaterialProcessor(cache) {
                 "[XANADU] Material Processor has been shut down."
             );
         }
+    }
+
+    function getSourceIdentity(source) {
+        if (typeof source === "string") {
+            return `url:${source}`;
+        }
+
+        if (source instanceof Blob) {
+            let id = state.blobIds.get(source);
+
+            if (!id) {
+                id = state.nextBlobId++;
+                state.blobIds.set(source, id);
+            }
+
+            return `blob:${id}`;
+        }
+
+        throw new TypeError(
+            "[XANADU] Unsupported material source resource."
+        );
     }
 
     function loadTexture(url) {
@@ -46,6 +67,42 @@ function createMaterialProcessor(cache) {
                 (error) => reject(error)
             );
         });
+    }
+
+    async function loadBlobTexture(blob) {
+        if (!(blob instanceof Blob)) {
+            throw new TypeError(
+                "[XANADU] Blob texture source is invalid."
+            );
+        }
+
+        const objectUrl = URL.createObjectURL(blob);
+
+        try {
+            return await loadTexture(objectUrl);
+        } finally {
+            URL.revokeObjectURL(objectUrl);
+        }
+    }
+
+    function resolveSource(sourceSet, mapType) {
+        const resource = sourceSet.resources?.[mapType];
+
+        if (resource) {
+            if (resource.kind === "blob") {
+                return resource.source;
+            }
+
+            if (resource.kind === "url") {
+                return resource.source;
+            }
+        }
+
+        const url = sourceSet.maps?.[mapType];
+
+        return typeof url === "string" && url.trim()
+            ? url.trim()
+            : null;
     }
 
     function configureTexture(texture, mapType, profile) {
@@ -61,32 +118,42 @@ function createMaterialProcessor(cache) {
         texture.center.set(0.5, 0.5);
         texture.flipY = profile.flipY ?? true;
 
-        if (mapType === "albedo") {
-            texture.colorSpace = THREE.SRGBColorSpace;
-        } else {
-            texture.colorSpace = THREE.NoColorSpace;
-        }
+        texture.colorSpace =
+            mapType === "diffuse"
+                ? THREE.SRGBColorSpace
+                : THREE.NoColorSpace;
 
         texture.needsUpdate = true;
 
         return texture;
     }
 
-    async function getSourceTexture(sourceSet, mapType, url) {
-        const key = `source:${sourceSet.id}:${mapType}`;
+    async function getSourceTexture(
+        sourceSet,
+        mapType,
+        source
+    ) {
+        const identity = getSourceIdentity(source);
+        const key =
+            `source:${sourceSet.id}:${mapType}:${identity}`;
 
         if (cache.has(key)) {
             return cache.get(key);
         }
 
-        const texture = await loadTexture(url);
+        const texture =
+            source instanceof Blob
+                ? await loadBlobTexture(source)
+                : await loadTexture(source);
 
         cache.register(key, texture, {
             type: "source-texture",
             owned: true,
             metadata: {
                 sourceSet: sourceSet.id,
-                mapType
+                mapType,
+                sourceKind:
+                    source instanceof Blob ? "blob" : "url"
             }
         });
 
@@ -97,12 +164,12 @@ function createMaterialProcessor(cache) {
         const prepared = {};
 
         for (const mapType of MAP_TYPES) {
-            const url = sourceSet.maps?.[mapType];
+            const source = resolveSource(sourceSet, mapType);
 
-            if (!url) {
-                if (mapType === "albedo" || mapType === "specular") {
+            if (!source) {
+                if (mapType === "diffuse") {
                     state.warnings.push(
-                        `${profile.id}: ${mapType} map has not been assigned.`
+                        `${profile.id}: diffuse input has not been assigned.`
                     );
                 }
 
@@ -113,12 +180,16 @@ function createMaterialProcessor(cache) {
                 const sourceTexture = await getSourceTexture(
                     sourceSet,
                     mapType,
-                    url
+                    source
                 );
 
                 const texture = sourceTexture.clone();
 
-                configureTexture(texture, mapType, profile);
+                configureTexture(
+                    texture,
+                    mapType,
+                    profile
+                );
 
                 cache.register(
                     `material:${profile.id}:${mapType}`,
@@ -137,10 +208,10 @@ function createMaterialProcessor(cache) {
 
             } catch (error) {
                 const message =
-                    `${profile.id}: failed to load ${mapType} map: ` +
+                    `${profile.id}: failed to load ${mapType} input: ` +
                     error.message;
 
-                if (mapType === "albedo") {
+                if (mapType === "diffuse") {
                     throw new Error(message);
                 }
 
@@ -151,25 +222,58 @@ function createMaterialProcessor(cache) {
         return prepared;
     }
 
+    function resolveSpecularMap(profile, maps) {
+        if (!maps.specular) {
+            return {
+                colorMap: null,
+                intensityMap: null
+            };
+        }
+
+        switch (profile.specularInterpretation) {
+            case "color":
+                return {
+                    colorMap: maps.specular,
+                    intensityMap: null
+                };
+
+            case "intensity":
+                return {
+                    colorMap: null,
+                    intensityMap: maps.specular
+                };
+
+            default:
+                state.warnings.push(
+                    `${profile.id}: Specular input loaded but not applied; ` +
+                    "its interpretation has not been defined."
+                );
+
+                return {
+                    colorMap: null,
+                    intensityMap: null
+                };
+        }
+    }
+
     function createThreeMaterial(profile, maps) {
+        const specular = resolveSpecularMap(profile, maps);
+
         const material = new THREE.MeshPhysicalMaterial({
             color: profile.color ?? 0xffffff,
             roughness: profile.roughness ?? 0.8,
             metalness: profile.metalness ?? 0,
-            map: maps.albedo || null,
+
+            map: maps.diffuse || null,
+
             aoMap: maps.ao || null,
             aoMapIntensity: profile.aoStrength ?? 1,
-            normalMap: maps.normal || null,
-            normalScale: new THREE.Vector2(
-                profile.normalScale ?? 1,
-                profile.normalScale ?? 1
-            ),
-            roughnessMap: maps.roughness || null,
-            specularIntensity: profile.specularIntensity ?? 0.5,
-            specularIntensityMap:
-                profile.specularInterpretation === "intensity"
-                    ? maps.specular || null
-                    : null
+
+            specularColorMap: specular.colorMap,
+            specularIntensityMap: specular.intensityMap,
+
+            specularIntensity:
+                profile.specularIntensity ?? 0.5
         });
 
         material.name = profile.id;
@@ -178,8 +282,13 @@ function createMaterialProcessor(cache) {
             xanaduMaterialId: profile.id,
             xanaduSourceSet: profile.sourceSet,
             xanaduCategory: profile.category,
+            xanaduPrimaryInputs: [...MAP_TYPES],
             xanaduSpecularInterpretation:
-                profile.specularInterpretation
+                profile.specularInterpretation || null,
+            xanaduSpecularLoaded: Boolean(maps.specular),
+            xanaduSpecularApplied: Boolean(
+                specular.colorMap || specular.intensityMap
+            )
         };
 
         return material;
@@ -236,6 +345,7 @@ function createMaterialProcessor(cache) {
             version: MATERIAL_PROCESSOR_VERSION,
             active: state.active,
             materialCount: state.materials.size,
+            primaryInputs: [...MAP_TYPES],
             warnings: state.warnings.length
         });
     }
