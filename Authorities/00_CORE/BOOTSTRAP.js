@@ -1,7 +1,10 @@
 
 /**
- * XANADU — CORE AUTHORITY
- * File: AUTHORITIES/00_CORE/BOOTSTRAP.js
+ * XANADU
+ * CORE AUTHORITY — BOOTSTRAP
+ *
+ * File:
+ * AUTHORITIES/00_CORE/BOOTSTRAP.js
  *
  * Responsibilities:
  * - Runtime initialization
@@ -9,22 +12,26 @@
  * - Dependency resolution
  * - Shared configuration
  * - Asset registration
- * - Runtime lifecycle management
+ * - Runtime lifecycle
  *
- * Entry point: index.html
+ * Shell communication:
+ * window.XANADU_BOOT
+ *
+ * Runtime API:
+ * window.XANADU_RUNTIME
  */
 
-const XANADU_BOOT = (() => {
+const XANADU_RUNTIME = (() => {
     "use strict";
 
     // --------------------------------------------------
     // RUNTIME STATE
     // --------------------------------------------------
 
-    const runtime = {
-        status: "idle",
+    const state = {
+        status: "loading",
         progress: 0,
-        message: "Awaiting initialization",
+        message: "Initializing core authority",
         error: null,
         startedAt: null,
         completedAt: null
@@ -35,43 +42,34 @@ const XANADU_BOOT = (() => {
     const configuration = new Map();
     const assets = new Map();
 
-    const lifecycle = {
-        initialized: [],
-        started: [],
-        initializing: false,
-        running: false
-    };
+    const initialized = new Set();
+    const started = new Set();
 
-    let mountPoints = null;
+    let mounts = null;
+    let prepared = false;
+    let initializing = false;
+    let running = false;
 
     // --------------------------------------------------
-    // SHARED UTILITIES
+    // SHELL COMMUNICATION
     // --------------------------------------------------
 
-    function setStatus(status, message = "") {
-        runtime.status = status;
-        runtime.message = message;
+    function shell() {
+        return window.XANADU_BOOT ?? null;
     }
 
-    function setProgress(value, message = "") {
-        const progress = Number(value);
-
-        if (!Number.isFinite(progress)) {
-            throw new TypeError("Progress must be a finite number.");
-        }
-
-        runtime.progress = Math.max(0, Math.min(100, progress));
-
-        if (message) {
-            runtime.message = message;
-        }
+    function setStatus(message) {
+        state.message = message;
+        shell()?.setStatus(message);
     }
 
-    function complete(message = "Runtime ready") {
-        runtime.status = "ready";
-        runtime.progress = 100;
-        runtime.message = message;
-        runtime.completedAt = Date.now();
+    function setProgress(value) {
+        state.progress = Math.max(
+            0,
+            Math.min(100, Number(value) || 0)
+        );
+
+        shell()?.setProgress(state.progress);
     }
 
     function fail(error) {
@@ -79,42 +77,23 @@ const XANADU_BOOT = (() => {
             ? error
             : new Error(String(error));
 
-        runtime.status = "failed";
-        runtime.error = normalized;
-        runtime.message = normalized.message;
+        state.status = "failed";
+        state.error = normalized.message;
+        state.message = normalized.message;
 
-        console.error("[XANADU] Runtime failure:", normalized);
+        shell()?.fail(normalized);
+
+        console.error("[XANADU RUNTIME]", normalized);
 
         return normalized;
     }
 
-    function getState() {
-        return {
-            ...runtime,
-            error: runtime.error
-                ? runtime.error.message
-                : null
-        };
-    }
-
-    function getContext() {
-        return {
-            boot: API,
-            mounts: mountPoints,
-            configuration,
-            assets,
-            getAsset,
-            getConfig,
-            getState
-        };
-    }
-
     // --------------------------------------------------
-    // MOUNT POINT REGISTRY
+    // MOUNT REGISTRY
     // --------------------------------------------------
 
-    function resolveMountPoints() {
-        const required = {
+    function resolveMounts() {
+        const selectors = {
             world: "#world-canvas",
             interface: "#interface-root",
             overlay: "#system-overlay-root"
@@ -122,21 +101,21 @@ const XANADU_BOOT = (() => {
 
         const resolved = {};
 
-        for (const [name, selector] of Object.entries(required)) {
+        for (const [name, selector] of Object.entries(selectors)) {
             const element = document.querySelector(selector);
 
             if (!element) {
                 throw new Error(
-                    `Missing required mount point: ${selector}`
+                    `Required mount point missing: ${selector}`
                 );
             }
 
             resolved[name] = element;
         }
 
-        mountPoints = Object.freeze(resolved);
+        mounts = Object.freeze(resolved);
 
-        return mountPoints;
+        return mounts;
     }
 
     // --------------------------------------------------
@@ -144,14 +123,14 @@ const XANADU_BOOT = (() => {
     // --------------------------------------------------
 
     function registerAuthority(name, authority, options = {}) {
-        if (lifecycle.initializing || lifecycle.running) {
+        if (running || initializing) {
             throw new Error(
-                "Cannot register authorities after initialization begins."
+                "Cannot register authorities during runtime execution."
             );
         }
 
-        if (!name || typeof name !== "string") {
-            throw new TypeError("Authority requires a valid name.");
+        if (typeof name !== "string" || !name.trim()) {
+            throw new TypeError("Invalid authority name.");
         }
 
         if (authorities.has(name)) {
@@ -162,7 +141,7 @@ const XANADU_BOOT = (() => {
 
         if (!authority || typeof authority !== "object") {
             throw new TypeError(
-                `Invalid authority definition: ${name}`
+                `Invalid authority: ${name}`
             );
         }
 
@@ -193,55 +172,49 @@ const XANADU_BOOT = (() => {
     // --------------------------------------------------
 
     function resolveDependencies() {
-        const resolved = [];
+        const order = [];
         const visiting = new Set();
         const visited = new Set();
 
         function visit(name) {
-            if (visited.has(name)) {
-                return;
-            }
+            if (visited.has(name)) return;
 
             if (visiting.has(name)) {
                 throw new Error(
-                    `Circular authority dependency: ${name}`
+                    `Circular dependency detected: ${name}`
                 );
             }
 
             if (!authorities.has(name)) {
                 throw new Error(
-                    `Unregistered authority dependency: ${name}`
+                    `Missing authority dependency: ${name}`
                 );
             }
 
             visiting.add(name);
 
-            for (const dependency of dependencies.get(name) ?? []) {
+            for (const dependency of dependencies.get(name)) {
                 visit(dependency);
             }
 
             visiting.delete(name);
             visited.add(name);
 
-            resolved.push(name);
+            order.push(name);
         }
 
         for (const name of authorities.keys()) {
             visit(name);
         }
 
-        return resolved;
+        return order;
     }
 
     // --------------------------------------------------
-    // SHARED CONFIGURATION
+    // CONFIGURATION REGISTRY
     // --------------------------------------------------
 
     function registerConfig(name, value) {
-        if (!name || typeof name !== "string") {
-            throw new TypeError("Configuration requires a name.");
-        }
-
         if (configuration.has(name)) {
             throw new Error(
                 `Configuration already registered: ${name}`
@@ -254,9 +227,7 @@ const XANADU_BOOT = (() => {
     }
 
     function getConfig(name) {
-        return configuration.has(name)
-            ? configuration.get(name)
-            : undefined;
+        return configuration.get(name);
     }
 
     // --------------------------------------------------
@@ -264,10 +235,6 @@ const XANADU_BOOT = (() => {
     // --------------------------------------------------
 
     function registerAsset(name, asset) {
-        if (!name || typeof name !== "string") {
-            throw new TypeError("Asset requires a valid name.");
-        }
-
         if (assets.has(name)) {
             throw new Error(
                 `Asset already registered: ${name}`
@@ -284,62 +251,106 @@ const XANADU_BOOT = (() => {
     }
 
     // --------------------------------------------------
-    // RUNTIME INITIALIZATION
+    // SHARED AUTHORITY CONTEXT
+    // --------------------------------------------------
+
+    function getContext() {
+        return {
+            runtime: API,
+            mounts,
+            configuration,
+            assets,
+            getConfig,
+            getAsset,
+            getAuthority
+        };
+    }
+
+    // --------------------------------------------------
+    // CORE PREPARATION
+    // --------------------------------------------------
+
+    function prepare() {
+        if (prepared) return true;
+
+        try {
+            setStatus("Preparing runtime mounts");
+            setProgress(5);
+
+            resolveMounts();
+
+            prepared = true;
+
+            state.status = "prepared";
+            state.message = "Core authority prepared";
+
+            setProgress(10);
+
+            return true;
+
+        } catch (error) {
+            fail(error);
+            throw error;
+        }
+    }
+
+    // --------------------------------------------------
+    // AUTHORITY INITIALIZATION
     // --------------------------------------------------
 
     async function initialize() {
-        if (lifecycle.initializing || lifecycle.initialized.length) {
+        if (running) {
+            throw new Error("Runtime is already running.");
+        }
+
+        if (initializing) {
             throw new Error(
-                "Runtime initialization has already begun."
+                "Runtime initialization is already underway."
             );
         }
 
-        lifecycle.initializing = true;
+        initializing = true;
 
         try {
-            setStatus("initializing", "Resolving runtime dependencies");
-            setProgress(5);
+            prepare();
 
-            resolveMountPoints();
-
-            const executionOrder = resolveDependencies();
+            const order = resolveDependencies();
             const context = getContext();
 
-            const total = Math.max(executionOrder.length, 1);
+            const pending = order.filter(
+                name => !initialized.has(name)
+            );
 
-            for (let i = 0; i < executionOrder.length; i++) {
-                const name = executionOrder[i];
+            const total = Math.max(pending.length, 1);
+
+            for (let i = 0; i < pending.length; i++) {
+                const name = pending[i];
                 const authority = authorities.get(name);
 
-                setStatus(
-                    "initializing",
-                    `Initializing authority: ${name}`
-                );
+                setStatus(`Initializing: ${name}`);
 
                 if (typeof authority.initialize === "function") {
                     await authority.initialize(context);
                 }
 
-                lifecycle.initialized.push(name);
+                initialized.add(name);
 
                 setProgress(
-                    10 + ((i + 1) / total) * 70,
-                    `Initialized: ${name}`
+                    10 + ((i + 1) / total) * 70
                 );
             }
 
-            lifecycle.initializing = false;
-
-            setStatus("initialized", "Authorities initialized");
-            setProgress(85);
+            state.status = "initialized";
+            state.message = "Authorities initialized";
 
             return true;
 
         } catch (error) {
-            lifecycle.initializing = false;
             fail(error);
-
             throw error;
+
+        } finally {
+            initializing = false;
         }
     }
 
@@ -348,54 +359,53 @@ const XANADU_BOOT = (() => {
     // --------------------------------------------------
 
     async function start() {
-        if (lifecycle.running) {
-            throw new Error("Runtime is already running.");
-        }
-
-        if (lifecycle.initialized.length !== authorities.size) {
-            throw new Error(
-                "All authorities must initialize before runtime start."
-            );
+        if (running) {
+            throw new Error("Runtime already running.");
         }
 
         try {
-            runtime.startedAt = Date.now();
+            await initialize();
 
+            const order = resolveDependencies();
             const context = getContext();
-            const total = Math.max(lifecycle.initialized.length, 1);
 
-            for (let i = 0; i < lifecycle.initialized.length; i++) {
-                const name = lifecycle.initialized[i];
+            state.startedAt = Date.now();
+
+            const total = Math.max(order.length, 1);
+
+            for (let i = 0; i < order.length; i++) {
+                const name = order[i];
+
+                if (started.has(name)) continue;
+
                 const authority = authorities.get(name);
 
-                setStatus(
-                    "starting",
-                    `Starting authority: ${name}`
-                );
+                setStatus(`Starting: ${name}`);
 
                 if (typeof authority.start === "function") {
                     await authority.start(context);
                 }
 
-                lifecycle.started.push(name);
+                started.add(name);
 
                 setProgress(
-                    85 + ((i + 1) / total) * 15,
-                    `Started: ${name}`
+                    80 + ((i + 1) / total) * 20
                 );
             }
 
-            lifecycle.running = true;
+            running = true;
 
-            complete("Xanadu runtime operational");
+            state.status = "running";
+            state.message = "Xanadu runtime operational";
+            state.completedAt = Date.now();
+
+            shell()?.complete();
 
             return true;
 
         } catch (error) {
-            fail(error);
-
             await shutdown();
-
+            fail(error);
             throw error;
         }
     }
@@ -405,11 +415,12 @@ const XANADU_BOOT = (() => {
     // --------------------------------------------------
 
     async function shutdown() {
-        setStatus("stopping", "Shutting down runtime");
+        setStatus("Shutting down runtime");
 
         const context = getContext();
+        const order = [...started].reverse();
 
-        for (const name of [...lifecycle.started].reverse()) {
+        for (const name of order) {
             const authority = authorities.get(name);
 
             try {
@@ -418,42 +429,50 @@ const XANADU_BOOT = (() => {
                 }
             } catch (error) {
                 console.error(
-                    `[XANADU] Shutdown error (${name}):`,
+                    `[XANADU] Shutdown failed: ${name}`,
                     error
                 );
             }
         }
 
-        lifecycle.started.length = 0;
-        lifecycle.initialized.length = 0;
-        lifecycle.running = false;
-        lifecycle.initializing = false;
+        started.clear();
+        initialized.clear();
 
-        setStatus("stopped", "Runtime stopped");
-        setProgress(0);
+        running = false;
+        initializing = false;
+
+        state.status = "stopped";
+        state.progress = 0;
+        state.message = "Runtime stopped";
+
+        return true;
     }
 
     // --------------------------------------------------
-    // PUBLIC BOOTSTRAP API
+    // STATE ACCESS
     // --------------------------------------------------
 
-    const API = {
-        get state() {
-            return getState();
-        },
+    function getState() {
+        return {
+            ...state,
+            error: state.error,
+            running,
+            prepared,
+            authorities: getAuthorityNames(),
+            initialized: [...initialized],
+            started: [...started]
+        };
+    }
 
-        get mounts() {
-            return mountPoints;
-        },
+    // --------------------------------------------------
+    // PUBLIC API
+    // --------------------------------------------------
 
-        get running() {
-            return lifecycle.running;
-        },
-
-        setStatus,
-        setProgress,
-        complete,
-        fail,
+    const API = Object.freeze({
+        prepare,
+        initialize,
+        start,
+        shutdown,
 
         registerAuthority,
         getAuthority,
@@ -466,29 +485,54 @@ const XANADU_BOOT = (() => {
         registerAsset,
         getAsset,
 
-        initialize,
-        start,
-        shutdown,
+        getState,
 
-        getState
-    };
+        get mounts() {
+            return mounts;
+        },
+
+        get running() {
+            return running;
+        }
+    });
 
     return API;
 
 })();
 
 // --------------------------------------------------
-// GLOBAL ENTRY POINT
+// GLOBAL RUNTIME REGISTRATION
 // --------------------------------------------------
 
-if (typeof window !== "undefined") {
-    if (window.XANADU_BOOT) {
-        throw new Error(
-            "[XANADU] Bootstrap has already been registered."
-        );
-    }
-
-    window.XANADU_BOOT = XANADU_BOOT;
+if (window.XANADU_RUNTIME) {
+    throw new Error(
+        "[XANADU] Runtime authority already exists."
+    );
 }
 
-export default XANADU_BOOT;
+window.XANADU_RUNTIME = XANADU_RUNTIME;
+
+// --------------------------------------------------
+// INITIAL CORE PREPARATION
+// --------------------------------------------------
+
+try {
+    XANADU_RUNTIME.prepare();
+
+    window.XANADU_BOOT?.setStatus(
+        "CORE AUTHORITY READY"
+    );
+
+    window.XANADU_BOOT?.setProgress(10);
+
+    console.info(
+        "[XANADU] Core authority loaded.",
+        XANADU_RUNTIME.getState()
+    );
+
+} catch (error) {
+    window.XANADU_BOOT?.fail(error);
+    throw error;
+}
+
+export default XANADU_RUNTIME;
