@@ -1,28 +1,9 @@
 
-/* =========================================================
-   XANADU
-   CORE ENTRY POINT
-   Authority: 00_CORE
-   File: CORE_ENTRY.js
-
-   Purpose:
-   - Connect Bootstrap to Core Authority.
-   - Register Core with the runtime.
-   - Start the Core lifecycle.
-   - Report initialization failures to the application shell.
-
-   This is the runtime entry point after Bootstrap.
-   ========================================================= */
-
 "use strict";
 
 import "./BOOTSTRAP.js";
-
 import CORE_AUTHORITY from "./CORE_AUTHORITY.js";
-
-/* ---------------------------------------------------------
-   STARTUP
-   --------------------------------------------------------- */
+import WORLD_AUTHORITY from "../01_WORLD/WORLD_AUTHORITY.js";
 
 async function startXanadu() {
     const runtime = window.XANADU_RUNTIME;
@@ -30,50 +11,43 @@ async function startXanadu() {
 
     try {
         if (!runtime) {
-            throw new Error(
-                "XANADU_RUNTIME is unavailable."
-            );
+            throw new Error("XANADU_RUNTIME is unavailable.");
         }
 
         if (typeof runtime.registerAuthority !== "function") {
-            throw new Error(
-                "Runtime authority registration is unavailable."
-            );
+            throw new Error("Runtime authority registration is unavailable.");
         }
 
         if (typeof runtime.start !== "function") {
-            throw new Error(
-                "Runtime startup function is unavailable."
-            );
+            throw new Error("Runtime startup function is unavailable.");
         }
 
-        /* Register Core Authority. */
-
+        // Register foundational authority.
         runtime.registerAuthority(
             "core",
             CORE_AUTHORITY,
-            {
-                requires: []
-            }
+            { requires: [] }
         );
 
-        console.info(
-            "[XANADU] Core Authority registered."
+        console.info("[XANADU] Core Authority registered.");
+
+        // Register World as dependent on Core.
+        runtime.registerAuthority(
+            "world",
+            WORLD_AUTHORITY,
+            { requires: ["core"] }
         );
 
-        /* Start the registered authority lifecycle. */
+        console.info("[XANADU] World Authority registered.");
 
+        // Runtime resolves dependencies, initializes,
+        // and starts authorities in dependency order.
         await runtime.start();
 
-        console.info(
-            "[XANADU] Core runtime startup completed."
-        );
+        console.info("[XANADU] Core and World runtime startup completed.");
 
     } catch (error) {
-        console.error(
-            "[XANADU] Core entry point failed:",
-            error
-        );
+        console.error("[XANADU] Core entry point failed:", error);
 
         if (shell && typeof shell.fail === "function") {
             shell.fail(error);
@@ -83,16 +57,7 @@ async function startXanadu() {
     }
 }
 
-/* ---------------------------------------------------------
-   EXECUTE
-   --------------------------------------------------------- */
-
 startXanadu();
 
-/* ---------------------------------------------------------
-   EXPORT
-   --------------------------------------------------------- */
-
 export { startXanadu };
-
 export default startXanadu;
