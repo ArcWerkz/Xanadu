@@ -5,29 +5,48 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.3.0
+   Version: 1.4.0
 
    Responsibilities:
    - Own World Instance lifecycle.
    - Expose player state.
    - Expose movement and collision APIs.
    - Connect successful movement to Gameplay session data.
+   - Coordinate random and manifestation encounter checks.
+   - Lock exploration movement during battle.
    - Provide a stable access point for other authorities.
    - Expose the world root for controlled object attachment.
    - Preserve World Instance ownership of rendering,
      camera, movement input, and collision.
+
+   Exclusions:
+   - Does not select encounter participants.
+   - Does not construct party participants.
+   - Does not generate Yōma.
+   - Does not own battle lifecycle.
    ========================================================= */
 
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.3.0";
+const AUTHORITY_VERSION = "1.4.0";
 
 const state = {
     status: "uninitialized",
     instance: null,
     error: null,
-    gameplay: null
+    gameplay: null,
+
+    battle: null,
+    randomEncounter: null,
+    manifestation: null,
+
+    battleUnsubscribe: null,
+    movementLocked: false,
+
+    movementSteps: 0,
+    randomEncountersTriggered: 0,
+    manifestationsTriggered: 0
 };
 
 /* =========================================================
@@ -57,11 +76,177 @@ function validateNumber(value, name) {
     return value;
 }
 
+function isBattleActive() {
+    if (!state.battle) return false;
+
+    const battleState =
+        typeof state.battle.getState === "function"
+            ? state.battle.getState()
+            : null;
+
+    if (battleState) {
+        return (
+            battleState.phase !== "idle" &&
+            battleState.phase !== "ended"
+        );
+    }
+
+    const status =
+        typeof state.battle.getStatus === "function"
+            ? state.battle.getStatus()
+            : null;
+
+    return Boolean(status?.active);
+}
+
+/* =========================================================
+   MOVEMENT LOCK
+   ========================================================= */
+
+function setMovementLocked(locked) {
+    if (typeof locked !== "boolean") {
+        throw new TypeError(
+            "[XANADU] Movement lock value must be boolean."
+        );
+    }
+
+    state.movementLocked = locked;
+
+    if (state.instance) {
+        state.instance.setMovementLocked(locked);
+    }
+
+    return state.movementLocked;
+}
+
+function isMovementLocked() {
+    return state.movementLocked;
+}
+
+/* =========================================================
+   BATTLE STATE INTEGRATION
+   ========================================================= */
+
+function handleBattleState(snapshot, eventType) {
+    if (!snapshot) return;
+
+    const shouldLock =
+        snapshot.phase !== "idle" &&
+        snapshot.phase !== "ended";
+
+    setMovementLocked(shouldLock);
+
+    console.info(
+        "[XANADU] World movement lock updated.",
+        {
+            event: eventType,
+            battlePhase: snapshot.phase,
+            movementLocked: state.movementLocked
+        }
+    );
+}
+
+function connectBattleAuthority(battle) {
+    if (!battle || typeof battle.subscribe !== "function") {
+        throw new TypeError(
+            "[XANADU] Battle Authority must expose subscribe()."
+        );
+    }
+
+    if (
+        typeof battle.getState !== "function" &&
+        typeof battle.getStatus !== "function"
+    ) {
+        throw new TypeError(
+            "[XANADU] Battle Authority must expose getState() or getStatus()."
+        );
+    }
+
+    if (state.battleUnsubscribe) {
+        state.battleUnsubscribe();
+        state.battleUnsubscribe = null;
+    }
+
+    state.battle = battle;
+
+    state.battleUnsubscribe = battle.subscribe(
+        handleBattleState
+    );
+
+    setMovementLocked(isBattleActive());
+
+    console.info(
+        "[XANADU] World connected to Battle Authority.",
+        {
+            phase: battle.getState?.().phase ?? "unknown",
+            movementLocked: state.movementLocked
+        }
+    );
+
+    return true;
+}
+
+/* =========================================================
+   ENCOUNTER AUTHORITY INTEGRATION
+   ========================================================= */
+
+function connectEncounterSystems({
+    battle,
+    randomEncounter,
+    manifestation
+} = {}) {
+    if (!battle) {
+        throw new Error(
+            "[XANADU] Encounter integration requires Battle Authority."
+        );
+    }
+
+    if (
+        !randomEncounter ||
+        typeof randomEncounter.recordMovementStep !== "function"
+    ) {
+        throw new TypeError(
+            "[XANADU] Random Encounter Authority must expose recordMovementStep()."
+        );
+    }
+
+    if (
+        !manifestation ||
+        typeof manifestation.checkPlayerContact !== "function"
+    ) {
+        throw new TypeError(
+            "[XANADU] Manifestation Authority must expose checkPlayerContact()."
+        );
+    }
+
+    connectBattleAuthority(battle);
+
+    state.randomEncounter = randomEncounter;
+    state.manifestation = manifestation;
+
+    console.info(
+        "[XANADU] Encounter systems connected to World Authority.",
+        {
+            randomEncounters: true,
+            manifestations: true,
+            battleMovementLock: true
+        }
+    );
+
+    return getEncounterIntegrationStatus();
+}
+
 /* =========================================================
    MOVEMENT EVENT INTEGRATION
    ========================================================= */
 
 function recordSuccessfulStep(playerState) {
+    state.movementSteps++;
+
+    /*
+     * Record the successful exploration step.
+     */
+
     if (
         !state.gameplay ||
         typeof state.gameplay.incrementSession !== "function"
@@ -69,11 +254,77 @@ function recordSuccessfulStep(playerState) {
         console.warn(
             "[XANADU] Successful movement could not be recorded: Gameplay Authority unavailable."
         );
+    } else {
+        state.gameplay.incrementSession("steps", 1);
+    }
 
+    /*
+     * Encounter checks require all encounter systems.
+     */
+
+    if (
+        !state.randomEncounter ||
+        !state.manifestation ||
+        !state.battle
+    ) {
         return;
     }
 
-    state.gameplay.incrementSession("steps", 1);
+    /*
+     * Do not process another encounter while battle
+     * is initializing or active.
+     */
+
+    if (isBattleActive()) {
+        return;
+    }
+
+    /*
+     * First check the random encounter threshold.
+     */
+
+    try {
+        state.randomEncounter.recordMovementStep();
+
+    } catch (error) {
+        console.error(
+            "[XANADU] Random encounter movement check failed:",
+            error
+        );
+    }
+
+    /*
+     * A random encounter may have started synchronously.
+     * If so, do not check manifestations on this step.
+     */
+
+    if (isBattleActive()) {
+        state.randomEncountersTriggered++;
+        return;
+    }
+
+    /*
+     * Check map manifestations using dungeon grid
+     * coordinates after successful movement.
+     */
+
+    try {
+        const result =
+            state.manifestation.checkPlayerContact({
+                x: playerState.x,
+                z: playerState.z
+            });
+
+        if (result) {
+            state.manifestationsTriggered++;
+        }
+
+    } catch (error) {
+        console.error(
+            "[XANADU] Manifestation contact check failed:",
+            error
+        );
+    }
 }
 
 /* =========================================================
@@ -133,6 +384,8 @@ function initialize(context = {}) {
             "moveForward",
             "turn",
             "isWalkable",
+            "setMovementLocked",
+            "isMovementLocked",
             "getFloorCount",
             "getMaterialTargets",
             "getMaterialTargetMeshes",
@@ -149,6 +402,10 @@ function initialize(context = {}) {
         }
 
         state.instance = instance;
+
+        state.movementLocked = false;
+        instance.setMovementLocked(false);
+
         state.status = "initialized";
         state.error = null;
 
@@ -159,6 +416,8 @@ function initialize(context = {}) {
                 player: instance.getPlayerState(),
                 gameplayConnected: true,
                 stepTracking: true,
+                encounterSystemsConnected: false,
+                movementLock: true,
                 worldRootAccess: true
             }
         );
@@ -190,15 +449,13 @@ function start() {
         );
     }
 
-    // The World Instance owns its render loop.
-    // No additional animation loop is created here.
-
     state.status = "started";
 
     console.info(
         "[XANADU] World Authority started.",
         {
-            player: getPlayerState()
+            player: getPlayerState(),
+            movementLocked: state.movementLocked
         }
     );
 
@@ -218,9 +475,7 @@ function getWorldRoot() {
 }
 
 function getPlayerState() {
-    const world = requireWorld();
-
-    return world.getPlayerState();
+    return requireWorld().getPlayerState();
 }
 
 function getWorldStatus() {
@@ -236,6 +491,10 @@ function moveForward(distance = 1) {
 
     validateNumber(distance, "Movement distance");
 
+    if (state.movementLocked) {
+        return false;
+    }
+
     return world.moveForward(distance);
 }
 
@@ -243,6 +502,10 @@ function turn(amount = 1) {
     const world = requireWorld();
 
     validateNumber(amount, "Turn amount");
+
+    if (state.movementLocked) {
+        return false;
+    }
 
     return world.turn(amount);
 }
@@ -254,6 +517,23 @@ function isWalkable(x, z) {
     validateNumber(z, "Grid Z");
 
     return world.isWalkable(x, z);
+}
+
+/* =========================================================
+   ENCOUNTER INTEGRATION STATUS
+   ========================================================= */
+
+function getEncounterIntegrationStatus() {
+    return Object.freeze({
+        battleConnected: Boolean(state.battle),
+        randomEncounterConnected: Boolean(state.randomEncounter),
+        manifestationConnected: Boolean(state.manifestation),
+        battleSubscriptionActive: Boolean(state.battleUnsubscribe),
+        movementLocked: state.movementLocked,
+        successfulMovementSteps: state.movementSteps,
+        randomEncounterTriggers: state.randomEncountersTriggered,
+        manifestationTriggers: state.manifestationsTriggered
+    });
 }
 
 /* =========================================================
@@ -291,8 +571,11 @@ function getStatus() {
             state.status === "started",
 
         gameplayConnected: Boolean(state.gameplay),
-
         worldRootAvailable: Boolean(state.instance),
+        movementLocked: state.movementLocked,
+
+        encounterIntegration:
+            getEncounterIntegrationStatus(),
 
         error: state.error
             ? state.error.message
@@ -305,12 +588,28 @@ function getStatus() {
    ========================================================= */
 
 function shutdown() {
+    if (state.battleUnsubscribe) {
+        state.battleUnsubscribe();
+        state.battleUnsubscribe = null;
+    }
+
     if (state.instance) {
         state.instance.shutdown();
         state.instance = null;
     }
 
     state.gameplay = null;
+
+    state.battle = null;
+    state.randomEncounter = null;
+    state.manifestation = null;
+
+    state.movementLocked = false;
+
+    state.movementSteps = 0;
+    state.randomEncountersTriggered = 0;
+    state.manifestationsTriggered = 0;
+
     state.status = "uninitialized";
     state.error = null;
 
@@ -339,6 +638,13 @@ export const WORLD_AUTHORITY = Object.freeze({
     turn,
     isWalkable,
 
+    setMovementLocked,
+    isMovementLocked,
+
+    connectBattleAuthority,
+    connectEncounterSystems,
+    getEncounterIntegrationStatus,
+
     getFloorCount,
     getMaterialTargets,
     getMaterialTargetMeshes,
@@ -360,6 +666,13 @@ export {
     moveForward,
     turn,
     isWalkable,
+
+    setMovementLocked,
+    isMovementLocked,
+
+    connectBattleAuthority,
+    connectEncounterSystems,
+    getEncounterIntegrationStatus,
 
     getFloorCount,
     getMaterialTargets,
