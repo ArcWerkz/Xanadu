@@ -2,19 +2,19 @@
 "use strict";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 const state = {
     status: "uninitialized",
     error: null,
+    mount: null,
     root: null,
     style: null,
     worldCanvas: null,
-    originalCanvasParent: null,
-    originalCanvasNextSibling: null,
     activePanel: "STATUS",
     listeners: [],
     commandListeners: [],
+
     data: {
         player: {
             name: "Onmyoji",
@@ -40,6 +40,7 @@ const state = {
         equipment: [],
         inventory: [],
         abilities: [],
+
         session: {
             steps: 0,
             enemiesKilled: 0,
@@ -96,17 +97,16 @@ function clear(node) {
 
 function makeSection(title) {
     const section = element("section", "xan-section");
+
     section.appendChild(
         element("h3", "xan-section-title", title)
     );
+
     return section;
 }
 
-function makeStat(label, value, className = "") {
-    const item = element(
-        "div",
-        `xan-stat ${className}`.trim()
-    );
+function makeStat(label, value) {
+    const item = element("div", "xan-stat");
 
     item.appendChild(
         element("span", "xan-stat-label", label)
@@ -126,6 +126,7 @@ function makeList(items, emptyText) {
         list.appendChild(
             element("div", "xan-empty", emptyText)
         );
+
         return list;
     }
 
@@ -135,19 +136,20 @@ function makeList(items, emptyText) {
         if (typeof item === "string") {
             row.textContent = item;
         } else {
-            const name = item.name || item.title || "Unknown";
-            const description = item.description || "";
-
             row.appendChild(
-                element("strong", "xan-item-name", name)
+                element(
+                    "strong",
+                    "xan-item-name",
+                    item.name || item.title || "Unknown"
+                )
             );
 
-            if (description) {
+            if (item.description) {
                 row.appendChild(
                     element(
                         "span",
                         "xan-item-description",
-                        description
+                        item.description
                     )
                 );
             }
@@ -170,11 +172,7 @@ function makeList(items, emptyText) {
 }
 
 function makeCommand(label, command, disabled = false) {
-    const button = element(
-        "button",
-        "xan-command",
-        label
-    );
+    const button = element("button", "xan-command", label);
 
     button.type = "button";
     button.dataset.command = command;
@@ -195,28 +193,35 @@ function createStyles() {
     style.textContent = `
         #xanadu-interface {
             --xan-bg: #10100f;
-            --xan-panel: #191816;
-            --xan-panel-alt: #22201c;
+            --xan-panel: rgba(22, 21, 18, 0.94);
+            --xan-panel-alt: rgba(34, 32, 28, 0.94);
             --xan-border: #494238;
             --xan-text: #ded6c5;
             --xan-muted: #9c927f;
             --xan-accent: #c29a54;
-            --xan-danger: #b75b50;
             --xan-health: #8c5149;
             --xan-magic: #637d9b;
 
-            position: fixed;
+            position: absolute;
             inset: 0;
-            z-index: 1000;
-            display: grid;
-            grid-template-rows: auto minmax(0, 1fr) auto;
-            background: var(--xan-bg);
-            color: var(--xan-text);
-            font-family: Georgia, "Times New Roman", serif;
+
+            width: 100%;
+            height: 100%;
+
+            display: block;
+
             overflow: hidden;
+            pointer-events: none;
+
+            background: transparent;
+            color: var(--xan-text);
+
+            font-family: Georgia, "Times New Roman", serif;
         }
 
-        #xanadu-interface * {
+        #xanadu-interface *,
+        #xanadu-interface *::before,
+        #xanadu-interface *::after {
             box-sizing: border-box;
         }
 
@@ -224,143 +229,93 @@ function createStyles() {
             font: inherit;
         }
 
+        #xanadu-interface button,
+        #xanadu-interface a {
+            pointer-events: auto;
+        }
+
         .xan-header {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+
+            min-height: 48px;
+
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            padding: 10px 18px;
-            border-bottom: 1px solid var(--xan-border);
-            background: #171613;
+
+            padding: 8px 18px;
+
+            background: linear-gradient(
+                to bottom,
+                rgba(8, 8, 7, 0.88),
+                rgba(8, 8, 7, 0.45)
+            );
+
+            border-bottom: 1px solid rgba(194, 154, 84, 0.22);
+            pointer-events: none;
         }
 
         .xan-title {
             margin: 0;
             color: var(--xan-accent);
-            font-size: 22px;
+            font-size: 19px;
+            font-weight: 400;
             letter-spacing: 5px;
         }
 
         .xan-version {
             color: var(--xan-muted);
             font-family: monospace;
-            font-size: 11px;
-        }
-
-        .xan-main {
-            display: grid;
-            grid-template-columns: minmax(0, 1fr) 310px;
-            min-height: 0;
-            overflow: hidden;
-        }
-
-        .xan-world-column {
-            display: grid;
-            grid-template-rows: minmax(0, 1fr) 150px;
-            min-width: 0;
-            min-height: 0;
-            border-right: 1px solid var(--xan-border);
-        }
-
-        .xan-world-frame {
-            position: relative;
-            display: flex;
-            align-items: stretch;
-            justify-content: stretch;
-            min-width: 0;
-            min-height: 0;
-            overflow: hidden;
-            background: #080808;
-        }
-
-        .xan-world-frame canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            min-width: 0;
-            min-height: 0;
-            object-fit: contain;
-        }
-
-        .xan-world-empty {
-            display: grid;
-            place-items: center;
-            width: 100%;
-            color: var(--xan-muted);
-            font-size: 13px;
-            letter-spacing: 2px;
-        }
-
-        .xan-log {
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-            border-top: 1px solid var(--xan-border);
-            background: #141310;
-        }
-
-        .xan-log-heading {
-            margin: 0;
-            padding: 8px 12px;
-            color: var(--xan-accent);
-            font-size: 12px;
-            letter-spacing: 2px;
-            border-bottom: 1px solid var(--xan-border);
-        }
-
-        .xan-log-entries {
-            flex: 1;
-            overflow-y: auto;
-            padding: 6px 12px;
-            font-family: monospace;
-            font-size: 12px;
-        }
-
-        .xan-log-entry {
-            padding: 3px 0;
-            color: var(--xan-muted);
-            overflow-wrap: anywhere;
-        }
-
-        .xan-log-entry.system {
-            color: var(--xan-text);
-        }
-
-        .xan-log-entry.combat {
-            color: #d18b72;
-        }
-
-        .xan-log-entry.reward {
-            color: var(--xan-accent);
+            font-size: 10px;
         }
 
         .xan-sidebar {
+            position: absolute;
+            top: 48px;
+            right: 0;
+            bottom: 0;
+
+            width: 310px;
+            max-width: 42vw;
+
             display: flex;
             flex-direction: column;
+
             min-height: 0;
             overflow: hidden;
+
             background: var(--xan-panel);
+            border-left: 1px solid var(--xan-border);
+
+            pointer-events: auto;
         }
 
         .xan-vitals {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
-            padding: 10px;
+            gap: 7px;
+
+            padding: 9px;
+
             border-bottom: 1px solid var(--xan-border);
         }
 
         .xan-vital-card {
             min-width: 0;
-            padding: 9px;
+            padding: 8px;
+
             background: var(--xan-panel-alt);
             border: 1px solid var(--xan-border);
         }
 
         .xan-vital-title {
-            margin: 0 0 8px;
+            margin: 0 0 7px;
+
             color: var(--xan-accent);
-            font-size: 12px;
+            font-size: 11px;
             letter-spacing: 1px;
         }
 
@@ -368,14 +323,17 @@ function createStyles() {
             display: flex;
             justify-content: space-between;
             gap: 4px;
+
             margin: 5px 0;
+
             font-family: monospace;
-            font-size: 11px;
+            font-size: 10px;
         }
 
         .xan-bar {
             height: 5px;
             margin-top: 4px;
+
             overflow: hidden;
             background: #080808;
         }
@@ -401,17 +359,23 @@ function createStyles() {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 5px;
+
             padding: 9px;
+
             border-bottom: 1px solid var(--xan-border);
         }
 
         .xan-nav button {
-            min-height: 34px;
-            padding: 6px 4px;
+            min-height: 32px;
+            padding: 6px 3px;
+
             color: var(--xan-muted);
             background: #171613;
+
             border: 1px solid var(--xan-border);
+
             cursor: pointer;
+
             font-size: 10px;
             letter-spacing: 1px;
         }
@@ -426,16 +390,24 @@ function createStyles() {
         .xan-panel {
             flex: 1;
             min-height: 0;
+
             overflow-y: auto;
+            overscroll-behavior: contain;
+
             padding: 12px;
+
+            scrollbar-width: thin;
+            scrollbar-color: #625440 transparent;
         }
 
         .xan-panel-title {
             margin: 0 0 12px;
             padding-bottom: 8px;
+
             color: var(--xan-accent);
             border-bottom: 1px solid var(--xan-border);
-            font-size: 16px;
+
+            font-size: 15px;
             letter-spacing: 2px;
         }
 
@@ -445,8 +417,9 @@ function createStyles() {
 
         .xan-section-title {
             margin: 0 0 8px;
+
             color: var(--xan-muted);
-            font-size: 11px;
+            font-size: 10px;
             letter-spacing: 2px;
         }
 
@@ -460,10 +433,13 @@ function createStyles() {
             display: flex;
             justify-content: space-between;
             gap: 8px;
+
             padding: 7px;
+
             background: var(--xan-panel-alt);
             border: 1px solid #39352e;
-            font-size: 12px;
+
+            font-size: 11px;
         }
 
         .xan-stat-label {
@@ -485,9 +461,12 @@ function createStyles() {
             display: flex;
             flex-direction: column;
             gap: 3px;
+
             padding: 8px;
+
             background: var(--xan-panel-alt);
             border: 1px solid #39352e;
+
             font-size: 12px;
         }
 
@@ -514,11 +493,15 @@ function createStyles() {
         .xan-command {
             min-height: 36px;
             padding: 7px;
+
             color: var(--xan-text);
             background: #24211c;
+
             border: 1px solid var(--xan-border);
+
             cursor: pointer;
-            font-size: 11px;
+
+            font-size: 10px;
             letter-spacing: 1px;
         }
 
@@ -532,52 +515,126 @@ function createStyles() {
             cursor: not-allowed;
         }
 
-        .xan-footer {
+        .xan-log {
+            position: absolute;
+            left: 12px;
+            bottom: 12px;
+
+            width: min(440px, calc(100% - 350px));
+            height: 150px;
+
             display: flex;
-            justify-content: space-between;
-            gap: 12px;
-            padding: 6px 12px;
+            flex-direction: column;
+
+            overflow: hidden;
+
+            background: rgba(12, 12, 11, 0.82);
+            border: 1px solid rgba(73, 66, 56, 0.8);
+
+            pointer-events: none;
+        }
+
+        .xan-log-heading {
+            margin: 0;
+            padding: 7px 10px;
+
+            color: var(--xan-accent);
+            font-size: 10px;
+            letter-spacing: 2px;
+
+            border-bottom: 1px solid var(--xan-border);
+        }
+
+        .xan-log-entries {
+            flex: 1;
+            overflow-y: auto;
+
+            padding: 6px 10px;
+
+            font-family: monospace;
+            font-size: 11px;
+
+            scrollbar-width: thin;
+        }
+
+        .xan-log-entry {
+            padding: 3px 0;
             color: var(--xan-muted);
-            background: #171613;
-            border-top: 1px solid var(--xan-border);
+            overflow-wrap: anywhere;
+        }
+
+        .xan-log-entry.system {
+            color: var(--xan-text);
+        }
+
+        .xan-log-entry.combat {
+            color: #d18b72;
+        }
+
+        .xan-log-entry.reward {
+            color: var(--xan-accent);
+        }
+
+        .xan-footer {
+            position: absolute;
+            left: 12px;
+            bottom: 170px;
+
+            display: flex;
+            gap: 16px;
+
+            padding: 5px 9px;
+
+            color: var(--xan-muted);
+            background: rgba(12, 12, 11, 0.75);
+
             font-family: monospace;
             font-size: 10px;
+
+            pointer-events: none;
         }
 
         @media (max-width: 760px) {
-            #xanadu-interface {
-                grid-template-rows: auto minmax(0, 1fr) auto;
+            .xan-header {
+                min-height: 38px;
+                padding: 6px 10px;
             }
 
-            .xan-main {
-                grid-template-columns: minmax(0, 1fr);
-                grid-template-rows: minmax(220px, 1fr) minmax(240px, 45%);
-            }
-
-            .xan-world-column {
-                grid-template-rows: minmax(0, 1fr) 85px;
-                border-right: 0;
+            .xan-title {
+                font-size: 15px;
             }
 
             .xan-sidebar {
+                top: auto;
+                right: 0;
+                bottom: 0;
+                left: 0;
+
+                width: 100%;
+                max-width: none;
+                height: 44%;
+
                 border-top: 1px solid var(--xan-border);
+                border-left: 0;
             }
 
             .xan-vitals {
-                padding: 6px;
+                padding: 5px;
+                gap: 5px;
             }
 
             .xan-vital-card {
-                padding: 6px;
+                padding: 5px;
             }
 
             .xan-nav {
                 grid-template-columns: repeat(4, 1fr);
-                padding: 6px;
+                padding: 5px;
+                gap: 4px;
             }
 
             .xan-nav button {
-                min-height: 30px;
+                min-height: 28px;
                 font-size: 9px;
             }
 
@@ -585,8 +642,16 @@ function createStyles() {
                 padding: 8px;
             }
 
-            .xan-title {
-                font-size: 17px;
+            .xan-log {
+                left: 7px;
+                bottom: calc(44% + 8px);
+
+                width: calc(100% - 14px);
+                height: 82px;
+            }
+
+            .xan-footer {
+                display: none;
             }
         }
     `;
@@ -598,62 +663,56 @@ function createStyles() {
    INTERFACE STRUCTURE
    ========================================================= */
 
-function createInterface(root) {
+function createInterface(mount) {
+    const root = element("div");
     root.id = "xanadu-interface";
 
     root.innerHTML = `
         <header class="xan-header">
             <h1 class="xan-title">XANADU</h1>
-            <span class="xan-version">INTERFACE ${AUTHORITY_VERSION}</span>
+            <span class="xan-version">
+                INTERFACE ${AUTHORITY_VERSION}
+            </span>
         </header>
 
-        <main class="xan-main">
-            <section class="xan-world-column">
-                <div class="xan-world-frame" data-role="world-frame">
-                    <div class="xan-world-empty">
-                        WORLD VIEW
-                    </div>
-                </div>
-
-                <section class="xan-log">
-                    <h2 class="xan-log-heading">EVENT LOG</h2>
-                    <div
-                        class="xan-log-entries"
-                        data-role="log"
-                        aria-live="polite"
-                    ></div>
+        <aside class="xan-sidebar">
+            <div class="xan-vitals">
+                <section class="xan-vital-card">
+                    <h2 class="xan-vital-title">PLAYER</h2>
+                    <div data-role="player-vitals"></div>
                 </section>
-            </section>
 
-            <aside class="xan-sidebar">
-                <div class="xan-vitals">
-                    <section class="xan-vital-card">
-                        <h2 class="xan-vital-title">PLAYER</h2>
-                        <div data-role="player-vitals"></div>
-                    </section>
+                <section class="xan-vital-card">
+                    <h2 class="xan-vital-title">DOGGO</h2>
+                    <div data-role="doggo-vitals"></div>
+                </section>
+            </div>
 
-                    <section class="xan-vital-card">
-                        <h2 class="xan-vital-title">DOGGO</h2>
-                        <div data-role="doggo-vitals"></div>
-                    </section>
-                </div>
+            <nav class="xan-nav" data-role="navigation">
+                ${PANELS.map(panel => `
+                    <button
+                        type="button"
+                        data-panel="${panel}"
+                    >${panel}</button>
+                `).join("")}
+            </nav>
 
-                <nav class="xan-nav" data-role="navigation">
-                    ${PANELS.map(panel => `
-                        <button
-                            type="button"
-                            data-panel="${panel}"
-                        >${panel}</button>
-                    `).join("")}
-                </nav>
+            <section
+                class="xan-panel"
+                data-role="panel"
+                aria-live="polite"
+            ></section>
+        </aside>
 
-                <section
-                    class="xan-panel"
-                    data-role="panel"
-                    aria-live="polite"
-                ></section>
-            </aside>
-        </main>
+        <section class="xan-log">
+            <h2 class="xan-log-heading">EVENT LOG</h2>
+
+            <div
+                class="xan-log-entries"
+                data-role="log"
+                aria-live="polite"
+            ></div>
+        </section>
 
         <footer class="xan-footer">
             <span data-role="footer-level">LEVEL 1</span>
@@ -662,18 +721,18 @@ function createInterface(root) {
         </footer>
     `;
 
+    mount.appendChild(root);
+
     return root;
 }
 
 /* =========================================================
    WORLD CANVAS
+   The World Authority retains canvas ownership.
+   This function only records the canvas reference.
    ========================================================= */
 
 function mountWorldCanvas(canvas) {
-    const frame = state.root.querySelector(
-        '[data-role="world-frame"]'
-    );
-
     if (!canvas) {
         return false;
     }
@@ -684,43 +743,14 @@ function mountWorldCanvas(canvas) {
         );
     }
 
-    if (state.worldCanvas === canvas) {
-        return true;
-    }
-
-    restoreWorldCanvas();
-
     state.worldCanvas = canvas;
-    state.originalCanvasParent = canvas.parentNode;
-    state.originalCanvasNextSibling = canvas.nextSibling;
-
-    clear(frame);
-    frame.appendChild(canvas);
 
     return true;
 }
 
 function restoreWorldCanvas() {
-    const canvas = state.worldCanvas;
-
-    if (!canvas) {
-        return;
-    }
-
-    const parent = state.originalCanvasParent;
-    const next = state.originalCanvasNextSibling;
-
-    if (parent) {
-        if (next && next.parentNode === parent) {
-            parent.insertBefore(canvas, next);
-        } else {
-            parent.appendChild(canvas);
-        }
-    }
-
+    // The interface never moves or modifies the world canvas.
     state.worldCanvas = null;
-    state.originalCanvasParent = null;
-    state.originalCanvasNextSibling = null;
 }
 
 /* =========================================================
@@ -739,6 +769,7 @@ function setBar(container, value, maximum, className) {
     );
 
     fill.style.width = `${percentage}%`;
+
     bar.appendChild(fill);
     container.appendChild(bar);
 }
@@ -758,87 +789,55 @@ function renderVitals() {
     clear(playerContainer);
     clear(doggoContainer);
 
-    const playerHp = element(
-        "div",
-        "xan-vital-line",
-        ""
-    );
+    function addVital(container, label, value, maximum, barClass) {
+        const line = element("div", "xan-vital-line");
 
-    playerHp.appendChild(element("span", "", "HP"));
-    playerHp.appendChild(
-        element(
-            "strong",
-            "",
-            `${player.hp}/${player.maxHp}`
-        )
-    );
+        line.appendChild(element("span", "", label));
 
-    playerContainer.appendChild(playerHp);
-    setBar(
+        line.appendChild(
+            element(
+                "strong",
+                "",
+                maximum === undefined
+                    ? value
+                    : `${value}/${maximum}`
+            )
+        );
+
+        container.appendChild(line);
+
+        if (maximum !== undefined) {
+            setBar(container, value, maximum, barClass);
+        }
+    }
+
+    addVital(
         playerContainer,
+        "HP",
         player.hp,
         player.maxHp,
         "xan-hp-fill"
     );
 
-    const playerMp = element(
-        "div",
-        "xan-vital-line",
-        ""
-    );
-
-    playerMp.appendChild(element("span", "", "MP"));
-    playerMp.appendChild(
-        element(
-            "strong",
-            "",
-            `${player.mp}/${player.maxMp}`
-        )
-    );
-
-    playerContainer.appendChild(playerMp);
-    setBar(
+    addVital(
         playerContainer,
+        "MP",
         player.mp,
         player.maxMp,
         "xan-mp-fill"
     );
 
-    const doggoHp = element(
-        "div",
-        "xan-vital-line"
-    );
-
-    doggoHp.appendChild(element("span", "", "HP"));
-    doggoHp.appendChild(
-        element(
-            "strong",
-            "",
-            `${doggo.hp}/${doggo.maxHp}`
-        )
-    );
-
-    doggoContainer.appendChild(doggoHp);
-    setBar(
+    addVital(
         doggoContainer,
+        "HP",
         doggo.hp,
         doggo.maxHp,
         "xan-hp-fill"
     );
 
-    const doggoGp = element(
-        "div",
-        "xan-vital-line"
-    );
-
-    doggoGp.appendChild(element("span", "", "GP"));
-    doggoGp.appendChild(
-        element("strong", "", doggo.gp)
-    );
-
-    doggoContainer.appendChild(doggoGp);
-    setBar(
+    addVital(
         doggoContainer,
+        "GP",
         doggo.gp,
         100,
         "xan-gp-fill"
@@ -864,8 +863,14 @@ function renderStatus(panel) {
     const playerSection = makeSection("PLAYER");
     const playerStats = element("div", "xan-stats-grid");
 
-    playerStats.appendChild(makeStat("HP", `${player.hp}/${player.maxHp}`));
-    playerStats.appendChild(makeStat("MP", `${player.mp}/${player.maxMp}`));
+    playerStats.appendChild(
+        makeStat("HP", `${player.hp}/${player.maxHp}`)
+    );
+
+    playerStats.appendChild(
+        makeStat("MP", `${player.mp}/${player.maxMp}`)
+    );
+
     playerStats.appendChild(makeStat("LEVEL", player.level));
     playerStats.appendChild(makeStat("GOLD", player.gold));
     playerStats.appendChild(makeStat("KILLS", player.kills));
@@ -876,53 +881,88 @@ function renderStatus(panel) {
     const doggoSection = makeSection("DOGGO");
     const doggoStats = element("div", "xan-stats-grid");
 
-    doggoStats.appendChild(makeStat("HP", `${doggo.hp}/${doggo.maxHp}`));
+    doggoStats.appendChild(
+        makeStat("HP", `${doggo.hp}/${doggo.maxHp}`)
+    );
+
     doggoStats.appendChild(makeStat("GP", doggo.gp));
     doggoStats.appendChild(makeStat("FORM", doggo.form));
+
     doggoStats.appendChild(
-        makeStat("PRESENCE", doggo.present ? "PRESENT" : "VANISHED")
+        makeStat(
+            "PRESENCE",
+            doggo.present ? "PRESENT" : "VANISHED"
+        )
     );
 
     doggoSection.appendChild(doggoStats);
     panel.appendChild(doggoSection);
 
     const conditionSection = makeSection("ACTIVE CONDITIONS");
+
     conditionSection.appendChild(
-        makeList(state.data.conditions, "No active conditions.")
+        makeList(
+            state.data.conditions,
+            "No active conditions."
+        )
     );
+
     panel.appendChild(conditionSection);
 
     const equipmentSection = makeSection("EQUIPMENT");
+
     equipmentSection.appendChild(
-        makeList(state.data.equipment, "No equipment recorded.")
+        makeList(
+            state.data.equipment,
+            "No equipment recorded."
+        )
     );
+
     panel.appendChild(equipmentSection);
 }
 
 function renderBag(panel) {
     const section = makeSection("BAG");
+
     section.appendChild(
-        makeList(state.data.inventory, "Your bag is empty.")
+        makeList(
+            state.data.inventory,
+            "Your bag is empty."
+        )
     );
+
     panel.appendChild(section);
 }
 
 function renderAbilities(panel) {
     const section = makeSection("KNOWN SPELLS");
+
     section.appendChild(
-        makeList(state.data.abilities, "No known spells.")
+        makeList(
+            state.data.abilities,
+            "No known spells."
+        )
     );
+
     panel.appendChild(section);
 }
 
 function renderDoggo(panel) {
     const section = makeSection("DOGGO COMMANDS");
-
     const commands = element("div", "xan-command-grid");
 
-    commands.appendChild(makeCommand("SWIPE", "doggo.swipe"));
-    commands.appendChild(makeCommand("GNASH", "doggo.gnash"));
-    commands.appendChild(makeCommand("FEED TAROT", "doggo.feedTarot"));
+    commands.appendChild(
+        makeCommand("SWIPE", "doggo.swipe")
+    );
+
+    commands.appendChild(
+        makeCommand("GNASH", "doggo.gnash")
+    );
+
+    commands.appendChild(
+        makeCommand("FEED TAROT", "doggo.feedTarot")
+    );
+
     commands.appendChild(
         makeCommand(
             "CALL",
@@ -935,6 +975,7 @@ function renderDoggo(panel) {
     panel.appendChild(section);
 
     const info = makeSection("DOGGO STATUS");
+
     info.appendChild(
         element(
             "div",
@@ -942,17 +983,25 @@ function renderDoggo(panel) {
             "Doggo is bound to you by pact."
         )
     );
+
     panel.appendChild(info);
 }
 
 function renderOccult(panel) {
     const section = makeSection("OCCULT");
-
     const commands = element("div", "xan-command-grid");
 
-    commands.appendChild(makeCommand("EMBALM", "occult.embalm"));
-    commands.appendChild(makeCommand("CREATE TAROT", "occult.createTarot"));
-    commands.appendChild(makeCommand("FUSE TAROTS", "occult.fuseTarots"));
+    commands.appendChild(
+        makeCommand("EMBALM", "occult.embalm")
+    );
+
+    commands.appendChild(
+        makeCommand("CREATE TAROT", "occult.createTarot")
+    );
+
+    commands.appendChild(
+        makeCommand("FUSE TAROTS", "occult.fuseTarots")
+    );
 
     section.appendChild(commands);
     panel.appendChild(section);
@@ -960,13 +1009,23 @@ function renderOccult(panel) {
 
 function renderPurification(panel) {
     const section = makeSection("PURIFICATION");
-
     const commands = element("div", "xan-command-grid");
 
-    commands.appendChild(makeCommand("SEAL", "purification.seal"));
-    commands.appendChild(makeCommand("OSMOSE", "purification.osmose"));
-    commands.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
-    commands.appendChild(makeCommand("CALL DOGGO", "purification.callDoggo"));
+    commands.appendChild(
+        makeCommand("SEAL", "purification.seal")
+    );
+
+    commands.appendChild(
+        makeCommand("OSMOSE", "purification.osmose")
+    );
+
+    commands.appendChild(
+        makeCommand("TRANSMOG", "purification.transmog")
+    );
+
+    commands.appendChild(
+        makeCommand("CALL DOGGO", "purification.callDoggo")
+    );
 
     section.appendChild(commands);
     panel.appendChild(section);
@@ -989,15 +1048,28 @@ function renderMerchant(panel) {
 function renderSession(panel) {
     const session = state.data.session;
     const section = makeSection("SESSION RECORD");
-
     const stats = element("div", "xan-stats-grid");
 
     stats.appendChild(makeStat("STEPS", session.steps));
-    stats.appendChild(makeStat("ENEMIES KILLED", session.enemiesKilled));
-    stats.appendChild(makeStat("SKILLS USED", session.skillsUsed));
-    stats.appendChild(makeStat("SPELLS LEARNED", session.spellsLearned));
-    stats.appendChild(makeStat("SPELLS CAST", session.spellsCast));
-    stats.appendChild(makeStat("CHESTS OPENED", session.chestsOpened));
+    stats.appendChild(
+        makeStat("ENEMIES KILLED", session.enemiesKilled)
+    );
+
+    stats.appendChild(
+        makeStat("SKILLS USED", session.skillsUsed)
+    );
+
+    stats.appendChild(
+        makeStat("SPELLS LEARNED", session.spellsLearned)
+    );
+
+    stats.appendChild(
+        makeStat("SPELLS CAST", session.spellsCast)
+    );
+
+    stats.appendChild(
+        makeStat("CHESTS OPENED", session.chestsOpened)
+    );
 
     section.appendChild(stats);
     panel.appendChild(section);
@@ -1057,9 +1129,7 @@ function renderPanel() {
             break;
     }
 
-    const buttons = state.root.querySelectorAll(
-        "[data-panel]"
-    );
+    const buttons = state.root.querySelectorAll("[data-panel]");
 
     for (const button of buttons) {
         button.classList.toggle(
@@ -1081,13 +1151,13 @@ function renderLog() {
     clear(container);
 
     for (const entry of state.data.log.slice(-100)) {
-        const row = element(
-            "div",
-            `xan-log-entry ${entry.type || "system"}`,
-            entry.text
+        container.appendChild(
+            element(
+                "div",
+                `xan-log-entry ${entry.type || "system"}`,
+                entry.text
+            )
         );
-
-        container.appendChild(row);
     }
 
     container.scrollTop = container.scrollHeight;
@@ -1123,15 +1193,12 @@ function emitCommand(command) {
         timestamp: Date.now()
     };
 
-    const event = new CustomEvent(
-        "xanadu:command",
-        {
+    state.root.dispatchEvent(
+        new CustomEvent("xanadu:command", {
             detail,
             bubbles: true
-        }
+        })
     );
-
-    state.root.dispatchEvent(event);
 
     for (const listener of state.commandListeners) {
         listener(detail);
@@ -1139,7 +1206,13 @@ function emitCommand(command) {
 }
 
 function handleClick(event) {
-    const panelButton = event.target.closest("[data-panel]");
+    const target = event.target;
+
+    if (!(target instanceof Element)) {
+        return;
+    }
+
+    const panelButton = target.closest("[data-panel]");
 
     if (panelButton && state.root.contains(panelButton)) {
         state.activePanel = panelButton.dataset.panel;
@@ -1147,7 +1220,7 @@ function handleClick(event) {
         return;
     }
 
-    const commandButton = event.target.closest("[data-command]");
+    const commandButton = target.closest("[data-command]");
 
     if (
         commandButton &&
@@ -1200,7 +1273,11 @@ function mergeObject(target, source) {
 }
 
 function setState(nextData = {}) {
-    if (!nextData || typeof nextData !== "object") {
+    if (
+        !nextData ||
+        typeof nextData !== "object" ||
+        Array.isArray(nextData)
+    ) {
         throw new TypeError(
             "[XANADU] Interface state must be an object."
         );
@@ -1291,23 +1368,29 @@ function initialize(context = {}) {
     }
 
     try {
-        const existingMount =
+        const mount =
             context.mounts?.interface ||
             context.mount ||
             document.getElementById("interface-root");
 
-        const root = existingMount || element("div");
-
-        if (!existingMount) {
-            document.body.appendChild(root);
+        if (!mount) {
+            throw new Error(
+                "[XANADU] Interface mount #interface-root not found."
+            );
         }
 
-        state.root = root;
+        if (!(mount instanceof HTMLElement)) {
+            throw new TypeError(
+                "[XANADU] Interface mount must be an HTML element."
+            );
+        }
+
+        state.mount = mount;
 
         state.style = createStyles();
         document.head.appendChild(state.style);
 
-        createInterface(root);
+        state.root = createInterface(mount);
 
         const canvas =
             context.mounts?.world ||
@@ -1320,10 +1403,10 @@ function initialize(context = {}) {
 
         const clickHandler = event => handleClick(event);
 
-        root.addEventListener("click", clickHandler);
+        state.root.addEventListener("click", clickHandler);
 
         state.listeners.push({
-            target: root,
+            target: state.root,
             type: "click",
             handler: clickHandler
         });
@@ -1337,17 +1420,24 @@ function initialize(context = {}) {
             "[XANADU] Interface Authority initialized."
         );
 
-        return root;
+        return state.root;
 
     } catch (error) {
         state.status = "failed";
         state.error = error;
 
+        if (state.root?.parentNode) {
+            state.root.parentNode.removeChild(state.root);
+        }
+
         if (state.style?.parentNode) {
             state.style.parentNode.removeChild(state.style);
         }
 
+        state.mount = null;
+        state.root = null;
         state.style = null;
+
         throw error;
     }
 }
@@ -1387,11 +1477,14 @@ function getStatus() {
         id: AUTHORITY_ID,
         version: AUTHORITY_VERSION,
         status: state.status,
+
         ready:
             state.status === "initialized" ||
             state.status === "started",
+
         activePanel: state.activePanel,
-        worldCanvasMounted: Boolean(state.worldCanvas),
+        worldCanvasAvailable: Boolean(state.worldCanvas),
+
         error: state.error
             ? state.error.message
             : null
@@ -1415,16 +1508,18 @@ function shutdown() {
 
     restoreWorldCanvas();
 
-    if (state.style?.parentNode) {
-        state.style.parentNode.removeChild(state.style);
-    }
-
     if (state.root?.parentNode) {
         state.root.parentNode.removeChild(state.root);
     }
 
+    if (state.style?.parentNode) {
+        state.style.parentNode.removeChild(state.style);
+    }
+
+    state.mount = null;
     state.root = null;
     state.style = null;
+
     state.activePanel = "STATUS";
     state.status = "uninitialized";
     state.error = null;
