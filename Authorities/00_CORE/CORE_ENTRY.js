@@ -155,6 +155,7 @@ function getBattlePartyParticipants() {
    ========================================================= */
 
 
+
 function resolveBattleEnemyPosition(formationPosition) {
     const player =
         WORLD_AUTHORITY.getPlayerState();
@@ -180,9 +181,11 @@ function resolveBattleEnemyPosition(formationPosition) {
         formationPosition.z * cosine;
 
     return {
-        x: player.x + 0.5 + worldOffsetX,
-        y: formationPosition.y,
-        z: player.z + 0.5 + worldOffsetZ,
+        position: {
+            x: player.x + 0.5 + worldOffsetX,
+            y: formationPosition.y,
+            z: player.z + 0.5 + worldOffsetZ
+        },
 
         rotation: {
             x: formationPosition.rotation?.x ?? 0,
@@ -191,9 +194,10 @@ function resolveBattleEnemyPosition(formationPosition) {
             z: formationPosition.rotation?.z ?? 0
         },
 
-        scale: formationPosition.scale
+        scale: formationPosition.scale ?? 1
     };
 }
+
 
 
 /* =========================================================
