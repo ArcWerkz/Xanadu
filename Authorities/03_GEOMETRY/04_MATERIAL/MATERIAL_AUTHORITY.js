@@ -5,7 +5,7 @@ import MATERIAL_REGISTRY from "./MATERIAL_REGISTRY.js";
 import SESSION_CACHE from "./SESSION_CACHE.js";
 import MATERIAL_PROCESSOR from "./MATERIAL_PROCESSOR.js";
 
-const MATERIAL_AUTHORITY_VERSION = "1.3.0";
+const MATERIAL_AUTHORITY_VERSION = "1.4.0";
 
 const PRIMARY_INPUTS = Object.freeze([
     "diffuse",
@@ -64,7 +64,8 @@ function createMaterialAuthority() {
                         diffuse: null,
                         specular: null,
                         ao: null
-                    }
+                    },
+                    resourceContainer: null
                 });
             }
 
@@ -178,6 +179,12 @@ function createMaterialAuthority() {
                 assignedInputs++;
             }
 
+            /*
+             * Preserve the original MATERIAL_BLOB container.
+             * The processor reads its input methods directly.
+             */
+            sourceSet.resourceContainer = container;
+
             state.resourceContainers.set(
                 sourceSetId,
                 container
@@ -187,7 +194,8 @@ function createMaterialAuthority() {
                 "[XANADU] Material resource container registered.",
                 {
                     sourceSet: sourceSetId,
-                    assignedInputs
+                    assignedInputs,
+                    directContainerAccess: true
                 }
             );
         }
