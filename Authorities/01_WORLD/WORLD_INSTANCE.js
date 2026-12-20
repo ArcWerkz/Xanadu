@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.1.2
+   Version: 1.1.3
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -31,6 +31,10 @@
    - Successful movement records one session step.
    - Blocked movement records nothing.
    - Turning records nothing.
+
+   World access:
+   - getWorldRoot() exposes the world group for
+     controlled attachment by other authorities.
    ========================================================= */
 
 import * as THREE from
@@ -302,6 +306,8 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     const world = new THREE.Group();
+
+    world.name = "XANADU_WORLD_ROOT";
 
     scene.add(world);
 
@@ -622,28 +628,26 @@ export function createWorldInstance(options = {}) {
        MOVEMENT SESSION INTEGRATION
        ----------------------------------------------------- */
 
+    function recordSuccessfulStep() {
+        const playerState = Object.freeze({ ...player });
 
-function recordSuccessfulStep() {
-    const playerState = Object.freeze({ ...player });
+        if (typeof options.onStep === "function") {
+            options.onStep(playerState);
+            return;
+        }
 
-    if (typeof options.onStep === "function") {
-        options.onStep(playerState);
-        return;
+        const runtime = window.XANADU_RUNTIME;
+
+        const gameplay =
+            runtime?.getAuthority?.("gameplay");
+
+        if (
+            gameplay &&
+            typeof gameplay.incrementSession === "function"
+        ) {
+            gameplay.incrementSession("steps", 1);
+        }
     }
-
-    const runtime = window.XANADU_RUNTIME;
-
-    const gameplay =
-        runtime?.getAuthority?.("gameplay");
-
-    if (
-        gameplay &&
-        typeof gameplay.incrementSession === "function"
-    ) {
-        gameplay.incrementSession("steps", 1);
-    }
-}
-
 
     /* -----------------------------------------------------
        MOVEMENT
@@ -842,6 +846,10 @@ function recordSuccessfulStep() {
         scene,
         camera,
         renderer,
+
+        getWorldRoot() {
+            return world;
+        },
 
         getPlayerState() {
             return Object.freeze({ ...player });
