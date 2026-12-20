@@ -4,9 +4,13 @@
 import DUNGEON_BUILDER from "./DUNGEON_BUILDER.js";
 import ARCHITECTURE from "./ARCHITECTURE.js";
 import MATERIAL_AUTHORITY from "./04_MATERIAL/MATERIAL_AUTHORITY.js";
+import {
+    createMaterialResources,
+    getStatus as getMaterialResourceStatus
+} from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 const state = {
     status: "uninitialized",
@@ -15,6 +19,7 @@ const state = {
     builder: null,
     architecture: null,
     materialAuthority: null,
+    materialBlobs: null,
     error: null
 };
 
@@ -62,6 +67,7 @@ function initialize(context = {}) {
         state.spatial = spatial;
         state.world = world;
 
+        // Initialize geometry systems.
         state.builder = DUNGEON_BUILDER.create();
 
         state.architecture = ARCHITECTURE.create(
@@ -71,13 +77,18 @@ function initialize(context = {}) {
             }
         );
 
-        // Initialize Material Authority before locking its inputs.
+        // Create the session's material image resources.
+        // Resource containers are populated before Material Authority
+        // initializes and locks its inputs.
+        state.materialBlobs = createMaterialResources();
+
+        // Initialize Material Authority with the World and
+        // the material image resource containers.
         state.materialAuthority = MATERIAL_AUTHORITY.create();
 
         state.materialAuthority.initialize({
             world: state.world,
-            materialBlobs: context.materialBlobs || {},
-            sources: context.materialSources || {}
+            materialBlobs: state.materialBlobs
         });
 
         state.materialAuthority.start();
@@ -92,9 +103,9 @@ function initialize(context = {}) {
                 dungeonBuilder: true,
                 architecture: true,
                 materialAuthority: true,
-                materialBlobContainers:
-                    state.materialAuthority.getStatus()
-                        .registeredBlobContainers
+                materialResources: getMaterialResourceStatus(
+                    state.materialBlobs
+                )
             }
         );
 
@@ -103,6 +114,47 @@ function initialize(context = {}) {
     } catch (error) {
         state.status = "failed";
         state.error = error;
+
+        if (state.materialAuthority) {
+            try {
+                state.materialAuthority.shutdown();
+            } catch (shutdownError) {
+                console.error(
+                    "[XANADU] Material Authority cleanup failed:",
+                    shutdownError
+                );
+            }
+        }
+
+        if (state.architecture) {
+            try {
+                state.architecture.shutdown();
+            } catch (shutdownError) {
+                console.error(
+                    "[XANADU] Architecture cleanup failed:",
+                    shutdownError
+                );
+            }
+        }
+
+        if (state.builder) {
+            try {
+                state.builder.shutdown();
+            } catch (shutdownError) {
+                console.error(
+                    "[XANADU] Dungeon Builder cleanup failed:",
+                    shutdownError
+                );
+            }
+        }
+
+        state.spatial = null;
+        state.world = null;
+        state.builder = null;
+        state.architecture = null;
+        state.materialAuthority = null;
+        state.materialBlobs = null;
+
         throw error;
     }
 }
@@ -128,7 +180,10 @@ function buildPlan(floorTiles, options = {}) {
         );
     }
 
-    return state.builder.buildPlan(floorTiles, options);
+    return state.builder.buildPlan(
+        floorTiles,
+        options
+    );
 }
 
 function build(floorTiles, options = {}) {
@@ -160,7 +215,8 @@ function getSystems() {
         world: state.world,
         builder: state.builder,
         architecture: state.architecture,
-        materialAuthority: state.materialAuthority
+        materialAuthority: state.materialAuthority,
+        materialBlobs: state.materialBlobs
     });
 }
 
@@ -174,6 +230,10 @@ function getArchitecture() {
 
 function getMaterialAuthority() {
     return state.materialAuthority;
+}
+
+function getMaterialResources() {
+    return state.materialBlobs;
 }
 
 function getStatus() {
@@ -195,6 +255,9 @@ function getStatus() {
             : null,
         materialAuthority: state.materialAuthority
             ? state.materialAuthority.getStatus()
+            : null,
+        materialResources: state.materialBlobs
+            ? getMaterialResourceStatus(state.materialBlobs)
             : null
     });
 }
@@ -217,6 +280,7 @@ function shutdown() {
     state.builder = null;
     state.architecture = null;
     state.materialAuthority = null;
+    state.materialBlobs = null;
     state.error = null;
     state.status = "uninitialized";
 
@@ -234,6 +298,7 @@ const GEOMETRY_AUTHORITY = Object.freeze({
     getBuilder,
     getArchitecture,
     getMaterialAuthority,
+    getMaterialResources,
     getStatus,
     shutdown
 });
@@ -249,6 +314,7 @@ export {
     getBuilder,
     getArchitecture,
     getMaterialAuthority,
+    getMaterialResources,
     getStatus,
     shutdown,
     GEOMETRY_AUTHORITY
