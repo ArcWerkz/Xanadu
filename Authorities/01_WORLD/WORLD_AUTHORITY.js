@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.2.0
+   Version: 1.3.0
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -13,6 +13,7 @@
    - Expose movement and collision APIs.
    - Connect successful movement to Gameplay session data.
    - Provide a stable access point for other authorities.
+   - Expose the world root for controlled object attachment.
    - Preserve World Instance ownership of rendering,
      camera, movement input, and collision.
    ========================================================= */
@@ -20,7 +21,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.3.0";
 
 const state = {
     status: "uninitialized",
@@ -127,6 +128,7 @@ function initialize(context = {}) {
         });
 
         const requiredMethods = [
+            "getWorldRoot",
             "getPlayerState",
             "moveForward",
             "turn",
@@ -156,7 +158,8 @@ function initialize(context = {}) {
                 floors: instance.getFloorCount(),
                 player: instance.getPlayerState(),
                 gameplayConnected: true,
-                stepTracking: true
+                stepTracking: true,
+                worldRootAccess: true
             }
         );
 
@@ -208,6 +211,10 @@ function start() {
 
 function getWorld() {
     return state.instance;
+}
+
+function getWorldRoot() {
+    return requireWorld().getWorldRoot();
 }
 
 function getPlayerState() {
@@ -285,6 +292,8 @@ function getStatus() {
 
         gameplayConnected: Boolean(state.gameplay),
 
+        worldRootAvailable: Boolean(state.instance),
+
         error: state.error
             ? state.error.message
             : null
@@ -322,6 +331,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     start,
 
     getWorld,
+    getWorldRoot,
     getPlayerState,
     getWorldStatus,
 
@@ -343,6 +353,7 @@ export {
     start,
 
     getWorld,
+    getWorldRoot,
     getPlayerState,
     getWorldStatus,
 
