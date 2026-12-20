@@ -4,12 +4,23 @@
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
-const MATERIAL_PROCESSOR_VERSION = "1.4.0";
+const MATERIAL_PROCESSOR_VERSION = "1.5.0";
 
 const MAP_TYPES = Object.freeze([
     "diffuse",
     "specular",
-    "ao"
+    "ao",
+    "normal"
+]);
+
+const REQUIRED_MAP_TYPES = Object.freeze([
+    "diffuse"
+]);
+
+const OPTIONAL_MAP_TYPES = Object.freeze([
+    "specular",
+    "ao",
+    "normal"
 ]);
 
 const FALLBACK_PROFILES = Object.freeze({
@@ -91,7 +102,10 @@ function createMaterialProcessor(cache) {
         }
 
         if (source && typeof source === "object") {
-            if (source.blob instanceof Blob) {
+            if (
+                typeof Blob !== "undefined" &&
+                source.blob instanceof Blob
+            ) {
                 return getSourceIdentity(source.blob);
             }
 
@@ -103,7 +117,10 @@ function createMaterialProcessor(cache) {
                 return `url:${source.source}`;
             }
 
-            if (source.source instanceof Blob) {
+            if (
+                typeof Blob !== "undefined" &&
+                source.source instanceof Blob
+            ) {
                 return getSourceIdentity(source.source);
             }
         }
@@ -246,7 +263,10 @@ function createMaterialProcessor(cache) {
         } else if (source && typeof source === "object") {
             descriptor = source;
 
-            if (source.blob instanceof Blob) {
+            if (
+                typeof Blob !== "undefined" &&
+                source.blob instanceof Blob
+            ) {
                 return acquireImageBlob(
                     source.blob,
                     sourceSet,
@@ -391,26 +411,31 @@ function createMaterialProcessor(cache) {
     }
 
     /*
-     * Read an input directly from a MATERIAL_BLOB container.
+     * Read an input from the registered MATERIAL_BLOB container.
      *
-     * The container remains the source of truth for:
-     * - image Blob
-     * - absolute URL
-     * - original filename
-     * - MIME type
+     * MATERIAL_AUTHORITY stores the original container at:
+     * sourceSet.resourceContainer
+     *
+     * The source set itself remains a compatibility fallback.
      */
     function resolveMaterialBlobInput(sourceSet, mapType) {
+        if (!sourceSet) {
+            return null;
+        }
+
+        const container =
+            sourceSet.resourceContainer || sourceSet;
+
         if (
-            !sourceSet ||
-            typeof sourceSet.hasInput !== "function" ||
-            !sourceSet.hasInput(mapType)
+            typeof container.hasInput !== "function" ||
+            !container.hasInput(mapType)
         ) {
             return null;
         }
 
         const blob =
-            typeof sourceSet.getInputBlob === "function"
-                ? sourceSet.getInputBlob(mapType)
+            typeof container.getInputBlob === "function"
+                ? container.getInputBlob(mapType)
                 : null;
 
         if (
@@ -421,18 +446,18 @@ function createMaterialProcessor(cache) {
         }
 
         const url =
-            typeof sourceSet.getInputUrl === "function"
-                ? sourceSet.getInputUrl(mapType)
+            typeof container.getInputUrl === "function"
+                ? container.getInputUrl(mapType)
                 : null;
 
         const filename =
-            typeof sourceSet.getInputFileName === "function"
-                ? sourceSet.getInputFileName(mapType)
+            typeof container.getInputFileName === "function"
+                ? container.getInputFileName(mapType)
                 : null;
 
         const mimeType =
-            typeof sourceSet.getInputMimeType === "function"
-                ? sourceSet.getInputMimeType(mapType)
+            typeof container.getInputMimeType === "function"
+                ? container.getInputMimeType(mapType)
                 : null;
 
         if (typeof url === "string" && url.trim()) {
@@ -445,8 +470,8 @@ function createMaterialProcessor(cache) {
         }
 
         const input =
-            typeof sourceSet.getInput === "function"
-                ? sourceSet.getInput(mapType)
+            typeof container.getInput === "function"
+                ? container.getInput(mapType)
                 : null;
 
         if (
@@ -457,7 +482,10 @@ function createMaterialProcessor(cache) {
         }
 
         if (input && typeof input === "object") {
-            if (input.blob instanceof Blob) {
+            if (
+                typeof Blob !== "undefined" &&
+                input.blob instanceof Blob
+            ) {
                 return input;
             }
 
@@ -1108,6 +1136,7 @@ function createMaterialProcessor(cache) {
                         );
                 } else {
                     outcomes[mapType] = "missing";
+                    prepared[mapType] = null;
                 }
 
                 continue;
@@ -1166,7 +1195,12 @@ function createMaterialProcessor(cache) {
                             profile
                         );
                 } else {
+                    /*
+                     * Optional inputs never generate fallback maps.
+                     * A missing or failed optional map remains null.
+                     */
                     outcomes[mapType] = "unavailable";
+                    prepared[mapType] = null;
                 }
             }
         }
@@ -1227,19 +1261,30 @@ function createMaterialProcessor(cache) {
 
         const material = new THREE.MeshPhysicalMaterial({
             color: profile.color ?? fallbackProfile.color,
+
             roughness:
                 profile.roughness ??
                 fallbackProfile.roughness,
+
             metalness:
                 profile.metalness ??
                 fallbackProfile.metalness,
 
             map: maps.diffuse || null,
 
+            normalMap: maps.normal || null,
+
+            normalScale: new THREE.Vector2(
+                profile.normalScale ?? 1,
+                profile.normalScale ?? 1
+            ),
+
             aoMap: maps.ao || null,
+
             aoMapIntensity: profile.aoStrength ?? 1,
 
             specularColorMap: specular.colorMap,
+
             specularIntensityMap: specular.intensityMap,
 
             specularIntensity:
@@ -1255,18 +1300,31 @@ function createMaterialProcessor(cache) {
             xanaduMaterialId: profile.id,
             xanaduSourceSet: profile.sourceSet,
             xanaduCategory: profile.category,
-            xanaduPrimaryInputs: [...MAP_TYPES],
+
+            xanaduPrimaryInputs: [...REQUIRED_MAP_TYPES],
+
+            xanaduOptionalInputs: [...OPTIONAL_MAP_TYPES],
+
             xanaduSpecularInterpretation:
                 profile.specularInterpretation || null,
+
             xanaduSpecularLoaded: Boolean(maps.specular),
+
             xanaduSpecularApplied: Boolean(
                 specular.colorMap || specular.intensityMap
             ),
+
+            xanaduAOLoaded: Boolean(maps.ao),
+
+            xanaduNormalLoaded: Boolean(maps.normal),
+
             xanaduFallback: outcomes.diffuse === "fallback",
+
             xanaduFallbackType:
                 outcomes.diffuse === "fallback"
                     ? fallbackType
                     : null,
+
             xanaduInputOutcomes: { ...outcomes }
         };
 
@@ -1300,14 +1358,20 @@ function createMaterialProcessor(cache) {
                 `${profile.id}: material preparation encountered an error; using color fallback. ${error.message}`
             );
 
-            maps = {};
+            maps = {
+                diffuse: null,
+                specular: null,
+                ao: null,
+                normal: null
+            };
 
             state.outcomes.set(
                 profile.id,
                 Object.freeze({
                     diffuse: "color-fallback",
                     specular: "unavailable",
-                    ao: "unavailable"
+                    ao: "unavailable",
+                    normal: "unavailable"
                 })
             );
         }
@@ -1344,6 +1408,8 @@ function createMaterialProcessor(cache) {
                 materialId: profile.id,
                 sourceSet: sourceSet.id,
                 textured: Boolean(material.map),
+                normalMapped: Boolean(material.normalMap),
+                aoMapped: Boolean(material.aoMap),
                 fallback: Boolean(
                     material.userData.xanaduFallback
                 ),
@@ -1374,6 +1440,8 @@ function createMaterialProcessor(cache) {
     function getStatus() {
         let fallbackMaterials = 0;
         let texturedMaterials = 0;
+        let normalMappedMaterials = 0;
+        let aoMappedMaterials = 0;
 
         for (const material of state.materials.values()) {
             if (material.userData.xanaduFallback) {
@@ -1381,19 +1449,43 @@ function createMaterialProcessor(cache) {
             } else if (material.map) {
                 texturedMaterials++;
             }
+
+            if (material.normalMap) {
+                normalMappedMaterials++;
+            }
+
+            if (material.aoMap) {
+                aoMappedMaterials++;
+            }
         }
 
         return Object.freeze({
             version: MATERIAL_PROCESSOR_VERSION,
+
             active: state.active,
+
             materialCount: state.materials.size,
-            primaryInputs: [...MAP_TYPES],
+
+            requiredInputs: [...REQUIRED_MAP_TYPES],
+
+            optionalInputs: [...OPTIONAL_MAP_TYPES],
+
             sourceBlobCount: state.sourceBlobs.size,
+
             sourceTextureCount: state.sourceTextures.size,
+
             fallbackTextureCount: state.fallbackTextures.size,
+
             fallbackMaterials,
+
             texturedMaterials,
+
+            normalMappedMaterials,
+
+            aoMappedMaterials,
+
             warnings: state.warnings.length,
+
             outcomes: getOutcomes()
         });
     }
@@ -1430,6 +1522,8 @@ const MATERIAL_PROCESSOR = Object.freeze({
 export {
     MATERIAL_PROCESSOR_VERSION,
     MAP_TYPES,
+    REQUIRED_MAP_TYPES,
+    OPTIONAL_MAP_TYPES,
     FALLBACK_PROFILES,
     createMaterialProcessor,
     MATERIAL_PROCESSOR
