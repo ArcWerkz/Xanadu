@@ -1,11 +1,10 @@
-
 "use strict";
 
 import MATERIAL_REGISTRY from "./MATERIAL_REGISTRY.js";
 import SESSION_CACHE from "./SESSION_CACHE.js";
 import MATERIAL_PROCESSOR from "./MATERIAL_PROCESSOR.js";
 
-const MATERIAL_AUTHORITY_VERSION = "1.2.0";
+const MATERIAL_AUTHORITY_VERSION = "1.3.0";
 
 const PRIMARY_INPUTS = Object.freeze([
     "diffuse",
@@ -21,6 +20,7 @@ function createMaterialAuthority() {
         cache: null,
         processor: null,
         sourceSets: new Map(),
+        resourceContainers: new Map(),
         error: null
     };
 
@@ -67,6 +67,25 @@ function createMaterialAuthority() {
                 });
             }
 
+            /*
+             * Register resource containers first.
+             *
+             * Geometry Authority supplies these through:
+             * context.materialBlobs
+             *
+             * Each container is keyed by its SRC-* identity.
+             */
+            if (
+                context.materialBlobs &&
+                typeof context.materialBlobs === "object"
+            ) {
+                registerMaterialBlobs(context.materialBlobs);
+            }
+
+            /*
+             * Preserve support for the older context.sources interface.
+             * Explicit context.sources assignments take precedence.
+             */
             if (
                 context.sources &&
                 typeof context.sources === "object"
@@ -76,10 +95,11 @@ function createMaterialAuthority() {
                 )) {
                     const sourceSet = state.sourceSets.get(sourceSetId);
 
-                    if (!sourceSet) continue;
+                    if (!sourceSet || !inputs) continue;
 
                     for (const input of PRIMARY_INPUTS) {
-                        if (inputs[input] !== undefined) {
+                        if (inputs[input] !== undefined &&
+                            inputs[input] !== null) {
                             assignSourceInput(
                                 sourceSet,
                                 input,
@@ -87,6 +107,17 @@ function createMaterialAuthority() {
                             );
                         }
                     }
+                }
+            }
+
+            /*
+             * Inputs have now been copied into Material Authority.
+             * Seal the original containers so their source definitions
+             * cannot change during the active session.
+             */
+            for (const container of state.resourceContainers.values()) {
+                if (typeof container.seal === "function") {
+                    container.seal();
                 }
             }
 
@@ -99,6 +130,7 @@ function createMaterialAuthority() {
                     materialProfiles:
                         MATERIAL_REGISTRY.listMaterialProfiles().length,
                     sourceSets: state.sourceSets.size,
+                    resourceContainers: state.resourceContainers.size,
                     primaryInputs: [...PRIMARY_INPUTS],
                     inputsLocked: false,
                     sessionCache: true
@@ -111,6 +143,65 @@ function createMaterialAuthority() {
             state.status = "failed";
             state.error = error;
             throw error;
+        }
+    }
+
+    function registerMaterialBlobs(containers) {
+        const entries = containers instanceof Map
+            ? [...containers.entries()]
+            : Object.entries(containers);
+
+        for (const [sourceSetId, container] of entries) {
+            if (!container || typeof container !== "object") {
+                continue;
+            }
+
+            const sourceSet = state.sourceSets.get(sourceSetId);
+
+            if (!sourceSet) {
+                console.warn(
+                    `[XANADU] Material resource container has no matching source set: ${sourceSetId}.`
+                );
+                continue;
+            }
+
+            if (typeof container.getResource !== "function") {
+                console.warn(
+                    `[XANADU] Material resource container cannot provide input resources: ${sourceSetId}.`
+                );
+                continue;
+            }
+
+            let assignedCount = 0;
+
+            for (const input of PRIMARY_INPUTS) {
+                const descriptor = container.getResource(input);
+
+                if (!descriptor) {
+                    continue;
+                }
+
+                assignSourceInput(
+                    sourceSet,
+                    input,
+                    descriptor
+                );
+
+                assignedCount += 1;
+            }
+
+            state.resourceContainers.set(
+                sourceSetId,
+                container
+            );
+
+            console.info(
+                "[XANADU] Material resource container registered.",
+                {
+                    sourceSet: sourceSetId,
+                    assignedInputs: assignedCount
+                }
+            );
         }
     }
 
@@ -182,23 +273,34 @@ function createMaterialAuthority() {
         }
 
         if (typeof source === "string") {
-            if (!source.trim()) {
+            const url = source.trim();
+
+            if (!url) {
                 throw new TypeError(
                     `[XANADU] ${input} source URL cannot be empty.`
                 );
             }
 
-            sourceSet.maps[input] = source.trim();
+            sourceSet.maps[input] = url;
 
             sourceSet.resources[input] = Object.freeze({
                 input,
                 kind: "url",
-                source: source.trim()
+                url,
+                source: url,
+                blob: null,
+                fileName: null,
+                mimeType: null,
+                label: null
             });
 
             return;
         }
 
+        /*
+         * Direct Blob or File input.
+         * File metadata is retained when available.
+         */
         if (
             typeof Blob !== "undefined" &&
             source instanceof Blob
@@ -208,32 +310,131 @@ function createMaterialAuthority() {
             sourceSet.resources[input] = Object.freeze({
                 input,
                 kind: "blob",
-                source
+                blob: source,
+                source,
+                url: null,
+                fileName: source.name || null,
+                mimeType: source.type || null,
+                label: source.name || null
+            });
+
+            return;
+        }
+
+        if (!source || typeof source !== "object") {
+            throw new TypeError(
+                `[XANADU] ${input} requires a URL, Blob, or resource descriptor.`
+            );
+        }
+
+        /*
+         * Preserve descriptors supplied by MATERIAL_BLOB.
+         *
+         * URL descriptor:
+         * {
+         *   kind: "url",
+         *   url: "...",
+         *   fileName: "...",
+         *   mimeType: "image/webp"
+         * }
+         *
+         * Blob descriptor:
+         * {
+         *   kind: "blob",
+         *   blob: Blob,
+         *   fileName: "...",
+         *   mimeType: "image/webp"
+         * }
+         */
+        const descriptorKind = source.kind || null;
+
+        const descriptorBlob =
+            source.blob ||
+            (
+                typeof Blob !== "undefined" &&
+                source.source instanceof Blob
+                    ? source.source
+                    : null
+            );
+
+        const descriptorUrl =
+            typeof source.url === "string"
+                ? source.url.trim()
+                : (
+                    typeof source.source === "string"
+                        ? source.source.trim()
+                        : ""
+                );
+
+        if (
+            descriptorKind === "blob" ||
+            (
+                !descriptorKind &&
+                descriptorBlob instanceof Blob
+            )
+        ) {
+            if (
+                typeof Blob === "undefined" ||
+                !(descriptorBlob instanceof Blob)
+            ) {
+                throw new TypeError(
+                    `[XANADU] ${input} Blob descriptor does not contain valid Blob data.`
+                );
+            }
+
+            sourceSet.maps[input] = null;
+
+            sourceSet.resources[input] = Object.freeze({
+                input,
+                kind: "blob",
+                blob: descriptorBlob,
+                source: descriptorBlob,
+                url: null,
+                fileName:
+                    source.fileName ||
+                    source.name ||
+                    descriptorBlob.name ||
+                    null,
+                mimeType:
+                    source.mimeType ||
+                    descriptorBlob.type ||
+                    null,
+                label: source.label || source.fileName || null,
+                reference: source.reference || null
             });
 
             return;
         }
 
         if (
-            source &&
-            typeof source === "object" &&
-            typeof source.url === "string" &&
-            source.url.trim()
+            descriptorKind === "url" ||
+            descriptorUrl
         ) {
-            sourceSet.maps[input] = source.url.trim();
+            if (!descriptorUrl) {
+                throw new TypeError(
+                    `[XANADU] ${input} URL descriptor does not contain a valid URL.`
+                );
+            }
+
+            sourceSet.maps[input] = descriptorUrl;
 
             sourceSet.resources[input] = Object.freeze({
                 input,
                 kind: "url",
-                source: source.url.trim(),
-                label: source.label || null
+                url: descriptorUrl,
+                source: descriptorUrl,
+                blob: null,
+                fileName: source.fileName || source.name || null,
+                mimeType: source.mimeType || null,
+                label: source.label || source.fileName || null,
+                reference: source.reference || null
             });
 
             return;
         }
 
         throw new TypeError(
-            `[XANADU] ${input} requires a URL, Blob, or URL resource descriptor.`
+            `[XANADU] ${input} requires a URL, Blob, or supported resource descriptor.`
         );
     }
 
@@ -282,10 +483,11 @@ function createMaterialAuthority() {
             const resource = sourceSet.resources[input];
 
             result[input] = Object.freeze({
-                kind: resource
-                    ? resource.kind
-                    : null,
+                kind: resource?.kind || null,
                 assigned: Boolean(resource),
+                url: resource?.url || null,
+                fileName: resource?.fileName || null,
+                mimeType: resource?.mimeType || null,
                 label: resource?.label || null
             });
         }
@@ -385,7 +587,21 @@ function createMaterialAuthority() {
             materialProfiles:
                 MATERIAL_REGISTRY.listMaterialProfiles().length,
             sourceSets: state.sourceSets.size,
+            resourceContainers: state.resourceContainers.size,
             primaryInputs: [...PRIMARY_INPUTS],
+            sourceInputs: Object.fromEntries(
+                [...state.sourceSets.entries()].map(
+                    ([id, sourceSet]) => [
+                        id,
+                        Object.fromEntries(
+                            PRIMARY_INPUTS.map(input => [
+                                input,
+                                Boolean(sourceSet.resources[input])
+                            ])
+                        )
+                    ]
+                )
+            ),
             processor: state.processor
                 ? state.processor.getStatus()
                 : null,
@@ -409,6 +625,7 @@ function createMaterialAuthority() {
         }
 
         state.sourceSets.clear();
+        state.resourceContainers.clear();
         state.processor = null;
         state.cache = null;
         state.scene = null;
