@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.1.3
+   Version: 1.2.0
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -23,14 +23,17 @@
    - World geometry
    - World-space UV coordinates
    - Material target registration
+   - Exploration movement lock
 
    Material Authority owns material construction
    and application.
 
    Movement integration:
    - Successful movement records one session step.
+   - Successful movement invokes the step callback.
    - Blocked movement records nothing.
    - Turning records nothing.
+   - Movement and turning are blocked during battle.
 
    World access:
    - getWorldRoot() exposes the world group for
@@ -612,6 +615,28 @@ export function createWorldInstance(options = {}) {
     syncWorldPosition();
 
     /* -----------------------------------------------------
+       MOVEMENT LOCK
+       ----------------------------------------------------- */
+
+    let movementLocked = false;
+
+    function setMovementLocked(locked) {
+        if (typeof locked !== "boolean") {
+            throw new TypeError(
+                "[XANADU] Movement lock value must be boolean."
+            );
+        }
+
+        movementLocked = locked;
+
+        return movementLocked;
+    }
+
+    function isMovementLocked() {
+        return movementLocked;
+    }
+
+    /* -----------------------------------------------------
        COLLISION
        ----------------------------------------------------- */
 
@@ -654,6 +679,10 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     function moveForward(distance) {
+        if (movementLocked) {
+            return false;
+        }
+
         if (
             typeof distance !== "number" ||
             !Number.isFinite(distance) ||
@@ -689,10 +718,16 @@ export function createWorldInstance(options = {}) {
     }
 
     function turn(amount) {
+        if (movementLocked) {
+            return false;
+        }
+
         player.direction =
             (player.direction + amount + 4) % 4;
 
         syncWorldPosition();
+
+        return true;
     }
 
     /* -----------------------------------------------------
@@ -712,6 +747,10 @@ export function createWorldInstance(options = {}) {
             ].includes(key)
         ) {
             event.preventDefault();
+        }
+
+        if (movementLocked) {
+            return;
         }
 
         switch (key) {
@@ -833,6 +872,7 @@ export function createWorldInstance(options = {}) {
             worldUnitUVs: true,
             textureScale: "1 repeat per world unit",
             uvIndexing: "indexed geometry",
+            movementLock: true,
             player: { ...player }
         }
     );
@@ -858,6 +898,9 @@ export function createWorldInstance(options = {}) {
         moveForward,
         turn,
         isWalkable,
+
+        setMovementLocked,
+        isMovementLocked,
 
         getFloorCount() {
             return FLOOR_SET.size;
