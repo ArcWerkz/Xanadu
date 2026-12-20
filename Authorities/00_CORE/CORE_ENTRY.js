@@ -156,9 +156,9 @@ function getBattlePartyParticipants() {
 
 
 
+
 function resolveBattleEnemyPosition(formationPosition) {
-    const player =
-        WORLD_AUTHORITY.getPlayerState();
+    const player = WORLD_AUTHORITY.getPlayerState();
 
     if (!player) {
         throw new Error(
@@ -166,37 +166,48 @@ function resolveBattleEnemyPosition(formationPosition) {
         );
     }
 
-    const yaw =
-        -player.direction * Math.PI / 2;
+    const localPosition = formationPosition.position;
 
+    if (
+        !localPosition ||
+        !Number.isFinite(localPosition.x) ||
+        !Number.isFinite(localPosition.y) ||
+        !Number.isFinite(localPosition.z)
+    ) {
+        throw new TypeError(
+            "Battle formation returned invalid position coordinates."
+        );
+    }
+
+    const yaw = -player.direction * Math.PI / 2;
     const cosine = Math.cos(yaw);
     const sine = Math.sin(yaw);
 
     const worldOffsetX =
-        formationPosition.x * cosine +
-        formationPosition.z * sine;
+        localPosition.x * cosine +
+        localPosition.z * sine;
 
     const worldOffsetZ =
-        -formationPosition.x * sine +
-        formationPosition.z * cosine;
+        -localPosition.x * sine +
+        localPosition.z * cosine;
 
     return {
         position: {
             x: player.x + 0.5 + worldOffsetX,
-            y: formationPosition.y,
+            y: localPosition.y,
             z: player.z + 0.5 + worldOffsetZ
         },
 
         rotation: {
             x: formationPosition.rotation?.x ?? 0,
-            y: yaw +
-                (formationPosition.rotation?.y ?? 0),
+            y: yaw + (formationPosition.rotation?.y ?? 0),
             z: formationPosition.rotation?.z ?? 0
         },
 
         scale: formationPosition.scale ?? 1
     };
 }
+
 
 
 
