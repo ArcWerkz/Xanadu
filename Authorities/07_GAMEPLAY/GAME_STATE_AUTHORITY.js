@@ -1,0 +1,726 @@
+
+"use strict";
+
+/* =========================================================
+   XANADU
+   GAME STATE AUTHORITY
+
+   Authority: 07_GAMEPLAY
+   File: GAME_STATE_AUTHORITY.js
+
+   Version: 1.0.0
+
+   Responsibilities:
+   - Own persistent runtime gameplay state.
+   - Maintain Player and Doggo data separately.
+   - Maintain inventory, equipment, abilities,
+     conditions, and session records.
+   - Provide validated state updates.
+   - Notify subscribed authorities of changes.
+
+   Does not:
+   - Own world position or movement.
+   - Own rendering or interface presentation.
+   - Invent combat, spell, or item effects.
+   ========================================================= */
+
+const AUTHORITY_ID = "GAME_STATE";
+const AUTHORITY_VERSION = "1.0.0";
+
+/* =========================================================
+   INITIAL STATE
+   ========================================================= */
+
+const INITIAL_STATE = {
+    player: {
+        name: "Onmyoji",
+        hp: 10,
+        maxHp: 10,
+        mp: 5,
+        maxMp: 5,
+        level: 1,
+        experience: 0,
+        gold: 0,
+        kills: 0
+    },
+
+    doggo: {
+        name: "Doggo",
+        hp: 8,
+        maxHp: 8,
+        gp: 0,
+        form: 0,
+        present: true
+    },
+
+    conditions: [],
+
+    equipment: [],
+
+    inventory: [],
+
+    abilities: [],
+
+    merchant: {
+        inventory: []
+    },
+
+    session: {
+        steps: 0,
+        enemiesKilled: 0,
+        skillsUsed: 0,
+        spellsLearned: 0,
+        spellsCast: 0,
+        chestsOpened: 0
+    },
+
+    log: [
+        {
+            text: "You enter the tower.",
+            type: "system",
+            time: Date.now()
+        }
+    ]
+};
+
+/* =========================================================
+   INTERNAL STATE
+   ========================================================= */
+
+let data = cloneData(INITIAL_STATE);
+
+const subscribers = new Set();
+
+const state = {
+    status: "uninitialized",
+    error: null,
+    revision: 0
+};
+
+/* =========================================================
+   DATA UTILITIES
+   ========================================================= */
+
+function cloneData(value) {
+    if (Array.isArray(value)) {
+        return value.map(cloneData);
+    }
+
+    if (value && typeof value === "object") {
+        const result = {};
+
+        for (const [key, item] of Object.entries(value)) {
+            result[key] = cloneData(item);
+        }
+
+        return result;
+    }
+
+    return value;
+}
+
+function isPlainObject(value) {
+    return (
+        value !== null &&
+        typeof value === "object" &&
+        !Array.isArray(value)
+    );
+}
+
+function mergeObject(target, source) {
+    for (const [key, value] of Object.entries(source)) {
+        if (
+            isPlainObject(value) &&
+            isPlainObject(target[key])
+        ) {
+            mergeObject(target[key], value);
+        } else {
+            target[key] = cloneData(value);
+        }
+    }
+
+    return target;
+}
+
+function assertObject(value, label) {
+    if (!isPlainObject(value)) {
+        throw new TypeError(
+            `[XANADU] ${label} must be an object.`
+        );
+    }
+}
+
+function assertNonNegativeNumber(value, label) {
+    if (
+        typeof value !== "number" ||
+        !Number.isFinite(value) ||
+        value < 0
+    ) {
+        throw new TypeError(
+            `[XANADU] ${label} must be a non-negative number.`
+        );
+    }
+}
+
+function validateVitals(section, label) {
+    assertNonNegativeNumber(section.hp, `${label} HP`);
+    assertNonNegativeNumber(section.maxHp, `${label} maximum HP`);
+
+    if (section.hp > section.maxHp) {
+        throw new RangeError(
+            `[XANADU] ${label} HP cannot exceed maximum HP.`
+        );
+    }
+}
+
+function validatePlayer(player) {
+    validateVitals(player, "Player");
+
+    assertNonNegativeNumber(player.mp, "Player MP");
+    assertNonNegativeNumber(player.maxMp, "Player maximum MP");
+
+    if (player.mp > player.maxMp) {
+        throw new RangeError(
+            "[XANADU] Player MP cannot exceed maximum MP."
+        );
+    }
+
+    assertNonNegativeNumber(player.level, "Player level");
+    assertNonNegativeNumber(player.experience, "Player experience");
+    assertNonNegativeNumber(player.gold, "Player gold");
+    assertNonNegativeNumber(player.kills, "Player kills");
+}
+
+function validateDoggo(doggo) {
+    validateVitals(doggo, "Doggo");
+
+    assertNonNegativeNumber(doggo.gp, "Doggo GP");
+    assertNonNegativeNumber(doggo.form, "Doggo form");
+
+    if (typeof doggo.present !== "boolean") {
+        throw new TypeError(
+            "[XANADU] Doggo presence must be boolean."
+        );
+    }
+}
+
+function validateState(next) {
+    assertObject(next, "Gameplay state");
+
+    assertObject(next.player, "Player state");
+    assertObject(next.doggo, "Doggo state");
+    assertObject(next.session, "Session state");
+    assertObject(next.merchant, "Merchant state");
+
+    validatePlayer(next.player);
+    validateDoggo(next.doggo);
+
+    for (const key of [
+        "steps",
+        "enemiesKilled",
+        "skillsUsed",
+        "spellsLearned",
+        "spellsCast",
+        "chestsOpened"
+    ]) {
+        assertNonNegativeNumber(
+            next.session[key],
+            `Session ${key}`
+        );
+    }
+
+    for (const key of [
+        "conditions",
+        "equipment",
+        "inventory",
+        "abilities",
+        "log"
+    ]) {
+        if (!Array.isArray(next[key])) {
+            throw new TypeError(
+                `[XANADU] ${key} must be an array.`
+            );
+        }
+    }
+
+    if (!Array.isArray(next.merchant.inventory)) {
+        throw new TypeError(
+            "[XANADU] Merchant inventory must be an array."
+        );
+    }
+}
+
+/* =========================================================
+   NOTIFICATIONS
+   ========================================================= */
+
+function notifySubscribers() {
+    const snapshot = getState();
+
+    for (const subscriber of subscribers) {
+        try {
+            subscriber(snapshot, state.revision);
+        } catch (error) {
+            console.error(
+                "[XANADU] Gameplay state subscriber failed:",
+                error
+            );
+        }
+    }
+}
+
+function commit(nextData) {
+    validateState(nextData);
+
+    data = nextData;
+    state.revision++;
+
+    notifySubscribers();
+
+    return getState();
+}
+
+/* =========================================================
+   STATE ACCESS
+   ========================================================= */
+
+function getState() {
+    return cloneData(data);
+}
+
+function getRevision() {
+    return state.revision;
+}
+
+function getPlayerState() {
+    return cloneData(data.player);
+}
+
+function getDoggoState() {
+    return cloneData(data.doggo);
+}
+
+function getInventory() {
+    return cloneData(data.inventory);
+}
+
+function getEquipment() {
+    return cloneData(data.equipment);
+}
+
+function getAbilities() {
+    return cloneData(data.abilities);
+}
+
+function getConditions() {
+    return cloneData(data.conditions);
+}
+
+function getSession() {
+    return cloneData(data.session);
+}
+
+function getMerchantInventory() {
+    return cloneData(data.merchant.inventory);
+}
+
+/* =========================================================
+   STATE UPDATES
+   ========================================================= */
+
+function updateState(patch) {
+    assertObject(patch, "Gameplay state patch");
+
+    const next = cloneData(data);
+
+    mergeObject(next, patch);
+
+    return commit(next);
+}
+
+function updatePlayer(patch) {
+    assertObject(patch, "Player patch");
+
+    return updateState({
+        player: patch
+    });
+}
+
+function updateDoggo(patch) {
+    assertObject(patch, "Doggo patch");
+
+    return updateState({
+        doggo: patch
+    });
+}
+
+function updateSession(patch) {
+    assertObject(patch, "Session patch");
+
+    return updateState({
+        session: patch
+    });
+}
+
+/* =========================================================
+   SESSION COUNTERS
+   ========================================================= */
+
+function incrementSession(counter, amount = 1) {
+    const allowedCounters = [
+        "steps",
+        "enemiesKilled",
+        "skillsUsed",
+        "spellsLearned",
+        "spellsCast",
+        "chestsOpened"
+    ];
+
+    if (!allowedCounters.includes(counter)) {
+        throw new Error(
+            `[XANADU] Unknown session counter: ${counter}`
+        );
+    }
+
+    assertNonNegativeNumber(amount, "Counter increment");
+
+    return updateSession({
+        [counter]: data.session[counter] + amount
+    });
+}
+
+/* =========================================================
+   COLLECTION MANAGEMENT
+   ========================================================= */
+
+const COLLECTIONS = [
+    "conditions",
+    "equipment",
+    "inventory",
+    "abilities"
+];
+
+function addCollectionItem(collection, item) {
+    if (!COLLECTIONS.includes(collection)) {
+        throw new Error(
+            `[XANADU] Unknown gameplay collection: ${collection}`
+        );
+    }
+
+    if (
+        typeof item !== "string" &&
+        !isPlainObject(item)
+    ) {
+        throw new TypeError(
+            "[XANADU] Collection item must be a string or object."
+        );
+    }
+
+    const next = cloneData(data);
+
+    next[collection].push(cloneData(item));
+
+    return commit(next);
+}
+
+function removeCollectionItem(collection, index) {
+    if (!COLLECTIONS.includes(collection)) {
+        throw new Error(
+            `[XANADU] Unknown gameplay collection: ${collection}`
+        );
+    }
+
+    if (
+        !Number.isInteger(index) ||
+        index < 0 ||
+        index >= data[collection].length
+    ) {
+        throw new RangeError(
+            "[XANADU] Collection index is invalid."
+        );
+    }
+
+    const next = cloneData(data);
+
+    const removed = next[collection].splice(index, 1)[0];
+
+    commit(next);
+
+    return cloneData(removed);
+}
+
+function replaceCollection(collection, items) {
+    if (!COLLECTIONS.includes(collection)) {
+        throw new Error(
+            `[XANADU] Unknown gameplay collection: ${collection}`
+        );
+    }
+
+    if (!Array.isArray(items)) {
+        throw new TypeError(
+            "[XANADU] Collection replacement must be an array."
+        );
+    }
+
+    const next = cloneData(data);
+
+    next[collection] = cloneData(items);
+
+    return commit(next);
+}
+
+/* =========================================================
+   MERCHANT INVENTORY
+   ========================================================= */
+
+function setMerchantInventory(items) {
+    if (!Array.isArray(items)) {
+        throw new TypeError(
+            "[XANADU] Merchant inventory must be an array."
+        );
+    }
+
+    return updateState({
+        merchant: {
+            inventory: items
+        }
+    });
+}
+
+/* =========================================================
+   EVENT LOG
+   ========================================================= */
+
+function addLog(text, type = "system") {
+    if (text === undefined || text === null) {
+        throw new TypeError(
+            "[XANADU] Log text is required."
+        );
+    }
+
+    const next = cloneData(data);
+
+    next.log.push({
+        text: String(text),
+        type: String(type),
+        time: Date.now()
+    });
+
+    if (next.log.length > 200) {
+        next.log.splice(
+            0,
+            next.log.length - 200
+        );
+    }
+
+    return commit(next);
+}
+
+/* =========================================================
+   SUBSCRIPTIONS
+   ========================================================= */
+
+function subscribe(callback) {
+    if (typeof callback !== "function") {
+        throw new TypeError(
+            "[XANADU] State subscriber must be a function."
+        );
+    }
+
+    subscribers.add(callback);
+
+    return function unsubscribe() {
+        subscribers.delete(callback);
+    };
+}
+
+/* =========================================================
+   RESET
+   ========================================================= */
+
+function resetState() {
+    return commit(cloneData(INITIAL_STATE));
+}
+
+/* =========================================================
+   INITIALIZATION
+   ========================================================= */
+
+function initialize() {
+    if (
+        state.status === "initialized" ||
+        state.status === "started"
+    ) {
+        return getStatus();
+    }
+
+    if (state.status === "failed") {
+        throw state.error;
+    }
+
+    try {
+        validateState(data);
+
+        state.status = "initialized";
+        state.error = null;
+
+        console.info(
+            "[XANADU] Gameplay State Authority initialized.",
+            {
+                revision: state.revision
+            }
+        );
+
+        return getStatus();
+
+    } catch (error) {
+        state.status = "failed";
+        state.error = error;
+
+        throw error;
+    }
+}
+
+/* =========================================================
+   START
+   ========================================================= */
+
+function start() {
+    if (state.status === "started") {
+        return getStatus();
+    }
+
+    if (state.status !== "initialized") {
+        throw new Error(
+            `[XANADU] Cannot start Gameplay State Authority: ${state.status}`
+        );
+    }
+
+    state.status = "started";
+
+    console.info(
+        "[XANADU] Gameplay State Authority started."
+    );
+
+    return getStatus();
+}
+
+/* =========================================================
+   STATUS
+   ========================================================= */
+
+function getStatus() {
+    return Object.freeze({
+        id: AUTHORITY_ID,
+        version: AUTHORITY_VERSION,
+        status: state.status,
+        ready:
+            state.status === "initialized" ||
+            state.status === "started",
+        revision: state.revision,
+        subscribers: subscribers.size,
+        error: state.error
+            ? state.error.message
+            : null
+    });
+}
+
+/* =========================================================
+   SHUTDOWN
+   ========================================================= */
+
+function shutdown() {
+    subscribers.clear();
+
+    state.status = "uninitialized";
+    state.error = null;
+
+    console.info(
+        "[XANADU] Gameplay State Authority shut down."
+    );
+
+    return getStatus();
+}
+
+/* =========================================================
+   AUTHORITY EXPORT
+   ========================================================= */
+
+export const GAME_STATE_AUTHORITY = Object.freeze({
+    id: AUTHORITY_ID,
+    version: AUTHORITY_VERSION,
+
+    initialize,
+    start,
+    shutdown,
+    getStatus,
+
+    getState,
+    getRevision,
+
+    getPlayerState,
+    getDoggoState,
+    getInventory,
+    getEquipment,
+    getAbilities,
+    getConditions,
+    getSession,
+    getMerchantInventory,
+
+    updateState,
+    updatePlayer,
+    updateDoggo,
+    updateSession,
+
+    incrementSession,
+
+    addCollectionItem,
+    removeCollectionItem,
+    replaceCollection,
+
+    setMerchantInventory,
+
+    addLog,
+    subscribe,
+
+    resetState
+});
+
+export {
+    initialize,
+    start,
+    shutdown,
+    getStatus,
+
+    getState,
+    getRevision,
+
+    getPlayerState,
+    getDoggoState,
+    getInventory,
+    getEquipment,
+    getAbilities,
+    getConditions,
+    getSession,
+    getMerchantInventory,
+
+    updateState,
+    updatePlayer,
+    updateDoggo,
+    updateSession,
+
+    incrementSession,
+
+    addCollectionItem,
+    removeCollectionItem,
+    replaceCollection,
+
+    setMerchantInventory,
+
+    addLog,
+    subscribe,
+
+    resetState
+};
+
+export default GAME_STATE_AUTHORITY;
