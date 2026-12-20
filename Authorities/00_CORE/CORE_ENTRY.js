@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.1.0
+   Version: 1.2.0
 
    Responsibilities:
    - Register all runtime authorities.
@@ -23,6 +23,9 @@ import GAME_STATE_AUTHORITY
 
 import COMBAT_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/COMBAT_AUTHORITY.js";
+
+import YOMA_INSTANCE_AUTHORITY
+    from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_INSTANCE_AUTHORITY.js";
 
 import WORLD_AUTHORITY
     from "../01_WORLD/WORLD_AUTHORITY.js";
@@ -116,6 +119,18 @@ async function startXanadu() {
             "[XANADU] World Authority registered."
         );
 
+        /* YŌMA INSTANCES */
+
+        runtime.registerAuthority(
+            "yoma-instance",
+            YOMA_INSTANCE_AUTHORITY,
+            { requires: ["world"] }
+        );
+
+        console.info(
+            "[XANADU] Yoma Instance Authority registered."
+        );
+
         /* SPATIAL */
 
         runtime.registerAuthority(
@@ -204,6 +219,15 @@ async function startXanadu() {
         console.info(
             "[XANADU] Combat readiness.",
             COMBAT_AUTHORITY.getCombatReadiness()
+        );
+
+        /* =================================================
+           YŌMA INSTANCE STATUS
+           ================================================= */
+
+        console.info(
+            "[XANADU] Yoma Instance system ready.",
+            YOMA_INSTANCE_AUTHORITY.getStatus()
         );
 
     } catch (error) {
