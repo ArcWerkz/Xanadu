@@ -1,15 +1,47 @@
 
 "use strict";
 
+/* =========================================================
+   XANADU
+   CORE ENTRY
+
+   Version: 1.1.0
+
+   Responsibilities:
+   - Register all runtime authorities.
+   - Establish authority dependencies.
+   - Start the runtime in dependency order.
+   - Apply world materials after startup.
+   ========================================================= */
+
 import "./BOOTSTRAP.js";
 
 import CORE_AUTHORITY from "./CORE_AUTHORITY.js";
-import GAME_STATE_AUTHORITY from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
-import WORLD_AUTHORITY from "../01_WORLD/WORLD_AUTHORITY.js";
-import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
-import GEOMETRY_AUTHORITY from "../03_GEOMETRY/GEOMETRY_AUTHORITY.js";
-import RENDERING_AUTHORITY from "../05_RENDERING/RENDERING_AUTHORITY.js";
-import INTERFACE_AUTHORITY from "../08_INTERFACE/INTERFACE_AUTHORITY.js";
+
+import GAME_STATE_AUTHORITY
+    from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+
+import COMBAT_AUTHORITY
+    from "../07_GAMEPLAY/COMBAT/COMBAT_AUTHORITY.js";
+
+import WORLD_AUTHORITY
+    from "../01_WORLD/WORLD_AUTHORITY.js";
+
+import SPATIAL_AUTHORITY
+    from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
+
+import GEOMETRY_AUTHORITY
+    from "../03_GEOMETRY/GEOMETRY_AUTHORITY.js";
+
+import RENDERING_AUTHORITY
+    from "../05_RENDERING/RENDERING_AUTHORITY.js";
+
+import INTERFACE_AUTHORITY
+    from "../08_INTERFACE/INTERFACE_AUTHORITY.js";
+
+/* =========================================================
+   RUNTIME STARTUP
+   ========================================================= */
 
 async function startXanadu() {
     const runtime = window.XANADU_RUNTIME;
@@ -17,10 +49,14 @@ async function startXanadu() {
 
     try {
         if (!runtime) {
-            throw new Error("XANADU_RUNTIME is unavailable.");
+            throw new Error(
+                "XANADU_RUNTIME is unavailable."
+            );
         }
 
-        if (typeof runtime.registerAuthority !== "function") {
+        if (
+            typeof runtime.registerAuthority !== "function"
+        ) {
             throw new Error(
                 "Runtime authority registration is unavailable."
             );
@@ -32,13 +68,19 @@ async function startXanadu() {
             );
         }
 
+        /* CORE */
+
         runtime.registerAuthority(
             "core",
             CORE_AUTHORITY,
             { requires: [] }
         );
 
-        console.info("[XANADU] Core Authority registered.");
+        console.info(
+            "[XANADU] Core Authority registered."
+        );
+
+        /* GAMEPLAY STATE */
 
         runtime.registerAuthority(
             "gameplay",
@@ -46,7 +88,23 @@ async function startXanadu() {
             { requires: ["core"] }
         );
 
-        console.info("[XANADU] Gameplay Authority registered.");
+        console.info(
+            "[XANADU] Gameplay Authority registered."
+        );
+
+        /* COMBAT */
+
+        runtime.registerAuthority(
+            "combat",
+            COMBAT_AUTHORITY,
+            { requires: ["gameplay"] }
+        );
+
+        console.info(
+            "[XANADU] Combat Authority registered."
+        );
+
+        /* WORLD */
 
         runtime.registerAuthority(
             "world",
@@ -54,7 +112,11 @@ async function startXanadu() {
             { requires: ["core"] }
         );
 
-        console.info("[XANADU] World Authority registered.");
+        console.info(
+            "[XANADU] World Authority registered."
+        );
+
+        /* SPATIAL */
 
         runtime.registerAuthority(
             "spatial",
@@ -62,7 +124,11 @@ async function startXanadu() {
             { requires: ["world"] }
         );
 
-        console.info("[XANADU] Spatial Authority registered.");
+        console.info(
+            "[XANADU] Spatial Authority registered."
+        );
+
+        /* GEOMETRY */
 
         runtime.registerAuthority(
             "geometry",
@@ -70,7 +136,11 @@ async function startXanadu() {
             { requires: ["spatial"] }
         );
 
-        console.info("[XANADU] Geometry Authority registered.");
+        console.info(
+            "[XANADU] Geometry Authority registered."
+        );
+
+        /* RENDERING */
 
         runtime.registerAuthority(
             "rendering",
@@ -78,24 +148,42 @@ async function startXanadu() {
             { requires: ["geometry"] }
         );
 
-        console.info("[XANADU] Rendering Authority registered.");
+        console.info(
+            "[XANADU] Rendering Authority registered."
+        );
+
+        /* INTERFACE */
 
         runtime.registerAuthority(
             "interface",
             INTERFACE_AUTHORITY,
-            { requires: ["rendering", "gameplay"] }
+            {
+                requires: [
+                    "rendering",
+                    "gameplay",
+                    "combat"
+                ]
+            }
         );
 
-        console.info("[XANADU] Interface Authority registered.");
+        console.info(
+            "[XANADU] Interface Authority registered."
+        );
 
-        // Start all authorities in dependency order.
+        /* =================================================
+           START AUTHORITIES
+           ================================================= */
+
         await runtime.start();
 
         console.info(
             "[XANADU] Runtime startup completed."
         );
 
-        // Apply world materials.
+        /* =================================================
+           APPLY WORLD MATERIALS
+           ================================================= */
+
         const materialResults =
             await RENDERING_AUTHORITY.applyWorldMaterials();
 
@@ -104,13 +192,30 @@ async function startXanadu() {
             materialResults
         );
 
+        /* =================================================
+           COMBAT STATUS
+           ================================================= */
+
+        console.info(
+            "[XANADU] Combat system ready.",
+            COMBAT_AUTHORITY.getStatus()
+        );
+
+        console.info(
+            "[XANADU] Combat readiness.",
+            COMBAT_AUTHORITY.getCombatReadiness()
+        );
+
     } catch (error) {
         console.error(
             "[XANADU] Core entry point failed:",
             error
         );
 
-        if (shell && typeof shell.fail === "function") {
+        if (
+            shell &&
+            typeof shell.fail === "function"
+        ) {
             shell.fail(error);
         }
 
@@ -118,7 +223,14 @@ async function startXanadu() {
     }
 }
 
+/* =========================================================
+   EXECUTION
+   ========================================================= */
+
 startXanadu();
 
-export { startXanadu };
+export {
+    startXanadu
+};
+
 export default startXanadu;
