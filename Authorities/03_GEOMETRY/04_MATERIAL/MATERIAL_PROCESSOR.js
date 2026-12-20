@@ -4,7 +4,7 @@
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
-const MATERIAL_PROCESSOR_VERSION = "1.1.0";
+const MATERIAL_PROCESSOR_VERSION = "1.2.0";
 
 const MAP_TYPES = Object.freeze([
     "diffuse",
@@ -37,12 +37,19 @@ function createMaterialProcessor(cache) {
         }
     }
 
+    function isBlob(source) {
+        return (
+            typeof Blob !== "undefined" &&
+            source instanceof Blob
+        );
+    }
+
     function getSourceIdentity(source) {
         if (typeof source === "string") {
             return `url:${source}`;
         }
 
-        if (source instanceof Blob) {
+        if (isBlob(source)) {
             let id = state.blobIds.get(source);
 
             if (!id) {
@@ -64,13 +71,13 @@ function createMaterialProcessor(cache) {
                 url,
                 resolve,
                 undefined,
-                (error) => reject(error)
+                error => reject(error)
             );
         });
     }
 
     async function loadBlobTexture(blob) {
-        if (!(blob instanceof Blob)) {
+        if (!isBlob(blob)) {
             throw new TypeError(
                 "[XANADU] Blob texture source is invalid."
             );
@@ -90,19 +97,54 @@ function createMaterialProcessor(cache) {
 
         if (resource) {
             if (resource.kind === "blob") {
-                return resource.source;
+                // Supports both the revised MATERIAL_BLOB format
+                // and the earlier Material Authority descriptor.
+                const blob = resource.blob || resource.source;
+
+                if (isBlob(blob)) {
+                    return {
+                        kind: "blob",
+                        source: blob,
+                        fileName: resource.fileName || null,
+                        mimeType: resource.mimeType || blob.type || null
+                    };
+                }
+
+                throw new TypeError(
+                    `[XANADU] ${mapType} resource does not contain a valid image Blob.`
+                );
             }
 
             if (resource.kind === "url") {
-                return resource.source;
+                const url = resource.url || resource.source;
+
+                if (typeof url === "string" && url.trim()) {
+                    return {
+                        kind: "url",
+                        source: url.trim(),
+                        fileName: resource.fileName || null,
+                        mimeType: resource.mimeType || null
+                    };
+                }
+
+                throw new TypeError(
+                    `[XANADU] ${mapType} resource does not contain a valid image URL.`
+                );
             }
         }
 
         const url = sourceSet.maps?.[mapType];
 
-        return typeof url === "string" && url.trim()
-            ? url.trim()
-            : null;
+        if (typeof url === "string" && url.trim()) {
+            return {
+                kind: "url",
+                source: url.trim(),
+                fileName: getFileNameFromUrl(url),
+                mimeType: getMimeTypeFromFileName(url)
+            };
+        }
+
+        return null;
     }
 
     function configureTexture(texture, mapType, profile) {
@@ -131,9 +173,11 @@ function createMaterialProcessor(cache) {
     async function getSourceTexture(
         sourceSet,
         mapType,
-        source
+        resource
     ) {
+        const source = resource.source;
         const identity = getSourceIdentity(source);
+
         const key =
             `source:${sourceSet.id}:${mapType}:${identity}`;
 
@@ -142,9 +186,13 @@ function createMaterialProcessor(cache) {
         }
 
         const texture =
-            source instanceof Blob
+            resource.kind === "blob"
                 ? await loadBlobTexture(source)
                 : await loadTexture(source);
+
+        if (resource.fileName) {
+            texture.name = resource.fileName;
+        }
 
         cache.register(key, texture, {
             type: "source-texture",
@@ -152,8 +200,9 @@ function createMaterialProcessor(cache) {
             metadata: {
                 sourceSet: sourceSet.id,
                 mapType,
-                sourceKind:
-                    source instanceof Blob ? "blob" : "url"
+                sourceKind: resource.kind,
+                fileName: resource.fileName,
+                mimeType: resource.mimeType
             }
         });
 
@@ -164,9 +213,12 @@ function createMaterialProcessor(cache) {
         const prepared = {};
 
         for (const mapType of MAP_TYPES) {
-            const source = resolveSource(sourceSet, mapType);
+            const resource = resolveSource(
+                sourceSet,
+                mapType
+            );
 
-            if (!source) {
+            if (!resource) {
                 if (mapType === "diffuse") {
                     state.warnings.push(
                         `${profile.id}: diffuse input has not been assigned.`
@@ -180,7 +232,7 @@ function createMaterialProcessor(cache) {
                 const sourceTexture = await getSourceTexture(
                     sourceSet,
                     mapType,
-                    source
+                    resource
                 );
 
                 const texture = sourceTexture.clone();
@@ -191,6 +243,10 @@ function createMaterialProcessor(cache) {
                     profile
                 );
 
+                if (resource.fileName) {
+                    texture.name = resource.fileName;
+                }
+
                 cache.register(
                     `material:${profile.id}:${mapType}`,
                     texture,
@@ -199,7 +255,9 @@ function createMaterialProcessor(cache) {
                         owned: true,
                         metadata: {
                             materialId: profile.id,
-                            mapType
+                            mapType,
+                            fileName: resource.fileName,
+                            mimeType: resource.mimeType
                         }
                     }
                 );
@@ -365,6 +423,39 @@ function createMaterialProcessor(cache) {
         getStatus,
         shutdown
     });
+}
+
+function getFileNameFromUrl(value) {
+    try {
+        const url = new URL(value);
+        return url.pathname.split("/").pop() || null;
+    } catch {
+        return null;
+    }
+}
+
+function getMimeTypeFromFileName(value) {
+    const fileName = getFileNameFromUrl(value);
+
+    if (!fileName) {
+        return null;
+    }
+
+    const extension = fileName
+        .split(".")
+        .pop()
+        .toLowerCase();
+
+    const types = {
+        png: "image/png",
+        jpg: "image/jpeg",
+        jpeg: "image/jpeg",
+        webp: "image/webp",
+        avif: "image/avif",
+        bmp: "image/bmp"
+    };
+
+    return types[extension] || null;
 }
 
 const MATERIAL_PROCESSOR = Object.freeze({
