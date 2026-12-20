@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_AUTHORITY.js
 
-   Version: 1.1.0
+   Version: 1.2.0
 
    Responsibilities:
    - Connect combat to Gameplay State Authority.
@@ -17,6 +17,7 @@
    - Distinguish inherent, acquired, commanded,
      autonomous, and shared skills.
    - Use the canonical shared skill registry.
+   - Validate skill-use requests.
    - Provide combat readiness information.
    - Expose a common interface for future combat execution.
 
@@ -28,7 +29,7 @@
 
    Does not:
    - Own persistent Player or Doggo statistics.
-   - Invent skill effects or costs.
+   - Define skill costs or effects.
    - Apply damage.
    - Manage enemy encounters.
    - Advance combat turns.
@@ -45,7 +46,7 @@ import COMBAT_ACTORS, {
 import SKILL_POOL from "./SKILL_POOL.js";
 
 const AUTHORITY_ID = "COMBAT";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 /* =========================================================
    INTERNAL STATE
@@ -108,6 +109,10 @@ function assertReady() {
             `[XANADU] Combat Authority is not ready: ${state.status}`
         );
     }
+}
+
+function isKnownActor(actorId) {
+    return Object.values(ACTOR_IDS).includes(actorId);
 }
 
 /* =========================================================
@@ -214,6 +219,10 @@ function normalizeSkillIds(skillIds) {
 function getAvailableSkills(actorId) {
     assertReady();
 
+    if (!isKnownActor(actorId)) {
+        return [];
+    }
+
     const gameState = state.gameplay.getState();
 
     if (!isActorAvailable(actorId, gameState)) {
@@ -262,31 +271,107 @@ function getAvailableSkills(actorId) {
     return available;
 }
 
-function canUseSkill(actorId, skillId) {
+/* =========================================================
+   SKILL-USE VALIDATION
+   ========================================================= */
+
+function createValidationResult(
+    valid,
+    reason,
+    actorId,
+    skillId,
+    skill = null,
+    accessType = null
+) {
+    return Object.freeze({
+        valid,
+        reason,
+        actorId,
+        skillId,
+        skill,
+        accessType
+    });
+}
+
+function validateSkillUse(actorId, skillId) {
     assertReady();
+
+    if (!isKnownActor(actorId)) {
+        return createValidationResult(
+            false,
+            "unknown_actor",
+            actorId,
+            skillId
+        );
+    }
 
     if (
         typeof skillId !== "string" ||
         !skillId.trim()
     ) {
-        return false;
+        return createValidationResult(
+            false,
+            "invalid_skill_id",
+            actorId,
+            skillId
+        );
+    }
+
+    const normalizedSkillId = skillId.trim();
+
+    const skill = SKILL_POOL.getSkill(
+        normalizedSkillId
+    );
+
+    if (!skill) {
+        return createValidationResult(
+            false,
+            "unknown_skill",
+            actorId,
+            normalizedSkillId
+        );
     }
 
     const gameState = state.gameplay.getState();
 
     if (!isActorAvailable(actorId, gameState)) {
-        return false;
-    }
-
-    if (!SKILL_POOL.getSkill(skillId)) {
-        return false;
+        return createValidationResult(
+            false,
+            "actor_unavailable",
+            actorId,
+            normalizedSkillId,
+            skill
+        );
     }
 
     const availableSkills = getAvailableSkills(actorId);
 
-    return availableSkills.some(
-        entry => entry.id === skillId
+    const availableSkill = availableSkills.find(
+        entry => entry.id === normalizedSkillId
     );
+
+    if (!availableSkill) {
+        return createValidationResult(
+            false,
+            "skill_unavailable_to_actor",
+            actorId,
+            normalizedSkillId,
+            skill
+        );
+    }
+
+    return createValidationResult(
+        true,
+        null,
+        actorId,
+        normalizedSkillId,
+        skill,
+        availableSkill.accessType
+    );
+}
+
+function canUseSkill(actorId, skillId) {
+    return validateSkillUse(actorId, skillId).valid;
 }
 
 /* =========================================================
@@ -381,7 +466,8 @@ function initialize(context = {}) {
                 actors: Object.keys(ACTOR_IDS),
                 skills: SKILL_POOL.getAllSkills().length,
                 gameplayConnected: true,
-                sharedSkillPool: true
+                sharedSkillPool: true,
+                skillValidation: true
             }
         );
 
@@ -446,6 +532,8 @@ function getStatus() {
 
         sharedSkillPool: true,
 
+        skillValidation: true,
+
         error: state.error
             ? state.error.message
             : null
@@ -496,6 +584,7 @@ export const COMBAT_AUTHORITY = Object.freeze({
 
     getAvailableSkills,
     canUseSkill,
+    validateSkillUse,
 
     getSkill,
     getSkillPool,
@@ -516,6 +605,7 @@ export {
 
     getAvailableSkills,
     canUseSkill,
+    validateSkillUse,
 
     getSkill,
     getSkillPool,
