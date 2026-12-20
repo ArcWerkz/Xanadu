@@ -4,7 +4,7 @@
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
-const MATERIAL_PROCESSOR_VERSION = "1.3.0";
+const MATERIAL_PROCESSOR_VERSION = "1.4.0";
 
 const MAP_TYPES = Object.freeze([
     "diffuse",
@@ -113,7 +113,11 @@ function createMaterialProcessor(cache) {
         );
     }
 
-    function inferMimeType(url, responseType) {
+    function inferMimeType(
+        url,
+        responseType,
+        descriptorMimeType = null
+    ) {
         const declared = String(responseType || "")
             .split(";")[0]
             .trim()
@@ -123,10 +127,24 @@ function createMaterialProcessor(cache) {
             return declared;
         }
 
+        const descriptorDeclared = String(
+            descriptorMimeType || ""
+        )
+            .split(";")[0]
+            .trim()
+            .toLowerCase();
+
+        if (IMAGE_TYPES.includes(descriptorDeclared)) {
+            return descriptorDeclared;
+        }
+
         let pathname = "";
 
         try {
-            pathname = new URL(url, document.baseURI).pathname;
+            pathname = new URL(
+                url,
+                document.baseURI
+            ).pathname;
         } catch {
             pathname = String(url).split("?")[0];
         }
@@ -192,7 +210,11 @@ function createMaterialProcessor(cache) {
         );
     }
 
-    async function acquireImageBlob(source, sourceSet, mapType) {
+    async function acquireImageBlob(
+        source,
+        sourceSet,
+        mapType
+    ) {
         if (
             typeof Blob !== "undefined" &&
             source instanceof Blob
@@ -276,7 +298,8 @@ function createMaterialProcessor(cache) {
 
             const mimeType = inferMimeType(
                 url,
-                responseMime
+                responseMime,
+                descriptor?.mimeType
             );
 
             if (!mimeType) {
@@ -367,7 +390,128 @@ function createMaterialProcessor(cache) {
         }
     }
 
+    /*
+     * Read an input directly from a MATERIAL_BLOB container.
+     *
+     * The container remains the source of truth for:
+     * - image Blob
+     * - absolute URL
+     * - original filename
+     * - MIME type
+     */
+    function resolveMaterialBlobInput(sourceSet, mapType) {
+        if (
+            !sourceSet ||
+            typeof sourceSet.hasInput !== "function" ||
+            !sourceSet.hasInput(mapType)
+        ) {
+            return null;
+        }
+
+        const blob =
+            typeof sourceSet.getInputBlob === "function"
+                ? sourceSet.getInputBlob(mapType)
+                : null;
+
+        if (
+            typeof Blob !== "undefined" &&
+            blob instanceof Blob
+        ) {
+            return blob;
+        }
+
+        const url =
+            typeof sourceSet.getInputUrl === "function"
+                ? sourceSet.getInputUrl(mapType)
+                : null;
+
+        const filename =
+            typeof sourceSet.getInputFileName === "function"
+                ? sourceSet.getInputFileName(mapType)
+                : null;
+
+        const mimeType =
+            typeof sourceSet.getInputMimeType === "function"
+                ? sourceSet.getInputMimeType(mapType)
+                : null;
+
+        if (typeof url === "string" && url.trim()) {
+            return {
+                url: url.trim(),
+                fileName: filename || null,
+                filename: filename || null,
+                mimeType: mimeType || null
+            };
+        }
+
+        const input =
+            typeof sourceSet.getInput === "function"
+                ? sourceSet.getInput(mapType)
+                : null;
+
+        if (
+            typeof Blob !== "undefined" &&
+            input instanceof Blob
+        ) {
+            return input;
+        }
+
+        if (input && typeof input === "object") {
+            if (input.blob instanceof Blob) {
+                return input;
+            }
+
+            if (
+                typeof input.url === "string" ||
+                typeof input.source === "string"
+            ) {
+                return {
+                    ...input,
+                    fileName:
+                        input.fileName ||
+                        input.filename ||
+                        filename ||
+                        null,
+                    mimeType:
+                        input.mimeType ||
+                        mimeType ||
+                        null
+                };
+            }
+        }
+
+        if (typeof input === "string" && input.trim()) {
+            return {
+                url: input.trim(),
+                fileName: filename || null,
+                filename: filename || null,
+                mimeType: mimeType || null
+            };
+        }
+
+        return null;
+    }
+
     function resolveSource(sourceSet, mapType) {
+        if (!sourceSet) {
+            return null;
+        }
+
+        /*
+         * Preferred path: MATERIAL_BLOB resource container.
+         */
+        const materialBlobInput = resolveMaterialBlobInput(
+            sourceSet,
+            mapType
+        );
+
+        if (materialBlobInput) {
+            return materialBlobInput;
+        }
+
+        /*
+         * Compatibility path: resource descriptors.
+         */
         const resource = sourceSet.resources?.[mapType];
 
         if (resource) {
@@ -387,18 +531,11 @@ function createMaterialProcessor(cache) {
             }
 
             if (resource.kind === "url") {
-                return (
-                    resource.url ||
-                    resource.source ||
-                    null
-                );
-            }
-
-            if (resource.blob instanceof Blob) {
                 return resource;
             }
 
             if (
+                resource.blob instanceof Blob ||
                 typeof resource.url === "string" ||
                 typeof resource.source === "string"
             ) {
@@ -406,6 +543,9 @@ function createMaterialProcessor(cache) {
             }
         }
 
+        /*
+         * Legacy URL map support.
+         */
         const url = sourceSet.maps?.[mapType];
 
         return typeof url === "string" && url.trim()
@@ -1161,6 +1301,7 @@ function createMaterialProcessor(cache) {
             );
 
             maps = {};
+
             state.outcomes.set(
                 profile.id,
                 Object.freeze({
