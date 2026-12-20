@@ -6,7 +6,7 @@ import ARCHITECTURE from "./ARCHITECTURE.js";
 import MATERIAL_AUTHORITY from "./04_MATERIAL/MATERIAL_AUTHORITY.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 const state = {
     status: "uninitialized",
@@ -71,11 +71,13 @@ function initialize(context = {}) {
             }
         );
 
-        // Initialize child Material Authority.
+        // Initialize Material Authority before locking its inputs.
         state.materialAuthority = MATERIAL_AUTHORITY.create();
 
         state.materialAuthority.initialize({
-            world: state.world
+            world: state.world,
+            materialBlobs: context.materialBlobs || {},
+            sources: context.materialSources || {}
         });
 
         state.materialAuthority.start();
@@ -89,7 +91,10 @@ function initialize(context = {}) {
                 world: true,
                 dungeonBuilder: true,
                 architecture: true,
-                materialAuthority: true
+                materialAuthority: true,
+                materialBlobContainers:
+                    state.materialAuthority.getStatus()
+                        .registeredBlobContainers
             }
         );
 
