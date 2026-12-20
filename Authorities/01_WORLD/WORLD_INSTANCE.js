@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.1.0
+   Version: 1.1.1
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -13,6 +13,7 @@
    - Continuous wall coordinates.
    - Dimension-aware pillar coordinates.
    - Independent geometry UVs per mesh.
+   - Correct indexed-geometry UV assignment.
 
    The World Instance owns:
    - Scene
@@ -186,17 +187,25 @@ Mapping:
 
 One UV unit represents one world unit.
 
-Using world positions instead of local face coordinates
-keeps adjacent wall and floor sections aligned.
+IMPORTANT:
+BoxGeometry groups describe ranges in the index buffer.
+They do not describe direct vertex attribute indices.
+
+Each group offset must first be resolved through
+geometry.index before accessing position or UV attributes.
+
+BoxGeometry duplicates vertices between its faces,
+so assigning UVs by resolved vertex index is safe.
 */
 
 function applyWorldUnitUVs(geometry, meshPosition) {
     const positions = geometry.attributes.position;
     const uvs = geometry.attributes.uv;
+    const indices = geometry.index;
 
-    if (!positions || !uvs) {
+    if (!positions || !uvs || !indices) {
         throw new Error(
-            "[XANADU] World-space UV mapping requires position and UV attributes."
+            "[XANADU] World-space UV mapping requires indexed position and UV attributes."
         );
     }
 
@@ -204,13 +213,17 @@ function applyWorldUnitUVs(geometry, meshPosition) {
         const faceIndex = group.materialIndex;
 
         for (
-            let index = group.start;
-            index < group.start + group.count;
-            index++
+            let offset = group.start;
+            offset < group.start + group.count;
+            offset++
         ) {
-            const localX = positions.getX(index);
-            const localY = positions.getY(index);
-            const localZ = positions.getZ(index);
+            // Resolve the group index-buffer offset
+            // into the actual vertex attribute index.
+            const vertexIndex = indices.getX(offset);
+
+            const localX = positions.getX(vertexIndex);
+            const localY = positions.getY(vertexIndex);
+            const localZ = positions.getZ(vertexIndex);
 
             const worldX = localX + meshPosition.x;
             const worldY = localY + meshPosition.y;
@@ -235,7 +248,7 @@ function applyWorldUnitUVs(geometry, meshPosition) {
                 v = worldY;
             }
 
-            uvs.setXY(index, u, v);
+            uvs.setXY(vertexIndex, u, v);
         }
     }
 
@@ -822,6 +835,7 @@ export function createWorldInstance(options = {}) {
             materialTargets: getMaterialTargetCounts(),
             worldUnitUVs: true,
             textureScale: "1 repeat per world unit",
+            uvIndexing: "indexed geometry",
             player: { ...player }
         }
     );
