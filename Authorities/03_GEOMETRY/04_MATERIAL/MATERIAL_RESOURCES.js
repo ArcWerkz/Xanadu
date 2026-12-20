@@ -3,7 +3,7 @@
 
 import { createMaterialBlob } from "./MATERIAL_BLOB.js";
 
-const MATERIAL_RESOURCES_VERSION = "1.5.0";
+const MATERIAL_RESOURCES_VERSION = "1.6.0";
 
 const SOURCE_SET_IDS = Object.freeze({
     FLOOR: "SRC-FLOOR-001",
@@ -13,19 +13,27 @@ const SOURCE_SET_IDS = Object.freeze({
 /*
  * Repository-relative texture paths.
  *
- * These paths are resolved against document.baseURI so they
- * work under the Xanadu GitHub Pages project directory.
+ * Paths resolve against document.baseURI so they work
+ * under the Xanadu GitHub Pages project directory.
  */
 const MATERIAL_TEXTURES = Object.freeze({
     floor: Object.freeze({
         name: "Paving Stones",
-        path: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/floor/PavingStones150_1K-JPG_Color.jpg",
+
+        diffuse: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/floor/PavingStones150_1K-JPG_Color.jpg",
+        ao: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/floor/PavingStones150_1K-JPG_AmbientOcclusion.jpg",
+        normal: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/floor/PavingStones150_1K-JPG_NormalGL.jpg",
+
         page: null
     }),
 
     wall: Object.freeze({
         name: "Splitface Stone Bricks",
-        path: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/wall/StoneBricksSplitface001_COL_2K.jpg",
+
+        diffuse: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/wall/StoneBricksSplitface001_COL_2K.jpg",
+        ao: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/wall/StoneBricksSplitface001_AO_2K.jpg",
+        normal: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/wall/StoneBricksSplitface001_NRM_2K.jpg",
+
         page: null
     })
 });
@@ -33,7 +41,7 @@ const MATERIAL_TEXTURES = Object.freeze({
 /*
  * Resolve a repository-relative path into a browser URL.
  */
-function resolveTextureUrl(texture) {
+function resolveTextureUrl(path) {
     if (
         typeof document === "undefined" ||
         !document.baseURI
@@ -44,9 +52,34 @@ function resolveTextureUrl(texture) {
     }
 
     return new URL(
-        texture.path,
+        path,
         document.baseURI
     ).href;
+}
+
+/*
+ * Assign a texture input when a path is available.
+ *
+ * Optional maps are intentionally left unassigned when
+ * their paths are absent. MATERIAL_BLOB handles them as null.
+ */
+function assignTextureInput(blob, inputType, path, page) {
+    if (
+        typeof path !== "string" ||
+        path.trim() === ""
+    ) {
+        return false;
+    }
+
+    const textureUrl = resolveTextureUrl(path);
+
+    blob.assignInput(
+        inputType,
+        textureUrl,
+        page
+    );
+
+    return true;
 }
 
 /*
@@ -59,13 +92,31 @@ function createSourceSet(id, texture) {
         sourceUrl: texture.page
     });
 
-    const textureUrl = resolveTextureUrl(texture);
-
-    blob.assignInput(
+    assignTextureInput(
+        blob,
         "diffuse",
-        textureUrl,
+        texture.diffuse,
         texture.page
     );
+
+    assignTextureInput(
+        blob,
+        "ao",
+        texture.ao,
+        texture.page
+    );
+
+    assignTextureInput(
+        blob,
+        "normal",
+        texture.normal,
+        texture.page
+    );
+
+    /*
+     * Specular is intentionally not assigned.
+     * It remains an optional null input.
+     */
 
     return blob;
 }
