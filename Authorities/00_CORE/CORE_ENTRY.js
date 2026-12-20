@@ -2,11 +2,13 @@
 "use strict";
 
 import "./BOOTSTRAP.js";
+
 import CORE_AUTHORITY from "./CORE_AUTHORITY.js";
 import WORLD_AUTHORITY from "../01_WORLD/WORLD_AUTHORITY.js";
 import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
 import GEOMETRY_AUTHORITY from "../03_GEOMETRY/GEOMETRY_AUTHORITY.js";
 import RENDERING_AUTHORITY from "../05_RENDERING/RENDERING_AUTHORITY.js";
+import INTERFACE_AUTHORITY from "../08_INTERFACE/INTERFACE_AUTHORITY.js";
 
 async function startXanadu() {
     const runtime = window.XANADU_RUNTIME;
@@ -29,7 +31,6 @@ async function startXanadu() {
             );
         }
 
-        // Register Core Authority.
         runtime.registerAuthority(
             "core",
             CORE_AUTHORITY,
@@ -38,7 +39,6 @@ async function startXanadu() {
 
         console.info("[XANADU] Core Authority registered.");
 
-        // Register World Authority.
         runtime.registerAuthority(
             "world",
             WORLD_AUTHORITY,
@@ -47,7 +47,6 @@ async function startXanadu() {
 
         console.info("[XANADU] World Authority registered.");
 
-        // Register Spatial Authority.
         runtime.registerAuthority(
             "spatial",
             SPATIAL_AUTHORITY,
@@ -56,7 +55,6 @@ async function startXanadu() {
 
         console.info("[XANADU] Spatial Authority registered.");
 
-        // Register Geometry Authority.
         runtime.registerAuthority(
             "geometry",
             GEOMETRY_AUTHORITY,
@@ -65,7 +63,6 @@ async function startXanadu() {
 
         console.info("[XANADU] Geometry Authority registered.");
 
-        // Register Rendering Authority.
         runtime.registerAuthority(
             "rendering",
             RENDERING_AUTHORITY,
@@ -74,14 +71,22 @@ async function startXanadu() {
 
         console.info("[XANADU] Rendering Authority registered.");
 
-        // Initialize and start authorities in dependency order.
+        runtime.registerAuthority(
+            "interface",
+            INTERFACE_AUTHORITY,
+            { requires: ["rendering"] }
+        );
+
+        console.info("[XANADU] Interface Authority registered.");
+
+        // Start all authorities in dependency order.
         await runtime.start();
 
         console.info(
-            "[XANADU] Core, World, Spatial, Geometry, and Rendering runtime startup completed."
+            "[XANADU] Runtime startup completed."
         );
 
-        // Apply registered materials after all authorities are ready.
+        // Apply world materials.
         const materialResults =
             await RENDERING_AUTHORITY.applyWorldMaterials();
 
