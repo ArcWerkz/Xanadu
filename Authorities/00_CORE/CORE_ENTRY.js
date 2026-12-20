@@ -42,6 +42,9 @@ import RENDERING_AUTHORITY
 import INTERFACE_AUTHORITY
     from "../08_INTERFACE/INTERFACE_AUTHORITY.js";
 
+import BATTLE_AUTHORITY 
+   from "../07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js";
+
 /* =========================================================
    RUNTIME STARTUP
    ========================================================= */
@@ -105,6 +108,18 @@ async function startXanadu() {
 
         console.info(
             "[XANADU] Combat Authority registered."
+        );
+
+               /* BATTLE */
+
+        runtime.registerAuthority(
+            "battle",
+            BATTLE_AUTHORITY,
+            { requires: ["gameplay"] }
+        );
+
+        console.info(
+            "[XANADU] Battle Authority registered."
         );
 
         /* WORLD */
