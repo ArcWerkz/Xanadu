@@ -7,116 +7,64 @@ import {
     INPUT_TYPES
 } from "./MATERIAL_BLOB.js";
 
-const MATERIAL_RESOURCES_VERSION = "1.0.0";
+const MATERIAL_RESOURCES_VERSION = "1.1.0";
 
 const SOURCE_SET_IDS = Object.freeze({
     FLOOR: "SRC-FLOOR-001",
     WALL: "SRC-WALL-001"
 });
 
-// Image files exported from Meshy and placed in the
-// corresponding TEXTURES directories.
-//
-// Replace .png with .jpg if the exported image is JPEG.
-// These are file references, not generated image data.
-
-const DEFAULT_FILES = Object.freeze({
-    "SRC-FLOOR-001": Object.freeze({
-        diffuse: "./TEXTURES/FLOOR/floor_diffuse.png",
-        specular: "./TEXTURES/FLOOR/floor_specular.png",
-        ao: "./TEXTURES/FLOOR/floor_ao.png"
+const MESHY_TEXTURES = Object.freeze({
+    floor: Object.freeze({
+        name: "Beige Limestone Floor Tiles",
+        page: "https://www.meshy.ai/textures/tiles/beige-limestone-tiles",
+        diffuse:
+            "https://cdn.meshy.ai/landing-assets/textures/tiles/beige-limestone-tiles/beige-limestone-tiles-color.webp"
     }),
 
-    "SRC-WALL-001": Object.freeze({
-        diffuse: "./TEXTURES/WALL/wall_diffuse.png",
-        specular: "./TEXTURES/WALL/wall_specular.png",
-        ao: "./TEXTURES/WALL/wall_ao.png"
+    wall: Object.freeze({
+        name: "Mossy Stone Wall",
+        page: "https://www.meshy.ai/textures/stone/mossy-stone-wall",
+        diffuse:
+            "https://cdn.meshy.ai/landing-assets/textures/stone/mossy-stone-wall/mossy-stone-wall-color.webp"
     })
 });
 
-function resolveAssetUrl(path, baseUrl) {
-    if (typeof path !== "string" || !path.trim()) {
-        throw new TypeError(
-            "[XANADU] Material resource path must be a nonempty string."
-        );
-    }
-
-    let url;
-
-    try {
-        url = new URL(path.trim(), baseUrl);
-    } catch {
-        throw new Error(
-            `[XANADU] Invalid material resource path: ${path}`
-        );
-    }
-
-    if (
-        url.protocol !== "http:" &&
-        url.protocol !== "https:"
-    ) {
-        throw new Error(
-            "[XANADU] Material resources must use HTTP or HTTPS."
-        );
-    }
-
-    return url.href;
-}
-
-function createSourceSetBlob(sourceSetId, files, baseUrl) {
+function createSourceSet(id, texture) {
     const blob = createMaterialBlob({
-        id: sourceSetId,
-        name: sourceSetId,
-        sourceUrl: MESHY_SOURCE
+        id,
+        name: texture.name,
+        sourceUrl: texture.page
     });
 
-    const sourceFiles = files[sourceSetId] || {};
-
-    for (const input of INPUT_TYPES) {
-        const path = sourceFiles[input];
-
-        if (!path) {
-            continue;
-        }
-
-        const url = resolveAssetUrl(path, baseUrl);
-
-        blob.assignInput(input, url);
-    }
+    blob.assignInput(
+        "diffuse",
+        texture.diffuse,
+        texture.page
+    );
 
     return blob;
 }
 
-function createMaterialResources(options = {}) {
-    const baseUrl = options.baseUrl || import.meta.url;
-    const files = options.files || DEFAULT_FILES;
-
-    const resources = {
-        [SOURCE_SET_IDS.FLOOR]: createSourceSetBlob(
+function createMaterialResources() {
+    return Object.freeze({
+        [SOURCE_SET_IDS.FLOOR]: createSourceSet(
             SOURCE_SET_IDS.FLOOR,
-            files,
-            baseUrl
+            MESHY_TEXTURES.floor
         ),
 
-        [SOURCE_SET_IDS.WALL]: createSourceSetBlob(
+        [SOURCE_SET_IDS.WALL]: createSourceSet(
             SOURCE_SET_IDS.WALL,
-            files,
-            baseUrl
+            MESHY_TEXTURES.wall
         )
-    };
-
-    return Object.freeze(resources);
-}
-
-function getDefaultFiles() {
-    return DEFAULT_FILES;
+    });
 }
 
 function getStatus(resources) {
     const result = {};
 
-    for (const [sourceSetId, blob] of Object.entries(resources || {})) {
-        result[sourceSetId] = blob.getStatus();
+    for (const [id, resource] of Object.entries(resources || {})) {
+        result[id] = resource.getStatus();
     }
 
     return Object.freeze(result);
@@ -125,18 +73,16 @@ function getStatus(resources) {
 const MATERIAL_RESOURCES = Object.freeze({
     version: MATERIAL_RESOURCES_VERSION,
     sourceSetIds: SOURCE_SET_IDS,
-    defaultFiles: DEFAULT_FILES,
+    textures: MESHY_TEXTURES,
     create: createMaterialResources,
-    getDefaultFiles,
     getStatus
 });
 
 export {
     MATERIAL_RESOURCES_VERSION,
     SOURCE_SET_IDS,
-    DEFAULT_FILES,
+    MESHY_TEXTURES,
     createMaterialResources,
-    getDefaultFiles,
     getStatus,
     MATERIAL_RESOURCES
 };
