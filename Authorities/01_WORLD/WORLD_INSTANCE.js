@@ -622,24 +622,28 @@ export function createWorldInstance(options = {}) {
        MOVEMENT SESSION INTEGRATION
        ----------------------------------------------------- */
 
-    function recordSuccessfulStep() {
-        if (typeof options.onStep === "function") {
-            options.onStep(getPlayerState());
-            return;
-        }
 
-        const runtime = window.XANADU_RUNTIME;
+function recordSuccessfulStep() {
+    const playerState = Object.freeze({ ...player });
 
-        const gameplay =
-            runtime?.getAuthority?.("gameplay");
-
-        if (
-            gameplay &&
-            typeof gameplay.incrementSession === "function"
-        ) {
-            gameplay.incrementSession("steps", 1);
-        }
+    if (typeof options.onStep === "function") {
+        options.onStep(playerState);
+        return;
     }
+
+    const runtime = window.XANADU_RUNTIME;
+
+    const gameplay =
+        runtime?.getAuthority?.("gameplay");
+
+    if (
+        gameplay &&
+        typeof gameplay.incrementSession === "function"
+    ) {
+        gameplay.incrementSession("steps", 1);
+    }
+}
+
 
     /* -----------------------------------------------------
        MOVEMENT
