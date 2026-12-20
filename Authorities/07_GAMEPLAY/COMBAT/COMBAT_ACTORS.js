@@ -12,242 +12,311 @@
 
    Responsibilities:
    - Define Player and Doggo combat identities.
-   - Identify class-inherent and commanded skills.
-   - Identify autonomous Doggo skills.
-   - Retrieve current actor data from Gameplay State.
-   - Provide a common actor interface for combat systems.
+   - Define their inherent skill access.
+   - Define their commanded and autonomous actions.
+   - Retrieve current actor statistics from Game State.
+   - Provide a common actor interface for combat.
 
    Does not:
-   - Store or duplicate actor statistics.
-   - Define skill effects, damage, or costs.
-   - Execute combat actions.
-   - Define enemy actors.
+   - Apply damage.
+   - Execute skills.
+   - Determine skill costs or effects.
+   - Manage turns or encounters.
+   - Define enemies.
+   - Duplicate persistent gameplay statistics.
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
 const MODULE_VERSION = "1.0.0";
 
 /* =========================================================
-   ACTOR DEFINITIONS
-
-   Skill identifiers reference the shared skill pool.
-   These entries establish access only.
-   They do not define skill mechanics.
+   ACTOR IDENTIFIERS
    ========================================================= */
 
-const ACTOR_DEFINITIONS = Object.freeze({
-
-    PLAYER: Object.freeze({
-        id: "player",
-        name: "Onmyoji",
-        actorType: "player",
-        classId: "onmyoji",
-
-        skillAccess: Object.freeze({
-            inherent: Object.freeze([
-                "burn",
-                "shield",
-                "inspect"
-            ]),
-
-            commanded: Object.freeze([]),
-
-            autonomous: Object.freeze([])
-        }),
-
-        stateAccessor: "getPlayerState"
-    }),
-
-    DOGGO: Object.freeze({
-        id: "doggo",
-        name: "Doggo",
-        actorType: "companion",
-
-        skillAccess: Object.freeze({
-            inherent: Object.freeze([]),
-
-            commanded: Object.freeze([
-                "gnash",
-                "swipe"
-            ]),
-
-            autonomous: Object.freeze([
-                "bite",
-                "scratch_fleas"
-            ])
-        }),
-
-        stateAccessor: "getDoggoState"
-    })
-
+export const ACTOR_IDS = Object.freeze({
+    PLAYER: "player",
+    DOGGO: "doggo"
 });
 
 /* =========================================================
-   ACTOR LOOKUP
+   PLAYER DEFINITION
    ========================================================= */
 
-function normalizeActorId(actorId) {
-    if (typeof actorId !== "string") {
+const PLAYER_DEFINITION = Object.freeze({
+    id: ACTOR_IDS.PLAYER,
+
+    name: "Onmyoji",
+
+    type: "player",
+
+    class: "onmyoji",
+
+    role: "occult_practitioner",
+
+    skillAccess: Object.freeze({
+        inherent: Object.freeze([
+            "burn",
+            "shield",
+            "inspect"
+        ]),
+
+        acquired: "abilities"
+    }),
+
+    resources: Object.freeze([
+        "hp",
+        "mp"
+    ])
+});
+
+/* =========================================================
+   DOGGO DEFINITION
+   ========================================================= */
+
+const DOGGO_DEFINITION = Object.freeze({
+    id: ACTOR_IDS.DOGGO,
+
+    name: "Doggo",
+
+    type: "companion",
+
+    species: "yoma",
+
+    role: "physical_attacker",
+
+    skillAccess: Object.freeze({
+        commanded: Object.freeze([
+            "gnash",
+            "swipe"
+        ]),
+
+        autonomous: Object.freeze([
+            "bite",
+            "scratch_fleas"
+        ])
+    }),
+
+    resources: Object.freeze([
+        "hp",
+        "gp"
+    ]),
+
+    presence: Object.freeze({
+        stateProperty: "present",
+        defeatedAtZeroHp: true
+    })
+});
+
+/* =========================================================
+   ACTOR DEFINITIONS
+   ========================================================= */
+
+const ACTOR_DEFINITIONS = Object.freeze({
+    [ACTOR_IDS.PLAYER]: PLAYER_DEFINITION,
+    [ACTOR_IDS.DOGGO]: DOGGO_DEFINITION
+});
+
+/* =========================================================
+   VALIDATION
+   ========================================================= */
+
+function assertGameState(gameState) {
+    if (
+        !gameState ||
+        typeof gameState !== "object" ||
+        Array.isArray(gameState)
+    ) {
         throw new TypeError(
-            "[XANADU] Actor ID must be a string."
+            "[XANADU] Combat Actors requires a valid gameplay state."
         );
     }
 
-    return actorId.trim().toLowerCase();
+    if (
+        !gameState.player ||
+        typeof gameState.player !== "object"
+    ) {
+        throw new TypeError(
+            "[XANADU] Player state is unavailable."
+        );
+    }
+
+    if (
+        !gameState.doggo ||
+        typeof gameState.doggo !== "object"
+    ) {
+        throw new TypeError(
+            "[XANADU] Doggo state is unavailable."
+        );
+    }
 }
 
-function getActorDefinition(actorId) {
-    const id = normalizeActorId(actorId);
-
-    const definition = Object.values(ACTOR_DEFINITIONS)
-        .find(actor => actor.id === id);
-
-    if (!definition) {
+function assertActorId(actorId) {
+    if (!ACTOR_DEFINITIONS[actorId]) {
         throw new Error(
             `[XANADU] Unknown combat actor: ${actorId}`
         );
     }
+}
 
-    return definition;
+/* =========================================================
+   ACTOR STATE
+   ========================================================= */
+
+function getActorState(actorId, gameState) {
+    assertActorId(actorId);
+    assertGameState(gameState);
+
+    return gameState[actorId];
+}
+
+/* =========================================================
+   ACTOR AVAILABILITY
+   ========================================================= */
+
+export function isActorAvailable(actorId, gameState) {
+    const actorState = getActorState(actorId, gameState);
+
+    if (actorId === ACTOR_IDS.PLAYER) {
+        return actorState.hp > 0;
+    }
+
+    if (actorId === ACTOR_IDS.DOGGO) {
+        return (
+            actorState.present === true &&
+            actorState.hp > 0
+        );
+    }
+
+    return false;
 }
 
 /* =========================================================
    SKILL ACCESS
    ========================================================= */
 
-function getActorSkillAccess(actorId) {
-    const actor = getActorDefinition(actorId);
+export function getActorSkills(actorId, gameState) {
+    assertActorId(actorId);
+    assertGameState(gameState);
+
+    const definition = ACTOR_DEFINITIONS[actorId];
+
+    if (actorId === ACTOR_IDS.PLAYER) {
+        return {
+            inherent: [...definition.skillAccess.inherent],
+
+            acquired: Array.isArray(gameState.abilities)
+                ? gameState.abilities.map(item => {
+                    return typeof item === "string"
+                        ? item
+                        : item.id;
+                }).filter(Boolean)
+                : []
+        };
+    }
 
     return {
-        inherent: [...actor.skillAccess.inherent],
-        commanded: [...actor.skillAccess.commanded],
-        autonomous: [...actor.skillAccess.autonomous]
-    };
-}
+        commanded: [...definition.skillAccess.commanded],
 
-function getActorSkillIds(actorId) {
-    const access = getActorSkillAccess(actorId);
-
-    return [
-        ...access.inherent,
-        ...access.commanded,
-        ...access.autonomous
-    ];
-}
-
-function canActorAccessSkill(actorId, skillId) {
-    if (typeof skillId !== "string") {
-        return false;
-    }
-
-    return getActorSkillIds(actorId)
-        .includes(skillId.trim().toLowerCase());
-}
-
-/* =========================================================
-   GAMEPLAY STATE CONNECTION
-   ========================================================= */
-
-function getActorState(gameplay, actorId) {
-    if (
-        !gameplay ||
-        typeof gameplay !== "object"
-    ) {
-        throw new TypeError(
-            "[XANADU] Gameplay State Authority is required."
-        );
-    }
-
-    const actor = getActorDefinition(actorId);
-    const accessor = gameplay[actor.stateAccessor];
-
-    if (typeof accessor !== "function") {
-        throw new Error(
-            `[XANADU] Gameplay Authority does not provide ${actor.stateAccessor}().`
-        );
-    }
-
-    return accessor.call(gameplay);
-}
-
-/* =========================================================
-   ACTOR PROFILE
-   ========================================================= */
-
-function getActorProfile(gameplay, actorId) {
-    const definition = getActorDefinition(actorId);
-    const actorState = getActorState(gameplay, actorId);
-
-    return {
-        id: definition.id,
-        name: actorState.name || definition.name,
-        actorType: definition.actorType,
-        classId: definition.classId || null,
-
-        state: actorState,
-
-        skillAccess: getActorSkillAccess(definition.id)
+        autonomous: [...definition.skillAccess.autonomous]
     };
 }
 
 /* =========================================================
-   ACTOR LIST
+   ACTOR SNAPSHOTS
    ========================================================= */
 
-function getActorIds() {
-    return Object.values(ACTOR_DEFINITIONS)
-        .map(actor => actor.id);
-}
+export function getActor(actorId, gameState) {
+    assertActorId(actorId);
+    assertGameState(gameState);
 
-/* =========================================================
-   MODULE STATUS
-   ========================================================= */
+    const definition = ACTOR_DEFINITIONS[actorId];
+    const actorState = getActorState(actorId, gameState);
 
-function getStatus() {
     return Object.freeze({
-        id: MODULE_ID,
-        version: MODULE_VERSION,
-        ready: true,
-        actors: getActorIds()
+        id: definition.id,
+
+        name: actorState.name || definition.name,
+
+        type: definition.type,
+
+        class: definition.class || null,
+
+        role: definition.role,
+
+        available: isActorAvailable(actorId, gameState),
+
+        stats: Object.freeze({
+            ...actorState
+        }),
+
+        skills: Object.freeze(
+            getActorSkills(actorId, gameState)
+        ),
+
+        resources: [...definition.resources]
     });
 }
 
 /* =========================================================
-   EXPORTS
+   ALL COMBAT ACTORS
    ========================================================= */
 
-export {
-    MODULE_ID,
-    MODULE_VERSION,
+export function getCombatActors(gameState) {
+    assertGameState(gameState);
 
-    ACTOR_DEFINITIONS,
+    return Object.freeze({
+        player: getActor(ACTOR_IDS.PLAYER, gameState),
 
-    getActorDefinition,
-    getActorSkillAccess,
-    getActorSkillIds,
-    canActorAccessSkill,
+        doggo: getActor(ACTOR_IDS.DOGGO, gameState)
+    });
+}
 
-    getActorState,
-    getActorProfile,
-    getActorIds,
+/* =========================================================
+   ACTOR DEFINITIONS
+   ========================================================= */
 
-    getStatus
-};
+export function getActorDefinition(actorId) {
+    assertActorId(actorId);
 
-export default Object.freeze({
+    return ACTOR_DEFINITIONS[actorId];
+}
+
+export function getActorDefinitions() {
+    return ACTOR_DEFINITIONS;
+}
+
+/* =========================================================
+   MODULE INFORMATION
+   ========================================================= */
+
+export function getModuleStatus() {
+    return Object.freeze({
+        id: MODULE_ID,
+        version: MODULE_VERSION,
+        ready: true,
+        actors: Object.keys(ACTOR_DEFINITIONS)
+    });
+}
+
+/* =========================================================
+   DEFAULT EXPORT
+   ========================================================= */
+
+const COMBAT_ACTORS = Object.freeze({
     id: MODULE_ID,
     version: MODULE_VERSION,
 
-    ACTOR_DEFINITIONS,
+    ACTOR_IDS,
 
+    getActor,
+    getCombatActors,
+
+    getActorSkills,
     getActorDefinition,
-    getActorSkillAccess,
-    getActorSkillIds,
-    canActorAccessSkill,
+    getActorDefinitions,
 
-    getActorState,
-    getActorProfile,
-    getActorIds,
-
-    getStatus
+    isActorAvailable,
+    getModuleStatus
 });
+
+export default COMBAT_ACTORS;
