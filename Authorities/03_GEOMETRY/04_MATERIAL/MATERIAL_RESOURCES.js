@@ -3,7 +3,7 @@
 
 import { createMaterialBlob } from "./MATERIAL_BLOB.js";
 
-const MATERIAL_RESOURCES_VERSION = "1.4.0";
+const MATERIAL_RESOURCES_VERSION = "1.5.0";
 
 const SOURCE_SET_IDS = Object.freeze({
     FLOOR: "SRC-FLOOR-001",
@@ -11,41 +11,27 @@ const SOURCE_SET_IDS = Object.freeze({
 });
 
 /*
- * Texture directories are relative to the deployed game page.
- * Subfolders inside either directory are supported.
- */
-const TEXTURE_DIRECTORIES = Object.freeze({
-    FLOOR: "materials/textures/floor/",
-    WALL: "materials/textures/wall/"
-});
-
-/*
- * Local texture assignments.
+ * Repository-relative texture paths.
  *
- * fileName may include nested subfolders.
- * Supported formats: JPG, JPEG, PNG, WebP, AVIF, BMP.
+ * These paths are resolved against document.baseURI so they
+ * work under the Xanadu GitHub Pages project directory.
  */
 const MATERIAL_TEXTURES = Object.freeze({
     floor: Object.freeze({
-        name: "Beige Limestone Floor Tiles",
-        page: "https://www.meshy.ai/textures/tiles/beige-limestone-tiles",
-        directory: TEXTURE_DIRECTORIES.FLOOR,
-        fileName: "beige-limestone-tiles-color.webp"
+        name: "Paving Stones",
+        path: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/floor/PavingStones150_1K-JPG_Color.jpg",
+        page: null
     }),
 
     wall: Object.freeze({
-        name: "Mossy Stone Wall",
-        page: "https://www.meshy.ai/textures/stone/mossy-stone-wall",
-        directory: TEXTURE_DIRECTORIES.WALL,
-        fileName: "mossy-stone-wall-color.webp"
+        name: "Splitface Stone Bricks",
+        path: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/wall/StoneBricksSplitface001_COL_2K.jpg",
+        page: null
     })
 });
 
 /*
- * Resolve local repository paths into browser-readable URLs.
- *
- * document.baseURI preserves the GitHub Pages project path:
- * https://arcwerkz.github.io/Xanadu/
+ * Resolve a repository-relative path into a browser URL.
  */
 function resolveTextureUrl(texture) {
     if (
@@ -57,11 +43,8 @@ function resolveTextureUrl(texture) {
         );
     }
 
-    const relativePath =
-        `${texture.directory}${texture.fileName}`;
-
     return new URL(
-        relativePath,
+        texture.path,
         document.baseURI
     ).href;
 }
@@ -88,9 +71,9 @@ function createSourceSet(id, texture) {
 }
 
 /*
- * Build the two source containers.
+ * Build the two material source containers.
  *
- * Pillars reuse SRC-WALL-001 through the material registry.
+ * MAT-PILLAR-001 reuses SRC-WALL-001 through the registry.
  */
 function createMaterialResources() {
     return Object.freeze({
@@ -107,10 +90,7 @@ function createMaterialResources() {
 }
 
 /*
- * Return the status of every registered material resource.
- *
- * This is the interface expected by GEOMETRY_AUTHORITY.js:
- * getStatus(state.materialBlobs)
+ * Report the status of registered material resources.
  */
 function getStatus(resources) {
     const result = {};
@@ -138,7 +118,6 @@ function getStatus(resources) {
 const MATERIAL_RESOURCES = Object.freeze({
     version: MATERIAL_RESOURCES_VERSION,
     sourceSetIds: SOURCE_SET_IDS,
-    textureDirectories: TEXTURE_DIRECTORIES,
     textures: MATERIAL_TEXTURES,
     create: createMaterialResources,
     getStatus
@@ -147,7 +126,6 @@ const MATERIAL_RESOURCES = Object.freeze({
 export {
     MATERIAL_RESOURCES_VERSION,
     SOURCE_SET_IDS,
-    TEXTURE_DIRECTORIES,
     MATERIAL_TEXTURES,
     createMaterialResources,
     getStatus,
