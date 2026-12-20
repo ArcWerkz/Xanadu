@@ -51,6 +51,9 @@ import YOMA_ENCOUNTER_AUTHORITY from
 import BATTLE_FORMATION_AUTHORITY from
     "../07_GAMEPLAY/COMBAT/BATTLE_FORMATION.js";
 
+import YOMA_BATTLE_ADAPTER from
+    "../07_GAMEPLAY/COMBAT/Yoma/YOMA_BATTLE_ADAPTER.js";
+
 /* =========================================================
    RUNTIME STARTUP
    ========================================================= */
@@ -150,6 +153,24 @@ runtime.registerAuthority(
 
 console.info(
     "[XANADU] Yoma Encounter Authority registered."
+);
+
+       /* YŌMA BATTLE ADAPTER */
+
+runtime.registerAuthority(
+    "yoma-battle-adapter",
+    YOMA_BATTLE_ADAPTER,
+    {
+        requires: [
+            "battle",
+            "battle-formation",
+            "yoma-instance"
+        ]
+    }
+);
+
+console.info(
+    "[XANADU] Yoma Battle Adapter registered."
 );
 
         /* WORLD */
