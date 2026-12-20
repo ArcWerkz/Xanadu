@@ -1,14 +1,25 @@
 
 "use strict";
 
-const MATERIAL_BLOB_VERSION = "1.1.0";
+const MATERIAL_BLOB_VERSION = "1.2.0";
 
 const MESHY_SOURCE = "https://www.meshy.ai/";
 
 const INPUT_TYPES = Object.freeze([
     "diffuse",
     "specular",
-    "ao"
+    "ao",
+    "normal"
+]);
+
+const REQUIRED_INPUTS = Object.freeze([
+    "diffuse"
+]);
+
+const OPTIONAL_INPUTS = Object.freeze([
+    "specular",
+    "ao",
+    "normal"
 ]);
 
 const VALID_IMAGE_TYPES = Object.freeze({
@@ -27,13 +38,15 @@ function createMaterialBlob(options = {}) {
     const inputs = {
         diffuse: null,
         specular: null,
-        ao: null
+        ao: null,
+        normal: null
     };
 
     const references = {
         diffuse: null,
         specular: null,
-        ao: null
+        ao: null,
+        normal: null
     };
 
     let sealed = false;
@@ -53,12 +66,12 @@ function createMaterialBlob(options = {}) {
     }
 
     function normalizeSource(source) {
-        if (typeof Blob !== "undefined" && source instanceof Blob) {
-            return normalizeImageBlob(source, null);
-        }
-
         if (typeof File !== "undefined" && source instanceof File) {
             return normalizeImageBlob(source, source.name);
+        }
+
+        if (typeof Blob !== "undefined" && source instanceof Blob) {
+            return normalizeImageBlob(source, null);
         }
 
         if (typeof source === "string") {
@@ -113,7 +126,11 @@ function createMaterialBlob(options = {}) {
         );
     }
 
-    function normalizeImageBlob(blob, fileName = null, declaredMimeType = null) {
+    function normalizeImageBlob(
+        blob,
+        fileName = null,
+        declaredMimeType = null
+    ) {
         const mimeType = normalizeMimeType(
             declaredMimeType || blob.type
         );
@@ -259,7 +276,8 @@ function createMaterialBlob(options = {}) {
         return Object.freeze({
             diffuse: getInput("diffuse"),
             specular: getInput("specular"),
-            ao: getInput("ao")
+            ao: getInput("ao"),
+            normal: getInput("normal")
         });
     }
 
@@ -316,17 +334,32 @@ function createMaterialBlob(options = {}) {
             input => inputs[input] !== null
         );
 
+        const missingRequired = REQUIRED_INPUTS.filter(
+            input => inputs[input] === null
+        );
+
+        const missingOptional = OPTIONAL_INPUTS.filter(
+            input => inputs[input] === null
+        );
+
         return Object.freeze({
             id,
             name,
             version: MATERIAL_BLOB_VERSION,
             sealed,
             sourceUrl,
+
             assignedInputs: Object.freeze(assigned),
-            missingInputs: Object.freeze(
-                INPUT_TYPES.filter(input => inputs[input] === null)
+
+            missingInputs: Object.freeze(missingRequired),
+
+            missingOptionalInputs: Object.freeze(
+                missingOptional
             ),
-            complete: assigned.length === INPUT_TYPES.length
+
+            optionalInputs: OPTIONAL_INPUTS,
+
+            complete: missingRequired.length === 0
         });
     }
 
@@ -366,6 +399,8 @@ function createMaterialBlob(options = {}) {
             name,
             sourceUrl,
             sealed,
+            requiredInputs: REQUIRED_INPUTS,
+            optionalInputs: OPTIONAL_INPUTS,
             inputs: Object.freeze(manifestInputs)
         });
     }
@@ -398,6 +433,7 @@ function createMaterialBlob(options = {}) {
         name,
         version: MATERIAL_BLOB_VERSION,
         sourceUrl,
+
         assignInput,
         getInput,
         getInputs,
@@ -407,6 +443,7 @@ function createMaterialBlob(options = {}) {
         getInputMimeType,
         getResource,
         hasInput,
+
         getStatus,
         createManifest,
         exportManifest,
@@ -484,6 +521,8 @@ const MATERIAL_BLOB = Object.freeze({
     version: MATERIAL_BLOB_VERSION,
     source: MESHY_SOURCE,
     inputs: INPUT_TYPES,
+    requiredInputs: REQUIRED_INPUTS,
+    optionalInputs: OPTIONAL_INPUTS,
     create: createMaterialBlob
 });
 
@@ -491,6 +530,8 @@ export {
     MATERIAL_BLOB_VERSION,
     MESHY_SOURCE,
     INPUT_TYPES,
+    REQUIRED_INPUTS,
+    OPTIONAL_INPUTS,
     createMaterialBlob,
     MATERIAL_BLOB
 };
