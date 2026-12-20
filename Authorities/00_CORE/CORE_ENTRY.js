@@ -54,6 +54,9 @@ import BATTLE_FORMATION_AUTHORITY from
 import YOMA_BATTLE_ADAPTER from
     "../07_GAMEPLAY/COMBAT/Yoma/YOMA_BATTLE_ADAPTER.js";
 
+import YOMA_MANIFESTATION_AUTHORITY from
+    "../07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js";
+
 /* =========================================================
    RUNTIME STARTUP
    ========================================================= */
@@ -130,6 +133,18 @@ async function startXanadu() {
         console.info(
             "[XANADU] Battle Authority registered."
         );
+
+       /* YŌMA MANIFESTATIONS */
+
+runtime.registerAuthority(
+    "yoma-manifestation",
+    YOMA_MANIFESTATION_AUTHORITY,
+    { requires: ["battle"] }
+);
+
+console.info(
+    "[XANADU] Yoma Manifestation Authority registered."
+);
 
        /* BATTLE FORMATION */
 
