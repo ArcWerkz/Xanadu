@@ -1,7 +1,7 @@
 
 "use strict";
 
-const MATERIAL_REGISTRY_VERSION = "1.2.0";
+const MATERIAL_REGISTRY_VERSION = "1.3.0";
 
 const MATERIAL_IDS = Object.freeze({
     FLOOR: "MAT-FLOOR-001",
@@ -9,10 +9,19 @@ const MATERIAL_IDS = Object.freeze({
     PILLAR: "MAT-PILLAR-001"
 });
 
-const PRIMARY_INPUTS = Object.freeze([
-    "diffuse",
+const REQUIRED_INPUTS = Object.freeze([
+    "diffuse"
+]);
+
+const OPTIONAL_INPUTS = Object.freeze([
     "specular",
-    "ao"
+    "ao",
+    "normal"
+]);
+
+const PRIMARY_INPUTS = Object.freeze([
+    ...REQUIRED_INPUTS,
+    ...OPTIONAL_INPUTS
 ]);
 
 // Source maps are separate from material identities.
@@ -25,7 +34,8 @@ const SOURCE_SETS = Object.freeze({
         maps: Object.freeze({
             diffuse: null,
             specular: null,
-            ao: null
+            ao: null,
+            normal: null
         })
     }),
 
@@ -36,7 +46,8 @@ const SOURCE_SETS = Object.freeze({
         maps: Object.freeze({
             diffuse: null,
             specular: null,
-            ao: null
+            ao: null,
+            normal: null
         })
     })
 });
@@ -59,8 +70,8 @@ const MATERIAL_PROFILES = Object.freeze({
         specularInterpretation: null,
 
         repeat: Object.freeze({
-            x: 1,
-            y: 1
+            x: 0.5,
+            y: 0.5
         }),
 
         rotation: 0,
@@ -111,6 +122,9 @@ const MATERIAL_PROFILES = Object.freeze({
         normalScale: 0.78,
         aoStrength: 1,
 
+        specularIntensity: 0.18,
+        specularInterpretation: null,
+
         repeat: Object.freeze({
             x: 1,
             y: 1
@@ -154,10 +168,18 @@ function validateRegistry() {
     const errors = [];
 
     for (const sourceSet of Object.values(SOURCE_SETS)) {
-        for (const input of PRIMARY_INPUTS) {
+        for (const input of REQUIRED_INPUTS) {
             if (!(input in sourceSet.maps)) {
                 errors.push(
-                    `Missing ${input} input in source set ${sourceSet.id}.`
+                    `Missing required ${input} input in source set ${sourceSet.id}.`
+                );
+            }
+        }
+
+        for (const input of OPTIONAL_INPUTS) {
+            if (!(input in sourceSet.maps)) {
+                errors.push(
+                    `Missing optional ${input} input definition in source set ${sourceSet.id}.`
                 );
             }
         }
@@ -208,7 +230,11 @@ function validateRegistry() {
 const MATERIAL_REGISTRY = Object.freeze({
     version: MATERIAL_REGISTRY_VERSION,
     ids: MATERIAL_IDS,
+
     primaryInputs: PRIMARY_INPUTS,
+    requiredInputs: REQUIRED_INPUTS,
+    optionalInputs: OPTIONAL_INPUTS,
+
     sourceSets: SOURCE_SETS,
     profiles: MATERIAL_PROFILES,
 
@@ -225,7 +251,11 @@ const MATERIAL_REGISTRY = Object.freeze({
 export {
     MATERIAL_REGISTRY_VERSION,
     MATERIAL_IDS,
+
     PRIMARY_INPUTS,
+    REQUIRED_INPUTS,
+    OPTIONAL_INPUTS,
+
     SOURCE_SETS,
     MATERIAL_PROFILES,
 
