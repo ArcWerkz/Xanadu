@@ -8,25 +8,31 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.0.0
+   Version: 1.1.0
 
    Responsibilities:
    - Maintain canonical skill definitions.
-   - Provide a shared registry for all combat actors.
-   - Identify skill ownership and access classifications.
+   - Provide one shared registry for all combat actors.
+   - Allow actors to reference skills by canonical ID.
    - Allow future enemies to reference the same pool.
    - Prevent duplicate skill definitions.
+
+   Access principle:
+   - Skills belong to the shared registry, not to actors.
+   - Actor eligibility is determined outside this registry.
+   - Actor loadouts and acquired skills determine availability.
 
    Does not:
    - Execute skills.
    - Apply damage or conditions.
    - Define resource costs.
    - Determine turn order.
+   - Determine actor eligibility.
    - Invent skill effects.
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.0.0";
+const MODULE_VERSION = "1.1.0";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -41,93 +47,82 @@ export const SKILL_CATEGORIES = Object.freeze({
 });
 
 /* =========================================================
-   SKILL DEFINITIONS
+   CANONICAL SKILL DEFINITIONS
+
+   No actor ownership or access restrictions are stored
+   here. Every registered skill belongs to the same pool.
    ========================================================= */
 
 const SKILL_DEFINITIONS = [
     {
         id: "burn",
         name: "Burn",
-        category: SKILL_CATEGORIES.ONMYOJI,
-        access: ["player"]
+        category: SKILL_CATEGORIES.ONMYOJI
     },
     {
         id: "shield",
         name: "Shield",
-        category: SKILL_CATEGORIES.ONMYOJI,
-        access: ["player"]
+        category: SKILL_CATEGORIES.ONMYOJI
     },
     {
         id: "inspect",
         name: "Inspect",
-        category: SKILL_CATEGORIES.ONMYOJI,
-        access: ["player"]
+        category: SKILL_CATEGORIES.ONMYOJI
     },
     {
         id: "gnash",
         name: "Gnash",
-        category: SKILL_CATEGORIES.COMMANDED,
-        access: ["doggo"]
+        category: SKILL_CATEGORIES.COMMANDED
     },
     {
         id: "swipe",
         name: "Swipe",
-        category: SKILL_CATEGORIES.COMMANDED,
-        access: ["doggo"]
+        category: SKILL_CATEGORIES.COMMANDED
     },
     {
         id: "bite",
         name: "Bite",
-        category: SKILL_CATEGORIES.AUTONOMOUS,
-        access: ["doggo"]
+        category: SKILL_CATEGORIES.AUTONOMOUS
     },
     {
         id: "scratch_fleas",
         name: "Scratch Fleas",
-        category: SKILL_CATEGORIES.AUTONOMOUS,
-        access: ["doggo"]
+        category: SKILL_CATEGORIES.AUTONOMOUS
     },
     {
         id: "entice",
         name: "Entice",
-        category: SKILL_CATEGORIES.SPELL,
-        access: ["player"]
+        category: SKILL_CATEGORIES.SPELL
     },
     {
         id: "embolden",
         name: "Embolden",
-        category: SKILL_CATEGORIES.SPELL,
-        access: ["player"]
+        category: SKILL_CATEGORIES.SPELL
     },
     {
         id: "enthrall",
         name: "Enthrall",
-        category: SKILL_CATEGORIES.SPELL,
-        access: ["player"]
+        category: SKILL_CATEGORIES.SPELL
     },
     {
         id: "vigilance",
         name: "Vigilance",
-        category: SKILL_CATEGORIES.SPELL,
-        access: ["player"]
+        category: SKILL_CATEGORIES.SPELL
     },
     {
         id: "inspired",
         name: "Inspired",
-        category: SKILL_CATEGORIES.SPELL,
-        access: ["player"]
+        category: SKILL_CATEGORIES.SPELL
     },
     {
         id: "restore",
         name: "Restore",
-        category: SKILL_CATEGORIES.SPELL,
-        access: ["player"]
+        category: SKILL_CATEGORIES.SPELL
     },
     {
         id: "renew",
         name: "Renew",
-        category: SKILL_CATEGORIES.SPELL,
-        access: ["player"]
+        category: SKILL_CATEGORIES.SPELL
     }
 ];
 
@@ -136,6 +131,10 @@ const SKILL_DEFINITIONS = [
    ========================================================= */
 
 const skillRegistry = new Map();
+
+/* =========================================================
+   NORMALIZATION
+   ========================================================= */
 
 function normalizeDefinition(definition) {
     if (
@@ -176,25 +175,16 @@ function normalizeDefinition(definition) {
         );
     }
 
-    if (
-        !Array.isArray(definition.access) ||
-        definition.access.length === 0 ||
-        definition.access.some(
-            actor => typeof actor !== "string" || !actor.trim()
-        )
-    ) {
-        throw new TypeError(
-            `[XANADU] Skill ${definition.id} requires valid access declarations.`
-        );
-    }
-
     return Object.freeze({
-        id: definition.id,
-        name: definition.name,
-        category: definition.category,
-        access: Object.freeze([...definition.access])
+        id: definition.id.trim(),
+        name: definition.name.trim(),
+        category: definition.category
     });
 }
+
+/* =========================================================
+   INITIAL REGISTRATION
+   ========================================================= */
 
 function registerInitialSkills() {
     for (const definition of SKILL_DEFINITIONS) {
@@ -217,9 +207,11 @@ registerInitialSkills();
    ========================================================= */
 
 export function getSkill(skillId) {
-    const skill = skillRegistry.get(skillId);
+    if (typeof skillId !== "string") {
+        return null;
+    }
 
-    return skill || null;
+    return skillRegistry.get(skillId) || null;
 }
 
 export function getAllSkills() {
@@ -227,7 +219,9 @@ export function getAllSkills() {
 }
 
 export function getSkillsByCategory(category) {
-    if (!Object.values(SKILL_CATEGORIES).includes(category)) {
+    if (
+        !Object.values(SKILL_CATEGORIES).includes(category)
+    ) {
         throw new Error(
             `[XANADU] Unknown skill category: ${category}`
         );
@@ -237,6 +231,16 @@ export function getSkillsByCategory(category) {
         skill => skill.category === category
     );
 }
+
+/* =========================================================
+   SHARED POOL ACCESS
+
+   Compatibility method:
+   getSkillsForActor(actorId) returns the shared registry.
+
+   It does not determine which skills an actor can use.
+   Actor eligibility belongs to the actor/combat layer.
+   ========================================================= */
 
 export function getSkillsForActor(actorId) {
     if (
@@ -248,23 +252,29 @@ export function getSkillsForActor(actorId) {
         );
     }
 
-    return getAllSkills().filter(
-        skill => skill.access.includes(actorId)
-    );
+    return getAllSkills();
 }
 
 /* =========================================================
-   SKILL ACCESS
+   REGISTRY MEMBERSHIP
+
+   Compatibility method:
+   actorCanAccessSkill(actorId, skillId) confirms that
+   the skill exists in the shared pool.
+
+   It does not grant actor eligibility. That determination
+   belongs to the actor/combat layer.
    ========================================================= */
 
 export function actorCanAccessSkill(actorId, skillId) {
-    const skill = getSkill(skillId);
-
-    if (!skill) {
+    if (
+        typeof actorId !== "string" ||
+        !actorId.trim()
+    ) {
         return false;
     }
 
-    return skill.access.includes(actorId);
+    return skillRegistry.has(skillId);
 }
 
 /* =========================================================
@@ -294,7 +304,9 @@ export function getModuleStatus() {
         id: MODULE_ID,
         version: MODULE_VERSION,
         ready: true,
-        skillCount: skillRegistry.size
+        skillCount: skillRegistry.size,
+        sharedPool: true,
+        actorRestrictions: false
     });
 }
 
