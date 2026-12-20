@@ -1,7 +1,7 @@
 
 "use strict";
 
-const MATERIAL_BLOB_VERSION = "1.0.0";
+const MATERIAL_BLOB_VERSION = "1.1.0";
 
 const MESHY_SOURCE = "https://www.meshy.ai/";
 
@@ -11,13 +11,13 @@ const INPUT_TYPES = Object.freeze([
     "ao"
 ]);
 
-const VALID_IMAGE_TYPES = Object.freeze([
-    "image/png",
-    "image/jpeg",
-    "image/webp",
-    "image/avif",
-    "image/bmp"
-]);
+const VALID_IMAGE_TYPES = Object.freeze({
+    "image/png": ".png",
+    "image/jpeg": ".jpg",
+    "image/webp": ".webp",
+    "image/avif": ".avif",
+    "image/bmp": ".bmp"
+});
 
 function createMaterialBlob(options = {}) {
     const id = options.id || createId();
@@ -53,21 +53,12 @@ function createMaterialBlob(options = {}) {
     }
 
     function normalizeSource(source) {
-        if (source instanceof Blob) {
-            if (
-                source.type &&
-                !VALID_IMAGE_TYPES.includes(source.type)
-            ) {
-                throw new Error(
-                    `[XANADU] Unsupported image Blob type: ${source.type}`
-                );
-            }
+        if (typeof Blob !== "undefined" && source instanceof Blob) {
+            return normalizeImageBlob(source, null);
+        }
 
-            return Object.freeze({
-                kind: "blob",
-                blob: source,
-                mimeType: source.type || "application/octet-stream"
-            });
+        if (typeof File !== "undefined" && source instanceof File) {
+            return normalizeImageBlob(source, source.name);
         }
 
         if (typeof source === "string") {
@@ -82,33 +73,147 @@ function createMaterialBlob(options = {}) {
             return Object.freeze({
                 kind: "url",
                 url,
-                mimeType: null
+                fileName: getFileNameFromUrl(url),
+                mimeType: getMimeTypeFromUrl(url)
             });
         }
 
-        if (
-            source &&
-            typeof source === "object" &&
-            typeof source.url === "string"
-        ) {
-            const url = source.url.trim();
-
-            if (!isHttpUrl(url)) {
-                throw new Error(
-                    "[XANADU] Material source URL must use HTTP or HTTPS."
+        if (source && typeof source === "object") {
+            if (source.blob instanceof Blob) {
+                return normalizeImageBlob(
+                    source.blob,
+                    source.fileName || source.name || null,
+                    source.mimeType || null
                 );
             }
 
-            return Object.freeze({
-                kind: "url",
-                url,
-                mimeType: source.mimeType || null
-            });
+            if (typeof source.url === "string") {
+                const url = source.url.trim();
+
+                if (!isHttpUrl(url)) {
+                    throw new Error(
+                        "[XANADU] Material source URL must use HTTP or HTTPS."
+                    );
+                }
+
+                return Object.freeze({
+                    kind: "url",
+                    url,
+                    fileName: source.fileName ||
+                        source.name ||
+                        getFileNameFromUrl(url),
+                    mimeType: source.mimeType ||
+                        getMimeTypeFromUrl(url)
+                });
+            }
         }
 
         throw new Error(
-            "[XANADU] Material input requires an image Blob or direct image URL."
+            "[XANADU] Material input requires an image File, Blob, or direct image URL."
         );
+    }
+
+    function normalizeImageBlob(blob, fileName = null, declaredMimeType = null) {
+        const mimeType = normalizeMimeType(
+            declaredMimeType || blob.type
+        );
+
+        const resolvedFileName = normalizeFileName(
+            fileName,
+            mimeType
+        );
+
+        validateImageFormat(resolvedFileName, mimeType);
+
+        return Object.freeze({
+            kind: "blob",
+            blob,
+            fileName: resolvedFileName,
+            mimeType
+        });
+    }
+
+    function normalizeMimeType(value) {
+        if (!value) {
+            return null;
+        }
+
+        const mimeType = String(value)
+            .split(";")[0]
+            .trim()
+            .toLowerCase();
+
+        if (!Object.prototype.hasOwnProperty.call(
+            VALID_IMAGE_TYPES,
+            mimeType
+        )) {
+            throw new Error(
+                `[XANADU] Unsupported image MIME type: ${mimeType}`
+            );
+        }
+
+        return mimeType;
+    }
+
+    function normalizeFileName(fileName, mimeType) {
+        let result = fileName
+            ? String(fileName).trim()
+            : "";
+
+        if (!result) {
+            const extension = mimeType
+                ? VALID_IMAGE_TYPES[mimeType]
+                : ".png";
+
+            result = `material_texture${extension}`;
+        }
+
+        result = result.replace(/[\\/]/g, "_");
+
+        const extension = getExtension(result);
+
+        if (!extension && mimeType) {
+            result += VALID_IMAGE_TYPES[mimeType];
+        }
+
+        return result;
+    }
+
+    function validateImageFormat(fileName, mimeType) {
+        const extension = getExtension(fileName);
+
+        const extensionTypes = {
+            ".png": "image/png",
+            ".jpg": "image/jpeg",
+            ".jpeg": "image/jpeg",
+            ".webp": "image/webp",
+            ".avif": "image/avif",
+            ".bmp": "image/bmp"
+        };
+
+        const extensionType = extensionTypes[extension];
+
+        if (extension && !extensionType) {
+            throw new Error(
+                `[XANADU] Unsupported image file extension: ${extension}`
+            );
+        }
+
+        if (
+            mimeType &&
+            extensionType &&
+            extensionType !== mimeType
+        ) {
+            throw new Error(
+                `[XANADU] Image filename extension ${extension} does not match MIME type ${mimeType}.`
+            );
+        }
+
+        if (!mimeType && !extensionType) {
+            throw new Error(
+                "[XANADU] Image format could not be identified."
+            );
+        }
     }
 
     function assignInput(input, source, reference = null) {
@@ -122,17 +227,13 @@ function createMaterialBlob(options = {}) {
             ? String(reference)
             : resource.kind === "url"
                 ? resource.url
-                : null;
+                : resource.fileName;
 
         return getInput(input);
     }
 
     function getInput(input) {
-        if (!INPUT_TYPES.includes(input)) {
-            throw new Error(
-                `[XANADU] Unknown material input: ${input}`
-            );
-        }
+        assertKnownInput(input);
 
         const resource = inputs[input];
 
@@ -148,7 +249,8 @@ function createMaterialBlob(options = {}) {
             url: resource.kind === "url"
                 ? resource.url
                 : null,
-            mimeType: resource.mimeType,
+            fileName: resource.fileName || null,
+            mimeType: resource.mimeType || null,
             reference: references[input]
         });
     }
@@ -162,11 +264,7 @@ function createMaterialBlob(options = {}) {
     }
 
     function getInputBlob(input) {
-        if (!INPUT_TYPES.includes(input)) {
-            throw new Error(
-                `[XANADU] Unknown material input: ${input}`
-            );
-        }
+        assertKnownInput(input);
 
         const resource = inputs[input];
 
@@ -176,16 +274,32 @@ function createMaterialBlob(options = {}) {
     }
 
     function getInputUrl(input) {
-        if (!INPUT_TYPES.includes(input)) {
-            throw new Error(
-                `[XANADU] Unknown material input: ${input}`
-            );
-        }
+        assertKnownInput(input);
 
         const resource = inputs[input];
 
         return resource && resource.kind === "url"
             ? resource.url
+            : null;
+    }
+
+    function getInputFileName(input) {
+        assertKnownInput(input);
+
+        const resource = inputs[input];
+
+        return resource
+            ? resource.fileName || null
+            : null;
+    }
+
+    function getInputMimeType(input) {
+        assertKnownInput(input);
+
+        const resource = inputs[input];
+
+        return resource
+            ? resource.mimeType || null
             : null;
     }
 
@@ -235,10 +349,11 @@ function createMaterialBlob(options = {}) {
             manifestInputs[input] = resource
                 ? {
                     kind: resource.kind,
+                    fileName: resource.fileName || null,
                     url: resource.kind === "url"
                         ? resource.url
                         : null,
-                    mimeType: resource.mimeType,
+                    mimeType: resource.mimeType || null,
                     reference: references[input]
                 }
                 : null;
@@ -256,10 +371,8 @@ function createMaterialBlob(options = {}) {
     }
 
     function exportManifest() {
-        const manifest = createManifest();
-
         return new Blob(
-            [JSON.stringify(manifest, null, 2)],
+            [JSON.stringify(createManifest(), null, 2)],
             {
                 type: "application/json"
             }
@@ -267,13 +380,17 @@ function createMaterialBlob(options = {}) {
     }
 
     function getResource(input) {
+        assertKnownInput(input);
+
+        return inputs[input];
+    }
+
+    function assertKnownInput(input) {
         if (!INPUT_TYPES.includes(input)) {
             throw new Error(
                 `[XANADU] Unknown material input: ${input}`
             );
         }
-
-        return inputs[input];
     }
 
     return Object.freeze({
@@ -286,6 +403,8 @@ function createMaterialBlob(options = {}) {
         getInputs,
         getInputBlob,
         getInputUrl,
+        getInputFileName,
+        getInputMimeType,
         getResource,
         hasInput,
         getStatus,
@@ -306,6 +425,46 @@ function createId() {
     return `MATBLOB-${Date.now()}-${Math.floor(
         Math.random() * 1000000
     )}`;
+}
+
+function getExtension(fileName) {
+    const index = fileName.lastIndexOf(".");
+
+    return index >= 0
+        ? fileName.slice(index).toLowerCase()
+        : "";
+}
+
+function getFileNameFromUrl(value) {
+    try {
+        const url = new URL(value);
+        const segment = url.pathname.split("/").pop();
+
+        return segment || null;
+    } catch {
+        return null;
+    }
+}
+
+function getMimeTypeFromUrl(value) {
+    const fileName = getFileNameFromUrl(value);
+
+    if (!fileName) {
+        return null;
+    }
+
+    const extension = getExtension(fileName);
+
+    const types = {
+        ".png": "image/png",
+        ".jpg": "image/jpeg",
+        ".jpeg": "image/jpeg",
+        ".webp": "image/webp",
+        ".avif": "image/avif",
+        ".bmp": "image/bmp"
+    };
+
+    return types[extension] || null;
 }
 
 function isHttpUrl(value) {
