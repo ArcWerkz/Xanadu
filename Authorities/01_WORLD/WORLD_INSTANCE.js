@@ -1,40 +1,31 @@
 
+"use strict";
+
 /* =========================================================
    XANADU
    PRISON TOWER — WORLD INSTANCE
-   Authority: 01_WORLD
-   File: WORLD_INSTANCE.js
 
-   First playable environment.
+   Version: 1.1.0
 
-   - 40 x 40 logical grid
-   - Four connected rooms
-   - Four one-tile corridors
-   - First-person perspective
-   - Player fixed at world origin
-   - Inverse world translation
-   - One-tile movement
-   - 90-degree rotation
-   - Floor-based collision
-   - Pillar collision
-   - Procedural floor and wall construction
+   World-space texture mapping:
+   - One texture repeat per world unit.
+   - Continuous floor coordinates.
+   - Continuous wall coordinates.
+   - Dimension-aware pillar coordinates.
+   - Independent geometry UVs per mesh.
+
+   The World Instance owns:
+   - Scene
+   - Camera
+   - Renderer
+   - Render loop
+   - World geometry
+   - World-space UV coordinates
    - Material target registration
 
-   Material targets:
-   MAT-FLOOR-001
-   MAT-WALL-001
-   MAT-PILLAR-001
-
-   The World Instance owns the scene, camera,
-   renderer, and render loop.
-
    Material Authority owns material construction
-   and application. Rendering Authority coordinates
-   rendering access.
-
+   and application.
    ========================================================= */
-
-"use strict";
 
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
@@ -168,6 +159,124 @@ function createMaterials() {
 }
 
 /* =========================================================
+   WORLD-SPACE UV MAPPING
+   ========================================================= */
+
+/*
+THREE.BoxGeometry normally maps each face to UV 0–1.
+
+That makes a small face and a large face display the
+same complete texture, regardless of their dimensions.
+
+This function replaces those normalized coordinates
+with coordinates derived from actual world positions.
+
+BoxGeometry face groups:
+    0 = +X
+    1 = -X
+    2 = +Y
+    3 = -Y
+    4 = +Z
+    5 = -Z
+
+Mapping:
+    X-facing surfaces: U = world Z, V = world Y
+    Y-facing surfaces: U = world X, V = world Z
+    Z-facing surfaces: U = world X, V = world Y
+
+One UV unit represents one world unit.
+
+Using world positions instead of local face coordinates
+keeps adjacent wall and floor sections aligned.
+*/
+
+function applyWorldUnitUVs(geometry, meshPosition) {
+    const positions = geometry.attributes.position;
+    const uvs = geometry.attributes.uv;
+
+    if (!positions || !uvs) {
+        throw new Error(
+            "[XANADU] World-space UV mapping requires position and UV attributes."
+        );
+    }
+
+    for (const group of geometry.groups) {
+        const faceIndex = group.materialIndex;
+
+        for (
+            let index = group.start;
+            index < group.start + group.count;
+            index++
+        ) {
+            const localX = positions.getX(index);
+            const localY = positions.getY(index);
+            const localZ = positions.getZ(index);
+
+            const worldX = localX + meshPosition.x;
+            const worldY = localY + meshPosition.y;
+            const worldZ = localZ + meshPosition.z;
+
+            let u;
+            let v;
+
+            if (faceIndex === 0 || faceIndex === 1) {
+                // Positive and negative X faces.
+                u = worldZ;
+                v = worldY;
+
+            } else if (faceIndex === 2 || faceIndex === 3) {
+                // Positive and negative Y faces.
+                u = worldX;
+                v = worldZ;
+
+            } else {
+                // Positive and negative Z faces.
+                u = worldX;
+                v = worldY;
+            }
+
+            uvs.setXY(index, u, v);
+        }
+    }
+
+    uvs.needsUpdate = true;
+
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+
+    geometry.userData.xanaduWorldUV = true;
+
+    return geometry;
+}
+
+/*
+Every mesh receives independent geometry.
+
+This is necessary because world-space UV coordinates
+include the mesh's world position. Shared geometry
+would otherwise give multiple objects identical UV
+offsets.
+*/
+
+function createWorldBoxGeometry(
+    width,
+    height,
+    depth,
+    position
+) {
+    const geometry = new THREE.BoxGeometry(
+        width,
+        height,
+        depth
+    );
+
+    return applyWorldUnitUVs(
+        geometry,
+        position
+    );
+}
+
+/* =========================================================
    GAME INSTANCE
    ========================================================= */
 
@@ -278,17 +387,24 @@ export function createWorldInstance(options = {}) {
        FLOOR
        ----------------------------------------------------- */
 
-    const floorGeometry = new THREE.BoxGeometry(
-        1,
-        0.12,
-        1
-    );
-
     for (const key of FLOOR_SET) {
         const [x, z] = key.split(",").map(Number);
 
+        const position = new THREE.Vector3(
+            x + 0.5,
+            -0.06,
+            z + 0.5
+        );
+
+        const geometry = createWorldBoxGeometry(
+            1,
+            0.12,
+            1,
+            position
+        );
+
         const tile = new THREE.Mesh(
-            floorGeometry,
+            geometry,
             (x + z) % 2 === 0
                 ? materials.floorA
                 : materials.floorB
@@ -296,11 +412,7 @@ export function createWorldInstance(options = {}) {
 
         tile.name = `FLOOR_TILE_${x}_${z}`;
 
-        tile.position.set(
-            x + 0.5,
-            -0.06,
-            z + 0.5
-        );
+        tile.position.copy(position);
 
         tile.receiveShadow = true;
 
@@ -318,18 +430,6 @@ export function createWorldInstance(options = {}) {
 
     const wallHeight = 3.5;
     const wallThickness = 0.18;
-
-    const wallGeometry = new THREE.BoxGeometry(
-        1,
-        wallHeight,
-        wallThickness
-    );
-
-    const sideWallGeometry = new THREE.BoxGeometry(
-        wallThickness,
-        wallHeight,
-        1
-    );
 
     const directions = [
         { x: 0, z: -1, side: "north" },
@@ -353,27 +453,31 @@ export function createWorldInstance(options = {}) {
                 direction.side === "north" ||
                 direction.side === "south";
 
+            const width = horizontal ? 1 : wallThickness;
+            const depth = horizontal ? wallThickness : 1;
+
+            const position = new THREE.Vector3(
+                x + 0.5 + direction.x * 0.5,
+                wallHeight / 2,
+                z + 0.5 + direction.z * 0.5
+            );
+
+            const geometry = createWorldBoxGeometry(
+                width,
+                wallHeight,
+                depth,
+                position
+            );
+
             const wall = new THREE.Mesh(
-                horizontal
-                    ? wallGeometry
-                    : sideWallGeometry,
+                geometry,
                 materials.wall
             );
 
             wall.name =
                 `WALL_${direction.side.toUpperCase()}_${x}_${z}`;
 
-            const wallX =
-                x + 0.5 + direction.x * 0.5;
-
-            const wallZ =
-                z + 0.5 + direction.z * 0.5;
-
-            wall.position.set(
-                wallX,
-                wallHeight / 2,
-                wallZ
-            );
+            wall.position.copy(position);
 
             wall.castShadow = true;
             wall.receiveShadow = true;
@@ -393,11 +497,9 @@ export function createWorldInstance(options = {}) {
 
     const occupiedTiles = new Set();
 
-    const pillarGeometry = new THREE.BoxGeometry(
-        0.62,
-        3.25,
-        0.62
-    );
+    const pillarWidth = 0.62;
+    const pillarHeight = 3.25;
+    const pillarDepth = 0.62;
 
     for (const room of ROOMS) {
         const positions = [
@@ -408,18 +510,27 @@ export function createWorldInstance(options = {}) {
         ];
 
         for (const [x, z] of positions) {
+            const position = new THREE.Vector3(
+                x + 0.5,
+                pillarHeight / 2,
+                z + 0.5
+            );
+
+            const geometry = createWorldBoxGeometry(
+                pillarWidth,
+                pillarHeight,
+                pillarDepth,
+                position
+            );
+
             const pillar = new THREE.Mesh(
-                pillarGeometry,
+                geometry,
                 materials.pillar
             );
 
             pillar.name = `PILLAR_${x}_${z}`;
 
-            pillar.position.set(
-                x + 0.5,
-                1.625,
-                z + 0.5
-            );
+            pillar.position.copy(position);
 
             pillar.castShadow = true;
             pillar.receiveShadow = true;
@@ -584,9 +695,11 @@ export function createWorldInstance(options = {}) {
         const key = event.key.toLowerCase();
 
         if (
-            ["w", "s", "a", "d", "arrowup",
-             "arrowdown", "arrowleft", "arrowright"]
-                .includes(key)
+            [
+                "w", "s", "a", "d",
+                "arrowup", "arrowdown",
+                "arrowleft", "arrowright"
+            ].includes(key)
         ) {
             event.preventDefault();
         }
@@ -707,6 +820,8 @@ export function createWorldInstance(options = {}) {
             rooms: ROOMS.length,
             corridors: CORRIDORS.length,
             materialTargets: getMaterialTargetCounts(),
+            worldUnitUVs: true,
+            textureScale: "1 repeat per world unit",
             player: { ...player }
         }
     );
@@ -757,6 +872,10 @@ export function createWorldInstance(options = {}) {
                     object.geometry.dispose();
                 }
             });
+
+            for (const material of Object.values(materials)) {
+                material.dispose();
+            }
 
             renderer.dispose();
 
