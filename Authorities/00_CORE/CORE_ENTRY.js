@@ -154,6 +154,7 @@ function getBattlePartyParticipants() {
    camera perspective remain unchanged.
    ========================================================= */
 
+
 function resolveBattleEnemyPosition(formationPosition) {
     const player =
         WORLD_AUTHORITY.getPlayerState();
@@ -170,33 +171,27 @@ function resolveBattleEnemyPosition(formationPosition) {
     const cosine = Math.cos(yaw);
     const sine = Math.sin(yaw);
 
-    const formationX =
-        formationPosition.x;
-
-    const formationZ =
-        formationPosition.z;
-
     const worldOffsetX =
-        formationX * cosine +
-        formationZ * sine;
+        formationPosition.x * cosine +
+        formationPosition.z * sine;
 
     const worldOffsetZ =
-        -formationX * sine +
-        formationZ * cosine;
+        -formationPosition.x * sine +
+        formationPosition.z * cosine;
 
     return {
-        position: {
-            x: player.x + 0.5 + worldOffsetX,
-            y: formationPosition.y,
-            z: player.z + 0.5 + worldOffsetZ
-        },
+        x: player.x + 0.5 + worldOffsetX,
+        y: formationPosition.y,
+        z: player.z + 0.5 + worldOffsetZ,
 
         rotation: {
             x: formationPosition.rotation?.x ?? 0,
             y: yaw +
                 (formationPosition.rotation?.y ?? 0),
             z: formationPosition.rotation?.z ?? 0
-        }
+        },
+
+        scale: formationPosition.scale
     };
 }
 
