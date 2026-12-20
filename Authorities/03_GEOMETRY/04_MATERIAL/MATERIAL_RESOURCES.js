@@ -3,7 +3,7 @@
 
 import { createMaterialBlob } from "./MATERIAL_BLOB.js";
 
-const MATERIAL_RESOURCES_VERSION = "1.3.0";
+const MATERIAL_RESOURCES_VERSION = "1.4.0";
 
 const SOURCE_SET_IDS = Object.freeze({
     FLOOR: "SRC-FLOOR-001",
@@ -106,12 +106,42 @@ function createMaterialResources() {
     });
 }
 
+/*
+ * Return the status of every registered material resource.
+ *
+ * This is the interface expected by GEOMETRY_AUTHORITY.js:
+ * getStatus(state.materialBlobs)
+ */
+function getStatus(resources) {
+    const result = {};
+
+    for (const [sourceSetId, resource] of Object.entries(
+        resources || {}
+    )) {
+        if (
+            resource &&
+            typeof resource.getStatus === "function"
+        ) {
+            result[sourceSetId] = resource.getStatus();
+        } else {
+            result[sourceSetId] = Object.freeze({
+                id: sourceSetId,
+                available: false,
+                error: "Resource container or getStatus() is unavailable."
+            });
+        }
+    }
+
+    return Object.freeze(result);
+}
+
 const MATERIAL_RESOURCES = Object.freeze({
     version: MATERIAL_RESOURCES_VERSION,
     sourceSetIds: SOURCE_SET_IDS,
     textureDirectories: TEXTURE_DIRECTORIES,
     textures: MATERIAL_TEXTURES,
-    create: createMaterialResources
+    create: createMaterialResources,
+    getStatus
 });
 
 export {
@@ -120,6 +150,7 @@ export {
     TEXTURE_DIRECTORIES,
     MATERIAL_TEXTURES,
     createMaterialResources,
+    getStatus,
     MATERIAL_RESOURCES
 };
 
