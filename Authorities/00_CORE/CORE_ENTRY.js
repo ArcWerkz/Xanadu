@@ -18,14 +18,18 @@ async function startXanadu() {
         }
 
         if (typeof runtime.registerAuthority !== "function") {
-            throw new Error("Runtime authority registration is unavailable.");
+            throw new Error(
+                "Runtime authority registration is unavailable."
+            );
         }
 
         if (typeof runtime.start !== "function") {
-            throw new Error("Runtime startup function is unavailable.");
+            throw new Error(
+                "Runtime startup function is unavailable."
+            );
         }
 
-        // Register foundational authority.
+        // Register Core Authority.
         runtime.registerAuthority(
             "core",
             CORE_AUTHORITY,
@@ -52,33 +56,45 @@ async function startXanadu() {
 
         console.info("[XANADU] Spatial Authority registered.");
 
+        // Register Geometry Authority.
         runtime.registerAuthority(
-    "geometry",
-    GEOMETRY_AUTHORITY,
-    { requires: ["spatial"] }
-);
+            "geometry",
+            GEOMETRY_AUTHORITY,
+            { requires: ["spatial"] }
+        );
 
-console.info("[XANADU] Geometry Authority registered.");
+        console.info("[XANADU] Geometry Authority registered.");
+
+        // Register Rendering Authority.
         runtime.registerAuthority(
-    "rendering",
-    RENDERING_AUTHORITY,
-    {
-        requires: ["geometry"]
-    }
-);
+            "rendering",
+            RENDERING_AUTHORITY,
+            { requires: ["geometry"] }
+        );
 
-console.info("[XANADU] Rendering Authority registered.");
+        console.info("[XANADU] Rendering Authority registered.");
 
         // Initialize and start authorities in dependency order.
         await runtime.start();
 
         console.info(
-    "[XANADU] Core, World, Spatial, Geometry, and Rendering runtime startup completed."
-);
-        
+            "[XANADU] Core, World, Spatial, Geometry, and Rendering runtime startup completed."
+        );
+
+        // Apply registered materials after all authorities are ready.
+        const materialResults =
+            await RENDERING_AUTHORITY.applyWorldMaterials();
+
+        console.info(
+            "[XANADU] World materials applied.",
+            materialResults
+        );
 
     } catch (error) {
-        console.error("[XANADU] Core entry point failed:", error);
+        console.error(
+            "[XANADU] Core entry point failed:",
+            error
+        );
 
         if (shell && typeof shell.fail === "function") {
             shell.fail(error);
