@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 const state = {
     status: "uninitialized",
@@ -11,53 +11,12 @@ const state = {
     root: null,
     style: null,
     worldCanvas: null,
+    gameplay: null,
+    unsubscribeGameplay: null,
     activePanel: "STATUS",
     listeners: [],
     commandListeners: [],
-
-    data: {
-        player: {
-            name: "Onmyoji",
-            hp: 10,
-            maxHp: 10,
-            mp: 5,
-            maxMp: 5,
-            level: 1,
-            gold: 0,
-            kills: 0
-        },
-
-        doggo: {
-            name: "Doggo",
-            hp: 8,
-            maxHp: 8,
-            gp: 0,
-            form: 0,
-            present: true
-        },
-
-        conditions: [],
-        equipment: [],
-        inventory: [],
-        abilities: [],
-
-        session: {
-            steps: 0,
-            enemiesKilled: 0,
-            skillsUsed: 0,
-            spellsLearned: 0,
-            spellsCast: 0,
-            chestsOpened: 0
-        },
-
-        log: [
-            {
-                text: "You enter the tower.",
-                type: "system",
-                time: Date.now()
-            }
-        ]
-    }
+    data: null
 };
 
 const PANELS = [
@@ -729,7 +688,6 @@ function createInterface(mount) {
 /* =========================================================
    WORLD CANVAS
    The World Authority retains canvas ownership.
-   This function only records the canvas reference.
    ========================================================= */
 
 function mountWorldCanvas(canvas) {
@@ -749,8 +707,56 @@ function mountWorldCanvas(canvas) {
 }
 
 function restoreWorldCanvas() {
-    // The interface never moves or modifies the world canvas.
     state.worldCanvas = null;
+}
+
+/* =========================================================
+   GAMEPLAY STATE CONNECTION
+   ========================================================= */
+
+function connectGameplay(context) {
+    const gameplay =
+        context.getAuthority?.("gameplay") ||
+        context.runtime?.getAuthority?.("gameplay");
+
+    if (!gameplay) {
+        throw new Error(
+            "[XANADU] Gameplay Authority is unavailable."
+        );
+    }
+
+    const requiredMethods = [
+        "getState",
+        "updateState",
+        "addLog",
+        "subscribe"
+    ];
+
+    for (const method of requiredMethods) {
+        if (typeof gameplay[method] !== "function") {
+            throw new Error(
+                `[XANADU] Gameplay Authority is missing ${method}().`
+            );
+        }
+    }
+
+    state.gameplay = gameplay;
+    state.data = gameplay.getState();
+
+    if (!state.data || typeof state.data !== "object") {
+        throw new Error(
+            "[XANADU] Gameplay Authority returned invalid state."
+        );
+    }
+
+    state.unsubscribeGameplay = gameplay.subscribe(snapshot => {
+        if (!snapshot || typeof snapshot !== "object") {
+            return;
+        }
+
+        state.data = snapshot;
+        render();
+    });
 }
 
 /* =========================================================
@@ -775,6 +781,10 @@ function setBar(container, value, maximum, className) {
 }
 
 function renderVitals() {
+    if (!state.data || !state.root) {
+        return;
+    }
+
     const player = state.data.player;
     const doggo = state.data.doggo;
 
@@ -1033,12 +1043,12 @@ function renderPurification(panel) {
 
 function renderMerchant(panel) {
     const section = makeSection("MERCHANT");
+    const inventory = state.data.merchant?.inventory || [];
 
     section.appendChild(
-        element(
-            "div",
-            "xan-empty",
-            "No merchant inventory is available yet."
+        makeList(
+            inventory,
+            "No merchant inventory is available."
         )
     );
 
@@ -1051,6 +1061,7 @@ function renderSession(panel) {
     const stats = element("div", "xan-stats-grid");
 
     stats.appendChild(makeStat("STEPS", session.steps));
+
     stats.appendChild(
         makeStat("ENEMIES KILLED", session.enemiesKilled)
     );
@@ -1076,6 +1087,10 @@ function renderSession(panel) {
 }
 
 function renderPanel() {
+    if (!state.root || !state.data) {
+        return;
+    }
+
     const panel = state.root.querySelector(
         '[data-role="panel"]'
     );
@@ -1144,13 +1159,21 @@ function renderPanel() {
    ========================================================= */
 
 function renderLog() {
+    if (!state.root || !state.data) {
+        return;
+    }
+
     const container = state.root.querySelector(
         '[data-role="log"]'
     );
 
     clear(container);
 
-    for (const entry of state.data.log.slice(-100)) {
+    const entries = Array.isArray(state.data.log)
+        ? state.data.log.slice(-100)
+        : [];
+
+    for (const entry of entries) {
         container.appendChild(
             element(
                 "div",
@@ -1164,22 +1187,15 @@ function renderLog() {
 }
 
 function addLog(text, type = "system") {
-    state.data.log.push({
-        text: String(text),
-        type,
-        time: Date.now()
-    });
-
-    if (state.data.log.length > 200) {
-        state.data.log.splice(
-            0,
-            state.data.log.length - 200
+    if (!state.gameplay) {
+        throw new Error(
+            "[XANADU] Cannot add a log entry before Gameplay Authority is connected."
         );
     }
 
-    if (state.root) {
-        renderLog();
-    }
+    state.gameplay.addLog(String(text), type);
+
+    return true;
 }
 
 /* =========================================================
@@ -1200,7 +1216,7 @@ function emitCommand(command) {
         })
     );
 
-    for (const listener of state.commandListeners) {
+    for (const listener of [...state.commandListeners]) {
         listener(detail);
     }
 }
@@ -1233,44 +1249,8 @@ function handleClick(event) {
 
 /* =========================================================
    DATA API
+   All authoritative data belongs to Gameplay Authority.
    ========================================================= */
-
-function cloneData(value) {
-    if (Array.isArray(value)) {
-        return value.map(cloneData);
-    }
-
-    if (value && typeof value === "object") {
-        const result = {};
-
-        for (const [key, item] of Object.entries(value)) {
-            result[key] = cloneData(item);
-        }
-
-        return result;
-    }
-
-    return value;
-}
-
-function mergeObject(target, source) {
-    for (const [key, value] of Object.entries(source)) {
-        if (
-            value &&
-            typeof value === "object" &&
-            !Array.isArray(value) &&
-            target[key] &&
-            typeof target[key] === "object" &&
-            !Array.isArray(target[key])
-        ) {
-            mergeObject(target[key], value);
-        } else {
-            target[key] = cloneData(value);
-        }
-    }
-
-    return target;
-}
 
 function setState(nextData = {}) {
     if (
@@ -1283,7 +1263,16 @@ function setState(nextData = {}) {
         );
     }
 
-    mergeObject(state.data, nextData);
+    if (!state.gameplay) {
+        throw new Error(
+            "[XANADU] Gameplay Authority is not connected."
+        );
+    }
+
+    state.gameplay.updateState(nextData);
+
+    state.data = state.gameplay.getState();
+
     render();
 
     return getState();
@@ -1294,7 +1283,11 @@ function patchState(nextData = {}) {
 }
 
 function getState() {
-    return cloneData(state.data);
+    if (state.gameplay) {
+        return state.gameplay.getState();
+    }
+
+    return state.data;
 }
 
 function getPanel() {
@@ -1342,7 +1335,7 @@ function onCommand(callback) {
    ========================================================= */
 
 function render() {
-    if (!state.root) {
+    if (!state.root || !state.data) {
         return;
     }
 
@@ -1368,6 +1361,8 @@ function initialize(context = {}) {
     }
 
     try {
+        connectGameplay(context);
+
         const mount =
             context.mounts?.interface ||
             context.mount ||
@@ -1423,6 +1418,13 @@ function initialize(context = {}) {
         return state.root;
 
     } catch (error) {
+        if (typeof state.unsubscribeGameplay === "function") {
+            state.unsubscribeGameplay();
+        }
+
+        state.unsubscribeGameplay = null;
+        state.gameplay = null;
+
         state.status = "failed";
         state.error = error;
 
@@ -1437,6 +1439,7 @@ function initialize(context = {}) {
         state.mount = null;
         state.root = null;
         state.style = null;
+        state.data = null;
 
         throw error;
     }
@@ -1484,6 +1487,7 @@ function getStatus() {
 
         activePanel: state.activePanel,
         worldCanvasAvailable: Boolean(state.worldCanvas),
+        gameplayConnected: Boolean(state.gameplay),
 
         error: state.error
             ? state.error.message
@@ -1506,6 +1510,13 @@ function shutdown() {
     state.listeners.length = 0;
     state.commandListeners.length = 0;
 
+    if (typeof state.unsubscribeGameplay === "function") {
+        state.unsubscribeGameplay();
+    }
+
+    state.unsubscribeGameplay = null;
+    state.gameplay = null;
+
     restoreWorldCanvas();
 
     if (state.root?.parentNode) {
@@ -1519,6 +1530,7 @@ function shutdown() {
     state.mount = null;
     state.root = null;
     state.style = null;
+    state.data = null;
 
     state.activePanel = "STATUS";
     state.status = "uninitialized";
