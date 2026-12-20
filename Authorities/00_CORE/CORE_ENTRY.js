@@ -45,6 +45,9 @@ import INTERFACE_AUTHORITY
 import BATTLE_AUTHORITY 
    from "../07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js";
 
+import YOMA_ENCOUNTER_AUTHORITY from
+    "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js";
+
 /* =========================================================
    RUNTIME STARTUP
    ========================================================= */
@@ -121,6 +124,18 @@ async function startXanadu() {
         console.info(
             "[XANADU] Battle Authority registered."
         );
+
+       /* YŌMA ENCOUNTERS */
+
+runtime.registerAuthority(
+    "yoma-encounter",
+    YOMA_ENCOUNTER_AUTHORITY,
+    { requires: ["battle"] }
+);
+
+console.info(
+    "[XANADU] Yoma Encounter Authority registered."
+);
 
         /* WORLD */
 
