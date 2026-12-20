@@ -1,3 +1,4 @@
+
 "use strict";
 
 import MATERIAL_REGISTRY from "./MATERIAL_REGISTRY.js";
@@ -67,14 +68,6 @@ function createMaterialAuthority() {
                 });
             }
 
-            /*
-             * Register resource containers first.
-             *
-             * Geometry Authority supplies these through:
-             * context.materialBlobs
-             *
-             * Each container is keyed by its SRC-* identity.
-             */
             if (
                 context.materialBlobs &&
                 typeof context.materialBlobs === "object"
@@ -82,10 +75,6 @@ function createMaterialAuthority() {
                 registerMaterialBlobs(context.materialBlobs);
             }
 
-            /*
-             * Preserve support for the older context.sources interface.
-             * Explicit context.sources assignments take precedence.
-             */
             if (
                 context.sources &&
                 typeof context.sources === "object"
@@ -93,13 +82,16 @@ function createMaterialAuthority() {
                 for (const [sourceSetId, inputs] of Object.entries(
                     context.sources
                 )) {
-                    const sourceSet = state.sourceSets.get(sourceSetId);
+                    const sourceSet =
+                        state.sourceSets.get(sourceSetId);
 
                     if (!sourceSet || !inputs) continue;
 
                     for (const input of PRIMARY_INPUTS) {
-                        if (inputs[input] !== undefined &&
-                            inputs[input] !== null) {
+                        if (
+                            inputs[input] !== undefined &&
+                            inputs[input] !== null
+                        ) {
                             assignSourceInput(
                                 sourceSet,
                                 input,
@@ -110,11 +102,6 @@ function createMaterialAuthority() {
                 }
             }
 
-            /*
-             * Inputs have now been copied into Material Authority.
-             * Seal the original containers so their source definitions
-             * cannot change during the active session.
-             */
             for (const container of state.resourceContainers.values()) {
                 if (typeof container.seal === "function") {
                     container.seal();
@@ -130,7 +117,8 @@ function createMaterialAuthority() {
                     materialProfiles:
                         MATERIAL_REGISTRY.listMaterialProfiles().length,
                     sourceSets: state.sourceSets.size,
-                    resourceContainers: state.resourceContainers.size,
+                    resourceContainers:
+                        state.resourceContainers.size,
                     primaryInputs: [...PRIMARY_INPUTS],
                     inputsLocked: false,
                     sessionCache: true
@@ -156,30 +144,30 @@ function createMaterialAuthority() {
                 continue;
             }
 
-            const sourceSet = state.sourceSets.get(sourceSetId);
+            const sourceSet =
+                state.sourceSets.get(sourceSetId);
 
             if (!sourceSet) {
                 console.warn(
-                    `[XANADU] Material resource container has no matching source set: ${sourceSetId}.`
+                    `[XANADU] No matching material source set: ${sourceSetId}.`
                 );
                 continue;
             }
 
             if (typeof container.getResource !== "function") {
                 console.warn(
-                    `[XANADU] Material resource container cannot provide input resources: ${sourceSetId}.`
+                    `[XANADU] Resource container cannot provide inputs: ${sourceSetId}.`
                 );
                 continue;
             }
 
-            let assignedCount = 0;
+            let assignedInputs = 0;
 
             for (const input of PRIMARY_INPUTS) {
-                const descriptor = container.getResource(input);
+                const descriptor =
+                    container.getResource(input);
 
-                if (!descriptor) {
-                    continue;
-                }
+                if (!descriptor) continue;
 
                 assignSourceInput(
                     sourceSet,
@@ -187,7 +175,7 @@ function createMaterialAuthority() {
                     descriptor
                 );
 
-                assignedCount += 1;
+                assignedInputs++;
             }
 
             state.resourceContainers.set(
@@ -199,7 +187,7 @@ function createMaterialAuthority() {
                 "[XANADU] Material resource container registered.",
                 {
                     sourceSet: sourceSetId,
-                    assignedInputs: assignedCount
+                    assignedInputs
                 }
             );
         }
@@ -242,6 +230,12 @@ function createMaterialAuthority() {
     }
 
     function getSourceSet(materialId) {
+        if (!materialId) {
+            throw new TypeError(
+                "[XANADU] A material identity is required."
+            );
+        }
+
         const profile =
             MATERIAL_REGISTRY.getMaterialProfile(materialId);
 
@@ -251,7 +245,8 @@ function createMaterialAuthority() {
             );
         }
 
-        const sourceSet = state.sourceSets.get(profile.sourceSet);
+        const sourceSet =
+            state.sourceSets.get(profile.sourceSet);
 
         if (!sourceSet) {
             throw new Error(
@@ -297,10 +292,6 @@ function createMaterialAuthority() {
             return;
         }
 
-        /*
-         * Direct Blob or File input.
-         * File metadata is retained when available.
-         */
         if (
             typeof Blob !== "undefined" &&
             source instanceof Blob
@@ -327,27 +318,6 @@ function createMaterialAuthority() {
             );
         }
 
-        /*
-         * Preserve descriptors supplied by MATERIAL_BLOB.
-         *
-         * URL descriptor:
-         * {
-         *   kind: "url",
-         *   url: "...",
-         *   fileName: "...",
-         *   mimeType: "image/webp"
-         * }
-         *
-         * Blob descriptor:
-         * {
-         *   kind: "blob",
-         *   blob: Blob,
-         *   fileName: "...",
-         *   mimeType: "image/webp"
-         * }
-         */
-        const descriptorKind = source.kind || null;
-
         const descriptorBlob =
             source.blob ||
             (
@@ -360,25 +330,17 @@ function createMaterialAuthority() {
         const descriptorUrl =
             typeof source.url === "string"
                 ? source.url.trim()
-                : (
-                    typeof source.source === "string"
-                        ? source.source.trim()
-                        : ""
-                );
+                : typeof source.source === "string"
+                    ? source.source.trim()
+                    : "";
 
-        if (
-            descriptorKind === "blob" ||
-            (
-                !descriptorKind &&
-                descriptorBlob instanceof Blob
-            )
-        ) {
+        if (source.kind === "blob" || descriptorBlob) {
             if (
                 typeof Blob === "undefined" ||
                 !(descriptorBlob instanceof Blob)
             ) {
                 throw new TypeError(
-                    `[XANADU] ${input} Blob descriptor does not contain valid Blob data.`
+                    `[XANADU] ${input} descriptor contains invalid Blob data.`
                 );
             }
 
@@ -399,20 +361,20 @@ function createMaterialAuthority() {
                     source.mimeType ||
                     descriptorBlob.type ||
                     null,
-                label: source.label || source.fileName || null,
+                label:
+                    source.label ||
+                    source.fileName ||
+                    null,
                 reference: source.reference || null
             });
 
             return;
         }
 
-        if (
-            descriptorKind === "url" ||
-            descriptorUrl
-        ) {
+        if (source.kind === "url" || descriptorUrl) {
             if (!descriptorUrl) {
                 throw new TypeError(
-                    `[XANADU] ${input} URL descriptor does not contain a valid URL.`
+                    `[XANADU] ${input} URL descriptor is empty.`
                 );
             }
 
@@ -424,9 +386,16 @@ function createMaterialAuthority() {
                 url: descriptorUrl,
                 source: descriptorUrl,
                 blob: null,
-                fileName: source.fileName || source.name || null,
+                fileName:
+                    source.fileName ||
+                    source.filename ||
+                    source.name ||
+                    null,
                 mimeType: source.mimeType || null,
-                label: source.label || source.fileName || null,
+                label:
+                    source.label ||
+                    source.fileName ||
+                    null,
                 reference: source.reference || null
             });
 
@@ -443,7 +412,11 @@ function createMaterialAuthority() {
 
         const { sourceSet } = getSourceSet(materialId);
 
-        assignSourceInput(sourceSet, input, source);
+        assignSourceInput(
+            sourceSet,
+            input,
+            source
+        );
 
         return Object.freeze({
             materialId,
@@ -476,7 +449,6 @@ function createMaterialAuthority() {
         assertReady();
 
         const { sourceSet } = getSourceSet(materialId);
-
         const result = {};
 
         for (const input of PRIMARY_INPUTS) {
@@ -498,7 +470,8 @@ function createMaterialAuthority() {
     async function loadMaterial(materialId) {
         assertReady();
 
-        const { profile, sourceSet } = getSourceSet(materialId);
+        const { profile, sourceSet } =
+            getSourceSet(materialId);
 
         return state.processor.createMaterial(
             profile,
@@ -512,7 +485,8 @@ function createMaterialAuthority() {
         const results = {};
 
         for (const profile of MATERIAL_REGISTRY.listMaterialProfiles()) {
-            results[profile.id] = await loadMaterial(profile.id);
+            results[profile.id] =
+                await loadMaterial(profile.id);
         }
 
         return Object.freeze(results);
@@ -527,7 +501,8 @@ function createMaterialAuthority() {
             );
         }
 
-        const material = state.processor.getMaterial(materialId);
+        const material =
+            state.processor.getMaterial(materialId);
 
         if (!material) {
             throw new Error(
@@ -576,6 +551,23 @@ function createMaterialAuthority() {
     }
 
     function getStatus() {
+        const sourceInputs = {};
+
+        for (const [id, sourceSet] of state.sourceSets) {
+            sourceInputs[id] = {};
+
+            for (const input of PRIMARY_INPUTS) {
+                const resource = sourceSet.resources[input];
+
+                sourceInputs[id][input] = {
+                    assigned: Boolean(resource),
+                    kind: resource?.kind || null,
+                    fileName: resource?.fileName || null,
+                    mimeType: resource?.mimeType || null
+                };
+            }
+        }
+
         return Object.freeze({
             id: "MATERIAL",
             version: MATERIAL_AUTHORITY_VERSION,
@@ -589,19 +581,7 @@ function createMaterialAuthority() {
             sourceSets: state.sourceSets.size,
             resourceContainers: state.resourceContainers.size,
             primaryInputs: [...PRIMARY_INPUTS],
-            sourceInputs: Object.fromEntries(
-                [...state.sourceSets.entries()].map(
-                    ([id, sourceSet]) => [
-                        id,
-                        Object.fromEntries(
-                            PRIMARY_INPUTS.map(input => [
-                                input,
-                                Boolean(sourceSet.resources[input])
-                            ])
-                        )
-                    ]
-                )
-            ),
+            sourceInputs,
             processor: state.processor
                 ? state.processor.getStatus()
                 : null,
@@ -626,6 +606,7 @@ function createMaterialAuthority() {
 
         state.sourceSets.clear();
         state.resourceContainers.clear();
+
         state.processor = null;
         state.cache = null;
         state.scene = null;
