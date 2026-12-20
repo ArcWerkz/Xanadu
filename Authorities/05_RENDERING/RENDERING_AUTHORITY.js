@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "RENDERING";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.1.1";
 
 const MATERIAL_GROUPS = Object.freeze([
     Object.freeze({
@@ -215,11 +215,12 @@ async function applyWorldMaterials() {
         }
 
         for (const group of MATERIAL_GROUPS) {
-            const meshes = targets[group.target];
+            // World Instance indexes target arrays by material ID.
+            const meshes = targets[group.id];
 
             if (!Array.isArray(meshes)) {
                 throw new Error(
-                    `[XANADU] World target group "${group.target}" is unavailable.`
+                    `[XANADU] World material target "${group.id}" for group "${group.name}" is unavailable. Available targets: ${Object.keys(targets).join(", ")}`
                 );
             }
 
