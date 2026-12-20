@@ -1,16 +1,58 @@
 
 "use strict";
 
+/* =========================================================
+   XANADU
+   WORLD AUTHORITY
+
+   Version: 1.1.0
+
+   Responsibilities:
+   - Own World Instance lifecycle.
+   - Expose player state.
+   - Expose movement and collision APIs.
+   - Provide a stable access point for other authorities.
+   - Preserve World Instance ownership of rendering,
+     camera, movement input, and collision.
+   ========================================================= */
+
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 const state = {
     status: "uninitialized",
     instance: null,
     error: null
 };
+
+/* =========================================================
+   VALIDATION
+   ========================================================= */
+
+function requireWorld() {
+    if (!state.instance) {
+        throw new Error(
+            "[XANADU] World Instance is not available."
+        );
+    }
+
+    return state.instance;
+}
+
+function validateNumber(value, name) {
+    if (
+        typeof value !== "number" ||
+        !Number.isFinite(value)
+    ) {
+        throw new TypeError(
+            `[XANADU] ${name} must be a finite number.`
+        );
+    }
+
+    return value;
+}
 
 /* =========================================================
    INITIALIZATION
@@ -29,7 +71,6 @@ function initialize(context = {}) {
     }
 
     try {
-        // Bootstrap supplies the world canvas through mounts.
         const canvas =
             context.mounts?.world ||
             context.canvas ||
@@ -43,38 +84,49 @@ function initialize(context = {}) {
             );
         }
 
-        state.instance = createWorldInstance({
+        const instance = createWorldInstance({
             canvas
         });
 
-        if (
-            !state.instance ||
-            typeof state.instance.getPlayerState !== "function" ||
-            typeof state.instance.moveForward !== "function" ||
-            typeof state.instance.turn !== "function" ||
-            typeof state.instance.isWalkable !== "function" ||
-            typeof state.instance.shutdown !== "function"
-        ) {
-            throw new TypeError(
-                "[XANADU] Invalid World Instance interface."
-            );
+        const requiredMethods = [
+            "getPlayerState",
+            "moveForward",
+            "turn",
+            "isWalkable",
+            "getFloorCount",
+            "getMaterialTargets",
+            "getMaterialTargetMeshes",
+            "getMaterialTargetCounts",
+            "shutdown"
+        ];
+
+        for (const method of requiredMethods) {
+            if (typeof instance?.[method] !== "function") {
+                throw new TypeError(
+                    `[XANADU] World Instance is missing required method: ${method}`
+                );
+            }
         }
 
+        state.instance = instance;
         state.status = "initialized";
         state.error = null;
 
         console.info(
             "[XANADU] World Authority initialized.",
             {
-                floors: state.instance.getFloorCount()
+                floors: instance.getFloorCount(),
+                player: instance.getPlayerState()
             }
         );
 
-        return state.instance;
+        return instance;
 
     } catch (error) {
         state.status = "failed";
         state.error = error;
+        state.instance = null;
+
         throw error;
     }
 }
@@ -94,13 +146,16 @@ function start() {
         );
     }
 
-    // WORLD_INSTANCE owns its render loop.
-    // No second animation loop is created here.
+    // The World Instance owns its render loop.
+    // No additional animation loop is created here.
 
     state.status = "started";
 
     console.info(
-        "[XANADU] World Authority started."
+        "[XANADU] World Authority started.",
+        {
+            player: getPlayerState()
+        }
     );
 
     return state.instance;
@@ -114,14 +169,79 @@ function getWorld() {
     return state.instance;
 }
 
+function getPlayerState() {
+    const world = requireWorld();
+
+    return world.getPlayerState();
+}
+
+function getWorldStatus() {
+    return getStatus();
+}
+
+/* =========================================================
+   PLAYER MOVEMENT API
+   ========================================================= */
+
+function moveForward(distance = 1) {
+    const world = requireWorld();
+
+    validateNumber(distance, "Movement distance");
+
+    return world.moveForward(distance);
+}
+
+function turn(amount = 1) {
+    const world = requireWorld();
+
+    validateNumber(amount, "Turn amount");
+
+    return world.turn(amount);
+}
+
+function isWalkable(x, z) {
+    const world = requireWorld();
+
+    validateNumber(x, "Grid X");
+    validateNumber(z, "Grid Z");
+
+    return world.isWalkable(x, z);
+}
+
+/* =========================================================
+   WORLD GEOMETRY AND MATERIAL ACCESS
+   ========================================================= */
+
+function getFloorCount() {
+    return requireWorld().getFloorCount();
+}
+
+function getMaterialTargets() {
+    return requireWorld().getMaterialTargets();
+}
+
+function getMaterialTargetMeshes(materialId) {
+    return requireWorld().getMaterialTargetMeshes(materialId);
+}
+
+function getMaterialTargetCounts() {
+    return requireWorld().getMaterialTargetCounts();
+}
+
+/* =========================================================
+   STATUS
+   ========================================================= */
+
 function getStatus() {
     return Object.freeze({
         id: AUTHORITY_ID,
         version: AUTHORITY_VERSION,
         status: state.status,
+
         ready:
             state.status === "initialized" ||
             state.status === "started",
+
         error: state.error
             ? state.error.message
             : null
@@ -156,7 +276,20 @@ export const WORLD_AUTHORITY = Object.freeze({
 
     initialize,
     start,
+
     getWorld,
+    getPlayerState,
+    getWorldStatus,
+
+    moveForward,
+    turn,
+    isWalkable,
+
+    getFloorCount,
+    getMaterialTargets,
+    getMaterialTargetMeshes,
+    getMaterialTargetCounts,
+
     getStatus,
     shutdown
 });
@@ -164,7 +297,20 @@ export const WORLD_AUTHORITY = Object.freeze({
 export {
     initialize,
     start,
+
     getWorld,
+    getPlayerState,
+    getWorldStatus,
+
+    moveForward,
+    turn,
+    isWalkable,
+
+    getFloorCount,
+    getMaterialTargets,
+    getMaterialTargetMeshes,
+    getMaterialTargetCounts,
+
     getStatus,
     shutdown
 };
