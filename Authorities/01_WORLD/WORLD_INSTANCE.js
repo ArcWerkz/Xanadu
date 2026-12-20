@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.1.1
+   Version: 1.1.2
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -26,6 +26,11 @@
 
    Material Authority owns material construction
    and application.
+
+   Movement integration:
+   - Successful movement records one session step.
+   - Blocked movement records nothing.
+   - Turning records nothing.
    ========================================================= */
 
 import * as THREE from
@@ -163,41 +168,6 @@ function createMaterials() {
    WORLD-SPACE UV MAPPING
    ========================================================= */
 
-/*
-THREE.BoxGeometry normally maps each face to UV 0–1.
-
-That makes a small face and a large face display the
-same complete texture, regardless of their dimensions.
-
-This function replaces those normalized coordinates
-with coordinates derived from actual world positions.
-
-BoxGeometry face groups:
-    0 = +X
-    1 = -X
-    2 = +Y
-    3 = -Y
-    4 = +Z
-    5 = -Z
-
-Mapping:
-    X-facing surfaces: U = world Z, V = world Y
-    Y-facing surfaces: U = world X, V = world Z
-    Z-facing surfaces: U = world X, V = world Y
-
-One UV unit represents one world unit.
-
-IMPORTANT:
-BoxGeometry groups describe ranges in the index buffer.
-They do not describe direct vertex attribute indices.
-
-Each group offset must first be resolved through
-geometry.index before accessing position or UV attributes.
-
-BoxGeometry duplicates vertices between its faces,
-so assigning UVs by resolved vertex index is safe.
-*/
-
 function applyWorldUnitUVs(geometry, meshPosition) {
     const positions = geometry.attributes.position;
     const uvs = geometry.attributes.uv;
@@ -217,8 +187,6 @@ function applyWorldUnitUVs(geometry, meshPosition) {
             offset < group.start + group.count;
             offset++
         ) {
-            // Resolve the group index-buffer offset
-            // into the actual vertex attribute index.
             const vertexIndex = indices.getX(offset);
 
             const localX = positions.getX(vertexIndex);
@@ -233,17 +201,14 @@ function applyWorldUnitUVs(geometry, meshPosition) {
             let v;
 
             if (faceIndex === 0 || faceIndex === 1) {
-                // Positive and negative X faces.
                 u = worldZ;
                 v = worldY;
 
             } else if (faceIndex === 2 || faceIndex === 3) {
-                // Positive and negative Y faces.
                 u = worldX;
                 v = worldZ;
 
             } else {
-                // Positive and negative Z faces.
                 u = worldX;
                 v = worldY;
             }
@@ -261,15 +226,6 @@ function applyWorldUnitUVs(geometry, meshPosition) {
 
     return geometry;
 }
-
-/*
-Every mesh receives independent geometry.
-
-This is necessary because world-space UV coordinates
-include the mesh's world position. Shared geometry
-would otherwise give multiple objects identical UV
-offsets.
-*/
 
 function createWorldBoxGeometry(
     width,
@@ -663,10 +619,41 @@ export function createWorldInstance(options = {}) {
     }
 
     /* -----------------------------------------------------
+       MOVEMENT SESSION INTEGRATION
+       ----------------------------------------------------- */
+
+    function recordSuccessfulStep() {
+        if (typeof options.onStep === "function") {
+            options.onStep(getPlayerState());
+            return;
+        }
+
+        const runtime = window.XANADU_RUNTIME;
+
+        const gameplay =
+            runtime?.getAuthority?.("gameplay");
+
+        if (
+            gameplay &&
+            typeof gameplay.incrementSession === "function"
+        ) {
+            gameplay.incrementSession("steps", 1);
+        }
+    }
+
+    /* -----------------------------------------------------
        MOVEMENT
        ----------------------------------------------------- */
 
     function moveForward(distance) {
+        if (
+            typeof distance !== "number" ||
+            !Number.isFinite(distance) ||
+            distance === 0
+        ) {
+            return false;
+        }
+
         const vectors = [
             { x: 0, z: -1 },
             { x: 1, z: 0 },
@@ -687,6 +674,8 @@ export function createWorldInstance(options = {}) {
         player.z = nextZ;
 
         syncWorldPosition();
+
+        recordSuccessfulStep();
 
         return true;
     }
