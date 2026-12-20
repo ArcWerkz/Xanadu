@@ -1,7 +1,7 @@
 
 "use strict";
 
-const MATERIAL_REGISTRY_VERSION = "1.1.0";
+const MATERIAL_REGISTRY_VERSION = "1.2.0";
 
 const MATERIAL_IDS = Object.freeze({
     FLOOR: "MAT-FLOOR-001",
@@ -111,12 +111,9 @@ const MATERIAL_PROFILES = Object.freeze({
         normalScale: 0.78,
         aoStrength: 1,
 
-        specularIntensity: 0.18,
-        specularInterpretation: null,
-
         repeat: Object.freeze({
             x: 1,
-            y: 2
+            y: 1
         }),
 
         rotation: 0,
