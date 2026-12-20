@@ -8,16 +8,23 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_AUTHORITY.js
 
-   Version: 1.0.0
+   Version: 1.1.0
 
    Responsibilities:
    - Connect combat to Gameplay State Authority.
    - Initialize Player and Doggo combat actors.
-   - Resolve actor skill access.
+   - Resolve actor skill availability.
    - Distinguish inherent, acquired, commanded,
-     and autonomous skills.
+     autonomous, and shared skills.
+   - Use the canonical shared skill registry.
    - Provide combat readiness information.
    - Expose a common interface for future combat execution.
+
+   Access principle:
+   - All actors reference the same skill registry.
+   - Actor skill groups determine current availability.
+   - Registry membership does not grant permission.
+   - Skill categories do not impose actor restrictions.
 
    Does not:
    - Own persistent Player or Doggo statistics.
@@ -35,12 +42,10 @@ import COMBAT_ACTORS, {
     isActorAvailable
 } from "./COMBAT_ACTORS.js";
 
-import SKILL_POOL, {
-    SKILL_CATEGORIES
-} from "./SKILL_POOL.js";
+import SKILL_POOL from "./SKILL_POOL.js";
 
 const AUTHORITY_ID = "COMBAT";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 /* =========================================================
    INTERNAL STATE
@@ -51,11 +56,21 @@ const state = {
     error: null,
 
     gameplay: null,
-
     actors: null,
-
     context: null
 };
+
+/* =========================================================
+   SKILL GROUPS
+   ========================================================= */
+
+const SKILL_GROUPS = Object.freeze([
+    "inherent",
+    "acquired",
+    "commanded",
+    "autonomous",
+    "shared"
+]);
 
 /* =========================================================
    VALIDATION
@@ -165,6 +180,34 @@ function getActorStatus(actorId) {
 }
 
 /* =========================================================
+   SKILL GROUP NORMALIZATION
+   ========================================================= */
+
+function normalizeSkillIds(skillIds) {
+    if (!Array.isArray(skillIds)) {
+        return [];
+    }
+
+    return skillIds
+        .map(entry => {
+            if (typeof entry === "string") {
+                return entry;
+            }
+
+            if (
+                entry &&
+                typeof entry === "object" &&
+                typeof entry.id === "string"
+            ) {
+                return entry.id;
+            }
+
+            return null;
+        })
+        .filter(Boolean);
+}
+
+/* =========================================================
    SKILL ACCESS
    ========================================================= */
 
@@ -173,74 +216,46 @@ function getAvailableSkills(actorId) {
 
     const gameState = state.gameplay.getState();
 
+    if (!isActorAvailable(actorId, gameState)) {
+        return [];
+    }
+
     const actorSkills = getActorSkills(
         actorId,
         gameState
     );
 
-    const available = [];
-
-    if (actorId === ACTOR_IDS.PLAYER) {
-        const inherent = actorSkills.inherent || [];
-        const acquired = actorSkills.acquired || [];
-
-        for (const skillId of inherent) {
-            const skill = SKILL_POOL.getSkill(skillId);
-
-            if (
-                skill &&
-                SKILL_POOL.actorCanAccessSkill(actorId, skillId)
-            ) {
-                available.push({
-                    ...skill,
-                    accessType: "inherent"
-                });
-            }
-        }
-
-        for (const skillId of acquired) {
-            const skill = SKILL_POOL.getSkill(skillId);
-
-            if (
-                skill &&
-                skill.category === SKILL_CATEGORIES.SPELL &&
-                SKILL_POOL.actorCanAccessSkill(actorId, skillId)
-            ) {
-                available.push({
-                    ...skill,
-                    accessType: "acquired"
-                });
-            }
-        }
+    if (!actorSkills) {
+        return [];
     }
 
-    if (actorId === ACTOR_IDS.DOGGO) {
-        for (const skillId of actorSkills.commanded || []) {
+    const available = [];
+    const registered = new Set();
+
+    for (const group of SKILL_GROUPS) {
+        const skillIds = normalizeSkillIds(
+            actorSkills[group]
+        );
+
+        for (const skillId of skillIds) {
+            if (registered.has(skillId)) {
+                continue;
+            }
+
             const skill = SKILL_POOL.getSkill(skillId);
 
-            if (
-                skill &&
-                SKILL_POOL.actorCanAccessSkill(actorId, skillId)
-            ) {
-                available.push({
-                    ...skill,
-                    accessType: "commanded"
-                });
+            if (!skill) {
+                continue;
             }
-        }
 
-        for (const skillId of actorSkills.autonomous || []) {
-            const skill = SKILL_POOL.getSkill(skillId);
+            registered.add(skillId);
 
-            if (
-                skill &&
-                SKILL_POOL.actorCanAccessSkill(actorId, skillId)
-            ) {
-                available.push({
+            available.push(
+                Object.freeze({
                     ...skill,
-                    accessType: "autonomous"
-                });
-            }
+                    accessType: group
+                })
+            );
         }
     }
 
@@ -250,19 +265,20 @@ function getAvailableSkills(actorId) {
 function canUseSkill(actorId, skillId) {
     assertReady();
 
+    if (
+        typeof skillId !== "string" ||
+        !skillId.trim()
+    ) {
+        return false;
+    }
+
     const gameState = state.gameplay.getState();
 
     if (!isActorAvailable(actorId, gameState)) {
         return false;
     }
 
-    const skill = SKILL_POOL.getSkill(skillId);
-
-    if (!skill) {
-        return false;
-    }
-
-    if (!SKILL_POOL.actorCanAccessSkill(actorId, skillId)) {
+    if (!SKILL_POOL.getSkill(skillId)) {
         return false;
     }
 
@@ -364,7 +380,8 @@ function initialize(context = {}) {
                 version: AUTHORITY_VERSION,
                 actors: Object.keys(ACTOR_IDS),
                 skills: SKILL_POOL.getAllSkills().length,
-                gameplayConnected: true
+                gameplayConnected: true,
+                sharedSkillPool: true
             }
         );
 
@@ -426,6 +443,8 @@ function getStatus() {
             : 0,
 
         skillCount: SKILL_POOL.getAllSkills().length,
+
+        sharedSkillPool: true,
 
         error: state.error
             ? state.error.message
