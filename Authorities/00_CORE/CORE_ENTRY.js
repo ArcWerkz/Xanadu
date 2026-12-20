@@ -4,6 +4,7 @@
 import "./BOOTSTRAP.js";
 
 import CORE_AUTHORITY from "./CORE_AUTHORITY.js";
+import GAME_STATE_AUTHORITY from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import WORLD_AUTHORITY from "../01_WORLD/WORLD_AUTHORITY.js";
 import SPATIAL_AUTHORITY from "../02_SPATIAL/SPATIAL_AUTHORITY.js";
 import GEOMETRY_AUTHORITY from "../03_GEOMETRY/GEOMETRY_AUTHORITY.js";
@@ -40,6 +41,14 @@ async function startXanadu() {
         console.info("[XANADU] Core Authority registered.");
 
         runtime.registerAuthority(
+            "gameplay",
+            GAME_STATE_AUTHORITY,
+            { requires: ["core"] }
+        );
+
+        console.info("[XANADU] Gameplay Authority registered.");
+
+        runtime.registerAuthority(
             "world",
             WORLD_AUTHORITY,
             { requires: ["core"] }
@@ -74,7 +83,7 @@ async function startXanadu() {
         runtime.registerAuthority(
             "interface",
             INTERFACE_AUTHORITY,
-            { requires: ["rendering"] }
+            { requires: ["rendering", "gameplay"] }
         );
 
         console.info("[XANADU] Interface Authority registered.");
