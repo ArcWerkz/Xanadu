@@ -1,14 +1,16 @@
+
 /*
 =========================================================
 XANADU
 PROCEDURAL YOMA MODEL GENERATOR
 
 File: YOMA_GENERATOR.js
-Version: 1.0.0
+Version: 1.1.0
 
 Purpose:
 - Construct procedural Yoma models.
-- Return reusable THREE.Group model templates.
+- Read canonical definitions from YOMA_ROSTER.
+- Cache reusable THREE.Group model templates.
 - Keep model generation independent of world placement.
 - Keep anatomy organized into separate mesh components.
 
@@ -20,6 +22,7 @@ Not responsible for:
 - Spawning
 - World placement
 - Combat
+- AI
 - Animation
 =========================================================
 */
@@ -29,11 +32,15 @@ Not responsible for:
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
-const GENERATOR_VERSION = "1.0.0";
+import {
+    getYomaDefinition,
+    getAllYomaDefinitions
+} from "./YOMA_ROSTER.js";
 
-const MODEL_IDS = Object.freeze({
-    KAPPA: "kappa"
-});
+const GENERATOR_VERSION = "1.1.0";
+
+const MODEL_CACHE = new Map();
+const MODEL_BUILDERS = new Map();
 
 /* =========================================================
    MATERIAL CONSTRUCTION
@@ -180,6 +187,12 @@ function makeCapsuleBetween(
 
     const length = direction.length();
 
+    if (length <= 0) {
+        throw new Error(
+            `[XANADU] Invalid capsule endpoints: ${name}`
+        );
+    }
+
     const mesh = makeMesh(
         new THREE.CapsuleGeometry(
             radius,
@@ -254,10 +267,10 @@ function createWebbedFoot(
         foot
     );
 
-    web.rotation.x = -Math.PI / 2;
+    // The toes point forward along positive Z.
+    web.rotation.x = Math.PI / 2;
     web.position.y = 0.015;
     web.position.z = 0.05;
-    web.material = material;
 
     return foot;
 }
@@ -301,16 +314,18 @@ function createHand(
 
         const x = spread * 0.065;
 
+        const tip = {
+            x: x + spread * 0.025,
+            y: -length,
+            z: 0.04
+        };
+
         makeCapsuleBetween(
             hand,
             side + "_FINGER_" + index,
             materials.skin,
             { x, y: -0.04, z: 0.02 },
-            {
-                x: x + spread * 0.025,
-                y: -length,
-                z: 0.04
-            },
+            tip,
             0.027
         );
 
@@ -318,11 +333,7 @@ function createHand(
             hand,
             side + "_FINGER_TIP_" + index,
             materials.claw,
-            {
-                x: x + spread * 0.025,
-                y: -length,
-                z: 0.04
-            },
+            tip,
             { x: 0.025, y: 0.035, z: 0.025 },
             12
         );
@@ -346,7 +357,6 @@ function createKappaHead(
 
     root.add(head);
 
-    // Broad, slightly flattened skull.
     makeSphere(
         head,
         "BALD_HEAD",
@@ -378,7 +388,7 @@ function createKappaHead(
         { x: 0.12, y: 0.045, z: 0.12 }
     );
 
-    // Eyes.
+    // Eyes and pupils.
     [-1, 1].forEach(side => {
         const x = side * 0.145;
 
@@ -435,7 +445,6 @@ function createKappaShell(
 
     root.add(shell);
 
-    // Upper shell dome.
     const dome = makeMesh(
         new THREE.SphereGeometry(
             0.48,
@@ -454,7 +463,6 @@ function createKappaShell(
     dome.scale.set(1, 0.82, 1.22);
     dome.position.y = 0.02;
 
-    // Lower shell rim.
     const rim = makeMesh(
         new THREE.TorusGeometry(
             0.455,
@@ -471,7 +479,6 @@ function createKappaShell(
     rim.scale.set(1, 1.2, 1);
     rim.position.y = 0.015;
 
-    // Raised central shell scutes.
     const scutePositions = [
         [0, 0.27, 0],
         [-0.23, 0.19, 0],
@@ -498,18 +505,23 @@ function createKappaShell(
 }
 
 /* =========================================================
-   KAPPA MODEL
+   KAPPA MODEL CONSTRUCTION
    ========================================================= */
 
-export function createKappaModel() {
+function buildKappaModel(definition) {
     const materials = createKappaMaterials();
 
     const root = new THREE.Group();
 
     root.name = "YOMA_KAPPA";
-    root.userData.yomaId = MODEL_IDS.KAPPA;
+
+    root.userData.yomaId = definition.id;
+    root.userData.yomaName = definition.name;
+    root.userData.category = definition.category;
+    root.userData.size = definition.size;
     root.userData.generatorVersion = GENERATOR_VERSION;
     root.userData.modelHeight = 1.8;
+    root.userData.description = [...definition.description];
 
     const anatomy = new THREE.Group();
 
@@ -543,7 +555,6 @@ export function createKappaModel() {
         { x: 0.27, y: 0.31, z: 0.24 }
     );
 
-    // Neck.
     makeCapsuleBetween(
         anatomy,
         "NECK",
@@ -628,11 +639,7 @@ export function createKappaModel() {
             anatomy,
             materials,
             label,
-            {
-                x: wrist.x,
-                y: wrist.y,
-                z: wrist.z
-            }
+            wrist
         );
     });
 
@@ -700,8 +707,6 @@ export function createKappaModel() {
         );
     });
 
-    /* FINAL ORIENTATION */
-
     root.position.set(0, 0, 0);
 
     root.userData.modelReady = true;
@@ -710,48 +715,123 @@ export function createKappaModel() {
 }
 
 /* =========================================================
-   GENERATOR DISPATCH
+   MODEL BUILDER REGISTRATION
    ========================================================= */
 
-export function createYomaModel(yomaId) {
-    switch (String(yomaId).toLowerCase()) {
-        case MODEL_IDS.KAPPA:
-            return createKappaModel();
+MODEL_BUILDERS.set(
+    "kappa",
+    buildKappaModel
+);
 
-        default:
-            throw new Error(
-                `[XANADU] No procedural model generator exists for Yoma: ${yomaId}`
-            );
+/* =========================================================
+   MODEL GENERATION
+   ========================================================= */
+
+export function hasYomaGenerator(yomaId) {
+    if (typeof yomaId !== "string") {
+        return false;
     }
+
+    return MODEL_BUILDERS.has(yomaId.toLowerCase());
+}
+
+export function getGeneratedYomaIds() {
+    return Object.freeze(
+        [...MODEL_BUILDERS.keys()]
+    );
+}
+
+export function getPendingYomaIds() {
+    return Object.freeze(
+        getAllYomaDefinitions()
+            .filter(definition =>
+                !MODEL_BUILDERS.has(definition.id)
+            )
+            .map(definition => definition.id)
+    );
+}
+
+export function getYomaModelTemplate(yomaId) {
+    if (typeof yomaId !== "string") {
+        throw new TypeError(
+            "[XANADU] Yoma ID must be a string."
+        );
+    }
+
+    const id = yomaId.toLowerCase();
+
+    const definition = getYomaDefinition(id);
+
+    if (!definition) {
+        throw new Error(
+            `[XANADU] Unknown Yoma ID: ${id}`
+        );
+    }
+
+    // Return the existing cached template.
+    if (MODEL_CACHE.has(id)) {
+        return MODEL_CACHE.get(id);
+    }
+
+    const builder = MODEL_BUILDERS.get(id);
+
+    if (!builder) {
+        throw new Error(
+            `[XANADU] Procedural model is not implemented: ${id}`
+        );
+    }
+
+    const model = builder(definition);
+
+    if (!model || !model.isObject3D) {
+        throw new Error(
+            `[XANADU] Model builder returned an invalid model: ${id}`
+        );
+    }
+
+    MODEL_CACHE.set(id, model);
+
+    return model;
+}
+
+/* =========================================================
+   CACHE ACCESS
+   ========================================================= */
+
+export function hasCachedYomaModel(yomaId) {
+    if (typeof yomaId !== "string") {
+        return false;
+    }
+
+    return MODEL_CACHE.has(yomaId.toLowerCase());
+}
+
+export function getCachedYomaIds() {
+    return Object.freeze(
+        [...MODEL_CACHE.keys()]
+    );
 }
 
 /* =========================================================
    RESOURCE DISPOSAL
-
-   Call only when the generated template and all of its
-   clones are no longer needed.
    ========================================================= */
 
-export function disposeYomaModel(model) {
-    if (!model || !model.isObject3D) {
-        return false;
-    }
-
+function disposeObjectResources(object) {
     const geometries = new Set();
     const materials = new Set();
 
-    model.traverse(object => {
-        if (object.geometry) {
-            geometries.add(object.geometry);
+    object.traverse(child => {
+        if (child.geometry) {
+            geometries.add(child.geometry);
         }
 
-        if (object.material) {
-            if (Array.isArray(object.material)) {
-                object.material.forEach(material => {
+        if (child.material) {
+            if (Array.isArray(child.material)) {
+                child.material.forEach(material => {
                     materials.add(material);
                 });
             } else {
-                materials.add(object.material);
+                materials.add(child.material);
             }
         }
     });
@@ -763,8 +843,35 @@ export function disposeYomaModel(model) {
     materials.forEach(material => {
         material.dispose();
     });
+}
+
+export function disposeYomaGenerator() {
+    MODEL_CACHE.forEach(model => {
+        disposeObjectResources(model);
+    });
+
+    MODEL_CACHE.clear();
 
     return true;
+}
+
+/* =========================================================
+   STATUS
+   ========================================================= */
+
+export function getYomaGeneratorStatus() {
+    const roster = getAllYomaDefinitions();
+
+    return Object.freeze({
+        id: "YOMA_GENERATOR",
+        version: GENERATOR_VERSION,
+        ready: MODEL_BUILDERS.size > 0,
+        rosterCount: roster.length,
+        implementedCount: MODEL_BUILDERS.size,
+        cachedCount: MODEL_CACHE.size,
+        implementedModels: getGeneratedYomaIds(),
+        pendingModels: getPendingYomaIds()
+    });
 }
 
 /* =========================================================
@@ -772,11 +879,20 @@ export function disposeYomaModel(model) {
    ========================================================= */
 
 export const YOMA_GENERATOR = Object.freeze({
+    id: "YOMA_GENERATOR",
     version: GENERATOR_VERSION,
-    modelIds: MODEL_IDS,
-    create: createYomaModel,
-    createKappa: createKappaModel,
-    dispose: disposeYomaModel
+
+    get: getYomaModelTemplate,
+    hasGenerator: hasYomaGenerator,
+
+    getGeneratedIds: getGeneratedYomaIds,
+    getPendingIds: getPendingYomaIds,
+
+    hasCached: hasCachedYomaModel,
+    getCachedIds: getCachedYomaIds,
+
+    getStatus: getYomaGeneratorStatus,
+    dispose: disposeYomaGenerator
 });
 
 export default YOMA_GENERATOR;
