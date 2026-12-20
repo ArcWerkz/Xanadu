@@ -5,12 +5,13 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.1.0
+   Version: 1.2.0
 
    Responsibilities:
    - Own World Instance lifecycle.
    - Expose player state.
    - Expose movement and collision APIs.
+   - Connect successful movement to Gameplay session data.
    - Provide a stable access point for other authorities.
    - Preserve World Instance ownership of rendering,
      camera, movement input, and collision.
@@ -19,12 +20,13 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 const state = {
     status: "uninitialized",
     instance: null,
-    error: null
+    error: null,
+    gameplay: null
 };
 
 /* =========================================================
@@ -52,6 +54,25 @@ function validateNumber(value, name) {
     }
 
     return value;
+}
+
+/* =========================================================
+   MOVEMENT EVENT INTEGRATION
+   ========================================================= */
+
+function recordSuccessfulStep(playerState) {
+    if (
+        !state.gameplay ||
+        typeof state.gameplay.incrementSession !== "function"
+    ) {
+        console.warn(
+            "[XANADU] Successful movement could not be recorded: Gameplay Authority unavailable."
+        );
+
+        return;
+    }
+
+    state.gameplay.incrementSession("steps", 1);
 }
 
 /* =========================================================
@@ -84,8 +105,25 @@ function initialize(context = {}) {
             );
         }
 
+        const gameplay =
+            context.getAuthority?.("gameplay") ||
+            context.runtime?.getAuthority?.("gameplay") ||
+            null;
+
+        if (
+            !gameplay ||
+            typeof gameplay.incrementSession !== "function"
+        ) {
+            throw new Error(
+                "[XANADU] Gameplay Authority is unavailable or does not expose incrementSession()."
+            );
+        }
+
+        state.gameplay = gameplay;
+
         const instance = createWorldInstance({
-            canvas
+            canvas,
+            onStep: recordSuccessfulStep
         });
 
         const requiredMethods = [
@@ -116,7 +154,9 @@ function initialize(context = {}) {
             "[XANADU] World Authority initialized.",
             {
                 floors: instance.getFloorCount(),
-                player: instance.getPlayerState()
+                player: instance.getPlayerState(),
+                gameplayConnected: true,
+                stepTracking: true
             }
         );
 
@@ -126,6 +166,7 @@ function initialize(context = {}) {
         state.status = "failed";
         state.error = error;
         state.instance = null;
+        state.gameplay = null;
 
         throw error;
     }
@@ -242,6 +283,8 @@ function getStatus() {
             state.status === "initialized" ||
             state.status === "started",
 
+        gameplayConnected: Boolean(state.gameplay),
+
         error: state.error
             ? state.error.message
             : null
@@ -258,6 +301,7 @@ function shutdown() {
         state.instance = null;
     }
 
+    state.gameplay = null;
     state.status = "uninitialized";
     state.error = null;
 
