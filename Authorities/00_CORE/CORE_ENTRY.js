@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.4.0
+   Version: 1.5.0
 
    Responsibilities:
    - Register all runtime authorities.
@@ -16,6 +16,7 @@
    - Configure party participants for Yōma encounters.
    - Configure enemy formation placement.
    - Register and initialize turn management.
+   - Register shared combat target validation.
    ========================================================= */
 
 import "./BOOTSTRAP.js";
@@ -34,6 +35,9 @@ import BATTLE_AUTHORITY
 
 import { createTurnAuthority }
     from "../07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js";
+
+import { createCombatTargetValidator }
+    from "../07_GAMEPLAY/COMBAT/COMBAT_TARGET_VALIDATOR.js";
 
 import BATTLE_FORMATION_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/BATTLE_FORMATION.js";
@@ -76,6 +80,21 @@ import INTERFACE_AUTHORITY
 
 const TURN_AUTHORITY =
     createTurnAuthority({
+        battleAuthority: BATTLE_AUTHORITY
+    });
+
+
+/* =========================================================
+   COMBAT TARGET VALIDATOR
+
+   Uses Battle Authority as the source of participant data.
+
+   Validates whether submitted targets are eligible.
+   Does not execute actions or apply effects.
+   ========================================================= */
+
+const COMBAT_TARGET_VALIDATOR =
+    createCombatTargetValidator({
         battleAuthority: BATTLE_AUTHORITY
     });
 
@@ -366,6 +385,21 @@ async function startXanadu() {
 
 
         /* =================================================
+           COMBAT TARGET VALIDATION
+           ================================================= */
+
+        runtime.registerAuthority(
+            "targetValidator",
+            COMBAT_TARGET_VALIDATOR,
+            { requires: ["battle"] }
+        );
+
+        console.info(
+            "[XANADU] Combat Target Validator registered."
+        );
+
+
+        /* =================================================
            TURN MANAGEMENT
            ================================================= */
 
@@ -559,6 +593,16 @@ async function startXanadu() {
 
 
         /* =================================================
+           TARGET VALIDATOR STATUS
+           ================================================= */
+
+        console.info(
+            "[XANADU] Combat Target Validator ready.",
+            COMBAT_TARGET_VALIDATOR.getStatus()
+        );
+
+
+        /* =================================================
            TURN STATUS
            ================================================= */
 
@@ -636,7 +680,8 @@ export {
     getBattlePartyParticipants,
     resolveBattleEnemyPosition,
     connectBattleSystems,
-    TURN_AUTHORITY
+    TURN_AUTHORITY,
+    COMBAT_TARGET_VALIDATOR
 };
 
 export default startXanadu;
