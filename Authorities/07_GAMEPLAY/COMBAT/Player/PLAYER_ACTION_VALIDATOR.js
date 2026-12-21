@@ -5,7 +5,7 @@ import {
     createValidationResult,
     ACTION_TYPES,
     SOURCE_TYPES
-} from "../PLAYER_ACTION_CONTRACT.js";
+} from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_ACTION_VALIDATOR";
 const AUTHORITY_VERSION = "1.0.0";
