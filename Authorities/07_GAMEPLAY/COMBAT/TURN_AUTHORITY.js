@@ -1,481 +1,633 @@
 
-/**
- * TURN_AUTHORITY.js
- * Version: 1.0.0
- *
- * Owns turn order and round progression during combat.
- *
- * Turn sequence:
- *   1. Player
- *   2. Doggo (if present and able to act)
- *   3. Enemy group (if enemies remain)
- *   4. End of round
- *   5. Next round
- *
- * Responsibilities:
- *   - Track the current round and phase.
- *   - Determine which party actor has control.
- *   - Track the enemy group as one turn phase.
- *   - Advance phases when an action or group turn is complete.
- *   - Skip unavailable actors and empty enemy groups.
- *   - Reset turn state when battle ends.
- *
- * Exclusions:
- *   - Skill execution and resource costs.
- *   - Damage and death resolution.
- *   - Enemy AI and action selection.
- *   - Condition and damage-over-time calculations.
- *
- * Those responsibilities remain with their respective systems.
- */
+"use strict";
 
-export function createTurnAuthority(dependencies = {}) {
-  const {
-    battleAuthority,
-    onEnemyTurn = null,
-    onRoundEnd = null,
-    onPhaseChange = null
-  } = dependencies;
+const AUTHORITY_ID = "TURN";
+const AUTHORITY_VERSION = "1.1.0";
 
-  let initialized = false;
-  let started = false;
-  let unsubscribeBattle = null;
-  let advancing = false;
+const TURN_PHASES = Object.freeze({
+    IDLE: "idle",
+    PLAYER: "player",
+    DOGGO: "doggo",
+    ENEMY: "enemy",
+    ROUND_END: "round_end"
+});
 
-  const listeners = new Set();
+function createTurnAuthority(dependencies = {}) {
+    const state = {
+        status: "uninitialized",
+        error: null,
+        battle: null,
+        unsubscribeBattle: null,
 
-  const state = {
-    phase: "idle",
-    round: 0,
-    activeActorId: null,
-    activeActorIds: [],
-    actionRequired: false,
-    error: null,
-    revision: 0
-  };
+        phase: TURN_PHASES.IDLE,
+        round: 0,
+        activeActorId: null,
+        activeActorIds: [],
+        actionRequired: false,
 
-  function clone(value) {
-    return JSON.parse(JSON.stringify(value));
-  }
+        advancing: false,
+        revision: 0
+    };
 
-  function commit(eventType = "turn-state-changed") {
-    state.revision += 1;
+    let callbacks = {
+        onEnemyTurn: null,
+        onRoundEnd: null,
+        onPhaseChange: null
+    };
 
-    const snapshot = getState();
+    /* =====================================================
+       INTERNAL HELPERS
+       ===================================================== */
 
-    for (const listener of listeners) {
-      try {
-        listener(snapshot, eventType);
-      } catch (error) {
-        console.error("[TURN_AUTHORITY] Listener error:", error);
-      }
+    function clone(value) {
+        return JSON.parse(JSON.stringify(value));
     }
 
-    return snapshot;
-  }
-
-  function getBattleState() {
-    return battleAuthority.getState();
-  }
-
-  function getParticipants(side = null) {
-    return battleAuthority.getParticipants(side);
-  }
-
-  function isAlive(participant) {
-    if (!participant) return false;
-
-    const hp = participant.vitals?.hp;
-
-    return hp === undefined || hp > 0;
-  }
-
-  function getPlayer() {
-    return getParticipants("party").find(
-      participant => participant.id === "player"
-    ) || null;
-  }
-
-  function getDoggo() {
-    return getParticipants("party").find(
-      participant => participant.id === "doggo"
-    ) || null;
-  }
-
-  function getEnemies() {
-    return getParticipants("enemy").filter(isAlive);
-  }
-
-  function canPlayerAct() {
-    return isAlive(getPlayer());
-  }
-
-  function canDoggoAct() {
-    return isAlive(getDoggo());
-  }
-
-  function setPhase(phase, actorIds = []) {
-    state.phase = phase;
-    state.activeActorIds = [...actorIds];
-    state.activeActorId = actorIds.length === 1
-      ? actorIds[0]
-      : null;
-
-    state.actionRequired = phase !== "idle";
-
-    commit("turn-phase-changed");
-
-    if (typeof onPhaseChange === "function") {
-      onPhaseChange(getState());
-    }
-  }
-
-  function reset() {
-    state.phase = "idle";
-    state.round = 0;
-    state.activeActorId = null;
-    state.activeActorIds = [];
-    state.actionRequired = false;
-    state.error = null;
-
-    advancing = false;
-
-    commit("turn-reset");
-  }
-
-  function beginBattleTurns() {
-    if (!started) return false;
-
-    const battle = getBattleState();
-
-    if (battle.phase !== "active") {
-      return false;
+    function setError(error) {
+        state.error = error instanceof Error
+            ? error.message
+            : String(error);
     }
 
-    if (state.phase !== "idle") {
-      return false;
+    function clearError() {
+        state.error = null;
     }
 
-    state.round = 1;
-    state.error = null;
+    function getBattleState() {
+        if (!state.battle) return null;
 
-    beginPlayerPhase();
+        const snapshot = state.battle.getState();
 
-    return true;
-  }
-
-  function beginPlayerPhase() {
-    if (!canPlayerAct()) {
-      state.error = "player_unavailable";
-      setPhase("idle");
-      return false;
+        return snapshot && typeof snapshot === "object"
+            ? snapshot
+            : null;
     }
 
-    setPhase("player", ["player"]);
+    function getParticipants(snapshot = getBattleState()) {
+        if (!snapshot || !Array.isArray(snapshot.participants)) {
+            return [];
+        }
 
-    return true;
-  }
-
-  function beginDoggoPhase() {
-    if (!canDoggoAct()) {
-      return beginEnemyPhase();
+        return snapshot.participants;
     }
 
-    setPhase("doggo", ["doggo"]);
+    function isAlive(participant) {
+        if (!participant || !participant.vitals) return false;
 
-    return true;
-  }
+        const hp = participant.vitals.hp;
 
-  function beginEnemyPhase() {
-    const enemies = getEnemies();
-
-    if (enemies.length === 0) {
-      return finishRound();
+        return Number.isFinite(hp) && hp > 0;
     }
 
-    const enemyIds = enemies.map(enemy => enemy.id);
-
-    setPhase("enemy", enemyIds);
-
-    if (typeof onEnemyTurn === "function") {
-      try {
-        onEnemyTurn({
-          round: state.round,
-          enemies: clone(enemies),
-          complete: completeAction
-        });
-      } catch (error) {
-        state.error = error.message || "enemy_turn_callback_failed";
-        commit("turn-error");
-      }
+    function getLivingParticipant(id) {
+        return getParticipants().find(participant =>
+            participant.id === id && isAlive(participant)
+        ) || null;
     }
 
-    return true;
-  }
+    function getLivingEnemies() {
+        return getParticipants().filter(participant =>
+            participant.side === "enemy" && isAlive(participant)
+        );
+    }
 
-  async function finishRound() {
-    setPhase("round_end");
+    function isBattleActive() {
+        return getBattleState()?.phase === "active";
+    }
 
-    if (typeof onRoundEnd === "function") {
-      try {
-        await onRoundEnd({
-          round: state.round,
-          battle: getBattleState()
-        });
-      } catch (error) {
-        state.error = error.message || "round_end_callback_failed";
-        commit("turn-error");
+    function publish() {
+        state.revision += 1;
+
+        if (typeof callbacks.onPhaseChange === "function") {
+            try {
+                callbacks.onPhaseChange(getState());
+            } catch (error) {
+                setError(error);
+            }
+        }
+    }
+
+    function setPhase(
+        phase,
+        activeActorId = null,
+        activeActorIds = [],
+        actionRequired = false
+    ) {
+        state.phase = phase;
+        state.activeActorId = activeActorId;
+        state.activeActorIds = [...activeActorIds];
+        state.actionRequired = Boolean(actionRequired);
+
+        publish();
+    }
+
+    function resetTurnState() {
+        state.phase = TURN_PHASES.IDLE;
+        state.round = 0;
+        state.activeActorId = null;
+        state.activeActorIds = [];
+        state.actionRequired = false;
+        state.advancing = false;
+
+        publish();
+    }
+
+    function invokeCallback(callback, payload, label) {
+        if (typeof callback !== "function") return null;
+
+        try {
+            const result = callback(payload);
+
+            if (result && typeof result.then === "function") {
+                result.catch(error => {
+                    setError(error);
+                    publish();
+
+                    console.error(
+                        `[XANADU] ${label} callback failed:`,
+                        error
+                    );
+                });
+            }
+
+            return result;
+        } catch (error) {
+            setError(error);
+            publish();
+
+            console.error(
+                `[XANADU] ${label} callback failed:`,
+                error
+            );
+
+            return null;
+        }
+    }
+
+    /* =====================================================
+       PHASE ENTRY
+       ===================================================== */
+
+    function beginPlayerPhase() {
+        if (!isBattleActive()) {
+            resetTurnState();
+            return false;
+        }
+
+        const player = getLivingParticipant("player");
+
+        if (!player) {
+            setError(
+                "Cannot begin Player phase: living Player participant not found."
+            );
+
+            setPhase(TURN_PHASES.IDLE);
+            return false;
+        }
+
+        clearError();
+
+        setPhase(
+            TURN_PHASES.PLAYER,
+            player.id,
+            [player.id],
+            true
+        );
+
+        return true;
+    }
+
+    function beginDoggoPhase() {
+        if (!isBattleActive()) {
+            resetTurnState();
+            return false;
+        }
+
+        const doggo = getLivingParticipant("doggo");
+
+        if (!doggo) {
+            return beginEnemyPhase();
+        }
+
+        setPhase(
+            TURN_PHASES.DOGGO,
+            doggo.id,
+            [doggo.id],
+            true
+        );
+
+        return true;
+    }
+
+    function beginEnemyPhase() {
+        if (!isBattleActive()) {
+            resetTurnState();
+            return false;
+        }
+
+        const enemies = getLivingEnemies();
+
+        if (enemies.length === 0) {
+            return finishRound();
+        }
+
+        const enemyIds = enemies.map(enemy => enemy.id);
+
+        setPhase(
+            TURN_PHASES.ENEMY,
+            null,
+            enemyIds,
+            true
+        );
+
+        invokeCallback(
+            callbacks.onEnemyTurn,
+            {
+                round: state.round,
+                participants: clone(enemies),
+                participantIds: [...enemyIds],
+                complete: completeEnemyTurn
+            },
+            "Enemy turn"
+        );
+
+        return true;
+    }
+
+    async function finishRound() {
+        if (!isBattleActive()) {
+            resetTurnState();
+            return false;
+        }
+
+        setPhase(TURN_PHASES.ROUND_END);
+
+        if (typeof callbacks.onRoundEnd === "function") {
+            try {
+                await callbacks.onRoundEnd({
+                    round: state.round,
+                    battle: getBattleState()
+                });
+            } catch (error) {
+                setError(error);
+                publish();
+
+                console.error(
+                    "[XANADU] Round-end callback failed:",
+                    error
+                );
+            }
+        }
+
+        if (!isBattleActive()) {
+            resetTurnState();
+            return false;
+        }
+
+        state.round += 1;
+        return beginPlayerPhase();
+    }
+
+    /* =====================================================
+       BATTLE OBSERVATION
+       ===================================================== */
+
+    function handleBattleUpdate(snapshot) {
+        if (!snapshot || typeof snapshot !== "object") return;
+
+        if (snapshot.phase !== "active") {
+            if (state.phase !== TURN_PHASES.IDLE) {
+                resetTurnState();
+            }
+
+            return;
+        }
+
+        if (
+            state.phase === TURN_PHASES.IDLE &&
+            !state.advancing
+        ) {
+            state.round = 1;
+            beginPlayerPhase();
+        }
+    }
+
+    /* =====================================================
+       TURN COMPLETION
+       ===================================================== */
+
+    async function completeAction(actorId) {
+        if (state.advancing) return false;
+        if (!isBattleActive()) return false;
+
+        if (
+            state.phase !== TURN_PHASES.PLAYER &&
+            state.phase !== TURN_PHASES.DOGGO
+        ) {
+            return false;
+        }
+
+        if (
+            typeof actorId !== "string" ||
+            actorId !== state.activeActorId
+        ) {
+            setError(
+                `Invalid turn completion actor: ${actorId || "missing actor ID"}.`
+            );
+
+            return false;
+        }
+
+        if (!getLivingParticipant(actorId)) {
+            setError(
+                `Cannot complete action: ${actorId} is not an active living participant.`
+            );
+
+            return false;
+        }
+
+        state.advancing = true;
+
+        try {
+            clearError();
+
+            if (state.phase === TURN_PHASES.PLAYER) {
+                return beginDoggoPhase();
+            }
+
+            if (state.phase === TURN_PHASES.DOGGO) {
+                return beginEnemyPhase();
+            }
+
+            return false;
+
+        } finally {
+            state.advancing = false;
+        }
+    }
+
+    async function completeEnemyTurn() {
+        if (state.advancing) return false;
+        if (!isBattleActive()) return false;
+        if (state.phase !== TURN_PHASES.ENEMY) return false;
+
+        state.advancing = true;
+
+        try {
+            clearError();
+            return await finishRound();
+        } finally {
+            state.advancing = false;
+        }
+    }
+
+    async function skipCurrentPhase(actorId = null) {
+        if (state.phase === TURN_PHASES.PLAYER) {
+            return completeAction(actorId);
+        }
+
+        if (state.phase === TURN_PHASES.DOGGO) {
+            return completeAction(actorId);
+        }
+
+        if (state.phase === TURN_PHASES.ENEMY) {
+            return completeEnemyTurn();
+        }
 
         return false;
-      }
     }
 
-    const battle = getBattleState();
+    /* =====================================================
+       INITIALIZATION
+       ===================================================== */
 
-    if (battle.phase !== "active") {
-      reset();
-      return false;
+    function initialize(context = {}) {
+        if (
+            state.status === "initialized" ||
+            state.status === "started"
+        ) {
+            return getStatus();
+        }
+
+        if (state.status === "failed") {
+            throw new Error(state.error);
+        }
+
+        try {
+            const battle =
+                dependencies.battleAuthority ||
+                context.getAuthority?.("battle") ||
+                context.runtime?.getAuthority?.("battle");
+
+            if (!battle) {
+                throw new Error(
+                    "[XANADU] Battle Authority is unavailable."
+                );
+            }
+
+            for (const method of ["getState", "subscribe"]) {
+                if (typeof battle[method] !== "function") {
+                    throw new Error(
+                        `[XANADU] Battle Authority is missing ${method}().`
+                    );
+                }
+            }
+
+            state.battle = battle;
+
+            if (typeof dependencies.onEnemyTurn === "function") {
+                callbacks.onEnemyTurn = dependencies.onEnemyTurn;
+            }
+
+            if (typeof dependencies.onRoundEnd === "function") {
+                callbacks.onRoundEnd = dependencies.onRoundEnd;
+            }
+
+            if (typeof dependencies.onPhaseChange === "function") {
+                callbacks.onPhaseChange = dependencies.onPhaseChange;
+            }
+
+            state.unsubscribeBattle = battle.subscribe(
+                handleBattleUpdate
+            );
+
+            state.status = "initialized";
+            state.error = null;
+
+            return getStatus();
+
+        } catch (error) {
+            if (typeof state.unsubscribeBattle === "function") {
+                state.unsubscribeBattle();
+            }
+
+            state.unsubscribeBattle = null;
+            state.battle = null;
+
+            state.status = "failed";
+            setError(error);
+
+            throw error;
+        }
     }
 
-    state.round += 1;
+    /* =====================================================
+       START
+       ===================================================== */
 
-    return beginPlayerPhase();
-  }
+    function start() {
+        if (state.status === "started") {
+            return getStatus();
+        }
 
-  async function completeAction(actorId = null) {
-    if (!started) {
-      return { success: false, reason: "authority_not_started" };
+        if (state.status !== "initialized") {
+            throw new Error(
+                `[XANADU] Cannot start Turn Authority: ${state.status}.`
+            );
+        }
+
+        state.status = "started";
+
+        if (isBattleActive()) {
+            state.round = 1;
+            beginPlayerPhase();
+        }
+
+        return getStatus();
     }
 
-    if (advancing) {
-      return { success: false, reason: "turn_advancement_in_progress" };
+    /* =====================================================
+       STATE API
+       ===================================================== */
+
+    function getState() {
+        return Object.freeze({
+            phase: state.phase,
+            round: state.round,
+            activeActorId: state.activeActorId,
+            activeActorIds: Object.freeze([
+                ...state.activeActorIds
+            ]),
+            actionRequired: state.actionRequired,
+            advancing: state.advancing,
+            error: state.error,
+            revision: state.revision
+        });
     }
 
-    if (!state.actionRequired) {
-      return { success: false, reason: "no_active_turn" };
+    function getCurrentPhase() {
+        return state.phase;
     }
 
-    if (actorId && !state.activeActorIds.includes(actorId)) {
-      return { success: false, reason: "actor_does_not_own_turn" };
-    }
+    function getActiveActor() {
+        if (!state.activeActorId) return null;
 
-    advancing = true;
-
-    try {
-      switch (state.phase) {
-        case "player":
-          beginDoggoPhase();
-          break;
-
-        case "doggo":
-          beginEnemyPhase();
-          break;
-
-        case "enemy":
-          await finishRound();
-          break;
-
-        default:
-          return {
-            success: false,
-            reason: "invalid_turn_phase"
-          };
-      }
-
-      return {
-        success: true,
-        state: getState()
-      };
-    } finally {
-      advancing = false;
-    }
-  }
-
-  function skipCurrentPhase(reason = "phase_skipped") {
-    if (!state.actionRequired) {
-      return {
-        success: false,
-        reason: "no_active_turn"
-      };
-    }
-
-    return completeAction().then(result => ({
-      ...result,
-      skipped: true,
-      skipReason: reason
-    }));
-  }
-
-  function handleBattleChange(snapshot) {
-    if (!snapshot) return;
-
-    if (snapshot.phase === "active") {
-      if (state.phase === "idle") {
-        beginBattleTurns();
-      }
-
-      return;
-    }
-
-    if (
-      snapshot.phase === "victory" ||
-      snapshot.phase === "defeat" ||
-      snapshot.phase === "escaped" ||
-      snapshot.phase === "ended"
-    ) {
-      reset();
-    }
-  }
-
-  function initialize() {
-    if (initialized) return true;
-
-    if (!battleAuthority) {
-      throw new Error(
-        "[TURN_AUTHORITY] Missing battleAuthority dependency."
-      );
-    }
-
-    const requiredMethods = [
-      "getState",
-      "getParticipants",
-      "subscribe"
-    ];
-
-    for (const method of requiredMethods) {
-      if (typeof battleAuthority[method] !== "function") {
-        throw new Error(
-          `[TURN_AUTHORITY] battleAuthority.${method}() is required.`
+        const participant = getParticipants().find(
+            item => item.id === state.activeActorId
         );
-      }
+
+        return participant ? clone(participant) : null;
     }
 
-    initialized = true;
+    function getActiveParticipants() {
+        const activeIds = new Set(state.activeActorIds);
 
-    return true;
-  }
-
-  function start() {
-    if (!initialized) {
-      throw new Error(
-        "[TURN_AUTHORITY] Initialize before starting."
-      );
+        return getParticipants()
+            .filter(participant => activeIds.has(participant.id))
+            .map(clone);
     }
 
-    if (started) return true;
-
-    started = true;
-
-    unsubscribeBattle = battleAuthority.subscribe(
-      snapshot => handleBattleChange(snapshot)
-    );
-
-    handleBattleChange(getBattleState());
-
-    return true;
-  }
-
-  function shutdown() {
-    if (typeof unsubscribeBattle === "function") {
-      unsubscribeBattle();
-      unsubscribeBattle = null;
+    function isPlayerTurn() {
+        return state.phase === TURN_PHASES.PLAYER;
     }
 
-    reset();
-
-    started = false;
-    initialized = false;
-
-    return true;
-  }
-
-  function subscribe(callback) {
-    if (typeof callback !== "function") {
-      throw new TypeError(
-        "[TURN_AUTHORITY] Subscriber must be a function."
-      );
+    function isDoggoTurn() {
+        return state.phase === TURN_PHASES.DOGGO;
     }
 
-    listeners.add(callback);
+    function isEnemyTurn() {
+        return state.phase === TURN_PHASES.ENEMY;
+    }
 
-    return () => listeners.delete(callback);
-  }
+    function isRoundEnd() {
+        return state.phase === TURN_PHASES.ROUND_END;
+    }
 
-  function getState() {
-    return clone(state);
-  }
+    function getStatus() {
+        return Object.freeze({
+            id: AUTHORITY_ID,
+            version: AUTHORITY_VERSION,
+            status: state.status,
+            ready:
+                state.status === "initialized" ||
+                state.status === "started",
+            phase: state.phase,
+            round: state.round,
+            activeActorId: state.activeActorId,
+            activeActorCount: state.activeActorIds.length,
+            actionRequired: state.actionRequired,
+            battleConnected: Boolean(state.battle),
+            error: state.error
+        });
+    }
 
-  function getCurrentPhase() {
-    return state.phase;
-  }
+    /* =====================================================
+       SHUTDOWN
+       ===================================================== */
 
-  function getCurrentActor() {
-    if (!state.activeActorId) return null;
+    function shutdown() {
+        if (typeof state.unsubscribeBattle === "function") {
+            state.unsubscribeBattle();
+        }
 
-    return battleAuthority.getParticipant(
-      state.activeActorId
-    );
-  }
+        state.unsubscribeBattle = null;
+        state.battle = null;
 
-  function getCurrentActors() {
-    return state.activeActorIds
-      .map(id => battleAuthority.getParticipant(id))
-      .filter(Boolean);
-  }
+        callbacks = {
+            onEnemyTurn: null,
+            onRoundEnd: null,
+            onPhaseChange: null
+        };
 
-  function isPlayerTurn() {
-    return state.phase === "player";
-  }
+        state.phase = TURN_PHASES.IDLE;
+        state.round = 0;
+        state.activeActorId = null;
+        state.activeActorIds = [];
+        state.actionRequired = false;
+        state.advancing = false;
+        state.error = null;
+        state.status = "uninitialized";
+        state.revision += 1;
+    }
 
-  function isDoggoTurn() {
-    return state.phase === "doggo";
-  }
+    return Object.freeze({
+        id: AUTHORITY_ID,
+        version: AUTHORITY_VERSION,
 
-  function isEnemyTurn() {
-    return state.phase === "enemy";
-  }
+        initialize,
+        start,
+        shutdown,
+        getStatus,
 
-  function isRoundEnd() {
-    return state.phase === "round_end";
-  }
+        getState,
+        getCurrentPhase,
+        getActiveActor,
+        getActiveParticipants,
 
-  function getStatus() {
-    return {
-      initialized,
-      started,
-      phase: state.phase,
-      round: state.round,
-      activeActorId: state.activeActorId,
-      activeActorIds: [...state.activeActorIds],
-      actionRequired: state.actionRequired,
-      revision: state.revision,
-      error: state.error
-    };
-  }
+        isPlayerTurn,
+        isDoggoTurn,
+        isEnemyTurn,
+        isRoundEnd,
 
-  return Object.freeze({
-    initialize,
-    start,
-    shutdown,
-
-    subscribe,
-    getState,
-    getStatus,
-
-    getCurrentPhase,
-    getCurrentActor,
-    getCurrentActors,
-
-    isPlayerTurn,
-    isDoggoTurn,
-    isEnemyTurn,
-    isRoundEnd,
-
-    completeAction,
-    skipCurrentPhase,
-
-    reset
-  });
+        completeAction,
+        completeEnemyTurn,
+        skipCurrentPhase
+    });
 }
+
+export {
+    TURN_PHASES,
+    createTurnAuthority
+};
 
 export default createTurnAuthority;
