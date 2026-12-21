@@ -1,23 +1,31 @@
 
 "use strict";
 
+import {
+    validateActionRequest,
+    createValidationResult,
+    validateResolutionResult,
+    RESOLUTION_STATUSES
+} from "./PLAYER_ACTION_CONTRACT.js";
+
 const AUTHORITY_ID = "PLAYER_COMBAT";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 function createPlayerCombatAuthority(dependencies = {}) {
     const state = {
         status: "uninitialized",
         error: null,
+
         turnAuthority: null,
+        combatAuthority: null,
+        gameStateAuthority: null,
+
         validateAction: null,
         resolveAction: null,
+
         executing: false,
         revision: 0
     };
-
-    /* =====================================================
-       INTERNAL HELPERS
-       ===================================================== */
 
     function setError(error) {
         state.error = error instanceof Error
@@ -33,110 +41,73 @@ function createPlayerCombatAuthority(dependencies = {}) {
         state.revision += 1;
     }
 
-    function getTurnAuthority(context = {}) {
-        return dependencies.turnAuthority ||
-            context.getAuthority?.("turn") ||
-            context.runtime?.getAuthority?.("turn") ||
+    function getAuthority(context, name, dependency) {
+        return dependency ||
+            context.getAuthority?.(name) ||
+            context.runtime?.getAuthority?.(name) ||
             null;
     }
 
-    function validateDependencies() {
-        if (!state.turnAuthority) {
-            throw new Error(
-                "[XANADU] Player Combat Authority requires Turn Authority."
-            );
-        }
-
-        if (
-            typeof state.turnAuthority.isPlayerTurn !== "function" ||
-            typeof state.turnAuthority.getActiveActor !== "function" ||
-            typeof state.turnAuthority.completeAction !== "function"
-        ) {
-            throw new Error(
-                "[XANADU] Turn Authority is missing required Player turn methods."
-            );
-        }
-
-        if (typeof state.validateAction !== "function") {
-            throw new Error(
-                "[XANADU] Player action validator is unavailable."
-            );
-        }
-
-        if (typeof state.resolveAction !== "function") {
-            throw new Error(
-                "[XANADU] Player action resolver is unavailable."
-            );
-        }
-    }
-
     function isPlayerTurn() {
-        if (!state.turnAuthority) return false;
-
-        if (!state.turnAuthority.isPlayerTurn()) {
+        if (!state.turnAuthority?.isPlayerTurn()) {
             return false;
         }
 
-        const activeActor = state.turnAuthority.getActiveActor();
+        const actor = state.turnAuthority.getActiveActor();
 
-        return Boolean(
-            activeActor &&
-            activeActor.id === "player"
-        );
+        return actor?.id === "player";
     }
 
-    /* =====================================================
-       ACTION VALIDATION
-       ===================================================== */
+    function validateRequest(action) {
+        const structural = validateActionRequest(action);
 
-    async function validatePlayerAction(action) {
-        if (
-            !action ||
-            typeof action !== "object" ||
-            Array.isArray(action)
-        ) {
-            return {
-                valid: false,
-                reason: "Invalid Player action request."
-            };
+        if (!structural.valid) {
+            return createValidationResult(
+                false,
+                structural.errors.join(" ")
+            );
         }
 
         if (!isPlayerTurn()) {
-            return {
-                valid: false,
-                reason: "Player does not currently have an active turn."
-            };
+            return createValidationResult(
+                false,
+                "Player does not currently have an active turn."
+            );
+        }
+
+        return null;
+    }
+
+    async function validatePlayerAction(action) {
+        const structuralResult = validateRequest(action);
+
+        if (structuralResult) {
+            return structuralResult;
         }
 
         try {
             const result = await state.validateAction(action);
 
-            if (result !== true && result?.valid !== true) {
-                return {
-                    valid: false,
-                    reason: result?.reason ||
-                        "Player action validation failed."
-                };
+            if (result === true || result?.valid === true) {
+                return createValidationResult(true);
             }
 
-            return {
-                valid: true,
-                reason: null
-            };
+            return createValidationResult(
+                false,
+                result?.reason || "Player action validation failed.",
+                result?.details
+            );
 
         } catch (error) {
             setError(error);
+            publish();
 
-            return {
-                valid: false,
-                reason: state.error
-            };
+            return createValidationResult(
+                false,
+                state.error
+            );
         }
     }
-
-    /* =====================================================
-       ACTION EXECUTION
-       ===================================================== */
 
     async function executeAction(action) {
         if (state.status !== "started") {
@@ -153,13 +124,6 @@ function createPlayerCombatAuthority(dependencies = {}) {
             };
         }
 
-        if (!isPlayerTurn()) {
-            return {
-                success: false,
-                reason: "Player does not currently have an active turn."
-            };
-        }
-
         state.executing = true;
         publish();
 
@@ -171,60 +135,79 @@ function createPlayerCombatAuthority(dependencies = {}) {
             if (!validation.valid) {
                 return {
                     success: false,
+                    status: RESOLUTION_STATUSES.REJECTED,
                     reason: validation.reason
                 };
             }
 
-            // The injected resolver owns action execution.
-            // This authority does not implement combat effects.
-
             const resolution = await state.resolveAction(action);
 
-            if (!resolution || resolution.success !== true) {
+            const resolutionValidation =
+                validateResolutionResult(resolution);
+
+            if (!resolutionValidation.valid) {
+                throw new Error(
+                    `Invalid resolution result: ${resolutionValidation.errors.join(" ")}`
+                );
+            }
+
+            if (
+                resolution.status !== RESOLUTION_STATUSES.RESOLVED
+            ) {
                 return {
                     success: false,
-                    reason: resolution?.reason ||
-                        "Player action did not resolve successfully.",
-                    resolution: resolution || null
+                    status: resolution.status,
+                    reason: resolution.reason || "Action did not resolve."
                 };
             }
 
-            // Recheck the turn before advancing.
-            // The resolver must not independently advance turns.
+            if (
+                resolution.actorId !== "player" ||
+                resolution.actionId !== action.actionId
+            ) {
+                throw new Error(
+                    "Resolution does not match the submitted Player action."
+                );
+            }
+
+            if (!resolution.turnConsumed) {
+                return {
+                    success: true,
+                    status: resolution.status,
+                    turnAdvanced: false,
+                    resolution
+                };
+            }
 
             if (!isPlayerTurn()) {
-                return {
-                    success: true,
-                    actionResolved: true,
-                    turnAdvanced: false,
-                    reason: "Action resolved, but the Player turn is no longer active."
-                };
+                throw new Error(
+                    "Player turn changed before action completion."
+                );
             }
 
-            const turnAdvanced =
+            const advanced =
                 await state.turnAuthority.completeAction("player");
 
-            if (!turnAdvanced) {
-                return {
-                    success: true,
-                    actionResolved: true,
-                    turnAdvanced: false,
-                    reason: "Action resolved, but Turn Authority did not advance."
-                };
+            if (!advanced) {
+                throw new Error(
+                    "Turn Authority did not accept Player action completion."
+                );
             }
 
             return {
                 success: true,
-                actionResolved: true,
+                status: resolution.status,
                 turnAdvanced: true,
                 resolution
             };
 
         } catch (error) {
             setError(error);
+            publish();
 
             return {
                 success: false,
+                status: RESOLUTION_STATUSES.ERROR,
                 reason: state.error
             };
 
@@ -233,10 +216,6 @@ function createPlayerCombatAuthority(dependencies = {}) {
             publish();
         }
     }
-
-    /* =====================================================
-       INITIALIZATION
-       ===================================================== */
 
     function initialize(context = {}) {
         if (
@@ -251,7 +230,23 @@ function createPlayerCombatAuthority(dependencies = {}) {
         }
 
         try {
-            state.turnAuthority = getTurnAuthority(context);
+            state.turnAuthority = getAuthority(
+                context,
+                "turn",
+                dependencies.turnAuthority
+            );
+
+            state.combatAuthority = getAuthority(
+                context,
+                "combat",
+                dependencies.combatAuthority
+            );
+
+            state.gameStateAuthority = getAuthority(
+                context,
+                "gameState",
+                dependencies.gameStateAuthority
+            );
 
             state.validateAction =
                 dependencies.validateAction || null;
@@ -261,7 +256,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
 
             if (!state.turnAuthority) {
                 throw new Error(
-                    "[XANADU] Turn Authority is unavailable."
+                    "Turn Authority is unavailable."
                 );
             }
 
@@ -270,13 +265,23 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 "getActiveActor",
                 "completeAction"
             ]) {
-                if (
-                    typeof state.turnAuthority[method] !== "function"
-                ) {
+                if (typeof state.turnAuthority[method] !== "function") {
                     throw new Error(
-                        `[XANADU] Turn Authority is missing ${method}().`
+                        `Turn Authority is missing ${method}().`
                     );
                 }
+            }
+
+            if (typeof state.validateAction !== "function") {
+                throw new Error(
+                    "Player action validator is unavailable."
+                );
+            }
+
+            if (typeof state.resolveAction !== "function") {
+                throw new Error(
+                    "Player action resolver is unavailable."
+                );
             }
 
             state.status = "initialized";
@@ -294,10 +299,6 @@ function createPlayerCombatAuthority(dependencies = {}) {
         }
     }
 
-    /* =====================================================
-       START
-       ===================================================== */
-
     function start() {
         if (state.status === "started") {
             return getStatus();
@@ -305,7 +306,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
 
         if (state.status !== "initialized") {
             throw new Error(
-                `[XANADU] Cannot start Player Combat Authority: ${state.status}.`
+                `Cannot start Player Combat Authority: ${state.status}.`
             );
         }
 
@@ -315,10 +316,6 @@ function createPlayerCombatAuthority(dependencies = {}) {
 
         return getStatus();
     }
-
-    /* =====================================================
-       STATE API
-       ===================================================== */
 
     function getState() {
         return Object.freeze({
@@ -335,9 +332,12 @@ function createPlayerCombatAuthority(dependencies = {}) {
             id: AUTHORITY_ID,
             version: AUTHORITY_VERSION,
             status: state.status,
-            ready: state.status === "initialized" ||
+            ready:
+                state.status === "initialized" ||
                 state.status === "started",
             turnConnected: Boolean(state.turnAuthority),
+            combatConnected: Boolean(state.combatAuthority),
+            gameStateConnected: Boolean(state.gameStateAuthority),
             validatorConnected:
                 typeof state.validateAction === "function",
             resolverConnected:
@@ -347,14 +347,13 @@ function createPlayerCombatAuthority(dependencies = {}) {
         });
     }
 
-    /* =====================================================
-       SHUTDOWN
-       ===================================================== */
-
     function shutdown() {
         state.turnAuthority = null;
+        state.combatAuthority = null;
+        state.gameStateAuthority = null;
         state.validateAction = null;
         state.resolveAction = null;
+
         state.executing = false;
         state.error = null;
         state.status = "uninitialized";
