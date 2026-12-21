@@ -841,32 +841,32 @@ function createStyles() {
             border-bottom: 0;
         }
 
+              .xan-log-entry.system {
+            color: #c8c0b0;
+        }
+
         .xan-log-entry.combat {
-            color: #d18b72;
+            color: #e58b78;
         }
 
         .xan-log-entry.resource {
-            color: var(--xan-accent);
+            color: #d9bd72;
         }
 
         .xan-log-entry.progression {
-            color: #c5a9d8;
+            color: #b99be0;
         }
 
         .xan-log-entry.companion {
-            color: #a6b9a0;
+            color: #91c6a0;
         }
 
         .xan-log-entry.exploration {
-            color: #9db5c5;
+            color: #8ebbd2;
         }
 
         .xan-log-entry.interaction {
-            color: #c5bda9;
-        }
-
-        .xan-log-entry.system {
-            color: var(--xan-text);
+            color: #c4a8d0;
         }
 
         .xan-footer {
