@@ -177,9 +177,7 @@ function createPlayerActionPipeline(dependencies = {}) {
             }
 
             onmyojiExecutor.initialize();
-
             validator.initialize();
-
             resolver.initialize();
 
             state.status = "initialized";
@@ -189,13 +187,9 @@ function createPlayerActionPipeline(dependencies = {}) {
             return getStatus();
 
         } catch (error) {
-            try {
-                resolver.shutdown();
-                validator.shutdown();
-                onmyojiExecutor.shutdown();
-            } catch (_) {
-                // Preserve the original initialization error.
-            }
+            resolver.shutdown();
+            validator.shutdown();
+            onmyojiExecutor.shutdown();
 
             state.status = "failed";
             setError(error);
@@ -228,8 +222,12 @@ function createPlayerActionPipeline(dependencies = {}) {
             return getStatus();
 
         } catch (error) {
-            setError(error);
+            resolver.shutdown();
+            validator.shutdown();
+            onmyojiExecutor.shutdown();
+
             state.status = "failed";
+            setError(error);
             publish();
 
             throw error;
