@@ -5,7 +5,7 @@ import {
     ACTION_OUTCOMES,
     RESOLUTION_STATUSES,
     createResolutionResult
-} from "../PLAYER_ACTION_CONTRACT.js";
+} from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_ACTION_RESOLVER";
 const AUTHORITY_VERSION = "1.0.0";
