@@ -1,0 +1,793 @@
+
+/*
+ * XANADU — SKILL EXECUTION AUTHORITY
+ * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
+ * Version: 1.0.0
+ *
+ * PURPOSE
+ * Executes defined combat skill effects.
+ *
+ * DEPENDENCIES
+ * - SKILL_POOL.js
+ * - SKILL_LEDGER.js
+ * - COMBAT_AUTHORITY.js
+ * - BATTLE_AUTHORITY.js
+ * - GAME_STATE_AUTHORITY.js
+ *
+ * RESPONSIBILITIES
+ * - Validate actor skill access.
+ * - Validate skill execution requirements.
+ * - Resolve defined resource costs.
+ * - Apply defined damage.
+ * - Resolve Devour success and failure.
+ * - Keep persistent Player and Doggo resources
+ *   under GAME_STATE_AUTHORITY ownership.
+ * - Keep temporary combat participants under
+ *   BATTLE_AUTHORITY ownership.
+ *
+ * EXCLUSIONS
+ * - No turn scheduling.
+ * - No enemy AI.
+ * - No condition-duration scheduler.
+ * - No random effect resolution.
+ * - No clone generation.
+ * - No undefined skill mechanics.
+ */
+
+import { getSkill } from "./SKILL_POOL.js";
+import { getSkillRules } from "./SKILL_LEDGER.js";
+
+const AUTHORITY_ID = "SKILL_EXECUTION";
+const AUTHORITY_VERSION = "1.0.0";
+
+const EXECUTABLE_SKILLS = new Set([
+    "gnash",
+    "swipe",
+    "devour"
+]);
+
+const PERSISTENT_ACTORS = new Set([
+    "player",
+    "doggo"
+]);
+
+function isObject(value) {
+    return value !== null &&
+        typeof value === "object" &&
+        !Array.isArray(value);
+}
+
+function isFiniteNumber(value) {
+    return typeof value === "number" &&
+        Number.isFinite(value);
+}
+
+function requireMethod(object, method, label) {
+    if (
+        !object ||
+        typeof object[method] !== "function"
+    ) {
+        throw new TypeError(
+            `[XANADU] ${label} requires method ${method}().`
+        );
+    }
+}
+
+function createResult(success, data = {}) {
+    return Object.freeze({
+        success,
+        authority: AUTHORITY_ID,
+        ...data
+    });
+}
+
+export function createSkillExecutionAuthority(
+    dependencies = {}
+) {
+    const {
+        combatAuthority,
+        battleAuthority,
+        gameStateAuthority
+    } = dependencies;
+
+    let initialized = false;
+    let started = false;
+
+    function validateDependencies() {
+        requireMethod(
+            combatAuthority,
+            "validateSkillUse",
+            "COMBAT_AUTHORITY"
+        );
+
+        requireMethod(
+            battleAuthority,
+            "getState",
+            "BATTLE_AUTHORITY"
+        );
+
+        requireMethod(
+            battleAuthority,
+            "getParticipant",
+            "BATTLE_AUTHORITY"
+        );
+
+        requireMethod(
+            battleAuthority,
+            "updateParticipant",
+            "BATTLE_AUTHORITY"
+        );
+
+        requireMethod(
+            battleAuthority,
+            "removeParticipant",
+            "BATTLE_AUTHORITY"
+        );
+
+        requireMethod(
+            gameStateAuthority,
+            "getState",
+            "GAME_STATE_AUTHORITY"
+        );
+
+        requireMethod(
+            gameStateAuthority,
+            "updatePlayer",
+            "GAME_STATE_AUTHORITY"
+        );
+
+        requireMethod(
+            gameStateAuthority,
+            "updateDoggo",
+            "GAME_STATE_AUTHORITY"
+        );
+    }
+
+    function requireReady() {
+        if (!initialized || !started) {
+            throw new Error(
+                "[XANADU] Skill Execution Authority is not ready."
+            );
+        }
+    }
+
+    function getPersistentActor(actorId) {
+        const state = gameStateAuthority.getState();
+
+        if (actorId === "player") {
+            if (!isObject(state.player)) {
+                throw new Error(
+                    "Persistent Player state is unavailable."
+                );
+            }
+
+            return state.player;
+        }
+
+        if (actorId === "doggo") {
+            if (!isObject(state.doggo)) {
+                throw new Error(
+                    "Persistent Doggo state is unavailable."
+                );
+            }
+
+            return state.doggo;
+        }
+
+        return null;
+    }
+
+    function getActorVitals(actorId, participant) {
+        if (PERSISTENT_ACTORS.has(actorId)) {
+            const actor = getPersistentActor(actorId);
+
+            return {
+                hp: actor.hp,
+                maxHp: actor.maxHp,
+                mp: actor.mp,
+                maxMp: actor.maxMp,
+                gp: actor.gp
+            };
+        }
+
+        return {
+            ...(participant.vitals ?? {})
+        };
+    }
+
+    function updateActorVitals(
+        actorId,
+        participant,
+        updates
+    ) {
+        if (actorId === "player") {
+            gameStateAuthority.updatePlayer(updates);
+        } else if (actorId === "doggo") {
+            gameStateAuthority.updateDoggo(updates);
+        }
+
+        const current = participant.vitals ?? {};
+
+        battleAuthority.updateParticipant(actorId, {
+            vitals: {
+                ...current,
+                ...updates
+            }
+        });
+    }
+
+    function validateBattle() {
+        const state = battleAuthority.getState();
+
+        if (!state || state.phase !== "active") {
+            return {
+                valid: false,
+                reason: "battle_not_active"
+            };
+        }
+
+        return {
+            valid: true,
+            state
+        };
+    }
+
+    function validateActorSkill(actorId, skillId) {
+        const access = combatAuthority.validateSkillUse(
+            actorId,
+            skillId
+        );
+
+        if (
+            access === false ||
+            (isObject(access) && access.valid === false)
+        ) {
+            return {
+                valid: false,
+                reason: access?.reason ?? "skill_not_available"
+            };
+        }
+
+        return {
+            valid: true
+        };
+    }
+
+    function validateActor(actorId) {
+        const participant =
+            battleAuthority.getParticipant(actorId);
+
+        if (!participant) {
+            return {
+                valid: false,
+                reason: "actor_not_in_battle"
+            };
+        }
+
+        const vitals = getActorVitals(
+            actorId,
+            participant
+        );
+
+        if (!isFiniteNumber(vitals.hp) || vitals.hp <= 0) {
+            return {
+                valid: false,
+                reason: "actor_unavailable"
+            };
+        }
+
+        return {
+            valid: true,
+            participant,
+            vitals
+        };
+    }
+
+    function validateTarget(targetId, expectedSide) {
+        if (
+            typeof targetId !== "string" ||
+            !targetId.trim()
+        ) {
+            return {
+                valid: false,
+                reason: "target_required"
+            };
+        }
+
+        const target =
+            battleAuthority.getParticipant(targetId);
+
+        if (!target) {
+            return {
+                valid: false,
+                reason: "target_not_found"
+            };
+        }
+
+        if (target.side !== expectedSide) {
+            return {
+                valid: false,
+                reason: "invalid_target_side"
+            };
+        }
+
+        const hp = target.vitals?.hp;
+
+        if (!isFiniteNumber(hp) || hp <= 0) {
+            return {
+                valid: false,
+                reason: "target_unavailable"
+            };
+        }
+
+        return {
+            valid: true,
+            participant: target
+        };
+    }
+
+    function validateHpCost(vitals, rules) {
+        const cost = rules.cost?.hp ?? 0;
+        const minimumHP =
+            rules.activationRequirement?.minimumHP ?? 1;
+
+        if (cost <= 0) {
+            return {
+                valid: true,
+                remainingHP: vitals.hp
+            };
+        }
+
+        if (vitals.hp < minimumHP) {
+            return {
+                valid: false,
+                reason: "minimum_hp_requirement_not_met"
+            };
+        }
+
+        if (vitals.hp - cost < 1) {
+            return {
+                valid: false,
+                reason: "insufficient_hp"
+            };
+        }
+
+        return {
+            valid: true,
+            remainingHP: vitals.hp - cost
+        };
+    }
+
+    function applyHpCost(
+        actorId,
+        participant,
+        vitals,
+        rules
+    ) {
+        const cost = rules.cost?.hp ?? 0;
+
+        if (cost <= 0) return;
+
+        updateActorVitals(
+            actorId,
+            participant,
+            {
+                hp: vitals.hp - cost
+            }
+        );
+    }
+
+    function applyDamage(target, amount) {
+        const currentHP = target.vitals.hp;
+        const remainingHP = Math.max(
+            0,
+            currentHP - amount
+        );
+
+        battleAuthority.updateParticipant(target.id, {
+            vitals: {
+                ...target.vitals,
+                hp: remainingHP
+            }
+        });
+
+        return {
+            targetId: target.id,
+            damage: amount,
+            previousHP: currentHP,
+            remainingHP
+        };
+    }
+
+    function resolveGnash(actorId, targetId) {
+        const skillId = "gnash";
+        const rules = getSkillRules(skillId);
+
+        const actorCheck = validateActor(actorId);
+
+        if (!actorCheck.valid) {
+            return createResult(false, actorCheck);
+        }
+
+        const targetCheck = validateTarget(
+            targetId,
+            actorCheck.participant.side === "party"
+                ? "enemy"
+                : "party"
+        );
+
+        if (!targetCheck.valid) {
+            return createResult(false, targetCheck);
+        }
+
+        const costCheck = validateHpCost(
+            actorCheck.vitals,
+            rules
+        );
+
+        if (!costCheck.valid) {
+            return createResult(false, costCheck);
+        }
+
+        applyHpCost(
+            actorId,
+            actorCheck.participant,
+            actorCheck.vitals,
+            rules
+        );
+
+        const damage = applyDamage(
+            targetCheck.participant,
+            rules.effect.amount
+        );
+
+        return createResult(true, {
+            skillId,
+            actorId,
+            targets: [damage],
+            cost: {
+                hp: rules.cost.hp
+            }
+        });
+    }
+
+    function resolveSwipe(actorId) {
+        const skillId = "swipe";
+        const rules = getSkillRules(skillId);
+
+        const actorCheck = validateActor(actorId);
+
+        if (!actorCheck.valid) {
+            return createResult(false, actorCheck);
+        }
+
+        const opposingSide =
+            actorCheck.participant.side === "party"
+                ? "enemy"
+                : "party";
+
+        const targets = battleAuthority
+            .getParticipants(opposingSide)
+            .filter(target =>
+                isFiniteNumber(target.vitals?.hp) &&
+                target.vitals.hp > 0
+            );
+
+        if (targets.length === 0) {
+            return createResult(false, {
+                reason: "no_valid_targets"
+            });
+        }
+
+        const costCheck = validateHpCost(
+            actorCheck.vitals,
+            rules
+        );
+
+        if (!costCheck.valid) {
+            return createResult(false, costCheck);
+        }
+
+        applyHpCost(
+            actorId,
+            actorCheck.participant,
+            actorCheck.vitals,
+            rules
+        );
+
+        const damageResults = targets.map(target =>
+            applyDamage(
+                target,
+                rules.effect.amount
+            )
+        );
+
+        return createResult(true, {
+            skillId,
+            actorId,
+            targets: damageResults,
+            cost: {
+                hp: rules.cost.hp
+            }
+        });
+    }
+
+    function resolveDevour(actorId, targetId) {
+        const skillId = "devour";
+        const rules = getSkillRules(skillId);
+
+        const actorCheck = validateActor(actorId);
+
+        if (!actorCheck.valid) {
+            return createResult(false, actorCheck);
+        }
+
+        const targetCheck = validateTarget(
+            targetId,
+            actorCheck.participant.side === "party"
+                ? "enemy"
+                : "party"
+        );
+
+        if (!targetCheck.valid) {
+            return createResult(false, targetCheck);
+        }
+
+        const costCheck = validateHpCost(
+            actorCheck.vitals,
+            rules
+        );
+
+        if (!costCheck.valid) {
+            return createResult(false, costCheck);
+        }
+
+        const target = targetCheck.participant;
+        const targetHP = target.vitals.hp;
+        const targetMaxHP = target.vitals.maxHp;
+
+        if (
+            !isFiniteNumber(targetMaxHP) ||
+            targetMaxHP <= 0
+        ) {
+            return createResult(false, {
+                reason: "target_max_hp_unavailable"
+            });
+        }
+
+        const targetPercent =
+            (targetHP / targetMaxHP) * 100;
+
+        applyHpCost(
+            actorId,
+            actorCheck.participant,
+            actorCheck.vitals,
+            rules
+        );
+
+        const success =
+            targetPercent <=
+            rules.condition.targetHPPercentAtOrBelow;
+
+        if (!success) {
+            const currentActor =
+                getPersistentActor(actorId);
+
+            if (
+                actorId === "doggo" &&
+                currentActor
+            ) {
+                gameStateAuthority.updateDoggo({
+                    gp: 0
+                });
+            } else if (
+                actorId !== "player" &&
+                actorId !== "doggo" &&
+                isFiniteNumber(actorCheck.vitals.gp)
+            ) {
+                battleAuthority.updateParticipant(actorId, {
+                    vitals: {
+                        ...actorCheck.participant.vitals,
+                        hp: costCheck.remainingHP,
+                        gp: 0
+                    }
+                });
+            }
+
+            return createResult(true, {
+                skillId,
+                actorId,
+                outcome: "failed",
+                targetId,
+                targetHPPercent: targetPercent,
+                gpLost: actorCheck.vitals.gp ?? 0,
+                cost: {
+                    hp: rules.cost.hp
+                }
+            });
+        }
+
+        battleAuthority.removeParticipant(targetId);
+
+        const currentActor =
+            getPersistentActor(actorId);
+
+        if (actorId === "doggo" && currentActor) {
+            gameStateAuthority.updateDoggo({
+                gp: currentActor.gp + rules.effect.reward.gp
+            });
+        } else if (
+            actorId !== "player" &&
+            actorId !== "doggo" &&
+            isFiniteNumber(actorCheck.vitals.gp)
+        ) {
+            const updatedParticipant =
+                battleAuthority.getParticipant(actorId);
+
+            if (updatedParticipant) {
+                battleAuthority.updateParticipant(actorId, {
+                    vitals: {
+                        ...updatedParticipant.vitals,
+                        gp: actorCheck.vitals.gp +
+                            rules.effect.reward.gp
+                    }
+                });
+            }
+        }
+
+        return createResult(true, {
+            skillId,
+            actorId,
+            outcome: "success",
+            targetId,
+            targetHPPercent: targetPercent,
+            reward: {
+                gp: rules.effect.reward.gp
+            },
+            cost: {
+                hp: rules.cost.hp
+            }
+        });
+    }
+
+    function executeSkill(input = {}) {
+        requireReady();
+
+        if (!isObject(input)) {
+            throw new TypeError(
+                "Skill execution input must be an object."
+            );
+        }
+
+        const {
+            actorId,
+            skillId,
+            targetId = null
+        } = input;
+
+        if (
+            typeof actorId !== "string" ||
+            !actorId.trim()
+        ) {
+            return createResult(false, {
+                reason: "actor_id_required"
+            });
+        }
+
+        if (
+            typeof skillId !== "string" ||
+            !skillId.trim()
+        ) {
+            return createResult(false, {
+                reason: "skill_id_required"
+            });
+        }
+
+        const battleCheck = validateBattle();
+
+        if (!battleCheck.valid) {
+            return createResult(false, battleCheck);
+        }
+
+        const skill = getSkill(skillId);
+        const rules = getSkillRules(skillId);
+
+        if (!skill || !rules) {
+            return createResult(false, {
+                reason: "skill_definition_not_found"
+            });
+        }
+
+        if (!EXECUTABLE_SKILLS.has(skillId)) {
+            return createResult(false, {
+                reason: "skill_execution_not_implemented",
+                skillId
+            });
+        }
+
+        const accessCheck = validateActorSkill(
+            actorId,
+            skillId
+        );
+
+        if (!accessCheck.valid) {
+            return createResult(false, accessCheck);
+        }
+
+        switch (skillId) {
+            case "gnash":
+                return resolveGnash(
+                    actorId,
+                    targetId
+                );
+
+            case "swipe":
+                return resolveSwipe(actorId);
+
+            case "devour":
+                return resolveDevour(
+                    actorId,
+                    targetId
+                );
+
+            default:
+                return createResult(false, {
+                    reason: "skill_execution_not_implemented"
+                });
+        }
+    }
+
+    async function initialize() {
+        if (initialized) {
+            return getStatus();
+        }
+
+        validateDependencies();
+
+        initialized = true;
+
+        return getStatus();
+    }
+
+    async function start() {
+        if (!initialized) {
+            throw new Error(
+                "Skill Execution Authority must be initialized first."
+            );
+        }
+
+        started = true;
+
+        return getStatus();
+    }
+
+    async function shutdown() {
+        initialized = false;
+        started = false;
+    }
+
+    function getStatus() {
+        return {
+            id: AUTHORITY_ID,
+            version: AUTHORITY_VERSION,
+            initialized,
+            started,
+            ready: initialized && started,
+            executableSkills: [...EXECUTABLE_SKILLS]
+        };
+    }
+
+    return Object.freeze({
+        id: AUTHORITY_ID,
+        version: AUTHORITY_VERSION,
+
+        initialize,
+        start,
+        shutdown,
+
+        executeSkill,
+        getStatus
+    });
+}
+
+export default createSkillExecutionAuthority;
