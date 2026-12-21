@@ -691,7 +691,21 @@ async function startXanadu() {
             TURN_AUTHORITY.getStatus()
         );
 
+/* =========================================================
+   PLAYER ACTION STATUS
+   ========================================================= */
 
+console.info(
+    "[XANADU] Player Action Pipeline ready.",
+    PLAYER_ACTION_PIPELINE.getStatus()
+);
+
+console.info(
+    "[XANADU] Player Combat Authority ready.",
+    PLAYER_COMBAT_AUTHORITY.getStatus()
+);
+
+       
         /* =================================================
            YŌMA INSTANCE STATUS
            ================================================= */
@@ -761,7 +775,9 @@ export {
     resolveBattleEnemyPosition,
     connectBattleSystems,
     TURN_AUTHORITY,
-    COMBAT_TARGET_VALIDATOR
+    COMBAT_TARGET_VALIDATOR,
+   PLAYER_ACTION_PIPELINE,
+PLAYER_COMBAT_AUTHORITY
 };
 
 export default startXanadu;
