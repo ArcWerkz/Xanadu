@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.3.0";
 
 const state = {
     status: "uninitialized",
@@ -16,7 +16,9 @@ const state = {
     activePanel: "STATUS",
     listeners: [],
     commandListeners: [],
-    data: null
+    data: null,
+    merchantCategory: "ALL",
+    merchantSearch: ""
 };
 
 const PANELS = [
@@ -31,16 +33,179 @@ const PANELS = [
 ];
 
 /* =========================================================
+   MERCHANT CATALOG
+   Prices are intentionally unset until the economy is defined.
+   ========================================================= */
+
+const MERCHANT_CATALOG = [
+    {
+        id: "fragmented_speeches",
+        name: "Fragmented Speeches",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "A collection of fractured teachings.",
+        contents: [
+            "Shadewalk — Condition: temporarily reduces encounter chance to zero.",
+            "Falcon — Spell: deals 2 damage and autocasts on a second turn.",
+            "Quick Step — Spell: warps 4 tiles forward in the facing direction without adding movement steps."
+        ]
+    },
+    {
+        id: "burned_tome",
+        name: "Burned Tome",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "A damaged text concerning the transfer of abilities.",
+        contents: [
+            "Infuse — Adds the Infuse ability to Doggo. Allows Doggo to inherit a skill from a Tarot instead of consuming it directly."
+        ]
+    },
+    {
+        id: "bloodied_tome",
+        name: "Bloodied Tome",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "A blood-stained manual of protection.",
+        contents: [
+            "Safeguard — Adds a Doggo skill. Doggo has a chance to take damage in place of the Player. MP cost: 0."
+        ]
+    },
+    {
+        id: "modern_practitioner",
+        name: "The Modern Practitioner",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "A practical collection of unusual techniques.",
+        contents: [
+            "Samsara — Spell: damage is based on the target's maximum HP. Consumes all MP when cast.",
+            "Hamedo — Spell: temporary chance to reflect half of damage sustained during the next battle. Costs 1 MP per turn.",
+            "Temperance — Condition: restores 1 MP per movement step and attracts enemies to the Player."
+        ]
+    },
+    {
+        id: "irreverent_scholar",
+        name: "The Irreverent Scholar",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "An unconventional study of provocation and disruption.",
+        contents: [
+            "Curse Word — Spell: draws attention to the Player for 2 turns and reduces damage taken by half.",
+            "Instigate — Spell: doubles Doggo's damage for 1 turn; Doggo takes double incoming damage for 2 turns.",
+            "Dissonance — Condition: prevents the Player from using spells for 3 turns."
+        ]
+    },
+    {
+        id: "forbidden_tome",
+        name: "Forbidden Tome",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "Knowledge best left unopened.",
+        contents: [
+            "Subjugation — Spell: chance to convert an enemy at 30% HP or less into a Tarot during combat. Costs 3 MP.",
+            "Subsume — Adds a Doggo ability. Doggo latches onto a living enemy, deals 1 damage per turn, and restricts its actions. Doggo cannot be targeted or perform other actions for 2 turns. If the enemy dies during Subsume, Doggo restores maximum HP and gains double damage for 1 turn.",
+            "Scribe Magic — Adds the Purification ability Scribe Magic, allowing spellbooks to be used by selecting what to cast in battle."
+        ]
+    },
+    {
+        id: "ominous_charm",
+        name: "Ominous Charm",
+        category: "CHARM",
+        resource: "TAROT",
+        description: "Summons a Raven Yōma.",
+        contents: [
+            "Deals 1 damage to a random enemy per turn while summoned.",
+            "Additional abilities: TBD."
+        ]
+    },
+    {
+        id: "spirited_charm",
+        name: "Spirited Charm",
+        category: "CHARM",
+        resource: "TAROT",
+        description: "Summons a spirit that aids the party.",
+        contents: [
+            "Restores 1 MP per turn to the party while summoned."
+        ]
+    },
+    {
+        id: "melodious_charm",
+        name: "Melodious Charm",
+        category: "CHARM",
+        resource: "TAROT",
+        description: "A companion whose presence strengthens the party.",
+        contents: [
+            "All companions deal double damage while summoned."
+        ]
+    },
+    {
+        id: "loyal_charm",
+        name: "Loyal Charm",
+        category: "CHARM",
+        resource: "TAROT",
+        description: "Summons an Inugami.",
+        contents: [
+            "Gnash.",
+            "Additional abilities: TBD."
+        ]
+    },
+    {
+        id: "despicable_charm",
+        name: "Despicable Charm",
+        category: "CHARM",
+        resource: "TAROT",
+        description: "A costly and indiscriminate force.",
+        contents: [
+            "Costs gold per turn during combat.",
+            "Deals massive damage equal to 50% HP to a random target, which may be any target.",
+            "Leaves after 2 turns of combat.",
+            "Does nothing and costs nothing outside combat.",
+            "Gold cost: TBD."
+        ]
+    },
+    {
+        id: "cantankerous_charm",
+        name: "Cantankerous Charm",
+        category: "CHARM",
+        resource: "TAROT",
+        description: "A hostile companion that refuses commands.",
+        contents: [
+            "Cannot be controlled.",
+            "Retaliates against all enemies whenever hit by any enemy, dealing 2 damage."
+        ]
+    },
+    {
+        id: "unassuming_charm",
+        name: "Unassuming Charm",
+        category: "CHARM",
+        resource: "TAROT",
+        description: "Conceals the party through stillness.",
+        contents: [
+            "Cloaks the party after standing still for 3 seconds outside combat.",
+            "Causes all combatants to deal 1 less damage."
+        ]
+    },
+    {
+        id: "handsome_charm",
+        name: "Handsome Charm",
+        category: "CHARM",
+        resource: "TAROT",
+        description: "A companion that favors wealth over experience.",
+        contents: [
+            "Doubles gold gained from kills.",
+            "Halves EXP gained.",
+            "Draws enemy attention, reducing the number of steps needed to trigger an encounter."
+        ]
+    }
+];
+
+/* =========================================================
    DOM HELPERS
    ========================================================= */
 
 function element(tag, className, text) {
     const node = document.createElement(tag);
 
-    if (className) {
-        node.className = className;
-    }
-
+    if (className) node.className = className;
     if (text !== undefined && text !== null) {
         node.textContent = String(text);
     }
@@ -49,32 +214,19 @@ function element(tag, className, text) {
 }
 
 function clear(node) {
-    while (node.firstChild) {
-        node.removeChild(node.firstChild);
-    }
+    while (node.firstChild) node.removeChild(node.firstChild);
 }
 
 function makeSection(title) {
     const section = element("section", "xan-section");
-
-    section.appendChild(
-        element("h3", "xan-section-title", title)
-    );
-
+    section.appendChild(element("h3", "xan-section-title", title));
     return section;
 }
 
 function makeStat(label, value) {
     const item = element("div", "xan-stat");
-
-    item.appendChild(
-        element("span", "xan-stat-label", label)
-    );
-
-    item.appendChild(
-        element("strong", "xan-stat-value", value)
-    );
-
+    item.appendChild(element("span", "xan-stat-label", label));
+    item.appendChild(element("strong", "xan-stat-value", value));
     return item;
 }
 
@@ -82,10 +234,7 @@ function makeList(items, emptyText) {
     const list = element("div", "xan-list");
 
     if (!Array.isArray(items) || items.length === 0) {
-        list.appendChild(
-            element("div", "xan-empty", emptyText)
-        );
-
+        list.appendChild(element("div", "xan-empty", emptyText));
         return list;
     }
 
@@ -95,32 +244,26 @@ function makeList(items, emptyText) {
         if (typeof item === "string") {
             row.textContent = item;
         } else {
-            row.appendChild(
-                element(
-                    "strong",
-                    "xan-item-name",
-                    item.name || item.title || "Unknown"
-                )
-            );
+            row.appendChild(element(
+                "strong",
+                "xan-item-name",
+                item.name || item.title || "Unknown"
+            ));
 
             if (item.description) {
-                row.appendChild(
-                    element(
-                        "span",
-                        "xan-item-description",
-                        item.description
-                    )
-                );
+                row.appendChild(element(
+                    "span",
+                    "xan-item-description",
+                    item.description
+                ));
             }
 
             if (item.quantity !== undefined) {
-                row.appendChild(
-                    element(
-                        "span",
-                        "xan-item-quantity",
-                        `×${item.quantity}`
-                    )
-                );
+                row.appendChild(element(
+                    "span",
+                    "xan-item-quantity",
+                    `×${item.quantity}`
+                ));
             }
         }
 
@@ -132,11 +275,9 @@ function makeList(items, emptyText) {
 
 function makeCommand(label, command, disabled = false) {
     const button = element("button", "xan-command", label);
-
     button.type = "button";
     button.dataset.command = command;
     button.disabled = Boolean(disabled);
-
     return button;
 }
 
@@ -146,13 +287,12 @@ function makeCommand(label, command, disabled = false) {
 
 function createStyles() {
     const style = element("style");
-
     style.id = "xanadu-interface-styles";
 
     style.textContent = `
         #xanadu-interface {
             --xan-bg: #10100f;
-            --xan-panel: rgba(22, 21, 18, 0.94);
+            --xan-panel: rgba(22, 21, 18, 0.96);
             --xan-panel-alt: rgba(34, 32, 28, 0.94);
             --xan-border: #494238;
             --xan-text: #ded6c5;
@@ -163,18 +303,13 @@ function createStyles() {
 
             position: absolute;
             inset: 0;
-
             width: 100%;
             height: 100%;
-
             display: block;
-
             overflow: hidden;
             pointer-events: none;
-
             background: transparent;
             color: var(--xan-text);
-
             font-family: Georgia, "Times New Roman", serif;
         }
 
@@ -184,12 +319,13 @@ function createStyles() {
             box-sizing: border-box;
         }
 
-        #xanadu-interface button {
+        #xanadu-interface button,
+        #xanadu-interface input {
             font: inherit;
         }
 
         #xanadu-interface button,
-        #xanadu-interface a {
+        #xanadu-interface input {
             pointer-events: auto;
         }
 
@@ -198,21 +334,16 @@ function createStyles() {
             top: 0;
             left: 0;
             right: 0;
-
             min-height: 48px;
-
             display: flex;
             align-items: center;
             justify-content: space-between;
-
             padding: 8px 18px;
-
             background: linear-gradient(
                 to bottom,
                 rgba(8, 8, 7, 0.88),
                 rgba(8, 8, 7, 0.45)
             );
-
             border-bottom: 1px solid rgba(194, 154, 84, 0.22);
             pointer-events: none;
         }
@@ -236,19 +367,14 @@ function createStyles() {
             top: 48px;
             right: 0;
             bottom: 0;
-
             width: 310px;
             max-width: 42vw;
-
             display: flex;
             flex-direction: column;
-
             min-height: 0;
             overflow: hidden;
-
             background: var(--xan-panel);
             border-left: 1px solid var(--xan-border);
-
             pointer-events: auto;
         }
 
@@ -256,23 +382,19 @@ function createStyles() {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 7px;
-
             padding: 9px;
-
             border-bottom: 1px solid var(--xan-border);
         }
 
         .xan-vital-card {
             min-width: 0;
             padding: 8px;
-
             background: var(--xan-panel-alt);
             border: 1px solid var(--xan-border);
         }
 
         .xan-vital-title {
             margin: 0 0 7px;
-
             color: var(--xan-accent);
             font-size: 11px;
             letter-spacing: 1px;
@@ -282,9 +404,7 @@ function createStyles() {
             display: flex;
             justify-content: space-between;
             gap: 4px;
-
             margin: 5px 0;
-
             font-family: monospace;
             font-size: 10px;
         }
@@ -292,7 +412,6 @@ function createStyles() {
         .xan-bar {
             height: 5px;
             margin-top: 4px;
-
             overflow: hidden;
             background: #080808;
         }
@@ -302,39 +421,25 @@ function createStyles() {
             transition: width 120ms linear;
         }
 
-        .xan-hp-fill {
-            background: var(--xan-health);
-        }
-
-        .xan-mp-fill {
-            background: var(--xan-magic);
-        }
-
-        .xan-gp-fill {
-            background: var(--xan-accent);
-        }
+        .xan-hp-fill { background: var(--xan-health); }
+        .xan-mp-fill { background: var(--xan-magic); }
+        .xan-gp-fill { background: var(--xan-accent); }
 
         .xan-nav {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 5px;
-
             padding: 9px;
-
             border-bottom: 1px solid var(--xan-border);
         }
 
         .xan-nav button {
             min-height: 32px;
             padding: 6px 3px;
-
             color: var(--xan-muted);
             background: #171613;
-
             border: 1px solid var(--xan-border);
-
             cursor: pointer;
-
             font-size: 10px;
             letter-spacing: 1px;
         }
@@ -349,12 +454,9 @@ function createStyles() {
         .xan-panel {
             flex: 1;
             min-height: 0;
-
             overflow-y: auto;
             overscroll-behavior: contain;
-
             padding: 12px;
-
             scrollbar-width: thin;
             scrollbar-color: #625440 transparent;
         }
@@ -362,21 +464,16 @@ function createStyles() {
         .xan-panel-title {
             margin: 0 0 12px;
             padding-bottom: 8px;
-
             color: var(--xan-accent);
             border-bottom: 1px solid var(--xan-border);
-
             font-size: 15px;
             letter-spacing: 2px;
         }
 
-        .xan-section {
-            margin-bottom: 16px;
-        }
+        .xan-section { margin-bottom: 16px; }
 
         .xan-section-title {
             margin: 0 0 8px;
-
             color: var(--xan-muted);
             font-size: 10px;
             letter-spacing: 2px;
@@ -392,18 +489,13 @@ function createStyles() {
             display: flex;
             justify-content: space-between;
             gap: 8px;
-
             padding: 7px;
-
             background: var(--xan-panel-alt);
             border: 1px solid #39352e;
-
             font-size: 11px;
         }
 
-        .xan-stat-label {
-            color: var(--xan-muted);
-        }
+        .xan-stat-label { color: var(--xan-muted); }
 
         .xan-stat-value {
             color: var(--xan-text);
@@ -420,18 +512,13 @@ function createStyles() {
             display: flex;
             flex-direction: column;
             gap: 3px;
-
             padding: 8px;
-
             background: var(--xan-panel-alt);
             border: 1px solid #39352e;
-
             font-size: 12px;
         }
 
-        .xan-item-name {
-            color: var(--xan-text);
-        }
+        .xan-item-name { color: var(--xan-text); }
 
         .xan-item-description,
         .xan-empty {
@@ -439,9 +526,7 @@ function createStyles() {
             font-size: 11px;
         }
 
-        .xan-item-quantity {
-            color: var(--xan-accent);
-        }
+        .xan-item-quantity { color: var(--xan-accent); }
 
         .xan-command-grid {
             display: grid;
@@ -452,14 +537,10 @@ function createStyles() {
         .xan-command {
             min-height: 36px;
             padding: 7px;
-
             color: var(--xan-text);
             background: #24211c;
-
             border: 1px solid var(--xan-border);
-
             cursor: pointer;
-
             font-size: 10px;
             letter-spacing: 1px;
         }
@@ -474,45 +555,271 @@ function createStyles() {
             cursor: not-allowed;
         }
 
+        /* MERCHANT STOREFRONT */
+
+        .xan-shop {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .xan-shop-banner {
+            padding: 12px;
+            background:
+                linear-gradient(135deg, #302719, #191713 75%);
+            border: 1px solid #665236;
+        }
+
+        .xan-shop-kicker {
+            margin-bottom: 5px;
+            color: var(--xan-accent);
+            font-family: monospace;
+            font-size: 9px;
+            letter-spacing: 2px;
+        }
+
+        .xan-shop-heading {
+            margin: 0;
+            color: #e7dcc6;
+            font-size: 18px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .xan-shop-subtitle {
+            margin-top: 5px;
+            color: var(--xan-muted);
+            font-size: 11px;
+            line-height: 1.45;
+        }
+
+        .xan-shop-balance {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 10px;
+            background: #171613;
+            border: 1px solid var(--xan-border);
+            font-family: monospace;
+            font-size: 11px;
+        }
+
+        .xan-shop-balance strong {
+            color: var(--xan-accent);
+            font-weight: normal;
+        }
+
+        .xan-shop-search {
+            width: 100%;
+            min-height: 35px;
+            padding: 8px 10px;
+            color: var(--xan-text);
+            background: #11110f;
+            border: 1px solid var(--xan-border);
+            outline: none;
+            font-size: 11px;
+        }
+
+        .xan-shop-search:focus {
+            border-color: var(--xan-accent);
+        }
+
+        .xan-shop-search::placeholder {
+            color: #817968;
+        }
+
+        .xan-shop-categories {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+
+        .xan-shop-category {
+            min-height: 31px;
+            padding: 5px 3px;
+            color: var(--xan-muted);
+            background: #191815;
+            border: 1px solid var(--xan-border);
+            cursor: pointer;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .xan-shop-category.active,
+        .xan-shop-category:hover {
+            color: var(--xan-accent);
+            border-color: var(--xan-accent);
+            background: #29251e;
+        }
+
+        .xan-shop-results {
+            display: flex;
+            justify-content: space-between;
+            color: var(--xan-muted);
+            font-family: monospace;
+            font-size: 9px;
+            letter-spacing: 1px;
+        }
+
+        .xan-shop-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 7px;
+        }
+
+        .xan-product {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            background: #1b1915;
+            border: 1px solid #494238;
+        }
+
+        .xan-product-art {
+            min-height: 76px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            background:
+                radial-gradient(ellipse at center, #393022 0%, #211e18 65%, #171613 100%);
+            border-bottom: 1px solid #494238;
+            color: #c29a54;
+            font-size: 27px;
+            text-shadow: 0 2px 12px rgba(194,154,84,.25);
+        }
+
+        .xan-product-art.charm {
+            color: #9cabb0;
+            background:
+                radial-gradient(ellipse at center, #293238 0%, #1c2020 65%, #171613 100%);
+        }
+
+        .xan-product-body {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            padding: 8px;
+        }
+
+        .xan-product-type {
+            color: var(--xan-accent);
+            font-family: monospace;
+            font-size: 8px;
+            letter-spacing: 1px;
+        }
+
+        .xan-product-name {
+            min-height: 30px;
+            margin: 0;
+            color: var(--xan-text);
+            font-size: 12px;
+            line-height: 1.25;
+            font-weight: normal;
+        }
+
+        .xan-product-description {
+            color: var(--xan-muted);
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        .xan-product-details {
+            margin: 2px 0;
+            padding: 0 0 0 13px;
+            color: #b6ad9d;
+            font-size: 9px;
+            line-height: 1.4;
+        }
+
+        .xan-product-details li {
+            margin: 0 0 4px;
+        }
+
+        .xan-product-payment {
+            margin-top: auto;
+            padding-top: 7px;
+            border-top: 1px solid #39352e;
+            color: var(--xan-muted);
+            font-family: monospace;
+            font-size: 9px;
+        }
+
+        .xan-product-payment strong {
+            display: block;
+            margin-top: 3px;
+            color: var(--xan-accent);
+            font-size: 11px;
+            font-weight: normal;
+        }
+
+        .xan-product-buy {
+            width: 100%;
+            min-height: 30px;
+            margin-top: 7px;
+            padding: 6px;
+            color: var(--xan-muted);
+            background: #24211c;
+            border: 1px solid #494238;
+            font-size: 9px;
+            letter-spacing: 1px;
+            cursor: not-allowed;
+        }
+
+        .xan-product-buy:disabled {
+            opacity: .65;
+        }
+
+        .xan-shop-empty {
+            grid-column: 1 / -1;
+            padding: 18px 10px;
+            color: var(--xan-muted);
+            text-align: center;
+            background: #171613;
+            border: 1px solid var(--xan-border);
+            font-size: 11px;
+        }
+
+        .xan-shop-note {
+            padding: 8px;
+            color: var(--xan-muted);
+            background: rgba(0,0,0,.2);
+            border-left: 2px solid var(--xan-accent);
+            font-size: 10px;
+            line-height: 1.45;
+        }
+
         .xan-log {
             position: absolute;
             left: 12px;
             bottom: 12px;
-
             width: min(440px, calc(100% - 350px));
             height: 150px;
-
             display: flex;
             flex-direction: column;
-
             overflow: hidden;
-
             background: rgba(12, 12, 11, 0.82);
             border: 1px solid rgba(73, 66, 56, 0.8);
-
             pointer-events: none;
         }
 
         .xan-log-heading {
             margin: 0;
             padding: 7px 10px;
-
             color: var(--xan-accent);
             font-size: 10px;
             letter-spacing: 2px;
-
             border-bottom: 1px solid var(--xan-border);
         }
 
         .xan-log-entries {
             flex: 1;
             overflow-y: auto;
-
             padding: 6px 10px;
-
             font-family: monospace;
             font-size: 11px;
-
             scrollbar-width: thin;
         }
 
@@ -522,34 +829,21 @@ function createStyles() {
             overflow-wrap: anywhere;
         }
 
-        .xan-log-entry.system {
-            color: var(--xan-text);
-        }
-
-        .xan-log-entry.combat {
-            color: #d18b72;
-        }
-
-        .xan-log-entry.reward {
-            color: var(--xan-accent);
-        }
+        .xan-log-entry.system { color: var(--xan-text); }
+        .xan-log-entry.combat { color: #d18b72; }
+        .xan-log-entry.reward { color: var(--xan-accent); }
 
         .xan-footer {
             position: absolute;
             left: 12px;
             bottom: 170px;
-
             display: flex;
             gap: 16px;
-
             padding: 5px 9px;
-
             color: var(--xan-muted);
             background: rgba(12, 12, 11, 0.75);
-
             font-family: monospace;
             font-size: 10px;
-
             pointer-events: none;
         }
 
@@ -559,20 +853,16 @@ function createStyles() {
                 padding: 6px 10px;
             }
 
-            .xan-title {
-                font-size: 15px;
-            }
+            .xan-title { font-size: 15px; }
 
             .xan-sidebar {
                 top: auto;
                 right: 0;
                 bottom: 0;
                 left: 0;
-
                 width: 100%;
                 max-width: none;
                 height: 44%;
-
                 border-top: 1px solid var(--xan-border);
                 border-left: 0;
             }
@@ -582,9 +872,7 @@ function createStyles() {
                 gap: 5px;
             }
 
-            .xan-vital-card {
-                padding: 5px;
-            }
+            .xan-vital-card { padding: 5px; }
 
             .xan-nav {
                 grid-template-columns: repeat(4, 1fr);
@@ -597,21 +885,21 @@ function createStyles() {
                 font-size: 9px;
             }
 
-            .xan-panel {
-                padding: 8px;
-            }
+            .xan-panel { padding: 8px; }
 
             .xan-log {
                 left: 7px;
                 bottom: calc(44% + 8px);
-
                 width: calc(100% - 14px);
                 height: 82px;
             }
 
-            .xan-footer {
-                display: none;
-            }
+            .xan-footer { display: none; }
+        }
+
+        @media (max-width: 380px) {
+            .xan-shop-grid { grid-template-columns: 1fr; }
+            .xan-product-art { min-height: 58px; }
         }
     `;
 
@@ -629,9 +917,7 @@ function createInterface(mount) {
     root.innerHTML = `
         <header class="xan-header">
             <h1 class="xan-title">XANADU</h1>
-            <span class="xan-version">
-                INTERFACE ${AUTHORITY_VERSION}
-            </span>
+            <span class="xan-version">INTERFACE ${AUTHORITY_VERSION}</span>
         </header>
 
         <aside class="xan-sidebar">
@@ -649,10 +935,9 @@ function createInterface(mount) {
 
             <nav class="xan-nav" data-role="navigation">
                 ${PANELS.map(panel => `
-                    <button
-                        type="button"
-                        data-panel="${panel}"
-                    >${panel}</button>
+                    <button type="button" data-panel="${panel}">
+                        ${panel}
+                    </button>
                 `).join("")}
             </nav>
 
@@ -665,12 +950,7 @@ function createInterface(mount) {
 
         <section class="xan-log">
             <h2 class="xan-log-heading">EVENT LOG</h2>
-
-            <div
-                class="xan-log-entries"
-                data-role="log"
-                aria-live="polite"
-            ></div>
+            <div class="xan-log-entries" data-role="log" aria-live="polite"></div>
         </section>
 
         <footer class="xan-footer">
@@ -681,19 +961,15 @@ function createInterface(mount) {
     `;
 
     mount.appendChild(root);
-
     return root;
 }
 
 /* =========================================================
    WORLD CANVAS
-   The World Authority retains canvas ownership.
    ========================================================= */
 
 function mountWorldCanvas(canvas) {
-    if (!canvas) {
-        return false;
-    }
+    if (!canvas) return false;
 
     if (!(canvas instanceof HTMLCanvasElement)) {
         throw new TypeError(
@@ -702,7 +978,6 @@ function mountWorldCanvas(canvas) {
     }
 
     state.worldCanvas = canvas;
-
     return true;
 }
 
@@ -725,14 +1000,12 @@ function connectGameplay(context) {
         );
     }
 
-    const requiredMethods = [
+    for (const method of [
         "getState",
         "updateState",
         "addLog",
         "subscribe"
-    ];
-
-    for (const method of requiredMethods) {
+    ]) {
         if (typeof gameplay[method] !== "function") {
             throw new Error(
                 `[XANADU] Gameplay Authority is missing ${method}().`
@@ -750,10 +1023,7 @@ function connectGameplay(context) {
     }
 
     state.unsubscribeGameplay = gameplay.subscribe(snapshot => {
-        if (!snapshot || typeof snapshot !== "object") {
-            return;
-        }
-
+        if (!snapshot || typeof snapshot !== "object") return;
         state.data = snapshot;
         render();
     });
@@ -769,21 +1039,15 @@ function setBar(container, value, maximum, className) {
         : 0;
 
     const bar = element("div", "xan-bar");
-    const fill = element(
-        "div",
-        `xan-bar-fill ${className}`
-    );
+    const fill = element("div", `xan-bar-fill ${className}`);
 
     fill.style.width = `${percentage}%`;
-
     bar.appendChild(fill);
     container.appendChild(bar);
 }
 
 function renderVitals() {
-    if (!state.data || !state.root) {
-        return;
-    }
+    if (!state.data || !state.root) return;
 
     const player = state.data.player;
     const doggo = state.data.doggo;
@@ -801,18 +1065,13 @@ function renderVitals() {
 
     function addVital(container, label, value, maximum, barClass) {
         const line = element("div", "xan-vital-line");
-
         line.appendChild(element("span", "", label));
 
-        line.appendChild(
-            element(
-                "strong",
-                "",
-                maximum === undefined
-                    ? value
-                    : `${value}/${maximum}`
-            )
-        );
+        line.appendChild(element(
+            "strong",
+            "",
+            maximum === undefined ? value : `${value}/${maximum}`
+        ));
 
         container.appendChild(line);
 
@@ -821,49 +1080,20 @@ function renderVitals() {
         }
     }
 
-    addVital(
-        playerContainer,
-        "HP",
-        player.hp,
-        player.maxHp,
-        "xan-hp-fill"
-    );
+    addVital(playerContainer, "HP", player.hp, player.maxHp, "xan-hp-fill");
+    addVital(playerContainer, "MP", player.mp, player.maxMp, "xan-mp-fill");
+    addVital(doggoContainer, "HP", doggo.hp, doggo.maxHp, "xan-hp-fill");
+    addVital(doggoContainer, "GP", doggo.gp, 100, "xan-gp-fill");
 
-    addVital(
-        playerContainer,
-        "MP",
-        player.mp,
-        player.maxMp,
-        "xan-mp-fill"
-    );
+    state.root.querySelector('[data-role="footer-level"]').textContent =
+        `LEVEL ${player.level}`;
 
-    addVital(
-        doggoContainer,
-        "HP",
-        doggo.hp,
-        doggo.maxHp,
-        "xan-hp-fill"
-    );
-
-    addVital(
-        doggoContainer,
-        "GP",
-        doggo.gp,
-        100,
-        "xan-gp-fill"
-    );
-
-    state.root.querySelector(
-        '[data-role="footer-level"]'
-    ).textContent = `LEVEL ${player.level}`;
-
-    state.root.querySelector(
-        '[data-role="footer-gold"]'
-    ).textContent = `GOLD ${player.gold}`;
+    state.root.querySelector('[data-role="footer-gold"]').textContent =
+        `GOLD ${player.gold}`;
 }
 
 /* =========================================================
-   PANEL RENDERING
+   STANDARD PANELS
    ========================================================= */
 
 function renderStatus(panel) {
@@ -873,14 +1103,8 @@ function renderStatus(panel) {
     const playerSection = makeSection("PLAYER");
     const playerStats = element("div", "xan-stats-grid");
 
-    playerStats.appendChild(
-        makeStat("HP", `${player.hp}/${player.maxHp}`)
-    );
-
-    playerStats.appendChild(
-        makeStat("MP", `${player.mp}/${player.maxMp}`)
-    );
-
+    playerStats.appendChild(makeStat("HP", `${player.hp}/${player.maxHp}`));
+    playerStats.appendChild(makeStat("MP", `${player.mp}/${player.maxMp}`));
     playerStats.appendChild(makeStat("LEVEL", player.level));
     playerStats.appendChild(makeStat("GOLD", player.gold));
     playerStats.appendChild(makeStat("KILLS", player.kills));
@@ -891,69 +1115,47 @@ function renderStatus(panel) {
     const doggoSection = makeSection("DOGGO");
     const doggoStats = element("div", "xan-stats-grid");
 
-    doggoStats.appendChild(
-        makeStat("HP", `${doggo.hp}/${doggo.maxHp}`)
-    );
-
+    doggoStats.appendChild(makeStat("HP", `${doggo.hp}/${doggo.maxHp}`));
     doggoStats.appendChild(makeStat("GP", doggo.gp));
     doggoStats.appendChild(makeStat("FORM", doggo.form));
-
-    doggoStats.appendChild(
-        makeStat(
-            "PRESENCE",
-            doggo.present ? "PRESENT" : "VANISHED"
-        )
-    );
+    doggoStats.appendChild(makeStat(
+        "PRESENCE",
+        doggo.present ? "PRESENT" : "VANISHED"
+    ));
 
     doggoSection.appendChild(doggoStats);
     panel.appendChild(doggoSection);
 
     const conditionSection = makeSection("ACTIVE CONDITIONS");
-
-    conditionSection.appendChild(
-        makeList(
-            state.data.conditions,
-            "No active conditions."
-        )
-    );
-
+    conditionSection.appendChild(makeList(
+        state.data.conditions,
+        "No active conditions."
+    ));
     panel.appendChild(conditionSection);
 
     const equipmentSection = makeSection("EQUIPMENT");
-
-    equipmentSection.appendChild(
-        makeList(
-            state.data.equipment,
-            "No equipment recorded."
-        )
-    );
-
+    equipmentSection.appendChild(makeList(
+        state.data.equipment,
+        "No equipment recorded."
+    ));
     panel.appendChild(equipmentSection);
 }
 
 function renderBag(panel) {
     const section = makeSection("BAG");
-
-    section.appendChild(
-        makeList(
-            state.data.inventory,
-            "Your bag is empty."
-        )
-    );
-
+    section.appendChild(makeList(
+        state.data.inventory,
+        "Your bag is empty."
+    ));
     panel.appendChild(section);
 }
 
 function renderAbilities(panel) {
     const section = makeSection("KNOWN SPELLS");
-
-    section.appendChild(
-        makeList(
-            state.data.abilities,
-            "No known spells."
-        )
-    );
-
+    section.appendChild(makeList(
+        state.data.abilities,
+        "No known spells."
+    ));
     panel.appendChild(section);
 }
 
@@ -961,39 +1163,24 @@ function renderDoggo(panel) {
     const section = makeSection("DOGGO COMMANDS");
     const commands = element("div", "xan-command-grid");
 
-    commands.appendChild(
-        makeCommand("SWIPE", "doggo.swipe")
-    );
-
-    commands.appendChild(
-        makeCommand("GNASH", "doggo.gnash")
-    );
-
-    commands.appendChild(
-        makeCommand("FEED TAROT", "doggo.feedTarot")
-    );
-
-    commands.appendChild(
-        makeCommand(
-            "CALL",
-            "doggo.call",
-            state.data.doggo.present
-        )
-    );
+    commands.appendChild(makeCommand("SWIPE", "doggo.swipe"));
+    commands.appendChild(makeCommand("GNASH", "doggo.gnash"));
+    commands.appendChild(makeCommand("FEED TAROT", "doggo.feedTarot"));
+    commands.appendChild(makeCommand(
+        "CALL",
+        "doggo.call",
+        state.data.doggo.present
+    ));
 
     section.appendChild(commands);
     panel.appendChild(section);
 
     const info = makeSection("DOGGO STATUS");
-
-    info.appendChild(
-        element(
-            "div",
-            "xan-empty",
-            "Doggo is bound to you by pact."
-        )
-    );
-
+    info.appendChild(element(
+        "div",
+        "xan-empty",
+        "Doggo is bound to you by pact."
+    ));
     panel.appendChild(info);
 }
 
@@ -1001,17 +1188,9 @@ function renderOccult(panel) {
     const section = makeSection("OCCULT");
     const commands = element("div", "xan-command-grid");
 
-    commands.appendChild(
-        makeCommand("EMBALM", "occult.embalm")
-    );
-
-    commands.appendChild(
-        makeCommand("CREATE TAROT", "occult.createTarot")
-    );
-
-    commands.appendChild(
-        makeCommand("FUSE TAROTS", "occult.fuseTarots")
-    );
+    commands.appendChild(makeCommand("EMBALM", "occult.embalm"));
+    commands.appendChild(makeCommand("CREATE TAROT", "occult.createTarot"));
+    commands.appendChild(makeCommand("FUSE TAROTS", "occult.fuseTarots"));
 
     section.appendChild(commands);
     panel.appendChild(section);
@@ -1021,39 +1200,217 @@ function renderPurification(panel) {
     const section = makeSection("PURIFICATION");
     const commands = element("div", "xan-command-grid");
 
-    commands.appendChild(
-        makeCommand("SEAL", "purification.seal")
-    );
-
-    commands.appendChild(
-        makeCommand("OSMOSE", "purification.osmose")
-    );
-
-    commands.appendChild(
-        makeCommand("TRANSMOG", "purification.transmog")
-    );
-
-    commands.appendChild(
-        makeCommand("CALL DOGGO", "purification.callDoggo")
-    );
+    commands.appendChild(makeCommand("SEAL", "purification.seal"));
+    commands.appendChild(makeCommand("OSMOSE", "purification.osmose"));
+    commands.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
+    commands.appendChild(makeCommand("CALL DOGGO", "purification.callDoggo"));
 
     section.appendChild(commands);
     panel.appendChild(section);
 }
 
-function renderMerchant(panel) {
-    const section = makeSection("MERCHANT");
-    const inventory = state.data.merchant?.inventory || [];
+/* =========================================================
+   MERCHANT STOREFRONT
+   ========================================================= */
 
-    section.appendChild(
-        makeList(
-            inventory,
-            "No merchant inventory is available."
-        )
+function getMerchantProducts() {
+    const supplied = state.data.merchant?.inventory;
+
+    if (!Array.isArray(supplied) || supplied.length === 0) {
+        return MERCHANT_CATALOG;
+    }
+
+    const overrides = new Map(
+        supplied
+            .filter(item => item && item.id)
+            .map(item => [item.id, item])
     );
 
-    panel.appendChild(section);
+    return MERCHANT_CATALOG.map(product => ({
+        ...product,
+        ...(overrides.get(product.id) || {})
+    }));
 }
+
+function getMerchantPayment(product) {
+    if (product.resource === "GOLD") {
+        if (Number.isFinite(product.price)) {
+            return `${product.price} G`;
+        }
+
+        return "Gold price TBD";
+    }
+
+    if (product.resource === "TAROT") {
+        if (Number.isFinite(product.tarotCost)) {
+            return `${product.tarotCost} TAROT`;
+        }
+
+        return "Tarot cost TBD";
+    }
+
+    return "Payment TBD";
+}
+
+function createProductCard(product) {
+    const card = element("article", "xan-product");
+
+    const art = element(
+        "div",
+        `xan-product-art ${product.category === "CHARM" ? "charm" : ""}`,
+        product.category === "CHARM" ? "◇" : "▤"
+    );
+
+    const body = element("div", "xan-product-body");
+
+    body.appendChild(element(
+        "div",
+        "xan-product-type",
+        product.category === "CHARM" ? "CHARM" : "SPELLBOOK"
+    ));
+
+    body.appendChild(element("h3", "xan-product-name", product.name));
+    body.appendChild(element(
+        "div",
+        "xan-product-description",
+        product.description
+    ));
+
+    const details = element("ul", "xan-product-details");
+
+    for (const description of product.contents || []) {
+        details.appendChild(element("li", "", description));
+    }
+
+    body.appendChild(details);
+
+    const payment = element("div", "xan-product-payment");
+    payment.appendChild(element("span", "", "PAYMENT"));
+    payment.appendChild(element(
+        "strong",
+        "",
+        getMerchantPayment(product)
+    ));
+
+    body.appendChild(payment);
+
+    const button = element("button", "xan-product-buy", "COMING SOON");
+    button.type = "button";
+    button.disabled = true;
+    button.title = "Purchase rules and prices have not been configured.";
+
+    body.appendChild(button);
+
+    card.appendChild(art);
+    card.appendChild(body);
+
+    return card;
+}
+
+function renderMerchant(panel) {
+    const shop = element("div", "xan-shop");
+
+    const banner = element("section", "xan-shop-banner");
+    banner.appendChild(element("div", "xan-shop-kicker", "XANADU EXCHANGE"));
+    banner.appendChild(element("h3", "xan-shop-heading", "Merchant"));
+    banner.appendChild(element(
+        "div",
+        "xan-shop-subtitle",
+        "Rare texts, occult instruments, and unusual companions."
+    ));
+    shop.appendChild(banner);
+
+    const balance = element("div", "xan-shop-balance");
+    balance.appendChild(element("span", "", "AVAILABLE FUNDS"));
+    balance.appendChild(element(
+        "strong",
+        "",
+        `${state.data.player.gold} G`
+    ));
+    shop.appendChild(balance);
+
+    const search = element("input", "xan-shop-search");
+    search.type = "search";
+    search.placeholder = "Search the shop...";
+    search.setAttribute("aria-label", "Search merchant inventory");
+    search.value = state.merchantSearch;
+    search.dataset.merchantSearch = "true";
+    shop.appendChild(search);
+
+    const categories = element("div", "xan-shop-categories");
+
+    for (const category of ["ALL", "SPELLBOOKS", "CHARMS"]) {
+        const button = element(
+            "button",
+            `xan-shop-category ${state.merchantCategory === category ? "active" : ""}`,
+            category
+        );
+
+        button.type = "button";
+        button.dataset.merchantCategory = category;
+        categories.appendChild(button);
+    }
+
+    shop.appendChild(categories);
+
+    const products = getMerchantProducts();
+    const normalizedSearch = state.merchantSearch.trim().toLowerCase();
+
+    const filtered = products.filter(product => {
+        const categoryMatches =
+            state.merchantCategory === "ALL" ||
+            (state.merchantCategory === "SPELLBOOKS" &&
+                product.category === "SPELLBOOK") ||
+            (state.merchantCategory === "CHARMS" &&
+                product.category === "CHARM");
+
+        const searchable = [
+            product.name,
+            product.description,
+            ...(product.contents || [])
+        ].join(" ").toLowerCase();
+
+        return categoryMatches && searchable.includes(normalizedSearch);
+    });
+
+    const results = element("div", "xan-shop-results");
+    results.appendChild(element("span", "", "CATALOG"));
+    results.appendChild(element(
+        "span",
+        "",
+        `${filtered.length} ITEMS`
+    ));
+    shop.appendChild(results);
+
+    const grid = element("div", "xan-shop-grid");
+
+    if (filtered.length === 0) {
+        grid.appendChild(element(
+            "div",
+            "xan-shop-empty",
+            "No matching merchandise."
+        ));
+    } else {
+        for (const product of filtered) {
+            grid.appendChild(createProductCard(product));
+        }
+    }
+
+    shop.appendChild(grid);
+
+    const note = element(
+        "div",
+        "xan-shop-note",
+        "Spellbooks require Gold. Charms require Tarots. Prices and purchase availability will appear when the Merchant economy is configured."
+    );
+
+    shop.appendChild(note);
+    panel.appendChild(shop);
+}
+
+/* =========================================================
+   SESSION
+   ========================================================= */
 
 function renderSession(panel) {
     const session = state.data.session;
@@ -1061,83 +1418,57 @@ function renderSession(panel) {
     const stats = element("div", "xan-stats-grid");
 
     stats.appendChild(makeStat("STEPS", session.steps));
-
-    stats.appendChild(
-        makeStat("ENEMIES KILLED", session.enemiesKilled)
-    );
-
-    stats.appendChild(
-        makeStat("SKILLS USED", session.skillsUsed)
-    );
-
-    stats.appendChild(
-        makeStat("SPELLS LEARNED", session.spellsLearned)
-    );
-
-    stats.appendChild(
-        makeStat("SPELLS CAST", session.spellsCast)
-    );
-
-    stats.appendChild(
-        makeStat("CHESTS OPENED", session.chestsOpened)
-    );
+    stats.appendChild(makeStat("ENEMIES KILLED", session.enemiesKilled));
+    stats.appendChild(makeStat("SKILLS USED", session.skillsUsed));
+    stats.appendChild(makeStat("SPELLS LEARNED", session.spellsLearned));
+    stats.appendChild(makeStat("SPELLS CAST", session.spellsCast));
+    stats.appendChild(makeStat("CHESTS OPENED", session.chestsOpened));
 
     section.appendChild(stats);
     panel.appendChild(section);
 }
 
+/* =========================================================
+   PANEL RENDERING
+   ========================================================= */
+
 function renderPanel() {
-    if (!state.root || !state.data) {
-        return;
-    }
+    if (!state.root || !state.data) return;
 
-    const panel = state.root.querySelector(
-        '[data-role="panel"]'
-    );
-
+    const panel = state.root.querySelector('[data-role="panel"]');
     clear(panel);
 
-    panel.appendChild(
-        element(
-            "h2",
-            "xan-panel-title",
-            state.activePanel
-        )
-    );
+    panel.appendChild(element(
+        "h2",
+        "xan-panel-title",
+        state.activePanel
+    ));
 
     switch (state.activePanel) {
         case "STATUS":
             renderStatus(panel);
             break;
-
         case "BAG":
             renderBag(panel);
             break;
-
         case "ABILITIES":
             renderAbilities(panel);
             break;
-
         case "DOGGO":
             renderDoggo(panel);
             break;
-
         case "OCCULT":
             renderOccult(panel);
             break;
-
         case "PURIFICATION":
             renderPurification(panel);
             break;
-
         case "MERCHANT":
             renderMerchant(panel);
             break;
-
         case "SESSION":
             renderSession(panel);
             break;
-
         default:
             state.activePanel = "STATUS";
             renderStatus(panel);
@@ -1159,14 +1490,9 @@ function renderPanel() {
    ========================================================= */
 
 function renderLog() {
-    if (!state.root || !state.data) {
-        return;
-    }
+    if (!state.root || !state.data) return;
 
-    const container = state.root.querySelector(
-        '[data-role="log"]'
-    );
-
+    const container = state.root.querySelector('[data-role="log"]');
     clear(container);
 
     const entries = Array.isArray(state.data.log)
@@ -1174,13 +1500,11 @@ function renderLog() {
         : [];
 
     for (const entry of entries) {
-        container.appendChild(
-            element(
-                "div",
-                `xan-log-entry ${entry.type || "system"}`,
-                entry.text
-            )
-        );
+        container.appendChild(element(
+            "div",
+            `xan-log-entry ${entry.type || "system"}`,
+            entry.text
+        ));
     }
 
     container.scrollTop = container.scrollHeight;
@@ -1194,7 +1518,6 @@ function addLog(text, type = "system") {
     }
 
     state.gameplay.addLog(String(text), type);
-
     return true;
 }
 
@@ -1209,12 +1532,10 @@ function emitCommand(command) {
         timestamp: Date.now()
     };
 
-    state.root.dispatchEvent(
-        new CustomEvent("xanadu:command", {
-            detail,
-            bubbles: true
-        })
-    );
+    state.root.dispatchEvent(new CustomEvent("xanadu:command", {
+        detail,
+        bubbles: true
+    }));
 
     for (const listener of [...state.commandListeners]) {
         listener(detail);
@@ -1224,14 +1545,20 @@ function emitCommand(command) {
 function handleClick(event) {
     const target = event.target;
 
-    if (!(target instanceof Element)) {
-        return;
-    }
+    if (!(target instanceof Element)) return;
 
     const panelButton = target.closest("[data-panel]");
 
     if (panelButton && state.root.contains(panelButton)) {
         state.activePanel = panelButton.dataset.panel;
+        renderPanel();
+        return;
+    }
+
+    const categoryButton = target.closest("[data-merchant-category]");
+
+    if (categoryButton && state.root.contains(categoryButton)) {
+        state.merchantCategory = categoryButton.dataset.merchantCategory;
         renderPanel();
         return;
     }
@@ -1247,9 +1574,31 @@ function handleClick(event) {
     }
 }
 
+function handleInput(event) {
+    const target = event.target;
+
+    if (
+        target instanceof HTMLInputElement &&
+        target.matches("[data-merchant-search]")
+    ) {
+        const cursorPosition = target.selectionStart;
+        state.merchantSearch = target.value;
+        renderPanel();
+
+        const replacement = state.root.querySelector(
+            "[data-merchant-search]"
+        );
+
+        replacement?.focus();
+
+        if (cursorPosition !== null) {
+            replacement?.setSelectionRange(cursorPosition, cursorPosition);
+        }
+    }
+}
+
 /* =========================================================
    DATA API
-   All authoritative data belongs to Gameplay Authority.
    ========================================================= */
 
 function setState(nextData = {}) {
@@ -1270,9 +1619,7 @@ function setState(nextData = {}) {
     }
 
     state.gameplay.updateState(nextData);
-
     state.data = state.gameplay.getState();
-
     render();
 
     return getState();
@@ -1283,11 +1630,9 @@ function patchState(nextData = {}) {
 }
 
 function getState() {
-    if (state.gameplay) {
-        return state.gameplay.getState();
-    }
-
-    return state.data;
+    return state.gameplay
+        ? state.gameplay.getState()
+        : state.data;
 }
 
 function getPanel() {
@@ -1305,9 +1650,7 @@ function setPanel(panel) {
 
     state.activePanel = normalized;
 
-    if (state.root) {
-        renderPanel();
-    }
+    if (state.root) renderPanel();
 
     return state.activePanel;
 }
@@ -1335,9 +1678,7 @@ function onCommand(callback) {
    ========================================================= */
 
 function render() {
-    if (!state.root || !state.data) {
-        return;
-    }
+    if (!state.root || !state.data) return;
 
     renderVitals();
     renderPanel();
@@ -1381,10 +1722,8 @@ function initialize(context = {}) {
         }
 
         state.mount = mount;
-
         state.style = createStyles();
         document.head.appendChild(state.style);
-
         state.root = createInterface(mount);
 
         const canvas =
@@ -1392,19 +1731,26 @@ function initialize(context = {}) {
             context.worldCanvas ||
             document.getElementById("world-canvas");
 
-        if (canvas) {
-            mountWorldCanvas(canvas);
-        }
+        if (canvas) mountWorldCanvas(canvas);
 
         const clickHandler = event => handleClick(event);
+        const inputHandler = event => handleInput(event);
 
         state.root.addEventListener("click", clickHandler);
+        state.root.addEventListener("input", inputHandler);
 
-        state.listeners.push({
-            target: state.root,
-            type: "click",
-            handler: clickHandler
-        });
+        state.listeners.push(
+            {
+                target: state.root,
+                type: "click",
+                handler: clickHandler
+            },
+            {
+                target: state.root,
+                type: "input",
+                handler: inputHandler
+            }
+        );
 
         state.status = "initialized";
         state.error = null;
@@ -1450,9 +1796,7 @@ function initialize(context = {}) {
    ========================================================= */
 
 function start() {
-    if (state.status === "started") {
-        return state.root;
-    }
+    if (state.status === "started") return state.root;
 
     if (state.status !== "initialized") {
         throw new Error(
@@ -1461,7 +1805,6 @@ function start() {
     }
 
     render();
-
     state.status = "started";
 
     console.info(
@@ -1480,18 +1823,13 @@ function getStatus() {
         id: AUTHORITY_ID,
         version: AUTHORITY_VERSION,
         status: state.status,
-
         ready:
             state.status === "initialized" ||
             state.status === "started",
-
         activePanel: state.activePanel,
         worldCanvasAvailable: Boolean(state.worldCanvas),
         gameplayConnected: Boolean(state.gameplay),
-
-        error: state.error
-            ? state.error.message
-            : null
+        error: state.error ? state.error.message : null
     });
 }
 
@@ -1533,6 +1871,8 @@ function shutdown() {
     state.data = null;
 
     state.activePanel = "STATUS";
+    state.merchantCategory = "ALL";
+    state.merchantSearch = "";
     state.status = "uninitialized";
     state.error = null;
 
