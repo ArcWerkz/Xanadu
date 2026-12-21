@@ -79,7 +79,7 @@ import {
 
 import {
     createOnmyojiCombatAuthority
-} from "../07_GAMEPLAY//Player/Classes/ONMYOJI/ONMYOJI__AUTHORITY.js";
+} from "../07_GAMEPLAY/COMBAT/Player/Classes/ONMYOJI/ONMYOJI_COMBAT_AUTHORITY.js";
 
 
 /* =========================================================
