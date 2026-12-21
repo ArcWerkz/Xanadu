@@ -69,6 +69,18 @@ import RENDERING_AUTHORITY
 import INTERFACE_AUTHORITY
     from "../08_INTERFACE/INTERFACE_AUTHORITY.js";
 
+import {
+    createPlayerCombatAuthority
+} from "../07_GAMEPLAY/COMBAT/Player/PLAYER_COMBAT_AUTHORITY.js";
+
+import {
+    createPlayerActionPipeline
+} from "../07_GAMEPLAY/COMBAT/Player/PLAYER_ACTION_PIPELINE.js";
+
+import {
+    createOnmyojiCombatAuthority
+} from "../07_GAMEPLAY//Player/Classes/ONMYOJI/ONMYOJI__AUTHORITY.js";
+
 
 /* =========================================================
    TURN AUTHORITY
@@ -98,6 +110,74 @@ const COMBAT_TARGET_VALIDATOR =
         battleAuthority: BATTLE_AUTHORITY
     });
 
+/* =========================================================
+   PLAYER ACTION PIPELINE
+   ========================================================= */
+
+runtime.registerAuthority(
+    "player-action-pipeline",
+    PLAYER_ACTION_PIPELINE,
+    {
+        requires: [
+            "combat"
+        ]
+    }
+);
+
+console.info(
+    "[XANADU] Player Action Pipeline registered."
+);
+
+
+/* =========================================================
+   PLAYER COMBAT
+   ========================================================= */
+
+runtime.registerAuthority(
+    "player-combat",
+    PLAYER_COMBAT_AUTHORITY,
+    {
+        requires: [
+            "gameplay",
+            "combat",
+            "battle",
+            "targetValidator",
+            "turn",
+            "player-action-pipeline"
+        ]
+    }
+);
+
+console.info(
+    "[XANADU] Player Combat Authority registered."
+);
+
+/* =========================================================
+   PLAYER ACTION SYSTEM
+   ========================================================= */
+
+const ONMYOJI_COMBAT_AUTHORITY =
+    createOnmyojiCombatAuthority();
+
+const PLAYER_ACTION_PIPELINE =
+    createPlayerActionPipeline({
+        onmyojiAuthority: ONMYOJI_COMBAT_AUTHORITY,
+        combatAuthority: COMBAT_AUTHORITY
+    });
+
+const PLAYER_COMBAT_AUTHORITY =
+    createPlayerCombatAuthority({
+        turnAuthority: TURN_AUTHORITY,
+        combatAuthority: COMBAT_AUTHORITY,
+        gameStateAuthority: GAME_STATE_AUTHORITY,
+        targetValidator: COMBAT_TARGET_VALIDATOR,
+
+        validateAction:
+            PLAYER_ACTION_PIPELINE.validateAction,
+
+        resolveAction:
+            PLAYER_ACTION_PIPELINE.resolveAction
+    });
 
 /* =========================================================
    PARTY PARTICIPANT PROVIDER
