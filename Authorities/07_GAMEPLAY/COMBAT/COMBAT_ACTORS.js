@@ -8,14 +8,21 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.0.0
+   Version: 1.1.0
 
    Responsibilities:
    - Define Player and Doggo combat identities.
    - Define their inherent skill access.
-   - Define their commanded and autonomous actions.
+   - Define commanded and autonomous actions.
    - Retrieve current actor statistics from Game State.
    - Provide a common actor interface for combat.
+
+   Access principle:
+   - Actor loadouts determine available skills.
+   - Skill classifications are defined in SKILL_POOL.
+   - Commanded actions are an actor access group.
+   - Yōma-exclusive skills are not Doggo-exclusive.
+   - Doggo's autonomous actions remain Doggo-exclusive.
 
    Does not:
    - Apply damage.
@@ -27,11 +34,11 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.0.0";
+const MODULE_VERSION = "1.1.0";
 
 /* =========================================================
    ACTOR IDENTIFIERS
-   ========================================================= */
+========================================================= */
 
 export const ACTOR_IDS = Object.freeze({
     PLAYER: "player",
@@ -40,7 +47,7 @@ export const ACTOR_IDS = Object.freeze({
 
 /* =========================================================
    PLAYER DEFINITION
-   ========================================================= */
+========================================================= */
 
 const PLAYER_DEFINITION = Object.freeze({
     id: ACTOR_IDS.PLAYER,
@@ -57,7 +64,9 @@ const PLAYER_DEFINITION = Object.freeze({
         inherent: Object.freeze([
             "burn",
             "shield",
-            "inspect"
+            "inspect",
+            "occultism",
+            "purification"
         ]),
 
         acquired: "abilities"
@@ -71,7 +80,7 @@ const PLAYER_DEFINITION = Object.freeze({
 
 /* =========================================================
    DOGGO DEFINITION
-   ========================================================= */
+========================================================= */
 
 const DOGGO_DEFINITION = Object.freeze({
     id: ACTOR_IDS.DOGGO,
@@ -85,11 +94,23 @@ const DOGGO_DEFINITION = Object.freeze({
     role: "physical_attacker",
 
     skillAccess: Object.freeze({
+
+        /*
+         * Commanded actions are skills the Player can
+         * direct Doggo to perform.
+         *
+         * Gnash and Swipe belong to the shared Yōma skill
+         * classification in SKILL_POOL.
+         */
         commanded: Object.freeze([
             "gnash",
             "swipe"
         ]),
 
+        /*
+         * Autonomous actions are exclusive to Doggo.
+         * They are not part of the shared Yōma skill pool.
+         */
         autonomous: Object.freeze([
             "bite",
             "scratch_fleas"
@@ -109,7 +130,7 @@ const DOGGO_DEFINITION = Object.freeze({
 
 /* =========================================================
    ACTOR DEFINITIONS
-   ========================================================= */
+========================================================= */
 
 const ACTOR_DEFINITIONS = Object.freeze({
     [ACTOR_IDS.PLAYER]: PLAYER_DEFINITION,
@@ -118,7 +139,7 @@ const ACTOR_DEFINITIONS = Object.freeze({
 
 /* =========================================================
    VALIDATION
-   ========================================================= */
+========================================================= */
 
 function assertGameState(gameState) {
     if (
@@ -160,7 +181,7 @@ function assertActorId(actorId) {
 
 /* =========================================================
    ACTOR STATE
-   ========================================================= */
+========================================================= */
 
 function getActorState(actorId, gameState) {
     assertActorId(actorId);
@@ -171,7 +192,7 @@ function getActorState(actorId, gameState) {
 
 /* =========================================================
    ACTOR AVAILABILITY
-   ========================================================= */
+========================================================= */
 
 export function isActorAvailable(actorId, gameState) {
     const actorState = getActorState(actorId, gameState);
@@ -192,7 +213,7 @@ export function isActorAvailable(actorId, gameState) {
 
 /* =========================================================
    SKILL ACCESS
-   ========================================================= */
+========================================================= */
 
 export function getActorSkills(actorId, gameState) {
     assertActorId(actorId);
@@ -202,28 +223,36 @@ export function getActorSkills(actorId, gameState) {
 
     if (actorId === ACTOR_IDS.PLAYER) {
         return {
-            inherent: [...definition.skillAccess.inherent],
+            inherent: [
+                ...definition.skillAccess.inherent
+            ],
 
             acquired: Array.isArray(gameState.abilities)
-                ? gameState.abilities.map(item => {
-                    return typeof item === "string"
-                        ? item
-                        : item.id;
-                }).filter(Boolean)
+                ? gameState.abilities
+                    .map(item => {
+                        return typeof item === "string"
+                            ? item
+                            : item?.id;
+                    })
+                    .filter(Boolean)
                 : []
         };
     }
 
     return {
-        commanded: [...definition.skillAccess.commanded],
+        commanded: [
+            ...definition.skillAccess.commanded
+        ],
 
-        autonomous: [...definition.skillAccess.autonomous]
+        autonomous: [
+            ...definition.skillAccess.autonomous
+        ]
     };
 }
 
 /* =========================================================
    ACTOR SNAPSHOTS
-   ========================================================= */
+========================================================= */
 
 export function getActor(actorId, gameState) {
     assertActorId(actorId);
@@ -238,6 +267,8 @@ export function getActor(actorId, gameState) {
         name: actorState.name || definition.name,
 
         type: definition.type,
+
+        species: definition.species || null,
 
         class: definition.class || null,
 
@@ -259,21 +290,27 @@ export function getActor(actorId, gameState) {
 
 /* =========================================================
    ALL COMBAT ACTORS
-   ========================================================= */
+========================================================= */
 
 export function getCombatActors(gameState) {
     assertGameState(gameState);
 
     return Object.freeze({
-        player: getActor(ACTOR_IDS.PLAYER, gameState),
+        player: getActor(
+            ACTOR_IDS.PLAYER,
+            gameState
+        ),
 
-        doggo: getActor(ACTOR_IDS.DOGGO, gameState)
+        doggo: getActor(
+            ACTOR_IDS.DOGGO,
+            gameState
+        )
     });
 }
 
 /* =========================================================
    ACTOR DEFINITIONS
-   ========================================================= */
+========================================================= */
 
 export function getActorDefinition(actorId) {
     assertActorId(actorId);
@@ -287,7 +324,7 @@ export function getActorDefinitions() {
 
 /* =========================================================
    MODULE INFORMATION
-   ========================================================= */
+========================================================= */
 
 export function getModuleStatus() {
     return Object.freeze({
@@ -300,7 +337,7 @@ export function getModuleStatus() {
 
 /* =========================================================
    DEFAULT EXPORT
-   ========================================================= */
+========================================================= */
 
 const COMBAT_ACTORS = Object.freeze({
     id: MODULE_ID,
