@@ -63,10 +63,7 @@ const PLAYER_DEFINITION = Object.freeze({
     skillAccess: Object.freeze({
         inherent: Object.freeze([
             "burn",
-            "shield",
-            "inspect",
-            "occultism",
-            "purification"
+            "shield"
         ]),
 
         acquired: "abilities"
