@@ -1,32 +1,37 @@
 
 /**
  * CHARM_YOMA_AUTHORITY.js
- * Version: 1.0.0
+ * Version: 2.0.0
  *
  * Purpose:
- * Connect Charm Yōma participant construction to Battle Authority.
+ * Manage Charm Yoma registration with Battle Authority.
  *
  * Responsibilities:
- * - Receive an already selected Charm Yōma profile.
- * - Construct its Battle Authority participant record.
- * - Register the participant with Battle Authority.
- * - Remove a registered Charm Yōma participant.
- * - Track registrations managed by this authority.
+ * - Resolve Charm IDs to summoned Yoma profiles.
+ * - Construct party-side participant records.
+ * - Register summoned Yoma with Battle Authority.
+ * - Remove registered Charm Yoma.
+ * - Track active Charm registrations.
  *
  * Does not:
- * - Determine when a Charm can be activated.
- * - Consume items, MP, or other resources.
- * - Define summon limits or durations.
- * - Derive combat vitals.
- * - Execute skills or advance turns.
+ * - Execute Charm effects.
+ * - Consume gold, MP, or other resources.
+ * - Define summon costs or duration.
+ * - Advance turns.
+ * - Resolve combat actions.
  */
+
+import {
+    getCharmProfile,
+    getSummonedYoma
+} from "./CHARM_YOMA_PROFILE.js";
 
 import {
     createCharmYomaParticipant
 } from "./CHARM_YOMA_PARTICIPANT_ADAPTER.js";
 
 const MODULE_ID = "charm-yoma-authority";
-const MODULE_VERSION = "1.0.0";
+const MODULE_VERSION = "2.0.0";
 
 export function createCharmYomaAuthority(dependencies = {}) {
     let initialized = false;
@@ -51,22 +56,21 @@ export function createCharmYomaAuthority(dependencies = {}) {
             return getStatus();
         }
 
-        const suppliedBattleAuthority =
+        const authority =
             dependencies.battleAuthority ||
             context.battleAuthority;
 
         if (
-            !suppliedBattleAuthority ||
-            typeof suppliedBattleAuthority.addParticipant !== "function" ||
-            typeof suppliedBattleAuthority.removeParticipant !== "function"
+            !authority ||
+            typeof authority.addParticipant !== "function" ||
+            typeof authority.removeParticipant !== "function"
         ) {
             throw new Error(
-                "Charm Yōma Authority requires a Battle Authority " +
-                "with addParticipant() and removeParticipant()."
+                "Charm Yoma Authority requires Battle Authority."
             );
         }
 
-        battleAuthority = suppliedBattleAuthority;
+        battleAuthority = authority;
         initialized = true;
 
         return getStatus();
@@ -75,70 +79,116 @@ export function createCharmYomaAuthority(dependencies = {}) {
     function start() {
         if (!initialized) {
             throw new Error(
-                "Charm Yōma Authority must be initialized before starting."
+                "Initialize Charm Yoma Authority before starting."
             );
         }
 
         started = true;
+
         return getStatus();
     }
 
-    function registerSummonedYoma(input) {
+    function summonCharm(input) {
         if (!started) {
             throw new Error(
-                "Charm Yōma Authority is not started."
+                "Charm Yoma Authority is not started."
             );
         }
 
         if (!input || typeof input !== "object") {
+            throw new Error("Summon input is required.");
+        }
+
+        const {
+            charmId,
+            participantId,
+            vitals,
+            conditions,
+            metadata
+        } = input;
+
+        if (
+            typeof participantId !== "string" ||
+            !participantId.trim()
+        ) {
             throw new Error(
-                "Summoned Yōma registration input is required."
+                "A participant ID is required."
             );
         }
 
-        const participantId = input.id;
-
         if (registrations.has(participantId)) {
             throw new Error(
-                `Charm Yōma participant "${participantId}" is already registered.`
+                `Participant "${participantId}" is already registered.`
+            );
+        }
+
+        const charm = getCharmProfile(charmId);
+
+        if (!charm) {
+            throw new Error(
+                `Unknown Charm ID: ${charmId}`
+            );
+        }
+
+        const profile = getSummonedYoma(charmId);
+
+        if (!profile) {
+            throw new Error(
+                `No Yoma profile is associated with Charm "${charmId}".`
             );
         }
 
         const participant =
-            createCharmYomaParticipant(input);
+            createCharmYomaParticipant({
+                id: participantId,
+                profile,
+                sourceAuthority: MODULE_ID,
+                vitals,
+                conditions,
+                metadata: {
+                    ...metadata,
+                    charmId: charm.id,
+                    charmName: charm.name,
+                    companionSlotCost: charm.companionSlots
+                }
+            });
 
-        const result =
+        const battleResult =
             battleAuthority.addParticipant(participant);
 
         registrations.set(participantId, {
             id: participantId,
-            profileId: input.profile.id,
+            charmId: charm.id,
+            profileId: profile.id,
             participant
         });
 
         return Object.freeze({
             success: true,
             participant,
-            battleResult: result
+            battleResult
         });
     }
 
     function removeSummonedYoma(participantId) {
         if (!started) {
             throw new Error(
-                "Charm Yōma Authority is not started."
+                "Charm Yoma Authority is not started."
             );
         }
 
-        if (!registrations.has(participantId)) {
+        const registration =
+            registrations.get(participantId);
+
+        if (!registration) {
             return Object.freeze({
                 success: false,
-                reason: "Participant is not registered by Charm Yōma Authority.",
+                reason: "Participant is not registered.",
                 participantId
             });
         }
 
-        const result =
+        const battleResult =
             battleAuthority.removeParticipant(participantId);
 
         registrations.delete(participantId);
@@ -146,7 +196,8 @@ export function createCharmYomaAuthority(dependencies = {}) {
         return Object.freeze({
             success: true,
             participantId,
-            battleResult: result
+            charmId: registration.charmId,
+            battleResult
         });
     }
 
@@ -155,6 +206,7 @@ export function createCharmYomaAuthority(dependencies = {}) {
             Array.from(registrations.values()).map(entry =>
                 Object.freeze({
                     id: entry.id,
+                    charmId: entry.charmId,
                     profileId: entry.profileId
                 })
             )
@@ -162,18 +214,33 @@ export function createCharmYomaAuthority(dependencies = {}) {
     }
 
     function getRegisteredYomaById(participantId) {
-        const entry = registrations.get(participantId);
+        const registration =
+            registrations.get(participantId);
 
-        return entry
-            ? entry.participant
+        return registration
+            ? registration.participant
             : null;
     }
 
+    function getRegisteredYomaByCharm(charmId) {
+        return Object.freeze(
+            Array.from(registrations.values())
+                .filter(entry => entry.charmId === charmId)
+                .map(entry => entry.participant)
+        );
+    }
+
     function shutdown() {
+        if (started && battleAuthority) {
+            for (const participantId of registrations.keys()) {
+                battleAuthority.removeParticipant(participantId);
+            }
+        }
+
+        registrations.clear();
         started = false;
         initialized = false;
         battleAuthority = null;
-        registrations.clear();
 
         return getStatus();
     }
@@ -181,10 +248,11 @@ export function createCharmYomaAuthority(dependencies = {}) {
     return Object.freeze({
         initialize,
         start,
-        registerSummonedYoma,
+        summonCharm,
         removeSummonedYoma,
         getRegisteredYoma,
         getRegisteredYomaById,
+        getRegisteredYomaByCharm,
         getStatus,
         shutdown
     });
@@ -196,9 +264,10 @@ export function getModuleStatus() {
         version: MODULE_VERSION,
         initialized: true,
         responsibilities: [
-            "Charm Yōma participant registration",
-            "Charm Yōma participant removal",
-            "Battle Authority connection"
+            "Charm lookup",
+            "Yoma profile resolution",
+            "Battle participant registration",
+            "Battle participant removal"
         ]
     });
 }
