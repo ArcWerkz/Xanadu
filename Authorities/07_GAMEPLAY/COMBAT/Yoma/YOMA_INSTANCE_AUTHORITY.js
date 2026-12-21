@@ -348,9 +348,13 @@ function createYomaInstance(yomaId, options = {}) {
         options.instanceId
     );
 
-    const transform = normalizeTransform(
-        options.transform
-    );
+   const transform = normalizeTransform(
+    options.transform ?? {
+        position: options.position,
+        rotation: options.rotation,
+        scale: options.scale
+    }
+);
 
     const template = getYomaModelTemplate(yomaId);
 
