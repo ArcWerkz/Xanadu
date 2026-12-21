@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.3.0";
+const AUTHORITY_VERSION = "1.4.0";
 
 const state = {
     status: "uninitialized",
@@ -791,6 +791,8 @@ function createStyles() {
             line-height: 1.45;
         }
 
+               /* EVENT LOG */
+
         .xan-log {
             position: absolute;
             left: 12px;
@@ -800,12 +802,13 @@ function createStyles() {
             display: flex;
             flex-direction: column;
             overflow: hidden;
-            background: rgba(12, 12, 11, 0.82);
+            background: rgba(12, 12, 11, 0.88);
             border: 1px solid rgba(73, 66, 56, 0.8);
-            pointer-events: none;
+            pointer-events: auto;
         }
 
         .xan-log-heading {
+            flex: 0 0 auto;
             margin: 0;
             padding: 7px 10px;
             color: var(--xan-accent);
@@ -816,22 +819,55 @@ function createStyles() {
 
         .xan-log-entries {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             padding: 6px 10px;
             font-family: monospace;
             font-size: 11px;
             scrollbar-width: thin;
+            scrollbar-color: #625440 transparent;
+            pointer-events: auto;
         }
 
         .xan-log-entry {
-            padding: 3px 0;
+            padding: 4px 0;
             color: var(--xan-muted);
             overflow-wrap: anywhere;
+            line-height: 1.4;
+            border-bottom: 1px solid rgba(73, 66, 56, 0.18);
         }
 
-        .xan-log-entry.system { color: var(--xan-text); }
-        .xan-log-entry.combat { color: #d18b72; }
-        .xan-log-entry.reward { color: var(--xan-accent); }
+        .xan-log-entry:last-child {
+            border-bottom: 0;
+        }
+
+        .xan-log-entry.combat {
+            color: #d18b72;
+        }
+
+        .xan-log-entry.resource {
+            color: var(--xan-accent);
+        }
+
+        .xan-log-entry.progression {
+            color: #c5a9d8;
+        }
+
+        .xan-log-entry.companion {
+            color: #a6b9a0;
+        }
+
+        .xan-log-entry.exploration {
+            color: #9db5c5;
+        }
+
+        .xan-log-entry.interaction {
+            color: #c5bda9;
+        }
+
+        .xan-log-entry.system {
+            color: var(--xan-text);
+        }
 
         .xan-footer {
             position: absolute;
