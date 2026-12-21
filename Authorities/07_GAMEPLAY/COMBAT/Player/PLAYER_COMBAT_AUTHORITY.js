@@ -3,13 +3,14 @@
 
 import {
     validateActionRequest,
+    validateActionTargets,
     createValidationResult,
     validateResolutionResult,
     RESOLUTION_STATUSES
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_COMBAT";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 function createPlayerCombatAuthority(dependencies = {}) {
     const state = {
@@ -19,6 +20,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
         turnAuthority: null,
         combatAuthority: null,
         gameStateAuthority: null,
+        targetValidator: null,
 
         validateAction: null,
         resolveAction: null,
@@ -86,6 +88,20 @@ function createPlayerCombatAuthority(dependencies = {}) {
         }
 
         try {
+            const targetValidation = validateActionTargets(
+                action,
+                state.targetValidator
+            );
+
+            if (!targetValidation.valid) {
+                return createValidationResult(
+                    false,
+                    targetValidation.reason ||
+                        "Player action target validation failed.",
+                    targetValidation.details
+                );
+            }
+
             const result = await state.validateAction(action);
 
             if (result === true || result?.valid === true) {
@@ -248,6 +264,19 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 dependencies.gameStateAuthority
             );
 
+            state.targetValidator =
+                dependencies.targetValidator ||
+                getAuthority(
+                    context,
+                    "targetValidator",
+                    null
+                ) ||
+                getAuthority(
+                    context,
+                    "combatTargetValidator",
+                    null
+                );
+
             state.validateAction =
                 dependencies.validateAction || null;
 
@@ -270,6 +299,15 @@ function createPlayerCombatAuthority(dependencies = {}) {
                         `Turn Authority is missing ${method}().`
                     );
                 }
+            }
+
+            if (
+                state.targetValidator &&
+                typeof state.targetValidator.validateTargets !== "function"
+            ) {
+                throw new Error(
+                    "Combat Target Validator is missing validateTargets()."
+                );
             }
 
             if (typeof state.validateAction !== "function") {
@@ -322,6 +360,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
             status: state.status,
             executing: state.executing,
             playerTurnActive: isPlayerTurn(),
+            targetValidatorConnected: Boolean(state.targetValidator),
             error: state.error,
             revision: state.revision
         });
@@ -338,6 +377,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
             turnConnected: Boolean(state.turnAuthority),
             combatConnected: Boolean(state.combatAuthority),
             gameStateConnected: Boolean(state.gameStateAuthority),
+            targetValidatorConnected: Boolean(state.targetValidator),
             validatorConnected:
                 typeof state.validateAction === "function",
             resolverConnected:
@@ -351,6 +391,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
         state.turnAuthority = null;
         state.combatAuthority = null;
         state.gameStateAuthority = null;
+        state.targetValidator = null;
         state.validateAction = null;
         state.resolveAction = null;
 
