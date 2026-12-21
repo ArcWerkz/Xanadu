@@ -1,6 +1,11 @@
 
 "use strict";
 
+import {
+    validateActionRequest,
+    createValidationResult
+} from "../../PLAYER_ACTION_CONTRACT.js";
+
 const AUTHORITY_ID = "ONMYOJI_COMBAT";
 const AUTHORITY_VERSION = "1.0.0";
 
@@ -14,24 +19,16 @@ const ONMYOJI_SKILLS = Object.freeze([
     "purification"
 ]);
 
-const CLASS_PROFILE = Object.freeze({
-    id: CLASS_ID,
-    name: "Onmyoji",
-    actorId: "player",
-    exclusiveSkills: ONMYOJI_SKILLS
-});
-
 function createOnmyojiCombatAuthority(dependencies = {}) {
     const state = {
         status: "uninitialized",
         error: null,
-        combatAuthority: null,
         revision: 0
     };
 
-    /* =====================================================
-       INTERNAL HELPERS
-       ===================================================== */
+    function publish() {
+        state.revision += 1;
+    }
 
     function setError(error) {
         state.error = error instanceof Error
@@ -43,128 +40,127 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
         state.error = null;
     }
 
-    function publish() {
-        state.revision += 1;
-    }
-
-    function getCombatAuthority(context = {}) {
-        return dependencies.combatAuthority ||
-            context.getAuthority?.("combat") ||
-            context.runtime?.getAuthority?.("combat") ||
-            null;
-    }
-
-    function hasRequiredMethods(authority) {
-        return Boolean(
-            authority &&
-            typeof authority.validateSkillUse === "function" &&
-            typeof authority.getAvailableSkills === "function"
-        );
-    }
-
-    function normalizeSkillId(skillId) {
-        return typeof skillId === "string"
-            ? skillId.trim().toLowerCase()
-            : "";
-    }
-
     /* =====================================================
-       CLASS PROFILE
+       CLASS IDENTITY
        ===================================================== */
 
-    function getClassProfile() {
-        return CLASS_PROFILE;
+    function getClassId() {
+        return CLASS_ID;
     }
 
-    function getExclusiveSkills() {
+    function getClassSkills() {
         return [...ONMYOJI_SKILLS];
     }
 
-    function isExclusiveSkill(skillId) {
-        return ONMYOJI_SKILLS.includes(
-            normalizeSkillId(skillId)
-        );
+    function hasClassSkill(skillId) {
+        return ONMYOJI_SKILLS.includes(skillId);
     }
 
     /* =====================================================
-       SKILL ACCESS
+       ACTION VALIDATION
        ===================================================== */
 
-    function getAvailableSkills() {
-        if (!state.combatAuthority) return [];
+    function validateAction(action) {
+        const structural = validateActionRequest(action);
 
-        const skills =
-            state.combatAuthority.getAvailableSkills("player");
-
-        return skills.filter(skill =>
-            ONMYOJI_SKILLS.includes(
-                normalizeSkillId(skill.id)
-            )
-        );
-    }
-
-    function validateSkill(skillId) {
-        if (state.status !== "started") {
-            return {
-                valid: false,
-                reason: "Onmyoji Combat Authority is not started."
-            };
-        }
-
-        const normalizedId = normalizeSkillId(skillId);
-
-        if (!normalizedId) {
-            return {
-                valid: false,
-                reason: "A valid skill ID is required."
-            };
-        }
-
-        if (!isExclusiveSkill(normalizedId)) {
-            return {
-                valid: false,
-                reason: `${normalizedId} is not an Onmyoji-exclusive skill.`
-            };
-        }
-
-        const available = getAvailableSkills().some(skill =>
-            normalizeSkillId(skill.id) === normalizedId
-        );
-
-        if (!available) {
-            return {
-                valid: false,
-                reason: `Player does not currently have access to ${normalizedId}.`
-            };
-        }
-
-        const result =
-            state.combatAuthority.validateSkillUse(
-                "player",
-                normalizedId
+        if (!structural.valid) {
+            return createValidationResult(
+                false,
+                structural.errors.join(" ")
             );
-
-        if (result !== true && result?.valid !== true) {
-            return {
-                valid: false,
-                reason: result?.reason ||
-                    `Combat Authority rejected ${normalizedId}.`
-            };
         }
 
-        return {
-            valid: true,
-            skillId: normalizedId,
-            actorId: "player",
-            classId: CLASS_ID
-        };
+        if (action.source.type !== "class") {
+            return createValidationResult(
+                false,
+                "Onmyōji actions must identify a class source."
+            );
+        }
+
+        if (action.source.id !== CLASS_ID) {
+            return createValidationResult(
+                false,
+                "Action source does not identify the Onmyōji class."
+            );
+        }
+
+        if (action.actionType !== "skill") {
+            return createValidationResult(
+                false,
+                "Onmyōji class-exclusive actions must use the skill action type."
+            );
+        }
+
+        if (!hasClassSkill(action.actionId)) {
+            return createValidationResult(
+                false,
+                `Onmyōji does not provide the skill: ${action.actionId}.`
+            );
+        }
+
+        if (typeof dependencies.validateSkill === "function") {
+            try {
+                const result = dependencies.validateSkill(action);
+
+                if (result !== true && result?.valid !== true) {
+                    return createValidationResult(
+                        false,
+                        result?.reason ||
+                            "Onmyōji skill validation failed.",
+                        result?.details
+                    );
+                }
+            } catch (error) {
+                setError(error);
+                publish();
+
+                return createValidationResult(
+                    false,
+                    state.error
+                );
+            }
+        }
+
+        return createValidationResult(true);
+    }
+
+    function canUseSkill(skillId) {
+        return hasClassSkill(skillId);
     }
 
     /* =====================================================
-       INITIALIZATION
+       STATE API
        ===================================================== */
 
-    function initialize(context = {}) {
+    function getState() {
+        return Object.freeze({
+            classId: CLASS_ID,
+            skills: getClassSkills(),
+            status: state.status,
+            error: state.error,
+            revision: state.revision
+        });
+    }
+
+    function getStatus() {
+        return Object.freeze({
+            id: AUTHORITY_ID,
+            version: AUTHORITY_VERSION,
+            classId: CLASS_ID,
+            status: state.status,
+            ready:
+                state.status === "initialized" ||
+                state.status === "started",
+            skillCount: ONMYOJI_SKILLS.length,
+            error: state.error
+        });
+    }
+
+    /* =====================================================
+       LIFECYCLE
+       ===================================================== */
+
+    function initialize() {
         if (
             state.status === "initialized" ||
             state.status === "started"
@@ -177,15 +173,6 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
         }
 
         try {
-            state.combatAuthority =
-                getCombatAuthority(context);
-
-            if (!hasRequiredMethods(state.combatAuthority)) {
-                throw new Error(
-                    "[XANADU] Onmyoji Combat Authority requires a compatible Combat Authority."
-                );
-            }
-
             state.status = "initialized";
             clearError();
             publish();
@@ -201,10 +188,6 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
         }
     }
 
-    /* =====================================================
-       START
-       ===================================================== */
-
     function start() {
         if (state.status === "started") {
             return getStatus();
@@ -212,7 +195,7 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
 
         if (state.status !== "initialized") {
             throw new Error(
-                `[XANADU] Cannot start Onmyoji Combat Authority: ${state.status}.`
+                `Cannot start Onmyōji Combat Authority: ${state.status}.`
             );
         }
 
@@ -223,43 +206,10 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
         return getStatus();
     }
 
-    /* =====================================================
-       STATE API
-       ===================================================== */
-
-    function getState() {
-        return Object.freeze({
-            status: state.status,
-            classId: CLASS_ID,
-            availableSkills: getAvailableSkills().map(skill => skill.id),
-            error: state.error,
-            revision: state.revision
-        });
-    }
-
-    function getStatus() {
-        return Object.freeze({
-            id: AUTHORITY_ID,
-            version: AUTHORITY_VERSION,
-            status: state.status,
-            ready:
-                state.status === "initialized" ||
-                state.status === "started",
-            combatConnected: Boolean(state.combatAuthority),
-            classId: CLASS_ID,
-            error: state.error
-        });
-    }
-
-    /* =====================================================
-       SHUTDOWN
-       ===================================================== */
-
     function shutdown() {
-        state.combatAuthority = null;
-        state.error = null;
         state.status = "uninitialized";
-        publish();
+        state.error = null;
+        state.revision += 1;
     }
 
     return Object.freeze({
@@ -273,17 +223,16 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
         getState,
         getStatus,
 
-        getClassProfile,
-        getExclusiveSkills,
-        getAvailableSkills,
-        isExclusiveSkill,
-        validateSkill
+        getClassId,
+        getClassSkills,
+        hasClassSkill,
+        canUseSkill,
+        validateAction
     });
 }
 
 export {
     CLASS_ID,
-    CLASS_PROFILE,
     ONMYOJI_SKILLS,
     createOnmyojiCombatAuthority
 };
