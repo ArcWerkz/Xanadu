@@ -2,7 +2,7 @@
 "use strict";
 
 const CONTRACT_ID = "PLAYER_ACTION_CONTRACT";
-const CONTRACT_VERSION = "1.0.0";
+const CONTRACT_VERSION = "1.1.0";
 
 const ACTION_TYPES = Object.freeze({
     SKILL: "skill",
@@ -37,6 +37,10 @@ function isObject(value) {
         !Array.isArray(value)
     );
 }
+
+/* =========================================================
+   ACTION REQUEST STRUCTURE
+   ========================================================= */
 
 function validateActionRequest(request) {
     const errors = [];
@@ -98,13 +102,105 @@ function validateActionRequest(request) {
     };
 }
 
-function createValidationResult(valid, reason = null, details = {}) {
+/* =========================================================
+   TARGET VALIDATION
+   ========================================================= */
+
+/*
+ * Structural validation and target eligibility are separate.
+ *
+ * This function delegates target eligibility to the shared
+ * COMBAT_TARGET_VALIDATOR.
+ *
+ * An empty or omitted target list is permitted here.
+ * Individual action rules determine whether targets are required.
+ */
+
+function validateActionTargets(
+    request,
+    targetValidator,
+    options = {}
+) {
+    if (!isObject(request)) {
+        return Object.freeze({
+            valid: false,
+            reason: "invalid_action_request",
+            details: {
+                message: "Action request must be an object."
+            }
+        });
+    }
+
+    const targets = request.targets ?? [];
+
+    if (!Array.isArray(targets)) {
+        return Object.freeze({
+            valid: false,
+            reason: "invalid_target_list",
+            details: {}
+        });
+    }
+
+    if (targets.length === 0) {
+        return Object.freeze({
+            valid: true,
+            reason: null,
+            details: {
+                targetCount: 0,
+                results: []
+            }
+        });
+    }
+
+    if (
+        !targetValidator ||
+        typeof targetValidator.validateTargets !== "function"
+    ) {
+        return Object.freeze({
+            valid: false,
+            reason: "target_validator_unavailable",
+            details: {}
+        });
+    }
+
+    const validation = targetValidator.validateTargets(
+        targets,
+        options
+    );
+
+    return Object.freeze({
+        valid: validation.valid,
+        reason: validation.valid
+            ? null
+            : validation.reason,
+        details: {
+            targetCount: targets.length,
+            results: validation.results
+        }
+    });
+}
+
+/* =========================================================
+   VALIDATION RESULT
+   ========================================================= */
+
+function createValidationResult(
+    valid,
+    reason = null,
+    details = {}
+) {
     return Object.freeze({
         valid: Boolean(valid),
-        reason: valid ? null : reason || "Action validation failed.",
+        reason: valid
+            ? null
+            : reason || "Action validation failed.",
         details: isObject(details) ? { ...details } : {}
     });
 }
+
+/* =========================================================
+   RESOLUTION VALIDATION
+   ========================================================= */
 
 function validateResolutionResult(result) {
     const errors = [];
@@ -126,7 +222,9 @@ function validateResolutionResult(result) {
         }
 
         if (typeof result.turnConsumed !== "boolean") {
-            errors.push("Resolved actions require a boolean turnConsumed value.");
+            errors.push(
+                "Resolved actions require a boolean turnConsumed value."
+            );
         }
 
         if (
@@ -176,6 +274,10 @@ function validateResolutionResult(result) {
     };
 }
 
+/* =========================================================
+   RESOLUTION RESULT FACTORY
+   ========================================================= */
+
 function createResolutionResult({
     status,
     outcome = null,
@@ -208,6 +310,10 @@ function createResolutionResult({
     return Object.freeze(result);
 }
 
+/* =========================================================
+   MODULE STATUS
+   ========================================================= */
+
 function getModuleStatus() {
     return Object.freeze({
         id: CONTRACT_ID,
@@ -216,9 +322,14 @@ function getModuleStatus() {
         actionTypes: Object.values(ACTION_TYPES),
         resolutionStatuses: Object.values(RESOLUTION_STATUSES),
         outcomes: Object.values(ACTION_OUTCOMES),
-        sourceTypes: Object.values(SOURCE_TYPES)
+        sourceTypes: Object.values(SOURCE_TYPES),
+        targetValidation: true
     });
 }
+
+/* =========================================================
+   EXPORTS
+   ========================================================= */
 
 export {
     CONTRACT_ID,
@@ -228,6 +339,7 @@ export {
     ACTION_OUTCOMES,
     SOURCE_TYPES,
     validateActionRequest,
+    validateActionTargets,
     createValidationResult,
     validateResolutionResult,
     createResolutionResult,
@@ -240,6 +352,7 @@ export default Object.freeze({
     ACTION_OUTCOMES,
     SOURCE_TYPES,
     validateActionRequest,
+    validateActionTargets,
     createValidationResult,
     validateResolutionResult,
     createResolutionResult,
