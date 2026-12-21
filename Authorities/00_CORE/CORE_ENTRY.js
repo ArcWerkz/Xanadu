@@ -110,47 +110,6 @@ const COMBAT_TARGET_VALIDATOR =
         battleAuthority: BATTLE_AUTHORITY
     });
 
-/* =========================================================
-   PLAYER ACTION PIPELINE
-   ========================================================= */
-
-runtime.registerAuthority(
-    "player-action-pipeline",
-    PLAYER_ACTION_PIPELINE,
-    {
-        requires: [
-            "combat"
-        ]
-    }
-);
-
-console.info(
-    "[XANADU] Player Action Pipeline registered."
-);
-
-
-/* =========================================================
-   PLAYER COMBAT
-   ========================================================= */
-
-runtime.registerAuthority(
-    "player-combat",
-    PLAYER_COMBAT_AUTHORITY,
-    {
-        requires: [
-            "gameplay",
-            "combat",
-            "battle",
-            "targetValidator",
-            "turn",
-            "player-action-pipeline"
-        ]
-    }
-);
-
-console.info(
-    "[XANADU] Player Combat Authority registered."
-);
 
 /* =========================================================
    PLAYER ACTION SYSTEM
@@ -493,6 +452,45 @@ async function startXanadu() {
             "[XANADU] Turn Authority registered."
         );
 
+       /* =================================================
+   PLAYER ACTION PIPELINE
+   ================================================= */
+
+runtime.registerAuthority(
+    "player-action-pipeline",
+    PLAYER_ACTION_PIPELINE,
+    {
+        requires: ["combat"]
+    }
+);
+
+console.info(
+    "[XANADU] Player Action Pipeline registered."
+);
+
+
+/* =================================================
+   PLAYER COMBAT
+   ================================================= */
+
+runtime.registerAuthority(
+    "player-combat",
+    PLAYER_COMBAT_AUTHORITY,
+    {
+        requires: [
+            "gameplay",
+            "combat",
+            "battle",
+            "targetValidator",
+            "turn",
+            "player-action-pipeline"
+        ]
+    }
+);
+
+console.info(
+    "[XANADU] Player Combat Authority registered."
+);
 
         /* =================================================
            YŌMA MANIFESTATIONS
