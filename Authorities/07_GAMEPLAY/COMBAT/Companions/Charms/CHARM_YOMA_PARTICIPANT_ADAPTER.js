@@ -1,24 +1,24 @@
 
 /**
  * CHARM_YOMA_PARTICIPANT_ADAPTER.js
- * Version: 2.0.0
+ * Version: 3.0.0
  *
  * Converts Charm Yoma profiles into Battle Authority
  * participant records.
  *
  * Rules:
- * - All Charm Yoma join the party side.
+ * - Every Charm Yoma occupies one companion slot.
+ * - All Charm Yoma belong to the party side.
  * - All Charm Yoma use Unit classification.
- * - Sized Yoma receive HP and base damage from their profile.
- * - Unassigned sizes require explicitly supplied vitals.
- * - Profile skills and passive effects are preserved.
+ * - Yoma with assigned sizes are targetable combatants.
+ * - Yoma without assigned sizes are non-targetable
+ *   effect providers.
  *
  * Does not:
  * - Summon Yoma.
  * - Consume resources.
  * - Execute skills or effects.
  * - Advance turns.
- * - Manage battle sequencing.
  */
 
 import {
@@ -26,7 +26,7 @@ import {
 } from "./CHARM_YOMA_PROFILE.js";
 
 const MODULE_ID = "charm-yoma-participant-adapter";
-const MODULE_VERSION = "2.0.0";
+const MODULE_VERSION = "3.0.0";
 
 const PARTY_SIDE = "party";
 
@@ -53,53 +53,43 @@ function cloneObject(value) {
     return isObject(value) ? { ...value } : {};
 }
 
+function isTargetable(profile) {
+    return profile.size !== null &&
+        profile.size !== undefined;
+}
+
 function resolveVitals(profile, suppliedVitals) {
-    if (profile.stats) {
-        const maxHP = profile.stats.maxHP;
-
-        const currentHP =
-            suppliedVitals?.hp ?? maxHP;
-
-        if (
-            !Number.isFinite(currentHP) ||
-            currentHP < 0 ||
-            currentHP > maxHP
-        ) {
-            throw new Error(
-                "Supplied HP must be between zero and maximum HP."
-            );
-        }
-
+    if (!isTargetable(profile)) {
         return {
-            hp: currentHP,
-            maxHP
+            hp: null,
+            maxHP: null,
+            targetable: false
         };
     }
 
-    if (!isObject(suppliedVitals)) {
+    if (!profile.stats) {
         throw new Error(
-            "This Charm Yoma has no assigned size. " +
-            "Explicit combat vitals are required."
+            "Targetable Charm Yoma requires derived combat stats."
         );
     }
 
-    const { hp, maxHP } = suppliedVitals;
+    const maxHP = profile.stats.maxHP;
+    const hp = suppliedVitals?.hp ?? maxHP;
 
     if (
         !Number.isFinite(hp) ||
-        !Number.isFinite(maxHP) ||
         hp < 0 ||
-        maxHP <= 0 ||
         hp > maxHP
     ) {
         throw new Error(
-            "Valid HP and maxHP values are required."
+            "HP must be between zero and maximum HP."
         );
     }
 
     return {
         hp,
-        maxHP
+        maxHP,
+        targetable: true
     };
 }
 
@@ -141,6 +131,15 @@ export function validateCharmYomaParticipantInput(input) {
         if (!Array.isArray(profile.effects)) {
             errors.push("Profile effects must be an array.");
         }
+
+        if (
+            isTargetable(profile) &&
+            !isObject(profile.stats)
+        ) {
+            errors.push(
+                "Targetable Yoma must have derived combat stats."
+            );
+        }
     }
 
     if (!isNonEmptyString(input.id)) {
@@ -149,16 +148,6 @@ export function validateCharmYomaParticipantInput(input) {
 
     if (!isNonEmptyString(input.sourceAuthority)) {
         errors.push("Source authority must be supplied.");
-    }
-
-    if (
-        profile &&
-        !profile.stats &&
-        !isObject(input.vitals)
-    ) {
-        errors.push(
-            "Explicit vitals are required for a Yoma without assigned size."
-        );
     }
 
     return {
@@ -178,6 +167,7 @@ export function createCharmYomaParticipant(input) {
     }
 
     const profile = input.profile;
+    const targetable = isTargetable(profile);
 
     const vitals = resolveVitals(
         profile,
@@ -209,15 +199,17 @@ export function createCharmYomaParticipant(input) {
             profileSize: profile.size,
             combatCategory: CHARM_YOMA_CATEGORY,
 
-            baseDamage: profile.stats?.baseDamage ?? null,
+            targetable,
+
+            baseDamage: targetable
+                ? profile.stats.baseDamage
+                : null,
 
             effects: Object.freeze(
                 cloneArray(profile.effects)
             ),
 
-            charmEffects: Object.freeze(
-                cloneArray(profile.effects)
-            )
+            companionSlotCost: 1
         })
     });
 }
@@ -229,17 +221,10 @@ export function getModuleStatus() {
         initialized: true,
         responsibilities: [
             "Charm Yoma participant construction",
+            "Targetability classification",
             "Combat vitals initialization",
             "Skill transfer",
-            "Passive effect transfer"
-        ],
-        doesNotManage: [
-            "Summoning",
-            "Resource consumption",
-            "Skill execution",
-            "Effect execution",
-            "Turn sequencing",
-            "Battle registration"
+            "Effect transfer"
         ]
     });
 }
