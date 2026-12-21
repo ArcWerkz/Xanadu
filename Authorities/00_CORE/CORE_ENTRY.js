@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.3.0
+   Version: 1.4.0
 
    Responsibilities:
    - Register all runtime authorities.
@@ -15,6 +15,7 @@
    - Connect battle and encounter systems.
    - Configure party participants for Yōma encounters.
    - Configure enemy formation placement.
+   - Register and initialize turn management.
    ========================================================= */
 
 import "./BOOTSTRAP.js";
@@ -30,6 +31,9 @@ import COMBAT_AUTHORITY
 
 import BATTLE_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js";
+
+import { createTurnAuthority }
+    from "../07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js";
 
 import BATTLE_FORMATION_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/BATTLE_FORMATION.js";
@@ -63,13 +67,21 @@ import INTERFACE_AUTHORITY
 
 
 /* =========================================================
+   TURN AUTHORITY
+
+   Battle Authority owns battle participants and lifecycle.
+
+   Turn Authority owns turn order and round progression.
+   ========================================================= */
+
+const TURN_AUTHORITY =
+    createTurnAuthority({
+        battleAuthority: BATTLE_AUTHORITY
+    });
+
+
+/* =========================================================
    PARTY PARTICIPANT PROVIDER
-
-   GAME_STATE_AUTHORITY remains the source of player and
-   Doggo vitals.
-
-   Party composition is supplied to encounter authorities
-   without imposing party rules on Battle Authority.
    ========================================================= */
 
 function getBattlePartyParticipants() {
@@ -139,23 +151,7 @@ function getBattlePartyParticipants() {
 
 /* =========================================================
    BATTLE FORMATION POSITION RESOLVER
-
-   Formation coordinates are relative to the player's view.
-
-   X = right
-   Y = vertical
-   Z = forward/backward
-
-   The world camera yaw is:
-       -player.direction * PI / 2
-
-   Enemy positions are converted into world-root-local
-   coordinates so the existing world translation and
-   camera perspective remain unchanged.
    ========================================================= */
-
-
-
 
 function resolveBattleEnemyPosition(formationPosition) {
     const player = WORLD_AUTHORITY.getPlayerState();
@@ -209,13 +205,8 @@ function resolveBattleEnemyPosition(formationPosition) {
 }
 
 
-
-
 /* =========================================================
    ENCOUNTER SYSTEM CONNECTION
-
-   Called after runtime startup, when all participating
-   authorities have initialized and started.
    ========================================================= */
 
 function connectBattleSystems(runtime) {
@@ -262,8 +253,6 @@ function connectBattleSystems(runtime) {
         );
     }
 
-    /* PARTY PROVIDERS */
-
     randomEncounter.setPartyProvider(
         getBattlePartyParticipants
     );
@@ -272,13 +261,9 @@ function connectBattleSystems(runtime) {
         getBattlePartyParticipants
     );
 
-    /* ENEMY POSITION RESOLVER */
-
     YOMA_BATTLE_ADAPTER.setPositionResolver(
         resolveBattleEnemyPosition
     );
-
-    /* WORLD / BATTLE / ENCOUNTER CONNECTION */
 
     world.connectEncounterSystems({
         battle,
@@ -346,10 +331,6 @@ async function startXanadu() {
             { requires: [] }
         );
 
-        console.info(
-            "[XANADU] Core Authority registered."
-        );
-
 
         /* =================================================
            GAMEPLAY STATE
@@ -359,10 +340,6 @@ async function startXanadu() {
             "gameplay",
             GAME_STATE_AUTHORITY,
             { requires: ["core"] }
-        );
-
-        console.info(
-            "[XANADU] Gameplay Authority registered."
         );
 
 
@@ -376,10 +353,6 @@ async function startXanadu() {
             { requires: ["gameplay"] }
         );
 
-        console.info(
-            "[XANADU] Combat Authority registered."
-        );
-
 
         /* =================================================
            BATTLE
@@ -391,8 +364,19 @@ async function startXanadu() {
             { requires: ["gameplay"] }
         );
 
+
+        /* =================================================
+           TURN MANAGEMENT
+           ================================================= */
+
+        runtime.registerAuthority(
+            "turn",
+            TURN_AUTHORITY,
+            { requires: ["battle"] }
+        );
+
         console.info(
-            "[XANADU] Battle Authority registered."
+            "[XANADU] Turn Authority registered."
         );
 
 
@@ -406,10 +390,6 @@ async function startXanadu() {
             { requires: ["battle"] }
         );
 
-        console.info(
-            "[XANADU] Yōma Manifestation Authority registered."
-        );
-
 
         /* =================================================
            BATTLE FORMATION
@@ -419,10 +399,6 @@ async function startXanadu() {
             "battle-formation",
             BATTLE_FORMATION_AUTHORITY,
             { requires: ["battle"] }
-        );
-
-        console.info(
-            "[XANADU] Battle Formation Authority registered."
         );
 
 
@@ -436,10 +412,6 @@ async function startXanadu() {
             { requires: ["battle"] }
         );
 
-        console.info(
-            "[XANADU] Yōma Encounter Authority registered."
-        );
-
 
         /* =================================================
            WORLD
@@ -451,10 +423,6 @@ async function startXanadu() {
             { requires: ["core"] }
         );
 
-        console.info(
-            "[XANADU] World Authority registered."
-        );
-
 
         /* =================================================
            YŌMA INSTANCES
@@ -464,10 +432,6 @@ async function startXanadu() {
             "yoma-instance",
             YOMA_INSTANCE_AUTHORITY,
             { requires: ["world"] }
-        );
-
-        console.info(
-            "[XANADU] Yōma Instance Authority registered."
         );
 
 
@@ -487,10 +451,6 @@ async function startXanadu() {
             }
         );
 
-        console.info(
-            "[XANADU] Yōma Battle Adapter registered."
-        );
-
 
         /* =================================================
            SPATIAL
@@ -500,10 +460,6 @@ async function startXanadu() {
             "spatial",
             SPATIAL_AUTHORITY,
             { requires: ["world"] }
-        );
-
-        console.info(
-            "[XANADU] Spatial Authority registered."
         );
 
 
@@ -517,10 +473,6 @@ async function startXanadu() {
             { requires: ["spatial"] }
         );
 
-        console.info(
-            "[XANADU] Geometry Authority registered."
-        );
-
 
         /* =================================================
            RENDERING
@@ -530,10 +482,6 @@ async function startXanadu() {
             "rendering",
             RENDERING_AUTHORITY,
             { requires: ["geometry"] }
-        );
-
-        console.info(
-            "[XANADU] Rendering Authority registered."
         );
 
 
@@ -551,10 +499,6 @@ async function startXanadu() {
                     "combat"
                 ]
             }
-        );
-
-        console.info(
-            "[XANADU] Interface Authority registered."
         );
 
 
@@ -611,6 +555,16 @@ async function startXanadu() {
         console.info(
             "[XANADU] Battle system ready.",
             BATTLE_AUTHORITY.getState()
+        );
+
+
+        /* =================================================
+           TURN STATUS
+           ================================================= */
+
+        console.info(
+            "[XANADU] Turn system ready.",
+            TURN_AUTHORITY.getStatus()
         );
 
 
@@ -681,7 +635,8 @@ export {
     startXanadu,
     getBattlePartyParticipants,
     resolveBattleEnemyPosition,
-    connectBattleSystems
+    connectBattleSystems,
+    TURN_AUTHORITY
 };
 
 export default startXanadu;
