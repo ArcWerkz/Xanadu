@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.1.0
+   Version: 1.2.0
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -21,6 +21,7 @@
    - Skills belong to the shared registry, not to actors.
    - Actor eligibility is determined outside this registry.
    - Actor loadouts and acquired skills determine availability.
+   - Skill classification does not determine allegiance.
 
    Does not:
    - Execute skills.
@@ -28,32 +29,56 @@
    - Define resource costs.
    - Determine turn order.
    - Determine actor eligibility.
-   - Invent skill effects.
+   - Define skill effects.
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.1.0";
+const MODULE_VERSION = "1.2.0";
 
 /* =========================================================
    SKILL CATEGORIES
+
+   Categories describe the nature of a skill.
+
+   They do not determine:
+   - Actor eligibility.
+   - Combat allegiance.
+   - Whether an actor commands or autonomously performs
+     an action.
+
+   Compatibility aliases:
+   COMMANDED -> YOMA
+   SHARED    -> SPELL
+
+   These aliases preserve compatibility with older modules.
    ========================================================= */
 
 export const SKILL_CATEGORIES = Object.freeze({
     ONMYOJI: "onmyoji",
-    COMMANDED: "commanded",
+    YOMA: "yoma",
     AUTONOMOUS: "autonomous",
-    SHARED: "shared",
-    SPELL: "spell"
+    SPELL: "spell",
+
+    // Legacy compatibility aliases.
+    COMMANDED: "yoma",
+    SHARED: "spell"
 });
 
 /* =========================================================
    CANONICAL SKILL DEFINITIONS
 
-   No actor ownership or access restrictions are stored
-   here. Every registered skill belongs to the same pool.
+   Every skill has one canonical ID and definition.
+
+   Skill effects and resource costs belong in SKILL_LEDGER.js,
+   not in this registry.
    ========================================================= */
 
 const SKILL_DEFINITIONS = [
+
+    /* -----------------------------------------------------
+       ONMYOJI CLASS-EXCLUSIVE SKILLS
+    ----------------------------------------------------- */
+
     {
         id: "burn",
         name: "Burn",
@@ -70,15 +95,89 @@ const SKILL_DEFINITIONS = [
         category: SKILL_CATEGORIES.ONMYOJI
     },
     {
+        id: "occultism",
+        name: "Occultism",
+        category: SKILL_CATEGORIES.ONMYOJI
+    },
+    {
+        id: "purification",
+        name: "Purification",
+        category: SKILL_CATEGORIES.ONMYOJI
+    },
+
+    /* -----------------------------------------------------
+       YŌMA-EXCLUSIVE SKILLS
+
+       Shared by eligible Yōma regardless of:
+       - Party or enemy allegiance.
+       - Original or summoned origin.
+    ----------------------------------------------------- */
+
+    {
         id: "gnash",
         name: "Gnash",
-        category: SKILL_CATEGORIES.COMMANDED
+        category: SKILL_CATEGORIES.YOMA
     },
     {
         id: "swipe",
         name: "Swipe",
-        category: SKILL_CATEGORIES.COMMANDED
+        category: SKILL_CATEGORIES.YOMA
     },
+    {
+        id: "pester",
+        name: "Pester",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "split",
+        name: "Split",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "devour",
+        name: "Devour",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "encrust",
+        name: "Encrust",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "roar",
+        name: "Roar",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "snipe",
+        name: "Snipe",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "needle_rain",
+        name: "Needle Rain",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "enshade",
+        name: "Enshade",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "reflex",
+        name: "Reflex",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
+        id: "regenerate",
+        name: "Regenerate",
+        category: SKILL_CATEGORIES.YOMA
+    },
+
+    /* -----------------------------------------------------
+       DOGGO-EXCLUSIVE AUTONOMOUS ACTIONS
+    ----------------------------------------------------- */
+
     {
         id: "bite",
         name: "Bite",
@@ -89,6 +188,77 @@ const SKILL_DEFINITIONS = [
         name: "Scratch Fleas",
         category: SKILL_CATEGORIES.AUTONOMOUS
     },
+
+    /* -----------------------------------------------------
+       SPELLBOOK SKILLS
+       Shared canonical spell pool.
+    ----------------------------------------------------- */
+
+    {
+        id: "shadewalk",
+        name: "Shadewalk",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "falcon",
+        name: "Falcon",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "quick_step",
+        name: "Quick Step",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "safeguard",
+        name: "Safeguard",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "samsara",
+        name: "Samsara",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "refract",
+        name: "Refract",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "temperance",
+        name: "Temperance",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "curse_word",
+        name: "Curse Word",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "instigate",
+        name: "Instigate",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "dissonance",
+        name: "Dissonance",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "subjugation",
+        name: "Subjugation",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "subsume",
+        name: "Subsume",
+        category: SKILL_CATEGORIES.SPELL
+    },
+
+    /* -----------------------------------------------------
+       EXISTING SPELL POOL
+    ----------------------------------------------------- */
+
     {
         id: "entice",
         name: "Entice",
@@ -128,13 +298,13 @@ const SKILL_DEFINITIONS = [
 
 /* =========================================================
    REGISTRY
-   ========================================================= */
+========================================================= */
 
 const skillRegistry = new Map();
 
 /* =========================================================
    NORMALIZATION
-   ========================================================= */
+========================================================= */
 
 function normalizeDefinition(definition) {
     if (
@@ -165,11 +335,14 @@ function normalizeDefinition(definition) {
         );
     }
 
-    if (
-        !Object.values(SKILL_CATEGORIES).includes(
-            definition.category
-        )
-    ) {
+    const validCategories = [
+        SKILL_CATEGORIES.ONMYOJI,
+        SKILL_CATEGORIES.YOMA,
+        SKILL_CATEGORIES.AUTONOMOUS,
+        SKILL_CATEGORIES.SPELL
+    ];
+
+    if (!validCategories.includes(definition.category)) {
         throw new TypeError(
             `[XANADU] Invalid skill category: ${definition.category}`
         );
@@ -184,7 +357,7 @@ function normalizeDefinition(definition) {
 
 /* =========================================================
    INITIAL REGISTRATION
-   ========================================================= */
+========================================================= */
 
 function registerInitialSkills() {
     for (const definition of SKILL_DEFINITIONS) {
@@ -204,7 +377,7 @@ registerInitialSkills();
 
 /* =========================================================
    SKILL LOOKUP
-   ========================================================= */
+========================================================= */
 
 export function getSkill(skillId) {
     if (typeof skillId !== "string") {
@@ -219,9 +392,14 @@ export function getAllSkills() {
 }
 
 export function getSkillsByCategory(category) {
-    if (
-        !Object.values(SKILL_CATEGORIES).includes(category)
-    ) {
+    const validCategories = [
+        SKILL_CATEGORIES.ONMYOJI,
+        SKILL_CATEGORIES.YOMA,
+        SKILL_CATEGORIES.AUTONOMOUS,
+        SKILL_CATEGORIES.SPELL
+    ];
+
+    if (!validCategories.includes(category)) {
         throw new Error(
             `[XANADU] Unknown skill category: ${category}`
         );
@@ -240,7 +418,7 @@ export function getSkillsByCategory(category) {
 
    It does not determine which skills an actor can use.
    Actor eligibility belongs to the actor/combat layer.
-   ========================================================= */
+========================================================= */
 
 export function getSkillsForActor(actorId) {
     if (
@@ -262,14 +440,14 @@ export function getSkillsForActor(actorId) {
    actorCanAccessSkill(actorId, skillId) confirms that
    the skill exists in the shared pool.
 
-   It does not grant actor eligibility. That determination
-   belongs to the actor/combat layer.
-   ========================================================= */
+   It does not grant actor eligibility.
+========================================================= */
 
 export function actorCanAccessSkill(actorId, skillId) {
     if (
         typeof actorId !== "string" ||
-        !actorId.trim()
+        !actorId.trim() ||
+        typeof skillId !== "string"
     ) {
         return false;
     }
@@ -279,7 +457,7 @@ export function actorCanAccessSkill(actorId, skillId) {
 
 /* =========================================================
    REGISTRATION
-   ========================================================= */
+========================================================= */
 
 export function registerSkill(definition) {
     const skill = normalizeDefinition(definition);
@@ -297,7 +475,7 @@ export function registerSkill(definition) {
 
 /* =========================================================
    MODULE STATUS
-   ========================================================= */
+========================================================= */
 
 export function getModuleStatus() {
     return Object.freeze({
@@ -312,7 +490,7 @@ export function getModuleStatus() {
 
 /* =========================================================
    DEFAULT EXPORT
-   ========================================================= */
+========================================================= */
 
 const SKILL_POOL = Object.freeze({
     id: MODULE_ID,
