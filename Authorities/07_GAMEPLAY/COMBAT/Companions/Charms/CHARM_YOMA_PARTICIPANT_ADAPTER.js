@@ -1,28 +1,32 @@
 
 /**
  * CHARM_YOMA_PARTICIPANT_ADAPTER.js
- * Version: 1.0.0
+ * Version: 2.0.0
  *
- * Purpose:
- * Convert a Charm Yōma profile into a generic Battle Authority
- * participant record.
+ * Converts Charm Yoma profiles into Battle Authority
+ * participant records.
  *
- * Responsibilities:
- * - Validate the supplied Charm Yōma profile.
- * - Require explicit participant identity and combat vitals.
- * - Map profile skills into the participant abilities list.
- * - Preserve Yōma profile information in metadata.
+ * Rules:
+ * - All Charm Yoma join the party side.
+ * - All Charm Yoma use Unit classification.
+ * - Sized Yoma receive HP and base damage from their profile.
+ * - Unassigned sizes require explicitly supplied vitals.
+ * - Profile skills and passive effects are preserved.
  *
  * Does not:
- * - Create or summon Yōma.
- * - Derive combat vitals.
- * - Advance turns or resolve actions.
- * - Execute skills or apply effects.
- * - Register participants with Battle Authority.
+ * - Summon Yoma.
+ * - Consume resources.
+ * - Execute skills or effects.
+ * - Advance turns.
+ * - Manage battle sequencing.
  */
 
+import {
+    CHARM_YOMA_CATEGORY
+} from "./CHARM_YOMA_PROFILE.js";
+
 const MODULE_ID = "charm-yoma-participant-adapter";
-const MODULE_VERSION = "1.0.0";
+const MODULE_VERSION = "2.0.0";
 
 const PARTY_SIDE = "party";
 
@@ -49,6 +53,56 @@ function cloneObject(value) {
     return isObject(value) ? { ...value } : {};
 }
 
+function resolveVitals(profile, suppliedVitals) {
+    if (profile.stats) {
+        const maxHP = profile.stats.maxHP;
+
+        const currentHP =
+            suppliedVitals?.hp ?? maxHP;
+
+        if (
+            !Number.isFinite(currentHP) ||
+            currentHP < 0 ||
+            currentHP > maxHP
+        ) {
+            throw new Error(
+                "Supplied HP must be between zero and maximum HP."
+            );
+        }
+
+        return {
+            hp: currentHP,
+            maxHP
+        };
+    }
+
+    if (!isObject(suppliedVitals)) {
+        throw new Error(
+            "This Charm Yoma has no assigned size. " +
+            "Explicit combat vitals are required."
+        );
+    }
+
+    const { hp, maxHP } = suppliedVitals;
+
+    if (
+        !Number.isFinite(hp) ||
+        !Number.isFinite(maxHP) ||
+        hp < 0 ||
+        maxHP <= 0 ||
+        hp > maxHP
+    ) {
+        throw new Error(
+            "Valid HP and maxHP values are required."
+        );
+    }
+
+    return {
+        hp,
+        maxHP
+    };
+}
+
 export function validateCharmYomaParticipantInput(input) {
     const errors = [];
 
@@ -62,7 +116,7 @@ export function validateCharmYomaParticipantInput(input) {
     const profile = input.profile;
 
     if (!isObject(profile)) {
-        errors.push("A valid Charm Yōma profile is required.");
+        errors.push("A Charm Yoma profile is required.");
     } else {
         if (!isNonEmptyString(profile.id)) {
             errors.push("Profile ID is required.");
@@ -76,8 +130,16 @@ export function validateCharmYomaParticipantInput(input) {
             errors.push("Profile species must be yoma.");
         }
 
+        if (profile.combatCategory !== CHARM_YOMA_CATEGORY) {
+            errors.push("Charm Yoma must use Unit classification.");
+        }
+
         if (!Array.isArray(profile.skills)) {
             errors.push("Profile skills must be an array.");
+        }
+
+        if (!Array.isArray(profile.effects)) {
+            errors.push("Profile effects must be an array.");
         }
     }
 
@@ -85,16 +147,18 @@ export function validateCharmYomaParticipantInput(input) {
         errors.push("Participant ID is required.");
     }
 
-    if (!isNonEmptyString(input.category)) {
-        errors.push("Participant category must be supplied.");
-    }
-
     if (!isNonEmptyString(input.sourceAuthority)) {
         errors.push("Source authority must be supplied.");
     }
 
-    if (!isObject(input.vitals)) {
-        errors.push("Participant vitals must be supplied.");
+    if (
+        profile &&
+        !profile.stats &&
+        !isObject(input.vitals)
+    ) {
+        errors.push(
+            "Explicit vitals are required for a Yoma without assigned size."
+        );
     }
 
     return {
@@ -109,22 +173,25 @@ export function createCharmYomaParticipant(input) {
 
     if (!validation.valid) {
         throw new Error(
-            `Invalid Charm Yōma participant: ${validation.errors.join(" ")}`
+            `Invalid Charm Yoma participant: ${validation.errors.join(" ")}`
         );
     }
 
     const profile = input.profile;
 
+    const vitals = resolveVitals(
+        profile,
+        input.vitals
+    );
+
     return Object.freeze({
         id: input.id,
         name: profile.name,
         side: PARTY_SIDE,
-        category: input.category,
+        category: CHARM_YOMA_CATEGORY,
         sourceAuthority: input.sourceAuthority,
 
-        vitals: Object.freeze(
-            cloneObject(input.vitals)
-        ),
+        vitals: Object.freeze(vitals),
 
         abilities: Object.freeze(
             cloneArray(profile.skills)
@@ -140,7 +207,17 @@ export function createCharmYomaParticipant(input) {
             species: "yoma",
             profileId: profile.id,
             profileSize: profile.size,
-            combatCategory: profile.combatCategory
+            combatCategory: CHARM_YOMA_CATEGORY,
+
+            baseDamage: profile.stats?.baseDamage ?? null,
+
+            effects: Object.freeze(
+                cloneArray(profile.effects)
+            ),
+
+            charmEffects: Object.freeze(
+                cloneArray(profile.effects)
+            )
         })
     });
 }
@@ -151,15 +228,18 @@ export function getModuleStatus() {
         version: MODULE_VERSION,
         initialized: true,
         responsibilities: [
-            "profile validation",
-            "participant construction"
+            "Charm Yoma participant construction",
+            "Combat vitals initialization",
+            "Skill transfer",
+            "Passive effect transfer"
         ],
         doesNotManage: [
-            "summoning",
-            "combat vitals",
-            "turn sequencing",
-            "skill execution",
-            "battle registration"
+            "Summoning",
+            "Resource consumption",
+            "Skill execution",
+            "Effect execution",
+            "Turn sequencing",
+            "Battle registration"
         ]
     });
 }
