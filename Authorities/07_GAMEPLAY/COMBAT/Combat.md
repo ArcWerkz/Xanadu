@@ -106,6 +106,25 @@ The canonical full descriptions and all unresolved parameters are in `Player/Pla
 - **Homunculus Arts:** 1 HP; uses a Tarot's stored skill as a Yōma would and destroys that Tarot after use.
 - **Body Horror:** Subsumes a Charm Yōma or enemy Yōma at 30% HP or less to regenerate Soul Etcher; the target becomes a corpse after 2 turns. Regeneration amount unspecified.
 
+## Current executable coverage
+
+The current Player runtime allowlists these actions:
+- Player: Guard.
+- Onmyōji class: Burn and Shield.
+- Other base classes: Shoot (Mercenary, Hunter, Gambler), Bluff and Coin Toss (Gambler), Crystalize and Substitute (Soul Etcher).
+- Mercenary subclasses: Adrenaline, Ironhide, Salpeter, Diamond Rain.
+- Brawler/Pugilist: Roundhouse and Blitz.
+- Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
+- Doggo: Subsume through the Yōma Skill Execution Authority.
+
+Onmyōji Occultism/Purification commands are implemented in the core command route rather than the shared Player action pipeline. Connected effects include Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, Seal, and Charm Call.
+
+Embalm now applies 1 damage at each round end until the target dies. A defeated Embalm target produces a persistent Burial Mound after battle. Create Tarot consumes a Burial Mound; Fuse Tarots consumes two regular Tarots and produces a Lucky Tarot with a random 50/50 choice between the two stored skills.
+
+Substitute redirects incoming Player damage to a selected targetable Charm Yōma for 2 turns. The temporary Yōma does not take a normal Companion action and is removed at defeat or duration end.
+
+Abilities with incomplete rules remain registered but unavailable. See the Player dossier for the exact unresolved parameter list. This runtime list is not a claim that every catalogue entry executes.
+
 ## Spellbook Spells and Conditions
 
 The Player dossier and individual Spellbook pages are canonical for the Spellbook catalogue. Important execution distinctions:
