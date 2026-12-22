@@ -1978,12 +1978,17 @@ console.info(
                             recordEnemyDefeat(target.id);
                             logCombat("Seal instantly destroyed " + target.name + ".");
                         } else {
-                            GAME_STATE_AUTHORITY.updatePlayer({
-                                hp: Math.max(0, player.hp - 1)
-                            });
+                            const remainingHP = Math.max(0, player.hp - 1);
+                            GAME_STATE_AUTHORITY.updatePlayer({ hp: remainingHP });
+                            const battlePlayer = BATTLE_AUTHORITY.getParticipant("player");
+                            if (battlePlayer) {
+                                BATTLE_AUTHORITY.updateParticipant("player", {
+                                    vitals: { ...battlePlayer.vitals, hp: remainingHP }
+                                });
+                            }
                             logCombat("Seal failed against " + target.name + ". Onmyōji lost 1 HP.");
-                            if (player.hp <= 1) {
-                                GAME_STATE_AUTHORITY.addLog("Seal's failure left the Onmyōji at 0 HP.", "combat");
+                            if (remainingHP <= 0) {
+                                finishBattleIfResolved();
                             }
                         }
 
