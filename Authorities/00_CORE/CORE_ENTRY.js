@@ -413,28 +413,14 @@ async function executeBurn(action) {
     const damageResult = applyCombatDamage(targetId, 1, "player");
     const damage = damageResult.damage;
     const remainingHP = damageResult.remainingHP;
-    const burnTarget = remainingHP <= 0
-        ? getLivingEnemies().find(enemy => enemy.id !== targetId) || null
-        : target;
     const conditions = Array.isArray(target.conditions) ? [...target.conditions] : [];
     const nextConditions = conditions.filter(condition =>
         !(condition.type === "burn" && condition.sourceId === "player")
     );
-    BATTLE_AUTHORITY.updateParticipant(targetId, {
-        vitals: { ...target.vitals, hp: remainingHP },
-        conditions: burnTarget?.id === targetId
-            ? [...nextConditions, { type: "burn", sourceId: "player", remainingTurns: 2, damagePerTurn: 1 }]
-            : nextConditions
-    });
-    if (burnTarget && burnTarget.id !== targetId) {
-        const transferred = Array.isArray(burnTarget.conditions) ? [...burnTarget.conditions] : [];
-        BATTLE_AUTHORITY.updateParticipant(burnTarget.id, {
-            conditions: [...transferred.filter(condition =>
-                !(condition.type === "burn" && condition.sourceId === "player")
-            ), { type: "burn", sourceId: "player", remainingTurns: 2, damagePerTurn: 1 }]
-        });
-        logCombat(`Burn jumped from ${target.name} to ${burnTarget.name}.`);
+    if (remainingHP > 0) {
+        nextConditions.push({ type: "burn", sourceId: "player", remainingTurns: 2, damagePerTurn: 1 });
     }
+    BATTLE_AUTHORITY.updateParticipant(targetId, { conditions: nextConditions });
     abilityCooldowns.set("burn", round + 2);
     logCombat(`Player used Burn on ${target.name}: 1 damage; burning for 2 turns.`);
     return {
