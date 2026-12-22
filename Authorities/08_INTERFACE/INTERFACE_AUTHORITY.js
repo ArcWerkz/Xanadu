@@ -1933,6 +1933,13 @@ function handleClick(event) {
         state.root.contains(commandButton) &&
         !commandButton.disabled
     ) {
+        const command = commandButton.dataset.command || "";
+        if (command.startsWith("inventory.openSpellbook.")) {
+            state.selectedSpellbookIndex = Number(command.split(".").pop());
+            state.spellbookReadView = false;
+            renderPanel();
+            return;
+        }
         const action = commandButton.dataset.spellbookAction;
         if (action === "read") {
             state.spellbookReadView = true;
