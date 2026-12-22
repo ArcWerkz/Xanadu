@@ -1867,6 +1867,12 @@ console.info(
                         throw new Error("Spellbook interaction requires the active Player turn.");
                     }
 
+                    if (transferSpellbookMatch) {
+                        const player = GAME_STATE_AUTHORITY.getPlayerState();
+                        const classId = String(player.class || "onmyoji").toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
+                        if (classId !== "onmyoji") throw new Error("Onmyōji Transfer is unavailable to the current class.");
+                    }
+
                     if (readSpellbookMatch) {
                         const result = GAME_STATE_AUTHORITY.readSpellbook(Number(readSpellbookMatch[1]));
                         if (result.outcome.type === "spell") {
