@@ -159,13 +159,19 @@ function parseMapObjectData(data, mapWidth, mapHeight) {
             !validTypes.has(item.type) || !validSlots.has(item.slot)) {
             throw new TypeError(`[XANADU] Invalid dungeon object placement at index ${index}.`);
         }
+        const normalizedDirection = item.slot === "edge" && typeof item.direction === "string"
+            ? ({
+                N: "north", E: "east", S: "south", W: "west",
+                north: "north", east: "east", south: "south", west: "west"
+            })[item.direction] || item.direction
+            : item.direction;
         const centerType = item.type === "chest" || item.type === "oldHag";
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "torch"
-                ? item.slot === "edge" && ["north","east","south","west"].includes(item.direction)
-                : (item.slot === "edge" && ["north","east","south","west"].includes(item.direction)) ||
-                  (item.slot === "corner" && ["NW","NE","SW","SE"].includes(item.direction));
+                ? item.slot === "edge" && ["north","east","south","west"].includes(normalizedDirection)
+                : (item.slot === "edge" && ["north","east","south","west"].includes(normalizedDirection)) ||
+                  (item.slot === "corner" && ["NW","NE","SW","SE"].includes(normalizedDirection));
         if (!validSlot) {
             throw new TypeError(`[XANADU] Invalid slot for ${item.type} placement at index ${index}.`);
         }
@@ -173,7 +179,7 @@ function parseMapObjectData(data, mapWidth, mapHeight) {
         if (seen.has(key)) throw new Error("[XANADU] Duplicate dungeon object placement.");
         seen.add(key);
         return Object.freeze({
-            x:item.x,z:item.z,slot:item.slot,direction:item.direction || null,type:item.type
+            x:item.x,z:item.z,slot:item.slot,direction:normalizedDirection || null,type:item.type
         });
     });
     return Object.freeze(placements);
@@ -402,13 +408,10 @@ function createDungeonBuilder(options = {}) {
         plan.mapHeight = mapData.height;
         plan.placementCount = plan.placements.length;
 
-        // Chests, torches, and pillars are instantiated by World Instance
-        // using their existing object construction and interaction logic.
-        // Door/Yōma edge markers and Old Hag still have no runtime instance.
-        const unsupportedPlacements = [
-            ...edgePlacements,
-            ...objectPlacements.filter(placement => placement.objectType === "oldHag")
-        ];
+        // Chests, torches, and pillars use World Instance construction.
+        // Old Hag placements use the existing Yōma Instance Authority.
+        // Door/Yōma edge markers remain structural markers only.
+        const unsupportedPlacements = [...edgePlacements];
         plan.missingObjectTypes = Object.freeze([
             ...new Set(unsupportedPlacements.map(placement => placement.objectType))
         ]);
