@@ -29,14 +29,14 @@ A direct-fire combatant with Combat Stim and Bullet disciplines.
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
 
 **Combat Stim**
-- **Adrenaline** — Increases a friendly target's damage by 1 for 1 turn. Cost unspecified.
-- **Panacea** — Ends damage-per-turn effects on one friendly target. Cost unspecified.
-- **Ironhide** — Reduces damage to one friendly target by half. Duration and cost unspecified.
+- **Adrenaline** — Costs 0; 2-turn cooldown. Increases one friendly target's damage by 1 for 1 turn.
+- **Panacea** — Medium Chance (40%); immediately ends damage-per-turn effects on one friendly target. Cost unspecified.
+- **Ironhide** — Costs 2 MP; reduces damage to one friendly target by half for 2 turns.
 
 **Bullet**
 - **Phosphorous** — Cost: 1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn. Duration unspecified.
 - **Salpeter** — Cost: 2 MP. Kills a Unit-class Yōma in one shot.
-- **Diamond Rain** — Cost: 4 MP. Deals 1 damage to all enemies with a low chance to deal double damage. Exact chance unspecified. Flavor: lime and crystal blessed by mountain druids.
+- **Diamond Rain** — Costs 4 MP. Deals 1 damage to all enemies, with Low Chance (20%) to deal double damage. Flavor: lime and crystal blessed by mountain druids.
 
 ## Hunter
 A marksman whose Mark coordinates damage from Charm Yōma and companions.
@@ -51,7 +51,6 @@ Hound baseline: 12 HP, 0 MP, 0 GP; cannot evolve; levels like a human Player usi
 - **Assault** — Cost: 1 MP. Attacks a Hunter-indicated target for 2 damage; +1 damage while Mark is active on that target. Which actor pays the MP cost is unspecified.
 - **Roar / Swipe** — Identified as Yōma skills; effects and costs unspecified.
 
-**Second subclass (name not yet specified)**
 - **Poach** — Harvests enemy hides or bits for sale to the Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values are unspecified.
 
 ## Brawler
@@ -69,7 +68,7 @@ A stance-based close-combatant.
 
 ## Gambler
 A risk-oriented combatant using deception, firearms, wagers, and chamber effects.
-- **Bluff** — 20% chance to convince one enemy to leave; on failure, draws enemy aggro.
+- **Bluff** — Low Chance (20%) to convince one enemy to leave. On failure, draws enemy aggro.
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
 - **Coin Toss** — Cost: 5 Gold and 1 MP; 50/50 result lasts 2 turns.
   - **Heads:** Shoot gains +1 damage; each successful shot drains 1 HP.
@@ -97,7 +96,17 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 - **Homunculus Arts** — Cost: 1 HP. Uses Tarot skills as a Yōma would; Tarot is destroyed after use.
 
 **Body Horror**
-- **Body Horror** — Subsumes a Charm Yōma or enemy Yōma at 30% of maximum HP or less to regenerate Soul Etcher from damage. Target becomes a corpse after 2 turns. Regeneration amount unspecified.
+- **Body Horror** — Subsumes a Charm Yōma or enemy Yōma at 30% of maximum HP or less to regenerate Soul Etcher from damage. The bitten target becomes a corpse after 2 turns. Regeneration amount and exact resolution are unspecified.
+
+
+
+### Class and subclass specification notes
+- **Osmose** remains the established 1 HP to 1 MP exchange; the latest class outline left its effect blank and does not revoke the established rule.
+- **Transmog** remains the established 1 MP conversion of a selected Spellbook into one Talisman; the latest class outline left its effect blank and does not revoke the established rule.
+- **Seal** remains the established 40% success chance (Medium Chance), not the 20% Low Chance used by the new outline. It still consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma, allows Stalkers, and costs 1 Player HP on a miss.
+- **Hound MP costs:** Hound's baseline is 0 MP while Bodyguard costs 2 MP and Assault costs 1 MP. The source of those skill costs is unresolved; do not silently charge Hunter or give Hound a new MP pool.
+- **12 Chambers:** six chamber outcomes are currently specified. The remaining six chambers and the exact HP basis for the 50% explosion remain unspecified.
+- **Panacea:** Medium Chance is 40%, following the established global skill probability tiers (Low 20%, Medium 40%, High 65%).
 
 ## Shared corpse and loot rule
 An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. This includes Embalm and Body Horror. Ability-generated rewards remain separate: Embalm's burial sand and Tarot conversion are still available under their own rules.
