@@ -202,11 +202,11 @@ function awardEnemyExperience(enemy) {
         participant.metadata?.profileId === "cursed_mirror" && participant.vitals?.hp > 0
     );
     const experience = cursedMirrorActive ? baseExperience * 0.5 : baseExperience;
-    const player = GAME_STATE_AUTHORITY.getPlayerState();
-    GAME_STATE_AUTHORITY.updatePlayer({
-        experience: player.experience + experience
-    });
+    const progression = GAME_STATE_AUTHORITY.awardPlayerExperience(experience);
     logCombat(`${enemy.name} granted ${experience} XP${cursedMirrorActive ? " (Cursed Mirror: 50%)" : ""}.`);
+    for (const increase of progression.statIncreases) {
+        logCombat(`Player reached Level ${increase.level}: ${increase.stat.toUpperCase()} +${increase.amount}.`);
+    }
     return experience;
 }
 
@@ -1241,7 +1241,16 @@ function getBattlePartyParticipants() {
                 ...(Array.isArray(doggo.acquiredSkills) ? doggo.acquiredSkills : []),
                 "guard"
             ])],
-            conditions: [],
+            conditions: doggo.spellbookConditionSlot
+                ? [{
+                    type: "spellbook_condition",
+                    conditionId: doggo.spellbookConditionSlot.id,
+                    conditionName: doggo.spellbookConditionSlot.name,
+                    spellbookId: doggo.spellbookConditionSlot.spellbookId,
+                    sourceId: "doggo",
+                    permanent: true
+                }]
+                : [],
 
             metadata: {
                 actorType: "companion",
@@ -1849,6 +1858,59 @@ console.info(
                 return;
             }
 
+            const readSpellbookMatch = command.match(/^inventory\.readSpellbook\.(\d+)$/);
+            const transferSpellbookMatch = command.match(/^inventory\.transferSpellbook\.(\d+)$/);
+            if (readSpellbookMatch || transferSpellbookMatch) {
+                try {
+                    const inBattle = BATTLE_AUTHORITY.getStatus().active;
+                    if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) {
+                        throw new Error("Spellbook interaction requires the active Player turn.");
+                    }
+
+                    if (readSpellbookMatch) {
+                        const result = GAME_STATE_AUTHORITY.readSpellbook(Number(readSpellbookMatch[1]));
+                        if (result.outcome.type === "spell") {
+                            GAME_STATE_AUTHORITY.addLog(
+                                `Read ${result.spellbookName}: learned ${result.outcome.name}. The Spellbook was consumed.`,
+                                "system"
+                            );
+                        } else {
+                            GAME_STATE_AUTHORITY.addLog(
+                                `Read ${result.spellbookName}: acquired the ${result.outcome.name} Condition. The Spellbook was consumed.`,
+                                "system"
+                            );
+                        }
+                    } else {
+                        const result = GAME_STATE_AUTHORITY.transferSpellbookCondition(Number(transferSpellbookMatch[1]));
+                        if (inBattle) {
+                            const participant = BATTLE_AUTHORITY.getParticipant("doggo");
+                            if (participant) {
+                                BATTLE_AUTHORITY.updateParticipant("doggo", {
+                                    conditions: [
+                                        ...(participant.conditions || []).filter(condition => condition.type !== "spellbook_condition"),
+                                        {
+                                            type: "spellbook_condition",
+                                            conditionId: result.conditionId,
+                                            conditionName: result.conditionName,
+                                            spellbookId: result.spellbookId,
+                                            sourceId: "doggo",
+                                            permanent: true
+                                        }
+                                    ]
+                                });
+                            }
+                        }
+                        GAME_STATE_AUTHORITY.addLog(
+                            `Transferred ${result.conditionName} to the Doggo Spellbook Condition slot.` +
+                            (result.replaced ? ` Replaced ${result.replaced.name}.` : ""),
+                            "system"
+                        );
+                    }
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
             if (command.startsWith("ability.")) {
                 const player = GAME_STATE_AUTHORITY.getPlayerState();
                 const classId = String(player.class || "onmyoji")
