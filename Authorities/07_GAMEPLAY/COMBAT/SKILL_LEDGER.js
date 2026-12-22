@@ -1316,35 +1316,63 @@ const DEFINITIONS = {
     id: "entice",
     name: "Entice",
     classification: "spell",
-    rulesStatus: "effect_undefined"
+    target: "single_enemy",
+    effect: {
+      type: "compel_enemy_to_attack_own_side",
+      chance: 0.20,
+      persistsUntil: "target_death",
+      fallback: "attack_self_when_no_other_targets"
+    }
   },
 
   embolden: {
     id: "embolden",
     name: "Embolden",
     classification: "spell",
-    rulesStatus: "effect_undefined"
+    target: "all_friendly_companions",
+    effect: {
+      type: "outgoing_damage_modifier",
+      amount: 1,
+      duration: "next_companion_turn"
+    }
   },
 
   enthrall: {
     id: "enthrall",
     name: "Enthrall",
     classification: "spell",
-    rulesStatus: "effect_undefined"
+    target: "single_enemy",
+    effect: {
+      type: "compel_enemy_to_attack_allies",
+      chance: 0.20,
+      persistsUntil: "target_death",
+      fallback: "kill_self_when_no_other_targets_alive"
+    }
   },
 
   vigilance: {
     id: "vigilance",
     name: "Vigilance",
     classification: "spell",
-    rulesStatus: "effect_undefined"
+    target: "self",
+    effect: {
+      type: "independent_incoming_hit_dodge",
+      chancePerHit: 0.50,
+      durationTurns: 1
+    }
   },
 
   inspired: {
     id: "inspired",
     name: "Inspired",
     classification: "spell",
-    rulesStatus: "effect_undefined"
+    target: "self",
+    effect: {
+      type: "mp_recovery_and_damage_modifier",
+      mpPerTurn: 1,
+      damageBonus: 1,
+      durationTurns: 2
+    }
   },
 
   inspire: {
@@ -1358,14 +1386,24 @@ const DEFINITIONS = {
     id: "restore",
     name: "Restore",
     classification: "spell",
-    rulesStatus: "effect_undefined"
+    cost: { mp: 2 },
+    target: "self",
+    effect: {
+      type: "restore_hp",
+      amount: 4
+    }
   },
 
   renew: {
     id: "renew",
     name: "Renew",
     classification: "spell",
-    rulesStatus: "effect_undefined"
+    target: "single_friendly_yoma",
+    effect: {
+      type: "consume_friendly_yoma_and_restore_hp",
+      excludes: ["doggo", "class_companions"],
+      playerMaxHpRatio: 0.30
+    }
   }
 };
 
