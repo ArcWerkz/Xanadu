@@ -105,7 +105,7 @@ const MERCHANT_CATALOG = [
         contents: [
             "Spell: Shadewalk",
             "Spell: Falcon",
-            "Condition: Dissonance"
+            "Condition: Dissonance — prevents the Player from casting spells for 3 turns."
         ]
     },
     {
@@ -117,7 +117,7 @@ const MERCHANT_CATALOG = [
         contents: [
             "Spell: Samsara",
             "Spell: Subjugation",
-            "Condition: Temperance"
+            "Condition: Temperance — restores 1 MP per movement step and attracts enemies to the Player."
         ]
     },
     {
@@ -139,7 +139,7 @@ const MERCHANT_CATALOG = [
         contents: [
             "Spell: Instigate",
             "Spell: Inspire",
-            "Condition: Curse Word"
+            "Condition: Curse Word — draws aggro to the caster and halves incoming damage for 2 turns."
         ]
     },
     {
