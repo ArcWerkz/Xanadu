@@ -240,7 +240,14 @@ function createTurnAuthority(dependencies = {}) {
         const enemies = getLivingEnemies();
 
         if (enemies.length === 0) {
-            return finishRound();
+            if (typeof state.battle.finishBattle === "function") {
+                state.battle.finishBattle({
+                    outcome: "victory",
+                    reason: "All hostile Yōma defeated."
+                });
+            }
+            resetTurnState();
+            return false;
         }
 
         const enemyIds = enemies.map(enemy => enemy.id);
