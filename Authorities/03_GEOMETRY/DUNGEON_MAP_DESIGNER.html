@@ -47,6 +47,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <p class="note">Edge markings are placed between cells or along the map boundary. They do not replace terrain.</p>
 </section>
 <section>
+<h2>Object placement</h2>
+<div class="palette" id="objectPalette"></div>
+<p class="note">Objects are stored independently from terrain and edge markings. Pillars snap to edges or corners; torches attach to edges and may share an edge with a pillar.</p>
+</section>
+<section>
 <h2>Map dimensions</h2>
 <div class="dimensions">
 <label>Width (cells)<input id="width" type="number" min="4" max="256" value="32"></label>
@@ -84,7 +89,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
  * Even/even corner pixels are reserved black.
  * Exact RGB palette: black 000000, corridor 808080, room 80502D,
  * water 0000FF, unlocked door 00FF00, locked door FF0000,
- * wall Yoma FFFF00. No alpha variation or antialiasing.
+ * wall Yoma FFFF00. Object placements are exported in a companion JSON
+ * file so terrain, edge markers, and overlapping objects remain independent.
  * Each terrain pixel is one map cell: corridor footprints are never
  * expanded, contracted, smoothed, or inferred from neighboring pixels.
  */
@@ -109,12 +115,19 @@ const EDGES = [
   ["locked","Red · locked door"],
   ["yoma","Yellow · wall Yōma"]
 ];
+const OBJECTS = [
+  ["torch","#ff8a24","Orange · torch (edge)"],
+  ["chest","#ffffff","White · chest (center)"],
+  ["pillar","#d8c6a0","Beige · pillar (edge/corner)"],
+  ["oldHag","#9b59d0","Purple · Old Hag (center)"]
+];
 const CELL = 24;
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
 let width = 32, height = 24;
 let cells = new Array(width*height).fill("black");
 let edges = new Map();
+let placements = new Map();
 let active = "corridor";
 let mode = "terrain";
 let painting = false;
@@ -124,14 +137,14 @@ let history = [];
 const keyCell = (x,y)=>y*width+x;
 const edgeKey = (x,y,side)=>x+","+y+","+side;
 function snapshot(){
-  history.push({cells:cells.slice(),edges:new Map(edges)});
+  history.push({cells:cells.slice(),edges:new Map(edges),placements:new Map(placements)});
   if(history.length>80)history.shift();
   document.getElementById("undo").disabled=false;
 }
 function restore(){
   const s=history.pop();
   if(!s)return;
-  cells=s.cells;edges=s.edges;render();
+  cells=s.cells;edges=s.edges;placements=s.placements||new Map();render();
   document.getElementById("undo").disabled=!history.length;
 }
 function makePalette(target,items,kind){
@@ -153,8 +166,20 @@ function makePalette(target,items,kind){
 }
 makePalette("terrainPalette",TERRAIN,"terrain");
 makePalette("edgePalette",EDGES,"edge");
+function makeObjectPalette(){
+  const root=document.getElementById("objectPalette");
+  for(const [id,color,label] of OBJECTS){
+    const b=document.createElement("button");b.className="tool";b.type="button";
+    b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';
+    b.addEventListener("click",()=>{
+      active=id;mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");updateStatus();
+    });root.appendChild(b);
+  }
+}
+makeObjectPalette();
 function updateStatus(){
-  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":"edge: ")+active;
+  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":"object: ")+active;
 }
 function render(){
   canvas.width=width*CELL+1;canvas.height=height*CELL+1;
@@ -178,6 +203,13 @@ function render(){
     if(side==="E"){ctx.moveTo(px+CELL,py+2);ctx.lineTo(px+CELL,py+CELL-2);}
     ctx.stroke();
   }
+  for(const [k,type] of placements){
+    const [x,y,slot,side]=k.split(",");const px=Number(x)*CELL,py=Number(y)*CELL;
+    ctx.fillStyle=OBJECTS.find(o=>o[0]===type)?.[1]||"#fff";ctx.strokeStyle="#111";ctx.lineWidth=1;
+    if(slot==="center"){ctx.beginPath();ctx.arc(px+CELL/2,py+CELL/2,5,0,Math.PI*2);ctx.fill();ctx.stroke();}
+    else if(slot==="corner"){const cx=px+(side.includes("E")?CELL:0),cy=py+(side.includes("S")?CELL:0);ctx.fillRect(cx-3,cy-3,6,6);ctx.strokeRect(cx-3,cy-3,6,6);}
+    else {ctx.beginPath();if(side==="N"||side==="S"){const yy=py+(side==="N"?2:CELL-2);ctx.moveTo(px+CELL/2-5,yy);ctx.lineTo(px+CELL/2+5,yy);}else{const xx=px+(side==="W"?2:CELL-2);ctx.moveTo(xx,py+CELL/2-5);ctx.lineTo(xx,py+CELL/2+5);}ctx.stroke();}
+  }
   updateStatus();
 }
 function pointerCell(event){
@@ -188,7 +220,8 @@ function pointerCell(event){
   const y=Math.max(0,Math.min(height-1,Math.floor(py/CELL)));
   const lx=px-x*CELL,ly=py-y*CELL;
   const distances=[["W",lx],["E",CELL-lx],["N",ly],["S",CELL-ly]].sort((a,b)=>a[1]-b[1]);
-  return {x,y,side:distances[0][0],edgeDistance:distances[0][1]};
+  const corners=[["NW",Math.hypot(lx,ly)],["NE",Math.hypot(CELL-lx,ly)],["SW",Math.hypot(lx,CELL-ly)],["SE",Math.hypot(CELL-lx,CELL-ly)]].sort((a,b)=>a[1]-b[1]);
+  return {x,y,side:distances[0][0],edgeDistance:distances[0][1],corner:corners[0][0],cornerDistance:corners[0][1]};
 }
 function applyAt(event){
   const p=pointerCell(event);
@@ -196,9 +229,20 @@ function applyAt(event){
     const i=keyCell(p.x,p.y);
     const next=active==="erase"?"black":active;
     if(cells[i]!==next){cells[i]=next;render();}
-  }else{
+  }else if(mode==="edge"){
     const k=edgeKey(p.x,p.y,p.side);
     if(active==="erase")edges.delete(k);else edges.set(k,active);
+    render();
+  }else{
+    let slot="center",side="";
+    if(active==="pillar"){
+      if(p.cornerDistance<=7){slot="corner";side=p.corner;}
+      else {slot="edge";side=p.side;}
+    }else if(active==="torch"){slot="edge";side=p.side;}
+    const k=[p.x,p.y,slot,side,active].join(",");
+    if(active==="erase"){
+      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y)placements.delete(key);}
+    }else placements.set(k,active);
     render();
   }
 }
@@ -221,7 +265,9 @@ document.getElementById("resize").addEventListener("click",()=>{
   for(let y=0;y<Math.min(height,h);y++)for(let x=0;x<Math.min(width,w);x++)next[y*w+x]=cells[y*width+x];
   const nextEdges=new Map();
   for(const [k,v] of edges){const [x,y,s]=k.split(",");if(Number(x)<w&&Number(y)<h)nextEdges.set(k,v);}
-  width=w;height=h;cells=next;edges=nextEdges;render();
+  const nextPlacements=new Map();
+  for(const [k,v] of placements){const [x,y]=k.split(",");if(Number(x)<w&&Number(y)<h)nextPlacements.set(k,v);}
+  width=w;height=h;cells=next;edges=nextEdges;placements=nextPlacements;render();
 });
 document.getElementById("erase").addEventListener("click",()=>{
   active="erase";mode="edge";
@@ -229,7 +275,7 @@ document.getElementById("erase").addEventListener("click",()=>{
   updateStatus();
 });
 document.getElementById("clear").addEventListener("click",()=>{
-  snapshot();cells.fill("black");edges.clear();render();
+  snapshot();cells.fill("black");edges.clear();placements.clear();render();
 });
 document.getElementById("undo").addEventListener("click",restore);
 document.getElementById("export").addEventListener("click",()=>{
@@ -270,6 +316,10 @@ document.getElementById("export").addEventListener("click",()=>{
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;a.download="dungeon-map.bmp";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
+  const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width,height,placements:[...placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};})};
+  const jsonBlob=new Blob([JSON.stringify(placementData,null,2)],{type:"application/json"});
+  const jsonUrl=URL.createObjectURL(jsonBlob);const jsonLink=document.createElement("a");jsonLink.href=jsonUrl;jsonLink.download="dungeon-map.objects.json";jsonLink.click();
+  setTimeout(()=>URL.revokeObjectURL(jsonUrl),1000);
 });
 render();
 document.getElementById("undo").disabled=true;
