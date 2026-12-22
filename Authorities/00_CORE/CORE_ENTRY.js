@@ -1221,6 +1221,9 @@ console.info(
                 try {
                     const doggo = GAME_STATE_AUTHORITY.getDoggoState();
                     const player = GAME_STATE_AUTHORITY.getPlayerState();
+                    if ((player.class || "onmyoji") !== "onmyoji") {
+                        throw new Error("Only the Onmyōji can Call a Charm Yōma.");
+                    }
                     if (doggo.present) throw new Error("Doggo is already present.");
                     if (player.mp < 1) throw new Error("Calling Doggo requires at least 1 MP.");
                     const inBattle = BATTLE_AUTHORITY.getStatus().active;
