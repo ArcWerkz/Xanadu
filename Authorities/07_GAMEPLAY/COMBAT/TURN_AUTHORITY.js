@@ -371,10 +371,12 @@ function createTurnAuthority(dependencies = {}) {
             clearError();
 
             if (state.phase === TURN_PHASES.PLAYER) {
+                state.advancing = false;
                 return beginDoggoPhase();
             }
 
             if (state.phase === TURN_PHASES.DOGGO) {
+                state.advancing = false;
                 return beginEnemyPhase();
             }
 
