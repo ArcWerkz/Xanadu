@@ -224,7 +224,7 @@ function validateDoggo(doggo) {
 
     const gpCap = getDoggoGpCap(doggo.form);
 
-    if (gpCap === null ? doggo.gp !== 0 : doggo.gp > gpCap) {
+    if (gpCap === null ? doggo.gp !== 0 : doggo.gp >= gpCap) {
         throw new RangeError(
             "[XANADU] Doggo GP cannot exceed the current form's evolution cap."
         );
