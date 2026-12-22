@@ -48,6 +48,7 @@ const EXECUTABLE_SKILLS = new Set([
     "split",
     "snipe",
     "needle_rain",
+    "subsume",
     "roar",
     "reflex",
     "shield"
@@ -1041,6 +1042,42 @@ export function createSkillExecutionAuthority(
         });
     }
 
+    function resolveSubsume(actorId, targetId) {
+        if (actorId !== "doggo") {
+            return createResult(false, { reason: "subsume_is_doggo_exclusive" });
+        }
+        const actorCheck = validateActor(actorId);
+        if (!actorCheck.valid) return createResult(false, actorCheck);
+        const targetCheck = validateTarget(targetId, "enemy");
+        if (!targetCheck.valid) return createResult(false, targetCheck);
+
+        const actor = actorCheck.participant;
+        if ((actor.conditions || []).some(condition => condition.type === "subsume_active")) {
+            return createResult(false, { reason: "doggo_is_already_subsuming" });
+        }
+
+        const target = targetCheck.participant;
+        battleAuthority.updateParticipant(target.id, {
+            conditions: [...(target.conditions || []).filter(condition => condition.type !== "subsume_latched"),
+                { type: "subsume_latched", sourceId: "doggo", remainingTurns: 2 }]
+        });
+        battleAuthority.updateParticipant(actorId, {
+            vitals: { ...actor.vitals, targetable: false },
+            conditions: [...(actor.conditions || []).filter(condition => condition.type !== "subsume_active"),
+                { type: "subsume_active", sourceId: "doggo", targetId: target.id, remainingTurns: 2 }]
+        });
+
+        return createResult(true, {
+            skillId: "subsume",
+            actorId,
+            targetId: target.id,
+            durationTurns: 2,
+            damagePerTurn: 1,
+            doggoUntargetable: true,
+            doggoCannotAct: true
+        });
+    }
+
     function executeSkill(input = {}) {
         requireReady();
 
@@ -1132,6 +1169,9 @@ export function createSkillExecutionAuthority(
 
             case "needle_rain":
                 return resolveNeedleRain(actorId);
+
+            case "subsume":
+                return resolveSubsume(actorId, targetId);
 
             case "roar":
                 return resolveRoar(actorId);
