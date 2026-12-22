@@ -432,6 +432,94 @@ function awardDoggoGp(amount = 1) {
     });
 }
 
+/*
+ * Feed exactly one Tarot to Doggo.
+ * Inventory Tarot entries use category "TAROT" or "LUCKY TAROT"
+ * and store their single absorbed ability in the "skill" field.
+ * Stacks are supported; one card is consumed per call.
+ */
+function feedDoggoTarot(inventoryIndex) {
+    if (
+        !Number.isInteger(inventoryIndex) ||
+        inventoryIndex < 0 ||
+        inventoryIndex >= data.inventory.length
+    ) {
+        throw new RangeError("[XANADU] Tarot inventory selection is invalid.");
+    }
+
+    const next = cloneData(data);
+    const item = next.inventory[inventoryIndex];
+
+    if (!isPlainObject(item)) {
+        throw new TypeError("[XANADU] Selected inventory item is not a Tarot.");
+    }
+
+    const category = String(
+        item.category || item.type || item.itemType || ""
+    ).trim().toUpperCase();
+
+    if (
+        category !== "TAROT" &&
+        category !== "LUCKY TAROT"
+    ) {
+        throw new TypeError("[XANADU] Selected inventory item is not a Tarot.");
+    }
+
+    if (
+        typeof item.skill !== "string" ||
+        item.skill.trim().length === 0
+    ) {
+        throw new TypeError("[XANADU] Tarot must contain exactly one named skill.");
+    }
+
+    const doggo = next.doggo;
+    const currentCap = getDoggoGpCap(doggo.form);
+
+    if (currentCap === null) {
+        throw new Error("[XANADU] Doggo has reached the final form and cannot gain more GP.");
+    }
+
+    const gpAward = category === "LUCKY TAROT" ? 3 : 1;
+    const quantityKey = Number.isInteger(item.quantity)
+        ? "quantity"
+        : Number.isInteger(item.count)
+            ? "count"
+            : null;
+    const quantity = quantityKey ? item[quantityKey] : 1;
+
+    if (quantity < 1) {
+        throw new RangeError("[XANADU] Tarot quantity must be at least one.");
+    }
+
+    if (quantityKey && quantity > 1) {
+        item[quantityKey] = quantity - 1;
+    } else {
+        next.inventory.splice(inventoryIndex, 1);
+    }
+
+    const earnedGp = Math.min(currentCap, doggo.gp + gpAward);
+    const evolved = earnedGp >= currentCap;
+
+    if (evolved) {
+        doggo.form += 1;
+        doggo.gp = 0;
+    } else {
+        doggo.gp = earnedGp;
+    }
+
+    commit(next);
+
+    return Object.freeze({
+        item: cloneData(item),
+        gpAward,
+        evolved,
+        form: doggo.form,
+        gp: doggo.gp,
+        gpCap: getDoggoGpCap(doggo.form),
+        state: getState()
+    });
+}
+
 function updateSession(patch) {
     assertObject(patch, "Session patch");
 
@@ -749,6 +837,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     updatePlayer,
     updateDoggo,
     awardDoggoGp,
+    feedDoggoTarot,
     getDoggoGpCap,
     updateSession,
 
