@@ -22,6 +22,10 @@ const DOGGO_AUTONOMOUS_ACTIONS = Object.freeze([
     "scratch_fleas"
 ]);
 
+const DOGGO_INNATE_ABILITIES = Object.freeze([
+    "guard"
+]);
+
 function createDoggoCombatAuthority(dependencies = {}) {
     const state = {
         status: "uninitialized",
@@ -94,6 +98,28 @@ function createDoggoCombatAuthority(dependencies = {}) {
         return [...DOGGO_AUTONOMOUS_ACTIONS];
     }
 
+    function getInnateAbilities() {
+        return [...DOGGO_INNATE_ABILITIES];
+    }
+
+    function getAvailableAbilities() {
+        return getInnateAbilities();
+    }
+
+    function hasAbility(abilityId) {
+        return getAvailableAbilities().includes(abilityId);
+    }
+
+    function validateAbilityAccess(abilityId) {
+        if (typeof abilityId !== "string" || !abilityId.trim()) {
+            return { valid: false, reason: "A valid Doggo ability ID is required." };
+        }
+        if (!hasAbility(abilityId)) {
+            return { valid: false, reason: "Doggo does not have the ability: " + abilityId + "." };
+        }
+        return { valid: true, reason: null };
+    }
+
     function getAvailableCommandedSkills() {
         return [
             ...new Set([
@@ -119,7 +145,8 @@ function createDoggoCombatAuthority(dependencies = {}) {
             innate: getInnateSkills(),
             acquired: getAcquiredSkills(),
             commanded: getAvailableCommandedSkills(),
-            autonomous: getAutonomousActions()
+            autonomous: getAutonomousActions(),
+            abilities: getAvailableAbilities()
         });
     }
 
@@ -247,6 +274,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
                 state.status === "initialized" ||
                 state.status === "started",
             innateSkillCount: DOGGO_INNATE_SKILLS.length,
+            innateAbilityCount: DOGGO_INNATE_ABILITIES.length,
             autonomousActionCount: DOGGO_AUTONOMOUS_ACTIONS.length,
             acquiredSkillCount: getAcquiredSkills().length,
             acquiredSkillSourceConnected:
@@ -314,6 +342,10 @@ function createDoggoCombatAuthority(dependencies = {}) {
         getStatus,
 
         getInnateSkills,
+        getInnateAbilities,
+        getAvailableAbilities,
+        hasAbility,
+        validateAbilityAccess,
         getAutonomousActions,
         getAcquiredSkills,
         getAvailableCommandedSkills,
@@ -334,6 +366,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
 
 export {
     DOGGO_INNATE_SKILLS,
+    DOGGO_INNATE_ABILITIES,
     DOGGO_AUTONOMOUS_ACTIONS,
     createDoggoCombatAuthority
 };
