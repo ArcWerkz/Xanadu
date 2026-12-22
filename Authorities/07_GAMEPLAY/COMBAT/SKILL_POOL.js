@@ -227,6 +227,17 @@ const SKILL_DEFINITIONS = [
     },
 
     /* -----------------------------------------------------
+       SPELLBOOK CONDITIONS
+       Conditions are catalogued separately from spells.
+    ----------------------------------------------------- */
+
+    { id: "burned", name: "Burned", category: SKILL_CATEGORIES.CONDITION },
+    { id: "befuddled", name: "Befuddled", category: SKILL_CATEGORIES.CONDITION },
+    { id: "confused", name: "Confused", category: SKILL_CATEGORIES.CONDITION },
+    { id: "stalwart", name: "Stalwart", category: SKILL_CATEGORIES.CONDITION },
+    { id: "frenzied", name: "Frenzied", category: SKILL_CATEGORIES.CONDITION },
+
+    /* -----------------------------------------------------
        DOGGO-EXCLUSIVE AUTONOMOUS ACTIONS
     ----------------------------------------------------- */
 
