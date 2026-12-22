@@ -683,8 +683,8 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(({ command }) => {
-            const feedMatch = /^inventory\\.feedTarot\\.(\\d+)$/.exec(command);
-            const infuseMatch = /^inventory\\.infuseTarot\\.(\\d+)$/.exec(command);
+            const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
+            const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
             if (!feedMatch && !infuseMatch) return;
 
             try {
