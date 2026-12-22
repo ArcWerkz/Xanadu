@@ -103,9 +103,22 @@ An ability that deliberately creates a corpse forfeits all normal combat loot th
 
 ## Class ability runtime status
 
-The shared Player class action path validates the submitted class source against the Player's current class and routes non-Onmyōji class abilities through the class executor. Onmyōji continues to use its dedicated executor.
+The shared Player class action path validates the submitted class source against the Player's current class and routes non-Onmyōji class abilities through the class executor. Onmyōji Burn and Shield use the dedicated class executor. Occultism and Purification commands are connected through the core command handler.
 
-**Connected runtime effects**
+**Connected Onmyōji effects**
+- **Burn / Shield** — Executed through the Onmyōji class action pipeline.
+- **Osmose** — Exchanges 1 HP for 1 MP.
+- **Transmog** — Costs 1 MP; consumes one Spellbook and creates one Talisman. If multiple Spellbooks are present, a unique selection is required and the command reports that selection is not yet exposed in the UI.
+- **Embalm** — In battle, marks a single eligible enemy at 30% HP or less with burial sand. The command requires an unambiguous eligible target.
+- **Create Tarot** — In battle, converts a single defeated, embalmed enemy into a Tarot containing one random ability from that enemy's assigned Yōma abilities. The corpse must be unambiguous.
+- **Call** — The existing Charm inventory action summons the Charm's Yōma, consuming 3 Talismans and all current MP. The Purification panel directs the Player to select CALL on the Charm in Inventory.
+
+**Onmyōji rules still awaiting completion**
+- **Fuse Tarots** — Same-rank pairing and Lucky Tarot output are defined, but the rule for choosing which one skill the Lucky Tarot retains is not.
+- **Seal** — Its target restrictions, all-MP cost, and 1-HP miss penalty are defined; the exact instant-kill chance remains unspecified.
+- **Embalm collection** — Burial-sand collection as an alternative to Tarot conversion still needs its resolution and inventory representation.
+
+**Other connected base-class effects**
 - **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
 - **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP. Randomly applies Heads or Tails for 2 turns:
   - Heads: Shoot deals +1 damage and costs 1 HP per successful shot.
