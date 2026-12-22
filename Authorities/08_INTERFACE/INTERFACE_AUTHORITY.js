@@ -1933,7 +1933,36 @@ function handleClick(event) {
         state.root.contains(commandButton) &&
         !commandButton.disabled
     ) {
+        const action = commandButton.dataset.spellbookAction;
+        if (action === "read") {
+            state.spellbookReadView = true;
+            renderPanel();
+            return;
+        }
+        if (action === "close") {
+            state.selectedSpellbookIndex = null;
+            state.spellbookReadView = false;
+            renderPanel();
+            return;
+        }
+        if (action === "transmog") {
+            state.selectedSpellbookIndex = null;
+            state.spellbookReadView = false;
+            emitCommand(commandButton.dataset.command);
+            return;
+        }
         emitCommand(commandButton.dataset.command);
+        return;
+    }
+
+    const spellbookCard = target.closest(".xan-product");
+    if (spellbookCard && state.root.contains(spellbookCard)) {
+        const openButton = spellbookCard.querySelector('[data-command^="inventory.openSpellbook."]');
+        if (openButton) {
+            state.selectedSpellbookIndex = Number(openButton.dataset.command.split(".").pop());
+            state.spellbookReadView = false;
+            renderPanel();
+        }
     }
 }
 
