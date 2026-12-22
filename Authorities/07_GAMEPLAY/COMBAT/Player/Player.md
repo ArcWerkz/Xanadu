@@ -102,6 +102,24 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 ## Shared corpse and loot rule
 An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. This includes Embalm and Body Horror. Ability-generated rewards remain separate: Embalm's burial sand and Tarot conversion are still available under their own rules.
 
+## Spellbook Conditions
+
+The canonical Spellbook Condition assignments and effects are:
+
+| Condition | Spellbook | Effect |
+|---|---|---|
+| Burned | Romance | During exploration, the Player takes 1 damage per movement step for 3 steps; in combat, 1 damage per turn for 3 turns. |
+| Befuddled | Melancholy | The Player cannot use Player Class Abilities for 2 turns during combat. |
+| Confused | Melancholy | The Player can accidentally target a friendly Yōma when attacking. |
+| Stalwart | Old Tale | The Player receives 1 less damage for 3 turns in battle. |
+| Frenzied | Devotional | Doubles damage dealt and damage received for 3 turns in battle. |
+| Dissonance | Book of Poems | Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns. |
+| Temperance | Modern Meditation | Restores 1 MP per movement step and attracts enemies to the Player. |
+| Curse Word | The Irreverent Scholar | Draws aggro to the caster and halves incoming damage for 2 turns. |
+| Silenced | Writhing Tome | Prevents the Player from using Spells and Subclass Skills for 2 turns. |
+
+Dissonance does not prevent Player spellcasting. Silenced is the Condition that prevents Spells and Subclass Skills; Befuddled separately prevents Player Class Abilities. These are distinct restrictions.
+
 ## Class ability runtime status
 
 The shared Player class action path validates the submitted class source against the Player's current class and routes non-Onmyōji class abilities through the class executor. Onmyōji Burn and Shield use the dedicated class executor. Occultism and Purification commands are connected through the core command handler.
