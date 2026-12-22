@@ -567,6 +567,10 @@ function infuseDoggoTarot(inventoryIndex) {
     }
 
     const doggo = next.doggo;
+    if (doggo.present !== true || doggo.hp <= 0) {
+        throw new Error("[XANADU] Doggo must be present and able to act to use Infuse.");
+    }
+
     const abilities = Array.isArray(doggo.abilities) ? doggo.abilities : [];
     const acquiredSkills = Array.isArray(doggo.acquiredSkills)
         ? doggo.acquiredSkills
