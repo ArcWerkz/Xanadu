@@ -409,9 +409,11 @@ function createDungeonBuilder(options = {}) {
         plan.placementCount = plan.placements.length;
 
         // Chests, torches, and pillars use World Instance construction.
-        // Old Hag placements use the existing Yōma Instance Authority.
-        // Door/Yōma edge markers remain structural markers only.
-        const unsupportedPlacements = [...edgePlacements];
+        // Old Hag and continuous Nurikabe wall runs use Yōma Instance Authority.
+        // Door markers remain structural metadata.
+        const unsupportedPlacements = edgePlacements.filter(
+            placement => placement.objectType !== "yoma"
+        );
         plan.missingObjectTypes = Object.freeze([
             ...new Set(unsupportedPlacements.map(placement => placement.objectType))
         ]);
