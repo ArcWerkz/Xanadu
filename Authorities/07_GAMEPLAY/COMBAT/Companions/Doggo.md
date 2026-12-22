@@ -22,8 +22,9 @@ There are eight evolution steps and nine form states (Forms 0–8).
 
 ## Tarot GP
 
-- Feeding a Basic Unit Tarot grants +1 GP.
-- Lucky Tarots grant exceptional GP compared with regular Tarots; exact values are not specified here.
+- Feeding a regular Tarot grants +1 GP; feeding a Lucky Tarot grants +3 GP.
+- Each Tarot stores exactly one ability from the affected Yōma and is named for that skill (for example, Tarot: Gnash). A Lucky Tarot also retains exactly one skill.
+- Feeding consumes one Tarot and grants GP only; it does not grant the stored skill. Skill inheritance is a separate Doggo interaction.
 - GP awards are processed against the current form's cap. An award that reaches the cap evolves Doggo once and does not carry overflow into the next form.
 
 ## Calling Doggo
