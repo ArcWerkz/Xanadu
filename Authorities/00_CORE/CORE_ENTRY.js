@@ -376,6 +376,42 @@ async function runDoggoTurn(payload) {
     if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
 }
 
+function getPartyThreat(participant) {
+    if (Number.isFinite(participant.metadata?.baseDamage)) return participant.metadata.baseDamage;
+    if (Number.isFinite(participant.vitals?.damage)) return participant.vitals.damage;
+    if (participant.id === "doggo") return 2;
+    if (participant.id === "player") return 1;
+    return 0;
+}
+
+function selectEnemyTarget(enemy, party) {
+    const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
+    if (mirror) return mirror;
+
+    const category = String(enemy.metadata?.yomaCategory || "").toLowerCase();
+    const strategic = category === "stalker" || category === "boss";
+    if (strategic) {
+        const weakest = [...party].sort((a, b) => {
+            const aRatio = a.vitals.hp / (a.vitals.maxHp || a.vitals.hp || 1);
+            const bRatio = b.vitals.hp / (b.vitals.maxHp || b.vitals.hp || 1);
+            return aRatio - bRatio;
+        })[0];
+        const weakestRatio = weakest.vitals.hp / (weakest.vitals.maxHp || weakest.vitals.hp || 1);
+        if (weakestRatio <= 0.5) return weakest;
+        return [...party].sort((a, b) => getPartyThreat(b) - getPartyThreat(a))[0];
+    }
+
+    return party[Math.floor(Math.random() * party.length)];
+}
+
+function selectEnemySkill(enemy, assigned) {
+    const maxHp = enemy.vitals.maxHp || enemy.vitals.hp || 1;
+    const healthRatio = enemy.vitals.hp / maxHp;
+    if (healthRatio <= 0.5 && assigned.includes("swipe")) return "swipe";
+    if (assigned.includes("gnash")) return "gnash";
+    return null;
+}
+
 async function runEnemyTurn(payload) {
     for (const enemy of payload.participants) {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
@@ -386,9 +422,8 @@ async function runEnemyTurn(payload) {
         const assigned = (current.abilities || []).map(entry =>
             typeof entry === "string" ? entry : entry?.id
         ).filter(Boolean);
-        const skillId = ["gnash", "swipe"].find(id => assigned.includes(id));
-        const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
-        const target = mirror || party[Math.floor(Math.random() * party.length)];
+        const skillId = selectEnemySkill(current, assigned);
+        const target = selectEnemyTarget(current, party);
         const before = new Map(party.map(participant => [participant.id, participant.vitals.hp]));
 
         if (!skillId) {
