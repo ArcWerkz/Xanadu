@@ -25,6 +25,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Follow-up reference and design records
 
+- Recorded Player starting stats (WIT/SOUL/HUMANITY/MIGHT = 1), Doggo's 6/6 MP baseline and 1 MP per 2 turns restoration rule, 20% Scratch Fleas trigger, unique Boss random skill slots, and the continued doubling GP thresholds through Form 14.
+- Extended Gameplay State validation and Doggo GP caps through Form 15; initialized the Player's four stats and Doggo's MP pool.
+- Added unique, without-replacement Spellbook/Condition random slot assignment for manifestation Bosses.
+- Updated the Doggo dossier with the Condition effects already present in the Skill Ledger and the remaining undefined Conditions.
+
 - Expanded the Doggo dossier to the full 16-form model, recorded confirmed form/level passives and their effects, and marked unresolved GP thresholds and progression details without extrapolating them.
 - Added the shared Guard definition to `SKILL_LEDGER.js`, covering its 1-damage-per-hit cap during the following enemy turn and round-end expiration.
 - Updated the Yōma dossier with the Boss/Swarm-only Seal exclusions, confirming Stalkers remain eligible, and recorded size-based XP rewards plus the Cursed Mirror penalty.
