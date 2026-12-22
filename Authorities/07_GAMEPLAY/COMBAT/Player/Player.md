@@ -110,9 +110,10 @@ The shared Player class action path validates the submitted class source against
 - **Burn / Shield** — Executed through the Onmyōji class action pipeline; the current class rules are 1 MP and a 2-turn cooldown for Burn, and flat 1-damage reduction for 2 turns plus 1 HP recovery for 1 turn for Shield.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Costs 1 MP; converts the selected Spellbook into one Talisman. The inventory context action targets the selected Spellbook, including when multiple Spellbooks are present.
-- **Spellbook READ** — Reading a selected physical Spellbook resolves one random result from that book: the Player learns one listed active skill or acquires one listed Condition. One Read grants one result, not both. Selection weights, duplicate handling, and physical book consumption are not specified.
-- **Embalm** — Applies 1 damage per turn to one eligible enemy at 30% HP or less. If that enemy dies to Embalm, a burial mound remains after battle. The command requires an unambiguous eligible target.
-- **Create Tarot** — Converts a single burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. The mound must be unambiguous.
+- **Spellbook READ** — Uniformly selects one available result from the selected book: one unlearned Player-eligible Spell or one unacquired Condition. One Read grants one result, not both, and consumes the physical Spellbook. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained.
+- **Onmyōji Transfer — Doggo Form 13** — Adds one Spellbook Condition slot to Doggo. When interacting with a Spellbook that lists Conditions, TRANSFER selects one of that book's Conditions and equips it in the slot. A later Transfer replaces the previous Condition. The physical Spellbook is retained.
+- **Embalm** — Design: applies 1 damage per turn to one eligible enemy at 30% HP or less; if the enemy dies to Embalm, a Burial Mound remains after battle. Current runtime only marks the enemy with `burial_sand`; it does not apply the documented damage-over-time or create a persistent world Burial Mound.
+- **Create Tarot** — Design: converts one Burial Mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Current runtime instead creates a Tarot directly from an embalmed enemy corpse during the active encounter; it does not consume a persistent Burial Mound.
 - **Call** — The existing Charm inventory action summons the Charm's Yōma, consuming 3 Talismans and all current MP. The Purification panel directs the Player to select CALL on the Charm in Inventory.
 
 **Onmyōji rules still awaiting completion**
@@ -156,7 +157,7 @@ XP required for the next Player level is:
 
 `Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT)`
 
-On level-up, one of the four stats is selected randomly and increased by +1 to +3. The Player does not choose the stat or increment.
+On level-up, one of the four stats is selected randomly and increased by +1 to +3. The Player does not choose the stat or increment. Runtime XP awards now accumulate toward this formula, carry excess XP forward, process every earned level, and display current XP against the next threshold.
 
 ## Accessory equipment
 
