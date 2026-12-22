@@ -1,13 +1,13 @@
 # Doggo
 
-Doggo is the Player's bound Yōma companion. His form and GP progression persist while he is absent.
+Doggo is the Player's bound Yōma companion. His form, level, GP, and progression persist while he is absent. Doggo's form evolution and level progression are distinct references; their relationship is not specified here.
 
-## GP evolution progression
+## Form and GP evolution
 
-GP is capped by Doggo's current form. Reaching the current cap triggers the next evolution immediately. GP resets to zero for the new form; excess GP from the award that reaches the cap is not banked.
+Doggo has 16 form states, Forms 0–15, with 15 total evolutions. GP is capped by the current form's threshold. Reaching a threshold triggers one evolution immediately, resets GP to zero, and discards overflow from that award.
 
-| Current form | GP cap to evolve |
-| --- | ---: |
+| Current form | GP required for next form |
+|---|---:|
 | 0 | 3 |
 | 1 | 6 |
 | 2 | 12 |
@@ -16,36 +16,81 @@ GP is capped by Doggo's current form. Reaching the current cap triggers the next
 | 5 | 96 |
 | 6 | 192 |
 | 7 | 384 |
-| 8 | Final form; no further GP cap |
+| 8–14 | Not yet specified |
+| 15 | Final form |
 
-There are eight evolution steps and nine form states (Forms 0–8).
+The thresholds for Forms 8–14 remain undefined. Do not extrapolate them from the earlier sequence.
 
-## Tarot GP
+## Known form names and progression features
+
+| Form | Known name or feature |
+|---|---|
+| 0 | Pup |
+| 1 | Dire Wolf |
+| 2 | Greater Dire Wolf |
+| 3 | Ancient Dire Wolf; Bite |
+| 5 | Pester |
+| 10 | Infuse |
+| 15 | Shares Burden of Life |
+
+Names for Forms 4 and 6–15, except where a feature is listed above, remain unspecified. Evolved-form HP and damage values are also unspecified.
+
+### Bite — Form 3
+
+After the Player deals positive direct damage to a living enemy, Doggo deals 1 follow-up damage if Doggo is Form 3 or higher and is a living battle participant. Damage-over-time and companion damage do not trigger Bite.
+
+### Pester — Form 5
+
+Pester grants Doggo two additional action opportunities on the next turn. The passive is gated behind Form 5.
+
+### Infuse — Form 10
+
+Unlocks Onmyōji's ability to distill Tarot essence, gain GP, and make the Tarot's stored skill teachable. Tarot GP values and the existing Tarot skill-inheritance flow are recorded below; any additional Infuse interaction not defined by those rules remains open.
+
+### The Keenest Herald — Doggo Level 13
+
+Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. The Condition's combat passive remains active only while Doggo is present. Transfer's exact operation and the individual Condition effects remain unspecified.
+
+### Shares Burden of Life — Form 15
+
+When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned and must be summoned again through the normal calling process. This is a one-time sacrifice, not a recurring HP payment or a reusable damage-prevention effect. The amount or formula of Onmyōji's recovery is unspecified.
+
+### Scratch Fleas
+
+Scratch Fleas is Doggo's initial/Form 1 passive. Doggo may waste a turn grooming himself. The trigger frequency and exact turn-selection behavior remain unspecified.
+
+## Tarot GP and skill inheritance
 
 - Feeding a regular Tarot grants +1 GP; feeding a Lucky Tarot grants +3 GP.
 - Each Tarot stores exactly one ability from the affected Yōma and is named for that skill (for example, Tarot: Gnash). A Lucky Tarot also retains exactly one skill.
-- Feeding consumes one Tarot and grants GP only; it does not grant the stored skill.
-- Skill inheritance is performed through **Infuse**, when Doggo has learned that ability. Select a Tarot in Inventory and choose **Infuse into Doggo**; the Tarot is consumed and its Yōma skill is added to Doggo's acquired commanded skills. Doggo cannot inherit an innate skill or a skill he already knows.
+- Feeding consumes one Tarot and grants GP; it does not itself grant the stored skill.
+- The stored Yōma skill can be made teachable through Infuse and added to Doggo's acquired commanded skills. Doggo cannot inherit an innate skill or a skill he already knows.
 - GP awards are processed against the current form's cap. An award that reaches the cap evolves Doggo once and does not carry overflow into the next form.
+
+The exact reconciliation between the Form 10 Infuse unlock and the existing Tarot inventory command sequence remains an implementation detail; no alternate behavior is assumed here.
 
 ## Combat command: Guard
 
 - Guard is an additional, player-selected ability available to Doggo during his active companion slot.
 - Selecting Guard consumes Doggo's action for that slot; it is never selected autonomously.
-- Until the end of the following enemy turn, incoming damage to Doggo is capped at 1 per hit. Guard expires at round end.
+- During the following enemy turn, incoming damage to Doggo is capped at 1 per hit. Guard expires at round end.
 
 ## Calling Doggo
 
 - Doggo must currently be absent.
-- Calling requires at least 1 MP and consumes all current MP.
+- Calling requires at least 1 MP and consumes all current Player MP.
 - Doggo returns at full HP.
 - His GP and current form are preserved.
 
+## MP
+
+Doggo has an MP pool and spends MP for Yōma skills whose canonical costs require it. His baseline/max MP and MP restoration rate have not been specified. Do not infer them from the Player's MP values.
+
 ## Spellbook progression
 
-Doggo receives one Spellbook-learning milestone at Forms 3, 5, and 8. Reaching a milestone records a pending learning in Gameplay State. The caller supplies the selected skill through `learnDoggoSpellbookSkill(skillId)`; the authority does not invent a random selection rule.
+Doggo receives one Spellbook-learning milestone at Forms 3, 5, and 8. Reaching a milestone records a pending learning in Gameplay State. The caller supplies the selected skill through `learnDoggoSpellbookSkill(skillId)`; the authority does not invent a random or automatic selection rule.
 
-Eligible skills are the 16 spells assigned in the Spellbook catalogue, excluding every entry in the Conditions column. A learned spell is recorded in Doggo's `acquiredSkills` and `spellbookSkills`, making it available through the existing commanded-skill access path. Duplicate learning is rejected. The two explicitly Doggo-exclusive spells are Safeguard and Subsume.
+Eligible skills are the spells assigned in the Spellbook catalogue, excluding every entry in the Conditions column. A learned spell is recorded in Doggo's `acquiredSkills` and `spellbookSkills`, making it available through the existing commanded-skill access path. Duplicate learning is rejected. The two explicitly Doggo-exclusive spells are Safeguard and Subsume.
 
 ### Spellbook catalogue
 
@@ -61,13 +106,16 @@ Eligible skills are the 16 spells assigned in the Spellbook catalogue, excluding
 | The Irreverent Scholar | Instigate, Inspire | Curse Word |
 | Writhing Tome | Subsume *(Doggo-exclusive)* | — |
 
-Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. The catalogue also exposes the Conditions associated with each book. This data registration does not assign an unprovided reading effect or acquisition source.
+Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. The catalogue exposes the Conditions associated with each book. This data registration does not assign an unprovided reading effect or acquisition source.
 
-## Known forms
+## Open implementation details
 
-- Pup
-- Dire Wolf
-- Greater Dire Wolf
-- Ancient Dire Wolf
-
-The remaining form names and evolved-form HP/damage values are not yet specified.
+- GP thresholds for Forms 8–14.
+- Doggo's level progression and its relationship, if any, to form evolution.
+- Doggo's starting/max MP and restoration rate.
+- Scratch Fleas trigger frequency.
+- Transfer's exact operation.
+- Spellbook Condition effects and how the one granted equipment slot selects/equips one.
+- The precise Form 10 Infuse command sequence.
+- Shares Burden of Life recovery amount/formula.
+- Names and evolved combat stats for forms not yet specified.
