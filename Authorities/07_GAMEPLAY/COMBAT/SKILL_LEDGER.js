@@ -1200,27 +1200,59 @@ const DEFINITIONS = {
     rulesStatus: "chance_and_duration_undefined"
   },
 
+  burned: {
+    id: "burned", name: "Burned", classification: "condition", target: "player",
+    description: "During exploration, the Player takes 1 damage per movement step for 3 steps. In combat, the Player takes 1 damage per turn for 3 turns.",
+    effect: { type: "movement_and_combat_damage_over_time", exploration: { damagePerStep: 1, durationSteps: 3 }, combat: { damagePerTurn: 1, durationTurns: 3 } }
+  },
+
+  befuddled: {
+    id: "befuddled", name: "Befuddled", classification: "condition", target: "player",
+    description: "The Player cannot use Player Class Abilities for 2 turns during combat.",
+    effect: { type: "ability_restriction", restriction: "player_class_abilities", durationTurns: 2 }
+  },
+
+  confused: {
+    id: "confused", name: "Confused", classification: "condition", target: "player",
+    description: "When attacking, the Player can accidentally target a friendly Yōma.",
+    effect: { type: "friendly_yoma_target_misdirection", chance: null },
+    rulesStatus: "chance_undefined"
+  },
+
+  stalwart: {
+    id: "stalwart", name: "Stalwart", classification: "condition", target: "player",
+    description: "The Player receives 1 less damage for 3 turns in battle.",
+    effect: { type: "incoming_damage_reduction", amount: 1, durationTurns: 3 }
+  },
+
+  frenzied: {
+    id: "frenzied", name: "Frenzied", classification: "condition", target: "player",
+    description: "Doubles damage dealt and damage received for 3 turns in battle.",
+    effect: { type: "damage_modifier", outgoingDamageMultiplier: 2, incomingDamageMultiplier: 2, durationTurns: 3 }
+  },
+
   temperance: {
-    id: "temperance",
-    name: "Temperance",
-    classification: "condition",
-    effect: {
-      type: "condition",
-      mpPerStep: 1,
-      attractsEnemies: true
-    }
+    id: "temperance", name: "Temperance", classification: "condition", target: "player",
+    description: "Restores 1 MP per movement step and attracts enemies to the Player.",
+    effect: { type: "condition", mpPerStep: 1, attractsEnemies: true }
   },
 
   curse_word: {
-    id: "curse_word",
-    name: "Curse Word",
-    classification: "condition",
-    target: "self",
-    effect: {
-      type: "draw_aggro",
-      durationTurns: 2,
-      incomingDamageMultiplier: 0.5
-    }
+    id: "curse_word", name: "Curse Word", classification: "condition", target: "self",
+    description: "Draws aggro to the caster and halves incoming damage for 2 turns.",
+    effect: { type: "draw_aggro", durationTurns: 2, incomingDamageMultiplier: 0.5 }
+  },
+
+  dissonance: {
+    id: "dissonance", name: "Dissonance", classification: "condition", target: "companion_yoma",
+    description: "Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns.",
+    effect: { type: "companion_attack_player", chance: 0.20, damage: 1, durationTurns: 2 }
+  },
+
+  silenced: {
+    id: "silenced", name: "Silenced", classification: "condition", target: "player",
+    description: "Prevents the Player from using Spells and Subclass Skills for 2 turns.",
+    effect: { type: "ability_restriction", restrictions: ["spells", "subclass_skills"], durationTurns: 2 }
   },
 
   instigate: {
@@ -1234,18 +1266,6 @@ const DEFINITIONS = {
       outgoingDurationTurns: 1,
       incomingDamageMultiplier: 2,
       incomingDurationTurns: 2
-    }
-  },
-
-  dissonance: {
-    id: "dissonance",
-    name: "Dissonance",
-    classification: "condition",
-    target: "player",
-    effect: {
-      type: "spell_restriction",
-      durationTurns: 3,
-      restriction: "cannot_cast_spells"
     }
   },
 
@@ -1285,41 +1305,6 @@ const DEFINITIONS = {
         damageMultiplierDurationTurns: 1
       }
     }
-  },
-
-  burned: {
-    id: "burned",
-    name: "Burned",
-    classification: "condition",
-    rulesStatus: "effect_undefined"
-  },
-
-  befuddled: {
-    id: "befuddled",
-    name: "Befuddled",
-    classification: "condition",
-    rulesStatus: "effect_undefined"
-  },
-
-  confused: {
-    id: "confused",
-    name: "Confused",
-    classification: "condition",
-    rulesStatus: "effect_undefined"
-  },
-
-  stalwart: {
-    id: "stalwart",
-    name: "Stalwart",
-    classification: "condition",
-    rulesStatus: "effect_undefined"
-  },
-
-  frenzied: {
-    id: "frenzied",
-    name: "Frenzied",
-    classification: "condition",
-    rulesStatus: "effect_undefined"
   },
 
   /* -------------------------------------------------------
