@@ -274,7 +274,8 @@ function recordConsumedEnemy(enemy, actorName = "Doggo") {
 
 function getLivingParty() {
     return BATTLE_AUTHORITY.getParticipants("party")
-        .filter(participant => Number(participant.vitals?.hp) > 0);
+        .filter(participant => Number(participant.vitals?.hp) > 0 &&
+            participant.vitals?.targetable !== false && participant.metadata?.targetable !== false);
 }
 
 function finishBattleIfResolved() {
@@ -1527,6 +1528,7 @@ function getBattlePartyParticipants() {
 
             abilities: [...new Set([
                 ...(Array.isArray(doggo.acquiredSkills) ? doggo.acquiredSkills : []),
+                ...(Array.isArray(doggo.spellbookSkills) ? doggo.spellbookSkills : []),
                 "guard"
             ])],
             conditions: doggo.spellbookConditionSlot
