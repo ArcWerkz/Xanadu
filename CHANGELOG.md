@@ -17,6 +17,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Preserved TRANSMOG: converts the selected Spellbook into one Talisman. Selected-item targeting supports inventories containing multiple Spellbooks.
 - Reconciled Merchant Spellbook entries with the nine-book canonical catalogue and corrected Spell/Condition assignments. Restored the currently defined Temperance, Dissonance, and Curse Word descriptions.
 
+- Corrected the canonical Condition descriptions: Burned, Befuddled, Confused, Stalwart, Frenzied, Dissonance, Temperance, and Curse Word. Added Silenced to Writhing Tome; Silenced prevents Player Spell and Subclass Skill use for 2 turns. Dissonance is not a spellcasting restriction.
+
 ### Files changed
 
 - `Authorities/00_CORE/CORE_ENTRY.js` — XP awards and level-ups, Doggo Bite/Pester gates, Seal resolution, and Spellbook Read/Transfer commands.
@@ -25,7 +27,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - `Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js` — Seal target exclusions and 40% instant-kill chance.
 - `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` — canonical Merchant Spellbook entries, READ / TRANSMOG / conditional TRANSFER context actions, and Player XP progress display.
 - `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — Spellbook Read/Transfer state operations and Player XP threshold/level-up progression.
-- `Authorities/07_GAMEPLAY/COMBAT/Player/Player.md` and `Companions/Doggo.md` — updated runtime and progression records.
+- `Authorities/07_GAMEPLAY/COMBAT/Player/Player.md` and `Companions/Doggo.md` — updated runtime, progression, and canonical Spellbook Condition records.
+- `Authorities/07_GAMEPLAY/COMBAT/Spellbooks/*.md` — documented canonical Condition effects on the corresponding Spellbook pages; added Silenced to Writhing Tome.
 
 
 ### Follow-up reference and design records
