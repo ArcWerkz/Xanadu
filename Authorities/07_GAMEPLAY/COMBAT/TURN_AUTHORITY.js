@@ -204,16 +204,24 @@ function createTurnAuthority(dependencies = {}) {
             return false;
         }
 
-        const doggo = getLivingParticipant("doggo");
+        const companions = getParticipants().filter(participant =>
+            participant.side === "party" &&
+            (participant.id === "doggo" || participant.category === "unit") &&
+            isAlive(participant)
+        );
 
-        if (!doggo) {
+        if (companions.length === 0) {
             return beginEnemyPhase();
         }
 
+        const activeCompanion = companions.find(participant =>
+            participant.id === "doggo"
+        ) || companions[0];
+
         setPhase(
             TURN_PHASES.DOGGO,
-            doggo.id,
-            [doggo.id],
+            activeCompanion.id,
+            companions.map(participant => participant.id),
             true
         );
 
@@ -221,11 +229,12 @@ function createTurnAuthority(dependencies = {}) {
             callbacks.onDoggoTurn,
             {
                 round: state.round,
-                participant: clone(doggo),
-                participantId: doggo.id,
-                complete: () => completeAction(doggo.id)
+                participant: clone(activeCompanion),
+                participantId: activeCompanion.id,
+                participants: clone(companions),
+                complete: () => completeAction(activeCompanion.id)
             },
-            "Doggo turn"
+            "Companion turn"
         );
 
         return true;
