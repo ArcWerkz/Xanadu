@@ -1227,7 +1227,8 @@ function getInventoryItems() {
     return (Array.isArray(state.data.inventory) ? state.data.inventory : [])
         .map((item, index) => {
             if (typeof item === "string") return {
-                id: "inventory-" + index, name: item, category: "OTHER",
+                id: "inventory-" + index, inventoryIndex: index,
+                name: item, category: "OTHER",
                 description: "", quantity: 1, details: []
             };
             if (!item || typeof item !== "object") return null;
@@ -1236,6 +1237,7 @@ function getInventoryItems() {
             return {
                 ...item,
                 id: item.id || "inventory-" + index,
+                inventoryIndex: index,
                 name: item.name || item.title || item.id || "Unknown item",
                 category: category || "OTHER",
                 description: item.description || "",
@@ -1273,6 +1275,18 @@ function createInventoryCard(item) {
     quantity.appendChild(element("span", "", "IN POSSESSION"));
     quantity.appendChild(element("strong", "", "×" + item.quantity));
     body.appendChild(quantity);
+
+    if (
+        (item.category === "TAROT" || item.category === "LUCKY TAROT") &&
+        typeof item.skill === "string" &&
+        item.skill.trim().length > 0
+    ) {
+        body.appendChild(makeCommand(
+            "FEED DOGGO",
+            "inventory.feedTarot." + item.inventoryIndex
+        ));
+    }
+
     card.appendChild(art);
     card.appendChild(body);
     return card;
@@ -1410,48 +1424,6 @@ function renderDoggo(panel) {
 
     section.appendChild(commands);
     panel.appendChild(section);
-
-    const feed = makeSection("FEED DOGGO");
-    const inventory = Array.isArray(state.data.inventory)
-        ? state.data.inventory
-        : [];
-    const tarots = inventory
-        .map((item, index) => ({ item, index }))
-        .filter(({ item }) => {
-            if (!item || typeof item !== "object") return false;
-            const category = String(
-                item.category || item.type || item.itemType || ""
-            ).trim().toUpperCase();
-            return (
-                (category === "TAROT" || category === "LUCKY TAROT") &&
-                typeof item.skill === "string" &&
-                item.skill.trim().length > 0
-            );
-        });
-
-    if (tarots.length === 0) {
-        feed.appendChild(element(
-            "div",
-            "xan-empty",
-            "No Tarots available."
-        ));
-    } else {
-        const feedCommands = element("div", "xan-command-grid");
-        for (const { item, index } of tarots) {
-            const label = item.name || (
-                (String(item.category || item.type || item.itemType).toUpperCase() === "LUCKY TAROT"
-                    ? "Lucky Tarot: "
-                    : "Tarot: ") + item.skill
-            );
-            feedCommands.appendChild(makeCommand(
-                "FEED · " + label,
-                "doggo.feedTarot." + index
-            ));
-        }
-        feed.appendChild(feedCommands);
-    }
-
-    panel.appendChild(feed);
 
     const info = makeSection("DOGGO STATUS");
     const doggo = state.data.doggo;
