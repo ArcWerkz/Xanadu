@@ -1,0 +1,40 @@
+# PLAYER CLASS DOSSIER — ONMYŌJI
+
+Source: `Player.md` class specification and class ability runtime status.
+
+## Class abilities
+
+- **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
+- **Shield** — Heals the Player for 1 HP for 1 turn and reduces incoming damage by 1 for 2 turns.
+
+## Subclasses
+
+### Occultism
+
+- **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Deliberate corpse creation forfeits the enemy's normal combat loot.
+- **Create Tarot** — Transforms a burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Each Tarot holds exactly one ability.
+- **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot receives one of the two stored skills, selected randomly. Feeding a regular Tarot to Doggo grants 1 GP; feeding a Lucky Tarot grants 3 GP.
+
+### Purification
+
+- **Seal** — Consumes all current MP to attempt an instant kill against one eligible enemy. 40% success chance; 3-turn cooldown. Boss and Swarm Yōma are excluded; Stalkers remain eligible. A miss costs the Player 1 HP.
+- **Osmose** — Exchanges 1 HP for 1 MP.
+- **Transmog** — Costs 1 MP and converts the selected Spellbook into one Talisman. Multiple Spellbooks are supported; the selected inventory item is the target.
+- **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Cost: 3 Talismans plus all current MP.
+
+## Runtime status
+
+- **Burn / Shield** — Connected through the Onmyōji class action pipeline.
+- **Osmose / Transmog** — Connected.
+- **Embalm** — Connected through `occult.embalm.<participantId>`; applies 1 damage at each round end until the enemy dies. Burial Mound is added to inventory after battle. Normal combat loot is forfeited.
+- **Create Tarot / Fuse Tarots** — Connected outside battle. Create Tarot consumes one Burial Mound; Fuse Tarots consumes two regular Tarots and selects one stored skill at random.
+- **Seal** — Connected through the legacy Purification command route; retains the 40% success chance and stated exclusions/penalty.
+- **Call** — Connected through the Charm inventory action.
+- Spellbook READ acquisition and Doggo's Form 13 Condition-slot assignment are connected; Condition passive execution remains incomplete.
+
+## Specification notes
+
+- Seal uses the established 40% (Medium Chance), not 20%.
+- Seal consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma, permits Stalkers, and costs 1 HP on a miss.
+- Deliberately creating a corpse forfeits normal combat loot. Ability-generated rewards such as Embalm's Burial Mound and Tarot conversion remain separate.
+- See `Player.md` for shared Player rules, Spellbook data, stats, progression, and equipment.
