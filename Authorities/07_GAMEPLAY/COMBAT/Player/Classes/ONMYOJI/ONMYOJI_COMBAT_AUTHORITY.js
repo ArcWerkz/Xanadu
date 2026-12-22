@@ -11,12 +11,9 @@ const AUTHORITY_VERSION = "1.0.0";
 
 const CLASS_ID = "onmyoji";
 
-const ONMYOJI_SKILLS = Object.freeze([
+const ONMYOJI_ABILITIES = Object.freeze([
     "burn",
-    "shield",
-    "inspect",
-    "occultism",
-    "purification"
+    "shield"
 ]);
 
 function createOnmyojiCombatAuthority(dependencies = {}) {
@@ -49,11 +46,11 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
     }
 
     function getClassSkills() {
-        return [...ONMYOJI_SKILLS];
+        return [...ONMYOJI_ABILITIES];
     }
 
     function hasClassSkill(skillId) {
-        return ONMYOJI_SKILLS.includes(skillId);
+        return ONMYOJI_ABILITIES.includes(skillId);
     }
 
     /* =====================================================
@@ -84,10 +81,10 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
             );
         }
 
-        if (action.actionType !== "skill") {
+        if (action.actionType !== "ability") {
             return createValidationResult(
                 false,
-                "Onmyōji class-exclusive actions must use the skill action type."
+                "Onmyōji class abilities must use the ability action type."
             );
         }
 
@@ -151,7 +148,7 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
             ready:
                 state.status === "initialized" ||
                 state.status === "started",
-            skillCount: ONMYOJI_SKILLS.length,
+            skillCount: ONMYOJI_ABILITIES.length,
             error: state.error
         });
     }
@@ -233,7 +230,7 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
 
 export {
     CLASS_ID,
-    ONMYOJI_SKILLS,
+    ONMYOJI_ABILITIES,
     createOnmyojiCombatAuthority
 };
 
