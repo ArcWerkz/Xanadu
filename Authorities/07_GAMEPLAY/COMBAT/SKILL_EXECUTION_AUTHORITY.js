@@ -470,6 +470,22 @@ export function createSkillExecutionAuthority(
         const currentHP = target.vitals.hp;
         const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
         if (target.id === "player") {
+            const substitute = targetConditions.find(condition => condition.type === "substitute_active");
+            const protector = substitute && battleAuthority.getParticipant(substitute.participantId);
+            if (protector && protector.vitals?.hp > 0) {
+                const redirected = applyDamage(protector, amount, sourceActorId);
+                return {
+                    ...redirected,
+                    redirected: true,
+                    protectedTargetId: "player",
+                    targetId: protector.id
+                };
+            }
+            if (substitute) {
+                battleAuthority.updateParticipant("player", {
+                    conditions: targetConditions.filter(condition => condition.type !== "substitute_active")
+                });
+            }
             const vigilance = targetConditions.find(condition =>
                 condition.type === "vigilance" && Number(condition.remainingTurns) > 0
             );
