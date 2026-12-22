@@ -186,7 +186,7 @@ export function createCharmYomaParticipant(input) {
         vitals: Object.freeze(vitals),
 
         abilities: Object.freeze(
-            cloneArray(profile.skills)
+            [...new Set([...cloneArray(profile.skills), "guard"])]
         ),
 
         conditions: Object.freeze(
