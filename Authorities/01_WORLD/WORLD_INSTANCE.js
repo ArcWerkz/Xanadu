@@ -525,6 +525,94 @@ export function createWorldInstance(options = {}) {
     }
 
     /* -----------------------------------------------------
+       LOOT CHESTS
+       ----------------------------------------------------- */
+
+    const chestMaterials = {
+        wood: new THREE.MeshStandardMaterial({
+            color: 0x49301f,
+            roughness: 0.82
+        }),
+        lid: new THREE.MeshStandardMaterial({
+            color: 0x65452b,
+            roughness: 0.78
+        }),
+        iron: new THREE.MeshStandardMaterial({
+            color: 0x77736b,
+            metalness: 0.72,
+            roughness: 0.42
+        })
+    };
+
+    const chestPositions = [];
+
+    for (const room of ROOMS) {
+        const x = Math.floor((room.minX + room.maxX) / 2);
+        const z = Math.floor((room.minZ + room.maxZ) / 2);
+
+        if (occupiedTiles.has(tileKey(x, z))) {
+            throw new Error(
+                `[XANADU] Loot chest position in ${room.id} is obstructed.`
+            );
+        }
+
+        const chest = new THREE.Group();
+        chest.name = `LOOT_CHEST_${room.id}`;
+
+        const base = new THREE.Mesh(
+            new THREE.BoxGeometry(0.78, 0.48, 0.62),
+            chestMaterials.wood
+        );
+        base.position.y = 0.27;
+        base.castShadow = true;
+        base.receiveShadow = true;
+
+        const lid = new THREE.Mesh(
+            new THREE.BoxGeometry(0.82, 0.18, 0.66),
+            chestMaterials.lid
+        );
+        lid.position.y = 0.59;
+        lid.castShadow = true;
+        lid.receiveShadow = true;
+
+        const lowerBand = new THREE.Mesh(
+            new THREE.BoxGeometry(0.8, 0.055, 0.64),
+            chestMaterials.iron
+        );
+        lowerBand.position.y = 0.12;
+
+        const upperBand = new THREE.Mesh(
+            new THREE.BoxGeometry(0.84, 0.055, 0.68),
+            chestMaterials.iron
+        );
+        upperBand.position.y = 0.48;
+
+        const latch = new THREE.Mesh(
+            new THREE.BoxGeometry(0.12, 0.16, 0.035),
+            chestMaterials.iron
+        );
+        latch.position.set(0, 0.43, 0.34);
+
+        chest.add(base, lid, lowerBand, upperBand, latch);
+        chest.position.set(x + 0.5, 0, z + 0.5);
+        world.add(chest);
+
+        chestPositions.push(Object.freeze({
+            roomId: room.id,
+            x,
+            z
+        }));
+    }
+
+    console.info(
+        "[XANADU] Loot chests placed.",
+        {
+            count: chestPositions.length,
+            rooms: chestPositions.map(position => position.roomId)
+        }
+    );
+
+    /* -----------------------------------------------------
        TORCHES
        ----------------------------------------------------- */
 
@@ -932,6 +1020,10 @@ export function createWorldInstance(options = {}) {
             });
 
             for (const material of Object.values(materials)) {
+                material.dispose();
+            }
+
+            for (const material of Object.values(chestMaterials)) {
                 material.dispose();
             }
 
