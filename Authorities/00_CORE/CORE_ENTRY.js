@@ -631,6 +631,10 @@ async function executeActiveCompanionGuard() {
     }
     const current = BATTLE_AUTHORITY.getParticipant(companion.id);
     if (!current || current.side !== "party" || current.vitals?.hp <= 0) return false;
+    if (!Array.isArray(current.abilities) || !current.abilities.includes("guard")) {
+        logCombat(current.name + " does not have Guard.");
+        return false;
+    }
     const conditions = Array.isArray(current.conditions) ? current.conditions : [];
     BATTLE_AUTHORITY.updateParticipant(current.id, {
         conditions: [...conditions.filter(condition => condition.type !== "guard"),
@@ -1974,6 +1978,10 @@ console.info(
                 }
                 const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
                 if (!doggo || doggo.vitals?.hp <= 0) return;
+                if (!Array.isArray(doggo.abilities) || !doggo.abilities.includes("guard")) {
+                    logCombat("Doggo does not have Guard.");
+                    return;
+                }
                 const conditions = Array.isArray(doggo.conditions) ? doggo.conditions : [];
                 BATTLE_AUTHORITY.updateParticipant("doggo", {
                     conditions: [...conditions.filter(condition => condition.type !== "guard"),
