@@ -9,17 +9,17 @@ The Player is the human-controlled combatant. The current class determines the c
 
 ## Onmyōji
 ### Class abilities
-- **Burn** — 0 MP; 2-turn cooldown. Deals 1 damage to one enemy and applies 1 damage per turn for 2 turns. If the target dies under the effect, it jumps to another enemy.
-- **Shield** — 0 MP; 2-turn cooldown. Reduces incoming damage by half and restores 1 HP per turn for 2 turns.
+- **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
+- **Shield** — Heals the Player for 1 HP for 1 turn and reduces incoming damage by 1 for 2 turns.
 
 ### Subclasses
 **Occultism**
-- **Embalm** — At 30% HP or less, encases an enemy in burial sand. On death, burial sand may be collected or converted into a Tarot using Create Tarot.
-- **Create Tarot** — 0 cost. Converts a corpse submerged in burial sand into a Tarot containing one randomly selected ability from that corpse's Yōma abilities.
-- **Fuse Tarots** — Combines two Tarots of the same rank into a Lucky Tarot. Each Tarot stores exactly one ability from its affected Yōma and is named for that ability (for example, Tarot: Gnash). A Lucky Tarot retains one skill. Feeding a regular Tarot to Doggo grants 1 GP; feeding a Lucky Tarot grants 3 GP. Feeding consumes the card and does not grant its stored skill.
+- **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Deliberate corpse creation forfeits the enemy's normal combat loot.
+- **Create Tarot** — Transforms a burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Each Tarot holds exactly one ability.
+- **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot receives one of the two stored skills, selected randomly. Feeding a regular Tarot to Doggo grants 1 GP; feeding a Lucky Tarot grants 3 GP.
 
 **Purification**
-- **Seal** — Consumes all current MP for a devastating divine technique with a low instant-kill chance. Cannot target Stalkers or Bosses. A miss also costs 1 HP. Exact chance unspecified.
+- **Seal** — Consumes all current MP to attempt an instant kill against one enemy. Has a low success chance and a 3-turn cooldown. Existing target restrictions and the 1 HP miss penalty remain in force.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Converts a Spellbook into a Talisman. Cost: 1 MP.
 - **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Cost: 3 Talismans plus all current MP.
@@ -107,16 +107,16 @@ An ability that deliberately creates a corpse forfeits all normal combat loot th
 The shared Player class action path validates the submitted class source against the Player's current class and routes non-Onmyōji class abilities through the class executor. Onmyōji Burn and Shield use the dedicated class executor. Occultism and Purification commands are connected through the core command handler.
 
 **Connected Onmyōji effects**
-- **Burn / Shield** — Executed through the Onmyōji class action pipeline.
+- **Burn / Shield** — Executed through the Onmyōji class action pipeline; the current class rules are 1 MP and a 2-turn cooldown for Burn, and flat 1-damage reduction for 2 turns plus 1 HP recovery for 1 turn for Shield.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Costs 1 MP; consumes one Spellbook and creates one Talisman. If multiple Spellbooks are present, a unique selection is required and the command reports that selection is not yet exposed in the UI.
-- **Embalm** — In battle, marks a single eligible enemy at 30% HP or less with burial sand. The command requires an unambiguous eligible target.
-- **Create Tarot** — In battle, converts a single defeated, embalmed enemy into a Tarot containing one random ability from that enemy's assigned Yōma abilities. The corpse must be unambiguous.
+- **Embalm** — Applies 1 damage per turn to one eligible enemy at 30% HP or less. If that enemy dies to Embalm, a burial mound remains after battle. The command requires an unambiguous eligible target.
+- **Create Tarot** — Converts a single burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. The mound must be unambiguous.
 - **Call** — The existing Charm inventory action summons the Charm's Yōma, consuming 3 Talismans and all current MP. The Purification panel directs the Player to select CALL on the Charm in Inventory.
 
 **Onmyōji rules still awaiting completion**
-- **Fuse Tarots** — Same-rank pairing and Lucky Tarot output are defined, but the rule for choosing which one skill the Lucky Tarot retains is not.
-- **Seal** — Its target restrictions, all-MP cost, and 1-HP miss penalty are defined; the exact instant-kill chance remains unspecified.
+- **Fuse Tarots** — Combines two Tarots and randomly retains one of their two stored skills. A Lucky Tarot grants Doggo 3 GP when consumed; a regular Tarot grants 1 GP.
+- **Seal** — All-MP cost, 3-turn cooldown, target restrictions, and 1-HP miss penalty are recorded; the exact instant-kill chance remains unspecified.
 - **Embalm collection** — Burial-sand collection as an alternative to Tarot conversion still needs its resolution and inventory representation.
 
 **Connected Player-level effects**
