@@ -473,6 +473,12 @@ export function createSkillExecutionAuthority(
                 Number(condition.remainingTurns) > 0
             )
             : null;
+        const guard = target.id === "player" && Array.isArray(target.conditions)
+            ? target.conditions.find(condition =>
+                condition.type === "guard" &&
+                Number(condition.remainingTurns) > 0
+            )
+            : null;
         const multiplier = shield &&
             isFiniteNumber(shield.incomingDamageMultiplier)
                 ? shield.incomingDamageMultiplier
@@ -483,7 +489,10 @@ export function createSkillExecutionAuthority(
         const damageAfterSpectre = spectreActive
             ? Math.max(0, amount - 1)
             : amount;
-        const appliedDamage = damageAfterSpectre * multiplier;
+        const mitigatedDamage = damageAfterSpectre * multiplier;
+        const appliedDamage = guard
+            ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
+            : mitigatedDamage;
         const remainingHP = Math.max(
             0,
             currentHP - appliedDamage
