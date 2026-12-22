@@ -141,6 +141,12 @@ export function createSkillExecutionAuthority(
             "updateDoggo",
             "GAME_STATE_AUTHORITY"
         );
+
+        requireMethod(
+            gameStateAuthority,
+            "awardDoggoGp",
+            "GAME_STATE_AUTHORITY"
+        );
     }
 
     function requireReady() {
@@ -258,15 +264,19 @@ export function createSkillExecutionAuthority(
         const participant =
             battleAuthority.getParticipant(actorId);
 
-        if (
-            !participant ||
-            participant.side !== "enemy" ||
-            !isObject(participant.metadata) ||
-            typeof participant.metadata.yomaId !== "string"
-        ) {
+        const metadata = participant?.metadata;
+        const hostileYoma = participant?.side === "enemy" &&
+            isObject(metadata) &&
+            typeof metadata.yomaId === "string";
+        const charmYoma = participant?.side === "party" &&
+            participant.category === "unit" &&
+            isObject(metadata) &&
+            typeof metadata.profileId === "string";
+
+        if (!participant || (!hostileYoma && !charmYoma)) {
             return {
                 valid: false,
-                reason: "actor_not_an_eligible_hostile_yoma"
+                reason: "actor_not_an_eligible_yoma"
             };
         }
 
@@ -287,7 +297,7 @@ export function createSkillExecutionAuthority(
 
         return {
             valid: true,
-            accessType: "hostile_yoma"
+            accessType: hostileYoma ? "hostile_yoma" : "charm_yoma"
         };
     }
 
@@ -415,11 +425,55 @@ export function createSkillExecutionAuthority(
         );
     }
 
+    function resolveActorDamage(actorCheck, rules) {
+        const actor = actorCheck.participant;
+        let amount = rules.effect.amount;
+
+        if (actor.side === "enemy" && isFiniteNumber(actorCheck.vitals.damage)) {
+            amount = actorCheck.vitals.damage;
+        } else if (
+            actor.side === "party" &&
+            actor.id !== "player" &&
+            isFiniteNumber(actor.metadata?.baseDamage)
+        ) {
+            amount = actor.metadata.baseDamage;
+        }
+
+        if (
+            actor.side === "party" &&
+            actor.id !== "player" &&
+            battleAuthority.getParticipants("party").some(participant =>
+                participant.metadata?.profileId === "sad_flute"
+            )
+        ) {
+            amount *= 2;
+        }
+
+        return amount;
+    }
+
     function applyDamage(target, amount) {
         const currentHP = target.vitals.hp;
+        const shield = Array.isArray(target.conditions)
+            ? target.conditions.find(condition =>
+                condition.type === "shield" &&
+                Number(condition.remainingTurns) > 0
+            )
+            : null;
+        const multiplier = shield &&
+            isFiniteNumber(shield.incomingDamageMultiplier)
+                ? shield.incomingDamageMultiplier
+                : 1;
+        const spectreActive = battleAuthority.getParticipants("party").some(participant =>
+            participant.metadata?.profileId === "spectre"
+        );
+        const damageAfterSpectre = spectreActive
+            ? Math.max(0, amount - 1)
+            : amount;
+        const appliedDamage = damageAfterSpectre * multiplier;
         const remainingHP = Math.max(
             0,
-            currentHP - amount
+            currentHP - appliedDamage
         );
 
         if (PERSISTENT_ACTORS.has(target.id)) {
@@ -439,7 +493,8 @@ export function createSkillExecutionAuthority(
 
         return {
             targetId: target.id,
-            damage: amount,
+            damage: appliedDamage,
+            baseDamage: amount,
             previousHP: currentHP,
             remainingHP
         };
@@ -482,9 +537,10 @@ export function createSkillExecutionAuthority(
             rules
         );
 
+        const skillDamage = resolveActorDamage(actorCheck, rules);
         const damage = applyDamage(
             targetCheck.participant,
-            rules.effect.amount
+            skillDamage
         );
 
         return createResult(true, {
@@ -541,10 +597,14 @@ export function createSkillExecutionAuthority(
             rules
         );
 
+        const skillDamage = actorCheck.participant.side === "enemy" &&
+            isFiniteNumber(actorCheck.vitals.damage)
+                ? actorCheck.vitals.damage
+                : rules.effect.amount;
         const damageResults = targets.map(target =>
             applyDamage(
                 target,
-                rules.effect.amount
+                skillDamage
             )
         );
 
@@ -659,9 +719,9 @@ export function createSkillExecutionAuthority(
             getPersistentActor(actorId);
 
         if (actorId === "doggo" && currentActor) {
-            gameStateAuthority.updateDoggo({
-                gp: currentActor.gp + rules.effect.reward.gp
-            });
+            gameStateAuthority.awardDoggoGp(
+                rules.effect.reward.gp
+            );
         } else if (
             actorId !== "player" &&
             actorId !== "doggo" &&

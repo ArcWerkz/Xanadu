@@ -84,6 +84,15 @@ import {
     createOnmyojiCombatAuthority
 } from "../07_GAMEPLAY/COMBAT/Player/Classes/ONMYOJI/ONMYOJI_COMBAT_AUTHORITY.js";
 
+import {
+    createCharmYomaAuthority
+} from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_AUTHORITY.js";
+
+import {
+    getCharmProfile,
+    CHARM_PROFILES
+} from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
+
 
 /* =========================================================
    TURN AUTHORITY
@@ -100,9 +109,476 @@ const SKILL_EXECUTION_AUTHORITY =
         gameStateAuthority: GAME_STATE_AUTHORITY
     });
 
+const CHARM_YOMA_AUTHORITY =
+    createCharmYomaAuthority({
+        battleAuthority: BATTLE_AUTHORITY
+    });
+
+const abilityCooldowns = new Map();
+const recordedEnemyDefeats = new Set();
+let stateDoggoCommand = null;
+
+function logCombat(message) {
+    GAME_STATE_AUTHORITY.addLog(message, "combat");
+}
+
+function getLivingEnemies() {
+    return BATTLE_AUTHORITY.getParticipants("enemy")
+        .filter(participant => Number(participant.vitals?.hp) > 0);
+}
+
+function recordEnemyDefeat(participantId) {
+    if (recordedEnemyDefeats.has(participantId)) return;
+    const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
+    if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
+    recordedEnemyDefeats.add(participantId);
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
+    GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
+    logCombat(`${enemy.name} was defeated.`);
+    const burn = Array.isArray(enemy.conditions)
+        ? enemy.conditions.find(condition => condition.type === "burn" && condition.remainingTurns > 0)
+        : null;
+    if (burn) {
+        const nextTarget = getLivingEnemies()[0];
+        if (nextTarget) {
+            const conditions = Array.isArray(nextTarget.conditions) ? [...nextTarget.conditions] : [];
+            BATTLE_AUTHORITY.updateParticipant(nextTarget.id, {
+                conditions: [...conditions.filter(condition =>
+                    !(condition.type === "burn" && condition.sourceId === burn.sourceId)
+                ), { ...burn }]
+            });
+            logCombat(`Burn jumped from ${enemy.name} to ${nextTarget.name}.`);
+        }
+    }
+}
+
+function recordSkillDefeats(targets = []) {
+    for (const target of targets) {
+        if (target && target.remainingHP <= 0) {
+            recordEnemyDefeat(target.targetId);
+        }
+    }
+}
+
+function recordConsumedEnemy(enemy, actorName = "Doggo") {
+    if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
+    recordedEnemyDefeats.add(enemy.id);
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
+    GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
+    logCombat(`${enemy.name} was consumed by ${actorName}.`);
+}
+
+function getLivingParty() {
+    return BATTLE_AUTHORITY.getParticipants("party")
+        .filter(participant => Number(participant.vitals?.hp) > 0);
+}
+
+function finishBattleIfResolved() {
+    if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player || player.vitals?.hp <= 0) {
+        BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
+        logCombat("DEFEAT — the Player has fallen.");
+        return true;
+    }
+    if (getLivingEnemies().length === 0) {
+        BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "All hostile Yōma defeated." });
+        logCombat("VICTORY — all hostile Yōma defeated.");
+        return true;
+    }
+    if (getLivingParty().length === 0) {
+        BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
+        logCombat("DEFEAT — the party has fallen.");
+        return true;
+    }
+    return false;
+}
+
+function getActionTargetId(action) {
+    const targetId = action?.parameters?.targetId;
+    if (typeof targetId === "string") return targetId;
+    const target = action?.targets?.[0];
+    if (typeof target === "string") return target;
+    if (target && typeof target.id === "string") return target.id;
+    return getLivingEnemies()[0]?.id || null;
+}
+
+async function executeBurn(action) {
+    const round = TURN_AUTHORITY.getState().round;
+    if (round < (abilityCooldowns.get("burn") || 0)) {
+        throw new Error("Burn is on cooldown.");
+    }
+    const targetId = getActionTargetId(action);
+    const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+    if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
+        throw new Error("Burn requires a living enemy target.");
+    }
+    const damageResult = applyCombatDamage(targetId, 1);
+    const damage = damageResult.damage;
+    const remainingHP = damageResult.remainingHP;
+    const burnTarget = remainingHP <= 0
+        ? getLivingEnemies().find(enemy => enemy.id !== targetId) || null
+        : target;
+    const conditions = Array.isArray(target.conditions) ? [...target.conditions] : [];
+    const nextConditions = conditions.filter(condition =>
+        !(condition.type === "burn" && condition.sourceId === "player")
+    );
+    BATTLE_AUTHORITY.updateParticipant(targetId, {
+        vitals: { ...target.vitals, hp: remainingHP },
+        conditions: burnTarget?.id === targetId
+            ? [...nextConditions, { type: "burn", sourceId: "player", remainingTurns: 2, damagePerTurn: 1 }]
+            : nextConditions
+    });
+    if (burnTarget && burnTarget.id !== targetId) {
+        const transferred = Array.isArray(burnTarget.conditions) ? [...burnTarget.conditions] : [];
+        BATTLE_AUTHORITY.updateParticipant(burnTarget.id, {
+            conditions: [...transferred.filter(condition =>
+                !(condition.type === "burn" && condition.sourceId === "player")
+            ), { type: "burn", sourceId: "player", remainingTurns: 2, damagePerTurn: 1 }]
+        });
+        logCombat(`Burn jumped from ${target.name} to ${burnTarget.name}.`);
+    }
+    abilityCooldowns.set("burn", round + 2);
+    logCombat(`Player used Burn on ${target.name}: 1 damage; burning for 2 turns.`);
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects: [{ type: "damage", targetId, amount: damage }, { type: "burn", targetId, duration: 2 }],
+        resourceChanges: []
+    };
+}
+
+async function executeShield() {
+    const round = TURN_AUTHORITY.getState().round;
+    if (round < (abilityCooldowns.get("shield") || 0)) {
+        throw new Error("Shield is on cooldown.");
+    }
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player || player.vitals.hp <= 0) throw new Error("Player cannot use Shield while defeated.");
+    const conditions = Array.isArray(player.conditions) ? player.conditions : [];
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: [...conditions.filter(condition => condition.type !== "shield"), {
+            type: "shield", sourceId: "player", remainingTurns: 2,
+            incomingDamageMultiplier: 0.5, recoveryPerTurn: 1
+        }]
+    });
+    abilityCooldowns.set("shield", round + 2);
+    logCombat("Player used Shield: 50% damage reduction and 1 HP recovery per round for 2 turns.");
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects: [{ type: "shield", targetId: "player", duration: 2 }],
+        resourceChanges: []
+    };
+}
+
+function applyCombatDamage(targetId, baseAmount) {
+    const target = BATTLE_AUTHORITY.getParticipant(targetId);
+    if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
+        return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
+    }
+    const spectreActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+        participant.metadata?.profileId === "spectre"
+    );
+    const shield = Array.isArray(target.conditions)
+        ? target.conditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0)
+        : null;
+    const afterSpectre = spectreActive ? Math.max(0, baseAmount - 1) : baseAmount;
+    const damage = afterSpectre * (shield?.incomingDamageMultiplier ?? 1);
+    const hp = Math.max(0, target.vitals.hp - damage);
+    if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
+    else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp });
+    BATTLE_AUTHORITY.updateParticipant(target.id, {
+        vitals: { ...target.vitals, hp }
+    });
+    if (hp <= 0 && target.side === "enemy") recordEnemyDefeat(target.id);
+    return { damage, remainingHP: hp };
+}
+
+async function runDoggoTurn(payload) {
+    const companions = payload.participants || [payload.participant].filter(Boolean);
+    if (getLivingEnemies().length === 0) {
+        finishBattleIfResolved();
+        return;
+    }
+
+    for (const companion of companions) {
+        if (BATTLE_AUTHORITY.getState().phase !== "active") return;
+        const current = BATTLE_AUTHORITY.getParticipant(companion.id);
+        if (!current) continue;
+
+        if (current.id === "doggo" && current.vitals.hp > 0) {
+            const skillId = stateDoggoCommand || "gnash";
+            stateDoggoCommand = null;
+            const targetId = getLivingEnemies()[0]?.id;
+            const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
+            const doggoFormBefore = GAME_STATE_AUTHORITY.getDoggoState().form;
+            let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                actorId: "doggo",
+                skillId,
+                targetId
+            });
+            if (!result.success && skillId === "gnash") {
+                result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                    actorId: "doggo", skillId: "swipe"
+                });
+            }
+            if (result.success) {
+                recordSkillDefeats(result.targets);
+                if (skillId === "devour" && result.outcome === "success") {
+                    recordConsumedEnemy(targetBefore);
+                    logCombat(`Doggo successfully Devoured ${targetBefore?.name || "the target"}.`);
+                    const doggoAfter = GAME_STATE_AUTHORITY.getDoggoState();
+                    if (doggoAfter.form > doggoFormBefore) {
+                        logCombat(`Doggo evolved to Form ${doggoAfter.form}. GP reset to 0.`);
+                    }
+                } else if (skillId === "devour") {
+                    logCombat("Doggo's Devour failed; accumulated GP was lost.");
+                } else {
+                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                    logCombat(`Doggo used ${skillId.toUpperCase()}: ${damage} damage.`);
+                }
+            } else {
+                logCombat(`Doggo could not act: ${result.reason || "no valid skill"}.`);
+            }
+        } else if (current.category === "unit" && current.vitals?.hp > 0) {
+            const profileId = current.metadata?.profileId;
+            if (profileId === "inugami") {
+                const target = getLivingEnemies()[0];
+                if (target) {
+                    const devourThreshold = target.vitals.hp / (target.vitals.maxHp || target.vitals.hp || 1);
+                    const skillId = current.abilities.includes("devour") && devourThreshold <= 0.3
+                        ? "devour"
+                        : "gnash";
+                    const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                        actorId: current.id,
+                        skillId,
+                        targetId: target.id
+                    });
+                    if (result.success && skillId === "devour" && result.outcome === "success") {
+                        recordConsumedEnemy(target, "Inugami");
+                        logCombat(`Inugami Devoured ${target.name}.`);
+                    } else if (result.success && skillId === "devour") {
+                        logCombat("Inugami's Devour failed.");
+                    } else if (result.success) {
+                        recordSkillDefeats(result.targets);
+                        const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                        logCombat(`Inugami used Gnash: ${damage} damage.`);
+                    } else {
+                        logCombat(`Inugami could not act: ${result.reason || "no valid skill"}.`);
+                    }
+                }
+            } else if (profileId === "raven") {
+                const enemies = getLivingEnemies();
+                if (enemies.length) {
+                    const target = enemies[Math.floor(Math.random() * enemies.length)];
+                    const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+                        participant.metadata?.profileId === "sad_flute"
+                    );
+                    const result = applyCombatDamage(target.id, sadFluteActive ? 2 : 1);
+                    logCombat(`Raven's Needle Rain dealt ${result.damage} damage to ${target.name}.`);
+                }
+            }
+        }
+        if (finishBattleIfResolved()) return;
+    }
+
+    if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
+}
+
+function getPartyThreat(participant) {
+    if (Number.isFinite(participant.metadata?.baseDamage)) return participant.metadata.baseDamage;
+    if (Number.isFinite(participant.vitals?.damage)) return participant.vitals.damage;
+    if (participant.id === "doggo") return 2;
+    if (participant.id === "player") return 1;
+    return 0;
+}
+
+function selectEnemyTarget(enemy, party) {
+    const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
+    if (mirror) return mirror;
+
+    const category = String(enemy.metadata?.yomaCategory || "").toLowerCase();
+    const strategic = category === "stalker" || category === "boss";
+    if (strategic) {
+        const weakest = [...party].sort((a, b) => {
+            const aRatio = a.vitals.hp / (a.vitals.maxHp || a.vitals.hp || 1);
+            const bRatio = b.vitals.hp / (b.vitals.maxHp || b.vitals.hp || 1);
+            return aRatio - bRatio;
+        })[0];
+        const weakestRatio = weakest.vitals.hp / (weakest.vitals.maxHp || weakest.vitals.hp || 1);
+        if (weakestRatio <= 0.5) return weakest;
+        return [...party].sort((a, b) => getPartyThreat(b) - getPartyThreat(a))[0];
+    }
+
+    return party[Math.floor(Math.random() * party.length)];
+}
+
+function selectEnemySkill(enemy, assigned) {
+    const maxHp = enemy.vitals.maxHp || enemy.vitals.hp || 1;
+    const healthRatio = enemy.vitals.hp / maxHp;
+    if (healthRatio <= 0.5 && assigned.includes("swipe")) return "swipe";
+    if (assigned.includes("gnash")) return "gnash";
+    return null;
+}
+
+async function runEnemyTurn(payload) {
+    for (const enemy of payload.participants) {
+        if (BATTLE_AUTHORITY.getState().phase !== "active") return;
+        const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
+        if (!current || current.vitals.hp <= 0) continue;
+        const party = getLivingParty();
+        if (party.length === 0) break;
+        const assigned = (current.abilities || []).map(entry =>
+            typeof entry === "string" ? entry : entry?.id
+        ).filter(Boolean);
+        const skillId = selectEnemySkill(current, assigned);
+        const target = selectEnemyTarget(current, party);
+        const before = new Map(party.map(participant => [participant.id, participant.vitals.hp]));
+
+        if (!skillId) {
+            const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1);
+            logCombat(`${current.name} attacked ${target.name}: ${damage.damage} damage.`);
+            if (damage.remainingHP <= 0) logCombat(`${target.name} was defeated.`);
+        } else {
+            const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                actorId: current.id, skillId, targetId: target.id
+            });
+            if (result.success) {
+                recordSkillDefeats(result.targets);
+                const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
+            } else {
+                const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1);
+                logCombat(`${current.name} used a basic attack: ${damage.damage} damage (${skillId} unavailable).`);
+            }
+        }
+
+        for (const [partyId, previousHP] of before) {
+            const partyMember = BATTLE_AUTHORITY.getParticipant(partyId);
+            if (!partyMember || partyMember.vitals.hp >= previousHP) continue;
+            if (partyMember.metadata?.profileId === "granny") {
+                const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+                    participant.metadata?.profileId === "sad_flute"
+                );
+                for (const hostile of getLivingEnemies()) {
+                    const retaliation = applyCombatDamage(hostile.id, sadFluteActive ? 4 : 2);
+                    if (retaliation.damage > 0) {
+                        logCombat(`Granny retaliated against ${hostile.name}: ${retaliation.damage} damage.`);
+                    }
+                }
+            }
+            if (
+                partyMember.metadata?.profileId === "cursed_mirror" &&
+                previousHP > 0 &&
+                partyMember.vitals.hp <= 0
+            ) {
+                const attacker = BATTLE_AUTHORITY.getParticipant(current.id);
+                if (attacker && attacker.vitals.hp > 0) {
+                    const shatter = applyCombatDamage(current.id, attacker.vitals.hp * 0.5);
+                    logCombat(`Cursed Mirror shattered: ${shatter.damage} damage to ${current.name}.`);
+                }
+            }
+        }
+        if (finishBattleIfResolved()) return;
+    }
+    if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
+}
+
+async function resolveRoundEffects() {
+    if (BATTLE_AUTHORITY.getState().phase !== "active") return;
+    for (const participant of BATTLE_AUTHORITY.getParticipants()) {
+        if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
+        let conditions = [...participant.conditions];
+        for (const condition of participant.conditions) {
+            if (condition.type === "burn" && participant.side === "enemy") {
+                const current = BATTLE_AUTHORITY.getParticipant(participant.id);
+                if (!current || current.vitals.hp <= 0) continue;
+                const damageResult = applyCombatDamage(participant.id, condition.damagePerTurn || 1);
+                const hp = damageResult.remainingHP;
+                conditions = conditions.filter(item => item !== condition);
+                if (condition.remainingTurns > 1 && hp > 0) {
+                    conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+                }
+                BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
+                logCombat(`Burn dealt ${damageResult.damage} damage to ${participant.name}.`);
+                if (hp <= 0) logCombat(`${participant.name} was defeated by Burn.`);
+            }
+            if (condition.type === "shield" && participant.id === "player") {
+                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                const healed = Math.min(condition.recoveryPerTurn || 1, playerState.maxHp - playerState.hp);
+                if (healed > 0) {
+                    GAME_STATE_AUTHORITY.updatePlayer({ hp: playerState.hp + healed });
+                    const current = BATTLE_AUTHORITY.getParticipant("player");
+                    if (current) BATTLE_AUTHORITY.updateParticipant("player", {
+                        vitals: { ...current.vitals, hp: playerState.hp + healed }
+                    });
+                    logCombat(`Shield restored ${healed} Player HP.`);
+                }
+                conditions = conditions.filter(item => item !== condition);
+                if (condition.remainingTurns > 1) {
+                    conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+                }
+            }
+        }
+        if (participant.id === "player" || participant.side === "enemy") {
+            const current = BATTLE_AUTHORITY.getParticipant(participant.id);
+            if (current && JSON.stringify(current.conditions) !== JSON.stringify(conditions)) {
+                BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
+            }
+        }
+    }
+
+    for (const registration of CHARM_YOMA_AUTHORITY.getRegisteredYoma()) {
+        const charm = BATTLE_AUTHORITY.getParticipant(registration.id);
+        if (!charm) continue;
+
+        if (charm.metadata?.profileId === "prodigy_child") {
+            const player = GAME_STATE_AUTHORITY.getPlayerState();
+            if (player.mp < player.maxMp) {
+                GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp + 1 });
+                logCombat("Prodigy Child restored 1 Player MP.");
+            }
+        }
+
+        if (charm.metadata?.profileId === "cursed_pot") {
+            const turns = Number(charm.metadata.combatTurnCount) || 0;
+            if (turns < 2) {
+                const targets = BATTLE_AUTHORITY.getParticipants().filter(participant =>
+                    participant.id !== charm.id &&
+                    Number.isFinite(participant.vitals?.hp) &&
+                    participant.vitals.hp > 0 &&
+                    participant.vitals.targetable !== false &&
+                    participant.metadata?.targetable !== false
+                );
+                if (targets.length) {
+                    const target = targets[Math.floor(Math.random() * targets.length)];
+                    const damage = Math.ceil(target.vitals.hp * 0.5);
+                    const applied = applyCombatDamage(target.id, damage);
+                    logCombat(`Cursed Pot struck ${target.name} for ${applied.damage} damage.`);
+                }
+                BATTLE_AUTHORITY.updateParticipant(charm.id, {
+                    metadata: { ...charm.metadata, combatTurnCount: turns + 1 }
+                });
+                if (turns + 1 >= 2) {
+                    CHARM_YOMA_AUTHORITY.removeSummonedYoma(charm.id);
+                    logCombat("Cursed Pot departed after 2 combat turns.");
+                }
+            }
+        }
+    }
+
+    finishBattleIfResolved();
+}
+
 const TURN_AUTHORITY =
     createTurnAuthority({
-        battleAuthority: BATTLE_AUTHORITY
+        battleAuthority: BATTLE_AUTHORITY,
+        onDoggoTurn: runDoggoTurn,
+        onEnemyTurn: runEnemyTurn,
+        onRoundEnd: resolveRoundEffects
     });
 
 
@@ -137,7 +613,11 @@ const ONMYOJI_COMBAT_AUTHORITY =
 const PLAYER_ACTION_PIPELINE =
     createPlayerActionPipeline({
         onmyojiAuthority: ONMYOJI_COMBAT_AUTHORITY,
-        combatAuthority: COMBAT_AUTHORITY
+        combatAuthority: COMBAT_AUTHORITY,
+        onmyojiHandlers: {
+            burn: executeBurn,
+            shield: executeShield
+        }
     });
 
 const PLAYER_COMBAT_AUTHORITY =
@@ -347,6 +827,23 @@ function connectBattleSystems(runtime) {
         manifestation
     });
 
+    let loggedEncounterId = null;
+    battle.subscribe(snapshot => {
+        if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
+            loggedEncounterId = snapshot.encounterId;
+            recordedEnemyDefeats.clear();
+            abilityCooldowns.clear();
+            stateDoggoCommand = null;
+            const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
+            logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
+        } else if (snapshot?.phase === "ended" && loggedEncounterId) {
+            CHARM_YOMA_AUTHORITY.clearRegistrations();
+            abilityCooldowns.clear();
+            stateDoggoCommand = null;
+            loggedEncounterId = null;
+        }
+    });
+
     console.info(
         "[XANADU] Battle encounter systems connected."
     );
@@ -438,6 +935,12 @@ async function startXanadu() {
             "battle",
             BATTLE_AUTHORITY,
             { requires: ["gameplay"] }
+        );
+
+        runtime.registerAuthority(
+            "charm-yoma",
+            CHARM_YOMA_AUTHORITY,
+            { requires: ["battle"] }
         );
 
         /* =================================================
@@ -682,9 +1185,119 @@ console.info(
            DOGGO TAROT FEED COMMAND
            ================================================= */
 
-        INTERFACE_AUTHORITY.onCommand(({ command }) => {
+        INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
+            const charmMatch = /^inventory\.callCharm\.(\d+)$/.exec(command);
+            if (charmMatch) {
+                try {
+                    if (!TURN_AUTHORITY.isPlayerTurn()) {
+                        throw new Error("Charm Call requires the Player's active turn.");
+                    }
+                    if (!BATTLE_AUTHORITY.getStatus().active) {
+                        throw new Error("Charm Yōma can only be called into an active battle.");
+                    }
+                    if (CHARM_YOMA_AUTHORITY.getRegisteredYoma().length > 0) {
+                        throw new Error("No empty Companion slot is available.");
+                    }
+                    const inventory = GAME_STATE_AUTHORITY.getInventory();
+                    const inventoryIndex = Number(charmMatch[1]);
+                    const item = inventory[inventoryIndex];
+                    if (!item || String(item.category || item.type || item.itemType || "").toUpperCase() !== "CHARM") {
+                        throw new Error("Selected inventory item is not a Charm.");
+                    }
+                    const namedCharm = Object.values(CHARM_PROFILES).find(profile =>
+                        profile.name.toLowerCase() === String(item.name || "").toLowerCase()
+                    );
+                    const charmId = item.charmId || item.charm || item.id || namedCharm?.id;
+                    const charm = getCharmProfile(charmId) || namedCharm;
+                    if (!charm) throw new Error("Charm does not identify a known Yōma.");
+                    let talismans = 0;
+                    for (const entry of inventory) {
+                        const category = String(entry.category || entry.type || entry.itemType || "").toUpperCase();
+                        if (category !== "TALISMAN" && category !== "TALISMANS") continue;
+                        const key = Number.isInteger(entry.quantity) ? "quantity" :
+                            Number.isInteger(entry.count) ? "count" : null;
+                        talismans += key ? entry[key] : 1;
+                    }
+                    if (talismans < 3) throw new Error("Onmyōji Call requires 3 Talismans.");
+                    const encounterId = BATTLE_AUTHORITY.getState().encounterId;
+                    const participantId = `charm-${encounterId}-${charm.id}`;
+                    CHARM_YOMA_AUTHORITY.summonCharm({
+                        charmId: charm.id,
+                        participantId
+                    });
+                    let remaining = 3;
+                    for (let i = inventory.length - 1; i >= 0 && remaining > 0; i--) {
+                        const entry = inventory[i];
+                        const category = String(entry.category || entry.type || entry.itemType || "").toUpperCase();
+                        if (category !== "TALISMAN" && category !== "TALISMANS") continue;
+                        const key = Number.isInteger(entry.quantity) ? "quantity" :
+                            Number.isInteger(entry.count) ? "count" : null;
+                        const quantity = key ? entry[key] : 1;
+                        const consumed = Math.min(quantity, remaining);
+                        if (key && quantity > consumed) entry[key] = quantity - consumed;
+                        else inventory.splice(i, 1);
+                        remaining -= consumed;
+                    }
+                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                    const mpSpent = GAME_STATE_AUTHORITY.getPlayerState().mp;
+                    GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
+                    logCombat(`Player called ${charm.name.replace(" Charm", "")}. 3 Talismans and ${mpSpent} MP consumed.`);
+                    await TURN_AUTHORITY.completeAction("player");
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
+            if (command === "ability.burn" || command === "ability.shield") {
+                const targetId = command === "ability.burn" ? getLivingEnemies()[0]?.id : null;
+                const action = {
+                    actorId: "player",
+                    actionType: "ability",
+                    actionId: command.slice("ability.".length),
+                    source: { type: "class", id: "onmyoji" },
+                    targets: targetId ? [targetId] : [],
+                    parameters: targetId ? { targetId } : {}
+                };
+                const result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
+                if (!result.success) logCombat(`Player action rejected: ${result.reason || "unknown error"}.`);
+                return;
+            }
+            if (command === "doggo.call") {
+                try {
+                    const doggo = GAME_STATE_AUTHORITY.getDoggoState();
+                    const player = GAME_STATE_AUTHORITY.getPlayerState();
+                    if ((player.class || "onmyoji") !== "onmyoji") {
+                        throw new Error("Only the Onmyōji can Call a Charm Yōma.");
+                    }
+                    if (doggo.present) throw new Error("Doggo is already present.");
+                    if (player.mp < 1) throw new Error("Calling Doggo requires at least 1 MP.");
+                    const inBattle = BATTLE_AUTHORITY.getStatus().active;
+                    if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) {
+                        throw new Error("Doggo can only be called during the Player's turn.");
+                    }
+                    GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
+                    GAME_STATE_AUTHORITY.updateDoggo({ present: true, hp: doggo.maxHp });
+                    if (inBattle) {
+                        const participant = getBattlePartyParticipants().find(entry => entry.id === "doggo");
+                        if (!participant) throw new Error("Doggo battle participant could not be created.");
+                        BATTLE_AUTHORITY.addParticipant(participant);
+                        logCombat(`Doggo returned at full HP. ${player.mp} MP consumed.`);
+                        await TURN_AUTHORITY.completeAction("player");
+                    } else {
+                        GAME_STATE_AUTHORITY.addLog(`Doggo returned at full HP. ${player.mp} MP consumed.`, "system");
+                    }
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
+            if (/^doggo\.(gnash|swipe|devour)$/.test(command)) {
+                stateDoggoCommand = command.slice("doggo.".length);
+                logCombat(`Doggo command queued: ${stateDoggoCommand.toUpperCase()}.`);
+                return;
+            }
             if (!feedMatch && !infuseMatch) return;
 
             try {

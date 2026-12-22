@@ -204,16 +204,24 @@ function createTurnAuthority(dependencies = {}) {
             return false;
         }
 
-        const doggo = getLivingParticipant("doggo");
+        const companions = getParticipants().filter(participant =>
+            participant.side === "party" &&
+            (participant.id === "doggo" || participant.category === "unit") &&
+            isAlive(participant)
+        );
 
-        if (!doggo) {
+        if (companions.length === 0) {
             return beginEnemyPhase();
         }
 
+        const activeCompanion = companions.find(participant =>
+            participant.id === "doggo"
+        ) || companions[0];
+
         setPhase(
             TURN_PHASES.DOGGO,
-            doggo.id,
-            [doggo.id],
+            activeCompanion.id,
+            companions.map(participant => participant.id),
             true
         );
 
@@ -221,11 +229,12 @@ function createTurnAuthority(dependencies = {}) {
             callbacks.onDoggoTurn,
             {
                 round: state.round,
-                participant: clone(doggo),
-                participantId: doggo.id,
-                complete: () => completeAction(doggo.id)
+                participant: clone(activeCompanion),
+                participantId: activeCompanion.id,
+                participants: clone(companions),
+                complete: () => completeAction(activeCompanion.id)
             },
-            "Doggo turn"
+            "Companion turn"
         );
 
         return true;
@@ -240,7 +249,14 @@ function createTurnAuthority(dependencies = {}) {
         const enemies = getLivingEnemies();
 
         if (enemies.length === 0) {
-            return finishRound();
+            if (typeof state.battle.finishBattle === "function") {
+                state.battle.finishBattle({
+                    outcome: "victory",
+                    reason: "All hostile Yōma defeated."
+                });
+            }
+            resetTurnState();
+            return false;
         }
 
         const enemyIds = enemies.map(enemy => enemy.id);
@@ -364,11 +380,15 @@ function createTurnAuthority(dependencies = {}) {
             clearError();
 
             if (state.phase === TURN_PHASES.PLAYER) {
-                return beginDoggoPhase();
+                state.advancing = false;
+                const advanced = beginDoggoPhase();
+                return advanced || !isBattleActive();
             }
 
             if (state.phase === TURN_PHASES.DOGGO) {
-                return beginEnemyPhase();
+                state.advancing = false;
+                const advanced = beginEnemyPhase();
+                return advanced || !isBattleActive();
             }
 
             return false;

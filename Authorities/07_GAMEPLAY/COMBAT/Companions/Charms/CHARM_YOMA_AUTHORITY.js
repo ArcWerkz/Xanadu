@@ -201,6 +201,11 @@ export function createCharmYomaAuthority(dependencies = {}) {
         });
     }
 
+    function clearRegistrations() {
+        registrations.clear();
+        return getStatus();
+    }
+
     function getRegisteredYoma() {
         return Object.freeze(
             Array.from(registrations.values()).map(entry =>
@@ -252,6 +257,7 @@ export function createCharmYomaAuthority(dependencies = {}) {
         removeSummonedYoma,
         getRegisteredYoma,
         getRegisteredYomaById,
+        clearRegistrations,
         getRegisteredYomaByCharm,
         getStatus,
         shutdown

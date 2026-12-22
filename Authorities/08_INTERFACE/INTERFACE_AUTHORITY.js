@@ -1276,6 +1276,13 @@ function createInventoryCard(item) {
     quantity.appendChild(element("strong", "", "×" + item.quantity));
     body.appendChild(quantity);
 
+    if (String(item.category || "").toUpperCase() === "CHARM") {
+        body.appendChild(makeCommand(
+            "CALL YŌMA",
+            "inventory.callCharm." + item.inventoryIndex
+        ));
+    }
+
     if (
         (item.category === "TAROT" || item.category === "LUCKY TAROT") &&
         typeof item.skill === "string" &&
@@ -1428,6 +1435,12 @@ function renderDoggo(panel) {
 
     commands.appendChild(makeCommand("SWIPE", "doggo.swipe"));
     commands.appendChild(makeCommand("GNASH", "doggo.gnash"));
+    const acquiredSkills = Array.isArray(state.data.doggo.acquiredSkills)
+        ? state.data.doggo.acquiredSkills
+        : [];
+    if (acquiredSkills.includes("devour")) {
+        commands.appendChild(makeCommand("DEVOUR", "doggo.devour"));
+    }
     commands.appendChild(makeCommand(
         "CALL",
         "doggo.call",
