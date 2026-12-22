@@ -384,12 +384,20 @@ export function createSkillExecutionAuthority(
             currentHP - amount
         );
 
-        battleAuthority.updateParticipant(target.id, {
-            vitals: {
-                ...target.vitals,
-                hp: remainingHP
-            }
-        });
+        if (PERSISTENT_ACTORS.has(target.id)) {
+            updateActorVitals(
+                target.id,
+                target,
+                { hp: remainingHP }
+            );
+        } else {
+            battleAuthority.updateParticipant(target.id, {
+                vitals: {
+                    ...target.vitals,
+                    hp: remainingHP
+                }
+            });
+        }
 
         return {
             targetId: target.id,
