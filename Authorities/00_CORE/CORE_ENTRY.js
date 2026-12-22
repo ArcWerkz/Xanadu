@@ -165,8 +165,9 @@ async function executeBurn(action) {
     if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
         throw new Error("Burn requires a living enemy target.");
     }
-    const damage = Math.min(1, target.vitals.hp);
-    const remainingHP = target.vitals.hp - damage;
+    const damageResult = applyCombatDamage(targetId, 1);
+    const damage = damageResult.damage;
+    const remainingHP = damageResult.remainingHP;
     const burnTarget = remainingHP <= 0
         ? getLivingEnemies().find(enemy => enemy.id !== targetId) || null
         : target;
@@ -374,16 +375,14 @@ async function resolveRoundEffects() {
             if (condition.type === "burn" && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
                 if (!current || current.vitals.hp <= 0) continue;
-                const damage = Math.min(condition.damagePerTurn || 1, current.vitals.hp);
-                const hp = Math.max(0, current.vitals.hp - damage);
+                const damageResult = applyCombatDamage(participant.id, condition.damagePerTurn || 1);
+                const hp = damageResult.remainingHP;
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1 && hp > 0) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
-                BATTLE_AUTHORITY.updateParticipant(participant.id, {
-                    vitals: { ...current.vitals, hp }, conditions
-                });
-                logCombat(`Burn dealt ${damage} damage to ${participant.name}.`);
+                BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
+                logCombat(`Burn dealt ${damageResult.damage} damage to ${participant.name}.`);
                 if (hp <= 0) logCombat(`${participant.name} was defeated by Burn.`);
             }
             if (condition.type === "shield" && participant.id === "player") {
