@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Xanadu — Dungeon Map Designer</title>
+<style>
+:root{color-scheme:dark;--bg:#101113;--panel:#1b1d20;--line:#34373c;--text:#e9e7e2;--muted:#a5a39d}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,Helvetica,sans-serif}
+header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1{font-size:17px;font-weight:600;letter-spacing:.08em;margin:0}
+main{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 58px)}
+aside{padding:16px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:18px}
+section{display:flex;flex-direction:column;gap:9px}
+h2{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:0}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tool{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 8px;border:1px solid var(--line);border-radius:4px;background:#24272b;color:var(--text);cursor:pointer;min-height:39px}
+.tool.active{outline:2px solid #d5d1c8;border-color:transparent;background:#30343a}
+.swatch{width:17px;height:17px;border:1px solid #ffffff38;flex:none}
+label{color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:5px}
+input{width:100%;background:#111315;color:var(--text);border:1px solid var(--line);padding:8px;border-radius:3px}
+.dimensions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button.action{padding:10px;border:1px solid var(--line);border-radius:4px;background:#30343a;color:var(--text);cursor:pointer}
+button.action.primary{background:#d8d4ca;color:#171819;border-color:#d8d4ca;font-weight:700}
+button:disabled{opacity:.4;cursor:not-allowed}
+.note{font-size:11px;line-height:1.5;color:var(--muted)}
+#workspace{min-width:0;display:flex;flex-direction:column;padding:16px;gap:12px}
+#toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+#status{font-size:12px;color:var(--muted)}
+#scroll{flex:1;min-height:300px;overflow:auto;background:#0a0b0c;border:1px solid var(--line);padding:20px;display:flex;align-items:flex-start;justify-content:flex-start}
+#map{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
+@media(max-width:760px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}#workspace{min-height:55vh}.palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><h1>XANADU / DUNGEON MAP DESIGNER</h1><span class="note">Standalone layout authoring</span></header>
+<main>
+<aside>
+<section>
+<h2>Terrain paint</h2>
+<div class="palette" id="terrainPalette"></div>
+</section>
+<section>
+<h2>Edge markings</h2>
+<div class="palette" id="edgePalette"></div>
+<p class="note">Edge markings are placed between cells or along the map boundary. They do not replace terrain.</p>
+</section>
+<section>
+<h2>Map dimensions</h2>
+<div class="dimensions">
+<label>Width (cells)<input id="width" type="number" min="4" max="256" value="32"></label>
+<label>Height (cells)<input id="height" type="number" min="4" max="256" value="24"></label>
+</div>
+<button class="action" id="resize">Apply dimensions</button>
+</section>
+<section>
+<h2>Editing</h2>
+<button class="action" id="erase">Eraser / clear edge</button>
+<button class="action" id="clear">Clear map to black</button>
+<button class="action" id="undo">Undo</button>
+</section>
+<section>
+<h2>Export</h2>
+<button class="action primary" id="export">Export parseable PNG</button>
+<p class="note">PNG uses exact palette colors with no smoothing. Each logical cell is encoded at its center pixel; each shared edge has its own pixel. The image dimensions encode the grid size.</p>
+</section>
+</aside>
+<div id="workspace">
+<div id="toolbar"><span id="status">32 × 24 cells · terrain tool selected</span><span class="note">Paint cells or mark their edges</span></div>
+<div id="scroll"><canvas id="map" aria-label="Dungeon map pixel editor"></canvas></div>
+</div>
+</main>
+<script>
+"use strict";
+
+/*
+ * DUNGEON MAP PNG FORMAT v1
+ * Logical map W×H is encoded as a (2W+1)×(2H+1) RGBA PNG.
+ * Cell terrain is stored at (2x+1, 2y+1).
+ * Horizontal edge (x,y)-(x+1,y) is at (2x+2, 2y+1).
+ * Vertical edge (x,y)-(x,y+1) is at (2x+1, 2y+2).
+ * Outer edges use x=0 / 2W and y=0 / 2H.
+ * Even/even corner pixels are reserved black.
+ * Exact RGB palette: black 000000, corridor 808080, room 80502D,
+ * water 0000FF, unlocked door 00FF00, locked door FF0000,
+ * wall Yoma FFFF00. No alpha variation or antialiasing.
+ * Each terrain pixel is one map cell: corridor footprints are never
+ * expanded, contracted, smoothed, or inferred from neighboring pixels.
+ */
+
+const COLORS = Object.freeze({
+  black: "#000000",
+  corridor: "#808080",
+  room: "#80502D",
+  water: "#0000FF",
+  unlocked: "#00FF00",
+  locked: "#FF0000",
+  yoma: "#FFFF00"
+});
+const TERRAIN = [
+  ["black","Black · boundary"],
+  ["corridor","Grey · corridor"],
+  ["room","Brown · room"],
+  ["water","Blue · water"]
+];
+const EDGES = [
+  ["unlocked","Green · unlocked door"],
+  ["locked","Red · locked door"],
+  ["yoma","Yellow · wall Yōma"]
+];
+const CELL = 24;
+const canvas = document.getElementById("map");
+const ctx = canvas.getContext("2d");
+let width = 32, height = 24;
+let cells = new Array(width*height).fill("black");
+let edges = new Map();
+let active = "corridor";
+let mode = "terrain";
+let painting = false;
+let lastAction = null;
+let history = [];
+
+const keyCell = (x,y)=>y*width+x;
+const edgeKey = (x,y,side)=>x+","+y+","+side;
+function snapshot(){
+  history.push({cells:cells.slice(),edges:new Map(edges)});
+  if(history.length>80)history.shift();
+  document.getElementById("undo").disabled=false;
+}
+function restore(){
+  const s=history.pop();
+  if(!s)return;
+  cells=s.cells;edges=s.edges;render();
+  document.getElementById("undo").disabled=!history.length;
+}
+function makePalette(target,items,kind){
+  const root=document.getElementById(target);
+  for(const [id,label] of items){
+    const b=document.createElement("button");
+    b.className="tool";
+    b.type="button";
+    b.innerHTML='<span class="swatch" style="background:'+COLORS[id]+'"></span><span>'+label+'</span>';
+    b.addEventListener("click",()=>{
+      active=id;mode=kind;
+      document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
+      b.classList.add("active");
+      updateStatus();
+    });
+    if((kind==="terrain"&&id==="corridor")||(kind==="edge"&&id==="unlocked"))b.classList.add("active");
+    root.appendChild(b);
+  }
+}
+makePalette("terrainPalette",TERRAIN,"terrain");
+makePalette("edgePalette",EDGES,"edge");
+function updateStatus(){
+  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":"edge: ")+active;
+}
+function render(){
+  canvas.width=width*CELL+1;canvas.height=height*CELL+1;
+  ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    ctx.fillStyle=COLORS[cells[keyCell(x,y)]];
+    ctx.fillRect(x*CELL+1,y*CELL+1,CELL-1,CELL-1);
+  }
+  ctx.strokeStyle="#45484d";ctx.lineWidth=1;
+  ctx.beginPath();
+  for(let x=0;x<=width;x++){ctx.moveTo(x*CELL+.5,0);ctx.lineTo(x*CELL+.5,height*CELL);}
+  for(let y=0;y<=height;y++){ctx.moveTo(0,y*CELL+.5);ctx.lineTo(width*CELL,y*CELL+.5);}
+  ctx.stroke();
+  for(const [k,color] of edges){
+    const [x,y,side]=k.split(",");
+    const px=Number(x)*CELL,py=Number(y)*CELL;
+    ctx.strokeStyle=COLORS[color];ctx.lineWidth=5;ctx.lineCap="square";ctx.beginPath();
+    if(side==="N"){ctx.moveTo(px+2,py+1);ctx.lineTo(px+CELL-2,py+1);}
+    if(side==="S"){ctx.moveTo(px+2,py+CELL);ctx.lineTo(px+CELL-2,py+CELL);}
+    if(side==="W"){ctx.moveTo(px+1,py+2);ctx.lineTo(px+1,py+CELL-2);}
+    if(side==="E"){ctx.moveTo(px+CELL,py+2);ctx.lineTo(px+CELL,py+CELL-2);}
+    ctx.stroke();
+  }
+  updateStatus();
+}
+function pointerCell(event){
+  const r=canvas.getBoundingClientRect();
+  const scaleX=canvas.width/r.width,scaleY=canvas.height/r.height;
+  const px=(event.clientX-r.left)*scaleX,py=(event.clientY-r.top)*scaleY;
+  const x=Math.max(0,Math.min(width-1,Math.floor(px/CELL)));
+  const y=Math.max(0,Math.min(height-1,Math.floor(py/CELL)));
+  const lx=px-x*CELL,ly=py-y*CELL;
+  const distances=[["W",lx],["E",CELL-lx],["N",ly],["S",CELL-ly]].sort((a,b)=>a[1]-b[1]);
+  return {x,y,side:distances[0][0],edgeDistance:distances[0][1]};
+}
+function applyAt(event){
+  const p=pointerCell(event);
+  if(mode==="terrain"){
+    const i=keyCell(p.x,p.y);
+    const next=active==="erase"?"black":active;
+    if(cells[i]!==next){cells[i]=next;render();}
+  }else{
+    const k=edgeKey(p.x,p.y,p.side);
+    if(active==="erase")edges.delete(k);else edges.set(k,active);
+    render();
+  }
+}
+canvas.addEventListener("pointerdown",e=>{
+  e.preventDefault();snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
+});
+canvas.addEventListener("pointermove",e=>{
+  if(!painting)return;
+  applyAt(e);
+});
+canvas.addEventListener("pointerup",()=>{painting=false;});
+canvas.addEventListener("pointercancel",()=>{painting=false;});
+
+document.getElementById("resize").addEventListener("click",()=>{
+  const w=Number(document.getElementById("width").value);
+  const h=Number(document.getElementById("height").value);
+  if(!Number.isInteger(w)||!Number.isInteger(h)||w<4||h<4||w>256||h>256){alert("Dimensions must be whole numbers from 4 to 256.");return;}
+  snapshot();
+  const next=new Array(w*h).fill("black");
+  for(let y=0;y<Math.min(height,h);y++)for(let x=0;x<Math.min(width,w);x++)next[y*w+x]=cells[y*width+x];
+  const nextEdges=new Map();
+  for(const [k,v] of edges){const [x,y,s]=k.split(",");if(Number(x)<w&&Number(y)<h)nextEdges.set(k,v);}
+  width=w;height=h;cells=next;edges=nextEdges;render();
+});
+document.getElementById("erase").addEventListener("click",()=>{
+  active="erase";mode="edge";
+  document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
+  updateStatus();
+});
+document.getElementById("clear").addEventListener("click",()=>{
+  snapshot();cells.fill("black");edges.clear();render();
+});
+document.getElementById("undo").addEventListener("click",restore);
+document.getElementById("export").addEventListener("click",()=>{
+  const out=document.createElement("canvas");
+  out.width=2*width+1;out.height=2*height+1;
+  const o=out.getContext("2d",{willReadFrequently:true});
+  const image=o.createImageData(out.width,out.height);
+  const bytes={
+    black:[0,0,0,255],corridor:[128,128,128,255],room:[128,80,45,255],water:[0,0,255,255],
+    unlocked:[0,255,0,255],locked:[255,0,0,255],yoma:[255,255,0,255]
+  };
+  function put(x,y,id){const i=(y*out.width+x)*4;image.data.set(bytes[id],i);}
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++)put(2*x+1,2*y+1,cells[keyCell(x,y)]);
+  for(const [k,v] of edges){
+    const [x,y,s]=k.split(",").map((v,i)=>i<2?Number(v):v);
+    const px=2*x+1,py=2*y+1;
+    if(s==="N")put(px,py-1,v);
+    if(s==="S")put(px,py+1,v);
+    if(s==="W")put(px-1,py,v);
+    if(s==="E")put(px+1,py,v);
+  }
+  o.putImageData(image,0,0);
+  out.toBlob(blob=>{
+    if(!blob){alert("PNG export failed.");return;}
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement("a");a.href=url;a.download="dungeon-map.png";a.click();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);
+  },"image/png");
+});
+render();
+document.getElementById("undo").disabled=true;
+</script>
+</body>
+</html>
