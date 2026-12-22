@@ -314,6 +314,7 @@ async function runDoggoTurn(payload) {
             stateDoggoCommand = null;
             const targetId = getLivingEnemies()[0]?.id;
             const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
+            const doggoFormBefore = GAME_STATE_AUTHORITY.getDoggoState().form;
             let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
                 actorId: "doggo",
                 skillId,
@@ -329,6 +330,10 @@ async function runDoggoTurn(payload) {
                 if (skillId === "devour" && result.outcome === "success") {
                     recordConsumedEnemy(targetBefore);
                     logCombat(`Doggo successfully Devoured ${targetBefore?.name || "the target"}.`);
+                    const doggoAfter = GAME_STATE_AUTHORITY.getDoggoState();
+                    if (doggoAfter.form > doggoFormBefore) {
+                        logCombat(`Doggo evolved to Form ${doggoAfter.form}. GP reset to 0.`);
+                    }
                 } else if (skillId === "devour") {
                     logCombat("Doggo's Devour failed; accumulated GP was lost.");
                 } else {
