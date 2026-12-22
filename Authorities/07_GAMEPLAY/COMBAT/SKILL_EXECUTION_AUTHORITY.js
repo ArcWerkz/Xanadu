@@ -233,23 +233,61 @@ export function createSkillExecutionAuthority(
     }
 
     function validateActorSkill(actorId, skillId) {
-        const access = combatAuthority.validateSkillUse(
-            actorId,
-            skillId
-        );
+        if (PERSISTENT_ACTORS.has(actorId)) {
+            const access = combatAuthority.validateSkillUse(
+                actorId,
+                skillId
+            );
+
+            if (
+                access === false ||
+                (isObject(access) && access.valid === false)
+            ) {
+                return {
+                    valid: false,
+                    reason: access?.reason ?? "skill_not_available"
+                };
+            }
+
+            return {
+                valid: true,
+                accessType: access?.accessType ?? null
+            };
+        }
+
+        const participant =
+            battleAuthority.getParticipant(actorId);
 
         if (
-            access === false ||
-            (isObject(access) && access.valid === false)
+            !participant ||
+            participant.side !== "enemy" ||
+            !isObject(participant.metadata) ||
+            typeof participant.metadata.yomaId !== "string"
         ) {
             return {
                 valid: false,
-                reason: access?.reason ?? "skill_not_available"
+                reason: "actor_not_an_eligible_hostile_yoma"
+            };
+        }
+
+        const assignedSkills = Array.isArray(participant.abilities)
+            ? participant.abilities.map(entry =>
+                typeof entry === "string"
+                    ? entry
+                    : entry?.id
+            ).filter(Boolean)
+            : [];
+
+        if (!assignedSkills.includes(skillId)) {
+            return {
+                valid: false,
+                reason: "skill_not_assigned_to_hostile_yoma"
             };
         }
 
         return {
-            valid: true
+            valid: true,
+            accessType: "hostile_yoma"
         };
     }
 
