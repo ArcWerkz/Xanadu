@@ -445,6 +445,10 @@ function selectEnemySkill(enemy, assigned, party = []) {
     // Devour is a conditional finisher, not a random attack.
     if (assigned.includes("pester") && party.some(target => target.id === "doggo")) return "pester";
 
+    if (assigned.includes("split") && !BATTLE_AUTHORITY.getParticipants("enemy").some(participant =>
+        participant.metadata?.splitSourceId === enemy.id && participant.vitals?.hp > 0
+    )) return "split";
+
     if (assigned.includes("devour")) {
         const weakenedTarget = party.find(target => {
             const targetMax = target.vitals.maxHp || target.vitals.hp || 1;
@@ -490,6 +494,8 @@ async function runEnemyTurn(payload) {
                 if (skillId === "pester") {
                     doggoBonusActions += Number(result.additionalDoggoActions) || 0;
                     logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
+                } else if (skillId === "split") {
+                    logCombat(`${current.name} used Split and created ${result.cloneName} (${result.cloneHP}/${result.cloneMaxHP} HP, ${result.cloneDamage} damage) for 2 turns.`);
                 } else if (skillId === "devour") {
                     if (result.outcome === "success") {
                         recordConsumedEnemy(target, current.name);
@@ -541,6 +547,24 @@ async function runEnemyTurn(payload) {
 
 async function resolveRoundEffects() {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return;
+
+    // Split copies remain active for exactly two round-end resolutions.
+    for (const clone of BATTLE_AUTHORITY.getParticipants("enemy").filter(participant =>
+        participant.metadata?.splitSourceId
+    )) {
+        const remaining = Number(clone.metadata.splitRemainingTurns) || 0;
+        if (remaining <= 1) {
+            BATTLE_AUTHORITY.removeParticipant(clone.id);
+            logCombat(`${clone.name} dissolved as Split expired.`);
+        } else {
+            BATTLE_AUTHORITY.updateParticipant(clone.id, {
+                metadata: {
+                    ...clone.metadata,
+                    splitRemainingTurns: remaining - 1
+                }
+            });
+        }
+    }
     for (const participant of BATTLE_AUTHORITY.getParticipants()) {
         if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
         let conditions = [...participant.conditions];
