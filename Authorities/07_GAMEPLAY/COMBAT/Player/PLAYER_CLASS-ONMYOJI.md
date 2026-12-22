@@ -11,7 +11,7 @@ Source: `Player.md` class specification and class ability runtime status, with t
 
 ### Occultism
 
-- **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm or any other damage source, a Burial Mound remains after battle.
+- **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm or any other damage source, a Burial Mound remains after battle. Using Embalm still forfeits the enemy's normal combat loot.
 - **Create Tarot** — Transforms a Burial Mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Each Tarot holds exactly one ability.
 - **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot receives one of the two stored skills, selected randomly. Feeding a regular Tarot to Doggo grants 1 GP; feeding a Lucky Tarot grants 3 GP.
 
@@ -26,7 +26,7 @@ Source: `Player.md` class specification and class ability runtime status, with t
 
 - **Burn / Shield** — Connected through the Onmyōji class action pipeline.
 - **Osmose / Transmog** — Connected.
-- **Embalm** — Connected through `occult.embalm.<participantId>`; applies 1 damage at each round end until the enemy dies. Burial Mound is added to inventory after battle. The updated design specifies mound creation regardless of which damage source delivers the killing blow.
+- **Embalm** — Connected through `occult.embalm.<participantId>`; applies 1 damage at each round end until the enemy dies. Burial Mound is added to inventory after battle. Embalm still forfeits normal combat loot; the updated design only broadens which damage sources can trigger the Burial Mound.
 - **Create Tarot / Fuse Tarots** — Connected outside battle. Create Tarot consumes one Burial Mound; Fuse Tarots consumes two regular Tarots and selects one stored skill at random.
 - **Seal** — Connected through the legacy Purification command route. The currently documented runtime implementation uses a 40% success chance; this does not match the latest Low Chance design specification and requires runtime alignment.
 - **Call** — Connected through the Charm inventory action.
@@ -36,5 +36,5 @@ Source: `Player.md` class specification and class ability runtime status, with t
 
 - Seal consumes all current MP and has a 3-turn cooldown. The latest specification says Low Chance but does not state an exact percentage.
 - The runtime's documented 40% Seal chance is retained here as an implementation status, not as the current design specification.
-- Embalm leaves a Burial Mound after battle if the weakened enemy dies from Embalm or any other damage source.
+- Embalm still forfeits normal combat loot. It leaves a Burial Mound after battle if the weakened enemy dies from Embalm or any other damage source.
 - See `Player.md` for shared Player rules, Spellbook data, stats, progression, and equipment.
