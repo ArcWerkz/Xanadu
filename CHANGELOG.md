@@ -2,6 +2,15 @@
 
 ## 2026-12-22
 
+### Repository authority directory consolidation
+
+- Consolidated the numbered authority systems under the root `Authorities/` directory, covering `00_CORE` through `11_VALIDATION`.
+- Preserved the established `Authorities/03_GEOMETRY/04_MATERIAL/` nesting.
+- Removed the duplicate root-level `10_GENERATION/CREATURE_GENERATION_PIPELINE.md`; retained the canonical document at `Authorities/10_GENERATION/CREATURE_GENERATION_PIPELINE.md`.
+- Preserved the root `index.html` and `CHANGELOG.md`.
+- Verified that no numbered authority directories remain at the repository root and that exactly one creature-generation pipeline document remains.
+
+
 ### Creature generator — dossier submission and bone preview
 
 - Selected Google Gemini Helium as the default LLM through Google's OpenAI-compatible API; configured the model and endpoint by default while keeping provider settings replaceable.
