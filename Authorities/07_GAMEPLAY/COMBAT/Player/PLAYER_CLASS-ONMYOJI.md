@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — ONMYŌJI
 
-Source: `Player.md` class specification and class ability runtime status.
+Source: `Player.md` class specification and class ability runtime status, with the latest Onmyōji design clarification supplied by the user.
 
 ## Class abilities
 
@@ -11,13 +11,13 @@ Source: `Player.md` class specification and class ability runtime status.
 
 ### Occultism
 
-- **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Deliberate corpse creation forfeits the enemy's normal combat loot.
-- **Create Tarot** — Transforms a burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Each Tarot holds exactly one ability.
+- **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm or any other damage source, a Burial Mound remains after battle.
+- **Create Tarot** — Transforms a Burial Mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Each Tarot holds exactly one ability.
 - **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot receives one of the two stored skills, selected randomly. Feeding a regular Tarot to Doggo grants 1 GP; feeding a Lucky Tarot grants 3 GP.
 
 ### Purification
 
-- **Seal** — Consumes all current MP to attempt an instant kill against one eligible enemy. 40% success chance; 3-turn cooldown. Boss and Swarm Yōma are excluded; Stalkers remain eligible. A miss costs the Player 1 HP.
+- **Seal** — Consumes all current MP to attempt a Low Chance instant kill against one enemy. 3-turn cooldown. The exact numerical probability is not specified in the latest class specification.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Costs 1 MP and converts the selected Spellbook into one Talisman. Multiple Spellbooks are supported; the selected inventory item is the target.
 - **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Cost: 3 Talismans plus all current MP.
@@ -26,15 +26,15 @@ Source: `Player.md` class specification and class ability runtime status.
 
 - **Burn / Shield** — Connected through the Onmyōji class action pipeline.
 - **Osmose / Transmog** — Connected.
-- **Embalm** — Connected through `occult.embalm.<participantId>`; applies 1 damage at each round end until the enemy dies. Burial Mound is added to inventory after battle. Normal combat loot is forfeited.
+- **Embalm** — Connected through `occult.embalm.<participantId>`; applies 1 damage at each round end until the enemy dies. Burial Mound is added to inventory after battle. The updated design specifies mound creation regardless of which damage source delivers the killing blow.
 - **Create Tarot / Fuse Tarots** — Connected outside battle. Create Tarot consumes one Burial Mound; Fuse Tarots consumes two regular Tarots and selects one stored skill at random.
-- **Seal** — Connected through the legacy Purification command route; retains the 40% success chance and stated exclusions/penalty.
+- **Seal** — Connected through the legacy Purification command route. The currently documented runtime implementation uses a 40% success chance; this does not match the latest Low Chance design specification and requires runtime alignment.
 - **Call** — Connected through the Charm inventory action.
 - Spellbook READ acquisition and Doggo's Form 13 Condition-slot assignment are connected; Condition passive execution remains incomplete.
 
 ## Specification notes
 
-- Seal uses the established 40% (Medium Chance), not 20%.
-- Seal consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma, permits Stalkers, and costs 1 HP on a miss.
-- Deliberately creating a corpse forfeits normal combat loot. Ability-generated rewards such as Embalm's Burial Mound and Tarot conversion remain separate.
+- Seal consumes all current MP and has a 3-turn cooldown. The latest specification says Low Chance but does not state an exact percentage.
+- The runtime's documented 40% Seal chance is retained here as an implementation status, not as the current design specification.
+- Embalm leaves a Burial Mound after battle if the weakened enemy dies from Embalm or any other damage source.
 - See `Player.md` for shared Player rules, Spellbook data, stats, progression, and equipment.
