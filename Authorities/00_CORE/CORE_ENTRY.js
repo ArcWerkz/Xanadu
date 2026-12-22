@@ -116,7 +116,13 @@ const COMBAT_TARGET_VALIDATOR =
    ========================================================= */
 
 const ONMYOJI_COMBAT_AUTHORITY =
-    createOnmyojiCombatAuthority();
+    createOnmyojiCombatAuthority({
+        validateSkill: action =>
+            COMBAT_AUTHORITY.validateSkillUse(
+                "player",
+                action.actionId
+            )
+    });
 
 const PLAYER_ACTION_PIPELINE =
     createPlayerActionPipeline({
