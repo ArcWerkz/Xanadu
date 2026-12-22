@@ -210,6 +210,33 @@ function awardEnemyExperience(enemy) {
     return experience;
 }
 
+function completeDoggoSubsume(targetId) {
+    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+    if (!doggo) return false;
+    const active = (doggo.conditions || []).find(condition =>
+        condition.type === "subsume_active" && condition.targetId === targetId
+    );
+    if (!active) return false;
+    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+    GAME_STATE_AUTHORITY.updateDoggo({ hp: doggoState.maxHp });
+    BATTLE_AUTHORITY.updateParticipant("doggo", {
+        vitals: { ...doggo.vitals, hp: doggoState.maxHp, targetable: true },
+        conditions: [...(doggo.conditions || []).filter(condition => condition.type !== "subsume_active"),
+            { type: "subsume_frenzy", sourceId: "doggo", damageMultiplier: 2 }]
+    });
+    logCombat("Subsume ended with the target's death. Doggo returned to full HP and gained double damage for its next turn.");
+    return true;
+}
+
+function expireDoggoTurnEffects() {
+    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+    if (!doggo) return;
+    const conditions = (doggo.conditions || []).filter(condition => condition.type !== "subsume_frenzy");
+    if (conditions.length !== (doggo.conditions || []).length) {
+        BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+    }
+}
+
 function recordEnemyDefeat(participantId) {
     if (recordedEnemyDefeats.has(participantId)) return;
     const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
@@ -221,6 +248,7 @@ function recordEnemyDefeat(participantId) {
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
     logCombat(`${enemy.name} was defeated.`);
+    completeDoggoSubsume(participantId);
     const burn = Array.isArray(enemy.conditions)
         ? enemy.conditions.find(condition => condition.type === "burn" && condition.remainingTurns > 0)
         : null;
@@ -255,6 +283,7 @@ function recordConsumedEnemy(enemy, actorName = "Doggo") {
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
     logCombat(`${enemy.name} was consumed by ${actorName}.`);
+    completeDoggoSubsume(enemy.id);
     const burn = Array.isArray(enemy.conditions)
         ? enemy.conditions.find(condition => condition.type === "burn" && condition.remainingTurns > 0)
         : null;
@@ -745,6 +774,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
         if (condition.type === "inspired" || condition.type === "embolden") {
             outgoingDamage += Number(condition.damageBonus) || 0;
         }
+        if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
     }
     if (source && source.side === "party" && source.id !== "player" &&
         target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) {
@@ -856,11 +886,17 @@ async function continueCompanionTurn() {
                 continue;
             }
             if (current.id === "doggo") {
+                if ((current.conditions || []).some(condition => condition.type === "subsume_active")) {
+                    logCombat("Doggo cannot act while Subsume is active.");
+                    turn.index += 1;
+                    continue;
+                }
                 if (!turn.awaitingDoggo) {
                     // Scratch Fleas is Doggo's 20% passive action interruption.
                     // It consumes the entire Doggo slot, including any Pester bonus actions.
                     if (Math.random() < 0.2) {
                         logCombat("Doggo scratched at his fleas and wasted his turn.");
+                        expireDoggoTurnEffects();
                         doggoBonusActions = 0;
                         turn.doggoActionsRemaining = 0;
                         turn.index += 1;
@@ -1004,6 +1040,8 @@ async function executeDoggoAction(skillId) {
                 }
             } else if (skillId === "devour") {
                 logCombat("Doggo's Devour failed; accumulated GP was lost.");
+            } else if (skillId === "subsume") {
+                logCombat("Doggo used Subsume on " + (targetBefore?.name || "the target") + " for 2 turns.");
             } else {
                 const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
                 logCombat("Doggo used " + skillId.toUpperCase() + ": " + damage + " damage.");
@@ -1022,6 +1060,7 @@ async function executeDoggoAction(skillId) {
         return true;
     }
     if (turn.doggoActionsRemaining > 0) return true;
+    expireDoggoTurnEffects();
     turn.awaitingDoggo = false;
     turn.index += 1;
     await continueCompanionTurn();
@@ -1095,6 +1134,34 @@ async function runEnemyTurn(payload) {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
+
+        const subsumed = (current.conditions || []).find(condition => condition.type === "subsume_latched");
+        if (subsumed) {
+            const damage = applyCombatDamage(current.id, 1, "doggo");
+            const latest = BATTLE_AUTHORITY.getParticipant(current.id);
+            if (latest && latest.vitals.hp > 0) {
+                const remainingTurns = Number(subsumed.remainingTurns) - 1;
+                if (remainingTurns > 0) {
+                    BATTLE_AUTHORITY.updateParticipant(current.id, {
+                        conditions: [...(latest.conditions || []).filter(condition => condition.type !== "subsume_latched"),
+                            { ...subsumed, remainingTurns }]
+                    });
+                } else {
+                    BATTLE_AUTHORITY.updateParticipant(current.id, {
+                        conditions: (latest.conditions || []).filter(condition => condition.type !== "subsume_latched")
+                    });
+                    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+                    if (doggo) BATTLE_AUTHORITY.updateParticipant("doggo", {
+                        vitals: { ...doggo.vitals, targetable: true },
+                        conditions: (doggo.conditions || []).filter(condition => condition.type !== "subsume_active")
+                    });
+                    logCombat("Subsume expired. Doggo can act and be targeted again.");
+                }
+            }
+            logCombat("Subsume dealt " + damage.damage + " damage to " + current.name + "; the target lost its action.");
+            if (finishBattleIfResolved()) return;
+            continue;
+        }
 
         const compulsion = (current.conditions || []).find(condition =>
             condition.type === "entice" || condition.type === "enthrall"
@@ -2490,6 +2557,7 @@ console.info(
                         { type: "guard", sourceId: "doggo", remainingTurns: 1, maxIncomingDamage: 1 }]
                 });
                 logCombat("Doggo used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
+                expireDoggoTurnEffects();
                 turn.doggoActionsRemaining = 0;
                 turn.awaitingDoggo = false;
                 turn.index += 1;
@@ -2504,7 +2572,7 @@ console.info(
                 await resolveActiveCompanionAction();
                 return;
             }
-            if (/^doggo\.(gnash|swipe|devour)$/.test(command)) {
+            if (/^doggo\.(gnash|swipe|devour|subsume)$/.test(command)) {
                 const skillId = command.slice("doggo.".length);
                 await executeDoggoAction(skillId);
                 return;
