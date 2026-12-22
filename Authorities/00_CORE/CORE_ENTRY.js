@@ -626,6 +626,16 @@ async function continueCompanionTurn() {
             }
             if (current.id === "doggo") {
                 if (!turn.awaitingDoggo) {
+                    // Scratch Fleas is Doggo's 20% passive action interruption.
+                    // It consumes the entire Doggo slot, including any Pester bonus actions.
+                    if (Math.random() < 0.2) {
+                        logCombat("Doggo scratched at his fleas and wasted his turn.");
+                        doggoBonusActions = 0;
+                        turn.doggoActionsRemaining = 0;
+                        turn.index += 1;
+                        continue;
+                    }
+
                     turn.doggoActionsRemaining = 1 + doggoBonusActions;
                     doggoBonusActions = 0;
                     turn.awaitingDoggo = true;
