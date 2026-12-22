@@ -28,6 +28,12 @@ There are eight evolution steps and nine form states (Forms 0–8).
 - Skill inheritance is performed through **Infuse**, when Doggo has learned that ability. Select a Tarot in Inventory and choose **Infuse into Doggo**; the Tarot is consumed and its Yōma skill is added to Doggo's acquired commanded skills. Doggo cannot inherit an innate skill or a skill he already knows.
 - GP awards are processed against the current form's cap. An award that reaches the cap evolves Doggo once and does not carry overflow into the next form.
 
+## Combat command: Guard
+
+- Guard is an additional, player-selected ability available to Doggo during his active companion slot.
+- Selecting Guard consumes Doggo's action for that slot; it is never selected autonomously.
+- Until the end of the following enemy turn, incoming damage to Doggo is capped at 1 per hit. Guard expires at round end.
+
 ## Calling Doggo
 
 - Doggo must currently be absent.
