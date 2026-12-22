@@ -1531,7 +1531,7 @@ console.info(
                 const classId = String(player.class || "onmyoji")
                     .trim().toLowerCase()
                     .replace(/[ōö]/g, "o")
-                    .replace(/[\\s-]+/g, "_");
+                    .replace(/[\s-]+/g, "_");
                 if (classId !== "onmyoji") {
                     GAME_STATE_AUTHORITY.addLog("Onmyōji disciplines are unavailable to the current class.", "system");
                     return;
