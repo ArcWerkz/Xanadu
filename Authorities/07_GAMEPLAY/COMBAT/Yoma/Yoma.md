@@ -44,8 +44,6 @@ A large werebeast and technically a Yōma, but distinct from Doggo and ordinary 
 ## Distinction from Doggo
 The Hound is a Hunter-controlled werebeast skill set. Doggo is a separate companion with its own combat authority and progression. The Hound's control model is not generalized to Doggo or other Yōma.
 
-## Poach (owner/placement not yet specified)
-Harvests enemy hides or bits for sale to Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values remain unspecified.
 
 ## Corpse and loot handling
 A Yōma deliberately turned into a corpse by an ability forfeits all normal combat loot it would otherwise drop.
