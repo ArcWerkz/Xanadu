@@ -2,6 +2,18 @@
 
 ## 2026-12-22
 
+### Spellbook spell design documentation
+
+- Documented the canonical effects for Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew on their individual Spellbook pages and in the Player dossier.
+- Recorded Entice and Enthrall as Low Chance (20%), target-bound effects that persist until the affected enemy dies, with no fixed turn duration.
+- Recorded Embolden's +1 damage for all friendly Companions on their next turn.
+- Recorded Vigilance's independent 50% dodge roll for every incoming hit during its 1-turn duration.
+- Recorded Inspired's +1 MP per turn and +1 damage for the same 2 turns.
+- Recorded Restore's 2 MP cost / 4 HP heal and Renew's consumption of one eligible friendly Yōma to restore 30% of Player maximum HP; Doggo and class-based Companions are excluded.
+- Updated the Player dossier with the defined Spellbook Spell catalogue and an explicit runtime-status boundary: acquisition is connected, but general Player Spellbook Spell combat execution is not yet connected.
+- These are documentation updates only; no Spellbook Spell runtime handlers were added in this change.
+
+
 ### Spellbook catalogue and Merchant corrections
 
 - Added Silenced to Writhing Tome while retaining Doggo-exclusive Subsume.
