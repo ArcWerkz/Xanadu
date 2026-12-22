@@ -16,10 +16,16 @@ Doggo has 16 form states, Forms 0–15, with 15 total evolutions. GP is capped b
 | 5 | 96 |
 | 6 | 192 |
 | 7 | 384 |
-| 8–14 | Not yet specified |
+| 8 | 768 |
+| 9 | 1,536 |
+| 10 | 3,072 |
+| 11 | 6,144 |
+| 12 | 12,288 |
+| 13 | 24,576 |
+| 14 | 49,152 |
 | 15 | Final form |
 
-The thresholds for Forms 8–14 remain undefined. Do not extrapolate them from the earlier sequence.
+The GP threshold follows the same doubling progression throughout: the next-form threshold is 3 × 2^current form. Forms 8–14 continue that sequence.
 
 ## Known form names and progression features
 
@@ -49,15 +55,15 @@ Unlocks Onmyōji's ability to distill Tarot essence, gain GP, and make the Tarot
 
 ### The Keenest Herald — Doggo Level 13
 
-Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. The Condition's combat passive remains active only while Doggo is present. Transfer's exact operation and the individual Condition effects remain unspecified.
+Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. The Condition's combat passive remains active only while Doggo is present. Transfer moves one Spellbook Condition to Doggo as a permanently equipped combat passive. Doggo has one Condition equipment slot; transferring another Spellbook Condition replaces the previously equipped Condition. The passive is active only while Doggo is present. Individual Condition effects are defined in the Skill Ledger where supplied.
 
 ### Shares Burden of Life — Form 15
 
-When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned and must be summoned again through the normal calling process. This is a one-time sacrifice, not a recurring HP payment or a reusable damage-prevention effect. The amount or formula of Onmyōji's recovery is unspecified.
+When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned and must be summoned again through the normal calling process. Doggo dies completely and is desummoned. The Player can then revive through the normal Player revival process. This is a one-time sacrifice, not a recurring HP payment or reusable damage-prevention effect. No separate recovery amount is specified.
 
 ### Scratch Fleas
 
-Scratch Fleas is Doggo's initial/Form 1 passive. Doggo may waste a turn grooming himself. The trigger frequency and exact turn-selection behavior remain unspecified.
+Scratch Fleas is Doggo's initial/Form 1 passive. Doggo has a 20% low-chance trigger to waste his turn grooming himself.
 
 ## Tarot GP and skill inheritance
 
@@ -84,7 +90,7 @@ The exact reconciliation between the Form 10 Infuse unlock and the existing Taro
 
 ## MP
 
-Doggo has an MP pool and spends MP for Yōma skills whose canonical costs require it. His baseline/max MP and MP restoration rate have not been specified. Do not infer them from the Player's MP values.
+Doggo starts with 6 MP and has a maximum of 6 MP. He restores 1 MP every 2 turns. Doggo spends MP for Yōma skills whose canonical costs require it.
 
 ## Spellbook progression
 
