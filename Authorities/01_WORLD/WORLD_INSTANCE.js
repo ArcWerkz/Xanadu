@@ -1102,11 +1102,12 @@ export function createWorldInstance(options = {}) {
         }
     );
 
-    // Old Hag placements are instantiated through Yōma Instance Authority
-    // by CORE_ENTRY after the runtime authorities have started.
-    const unsupportedPlacements = [
-        ...(mapData?.edges || []).map(edge => ({ type: edge.type }))
-    ];
+    // Old Hag and Nurikabe placements are instantiated through Yōma Instance
+    // Authority by CORE_ENTRY after the runtime authorities have started.
+    // Door markers remain structural metadata.
+    const unsupportedPlacements = (mapData?.edges || [])
+        .filter(edge => edge.type !== "yoma")
+        .map(edge => ({ type: edge.type }));
     if (unsupportedPlacements.length) {
         console.warn(
             "[XANADU] Generated map contains markers without an existing runtime implementation.",
