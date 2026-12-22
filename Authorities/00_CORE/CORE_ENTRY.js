@@ -1564,10 +1564,15 @@ console.info(
                         const current = GAME_STATE_AUTHORITY.getPlayerState();
                         if (current.mp < 1) throw new Error("Transmog requires 1 MP.");
                         const inventory = GAME_STATE_AUTHORITY.getInventory();
-                        const index = inventory.findIndex(item =>
-                            String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "SPELLBOOK"
-                        );
-                        if (index < 0) throw new Error("Transmog requires a Spellbook in inventory.");
+                        const spellbookIndexes = inventory
+                            .map((item, index) => ({ item, index }))
+                            .filter(entry =>
+                                String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "SPELLBOOK"
+                            )
+                            .map(entry => entry.index);
+                        if (spellbookIndexes.length === 0) throw new Error("Transmog requires a Spellbook in inventory.");
+                        if (spellbookIndexes.length > 1) throw new Error("Transmog requires a selected Spellbook; multiple Spellbooks are in inventory.");
+                        const index = spellbookIndexes[0];
                         const selected = inventory[index];
                         const quantityKey = Number.isInteger(selected.quantity) ? "quantity" :
                             Number.isInteger(selected.count) ? "count" : null;
@@ -1586,13 +1591,15 @@ console.info(
                     if (command === "occult.embalm") {
                         requirePlayerTurn();
                         if (!inBattle) throw new Error("Embalm can only target an enemy in an active encounter.");
-                        const target = getLivingEnemies().find(enemy =>
+                        const eligibleTargets = getLivingEnemies().filter(enemy =>
                             enemy.vitals.hp > 0 &&
                             enemy.vitals.maxHp > 0 &&
                             enemy.vitals.hp / enemy.vitals.maxHp <= 0.30 &&
                             !(enemy.conditions || []).some(condition => condition.type === "burial_sand")
                         );
-                        if (!target) throw new Error("Embalm requires a living enemy at 30% HP or less.");
+                        if (eligibleTargets.length === 0) throw new Error("Embalm requires a living enemy at 30% HP or less.");
+                        if (eligibleTargets.length > 1) throw new Error("Embalm requires a selected target; multiple enemies meet its HP condition.");
+                        const target = eligibleTargets[0];
                         BATTLE_AUTHORITY.updateParticipant(target.id, {
                             conditions: [
                                 ...(target.conditions || []),
@@ -1607,13 +1614,15 @@ console.info(
                     if (command === "occult.createTarot") {
                         requirePlayerTurn();
                         if (!inBattle) throw new Error("Create Tarot requires an embalmed enemy corpse in the active encounter.");
-                        const corpse = BATTLE_AUTHORITY.getParticipants("enemy").find(enemy =>
+                        const eligibleCorpses = BATTLE_AUTHORITY.getParticipants("enemy").filter(enemy =>
                             enemy.vitals.hp <= 0 &&
                             (enemy.conditions || []).some(condition => condition.type === "burial_sand") &&
                             Array.isArray(enemy.abilities) &&
                             enemy.abilities.length > 0
                         );
-                        if (!corpse) throw new Error("Create Tarot requires a defeated enemy encased in burial sand.");
+                        if (eligibleCorpses.length === 0) throw new Error("Create Tarot requires a defeated enemy encased in burial sand.");
+                        if (eligibleCorpses.length > 1) throw new Error("Create Tarot requires a selected corpse; multiple embalmed corpses are available.");
+                        const corpse = eligibleCorpses[0];
                         const skill = corpse.abilities[Math.floor(Math.random() * corpse.abilities.length)];
                         if (typeof skill !== "string" || !skill.trim()) throw new Error("The embalmed enemy has no usable ability to imprint.");
                         const tarot = {
