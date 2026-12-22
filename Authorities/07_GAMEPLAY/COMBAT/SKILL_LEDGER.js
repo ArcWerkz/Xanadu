@@ -26,6 +26,20 @@ const VERSION = "1.0.0";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
+  onmyoji: Object.freeze({
+    name: "Onmyōji",
+    abilities: Object.freeze(["burn", "shield"]),
+    subclasses: Object.freeze({
+      occultism: Object.freeze({
+        name: "Occultism",
+        abilities: Object.freeze(["embalm", "create_tarot", "fuse_tarots"])
+      }),
+      purification: Object.freeze({
+        name: "Purification",
+        abilities: Object.freeze(["seal", "osmose", "transmog", "call"])
+      })
+    })
+  }),
   mercenary: Object.freeze({
     name: "Mercenary",
     abilities: Object.freeze(["shoot"]),
