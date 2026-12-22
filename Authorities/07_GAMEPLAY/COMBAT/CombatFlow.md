@@ -59,6 +59,38 @@ The active class and active subclass determine eligibility. Catalogue membership
 
 Occultism and Purification are conceptually Player subclass abilities. Their current command/turn integration must be checked against the actual command handlers; do not infer that a direct command has been migrated into the shared action pipeline.
 
+## Connected Player combat routes
+
+The current runtime connects these Player combat actions:
+
+- **Player ability:** Guard.
+- **Onmyōji class:** Burn and Shield through the shared Player action pipeline.
+- **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves.
+- **Other class abilities:** Shoot, Bluff, Coin Toss, Crystalize, and Substitute.
+- **Subclass abilities:** Mercenary Adrenaline, Ironhide, Salpeter, and Diamond Rain; Brawler Roundhouse and Blitz.
+- **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
+- **Doggo Spell:** Subsume through the Yōma Skill Execution Authority.
+
+Targeted class actions that need a friendly recipient use a participant-specific command target:
+- `ability.adrenaline:<participantId>`
+- `ability.ironhide:<participantId>`
+- `ability.substitute:<charmId>`
+
+Other enemy-targeted class actions use the selected/default enemy target route. A registered ability not listed as connected remains unavailable.
+
+### Embalm and Tarot lifecycle
+- Embalm marks a weakened enemy (30% HP or less) for 1 damage at each round end until death.
+- The Embalm condition forfeits normal combat loot.
+- When battle resolves, each defeated Embalm target produces a persistent Burial Mound inventory item containing the fallen enemy's recorded abilities.
+- Outside battle, Create Tarot consumes one Burial Mound and creates a Tarot with one of its recorded abilities.
+- Outside battle, Fuse Tarots consumes two regular Tarots and creates a Lucky Tarot containing one of the two skills. Doggo's existing Tarot feed handler awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
+
+### Substitute lifecycle
+- Soul Etcher selects a targetable Charm by Charm ID.
+- The summoned Charm Yōma receives damage that would otherwise hit the Player for 2 turns.
+- It does not take a normal Companion action.
+- It is removed when defeated or when its 2-turn protection ends; the Charm item itself is retained.
+
 ## Companion phase
 
 The Companion phase processes assigned friendly Companion slots in order. Doggo and summoned Charm Yōma remain distinct actor types with their own state and skill access.
