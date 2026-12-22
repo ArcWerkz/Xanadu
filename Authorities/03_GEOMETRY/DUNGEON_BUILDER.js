@@ -348,6 +348,7 @@ function createDungeonBuilder(options = {}) {
             direction: edge.direction,
             objectType: edge.type
         }));
+        plan.mapId = mapData.id || null;
         plan.mapWidth = mapData.width;
         plan.mapHeight = mapData.height;
         plan.placementCount = plan.placements.length;
