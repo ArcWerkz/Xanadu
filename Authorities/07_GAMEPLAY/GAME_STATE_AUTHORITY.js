@@ -625,6 +625,14 @@ function feedDoggoTarot(inventoryIndex) {
         doggo.gp = earnedGp;
     }
 
+    const pendingSpellbookLearnings = Array.isArray(doggo.pendingSpellbookLearnings)
+        ? [...doggo.pendingSpellbookLearnings]
+        : [];
+    if (evolved && [3, 5, 8].includes(doggo.form)) {
+        pendingSpellbookLearnings.push(doggo.form);
+    }
+    doggo.pendingSpellbookLearnings = pendingSpellbookLearnings;
+
     commit(next);
 
     return Object.freeze({
@@ -1072,39 +1080,35 @@ export {
     start,
     shutdown,
     getStatus,
-
     getState,
     getRevision,
-
     getPlayerState,
     getDoggoState,
     getInventory,
+    getSpellbookInventory,
     getEquipment,
     getAbilities,
     getConditions,
     getSession,
     getMerchantInventory,
-
     updateState,
     updatePlayer,
     updateDoggo,
     awardDoggoGp,
+    addSpellbookToInventory,
+    learnDoggoSpellbookSkill,
+    getDoggoSpellbookLearningOptions,
     feedDoggoTarot,
     infuseDoggoTarot,
     getDoggoGpCap,
     updateSession,
-
     incrementSession,
-
     addCollectionItem,
     removeCollectionItem,
     replaceCollection,
-
     setMerchantInventory,
-
     addLog,
     subscribe,
-
     resetState
 };
 
