@@ -2,6 +2,7 @@
 "use strict";
 
 import { PLAYER_CLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
+import { getDoggoGpCap } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 
 const AUTHORITY_ID = "INTERFACE";
 const AUTHORITY_VERSION = "1.5.0";
@@ -1150,7 +1151,13 @@ function renderVitals() {
     addVital(playerContainer, "HP", player.hp, player.maxHp, "xan-hp-fill");
     addVital(playerContainer, "MP", player.mp, player.maxMp, "xan-mp-fill");
     addVital(doggoContainer, "HP", doggo.hp, doggo.maxHp, "xan-hp-fill");
-    addVital(doggoContainer, "GP", doggo.gp, 100, "xan-gp-fill");
+    addVital(
+        doggoContainer,
+        "GP",
+        doggo.gp,
+        getDoggoGpCap(doggo.form),
+        "xan-gp-fill"
+    );
 
     state.root.querySelector('[data-role="footer-level"]').textContent =
         `LEVEL ${player.level}`;
@@ -1183,7 +1190,11 @@ function renderStatus(panel) {
     const doggoStats = element("div", "xan-stats-grid");
 
     doggoStats.appendChild(makeStat("HP", `${doggo.hp}/${doggo.maxHp}`));
-    doggoStats.appendChild(makeStat("GP", doggo.gp));
+    const doggoGpCap = getDoggoGpCap(doggo.form);
+    doggoStats.appendChild(makeStat(
+        "GP",
+        doggoGpCap === null ? "MAX" : `${doggo.gp}/${doggoGpCap}`
+    ));
     doggoStats.appendChild(makeStat("FORM", doggo.form));
     doggoStats.appendChild(makeStat(
         "PRESENCE",
