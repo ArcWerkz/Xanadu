@@ -9,8 +9,11 @@
 - Updated `WORLD_INSTANCE.js` to build floor, wall, walkability, and collision data from decoded map tiles when map data is supplied; retained the existing hardcoded layout only for direct callers that omit map data.
 - Kept player spawn on the existing start tile when walkable; otherwise, selected the nearest walkable tile to the map center.
 - Routed the selected map to the interface menu backdrop so the menu and runtime use the same map asset.
-- Added a soft `MAP_OBJECTS_NOT_INSTANTIATED` warning for edge markers whose runtime objects are not yet connected. Door and wall-Yōma markers remain decoded layout metadata, not instantiated objects.
-- Generated-map mode does not create the previous room-scripted pillars, chests, or torches; the current bitmap format defines terrain and edge markers only.
+- Added a soft `MAP_OBJECTS_NOT_INSTANTIATED` warning for door and wall-Yōma edge markers whose gameplay instances are not connected. These remain decoded layout metadata.
+- Generated-map mode now loads the map-matched `.objects.json` sidecar alongside the BMP. Chest, torch, and pillar placements are passed to World Instance and use their existing construction, lighting, inspection, and material-registration logic.
+- Normalized editor cardinal edge labels (`N/E/S/W`) for the existing torch and pillar placement functions; torch and pillar placements remain independent and can share an edge.
+- Old Hag placements use the existing Yamauba model through Yōma Instance Authority, positioned at the authored tile center.
+- Maps without an object sidecar remain compatible; they load with no editor-authored object placements.
 
 ### Interface Authority — configurable world minimap
 
