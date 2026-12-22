@@ -225,10 +225,25 @@ async function loadMap(mapId) {
     }
 
     const mapData = state.builder.parseMapBitmap(await response.arrayBuffer());
+    const objectUrl = new URL(`./MAPS/${mapId}.objects.json`, import.meta.url);
+    const objectResponse = await fetch(objectUrl);
+    let placements = Object.freeze([]);
+    if (objectResponse.ok) {
+        const objectData = await objectResponse.json();
+        placements = state.builder.parseMapObjectData(
+            objectData,
+            mapData.width,
+            mapData.height
+        );
+    } else if (objectResponse.status !== 404) {
+        throw new Error(`[XANADU] Map object data for "${mapId}" could not be loaded (HTTP ${objectResponse.status}).`);
+    }
     return Object.freeze({
         ...mapData,
+        placements,
         id: mapId,
-        source: mapUrl.href
+        source: mapUrl.href,
+        objectSource: objectResponse.ok ? objectUrl.href : null
     });
 }
 
