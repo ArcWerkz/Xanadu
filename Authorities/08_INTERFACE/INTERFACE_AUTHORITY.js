@@ -1482,7 +1482,7 @@ function renderPurification(panel) {
     commands.appendChild(makeCommand("SEAL", "purification.seal"));
     commands.appendChild(makeCommand("OSMOSE", "purification.osmose"));
     commands.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
-    commands.appendChild(makeCommand("CALL DOGGO", "purification.callDoggo"));
+    section.appendChild(element("p", "xan-help-text", "CALL: select a Charm in Inventory to summon its Yōma."));
 
     section.appendChild(commands);
     panel.appendChild(section);
