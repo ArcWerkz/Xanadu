@@ -488,7 +488,206 @@ async function executePlayerClassAbility(action) {
         };
     }
 
+    if (skillId === "bluff") {
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
+            throw new Error("Bluff requires a living enemy target.");
+        }
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        const wager = (player?.conditions || []).find(condition =>
+            condition.type === "coin_toss" && Number(condition.remainingTurns) > 0
+        );
+        const chance = wager?.result === "tails" ? 0.50 : 0.20;
+        if (Math.random() < chance) {
+            BATTLE_AUTHORITY.removeParticipant(targetId);
+            logCombat("Bluff succeeded: " + target.name + " left the encounter.");
+            return {
+                outcome: "success",
+                turnConsumed: true,
+                effects: [{ type: "enemy_departure", targetId }],
+                resourceChanges: []
+            };
+        }
+        const conditions = [...(target.conditions || []).filter(condition => condition.type !== "taunt"),
+            { type: "taunt", sourceId: "player" }];
+        BATTLE_AUTHORITY.updateParticipant(targetId, { conditions });
+        logCombat("Bluff failed against " + target.name + ". The enemy's attention is fixed on the Player.");
+        return {
+            outcome: "failed",
+            turnConsumed: true,
+            effects: [{ type: "taunt", targetId, sourceId: "player" }],
+            resourceChanges: []
+        };
+    }
+
+    if (skillId === "roundhouse") {
+        if (classId !== "brawler") throw new Error("Roundhouse is only available to the Brawler's Pugilist subclass.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 2 || player.hp <= 1) throw new Error("Roundhouse requires 2 MP and at least 2 HP.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2, hp: player.hp - 1 });
+        const battlePlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (battlePlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...battlePlayer.vitals, hp: player.hp - 1, mp: player.mp - 2 }
+        });
+        const hits = [];
+        for (const enemy of getLivingEnemies()) {
+            const result = applyCombatDamage(enemy.id, 2, "player");
+            hits.push({ targetId: enemy.id, damage: result.damage });
+        }
+        logCombat("Brawler used Roundhouse: 2 damage to all enemies.");
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: hits.map(hit => ({ type: "damage", ...hit })),
+            resourceChanges: [{ resource: "mp", amount: -2 }, { resource: "hp", amount: -1 }]
+        };
+    }
+
+    if (skillId === "salpeter") {
+        if (classId !== "mercenary") throw new Error("Salpeter is only available to the Mercenary's Bullet subclass.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 2) throw new Error("Salpeter requires 2 MP.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        const definition = target && getYomaDefinition(target.metadata?.yomaId);
+        const category = definition?.combatCategory || target?.metadata?.combatCategory;
+        if (!target || target.side !== "enemy" || target.vitals.hp <= 0 || String(category || "").toLowerCase() !== "unit") {
+            throw new Error("Salpeter requires a living Unit-class enemy Yōma.");
+        }
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
+        const updated = BATTLE_AUTHORITY.updateParticipant(targetId, {
+            vitals: { ...target.vitals, hp: 0 }
+        });
+        recordEnemyDefeat(targetId);
+        logCombat("Mercenary used Salpeter: " + target.name + " was killed in one shot.");
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [{ type: "instant_kill", targetId }],
+            resourceChanges: [{ resource: "mp", amount: -2 }]
+        };
+    }
+
     throw new Error(`Class ability "${skillId}" is registered but its runtime effect is not yet implemented.`);
+}
+
+async function executePlayerSpell(action) {
+    const skillId = String(action?.actionId || "").trim().toLowerCase();
+    const targetId = getActionTargetId(action);
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    const battlePlayer = BATTLE_AUTHORITY.getParticipant("player");
+    if (!battlePlayer || battlePlayer.vitals?.hp <= 0) {
+        throw new Error("The Player cannot cast a Spell while defeated.");
+    }
+
+    if (skillId === "restore") {
+        if (player.mp < 2) throw new Error("Restore requires 2 MP.");
+        const healed = Math.min(4, player.maxHp - player.hp);
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2, hp: player.hp + healed });
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...battlePlayer.vitals, hp: player.hp + healed, mp: player.mp - 2 }
+        });
+        logCombat("Player cast Restore: " + healed + " HP restored.");
+        GAME_STATE_AUTHORITY.incrementSession("spellsCast");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: [{ type: "heal", targetId: "player", amount: healed }],
+            resourceChanges: [{ resource: "mp", amount: -2 }, { resource: "hp", amount: healed }]
+        };
+    }
+
+    if (skillId === "renew") {
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "party" || target.id === "doggo" ||
+            target.category !== "unit" || !target.metadata?.profileId || target.vitals?.hp <= 0) {
+            throw new Error("Renew requires one living friendly Charm Yōma. Doggo and class-based Companions are ineligible.");
+        }
+        const healed = player.maxHp * 0.30;
+        if (CHARM_YOMA_AUTHORITY.getRegisteredYomaById(target.id)) {
+            CHARM_YOMA_AUTHORITY.removeSummonedYoma(target.id);
+        } else {
+            BATTLE_AUTHORITY.removeParticipant(target.id);
+        }
+        const nextHp = Math.min(player.maxHp, player.hp + healed);
+        GAME_STATE_AUTHORITY.updatePlayer({ hp: nextHp });
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...battlePlayer.vitals, hp: nextHp }
+        });
+        logCombat("Player cast Renew, consumed " + target.name + ", and restored " + (nextHp - player.hp) + " HP.");
+        GAME_STATE_AUTHORITY.incrementSession("spellsCast");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: [{ type: "consume_companion", targetId }, { type: "heal", targetId: "player", amount: nextHp - player.hp }],
+            resourceChanges: [{ resource: "hp", amount: nextHp - player.hp }]
+        };
+    }
+
+    if (skillId === "embolden") {
+        const recipients = BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
+            participant.id !== "player" && participant.vitals?.hp > 0
+        );
+        for (const companion of recipients) {
+            BATTLE_AUTHORITY.updateParticipant(companion.id, {
+                conditions: [...(companion.conditions || []).filter(condition => condition.type !== "embolden"),
+                    { type: "embolden", sourceId: "player", damageBonus: 1, remainingTurns: 1 }]
+            });
+        }
+        logCombat("Player cast Embolden: all friendly Companions gain +1 damage during their next turn.");
+        GAME_STATE_AUTHORITY.incrementSession("spellsCast");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: recipients.map(participant => ({ type: "damage_bonus", targetId: participant.id, amount: 1, duration: "next_companion_turn" })),
+            resourceChanges: []
+        };
+    }
+
+    if (skillId === "vigilance" || skillId === "inspired") {
+        const conditionType = skillId;
+        const condition = skillId === "vigilance"
+            ? { type: conditionType, sourceId: "player", chancePerHit: 0.50, remainingTurns: 1 }
+            : { type: conditionType, sourceId: "player", damageBonus: 1, mpPerTurn: 1, remainingTurns: 2 };
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: [...(battlePlayer.conditions || []).filter(entry => entry.type !== conditionType), condition]
+        });
+        logCombat(skillId === "vigilance"
+            ? "Player cast Vigilance: each incoming hit has an independent 50% chance to be dodged for 1 turn."
+            : "Player cast Inspired: +1 MP per turn and +1 damage for 2 turns.");
+        GAME_STATE_AUTHORITY.incrementSession("spellsCast");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: [{ type: conditionType, targetId: "player", duration: condition.remainingTurns }],
+            resourceChanges: []
+        };
+    }
+
+    if (skillId === "entice" || skillId === "enthrall") {
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
+            throw new Error(skillId + " requires one living enemy target.");
+        }
+        const success = Math.random() < 0.20;
+        if (success) {
+            const type = skillId;
+            BATTLE_AUTHORITY.updateParticipant(target.id, {
+                conditions: [...(target.conditions || []).filter(condition =>
+                    condition.type !== "entice" && condition.type !== "enthrall"),
+                    { type, sourceId: "player", persistentUntilDeath: true }]
+            });
+            logCombat("Player cast " + (skillId === "entice" ? "Entice" : "Enthrall") + " on " + target.name + ".");
+        } else {
+            logCombat(skillId + " failed to affect " + target.name + ".");
+        }
+        GAME_STATE_AUTHORITY.incrementSession("spellsCast");
+        return {
+            outcome: success ? "success" : "missed",
+            turnConsumed: true,
+            effects: success ? [{ type: skillId, targetId, persistsUntil: "target_death" }] : [],
+            resourceChanges: []
+        };
+    }
+
+    throw new Error("Spell "" + skillId + "" is registered but its runtime effect is not implemented.");
 }
 
 function applyDoggoBite(targetId) {
@@ -1165,7 +1364,8 @@ const PLAYER_ACTION_PIPELINE =
             ? { valid: true }
             : { valid: false, reason: "Unknown Player ability." },
         ability: executePlayerAbility,
-        classSkill: executePlayerClassAbility
+        classSkill: executePlayerClassAbility,
+        playerSkill: executePlayerSpell
     });
 
 const PLAYER_COMBAT_AUTHORITY =
@@ -1915,6 +2115,29 @@ console.info(
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
                 }
+                return;
+            }
+            if (command.startsWith("spell.")) {
+                const actionId = command.slice("spell.".length).trim().toLowerCase().replace(/[\\s-]+/g, "_");
+                const target = actionId === "renew"
+                    ? BATTLE_AUTHORITY.getParticipants("party").find(participant =>
+                        participant.id !== "doggo" && participant.category === "unit" &&
+                        participant.metadata?.profileId && participant.vitals?.hp > 0
+                    )
+                    : getLivingEnemies()[0];
+                const targetId = ["renew", "entice", "enthrall"].includes(actionId)
+                    ? target?.id || null
+                    : null;
+                const action = {
+                    actorId: "player",
+                    actionType: "skill",
+                    actionId,
+                    source: { type: "player", id: "player" },
+                    targets: targetId ? [targetId] : [],
+                    parameters: targetId ? { targetId } : {}
+                };
+                const result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
+                if (!result.success) logCombat("Spell rejected: " + (result.reason || "unknown error") + ".");
                 return;
             }
             if (command.startsWith("ability.")) {
