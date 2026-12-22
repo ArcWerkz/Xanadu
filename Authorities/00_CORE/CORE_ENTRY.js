@@ -57,6 +57,9 @@ import YOMA_BATTLE_ADAPTER
 import YOMA_MANIFESTATION_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js";
 
+import { getYomaDefinition }
+    from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
+
 import WORLD_AUTHORITY
     from "../01_WORLD/WORLD_AUTHORITY.js";
 
@@ -131,11 +134,60 @@ function getLivingEnemies() {
         .filter(participant => Number(participant.vitals?.hp) > 0);
 }
 
+function awardEnemyGold(enemy) {
+    if (!enemy || enemy.side !== "enemy") return 0;
+
+    const conditions = Array.isArray(enemy.conditions) ? enemy.conditions : [];
+    const lootForfeited = conditions.some(condition =>
+        condition.deliberateCorpseCreation === true ||
+        condition.normalCombatLoot === "forfeited"
+    );
+    if (lootForfeited) {
+        logCombat(`${enemy.name} forfeited normal combat loot.`);
+        return 0;
+    }
+
+    const definition = getYomaDefinition(enemy.metadata?.yomaId);
+    const size = definition?.size || enemy.metadata?.yomaSize;
+    const category = definition?.combatCategory || enemy.metadata?.combatCategory;
+    const sizeRanks = {
+        Small: 1,
+        Medium: 2,
+        Large: 3,
+        "X-Large": 4
+    };
+    const categoryMultipliers = {
+        Unit: 10,
+        Swarm: 10,
+        Stalker: 20,
+        Boss: 30
+    };
+    const sizeRank = sizeRanks[size];
+    const multiplier = categoryMultipliers[category];
+
+    if (!sizeRank || !multiplier) {
+        console.warn("[XANADU] Gold reward skipped: enemy size or combat category is missing.", {
+            enemyId: enemy.id,
+            yomaId: enemy.metadata?.yomaId,
+            size,
+            category
+        });
+        return 0;
+    }
+
+    const gold = 5 * sizeRank * multiplier;
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold + gold });
+    logCombat(`${enemy.name} dropped ${gold} Gold.`);
+    return gold;
+}
+
 function recordEnemyDefeat(participantId) {
     if (recordedEnemyDefeats.has(participantId)) return;
     const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
     if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
     recordedEnemyDefeats.add(participantId);
+    awardEnemyGold(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
@@ -168,6 +220,7 @@ function recordSkillDefeats(targets = []) {
 function recordConsumedEnemy(enemy, actorName = "Doggo") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
+    awardEnemyGold(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
