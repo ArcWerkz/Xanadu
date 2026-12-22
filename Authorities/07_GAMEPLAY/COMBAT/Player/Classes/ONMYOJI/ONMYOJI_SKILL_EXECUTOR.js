@@ -8,10 +8,7 @@ const CLASS_ID = "onmyoji";
 
 const SKILL_IDS = Object.freeze([
     "burn",
-    "shield",
-    "inspect",
-    "occultism",
-    "purification"
+    "shield"
 ]);
 
 function createOnmyojiSkillExecutor(dependencies = {}) {
@@ -136,10 +133,10 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
             action.actorId !== "player" ||
             action.source?.type !== "class" ||
             action.source?.id !== CLASS_ID ||
-            action.actionType !== "skill"
+            action.actionType !== "ability"
         ) {
             throw new Error(
-                "Invalid Onmyōji skill action request."
+                "Invalid Onmyōji class ability request."
             );
         }
 
