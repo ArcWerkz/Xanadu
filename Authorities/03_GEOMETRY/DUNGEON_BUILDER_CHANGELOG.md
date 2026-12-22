@@ -4,6 +4,21 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 ## 2026-12-22
 
+### Version 1.3.0 — Layered object placements
+
+- Added independent object placement tools to Dungeon Map Designer:
+  - Torch: orange, edge-mounted.
+  - Chest: white, tile-centered.
+  - Pillar: beige, edge- or corner-mounted.
+  - Old Hag: purple, tile-centered.
+- Torches and pillars are stored as separate placements and may share an edge.
+- Preserved the existing BMP v1 terrain and door/Yōma edge-marker encoding.
+- Designer now exports a companion `.objects.json` file for layered placements.
+- Geometry Authority loads the companion file when present; legacy BMP-only maps remain valid.
+- Dungeon Builder validates placement coordinates, object types, slots, and directions, then includes object placements in the structural plan.
+- Object placements remain data-only at this stage. Architecture does not yet instantiate chest, torch, pillar, or Old Hag gameplay objects; these remain covered by the existing non-blocking placement warning.
+
+
 ### Version 1.2.0 — Uncompressed BMP map decoding
 
 - Added `parseMapBitmap(binaryData)` for Windows BMP input.
@@ -33,9 +48,9 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 ### Using your first exported dungeon map
 
-1. **Export the map.** In Dungeon Map Designer, click **Export uncompressed BMP**. The downloaded file is named `dungeon-map.bmp`.
+1. **Export the map.** In Dungeon Map Designer, click **Export uncompressed BMP**. The Designer downloads two files: `dungeon-map.bmp` and `dungeon-map.objects.json`.
 2. **Choose its map ID.** Rename the file to the ID you want to request in-game. Use only letters, numbers, underscores, and hyphens. For example: `crypt_001.bmp` has the map ID `crypt_001`.
-3. **Add it to the catalogue.** Place the BMP in `Authorities/03_GEOMETRY/MAPS/`. The resulting repository path should be `Authorities/03_GEOMETRY/MAPS/crypt_001.bmp`.
+3. **Add both files to the catalogue.** Rename the BMP to `crypt_001.bmp` and the companion JSON to `crypt_001.objects.json`. Place both in `Authorities/03_GEOMETRY/MAPS/`. The resulting paths should be `Authorities/03_GEOMETRY/MAPS/crypt_001.bmp` and `Authorities/03_GEOMETRY/MAPS/crypt_001.objects.json`.
 4. **Commit and publish the map.** Add the BMP to the Xanadu repository on the deployed branch (`main`). Wait for the GitHub Pages deployment to finish before trying to load it from the hosted game.
 5. **Request the map by ID.** After Geometry Authority has initialized, the runtime caller can request the map with:
    ```js
@@ -47,7 +62,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
    const result = await GEOMETRY_AUTHORITY.buildMap("crypt_001");
    ```
    The result includes the decoded map, structural plan, generated architecture group, and placement descriptors.
-7. **Check placements.** Door and wall Yōma markings appear in `result.plan.placements`. They are decoded and positioned as edge records, but their gameplay entities and behaviors are not instantiated yet.
+7. **Check placements.** Door and wall Yōma edge markings plus object sidecar placements appear in `result.plan.placements`. They are decoded and positioned, but their gameplay entities and behaviors are not instantiated yet.
 
 ### Important checks
 
