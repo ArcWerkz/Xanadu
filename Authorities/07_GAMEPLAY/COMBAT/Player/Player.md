@@ -5,7 +5,7 @@ The Player is the human-controlled combatant. The current class determines the c
 
 ### Player abilities
 - **Inspect** — Player-level ability, independent of class. Effect not yet specified.
-- **Guard** — Player-level combat ability, independent of class. Consumes the Player's action and passes the turn through the companion phase to the enemy phase. For the next enemy turn, incoming damage to the Player is capped at 1 per hit. Expires at round end. The same player-selected ability is available to Doggo and every summoned friendly Charm Yōma during their own companion slots; it consumes that actor's action and is never autonomous.
+- **Guard** — Player-level combat ability, independent of class. The Player must select it; it consumes the Player's action and passes the turn through the companion phase to the enemy phase. During the following enemy turn, incoming damage to the guarding actor is capped at 1 per hit. Guard expires at round end. Doggo and every summoned friendly Charm Yōma also have Guard as an additional player-selected ability during their own companion slots. It consumes that actor's action and is never autonomous.
 
 ## Onmyōji
 ### Class abilities
@@ -19,9 +19,9 @@ The Player is the human-controlled combatant. The current class determines the c
 - **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot receives one of the two stored skills, selected randomly. Feeding a regular Tarot to Doggo grants 1 GP; feeding a Lucky Tarot grants 3 GP.
 
 **Purification**
-- **Seal** — Consumes all current MP to attempt an instant kill against one enemy. Has a low success chance and a 3-turn cooldown. Existing target restrictions and the 1 HP miss penalty remain in force.
+- **Seal** — Consumes all current MP to attempt an instant kill against one eligible enemy. Has a 40% success chance and a 3-turn cooldown. Boss and Swarm Yōma are excluded; Stalkers remain eligible. A miss costs the Player 1 HP.
 - **Osmose** — Exchanges 1 HP for 1 MP.
-- **Transmog** — Converts a Spellbook into a Talisman. Cost: 1 MP.
+- **Transmog** — Costs 1 MP and converts the selected Spellbook into one Talisman. Multiple Spellbooks are supported; the selected inventory item is the target.
 - **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Cost: 3 Talismans plus all current MP.
 
 ## Mercenary
@@ -109,14 +109,15 @@ The shared Player class action path validates the submitted class source against
 **Connected Onmyōji effects**
 - **Burn / Shield** — Executed through the Onmyōji class action pipeline; the current class rules are 1 MP and a 2-turn cooldown for Burn, and flat 1-damage reduction for 2 turns plus 1 HP recovery for 1 turn for Shield.
 - **Osmose** — Exchanges 1 HP for 1 MP.
-- **Transmog** — Costs 1 MP; consumes one Spellbook and creates one Talisman. If multiple Spellbooks are present, a unique selection is required and the command reports that selection is not yet exposed in the UI.
+- **Transmog** — Costs 1 MP; converts the selected Spellbook into one Talisman. The inventory context action targets the selected Spellbook, including when multiple Spellbooks are present.
+- **Spellbook READ** — Opens the selected book's catalogue entry and displays its Spells and Conditions. Reading does not automatically teach or activate either.
 - **Embalm** — Applies 1 damage per turn to one eligible enemy at 30% HP or less. If that enemy dies to Embalm, a burial mound remains after battle. The command requires an unambiguous eligible target.
 - **Create Tarot** — Converts a single burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. The mound must be unambiguous.
 - **Call** — The existing Charm inventory action summons the Charm's Yōma, consuming 3 Talismans and all current MP. The Purification panel directs the Player to select CALL on the Charm in Inventory.
 
 **Onmyōji rules still awaiting completion**
 - **Fuse Tarots** — Combines two Tarots and randomly retains one of their two stored skills. A Lucky Tarot grants Doggo 3 GP when consumed; a regular Tarot grants 1 GP.
-- **Seal** — All-MP cost, 3-turn cooldown, target restrictions, and 1-HP miss penalty are recorded; the exact instant-kill chance remains unspecified.
+- **Seal** — All-MP cost, 3-turn cooldown, 40% instant-kill chance, Boss/Swarm exclusions, and 1-HP miss penalty are defined.
 - **Embalm collection** — Burial-sand collection as an alternative to Tarot conversion still needs its resolution and inventory representation.
 
 **Connected Player-level effects**
@@ -135,6 +136,74 @@ The shared Player class action path validates the submitted class source against
 - Soul Etcher Crystalize — combo reset rules are unspecified.
 - Soul Etcher Substitute — its 2-turn duration is recorded; the Charm selection and interception resolution still need integration.
 - Subclass abilities remain outside this base-class action pass; subclass selection is not represented in the current Player state.
+
+
+
+## Player stats and level progression
+
+The Player's four level-up stats are:
+
+| Stat | Governs |
+|---|---|
+| WIT | Spell damage |
+| SOUL | Subclass damage |
+| HUMANITY | Companion damage |
+| MIGHT | Class Ability damage |
+
+XP required for the next Player level is:
+
+`Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT)`
+
+On level-up, one of the four stats is selected randomly and increased by +1 to +3. The Player does not choose the stat or increment. Starting stat values are not defined here.
+
+## Accessory equipment
+
+All equipment slots are Accessories.
+
+| Slot | Slot value | Quantity |
+|---|---:|---:|
+| Ring | 1 | 2 |
+| Amulet | 3 | 1 |
+| Talisman | 2 | 1 |
+| Head/Face | 4 | Not specified |
+
+Rarity adds directly to the slot value; it does not multiply it.
+
+| Rarity | Added value |
+|---|---:|
+| Common | +1 |
+| Rare | +2 |
+| Brilliant | +3 |
+| Prismatic | +4 |
+| Ancestral | +5 |
+
+**Accessory stat value = slot value + rarity bonus.** For example, a Common Ring has a value of +2. The stat affected by an accessory has not yet been specified.
+
+### Accessory inscriptions
+
+Each accessory receives one randomly affixed prefix and one randomly affixed suffix from the same inscription family. Their combined phrase defines the battle effect. Any prefix in a family can combine with any suffix in that same family, regardless of accessory slot. Cross-family combinations are not allowed. This creates nine possible phrases per family, eighteen total.
+
+**Family 1 — Player-focused**
+
+| Prefix | Effect | Suffix | Activation |
+|---|---|---|---|
+| Only | +1 HP per turn | Yours | Player at 50% HP or lower |
+| Eternally | -1 damage taken | For You | All Companions are desummoned or killed |
+| Madly | +2 damage | With You | For the first 2 turns after combat starts |
+
+Each of the three prefixes can pair with each of the three suffixes in this family.
+
+**Family 2 — Companion-focused**
+
+| Prefix | Effect | Suffix | Activation |
+|---|---|---|---|
+| Remembrance | Companions deal +1 damage; Player deals -1 damage | Of The Day | Player has less than 50% HP remaining |
+| Dream | Companions gain +2 damage; Player gains +1 damage | For A Time | When a Companion kills an enemy, and for 1 turn afterward |
+| Hope | Companions gain +1 HP per turn; Player MP costs are reduced by 1 | For Now | Companion has 50% HP remaining |
+
+Each of the three prefixes can pair with each of the three suffixes in this family.
+
+The inscription effects and their activation conditions are recorded as supplied. Unspecified stacking, stat selection, and accessory-generation details remain open.
 
 ## Design boundaries
 Unspecified costs, durations, probabilities, damage bases, and resolution details remain open. This dossier does not invent missing mechanics.
