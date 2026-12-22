@@ -5,7 +5,7 @@ The Player is the human-controlled combatant. The current class determines the c
 
 ### Player abilities
 - **Inspect** — Player-level ability, independent of class. Effect not yet specified.
-- **Guard** — Player-level combat ability, independent of class. Consumes the Player's action and passes the turn through the companion phase to the enemy phase. For the next enemy turn, incoming damage to the Player is capped at 1 per hit. Expires at round end.
+- **Guard** — Player-level combat ability, independent of class. Consumes the Player's action and passes the turn through the companion phase to the enemy phase. For the next enemy turn, incoming damage to the Player is capped at 1 per hit. Expires at round end. The same player-selected ability is available to Doggo and every summoned friendly Charm Yōma during their own companion slots; it consumes that actor's action and is never autonomous.
 
 ## Onmyōji
 ### Class abilities
