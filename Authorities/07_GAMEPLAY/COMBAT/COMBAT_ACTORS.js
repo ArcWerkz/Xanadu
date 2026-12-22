@@ -232,9 +232,18 @@ export function getActorSkills(actorId, gameState) {
                 .filter(Boolean)
             : [];
 
-        const classAbilities = currentClass === "onmyoji"
-            ? ["burn", "shield"]
-            : [];
+        const CLASS_ABILITIES = {
+            onmyoji: ["burn", "shield"],
+            mercenary: ["shoot"],
+            hunter: ["mark", "shoot"],
+            brawler: ["guard_stance", "killer_stance"],
+            gambler: ["bluff", "shoot", "coin_toss"],
+            soul_etcher: ["crystalize", "substitute"]
+        };
+
+        const classAbilities = [
+            ...(CLASS_ABILITIES[currentClass] ?? [])
+        ];
 
         const abilities = [...new Set([
             ...playerAbilities,
