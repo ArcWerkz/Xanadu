@@ -417,9 +417,20 @@ export function createSkillExecutionAuthority(
 
     function applyDamage(target, amount) {
         const currentHP = target.vitals.hp;
+        const shield = Array.isArray(target.conditions)
+            ? target.conditions.find(condition =>
+                condition.type === "shield" &&
+                Number(condition.remainingTurns) > 0
+            )
+            : null;
+        const multiplier = shield &&
+            isFiniteNumber(shield.incomingDamageMultiplier)
+                ? shield.incomingDamageMultiplier
+                : 1;
+        const appliedDamage = amount * multiplier;
         const remainingHP = Math.max(
             0,
-            currentHP - amount
+            currentHP - appliedDamage
         );
 
         if (PERSISTENT_ACTORS.has(target.id)) {
@@ -439,7 +450,8 @@ export function createSkillExecutionAuthority(
 
         return {
             targetId: target.id,
-            damage: amount,
+            damage: appliedDamage,
+            baseDamage: amount,
             previousHP: currentHP,
             remainingHP
         };
