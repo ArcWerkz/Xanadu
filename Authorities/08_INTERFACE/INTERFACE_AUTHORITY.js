@@ -1435,6 +1435,12 @@ function renderDoggo(panel) {
 
     commands.appendChild(makeCommand("SWIPE", "doggo.swipe"));
     commands.appendChild(makeCommand("GNASH", "doggo.gnash"));
+    const acquiredSkills = Array.isArray(state.data.doggo.acquiredSkills)
+        ? state.data.doggo.acquiredSkills
+        : [];
+    if (acquiredSkills.includes("devour")) {
+        commands.appendChild(makeCommand("DEVOUR", "doggo.devour"));
+    }
     commands.appendChild(makeCommand(
         "CALL",
         "doggo.call",
