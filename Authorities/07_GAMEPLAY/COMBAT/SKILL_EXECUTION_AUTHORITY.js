@@ -44,7 +44,8 @@ const EXECUTABLE_SKILLS = new Set([
     "gnash",
     "swipe",
     "devour",
-    "pester"
+    "pester",
+    "split"
 ]);
 
 const PERSISTENT_ACTORS = new Set([
@@ -122,6 +123,12 @@ export function createSkillExecutionAuthority(
         requireMethod(
             battleAuthority,
             "removeParticipant",
+            "BATTLE_AUTHORITY"
+        );
+
+        requireMethod(
+            battleAuthority,
+            "addParticipant",
             "BATTLE_AUTHORITY"
         );
 
@@ -634,6 +641,70 @@ export function createSkillExecutionAuthority(
             cost: { hp: rules.cost.hp }
         });
     }
+    let splitSequence = 0;
+
+    function resolveSplit(actorId) {
+        const skillId = "split";
+        const rules = getSkillRules(skillId);
+        const actorCheck = validateActor(actorId);
+        if (!actorCheck.valid) return createResult(false, actorCheck);
+
+        const actor = actorCheck.participant;
+        if (actor.side !== "enemy") {
+            return createResult(false, { reason: "split_requires_hostile_yoma" });
+        }
+
+        const existingClone = battleAuthority.getParticipants("enemy").some(participant =>
+            participant.metadata?.splitSourceId === actorId &&
+            participant.vitals?.hp > 0
+        );
+        if (existingClone) {
+            return createResult(false, { reason: "split_clone_already_active" });
+        }
+
+        const costCheck = validateHpCost(actorCheck.vitals, rules);
+        if (!costCheck.valid) return createResult(false, costCheck);
+
+        const currentVitals = actorCheck.vitals;
+        const cloneMaxHp = Math.max(1, currentVitals.maxHp * rules.effect.statRatio);
+        const cloneHp = Math.max(1, currentVitals.hp * rules.effect.statRatio);
+        const cloneId = `${actorId}:split:${++splitSequence}`;
+
+        applyHpCost(actorId, actor, currentVitals, rules);
+
+        const clone = battleAuthority.addParticipant({
+            ...actor,
+            id: cloneId,
+            name: `${actor.name} (Split)`,
+            vitals: {
+                ...actor.vitals,
+                hp: cloneHp,
+                maxHp: cloneMaxHp,
+                damage: isFiniteNumber(actor.vitals?.damage)
+                    ? actor.vitals.damage * rules.effect.damageRatio
+                    : actor.vitals?.damage
+            },
+            conditions: [],
+            metadata: {
+                ...(actor.metadata ?? {}),
+                splitSourceId: actorId,
+                splitRemainingTurns: rules.effect.durationTurns
+            }
+        });
+
+        return createResult(true, {
+            skillId,
+            actorId,
+            cloneId: clone.id,
+            cloneName: clone.name,
+            cloneHP: clone.vitals.hp,
+            cloneMaxHP: clone.vitals.maxHp,
+            cloneDamage: clone.vitals.damage,
+            durationTurns: rules.effect.durationTurns,
+            cost: { hp: rules.cost.hp }
+        });
+    }
+
     function resolveDevour(actorId, targetId) {
         const skillId = "devour";
         const rules = getSkillRules(skillId);
@@ -854,6 +925,9 @@ export function createSkillExecutionAuthority(
 
             case "pester":
                 return resolvePester(actorId);
+
+            case "split":
+                return resolveSplit(actorId);
 
             default:
                 return createResult(false, {
