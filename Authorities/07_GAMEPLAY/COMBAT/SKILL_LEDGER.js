@@ -25,6 +25,75 @@
 const VERSION = "1.0.0";
 
 /* Shared combat rules and actor baselines. */
+export const PLAYER_CLASS_HIERARCHY = Object.freeze({
+  mercenary: Object.freeze({
+    name: "Mercenary",
+    abilities: Object.freeze(["shoot"]),
+    subclasses: Object.freeze({
+      combat_stim: Object.freeze({
+        name: "Combat Stim",
+        abilities: Object.freeze(["adrenaline", "panacea", "ironhide"])
+      }),
+      bullet: Object.freeze({
+        name: "Bullet",
+        abilities: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
+      })
+    })
+  }),
+  hunter: Object.freeze({
+    name: "Hunter",
+    abilities: Object.freeze(["mark", "shoot"]),
+    subclasses: Object.freeze({
+      hound: Object.freeze({
+        name: "Hound",
+        abilities: Object.freeze(["bodyguard", "assault", "roar", "swipe", "poach"])
+      })
+    })
+  }),
+  brawler: Object.freeze({
+    name: "Brawler",
+    abilities: Object.freeze(["guard_stance", "killer_stance"]),
+    subclasses: Object.freeze({
+      berserk: Object.freeze({
+        name: "Berserk",
+        abilities: Object.freeze(["wild_instinct"])
+      }),
+      pugilist: Object.freeze({
+        name: "Pugilist",
+        abilities: Object.freeze(["stinger", "roundhouse", "blitz"])
+      })
+    })
+  }),
+  gambler: Object.freeze({
+    name: "Gambler",
+    abilities: Object.freeze(["bluff", "shoot", "coin_toss"]),
+    subclasses: Object.freeze({
+      miser: Object.freeze({
+        name: "Miser",
+        abilities: Object.freeze(["haggle", "extort"])
+      }),
+      twelve_chambers: Object.freeze({
+        name: "12 Chambers",
+        abilities: Object.freeze(["twelve_chambers"])
+      })
+    })
+  }),
+  soul_etcher: Object.freeze({
+    name: "Soul Etcher",
+    abilities: Object.freeze(["crystalize", "substitute"]),
+    subclasses: Object.freeze({
+      homunculus_arts: Object.freeze({
+        name: "Homunculus Arts",
+        abilities: Object.freeze(["homunculus_arts"])
+      }),
+      body_horror: Object.freeze({
+        name: "Body Horror",
+        abilities: Object.freeze(["body_horror"])
+      })
+    })
+  })
+});
+
 export const COMBAT_RULES = Object.freeze({
   deliberateCorpseCreation: Object.freeze({
     normalCombatLoot: "forfeited",
