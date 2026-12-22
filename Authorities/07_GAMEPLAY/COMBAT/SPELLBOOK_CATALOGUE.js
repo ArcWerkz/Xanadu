@@ -68,7 +68,7 @@ const SPELLBOOK_DEFINITIONS = [
         name: "Writhing Tome",
         spells: ["subsume"],
         exclusiveSpells: ["subsume"],
-        conditions: []
+        conditions: ["silenced"]
     }
 ];
 
