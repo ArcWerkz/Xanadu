@@ -2160,16 +2160,11 @@ async function loadMenuBackground() {
     if (!image || !label) return;
 
     try {
-        const catalogueUrl = new URL("../03_GEOMETRY/MAPS/catalogue.json", import.meta.url);
-        const response = await fetch(catalogueUrl);
-        if (!response.ok) throw new Error(`Map catalogue request failed (HTTP ${response.status}).`);
-        const catalogue = await response.json();
-        const mapIds = Array.isArray(catalogue.maps)
-            ? catalogue.maps.filter(id => typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id))
-            : [];
-        if (!mapIds.length) throw new Error("Map catalogue contains no valid map IDs.");
+        const mapId = window.XANADU_RUNTIME?.getAsset?.("worldMap")?.id;
+        if (typeof mapId !== "string" || !/^[A-Za-z0-9_-]+$/.test(mapId)) {
+            throw new Error("The selected world map is unavailable.");
+        }
 
-        const mapId = mapIds[Math.floor(Math.random() * mapIds.length)];
         const mapUrl = new URL(`../03_GEOMETRY/MAPS/${mapId}.bmp`, import.meta.url);
         const mapResponse = await fetch(mapUrl);
         if (!mapResponse.ok) throw new Error(`Map "${mapId}" request failed (HTTP ${mapResponse.status}).`);
