@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_AUTHORITY.js
 
-   Version: 1.2.0
+   Version: 1.3.0
 
    Responsibilities:
    - Connect combat to Gameplay State Authority.
@@ -46,7 +46,7 @@ import COMBAT_ACTORS, {
 import SKILL_POOL from "./SKILL_POOL.js";
 
 const AUTHORITY_ID = "COMBAT";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.3.0";
 
 /* =========================================================
    INTERNAL STATE
