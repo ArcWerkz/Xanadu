@@ -30,9 +30,12 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 - Tarot is destroyed after use.
 
 ## Hunter's Hound is a separate case
-The Hound is a large werebeast, technically a Yōma, but completely controlled by Hunter and trusting of its master. It functions as Hunter's skill set rather than as an ordinary Charm Yōma. It has 12 HP, 0 MP, and 0 GP; cannot evolve; and levels like a human Player. Its defined skills are Bodyguard (2 MP), Assault (1 MP), Roar, Swipe, and Poach. Poach harvests enemy hides or bits for Merchant sale and has a 20% chance to poach a Spellbook.
+The Hound is a large werebeast, technically a Yōma, but completely controlled by Hunter and trusting of its master. It functions as Hunter's skill set rather than as an ordinary Charm Yōma. It has 12 HP, 0 MP, and 0 GP; cannot evolve; and levels like a human Player. Its defined skills are Bodyguard (2 MP), Assault (1 MP), Roar, and Swipe. The MP payer for Bodyguard and Assault is not yet specified.
 
 The Hound's control model must not be applied to all Charm Yōma.
+
+## Poach (owner/placement not yet specified)
+Harvests enemy hides or bits for sale to the Merchant for Gold and has a 20% chance to poach a Spellbook. Harvest timing and material values remain unspecified.
 
 ## Not yet specified
 - Individual Charm Yōma names, appearances, species, and personalities.
