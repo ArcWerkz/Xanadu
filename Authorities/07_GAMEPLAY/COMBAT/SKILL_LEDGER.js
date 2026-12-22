@@ -281,7 +281,8 @@ const DEFINITIONS = {
     effect: {
       type: "create_tarot",
       abilitySource: ["fallen_enemy_spell_abilities", "fallen_enemy_yoma_abilities"],
-      skillCount: 1
+      skillCount: 1,
+      selection: "random_one_of_recorded_abilities"
     }
   },
 
@@ -297,6 +298,7 @@ const DEFINITIONS = {
       output: {
         skillCount: 1,
         selection: "random_one_of_input_skills",
+        selectionChancePerInput: 0.5,
         doggoGpValue: 3
       },
       regularTarotDoggoGpValue: 1
@@ -495,6 +497,7 @@ const DEFINITIONS = {
       type: "damage",
       amount: 1,
       chanceForDoubleDamage: 0.20,
+      chanceRollScope: "cast",
       flavor: "lime_and_crystal_blessed_by_mountain_druids"
     }
   },
