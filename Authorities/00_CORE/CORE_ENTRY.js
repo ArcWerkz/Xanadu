@@ -718,17 +718,41 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
     if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
     }
+
+    const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
+    if (target.id === "player") {
+        const vigilance = targetConditions.find(condition =>
+            condition.type === "vigilance" && Number(condition.remainingTurns) > 0
+        );
+        if (vigilance && Math.random() < Number(vigilance.chancePerHit ?? 0.50)) {
+            logCombat("Vigilance dodged an incoming hit.");
+            return { damage: 0, remainingHP: target.vitals.hp, dodged: true };
+        }
+    }
+
+    const source = sourceActorId ? BATTLE_AUTHORITY.getParticipant(sourceActorId) : null;
+    const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
+    let outgoingDamage = baseAmount;
+    for (const condition of sourceConditions) {
+        if (condition.type === "inspired" || condition.type === "embolden") {
+            outgoingDamage += Number(condition.damageBonus) || 0;
+        }
+    }
+    if (source && source.side === "party" && source.id !== "player" &&
+        target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) {
+        outgoingDamage += 1;
+    }
+
     const spectreActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
         participant.metadata?.profileId === "spectre"
     );
-    const shield = Array.isArray(target.conditions)
-        ? target.conditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0)
-        : null;
-    const guard = target.side === "party" && Array.isArray(target.conditions)
-        ? target.conditions.find(condition => condition.type === "guard" && condition.remainingTurns > 0)
-        : null;
-    const afterSpectre = spectreActive ? Math.max(0, baseAmount - 1) : baseAmount;
-    const mitigatedDamage = afterSpectre * (shield?.incomingDamageMultiplier ?? 1);
+    const shield = targetConditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0);
+    const guard = target.side === "party" && targetConditions.find(condition =>
+        condition.type === "guard" && condition.remainingTurns > 0
+    );
+    const afterSpectre = spectreActive ? Math.max(0, outgoingDamage - 1) : outgoingDamage;
+    const afterFlatReduction = Math.max(0, afterSpectre - (Number(shield?.incomingDamageReduction) || 0));
+    const mitigatedDamage = afterFlatReduction * (shield?.incomingDamageMultiplier ?? 1);
     const damage = guard
         ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
         : mitigatedDamage;
@@ -1063,13 +1087,45 @@ async function runEnemyTurn(payload) {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
+
+        const compulsion = (current.conditions || []).find(condition =>
+            condition.type === "entice" || condition.type === "enthrall"
+        );
+        if (compulsion) {
+            const ownTargets = getLivingEnemies().filter(participant => participant.id !== current.id);
+            if (ownTargets.length > 0) {
+                const target = ownTargets[0];
+                const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
+                logCombat(current.name + " was compelled to attack its own side and hit " + target.name + ": " + damage.damage + " damage.");
+            } else if (compulsion.type === "enthrall") {
+                BATTLE_AUTHORITY.updateParticipant(current.id, {
+                    vitals: { ...current.vitals, hp: 0 }
+                });
+                recordEnemyDefeat(current.id);
+                logCombat(current.name + " was compelled by Enthrall to kill itself.");
+            } else {
+                const damage = applyCombatDamage(current.id, Number(current.vitals?.damage) || 1, current.id);
+                logCombat(current.name + " was compelled by Entice and attacked itself: " + damage.damage + " damage.");
+            }
+            if (finishBattleIfResolved()) return;
+            continue;
+        }
+
         const party = getLivingParty();
         if (party.length === 0) break;
         const assigned = (current.abilities || []).map(entry =>
             typeof entry === "string" ? entry : entry?.id
         ).filter(Boolean);
         const skillId = selectEnemySkill(current, assigned, party);
-        let target = selectEnemyTarget(current, party);
+        const taunt = (current.conditions || []).find(condition => condition.type === "taunt" && condition.sourceId === "player");
+        let target = taunt
+            ? BATTLE_AUTHORITY.getParticipant("player")
+            : selectEnemyTarget(current, party);
+        if (taunt) {
+            BATTLE_AUTHORITY.updateParticipant(current.id, {
+                conditions: (current.conditions || []).filter(condition => condition.type !== "taunt")
+            });
+        }
         if (skillId === "devour") {
             target = party.find(participant => {
                 const maxHp = participant.vitals.maxHp || participant.vitals.hp || 1;
@@ -1208,6 +1264,25 @@ async function resolveRoundEffects() {
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
+            }
+            if (condition.type === "inspired" && participant.id === "player") {
+                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                const nextMp = Math.min(playerState.maxMp, playerState.mp + (Number(condition.mpPerTurn) || 1));
+                if (nextMp > playerState.mp) {
+                    GAME_STATE_AUTHORITY.updatePlayer({ mp: nextMp });
+                    const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+                    if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                        vitals: { ...currentPlayer.vitals, mp: nextMp }
+                    });
+                    logCombat("Inspired restored 1 Player MP.");
+                }
+                conditions = conditions.filter(item => item !== condition);
+                if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+            }
+            if ((condition.type === "vigilance" || condition.type === "embolden") && condition.remainingTurns > 0) {
+                conditions = conditions.filter(item => item !== condition);
+                if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+                else if (condition.type === "vigilance") logCombat("Vigilance expired.");
             }
             if (condition.type === "burn" && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
