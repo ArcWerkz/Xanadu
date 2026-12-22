@@ -402,22 +402,26 @@ function createDungeonBuilder(options = {}) {
         plan.mapHeight = mapData.height;
         plan.placementCount = plan.placements.length;
 
-        // Placement data is preserved for the runtime object layer.
-        // Architecture currently builds structural geometry only, so
-        // unregistered gameplay props remain visible as soft warnings.
+        // Chests, torches, and pillars are instantiated by World Instance
+        // using their existing object construction and interaction logic.
+        // Door/Yōma edge markers and Old Hag still have no runtime instance.
+        const unsupportedPlacements = [
+            ...edgePlacements,
+            ...objectPlacements.filter(placement => placement.objectType === "oldHag")
+        ];
         plan.missingObjectTypes = Object.freeze([
-            ...new Set(plan.placements.map(placement => placement.objectType))
+            ...new Set(unsupportedPlacements.map(placement => placement.objectType))
         ]);
 
-        plan.warnings = plan.placementCount > 0
+        plan.warnings = unsupportedPlacements.length > 0
             ? Object.freeze([
                 Object.freeze({
                     code: "MAP_OBJECTS_NOT_INSTANTIATED",
                     severity: "warning",
-                    count: plan.placementCount,
+                    count: unsupportedPlacements.length,
                     objectTypes: plan.missingObjectTypes,
                     message:
-                        `${plan.placementCount} map object marker(s) were decoded, but their runtime objects are not implemented yet.`
+                        `${unsupportedPlacements.length} map marker(s) were decoded, but their runtime instances are not implemented yet.`
                 })
             ])
             : Object.freeze([]);
