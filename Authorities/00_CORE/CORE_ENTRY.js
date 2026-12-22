@@ -72,8 +72,10 @@ import SPATIAL_AUTHORITY
 import GEOMETRY_AUTHORITY
     from "../03_GEOMETRY/GEOMETRY_AUTHORITY.js";
 
-import { parseMapBitmap }
-    from "../03_GEOMETRY/DUNGEON_BUILDER.js";
+import {
+    parseMapBitmap,
+    parseMapObjectData
+} from "../03_GEOMETRY/DUNGEON_BUILDER.js";
 
 import RENDERING_AUTHORITY
     from "../05_RENDERING/RENDERING_AUTHORITY.js";
@@ -160,10 +162,32 @@ async function registerStartingWorldMap(runtime) {
         );
     }
 
+    const objectUrl = new URL(
+        "../03_GEOMETRY/MAPS/" + mapId + ".objects.json",
+        import.meta.url
+    );
+    const objectResponse = await fetch(objectUrl);
+    let placements = Object.freeze([]);
+
+    if (objectResponse.ok) {
+        placements = parseMapObjectData(
+            await objectResponse.json(),
+            decoded.width,
+            decoded.height
+        );
+    } else if (objectResponse.status !== 404) {
+        throw new Error(
+            '[XANADU] Map object data for "' + mapId +
+            '" could not be loaded (HTTP ' + objectResponse.status + ")."
+        );
+    }
+
     const mapAsset = Object.freeze({
         ...decoded,
+        placements,
         id: mapId,
-        source: mapUrl.href
+        source: mapUrl.href,
+        objectSource: objectResponse.ok ? objectUrl.href : null
     });
 
     runtime.registerAsset("worldMap", mapAsset);
@@ -173,7 +197,9 @@ async function registerStartingWorldMap(runtime) {
         width: mapAsset.width,
         height: mapAsset.height,
         floors: mapAsset.tiles.length,
-        edgeMarkers: mapAsset.edges.length
+        edgeMarkers: mapAsset.edges.length,
+        objectPlacements: mapAsset.placements.length,
+        objectSource: mapAsset.objectSource
     });
 
     return mapAsset;
@@ -2129,7 +2155,7 @@ async function startXanadu() {
             );
         }
 
-        await registerStartingWorldMap(runtime);
+        const startingMap = await registerStartingWorldMap(runtime);
 
 
         /* =================================================
@@ -2398,6 +2424,27 @@ console.info(
         console.info(
             "[XANADU] Runtime startup completed."
         );
+
+        const oldHagPlacements = startingMap.placements
+            .filter(placement => placement.type === "oldHag");
+
+        oldHagPlacements.forEach((placement, index) => {
+            YOMA_INSTANCE_AUTHORITY.createYomaInstance("yamauba", {
+                instanceId: "map-" + startingMap.id + "-old-hag-" + (index + 1),
+                position: {
+                    x: placement.x + 0.5,
+                    y: 0,
+                    z: placement.z + 0.5
+                }
+            });
+        });
+
+        if (oldHagPlacements.length > 0) {
+            console.info("[XANADU] Map Old Hag instances placed.", {
+                mapId: startingMap.id,
+                count: oldHagPlacements.length
+            });
+        }
 
 
         /* =================================================
