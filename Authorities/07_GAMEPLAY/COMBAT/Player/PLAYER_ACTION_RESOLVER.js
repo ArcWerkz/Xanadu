@@ -56,6 +56,13 @@ function createPlayerActionResolver(dependencies = {}) {
         }
 
         if (action.actionType === "ability") {
+            if (
+                action.source.type === "class" &&
+                action.source.id === "onmyoji"
+            ) {
+                return state.handlers.onmyojiSkill;
+            }
+
             return action.source.type === "player"
                 ? state.handlers.ability
                 : null;
