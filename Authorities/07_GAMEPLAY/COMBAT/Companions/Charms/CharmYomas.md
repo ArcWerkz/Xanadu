@@ -37,11 +37,10 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 - Tarot is destroyed after use.
 
 ### Class interactions affecting Charm Yōma
-- **Hunter — Mark:** While an enemy is marked, Charm Yōma and companions deal +1 damage to that enemy. Mark costs 0 and has a 2-turn cooldown; its active duration is not yet specified.
-- **Mercenary — Adrenaline:** One friendly target receives +1 damage for 1 turn. The ability costs 0 and has a 2-turn cooldown.
-- **Mercenary — Panacea:** Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target. Cost is unspecified.
-- **Mercenary — Ironhide:** Costs 2 MP; reduces damage received by one friendly target by half for 2 turns.
-- **Soul Etcher — Substitute:** A summoned Charm Yōma takes damage in Soul Etcher's place for 2 turns, then disappears.
+- **Hunter — Mark:** Marked enemies take +1 damage from Charm Yōma and companions. Mark costs 0 and has a 2-turn cooldown; active duration is unspecified.
+- **Mercenary — Adrenaline:** One friendly target gains +1 damage for 1 turn. Costs 0 and has a 2-turn cooldown.
+- **Mercenary — Panacea:** Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target. Activation cost is unspecified.
+- **Mercenary — Ironhide:** Costs 2 MP; halves damage received by one friendly target for 2 turns.
 - **Soul Etcher — Body Horror:** A Charm Yōma at 30% HP or less may be subsumed to regenerate Soul Etcher; the target becomes a corpse after 2 turns. Regeneration amount is unspecified.
 - **Soul Etcher — Homunculus Arts:** Uses one Tarot's stored skill as a Yōma would, costs 1 HP, and destroys that Tarot after use.
 
@@ -57,7 +56,6 @@ The Hound's control model must not be applied to all Charm Yōma.
 - Individual Charm Yōma stats, levels, costs, and skill lists.
 - Whether summoned Charm Yōma remain in the Companion slot after combat.
 - Whether Charm Yōma have independent AI or another command model.
-- Exact Substitute damage interception and duration-end resolution.
 
 ## Corpse and loot rule
 When an ability deliberately creates a corpse from a Yōma, that target forfeits all normal combat loot it would otherwise drop. Ability-specific effects and rewards remain separate.
