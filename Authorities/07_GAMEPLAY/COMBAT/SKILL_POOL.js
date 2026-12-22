@@ -477,6 +477,7 @@ export function getSkillsByCategory(category) {
         SKILL_CATEGORIES.YOMA,
         SKILL_CATEGORIES.AUTONOMOUS,
         SKILL_CATEGORIES.SPELL,
+        SKILL_CATEGORIES.CONDITION,
         SKILL_CATEGORIES.CLASS,
         SKILL_CATEGORIES.SUBCLASS
     ];
