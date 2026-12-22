@@ -1121,7 +1121,7 @@ async function continueCompanionTurn() {
                 continue;
             }
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
-            if (!current || current.vitals?.hp <= 0) {
+            if (!current || current.vitals?.hp <= 0 || current.metadata?.substituteOnly) {
                 turn.index += 1;
                 continue;
             }
