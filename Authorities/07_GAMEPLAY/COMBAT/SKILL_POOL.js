@@ -58,6 +58,8 @@ export const SKILL_CATEGORIES = Object.freeze({
     YOMA: "yoma",
     AUTONOMOUS: "autonomous",
     SPELL: "spell",
+    CLASS: "class",
+    SUBCLASS: "subclass",
 
     // Legacy compatibility aliases.
     COMMANDED: "yoma",
@@ -104,6 +106,42 @@ const SKILL_DEFINITIONS = [
         name: "Purification",
         category: SKILL_CATEGORIES.ONMYOJI
     },
+
+
+    /* -----------------------------------------------------
+       PLAYER CLASS AND SUBCLASS SKILLS
+    ----------------------------------------------------- */
+
+    { id: "shoot", name: "Shoot", category: "class" },
+    { id: "adrenaline", name: "Adrenaline", category: "subclass" },
+    { id: "panacea", name: "Panacea", category: "subclass" },
+    { id: "ironhide", name: "Ironhide", category: "subclass" },
+    { id: "phosphorous", name: "Phosphorous", category: "subclass" },
+    { id: "salpeter", name: "Salpeter", category: "subclass" },
+    { id: "diamond_rain", name: "Diamond Rain", category: "subclass" },
+
+    { id: "mark", name: "Mark", category: "class" },
+    { id: "bodyguard", name: "Bodyguard", category: "subclass" },
+    { id: "assault", name: "Assault", category: "subclass" },
+    { id: "poach", name: "Poach", category: "subclass" },
+
+    { id: "guard_stance", name: "Guard Stance", category: "class" },
+    { id: "killer_stance", name: "Killer Stance", category: "class" },
+    { id: "wild_instinct", name: "Wild Instinct", category: "subclass" },
+    { id: "stinger", name: "Stinger", category: "subclass" },
+    { id: "roundhouse", name: "Roundhouse", category: "subclass" },
+    { id: "blitz", name: "Blitz", category: "subclass" },
+
+    { id: "bluff", name: "Bluff", category: "class" },
+    { id: "coin_toss", name: "Coin Toss", category: "class" },
+    { id: "haggle", name: "Haggle", category: "subclass" },
+    { id: "extort", name: "Extort", category: "subclass" },
+    { id: "twelve_chambers", name: "12 Chambers", category: "subclass" },
+
+    { id: "crystalize", name: "Crystalize", category: "class" },
+    { id: "substitute", name: "Substitute", category: "class" },
+    { id: "homunculus_arts", name: "Homunculus Arts", category: "subclass" },
+    { id: "body_horror", name: "Body Horror", category: "subclass" },
 
     /* -----------------------------------------------------
        YŌMA-EXCLUSIVE SKILLS
@@ -339,7 +377,9 @@ function normalizeDefinition(definition) {
         SKILL_CATEGORIES.ONMYOJI,
         SKILL_CATEGORIES.YOMA,
         SKILL_CATEGORIES.AUTONOMOUS,
-        SKILL_CATEGORIES.SPELL
+        SKILL_CATEGORIES.SPELL,
+        SKILL_CATEGORIES.CLASS,
+        SKILL_CATEGORIES.SUBCLASS
     ];
 
     if (!validCategories.includes(definition.category)) {
@@ -396,7 +436,9 @@ export function getSkillsByCategory(category) {
         SKILL_CATEGORIES.ONMYOJI,
         SKILL_CATEGORIES.YOMA,
         SKILL_CATEGORIES.AUTONOMOUS,
-        SKILL_CATEGORIES.SPELL
+        SKILL_CATEGORIES.SPELL,
+        SKILL_CATEGORIES.CLASS,
+        SKILL_CATEGORIES.SUBCLASS
     ];
 
     if (!validCategories.includes(category)) {
