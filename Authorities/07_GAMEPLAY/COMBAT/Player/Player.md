@@ -164,10 +164,10 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Burn / Shield** — Connected through the Onmyōji class action pipeline. Burn costs 1 MP, has a 2-turn cooldown, deals 1 immediate damage and 1 damage per turn for 2 turns. Shield reduces incoming damage by 1 for 2 turns and restores 1 HP for 1 turn.
 - **Osmose** — Connected: exchanges 1 HP for 1 MP.
 - **Transmog** — Connected: costs 1 MP and converts the selected Spellbook into one Talisman.
-- **Embalm** — Connected: can be used on one eligible enemy at 30% HP or less. Applies 1 damage at each round end until the enemy dies. Deliberate corpse creation forfeits normal combat loot. When battle ends, a persistent Burial Mound is added to inventory.
+- **Embalm** — Connected: can be used on one eligible enemy at 30% HP or less with `occult.embalm.<participantId>`. Applies 1 damage at each round end until the enemy dies. Deliberate corpse creation forfeits normal combat loot. When battle ends, a persistent Burial Mound is added to inventory.
 - **Create Tarot** — Connected outside battle: consumes one Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy. Command accepts an inventory index when multiple Burial Mounds exist.
 - **Fuse Tarots** — Connected outside battle: consumes two regular Tarots and creates one Lucky Tarot. One of the two stored skills is selected at random (equal 50/50 selection). Command accepts two inventory indexes when more than two regular Tarots exist.
-- **Seal** — Connected through the legacy Purification command route. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
+- **Seal** — Connected through the legacy Purification command route. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty. Select a target with `purification.seal.<participantId>`.
 - **Call** — Connected through the Charm inventory action: summons the Charm's Yōma into an empty Companion slot, consuming 3 Talismans and all current MP.
 - **Spellbook READ / Onmyōji Transfer** — Acquisition and Doggo's Form 13 Condition-slot assignment are connected as described above. Condition passive execution remains incomplete.
 
