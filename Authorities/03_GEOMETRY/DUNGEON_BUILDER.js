@@ -140,6 +140,81 @@ function parseMapImageData(imageData) {
     });
 }
 
+
+function parseMapBitmap(buffer) {
+    if (!(buffer instanceof ArrayBuffer) && !ArrayBuffer.isView(buffer)) {
+        throw new TypeError("[XANADU] Dungeon map BMP input must be binary data.");
+    }
+
+    const bytes = buffer instanceof ArrayBuffer
+        ? new Uint8Array(buffer)
+        : new Uint8Array(buffer.buffer, buffer.byteOffset, buffer.byteLength);
+
+    if (bytes.byteLength < 54) {
+        throw new Error("[XANADU] Dungeon map BMP is shorter than its headers.");
+    }
+
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (view.getUint16(0, true) !== 0x4D42) {
+        throw new Error("[XANADU] Dungeon map must be a Windows BMP file.");
+    }
+
+    const pixelOffset = view.getUint32(10, true);
+    const dibSize = view.getUint32(14, true);
+    if (dibSize < 40 || 14 + dibSize > bytes.byteLength) {
+        throw new Error("[XANADU] Dungeon map BMP requires a BITMAPINFOHEADER or later.");
+    }
+
+    const pixelWidth = view.getInt32(18, true);
+    const signedHeight = view.getInt32(22, true);
+    const planes = view.getUint16(26, true);
+    const bitsPerPixel = view.getUint16(28, true);
+    const compression = view.getUint32(30, true);
+
+    if (
+        pixelWidth < 9 ||
+        signedHeight === 0 ||
+        Math.abs(signedHeight) < 9 ||
+        pixelWidth % 2 !== 1 ||
+        Math.abs(signedHeight) % 2 !== 1
+    ) {
+        throw new Error("[XANADU] Dungeon map BMP must use odd dimensions of at least 9 × 9 pixels.");
+    }
+    if (planes !== 1 || bitsPerPixel !== 24 || compression !== 0) {
+        throw new Error("[XANADU] Dungeon map BMP must be uncompressed 24-bit RGB (BI_RGB).");
+    }
+
+    const pixelHeight = Math.abs(signedHeight);
+    const rowStride = Math.floor((pixelWidth * 3 + 3) / 4) * 4;
+    const pixelBytes = rowStride * pixelHeight;
+    if (
+        pixelOffset < 14 + dibSize ||
+        pixelOffset + pixelBytes > bytes.byteLength
+    ) {
+        throw new Error("[XANADU] Dungeon map BMP pixel data is incomplete or has an invalid offset.");
+    }
+
+    const rgba = new Uint8ClampedArray(pixelWidth * pixelHeight * 4);
+    for (let y = 0; y < pixelHeight; y++) {
+        const sourceY = signedHeight > 0 ? pixelHeight - 1 - y : y;
+        const rowOffset = pixelOffset + sourceY * rowStride;
+        for (let x = 0; x < pixelWidth; x++) {
+            const source = rowOffset + x * 3;
+            const target = (y * pixelWidth + x) * 4;
+            rgba[target] = bytes[source + 2];
+            rgba[target + 1] = bytes[source + 1];
+            rgba[target + 2] = bytes[source];
+            rgba[target + 3] = 255;
+        }
+    }
+
+    return parseMapImageData({
+        width: pixelWidth,
+        height: pixelHeight,
+        data: rgba
+    });
+}
+
 function createDungeonBuilder(options = {}) {
     const state = {
         initialized: true,
@@ -248,6 +323,39 @@ function createDungeonBuilder(options = {}) {
         return plan;
     }
 
+
+    function buildMapPlan(mapData, planOptions = {}) {
+        if (
+            !mapData ||
+            mapData.format !== "XANADU_DUNGEON_MAP_V1" ||
+            !Array.isArray(mapData.tiles) ||
+            !Array.isArray(mapData.edges)
+        ) {
+            throw new TypeError("[XANADU] Dungeon Builder requires decoded Xanadu map data.");
+        }
+
+        const plan = buildPlan(mapData.tiles, planOptions);
+        const edgeKeys = new Set(
+            mapData.edges.map(edge => `${edge.x},${edge.z},${edge.direction}`)
+        );
+
+        plan.walls = plan.walls.filter(wall =>
+            !edgeKeys.has(`${wall.tileX},${wall.tileZ},${wall.direction}`)
+        );
+        plan.placements = mapData.edges.map(edge => ({
+            x: edge.x,
+            z: edge.z,
+            direction: edge.direction,
+            objectType: edge.type
+        }));
+        plan.mapWidth = mapData.width;
+        plan.mapHeight = mapData.height;
+        plan.placementCount = plan.placements.length;
+
+        state.lastPlan = plan;
+        return plan;
+    }
+
     function getLastPlan() {
         return state.lastPlan;
     }
@@ -269,7 +377,9 @@ function createDungeonBuilder(options = {}) {
 
     return Object.freeze({
         buildPlan,
+        buildMapPlan,
         parseMapImageData,
+        parseMapBitmap,
         getLastPlan,
         getStatus,
         shutdown
@@ -287,6 +397,7 @@ export {
     DIRECTIONS,
     createDungeonBuilder,
     parseMapImageData,
+    parseMapBitmap,
     DUNGEON_BUILDER
 };
 
