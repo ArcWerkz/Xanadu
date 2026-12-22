@@ -907,7 +907,7 @@ async function executePlayerSpell(action) {
         };
     }
 
-    throw new Error("Spell "" + skillId + "" is registered but its runtime effect is not implemented.");
+    throw new Error(`Spell "${skillId}" is registered but its runtime effect is not implemented.`);
 }
 
 function applyDoggoBite(targetId) {
@@ -2631,7 +2631,7 @@ console.info(
                         BATTLE_AUTHORITY.updateParticipant(target.id, {
                             conditions: [
                                 ...(target.conditions || []),
-                                { type: "burial_sand", sourceId: "player", deliberateCorpseCreation: true, normalCombatLoot: "forfeited" }
+                                { type: "burial_sand", sourceId: "player", damagePerTurn: 1, persistentUntilDeath: true, deliberateCorpseCreation: true, normalCombatLoot: "forfeited" }
                             ]
                         });
                         logCombat("Onmyōji embalmed " + target.name + " in burial sand. Normal combat loot is forfeited if it becomes a corpse.");
@@ -2639,7 +2639,7 @@ console.info(
                         return;
                     }
 
-                    const createTarotMatch = /^occult\\.createTarot(?:\\.(\\d+))?$/.exec(command);
+                    const createTarotMatch = /^occult\.createTarot(?:\.(\d+))?$/.exec(command);
                     if (createTarotMatch) {
                         requirePlayerTurn();
                         if (inBattle) throw new Error("Create Tarot can only convert a Burial Mound after battle.");
@@ -2677,7 +2677,7 @@ console.info(
                         return;
                     }
 
-                    const fuseTarotsMatch = /^occult\\.fuseTarots(?:\\.(\\d+)\\.(\\d+))?$/.exec(command);
+                    const fuseTarotsMatch = /^occult\.fuseTarots(?:\.(\d+)\.(\d+))?$/.exec(command);
                     if (fuseTarotsMatch) {
                         requirePlayerTurn();
                         if (inBattle) throw new Error("Fuse Tarots can only be used outside battle.");
