@@ -79,8 +79,21 @@ Shield is a dedicated Emperor's Armory ability. Its effect is an exact clone of 
 ## Existing Yōma rules
 
 - **Unit-class Yōma:** Can be killed in one shot by Mercenary's Salpeter.
-- **Stalkers and Bosses:** Cannot be targeted by Onmyōji's Seal.
+- **Seal exclusions:** Boss and Swarm Yōma cannot be targeted by Onmyōji's Seal. Stalkers remain eligible.
 - **Weakened threshold:** 30% HP or less means 30% or less of maximum HP.
+
+## Enemy experience
+
+Defeating a Yōma awards Player XP according to physical size:
+
+| Physical size | Player XP |
+|---|---:|
+| Small | 2 |
+| Medium | 4 |
+| Large | 6 |
+| X-Large | 8 |
+
+If a living Cursed Mirror participant is active in the battle, the XP award is halved.
 
 ## Yōma skills
 
