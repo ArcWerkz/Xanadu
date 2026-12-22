@@ -181,27 +181,47 @@ Rarity adds directly to the slot value; it does not multiply it.
 
 ### Accessory inscriptions
 
-Each accessory receives one randomly affixed prefix and one randomly affixed suffix from the same inscription family. Their combined phrase defines the battle effect. Any prefix in a family can combine with any suffix in that same family, regardless of accessory slot. Cross-family combinations are not allowed. This creates nine possible phrases per family, eighteen total.
+An accessory can roll either inscription family. It receives one randomly affixed prefix and one randomly affixed suffix from that same family. Their combined phrase defines the battle effect. Prefixes and suffixes are independently combinable within their own family, regardless of accessory slot. Cross-family combinations are not allowed. This creates nine possible phrases per family, eighteen total.
 
 **Family 1 — Player-focused**
 
-| Prefix | Effect | Suffix | Activation |
-|---|---|---|---|
-| Only | +1 HP per turn | Yours | Player at 50% HP or lower |
-| Eternally | -1 damage taken | For You | All Companions are desummoned or killed |
-| Madly | +2 damage | With You | For the first 2 turns after combat starts |
+Prefixes:
 
-Each of the three prefixes can pair with each of the three suffixes in this family.
+| Prefix | Effect |
+|---|---|
+| Only | +1 HP per turn |
+| Eternally | -1 damage taken |
+| Madly | +2 damage |
+
+Suffixes:
+
+| Suffix | Activation condition |
+|---|---|
+| Yours | Player at 50% HP or lower |
+| For You | All Companions are desummoned or killed |
+| With You | For the first 2 turns after combat starts |
+
+Any of these three prefixes can combine with any of these three suffixes.
 
 **Family 2 — Companion-focused**
 
-| Prefix | Effect | Suffix | Activation |
-|---|---|---|---|
-| Remembrance | Companions deal +1 damage; Player deals -1 damage | Of The Day | Player has less than 50% HP remaining |
-| Dream | Companions gain +2 damage; Player gains +1 damage | For A Time | When a Companion kills an enemy, and for 1 turn afterward |
-| Hope | Companions gain +1 HP per turn; Player MP costs are reduced by 1 | For Now | Companion has 50% HP remaining |
+Prefixes:
 
-Each of the three prefixes can pair with each of the three suffixes in this family.
+| Prefix | Effect |
+|---|---|
+| Remembrance | Companions deal +1 damage; Player deals -1 damage |
+| Dream | Companions gain +2 damage; Player gains +1 damage |
+| Hope | Companions gain +1 HP per turn; Player MP costs are reduced by 1 |
+
+Suffixes:
+
+| Suffix | Activation condition |
+|---|---|
+| Of The Day | Player has less than 50% HP remaining |
+| For A Time | When a Companion kills an enemy, and for 1 turn afterward |
+| For Now | Companion has 50% HP remaining |
+
+Any of these three prefixes can combine with any of these three suffixes.
 
 The inscription effects and their activation conditions are recorded as supplied. Unspecified stacking, stat selection, and accessory-generation details remain open.
 
