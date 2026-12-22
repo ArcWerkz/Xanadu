@@ -1,6 +1,8 @@
 
 "use strict";
 
+import { PLAYER_CLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
+
 const AUTHORITY_ID = "INTERFACE";
 const AUTHORITY_VERSION = "1.4.0";
 
@@ -1201,35 +1203,8 @@ function renderBag(panel) {
 }
 
 function renderAbilities(panel) {
-    const classAbilityLabels = {
-        onmyoji: [
-            ["BURN", "burn"],
-            ["SHIELD", "shield"]
-        ],
-        mercenary: [
-            ["SHOOT", "shoot"]
-        ],
-        hunter: [
-            ["MARK", "mark"],
-            ["SHOOT", "shoot"]
-        ],
-        brawler: [
-            ["GUARD STANCE", "guard_stance"],
-            ["KILLER STANCE", "killer_stance"]
-        ],
-        gambler: [
-            ["BLUFF", "bluff"],
-            ["SHOOT", "shoot"],
-            ["COIN TOSS", "coin_toss"]
-        ],
-        soul_etcher: [
-            ["CRYSTALIZE", "crystalize"],
-            ["SUBSTITUTE", "substitute"]
-        ]
-    };
-
     const currentClass = state.data.player?.class || "onmyoji";
-    const classAbilities = classAbilityLabels[currentClass] || [];
+    const classAbilities = PLAYER_CLASS_ABILITIES[currentClass] || [];
 
     const spells = makeSection("SPELLS");
     const abilityRow = element("div", "xan-ability-row");
@@ -1241,7 +1216,11 @@ function renderAbilities(panel) {
             "No class abilities assigned."
         ));
     } else {
-        for (const [label, skillId] of classAbilities) {
+        for (const skillId of classAbilities) {
+            const label = skillId
+                .replace(/_/g, " ")
+                .toUpperCase();
+
             abilityRow.appendChild(makeCommand(
                 label,
                 `ability.${skillId}`
