@@ -38,7 +38,8 @@ const AUTHORITY_ID = "GAME_STATE";
 const AUTHORITY_VERSION = "1.1.0";
 
 const DOGGO_GP_CAPS = Object.freeze([
-    3, 6, 12, 24, 48, 96, 192, 384
+    3, 6, 12, 24, 48, 96, 192, 384,
+    768, 1536, 3072, 6144, 12288, 24576, 49152
 ]);
 
 const DOGGO_MAX_FORM = DOGGO_GP_CAPS.length;
@@ -66,6 +67,12 @@ const INITIAL_STATE = {
         maxMp: 5,
         level: 1,
         experience: 0,
+        stats: {
+            wit: 1,
+            soul: 1,
+            humanity: 1,
+            might: 1
+        },
         gold: 0,
         kills: 0
     },
@@ -74,6 +81,8 @@ const INITIAL_STATE = {
         name: "Doggo",
         hp: 8,
         maxHp: 8,
+        mp: 6,
+        maxMp: 6,
         gp: 0,
         form: 0,
         present: true,
@@ -216,6 +225,10 @@ function validatePlayer(player) {
     }
 
     assertNonNegativeNumber(player.level, "Player level");
+    assertObject(player.stats, "Player stats");
+    for (const key of ["wit", "soul", "humanity", "might"]) {
+        assertNonNegativeNumber(player.stats[key], `Player ${key.toUpperCase()}`);
+    }
     assertNonNegativeNumber(player.experience, "Player experience");
     assertNonNegativeNumber(player.gold, "Player gold");
     assertNonNegativeNumber(player.kills, "Player kills");
@@ -223,6 +236,12 @@ function validatePlayer(player) {
 
 function validateDoggo(doggo) {
     validateVitals(doggo, "Doggo");
+
+    assertNonNegativeNumber(doggo.mp, "Doggo MP");
+    assertNonNegativeNumber(doggo.maxMp, "Doggo maximum MP");
+    if (doggo.mp > doggo.maxMp) {
+        throw new RangeError("[XANADU] Doggo MP cannot exceed maximum MP.");
+    }
 
     assertNonNegativeNumber(doggo.gp, "Doggo GP");
 
@@ -232,7 +251,7 @@ function validateDoggo(doggo) {
         doggo.form > DOGGO_MAX_FORM
     ) {
         throw new RangeError(
-            "[XANADU] Doggo form must be an integer from 0 through 8."
+            "[XANADU] Doggo form must be an integer from 0 through 15."
         );
     }
 
