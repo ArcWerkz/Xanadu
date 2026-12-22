@@ -64,7 +64,16 @@ const MODULE_VERSION = "1.2.0";
    These aliases preserve compatibility with older modules.
    ========================================================= */
 
-export { getSpellbook, getAllSpellbooks, getSpellbooksForSpell, getSpellbookConditions, getDoggoExclusiveSpells, getSpellbookStatus };
+export {
+    getSpellbook,
+    getAllSpellbooks,
+    getSpellbooksForSpell,
+    getSpellbookConditions,
+    getAllSpellbookConditions,
+    getSpellbooksForCondition,
+    getDoggoExclusiveSpells,
+    getSpellbookStatus
+};
 
 export const SKILL_CATEGORIES = Object.freeze({
     ONMYOJI: "onmyoji",
