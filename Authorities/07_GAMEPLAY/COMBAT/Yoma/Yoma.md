@@ -1,21 +1,93 @@
 # YŌMA DOSSIER
 
-## Overview
-Yōma appear as hostile combatants, as entities stored in Charms, and in specialized companion roles. Their abilities can be harvested into Tarots through Onmyōji techniques. This dossier records established distinctions only; it does not invent universal Yōma biology, stats, taxonomy, or AI.
+## Classification
 
-## Enemy Yōma
-Enemy Yōma are hostile combat targets. When submerged in burial sand and converted into a corpse, their abilities may be used as the source for Create Tarot.
-- **Unit-class Yōma:** Can be killed in one shot by Mercenary's Salpeter. No other Unit-class properties are specified.
+Enemy Yōma use two independent classification axes:
+
+**Combat category**
+- Unit
+- Stalker
+- Boss
+- Swarm
+
+**Physical size**
+- Small
+- Medium
+- Large
+- X-Large
+
+Talker is a separate role designation, not a combat category. Nurikabe and Yamauba are Talkers; their combat category, size, stats, and combat skills are currently unspecified.
+
+## Size baselines
+
+| Physical size | Base HP | Base damage |
+|---|---:|---:|
+| Small | 3 | 1 |
+| Medium | 5 | 2 |
+| Large | 8 | 4 |
+| X-Large | 12 | 3 |
+
+## Combat category modifiers
+
+| Category | HP modifier | Damage modifier |
+|---|---:|---:|
+| Unit | +2 | +1 |
+| Stalker | +3 | +2 |
+| Boss | +5 | +4 |
+| Swarm | -1 | +1 |
+
+```
+HP = Size Base HP + Category HP Modifier
+Damage = Size Base Damage + Category Damage Modifier
+```
+
+## Enemy roster
+
+The following values are derived from the size baselines and category modifiers.
+
+| Yōma | Combat category | Size | HP | Damage | Assigned skills |
+|---|---|---|---:|---:|---|
+| Kappa | Unit | Small | 5 | 2 | Pester, Gnash |
+| Yūrei | Unit | Small | 5 | 2 | Pester, Swipe |
+| Oni | Unit | Medium | 7 | 3 | Devour, Roar, Gnash |
+| Undead Pikeman | Unit | Medium | 7 | 3 | Devour, Swipe |
+| Wisp Colony | Swarm | Large | 7 | 5 | Swipe |
+| Worm Swarm | Swarm | Large | 7 | 5 | Split, Devour |
+| Tsuchigumo | Stalker | X-Large | 15 | 5 | Swipe, Gnash, Pester |
+| Tracker | Stalker | Medium | 8 | 4 | Snipe, Gnash, Swipe, Pester |
+| Jorōgumo | Boss | X-Large | 17 | 7 | Devour, Swipe, Roar + 1 random skill |
+| Tengu | Boss | Medium | 10 | 6 | Needle Rain, Swipe + 2 random skills |
+| Emperor's Armory | Boss | Large | 13 | 8 | Snipe, Needle Rain, Swipe, Shield |
+
+### Randomized Boss skills
+
+Jorōgumo receives one additional random skill; Tengu receives two. Each slot is randomly drawn from the Spellbook skills or Conditions pool. These are additional to each Boss's fixed Yōma skill loadout.
+
+The roster records the source categories and slot counts. It does not preselect the random results.
+
+### Emperor's Armory — Shield
+
+Shield is a dedicated Emperor's Armory ability. Its effect is an exact clone of the Onmyōji class Shield ability, including its effect parameters. It is assigned to Emperor's Armory as its own ability; this does not make Emperor's Armory an Onmyōji.
+
+## Talkers
+
+| Yōma | Role | Combat category | Size | Combat stats | Skills |
+|---|---|---|---|---|---|
+| Nurikabe | Talker | Unspecified | Unspecified | Unspecified | Unspecified |
+| Yamauba | Talker | Unspecified | Unspecified | Unspecified | Unspecified |
+
+## Existing Yōma rules
+
+- **Unit-class Yōma:** Can be killed in one shot by Mercenary's Salpeter.
 - **Stalkers and Bosses:** Cannot be targeted by Onmyōji's Seal.
 - **Weakened threshold:** 30% HP or less means 30% or less of maximum HP.
 
 ## Yōma skills
-- **Roar** — Identified as a Yōma skill; effect, cost, target, and duration unspecified.
-- **Swipe** — Identified as a Yōma skill; effect, cost, target, and duration unspecified.
 
-These skills are specifically listed among the Hound's Yōma skills; their mechanics remain to be designed.
+Skill definitions and effects remain in the shared Skill Ledger. The roster records which skills each enemy is assigned; it does not redefine their mechanics.
 
 ## Hunter's Hound
+
 A large werebeast and technically a Yōma, but distinct from Doggo and ordinary Charm Yōma.
 
 ### Relationship and role
@@ -25,6 +97,7 @@ A large werebeast and technically a Yōma, but distinct from Doggo and ordinary 
 - Hunter indicates the target for Assault.
 
 ### Baseline
+
 | Attribute | Value |
 |---|---:|
 | HP | 12 |
@@ -40,16 +113,14 @@ A large werebeast and technically a Yōma, but distinct from Doggo and ordinary 
 - **Roar** — Yōma skill; mechanics unspecified.
 - **Swipe** — Yōma skill; mechanics unspecified.
 
-
 ## Distinction from Doggo
+
 The Hound is a Hunter-controlled werebeast skill set. Doggo is a separate companion with its own combat authority and progression. The Hound's control model is not generalized to Doggo or other Yōma.
 
-
 ## Corpse and loot handling
+
 A Yōma deliberately turned into a corpse by an ability forfeits all normal combat loot it would otherwise drop.
 - **Embalm:** Enemy is encased in burial sand; after death, burial sand may be collected or converted into a Tarot.
 - **Body Horror:** Subsumed target becomes a corpse after 2 turns.
-Ability-generated rewards such as burial sand and Tarot conversion are separate from normal combat loot.
 
-## Open design fields
-No additional Yōma stats, species traits, AI behavior, Roar/Swipe mechanics, or universal Charm/Yōma relationship rules are assumed.
+Ability-generated rewards such as burial sand and Tarot conversion are separate from normal combat loot.
