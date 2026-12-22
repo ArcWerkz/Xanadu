@@ -17,6 +17,7 @@ function createPlayerActionResolver(dependencies = {}) {
         executing: false,
         handlers: {
             onmyojiSkill: null,
+            classSkill: null,
             playerSkill: null,
             ability: null,
             item: null,
@@ -41,11 +42,10 @@ function createPlayerActionResolver(dependencies = {}) {
 
     function getHandler(action) {
         if (action.actionType === "skill") {
-            if (
-                action.source.type === "class" &&
-                action.source.id === "onmyoji"
-            ) {
-                return state.handlers.onmyojiSkill;
+            if (action.source.type === "class") {
+                return action.source.id === "onmyoji"
+                    ? state.handlers.onmyojiSkill
+                    : state.handlers.classSkill;
             }
 
             if (action.source.type === "player") {
@@ -56,11 +56,10 @@ function createPlayerActionResolver(dependencies = {}) {
         }
 
         if (action.actionType === "ability") {
-            if (
-                action.source.type === "class" &&
-                action.source.id === "onmyoji"
-            ) {
-                return state.handlers.onmyojiSkill;
+            if (action.source.type === "class") {
+                return action.source.id === "onmyoji"
+                    ? state.handlers.onmyojiSkill
+                    : state.handlers.classSkill;
             }
 
             return action.source.type === "player"
@@ -239,6 +238,7 @@ function createPlayerActionResolver(dependencies = {}) {
                 onmyojiSkill: Boolean(
                     state.handlers.onmyojiSkill
                 ),
+                classSkill: Boolean(state.handlers.classSkill),
                 playerSkill: Boolean(
                     state.handlers.playerSkill
                 ),
@@ -289,6 +289,7 @@ function createPlayerActionResolver(dependencies = {}) {
         try {
             const suppliedHandlers = {
                 onmyojiSkill: dependencies.onmyojiSkill,
+                classSkill: dependencies.classSkill,
                 playerSkill: dependencies.playerSkill,
                 ability: dependencies.ability,
                 item: dependencies.item,
