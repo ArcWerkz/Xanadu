@@ -518,48 +518,67 @@ export function createWorldInstance(options = {}) {
     const pillarHeight = 3.25;
     const pillarDepth = 0.62;
 
-    for (const room of activeRooms) {
-        const positions = [
-            [room.minX + 2, room.minZ + 2],
-            [room.maxX - 2, room.minZ + 2],
-            [room.maxX - 2, room.maxZ - 2],
-            [room.minX + 2, room.maxZ - 2]
-        ];
+    function addPillar(x, z, slot = "center", direction = null) {
+        let px = x + 0.5;
+        let pz = z + 0.5;
 
-        for (const [x, z] of positions) {
-            const position = new THREE.Vector3(
-                x + 0.5,
-                pillarHeight / 2,
-                z + 0.5
-            );
+        if (slot === "edge") {
+            if (direction === "north") pz = z;
+            else if (direction === "south") pz = z + 1;
+            else if (direction === "west") px = x;
+            else if (direction === "east") px = x + 1;
+        } else if (slot === "corner") {
+            if (direction === "NW") { px = x; pz = z; }
+            else if (direction === "NE") { px = x + 1; pz = z; }
+            else if (direction === "SW") { px = x; pz = z + 1; }
+            else if (direction === "SE") { px = x + 1; pz = z + 1; }
+        }
 
-            const geometry = createWorldBoxGeometry(
-                pillarWidth,
-                pillarHeight,
-                pillarDepth,
-                position
-            );
+        const position = new THREE.Vector3(
+            px,
+            pillarHeight / 2,
+            pz
+        );
 
-            const pillar = new THREE.Mesh(
-                geometry,
-                materials.pillar
-            );
+        const geometry = createWorldBoxGeometry(
+            pillarWidth,
+            pillarHeight,
+            pillarDepth,
+            position
+        );
 
-            pillar.name = `PILLAR_${x}_${z}`;
+        const pillar = new THREE.Mesh(geometry, materials.pillar);
+        pillar.name = `PILLAR_${x}_${z}_${slot}_${direction || "center"}`;
+        pillar.position.copy(position);
+        pillar.castShadow = true;
+        pillar.receiveShadow = true;
 
-            pillar.position.copy(position);
+        registerMaterialTarget(pillar, MATERIAL_IDS.PILLAR);
+        world.add(pillar);
 
-            pillar.castShadow = true;
-            pillar.receiveShadow = true;
+        if (slot === "center") occupiedTiles.add(tileKey(x, z));
+    }
 
-            registerMaterialTarget(
-                pillar,
-                MATERIAL_IDS.PILLAR
-            );
-
-            world.add(pillar);
-
-            occupiedTiles.add(tileKey(x, z));
+    if (mapData) {
+        for (const placement of mapData.placements || []) {
+            if (placement.type === "pillar") {
+                addPillar(
+                    placement.x,
+                    placement.z,
+                    placement.slot,
+                    placement.direction
+                );
+            }
+        }
+    } else {
+        for (const room of activeRooms) {
+            const positions = [
+                [room.minX + 2, room.minZ + 2],
+                [room.maxX - 2, room.minZ + 2],
+                [room.maxX - 2, room.maxZ - 2],
+                [room.minX + 2, room.maxZ - 2]
+            ];
+            for (const [x, z] of positions) addPillar(x, z);
         }
     }
 
@@ -598,19 +617,15 @@ export function createWorldInstance(options = {}) {
         return id;
     }
 
-    for (const room of activeRooms) {
-        // Keep the first chest clear of the player's R1 spawn tile.
-        const x = Math.floor((room.minX + room.maxX) / 2) + 1;
-        const z = Math.floor((room.minZ + room.maxZ) / 2);
-
+    function addChest(x, z, id) {
         if (occupiedTiles.has(tileKey(x, z))) {
             throw new Error(
-                `[XANADU] Loot chest position in ${room.id} is obstructed.`
+                `[XANADU] Loot chest position ${id} is obstructed.`
             );
         }
 
         const chest = new THREE.Group();
-        chest.name = `LOOT_CHEST_${room.id}`;
+        chest.name = `LOOT_CHEST_${id}`;
 
         const base = new THREE.Mesh(
             new THREE.BoxGeometry(0.78, 0.48, 0.62),
@@ -652,20 +667,34 @@ export function createWorldInstance(options = {}) {
 
         let opened = false;
         registerInspectableTarget({
-            id: "loot_chest_" + room.id,
+            id: "loot_chest_" + id,
             type: "loot_chest",
             x,
             z,
             inspect() {
-                if (opened) return { opened: false, alreadyOpened: true, roomId: room.id };
+                if (opened) return { opened: false, alreadyOpened: true, chestId: id };
                 opened = true;
                 lid.rotation.x = -Math.PI / 2;
-                return { opened: true, alreadyOpened: false, roomId: room.id };
+                return { opened: true, alreadyOpened: false, chestId: id };
             }
         });
         occupiedTiles.add(tileKey(x, z));
+        chestPositions.push(Object.freeze({ chestId: id, x, z }));
+    }
 
-        chestPositions.push(Object.freeze({ roomId: room.id, x, z }));
+    if (mapData) {
+        for (const placement of mapData.placements || []) {
+            if (placement.type === "chest" && placement.slot === "center") {
+                addChest(placement.x, placement.z, `map_${placement.x}_${placement.z}`);
+            }
+        }
+    } else {
+        for (const room of activeRooms) {
+            // Preserve the existing room-based chest placement in legacy mode.
+            const x = Math.floor((room.minX + room.maxX) / 2) + 1;
+            const z = Math.floor((room.minZ + room.maxZ) / 2);
+            addChest(x, z, room.id);
+        }
     }
 
     console.info(
@@ -726,19 +755,22 @@ export function createWorldInstance(options = {}) {
         world.add(group);
     }
 
-    for (const room of activeRooms) {
-        const centerX = Math.floor(
-            (room.minX + room.maxX) / 2
-        );
+    if (mapData) {
+        for (const placement of mapData.placements || []) {
+            if (placement.type === "torch" && placement.slot === "edge") {
+                addTorch(placement.x, placement.z, placement.direction);
+            }
+        }
+    } else {
+        for (const room of activeRooms) {
+            const centerX = Math.floor((room.minX + room.maxX) / 2);
+            const centerZ = Math.floor((room.minZ + room.maxZ) / 2);
 
-        const centerZ = Math.floor(
-            (room.minZ + room.maxZ) / 2
-        );
-
-        addTorch(centerX, room.minZ, "north");
-        addTorch(centerX, room.maxZ, "south");
-        addTorch(room.minX, centerZ, "west");
-        addTorch(room.maxX, centerZ, "east");
+            addTorch(centerX, room.minZ, "north");
+            addTorch(centerX, room.maxZ, "south");
+            addTorch(room.minX, centerZ, "west");
+            addTorch(room.maxX, centerZ, "east");
+        }
     }
 
     /* -----------------------------------------------------
@@ -1055,7 +1087,8 @@ export function createWorldInstance(options = {}) {
                 id: mapData.id,
                 width: mapData.width,
                 height: mapData.height,
-                edgeMarkers: mapData.edges.length
+                edgeMarkers: mapData.edges.length,
+                objectPlacements: (mapData.placements || []).length
             } : null,
             floors: worldFloorSet.size,
             rooms: activeRooms.length,
@@ -1069,14 +1102,16 @@ export function createWorldInstance(options = {}) {
         }
     );
 
-    if (mapData?.edges.length) {
+    const unsupportedPlacements = (mapData?.placements || [])
+        .filter(placement => placement.type === "oldHag");
+    if (unsupportedPlacements.length) {
         console.warn(
-            "[XANADU] Generated map contains edge markers without runtime objects.",
+            "[XANADU] Generated map contains placements without an existing runtime implementation.",
             {
                 code: "MAP_OBJECTS_NOT_INSTANTIATED",
                 mapId: mapData.id,
-                count: mapData.edges.length,
-                objectTypes: [...new Set(mapData.edges.map(edge => edge.type))]
+                count: unsupportedPlacements.length,
+                objectTypes: [...new Set(unsupportedPlacements.map(item => item.type))]
             }
         );
     }
