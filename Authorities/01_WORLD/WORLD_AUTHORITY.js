@@ -384,6 +384,7 @@ function initialize(context = {}) {
             "moveForward",
             "turn",
             "isWalkable",
+            "registerInspectableTarget",
             "inspect",
             "setMovementLocked",
             "isMovementLocked",
