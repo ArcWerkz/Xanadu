@@ -1123,7 +1123,7 @@ console.info(
                     const inventory = GAME_STATE_AUTHORITY.getInventory();
                     const inventoryIndex = Number(charmMatch[1]);
                     const item = inventory[inventoryIndex];
-                    if (!item || String(item.category || "").toUpperCase() !== "CHARM") {
+                    if (!item || String(item.category || item.type || item.itemType || "").toUpperCase() !== "CHARM") {
                         throw new Error("Selected inventory item is not a Charm.");
                     }
                     const namedCharm = Object.values(CHARM_PROFILES).find(profile =>
@@ -1134,7 +1134,7 @@ console.info(
                     if (!charm) throw new Error("Charm does not identify a known Yōma.");
                     let talismans = 0;
                     for (const entry of inventory) {
-                        const category = String(entry.category || entry.type || "").toUpperCase();
+                        const category = String(entry.category || entry.type || entry.itemType || "").toUpperCase();
                         if (category !== "TALISMAN" && category !== "TALISMANS") continue;
                         const key = Number.isInteger(entry.quantity) ? "quantity" :
                             Number.isInteger(entry.count) ? "count" : null;
