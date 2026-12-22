@@ -25,6 +25,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Follow-up reference and design records
 
+- Expanded the Doggo dossier to the full 16-form model, recorded confirmed form/level passives and their effects, and marked unresolved GP thresholds and progression details without extrapolating them.
 - Added the shared Guard definition to `SKILL_LEDGER.js`, covering its 1-damage-per-hit cap during the following enemy turn and round-end expiration.
 - Updated the Yōma dossier with the Boss/Swarm-only Seal exclusions, confirming Stalkers remain eligible, and recorded size-based XP rewards plus the Cursed Mirror penalty.
 - Updated the Player dossier with the current Seal and Spellbook inventory behavior, Player stat/level rules, additive accessory stat values, and both independent inscription families.
