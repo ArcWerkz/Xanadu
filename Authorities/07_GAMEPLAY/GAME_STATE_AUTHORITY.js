@@ -1,7 +1,7 @@
 
 "use strict";
 
-import { getSkill, SKILL_CATEGORIES } from "./COMBAT/SKILL_POOL.js";
+import { getSkill, getAllSkills, SKILL_CATEGORIES } from "./COMBAT/SKILL_POOL.js";
 
 /* =========================================================
    XANADU
@@ -554,8 +554,13 @@ function infuseDoggoTarot(inventoryIndex) {
         throw new TypeError("[XANADU] Selected inventory item is not a Tarot.");
     }
 
-    const skillId = typeof item.skill === "string" ? item.skill.trim().toLowerCase() : "";
-    const skill = getSkill(skillId);
+    const skillValue = typeof item.skill === "string" ? item.skill.trim() : "";
+    const normalizedSkillId = skillValue.toLowerCase().replace(/\\s+/g, "_");
+    const skill = getSkill(normalizedSkillId) ||
+        getAllSkills().find(entry =>
+            entry.name.toLowerCase() === skillValue.toLowerCase()
+        );
+    const skillId = skill?.id || normalizedSkillId;
 
     if (!skill || skill.category !== SKILL_CATEGORIES.YOMA) {
         throw new TypeError("[XANADU] Tarot does not contain a valid Yōma skill.");
