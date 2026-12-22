@@ -141,6 +141,12 @@ export function createSkillExecutionAuthority(
             "updateDoggo",
             "GAME_STATE_AUTHORITY"
         );
+
+        requireMethod(
+            gameStateAuthority,
+            "awardDoggoGp",
+            "GAME_STATE_AUTHORITY"
+        );
     }
 
     function requireReady() {
@@ -713,9 +719,9 @@ export function createSkillExecutionAuthority(
             getPersistentActor(actorId);
 
         if (actorId === "doggo" && currentActor) {
-            gameStateAuthority.updateDoggo({
-                gp: currentActor.gp + rules.effect.reward.gp
-            });
+            gameStateAuthority.awardDoggoGp(
+                rules.effect.reward.gp
+            );
         } else if (
             actorId !== "player" &&
             actorId !== "doggo" &&
