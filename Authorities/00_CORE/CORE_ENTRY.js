@@ -318,7 +318,7 @@ async function executePlayerClassAbility(action) {
         if (wager?.result === "tails") amount = 0;
 
         const damage = applyCombatDamage(targetId, amount);
-        if (wager?.result === "heads" && damage.damage > 0) {
+        if (wager?.result === "heads") {
             const playerState = GAME_STATE_AUTHORITY.getPlayerState();
             const hp = Math.max(0, playerState.hp - 1);
             GAME_STATE_AUTHORITY.updatePlayer({ hp });
@@ -336,7 +336,7 @@ async function executePlayerClassAbility(action) {
             outcome: "success",
             turnConsumed: true,
             effects: [{ type: "damage", targetId, amount: damage.damage }],
-            resourceChanges: wager?.result === "heads" && damage.damage > 0
+            resourceChanges: wager?.result === "heads"
                 ? [{ resource: "hp", amount: -1 }]
                 : []
         };
