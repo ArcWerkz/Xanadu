@@ -1102,10 +1102,10 @@ export function createWorldInstance(options = {}) {
         }
     );
 
+    // Old Hag placements are instantiated through Yōma Instance Authority
+    // by CORE_ENTRY after the runtime authorities have started.
     const unsupportedPlacements = [
-        ...(mapData?.edges || []).map(edge => ({ type: edge.type })),
-        ...(mapData?.placements || [])
-            .filter(placement => placement.type === "oldHag")
+        ...(mapData?.edges || []).map(edge => ({ type: edge.type }))
     ];
     if (unsupportedPlacements.length) {
         console.warn(
