@@ -62,6 +62,7 @@ function resolveVitals(profile, suppliedVitals) {
     if (!isTargetable(profile)) {
         return {
             hp: null,
+            maxHp: null,
             maxHP: null,
             targetable: false
         };
@@ -88,6 +89,7 @@ function resolveVitals(profile, suppliedVitals) {
 
     return {
         hp,
+        maxHp: maxHP,
         maxHP,
         targetable: true
     };
