@@ -36,6 +36,17 @@
 const MODULE_ID = "COMBAT_ACTORS";
 const MODULE_VERSION = "1.1.0";
 
+/* Current class abilities are shared by combat access and the interface. */
+export const PLAYER_CLASS_ABILITIES = Object.freeze({
+    onmyoji: Object.freeze(["burn", "shield"]),
+    mercenary: Object.freeze(["shoot"]),
+    hunter: Object.freeze(["mark", "shoot"]),
+    brawler: Object.freeze(["guard_stance", "killer_stance"]),
+    gambler: Object.freeze(["bluff", "shoot", "coin_toss"]),
+    soul_etcher: Object.freeze(["crystalize", "substitute"])
+});
+
+
 /* =========================================================
    ACTOR IDENTIFIERS
 ========================================================= */
@@ -232,17 +243,8 @@ export function getActorSkills(actorId, gameState) {
                 .filter(Boolean)
             : [];
 
-        const CLASS_ABILITIES = {
-            onmyoji: ["burn", "shield"],
-            mercenary: ["shoot"],
-            hunter: ["mark", "shoot"],
-            brawler: ["guard_stance", "killer_stance"],
-            gambler: ["bluff", "shoot", "coin_toss"],
-            soul_etcher: ["crystalize", "substitute"]
-        };
-
         const classAbilities = [
-            ...(CLASS_ABILITIES[currentClass] ?? [])
+            ...(PLAYER_CLASS_ABILITIES[currentClass] ?? [])
         ];
 
         const abilities = [...new Set([
