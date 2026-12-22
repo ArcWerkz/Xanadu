@@ -1402,7 +1402,6 @@ function renderDoggo(panel) {
 
     commands.appendChild(makeCommand("SWIPE", "doggo.swipe"));
     commands.appendChild(makeCommand("GNASH", "doggo.gnash"));
-    commands.appendChild(makeCommand("FEED TAROT", "doggo.feedTarot"));
     commands.appendChild(makeCommand(
         "CALL",
         "doggo.call",
@@ -1412,11 +1411,57 @@ function renderDoggo(panel) {
     section.appendChild(commands);
     panel.appendChild(section);
 
+    const feed = makeSection("FEED DOGGO");
+    const inventory = Array.isArray(state.data.inventory)
+        ? state.data.inventory
+        : [];
+    const tarots = inventory
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => {
+            if (!item || typeof item !== "object") return false;
+            const category = String(
+                item.category || item.type || item.itemType || ""
+            ).trim().toUpperCase();
+            return (
+                (category === "TAROT" || category === "LUCKY TAROT") &&
+                typeof item.skill === "string" &&
+                item.skill.trim().length > 0
+            );
+        });
+
+    if (tarots.length === 0) {
+        feed.appendChild(element(
+            "div",
+            "xan-empty",
+            "No Tarots available."
+        ));
+    } else {
+        const feedCommands = element("div", "xan-command-grid");
+        for (const { item, index } of tarots) {
+            const label = item.name || (
+                (String(item.category || item.type || item.itemType).toUpperCase() === "LUCKY TAROT"
+                    ? "Lucky Tarot: "
+                    : "Tarot: ") + item.skill
+            );
+            feedCommands.appendChild(makeCommand(
+                "FEED · " + label,
+                "doggo.feedTarot." + index
+            ));
+        }
+        feed.appendChild(feedCommands);
+    }
+
+    panel.appendChild(feed);
+
     const info = makeSection("DOGGO STATUS");
+    const doggo = state.data.doggo;
+    const cap = getDoggoGpCap(doggo.form);
     info.appendChild(element(
         "div",
         "xan-empty",
-        "Doggo is bound to you by pact."
+        cap === null
+            ? "Doggo has reached the final form."
+            : `Form ${doggo.form} · GP ${doggo.gp}/${cap}`
     ));
     panel.appendChild(info);
 }
