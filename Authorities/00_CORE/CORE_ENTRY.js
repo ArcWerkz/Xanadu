@@ -161,6 +161,15 @@ function recordSkillDefeats(targets = []) {
     }
 }
 
+function recordConsumedEnemy(enemy) {
+    if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
+    recordedEnemyDefeats.add(enemy.id);
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
+    GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
+    logCombat(`${enemy.name} was consumed by Doggo.`);
+}
+
 function getLivingParty() {
     return BATTLE_AUTHORITY.getParticipants("party")
         .filter(participant => Number(participant.vitals?.hp) > 0);
@@ -303,10 +312,12 @@ async function runDoggoTurn(payload) {
         if (current.id === "doggo" && current.vitals.hp > 0) {
             const skillId = stateDoggoCommand || "gnash";
             stateDoggoCommand = null;
+            const targetId = getLivingEnemies()[0]?.id;
+            const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
             let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
                 actorId: "doggo",
                 skillId,
-                targetId: getLivingEnemies()[0]?.id
+                targetId
             });
             if (!result.success && skillId === "gnash") {
                 result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
@@ -315,8 +326,15 @@ async function runDoggoTurn(payload) {
             }
             if (result.success) {
                 recordSkillDefeats(result.targets);
-                const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                logCombat(`Doggo used ${skillId.toUpperCase()}: ${damage} damage.`);
+                if (skillId === "devour" && result.outcome === "success") {
+                    recordConsumedEnemy(targetBefore);
+                    logCombat(`Doggo successfully Devoured ${targetBefore?.name || "the target"}.`);
+                } else if (skillId === "devour") {
+                    logCombat("Doggo's Devour failed; accumulated GP was lost.");
+                } else {
+                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                    logCombat(`Doggo used ${skillId.toUpperCase()}: ${damage} damage.`);
+                }
             } else {
                 logCombat(`Doggo could not act: ${result.reason || "no valid skill"}.`);
             }
@@ -1184,7 +1202,33 @@ console.info(
                 if (!result.success) logCombat(`Player action rejected: ${result.reason || "unknown error"}.`);
                 return;
             }
-            if (command === "doggo.gnash" || command === "doggo.swipe") {
+            if (command === "doggo.call") {
+                try {
+                    const doggo = GAME_STATE_AUTHORITY.getDoggoState();
+                    const player = GAME_STATE_AUTHORITY.getPlayerState();
+                    if (doggo.present) throw new Error("Doggo is already present.");
+                    if (player.mp < 1) throw new Error("Calling Doggo requires at least 1 MP.");
+                    const inBattle = BATTLE_AUTHORITY.getStatus().active;
+                    if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) {
+                        throw new Error("Doggo can only be called during the Player's turn.");
+                    }
+                    GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
+                    GAME_STATE_AUTHORITY.updateDoggo({ present: true, hp: doggo.maxHp });
+                    if (inBattle) {
+                        const participant = getBattlePartyParticipants().find(entry => entry.id === "doggo");
+                        if (!participant) throw new Error("Doggo battle participant could not be created.");
+                        BATTLE_AUTHORITY.addParticipant(participant);
+                        logCombat(`Doggo returned at full HP. ${player.mp} MP consumed.`);
+                        await TURN_AUTHORITY.completeAction("player");
+                    } else {
+                        GAME_STATE_AUTHORITY.addLog(`Doggo returned at full HP. ${player.mp} MP consumed.`, "system");
+                    }
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
+            if (/^doggo\\.(gnash|swipe|devour)$/.test(command)) {
                 stateDoggoCommand = command.slice("doggo.".length);
                 logCombat(`Doggo command queued: ${stateDoggoCommand.toUpperCase()}.`);
                 return;
