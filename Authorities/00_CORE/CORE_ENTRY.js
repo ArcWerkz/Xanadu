@@ -85,6 +85,10 @@ import {
 } from "../07_GAMEPLAY/COMBAT/Player/Classes/ONMYOJI/ONMYOJI_COMBAT_AUTHORITY.js";
 
 import {
+    createPlayerClassCombatAuthority
+} from "../07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS_COMBAT_AUTHORITY.js";
+
+import {
     createCharmYomaAuthority
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_AUTHORITY.js";
 
@@ -288,6 +292,98 @@ async function executeShield() {
         effects: [{ type: "shield", targetId: "player", duration: 2 }],
         resourceChanges: []
     };
+}
+
+async function executePlayerClassAbility(action) {
+    const classId = String(action?.source?.id || "").toLowerCase();
+    const skillId = String(action?.actionId || "").toLowerCase();
+
+    if (skillId === "shoot") {
+        if (!["mercenary", "hunter", "gambler"].includes(classId)) {
+            throw new Error("Shoot is not available to this class.");
+        }
+
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
+            throw new Error("Shoot requires a living enemy target.");
+        }
+
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        const wager = (player?.conditions || []).find(condition =>
+            condition.type === "coin_toss" && Number(condition.remainingTurns) > 0
+        );
+        let amount = 1;
+        if (wager?.result === "heads") amount += 1;
+        if (wager?.result === "tails") amount = 0;
+
+        const damage = applyCombatDamage(targetId, amount);
+        if (wager?.result === "heads" && damage.damage > 0) {
+            const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+            const hp = Math.max(0, playerState.hp - 1);
+            GAME_STATE_AUTHORITY.updatePlayer({ hp });
+            const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (currentPlayer) {
+                BATTLE_AUTHORITY.updateParticipant("player", {
+                    vitals: { ...currentPlayer.vitals, hp }
+                });
+            }
+        }
+
+        logCombat(`Player used Shoot on ${target.name}: ${damage.damage} damage.`);
+        finishBattleIfResolved();
+
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [{ type: "damage", targetId, amount: damage.damage }],
+            resourceChanges: wager?.result === "heads" && damage.damage > 0
+                ? [{ resource: "hp", amount: -1 }]
+                : []
+        };
+    }
+
+    if (skillId === "coin_toss") {
+        if (classId !== "gambler") {
+            throw new Error("Coin Toss is only available to the Gambler.");
+        }
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 1 || player.gold < 5) {
+            throw new Error("Coin Toss requires 1 MP and 5 Gold.");
+        }
+
+        const result = Math.random() < 0.5 ? "heads" : "tails";
+        GAME_STATE_AUTHORITY.updatePlayer({
+            mp: player.mp - 1,
+            gold: player.gold - 5
+        });
+
+        const participant = BATTLE_AUTHORITY.getParticipant("player");
+        if (!participant) throw new Error("Player battle participant is unavailable.");
+        const conditions = Array.isArray(participant.conditions)
+            ? participant.conditions.filter(condition => condition.type !== "coin_toss")
+            : [];
+        conditions.push({
+            type: "coin_toss",
+            sourceId: "player",
+            result,
+            remainingTurns: 2
+        });
+        BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+
+        logCombat(`Player used Coin Toss: ${result.toUpperCase()} for 2 turns.`);
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [{ type: "coin_toss", result, duration: 2 }],
+            resourceChanges: [
+                { resource: "mp", amount: -1 },
+                { resource: "gold", amount: -5 }
+            ]
+        };
+    }
+
+    throw new Error(`Class ability "${skillId}" is registered but its runtime effect is not yet implemented.`);
 }
 
 function applyCombatDamage(targetId, baseAmount) {
@@ -623,6 +719,12 @@ async function resolveRoundEffects() {
             }
         }
         for (const condition of participant.conditions) {
+            if (condition.type === "coin_toss") {
+                conditions = conditions.filter(item => item !== condition);
+                if (condition.remainingTurns > 1) {
+                    conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+                }
+            }
             if (condition.type === "burn" && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
                 if (!current || current.vitals.hp <= 0) continue;
@@ -751,14 +853,21 @@ const ONMYOJI_COMBAT_AUTHORITY =
             )
     });
 
+const PLAYER_CLASS_COMBAT_AUTHORITY =
+    createPlayerClassCombatAuthority({
+        gameStateAuthority: GAME_STATE_AUTHORITY
+    });
+
 const PLAYER_ACTION_PIPELINE =
     createPlayerActionPipeline({
         onmyojiAuthority: ONMYOJI_COMBAT_AUTHORITY,
+        classAuthority: PLAYER_CLASS_COMBAT_AUTHORITY,
         combatAuthority: COMBAT_AUTHORITY,
         onmyojiHandlers: {
             burn: executeBurn,
             shield: executeShield
-        }
+        },
+        classSkill: executePlayerClassAbility
     });
 
 const PLAYER_COMBAT_AUTHORITY =
@@ -1391,18 +1500,31 @@ console.info(
                 }
                 return;
             }
-            if (command === "ability.burn" || command === "ability.shield") {
-                const targetId = command === "ability.burn" ? getLivingEnemies()[0]?.id : null;
+            if (command.startsWith("ability.")) {
+                const player = GAME_STATE_AUTHORITY.getPlayerState();
+                const classId = String(player.class || "onmyoji")
+                    .trim().toLowerCase()
+                    .replace(/[ōö]/g, "o")
+                    .replace(/[\\s-]+/g, "_");
+                const actionId = command.slice("ability.".length);
+                const needsTarget = [
+                    "burn", "shoot", "mark", "bluff", "crystalize"
+                ].includes(actionId);
+                const targetId = needsTarget
+                    ? getLivingEnemies()[0]?.id || null
+                    : null;
                 const action = {
                     actorId: "player",
                     actionType: "ability",
-                    actionId: command.slice("ability.".length),
-                    source: { type: "class", id: "onmyoji" },
+                    actionId,
+                    source: { type: "class", id: classId },
                     targets: targetId ? [targetId] : [],
                     parameters: targetId ? { targetId } : {}
                 };
                 const result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
-                if (!result.success) logCombat(`Player action rejected: ${result.reason || "unknown error"}.`);
+                if (!result.success) {
+                    logCombat(`Player action rejected: ${result.reason || "unknown error"}.`);
+                }
                 return;
             }
             if (command === "doggo.call") {
