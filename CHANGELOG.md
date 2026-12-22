@@ -2,6 +2,18 @@
 
 ## 2026-12-22
 
+### Dungeon Map Designer — standalone pixel editor
+
+- Added a standalone browser-based dungeon map editor at `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`.
+- Added four exact terrain colors: black boundary/blocked cells, grey corridors, brown rooms, and blue water.
+- Added three edge-marking colors: green unlocked doors, red locked doors, and yellow wall Yōma.
+- Added grid dimension controls, pixel painting, edge marking, erasing, clearing, undo, and PNG export.
+- Defined the parseable `XANADU_DUNGEON_MAP_V1` PNG encoding: logical cells occupy center pixels and shared/boundary edges occupy separate pixels in a `(2W+1) × (2H+1)` image.
+- Added `parseMapImageData` to `DUNGEON_BUILDER.js` to validate and decode terrain cells and edge markers; preserved terrain labels in build-plan floor descriptors.
+- Each painted corridor cell represents exactly one map tile. The editor/export does not expand, contract, smooth, or infer corridor dimensions.
+- Existing Architecture and Material Authority texture-placement behavior was left unchanged. Door and wall-Yōma markers are decoded as layout metadata; their runtime object placement is not yet connected.
+
+
 ### Repository authority directory consolidation
 
 - Consolidated the numbered authority systems under the root `Authorities/` directory, covering `00_CORE` through `11_VALIDATION`.
