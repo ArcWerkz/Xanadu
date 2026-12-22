@@ -1387,10 +1387,10 @@ function renderBag(panel) {
 
 function renderAbilities(panel) {
     const playerAbilities = makeSection("PLAYER ABILITIES");
-    playerAbilities.appendChild(makeList(
-        ["Inspect"],
-        "No player abilities recorded."
-    ));
+    const playerAbilityRow = element("div", "xan-ability-row");
+    playerAbilityRow.appendChild(element("span", "xan-ability-name", "INSPECT"));
+    playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
+    playerAbilities.appendChild(playerAbilityRow);
     panel.appendChild(playerAbilities);
 
     const currentClass = state.data.player?.class || "onmyoji";
