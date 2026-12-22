@@ -297,11 +297,10 @@ export function getActorSkills(actorId, gameState) {
         };
     }
 
-    const acquiredSkills = Array.isArray(gameState.doggo.acquiredSkills)
-        ? gameState.doggo.acquiredSkills.filter(skillId =>
-            typeof skillId === "string" && skillId.trim()
-        )
-        : [];
+    const acquiredSkills = [...new Set([
+        ...(Array.isArray(gameState.doggo.acquiredSkills) ? gameState.doggo.acquiredSkills : []),
+        ...(Array.isArray(gameState.doggo.spellbookSkills) ? gameState.doggo.spellbookSkills : [])
+    ].filter(skillId => typeof skillId === "string" && skillId.trim()))];
 
     return {
         commanded: [
