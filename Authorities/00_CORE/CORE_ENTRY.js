@@ -250,21 +250,6 @@ function recordEnemyDefeat(participantId) {
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
     logCombat(`${enemy.name} was defeated.`);
     completeDoggoSubsume(participantId);
-    const burn = Array.isArray(enemy.conditions)
-        ? enemy.conditions.find(condition => condition.type === "burn" && condition.remainingTurns > 0)
-        : null;
-    if (burn) {
-        const nextTarget = getLivingEnemies()[0];
-        if (nextTarget) {
-            const conditions = Array.isArray(nextTarget.conditions) ? [...nextTarget.conditions] : [];
-            BATTLE_AUTHORITY.updateParticipant(nextTarget.id, {
-                conditions: [...conditions.filter(condition =>
-                    !(condition.type === "burn" && condition.sourceId === burn.sourceId)
-                ), { ...burn }]
-            });
-            logCombat(`Burn jumped from ${enemy.name} to ${nextTarget.name}.`);
-        }
-    }
 }
 
 function recordSkillDefeats(targets = []) {
