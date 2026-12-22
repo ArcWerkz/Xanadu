@@ -135,7 +135,7 @@ The Hound is a Hunter-controlled werebeast skill set. Doggo is a separate compan
 ## Corpse and loot handling
 
 A Yōma deliberately turned into a corpse by an ability forfeits all normal combat loot it would otherwise drop.
-- **Embalm:** Enemy is encased in burial sand; after death, burial sand may be collected or converted into a Tarot.
+- **Embalm:** Enemy takes 1 damage at each round end until death; normal combat loot is forfeited. When battle resolves, a persistent Burial Mound inventory item is created, carrying the fallen enemy's recorded abilities for later Tarot conversion.
 - **Body Horror:** Subsumed target becomes a corpse after 2 turns.
 
 Ability-generated rewards such as burial sand and Tarot conversion are separate from normal combat loot.
