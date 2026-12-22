@@ -479,9 +479,8 @@ async function runEnemyTurn(payload) {
             });
             if (result.success) {
                 if (skillId === "devour") {
-                    const consumed = BATTLE_AUTHORITY.getParticipant(target.id);
                     if (result.outcome === "success") {
-                        recordConsumedEnemy(consumed, current.name);
+                        recordConsumedEnemy(target, current.name);
                         logCombat(`${current.name} used Devour and consumed ${target.name}.`);
                     } else {
                         logCombat(`${current.name} attempted Devour on ${target.name}, but the target was not weakened enough.`);
