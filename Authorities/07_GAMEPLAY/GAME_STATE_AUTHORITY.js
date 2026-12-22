@@ -1,7 +1,14 @@
 
 "use strict";
 
-import { getSkill, getAllSkills, SKILL_CATEGORIES } from "./COMBAT/SKILL_POOL.js";
+import {
+    getSkill,
+    getAllSkills,
+    getAllSpellbooks,
+    getSpellbooksForSpell,
+    getSpellbook,
+    SKILL_CATEGORIES
+} from "./COMBAT/SKILL_POOL.js";
 
 /* =========================================================
    XANADU
@@ -70,7 +77,9 @@ const INITIAL_STATE = {
         form: 0,
         present: true,
         abilities: [],
-        acquiredSkills: []
+        acquiredSkills: [],
+        spellbookSkills: [],
+        pendingSpellbookLearnings: []
     },
 
     conditions: [],
@@ -341,6 +350,14 @@ function getInventory() {
     return cloneData(data.inventory);
 }
 
+function getSpellbookInventory() {
+    return cloneData(data.inventory.filter(item =>
+        isPlainObject(item) &&
+        String(item.category || item.type || item.itemType || "").toUpperCase() === "SPELLBOOK" &&
+        typeof item.spellbookId === "string"
+    ));
+}
+
 function getEquipment() {
     return cloneData(data.equipment);
 }
@@ -422,9 +439,17 @@ function awardDoggoGp(amount = 1) {
         doggo.gp = earnedGp;
     }
 
+    const pendingSpellbookLearnings = Array.isArray(doggo.pendingSpellbookLearnings)
+        ? [...doggo.pendingSpellbookLearnings]
+        : [];
+    if (evolved && [3, 5, 8].includes(doggo.form)) {
+        pendingSpellbookLearnings.push(doggo.form);
+    }
+
     updateDoggo({
         gp: doggo.gp,
-        form: doggo.form
+        form: doggo.form,
+        pendingSpellbookLearnings
     });
 
     return Object.freeze({
@@ -434,6 +459,95 @@ function awardDoggoGp(amount = 1) {
         gpCap: getDoggoGpCap(doggo.form),
         state: getDoggoState()
     });
+}
+
+
+/*
+ * Add a physical Spellbook to Player inventory.
+ * Acquisition source is external; this method only records the item.
+ */
+function addSpellbookToInventory(spellbookId) {
+    const spellbook = getSpellbook(spellbookId);
+    if (!spellbook) {
+        throw new Error("[XANADU] Unknown Spellbook: " + String(spellbookId));
+    }
+
+    const item = {
+        category: "SPELLBOOK",
+        type: "SPELLBOOK",
+        itemType: "SPELLBOOK",
+        spellbookId: spellbook.id,
+        name: spellbook.name
+    };
+
+    const next = cloneData(data);
+    next.inventory.push(item);
+    commit(next);
+    return Object.freeze({
+        item: cloneData(item),
+        inventory: getSpellbookInventory(),
+        state: getState()
+    });
+}
+
+/*
+ * Learn one Spellbook spell at an earned Doggo form milestone.
+ * Spell selection is supplied by the caller; this authority does
+ * not invent a random/automatic selection rule.
+ */
+function learnDoggoSpellbookSkill(skillId) {
+    if (typeof skillId !== "string" || !skillId.trim()) {
+        throw new TypeError("[XANADU] A Spellbook skill ID is required.");
+    }
+
+    const next = cloneData(data);
+    const doggo = next.doggo;
+    const pending = Array.isArray(doggo.pendingSpellbookLearnings)
+        ? [...doggo.pendingSpellbookLearnings]
+        : [];
+
+    if (pending.length === 0) {
+        throw new Error("[XANADU] Doggo has no pending Spellbook learning milestone.");
+    }
+
+    const skill = getSkill(skillId);
+    if (!skill || skill.category !== SKILL_CATEGORIES.SPELL || getSpellbooksForSpell(skillId).length === 0) {
+        throw new Error("[XANADU] Doggo can only learn a spell listed in the Spellbook catalogue.");
+    }
+
+    const acquired = Array.isArray(doggo.acquiredSkills) ? [...doggo.acquiredSkills] : [];
+    if (acquired.includes(skillId)) {
+        throw new Error("[XANADU] Doggo already knows this Spellbook skill.");
+    }
+
+    const spellbookSkills = Array.isArray(doggo.spellbookSkills) ? [...doggo.spellbookSkills] : [];
+    const milestoneForm = pending.shift();
+    acquired.push(skillId);
+    spellbookSkills.push(skillId);
+    doggo.acquiredSkills = acquired;
+    doggo.spellbookSkills = spellbookSkills;
+    doggo.pendingSpellbookLearnings = pending;
+
+    commit(next);
+    incrementSession("spellsLearned");
+
+    return Object.freeze({
+        skill: skillId,
+        name: skill.name,
+        milestoneForm,
+        acquiredSkills: [...acquired],
+        pendingSpellbookLearnings: [...pending],
+        state: getState()
+    });
+}
+
+function getDoggoSpellbookLearningOptions() {
+    const acquired = new Set(data.doggo.acquiredSkills || []);
+    return getAllSpellbooks()
+        .flatMap(book => book.spells)
+        .filter((skillId, index, all) => all.indexOf(skillId) === index && !acquired.has(skillId))
+        .map(skillId => getSkill(skillId))
+        .filter(Boolean);
 }
 
 /*
@@ -920,6 +1034,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     getPlayerState,
     getDoggoState,
     getInventory,
+    getSpellbookInventory,
     getEquipment,
     getAbilities,
     getConditions,
@@ -930,6 +1045,9 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     updatePlayer,
     updateDoggo,
     awardDoggoGp,
+    addSpellbookToInventory,
+    learnDoggoSpellbookSkill,
+    getDoggoSpellbookLearningOptions,
     feedDoggoTarot,
     infuseDoggoTarot,
     getDoggoGpCap,
