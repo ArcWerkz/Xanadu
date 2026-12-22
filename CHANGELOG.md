@@ -22,6 +22,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - `Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js` — Seal target exclusions and 40% instant-kill chance.
 - `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` — Spellbook READ / TRANSMOG context actions and selected-item support.
 
+
+### Follow-up reference and design records
+
+- Added the shared Guard definition to `SKILL_LEDGER.js`, covering its 1-damage-per-hit cap during the following enemy turn and round-end expiration.
+- Updated the Yōma dossier with the Boss/Swarm-only Seal exclusions, confirming Stalkers remain eligible, and recorded size-based XP rewards plus the Cursed Mirror penalty.
+- Updated the Player dossier with the current Seal and Spellbook inventory behavior, Player stat/level rules, additive accessory stat values, and both independent inscription families.
+- Added nine individual Spellbook Markdown pagers under `Authorities/07_GAMEPLAY/COMBAT/Spellbooks/`, one for each entry in the canonical catalogue.
+
 ### Validation
 
 - Automated tests were not run for this change set.
