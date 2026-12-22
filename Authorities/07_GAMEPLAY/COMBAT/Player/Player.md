@@ -158,41 +158,59 @@ Dissonance does not prevent Player spellcasting. Silenced is the Condition that 
 
 ## Class ability runtime status
 
-The shared Player class action path validates the submitted class source against the Player's current class and routes non-Onmyōji class abilities through the class executor. Onmyōji Burn and Shield use the dedicated class executor. Occultism and Purification commands are connected through the core command handler.
+The Player action pipeline validates and executes Player abilities, base Class Abilities, Subclass Abilities, and learned Player Spellbook Spells. Some Onmyōji Occultism/Purification commands remain on their legacy direct-command route and complete their own Player turn.
 
 **Connected Onmyōji effects**
-- **Burn / Shield** — Executed through the Onmyōji class action pipeline; the current class rules are 1 MP and a 2-turn cooldown for Burn, and flat 1-damage reduction for 2 turns plus 1 HP recovery for 1 turn for Shield.
-- **Osmose** — Exchanges 1 HP for 1 MP.
-- **Transmog** — Costs 1 MP; converts the selected Spellbook into one Talisman. The inventory context action targets the selected Spellbook, including when multiple Spellbooks are present.
-- **Spellbook READ** — Uniformly selects one available result from the selected book: one unlearned Player-eligible Spell or one unacquired Condition. One Read grants one result, not both, and consumes the physical Spellbook. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained.
-- **Onmyōji Transfer — Doggo Form 13** — Adds one Spellbook Condition slot to Doggo. When interacting with a Spellbook that lists Conditions, TRANSFER selects one of that book's Conditions and equips it in the slot. A later Transfer replaces the previous Condition. The physical Spellbook is retained.
-- **Embalm** — Design: applies 1 damage per turn to one eligible enemy at 30% HP or less; if the enemy dies to Embalm, a Burial Mound remains after battle. Current runtime only marks the enemy with `burial_sand`; it does not apply the documented damage-over-time or create a persistent world Burial Mound.
-- **Create Tarot** — Design: converts one Burial Mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Current runtime instead creates a Tarot directly from an embalmed enemy corpse during the active encounter; it does not consume a persistent Burial Mound.
-- **Call** — The existing Charm inventory action summons the Charm's Yōma, consuming 3 Talismans and all current MP. The Purification panel directs the Player to select CALL on the Charm in Inventory.
+- **Burn / Shield** — Connected through the Onmyōji class action pipeline. Burn costs 1 MP, has a 2-turn cooldown, deals 1 immediate damage and 1 damage per turn for 2 turns. Shield reduces incoming damage by 1 for 2 turns and restores 1 HP for 1 turn.
+- **Osmose** — Connected: exchanges 1 HP for 1 MP.
+- **Transmog** — Connected: costs 1 MP and converts the selected Spellbook into one Talisman.
+- **Embalm** — Connected: can be used on one eligible enemy at 30% HP or less. Applies 1 damage at each round end until the enemy dies. Deliberate corpse creation forfeits normal combat loot. When battle ends, a persistent Burial Mound is added to inventory.
+- **Create Tarot** — Connected outside battle: consumes one Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy. Command accepts an inventory index when multiple Burial Mounds exist.
+- **Fuse Tarots** — Connected outside battle: consumes two regular Tarots and creates one Lucky Tarot. One of the two stored skills is selected at random (equal 50/50 selection). Command accepts two inventory indexes when more than two regular Tarots exist.
+- **Seal** — Connected through the legacy Purification command route. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
+- **Call** — Connected through the Charm inventory action: summons the Charm's Yōma into an empty Companion slot, consuming 3 Talismans and all current MP.
+- **Spellbook READ / Onmyōji Transfer** — Acquisition and Doggo's Form 13 Condition-slot assignment are connected as described above. Condition passive execution remains incomplete.
 
-**Onmyōji rules still awaiting completion**
-- **Fuse Tarots** — Combines two Tarots and randomly retains one of their two stored skills. A Lucky Tarot grants Doggo 3 GP when consumed; a regular Tarot grants 1 GP.
-- **Seal** — All-MP cost, 3-turn cooldown, 40% instant-kill chance, Boss/Swarm exclusions, and 1-HP miss penalty are defined.
-- **Embalm collection** — Burial-sand collection as an alternative to Tarot conversion still needs its resolution and inventory representation.
-
-**Connected Player-level effects**
-- **Guard** — Available independently of class. Consumes the Player's action; caps incoming damage to 1 per hit for the following enemy turn, then expires at round end.
-
-**Other connected base-class effects**
+**Connected Player-level and base-class effects**
+- **Guard** — Available independently of class. Consumes the Player action; caps incoming damage at 1 per hit for the following enemy turn, then expires at round end.
 - **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
-- **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP. Randomly applies Heads or Tails for 2 turns:
-  - Heads: Shoot deals +1 damage and costs 1 HP per successful shot.
-  - Tails: Shoot deals 0 damage; the dossier's Bluff increase remains pending because Bluff's aggro-failure behavior is not yet connected.
+- **Bluff** — Gambler only. Low Chance (20%) to make the target leave; failure applies aggro to the Player.
+- **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP; Heads/Tails lasts 2 turns and modifies Shoot/Bluff as specified above.
+- **Crystalize** — Soul Etcher only. Each use deals 1 damage; the third consecutive use triggers an additional 3-damage explosion, then resets the combo.
+- **Substitute** — Soul Etcher only. Select a targetable Charm Yōma by Charm ID using `ability.substitute:<charmId>`. It takes incoming damage in the Player's place for 2 turns, then is removed from battle; the Charm item is not consumed.
+
+**Connected Subclass Abilities**
+- **Mercenary / Combat Stim — Adrenaline:** 0 cost; 2-turn cooldown; selected friendly target gains +1 damage for 1 turn. Select target using `ability.adrenaline:<participantId>`.
+- **Mercenary / Combat Stim — Ironhide:** Costs 2 MP; selected friendly target receives half damage for 2 turns. Select target using `ability.ironhide:<participantId>`.
+- **Mercenary / Bullet — Salpeter:** Costs 2 MP; instantly kills a living Unit-class enemy Yōma.
+- **Mercenary / Bullet — Diamond Rain:** Costs 4 MP; deals 1 damage to all living enemies, with Low Chance (20%) to deal double damage. Current runtime applies one double-damage roll to the cast.
+- **Brawler / Pugilist — Roundhouse:** Costs 2 MP and 1 HP; deals 2 damage to all living enemies.
+- **Brawler / Pugilist — Blitz:** Costs 3 MP; hits one enemy up to three times for 1 damage per hit and prevents its next Enemy-phase action for 1 turn.
 
 **Registered but not yet executable**
-- Hunter Mark — its 2-turn cooldown and +1 Charm Yōma/companion damage are recorded; mark duration is not specified.
-- Gambler Bluff — its 20% success chance is recorded; enemy aggro behavior on failure is not yet connected.
-- Brawler Guard Stance / Killer Stance — activation and switching rules are unspecified.
-- Soul Etcher Crystalize — combo reset rules are unspecified.
-- Soul Etcher Substitute — its 2-turn duration is recorded; the Charm selection and interception resolution still need integration.
-- Subclass abilities remain outside this base-class action pass; subclass selection is not represented in the current Player state.
+- **Mercenary / Combat Stim — Panacea:** Medium Chance (40%) is defined, but activation cost remains unspecified.
+- **Mercenary / Bullet — Phosphorous:** Next-Shoot trigger and 1 damage-per-turn effect are defined; damage duration is unspecified.
+- **Hunter — Mark:** +1 damage from Charm Yōma/companions and 2-turn cooldown are defined; active mark duration is unspecified.
+- **Hunter / Hound — Bodyguard and Assault:** Hound has 0 MP baseline while the abilities list costs of 2 MP and 1 MP; the payer is unresolved. Roar and Swipe effects are unspecified.
+- **Hunter / Hound — Poach:** 20% Spellbook chance is defined; harvest timing and material values are unspecified.
+- **Brawler — Guard Stance / Killer Stance:** Activation and switching rules are unspecified.
+- **Brawler / Berserk — Wild Instinct:** 4 MP and 2-turn duration are defined; the exact timing of the 1-HP self-damage is unspecified.
+- **Brawler / Pugilist — Stinger:** Four jabs and 20% hit chance are defined; base damage and hit-roll scope are unspecified.
+- **Gambler / Miser — Haggle:** 1 HP and 1 Gold cost are defined; cost rounding and duration are unspecified.
+- **Gambler / Miser — Extort:** 3 MP, weakened-target threshold, and failure penalty are defined; reward selection/amount is not.
+- **Gambler — 12 Chambers:** Six chamber outcomes are defined; chamber selection, the remaining six outcomes, and the 50% explosion HP basis are unspecified.
+- **Soul Etcher / Homunculus Arts:** 1 HP cost and Tarot destruction are defined; Tarot-to-Yōma-skill execution is not connected.
+- **Soul Etcher / Body Horror:** Weakened-target threshold and 2-turn corpse creation are defined; regeneration amount is unspecified.
 
+**Spellbook Spell runtime status**
+- Connected Player Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
+- Doggo-exclusive Subsume is connected through Doggo's Yōma skill execution.
+- Quickstep, Shadewalk, Falcon, Samsara, Subjugation, Safeguard, Instigate, Inspire, and other effects without complete rules remain unavailable.
+- READ acquisition does not itself make a Spell executable.
 
+**Spellbook Condition runtime status**
+- Conditions can be acquired and Doggo can store one Condition through Form 13 Transfer.
+- The complete passive runtime for Spellbook Conditions is not yet connected. A stored Condition does not imply its passive is active.
 
 ## Player stats and level progression
 
