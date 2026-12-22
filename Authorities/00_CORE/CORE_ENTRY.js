@@ -650,11 +650,9 @@ async function resolveRoundEffects() {
                 }
             }
         }
-        if (participant.id === "player" || participant.side === "enemy") {
-            const current = BATTLE_AUTHORITY.getParticipant(participant.id);
-            if (current && JSON.stringify(current.conditions) !== JSON.stringify(conditions)) {
-                BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
-            }
+        const current = BATTLE_AUTHORITY.getParticipant(participant.id);
+        if (current && JSON.stringify(current.conditions) !== JSON.stringify(conditions)) {
+            BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
         }
     }
 
