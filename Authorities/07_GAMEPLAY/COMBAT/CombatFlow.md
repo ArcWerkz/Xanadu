@@ -65,7 +65,7 @@ The current runtime connects these Player combat actions:
 
 - **Player ability:** Guard.
 - **Onmyōji class:** Burn and Shield through the shared Player action pipeline.
-- **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves.
+- **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Charm Call remains an inventory action that summons a stored Charm Yōma and consumes 3 Talismans plus all current MP.
 - **Other class abilities:** Shoot, Bluff, Coin Toss, Crystalize, and Substitute.
 - **Subclass abilities:** Mercenary Adrenaline, Ironhide, Salpeter, and Diamond Rain; Brawler Roundhouse and Blitz.
 - **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
