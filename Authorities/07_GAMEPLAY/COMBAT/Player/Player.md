@@ -102,6 +102,33 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 ## Shared corpse and loot rule
 An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. This includes Embalm and Body Horror. Ability-generated rewards remain separate: Embalm's burial sand and Tarot conversion are still available under their own rules.
 
+## Spellbook Spells
+
+The following Spellbook Spells have explicit design effects. These entries define intended behavior; they are not a claim that the runtime execution handlers are connected.
+
+| Spell | Spellbook | Canonical effect |
+|---|---|---|
+| Entice | Romance | **Low Chance (20%).** Causes the targeted enemy to attack members of its own party, or itself when no other targets are present. Target-bound: persists until the affected enemy dies; no fixed turn duration. |
+| Embolden | Romance | All friendly Companions deal +1 damage during their next turn. |
+| Enthrall | Melancholy | **Low Chance (20%).** Causes the targeted enemy to attack its allies. If no other targets are alive, the affected enemy kills itself. Target-bound: persists until the affected enemy dies; no fixed turn duration. |
+| Quickstep | Melancholy | Effect not yet specified in this design record. |
+| Vigilance | Old Tale | For 1 turn, each incoming hit independently has a 50% chance to be dodged. Roll separately for every incoming hit. |
+| Inspired | Old Tale | For 2 turns, restores 1 MP per turn and grants +1 damage. Both effects share the same 2-turn duration. |
+| Restore | Devotional | Costs 2 MP and restores 4 HP to the Player. |
+| Renew | Devotional | Consumes one eligible friendly Yōma to restore 30% of the Player's maximum HP. Doggo and other class-based Companions are ineligible targets. |
+| Shadewalk | Book of Poems | Effect not yet specified in this design record. |
+| Falcon | Book of Poems | Effect not yet specified in this design record. |
+| Samsara | Modern Meditation | Effect not yet specified in this design record. |
+| Subjugation | Modern Meditation | Effect not yet specified in this design record. |
+| Safeguard | Loyal Companion | Doggo-exclusive; effect not yet specified in this design record. |
+| Instigate | The Irreverent Scholar | Effect not yet specified in this design record. |
+| Inspire | The Irreverent Scholar | Effect not yet specified in this design record. |
+| Subsume | Writhing Tome | Doggo-exclusive; effect not yet specified in this design record. |
+
+Entice and Enthrall are both Low Chance (20%) and remain active until their specific affected enemy dies. They do not use a fixed turn timer. Their target's death ends the effect.
+
+**Spellbook Spell runtime status:** Spellbook READ acquisition and catalogue registration are connected. General Player Spellbook Spell execution is not yet connected to the combat action pipeline. The effects above are documented design rules, not evidence of runtime implementation.
+
 ## Spellbook Conditions
 
 The canonical Spellbook Condition assignments and effects are:
