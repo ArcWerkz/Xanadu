@@ -9,11 +9,43 @@ const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
 const AUTHORITY_VERSION = "1.0.0";
 
 const CLASS_ABILITIES = Object.freeze({
+    onmyoji: Object.freeze(["burn", "shield"]),
     mercenary: Object.freeze(["shoot"]),
     hunter: Object.freeze(["mark", "shoot"]),
     brawler: Object.freeze(["guard_stance", "killer_stance"]),
     gambler: Object.freeze(["bluff", "shoot", "coin_toss"]),
     soul_etcher: Object.freeze(["crystalize", "substitute"])
+});
+
+const SUBCLASS_ABILITIES = Object.freeze({
+    onmyoji: Object.freeze({
+        occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
+        purification: Object.freeze(["seal", "osmose", "transmog", "call"])
+    }),
+    mercenary: Object.freeze({
+        combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
+        bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
+    }),
+    hunter: Object.freeze({
+        hound: Object.freeze(["bodyguard", "assault", "roar", "swipe", "poach"])
+    }),
+    brawler: Object.freeze({
+        berserk: Object.freeze(["wild_instinct"]),
+        pugilist: Object.freeze(["stinger", "roundhouse", "blitz"])
+    }),
+    gambler: Object.freeze({
+        miser: Object.freeze(["haggle", "extort"]),
+        twelve_chambers: Object.freeze(["twelve_chambers"])
+    }),
+    soul_etcher: Object.freeze({
+        homunculus_arts: Object.freeze(["homunculus_arts"]),
+        body_horror: Object.freeze(["body_horror"])
+    })
+});
+
+const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
+    mercenary: Object.freeze({ bullet: Object.freeze(["salpeter"]) }),
+    brawler: Object.freeze({ pugilist: Object.freeze(["roundhouse"]) })
 });
 
 function normalizeClassId(value) {
@@ -36,12 +68,37 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
         return normalizeClassId(player.class || "onmyoji");
     }
 
+    function getActiveSubclassId() {
+        const player = gameStateAuthority?.getPlayerState?.() || {};
+        return normalizeClassId(player.subclass || player.subclassId || "");
+    }
+
     function getClassSkills(classId = getActiveClassId()) {
         return [...(CLASS_ABILITIES[normalizeClassId(classId)] || [])];
     }
 
+    function getSubclassSkills(classId = getActiveClassId(), subclassId = getActiveSubclassId()) {
+        return [...(SUBCLASS_ABILITIES[normalizeClassId(classId)]?.[normalizeClassId(subclassId)] || [])];
+    }
+
+    function getExecutableSubclassSkills(classId = getActiveClassId(), subclassId = getActiveSubclassId()) {
+        return [...(EXECUTABLE_SUBCLASS_ABILITIES[normalizeClassId(classId)]?.[normalizeClassId(subclassId)] || [])];
+    }
+
     function hasClassSkill(classId, skillId) {
         return getClassSkills(classId).includes(
+            typeof skillId === "string" ? skillId.trim().toLowerCase() : ""
+        );
+    }
+
+    function hasSubclassSkill(classId, subclassId, skillId) {
+        return getSubclassSkills(classId, subclassId).includes(
+            typeof skillId === "string" ? skillId.trim().toLowerCase() : ""
+        );
+    }
+
+    function canExecuteSubclassSkill(classId, subclassId, skillId) {
+        return getExecutableSubclassSkills(classId, subclassId).includes(
             typeof skillId === "string" ? skillId.trim().toLowerCase() : ""
         );
     }
@@ -71,12 +128,27 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
             return createValidationResult(false, "Action source does not match the Player's current class.");
         }
 
-        if (!hasClassSkill(activeClassId, action.actionId)) {
-            return createValidationResult(false, `${activeClassId} does not provide the ability: ${action.actionId}.`);
+        const activeSubclassId = getActiveSubclassId();
+        if (hasClassSkill(activeClassId, action.actionId)) {
+            return createValidationResult(true, null, {
+                classId: activeClassId,
+                category: "class",
+                skillId: action.actionId
+            });
+        }
+
+        if (!hasSubclassSkill(activeClassId, activeSubclassId, action.actionId)) {
+            return createValidationResult(false, "The active class or subclass does not provide this ability.");
+        }
+
+        if (!canExecuteSubclassSkill(activeClassId, activeSubclassId, action.actionId)) {
+            return createValidationResult(false, "This subclass ability is registered, but its runtime effect is not yet executable.");
         }
 
         return createValidationResult(true, null, {
             classId: activeClassId,
+            subclassId: activeSubclassId,
+            category: "subclass",
             skillId: action.actionId
         });
     }
@@ -113,6 +185,7 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
             status: state.status,
             ready: state.status === "initialized" || state.status === "started",
             activeClassId: getActiveClassId(),
+            activeSubclassId: getActiveSubclassId(),
             error: state.error
         });
     }
@@ -125,8 +198,12 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
         shutdown,
         getStatus,
         getActiveClassId,
+        getActiveSubclassId,
         getClassSkills,
+        getSubclassSkills,
         hasClassSkill,
+        hasSubclassSkill,
+        canExecuteSubclassSkill,
         validateAction
     });
 }
@@ -135,6 +212,8 @@ export {
     AUTHORITY_ID,
     AUTHORITY_VERSION,
     CLASS_ABILITIES,
+    SUBCLASS_ABILITIES,
+    EXECUTABLE_SUBCLASS_ABILITIES,
     createPlayerClassCombatAuthority
 };
 
