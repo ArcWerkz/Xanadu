@@ -787,6 +787,8 @@ export {
     updateState,
     updatePlayer,
     updateDoggo,
+    awardDoggoGp,
+    getDoggoGpCap,
     updateSession,
 
     incrementSession,
