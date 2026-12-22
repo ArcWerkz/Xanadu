@@ -331,6 +331,14 @@ async function runDoggoTurn(payload) {
         const current = BATTLE_AUTHORITY.getParticipant(companion.id);
         if (!current) continue;
 
+        const stagger = (current.conditions || []).find(condition =>
+            condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
+        );
+        if (stagger) {
+            logCombat(`${current.name} lost its action to Roar.`);
+            continue;
+        }
+
         if (current.id === "doggo" && current.vitals.hp > 0) {
             const skillId = stateDoggoCommand || "gnash";
             stateDoggoCommand = null;
@@ -603,6 +611,14 @@ async function resolveRoundEffects() {
     for (const participant of BATTLE_AUTHORITY.getParticipants()) {
         if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
         let conditions = [...participant.conditions];
+        for (const condition of participant.conditions) {
+            if (condition.type === "roar_stagger" || condition.type === "reflex") {
+                conditions = conditions.filter(item => item !== condition);
+                if (condition.remainingTurns > 1) {
+                    conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+                }
+            }
+        }
         for (const condition of participant.conditions) {
             if (condition.type === "burn" && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
