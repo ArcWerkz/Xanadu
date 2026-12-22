@@ -29,6 +29,8 @@ function createPlayerActionPipeline(dependencies = {}) {
     const combatAuthority =
         dependencies.combatAuthority || null;
 
+    const classAuthority = dependencies.classAuthority || null;
+
     const onmyojiExecutor =
         createOnmyojiSkillExecutor({
             handlers: dependencies.onmyojiHandlers || {}
@@ -36,6 +38,7 @@ function createPlayerActionPipeline(dependencies = {}) {
 
     const validator = createPlayerActionValidator({
         onmyojiAuthority,
+        classAuthority,
         combatAuthority,
         validateAbility: dependencies.validateAbility,
         validateItem: dependencies.validateItem,
@@ -45,6 +48,8 @@ function createPlayerActionPipeline(dependencies = {}) {
     const resolver = createPlayerActionResolver({
         onmyojiSkill: action =>
             onmyojiExecutor.executeSkill(action),
+
+        classSkill: dependencies.classSkill,
 
         playerSkill: dependencies.playerSkill,
         ability: dependencies.ability,
@@ -76,7 +81,8 @@ function createPlayerActionPipeline(dependencies = {}) {
 
             validator: validator.getStatus(),
             resolver: resolver.getStatus(),
-            onmyojiExecutor: onmyojiExecutor.getStatus()
+            onmyojiExecutor: onmyojiExecutor.getStatus(),
+            classAuthority: classAuthority?.getStatus?.() || null
         });
     }
 
@@ -152,6 +158,14 @@ function createPlayerActionPipeline(dependencies = {}) {
                 );
             }
 
+            if (!classAuthority || typeof classAuthority.validateAction !== "function") {
+                throw new Error("Player Class Combat Authority is required.");
+            }
+
+            if (typeof dependencies.classSkill !== "function") {
+                throw new Error("Player class skill execution handler is required.");
+            }
+
             if (!combatAuthority) {
                 throw new Error(
                     "Combat Authority is required."
@@ -177,6 +191,7 @@ function createPlayerActionPipeline(dependencies = {}) {
             }
 
             onmyojiExecutor.initialize();
+            classAuthority.initialize?.();
             validator.initialize();
             resolver.initialize();
 
@@ -212,6 +227,7 @@ function createPlayerActionPipeline(dependencies = {}) {
 
         try {
             onmyojiExecutor.start();
+            classAuthority.start?.();
             validator.start();
             resolver.start();
 
@@ -238,6 +254,7 @@ function createPlayerActionPipeline(dependencies = {}) {
         resolver.shutdown();
         validator.shutdown();
         onmyojiExecutor.shutdown();
+        classAuthority.shutdown?.();
 
         state.status = "uninitialized";
         state.error = null;
