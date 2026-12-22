@@ -8,7 +8,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_ACTION_RESOLVER";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 function createPlayerActionResolver(dependencies = {}) {
     const state = {
