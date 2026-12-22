@@ -431,10 +431,6 @@ async function executeBurn(action) {
 }
 
 async function executeShield() {
-    const round = TURN_AUTHORITY.getState().round;
-    if (round < (abilityCooldowns.get("shield") || 0)) {
-        throw new Error("Shield is on cooldown.");
-    }
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || player.vitals.hp <= 0) throw new Error("Player cannot use Shield while defeated.");
     const conditions = Array.isArray(player.conditions) ? player.conditions : [];
@@ -444,7 +440,6 @@ async function executeShield() {
             incomingDamageReduction: 1, recoveryPerTurn: 1, recoveryRemainingTurns: 1
         }]
     });
-    abilityCooldowns.set("shield", round + 2);
     logCombat("Player used Shield: reduces incoming damage by 1 for 2 turns and restores 1 HP for 1 turn.");
     return {
         outcome: "success",
