@@ -2,7 +2,7 @@
 "use strict";
 
 import { PLAYER_CLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
-import { getDoggoGpCap } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+import { getDoggoGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 
 const AUTHORITY_ID = "INTERFACE";
@@ -1239,6 +1239,7 @@ function renderStatus(panel) {
     playerStats.appendChild(makeStat("HP", `${player.hp}/${player.maxHp}`));
     playerStats.appendChild(makeStat("MP", `${player.mp}/${player.maxMp}`));
     playerStats.appendChild(makeStat("LEVEL", player.level));
+    playerStats.appendChild(makeStat("XP", `${player.experience}/${getPlayerExperienceToNextLevel(player, doggo)}`));
     playerStats.appendChild(makeStat("GOLD", player.gold));
     playerStats.appendChild(makeStat("KILLS", player.kills));
 
@@ -1476,12 +1477,18 @@ function renderBag(panel) {
 
             const actions = element("div", "xan-item-context-actions");
             if (!state.spellbookReadView) {
-                const read = makeCommand("READ", "inventory.readSpellbook");
+                const read = makeCommand("READ", "inventory.readSpellbook." + selectedItem.inventoryIndex);
                 read.dataset.spellbookAction = "read";
                 actions.appendChild(read);
                 const transmog = makeCommand("TRANSMOG", "purification.transmog." + selectedItem.inventoryIndex);
                 transmog.dataset.spellbookAction = "transmog";
                 actions.appendChild(transmog);
+                const transferBook = getSpellbook(selectedItem.spellbookId);
+                if (state.data.doggo.form >= 13 && (transferBook?.conditions || []).length > 0) {
+                    const transfer = makeCommand("TRANSFER", "inventory.transferSpellbook." + selectedItem.inventoryIndex);
+                    transfer.dataset.spellbookAction = "transfer";
+                    actions.appendChild(transfer);
+                }
             }
             const close = makeCommand("CLOSE", "inventory.closeSpellbook");
             close.dataset.spellbookAction = "close";
@@ -1575,6 +1582,19 @@ function renderDoggo(panel) {
             : `Form ${doggo.form} · GP ${doggo.gp}/${cap}`
     ));
     panel.appendChild(info);
+
+    const conditionSlot = makeSection("SPELLBOOK CONDITION SLOT");
+    const equippedCondition = doggo.spellbookConditionSlot;
+    conditionSlot.appendChild(element(
+        "div",
+        "xan-empty",
+        doggo.form < 13
+            ? "Unlocks at Form 13."
+            : equippedCondition?.name
+                ? equippedCondition.name + " · " + equippedCondition.spellbookName
+                : "Empty."
+    ));
+    panel.appendChild(conditionSlot);
 }
 
 function renderOccult(panel) {
@@ -1978,9 +1998,10 @@ function handleClick(event) {
             return;
         }
         const action = commandButton.dataset.spellbookAction;
-        if (action === "read") {
-            state.spellbookReadView = true;
-            renderPanel();
+        if (action === "read" || action === "transfer") {
+            state.selectedSpellbookIndex = null;
+            state.spellbookReadView = false;
+            emitCommand(commandButton.dataset.command);
             return;
         }
         if (action === "close") {
