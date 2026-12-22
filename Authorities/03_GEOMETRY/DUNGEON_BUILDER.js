@@ -24,6 +24,120 @@ function tileKey(x, z) {
     return `${x},${z}`;
 }
 
+
+const MAP_IMAGE_PALETTE = Object.freeze({
+    "0,0,0": "black",
+    "128,128,128": "corridor",
+    "128,80,45": "room",
+    "0,0,255": "water",
+    "0,255,0": "unlocked",
+    "255,0,0": "locked",
+    "255,255,0": "yoma"
+});
+
+function parseMapImageData(imageData) {
+    if (
+        !imageData ||
+        !Number.isInteger(imageData.width) ||
+        !Number.isInteger(imageData.height) ||
+        !imageData.data ||
+        imageData.width < 9 ||
+        imageData.height < 9 ||
+        imageData.width % 2 !== 1 ||
+        imageData.height % 2 !== 1
+    ) {
+        throw new TypeError(
+            "[XANADU] Dungeon map image must use the v1 odd-dimension pixel format."
+        );
+    }
+
+    const width = (imageData.width - 1) / 2;
+    const height = (imageData.height - 1) / 2;
+    const data = imageData.data;
+
+    function colorAt(x, y) {
+        const index = (y * imageData.width + x) * 4;
+        if (data[index + 3] !== 255) {
+            throw new Error(
+                "[XANADU] Dungeon map image contains transparent pixels."
+            );
+        }
+        return MAP_IMAGE_PALETTE[
+            data[index] + "," + data[index + 1] + "," + data[index + 2]
+        ] || null;
+    }
+
+    const tiles = [];
+    for (let z = 0; z < height; z++) {
+        for (let x = 0; x < width; x++) {
+            const terrain = colorAt(2 * x + 1, 2 * z + 1);
+            if (!terrain) {
+                throw new Error(
+                    `[XANADU] Unknown terrain color at map cell ${x},${z}.`
+                );
+            }
+            if (terrain !== "black") {
+                tiles.push({ x, z, terrain });
+            }
+        }
+    }
+
+    const edges = [];
+    function readEdge(px, py, x, z, direction) {
+        const marker = colorAt(px, py);
+        if (!marker) {
+            throw new Error(
+                `[XANADU] Unknown edge color at image pixel ${px},${py}.`
+            );
+        }
+        if (marker === "black") return;
+        if (marker === "corridor" || marker === "room" || marker === "water") {
+            throw new Error(
+                `[XANADU] Terrain color used as an edge marker at ${px},${py}.`
+            );
+        }
+        edges.push({ x, z, direction, type: marker });
+    }
+
+    // Horizontal edge pixels, including north and south outer boundaries.
+    for (let z = 0; z < height; z++) {
+        for (let edgeX = 0; edgeX <= width; edgeX++) {
+            const x = edgeX === 0 ? 0 : edgeX - 1;
+            const direction = edgeX === 0 ? "west" : "east";
+            readEdge(2 * edgeX, 2 * z + 1, x, z, direction);
+        }
+    }
+
+    // Vertical edge pixels, including east/west outer boundaries.
+    for (let edgeZ = 0; edgeZ <= height; edgeZ++) {
+        for (let x = 0; x < width; x++) {
+            const z = edgeZ === 0 ? 0 : edgeZ - 1;
+            const direction = edgeZ === 0 ? "north" : "south";
+            readEdge(2 * x + 1, 2 * edgeZ, x, z, direction);
+        }
+    }
+
+    // Reserved corner pixels must remain opaque black.
+    for (let z = 0; z <= height; z++) {
+        for (let x = 0; x <= width; x++) {
+            const corner = colorAt(2 * x, 2 * z);
+            if (corner !== "black") {
+                throw new Error(
+                    "[XANADU] Reserved map-image corner pixels must be opaque black."
+                );
+            }
+        }
+    }
+
+    return Object.freeze({
+        format: "XANADU_DUNGEON_MAP_V1",
+        width,
+        height,
+        tiles: Object.freeze(tiles),
+        edges: Object.freeze(edges)
+    });
+}
+
 function createDungeonBuilder(options = {}) {
     const state = {
         initialized: true,
@@ -152,6 +266,7 @@ function createDungeonBuilder(options = {}) {
 
     return Object.freeze({
         buildPlan,
+        parseMapImageData,
         getLastPlan,
         getStatus,
         shutdown
@@ -160,13 +275,15 @@ function createDungeonBuilder(options = {}) {
 
 const DUNGEON_BUILDER = Object.freeze({
     version: DUNGEON_BUILDER_VERSION,
-    create: createDungeonBuilder
+    create: createDungeonBuilder,
+    parseMapImageData
 });
 
 export {
     DUNGEON_BUILDER_VERSION,
     DIRECTIONS,
     createDungeonBuilder,
+    parseMapImageData,
     DUNGEON_BUILDER
 };
 
