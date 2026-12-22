@@ -335,11 +335,6 @@ async function runDoggoTurn(payload) {
             condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
         );
         if (stagger) {
-            BATTLE_AUTHORITY.updateParticipant(current.id, {
-                conditions: (current.conditions || []).filter(condition =>
-                    condition.type !== "roar_stagger"
-                )
-            });
             logCombat(`${current.name} lost its action to Roar.`);
             continue;
         }
@@ -617,7 +612,7 @@ async function resolveRoundEffects() {
         if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
         let conditions = [...participant.conditions];
         for (const condition of participant.conditions) {
-            if (condition.type === "reflex") {
+            if (condition.type === "roar_stagger" || condition.type === "reflex") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
@@ -711,11 +706,6 @@ function handleTurnPhaseChange(phase) {
     );
     if (!stagger) return;
 
-    BATTLE_AUTHORITY.updateParticipant("player", {
-        conditions: (player.conditions || []).filter(condition =>
-            condition.type !== "roar_stagger"
-        )
-    });
     logCombat("Player lost the action to Roar.");
     TURN_AUTHORITY.completeAction("player");
 }
