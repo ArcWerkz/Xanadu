@@ -49,35 +49,238 @@ const DEFINITIONS = {
     id: "burn",
     name: "Burn",
     classification: "onmyoji",
-    rulesStatus: "effect_undefined"
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    playerCategory: "abilities",
+    cost: {
+      mp: 0
+    },
+    cooldownTurns: 2,
+    target: "single_enemy",
+    effect: {
+      type: "damage_over_time",
+      initialDamage: 1,
+      damagePerTurn: 1,
+      durationTurns: 2,
+      onTargetDeath: {
+        type: "jump_to_another_enemy"
+      }
+    }
   },
 
   shield: {
     id: "shield",
     name: "Shield",
     classification: "onmyoji",
-    rulesStatus: "effect_undefined"
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    playerCategory: "abilities",
+    cost: {
+      mp: 0
+    },
+    cooldownTurns: 2,
+    target: "self",
+    effect: {
+      type: "damage_reduction_and_recovery",
+      incomingDamageMultiplier: 0.5,
+      recoveryPerTurn: {
+        hp: 1
+      },
+      durationTurns: 2
+    }
   },
 
   inspect: {
     id: "inspect",
     name: "Inspect",
-    classification: "onmyoji",
+    classification: "player",
+    owner: {
+      type: "player",
+      id: "player"
+    },
+    playerCategory: "abilities",
     rulesStatus: "effect_undefined"
   },
 
   occultism: {
     id: "occultism",
     name: "Occultism",
-    classification: "onmyoji",
-    rulesStatus: "effect_undefined"
+    classification: "discipline",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "occultism",
+    playerCategory: "disciplines"
   },
 
   purification: {
     id: "purification",
     name: "Purification",
-    classification: "onmyoji",
-    rulesStatus: "effect_undefined"
+    classification: "discipline",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "purification",
+    playerCategory: "disciplines"
+  },
+
+  embalm: {
+    id: "embalm",
+    name: "Embalm",
+    classification: "discipline_ability",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "occultism",
+    target: "single_enemy",
+    condition: {
+      targetHPPercentAtOrBelow: 30
+    },
+    effect: {
+      type: "encase_in_burial_sand",
+      onTargetDeath: {
+        choices: ["collect_burial_sand", "convert_to_tarot"]
+      }
+    },
+    rulesStatus: "burial_sand_collection_resolution_undefined"
+  },
+
+  create_tarot: {
+    id: "create_tarot",
+    name: "Create Tarot",
+    classification: "discipline_ability",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "occultism",
+    cost: {
+      mp: 0
+    },
+    target: "corpse_submerged_in_burial_sand",
+    effect: {
+      type: "create_tarot",
+      abilitySource: "target_yoma_abilities",
+      selection: "random_one"
+    }
+  },
+
+  fuse_tarots: {
+    id: "fuse_tarots",
+    name: "Fuse Tarots",
+    classification: "discipline_ability",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "occultism",
+    target: "two_tarots_same_rank",
+    effect: {
+      type: "create_lucky_tarot",
+      output: {
+        skillCount: 1,
+        doggoGpValue: "exceptional"
+      },
+      regularTarotDoggoGpValue: 1
+    }
+  },
+
+  seal: {
+    id: "seal",
+    name: "Seal",
+    classification: "discipline_ability",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "purification",
+    cost: {
+      mp: "all"
+    },
+    target: "single_enemy",
+    restrictions: {
+      excludedTargetTypes: ["stalker", "boss"]
+    },
+    effect: {
+      type: "divine_technique",
+      instantKillChance: null
+    },
+    failure: {
+      type: "lose_resource",
+      resource: "hp",
+      amount: 1,
+      when: "miss"
+    },
+    rulesStatus: "instant_kill_probability_undefined"
+  },
+
+  osmose: {
+    id: "osmose",
+    name: "Osmose",
+    classification: "discipline_ability",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "purification",
+    cost: {
+      hp: 1
+    },
+    effect: {
+      type: "restore_resource",
+      resource: "mp",
+      amount: 1
+    }
+  },
+
+  transmog: {
+    id: "transmog",
+    name: "Transmog",
+    classification: "discipline_ability",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "purification",
+    cost: {
+      mp: 1
+    },
+    target: "spellbook",
+    effect: {
+      type: "convert_item",
+      from: "spellbook",
+      to: "talisman"
+    }
+  },
+
+  call: {
+    id: "call",
+    name: "Call",
+    classification: "discipline_ability",
+    owner: {
+      type: "class",
+      id: "onmyoji"
+    },
+    discipline: "purification",
+    cost: {
+      talismans: 3,
+      mp: "all"
+    },
+    target: "charm",
+    condition: {
+      companionSlot: "empty"
+    },
+    effect: {
+      type: "summon_yoma_from_charm",
+      destination: "empty_companion_slot"
+    }
   },
 
   /* -------------------------------------------------------
