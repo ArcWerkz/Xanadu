@@ -209,6 +209,45 @@ function build(floorTiles, options = {}) {
     });
 }
 
+
+async function loadMap(mapId) {
+    if (typeof mapId !== "string" || !/^[A-Za-z0-9_-]+$/.test(mapId)) {
+        throw new TypeError("[XANADU] Map ID may contain only letters, numbers, underscores, and hyphens.");
+    }
+    if (!state.builder) {
+        throw new Error("[XANADU] Geometry Builder is unavailable.");
+    }
+
+    const mapUrl = new URL(`./MAPS/${mapId}.bmp`, import.meta.url);
+    const response = await fetch(mapUrl);
+    if (!response.ok) {
+        throw new Error(`[XANADU] Map "${mapId}" could not be loaded (HTTP ${response.status}).`);
+    }
+
+    const mapData = state.builder.parseMapBitmap(await response.arrayBuffer());
+    return Object.freeze({
+        ...mapData,
+        id: mapId,
+        source: mapUrl.href
+    });
+}
+
+async function buildMap(mapId, options = {}) {
+    if (!state.builder || !state.architecture) {
+        throw new Error("[XANADU] Geometry systems are unavailable.");
+    }
+
+    const mapData = await loadMap(mapId);
+    const plan = state.builder.buildMapPlan(mapData, options);
+    const result = state.architecture.build(plan, options);
+
+    return Object.freeze({
+        map: mapData,
+        plan,
+        ...result
+    });
+}
+
 function getSystems() {
     return Object.freeze({
         spatial: state.spatial,
@@ -294,6 +333,8 @@ const GEOMETRY_AUTHORITY = Object.freeze({
     start,
     buildPlan,
     build,
+    loadMap,
+    buildMap,
     getSystems,
     getBuilder,
     getArchitecture,
@@ -310,6 +351,8 @@ export {
     start,
     buildPlan,
     build,
+    loadMap,
+    buildMap,
     getSystems,
     getBuilder,
     getArchitecture,
