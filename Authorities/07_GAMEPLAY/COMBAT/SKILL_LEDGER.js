@@ -183,7 +183,7 @@ const DEFINITIONS = {
       damageReductionDurationTurns: 2,
       recovery: { hp: 1, durationTurns: 1 }
     }
-  }
+  },
 
   inspect: {
     id: "inspect",
