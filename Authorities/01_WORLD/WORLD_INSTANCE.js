@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.2.0
+   Version: 1.3.0
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1068,6 +1068,18 @@ export function createWorldInstance(options = {}) {
             player: { ...player }
         }
     );
+
+    if (mapData?.edges.length) {
+        console.warn(
+            "[XANADU] Generated map contains edge markers without runtime objects.",
+            {
+                code: "MAP_OBJECTS_NOT_INSTANTIATED",
+                mapId: mapData.id,
+                count: mapData.edges.length,
+                objectTypes: [...new Set(mapData.edges.map(edge => edge.type))]
+            }
+        );
+    }
 
     /* -----------------------------------------------------
        INSTANCE API
