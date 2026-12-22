@@ -262,10 +262,21 @@ export function getActorSkills(actorId, gameState) {
         };
     }
 
+    const acquiredSkills = Array.isArray(gameState.doggo.acquiredSkills)
+        ? gameState.doggo.acquiredSkills.filter(skillId =>
+            typeof skillId === "string" && skillId.trim()
+        )
+        : [];
+
     return {
         commanded: [
-            ...definition.skillAccess.commanded
+            ...new Set([
+                ...definition.skillAccess.commanded,
+                ...acquiredSkills
+            ])
         ],
+
+        acquired: [...acquiredSkills],
 
         autonomous: [
             ...definition.skillAccess.autonomous
