@@ -561,7 +561,6 @@ export function createWorldInstance(options = {}) {
 
     for (const room of ROOMS) {
         // Keep the first chest clear of the player's R1 spawn tile.
-        // Keep the first chest clear of the player's R1 spawn tile.
         const x = Math.floor((room.minX + room.maxX) / 2) + 1;
         const z = Math.floor((room.minZ + room.maxZ) / 2);
 
