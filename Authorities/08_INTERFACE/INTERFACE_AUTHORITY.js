@@ -1276,7 +1276,7 @@ function createInventoryCard(item) {
     quantity.appendChild(element("strong", "", "×" + item.quantity));
     body.appendChild(quantity);
 
-    if (item.category === "CHARM") {
+    if (String(item.category || "").toUpperCase() === "CHARM") {
         body.appendChild(makeCommand(
             "CALL YŌMA",
             "inventory.callCharm." + item.inventoryIndex
