@@ -3,8 +3,9 @@
 ## Player
 The Player is the human-controlled combatant. The current class determines the class ability loadout. Class abilities appear in the unified ABILITIES menu, under SPELLS. Player-level abilities remain distinct from class abilities.
 
-### Player ability
+### Player abilities
 - **Inspect** — Player-level ability, independent of class. Effect not yet specified.
+- **Guard** — Player-level combat ability, independent of class. Consumes the Player's action and passes the turn through the companion phase to the enemy phase. For the next enemy turn, incoming damage to the Player is capped at 1 per hit. Expires at round end.
 
 ## Onmyōji
 ### Class abilities
@@ -117,6 +118,9 @@ The shared Player class action path validates the submitted class source against
 - **Fuse Tarots** — Same-rank pairing and Lucky Tarot output are defined, but the rule for choosing which one skill the Lucky Tarot retains is not.
 - **Seal** — Its target restrictions, all-MP cost, and 1-HP miss penalty are defined; the exact instant-kill chance remains unspecified.
 - **Embalm collection** — Burial-sand collection as an alternative to Tarot conversion still needs its resolution and inventory representation.
+
+**Connected Player-level effects**
+- **Guard** — Available independently of class. Consumes the Player's action; caps incoming damage to 1 per hit for the following enemy turn, then expires at round end.
 
 **Other connected base-class effects**
 - **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
