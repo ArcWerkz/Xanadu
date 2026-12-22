@@ -110,7 +110,7 @@ The shared Player class action path validates the submitted class source against
 - **Burn / Shield** — Executed through the Onmyōji class action pipeline; the current class rules are 1 MP and a 2-turn cooldown for Burn, and flat 1-damage reduction for 2 turns plus 1 HP recovery for 1 turn for Shield.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Costs 1 MP; converts the selected Spellbook into one Talisman. The inventory context action targets the selected Spellbook, including when multiple Spellbooks are present.
-- **Spellbook READ** — Opens the selected book's catalogue entry and displays its Spells and Conditions. Reading does not automatically teach or activate either.
+- **Spellbook READ** — Reading a selected physical Spellbook resolves one random result from that book: the Player learns one listed active skill or acquires one listed Condition. One Read grants one result, not both. Selection weights, duplicate handling, and physical book consumption are not specified.
 - **Embalm** — Applies 1 damage per turn to one eligible enemy at 30% HP or less. If that enemy dies to Embalm, a burial mound remains after battle. The command requires an unambiguous eligible target.
 - **Create Tarot** — Converts a single burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. The mound must be unambiguous.
 - **Call** — The existing Charm inventory action summons the Charm's Yōma, consuming 3 Talismans and all current MP. The Purification panel directs the Player to select CALL on the Charm in Inventory.
