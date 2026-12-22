@@ -1,1 +1,46 @@
+# CHARM YŌMA DOSSIER
 
+## Overview
+A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enemy Yōma and from Hunter's Hound. The Hound is technically a Yōma but is directly controlled by Hunter as a skill set; it is not an ordinary Charm Yōma.
+
+## Established interactions
+
+### Onmyōji — Call
+- Summons the Yōma stored in a Charm into an empty Companion slot.
+- Cost: 3 Talismans plus all current MP.
+- Requires an empty Companion slot.
+
+### Soul Etcher — Substitute
+- Summons a Charm Yōma to take Soul Etcher's place for 2 turns.
+- The Charm Yōma takes damage that would otherwise hit Soul Etcher.
+- It disappears after the 2-turn duration.
+
+### Soul Etcher — Body Horror
+- Can subsume a Charm Yōma or enemy Yōma at 30% of maximum HP or less.
+- Regenerates Soul Etcher from damage; exact amount unspecified.
+- The bitten target becomes a corpse after 2 turns.
+
+### Hunter — Mark
+- Marked enemies take +1 damage from Charm Yōma and companions.
+- Mark costs 0 and has a 2-turn cooldown.
+
+### Soul Etcher — Homunculus Arts
+- Uses Tarot skills as a Yōma would.
+- Cost: 1 HP.
+- Tarot is destroyed after use.
+
+## Hunter's Hound is a separate case
+The Hound is a large werebeast, technically a Yōma, but completely controlled by Hunter and trusting of its master. It functions as Hunter's skill set rather than as an ordinary Charm Yōma. It has 12 HP, 0 MP, and 0 GP; cannot evolve; and levels like a human Player. Its defined skills are Bodyguard (2 MP), Assault (1 MP), Roar, Swipe, and Poach. Poach harvests enemy hides or bits for Merchant sale and has a 20% chance to poach a Spellbook.
+
+The Hound's control model must not be applied to all Charm Yōma.
+
+## Not yet specified
+- Individual Charm Yōma names, appearances, species, and personalities.
+- Charm capacity, acquisition, storage, and release rules.
+- Individual Charm Yōma stats, levels, costs, and skill lists.
+- Whether summoned Charm Yōma remain in the Companion slot after combat.
+- Whether Charm Yōma have independent AI or another command model.
+- Exact Substitute damage interception and duration-end resolution.
+
+## Corpse and loot rule
+When an ability deliberately creates a corpse from a Yōma, that target forfeits all normal combat loot it would otherwise drop. Ability-specific effects and rewards remain separate.
