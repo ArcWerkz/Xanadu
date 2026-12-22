@@ -90,7 +90,33 @@ The exact reconciliation between the Form 10 Infuse unlock and the existing Taro
 
 ## MP
 
-Doggo starts with 6 MP. He restores 1 MP every 2 turns. No maximum MP is specified. Doggo spends MP for Yōma skills whose canonical costs require it. The turn unit for the restoration interval has not yet been defined.
+Doggo starts with 6 MP. Maximum MP is unspecified. MP restoration is not implemented; do not apply the older 1 MP every 2 turns statement as a runtime rule. The turn unit for any future restoration rule remains undefined.
+
+## Combat skills and costs
+
+| Skill | Cost |
+|---|---|
+| Gnash | 1 HP; cannot reduce Doggo below 2 HP |
+| Swipe | 1 HP; cannot reduce Doggo below 2 HP |
+| Pester | 1 HP; cannot reduce Doggo below 2 HP |
+| Split | 1 HP; cannot reduce Doggo below 2 HP |
+| Devour | 1 HP; cannot reduce Doggo below 2 HP |
+| Encrust | 1 HP; cannot reduce Doggo below 2 HP |
+| Roar | 1 HP; cannot reduce Doggo below 2 HP |
+| Snipe | 1 HP and 1 MP; shared validation prevents HP falling below 1 |
+| Needle Rain | 2 MP |
+| Enshade | Cost unspecified |
+| Regenerate | Triggered by fatal damage; no activation cost |
+
+### Subsume — Writhing Tome (Doggo-exclusive)
+
+- Doggo latches onto one eligible enemy for 2 Enemy-phase turns.
+- The target takes 1 damage during each of its Enemy-phase turns and loses that action.
+- While latched, Doggo cannot act and cannot be targeted by hostile attacks.
+- If the target dies while latched, Doggo returns to maximum HP and gains double damage for his next Companion turn.
+- If the 2-turn latch expires without killing the target, Doggo and the enemy become available again; Doggo receives no death reward.
+- Subsume is a Doggo Yōma skill, not a Player-cast Spell.
+- The exact activation cost is unspecified.
 
 ## Spellbook Conditions and Transfer
 
