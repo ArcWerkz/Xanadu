@@ -4,22 +4,27 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 ## 2026-12-22
 
-### Version 1.1.0 — Dungeon map image decoding
+### Version 1.2.0 — Uncompressed BMP map decoding
 
-- Added the `XANADU_DUNGEON_MAP_V1` image format decoder through the exported `parseMapImageData(imageData)` function.
-- Added exact RGB palette decoding for black, corridor, room, water, unlocked door, locked door, and wall Yōma markers.
-- Added validation for image data, minimum dimensions, odd pixel dimensions, opaque pixels, recognized terrain and edge colors, terrain/edge color misuse, and reserved black corner pixels.
-- Decoded logical terrain cells into `tiles` records containing `x`, `z`, and `terrain`.
-- Decoded edge markers into `edges` records containing `x`, `z`, `direction`, and `type`.
-- Preserved terrain identity in floor descriptors produced by `buildPlan()`.
-- Kept each encoded terrain pixel mapped to exactly one logical tile; no corridor expansion, contraction, smoothing, or neighbor-based footprint inference is performed by the image decoder.
+- Added `parseMapBitmap(binaryData)` for Windows BMP input.
+- Restricted the map interchange format to uncompressed 24-bit BI_RGB BMP.
+- Added handling for BMP BGR channel order, four-byte row alignment, and both bottom-up and top-down row orientation.
+- Retained the existing exact RGB palette and `(2W+1) × (2H+1)` terrain/edge coordinate layout.
+- Added `buildMapPlan(mapData)` to turn decoded terrain into the existing structural plan and preserve edge markers as explicit object-placement descriptors.
+- Edge placements suppress inferred wall descriptors at the same tile edge, leaving the marked position available for its corresponding object.
+- The browser Designer now exports `dungeon-map.bmp` with no compression, alpha channel, smoothing, or color conversion.
 
-### Current behavior and integration boundary
+### Map catalogue
 
-- `parseMapImageData()` accepts decoded canvas-style `ImageData`; it does not load or decode a PNG file or URL itself.
-- `buildPlan()` currently accepts a nonempty array of floor-tile records. It does not accept the complete object returned by `parseMapImageData()`.
-- The builder currently derives wall descriptors from neighboring tile occupancy.
-- Parsed edge records (unlocked doors, locked doors, and wall Yōma) are returned as metadata but are not yet consumed by `buildPlan()` or `ARCHITECTURE.js`.
-- The browser editor exports the v1 PNG format, but the export-to-runtime file loading and parsing path is not yet connected.
-- Existing Architecture and Material Authority behavior was not changed as part of the map-image decoder work.
+- Store authored maps in `Authorities/03_GEOMETRY/MAPS/`.
+- Runtime map IDs are filenames without the `.bmp` extension.
+- `GEOMETRY_AUTHORITY.loadMap(mapId)` fetches and decodes a map by ID.
+- `GEOMETRY_AUTHORITY.buildMap(mapId, options)` builds its structural geometry and returns the decoded map, plan, and placement descriptors.
+- Map IDs are restricted to letters, numbers, underscores, and hyphens.
 
+### Current integration boundary
+
+- Terrain is passed into the existing Dungeon Builder and Architecture pipeline.
+- Door and wall Yōma edge records are decoded into `plan.placements`; their gameplay entities/behaviors are not instantiated by Architecture.
+- Existing Architecture and Material Authority texture behavior remains unchanged.
+- No map is selected or built automatically during runtime startup. The game or a later caller must request a map by ID.
