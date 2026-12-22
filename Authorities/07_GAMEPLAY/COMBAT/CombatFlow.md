@@ -52,7 +52,7 @@ The active class and active subclass determine eligibility. Catalogue membership
 - **Fuse Tarots:** combines two Tarots into one Lucky Tarot holding one of the two skills. Skill selection odds are unspecified. Doggo receives 1 GP when a regular Tarot is consumed and 3 GP when a Lucky Tarot is consumed.
 
 ### Purification
-- **Seal:** uses the established 40% success chance (Medium Chance), consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma but permits Stalkers, and costs the Player 1 HP on a miss.
+- **Seal:** uses the established 40% success chance (Medium Chance), consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma but permits Stalkers, and costs the Player 1 HP on a miss. Select a target with `purification.seal.<participantId>`.
 - **Osmose:** exchanges 1 HP for 1 MP.
 - **Transmog:** costs 1 MP and converts the selected Spellbook into one Talisman.
 - **Call:** summons a Charm's Yōma into an empty Companion slot; costs 3 Talismans and all current MP.
@@ -79,7 +79,7 @@ Targeted class actions that need a friendly recipient use a participant-specific
 Other enemy-targeted class actions use the selected/default enemy target route. A registered ability not listed as connected remains unavailable.
 
 ### Embalm and Tarot lifecycle
-- Embalm marks a weakened enemy (30% HP or less) for 1 damage at each round end until death.
+- Embalm marks a selected weakened enemy (30% HP or less) using `occult.embalm.<participantId>`; it deals 1 damage at each round end until death.
 - The Embalm condition forfeits normal combat loot.
 - When battle resolves, each defeated Embalm target produces a persistent Burial Mound inventory item containing the fallen enemy's recorded abilities.
 - Outside battle, Create Tarot consumes one Burial Mound and creates a Tarot with one of its recorded abilities.
