@@ -337,6 +337,15 @@ function getActionTargetId(action) {
     return getLivingEnemies()[0]?.id || null;
 }
 
+function getExplicitActionTargetId(action) {
+    const targetId = action?.parameters?.targetId;
+    if (typeof targetId === "string" && targetId.trim()) return targetId;
+    const target = action?.targets?.[0];
+    if (typeof target === "string" && target.trim()) return target;
+    if (target && typeof target.id === "string" && target.id.trim()) return target.id;
+    return null;
+}
+
 async function executeBurn(action) {
     const round = TURN_AUTHORITY.getState().round;
     if (round < (abilityCooldowns.get("burn") || 0)) {
@@ -558,6 +567,149 @@ async function executePlayerClassAbility(action) {
         };
     }
 
+    if (skillId === "adrenaline") {
+        if (classId !== "mercenary") throw new Error("Adrenaline is only available to the Mercenary's Combat Stim subclass.");
+        const round = TURN_AUTHORITY.getState().round;
+        if (round < (abilityCooldowns.get("adrenaline") || 0)) throw new Error("Adrenaline is on cooldown.");
+        const targetId = getExplicitActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "party" || target.vitals?.hp <= 0) {
+            throw new Error("Adrenaline requires a selected living friendly target.");
+        }
+        const duration = target.id === "player" ? 2 : 1;
+        BATTLE_AUTHORITY.updateParticipant(target.id, {
+            conditions: [...(target.conditions || []).filter(condition => condition.type !== "adrenaline"),
+                { type: "adrenaline", sourceId: "player", damageBonus: 1, remainingTurns: duration }]
+        });
+        abilityCooldowns.set("adrenaline", round + 2);
+        logCombat("Mercenary used Adrenaline: " + target.name + " gains +1 damage for its next turn.");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: [{ type: "damage_bonus", targetId, amount: 1, durationTurns: 1 }],
+            resourceChanges: []
+        };
+    }
+
+    if (skillId === "ironhide") {
+        if (classId !== "mercenary") throw new Error("Ironhide is only available to the Mercenary's Combat Stim subclass.");
+        const targetId = getExplicitActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "party" || target.vitals?.hp <= 0) {
+            throw new Error("Ironhide requires a selected living friendly target.");
+        }
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 2) throw new Error("Ironhide requires 2 MP.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
+        const currentTarget = BATTLE_AUTHORITY.getParticipant(target.id);
+        BATTLE_AUTHORITY.updateParticipant(target.id, {
+            conditions: [...(currentTarget.conditions || []).filter(condition => condition.type !== "ironhide"),
+                { type: "ironhide", sourceId: "player", incomingDamageMultiplier: 0.5, remainingTurns: 2 }]
+        });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...currentPlayer.vitals, mp: player.mp - 2 }
+        });
+        logCombat("Mercenary used Ironhide: " + target.name + " takes half damage for 2 turns.");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: [{ type: "incoming_damage_modifier", targetId, multiplier: 0.5, durationTurns: 2 }],
+            resourceChanges: [{ resource: "mp", amount: -2 }]
+        };
+    }
+
+    if (skillId === "diamond_rain") {
+        if (classId !== "mercenary") throw new Error("Diamond Rain is only available to the Mercenary's Bullet subclass.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 4) throw new Error("Diamond Rain requires 4 MP.");
+        const enemies = getLivingEnemies();
+        if (enemies.length === 0) throw new Error("Diamond Rain requires at least one living enemy.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 4 });
+        const doubled = Math.random() < 0.20;
+        const hits = [];
+        for (const enemy of enemies) {
+            const damage = applyCombatDamage(enemy.id, doubled ? 2 : 1, "player");
+            hits.push({ targetId: enemy.id, amount: damage.damage });
+        }
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...currentPlayer.vitals, mp: player.mp - 4 }
+        });
+        logCombat("Mercenary used Diamond Rain: " + (doubled ? "double damage" : "1 damage") + " to all enemies.");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: hits.map(hit => ({ type: "damage", ...hit })),
+            resourceChanges: [{ resource: "mp", amount: -4 }]
+        };
+    }
+
+    if (skillId === "blitz") {
+        if (classId !== "brawler") throw new Error("Blitz is only available to the Brawler's Pugilist subclass.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Blitz requires a living enemy target.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 3) throw new Error("Blitz requires 3 MP.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 3 });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...currentPlayer.vitals, mp: player.mp - 3 }
+        });
+        const hits = [];
+        for (let index = 0; index < 3; index += 1) {
+            const latest = BATTLE_AUTHORITY.getParticipant(targetId);
+            if (!latest || latest.vitals?.hp <= 0) break;
+            const hit = applyCombatDamage(targetId, 1, "player");
+            hits.push(hit.damage);
+        }
+        const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
+        if (latestTarget && latestTarget.vitals?.hp > 0) {
+            BATTLE_AUTHORITY.updateParticipant(targetId, {
+                conditions: [...(latestTarget.conditions || []).filter(condition => condition.type !== "blitz_stagger"),
+                    { type: "blitz_stagger", sourceId: "player", remainingTurns: 1 }]
+            });
+        }
+        logCombat("Brawler used Blitz: " + hits.length + " jabs for " + hits.reduce((sum, amount) => sum + amount, 0) + " damage.");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: hits.map((amount, index) => ({ type: "hit", targetId, hit: index + 1, amount })),
+            resourceChanges: [{ resource: "mp", amount: -3 }]
+        };
+    }
+
+    if (skillId === "crystalize") {
+        if (classId !== "soul_etcher") throw new Error("Crystalize is only available to the Soul Etcher.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Crystalize requires a living enemy target.");
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        const combo = (player?.conditions || []).find(condition => condition.type === "crystalize_combo");
+        const hitCount = (Number(combo?.hitCount) || 0) + 1;
+        const firstHit = applyCombatDamage(targetId, 1, "player");
+        const effects = [{ type: "damage", targetId, amount: firstHit.damage }];
+        if (hitCount >= 3) {
+            const latest = BATTLE_AUTHORITY.getParticipant(targetId);
+            if (latest && latest.vitals?.hp > 0) {
+                const explosion = applyCombatDamage(targetId, 3, "player");
+                effects.push({ type: "explosion", targetId, amount: explosion.damage });
+                logCombat("Crystalize's third consecutive hit triggered a 3-damage explosion.");
+            }
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: (player.conditions || []).filter(condition => condition.type !== "crystalize_combo")
+            });
+        } else {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: [...(player?.conditions || []).filter(condition => condition.type !== "crystalize_combo"),
+                    { type: "crystalize_combo", sourceId: "player", hitCount }]
+            });
+        }
+        logCombat("Soul Etcher used Crystalize: " + firstHit.damage + " damage" + (hitCount >= 3 ? " and combo resolution." : "."));
+        return {
+            outcome: "success", turnConsumed: true,
+            effects,
+            resourceChanges: []
+        };
+    }
+
     if (skillId === "roundhouse") {
         if (classId !== "brawler") throw new Error("Roundhouse is only available to the Brawler's Pugilist subclass.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
@@ -771,7 +923,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
     const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
     let outgoingDamage = baseAmount;
     for (const condition of sourceConditions) {
-        if (condition.type === "inspired" || condition.type === "embolden") {
+        if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
             outgoingDamage += Number(condition.damageBonus) || 0;
         }
         if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
@@ -789,12 +941,15 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
         participant.metadata?.profileId === "spectre"
     );
     const shield = targetConditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0);
+    const ironhide = targetConditions.find(condition => condition.type === "ironhide" && Number(condition.remainingTurns) > 0);
     const guard = target.side === "party" && targetConditions.find(condition =>
         condition.type === "guard" && condition.remainingTurns > 0
     );
     const afterSpectre = spectreActive ? Math.max(0, outgoingDamage - 1) : outgoingDamage;
     const afterFlatReduction = Math.max(0, afterSpectre - (Number(shield?.incomingDamageReduction) || 0));
-    const mitigatedDamage = afterFlatReduction * (shield?.incomingDamageMultiplier ?? 1);
+    const mitigatedDamage = afterFlatReduction *
+        (shield?.incomingDamageMultiplier ?? 1) *
+        (ironhide?.incomingDamageMultiplier ?? 1);
     const damage = guard
         ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
         : mitigatedDamage;
@@ -1139,6 +1294,17 @@ async function runEnemyTurn(payload) {
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
 
+        const blitzStagger = (current.conditions || []).find(condition =>
+            condition.type === "blitz_stagger" && Number(condition.remainingTurns) > 0
+        );
+        if (blitzStagger) {
+            BATTLE_AUTHORITY.updateParticipant(current.id, {
+                conditions: (current.conditions || []).filter(condition => condition.type !== "blitz_stagger")
+            });
+            logCombat(current.name + " lost its action to Blitz.");
+            continue;
+        }
+
         const subsumed = (current.conditions || []).find(condition => condition.type === "subsume_latched");
         if (subsumed) {
             const damage = applyCombatDamage(current.id, 1, "doggo");
@@ -1358,7 +1524,7 @@ async function resolveRoundEffects() {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
             }
-            if ((condition.type === "vigilance" || condition.type === "embolden") && condition.remainingTurns > 0) {
+            if (["vigilance", "embolden", "adrenaline", "ironhide"].includes(condition.type) && condition.remainingTurns > 0) {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 else if (condition.type === "vigilance") logCombat("Vigilance expired.");
@@ -2307,13 +2473,19 @@ console.info(
                     .trim().toLowerCase()
                     .replace(/[ōö]/g, "o")
                     .replace(/[\s-]+/g, "_");
-                const actionId = command.slice("ability.".length);
-                const needsTarget = [
-                    "burn", "shoot", "mark", "bluff", "crystalize"
+                const commandParts = command.slice("ability.".length).split(":");
+                const actionId = commandParts[0];
+                const requestedTargetId = commandParts[1] || null;
+                const friendlyTargetActions = ["adrenaline", "ironhide"];
+                const needsEnemyTarget = [
+                    "burn", "shoot", "mark", "bluff", "crystalize", "blitz"
                 ].includes(actionId);
-                const targetId = needsTarget
-                    ? getLivingEnemies()[0]?.id || null
-                    : null;
+                const targetId = requestedTargetId ||
+                    (friendlyTargetActions.includes(actionId)
+                        ? null
+                        : needsEnemyTarget
+                            ? getLivingEnemies()[0]?.id || null
+                            : null);
                 const action = {
                     actorId: "player",
                     actionType: "ability",
