@@ -493,6 +493,11 @@ async function continueCompanionTurn() {
                 return;
             }
             const companion = turn.companions[turn.index];
+            if (!companion) {
+                // Empty companion slot: check the next slot without consuming an action.
+                turn.index += 1;
+                continue;
+            }
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
             if (!current || current.vitals?.hp <= 0) {
                 turn.index += 1;
@@ -532,9 +537,22 @@ async function continueCompanionTurn() {
 }
 
 async function runDoggoTurn(payload) {
-    const companions = [...(payload.participants || [payload.participant].filter(Boolean))];
-    // Onmyōji's Doggo occupies companion slot 1. Other companions retain their existing party order.
-    companions.sort((a, b) => a.id === "doggo" ? -1 : b.id === "doggo" ? 1 : 0);
+    const participants = [...(payload.participants || [payload.participant].filter(Boolean))];
+    // Always check both companion slots in order. Doggo occupies slot 1 when present;
+    // another companion falls into the next available slot.
+    const companions = [null, null];
+    for (const participant of participants) {
+        if (!participant) continue;
+        const declaredSlot = Number(participant.metadata?.companionSlot);
+        const slotIndex = Number.isInteger(declaredSlot) && declaredSlot >= 1 && declaredSlot <= 2
+            ? declaredSlot - 1
+            : participant.id === "doggo"
+                ? 0
+                : companions.findIndex(slot => slot === null);
+        if (slotIndex >= 0 && slotIndex < companions.length && companions[slotIndex] === null) {
+            companions[slotIndex] = participant;
+        }
+    }
     if (getLivingEnemies().length === 0) {
         finishBattleIfResolved();
         return;
@@ -1802,7 +1820,7 @@ console.info(
                 }
                 return;
             }
-            if (/^doggo\\.(gnash|swipe|devour)$/.test(command)) {
+            if (/^doggo\.(gnash|swipe|devour)$/.test(command)) {
                 const skillId = command.slice("doggo.".length);
                 await executeDoggoAction(skillId);
                 return;
