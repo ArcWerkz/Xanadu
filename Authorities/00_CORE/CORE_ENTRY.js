@@ -312,11 +312,18 @@ async function executeBurn(action) {
     if (round < (abilityCooldowns.get("burn") || 0)) {
         throw new Error("Burn is on cooldown.");
     }
+    const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+    if (playerState.mp < 1) throw new Error("Burn requires 1 MP.");
     const targetId = getActionTargetId(action);
     const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
         throw new Error("Burn requires a living enemy target.");
     }
+    GAME_STATE_AUTHORITY.updatePlayer({ mp: playerState.mp - 1 });
+    const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
+    if (playerParticipant) BATTLE_AUTHORITY.updateParticipant("player", {
+        vitals: { ...playerParticipant.vitals, mp: playerState.mp - 1 }
+    });
     const damageResult = applyCombatDamage(targetId, 1, "player");
     const damage = damageResult.damage;
     const remainingHP = damageResult.remainingHP;
@@ -348,7 +355,7 @@ async function executeBurn(action) {
         outcome: "success",
         turnConsumed: true,
         effects: [{ type: "damage", targetId, amount: damage }, { type: "burn", targetId, duration: 2 }],
-        resourceChanges: []
+        resourceChanges: [{ resource: "mp", amount: -1 }]
     };
 }
 
@@ -363,11 +370,11 @@ async function executeShield() {
     BATTLE_AUTHORITY.updateParticipant("player", {
         conditions: [...conditions.filter(condition => condition.type !== "shield"), {
             type: "shield", sourceId: "player", remainingTurns: 2,
-            incomingDamageMultiplier: 0.5, recoveryPerTurn: 1
+            incomingDamageReduction: 1, recoveryPerTurn: 1, recoveryRemainingTurns: 1
         }]
     });
     abilityCooldowns.set("shield", round + 2);
-    logCombat("Player used Shield: 50% damage reduction and 1 HP recovery per round for 2 turns.");
+    logCombat("Player used Shield: reduces incoming damage by 1 for 2 turns and restores 1 HP for 1 turn.");
     return {
         outcome: "success",
         turnConsumed: true,
@@ -1298,19 +1305,25 @@ async function resolveRoundEffects() {
                 if (hp <= 0) logCombat(`${participant.name} was defeated by Burn.`);
             }
             if (condition.type === "shield" && participant.id === "player") {
-                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-                const healed = Math.min(condition.recoveryPerTurn || 1, playerState.maxHp - playerState.hp);
-                if (healed > 0) {
-                    GAME_STATE_AUTHORITY.updatePlayer({ hp: playerState.hp + healed });
-                    const current = BATTLE_AUTHORITY.getParticipant("player");
-                    if (current) BATTLE_AUTHORITY.updateParticipant("player", {
-                        vitals: { ...current.vitals, hp: playerState.hp + healed }
-                    });
-                    logCombat(`Shield restored ${healed} Player HP.`);
+                if (Number(condition.recoveryRemainingTurns) > 0) {
+                    const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                    const healed = Math.min(condition.recoveryPerTurn || 1, playerState.maxHp - playerState.hp);
+                    if (healed > 0) {
+                        GAME_STATE_AUTHORITY.updatePlayer({ hp: playerState.hp + healed });
+                        const current = BATTLE_AUTHORITY.getParticipant("player");
+                        if (current) BATTLE_AUTHORITY.updateParticipant("player", {
+                            vitals: { ...current.vitals, hp: playerState.hp + healed }
+                        });
+                        logCombat(`Shield restored ${healed} Player HP.`);
+                    }
                 }
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
-                    conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+                    conditions.push({
+                        ...condition,
+                        remainingTurns: condition.remainingTurns - 1,
+                        recoveryRemainingTurns: Math.max(0, Number(condition.recoveryRemainingTurns) - 1)
+                    });
                 }
             }
             if (condition.type === "guard" && participant.side === "party") {
