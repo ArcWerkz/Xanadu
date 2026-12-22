@@ -110,6 +110,79 @@ import {
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 
+function buildNurikabeRuns(edges) {
+    const groups = new Map();
+
+    for (const edge of edges || []) {
+        if (edge.type !== "yoma") continue;
+
+        const direction = String(edge.direction || "").toLowerCase();
+        let axis;
+        let fixed;
+        let start;
+
+        if (direction === "east" || direction === "west") {
+            axis = "vertical";
+            fixed = direction === "east" ? edge.x + 1 : edge.x;
+            start = edge.z;
+        } else if (direction === "north" || direction === "south") {
+            axis = "horizontal";
+            fixed = direction === "south" ? edge.z + 1 : edge.z;
+            start = edge.x;
+        } else {
+            console.warn("[XANADU] Ignoring Nurikabe marker with an invalid edge direction.", edge);
+            continue;
+        }
+
+        const key = axis + ":" + fixed + ":" + direction;
+        if (!groups.has(key)) {
+            groups.set(key, { axis, fixed, direction, starts: [] });
+        }
+        groups.get(key).starts.push(start);
+    }
+
+    const runs = [];
+
+    for (const group of groups.values()) {
+        const starts = [...new Set(group.starts)].sort((a, b) => a - b);
+        let runStart = null;
+        let previous = null;
+
+        const commitRun = () => {
+            if (runStart === null) return;
+            runs.push({
+                axis: group.axis,
+                fixed: group.fixed,
+                direction: group.direction,
+                start: runStart,
+                length: previous - runStart + 1
+            });
+        };
+
+        for (const start of starts) {
+            if (runStart === null) {
+                runStart = start;
+                previous = start;
+            } else if (start === previous + 1) {
+                previous = start;
+            } else {
+                commitRun();
+                runStart = start;
+                previous = start;
+            }
+        }
+
+        commitRun();
+    }
+
+    return runs.sort((a, b) =>
+        a.axis.localeCompare(b.axis) ||
+        a.fixed - b.fixed ||
+        a.start - b.start
+    );
+}
+
+
 async function registerStartingWorldMap(runtime) {
     if (typeof runtime.registerAsset !== "function") {
         throw new Error("[XANADU] Runtime asset registration is unavailable.");
@@ -2443,6 +2516,42 @@ console.info(
             console.info("[XANADU] Map Old Hag instances placed.", {
                 mapId: startingMap.id,
                 count: oldHagPlacements.length
+            });
+        }
+
+        const nurikabeRuns = buildNurikabeRuns(startingMap.edges);
+        nurikabeRuns.forEach((run, index) => {
+            const length = run.length;
+            const position = run.axis === "horizontal"
+                ? {
+                    x: run.start + length / 2,
+                    y: 0,
+                    z: run.fixed
+                }
+                : {
+                    x: run.fixed,
+                    y: 0,
+                    z: run.start + length / 2
+                };
+
+            const rotationY = run.axis === "horizontal"
+                ? (run.direction === "north" ? 0 : Math.PI)
+                : (run.direction === "west" ? Math.PI / 2 : -Math.PI / 2);
+
+            YOMA_INSTANCE_AUTHORITY.createYomaInstance("nurikabe", {
+                instanceId: "map-" + startingMap.id + "-nurikabe-" + (index + 1),
+                position,
+                rotation: { x: 0, y: rotationY, z: 0 },
+                scale: { x: length / 1.65, y: 1, z: 1 }
+            });
+        });
+
+        if (nurikabeRuns.length > 0) {
+            console.info("[XANADU] Map Nurikabe wall runs instantiated.", {
+                mapId: startingMap.id,
+                runs: nurikabeRuns.length,
+                totalMarkedEdges: nurikabeRuns.reduce((sum, run) => sum + run.length, 0),
+                spans: nurikabeRuns.map(run => run.length)
             });
         }
 
