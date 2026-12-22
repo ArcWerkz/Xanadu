@@ -483,7 +483,7 @@ export function createSkillExecutionAuthority(
         const source = sourceActorId ? battleAuthority.getParticipant(sourceActorId) : null;
         let outgoingDamage = amount;
         for (const condition of source?.conditions || []) {
-            if (condition.type === "inspired" || condition.type === "embolden") {
+            if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
                 outgoingDamage += Number(condition.damageBonus) || 0;
             }
             if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
@@ -494,6 +494,9 @@ export function createSkillExecutionAuthority(
         }
         const shield = targetConditions.find(condition =>
             condition.type === "shield" && Number(condition.remainingTurns) > 0
+        );
+        const ironhide = targetConditions.find(condition =>
+            condition.type === "ironhide" && Number(condition.remainingTurns) > 0
         );
         const guard = target.side === "party" && targetConditions.find(condition =>
             condition.type === "guard" && Number(condition.remainingTurns) > 0
@@ -508,7 +511,8 @@ export function createSkillExecutionAuthority(
         const damageAfterSpectre = spectreActive
             ? Math.max(0, outgoingDamage - 1)
             : outgoingDamage;
-        const mitigatedDamage = Math.max(0, damageAfterSpectre - flatReduction) * multiplier;
+        const mitigatedDamage = Math.max(0, damageAfterSpectre - flatReduction) *
+            multiplier * (ironhide?.incomingDamageMultiplier ?? 1);
         const appliedDamage = guard
             ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
             : mitigatedDamage;
