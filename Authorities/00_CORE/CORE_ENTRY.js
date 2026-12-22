@@ -846,8 +846,13 @@ async function runEnemyTurn(payload) {
             });
             if (result.success) {
                 if (skillId === "pester") {
-                    doggoBonusActions += Number(result.additionalDoggoActions) || 0;
-                    logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
+                    const doggoForm = GAME_STATE_AUTHORITY.getDoggoState().form;
+                    if (doggoForm >= 5) {
+                        doggoBonusActions += Number(result.additionalDoggoActions) || 0;
+                        logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
+                    } else {
+                        logCombat(`${current.name} used Pester, but Doggo has not reached Form 5.`);
+                    }
                 } else if (skillId === "roar") {
                     logCombat(result.outcome === "success"
                         ? `${current.name} used Roar. The party is staggered for 1 turn.`
