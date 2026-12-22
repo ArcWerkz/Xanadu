@@ -816,7 +816,7 @@ async function resolveCompanionSlot(companion) {
             const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
                 participant.metadata?.profileId === "sad_flute"
             );
-            const result = applyCombatDamage(target.id, sadFluteActive ? 2 : 1);
+            const result = applyCombatDamage(target.id, sadFluteActive ? 2 : 1, current.id);
             logCombat("Raven's Needle Rain dealt " + result.damage + " damage to " + target.name + ".");
         }
     }
