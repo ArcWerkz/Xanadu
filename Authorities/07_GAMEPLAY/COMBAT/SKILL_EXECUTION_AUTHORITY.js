@@ -494,9 +494,13 @@ export function createSkillExecutionAuthority(
             rules
         );
 
+        const skillDamage = actorCheck.participant.side === "enemy" &&
+            isFiniteNumber(actorCheck.vitals.damage)
+                ? actorCheck.vitals.damage
+                : rules.effect.amount;
         const damage = applyDamage(
             targetCheck.participant,
-            rules.effect.amount
+            skillDamage
         );
 
         return createResult(true, {
@@ -553,10 +557,14 @@ export function createSkillExecutionAuthority(
             rules
         );
 
+        const skillDamage = actorCheck.participant.side === "enemy" &&
+            isFiniteNumber(actorCheck.vitals.damage)
+                ? actorCheck.vitals.damage
+                : rules.effect.amount;
         const damageResults = targets.map(target =>
             applyDamage(
                 target,
-                rules.effect.amount
+                skillDamage
             )
         );
 
