@@ -545,8 +545,22 @@ export function createWorldInstance(options = {}) {
     };
 
     const chestPositions = [];
+    const inspectableTargets = new Map();
+
+    function registerInspectableTarget({ id, type = "event", x, z, inspect }) {
+        if (typeof id !== "string" || !id.trim() || !Number.isInteger(x) ||
+            !Number.isInteger(z) || typeof inspect !== "function") {
+            throw new TypeError("[XANADU] Inspectable targets require an ID, integer grid position, and inspect handler.");
+        }
+        if (inspectableTargets.has(id)) {
+            throw new Error("[XANADU] Duplicate inspectable target: " + id);
+        }
+        inspectableTargets.set(id, { id, type, x, z, inspect });
+        return id;
+    }
 
     for (const room of ROOMS) {
+        // Keep the first chest clear of the player's R1 spawn tile.
         // Keep the first chest clear of the player's R1 spawn tile.
         const x = Math.floor((room.minX + room.maxX) / 2) + 1;
         const z = Math.floor((room.minZ + room.maxZ) / 2);
@@ -598,11 +612,22 @@ export function createWorldInstance(options = {}) {
         chest.position.set(x + 0.5, 0, z + 0.5);
         world.add(chest);
 
-        chestPositions.push(Object.freeze({
-            roomId: room.id,
+        let opened = false;
+        registerInspectableTarget({
+            id: "loot_chest_" + room.id,
+            type: "loot_chest",
             x,
-            z
-        }));
+            z,
+            inspect() {
+                if (opened) return { opened: false, alreadyOpened: true, roomId: room.id };
+                opened = true;
+                lid.rotation.x = -Math.PI / 2;
+                return { opened: true, alreadyOpened: false, roomId: room.id };
+            }
+        });
+        occupiedTiles.add(tileKey(x, z));
+
+        chestPositions.push(Object.freeze({ roomId: room.id, x, z }));
     }
 
     console.info(
@@ -731,11 +756,27 @@ export function createWorldInstance(options = {}) {
 
     function isWalkable(x, z) {
         const key = tileKey(x, z);
+        return FLOOR_SET.has(key) && !occupiedTiles.has(key);
+    }
 
-        return (
-            FLOOR_SET.has(key) &&
-            !occupiedTiles.has(key)
+    function inspect() {
+        const vectors = [
+            { x: 0, z: -1 }, { x: 1, z: 0 },
+            { x: 0, z: 1 }, { x: -1, z: 0 }
+        ];
+        const direction = vectors[player.direction];
+        const targetX = player.x + direction.x;
+        const targetZ = player.z + direction.z;
+        const target = [...inspectableTargets.values()].find(entry =>
+            entry.x === targetX && entry.z === targetZ
         );
+        if (!target) return Object.freeze({ success: false, reason: "Nothing to inspect ahead." });
+        const result = target.inspect();
+        return Object.freeze({
+            success: true,
+            target: Object.freeze({ id: target.id, type: target.type, x: target.x, z: target.z }),
+            result: result && typeof result === "object" ? Object.freeze({ ...result }) : result
+        });
     }
 
     /* -----------------------------------------------------
@@ -987,6 +1028,7 @@ export function createWorldInstance(options = {}) {
         moveForward,
         turn,
         isWalkable,
+        inspect,
 
         setMovementLocked,
         isMovementLocked,
