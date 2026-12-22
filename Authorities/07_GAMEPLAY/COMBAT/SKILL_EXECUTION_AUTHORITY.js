@@ -757,7 +757,10 @@ export function createSkillExecutionAuthority(
                 ), {
                     type: "roar_stagger",
                     sourceId: actorId,
-                    remainingTurns: rules.effect.durationTurns
+                    // Roar is applied during the enemy phase. The extra
+                    // boundary count preserves its full duration through
+                    // the following party phase before round-end expiry.
+                    remainingTurns: rules.effect.durationTurns + 1
                 }];
                 battleAuthority.updateParticipant(target.id, { conditions });
             }
