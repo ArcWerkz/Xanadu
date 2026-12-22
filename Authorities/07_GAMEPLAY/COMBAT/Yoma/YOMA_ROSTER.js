@@ -311,6 +311,38 @@ export function getYomaDefinition(yomaId) {
     return YOMA_ROSTER[yomaId.toLowerCase()] ?? null;
 }
 
+export function getYomaCombatProfile(yomaId) {
+    const definition = getYomaDefinition(yomaId);
+
+    if (!definition) {
+        throw new Error(`Unknown Yōma roster ID: ${yomaId}`);
+    }
+
+    if (
+        !definition.combatStats ||
+        !Number.isFinite(definition.combatStats.hp) ||
+        definition.combatStats.hp <= 0
+    ) {
+        throw new Error(
+            `Yōma is not combat-eligible: ${definition.name}`
+        );
+    }
+
+    return {
+        combatCategory: definition.combatCategory,
+        size: definition.size,
+        vitals: {
+            hp: definition.combatStats.hp,
+            maxHp: definition.combatStats.hp,
+            damage: definition.combatStats.damage
+        },
+        abilities: [...definition.skills],
+        randomSkillSlots: definition.randomSkillSlots
+            ? { ...definition.randomSkillSlots, sources: [...definition.randomSkillSlots.sources] }
+            : null
+    };
+}
+
 export function getAllYomaDefinitions() {
     return YOMA_IDS.map(id => YOMA_ROSTER[id]);
 }
