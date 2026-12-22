@@ -44,14 +44,20 @@ const SUBCLASS_ABILITIES = Object.freeze({
 });
 
 const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
-    mercenary: Object.freeze({ bullet: Object.freeze(["salpeter"]) }),
-    brawler: Object.freeze({ pugilist: Object.freeze(["roundhouse"]) })
+    mercenary: Object.freeze({
+        combat_stim: Object.freeze(["adrenaline", "ironhide"]),
+        bullet: Object.freeze(["salpeter", "diamond_rain"])
+    }),
+    brawler: Object.freeze({
+        pugilist: Object.freeze(["roundhouse", "blitz"])
+    })
 });
 
 const EXECUTABLE_CLASS_ABILITIES = Object.freeze({
     mercenary: Object.freeze(["shoot"]),
     hunter: Object.freeze(["shoot"]),
-    gambler: Object.freeze(["shoot", "bluff", "coin_toss"])
+    gambler: Object.freeze(["shoot", "bluff", "coin_toss"]),
+    soul_etcher: Object.freeze(["crystalize"])
 });
 
 function normalizeClassId(value) {
