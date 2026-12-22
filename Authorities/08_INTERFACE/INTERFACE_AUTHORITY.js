@@ -1138,12 +1138,16 @@ function renderVitals() {
         line.appendChild(element(
             "strong",
             "",
-            maximum === undefined ? value : `${value}/${maximum}`
+            maximum === null
+                ? `${value}/MAX`
+                : maximum === undefined
+                    ? value
+                    : `${value}/${maximum}`
         ));
 
         container.appendChild(line);
 
-        if (maximum !== undefined) {
+        if (maximum !== undefined && maximum !== null) {
             setBar(container, value, maximum, barClass);
         }
     }
