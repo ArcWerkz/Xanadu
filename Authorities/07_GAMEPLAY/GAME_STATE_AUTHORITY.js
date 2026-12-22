@@ -27,6 +27,22 @@
 const AUTHORITY_ID = "GAME_STATE";
 const AUTHORITY_VERSION = "1.0.0";
 
+const DOGGO_GP_CAPS = Object.freeze([
+    3, 6, 12, 24, 48, 96, 192, 384
+]);
+
+const DOGGO_MAX_FORM = DOGGO_GP_CAPS.length;
+
+function getDoggoGpCap(form) {
+    if (!Number.isInteger(form) || form < 0 || form > DOGGO_MAX_FORM) {
+        throw new RangeError("[XANADU] Doggo form is outside the evolution range.");
+    }
+
+    return form === DOGGO_MAX_FORM
+        ? null
+        : DOGGO_GP_CAPS[form];
+}
+
 /* =========================================================
    INITIAL STATE
    ========================================================= */
@@ -195,7 +211,24 @@ function validateDoggo(doggo) {
     validateVitals(doggo, "Doggo");
 
     assertNonNegativeNumber(doggo.gp, "Doggo GP");
-    assertNonNegativeNumber(doggo.form, "Doggo form");
+
+    if (
+        !Number.isInteger(doggo.form) ||
+        doggo.form < 0 ||
+        doggo.form > DOGGO_MAX_FORM
+    ) {
+        throw new RangeError(
+            "[XANADU] Doggo form must be an integer from 0 through 8."
+        );
+    }
+
+    const gpCap = getDoggoGpCap(doggo.form);
+
+    if (gpCap === null ? doggo.gp !== 0 : doggo.gp > gpCap) {
+        throw new RangeError(
+            "[XANADU] Doggo GP cannot exceed the current form's evolution cap."
+        );
+    }
 
     if (typeof doggo.present !== "boolean") {
         throw new TypeError(
@@ -351,6 +384,51 @@ function updateDoggo(patch) {
 
     return updateState({
         doggo: patch
+    });
+}
+
+/*
+ * GP is capped by Doggo's current form. Reaching the cap
+ * advances one form and resets GP; excess from that award
+ * is not banked toward the next form.
+ */
+function awardDoggoGp(amount = 1) {
+    assertNonNegativeNumber(amount, "Doggo GP award");
+
+    const doggo = cloneData(data.doggo);
+    const currentCap = getDoggoGpCap(doggo.form);
+
+    if (currentCap === null || amount === 0) {
+        return Object.freeze({
+            evolved: false,
+            form: doggo.form,
+            gp: doggo.gp,
+            gpCap: currentCap,
+            state: getDoggoState()
+        });
+    }
+
+    const earnedGp = Math.min(currentCap, doggo.gp + amount);
+    const evolved = earnedGp >= currentCap;
+
+    if (evolved) {
+        doggo.form += 1;
+        doggo.gp = 0;
+    } else {
+        doggo.gp = earnedGp;
+    }
+
+    updateDoggo({
+        gp: doggo.gp,
+        form: doggo.form
+    });
+
+    return Object.freeze({
+        evolved,
+        form: doggo.form,
+        gp: doggo.gp,
+        gpCap: getDoggoGpCap(doggo.form),
+        state: getDoggoState()
     });
 }
 
@@ -670,6 +748,8 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     updateState,
     updatePlayer,
     updateDoggo,
+    awardDoggoGp,
+    getDoggoGpCap,
     updateSession,
 
     incrementSession,
