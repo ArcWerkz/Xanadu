@@ -495,6 +495,15 @@ async function runEnemyTurn(payload) {
                     doggoBonusActions += Number(result.additionalDoggoActions) || 0;
                     logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
                 } else if (skillId === "split") {
+                    const splitClone = BATTLE_AUTHORITY.getParticipant(result.cloneId);
+                    if (splitClone) {
+                        BATTLE_AUTHORITY.updateParticipant(result.cloneId, {
+                            metadata: {
+                                ...splitClone.metadata,
+                                splitCreatedRound: TURN_AUTHORITY.getState().round
+                            }
+                        });
+                    }
                     logCombat(`${current.name} used Split and created ${result.cloneName} (${result.cloneHP}/${result.cloneMaxHP} HP, ${result.cloneDamage} damage) for 2 turns.`);
                 } else if (skillId === "devour") {
                     if (result.outcome === "success") {
@@ -552,6 +561,8 @@ async function resolveRoundEffects() {
     for (const clone of BATTLE_AUTHORITY.getParticipants("enemy").filter(participant =>
         participant.metadata?.splitSourceId
     )) {
+        const createdRound = Number(clone.metadata.splitCreatedRound);
+        if (Number.isFinite(createdRound) && TURN_AUTHORITY.getState().round <= createdRound) continue;
         const remaining = Number(clone.metadata.splitRemainingTurns) || 0;
         if (remaining <= 1) {
             BATTLE_AUTHORITY.removeParticipant(clone.id);
