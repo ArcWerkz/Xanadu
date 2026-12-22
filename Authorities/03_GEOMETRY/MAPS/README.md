@@ -5,6 +5,7 @@ Place authored, uncompressed 24-bit BMP maps in this directory.
 - Filename without extension is the runtime map ID.
 - Example file: `crypt_001.bmp`
 - Runtime request: `GEOMETRY_AUTHORITY.buildMap("crypt_001")`
+- Add each available map ID to `catalogue.json`. The main menu chooses one entry at random for its background.
 
 ## BMP requirements
 
