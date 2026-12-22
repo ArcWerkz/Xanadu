@@ -124,8 +124,6 @@ The Keenest Herald grants one permanently equipped Spellbook Condition slot. Tra
 
 Condition effects currently recorded in the Skill Ledger:
 
-- **Temperance:** costs 1 MP per movement step and attracts enemies.
-- **Curse Word:** draws aggro and halves incoming damage for 2 turns.
 - **Burned:** During exploration, the Player takes 1 damage per movement step for 3 steps; in combat, 1 damage per turn for 3 turns.
 - **Befuddled:** The Player cannot use Player Class Abilities for 2 turns during combat.
 - **Confused:** The Player can accidentally target a friendly Yōma when attacking.
