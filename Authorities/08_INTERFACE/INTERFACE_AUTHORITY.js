@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.7.0";
+const AUTHORITY_VERSION = "1.8.0";
 
 const state = {
     status: "uninitialized",
@@ -395,7 +395,8 @@ function createStyles() {
             flex-direction: column;
             overflow: hidden;
             resize: both;
-            background: rgba(12, 12, 11, var(--xan-minimap-opacity, .88));
+            background: rgba(12, 12, 11, .92);
+            opacity: var(--xan-minimap-opacity, .88);
             border: 1px solid rgba(194, 154, 84, .72);
             box-shadow: 0 5px 20px rgba(0, 0, 0, .38);
             pointer-events: auto;
