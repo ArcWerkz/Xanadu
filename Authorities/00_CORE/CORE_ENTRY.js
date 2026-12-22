@@ -1228,7 +1228,7 @@ console.info(
                 }
                 return;
             }
-            if (/^doggo\\.(gnash|swipe|devour)$/.test(command)) {
+            if (/^doggo\.(gnash|swipe|devour)$/.test(command)) {
                 stateDoggoCommand = command.slice("doggo.".length);
                 logCombat(`Doggo command queued: ${stateDoggoCommand.toUpperCase()}.`);
                 return;
