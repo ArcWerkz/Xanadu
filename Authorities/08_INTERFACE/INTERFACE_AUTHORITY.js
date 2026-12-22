@@ -1404,6 +1404,59 @@ function renderBag(panel) {
         items.length ? "No matching items." : "Your inventory is empty."));
     else for (const item of filtered) grid.appendChild(createInventoryCard(item));
     shop.appendChild(grid);
+
+    if (Number.isInteger(state.selectedSpellbookIndex)) {
+        const selectedItem = getInventoryItems().find(item =>
+            item.inventoryIndex === state.selectedSpellbookIndex &&
+            item.category === "SPELLBOOK"
+        );
+        if (selectedItem) {
+            const context = element("section", "xan-item-context");
+            context.appendChild(element("h3", "xan-item-context-heading", selectedItem.name));
+            context.appendChild(element("p", "xan-item-context-copy",
+                state.spellbookReadView ? "CONTENTS RECORDED IN THIS SPELLBOOK" : "SELECT AN ACTION."
+            ));
+
+            if (state.spellbookReadView) {
+                const catalogue = getSpellbook(selectedItem.spellbookId);
+                const contents = element("ul", "xan-item-context-content");
+                if (catalogue) {
+                    for (const skillId of catalogue.spells || []) {
+                        contents.appendChild(element("li", "", "Spell: " +
+                            skillId.replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())
+                        ));
+                    }
+                    for (const conditionId of catalogue.conditions || []) {
+                        contents.appendChild(element("li", "", "Condition: " +
+                            conditionId.replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())
+                        ));
+                    }
+                } else {
+                    contents.appendChild(element("li", "", "No catalogue entry is available for this Spellbook."));
+                }
+                context.appendChild(contents);
+            }
+
+            const actions = element("div", "xan-item-context-actions");
+            if (!state.spellbookReadView) {
+                const read = makeCommand("READ", "inventory.readSpellbook");
+                read.dataset.spellbookAction = "read";
+                actions.appendChild(read);
+                const transmog = makeCommand("TRANSMOG", "purification.transmog." + selectedItem.inventoryIndex);
+                transmog.dataset.spellbookAction = "transmog";
+                actions.appendChild(transmog);
+            }
+            const close = makeCommand("CLOSE", "inventory.closeSpellbook");
+            close.dataset.spellbookAction = "close";
+            actions.appendChild(close);
+            context.appendChild(actions);
+            shop.appendChild(context);
+        } else {
+            state.selectedSpellbookIndex = null;
+            state.spellbookReadView = false;
+        }
+    }
+
     panel.appendChild(shop);
 }
 
