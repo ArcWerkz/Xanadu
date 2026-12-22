@@ -2,6 +2,19 @@
 
 ## 2026-12-22
 
+### Combat class and companion design guide
+
+- Updated the Player dossier with the supplied class and subclass rules for Onmyōji, Mercenary, Hunter/Hound, Brawler, Gambler, and Soul Etcher.
+- Preserved established rules where the new outline conflicted or omitted a previously defined effect: Seal remains 40% (Medium Chance); Osmose remains 1 HP for 1 MP; Transmog remains 1 MP to convert the selected Spellbook into one Talisman.
+- Added Mercenary Adrenaline's 0 cost / 2-turn cooldown, Panacea's Medium Chance (40%), Ironhide's 2 MP / 2-turn half-damage effect, and Diamond Rain's Low Chance (20%) double-damage rule.
+- Expanded the Yōma dossier with Hound's Poach ability and explicitly recorded the unresolved conflict between Hound's 0 MP baseline and the MP costs listed for Bodyguard and Assault.
+- Expanded the Charm Yōma dossier with Hunter Mark, Mercenary support abilities, and Soul Etcher interactions.
+- Rewrote Combat and Combat Flow as the shared authority/turn reference, preserving the distinction between Player Class Abilities, Subclass Abilities, Spellbook Spells, and Yōma Skills.
+- Recorded incomplete parameters rather than inventing costs, probabilities, durations, target rules, or resource payers. Six of the twelve 12 Chambers outcomes are defined; the other six and the explosion's HP basis remain unspecified.
+- Documentation pass only; runtime implementation changes follow this guide and will be recorded separately.
+
+## 2026-12-22
+
 ### Spellbook spell design documentation
 
 - Documented the canonical effects for Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew on their individual Spellbook pages and in the Player dossier.
