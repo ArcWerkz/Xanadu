@@ -7,6 +7,9 @@ import {
     SOURCE_TYPES
 } from "./PLAYER_ACTION_CONTRACT.js";
 
+import { getSkill } from "../SKILL_POOL.js";
+import { getSkillRules } from "../SKILL_LEDGER.js";
+
 const AUTHORITY_ID = "PLAYER_ACTION_VALIDATOR";
 const AUTHORITY_VERSION = "1.1.0";
 
@@ -108,34 +111,27 @@ function createPlayerActionValidator(dependencies = {}) {
     }
 
     function validatePlayerSkill(action) {
+        const skill = getSkill(action.actionId);
+        const rules = getSkillRules(action.actionId);
+        if (!skill || skill.category !== "spell" || !rules || rules.rulesStatus) {
+            return reject("Player skill actions require a learned Spell with complete runtime rules.");
+        }
+
         if (!state.combatAuthority) {
-            return reject(
-                "Combat Authority is unavailable."
-            );
+            return reject("Combat Authority is unavailable.");
         }
 
-        if (
-            typeof state.combatAuthority.validateSkillUse !==
-            "function"
-        ) {
-            return reject(
-                "Combat Authority does not provide skill validation."
-            );
+        if (typeof state.combatAuthority.validateSkillUse !== "function") {
+            return reject("Combat Authority does not provide skill validation.");
         }
 
-        const result =
-            state.combatAuthority.validateSkillUse(
-                "player",
-                action.actionId
-            );
-
+        const result = state.combatAuthority.validateSkillUse("player", action.actionId);
         if (result === true || result?.valid === true) {
-            return accept(result?.details || {});
+            return accept({ ...(result?.details || {}), classification: "spell" });
         }
 
         return reject(
-            result?.reason ||
-                `Player cannot use skill: ${action.actionId}.`,
+            result?.reason || "Player cannot use Spell: " + action.actionId + ".",
             result?.details || {}
         );
     }
