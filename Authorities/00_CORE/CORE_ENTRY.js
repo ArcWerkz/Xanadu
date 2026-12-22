@@ -410,6 +410,46 @@ async function resolveRoundEffects() {
             }
         }
     }
+
+    for (const registration of CHARM_YOMA_AUTHORITY.getRegisteredYoma()) {
+        const charm = BATTLE_AUTHORITY.getParticipant(registration.id);
+        if (!charm) continue;
+
+        if (charm.metadata?.profileId === "prodigy_child") {
+            const player = GAME_STATE_AUTHORITY.getPlayerState();
+            if (player.mp < player.maxMp) {
+                GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp + 1 });
+                logCombat("Prodigy Child restored 1 Player MP.");
+            }
+        }
+
+        if (charm.metadata?.profileId === "cursed_pot") {
+            const turns = Number(charm.metadata.combatTurnCount) || 0;
+            if (turns < 2) {
+                const targets = BATTLE_AUTHORITY.getParticipants().filter(participant =>
+                    participant.id !== charm.id &&
+                    Number.isFinite(participant.vitals?.hp) &&
+                    participant.vitals.hp > 0 &&
+                    participant.vitals.targetable !== false &&
+                    participant.metadata?.targetable !== false
+                );
+                if (targets.length) {
+                    const target = targets[Math.floor(Math.random() * targets.length)];
+                    const damage = Math.ceil(target.vitals.hp * 0.5);
+                    const applied = applyCombatDamage(target.id, damage);
+                    logCombat(`Cursed Pot struck ${target.name} for ${applied.damage} damage.`);
+                }
+                BATTLE_AUTHORITY.updateParticipant(charm.id, {
+                    metadata: { ...charm.metadata, combatTurnCount: turns + 1 }
+                });
+                if (turns + 1 >= 2) {
+                    CHARM_YOMA_AUTHORITY.removeSummonedYoma(charm.id);
+                    logCombat("Cursed Pot departed after 2 combat turns.");
+                }
+            }
+        }
+    }
+
     finishBattleIfResolved();
 }
 
