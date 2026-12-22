@@ -1,6 +1,6 @@
 # Doggo
 
-Doggo is the Player's bound Yōma companion. His form, level, GP, and progression persist while he is absent. Doggo's form evolution and level progression are distinct references; their relationship is not specified here.
+Doggo is the Player's bound Yōma companion. His Form and GP persist while he is absent. Doggo progression is expressed through Forms; no separate Doggo level progression is defined here.
 
 ## Form and GP evolution
 
@@ -53,7 +53,7 @@ Pester grants Doggo two additional action opportunities on the next turn. The pa
 
 Unlocks Onmyōji's ability to distill Tarot essence, gain GP, and make the Tarot's stored skill teachable. Tarot GP values and the existing Tarot skill-inheritance flow are recorded below; any additional Infuse interaction not defined by those rules remains open.
 
-### The Keenest Herald — Doggo Level 13
+### The Keenest Herald — Doggo Form 13
 
 Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. The Condition's combat passive remains active only while Doggo is present. Transfer moves one Spellbook Condition to Doggo as a permanently equipped combat passive. Doggo has one Condition equipment slot; transferring another Spellbook Condition replaces the previously equipped Condition. The passive is active only while Doggo is present. Individual Condition effects are defined in the Skill Ledger where supplied.
 
@@ -127,7 +127,6 @@ Physical Spellbook records can be added to Player inventory through `addSpellboo
 
 ## Open implementation details
 
-- Doggo's level progression and its relationship, if any, to form evolution.
 - Which turn counter governs the 1 MP restoration every 2 turns.
 - Effects for Burned, Befuddled, Confused, Stalwart, and Frenzied.
 - The precise Form 10 Infuse command sequence.
