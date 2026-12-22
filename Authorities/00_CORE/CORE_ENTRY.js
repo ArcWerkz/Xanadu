@@ -115,6 +115,7 @@ const CHARM_YOMA_AUTHORITY =
     });
 
 const abilityCooldowns = new Map();
+const recordedEnemyDefeats = new Set();
 let stateDoggoCommand = null;
 
 function logCombat(message) {
@@ -124,6 +125,25 @@ function logCombat(message) {
 function getLivingEnemies() {
     return BATTLE_AUTHORITY.getParticipants("enemy")
         .filter(participant => Number(participant.vitals?.hp) > 0);
+}
+
+function recordEnemyDefeat(participantId) {
+    if (recordedEnemyDefeats.has(participantId)) return;
+    const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
+    if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
+    recordedEnemyDefeats.add(participantId);
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
+    GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
+    logCombat(`${enemy.name} was defeated.`);
+}
+
+function recordSkillDefeats(targets = []) {
+    for (const target of targets) {
+        if (target && target.remainingHP <= 0) {
+            recordEnemyDefeat(target.targetId);
+        }
+    }
 }
 
 function getLivingParty() {
@@ -249,6 +269,7 @@ function applyCombatDamage(targetId, baseAmount) {
     BATTLE_AUTHORITY.updateParticipant(target.id, {
         vitals: { ...target.vitals, hp }
     });
+    if (hp <= 0 && target.side === "enemy") recordEnemyDefeat(target.id);
     return { damage, remainingHP: hp };
 }
 
@@ -278,6 +299,7 @@ async function runDoggoTurn(payload) {
                 });
             }
             if (result.success) {
+                recordSkillDefeats(result.targets);
                 const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
                 logCombat(`Doggo used ${skillId.toUpperCase()}: ${damage} damage.`);
             } else {
@@ -292,6 +314,7 @@ async function runDoggoTurn(payload) {
                     targetId: getLivingEnemies()[0]?.id
                 });
                 if (result.success) {
+                    recordSkillDefeats(result.targets);
                     const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
                     logCombat(`Inugami used Gnash: ${damage} damage.`);
                 } else {
@@ -336,6 +359,7 @@ async function runEnemyTurn(payload) {
                 actorId: current.id, skillId, targetId: target.id
             });
             if (result.success) {
+                recordSkillDefeats(result.targets);
                 const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
                 logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
             } else {
@@ -716,6 +740,7 @@ function connectBattleSystems(runtime) {
     battle.subscribe(snapshot => {
         if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
             loggedEncounterId = snapshot.encounterId;
+            recordedEnemyDefeats.clear();
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
