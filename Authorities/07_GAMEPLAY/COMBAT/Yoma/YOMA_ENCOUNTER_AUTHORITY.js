@@ -18,7 +18,10 @@
  * - No combat resolution or turn management.
  */
 
-import { getYomaDefinition } from "./YOMA_ROSTER.js";
+import {
+    getYomaDefinition,
+    getYomaCombatProfile
+} from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_ENCOUNTER";
 const AUTHORITY_VERSION = "1.0.0";
@@ -216,19 +219,23 @@ export function createYomaEncounterAuthority(options = {}) {
         const encounterId =
             `yoma-random-${encounterNumber}`;
 
+        const combatProfile = getYomaCombatProfile(selectedYoma.id);
+
         const enemyParticipant = {
             id: `enemy-${encounterNumber}-${selectedYoma.id}`,
             name: selectedYoma.definition.name,
             side: "enemy",
             category: "yoma",
             sourceAuthority: AUTHORITY_ID,
-            vitals: {},
-            abilities: [],
+            vitals: combatProfile.vitals,
+            abilities: combatProfile.abilities,
             conditions: [],
             metadata: {
                 yomaId: selectedYoma.id,
                 yomaCategory: selectedYoma.definition.category,
-                yomaSize: selectedYoma.definition.size,
+                combatCategory: combatProfile.combatCategory,
+                yomaSize: combatProfile.size,
+                randomSkillSlots: combatProfile.randomSkillSlots,
                 encounterType: "random"
             }
         };
