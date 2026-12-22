@@ -1423,12 +1423,12 @@ function renderBag(panel) {
                 if (catalogue) {
                     for (const skillId of catalogue.spells || []) {
                         contents.appendChild(element("li", "", "Spell: " +
-                            skillId.replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())
+                            skillId.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
                         ));
                     }
                     for (const conditionId of catalogue.conditions || []) {
                         contents.appendChild(element("li", "", "Condition: " +
-                            conditionId.replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())
+                            conditionId.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
                         ));
                     }
                 } else {
