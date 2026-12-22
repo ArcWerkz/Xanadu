@@ -197,6 +197,25 @@ const DEFINITIONS = {
     rulesStatus: "effect_undefined"
   },
 
+  guard: {
+    id: "guard",
+    name: "Guard",
+    classification: "player",
+    owner: {
+      type: "shared",
+      id: "friendly_party"
+    },
+    playerCategory: "abilities",
+    target: "self",
+    effect: {
+      type: "guard",
+      incomingDamageCapPerHit: 1,
+      duration: "following_enemy_turn",
+      expiresAt: "round_end"
+    },
+    rulesStatus: "defined"
+  },
+
   occultism: {
     id: "occultism",
     name: "Occultism",
