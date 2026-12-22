@@ -185,12 +185,34 @@ function awardEnemyGold(enemy) {
     return gold;
 }
 
+function awardEnemyExperience(enemy) {
+    if (!enemy || enemy.side !== "enemy") return 0;
+    const definition = getYomaDefinition(enemy.metadata?.yomaId);
+    const size = definition?.size || enemy.metadata?.yomaSize;
+    const sizeRanks = {
+        Small: 1,
+        Medium: 2,
+        Large: 3,
+        "X-Large": 4
+    };
+    const rank = sizeRanks[size];
+    if (!rank) return 0;
+    const experience = rank * 2;
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    GAME_STATE_AUTHORITY.updatePlayer({
+        experience: player.experience + experience
+    });
+    logCombat(`${enemy.name} granted ${experience} XP.`);
+    return experience;
+}
+
 function recordEnemyDefeat(participantId) {
     if (recordedEnemyDefeats.has(participantId)) return;
     const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
     if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
     recordedEnemyDefeats.add(participantId);
     awardEnemyGold(enemy);
+    awardEnemyExperience(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
@@ -224,6 +246,7 @@ function recordConsumedEnemy(enemy, actorName = "Doggo") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
     awardEnemyGold(enemy);
+    awardEnemyExperience(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
@@ -1930,7 +1953,42 @@ console.info(
                     }
 
                     if (command === "purification.seal") {
-                        throw new Error("Seal's instant-kill probability is not defined yet; no chance has been invented.");
+                        requirePlayerTurn();
+                        const round = TURN_AUTHORITY.getState().round;
+                        if (round < (abilityCooldowns.get("seal") || 0)) {
+                            throw new Error("Seal is on cooldown.");
+                        }
+                        const target = getLivingEnemies()[0];
+                        if (!target) throw new Error("Seal requires a living enemy target.");
+                        const definition = getYomaDefinition(target.metadata?.yomaId);
+                        const category = definition?.combatCategory || target.metadata?.combatCategory;
+                        const normalizedCategory = String(category || "").toLowerCase();
+                        if (normalizedCategory === "boss" || normalizedCategory === "swarm") {
+                            throw new Error("Seal cannot target Boss or Swarm enemies.");
+                        }
+
+                        const player = GAME_STATE_AUTHORITY.getPlayerState();
+                        GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
+                        abilityCooldowns.set("seal", round + 3);
+
+                        if (Math.random() < 0.40) {
+                            BATTLE_AUTHORITY.updateParticipant(target.id, {
+                                vitals: { ...target.vitals, hp: 0 }
+                            });
+                            recordEnemyDefeat(target.id);
+                            logCombat("Seal instantly destroyed " + target.name + ".");
+                        } else {
+                            GAME_STATE_AUTHORITY.updatePlayer({
+                                hp: Math.max(0, player.hp - 1)
+                            });
+                            logCombat("Seal failed against " + target.name + ". Onmyōji lost 1 HP.");
+                            if (player.hp <= 1) {
+                                GAME_STATE_AUTHORITY.addLog("Seal's failure left the Onmyōji at 0 HP.", "combat");
+                            }
+                        }
+
+                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
+                        return;
                     }
 
                     if (command === "purification.callDoggo") {
