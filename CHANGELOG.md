@@ -2,6 +2,14 @@
 
 ## 2026-12-22
 
+### Spellbook catalogue and Merchant corrections
+
+- Added Silenced to Writhing Tome while retaining Doggo-exclusive Subsume.
+- Replaced the incorrect Dissonance spell-restriction entry with its 20% Companion Yōma attack effect; added Silenced as the 2-turn Player Spell/Subclass Skill restriction.
+- Added canonical descriptions and structured rule metadata for all nine Spellbook Conditions.
+- Updated Merchant Spellbook contents and inventory Spellbook inspection to display Condition descriptions. Spell names now use Skill Ledger display names, preserving Quickstep spelling.
+
+
 ### Combat, progression, and inventory
 
 Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement exploration, combat, XP, and Spellbook updates*.
