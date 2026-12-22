@@ -209,7 +209,9 @@ function getBattlePartyParticipants() {
                 gp: doggo.gp
             },
 
-            abilities: [],
+            abilities: Array.isArray(doggo.acquiredSkills)
+                ? [...doggo.acquiredSkills]
+                : [],
             conditions: [],
 
             metadata: {
