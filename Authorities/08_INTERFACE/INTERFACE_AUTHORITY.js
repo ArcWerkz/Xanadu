@@ -48,71 +48,108 @@ const PANELS = [
 
 const MERCHANT_CATALOG = [
     {
-        id: "fragmented_speeches",
-        name: "Fragmented Speeches",
+        id: "romance",
+        name: "Romance",
         category: "SPELLBOOK",
         resource: "GOLD",
-        description: "A collection of fractured teachings.",
+        description: "A Spellbook of attraction and encouragement.",
         contents: [
-            "Shadewalk — Condition: temporarily reduces encounter chance to zero.",
-            "Falcon — Spell: deals 2 damage and autocasts on a second turn.",
-            "Quick Step — Spell: warps 4 tiles forward in the facing direction without adding movement steps."
+            "Spell: Entice",
+            "Spell: Embolden",
+            "Condition: Burned"
         ]
     },
     {
-        id: "burned_tome",
-        name: "Burned Tome",
+        id: "melancholy",
+        name: "Melancholy",
         category: "SPELLBOOK",
         resource: "GOLD",
-        description: "A damaged text concerning the transfer of abilities.",
+        description: "A Spellbook of fascination and quick movement.",
         contents: [
-            "Infuse — Adds the Infuse ability to Doggo. Allows Doggo to inherit a skill from a Tarot instead of consuming it directly."
+            "Spell: Enthrall",
+            "Spell: Quickstep",
+            "Condition: Befuddled",
+            "Condition: Confused"
         ]
     },
     {
-        id: "bloodied_tome",
-        name: "Bloodied Tome",
+        id: "old_tale",
+        name: "Old Tale",
         category: "SPELLBOOK",
         resource: "GOLD",
-        description: "A blood-stained manual of protection.",
+        description: "A Spellbook of vigilance and inspiration.",
         contents: [
-            "Safeguard — Adds a Doggo skill. Doggo has a chance to take damage in place of the Player. MP cost: 0."
+            "Spell: Vigilance",
+            "Spell: Inspired",
+            "Condition: Stalwart"
         ]
     },
     {
-        id: "modern_practitioner",
-        name: "The Modern Practitioner",
+        id: "devotional",
+        name: "Devotional",
         category: "SPELLBOOK",
         resource: "GOLD",
-        description: "A practical collection of unusual techniques.",
+        description: "A Spellbook of restoration and renewal.",
         contents: [
-            "Samsara — Spell: damage is based on the target's maximum HP. Consumes all MP when cast.",
-            "Hamedo — Spell: temporary chance to reflect half of damage sustained during the next battle. Costs 1 MP per turn.",
-            "Temperance — Condition: restores 1 MP per movement step and attracts enemies to the Player."
+            "Spell: Restore",
+            "Spell: Renew",
+            "Condition: Frenzied"
         ]
     },
     {
-        id: "irreverent_scholar",
+        id: "book_of_poems",
+        name: "Book of Poems",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "A Spellbook of shadow and falconry.",
+        contents: [
+            "Spell: Shadewalk",
+            "Spell: Falcon",
+            "Condition: Dissonance"
+        ]
+    },
+    {
+        id: "modern_meditation",
+        name: "Modern Meditation",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "A Spellbook of samsara and subjugation.",
+        contents: [
+            "Spell: Samsara",
+            "Spell: Subjugation",
+            "Condition: Temperance"
+        ]
+    },
+    {
+        id: "loyal_companion",
+        name: "Loyal Companion",
+        category: "SPELLBOOK",
+        resource: "GOLD",
+        description: "A Spellbook containing a Doggo-exclusive skill.",
+        contents: [
+            "Spell: Safeguard (Doggo-exclusive)"
+        ]
+    },
+    {
+        id: "the_irreverent_scholar",
         name: "The Irreverent Scholar",
         category: "SPELLBOOK",
         resource: "GOLD",
-        description: "An unconventional study of provocation and disruption.",
+        description: "A Spellbook of provocation and inspiration.",
         contents: [
-            "Curse Word — Spell: draws attention to the Player for 2 turns and reduces damage taken by half.",
-            "Instigate — Spell: doubles Doggo's damage for 1 turn; Doggo takes double incoming damage for 2 turns.",
-            "Dissonance — Condition: prevents the Player from using spells for 3 turns."
+            "Spell: Instigate",
+            "Spell: Inspire",
+            "Condition: Curse Word"
         ]
     },
     {
-        id: "forbidden_tome",
-        name: "Forbidden Tome",
+        id: "writhing_tome",
+        name: "Writhing Tome",
         category: "SPELLBOOK",
         resource: "GOLD",
-        description: "Knowledge best left unopened.",
+        description: "A Spellbook containing a Doggo-exclusive skill.",
         contents: [
-            "Subjugation — Spell: chance to convert an enemy at 30% HP or less into a Tarot during combat. Costs 3 MP.",
-            "Subsume — Adds a Doggo ability. Doggo latches onto a living enemy, deals 1 damage per turn, and restricts its actions. Doggo cannot be targeted or perform other actions for 2 turns. If the enemy dies during Subsume, Doggo restores maximum HP and gains double damage for 1 turn.",
-            "Scribe Magic — Adds the Purification ability Scribe Magic, allowing spellbooks to be used by selecting what to cast in battle."
+            "Spell: Subsume (Doggo-exclusive)"
         ]
     },
     {
