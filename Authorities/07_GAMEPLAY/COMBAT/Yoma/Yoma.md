@@ -63,7 +63,7 @@ The following values are derived from the size baselines and category modifiers.
 
 Jorōgumo receives one additional random skill; Tengu receives two. Each slot is randomly drawn from the Spellbook skills or Conditions pool. These are additional to each Boss's fixed Yōma skill loadout.
 
-The roster records the source categories and slot counts. It does not preselect the random results.
+Each Boss slot must receive a unique entry: a Spellbook skill or Condition cannot appear in more than one randomized slot on the same Boss. Selection is without replacement. Results are rolled when a manifestation Boss encounter is created and are added to that Boss's assigned ability loadout.
 
 ### Emperor's Armory — Shield
 
