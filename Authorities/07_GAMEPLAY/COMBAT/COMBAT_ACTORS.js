@@ -236,11 +236,15 @@ export function getActorSkills(actorId, gameState) {
             ? ["burn", "shield"]
             : [];
 
+        const abilities = [...new Set([
+            ...playerAbilities,
+            ...classAbilities
+        ])];
+
         return {
-            abilities: [...new Set([
-                ...playerAbilities,
-                ...classAbilities
-            ])],
+            abilities,
+            inherent: classAbilities,
+            acquired: playerAbilities,
             player: playerAbilities,
             class: classAbilities,
             currentClass
