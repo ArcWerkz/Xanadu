@@ -60,7 +60,7 @@ const SPELLBOOK_DEFINITIONS = [
     {
         id: "the_irreverent_scholar",
         name: "The Irreverent Scholar",
-        spells: ["instigate", "inspired"],
+        spells: ["instigate", "inspire"],
         conditions: ["curse_word"]
     },
     {
