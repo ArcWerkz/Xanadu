@@ -37,7 +37,25 @@ There are eight evolution steps and nine form states (Forms 0–8).
 
 ## Spellbook progression
 
-Doggo learns one eligible Spellbook skill at Forms 3, 5, and 8. Conditions are excluded from the eligible pool.
+Doggo receives one Spellbook-learning milestone at Forms 3, 5, and 8. Reaching a milestone records a pending learning in Gameplay State. The caller supplies the selected skill through `learnDoggoSpellbookSkill(skillId)`; the authority does not invent a random selection rule.
+
+Eligible skills are the 16 spells assigned in the Spellbook catalogue, excluding every entry in the Conditions column. A learned spell is recorded in Doggo's `acquiredSkills` and `spellbookSkills`, making it available through the existing commanded-skill access path. Duplicate learning is rejected. The two explicitly Doggo-exclusive spells are Safeguard and Subsume.
+
+### Spellbook catalogue
+
+| Spellbook | Spells | Conditions |
+|---|---|---|
+| Romance | Entice, Embolden | Burned |
+| Melancholy | Enthrall, Quickstep | Befuddled, Confused |
+| Old Tale | Vigilance, Inspired | Stalwart |
+| Devotional | Restore, Renew | Frenzied |
+| Book of Poems | Shadewalk, Falcon | Dissonance |
+| Modern Meditation | Samsara, Subjugation | Temperance |
+| Loyal Companion | Safeguard *(Doggo-exclusive)* | — |
+| The Irreverent Scholar | Instigate, Inspire | Curse Word |
+| Writhing Tome | Subsume *(Doggo-exclusive)* | — |
+
+Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. The catalogue also exposes the Conditions associated with each book. This data registration does not assign an unprovided reading effect or acquisition source.
 
 ## Known forms
 
