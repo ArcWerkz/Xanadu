@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.5.0";
+const AUTHORITY_VERSION = "1.6.0";
 
 const state = {
     status: "uninitialized",
@@ -28,7 +28,10 @@ const state = {
     inventorySearch: "",
     inventorySort: "NAME",
     selectedSpellbookIndex: null,
-    spellbookReadView: false
+    spellbookReadView: false,
+    menuActive: true,
+    menuScreen: "MAIN",
+    menuMapId: null
 };
 
 const PANELS = [
@@ -986,6 +989,159 @@ function createStyles() {
             .xan-footer { display: none; }
         }
 
+        /* MAIN MENU */
+        #xanadu-interface.xan-menu-active > .xan-header,
+        #xanadu-interface.xan-menu-active > .xan-sidebar,
+        #xanadu-interface.xan-menu-active > .xan-log,
+        #xanadu-interface.xan-menu-active > .xan-footer {
+            display: none;
+        }
+
+        .xan-main-menu {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            padding: clamp(22px, 6vw, 84px);
+            overflow: hidden;
+            isolation: isolate;
+            background: #080807;
+            pointer-events: auto;
+        }
+
+        .xan-menu-backdrop {
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            overflow: hidden;
+            background: #090908;
+        }
+
+        .xan-menu-backdrop img {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: cover;
+            image-rendering: pixelated;
+            opacity: .82;
+            filter: brightness(.62) saturate(.72) contrast(1.08);
+        }
+
+        .xan-main-menu::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background:
+                linear-gradient(90deg, rgba(5,5,5,.96) 0%, rgba(8,8,7,.86) 34%, rgba(8,8,7,.28) 76%, rgba(5,5,5,.52) 100%),
+                linear-gradient(0deg, rgba(5,5,5,.66), transparent 42%, rgba(5,5,5,.28));
+        }
+
+        .xan-menu-panel {
+            width: min(430px, 100%);
+            padding: clamp(22px, 4vw, 42px);
+            background: linear-gradient(145deg, rgba(19,18,15,.94), rgba(9,9,8,.86));
+            border: 1px solid rgba(194,154,84,.48);
+            box-shadow: 0 18px 70px rgba(0,0,0,.62), inset 0 0 36px rgba(0,0,0,.32);
+        }
+
+        .xan-menu-kicker {
+            margin: 0 0 12px;
+            color: #a58a5d;
+            font: 10px monospace;
+            letter-spacing: 3px;
+        }
+
+        .xan-menu-title {
+            margin: 0;
+            color: #e0d4bd;
+            font: normal clamp(34px, 6vw, 56px)/1 Georgia, "Times New Roman", serif;
+            letter-spacing: .18em;
+            text-shadow: 0 3px 22px rgba(0,0,0,.8);
+        }
+
+        .xan-menu-subtitle {
+            margin: 12px 0 28px;
+            color: #9e927d;
+            font-size: 10px;
+            letter-spacing: 2px;
+        }
+
+        .xan-menu-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .xan-menu-button {
+            min-height: 43px;
+            padding: 10px 13px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: #d8cfbd;
+            text-align: left;
+            background: rgba(22,21,18,.72);
+            border: 1px solid rgba(112,99,76,.52);
+            cursor: pointer;
+            font: 12px Georgia, "Times New Roman", serif;
+            letter-spacing: 2px;
+            transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
+        }
+
+        .xan-menu-button:hover,
+        .xan-menu-button:focus-visible {
+            color: #e4bd78;
+            border-color: #b28b50;
+            background: rgba(58,45,27,.72);
+            outline: none;
+        }
+
+        .xan-menu-button span:last-child {
+            color: #8f7956;
+            font: 11px monospace;
+        }
+
+        .xan-menu-copy {
+            min-height: 150px;
+            color: #c9beaa;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .xan-menu-copy h2 {
+            margin: 0 0 14px;
+            color: #c29a54;
+            font-size: 17px;
+            font-weight: normal;
+            letter-spacing: 2px;
+        }
+
+        .xan-menu-map-label {
+            margin-top: 20px;
+            color: rgba(190,176,151,.65);
+            font: 9px monospace;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 600px) {
+            .xan-main-menu {
+                align-items: flex-end;
+                padding: 18px;
+            }
+            .xan-menu-panel {
+                width: 100%;
+                padding: 22px;
+            }
+            .xan-menu-title { font-size: 38px; }
+            .xan-menu-subtitle { margin-bottom: 18px; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .xan-menu-button { transition: none; }
+        }
+
         @media (max-width: 380px) {
             .xan-shop-grid { grid-template-columns: 1fr; }
             .xan-product-art { min-height: 58px; }
@@ -1004,6 +1160,26 @@ function createInterface(mount) {
     root.id = "xanadu-interface";
 
     root.innerHTML = `
+        <section class="xan-main-menu" data-role="main-menu" aria-label="Xanadu main menu">
+            <div class="xan-menu-backdrop" aria-hidden="true">
+                <img data-role="menu-map-background" alt="">
+            </div>
+            <div class="xan-menu-panel">
+                <p class="xan-menu-kicker">THE FORGOTTEN REALM</p>
+                <h1 class="xan-menu-title">XANADU</h1>
+                <p class="xan-menu-subtitle">A WORLD BENEATH THE VEIL</p>
+                <div class="xan-menu-content" data-role="menu-content">
+                    <nav class="xan-menu-actions" aria-label="Main menu">
+                        <button class="xan-menu-button" type="button" data-menu-action="START"><span>START GAME</span><span>01</span></button>
+                        <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHARACTER SELECT</span><span>02</span></button>
+                        <button class="xan-menu-button" type="button" data-menu-action="HELP"><span>HELP</span><span>03</span></button>
+                        <button class="xan-menu-button" type="button" data-menu-action="ABOUT"><span>ABOUT</span><span>04</span></button>
+                        <button class="xan-menu-button" type="button" data-menu-action="QUIT"><span>QUIT GAME</span><span>05</span></button>
+                    </nav>
+                </div>
+                <p class="xan-menu-map-label" data-role="menu-map-label">LOADING MAP BACKDROP</p>
+            </div>
+        </section>
         <header class="xan-header">
             <h1 class="xan-title">XANADU</h1>
             <span class="xan-version">INTERFACE ${AUTHORITY_VERSION}</span>
@@ -1928,10 +2104,109 @@ function emitCommand(command) {
     }
 }
 
+function renderMenuScreen(screen) {
+    const content = state.root?.querySelector('[data-role="menu-content"]');
+    if (!content) return;
+
+    state.menuScreen = screen;
+    const pages = {
+        CHARACTER: {
+            title: "CHARACTER SELECT",
+            body: "Character selection will be connected to the player roster. The current game character remains unchanged.",
+            back: true
+        },
+        HELP: {
+            title: "HELP",
+            body: "Explore the world, investigate its ruins, and use the available controls to move and interact. Further controls guidance will be added as the gameplay systems are finalized.",
+            back: true
+        },
+        ABOUT: {
+            title: "ABOUT XANADU",
+            body: "Xanadu is a first-person fantasy exploration game. Its world is assembled from authored maps and connected gameplay systems.",
+            back: true
+        },
+        QUIT: {
+            title: "LEAVE XANADU",
+            body: "A browser game cannot close its own tab unless it was opened by script. You may close this browser tab to leave the game.",
+            back: true
+        }
+    };
+
+    if (screen === "MAIN") {
+        content.innerHTML = `
+            <nav class="xan-menu-actions" aria-label="Main menu">
+                <button class="xan-menu-button" type="button" data-menu-action="START"><span>START GAME</span><span>01</span></button>
+                <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHARACTER SELECT</span><span>02</span></button>
+                <button class="xan-menu-button" type="button" data-menu-action="HELP"><span>HELP</span><span>03</span></button>
+                <button class="xan-menu-button" type="button" data-menu-action="ABOUT"><span>ABOUT</span><span>04</span></button>
+                <button class="xan-menu-button" type="button" data-menu-action="QUIT"><span>QUIT GAME</span><span>05</span></button>
+            </nav>`;
+        return;
+    }
+
+    const page = pages[screen];
+    if (!page) return;
+    content.innerHTML = `
+        <section class="xan-menu-copy">
+            <h2>${page.title}</h2>
+            <p>${page.body}</p>
+        </section>
+        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
+}
+
+async function loadMenuBackground() {
+    const image = state.root?.querySelector('[data-role="menu-map-background"]');
+    const label = state.root?.querySelector('[data-role="menu-map-label"]');
+    if (!image || !label) return;
+
+    try {
+        const catalogueUrl = new URL("../03_GEOMETRY/MAPS/catalogue.json", import.meta.url);
+        const response = await fetch(catalogueUrl);
+        if (!response.ok) throw new Error(`Map catalogue request failed (HTTP ${response.status}).`);
+        const catalogue = await response.json();
+        const mapIds = Array.isArray(catalogue.maps)
+            ? catalogue.maps.filter(id => typeof id === "string" && /^[A-Za-z0-9_-]+$/.test(id))
+            : [];
+        if (!mapIds.length) throw new Error("Map catalogue contains no valid map IDs.");
+
+        const mapId = mapIds[Math.floor(Math.random() * mapIds.length)];
+        const mapUrl = new URL(`../03_GEOMETRY/MAPS/${mapId}.bmp`, import.meta.url);
+        const mapResponse = await fetch(mapUrl);
+        if (!mapResponse.ok) throw new Error(`Map "${mapId}" request failed (HTTP ${mapResponse.status}).`);
+
+        image.src = mapUrl.href;
+        image.addEventListener("error", () => {
+            label.textContent = "MAP BACKDROP UNAVAILABLE";
+        }, { once: true });
+        state.menuMapId = mapId;
+        label.textContent = `MAP BACKDROP // ${mapId.toUpperCase()}`;
+    } catch (error) {
+        label.textContent = "MAP BACKDROP UNAVAILABLE";
+        console.warn("[XANADU] Main menu map backdrop unavailable:", error);
+    }
+}
+
 function handleClick(event) {
     const target = event.target;
 
     if (!(target instanceof Element)) return;
+
+    const menuButton = target.closest("[data-menu-action]");
+    if (menuButton && state.root.contains(menuButton)) {
+        const action = menuButton.dataset.menuAction;
+        if (action === "START") {
+            state.menuActive = false;
+            state.root.classList.remove("xan-menu-active");
+            state.root.querySelector('[data-role="main-menu"]')?.remove();
+            return;
+        }
+        if (action === "BACK") {
+            renderMenuScreen("MAIN");
+            return;
+        }
+        renderMenuScreen(action);
+        return;
+    }
 
     const panelButton = target.closest("[data-panel]");
 
@@ -2161,6 +2436,10 @@ function initialize(context = {}) {
         state.style = createStyles();
         document.head.appendChild(state.style);
         state.root = createInterface(mount);
+        state.menuActive = true;
+        state.menuScreen = "MAIN";
+        state.root.classList.add("xan-menu-active");
+        loadMenuBackground();
 
         const canvas =
             context.mounts?.world ||
@@ -2314,6 +2593,9 @@ function shutdown() {
     state.data = null;
 
     state.activePanel = "STATUS";
+    state.menuActive = true;
+    state.menuScreen = "MAIN";
+    state.menuMapId = null;
     state.merchantCategory = "ALL";
     state.merchantSearch = "";
     state.inventoryCategory = "ALL";
