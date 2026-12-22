@@ -964,6 +964,68 @@ console.info(
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
+            const charmMatch = /^inventory\.callCharm\.(\d+)$/.exec(command);
+            if (charmMatch) {
+                try {
+                    if (!TURN_AUTHORITY.isPlayerTurn()) {
+                        throw new Error("Charm Call requires the Player's active turn.");
+                    }
+                    if (!BATTLE_AUTHORITY.getStatus().active) {
+                        throw new Error("Charm Yōma can only be called into an active battle.");
+                    }
+                    if (CHARM_YOMA_AUTHORITY.getRegisteredYoma().length > 0) {
+                        throw new Error("No empty Companion slot is available.");
+                    }
+                    const inventory = GAME_STATE_AUTHORITY.getInventory();
+                    const inventoryIndex = Number(charmMatch[1]);
+                    const item = inventory[inventoryIndex];
+                    if (!item || String(item.category || "").toUpperCase() !== "CHARM") {
+                        throw new Error("Selected inventory item is not a Charm.");
+                    }
+                    const namedCharm = Object.values(CHARM_PROFILES).find(profile =>
+                        profile.name.toLowerCase() === String(item.name || "").toLowerCase()
+                    );
+                    const charmId = item.charmId || item.charm || item.id || namedCharm?.id;
+                    const charm = getCharmProfile(charmId) || namedCharm;
+                    if (!charm) throw new Error("Charm does not identify a known Yōma.");
+                    let talismans = 0;
+                    for (const entry of inventory) {
+                        const category = String(entry.category || entry.type || "").toUpperCase();
+                        if (category !== "TALISMAN" && category !== "TALISMANS") continue;
+                        const key = Number.isInteger(entry.quantity) ? "quantity" :
+                            Number.isInteger(entry.count) ? "count" : null;
+                        talismans += key ? entry[key] : 1;
+                    }
+                    if (talismans < 3) throw new Error("Onmyōji Call requires 3 Talismans.");
+                    const encounterId = BATTLE_AUTHORITY.getState().encounterId;
+                    const participantId = `charm-${encounterId}-${charm.id}`;
+                    CHARM_YOMA_AUTHORITY.summonCharm({
+                        charmId: charm.id,
+                        participantId
+                    });
+                    let remaining = 3;
+                    for (let i = inventory.length - 1; i >= 0 && remaining > 0; i--) {
+                        const entry = inventory[i];
+                        const category = String(entry.category || entry.type || "").toUpperCase();
+                        if (category !== "TALISMAN" && category !== "TALISMANS") continue;
+                        const key = Number.isInteger(entry.quantity) ? "quantity" :
+                            Number.isInteger(entry.count) ? "count" : null;
+                        const quantity = key ? entry[key] : 1;
+                        const consumed = Math.min(quantity, remaining);
+                        if (key && quantity > consumed) entry[key] = quantity - consumed;
+                        else inventory.splice(i, 1);
+                        remaining -= consumed;
+                    }
+                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                    const mpSpent = GAME_STATE_AUTHORITY.getPlayerState().mp;
+                    GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
+                    logCombat(`Player called ${charm.name.replace(" Charm", "")}. 3 Talismans and ${mpSpent} MP consumed.`);
+                    await TURN_AUTHORITY.completeAction("player");
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
             if (command === "ability.burn" || command === "ability.shield") {
                 const targetId = command === "ability.burn" ? getLivingEnemies()[0]?.id : null;
                 const action = {
