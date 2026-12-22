@@ -681,7 +681,7 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(({ command }) => {
-            const match = /^doggo\\.feedTarot\\.(\\d+)$/.exec(command);
+            const match = /^doggo\.feedTarot\.(\d+)$/.exec(command);
             if (!match) return;
 
             try {
