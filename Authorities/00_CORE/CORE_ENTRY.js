@@ -676,6 +676,42 @@ console.info(
 
         connectBattleSystems(runtime);
 
+        /* =================================================
+           DOGGO TAROT FEED COMMAND
+           ================================================= */
+
+        INTERFACE_AUTHORITY.onCommand(({ command }) => {
+            const match = /^doggo\\.feedTarot\\.(\\d+)$/.exec(command);
+            if (!match) return;
+
+            try {
+                const result = GAME_STATE_AUTHORITY.feedDoggoTarot(
+                    Number(match[1])
+                );
+                const itemName = result.item.name ||
+                    (result.item.category === "LUCKY TAROT"
+                        ? "Lucky Tarot: " + result.item.skill
+                        : "Tarot: " + result.item.skill);
+
+                GAME_STATE_AUTHORITY.addLog(
+                    `Doggo consumed ${itemName}. +${result.gpAward} GP.`,
+                    "system"
+                );
+
+                if (result.evolved) {
+                    GAME_STATE_AUTHORITY.addLog(
+                        `Doggo evolved to Form ${result.form}. GP reset to 0.`,
+                        "system"
+                    );
+                }
+            } catch (error) {
+                GAME_STATE_AUTHORITY.addLog(
+                    error.message,
+                    "system"
+                );
+            }
+        });
+
 
         /* =================================================
            COMBAT STATUS
