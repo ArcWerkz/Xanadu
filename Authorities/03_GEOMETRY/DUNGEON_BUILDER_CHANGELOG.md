@@ -4,6 +4,14 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 ## 2026-12-22
 
+### Version 1.3.2 — Nurikabe wall runs
+
+- Connected yellow wall-Yōma edge markers to the existing Nurikabe model through Yōma Instance Authority.
+- Consecutive collinear markers on the same wall line are grouped into one Nurikabe instance; gaps, turns, and separate wall lines produce separate instances.
+- Each instance is centered on its complete marked run, rotated to face the wall interior, and scaled horizontally to span the run length. A two-edge run produces one two-tile-wide Nurikabe.
+- Removed wall-Yōma markers from the unimplemented-placement warnings. Door markers remain structural metadata.
+
+
 ### Version 1.3.1 — Existing prop instancing
 
 - Added independent object placement tools to Dungeon Map Designer:
