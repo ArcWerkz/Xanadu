@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.2.0";
+const DUNGEON_BUILDER_VERSION = "1.3.0";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -163,7 +163,7 @@ function parseMapObjectData(data, mapWidth, mapHeight) {
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "torch"
-                ? item.slot === "edge" && validDirections.has(item.direction)
+                ? item.slot === "edge" && ["north","east","south","west"].includes(item.direction)
                 : (item.slot === "edge" && ["north","east","south","west"].includes(item.direction)) ||
                   (item.slot === "corner" && ["NW","NE","SW","SE"].includes(item.direction));
         if (!validSlot) {
