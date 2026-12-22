@@ -12,4 +12,4 @@ Subsume is designated Doggo-exclusive in the canonical catalogue.
 
 ## Catalogue boundary
 
-This pager reproduces the canonical Spellbook catalogue assignment only. The catalogue does not define spell effects, Condition behavior, acquisition sources, or item drop probabilities. A READ action displays the Spells and Conditions; it does not automatically teach or activate them.
+This pager reproduces the canonical Spellbook catalogue assignment. Reading a physical Spellbook resolves one random result from that book: the Player learns one of its listed active skills or acquires one of its listed Conditions. A single Read yields one result, not both. Exact selection weights, duplicate handling, and whether the physical book is consumed remain unspecified. This catalogue does not define the execution behavior of skills or Conditions.
