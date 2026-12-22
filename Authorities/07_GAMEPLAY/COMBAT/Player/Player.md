@@ -1,0 +1,103 @@
+# PLAYER DOSSIER
+
+## Player
+The Player is the human-controlled combatant. The current class determines the class ability loadout. Class abilities appear in the unified ABILITIES menu, under SPELLS. Player-level abilities remain distinct from class abilities.
+
+### Player ability
+- **Inspect** — Player-level ability, independent of class. Effect not yet specified.
+
+## Onmyōji
+### Class abilities
+- **Burn** — 0 MP; 2-turn cooldown. Deals 1 damage to one enemy and applies 1 damage per turn for 2 turns. If the target dies under the effect, it jumps to another enemy.
+- **Shield** — 0 MP; 2-turn cooldown. Reduces incoming damage by half and restores 1 HP per turn for 2 turns.
+
+### Subclasses
+**Occultism**
+- **Embalm** — At 30% HP or less, encases an enemy in burial sand. On death, burial sand may be collected or converted into a Tarot using Create Tarot.
+- **Create Tarot** — 0 cost. Converts a corpse submerged in burial sand into a Tarot containing one randomly selected ability from that corpse's Yōma abilities.
+- **Fuse Tarots** — Combines two Tarots of the same rank into a Lucky Tarot. A Lucky Tarot has one skill and gives exceptional GP when fed to Doggo; a regular Tarot gives 1 GP.
+
+**Purification**
+- **Seal** — Consumes all current MP for a devastating divine technique with a low instant-kill chance. Cannot target Stalkers or Bosses. A miss also costs 1 HP. Exact chance unspecified.
+- **Osmose** — Exchanges 1 HP for 1 MP.
+- **Transmog** — Converts a Spellbook into a Talisman. Cost: 1 MP.
+- **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Cost: 3 Talismans plus all current MP.
+
+## Mercenary
+A direct-fire combatant with Combat Stim and Bullet disciplines.
+- **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
+
+**Combat Stim**
+- **Adrenaline** — Increases a friendly target's damage by 1 for 1 turn. Cost unspecified.
+- **Panacea** — Ends damage-per-turn effects on one friendly target. Cost unspecified.
+- **Ironhide** — Reduces damage to one friendly target by half. Duration and cost unspecified.
+
+**Bullet**
+- **Phosphorous** — Cost: 1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn. Duration unspecified.
+- **Salpeter** — Cost: 2 MP. Kills a Unit-class Yōma in one shot.
+- **Diamond Rain** — Cost: 4 MP. Deals 1 damage to all enemies with a low chance to deal double damage. Exact chance unspecified. Flavor: lime and crystal blessed by mountain druids.
+
+## Hunter
+A marksman whose Mark coordinates damage from Charm Yōma and companions.
+- **Mark** — 0 cost; 2-turn cooldown. Marks one enemy; Charm Yōma and companions deal +1 damage to it.
+- **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
+
+**Subclass: Hound**
+The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is completely under Hunter's control, trusts its master, and functions as a skill set wielded by the Hunter. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
+
+Hound baseline: 12 HP, 0 MP, 0 GP; cannot evolve; levels like a human Player using werebeast progression.
+- **Bodyguard** — Cost: 2 MP. Takes the next blow intended for Hunter. Exact interception resolution unspecified.
+- **Assault** — Cost: 1 MP. Attacks a Hunter-indicated target for 2 damage; +1 damage while Mark is active on that target.
+- **Roar / Swipe** — Identified as Yōma skills; effects and costs unspecified.
+- **Poach** — Harvests enemy hides or bits for sale to the Merchant for Gold; 20% chance to poach a Spellbook. Timing and material values unspecified.
+
+## Brawler
+A stance-based close-combatant.
+- **Guard Stance** — Takes 1 less damage from all sources and deals 1 less damage. Activation/switching rules unspecified.
+- **Killer Stance** — Takes 2 more damage and deals 2 more damage. Activation/switching rules unspecified.
+
+**Berserk**
+- **Wild Instinct** — Cost: 4 MP. For 2 turns, hits affect all enemies, including the main target, but deal 1 HP damage back to Brawler. Exact hit/self-damage timing unspecified.
+
+**Pugilist**
+- **Stinger** — Fires 4 jabs at random enemies; each has a 20% hit chance and adds +1 damage per successful hit. Base damage and roll scope unspecified.
+- **Roundhouse** — Cost: 2 MP and 1 HP. Deals 2 damage to all enemies with a precise, head-severing swing.
+- **Blitz** — Cost: 3 MP. Hits one enemy 3 times for 1 damage each and prevents it acting for 1 turn. Prevention timing unspecified.
+
+## Gambler
+A risk-oriented combatant using deception, firearms, wagers, and chamber effects.
+- **Bluff** — 20% chance to convince one enemy to leave; on failure, draws enemy aggro.
+- **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
+- **Coin Toss** — Cost: 5 Gold and 1 MP; 50/50 result lasts 2 turns.
+  - **Heads:** Shoot gains +1 damage; each successful shot drains 1 HP.
+  - **Tails:** Shoot deals 0 damage; Bluff chance becomes 50%.
+
+**Miser**
+- **Haggle** — Cost: 1 HP and 1 Gold. Reduces skill costs by 50%. Rounding and duration unspecified.
+- **Extort** — Cost: 3 MP. Against an enemy at 30% of maximum HP or less, takes its Gold or items and makes it leave. Failure costs Gambler 1 HP and 10 Gold.
+
+**12 Chambers**
+- **12 Chambers** — 0 MP; 3-turn cooldown. Lines up a single bullet in two rotating chambers; large explosion deals 50% HP to all enemies. HP basis and chamber selection unspecified.
+  1. **Devil:** +1 damage; take 1 damage per action, per turn, for 2 turns.
+  2. **Empress:** Enemies ignore Gambler for 1 turn.
+  3. **Tower:** Reduce damage taken by 2 for 2 turns.
+  4. **Judgement:** All enemies take 1 damage and 1 damage per action per turn for 3 turns.
+  5. **Hierophant:** Adds current HP value to MP without consuming HP.
+  6. **Fool:** Seals all abilities for 1 turn; next ability cast gains +3 damage.
+
+## Soul Etcher
+A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and subsumption.
+- **Crystalize** — Fires condensed soul-energy blades for 1 damage. Three consecutive hits cause a 3-damage explosion. Combo reset rule unspecified.
+- **Substitute** — Summons a Charm Yōma to take Soul Etcher's place and damage for 2 turns; it disappears after the duration.
+
+**Homunculus Arts**
+- **Homunculus Arts** — Cost: 1 HP. Uses Tarot skills as a Yōma would; Tarot is destroyed after use.
+
+**Body Horror**
+- **Body Horror** — Subsumes a Charm Yōma or enemy Yōma at 30% of maximum HP or less to regenerate Soul Etcher from damage. Target becomes a corpse after 2 turns. Regeneration amount unspecified.
+
+## Shared corpse and loot rule
+An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. This includes Embalm and Body Horror. Ability-generated rewards remain separate: Embalm's burial sand and Tarot conversion are still available under their own rules.
+
+## Design boundaries
+Unspecified costs, durations, probabilities, damage bases, and resolution details remain open. This dossier does not invent missing mechanics.
