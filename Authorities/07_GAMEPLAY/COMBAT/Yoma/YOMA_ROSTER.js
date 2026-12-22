@@ -5,7 +5,7 @@ XANADU
 YOMA ROSTER
 
 File: YOMA_ROSTER.js
-Version: 1.0.0
+Version: 1.1.0
 
 Purpose:
 - Define the canonical Yoma roster.
@@ -26,7 +26,7 @@ Not responsible for:
 
 "use strict";
 
-const ROSTER_VERSION = "1.0.0";
+const ROSTER_VERSION = "1.1.0";
 
 function deepFreeze(object) {
     Object.freeze(object);
@@ -55,6 +55,9 @@ const YOMA_ROSTER = deepFreeze({
         name: "Kappa",
         category: "Unit",
         size: "Small",
+        combatCategory: "Unit",
+        combatStats: { hp: 5, damage: 2 },
+        skills: ["pester", "gnash"],
         description: [
             "Humanoid, impish proportions but as large as a young man.",
             "Small, bloated belly; pale greenish skin.",
@@ -70,6 +73,9 @@ const YOMA_ROSTER = deepFreeze({
         name: "Yūrei",
         category: "Unit",
         size: "Small",
+        combatCategory: "Unit",
+        combatStats: { hp: 5, damage: 2 },
+        skills: ["pester", "swipe"],
         description: [
             "Floating torso with some entrails hanging.",
             "Misty aura emanates from visage.",
@@ -83,6 +89,9 @@ const YOMA_ROSTER = deepFreeze({
         name: "Oni",
         category: "Unit",
         size: "Medium",
+        combatCategory: "Unit",
+        combatStats: { hp: 7, damage: 3 },
+        skills: ["devour", "roar", "gnash"],
         description: [
             "Brutish bodies, armored in traditional barbarian garb.",
             "Wields large batons and clubs.",
@@ -99,6 +108,9 @@ const YOMA_ROSTER = deepFreeze({
         name: "Undead Pikeman",
         category: "Unit",
         size: "Medium",
+        combatCategory: "Unit",
+        combatStats: { hp: 7, damage: 3 },
+        skills: ["devour", "swipe"],
         description: [
             "Slender man who aims spear with precision of an archer.",
             "Launching arm has grown massive compared with body.",
@@ -108,7 +120,7 @@ const YOMA_ROSTER = deepFreeze({
     },
 
     /* =====================================================
-       MASS
+       SWARM (legacy roster grouping: Mass)
        ===================================================== */
 
     wisp_colony: {
@@ -116,6 +128,9 @@ const YOMA_ROSTER = deepFreeze({
         name: "Wisp Colony",
         category: "Mass",
         size: "Large",
+        combatCategory: "Swarm",
+        combatStats: { hp: 7, damage: 5 },
+        skills: ["swipe"],
         description: [
             "Dancing display of haunted light, blues and reds.",
             "Seek no harm but will harm if player gets too close.",
@@ -128,6 +143,9 @@ const YOMA_ROSTER = deepFreeze({
         name: "Worm Swarm",
         category: "Mass",
         size: "Large",
+        combatCategory: "Swarm",
+        combatStats: { hp: 7, damage: 5 },
+        skills: ["split", "devour"],
         description: [
             "Mass of grotesque worms feeding on remains.",
             "Takes shape of nearby structures while writhing toward player.",
@@ -145,6 +163,9 @@ const YOMA_ROSTER = deepFreeze({
         name: "Tsuchigumo",
         category: "Stalker",
         size: "X-Large",
+        combatCategory: "Stalker",
+        combatStats: { hp: 15, damage: 5 },
+        skills: ["swipe", "gnash", "pester"],
         description: [
             "Large armored spider.",
             "Earthen plates made from armor of dead warriors.",
@@ -158,6 +179,9 @@ const YOMA_ROSTER = deepFreeze({
         name: "Tracker",
         category: "Stalker",
         size: "Medium",
+        combatCategory: "Stalker",
+        combatStats: { hp: 8, damage: 4 },
+        skills: ["snipe", "gnash", "swipe", "pester"],
         description: [
             "Fallen hunter in mountain garb.",
             "Carries arrows and bow only.",
@@ -174,6 +198,14 @@ const YOMA_ROSTER = deepFreeze({
         name: "Jorōgumo",
         category: "Boss",
         size: "X-Large",
+        combatCategory: "Boss",
+        combatStats: { hp: 17, damage: 7 },
+        skills: ["devour", "swipe", "roar"],
+        randomSkillSlots: {
+            count: 1,
+            sources: ["spellbook", "condition"],
+            selection: "random"
+        },
         description: [
             "Mother of spiders.",
             "Well-dressed woman in kimono.",
@@ -189,6 +221,14 @@ const YOMA_ROSTER = deepFreeze({
         name: "Tengu",
         category: "Boss",
         size: "Medium",
+        combatCategory: "Boss",
+        combatStats: { hp: 10, damage: 6 },
+        skills: ["needle_rain", "swipe"],
+        randomSkillSlots: {
+            count: 2,
+            sources: ["spellbook", "condition"],
+            selection: "random"
+        },
         description: [
             "Large red-skinned feathered man with long protruding nose and white hair.",
             "Large flared-out samurai pants.",
@@ -204,6 +244,12 @@ const YOMA_ROSTER = deepFreeze({
         name: "Emperor's Armory",
         category: "Boss",
         size: "Large",
+        combatCategory: "Boss",
+        combatStats: { hp: 13, damage: 8 },
+        skills: ["snipe", "needle_rain", "swipe", "shield"],
+        abilityNotes: {
+            shield: "Dedicated Emperor's Armory ability; exact effect clone of Onmyoji Shield."
+        },
         description: [
             "Living tortoise chest.",
             "Large, brass, nearly impenetrable except for its crack.",
@@ -220,6 +266,10 @@ const YOMA_ROSTER = deepFreeze({
         name: "Nurikabe",
         category: "Talker",
         size: null,
+        combatCategory: null,
+        role: "Talker",
+        combatStats: null,
+        skills: [],
         description: [
             "Large door made of stone and flesh.",
             "Seven eyes arranged like a constellation, each glowing green.",
@@ -232,6 +282,10 @@ const YOMA_ROSTER = deepFreeze({
         name: "Yamauba",
         category: "Talker",
         size: null,
+        combatCategory: null,
+        role: "Talker",
+        combatStats: null,
+        skills: [],
         description: [
             "Old hag with long white hair and hunched back.",
             "Sits in corner sharpening old crooked spear and smoking pipe.",
