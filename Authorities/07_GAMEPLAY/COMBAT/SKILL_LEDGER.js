@@ -281,11 +281,11 @@ const DEFINITIONS = {
     cooldownTurns: 3,
     target: "single_enemy",
     restrictions: {
-      excludedTargetTypes: ["stalker", "boss"]
+      excludedTargetTypes: ["boss", "swarm"]
     },
     effect: {
       type: "divine_technique",
-      instantKillChance: null
+      instantKillChance: 0.40
     },
     failure: {
       type: "lose_resource",
@@ -293,7 +293,7 @@ const DEFINITIONS = {
       amount: 1,
       when: "miss"
     },
-    rulesStatus: "instant_kill_probability_undefined"
+    rulesStatus: "defined"
   },
 
   osmose: {

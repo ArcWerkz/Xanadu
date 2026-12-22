@@ -108,7 +108,8 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         combatCategory: CHARM_YOMA_CATEGORY,
         skills: Object.freeze([
             "needle_rain",
-            "snipe"
+            "snipe",
+            "guard"
         ]),
         effects: Object.freeze([
             Object.freeze({
@@ -127,7 +128,9 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         species: "yoma",
         size: null,
         combatCategory: CHARM_YOMA_CATEGORY,
-        skills: Object.freeze([]),
+        skills: Object.freeze([
+            "guard"
+        ]),
         effects: Object.freeze([
             Object.freeze({
                 id: "party_mp_regeneration",
@@ -150,7 +153,9 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         species: "yoma",
         size: null,
         combatCategory: CHARM_YOMA_CATEGORY,
-        skills: Object.freeze([]),
+        skills: Object.freeze([
+            "guard"
+        ]),
         effects: Object.freeze([
             Object.freeze({
                 id: "companion_double_damage",
@@ -174,7 +179,8 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         combatCategory: CHARM_YOMA_CATEGORY,
         skills: Object.freeze([
             "gnash",
-            "devour"
+            "devour",
+            "guard"
         ]),
         effects: Object.freeze([]),
         stats: deriveCombatStats("medium")
@@ -186,7 +192,9 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         species: "yoma",
         size: null,
         combatCategory: CHARM_YOMA_CATEGORY,
-        skills: Object.freeze([]),
+        skills: Object.freeze([
+            "guard"
+        ]),
         effects: Object.freeze([
             Object.freeze({
                 id: "gold_cost",
@@ -227,7 +235,9 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         species: "yoma",
         size: "medium",
         combatCategory: CHARM_YOMA_CATEGORY,
-        skills: Object.freeze([]),
+        skills: Object.freeze([
+            "guard"
+        ]),
         effects: Object.freeze([
             Object.freeze({
                 id: "enemy_hit_retaliation",
@@ -248,7 +258,9 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         species: "yoma",
         size: null,
         combatCategory: CHARM_YOMA_CATEGORY,
-        skills: Object.freeze([]),
+        skills: Object.freeze([
+            "guard"
+        ]),
         effects: Object.freeze([
             Object.freeze({
                 id: "stationary_party_cloak",
@@ -279,7 +291,9 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         species: "yoma",
         size: "small",
         combatCategory: CHARM_YOMA_CATEGORY,
-        skills: Object.freeze([]),
+        skills: Object.freeze([
+            "guard"
+        ]),
         effects: Object.freeze([
             Object.freeze({
                 id: "double_kill_gold",

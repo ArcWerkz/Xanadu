@@ -764,11 +764,18 @@ export function createWorldInstance(options = {}) {
             { x: 0, z: 1 }, { x: -1, z: 0 }
         ];
         const direction = vectors[player.direction];
-        const targetX = player.x + direction.x;
-        const targetZ = player.z + direction.z;
-        const target = [...inspectableTargets.values()].find(entry =>
-            entry.x === targetX && entry.z === targetZ
-        );
+        let target = null;
+
+        // Inspect the nearest target up to two tiles directly ahead.
+        for (let distance = 1; distance <= 2; distance++) {
+            const targetX = player.x + direction.x * distance;
+            const targetZ = player.z + direction.z * distance;
+            target = [...inspectableTargets.values()].find(entry =>
+                entry.x === targetX && entry.z === targetZ
+            );
+            if (target) break;
+        }
+
         if (!target) return Object.freeze({ success: false, reason: "Nothing to inspect ahead." });
         const result = target.inspect();
         return Object.freeze({
@@ -890,7 +897,7 @@ export function createWorldInstance(options = {}) {
 
             case "s":
             case "arrowdown":
-                moveForward(-1);
+                turn(2);
                 break;
 
             case "a":

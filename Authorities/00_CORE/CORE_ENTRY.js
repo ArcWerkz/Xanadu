@@ -185,12 +185,38 @@ function awardEnemyGold(enemy) {
     return gold;
 }
 
+function awardEnemyExperience(enemy) {
+    if (!enemy || enemy.side !== "enemy") return 0;
+    const definition = getYomaDefinition(enemy.metadata?.yomaId);
+    const size = definition?.size || enemy.metadata?.yomaSize;
+    const sizeRanks = {
+        Small: 1,
+        Medium: 2,
+        Large: 3,
+        "X-Large": 4
+    };
+    const rank = sizeRanks[size];
+    if (!rank) return 0;
+    const baseExperience = rank * 2;
+    const cursedMirrorActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+        participant.metadata?.profileId === "cursed_mirror" && participant.vitals?.hp > 0
+    );
+    const experience = cursedMirrorActive ? baseExperience * 0.5 : baseExperience;
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    GAME_STATE_AUTHORITY.updatePlayer({
+        experience: player.experience + experience
+    });
+    logCombat(`${enemy.name} granted ${experience} XP${cursedMirrorActive ? " (Cursed Mirror: 50%)" : ""}.`);
+    return experience;
+}
+
 function recordEnemyDefeat(participantId) {
     if (recordedEnemyDefeats.has(participantId)) return;
     const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
     if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
     recordedEnemyDefeats.add(participantId);
     awardEnemyGold(enemy);
+    awardEnemyExperience(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
@@ -224,6 +250,7 @@ function recordConsumedEnemy(enemy, actorName = "Doggo") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
     awardEnemyGold(enemy);
+    awardEnemyExperience(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
@@ -290,7 +317,7 @@ async function executeBurn(action) {
     if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
         throw new Error("Burn requires a living enemy target.");
     }
-    const damageResult = applyCombatDamage(targetId, 1);
+    const damageResult = applyCombatDamage(targetId, 1, "player");
     const damage = damageResult.damage;
     const remainingHP = damageResult.remainingHP;
     const burnTarget = remainingHP <= 0
@@ -396,7 +423,7 @@ async function executePlayerClassAbility(action) {
         if (wager?.result === "heads") amount += 1;
         if (wager?.result === "tails") amount = 0;
 
-        const damage = applyCombatDamage(targetId, amount);
+        const damage = applyCombatDamage(targetId, amount, "player");
         if (wager?.result === "heads") {
             const playerState = GAME_STATE_AUTHORITY.getPlayerState();
             const hp = Math.max(0, playerState.hp - 1);
@@ -464,7 +491,30 @@ async function executePlayerClassAbility(action) {
     throw new Error(`Class ability "${skillId}" is registered but its runtime effect is not yet implemented.`);
 }
 
-function applyCombatDamage(targetId, baseAmount) {
+function applyDoggoBite(targetId) {
+    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+    if (doggoState.form < 3) return 0;
+
+    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+    const target = BATTLE_AUTHORITY.getParticipant(targetId);
+    if (
+        !doggo ||
+        doggo.vitals?.hp <= 0 ||
+        !target ||
+        target.side !== "enemy" ||
+        target.vitals?.hp <= 0
+    ) {
+        return 0;
+    }
+
+    const bite = applyCombatDamage(targetId, 1, "doggo");
+    if (bite.damage > 0) {
+        logCombat("Doggo followed the Player's hit with Bite: 1 damage to " + target.name + ".");
+    }
+    return bite.damage;
+}
+
+function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
@@ -490,7 +540,13 @@ function applyCombatDamage(targetId, baseAmount) {
         vitals: { ...target.vitals, hp }
     });
     if (hp <= 0 && target.side === "enemy") recordEnemyDefeat(target.id);
-    return { damage, remainingHP: hp };
+
+    let remainingHP = hp;
+    if (sourceActorId === "player" && damage > 0 && hp > 0) {
+        applyDoggoBite(target.id);
+        remainingHP = BATTLE_AUTHORITY.getParticipant(target.id)?.vitals?.hp ?? hp;
+    }
+    return { damage, remainingHP };
 }
 
 async function resolveCompanionSlot(companion) {
@@ -823,8 +879,13 @@ async function runEnemyTurn(payload) {
             });
             if (result.success) {
                 if (skillId === "pester") {
-                    doggoBonusActions += Number(result.additionalDoggoActions) || 0;
-                    logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
+                    const doggoForm = GAME_STATE_AUTHORITY.getDoggoState().form;
+                    if (doggoForm >= 5) {
+                        doggoBonusActions += Number(result.additionalDoggoActions) || 0;
+                        logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
+                    } else {
+                        logCombat(`${current.name} used Pester, but Doggo has not reached Form 5.`);
+                    }
                 } else if (skillId === "roar") {
                     logCombat(result.outcome === "success"
                         ? `${current.name} used Roar. The party is staggered for 1 turn.`
@@ -1840,21 +1901,34 @@ console.info(
                         return;
                     }
 
-                    if (command === "purification.transmog") {
+                    if (command === "purification.transmog" ||
+                        command.startsWith("purification.transmog.")) {
                         requirePlayerTurn();
                         const current = GAME_STATE_AUTHORITY.getPlayerState();
                         if (current.mp < 1) throw new Error("Transmog requires 1 MP.");
                         const inventory = GAME_STATE_AUTHORITY.getInventory();
-                        const spellbookIndexes = inventory
-                            .map((item, index) => ({ item, index }))
-                            .filter(entry =>
-                                String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "SPELLBOOK"
-                            )
-                            .map(entry => entry.index);
-                        if (spellbookIndexes.length === 0) throw new Error("Transmog requires a Spellbook in inventory.");
-                        if (spellbookIndexes.length > 1) throw new Error("Transmog requires a selected Spellbook; multiple Spellbooks are in inventory.");
-                        const index = spellbookIndexes[0];
+                        const requestedIndex = command.startsWith("purification.transmog.")
+                            ? Number(command.slice("purification.transmog.".length))
+                            : null;
+                        let index;
+                        if (Number.isInteger(requestedIndex) && requestedIndex >= 0) {
+                            index = requestedIndex;
+                        } else {
+                            const spellbookIndexes = inventory
+                                .map((item, itemIndex) => ({ item, index: itemIndex }))
+                                .filter(entry =>
+                                    String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "SPELLBOOK"
+                                )
+                                .map(entry => entry.index);
+                            if (spellbookIndexes.length === 0) throw new Error("Transmog requires a Spellbook in inventory.");
+                            if (spellbookIndexes.length > 1) throw new Error("Transmog requires a selected Spellbook; multiple Spellbooks are in inventory.");
+                            index = spellbookIndexes[0];
+                        }
                         const selected = inventory[index];
+                        if (!selected ||
+                            String(selected.category || selected.type || selected.itemType || "").toUpperCase() !== "SPELLBOOK") {
+                            throw new Error("Transmog requires the selected Spellbook to remain in inventory.");
+                        }
                         const quantityKey = Number.isInteger(selected.quantity) ? "quantity" :
                             Number.isInteger(selected.count) ? "count" : null;
                         const quantity = quantityKey ? selected[quantityKey] : 1;
@@ -1930,7 +2004,44 @@ console.info(
                     }
 
                     if (command === "purification.seal") {
-                        throw new Error("Seal's instant-kill probability is not defined yet; no chance has been invented.");
+                        requirePlayerTurn();
+                        const round = TURN_AUTHORITY.getState().round;
+                        if (round < (abilityCooldowns.get("seal") || 0)) {
+                            throw new Error("Seal is on cooldown.");
+                        }
+                        const target = getLivingEnemies()[0];
+                        if (!target) throw new Error("Seal requires a living enemy target.");
+                        const definition = getYomaDefinition(target.metadata?.yomaId);
+                        const category = definition?.combatCategory || target.metadata?.combatCategory;
+                        const normalizedCategory = String(category || "").toLowerCase();
+                        if (normalizedCategory === "boss" || normalizedCategory === "swarm") {
+                            throw new Error("Seal cannot target Boss or Swarm enemies.");
+                        }
+
+                        const player = GAME_STATE_AUTHORITY.getPlayerState();
+                        GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
+                        abilityCooldowns.set("seal", round + 3);
+
+                        if (Math.random() < 0.40) {
+                            BATTLE_AUTHORITY.updateParticipant(target.id, {
+                                vitals: { ...target.vitals, hp: 0 }
+                            });
+                            recordEnemyDefeat(target.id);
+                            logCombat("Seal instantly destroyed " + target.name + ".");
+                        } else {
+                            const remainingHP = Math.max(0, player.hp - 1);
+                            GAME_STATE_AUTHORITY.updatePlayer({ hp: remainingHP });
+                            const battlePlayer = BATTLE_AUTHORITY.getParticipant("player");
+                            if (battlePlayer) {
+                                BATTLE_AUTHORITY.updateParticipant("player", {
+                                    vitals: { ...battlePlayer.vitals, hp: remainingHP }
+                                });
+                            }
+                            logCombat("Seal failed against " + target.name + ". Onmyōji lost 1 HP.");
+                        }
+
+                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
+                        return;
                     }
 
                     if (command === "purification.callDoggo") {

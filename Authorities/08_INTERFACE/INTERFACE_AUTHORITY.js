@@ -3,6 +3,7 @@
 
 import { PLAYER_CLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 import { getDoggoGpCap } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 
 const AUTHORITY_ID = "INTERFACE";
 const AUTHORITY_VERSION = "1.5.0";
@@ -24,7 +25,9 @@ const state = {
     merchantSearch: "",
     inventoryCategory: "ALL",
     inventorySearch: "",
-    inventorySort: "NAME"
+    inventorySort: "NAME",
+    selectedSpellbookIndex: null,
+    spellbookReadView: false
 };
 
 const PANELS = [
@@ -804,6 +807,21 @@ function createStyles() {
             opacity: .65;
         }
 
+        .xan-item-context {
+            position: sticky;
+            bottom: 8px;
+            z-index: 5;
+            grid-column: 1 / -1;
+            padding: 12px;
+            background: rgba(12, 12, 11, 0.98);
+            border: 1px solid var(--xan-accent);
+            box-shadow: 0 8px 24px rgba(0,0,0,.55);
+        }
+        .xan-item-context-heading { margin: 0 0 5px; color: var(--xan-accent); font-size: 13px; font-weight: normal; letter-spacing: 2px; }
+        .xan-item-context-copy { margin: 0 0 10px; color: var(--xan-muted); font-size: 10px; line-height: 1.45; }
+        .xan-item-context-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+        .xan-item-context-content { margin: 8px 0 10px; padding-left: 16px; color: #b6ad9d; font-size: 10px; line-height: 1.5; }
+
         .xan-shop-empty {
             grid-column: 1 / -1;
             padding: 18px 10px;
@@ -1276,6 +1294,10 @@ function createInventoryCard(item) {
     quantity.appendChild(element("strong", "", "×" + item.quantity));
     body.appendChild(quantity);
 
+    if (String(item.category || "").toUpperCase() === "SPELLBOOK") {
+        body.appendChild(makeCommand("OPEN", "inventory.openSpellbook." + item.inventoryIndex));
+    }
+
     if (String(item.category || "").toUpperCase() === "CHARM") {
         body.appendChild(makeCommand(
             "CALL YŌMA",
@@ -1382,6 +1404,59 @@ function renderBag(panel) {
         items.length ? "No matching items." : "Your inventory is empty."));
     else for (const item of filtered) grid.appendChild(createInventoryCard(item));
     shop.appendChild(grid);
+
+    if (Number.isInteger(state.selectedSpellbookIndex)) {
+        const selectedItem = getInventoryItems().find(item =>
+            item.inventoryIndex === state.selectedSpellbookIndex &&
+            item.category === "SPELLBOOK"
+        );
+        if (selectedItem) {
+            const context = element("section", "xan-item-context");
+            context.appendChild(element("h3", "xan-item-context-heading", selectedItem.name));
+            context.appendChild(element("p", "xan-item-context-copy",
+                state.spellbookReadView ? "CONTENTS RECORDED IN THIS SPELLBOOK" : "SELECT AN ACTION."
+            ));
+
+            if (state.spellbookReadView) {
+                const catalogue = getSpellbook(selectedItem.spellbookId);
+                const contents = element("ul", "xan-item-context-content");
+                if (catalogue) {
+                    for (const skillId of catalogue.spells || []) {
+                        contents.appendChild(element("li", "", "Spell: " +
+                            skillId.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
+                        ));
+                    }
+                    for (const conditionId of catalogue.conditions || []) {
+                        contents.appendChild(element("li", "", "Condition: " +
+                            conditionId.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
+                        ));
+                    }
+                } else {
+                    contents.appendChild(element("li", "", "No catalogue entry is available for this Spellbook."));
+                }
+                context.appendChild(contents);
+            }
+
+            const actions = element("div", "xan-item-context-actions");
+            if (!state.spellbookReadView) {
+                const read = makeCommand("READ", "inventory.readSpellbook");
+                read.dataset.spellbookAction = "read";
+                actions.appendChild(read);
+                const transmog = makeCommand("TRANSMOG", "purification.transmog." + selectedItem.inventoryIndex);
+                transmog.dataset.spellbookAction = "transmog";
+                actions.appendChild(transmog);
+            }
+            const close = makeCommand("CLOSE", "inventory.closeSpellbook");
+            close.dataset.spellbookAction = "close";
+            actions.appendChild(close);
+            context.appendChild(actions);
+            shop.appendChild(context);
+        } else {
+            state.selectedSpellbookIndex = null;
+            state.spellbookReadView = false;
+        }
+    }
+
     panel.appendChild(shop);
 }
 
@@ -1858,7 +1933,43 @@ function handleClick(event) {
         state.root.contains(commandButton) &&
         !commandButton.disabled
     ) {
+        const command = commandButton.dataset.command || "";
+        if (command.startsWith("inventory.openSpellbook.")) {
+            state.selectedSpellbookIndex = Number(command.split(".").pop());
+            state.spellbookReadView = false;
+            renderPanel();
+            return;
+        }
+        const action = commandButton.dataset.spellbookAction;
+        if (action === "read") {
+            state.spellbookReadView = true;
+            renderPanel();
+            return;
+        }
+        if (action === "close") {
+            state.selectedSpellbookIndex = null;
+            state.spellbookReadView = false;
+            renderPanel();
+            return;
+        }
+        if (action === "transmog") {
+            state.selectedSpellbookIndex = null;
+            state.spellbookReadView = false;
+            emitCommand(commandButton.dataset.command);
+            return;
+        }
         emitCommand(commandButton.dataset.command);
+        return;
+    }
+
+    const spellbookCard = target.closest(".xan-product");
+    if (spellbookCard && state.root.contains(spellbookCard)) {
+        const openButton = spellbookCard.querySelector('[data-command^="inventory.openSpellbook."]');
+        if (openButton) {
+            state.selectedSpellbookIndex = Number(openButton.dataset.command.split(".").pop());
+            state.spellbookReadView = false;
+            renderPanel();
+        }
     }
 }
 
