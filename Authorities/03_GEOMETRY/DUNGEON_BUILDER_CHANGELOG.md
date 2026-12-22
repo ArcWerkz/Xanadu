@@ -6,10 +6,14 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 ### Version 1.3.2 — Nurikabe wall runs
 
-- Connected yellow wall-Yōma edge markers to the existing Nurikabe model through Yōma Instance Authority.
-- Consecutive collinear markers on the same wall line are grouped into one Nurikabe instance; gaps, turns, and separate wall lines produce separate instances.
-- Each instance is centered on its complete marked run, rotated to face the wall interior, and scaled horizontally to span the run length. A two-edge run produces one two-tile-wide Nurikabe.
-- Removed wall-Yōma markers from the unimplemented-placement warnings. Door markers remain structural metadata.
+- Connected yellow wall-Yōma edge markers to the existing `nurikabe` model through Yōma Instance Authority during CORE runtime startup.
+- CORE groups markers by wall axis, fixed boundary coordinate, and direction. Duplicate segment positions are ignored; adjacent segments are combined into continuous straight runs.
+- Each continuous run creates exactly one Nurikabe instance. A run of two adjacent marked edges creates one Nurikabe spanning two tiles, not two separate entities.
+- Gaps split runs. Turns, perpendicular edges, different wall lines, and separately oriented boundaries are not merged into one instance.
+- The instance is positioned at the midpoint of its full run, on the authored wall boundary, and rotated to face the map interior.
+- Horizontal model scale is derived from run length using the existing model's 1.65-unit base width, so the rendered width spans one world tile per marked edge. Height and depth scale remain unchanged.
+- Instance IDs are stable within a map load and include the map ID and run index.
+- Wall-Yōma markers are no longer reported as unimplemented placements by Dungeon Builder or World Instance. Door markers remain structural metadata and are not instantiated by this integration.
 
 
 ### Version 1.3.1 — Existing prop instancing
@@ -55,7 +59,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 ### Current integration boundary
 
 - Terrain is passed into the existing Dungeon Builder and Architecture pipeline.
-- Door and wall Yōma edge records are decoded into `plan.placements`; their gameplay entities/behaviors are not instantiated by Architecture.
+- Door and wall Yōma edge records are decoded into `plan.placements`. During CORE startup, wall Yōma records are grouped into continuous Nurikabe runs and instantiated through Yōma Instance Authority; door gameplay entities remain outside this integration.
 - Existing Architecture and Material Authority texture behavior remains unchanged.
 - No map is selected or built automatically during runtime startup. The game or a later caller must request a map by ID.
 
@@ -77,7 +81,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
    const result = await GEOMETRY_AUTHORITY.buildMap("crypt_001");
    ```
    The result includes the decoded map, structural plan, generated architecture group, and placement descriptors.
-7. **Check placements.** Door and wall Yōma edge markings plus object sidecar placements appear in `result.plan.placements`. They are decoded and positioned, but their gameplay entities and behaviors are not instantiated yet.
+7. **Check placements.** Door and wall Yōma edge markings plus object sidecar placements appear in `result.plan.placements`. During CORE startup, consecutive collinear wall-Yōma markers become one Nurikabe per continuous run; a two-edge run creates one two-tile-wide instance. Door markers remain structural metadata.
 
 ### Important checks
 
@@ -87,4 +91,4 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - The map ID must match the filename exactly, excluding `.bmp`.
 - The map must be deployed at the same repository path before the hosted game can fetch it.
 - No map is loaded automatically at startup. A runtime caller still needs to request its ID after Geometry Authority initialization.
-- A successful decode/build does not yet create door or Yōma gameplay objects. That is a separate integration step.
+- A successful Geometry decode/build returns placement descriptors; CORE performs runtime instancing. Wall-Yōma runs create Nurikabe instances. Door gameplay objects are not part of this integration.
