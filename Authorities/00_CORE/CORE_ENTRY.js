@@ -117,6 +117,7 @@ const CHARM_YOMA_AUTHORITY =
 const abilityCooldowns = new Map();
 const recordedEnemyDefeats = new Set();
 let stateDoggoCommand = null;
+let doggoBonusActions = 0;
 
 function logCombat(message) {
     GAME_STATE_AUTHORITY.addLog(message, "combat");
@@ -313,7 +314,13 @@ function applyCombatDamage(targetId, baseAmount) {
 }
 
 async function runDoggoTurn(payload) {
-    const companions = payload.participants || [payload.participant].filter(Boolean);
+    const companions = [...(payload.participants || [payload.participant].filter(Boolean))];
+    const doggo = companions.find(participant => participant.id === "doggo");
+    if (doggo && doggoBonusActions > 0) {
+        const bonusActions = doggoBonusActions;
+        doggoBonusActions = 0;
+        for (let i = 0; i < bonusActions; i += 1) companions.push(doggo);
+    }
     if (getLivingEnemies().length === 0) {
         finishBattleIfResolved();
         return;
@@ -436,6 +443,8 @@ function selectEnemySkill(enemy, assigned, party = []) {
     const healthRatio = enemy.vitals.hp / maxHp;
 
     // Devour is a conditional finisher, not a random attack.
+    if (assigned.includes("pester") && party.some(target => target.id === "doggo")) return "pester";
+
     if (assigned.includes("devour")) {
         const weakenedTarget = party.find(target => {
             const targetMax = target.vitals.maxHp || target.vitals.hp || 1;
@@ -478,7 +487,10 @@ async function runEnemyTurn(payload) {
                 actorId: current.id, skillId, targetId: target.id
             });
             if (result.success) {
-                if (skillId === "devour") {
+                if (skillId === "pester") {
+                    doggoBonusActions += Number(result.additionalDoggoActions) || 0;
+                    logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
+                } else if (skillId === "devour") {
                     if (result.outcome === "success") {
                         recordConsumedEnemy(target, current.name);
                         logCombat(`${current.name} used Devour and consumed ${target.name}.`);
