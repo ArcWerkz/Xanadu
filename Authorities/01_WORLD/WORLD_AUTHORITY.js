@@ -371,11 +371,26 @@ function initialize(context = {}) {
             );
         }
 
+        const mapData = context.getAsset?.("worldMap");
+
+        if (
+            !mapData ||
+            mapData.format !== "XANADU_DUNGEON_MAP_V1" ||
+            typeof mapData.id !== "string" ||
+            !Array.isArray(mapData.tiles) ||
+            mapData.tiles.length === 0
+        ) {
+            throw new Error(
+                "[XANADU] A decoded world map asset is required before World Authority initialization."
+            );
+        }
+
         state.gameplay = gameplay;
 
         const instance = createWorldInstance({
             canvas,
-            onStep: recordSuccessfulStep
+            onStep: recordSuccessfulStep,
+            mapData
         });
 
         const requiredMethods = [
@@ -389,6 +404,7 @@ function initialize(context = {}) {
             "setMovementLocked",
             "isMovementLocked",
             "getFloorCount",
+            "getMapInfo",
             "getMaterialTargets",
             "getMaterialTargetMeshes",
             "getMaterialTargetCounts",
@@ -414,6 +430,7 @@ function initialize(context = {}) {
         console.info(
             "[XANADU] World Authority initialized.",
             {
+                map: instance.getMapInfo(),
                 floors: instance.getFloorCount(),
                 player: instance.getPlayerState(),
                 gameplayConnected: true,
