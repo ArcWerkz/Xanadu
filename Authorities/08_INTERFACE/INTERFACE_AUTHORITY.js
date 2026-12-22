@@ -534,6 +534,20 @@ function createStyles() {
             gap: 6px;
         }
 
+        .xan-ability-row {
+            display: flex;
+            flex-direction: row;
+            gap: 6px;
+            overflow-x: auto;
+            padding-bottom: 4px;
+            white-space: nowrap;
+        }
+
+        .xan-ability-row .xan-command {
+            flex: 0 0 auto;
+            min-width: 76px;
+        }
+
         .xan-command {
             min-height: 36px;
             padding: 7px;
@@ -1187,12 +1201,63 @@ function renderBag(panel) {
 }
 
 function renderAbilities(panel) {
-    const section = makeSection("KNOWN SPELLS");
-    section.appendChild(makeList(
+    const classAbilityLabels = {
+        onmyoji: [
+            ["BURN", "burn"],
+            ["SHIELD", "shield"]
+        ],
+        mercenary: [
+            ["SHOOT", "shoot"]
+        ],
+        hunter: [
+            ["MARK", "mark"],
+            ["SHOOT", "shoot"]
+        ],
+        brawler: [
+            ["GUARD STANCE", "guard_stance"],
+            ["KILLER STANCE", "killer_stance"]
+        ],
+        gambler: [
+            ["BLUFF", "bluff"],
+            ["SHOOT", "shoot"],
+            ["COIN TOSS", "coin_toss"]
+        ],
+        soul_etcher: [
+            ["CRYSTALIZE", "crystalize"],
+            ["SUBSTITUTE", "substitute"]
+        ]
+    };
+
+    const currentClass = state.data.player?.class || "onmyoji";
+    const classAbilities = classAbilityLabels[currentClass] || [];
+
+    const spells = makeSection("SPELLS");
+    const abilityRow = element("div", "xan-ability-row");
+
+    if (classAbilities.length === 0) {
+        abilityRow.appendChild(element(
+            "div",
+            "xan-empty",
+            "No class abilities assigned."
+        ));
+    } else {
+        for (const [label, skillId] of classAbilities) {
+            abilityRow.appendChild(makeCommand(
+                label,
+                `ability.${skillId}`
+            ));
+        }
+    }
+
+    spells.appendChild(abilityRow);
+    panel.appendChild(spells);
+
+    const knownSpells = makeSection("KNOWN SPELLS");
+    knownSpells.appendChild(makeList(
         state.data.abilities,
         "No known spells."
     ));
-    panel.appendChild(section);
+    panel.appendChild(knownSpells);
 }
 
 function renderDoggo(panel) {
