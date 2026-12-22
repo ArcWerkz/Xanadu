@@ -1526,6 +1526,131 @@ console.info(
                 }
                 return;
             }
+            if (command.startsWith("occult.") || command.startsWith("purification.")) {
+                const player = GAME_STATE_AUTHORITY.getPlayerState();
+                const classId = String(player.class || "onmyoji")
+                    .trim().toLowerCase()
+                    .replace(/[ōö]/g, "o")
+                    .replace(/[\\s-]+/g, "_");
+                if (classId !== "onmyoji") {
+                    GAME_STATE_AUTHORITY.addLog("Onmyōji disciplines are unavailable to the current class.", "system");
+                    return;
+                }
+
+                const inBattle = BATTLE_AUTHORITY.getStatus().active;
+                const requirePlayerTurn = () => {
+                    if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) {
+                        throw new Error("This Onmyōji discipline requires the Player's active turn.");
+                    }
+                };
+
+                try {
+                    if (command === "purification.osmose") {
+                        requirePlayerTurn();
+                        const current = GAME_STATE_AUTHORITY.getPlayerState();
+                        if (current.hp < 1) throw new Error("Osmose requires at least 1 HP.");
+                        if (current.mp >= current.maxMp) throw new Error("Osmose cannot restore MP while MP is already full.");
+                        GAME_STATE_AUTHORITY.updatePlayer({
+                            hp: current.hp - 1,
+                            mp: Math.min(current.maxMp, current.mp + 1)
+                        });
+                        logCombat("Onmyōji used Osmose: 1 HP exchanged for 1 MP.");
+                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
+                        return;
+                    }
+
+                    if (command === "purification.transmog") {
+                        requirePlayerTurn();
+                        const current = GAME_STATE_AUTHORITY.getPlayerState();
+                        if (current.mp < 1) throw new Error("Transmog requires 1 MP.");
+                        const inventory = GAME_STATE_AUTHORITY.getInventory();
+                        const index = inventory.findIndex(item =>
+                            String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "SPELLBOOK"
+                        );
+                        if (index < 0) throw new Error("Transmog requires a Spellbook in inventory.");
+                        const selected = inventory[index];
+                        const quantityKey = Number.isInteger(selected.quantity) ? "quantity" :
+                            Number.isInteger(selected.count) ? "count" : null;
+                        const quantity = quantityKey ? selected[quantityKey] : 1;
+                        if (quantity < 1) throw new Error("Selected Spellbook has no remaining quantity.");
+                        if (quantityKey && quantity > 1) inventory[index][quantityKey] = quantity - 1;
+                        else inventory.splice(index, 1);
+                        inventory.push({ category: "TALISMAN", type: "TALISMAN", itemType: "TALISMAN", name: "Talisman", quantity: 1 });
+                        GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                        GAME_STATE_AUTHORITY.updatePlayer({ mp: current.mp - 1 });
+                        logCombat("Onmyōji used Transmog: 1 Spellbook converted into 1 Talisman.");
+                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
+                        return;
+                    }
+
+                    if (command === "occult.embalm") {
+                        requirePlayerTurn();
+                        if (!inBattle) throw new Error("Embalm can only target an enemy in an active encounter.");
+                        const target = getLivingEnemies().find(enemy =>
+                            enemy.vitals.hp > 0 &&
+                            enemy.vitals.maxHp > 0 &&
+                            enemy.vitals.hp / enemy.vitals.maxHp <= 0.30 &&
+                            !(enemy.conditions || []).some(condition => condition.type === "burial_sand")
+                        );
+                        if (!target) throw new Error("Embalm requires a living enemy at 30% HP or less.");
+                        BATTLE_AUTHORITY.updateParticipant(target.id, {
+                            conditions: [
+                                ...(target.conditions || []),
+                                { type: "burial_sand", sourceId: "player", deliberateCorpseCreation: true, normalCombatLoot: "forfeited" }
+                            ]
+                        });
+                        logCombat("Onmyōji embalmed " + target.name + " in burial sand. Normal combat loot is forfeited if it becomes a corpse.");
+                        await TURN_AUTHORITY.completeAction("player");
+                        return;
+                    }
+
+                    if (command === "occult.createTarot") {
+                        requirePlayerTurn();
+                        if (!inBattle) throw new Error("Create Tarot requires an embalmed enemy corpse in the active encounter.");
+                        const corpse = BATTLE_AUTHORITY.getParticipants("enemy").find(enemy =>
+                            enemy.vitals.hp <= 0 &&
+                            (enemy.conditions || []).some(condition => condition.type === "burial_sand") &&
+                            Array.isArray(enemy.abilities) &&
+                            enemy.abilities.length > 0
+                        );
+                        if (!corpse) throw new Error("Create Tarot requires a defeated enemy encased in burial sand.");
+                        const skill = corpse.abilities[Math.floor(Math.random() * corpse.abilities.length)];
+                        if (typeof skill !== "string" || !skill.trim()) throw new Error("The embalmed enemy has no usable ability to imprint.");
+                        const tarot = {
+                            category: "TAROT",
+                            type: "TAROT",
+                            itemType: "TAROT",
+                            name: "Tarot",
+                            skill,
+                            sourceYomaId: corpse.id,
+                            sourceYomaName: corpse.name
+                        };
+                        if (Number.isInteger(corpse.metadata?.tarotRank)) tarot.rank = corpse.metadata.tarotRank;
+                        GAME_STATE_AUTHORITY.addCollectionItem("inventory", tarot);
+                        BATTLE_AUTHORITY.updateParticipant(corpse.id, {
+                            conditions: corpse.conditions.filter(condition => condition.type !== "burial_sand")
+                        });
+                        logCombat("Onmyōji created a Tarot from " + corpse.name + ": " + skill + ". Normal combat loot was forfeited.");
+                        await TURN_AUTHORITY.completeAction("player");
+                        return;
+                    }
+
+                    if (command === "occult.fuseTarots") {
+                        throw new Error("Fuse Tarots is registered, but the Lucky Tarot skill-selection rule is not defined yet.");
+                    }
+
+                    if (command === "purification.seal") {
+                        throw new Error("Seal's instant-kill probability is not defined yet; no chance has been invented.");
+                    }
+
+                    if (command === "purification.callDoggo") {
+                        throw new Error("Call summons a Yōma from a Charm. Select CALL on a Charm in Inventory; it is not the Doggo return command.");
+                    }
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
             if (command === "doggo.call") {
                 try {
                     const doggo = GAME_STATE_AUTHORITY.getDoggoState();
