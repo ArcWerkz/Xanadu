@@ -22,7 +22,10 @@
  * - Contact is measured horizontally.
  */
 
-import { getYomaDefinition } from "./YOMA_ROSTER.js";
+import {
+    getYomaDefinition,
+    getYomaCombatProfile
+} from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_MANIFESTATION";
 const AUTHORITY_VERSION = "1.0.0";
@@ -392,19 +395,23 @@ export function createYomaManifestationAuthority() {
 
         const encounterNumber = record.id;
 
+        const combatProfile = getYomaCombatProfile(record.yomaId);
+
         const enemyParticipant = {
             id: `enemy-${record.yomaId}-${encounterNumber}`,
             name: record.name,
             side: "enemy",
             category: "yoma",
             sourceAuthority: AUTHORITY_ID,
-            vitals: {},
-            abilities: [],
+            vitals: combatProfile.vitals,
+            abilities: combatProfile.abilities,
             conditions: [],
             metadata: {
                 yomaId: record.yomaId,
                 yomaCategory: record.category,
-                yomaSize: record.size,
+                combatCategory: combatProfile.combatCategory,
+                yomaSize: combatProfile.size,
+                randomSkillSlots: combatProfile.randomSkillSlots,
                 encounterType: "manifestation",
                 manifestationId: record.id
             }
