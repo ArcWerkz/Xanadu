@@ -4,7 +4,7 @@
 import { PLAYER_CLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.4.0";
+const AUTHORITY_VERSION = "1.5.0";
 
 const state = {
     status: "uninitialized",
@@ -20,7 +20,10 @@ const state = {
     commandListeners: [],
     data: null,
     merchantCategory: "ALL",
-    merchantSearch: ""
+    merchantSearch: "",
+    inventoryCategory: "ALL",
+    inventorySearch: "",
+    inventorySort: "NAME"
 };
 
 const PANELS = [
@@ -647,7 +650,7 @@ function createStyles() {
 
         .xan-shop-categories {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
             gap: 4px;
         }
 
@@ -668,6 +671,18 @@ function createStyles() {
             border-color: var(--xan-accent);
             background: #29251e;
         }
+
+        .xan-inventory-sort {
+            width: 100%;
+            min-height: 31px;
+            padding: 5px 8px;
+            color: var(--xan-muted);
+            background: #191815;
+            border: 1px solid var(--xan-border);
+            font: 10px monospace;
+        }
+
+        .xan-inventory-sort:focus { border-color: var(--xan-accent); }
 
         .xan-shop-results {
             display: flex;
@@ -988,7 +1003,7 @@ function createInterface(mount) {
             <nav class="xan-nav" data-role="navigation">
                 ${PANELS.map(panel => `
                     <button type="button" data-panel="${panel}">
-                        ${panel}
+                        ${panel === "BAG" ? "INVENTORY" : panel}
                     </button>
                 `).join("")}
             </nav>
@@ -1193,13 +1208,133 @@ function renderStatus(panel) {
     panel.appendChild(equipmentSection);
 }
 
-function renderBag(panel) {
-    const section = makeSection("BAG");
-    section.appendChild(makeList(
-        state.data.inventory,
-        "Your bag is empty."
+function getInventoryItems() {
+    return (Array.isArray(state.data.inventory) ? state.data.inventory : [])
+        .map((item, index) => {
+            if (typeof item === "string") return {
+                id: "inventory-" + index, name: item, category: "OTHER",
+                description: "", quantity: 1, details: []
+            };
+            if (!item || typeof item !== "object") return null;
+            const category = String(item.category || item.type || item.itemType || "OTHER")
+                .trim().toUpperCase();
+            return {
+                ...item,
+                id: item.id || "inventory-" + index,
+                name: item.name || item.title || item.id || "Unknown item",
+                category: category || "OTHER",
+                description: item.description || "",
+                quantity: Number.isFinite(item.quantity) ? item.quantity :
+                    Number.isFinite(item.count) ? item.count : 1,
+                details: Array.isArray(item.contents) ? item.contents :
+                    Array.isArray(item.details) ? item.details : []
+            };
+        })
+        .filter(Boolean);
+}
+
+function createInventoryCard(item) {
+    const card = element("article", "xan-product");
+    const art = element("div",
+        "xan-product-art" + (item.category === "CHARM" ? " charm" : ""),
+        item.category === "CHARM" ? "◇" : "▤"
+    );
+    const body = element("div", "xan-product-body");
+    body.appendChild(element("div", "xan-product-type", item.category));
+    body.appendChild(element("h3", "xan-product-name", item.name));
+    if (item.description) body.appendChild(element(
+        "div", "xan-product-description", item.description
     ));
-    panel.appendChild(section);
+    if (item.details.length) {
+        const details = element("ul", "xan-product-details");
+        for (const detail of item.details) details.appendChild(element(
+            "li", "",
+            typeof detail === "string" ? detail :
+                detail?.description || detail?.name || "Item detail"
+        ));
+        body.appendChild(details);
+    }
+    const quantity = element("div", "xan-product-payment");
+    quantity.appendChild(element("span", "", "IN POSSESSION"));
+    quantity.appendChild(element("strong", "", "×" + item.quantity));
+    body.appendChild(quantity);
+    card.appendChild(art);
+    card.appendChild(body);
+    return card;
+}
+
+function renderBag(panel) {
+    const shop = element("div", "xan-shop");
+    const banner = element("section", "xan-shop-banner");
+    banner.appendChild(element("div", "xan-shop-kicker", "PERSONAL INVENTORY"));
+    banner.appendChild(element("h3", "xan-shop-heading", "Inventory"));
+    banner.appendChild(element("div", "xan-shop-subtitle",
+        "Items currently carried by the Player."));
+    shop.appendChild(banner);
+
+    const search = element("input", "xan-shop-search");
+    search.type = "search";
+    search.placeholder = "Search inventory...";
+    search.setAttribute("aria-label", "Search inventory");
+    search.value = state.inventorySearch;
+    search.dataset.inventorySearch = "true";
+    shop.appendChild(search);
+
+    const items = getInventoryItems();
+    const categories = ["ALL", ...new Set(items.map(item => item.category).filter(Boolean))];
+    if (!categories.includes(state.inventoryCategory)) state.inventoryCategory = "ALL";
+
+    const categoryBar = element("div", "xan-shop-categories");
+    for (const category of categories) {
+        const button = element("button",
+            "xan-shop-category " + (state.inventoryCategory === category ? "active" : ""),
+            category
+        );
+        button.type = "button";
+        button.dataset.inventoryCategory = category;
+        categoryBar.appendChild(button);
+    }
+    shop.appendChild(categoryBar);
+
+    const sort = element("select", "xan-inventory-sort");
+    sort.setAttribute("aria-label", "Sort inventory");
+    sort.dataset.inventorySort = "true";
+    for (const pair of [["NAME", "SORT: NAME"], ["TYPE", "SORT: TYPE"], ["QUANTITY", "SORT: QUANTITY"]]) {
+        const option = element("option", "", pair[1]);
+        option.value = pair[0];
+        option.selected = state.inventorySort === pair[0];
+        sort.appendChild(option);
+    }
+    shop.appendChild(sort);
+
+    const query = state.inventorySearch.trim().toLowerCase();
+    const filtered = items.filter(item => {
+        const categoryMatches = state.inventoryCategory === "ALL" ||
+            item.category === state.inventoryCategory;
+        const searchable = [item.name, item.category, item.description, ...item.details]
+            .map(value => typeof value === "string" ? value : "")
+            .join(" ").toLowerCase();
+        return categoryMatches && searchable.includes(query);
+    });
+    filtered.sort((a, b) => {
+        if (state.inventorySort === "TYPE")
+            return a.category.localeCompare(b.category) || a.name.localeCompare(b.name);
+        if (state.inventorySort === "QUANTITY")
+            return b.quantity - a.quantity || a.name.localeCompare(b.name);
+        return a.name.localeCompare(b.name);
+    });
+
+    const results = element("div", "xan-shop-results");
+    results.appendChild(element("span", "", "CARRIED ITEMS"));
+    results.appendChild(element("span", "", filtered.length + " ITEMS"));
+    shop.appendChild(results);
+
+    const grid = element("div", "xan-shop-grid");
+    if (!filtered.length) grid.appendChild(element("div", "xan-shop-empty",
+        items.length ? "No matching items." : "Your inventory is empty."));
+    else for (const item of filtered) grid.appendChild(createInventoryCard(item));
+    shop.appendChild(grid);
+    panel.appendChild(shop);
 }
 
 function renderAbilities(panel) {
@@ -1528,7 +1663,7 @@ function renderPanel() {
     panel.appendChild(element(
         "h2",
         "xan-panel-title",
-        state.activePanel
+        state.activePanel === "BAG" ? "INVENTORY" : state.activePanel
     ));
 
     switch (state.activePanel) {
@@ -1650,6 +1785,13 @@ function handleClick(event) {
         return;
     }
 
+    const inventoryCategoryButton = target.closest("[data-inventory-category]");
+    if (inventoryCategoryButton && state.root.contains(inventoryCategoryButton)) {
+        state.inventoryCategory = inventoryCategoryButton.dataset.inventoryCategory;
+        renderPanel();
+        return;
+    }
+
     const commandButton = target.closest("[data-command]");
 
     if (
@@ -1666,21 +1808,27 @@ function handleInput(event) {
 
     if (
         target instanceof HTMLInputElement &&
-        target.matches("[data-merchant-search]")
+        (target.matches("[data-merchant-search]") ||
+         target.matches("[data-inventory-search]"))
     ) {
+        const inventorySearch = target.matches("[data-inventory-search]");
         const cursorPosition = target.selectionStart;
-        state.merchantSearch = target.value;
+        if (inventorySearch) state.inventorySearch = target.value;
+        else state.merchantSearch = target.value;
         renderPanel();
-
-        const replacement = state.root.querySelector(
-            "[data-merchant-search]"
-        );
-
+        const selector = inventorySearch ? "[data-inventory-search]" : "[data-merchant-search]";
+        const replacement = state.root.querySelector(selector);
         replacement?.focus();
-
-        if (cursorPosition !== null) {
+        if (cursorPosition !== null)
             replacement?.setSelectionRange(cursorPosition, cursorPosition);
-        }
+    }
+}
+
+function handleChange(event) {
+    const target = event.target;
+    if (target instanceof HTMLSelectElement && target.matches("[data-inventory-sort]")) {
+        state.inventorySort = target.value;
+        renderPanel();
     }
 }
 
@@ -1822,9 +1970,11 @@ function initialize(context = {}) {
 
         const clickHandler = event => handleClick(event);
         const inputHandler = event => handleInput(event);
+        const changeHandler = event => handleChange(event);
 
         state.root.addEventListener("click", clickHandler);
         state.root.addEventListener("input", inputHandler);
+        state.root.addEventListener("change", changeHandler);
 
         state.listeners.push(
             {
@@ -1836,6 +1986,11 @@ function initialize(context = {}) {
                 target: state.root,
                 type: "input",
                 handler: inputHandler
+            },
+            {
+                target: state.root,
+                type: "change",
+                handler: changeHandler
             }
         );
 
@@ -1960,6 +2115,9 @@ function shutdown() {
     state.activePanel = "STATUS";
     state.merchantCategory = "ALL";
     state.merchantSearch = "";
+    state.inventoryCategory = "ALL";
+    state.inventorySearch = "";
+    state.inventorySort = "NAME";
     state.status = "uninitialized";
     state.error = null;
 
