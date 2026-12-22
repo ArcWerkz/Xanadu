@@ -141,6 +141,8 @@ The shared Player class action path validates the submitted class source against
 
 ## Player stats and level progression
 
+The Player starts with WIT 1, SOUL 1, HUMANITY 1, and MIGHT 1.
+
 The Player's four level-up stats are:
 
 | Stat | Governs |
@@ -154,7 +156,7 @@ XP required for the next Player level is:
 
 `Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT)`
 
-On level-up, one of the four stats is selected randomly and increased by +1 to +3. The Player does not choose the stat or increment. Starting stat values are not defined here.
+On level-up, one of the four stats is selected randomly and increased by +1 to +3. The Player does not choose the stat or increment.
 
 ## Accessory equipment
 
