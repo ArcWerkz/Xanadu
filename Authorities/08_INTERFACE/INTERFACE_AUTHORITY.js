@@ -1390,6 +1390,7 @@ function renderAbilities(panel) {
     const playerAbilityRow = element("div", "xan-ability-row");
     playerAbilityRow.appendChild(makeCommand("INSPECT", "ability.inspect"));
     playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
+    playerAbilityRow.appendChild(makeCommand("GUARD CHARM YŌMA", "companion.guard"));
     playerAbilities.appendChild(playerAbilityRow);
     panel.appendChild(playerAbilities);
 
@@ -1435,6 +1436,7 @@ function renderDoggo(panel) {
 
     commands.appendChild(makeCommand("SWIPE", "doggo.swipe"));
     commands.appendChild(makeCommand("GNASH", "doggo.gnash"));
+    commands.appendChild(makeCommand("GUARD", "doggo.guard"));
     const acquiredSkills = Array.isArray(state.data.doggo.acquiredSkills)
         ? state.data.doggo.acquiredSkills
         : [];
