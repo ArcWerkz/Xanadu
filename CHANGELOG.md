@@ -2,6 +2,22 @@
 
 ## 2026-12-22
 
+### Combat ability runtime integration
+
+- Connected Mercenary Combat Stim Adrenaline (0 cost, 2-turn cooldown, +1 friendly damage for 1 turn) and Ironhide (2 MP, half incoming damage for 2 turns) through the Player class/subclass executor.
+- Connected Mercenary Bullet Diamond Rain (4 MP, 1 damage to all enemies, 20% cast-level double-damage roll) and retained the existing Salpeter handler.
+- Connected Brawler/Pugilist Blitz (3 MP, three 1-damage hits, then suppresses the target's next Enemy-phase action for 1 turn) and retained Roundhouse.
+- Connected Soul Etcher Crystalize (1 damage per use; third consecutive use adds a 3-damage explosion and resets the combo) and Substitute.
+- Substitute now summons a selected targetable Charm Yōma by Charm ID, redirects incoming Player damage to it for 2 turns, prevents it from taking a normal Companion action, and removes it on defeat, expiry, or battle end. The Charm item is retained.
+- Extended shared damage resolution so Adrenaline and Ironhide apply to both core combat damage and Yōma skill damage.
+- Completed Embalm's 1 damage-per-round-end effect until target death. Embalmed deaths forfeit normal combat loot and create a persistent Burial Mound in inventory when battle resolves.
+- Create Tarot now converts a selected Burial Mound into one Tarot containing one recorded fallen-Yōma ability. Fuse Tarots now consumes two regular Tarots and creates a Lucky Tarot with an equal random choice between their two stored skills. Existing Doggo Tarot feeding awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
+- Added explicit target-selection command suffixes for Embalm, Seal, Adrenaline, Ironhide, and Substitute.
+- Kept Seal at the established 40% Medium Chance; did not apply the conflicting 20% value from the later outline. Removed an unspecified Shield cooldown. Kept Onmyōji Burn attached to its selected target rather than transferring the effect to another enemy if the first target dies.
+- Corrected the Spell executor's fallback error string and kept incomplete or underspecified abilities unavailable, including Panacea (activation cost), Mark (active duration), Phosphorous (damage duration), Hound's MP payer, Stinger base damage, and the unresolved stance/chamber/Body Horror rules.
+- Updated the Player, Combat, Combat Flow, Yōma, Charm Yōma, and Doggo dossiers to reflect the implementation and remaining gaps.
+- Static JavaScript syntax parsing passed for the modified combat entry, class authority, skill executor, skill ledger, and Player action validator/resolver. No gameplay test suite or in-engine runtime test was available/run; behavior still requires in-game verification.
+
 ### Combat class and companion design guide
 
 - Updated the Player dossier with the supplied class and subclass rules for Onmyōji, Mercenary, Hunter/Hound, Brawler, Gambler, and Soul Etcher.
