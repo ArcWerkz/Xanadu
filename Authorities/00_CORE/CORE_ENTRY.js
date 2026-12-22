@@ -336,22 +336,37 @@ function storeBattleBurialMounds() {
     }
 }
 
+function cleanupTemporarySubstitute() {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    const active = (player?.conditions || []).find(condition => condition.type === "substitute_active");
+    if (!active) return;
+    if (CHARM_YOMA_AUTHORITY.getRegisteredYomaById(active.participantId)) {
+        CHARM_YOMA_AUTHORITY.removeSummonedYoma(active.participantId);
+    }
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: (player.conditions || []).filter(condition => condition.type !== "substitute_active")
+    });
+}
+
 function finishBattleIfResolved() {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || player.vitals?.hp <= 0) {
+        cleanupTemporarySubstitute();
         storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
         logCombat("DEFEAT — the Player has fallen.");
         return true;
     }
     if (getLivingEnemies().length === 0) {
+        cleanupTemporarySubstitute();
         storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "All hostile Yōma defeated." });
         logCombat("VICTORY — all hostile Yōma defeated.");
         return true;
     }
     if (getLivingParty().length === 0) {
+        cleanupTemporarySubstitute();
         storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
         logCombat("DEFEAT — the party has fallen.");
