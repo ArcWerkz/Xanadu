@@ -972,6 +972,7 @@ export {
     updateDoggo,
     awardDoggoGp,
     feedDoggoTarot,
+    infuseDoggoTarot,
     getDoggoGpCap,
     updateSession,
 
