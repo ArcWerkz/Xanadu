@@ -86,6 +86,7 @@ const INITIAL_STATE = {
         form: 0,
         present: true,
         abilities: [],
+        spellbookConditionSlot: null,
         acquiredSkills: [],
         spellbookSkills: [],
         pendingSpellbookLearnings: []
@@ -755,6 +756,180 @@ function infuseDoggoTarot(inventoryIndex) {
     });
 }
 
+function getPlayerExperienceToNextLevel(player = data.player, doggo = data.doggo) {
+    const lowestStat = Math.min(
+        player.stats.wit,
+        player.stats.soul,
+        player.stats.humanity,
+        player.stats.might
+    );
+    return player.level + (doggo.form * lowestStat);
+}
+
+function awardPlayerExperience(amount = 0) {
+    assertNonNegativeNumber(amount, "Player XP award");
+    const next = cloneData(data);
+    const player = next.player;
+    player.experience += amount;
+
+    const statKeys = ["wit", "soul", "humanity", "might"];
+    const statIncreases = [];
+    let levelsGained = 0;
+
+    while (player.experience >= getPlayerExperienceToNextLevel(player, next.doggo)) {
+        const threshold = getPlayerExperienceToNextLevel(player, next.doggo);
+        player.experience -= threshold;
+        player.level += 1;
+
+        const stat = statKeys[Math.floor(Math.random() * statKeys.length)];
+        const increase = 1 + Math.floor(Math.random() * 3);
+        player.stats[stat] += increase;
+        statIncreases.push({ stat, amount: increase, level: player.level });
+        levelsGained += 1;
+    }
+
+    commit(next);
+    return Object.freeze({
+        awarded: amount,
+        levelsGained,
+        statIncreases: cloneData(statIncreases),
+        experience: player.experience,
+        level: player.level,
+        experienceToNextLevel: getPlayerExperienceToNextLevel(player, next.doggo),
+        state: getState()
+    });
+}
+
+function readSpellbook(inventoryIndex) {
+    if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) {
+        throw new RangeError("[XANADU] Spellbook inventory selection is invalid.");
+    }
+
+    const selected = data.inventory[inventoryIndex];
+    const category = String(selected?.category || selected?.type || selected?.itemType || "").toUpperCase();
+    if (category !== "SPELLBOOK" || typeof selected.spellbookId !== "string") {
+        throw new TypeError("[XANADU] Selected item is not a physical Spellbook.");
+    }
+
+    const book = getSpellbook(selected.spellbookId);
+    if (!book) throw new Error("[XANADU] Selected Spellbook has no catalogue entry.");
+
+    const knownSkills = new Set((data.abilities || []).map(entry =>
+        typeof entry === "string" ? entry : entry?.id
+    ).filter(Boolean));
+    const knownConditions = new Set((data.conditions || []).map(entry =>
+        typeof entry === "string" ? entry : entry?.id || entry?.conditionId || entry?.type
+    ).filter(Boolean));
+
+    const exclusive = new Set(book.exclusiveSpells || []);
+    const outcomes = [];
+
+    for (const skillId of book.spells || []) {
+        const skill = getSkill(skillId);
+        if (
+            !exclusive.has(skillId) &&
+            !knownSkills.has(skillId) &&
+            skill &&
+            skill.category === SKILL_CATEGORIES.SPELL
+        ) {
+            outcomes.push({ type: "spell", id: skillId, name: skill.name });
+        }
+    }
+
+    for (const conditionId of book.conditions || []) {
+        if (!knownConditions.has(conditionId)) {
+            outcomes.push({
+                type: "condition",
+                id: conditionId,
+                name: conditionId.split("_").map(part =>
+                    part.charAt(0).toUpperCase() + part.slice(1)
+                ).join(" ")
+            });
+        }
+    }
+
+    if (outcomes.length === 0) {
+        throw new Error("[XANADU] This Spellbook has no unlearned Player spell or unacquired Condition to grant.");
+    }
+
+    const outcome = outcomes[Math.floor(Math.random() * outcomes.length)];
+    const next = cloneData(data);
+    const item = next.inventory[inventoryIndex];
+    const quantityKey = Number.isInteger(item.quantity) ? "quantity" :
+        Number.isInteger(item.count) ? "count" : null;
+    const quantity = quantityKey ? item[quantityKey] : 1;
+
+    if (quantity < 1) throw new RangeError("[XANADU] Selected Spellbook has no remaining quantity.");
+    if (quantityKey && quantity > 1) item[quantityKey] = quantity - 1;
+    else next.inventory.splice(inventoryIndex, 1);
+
+    if (outcome.type === "spell") {
+        next.abilities.push(outcome.id);
+        next.session.spellsLearned += 1;
+    } else {
+        next.conditions.push({
+            id: outcome.id,
+            name: outcome.name,
+            source: "spellbook",
+            spellbookId: book.id,
+            spellbookName: book.name
+        });
+    }
+
+    commit(next);
+    return Object.freeze({
+        outcome: cloneData(outcome),
+        spellbookId: book.id,
+        spellbookName: book.name,
+        consumed: true,
+        state: getState()
+    });
+}
+
+function transferSpellbookCondition(inventoryIndex) {
+    if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) {
+        throw new RangeError("[XANADU] Spellbook inventory selection is invalid.");
+    }
+
+    const selected = data.inventory[inventoryIndex];
+    const category = String(selected?.category || selected?.type || selected?.itemType || "").toUpperCase();
+    if (category !== "SPELLBOOK" || typeof selected.spellbookId !== "string") {
+        throw new TypeError("[XANADU] Selected item is not a physical Spellbook.");
+    }
+
+    const doggo = data.doggo;
+    if (doggo.form < 13) {
+        throw new Error("[XANADU] Onmyōji Transfer unlocks at Doggo Form 13.");
+    }
+
+    const book = getSpellbook(selected.spellbookId);
+    if (!book) throw new Error("[XANADU] Selected Spellbook has no catalogue entry.");
+    const conditions = book.conditions || [];
+    if (conditions.length === 0) {
+        throw new Error("[XANADU] This Spellbook contains no Condition to Transfer.");
+    }
+
+    const conditionId = conditions[Math.floor(Math.random() * conditions.length)];
+    const condition = getSkill(conditionId);
+    const next = cloneData(data);
+    next.doggo.spellbookConditionSlot = {
+        id: conditionId,
+        name: condition?.name || conditionId,
+        spellbookId: book.id,
+        spellbookName: book.name
+    };
+
+    commit(next);
+    return Object.freeze({
+        conditionId,
+        conditionName: next.doggo.spellbookConditionSlot.name,
+        spellbookId: book.id,
+        replaced: cloneData(doggo.spellbookConditionSlot || null),
+        slot: cloneData(next.doggo.spellbookConditionSlot),
+        state: getState()
+    });
+}
+
 function updateSession(patch) {
     assertObject(patch, "Session patch");
 
@@ -1074,7 +1249,11 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     updatePlayer,
     updateDoggo,
     awardDoggoGp,
+    getPlayerExperienceToNextLevel,
+    awardPlayerExperience,
     addSpellbookToInventory,
+    readSpellbook,
+    transferSpellbookCondition,
     learnDoggoSpellbookSkill,
     getDoggoSpellbookLearningOptions,
     feedDoggoTarot,
