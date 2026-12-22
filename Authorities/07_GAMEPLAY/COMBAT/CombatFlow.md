@@ -1,6 +1,6 @@
 # Combat Flow
 
-## Battle lifecycle
+## Battle lifecycle and phase order
 
 `BATTLE_AUTHORITY` owns the active encounter and temporary participant records. `TURN_AUTHORITY` owns action order and phase transitions. Persistent Player and Doggo resources remain under `GAME_STATE_AUTHORITY`.
 
@@ -14,101 +14,128 @@ The normal round sequence is:
 
 If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory.
 
-## Player phase
+## Player action lifecycle
 
-The Player must be the active actor before a Player action can resolve.
-
-Player action lifecycle:
+The Player must own the active Player phase before a Player action can resolve.
 
 1. The command/UI submits an action request.
-2. `PLAYER_COMBAT_AUTHORITY` verifies that the Player owns the active turn.
-3. `COMBAT_TARGET_VALIDATOR` validates submitted battle targets.
-4. `PLAYER_ACTION_PIPELINE` validates action type, source, eligibility, and learned skill access.
-5. `PLAYER_ACTION_RESOLVER` dispatches to the matching executor.
-6. The executor applies effects and returns a resolution result.
-7. If `turnConsumed` is true, `PLAYER_COMBAT_AUTHORITY` calls `TURN_AUTHORITY.completeAction("player")`.
+2. Player combat authority verifies that the Player owns the active turn.
+3. Target validation checks requested battle targets.
+4. The Player action pipeline validates action type, source, active class/subclass access, and learned Spell eligibility.
+5. The Player action resolver dispatches to the appropriate executor.
+6. The executor applies the action's costs and effects and returns a resolution result.
+7. The Player action is completed exactly once when the action contract says the turn is consumed.
 
-### Action routes
+A handler must not both advance the turn itself and ask the shared pipeline to complete the same action. Legacy direct command routes must remain explicitly identified until migrated.
 
-- Onmyōji Burn and Shield use the dedicated Onmyōji executor inside the Player pipeline.
-- Other connected base-class abilities use the class ability handler.
-- Connected subclass abilities use the class action route after active subclass validation.
-- Learned Player Spells use `actionType: "skill"`, `source: player`, and the Player Spell handler.
-- Player Guard is a Player-sourced ability.
-- Onmyōji Occultism/Purification commands (including Embalm, Create Tarot, Seal, Osmose, and Transmog) still use the legacy direct command route. They currently enforce the Player turn themselves and complete it directly; they have not yet been migrated into the common action pipeline.
+## Player action routing
+
+Keep these categories distinct:
+
+- **Player Ability:** Player-sourced actions such as Guard.
+- **Class Ability:** Uses the active class's ability list and MIGHT damage scaling where applicable.
+- **Subclass Ability:** Requires the active subclass and uses SOUL damage scaling where applicable.
+- **Spellbook Spell:** Player-sourced learned skill; uses WIT damage scaling where applicable.
+- **Item / Other:** Requires an explicit item/action executor.
+
+The active class and active subclass determine eligibility. Catalogue membership alone does not grant use. A Spellbook Spell must be learned and have a connected execution handler. Doggo-exclusive Spells are routed as Doggo skills, not as Player Spellbook casts.
+
+## Onmyōji class and subclass routes
+
+### Class abilities
+- **Burn:** 1 MP, 2-turn cooldown; deals 1 damage immediately and 1 damage per turn for 2 turns.
+- **Shield:** heals 1 HP for 1 turn and reduces incoming damage by 1 for 2 turns.
+
+### Occultism
+- **Embalm:** valid only against an enemy at 30% HP or less; applies 1 damage per turn. A death caused by Embalm leaves a Burial Mound after battle. Deliberate corpse creation forfeits normal combat loot.
+- **Create Tarot:** converts a Burial Mound into a Tarot containing one Spell or Yōma ability of the fallen enemy.
+- **Fuse Tarots:** combines two Tarots into one Lucky Tarot holding one of the two skills. Skill selection odds are unspecified. Doggo receives 1 GP when a regular Tarot is consumed and 3 GP when a Lucky Tarot is consumed.
+
+### Purification
+- **Seal:** uses the established 40% success chance (Medium Chance), consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma but permits Stalkers, and costs the Player 1 HP on a miss.
+- **Osmose:** exchanges 1 HP for 1 MP.
+- **Transmog:** costs 1 MP and converts the selected Spellbook into one Talisman.
+- **Call:** summons a Charm's Yōma into an empty Companion slot; costs 3 Talismans and all current MP.
+
+Occultism and Purification are conceptually Player subclass abilities. Their current command/turn integration must be checked against the actual command handlers; do not infer that a direct command has been migrated into the shared action pipeline.
 
 ## Companion phase
 
-The Companion phase processes the configured companion slots in order. Doggo occupies the first slot when present; other friendly Unit/Charm Yōma occupy the remaining companion slot(s) according to their assigned companion slot metadata.
+The Companion phase processes assigned friendly Companion slots in order. Doggo and summoned Charm Yōma remain distinct actor types with their own state and skill access.
 
-Each companion action is player-selected. Guard is an additional ability for Doggo and every friendly Charm Yōma:
+Every friendly Companion action is player-directed. Guard is an additional player-selected ability:
 - Guard is never selected autonomously.
-- Selecting Guard consumes that actor's current Companion slot.
-- Incoming damage to the guarding actor is capped at 1 per hit during the following Enemy phase.
+- Selecting Guard consumes the acting Companion's current slot/action.
+- Incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn.
 - Guard expires at round end.
 
-Doggo's action handler routes executable Yōma skills through `SKILL_EXECUTION_AUTHORITY`. A Doggo action consumes one action opportunity. Pester's bonus opportunities are handled by the existing Doggo turn state.
+Doggo's Form 1 Scratch Fleas passive has a 20% chance to waste Doggo's entire Companion turn grooming. It consumes the whole Doggo slot, including Pester bonus actions.
 
-### Subsume exception
+### Doggo and Subsume
+Subsume is Doggo-exclusive:
+- Doggo latches onto one eligible enemy for 2 enemy turns.
+- While latched, Doggo cannot act and is not targetable by hostile attacks.
+- The target takes 1 damage during each of its Enemy-phase turns and loses that action.
+- If the target dies during Subsume, Doggo returns to maximum HP, becomes targetable, and deals double damage during his next Companion turn.
+- If Subsume expires without killing the target, Doggo and the target become available again; no death reward is granted.
 
-While Doggo has an active `subsume_active` condition:
-- Doggo cannot take another action.
-- Doggo is not targetable by hostile attacks.
-- The latched enemy loses its action and takes 1 damage during each Enemy phase.
-- The latch lasts for 2 Enemy phases.
-- If the target dies, Doggo returns to maximum HP, becomes targetable, and receives a double-damage condition for his next Companion turn.
-- If the latch expires without killing the target, Doggo and the target become available again without the death reward.
+Doggo's other skill costs, bonus actions, and progression remain defined in the Doggo/Player records and Skill Ledger. Do not generalize Doggo's rules to Charm Yōma.
 
 ## Enemy phase
 
-Enemy Yōma act in the order supplied by Battle Authority. The enemy turn handler:
-- Reads each enemy's current participant state and assigned skill loadout.
-- Chooses an eligible Yōma skill where one is available; otherwise it uses a basic attack.
-- Resolves targets from the living party, respecting targetability and active taunt/compulsion conditions.
-- Resolves Yōma skill effects through `SKILL_EXECUTION_AUTHORITY`.
-- Records defeated enemies, consumed enemies, XP, and Gold through the core combat handlers.
+Enemy Yōma act in the order supplied by Battle Authority. For each enemy:
+1. Check whether it is alive and whether a target-bound or action-prevention effect suppresses its action.
+2. Resolve forced targeting and taunt/compulsion effects.
+3. Select an eligible assigned Yōma skill according to its own combat rules, or use its defined basic attack behavior.
+4. Validate the target and resolve the skill.
+5. Apply damage, status, resource, and defeat effects.
+6. Record enemy defeat/consumption and its associated progression/reward consequences.
 
-### Forced targeting
+The AI must not choose Player-selected Guard as an action. Probability tiers govern skill effect success, not random skill selection.
 
-- Entice and Enthrall can compel an affected enemy to attack its own side. It remains affected until death. If no other enemy is alive, Entice makes it attack itself; Enthrall makes it kill itself.
-- A failed Bluff applies taunt to the targeted enemy so its next action is directed at the Player.
-- Subsume prevents the latched enemy from taking its Enemy-phase action.
+### Forced targeting and action suppression
+- **Entice:** Affected enemy attacks members of its own side until it dies; if no other targets are present, it attacks itself.
+- **Enthrall:** Affected enemy attacks its allies until it dies; if no other targets are alive, it kills itself.
+- **Bluff failure:** Draws enemy aggro as defined by the Gambler ability.
+- **Blitz:** Prevents the struck enemy from acting for 1 turn after the three-hit attack.
+- **Subsume:** Prevents the latched enemy's action during each of its affected Enemy phases.
 
-## Round-end effects
+Entice and Enthrall are target-bound until death; do not apply an invented fixed duration.
 
-Round-end processing is invoked by `TURN_AUTHORITY`. Current effects include:
-- Split clone duration.
-- Burn damage-over-time and duration reduction.
-- Shield's first-turn HP recovery and remaining duration.
-- Guard expiry.
-- Coin Toss duration.
-- Inspired MP recovery and duration.
-- Vigilance and Embolden expiry.
-- Charm Yōma passives that are explicitly implemented in the core round handler.
+## Round-end and duration handling
 
-Entice and Enthrall do not decrement at round end; target death ends them. Subsume duration decrements during the affected enemy's Enemy phase, not at round end.
+Round-end effects are processed by the turn/round authority. Each effect must use its own specified timing:
+- Burn damage-over-time: 2 turns for Onmyōji Burn; Spellbook Burned Condition has its own distinct 3-turn combat effect.
+- Shield: 1-turn healing and 2-turn incoming damage reduction.
+- Guard: expires at round end after its following enemy-turn protection.
+- Adrenaline: +1 friendly-target damage for 1 turn; ability cooldown is 2 turns.
+- Ironhide: half damage for 2 turns.
+- Embolden: +1 damage for friendly Companions during their next turn.
+- Inspired: +1 MP per turn and +1 damage for the same 2 turns.
+- Coin Toss: Heads/Tails result lasts 2 turns.
+- Mark: 2-turn cooldown; active mark duration remains unspecified.
+- Entice/Enthrall: persist until target death.
+- Subsume: duration decrements on the affected enemy's Enemy-phase turns, not at generic round end.
+- Other effects must follow their individual Player, Yōma, or Charm Yōma rule; do not assign a default duration.
 
-## Action completion and Guard
+## Combat invariants
 
-Guard deliberately consumes the current actor's action:
-- Player Guard completes the Player phase and signals the Companion phase.
-- Doggo Guard consumes Doggo's current Companion action opportunity.
-- A friendly Charm Yōma's Guard consumes that Yōma's own Companion slot.
+- Each action consumes at most one actor action/slot; a result must not complete the same turn twice.
+- Player Guard ends the Player action and signals Companion slot 1; normal sequencing continues.
+- Doggo or friendly Charm Yōma Guard consumes only that actor's own Companion slot.
+- Guard is selected by the Player, never AI-chosen.
+- Every incoming hit is independently subject to applicable per-hit effects.
+- A multi-hit action resolves its hits separately; do not collapse them if a rule depends on hit count.
+- Class Ability, Subclass Ability, Spell, and Yōma Skill damage retain their distinct scaling/authority.
+- An ability that deliberately creates or consumes an enemy as a corpse forfeits that enemy's normal combat loot. Ability-specific rewards remain separate.
+- Do not invent missing costs, target rules, probabilities, cooldowns, duration, damage bases, or resource payers.
 
-Guard is a selected action, not an AI fallback or autonomous skill.
+## Authority boundaries and unfinished integration
 
-## Authority boundaries
-
-- Player and Doggo persistent resources are written through Gameplay State Authority.
-- Temporary participant vitals and conditions are written through Battle Authority.
-- Turn Authority advances phases; executors do not independently advance the turn unless they are on a legacy direct command route.
-- Skill Pool defines identity; Skill Ledger defines rules; execution authorities apply effects.
-- Editors, catalogues, and UI command lists do not become gameplay authority.
-
-## Known flow exceptions and incomplete routes
-
-- Onmyōji Occultism/Purification commands remain outside the common Player action pipeline.
-- General Player item/other actions do not yet have a complete executor.
-- Subclass selection/progression is not implemented as a UI flow; the Player action authority reads `player.subclass`.
-- Registered abilities without complete rules or execution handlers are rejected by the relevant Player eligibility authority.
-- Spellbook Condition passives are stored but not yet applied through a complete passive-condition runtime.
+- Gameplay State Authority owns persistent resources and progression.
+- Battle Authority owns encounter participants, temporary vitals, and conditions.
+- Turn Authority owns phase and action sequencing.
+- Player action executors apply their effects but must not duplicate turn advancement.
+- Skill Pool and Skill Ledger describe skills; they do not execute them.
+- The Player, Yōma, and Charm Yōma dossiers are the design reference for gameplay behavior.
+- A defined ability is not considered implemented until its runtime validation, execution, cost, effects, and turn behavior are connected and verified.
