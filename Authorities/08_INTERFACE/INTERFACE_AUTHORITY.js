@@ -4,6 +4,7 @@
 import { PLAYER_CLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 import { getDoggoGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
+import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
 const AUTHORITY_VERSION = "1.5.0";
@@ -48,108 +49,73 @@ const PANELS = [
 
 const MERCHANT_CATALOG = [
     {
-        id: "romance",
-        name: "Romance",
-        category: "SPELLBOOK",
-        resource: "GOLD",
+        id: "romance", name: "Romance", category: "SPELLBOOK", resource: "GOLD",
         description: "A Spellbook of attraction and encouragement.",
         contents: [
-            "Spell: Entice",
-            "Spell: Embolden",
-            "Condition: Burned"
+            "Spell: Entice", "Spell: Embolden",
+            "Condition: Burned — During exploration, the Player takes 1 damage per movement step for 3 steps. In combat, the Player takes 1 damage per turn for 3 turns."
         ]
     },
     {
-        id: "melancholy",
-        name: "Melancholy",
-        category: "SPELLBOOK",
-        resource: "GOLD",
+        id: "melancholy", name: "Melancholy", category: "SPELLBOOK", resource: "GOLD",
         description: "A Spellbook of fascination and quick movement.",
         contents: [
-            "Spell: Enthrall",
-            "Spell: Quickstep",
-            "Condition: Befuddled",
-            "Condition: Confused"
+            "Spell: Enthrall", "Spell: Quickstep",
+            "Condition: Befuddled — The Player cannot use Player Class Abilities for 2 turns during combat.",
+            "Condition: Confused — When attacking, the Player can accidentally target a friendly Yōma."
         ]
     },
     {
-        id: "old_tale",
-        name: "Old Tale",
-        category: "SPELLBOOK",
-        resource: "GOLD",
+        id: "old_tale", name: "Old Tale", category: "SPELLBOOK", resource: "GOLD",
         description: "A Spellbook of vigilance and inspiration.",
         contents: [
-            "Spell: Vigilance",
-            "Spell: Inspired",
-            "Condition: Stalwart"
+            "Spell: Vigilance", "Spell: Inspired",
+            "Condition: Stalwart — The Player receives 1 less damage for 3 turns in battle."
         ]
     },
     {
-        id: "devotional",
-        name: "Devotional",
-        category: "SPELLBOOK",
-        resource: "GOLD",
+        id: "devotional", name: "Devotional", category: "SPELLBOOK", resource: "GOLD",
         description: "A Spellbook of restoration and renewal.",
         contents: [
-            "Spell: Restore",
-            "Spell: Renew",
-            "Condition: Frenzied"
+            "Spell: Restore", "Spell: Renew",
+            "Condition: Frenzied — Doubles damage dealt and damage received for 3 turns in battle."
         ]
     },
     {
-        id: "book_of_poems",
-        name: "Book of Poems",
-        category: "SPELLBOOK",
-        resource: "GOLD",
+        id: "book_of_poems", name: "Book of Poems", category: "SPELLBOOK", resource: "GOLD",
         description: "A Spellbook of shadow and falconry.",
         contents: [
-            "Spell: Shadewalk",
-            "Spell: Falcon",
-            "Condition: Dissonance — prevents the Player from casting spells for 3 turns."
+            "Spell: Shadewalk", "Spell: Falcon",
+            "Condition: Dissonance — Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns."
         ]
     },
     {
-        id: "modern_meditation",
-        name: "Modern Meditation",
-        category: "SPELLBOOK",
-        resource: "GOLD",
+        id: "modern_meditation", name: "Modern Meditation", category: "SPELLBOOK", resource: "GOLD",
         description: "A Spellbook of samsara and subjugation.",
         contents: [
-            "Spell: Samsara",
-            "Spell: Subjugation",
-            "Condition: Temperance — restores 1 MP per movement step and attracts enemies to the Player."
+            "Spell: Samsara", "Spell: Subjugation",
+            "Condition: Temperance — Restores 1 MP per movement step and attracts enemies to the Player."
         ]
     },
     {
-        id: "loyal_companion",
-        name: "Loyal Companion",
-        category: "SPELLBOOK",
-        resource: "GOLD",
+        id: "loyal_companion", name: "Loyal Companion", category: "SPELLBOOK", resource: "GOLD",
         description: "A Spellbook containing a Doggo-exclusive skill.",
-        contents: [
-            "Spell: Safeguard (Doggo-exclusive)"
-        ]
+        contents: ["Spell: Safeguard (Doggo-exclusive)"]
     },
     {
-        id: "the_irreverent_scholar",
-        name: "The Irreverent Scholar",
-        category: "SPELLBOOK",
-        resource: "GOLD",
+        id: "the_irreverent_scholar", name: "The Irreverent Scholar", category: "SPELLBOOK", resource: "GOLD",
         description: "A Spellbook of provocation and inspiration.",
         contents: [
-            "Spell: Instigate",
-            "Spell: Inspire",
-            "Condition: Curse Word — draws aggro to the caster and halves incoming damage for 2 turns."
+            "Spell: Instigate", "Spell: Inspire",
+            "Condition: Curse Word — Draws aggro to the caster and halves incoming damage for 2 turns."
         ]
     },
     {
-        id: "writhing_tome",
-        name: "Writhing Tome",
-        category: "SPELLBOOK",
-        resource: "GOLD",
-        description: "A Spellbook containing a Doggo-exclusive skill.",
+        id: "writhing_tome", name: "Writhing Tome", category: "SPELLBOOK", resource: "GOLD",
+        description: "A Spellbook containing a Doggo-exclusive skill and a Condition.",
         contents: [
-            "Spell: Subsume (Doggo-exclusive)"
+            "Spell: Subsume (Doggo-exclusive)",
+            "Condition: Silenced — Prevents the Player from using Spells and Subclass Skills for 2 turns."
         ]
     },
     {
@@ -1460,13 +1426,19 @@ function renderBag(panel) {
                 const contents = element("ul", "xan-item-context-content");
                 if (catalogue) {
                     for (const skillId of catalogue.spells || []) {
-                        contents.appendChild(element("li", "", "Spell: " +
-                            skillId.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
-                        ));
+                        const skill = getSkillRules(skillId);
+                        const skillName = skill?.name ||
+                            skillId.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+                        contents.appendChild(element("li", "", "Spell: " + skillName));
                     }
                     for (const conditionId of catalogue.conditions || []) {
-                        contents.appendChild(element("li", "", "Condition: " +
-                            conditionId.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
+                        const condition = getSkillRules(conditionId);
+                        const conditionName = condition?.name ||
+                            conditionId.replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase());
+                        const description = condition?.description;
+                        contents.appendChild(element(
+                            "li", "",
+                            "Condition: " + conditionName + (description ? " — " + description : "")
                         ));
                     }
                 } else {
