@@ -175,6 +175,7 @@ const DEFINITIONS = {
     owner: { type: "class", id: "onmyoji" },
     playerCategory: "abilities",
     cost: { mp: 0 },
+    cooldownTurns: 2,
     target: "self",
     effect: {
       type: "damage_reduction_and_recovery",
@@ -182,7 +183,7 @@ const DEFINITIONS = {
       damageReductionDurationTurns: 2,
       recovery: { hp: 1, durationTurns: 1 }
     }
-  },
+  }
 
   inspect: {
     id: "inspect",
