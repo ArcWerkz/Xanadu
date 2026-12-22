@@ -205,6 +205,7 @@ function createPlayerActionPipeline(dependencies = {}) {
             resolver.shutdown();
             validator.shutdown();
             onmyojiExecutor.shutdown();
+            classAuthority.shutdown?.();
 
             state.status = "failed";
             setError(error);
