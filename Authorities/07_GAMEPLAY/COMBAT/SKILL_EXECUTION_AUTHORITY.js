@@ -486,6 +486,7 @@ export function createSkillExecutionAuthority(
             if (condition.type === "inspired" || condition.type === "embolden") {
                 outgoingDamage += Number(condition.damageBonus) || 0;
             }
+            if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
         }
         if (source?.side === "party" && source.id !== "player" &&
             target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) {
