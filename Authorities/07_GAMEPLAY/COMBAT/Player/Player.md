@@ -46,10 +46,12 @@ A marksman whose Mark coordinates damage from Charm Yōma and companions.
 The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is completely under Hunter's control, trusts its master, and functions as a skill set wielded by the Hunter. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
 
 Hound baseline: 12 HP, 0 MP, 0 GP; cannot evolve; levels like a human Player using werebeast progression.
-- **Bodyguard** — Cost: 2 MP. Takes the next blow intended for Hunter. Exact interception resolution unspecified.
-- **Assault** — Cost: 1 MP. Attacks a Hunter-indicated target for 2 damage; +1 damage while Mark is active on that target.
+- **Bodyguard** — Cost: 2 MP. Takes the next blow intended for Hunter. Exact interception resolution and which actor pays the MP cost are unspecified.
+- **Assault** — Cost: 1 MP. Attacks a Hunter-indicated target for 2 damage; +1 damage while Mark is active on that target. Which actor pays the MP cost is unspecified.
 - **Roar / Swipe** — Identified as Yōma skills; effects and costs unspecified.
-- **Poach** — Harvests enemy hides or bits for sale to the Merchant for Gold; 20% chance to poach a Spellbook. Timing and material values unspecified.
+
+### Poach (owner/placement not yet specified)
+Harvests enemy hides or bits for sale to the Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values are unspecified.
 
 ## Brawler
 A stance-based close-combatant.
