@@ -317,7 +317,7 @@ async function executeBurn(action) {
     if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
         throw new Error("Burn requires a living enemy target.");
     }
-    const damageResult = applyCombatDamage(targetId, 1);
+    const damageResult = applyCombatDamage(targetId, 1, "player");
     const damage = damageResult.damage;
     const remainingHP = damageResult.remainingHP;
     const burnTarget = remainingHP <= 0
@@ -423,7 +423,7 @@ async function executePlayerClassAbility(action) {
         if (wager?.result === "heads") amount += 1;
         if (wager?.result === "tails") amount = 0;
 
-        const damage = applyCombatDamage(targetId, amount);
+        const damage = applyCombatDamage(targetId, amount, "player");
         if (wager?.result === "heads") {
             const playerState = GAME_STATE_AUTHORITY.getPlayerState();
             const hp = Math.max(0, playerState.hp - 1);
@@ -491,7 +491,30 @@ async function executePlayerClassAbility(action) {
     throw new Error(`Class ability "${skillId}" is registered but its runtime effect is not yet implemented.`);
 }
 
-function applyCombatDamage(targetId, baseAmount) {
+function applyDoggoBite(targetId) {
+    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+    if (doggoState.form < 3) return 0;
+
+    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+    const target = BATTLE_AUTHORITY.getParticipant(targetId);
+    if (
+        !doggo ||
+        doggo.vitals?.hp <= 0 ||
+        !target ||
+        target.side !== "enemy" ||
+        target.vitals?.hp <= 0
+    ) {
+        return 0;
+    }
+
+    const bite = applyCombatDamage(targetId, 1, "doggo");
+    if (bite.damage > 0) {
+        logCombat("Doggo followed the Player's hit with Bite: 1 damage to " + target.name + ".");
+    }
+    return bite.damage;
+}
+
+function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
@@ -517,6 +540,9 @@ function applyCombatDamage(targetId, baseAmount) {
         vitals: { ...target.vitals, hp }
     });
     if (hp <= 0 && target.side === "enemy") recordEnemyDefeat(target.id);
+    if (sourceActorId === "player" && damage > 0 && hp > 0) {
+        applyDoggoBite(target.id);
+    }
     return { damage, remainingHP: hp };
 }
 
