@@ -1987,9 +1987,6 @@ console.info(
                                 });
                             }
                             logCombat("Seal failed against " + target.name + ". Onmyōji lost 1 HP.");
-                            if (remainingHP <= 0) {
-                                finishBattleIfResolved();
-                            }
                         }
 
                         if (inBattle) await TURN_AUTHORITY.completeAction("player");
