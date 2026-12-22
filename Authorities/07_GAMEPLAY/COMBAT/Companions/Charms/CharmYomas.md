@@ -5,6 +5,12 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 
 ## Established interactions
 
+### Shared combat command — Guard
+- Every summoned friendly Charm Yōma has Guard as an additional, player-selected ability.
+- Guard can be selected only during that Yōma's active companion slot and consumes that slot's action.
+- Until the end of the following enemy turn, incoming damage to that Yōma is capped at 1 per hit. Guard expires at round end.
+- Guard is not an autonomous action.
+
 ### Onmyōji — Call
 - Summons the Yōma stored in a Charm into an empty Companion slot.
 - Cost: 3 Talismans plus all current MP.
