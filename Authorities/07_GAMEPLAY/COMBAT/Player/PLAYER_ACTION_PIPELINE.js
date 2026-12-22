@@ -14,7 +14,7 @@ import {
 } from "./Classes/ONMYOJI/ONMYOJI_SKILL_EXECUTOR.js";
 
 const PIPELINE_ID = "PLAYER_ACTION_PIPELINE";
-const PIPELINE_VERSION = "1.0.0";
+const PIPELINE_VERSION = "1.1.0";
 
 function createPlayerActionPipeline(dependencies = {}) {
     const state = {
