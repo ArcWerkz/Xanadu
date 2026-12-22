@@ -540,10 +540,13 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
         vitals: { ...target.vitals, hp }
     });
     if (hp <= 0 && target.side === "enemy") recordEnemyDefeat(target.id);
+
+    let remainingHP = hp;
     if (sourceActorId === "player" && damage > 0 && hp > 0) {
         applyDoggoBite(target.id);
+        remainingHP = BATTLE_AUTHORITY.getParticipant(target.id)?.vitals?.hp ?? hp;
     }
-    return { damage, remainingHP: hp };
+    return { damage, remainingHP };
 }
 
 async function resolveCompanionSlot(companion) {
