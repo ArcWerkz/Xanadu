@@ -136,6 +136,21 @@ function recordEnemyDefeat(participantId) {
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
     logCombat(`${enemy.name} was defeated.`);
+    const burn = Array.isArray(enemy.conditions)
+        ? enemy.conditions.find(condition => condition.type === "burn" && condition.remainingTurns > 0)
+        : null;
+    if (burn) {
+        const nextTarget = getLivingEnemies()[0];
+        if (nextTarget) {
+            const conditions = Array.isArray(nextTarget.conditions) ? [...nextTarget.conditions] : [];
+            BATTLE_AUTHORITY.updateParticipant(nextTarget.id, {
+                conditions: [...conditions.filter(condition =>
+                    !(condition.type === "burn" && condition.sourceId === burn.sourceId)
+                ), { ...burn }]
+            });
+            logCombat(`Burn jumped from ${enemy.name} to ${nextTarget.name}.`);
+        }
+    }
 }
 
 function recordSkillDefeats(targets = []) {
@@ -153,15 +168,15 @@ function getLivingParty() {
 
 function finishBattleIfResolved() {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
-    if (getLivingEnemies().length === 0) {
-        BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "All hostile Yōma defeated." });
-        logCombat("VICTORY — all hostile Yōma defeated.");
-        return true;
-    }
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || player.vitals?.hp <= 0) {
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
         logCombat("DEFEAT — the Player has fallen.");
+        return true;
+    }
+    if (getLivingEnemies().length === 0) {
+        BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "All hostile Yōma defeated." });
+        logCombat("VICTORY — all hostile Yōma defeated.");
         return true;
     }
     if (getLivingParty().length === 0) {
