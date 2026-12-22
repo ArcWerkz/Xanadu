@@ -45,7 +45,12 @@ const EXECUTABLE_SKILLS = new Set([
     "swipe",
     "devour",
     "pester",
-    "split"
+    "split",
+    "snipe",
+    "needle_rain",
+    "roar",
+    "reflex",
+    "shield"
 ]);
 
 const PERSISTENT_ACTORS = new Set([
@@ -641,6 +646,165 @@ export function createSkillExecutionAuthority(
             cost: { hp: rules.cost.hp }
         });
     }
+    function validateMpCost(vitals, rules) {
+        const cost = Number(rules.cost?.mp) || 0;
+        return Number(vitals.mp) >= cost
+            ? { valid: true }
+            : { valid: false, reason: "insufficient_mp" };
+    }
+
+    function applyMpCost(actorId, actor, vitals, rules) {
+        const cost = Number(rules.cost?.mp) || 0;
+        if (!cost) return;
+        const updated = { mp: Number(vitals.mp) - cost };
+        if (actorId === "player") gameStateAuthority.updatePlayer(updated);
+        battleAuthority.updateParticipant(actorId, {
+            vitals: { ...vitals, ...updated }
+        });
+    }
+
+    function resolveSnipe(actorId, targetId) {
+        const skillId = "snipe";
+        const rules = getSkillRules(skillId);
+        const actorCheck = validateActor(actorId);
+        if (!actorCheck.valid) return createResult(false, actorCheck);
+        const targetCheck = validateTarget(
+            targetId,
+            actorCheck.participant.side === "party" ? "enemy" : "party"
+        );
+        if (!targetCheck.valid) return createResult(false, targetCheck);
+        const hpCheck = validateHpCost(actorCheck.vitals, rules);
+        if (!hpCheck.valid) return createResult(false, hpCheck);
+        const mpCheck = validateMpCost(actorCheck.vitals, rules);
+        if (!mpCheck.valid) return createResult(false, mpCheck);
+
+        applyHpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
+        applyMpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
+        const target = targetCheck.participant;
+        const amount = Math.max(1, Math.ceil(target.vitals.hp * rules.effect.amount));
+        const damage = applyDamage(target, amount);
+        return createResult(true, {
+            skillId, actorId, targets: [damage],
+            cost: { hp: rules.cost.hp, mp: rules.cost.mp },
+            turnSacrificed: true
+        });
+    }
+
+    function resolveNeedleRain(actorId) {
+        const skillId = "needle_rain";
+        const rules = getSkillRules(skillId);
+        const actorCheck = validateActor(actorId);
+        if (!actorCheck.valid) return createResult(false, actorCheck);
+        const mpCheck = validateMpCost(actorCheck.vitals, rules);
+        if (!mpCheck.valid) return createResult(false, mpCheck);
+        const opposingSide = actorCheck.participant.side === "party" ? "enemy" : "party";
+        const targets = battleAuthority.getParticipants(opposingSide).filter(target =>
+            Number(target.vitals?.hp) > 0 && target.vitals?.targetable !== false &&
+            target.metadata?.targetable !== false
+        );
+        if (!targets.length) return createResult(false, { reason: "no_valid_targets" });
+        applyMpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
+
+        const hits = [];
+        for (let index = 0; index < rules.effect.hitEvents; index += 1) {
+            const target = targets[Math.floor(Math.random() * targets.length)];
+            const reflex = (target.conditions || []).find(condition =>
+                condition.type === "reflex" && Number(condition.remainingTurns) > 0
+            );
+            if (reflex) {
+                const actor = battleAuthority.getParticipant(actorId);
+                if (actor && actor.vitals.hp > 0) {
+                    const counter = applyDamage(actor, rules.effect.damagePerSuccessfulHit);
+                    hits.push({ ...counter, reflected: true });
+                }
+                continue;
+            }
+            if (Math.random() < 0.5) {
+                hits.push({ targetId: target.id, damage: 0, missed: true, remainingHP: target.vitals.hp });
+                continue;
+            }
+            const current = battleAuthority.getParticipant(target.id);
+            if (!current || current.vitals.hp <= 0) continue;
+            hits.push(applyDamage(current, rules.effect.damagePerSuccessfulHit));
+        }
+        return createResult(true, {
+            skillId, actorId, targets: hits,
+            successfulHits: hits.filter(hit => hit.damage > 0).length,
+            cost: { mp: rules.cost.mp }
+        });
+    }
+
+    function resolveRoar(actorId) {
+        const skillId = "roar";
+        const rules = getSkillRules(skillId);
+        const actorCheck = validateActor(actorId);
+        if (!actorCheck.valid) return createResult(false, actorCheck);
+        const hpCheck = validateHpCost(actorCheck.vitals, rules);
+        if (!hpCheck.valid) return createResult(false, hpCheck);
+        applyHpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
+        const opposingSide = actorCheck.participant.side === "party" ? "enemy" : "party";
+        const targets = battleAuthority.getParticipants(opposingSide).filter(target =>
+            target.vitals?.hp > 0
+        );
+        const successful = Math.random() < rules.effect.chance;
+        if (successful) {
+            for (const target of targets) {
+                const conditions = [...(target.conditions || []).filter(condition =>
+                    condition.type !== "roar_stagger"
+                ), {
+                    type: "roar_stagger",
+                    sourceId: actorId,
+                    remainingTurns: rules.effect.durationTurns
+                }];
+                battleAuthority.updateParticipant(target.id, { conditions });
+            }
+        }
+        return createResult(true, {
+            skillId, actorId, outcome: successful ? "success" : "miss",
+            targets: targets.map(target => ({ targetId: target.id, damage: 0, remainingHP: target.vitals.hp })),
+            chance: rules.effect.chance,
+            cost: { hp: rules.cost.hp }
+        });
+    }
+
+    function resolveReflex(actorId) {
+        const skillId = "reflex";
+        const rules = getSkillRules(skillId);
+        const actorCheck = validateActor(actorId);
+        if (!actorCheck.valid) return createResult(false, actorCheck);
+        const hpCheck = validateHpCost(actorCheck.vitals, rules);
+        if (!hpCheck.valid) return createResult(false, hpCheck);
+        applyHpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
+        const actor = battleAuthority.getParticipant(actorId);
+        const conditions = [...(actor.conditions || []).filter(condition => condition.type !== "reflex"),
+            { type: "reflex", remainingTurns: rules.effect.durationTurns }];
+        battleAuthority.updateParticipant(actorId, { conditions });
+        return createResult(true, {
+            skillId, actorId, durationTurns: rules.effect.durationTurns,
+            cost: { hp: rules.cost.hp }
+        });
+    }
+
+    function resolveEnemyShield(actorId) {
+        const skillId = "shield";
+        const rules = getSkillRules(skillId);
+        const actorCheck = validateActor(actorId);
+        if (!actorCheck.valid) return createResult(false, actorCheck);
+        const actor = actorCheck.participant;
+        const conditions = [...(actor.conditions || []).filter(condition => condition.type !== "shield"),
+            {
+                type: "shield",
+                incomingDamageMultiplier: rules.effect.incomingDamageMultiplier,
+                recoveryPerTurn: rules.effect.recoveryPerTurn.hp,
+                remainingTurns: rules.effect.durationTurns
+            }];
+        battleAuthority.updateParticipant(actorId, { conditions });
+        return createResult(true, {
+            skillId, actorId, durationTurns: rules.effect.durationTurns,
+            incomingDamageMultiplier: rules.effect.incomingDamageMultiplier
+        });
+    }
+
     let splitSequence = 0;
 
     function resolveSplit(actorId) {
@@ -928,6 +1092,21 @@ export function createSkillExecutionAuthority(
 
             case "split":
                 return resolveSplit(actorId);
+
+            case "snipe":
+                return resolveSnipe(actorId, targetId);
+
+            case "needle_rain":
+                return resolveNeedleRain(actorId);
+
+            case "roar":
+                return resolveRoar(actorId);
+
+            case "reflex":
+                return resolveReflex(actorId);
+
+            case "shield":
+                return resolveEnemyShield(actorId);
 
             default:
                 return createResult(false, {
