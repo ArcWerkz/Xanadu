@@ -2,6 +2,17 @@
 
 ## 2026-12-22
 
+### Creature generation pipeline design
+
+- Added the proposed anatomy-first creature-generation pipeline under `Authorities/10_GENERATION/`.
+- Defined the Anatomical Interpreter, Anatomical Commonality Library, Skeletal Generator, Creature Builder, and Creature Wrapper, with the skeleton serving as the builder's structural contract.
+- Recorded separation of marching-cubes surface extraction from mesh optimization, and the WebGL/Three.js browser-runtime requirements.
+- Defined authoring approval and runtime instancing boundaries; combat authority and canonical enemy data remain separate.
+- Documentation only; no generator, model integration, asset processing, or runtime instancer has been implemented or tested.
+
+
+## 2026-12-22
+
 ### Combat ability runtime integration
 
 - Connected Mercenary Combat Stim Adrenaline (0 cost, 2-turn cooldown, +1 friendly damage for 1 turn) and Ironhide (2 MP, half incoming damage for 2 turns) through the Player class/subclass executor.
