@@ -30,6 +30,7 @@ function createTurnAuthority(dependencies = {}) {
     };
 
     let callbacks = {
+        onDoggoTurn: null,
         onEnemyTurn: null,
         onRoundEnd: null,
         onPhaseChange: null
@@ -214,6 +215,17 @@ function createTurnAuthority(dependencies = {}) {
             doggo.id,
             [doggo.id],
             true
+        );
+
+        invokeCallback(
+            callbacks.onDoggoTurn,
+            {
+                round: state.round,
+                participant: clone(doggo),
+                participantId: doggo.id,
+                complete: () => completeAction(doggo.id)
+            },
+            "Doggo turn"
         );
 
         return true;
@@ -435,6 +447,10 @@ function createTurnAuthority(dependencies = {}) {
 
             state.battle = battle;
 
+            if (typeof dependencies.onDoggoTurn === "function") {
+                callbacks.onDoggoTurn = dependencies.onDoggoTurn;
+            }
+
             if (typeof dependencies.onEnemyTurn === "function") {
                 callbacks.onEnemyTurn = dependencies.onEnemyTurn;
             }
@@ -584,6 +600,7 @@ function createTurnAuthority(dependencies = {}) {
         state.battle = null;
 
         callbacks = {
+            onDoggoTurn: null,
             onEnemyTurn: null,
             onRoundEnd: null,
             onPhaseChange: null
