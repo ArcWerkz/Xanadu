@@ -95,3 +95,27 @@ The preview is a technical projection of the generated skeleton, not a diffusion
 Implemented in this stage: browser dossier submission, JSON API, Gemini configuration, LLM interpretation, skeletal validation, PNG front/side preview, and saved JSON/PNG outputs.
 
 Not implemented yet: physical anatomy construction, marching-cubes surface extraction, diffusion texture generation, GLB export, asset approval/catalogue integration, authentication, or production deployment. Keep the service local/private until authentication and deployment hardening are added.
+
+
+## Browser IDE companion
+
+The repository editor is available at `/ide` on the same hosted service. It is a browser-based companion for browsing and editing text files in the Xanadu repository.
+
+### Connect GitHub
+
+1. Create a **fine-grained personal access token** in GitHub Settings → Developer settings → Personal access tokens.
+2. Restrict the token to the `ArcWerkz/Xanadu` repository.
+3. Grant **Contents: Read and write** permission. No other repository permissions are required.
+4. Open `/ide`, paste the token into the connection field, and connect.
+
+The token is held only in the active page's memory. It is not sent to the generator backend, written to local storage, or committed to the repository. The browser sends GitHub API requests directly to `api.github.com`. Disconnecting or reloading the page clears the in-memory token; connect again when needed.
+
+### Editing
+
+- Browse repository directories and open text files.
+- Edit the selected file in the browser.
+- Save creates a GitHub commit directly on `main`.
+- The editor uses the file's current Git blob SHA when saving; if another change has replaced that file, GitHub rejects the stale update rather than silently overwriting it.
+- Create new text files in a selected repository directory.
+
+This first version is a lightweight repository editor, not a full local IDE or terminal. It does not execute code, install packages, or deploy the service. Deployment remains a separate operation.

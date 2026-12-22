@@ -330,6 +330,11 @@ async def authoring_page() -> FileResponse:
     return FileResponse(WEB_DIR / "index.html")
 
 
+@app.get("/ide", include_in_schema=False)
+async def ide_page() -> FileResponse:
+    return FileResponse(WEB_DIR / "ide.html")
+
+
 @app.get("/health")
 async def health() -> dict[str, str]:
     return {
