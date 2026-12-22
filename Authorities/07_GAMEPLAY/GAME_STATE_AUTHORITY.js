@@ -1,6 +1,8 @@
 
 "use strict";
 
+import { getSkill, SKILL_CATEGORIES } from "./COMBAT/SKILL_POOL.js";
+
 /* =========================================================
    XANADU
    GAME STATE AUTHORITY
@@ -66,7 +68,9 @@ const INITIAL_STATE = {
         maxHp: 8,
         gp: 0,
         form: 0,
-        present: true
+        present: true,
+        abilities: [],
+        acquiredSkills: []
     },
 
     conditions: [],
@@ -520,6 +524,86 @@ function feedDoggoTarot(inventoryIndex) {
     });
 }
 
+/*
+ * Infuse exactly one Tarot into Doggo.
+ * Infuse must already be present in Doggo's ability list.
+ * Only canonical Yōma skills not already innate or acquired
+ * can be inherited. One Tarot is consumed on success.
+ */
+function infuseDoggoTarot(inventoryIndex) {
+    if (
+        !Number.isInteger(inventoryIndex) ||
+        inventoryIndex < 0 ||
+        inventoryIndex >= data.inventory.length
+    ) {
+        throw new RangeError("[XANADU] Tarot inventory selection is invalid.");
+    }
+
+    const next = cloneData(data);
+    const item = next.inventory[inventoryIndex];
+
+    if (!isPlainObject(item)) {
+        throw new TypeError("[XANADU] Selected inventory item is not a Tarot.");
+    }
+
+    const category = String(
+        item.category || item.type || item.itemType || ""
+    ).trim().toUpperCase();
+
+    if (category !== "TAROT" && category !== "LUCKY TAROT") {
+        throw new TypeError("[XANADU] Selected inventory item is not a Tarot.");
+    }
+
+    const skillId = typeof item.skill === "string" ? item.skill.trim().toLowerCase() : "";
+    const skill = getSkill(skillId);
+
+    if (!skill || skill.category !== SKILL_CATEGORIES.YOMA) {
+        throw new TypeError("[XANADU] Tarot does not contain a valid Yōma skill.");
+    }
+
+    const doggo = next.doggo;
+    const abilities = Array.isArray(doggo.abilities) ? doggo.abilities : [];
+    const acquiredSkills = Array.isArray(doggo.acquiredSkills)
+        ? doggo.acquiredSkills
+        : [];
+
+    if (!abilities.includes("infuse")) {
+        throw new Error("[XANADU] Doggo does not know Infuse.");
+    }
+
+    if (["gnash", "swipe"].includes(skillId) || acquiredSkills.includes(skillId)) {
+        throw new Error("[XANADU] Doggo already knows this skill.");
+    }
+
+    const quantityKey = Number.isInteger(item.quantity)
+        ? "quantity"
+        : Number.isInteger(item.count)
+            ? "count"
+            : null;
+    const quantity = quantityKey ? item[quantityKey] : 1;
+
+    if (quantity < 1) {
+        throw new RangeError("[XANADU] Tarot quantity must be at least one.");
+    }
+
+    const consumedItem = cloneData(item);
+    if (quantityKey && quantity > 1) {
+        item[quantityKey] = quantity - 1;
+    } else {
+        next.inventory.splice(inventoryIndex, 1);
+    }
+
+    doggo.acquiredSkills = [...acquiredSkills, skillId];
+    commit(next);
+
+    return Object.freeze({
+        item: consumedItem,
+        skill: skillId,
+        acquiredSkills: [...doggo.acquiredSkills],
+        state: getState()
+    });
+}
+
 function updateSession(patch) {
     assertObject(patch, "Session patch");
 
@@ -838,6 +922,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     updateDoggo,
     awardDoggoGp,
     feedDoggoTarot,
+    infuseDoggoTarot,
     getDoggoGpCap,
     updateSession,
 
