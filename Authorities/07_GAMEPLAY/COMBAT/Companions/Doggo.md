@@ -92,6 +92,17 @@ The exact reconciliation between the Form 10 Infuse unlock and the existing Taro
 
 Doggo starts with 6 MP and has a maximum of 6 MP. He restores 1 MP every 2 turns. Doggo spends MP for Yōma skills whose canonical costs require it.
 
+## Spellbook Conditions and Transfer
+
+The Keenest Herald grants one permanently equipped Spellbook Condition slot. Transfer places one Condition from a Spellbook onto Doggo; transferring another Condition replaces the currently equipped one. The Condition's combat passive is active only while Doggo is present.
+
+Condition effects currently recorded in the Skill Ledger:
+
+- **Temperance:** costs 1 MP per movement step and attracts enemies.
+- **Curse Word:** draws aggro and halves incoming damage for 2 turns.
+- **Dissonance:** prevents the Player from casting spells for 3 turns.
+- **Burned, Befuddled, Confused, Stalwart, and Frenzied:** catalogue entries exist, but their effects are not yet defined in the ledger.
+
 ## Spellbook progression
 
 Doggo receives one Spellbook-learning milestone at Forms 3, 5, and 8. Reaching a milestone records a pending learning in Gameplay State. The caller supplies the selected skill through `learnDoggoSpellbookSkill(skillId)`; the authority does not invent a random or automatic selection rule.
