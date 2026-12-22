@@ -34,8 +34,6 @@ The Hound is a large werebeast, technically a Yōma, but completely controlled b
 
 The Hound's control model must not be applied to all Charm Yōma.
 
-## Poach (owner/placement not yet specified)
-Harvests enemy hides or bits for sale to the Merchant for Gold and has a 20% chance to poach a Spellbook. Harvest timing and material values remain unspecified.
 
 ## Not yet specified
 - Individual Charm Yōma names, appearances, species, and personalities.
