@@ -465,31 +465,48 @@ export function createSkillExecutionAuthority(
         return amount;
     }
 
-    function applyDamage(target, amount) {
+    function applyDamage(target, amount, sourceActorId = null) {
         const currentHP = target.vitals.hp;
-        const shield = Array.isArray(target.conditions)
-            ? target.conditions.find(condition =>
-                condition.type === "shield" &&
-                Number(condition.remainingTurns) > 0
-            )
-            : null;
-        const guard = target.side === "party" && Array.isArray(target.conditions)
-            ? target.conditions.find(condition =>
-                condition.type === "guard" &&
-                Number(condition.remainingTurns) > 0
-            )
-            : null;
-        const multiplier = shield &&
-            isFiniteNumber(shield.incomingDamageMultiplier)
-                ? shield.incomingDamageMultiplier
-                : 1;
+        const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
+        if (target.id === "player") {
+            const vigilance = targetConditions.find(condition =>
+                condition.type === "vigilance" && Number(condition.remainingTurns) > 0
+            );
+            if (vigilance && Math.random() < Number(vigilance.chancePerHit ?? 0.50)) {
+                return {
+                    targetId: target.id, damage: 0, baseDamage: amount,
+                    previousHP: currentHP, remainingHP: currentHP, dodged: true
+                };
+            }
+        }
+        const source = sourceActorId ? battleAuthority.getParticipant(sourceActorId) : null;
+        let outgoingDamage = amount;
+        for (const condition of source?.conditions || []) {
+            if (condition.type === "inspired" || condition.type === "embolden") {
+                outgoingDamage += Number(condition.damageBonus) || 0;
+            }
+        }
+        if (source?.side === "party" && source.id !== "player" &&
+            target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) {
+            outgoingDamage += 1;
+        }
+        const shield = targetConditions.find(condition =>
+            condition.type === "shield" && Number(condition.remainingTurns) > 0
+        );
+        const guard = target.side === "party" && targetConditions.find(condition =>
+            condition.type === "guard" && Number(condition.remainingTurns) > 0
+        );
+        const multiplier = shield && isFiniteNumber(shield.incomingDamageMultiplier)
+            ? shield.incomingDamageMultiplier
+            : 1;
+        const flatReduction = Number(shield?.incomingDamageReduction) || 0;
         const spectreActive = battleAuthority.getParticipants("party").some(participant =>
             participant.metadata?.profileId === "spectre"
         );
         const damageAfterSpectre = spectreActive
-            ? Math.max(0, amount - 1)
-            : amount;
-        const mitigatedDamage = damageAfterSpectre * multiplier;
+            ? Math.max(0, outgoingDamage - 1)
+            : outgoingDamage;
+        const mitigatedDamage = Math.max(0, damageAfterSpectre - flatReduction) * multiplier;
         const appliedDamage = guard
             ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
             : mitigatedDamage;
@@ -562,7 +579,8 @@ export function createSkillExecutionAuthority(
         const skillDamage = resolveActorDamage(actorCheck, rules);
         const damage = applyDamage(
             targetCheck.participant,
-            skillDamage
+            skillDamage,
+            actorId
         );
 
         return createResult(true, {
@@ -626,7 +644,8 @@ export function createSkillExecutionAuthority(
         const damageResults = targets.map(target =>
             applyDamage(
                 target,
-                skillDamage
+                skillDamage,
+                actorId
             )
         );
 
@@ -694,7 +713,7 @@ export function createSkillExecutionAuthority(
         applyMpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
         const target = targetCheck.participant;
         const amount = Math.max(1, Math.ceil(target.vitals.hp * rules.effect.amount));
-        const damage = applyDamage(target, amount);
+        const damage = applyDamage(target, amount, actorId);
         return createResult(true, {
             skillId, actorId, targets: [damage],
             cost: { hp: rules.cost.hp, mp: rules.cost.mp },
@@ -737,7 +756,7 @@ export function createSkillExecutionAuthority(
             }
             const current = battleAuthority.getParticipant(target.id);
             if (!current || current.vitals.hp <= 0) continue;
-            hits.push(applyDamage(current, rules.effect.damagePerSuccessfulHit));
+            hits.push(applyDamage(current, rules.effect.damagePerSuccessfulHit, actorId));
         }
         return createResult(true, {
             skillId, actorId, targets: hits,
