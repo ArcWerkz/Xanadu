@@ -72,6 +72,9 @@ import SPATIAL_AUTHORITY
 import GEOMETRY_AUTHORITY
     from "../03_GEOMETRY/GEOMETRY_AUTHORITY.js";
 
+import { parseMapBitmap }
+    from "../03_GEOMETRY/DUNGEON_BUILDER.js";
+
 import RENDERING_AUTHORITY
     from "../05_RENDERING/RENDERING_AUTHORITY.js";
 
@@ -103,6 +106,78 @@ import {
     getSummonedYoma,
     CHARM_PROFILES
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
+
+
+async function registerStartingWorldMap(runtime) {
+    if (typeof runtime.registerAsset !== "function") {
+        throw new Error("[XANADU] Runtime asset registration is unavailable.");
+    }
+
+    const catalogueUrl = new URL(
+        "../03_GEOMETRY/MAPS/catalogue.json",
+        import.meta.url
+    );
+    const catalogueResponse = await fetch(catalogueUrl);
+
+    if (!catalogueResponse.ok) {
+        throw new Error(
+            "[XANADU] World map catalogue could not be loaded (HTTP " +
+            catalogueResponse.status + ")."
+        );
+    }
+
+    const catalogue = await catalogueResponse.json();
+    const mapIds = Array.isArray(catalogue.maps)
+        ? [...new Set(catalogue.maps.filter(id =>
+            typeof id === "string" &&
+            /^[A-Za-z0-9_-]+$/.test(id)
+        ))]
+        : [];
+
+    if (mapIds.length === 0) {
+        throw new Error("[XANADU] World map catalogue contains no valid map IDs.");
+    }
+
+    const mapId = mapIds[Math.floor(Math.random() * mapIds.length)];
+    const mapUrl = new URL(
+        "../03_GEOMETRY/MAPS/" + mapId + ".bmp",
+        import.meta.url
+    );
+    const mapResponse = await fetch(mapUrl);
+
+    if (!mapResponse.ok) {
+        throw new Error(
+            '[XANADU] Selected world map "' + mapId +
+            '" could not be loaded (HTTP ' + mapResponse.status + ")."
+        );
+    }
+
+    const decoded = parseMapBitmap(await mapResponse.arrayBuffer());
+
+    if (!Array.isArray(decoded.tiles) || decoded.tiles.length === 0) {
+        throw new Error(
+            '[XANADU] Selected world map "' + mapId + '" contains no walkable terrain.'
+        );
+    }
+
+    const mapAsset = Object.freeze({
+        ...decoded,
+        id: mapId,
+        source: mapUrl.href
+    });
+
+    runtime.registerAsset("worldMap", mapAsset);
+
+    console.info("[XANADU] World map loaded for world construction.", {
+        id: mapAsset.id,
+        width: mapAsset.width,
+        height: mapAsset.height,
+        floors: mapAsset.tiles.length,
+        edgeMarkers: mapAsset.edges.length
+    });
+
+    return mapAsset;
+}
 
 
 /* =========================================================
@@ -2053,6 +2128,8 @@ async function startXanadu() {
                 "Runtime startup function is unavailable."
             );
         }
+
+        await registerStartingWorldMap(runtime);
 
 
         /* =================================================
