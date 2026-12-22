@@ -17,9 +17,10 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 - Requires an empty Companion slot.
 
 ### Soul Etcher — Substitute
-- Summons a Charm Yōma to take Soul Etcher's place for 2 turns.
-- The Charm Yōma takes damage that would otherwise hit Soul Etcher.
-- It disappears after the 2-turn duration.
+- Runtime connected: select a targetable Charm Yōma by Charm ID; it is summoned as a temporary protector.
+- For 2 turns, incoming damage directed at Soul Etcher is redirected to the summoned Charm Yōma.
+- The temporary Yōma does not take a normal Companion action.
+- It is removed from battle when the 2-turn duration ends or when it is defeated. The Charm item is not consumed.
 
 ### Soul Etcher — Body Horror
 - Can subsume a Charm Yōma or enemy Yōma at 30% of maximum HP or less.
