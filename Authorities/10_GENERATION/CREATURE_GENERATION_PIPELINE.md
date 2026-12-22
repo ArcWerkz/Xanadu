@@ -2,115 +2,72 @@
 
 ## Status
 
-Design proposal. This document records the intended architecture; it does not describe an implemented or tested system.
+The production architecture is defined. The first executable service stage is implemented under `SERVICE/`: dossier text to a validated skeletal definition. Anatomy construction and skin/texture generation remain planned.
 
 ## Purpose
 
-Provide Xanadu with a dedicated creature-generation pipeline that can author new creature designs and produce browser-ready enemy assets. The pipeline must remain compatible with Xanadu's WebGL and Three.js runtime.
+Provide Xanadu with a dedicated authoring pipeline for producing enemy creature assets from their prose and structural dossiers. The generator is a separate authoring service inside the Xanadu repository. It produces validated intermediate data and browser-ready assets; the Three.js game runtime consumes approved outputs.
 
-The generator is independent of the rendering runtime. It produces validated anatomical specifications, skeletal definitions, and creature assets. Three.js consumes the resulting assets; it does not own or depend on the generation model.
+Generation is an authoring operation, not a combat-time operation. The game does not call an LLM or diffusion model when spawning an enemy.
 
-## Production stages
+## Three production processes
 
-### 1. Anatomical Interpreter
+### 1. Bone generation
 
-Input: a creature description or dossier.
+Input: the creature's prose dossier and any explicit structural notes.
 
-The interpreter identifies anatomical structures and relationships, including:
+The LLM interprets the source material and produces a structured skeletal definition. It must preserve the dossier's body plan, silhouette-defining structures, appendage count, proportions, and locomotion. A bone is a rigging/structural element; it does not imply biological bones.
 
-- Body plan and symmetry.
-- Head, torso, body segments, and appendages.
-- Limb count, joint locations, and articulation relationships.
-- Proportions and structural connections.
-- Locomotion and movement requirements.
-- Surface and material characteristics relevant to later geometry production.
+The result contains:
+- A concise anatomy summary and body-plan classification.
+- One root and a connected parent-child hierarchy.
+- Stable bone IDs and display names.
+- Rest-pose endpoints for each bone.
+- Joint type, anatomical role, and construction notes.
 
-The interpreter identifies reusable anatomical commonalities without forcing every creature into a predefined template. It may combine known structures or describe a new body plan.
+Coordinates use a creature-local rest-pose space: +Y up, +Z forward, +X creature-left. The longest overall creature dimension is normalized to approximately 1.0, with the bounding-box center at the origin. The output is unitless; the anatomy builder can scale it later.
 
-Output: a normalized anatomical specification. This is an intermediate design description, not a finished rig and not a list of arbitrary final bone coordinates.
+The service validates unique IDs, parent references, one root, non-zero bone lengths, and hierarchy cycles. Invalid output is rejected rather than passed downstream.
 
-### 2. Anatomical Commonality Library
+**Current implementation:** FastAPI service at `SERVICE/app/main.py`, with `POST /api/generation/bones`. It uses a configurable OpenAI-compatible chat-completions endpoint. Provider credentials and model selection are environment configuration, not source code.
 
-A reusable library of anatomical concepts and structural patterns informs interpretation and skeletal construction. Examples include bipedal, quadrupedal, arachnid, serpentine, amphibious, and spectral body plans.
+### 2. Physical anatomy construction
 
-These entries are composable references, not a closed catalogue of permitted creatures. A creature may use multiple commonalities or require a new structural definition.
+Input: the approved bone definition and the anatomical specification.
 
-### 3. Skeletal Generator
+This process constructs the actual creature body around the skeleton: torso and body masses, head, limbs, joints, plates, shells, carapace, tendrils, and other structures supported by the dossier. The construction method should be procedural and structurally constrained by the skeleton, not an image model guessing the creature's topology.
 
-Input: the normalized anatomical specification.
+The output is an anatomical volume or implicit surface representation with enough structure to preserve the intended silhouette and support later surface extraction.
 
-The skeletal generator resolves the specification into a valid skeletal hierarchy, including:
+### 3. Skin and texture generation
 
-- Bone identities and parent-child relationships.
-- Joint positions and orientations.
-- Bone lengths and proportions.
-- Articulation and rigging constraints.
-- Animation attachment points.
+Input: the anatomical volume/surface and the approved appearance details from the dossier.
 
-Output: a normalized skeletal definition. The skeleton is the structural contract passed to the geometry builder and must remain independent of the final mesh.
+This process extracts the polygon surface from the anatomy using marching cubes where the chosen volume representation requires it, then performs mesh cleanup and prepares UVs. A simple diffusion model generates texture imagery conditioned on the dossier and generated creature views. The texture output is baked or projected onto the extracted mesh.
 
-### 4. Creature Builder
+Marching cubes creates surface geometry; it does not generate texture maps and is not inherently a mesh-optimization method. Surface extraction, mesh cleanup, and texture synthesis remain distinct operations.
 
-Input: the skeletal definition and the creature's anatomical and surface specifications.
+Output: a textured creature mesh and its supporting files, packaged for Xanadu's WebGL/Three.js runtime, preferably as glTF/GLB.
 
-The builder produces the creature's geometry around the defined skeleton, including anatomical volumes, body mass, surface structures, and the rigging/weight data needed to deform the mesh.
+## Service and API boundary
 
-Output: a rigged creature model suitable for processing by the Creature Wrapper.
+The authoring service lives inside this repository under `Authorities/10_GENERATION/SERVICE/`. The browser authoring interface and any game-side/backend caller use the same HTTP API and data contracts. The generation logic does not depend on the caller.
 
-### 5. Creature Wrapper
-
-Input: the builder's model.
-
-The wrapper prepares the model for the Xanadu browser runtime. Its responsibilities include:
-
-- Marching-cubes surface extraction where the builder's volumetric or implicit representations require it.
-- Surface refinement and mesh validation.
-- Polygon reduction and geometry optimization.
-- Normal and surface-quality refinement.
-- Material and texture optimization.
-- Level-of-detail generation and asset-budget enforcement.
-- Preservation and validation of skeletal deformation and animation compatibility.
-
-Marching cubes is a surface-generation method, not inherently a mesh optimization method. Surface extraction and performance optimization are separate operations. The wrapper balances visual quality against download size, memory use, geometry complexity, and WebGL rendering cost.
-
-Output: a validated, browser-ready creature asset.
-
-## Runtime integration
-
-The runtime instancer consumes approved creature definitions and browser-ready assets. It creates individual enemy instances and applies only the variations permitted by the creature definition, preferably using deterministic seeds.
-
-Runtime instancing should not require an LLM request for every spawn. Generation and expensive asset production occur outside the player's rendering loop. The browser client loads approved assets and performs bounded local instancing and variation.
-
-The runtime target is Xanadu's existing WebGL and Three.js environment. Deliverable model assets should use browser-compatible formats such as glTF/GLB, with texture and animation payloads sized for web delivery.
+The service is a separate Python process from the browser game. It can be run locally during authoring and hosted beside the game later. Keep model credentials server-side; do not put LLM or diffusion API keys in browser code.
 
 ## Authority boundaries
 
-- The generation model interprets descriptions and proposes structured specifications; it does not directly create arbitrary live gameplay objects.
-- The Anatomical Interpreter describes structure; the Skeletal Generator resolves a valid bone hierarchy.
-- The skeleton is the contract between the skeletal generator and the builder.
-- The Creature Builder produces geometry; the Creature Wrapper prepares and optimizes it for delivery.
-- The runtime instancer consumes approved assets and definitions.
-- Creature generation does not author or override combat rules. Enemy HP, damage, skills, classifications, and combat behavior remain governed by Xanadu's established gameplay authorities and canonical enemy data.
+- The dossier is the source of truth for creature anatomy and appearance.
+- The LLM interprets prose and proposes structured skeletal data; validation decides whether that data is structurally acceptable.
+- The anatomy builder owns physical geometry construction.
+- Marching cubes extracts a surface from the generated anatomy; diffusion supplies texture imagery.
+- The designer reviews and approves generated assets before they enter the enemy catalogue.
+- Creature generation does not author or override enemy HP, damage, skills, classifications, or combat behavior. Those remain governed by Xanadu's gameplay authorities and canonical enemy data.
 
-## Authoring and runtime modes
+## Runtime integration
 
-**Authoring mode:** A designer supplies a dossier or description. The pipeline interprets anatomy, generates a skeleton, builds and wraps the model, and presents the result for validation and approval before catalogue registration.
+The game loads approved creature definitions and assets. Runtime instancing applies only bounded variation explicitly allowed by the approved definition. No LLM or diffusion request is required in the player's rendering loop.
 
-**Runtime mode:** The game loads an approved creature definition and asset, then creates controlled individual variations using the runtime instancer.
+## Deferred decisions
 
-Both modes share the creature definition contract, but runtime mode cannot bypass authoring validation and approval.
-
-## Validation requirements
-
-Before an asset is approved, validate:
-
-- Anatomical specification completeness and structural consistency.
-- Skeletal hierarchy integrity and joint connectivity.
-- Mesh-to-skeleton compatibility and deformation.
-- Surface integrity after marching-cubes extraction, where used.
-- Geometry, texture, memory, and download budgets.
-- LOD behavior and visual quality at intended viewing distances.
-- Compatibility with the browser's WebGL and Three.js runtime.
-- Preservation of the creature's approved identity and permitted variation boundaries.
-
-No implementation, performance target, polygon budget, model provider, or generation model has been selected by this design document. Those decisions require evaluation against the existing Xanadu runtime and representative creature assets.
+The LLM provider/model is configurable and has not been selected. The diffusion model and serving method have not been selected. The anatomy representation and construction algorithm have not been selected. Asset budgets, preview tooling, approval UI, authentication, and deployment configuration remain future work.

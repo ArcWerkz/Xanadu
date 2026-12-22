@@ -2,6 +2,17 @@
 
 ## 2026-12-22
 
+### Creature generator service — first executable stage
+
+- Established a Python FastAPI authoring service inside `Authorities/10_GENERATION/SERVICE/`.
+- Added a configurable OpenAI-compatible LLM adapter and `POST /api/generation/bones` for dossier-to-skeleton generation.
+- Added a normalized bone schema and validation for unique IDs, one root, parent references, non-zero bone lengths, and hierarchy cycles.
+- Added local setup instructions, environment configuration, and secret-file exclusions.
+- Reframed the full pipeline as three production processes: bone generation, physical anatomy construction, and skin/texture generation. Marching cubes extracts surface geometry; diffusion generates texture imagery.
+- No LLM provider credentials or diffusion model were selected or committed. No runtime enemy integration was added.
+- Automated tests and live model calls were not run.
+
+
 ### Creature generation pipeline design
 
 - Added the proposed anatomy-first creature-generation pipeline under `Authorities/10_GENERATION/`.
