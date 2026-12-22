@@ -5,6 +5,7 @@ import {
     getSkill,
     getAllSkills,
     getAllSpellbooks,
+    getAllSpellbookConditions,
     getSpellbooksForSpell,
     getSpellbook,
     SKILL_CATEGORIES
@@ -358,6 +359,10 @@ function getSpellbookInventory() {
     ));
 }
 
+function getSpellbookConditionCatalog() {
+    return cloneData(getAllSpellbookConditions());
+}
+
 function getEquipment() {
     return cloneData(data.equipment);
 }
@@ -542,6 +547,7 @@ function learnDoggoSpellbookSkill(skillId) {
 }
 
 function getDoggoSpellbookLearningOptions() {
+    if (!(data.doggo.pendingSpellbookLearnings || []).length) return [];
     const acquired = new Set(data.doggo.acquiredSkills || []);
     return getAllSpellbooks()
         .flatMap(book => book.spells)
@@ -1043,6 +1049,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     getDoggoState,
     getInventory,
     getSpellbookInventory,
+    getSpellbookConditionCatalog,
     getEquipment,
     getAbilities,
     getConditions,
@@ -1086,6 +1093,7 @@ export {
     getDoggoState,
     getInventory,
     getSpellbookInventory,
+    getSpellbookConditionCatalog,
     getEquipment,
     getAbilities,
     getConditions,
