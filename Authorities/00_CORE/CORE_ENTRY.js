@@ -363,6 +363,9 @@ async function runDoggoTurn(payload) {
                     const doggoAfter = GAME_STATE_AUTHORITY.getDoggoState();
                     if (doggoAfter.form > doggoFormBefore) {
                         logCombat(`Doggo evolved to Form ${doggoAfter.form}. GP reset to 0.`);
+                        if ((doggoAfter.pendingSpellbookLearnings || []).includes(doggoAfter.form)) {
+                            logCombat(`Doggo reached Spellbook learning milestone Form ${doggoAfter.form}. A Spellbook spell can now be learned.`);
+                        }
                     }
                 } else if (skillId === "devour") {
                     logCombat("Doggo's Devour failed; accumulated GP was lost.");
