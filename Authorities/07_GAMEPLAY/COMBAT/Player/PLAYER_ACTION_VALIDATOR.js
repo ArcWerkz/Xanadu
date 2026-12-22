@@ -160,9 +160,13 @@ function createPlayerActionValidator(dependencies = {}) {
        ===================================================== */
 
     function validateAbilityAction(action) {
+        if (action.source.type === SOURCE_TYPES.CLASS) {
+            return validateClassSkill(action);
+        }
+
         if (action.source.type !== SOURCE_TYPES.PLAYER) {
             return reject(
-                "Player abilities must identify the Player as their source."
+                "Player abilities must identify the Player or their current class as their source."
             );
         }
 
