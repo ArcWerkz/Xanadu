@@ -1134,7 +1134,7 @@ const DEFINITIONS = {
 
   quick_step: {
     id: "quick_step",
-    name: "Quick Step",
+    name: "Quickstep",
     classification: "spell",
     effect: {
       type: "warp",
@@ -1317,6 +1317,13 @@ const DEFINITIONS = {
   inspired: {
     id: "inspired",
     name: "Inspired",
+    classification: "spell",
+    rulesStatus: "effect_undefined"
+  },
+
+  inspire: {
+    id: "inspire",
+    name: "Inspire",
     classification: "spell",
     rulesStatus: "effect_undefined"
   },
