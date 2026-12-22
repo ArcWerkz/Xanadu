@@ -1901,21 +1901,34 @@ console.info(
                         return;
                     }
 
-                    if (command === "purification.transmog") {
+                    if (command === "purification.transmog" ||
+                        command.startsWith("purification.transmog.")) {
                         requirePlayerTurn();
                         const current = GAME_STATE_AUTHORITY.getPlayerState();
                         if (current.mp < 1) throw new Error("Transmog requires 1 MP.");
                         const inventory = GAME_STATE_AUTHORITY.getInventory();
-                        const spellbookIndexes = inventory
-                            .map((item, index) => ({ item, index }))
-                            .filter(entry =>
-                                String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "SPELLBOOK"
-                            )
-                            .map(entry => entry.index);
-                        if (spellbookIndexes.length === 0) throw new Error("Transmog requires a Spellbook in inventory.");
-                        if (spellbookIndexes.length > 1) throw new Error("Transmog requires a selected Spellbook; multiple Spellbooks are in inventory.");
-                        const index = spellbookIndexes[0];
+                        const requestedIndex = command.startsWith("purification.transmog.")
+                            ? Number(command.slice("purification.transmog.".length))
+                            : null;
+                        let index;
+                        if (Number.isInteger(requestedIndex) && requestedIndex >= 0) {
+                            index = requestedIndex;
+                        } else {
+                            const spellbookIndexes = inventory
+                                .map((item, itemIndex) => ({ item, index: itemIndex }))
+                                .filter(entry =>
+                                    String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "SPELLBOOK"
+                                )
+                                .map(entry => entry.index);
+                            if (spellbookIndexes.length === 0) throw new Error("Transmog requires a Spellbook in inventory.");
+                            if (spellbookIndexes.length > 1) throw new Error("Transmog requires a selected Spellbook; multiple Spellbooks are in inventory.");
+                            index = spellbookIndexes[0];
+                        }
                         const selected = inventory[index];
+                        if (!selected ||
+                            String(selected.category || selected.type || selected.itemType || "").toUpperCase() !== "SPELLBOOK") {
+                            throw new Error("Transmog requires the selected Spellbook to remain in inventory.");
+                        }
                         const quantityKey = Number.isInteger(selected.quantity) ? "quantity" :
                             Number.isInteger(selected.count) ? "count" : null;
                         const quantity = quantityKey ? selected[quantityKey] : 1;
