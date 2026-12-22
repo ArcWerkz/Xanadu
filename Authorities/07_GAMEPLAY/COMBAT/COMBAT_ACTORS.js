@@ -46,6 +46,30 @@ export const PLAYER_CLASS_ABILITIES = Object.freeze({
     soul_etcher: Object.freeze(["crystalize", "substitute"])
 });
 
+export const PLAYER_SUBCLASS_ABILITIES = Object.freeze({
+    onmyoji: Object.freeze({
+        occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
+        purification: Object.freeze(["seal", "osmose", "transmog", "call"])
+    }),
+    mercenary: Object.freeze({
+        combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
+        bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
+    }),
+    hunter: Object.freeze({ hound: Object.freeze(["bodyguard", "assault", "roar", "swipe", "poach"]) }),
+    brawler: Object.freeze({
+        berserk: Object.freeze(["wild_instinct"]),
+        pugilist: Object.freeze(["stinger", "roundhouse", "blitz"])
+    }),
+    gambler: Object.freeze({
+        miser: Object.freeze(["haggle", "extort"]),
+        twelve_chambers: Object.freeze(["twelve_chambers"])
+    }),
+    soul_etcher: Object.freeze({
+        homunculus_arts: Object.freeze(["homunculus_arts"]),
+        body_horror: Object.freeze(["body_horror"])
+    })
+});
+
 
 /* =========================================================
    ACTOR IDENTIFIERS
@@ -250,19 +274,26 @@ export function getActorSkills(actorId, gameState) {
         const classAbilities = [
             ...(PLAYER_CLASS_ABILITIES[currentClass] ?? [])
         ];
+        const currentSubclass = gameState.player.subclass || gameState.player.subclassId || null;
+        const subclassAbilities = [
+            ...(PLAYER_SUBCLASS_ABILITIES[currentClass]?.[currentSubclass] ?? [])
+        ];
+        const inherentAbilities = [...new Set([...classAbilities, ...subclassAbilities])];
 
         const abilities = [...new Set([
             ...playerAbilities,
-            ...classAbilities
+            ...inherentAbilities
         ])];
 
         return {
             abilities,
-            inherent: classAbilities,
+            inherent: inherentAbilities,
             acquired: playerAbilities,
             player: playerAbilities,
             class: classAbilities,
-            currentClass
+            subclass: subclassAbilities,
+            currentClass,
+            currentSubclass
         };
     }
 
