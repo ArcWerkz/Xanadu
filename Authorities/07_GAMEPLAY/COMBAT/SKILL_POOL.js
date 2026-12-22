@@ -4,6 +4,8 @@ import {
     getAllSpellbooks,
     getSpellbooksForSpell,
     getSpellbookConditions,
+    getAllSpellbookConditions,
+    getSpellbooksForCondition,
     getDoggoExclusiveSpells,
     getSpellbookStatus
 } from "./SPELLBOOK_CATALOGUE.js";
@@ -69,6 +71,7 @@ export const SKILL_CATEGORIES = Object.freeze({
     YOMA: "yoma",
     AUTONOMOUS: "autonomous",
     SPELL: "spell",
+    CONDITION: "condition",
     CLASS: "class",
     SUBCLASS: "subclass",
 
@@ -276,12 +279,12 @@ const SKILL_DEFINITIONS = [
     {
         id: "temperance",
         name: "Temperance",
-        category: SKILL_CATEGORIES.SPELL
+        category: SKILL_CATEGORIES.CONDITION
     },
     {
         id: "curse_word",
         name: "Curse Word",
-        category: SKILL_CATEGORIES.SPELL
+        category: SKILL_CATEGORIES.CONDITION
     },
     {
         id: "instigate",
@@ -291,7 +294,7 @@ const SKILL_DEFINITIONS = [
     {
         id: "dissonance",
         name: "Dissonance",
-        category: SKILL_CATEGORIES.SPELL
+        category: SKILL_CATEGORIES.CONDITION
     },
     {
         id: "subjugation",
@@ -394,6 +397,7 @@ function normalizeDefinition(definition) {
         SKILL_CATEGORIES.YOMA,
         SKILL_CATEGORIES.AUTONOMOUS,
         SKILL_CATEGORIES.SPELL,
+        SKILL_CATEGORIES.CONDITION,
         SKILL_CATEGORIES.CLASS,
         SKILL_CATEGORIES.SUBCLASS
     ];
@@ -565,6 +569,8 @@ const SKILL_POOL = Object.freeze({
     getAllSpellbooks,
     getSpellbooksForSpell,
     getSpellbookConditions,
+    getAllSpellbookConditions,
+    getSpellbooksForCondition,
     getDoggoExclusiveSpells,
     getSpellbookStatus,
 
