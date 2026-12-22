@@ -236,19 +236,31 @@ async function runEnemyTurn(payload) {
             typeof entry === "string" ? entry : entry?.id
         ).filter(Boolean);
         const skillId = ["gnash", "swipe", "devour"].find(id => assigned.includes(id));
-        if (!skillId) {
-            logCombat(`${current.name} has no executable attack.`);
-            continue;
-        }
         const target = party[Math.floor(Math.random() * party.length)];
-        const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-            actorId: current.id, skillId, targetId: target.id
-        });
-        if (result.success) {
-            const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-            logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
+        if (!skillId) {
+            const baseDamage = Number(current.vitals?.damage) || 1;
+            const shield = Array.isArray(target.conditions)
+                ? target.conditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0)
+                : null;
+            const damage = baseDamage * (shield?.incomingDamageMultiplier ?? 1);
+            const hp = Math.max(0, target.vitals.hp - damage);
+            if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
+            else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp });
+            BATTLE_AUTHORITY.updateParticipant(target.id, {
+                vitals: { ...target.vitals, hp }
+            });
+            logCombat(`${current.name} attacked ${target.name}: ${damage} damage.`);
+            if (hp <= 0) logCombat(`${target.name} was defeated.`);
         } else {
-            logCombat(`${current.name} failed to use ${skillId}: ${result.reason || "unknown error"}.`);
+            const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                actorId: current.id, skillId, targetId: target.id
+            });
+            if (result.success) {
+                const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
+            } else {
+                logCombat(`${current.name} failed to use ${skillId}: ${result.reason || "unknown error"}.`);
+            }
         }
         if (finishBattleIfResolved()) return;
     }
