@@ -35,6 +35,15 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 - Cost: 1 HP.
 - Tarot is destroyed after use.
 
+### Class interactions affecting Charm Yōma
+- **Hunter — Mark:** While an enemy is marked, Charm Yōma and companions deal +1 damage to that enemy. Mark costs 0 and has a 2-turn cooldown; its active duration is not yet specified.
+- **Mercenary — Adrenaline:** One friendly target receives +1 damage for 1 turn. The ability costs 0 and has a 2-turn cooldown.
+- **Mercenary — Panacea:** Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target. Cost is unspecified.
+- **Mercenary — Ironhide:** Costs 2 MP; reduces damage received by one friendly target by half for 2 turns.
+- **Soul Etcher — Substitute:** A summoned Charm Yōma takes damage in Soul Etcher's place for 2 turns, then disappears.
+- **Soul Etcher — Body Horror:** A Charm Yōma at 30% HP or less may be subsumed to regenerate Soul Etcher; the target becomes a corpse after 2 turns. Regeneration amount is unspecified.
+- **Soul Etcher — Homunculus Arts:** Uses one Tarot's stored skill as a Yōma would, costs 1 HP, and destroys that Tarot after use.
+
 ## Hunter's Hound is a separate case
 The Hound is a large werebeast, technically a Yōma, but completely controlled by Hunter and trusting of its master. It functions as Hunter's skill set rather than as an ordinary Charm Yōma. It has 12 HP, 0 MP, and 0 GP; cannot evolve; and levels like a human Player. Its defined skills are Bodyguard (2 MP), Assault (1 MP), Roar, and Swipe. The MP payer for Bodyguard and Assault is not yet specified.
 
