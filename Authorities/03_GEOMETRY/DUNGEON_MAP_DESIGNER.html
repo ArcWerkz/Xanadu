@@ -62,8 +62,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 </section>
 <section>
 <h2>Export</h2>
-<button class="action primary" id="export">Export parseable PNG</button>
-<p class="note">PNG uses exact palette colors with no smoothing. Each logical cell is encoded at its center pixel; each shared edge has its own pixel. The image dimensions encode the grid size.</p>
+<button class="action primary" id="export">Export uncompressed BMP</button>
+<p class="note">24-bit uncompressed BMP uses exact palette colors. Each logical cell is encoded at its center pixel; each shared edge has its own pixel. Save the exported BMP in Authorities/03_GEOMETRY/MAPS using its map ID as the filename.</p>
 </section>
 </aside>
 <div id="workspace">
@@ -75,7 +75,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 "use strict";
 
 /*
- * DUNGEON MAP PNG FORMAT v1
+ * DUNGEON MAP BMP FORMAT v1
  * Logical map W×H is encoded as a (2W+1)×(2H+1) RGBA PNG.
  * Cell terrain is stored at (2x+1, 2y+1).
  * Horizontal edge (x,y)-(x+1,y) is at (2x+2, 2y+1).
@@ -233,16 +233,30 @@ document.getElementById("clear").addEventListener("click",()=>{
 });
 document.getElementById("undo").addEventListener("click",restore);
 document.getElementById("export").addEventListener("click",()=>{
-  const out=document.createElement("canvas");
-  out.width=2*width+1;out.height=2*height+1;
-  const o=out.getContext("2d",{willReadFrequently:true});
-  const image=o.createImageData(out.width,out.height);
-  for(let i=3;i<image.data.length;i+=4)image.data[i]=255;
-  const bytes={
-    black:[0,0,0,255],corridor:[128,128,128,255],room:[128,80,45,255],water:[0,0,255,255],
-    unlocked:[0,255,0,255],locked:[255,0,0,255],yoma:[255,255,0,255]
+  const bmpWidth=2*width+1,bmpHeight=2*height+1;
+  const rowStride=Math.floor((bmpWidth*3+3)/4)*4;
+  const pixelBytes=rowStride*bmpHeight;
+  const fileBytes=54+pixelBytes;
+  const buffer=new ArrayBuffer(fileBytes);
+  const view=new DataView(buffer);
+  const bytes=new Uint8Array(buffer);
+  view.setUint8(0,0x42);view.setUint8(1,0x4D);
+  view.setUint32(2,fileBytes,true);view.setUint32(10,54,true);
+  view.setUint32(14,40,true);
+  view.setInt32(18,bmpWidth,true);view.setInt32(22,bmpHeight,true);
+  view.setUint16(26,1,true);view.setUint16(28,24,true);
+  view.setUint32(30,0,true);view.setUint32(34,pixelBytes,true);
+  view.setInt32(38,2835,true);view.setInt32(42,2835,true);
+  const rgb={
+    black:[0,0,0],corridor:[128,128,128],room:[128,80,45],water:[0,0,255],
+    unlocked:[0,255,0],locked:[255,0,0],yoma:[255,255,0]
   };
-  function put(x,y,id){const i=(y*out.width+x)*4;image.data.set(bytes[id],i);}
+  function put(x,y,id){
+    const row=bmpHeight-1-y;
+    const i=54+row*rowStride+x*3;
+    const color=rgb[id];
+    bytes[i]=color[2];bytes[i+1]=color[1];bytes[i+2]=color[0];
+  }
   for(let y=0;y<height;y++)for(let x=0;x<width;x++)put(2*x+1,2*y+1,cells[keyCell(x,y)]);
   for(const [k,v] of edges){
     const [x,y,s]=k.split(",").map((v,i)=>i<2?Number(v):v);
@@ -252,13 +266,10 @@ document.getElementById("export").addEventListener("click",()=>{
     if(s==="W")put(px-1,py,v);
     if(s==="E")put(px+1,py,v);
   }
-  o.putImageData(image,0,0);
-  out.toBlob(blob=>{
-    if(!blob){alert("PNG export failed.");return;}
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement("a");a.href=url;a.download="dungeon-map.png";a.click();
-    setTimeout(()=>URL.revokeObjectURL(url),1000);
-  },"image/png");
+  const blob=new Blob([buffer],{type:"image/bmp"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");a.href=url;a.download="dungeon-map.bmp";a.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
 });
 render();
 document.getElementById("undo").disabled=true;
