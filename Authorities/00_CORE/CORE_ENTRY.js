@@ -1505,7 +1505,7 @@ console.info(
                 const classId = String(player.class || "onmyoji")
                     .trim().toLowerCase()
                     .replace(/[ōö]/g, "o")
-                    .replace(/[\\s-]+/g, "_");
+                    .replace(/[\s-]+/g, "_");
                 const actionId = command.slice("ability.".length);
                 const needsTarget = [
                     "burn", "shoot", "mark", "bluff", "crystalize"
