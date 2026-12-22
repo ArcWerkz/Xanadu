@@ -1197,7 +1197,7 @@ const DEFINITIONS = {
   temperance: {
     id: "temperance",
     name: "Temperance",
-    classification: "spell",
+    classification: "condition",
     effect: {
       type: "condition",
       mpPerStep: 1,
@@ -1208,7 +1208,7 @@ const DEFINITIONS = {
   curse_word: {
     id: "curse_word",
     name: "Curse Word",
-    classification: "spell",
+    classification: "condition",
     target: "self",
     effect: {
       type: "draw_aggro",
@@ -1234,7 +1234,7 @@ const DEFINITIONS = {
   dissonance: {
     id: "dissonance",
     name: "Dissonance",
-    classification: "spell",
+    classification: "condition",
     target: "player",
     effect: {
       type: "spell_restriction",
