@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.1.0";
+const DUNGEON_BUILDER_VERSION = "1.2.0";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -389,7 +389,8 @@ function createDungeonBuilder(options = {}) {
 const DUNGEON_BUILDER = Object.freeze({
     version: DUNGEON_BUILDER_VERSION,
     create: createDungeonBuilder,
-    parseMapImageData
+    parseMapImageData,
+    parseMapBitmap
 });
 
 export {
