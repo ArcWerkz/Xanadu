@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.0.0";
+const DUNGEON_BUILDER_VERSION = "1.1.0";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -17,7 +17,9 @@ function normalizeTile(tile) {
         );
     }
 
-    return { x: tile.x, z: tile.z };
+    const terrain = typeof tile.terrain === "string" ? tile.terrain : "floor";
+
+    return { x: tile.x, z: tile.z, terrain };
 }
 
 function tileKey(x, z) {
@@ -189,6 +191,7 @@ function createDungeonBuilder(options = {}) {
                 type: "floor",
                 x: tile.x,
                 z: tile.z,
+                terrain: tile.terrain,
                 size: settings.tileSize,
                 thickness: settings.floorThickness
             });
