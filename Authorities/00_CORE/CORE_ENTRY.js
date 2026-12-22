@@ -2701,18 +2701,23 @@ console.info(
                         return;
                     }
 
-                    if (command === "occult.embalm") {
+                    const embalmMatch = /^occult\\.embalm(?:\\.(.+))?$/.exec(command);
+                    if (embalmMatch) {
                         requirePlayerTurn();
                         if (!inBattle) throw new Error("Embalm can only target an enemy in an active encounter.");
+                        const requestedTargetId = embalmMatch[1] || null;
                         const eligibleTargets = getLivingEnemies().filter(enemy =>
                             enemy.vitals.hp > 0 &&
                             enemy.vitals.maxHp > 0 &&
                             enemy.vitals.hp / enemy.vitals.maxHp <= 0.30 &&
                             !(enemy.conditions || []).some(condition => condition.type === "burial_sand")
                         );
-                        if (eligibleTargets.length === 0) throw new Error("Embalm requires a living enemy at 30% HP or less.");
-                        if (eligibleTargets.length > 1) throw new Error("Embalm requires a selected target; multiple enemies meet its HP condition.");
-                        const target = eligibleTargets[0];
+                        const target = requestedTargetId
+                            ? eligibleTargets.find(enemy => enemy.id === requestedTargetId)
+                            : eligibleTargets.length === 1 ? eligibleTargets[0] : null;
+                        if (!target) throw new Error(eligibleTargets.length === 0
+                            ? "Embalm requires a living enemy at 30% HP or less."
+                            : "Select an eligible Embalm target using occult.embalm.<participantId>.");
                         BATTLE_AUTHORITY.updateParticipant(target.id, {
                             conditions: [
                                 ...(target.conditions || []),
@@ -2803,13 +2808,17 @@ console.info(
                         return;
                     }
 
-                    if (command === "purification.seal") {
+                    const sealMatch = /^purification\\.seal(?:\\.(.+))?$/.exec(command);
+                    if (sealMatch) {
                         requirePlayerTurn();
                         const round = TURN_AUTHORITY.getState().round;
                         if (round < (abilityCooldowns.get("seal") || 0)) {
                             throw new Error("Seal is on cooldown.");
                         }
-                        const target = getLivingEnemies()[0];
+                        const requestedTargetId = sealMatch[1] || null;
+                        const target = requestedTargetId
+                            ? getLivingEnemies().find(enemy => enemy.id === requestedTargetId)
+                            : getLivingEnemies()[0];
                         if (!target) throw new Error("Seal requires a living enemy target.");
                         const definition = getYomaDefinition(target.metadata?.yomaId);
                         const category = definition?.combatCategory || target.metadata?.combatCategory;
