@@ -125,6 +125,21 @@ export const COMBAT_RULES = Object.freeze({
       commandedBy: "hunter",
       autonomousActions: false,
       skills: ["bodyguard", "assault", "roar", "swipe", "poach"]
+    }),
+    doggo: Object.freeze({
+      hp: 8,
+      mp: 6,
+      maxMp: 6,
+      gp: 0,
+      form: 0,
+      mpRestoration: {
+        amount: 1,
+        everyTurns: 2
+      },
+      scratchFleas: {
+        triggerChance: 0.2,
+        effect: "waste_doggo_turn_grooming"
+      }
     })
   })
 });
@@ -1083,7 +1098,13 @@ const DEFINITIONS = {
     id: "scratch_fleas",
     name: "Scratch Fleas",
     classification: "autonomous",
-    rulesStatus: "effect_undefined"
+    owner: { type: "companion", id: "doggo" },
+    triggerChance: 0.2,
+    effect: {
+      type: "skip_action",
+      reason: "grooming"
+    },
+    rulesStatus: "defined"
   },
 
   /* -------------------------------------------------------
