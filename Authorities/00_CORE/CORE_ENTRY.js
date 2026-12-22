@@ -201,7 +201,7 @@ async function runDoggoTurn(payload) {
     const doggo = payload.participant;
     const enemies = getLivingEnemies();
     if (!doggo || doggo.vitals.hp <= 0 || enemies.length === 0) {
-        await payload.complete();
+        finishBattleIfResolved();
         return;
     }
     const skillId = stateDoggoCommand || "gnash";
@@ -558,6 +558,17 @@ function connectBattleSystems(runtime) {
         manifestation
     });
 
+    let loggedEncounterId = null;
+    battle.subscribe(snapshot => {
+        if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
+            loggedEncounterId = snapshot.encounterId;
+            const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
+            logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
+        } else if (snapshot?.phase === "ended" && loggedEncounterId) {
+            loggedEncounterId = null;
+        }
+    });
+
     console.info(
         "[XANADU] Battle encounter systems connected."
     );
@@ -911,15 +922,8 @@ console.info(
                 return;
             }
             if (command === "doggo.gnash" || command === "doggo.swipe") {
-                if (!TURN_AUTHORITY.isDoggoTurn()) {
-                    logCombat("Doggo can only be commanded during Doggo's turn.");
-                    return;
-                }
                 stateDoggoCommand = command.slice("doggo.".length);
-                await runDoggoTurn({
-                    participant: BATTLE_AUTHORITY.getParticipant("doggo"),
-                    complete: () => TURN_AUTHORITY.completeAction("doggo")
-                });
+                logCombat(`Doggo command queued: ${stateDoggoCommand.toUpperCase()}.`);
                 return;
             }
             if (!feedMatch && !infuseMatch) return;
