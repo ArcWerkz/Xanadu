@@ -257,6 +257,13 @@ function getAvailableSkills(actorId) {
                 continue;
             }
 
+            if (
+                actorId !== ACTOR_IDS.DOGGO &&
+                SKILL_POOL.getDoggoExclusiveSpells().includes(skillId)
+            ) {
+                continue;
+            }
+
             registered.add(skillId);
 
             available.push(
