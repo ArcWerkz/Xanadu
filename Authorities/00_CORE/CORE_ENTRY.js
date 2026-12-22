@@ -164,7 +164,6 @@ async function executeBurn(action) {
     });
     abilityCooldowns.set("burn", round + 2);
     logCombat(`Player used Burn on ${target.name}: 1 damage; burning for 2 turns.`);
-    finishBattleIfResolved();
     return {
         outcome: "success",
         turnConsumed: true,
