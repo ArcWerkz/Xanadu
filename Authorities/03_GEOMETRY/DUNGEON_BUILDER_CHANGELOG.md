@@ -28,3 +28,33 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Door and wall Yōma edge records are decoded into `plan.placements`; their gameplay entities/behaviors are not instantiated by Architecture.
 - Existing Architecture and Material Authority texture behavior remains unchanged.
 - No map is selected or built automatically during runtime startup. The game or a later caller must request a map by ID.
+
+## USER NOTES
+
+### Using your first exported dungeon map
+
+1. **Export the map.** In Dungeon Map Designer, click **Export uncompressed BMP**. The downloaded file is named `dungeon-map.bmp`.
+2. **Choose its map ID.** Rename the file to the ID you want to request in-game. Use only letters, numbers, underscores, and hyphens. For example: `crypt_001.bmp` has the map ID `crypt_001`.
+3. **Add it to the catalogue.** Place the BMP in `Authorities/03_GEOMETRY/MAPS/`. The resulting repository path should be `Authorities/03_GEOMETRY/MAPS/crypt_001.bmp`.
+4. **Commit and publish the map.** Add the BMP to the Xanadu repository on the deployed branch (`main`). Wait for the GitHub Pages deployment to finish before trying to load it from the hosted game.
+5. **Request the map by ID.** After Geometry Authority has initialized, the runtime caller can request the map with:
+   ```js
+   await GEOMETRY_AUTHORITY.loadMap("crypt_001");
+   ```
+   This fetches and decodes the BMP and returns its map data without building geometry.
+6. **Build the map.** To build its terrain and structural geometry through the existing Geometry pipeline, request:
+   ```js
+   const result = await GEOMETRY_AUTHORITY.buildMap("crypt_001");
+   ```
+   The result includes the decoded map, structural plan, generated architecture group, and placement descriptors.
+7. **Check placements.** Door and wall Yōma markings appear in `result.plan.placements`. They are decoded and positioned as edge records, but their gameplay entities and behaviors are not instantiated yet.
+
+### Important checks
+
+- The file must be a Windows BMP, 24-bit, uncompressed BI_RGB.
+- Keep the exported dimensions and exact palette colors. Do not resize, recolor, optimize, or resave it through an editor that may alter pixel values.
+- The pixel dimensions must be odd and at least 9 × 9; the logical map dimensions are half the pixel dimensions minus the edge/corner encoding.
+- The map ID must match the filename exactly, excluding `.bmp`.
+- The map must be deployed at the same repository path before the hosted game can fetch it.
+- No map is loaded automatically at startup. A runtime caller still needs to request its ID after Geometry Authority initialization.
+- A successful decode/build does not yet create door or Yōma gameplay objects. That is a separate integration step.
