@@ -15,7 +15,7 @@ The Player is the human-controlled combatant. The current class determines the c
 **Occultism**
 - **Embalm** — At 30% HP or less, encases an enemy in burial sand. On death, burial sand may be collected or converted into a Tarot using Create Tarot.
 - **Create Tarot** — 0 cost. Converts a corpse submerged in burial sand into a Tarot containing one randomly selected ability from that corpse's Yōma abilities.
-- **Fuse Tarots** — Combines two Tarots of the same rank into a Lucky Tarot. A Lucky Tarot has one skill and gives exceptional GP when fed to Doggo; a regular Tarot gives 1 GP.
+- **Fuse Tarots** — Combines two Tarots of the same rank into a Lucky Tarot. Each Tarot stores exactly one ability from its affected Yōma and is named for that ability (for example, Tarot: Gnash). A Lucky Tarot retains one skill. Feeding a regular Tarot to Doggo grants 1 GP; feeding a Lucky Tarot grants 3 GP. Feeding consumes the card and does not grant its stored skill.
 
 **Purification**
 - **Seal** — Consumes all current MP for a devastating divine technique with a low instant-kill chance. Cannot target Stalkers or Bosses. A miss also costs 1 HP. Exact chance unspecified.
