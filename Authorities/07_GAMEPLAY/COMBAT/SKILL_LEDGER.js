@@ -129,7 +129,6 @@ export const COMBAT_RULES = Object.freeze({
     doggo: Object.freeze({
       hp: 8,
       mp: 6,
-      maxMp: 6,
       gp: 0,
       form: 0,
       mpRestoration: {
