@@ -38,7 +38,10 @@ export const COMBAT_RULES = Object.freeze({
       gp: 0,
       canEvolve: false,
       progression: "human_player_leveling",
-      species: "werebeast"
+      species: "werebeast",
+      commandedBy: "hunter",
+      autonomousActions: false,
+      skills: ["bodyguard", "assault", "roar", "swipe", "poach"]
     })
   })
 });
