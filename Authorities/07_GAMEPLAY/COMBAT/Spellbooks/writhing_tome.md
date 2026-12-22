@@ -4,11 +4,15 @@
 
 - **Catalogue ID:** `writhing_tome`
 - **Spells:** Subsume
-- **Conditions:** None listed
+- **Conditions:** Silenced
 
 ## Exclusive access
 
 Subsume is designated Doggo-exclusive in the canonical catalogue.
+
+## Condition
+
+- **Silenced** — Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
 ## Catalogue boundary
 
