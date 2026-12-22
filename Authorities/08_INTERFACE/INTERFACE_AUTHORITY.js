@@ -1285,6 +1285,16 @@ function createInventoryCard(item) {
             "FEED DOGGO",
             "inventory.feedTarot." + item.inventoryIndex
         ));
+
+        const doggoAbilities = Array.isArray(state.data.doggo?.abilities)
+            ? state.data.doggo.abilities
+            : [];
+        if (doggoAbilities.includes("infuse")) {
+            body.appendChild(makeCommand(
+                "INFUSE INTO DOGGO",
+                "inventory.infuseTarot." + item.inventoryIndex
+            ));
+        }
     }
 
     card.appendChild(art);
