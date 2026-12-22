@@ -197,12 +197,16 @@ function awardEnemyExperience(enemy) {
     };
     const rank = sizeRanks[size];
     if (!rank) return 0;
-    const experience = rank * 2;
+    const baseExperience = rank * 2;
+    const cursedMirrorActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+        participant.metadata?.profileId === "cursed_mirror" && participant.vitals?.hp > 0
+    );
+    const experience = cursedMirrorActive ? baseExperience * 0.5 : baseExperience;
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({
         experience: player.experience + experience
     });
-    logCombat(`${enemy.name} granted ${experience} XP.`);
+    logCombat(`${enemy.name} granted ${experience} XP${cursedMirrorActive ? " (Cursed Mirror: 50%)" : ""}.`);
     return experience;
 }
 
