@@ -59,7 +59,7 @@ Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Conditio
 
 ### Shares Burden of Life — Form 15
 
-When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned and must be summoned again through the normal calling process. Doggo dies completely and is desummoned. The Player can then revive through the normal Player revival process. This is a one-time sacrifice, not a recurring HP payment or reusable damage-prevention effect. No separate recovery amount is specified.
+When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned and must be summoned again through the normal calling process. The Player can then revive through the normal Player revival process. This is a one-time sacrifice, not a recurring HP payment or reusable damage-prevention effect. No separate recovery amount is specified.
 
 ### Scratch Fleas
 
@@ -90,7 +90,7 @@ The exact reconciliation between the Form 10 Infuse unlock and the existing Taro
 
 ## MP
 
-Doggo starts with 6 MP and has a maximum of 6 MP. He restores 1 MP every 2 turns. Doggo spends MP for Yōma skills whose canonical costs require it.
+Doggo starts with 6 MP. He restores 1 MP every 2 turns. No maximum MP is specified. Doggo spends MP for Yōma skills whose canonical costs require it. The turn unit for the restoration interval has not yet been defined.
 
 ## Spellbook Conditions and Transfer
 
@@ -127,12 +127,8 @@ Physical Spellbook records can be added to Player inventory through `addSpellboo
 
 ## Open implementation details
 
-- GP thresholds for Forms 8–14.
 - Doggo's level progression and its relationship, if any, to form evolution.
-- Doggo's starting/max MP and restoration rate.
-- Scratch Fleas trigger frequency.
-- Transfer's exact operation.
-- Spellbook Condition effects and how the one granted equipment slot selects/equips one.
+- Which turn counter governs the 1 MP restoration every 2 turns.
+- Effects for Burned, Befuddled, Confused, Stalwart, and Frenzied.
 - The precise Form 10 Infuse command sequence.
-- Shares Burden of Life recovery amount/formula.
 - Names and evolved combat stats for forms not yet specified.
