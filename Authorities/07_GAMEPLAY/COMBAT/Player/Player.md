@@ -50,8 +50,8 @@ Hound baseline: 12 HP, 0 MP, 0 GP; cannot evolve; levels like a human Player usi
 - **Assault** — Cost: 1 MP. Attacks a Hunter-indicated target for 2 damage; +1 damage while Mark is active on that target. Which actor pays the MP cost is unspecified.
 - **Roar / Swipe** — Identified as Yōma skills; effects and costs unspecified.
 
-### Poach (owner/placement not yet specified)
-Harvests enemy hides or bits for sale to the Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values are unspecified.
+**Second subclass (name not yet specified)**
+- **Poach** — Harvests enemy hides or bits for sale to the Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values are unspecified.
 
 ## Brawler
 A stance-based close-combatant.
