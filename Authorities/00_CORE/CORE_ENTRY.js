@@ -460,7 +460,13 @@ async function runEnemyTurn(payload) {
             typeof entry === "string" ? entry : entry?.id
         ).filter(Boolean);
         const skillId = selectEnemySkill(current, assigned, party);
-        const target = selectEnemyTarget(current, party);
+        let target = selectEnemyTarget(current, party);
+        if (skillId === "devour") {
+            target = party.find(participant => {
+                const maxHp = participant.vitals.maxHp || participant.vitals.hp || 1;
+                return participant.vitals.hp / maxHp <= 0.3;
+            }) || target;
+        }
         const before = new Map(party.map(participant => [participant.id, participant.vitals.hp]));
 
         if (!skillId) {
