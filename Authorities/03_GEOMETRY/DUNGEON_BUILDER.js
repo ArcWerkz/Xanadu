@@ -450,6 +450,7 @@ function createDungeonBuilder(options = {}) {
         buildMapPlan,
         parseMapImageData,
         parseMapBitmap,
+        parseMapObjectData,
         getLastPlan,
         getStatus,
         shutdown
@@ -469,6 +470,7 @@ export {
     createDungeonBuilder,
     parseMapImageData,
     parseMapBitmap,
+    parseMapObjectData,
     DUNGEON_BUILDER
 };
 
