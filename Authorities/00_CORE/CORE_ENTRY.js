@@ -161,13 +161,13 @@ function recordSkillDefeats(targets = []) {
     }
 }
 
-function recordConsumedEnemy(enemy) {
+function recordConsumedEnemy(enemy, actorName = "Doggo") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
-    logCombat(`${enemy.name} was consumed by Doggo.`);
+    logCombat(`${enemy.name} was consumed by ${actorName}.`);
 }
 
 function getLivingParty() {
@@ -346,17 +346,29 @@ async function runDoggoTurn(payload) {
         } else if (current.category === "unit" && current.vitals?.hp > 0) {
             const profileId = current.metadata?.profileId;
             if (profileId === "inugami") {
-                const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-                    actorId: current.id,
-                    skillId: "gnash",
-                    targetId: getLivingEnemies()[0]?.id
-                });
-                if (result.success) {
-                    recordSkillDefeats(result.targets);
-                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                    logCombat(`Inugami used Gnash: ${damage} damage.`);
-                } else {
-                    logCombat(`Inugami could not act: ${result.reason || "no valid skill"}.`);
+                const target = getLivingEnemies()[0];
+                if (target) {
+                    const devourThreshold = target.vitals.hp / (target.vitals.maxHp || target.vitals.hp || 1);
+                    const skillId = current.abilities.includes("devour") && devourThreshold <= 0.3
+                        ? "devour"
+                        : "gnash";
+                    const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                        actorId: current.id,
+                        skillId,
+                        targetId: target.id
+                    });
+                    if (result.success && skillId === "devour" && result.outcome === "success") {
+                        recordConsumedEnemy(target, "Inugami");
+                        logCombat(`Inugami Devoured ${target.name}.`);
+                    } else if (result.success && skillId === "devour") {
+                        logCombat("Inugami's Devour failed.");
+                    } else if (result.success) {
+                        recordSkillDefeats(result.targets);
+                        const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                        logCombat(`Inugami used Gnash: ${damage} damage.`);
+                    } else {
+                        logCombat(`Inugami could not act: ${result.reason || "no valid skill"}.`);
+                    }
                 }
             } else if (profileId === "raven") {
                 const enemies = getLivingEnemies();
