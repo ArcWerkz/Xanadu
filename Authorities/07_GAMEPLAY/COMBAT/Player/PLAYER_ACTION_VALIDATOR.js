@@ -15,6 +15,10 @@ const AUTHORITY_VERSION = "1.1.0";
 
 const ONMYOJI_CLASS_ID = "onmyoji";
 
+const EXECUTABLE_PLAYER_SPELLS = new Set([
+    "entice", "embolden", "enthrall", "vigilance", "inspired", "restore", "renew"
+]);
+
 function createPlayerActionValidator(dependencies = {}) {
     const state = {
         status: "uninitialized",
@@ -113,7 +117,7 @@ function createPlayerActionValidator(dependencies = {}) {
     function validatePlayerSkill(action) {
         const skill = getSkill(action.actionId);
         const rules = getSkillRules(action.actionId);
-        if (!skill || skill.category !== "spell" || !rules || rules.rulesStatus) {
+        if (!skill || skill.category !== "spell" || !rules || rules.rulesStatus || !EXECUTABLE_PLAYER_SPELLS.has(action.actionId)) {
             return reject("Player skill actions require a learned Spell with complete runtime rules.");
         }
 
@@ -266,6 +270,7 @@ function createPlayerActionValidator(dependencies = {}) {
                 typeof state.validateItem === "function",
             otherValidatorConnected:
                 typeof state.validateOther === "function",
+            executablePlayerSpells: [...EXECUTABLE_PLAYER_SPELLS],
             revision: state.revision
         });
     }
