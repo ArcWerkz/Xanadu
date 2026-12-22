@@ -3,6 +3,9 @@
 
 import {
     getSkill,
+    getAllSpellbooks,
+    getSpellbooksForSpell,
+    getDoggoExclusiveSpells,
     SKILL_CATEGORIES
 } from "../SKILL_POOL.js";
 
@@ -61,7 +64,13 @@ function createDoggoCombatAuthority(dependencies = {}) {
 
                 return Boolean(
                     skill &&
-                    skill.category === SKILL_CATEGORIES.YOMA
+                    (
+                        skill.category === SKILL_CATEGORIES.YOMA ||
+                        (
+                            skill.category === SKILL_CATEGORIES.SPELL &&
+                            getSpellbooksForSpell(skillId).length > 0
+                        )
+                    )
                 );
             });
 
@@ -92,6 +101,17 @@ function createDoggoCombatAuthority(dependencies = {}) {
                 ...getAcquiredSkills()
             ])
         ];
+    }
+
+    function getSpellbookLearningOptions() {
+        const acquired = new Set(getAcquiredSkills());
+        return getAllSpellbooks()
+            .flatMap(book => book.spells)
+            .filter((skillId, index, all) =>
+                all.indexOf(skillId) === index && !acquired.has(skillId)
+            )
+            .map(skillId => getSkill(skillId))
+            .filter(Boolean);
     }
 
     function getAvailableSkills() {
@@ -140,10 +160,15 @@ function createDoggoCombatAuthority(dependencies = {}) {
             };
         }
 
-        if (skill.category !== SKILL_CATEGORIES.YOMA) {
+        const isYomaSkill = skill.category === SKILL_CATEGORIES.YOMA;
+        const isSpellbookSkill =
+            skill.category === SKILL_CATEGORIES.SPELL &&
+            getSpellbooksForSpell(skillId).length > 0;
+
+        if (!isYomaSkill && !isSpellbookSkill) {
             return {
                 valid: false,
-                reason: "Doggo can only acquire skills from the Yōma skill pool."
+                reason: "Doggo can only use assigned Yōma skills or learned Spellbook skills."
             };
         }
 
@@ -182,9 +207,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
     function canLearnFromTarot(skillId) {
         const skill = getSkill(skillId);
 
-        if (!skill) return false;
-
-        if (skill.category !== SKILL_CATEGORIES.YOMA) {
+        if (!skill || skill.category !== SKILL_CATEGORIES.YOMA) {
             return false;
         }
 
@@ -192,11 +215,14 @@ function createDoggoCombatAuthority(dependencies = {}) {
             return false;
         }
 
-        if (getAcquiredSkills().includes(skillId)) {
-            return false;
-        }
+        return !getAcquiredSkills().includes(skillId);
+    }
 
-        return true;
+    function canLearnFromSpellbook(skillId) {
+        const skill = getSkill(skillId);
+        if (!skill || skill.category !== SKILL_CATEGORIES.SPELL) return false;
+        if (getSpellbooksForSpell(skillId).length === 0) return false;
+        return !getAcquiredSkills().includes(skillId);
     }
 
     /* =====================================================
@@ -299,7 +325,10 @@ function createDoggoCombatAuthority(dependencies = {}) {
         canPerformAutonomousAction,
 
         validateSkillAccess,
-        canLearnFromTarot
+        canLearnFromTarot,
+        canLearnFromSpellbook,
+        getSpellbookLearningOptions,
+        getDoggoExclusiveSpells
     });
 }
 
