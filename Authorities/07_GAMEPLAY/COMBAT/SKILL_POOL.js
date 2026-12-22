@@ -175,6 +175,11 @@ const SKILL_DEFINITIONS = [
     ----------------------------------------------------- */
 
     {
+        id: "guard",
+        name: "Guard",
+        category: SKILL_CATEGORIES.YOMA
+    },
+    {
         id: "gnash",
         name: "Gnash",
         category: SKILL_CATEGORIES.YOMA
