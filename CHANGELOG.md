@@ -2,6 +2,27 @@
 
 ## 2026-12-22
 
+### Generated dungeon map runtime integration
+
+- Connected the generated dungeon map asset to startup: `CORE_ENTRY.js` loads and decodes the selected catalogue BMP before runtime initialization, then registers it as the `worldMap` asset.
+- Updated `WORLD_AUTHORITY.js` to require the registered map asset and pass it into `WORLD_INSTANCE.js`.
+- Updated `WORLD_INSTANCE.js` to build floor, wall, walkability, and collision data from decoded map tiles when map data is supplied; retained the existing hardcoded layout only for direct callers that omit map data.
+- Kept player spawn on the existing start tile when walkable; otherwise, selected the nearest walkable tile to the map center.
+- Routed the selected map to the interface menu backdrop so the menu and runtime use the same map asset.
+- Added a soft `MAP_OBJECTS_NOT_INSTANTIATED` warning for edge markers whose runtime objects are not yet connected. Door and wall-Yōma markers remain decoded layout metadata, not instantiated objects.
+- Generated-map mode does not create the previous room-scripted pillars, chests, or torches; the current bitmap format defines terrain and edge markers only.
+
+### Interface Authority — configurable world minimap
+
+- Added a world minimap beneath the XANADU header in the upper-left of the game interface.
+- Draws terrain, decoded edge markers, and the live Player position and facing direction from the shared `worldMap` asset and World Authority state.
+- Added an opacity control, title-bar dragging, and native window resizing with minimum dimensions and interface-bound positioning.
+- Hides the minimap while the main menu is active and cancels its animation frame during interface shutdown.
+- Updated Interface Authority version from `1.7.0` to `1.8.0`.
+- The minimap was confirmed working in the user's browser. No broader browser or automated test suite was run.
+
+## 2026-12-22
+
 ### Dungeon Map Designer — standalone pixel editor
 
 - Added a standalone browser-based dungeon map editor at `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`.
