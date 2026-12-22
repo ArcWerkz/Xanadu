@@ -26,6 +26,10 @@ import {
     getYomaDefinition,
     getYomaCombatProfile
 } from "./YOMA_ROSTER.js";
+import {
+    getAllSpellbooks,
+    getAllSpellbookConditions
+} from "../SPELLBOOK_CATALOGUE.js";
 
 const AUTHORITY_ID = "YOMA_MANIFESTATION";
 const AUTHORITY_VERSION = "1.0.0";
@@ -46,6 +50,54 @@ const MANIFESTATION_POOL = Object.freeze([
 ]);
 
 const DEFAULT_CONTACT_RADIUS = 0.75;
+
+function rollUniqueRandomSkillSlots(slotRules) {
+    if (!slotRules || !Number.isInteger(slotRules.count) || slotRules.count <= 0) {
+        return [];
+    }
+
+    const candidates = [];
+
+    if (slotRules.sources.includes("spellbook")) {
+        for (const book of getAllSpellbooks()) {
+            for (const skillId of book.spells) {
+                candidates.push({
+                    id: skillId,
+                    source: "spellbook"
+                });
+            }
+        }
+    }
+
+    if (slotRules.sources.includes("condition")) {
+        for (const condition of getAllSpellbookConditions()) {
+            candidates.push({
+                id: condition.id,
+                source: "condition"
+            });
+        }
+    }
+
+    const uniqueCandidates = [
+        ...new Map(candidates.map(candidate => [candidate.id, candidate])).values()
+    ];
+
+    if (slotRules.count > uniqueCandidates.length) {
+        throw new RangeError(
+            "Boss random skill slots exceed the number of unique eligible entries."
+        );
+    }
+
+    const remaining = [...uniqueCandidates];
+    const assignments = [];
+
+    for (let slot = 0; slot < slotRules.count; slot++) {
+        const index = Math.floor(Math.random() * remaining.length);
+        assignments.push(remaining.splice(index, 1)[0]);
+    }
+
+    return assignments;
+}
 
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
@@ -396,6 +448,9 @@ export function createYomaManifestationAuthority() {
         const encounterNumber = record.id;
 
         const combatProfile = getYomaCombatProfile(record.yomaId);
+        const randomSkillAssignments = rollUniqueRandomSkillSlots(
+            combatProfile.randomSkillSlots
+        );
 
         const enemyParticipant = {
             id: `enemy-${record.yomaId}-${encounterNumber}`,
@@ -404,7 +459,10 @@ export function createYomaManifestationAuthority() {
             category: "yoma",
             sourceAuthority: AUTHORITY_ID,
             vitals: combatProfile.vitals,
-            abilities: combatProfile.abilities,
+            abilities: [
+                ...combatProfile.abilities,
+                ...randomSkillAssignments.map(assignment => assignment.id)
+            ],
             conditions: [],
             metadata: {
                 yomaId: record.yomaId,
@@ -412,6 +470,7 @@ export function createYomaManifestationAuthority() {
                 combatCategory: combatProfile.combatCategory,
                 yomaSize: combatProfile.size,
                 randomSkillSlots: combatProfile.randomSkillSlots,
+                randomSkillAssignments,
                 encounterType: "manifestation",
                 manifestationId: record.id
             }
