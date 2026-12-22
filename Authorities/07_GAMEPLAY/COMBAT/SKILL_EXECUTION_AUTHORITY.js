@@ -43,7 +43,8 @@ const AUTHORITY_VERSION = "1.0.0";
 const EXECUTABLE_SKILLS = new Set([
     "gnash",
     "swipe",
-    "devour"
+    "devour",
+    "pester"
 ]);
 
 const PERSISTENT_ACTORS = new Set([
@@ -618,6 +619,21 @@ export function createSkillExecutionAuthority(
         });
     }
 
+    function resolvePester(actorId) {
+        const skillId = "pester";
+        const rules = getSkillRules(skillId);
+        const actorCheck = validateActor(actorId);
+        if (!actorCheck.valid) return createResult(false, actorCheck);
+        const costCheck = validateHpCost(actorCheck.vitals, rules);
+        if (!costCheck.valid) return createResult(false, costCheck);
+        applyHpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
+        return createResult(true, {
+            skillId,
+            actorId,
+            additionalDoggoActions: rules.effect.additionalDoggoActions,
+            cost: { hp: rules.cost.hp }
+        });
+    }
     function resolveDevour(actorId, targetId) {
         const skillId = "devour";
         const rules = getSkillRules(skillId);
@@ -835,6 +851,9 @@ export function createSkillExecutionAuthority(
                     actorId,
                     targetId
                 );
+
+            case "pester":
+                return resolvePester(actorId);
 
             default:
                 return createResult(false, {
