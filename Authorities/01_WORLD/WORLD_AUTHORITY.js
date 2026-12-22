@@ -518,6 +518,10 @@ function isWalkable(x, z) {
     return world.isWalkable(x, z);
 }
 
+function registerInspectableTarget(target) {
+    return requireWorld().registerInspectableTarget(target);
+}
+
 function inspect() {
     return requireWorld().inspect();
 }
@@ -640,6 +644,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     moveForward,
     turn,
     isWalkable,
+    registerInspectableTarget,
     inspect,
 
     setMovementLocked,
@@ -670,6 +675,7 @@ export {
     moveForward,
     turn,
     isWalkable,
+    registerInspectableTarget,
     inspect,
 
     setMovementLocked,
