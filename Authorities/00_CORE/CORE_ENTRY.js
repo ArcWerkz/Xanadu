@@ -776,6 +776,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
         }
         if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
     }
+    const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+        participant.metadata?.profileId === "sad_flute"
+    );
+    if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
     if (source && source.side === "party" && source.id !== "player" &&
         target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) {
         outgoingDamage += 1;
@@ -847,7 +851,7 @@ async function resolveCompanionSlot(companion) {
             const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
                 participant.metadata?.profileId === "sad_flute"
             );
-            const result = applyCombatDamage(target.id, sadFluteActive ? 2 : 1, current.id);
+            const result = applyCombatDamage(target.id, 1, current.id);
             logCombat("Raven's Needle Rain dealt " + result.damage + " damage to " + target.name + ".");
         }
     }
@@ -1277,7 +1281,7 @@ async function runEnemyTurn(payload) {
                     participant.metadata?.profileId === "sad_flute"
                 );
                 for (const hostile of getLivingEnemies()) {
-                    const retaliation = applyCombatDamage(hostile.id, sadFluteActive ? 4 : 2);
+                    const retaliation = applyCombatDamage(hostile.id, 2, partyMember.id);
                     if (retaliation.damage > 0) {
                         logCombat(`Granny retaliated against ${hostile.name}: ${retaliation.damage} damage.`);
                     }
