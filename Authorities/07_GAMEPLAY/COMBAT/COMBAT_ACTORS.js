@@ -219,20 +219,31 @@ export function getActorSkills(actorId, gameState) {
     const definition = ACTOR_DEFINITIONS[actorId];
 
     if (actorId === ACTOR_IDS.PLAYER) {
-        return {
-            inherent: [
-                ...definition.skillAccess.inherent
-            ],
+        const currentClass =
+            gameState.player.class || definition.class;
 
-            acquired: Array.isArray(gameState.abilities)
-                ? gameState.abilities
-                    .map(item => {
-                        return typeof item === "string"
-                            ? item
-                            : item?.id;
-                    })
-                    .filter(Boolean)
-                : []
+        const playerAbilities = Array.isArray(gameState.abilities)
+            ? gameState.abilities
+                .map(item => {
+                    return typeof item === "string"
+                        ? item
+                        : item?.id;
+                })
+                .filter(Boolean)
+            : [];
+
+        const classAbilities = currentClass === "onmyoji"
+            ? ["burn", "shield"]
+            : [];
+
+        return {
+            abilities: [...new Set([
+                ...playerAbilities,
+                ...classAbilities
+            ])],
+            player: playerAbilities,
+            class: classAbilities,
+            currentClass
         };
     }
 
@@ -267,7 +278,7 @@ export function getActor(actorId, gameState) {
 
         species: definition.species || null,
 
-        class: definition.class || null,
+        class: actorState.class || definition.class || null,
 
         role: definition.role,
 
