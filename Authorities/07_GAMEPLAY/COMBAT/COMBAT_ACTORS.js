@@ -101,6 +101,10 @@ const DOGGO_DEFINITION = Object.freeze({
 
     role: "physical_attacker",
 
+    abilityAccess: Object.freeze({
+        inherent: Object.freeze(["guard"])
+    }),
+
     skillAccess: Object.freeze({
 
         /*
@@ -280,7 +284,9 @@ export function getActorSkills(actorId, gameState) {
 
         autonomous: [
             ...definition.skillAccess.autonomous
-        ]
+        ],
+
+        abilities: [...(definition.abilityAccess?.inherent || [])]
     };
 }
 
