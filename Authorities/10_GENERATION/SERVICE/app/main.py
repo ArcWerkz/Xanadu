@@ -1,22 +1,31 @@
 from __future__ import annotations
 
+import json
 import os
+import uuid
+from datetime import datetime, timezone
+from pathlib import Path
 from typing import Annotated
 
 import httpx
 from dotenv import load_dotenv
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
+from PIL import Image, ImageDraw, ImageFont
 
 load_dotenv()
 
 SERVICE_NAME = "Xanadu Creature Generator"
-LLM_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
-LLM_API_KEY = os.getenv("LLM_API_KEY", "")
-LLM_MODEL = os.getenv("LLM_MODEL", "")
-LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "120"))
+DEFAULT_GEMINI_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai"
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", DEFAULT_GEMINI_BASE_URL).rstrip("/")
+LLM_API_KEY = os.getenv("GEMINI_API_KEY") or os.getenv("LLM_API_KEY", "")
+LLM_MODEL = os.getenv("LLM_MODEL", "gemini-helium")
+LLM_TIMEOUT_SECONDS = float(os.getenv("LLM_TIMEOUT_SECONDS", "180"))
 MAX_DOSSIER_CHARS = int(os.getenv("MAX_DOSSIER_CHARS", "50000"))
+OUTPUT_DIR = Path(os.getenv("GENERATOR_OUTPUT_DIR", "generated")).resolve()
+WEB_DIR = Path(__file__).resolve().parent.parent / "web"
 
 DEFAULT_CORS_ORIGINS = "http://localhost:8000,http://127.0.0.1:8000,http://localhost:5173,http://127.0.0.1:5173"
 CORS_ORIGINS = [
@@ -27,8 +36,8 @@ CORS_ORIGINS = [
 
 app = FastAPI(
     title=SERVICE_NAME,
-    version="0.1.0",
-    description="Authoring API for converting Xanadu creature dossiers into validated skeletal definitions.",
+    version="0.2.0",
+    description="Authoring API for converting Xanadu creature dossiers into validated skeletal definitions and image previews.",
 )
 
 app.add_middleware(
@@ -105,32 +114,34 @@ class BoneGenerationResult(BaseModel):
         return self
 
 
+class BoneGenerationResponse(BaseModel):
+    generation_id: str
+    created_at: str
+    model: str
+    bone_count: int
+    preview_url: str
+    skeleton_url: str
+    skeleton: BoneGenerationResult
+
+
 SYSTEM_PROMPT = """You are the anatomical and skeletal interpreter for the Xanadu creature authoring pipeline.
 Convert the supplied creature dossier and structural notes into a practical skeletal definition for a simple game creature model.
 
-Treat the dossier as the source of truth. Preserve described anatomy, silhouette-defining structures, limb counts, body segments, and locomotion. Do not add decorative anatomy or extra appendages that contradict the dossier. Where a detail is genuinely unspecified, choose the simplest structurally plausible solution and identify that assumption in the relevant bone notes.
+Treat the dossier as the source of truth. Preserve described anatomy, silhouette-defining structures, appendage count, body segments, proportions, and locomotion. Do not add decorative anatomy or extra appendages that contradict the dossier. Where a detail is genuinely unspecified, choose the simplest structurally plausible solution and identify that assumption in the relevant bone notes.
 
-Important:
-- A bone is a structural rig element; it does not imply the creature has biological bones.
-- Represent all articulated structures needed to build and pose the described creature.
-- Use one connected hierarchy with exactly one root.
-- Every non-root bone must reference an existing parent bone ID.
-- Give bones stable snake_case IDs.
-- Bone head and tail are endpoints in creature-local rest-pose coordinates.
-- Coordinate convention: +Y is up, +Z is forward, +X is the creature's left.
-- Coordinates are unitless. Normalize the creature's longest overall dimension to approximately 1.0 and place the bounding-box center at the origin.
-- Parent-child relationships define hierarchy. Place connected joints at matching or nearly matching endpoints.
-- Use sensible joint_type labels such as fixed, hinge, ball, or flexible; do not imply animation sophistication that the anatomy does not support.
-- Include a root/pelvis/central-body bone appropriate to the body plan. Non-humanoid creatures must not be forced into a humanoid skeleton.
-- Return only valid JSON matching the requested fields. Do not include markdown fences or commentary.
+A bone is a structural rig element; it does not imply the creature has biological bones. Non-humanoid creatures must not be forced into a humanoid skeleton. Include every major structural segment needed to reproduce the described silhouette, but avoid unnecessary micro-bones.
 
-Return this object:
+Use one connected hierarchy with exactly one root. Every non-root bone must reference an existing parent. Give bones stable snake_case IDs. Bone head and tail are endpoints in creature-local rest-pose coordinates. Coordinate convention: +Y is up, +Z is forward, +X is the creature's left. Coordinates are unitless. Normalize the creature's longest overall dimension to approximately 1.0 and center its bounding box at the origin. Parent-child relationships define hierarchy; connected joints should meet at matching or nearly matching endpoints.
+
+Use joint_type labels such as fixed, hinge, ball, or flexible. Return only valid JSON matching the requested schema. Do not include markdown fences or commentary.
+
+Return:
 {
   "schema_version": "1.0",
   "creature_name": "string",
   "anatomy_summary": "short summary grounded in the dossier",
   "body_plan": "concise structural classification",
-  "coordinate_system": "the coordinate convention used",
+  "coordinate_system": "+Y up, +Z forward, +X creature-left; unitless local rest pose",
   "bones": [
     {
       "id": "stable_snake_case_id",
@@ -146,19 +157,87 @@ Return this object:
 }"""
 
 
-@app.get("/health")
-async def health() -> dict[str, str]:
-    return {"status": "ok", "service": SERVICE_NAME, "version": app.version}
+def _font(size: int) -> ImageFont.ImageFont:
+    try:
+        return ImageFont.truetype("DejaVuSans.ttf", size)
+    except OSError:
+        return ImageFont.load_default()
 
 
-@app.post("/api/generation/bones", response_model=BoneGenerationResult)
-async def generate_bones(
-    request: BoneGenerationRequest,
-) -> BoneGenerationResult:
-    if not LLM_API_KEY or not LLM_MODEL:
+def render_skeleton_preview(result: BoneGenerationResult, destination: Path) -> None:
+    """Render front and side orthographic bone projections from the actual bone endpoints."""
+    width, height = 1440, 900
+    image = Image.new("RGB", (width, height), (248, 249, 251))
+    draw = ImageDraw.Draw(image)
+
+    title_font = _font(30)
+    heading_font = _font(22)
+    label_font = _font(13)
+    small_font = _font(15)
+
+    draw.text((56, 34), result.creature_name, fill=(22, 28, 38), font=title_font)
+    draw.text((58, 78), result.body_plan, fill=(91, 101, 116), font=small_font)
+    draw.text((58, 110), f"{len(result.bones)} bones  |  {result.coordinate_system}", fill=(91, 101, 116), font=small_font)
+
+    panels = [
+        {"name": "FRONT PROJECTION  (X / Y)", "rect": (56, 170, 690, 820), "axes": (0, 1)},
+        {"name": "SIDE PROJECTION  (Z / Y)", "rect": (750, 170, 1384, 820), "axes": (2, 1)},
+    ]
+
+    points = [coordinate for bone in result.bones for coordinate in (bone.head, bone.tail)]
+    mins = [min(point[i] for point in points) for i in range(3)]
+    maxs = [max(point[i] for point in points) for i in range(3)]
+
+    for panel in panels:
+        left, top, right, bottom = panel["rect"]
+        draw.rounded_rectangle((left, top, right, bottom), radius=18, fill=(255, 255, 255), outline=(218, 223, 230), width=2)
+        draw.text((left + 22, top + 18), panel["name"], fill=(58, 69, 84), font=heading_font)
+
+        axis_a, axis_b = panel["axes"]
+        pad_x, pad_y = 86, 90
+        plot_left, plot_top = left + pad_x, top + 76
+        plot_right, plot_bottom = right - pad_x, bottom - 64
+        range_a = max(maxs[axis_a] - mins[axis_a], 0.05)
+        range_b = max(maxs[axis_b] - mins[axis_b], 0.05)
+        scale = min((plot_right - plot_left) / range_a, (plot_bottom - plot_top) / range_b)
+        center_a = (mins[axis_a] + maxs[axis_a]) / 2
+        center_b = (mins[axis_b] + maxs[axis_b]) / 2
+        center_x = (plot_left + plot_right) / 2
+        center_y = (plot_top + plot_bottom) / 2
+
+        def project(point: tuple[float, float, float]) -> tuple[float, float]:
+            px = center_x + (point[axis_a] - center_a) * scale
+            py = center_y - (point[axis_b] - center_b) * scale
+            return px, py
+
+        # Ground grid and vertical centerline are reference guides, not generated anatomy.
+        draw.line((center_x, plot_top, center_x, plot_bottom), fill=(232, 235, 240), width=1)
+        draw.line((plot_left, center_y, plot_right, center_y), fill=(239, 241, 245), width=1)
+
+        for bone in result.bones:
+            start = project(bone.head)
+            end = project(bone.tail)
+            draw.line((start, end), fill=(48, 62, 82), width=7)
+            draw.ellipse((start[0] - 5, start[1] - 5, start[0] + 5, start[1] + 5), fill=(30, 125, 150), outline=(255, 255, 255), width=1)
+            draw.ellipse((end[0] - 5, end[1] - 5, end[0] + 5, end[1] + 5), fill=(30, 125, 150), outline=(255, 255, 255), width=1)
+
+            if len(result.bones) <= 42:
+                label = bone.name[:22]
+                label_x = max(left + 8, min(right - 150, end[0] + 8))
+                label_y = max(top + 58, min(bottom - 28, end[1] - 18))
+                draw.text((label_x, label_y), label, fill=(75, 86, 101), font=label_font)
+
+        draw.text((left + 22, bottom - 38), "Blue points = bone endpoints     Dark lines = bone segments", fill=(112, 121, 134), font=small_font)
+
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    image.save(destination, format="PNG", optimize=True)
+
+
+async def _call_llm(request: BoneGenerationRequest) -> BoneGenerationResult:
+    if not LLM_API_KEY:
         raise HTTPException(
             status_code=503,
-            detail="LLM is not configured. Set LLM_API_KEY and LLM_MODEL in the service environment.",
+            detail="Gemini is not configured. Add your Google AI Studio key to GEMINI_API_KEY in the service .env file.",
         )
 
     user_prompt = (
@@ -168,7 +247,6 @@ async def generate_bones(
         f"STRUCTURAL NOTES:\n{request.structural_notes or 'None supplied.'}\n\n"
         "Generate the skeletal definition. Keep the bone count within the requested maximum."
     )
-
     payload = {
         "model": LLM_MODEL,
         "temperature": 0.2,
@@ -198,23 +276,140 @@ async def generate_bones(
     except httpx.TimeoutException as exc:
         raise HTTPException(status_code=504, detail="The LLM request timed out.") from exc
     except httpx.HTTPStatusError as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"LLM provider returned HTTP {exc.response.status_code}.",
-        ) from exc
+        provider_status = exc.response.status_code
+        if provider_status == 429:
+            raise HTTPException(status_code=429, detail="Gemini rate limit reached. Check the AI Studio quota and try again later.") from exc
+        if provider_status in (401, 403):
+            raise HTTPException(status_code=502, detail="Gemini rejected the API key or this project's API access. Check the key and free-tier eligibility.") from exc
+        raise HTTPException(status_code=502, detail=f"Gemini provider returned HTTP {provider_status}.") from exc
     except (httpx.HTTPError, KeyError, IndexError, ValueError, ValidationError) as exc:
-        raise HTTPException(
-            status_code=502,
-            detail=f"Bone generation failed validation or provider communication: {exc}",
-        ) from exc
+        raise HTTPException(status_code=502, detail=f"Bone generation failed validation or provider communication: {exc}") from exc
 
     if len(result.bones) > request.max_bones:
         raise HTTPException(
             status_code=502,
-            detail=f"The LLM returned {len(result.bones)} bones; the requested maximum is {request.max_bones}.",
+            detail=f"The model returned {len(result.bones)} bones; the requested maximum is {request.max_bones}.",
         )
-
     if request.creature_name:
         result.creature_name = request.creature_name
-
     return result
+
+
+def _save_generation(result: BoneGenerationResult) -> BoneGenerationResponse:
+    generation_id = uuid.uuid4().hex
+    created_at = datetime.now(timezone.utc).isoformat()
+    output_path = OUTPUT_DIR / generation_id
+    output_path.mkdir(parents=True, exist_ok=False)
+
+    skeleton_path = output_path / "skeleton.json"
+    preview_path = output_path / "preview.png"
+    skeleton_path.write_text(result.model_dump_json(indent=2), encoding="utf-8")
+    render_skeleton_preview(result, preview_path)
+
+    return BoneGenerationResponse(
+        generation_id=generation_id,
+        created_at=created_at,
+        model=LLM_MODEL,
+        bone_count=len(result.bones),
+        preview_url=f"/api/generation/bones/{generation_id}/preview.png",
+        skeleton_url=f"/api/generation/bones/{generation_id}/skeleton.json",
+        skeleton=result,
+    )
+
+
+async def _generate_and_save(request: BoneGenerationRequest) -> BoneGenerationResponse:
+    result = await _call_llm(request)
+    try:
+        return _save_generation(result)
+    except OSError as exc:
+        raise HTTPException(status_code=500, detail=f"Could not save generated creature output: {exc}") from exc
+
+
+@app.get("/", include_in_schema=False)
+async def authoring_page() -> FileResponse:
+    return FileResponse(WEB_DIR / "index.html")
+
+
+@app.get("/health")
+async def health() -> dict[str, str]:
+    return {
+        "status": "ok",
+        "service": SERVICE_NAME,
+        "version": app.version,
+        "model": LLM_MODEL,
+        "configured": "true" if bool(LLM_API_KEY) else "false",
+    }
+
+
+@app.post("/api/generation/bones", response_model=BoneGenerationResponse)
+async def generate_bones(request: BoneGenerationRequest) -> BoneGenerationResponse:
+    return await _generate_and_save(request)
+
+
+@app.post("/api/generation/bones/upload", response_model=BoneGenerationResponse)
+async def upload_dossier(
+    dossier: Annotated[UploadFile, File(description="Creature dossier in .md or .txt format")],
+    creature_name: Annotated[str | None, Form()] = None,
+    structural_notes: Annotated[str | None, Form()] = None,
+    max_bones: Annotated[int, Form(ge=1, le=256)] = 64,
+) -> BoneGenerationResponse:
+    suffix = Path(dossier.filename or "").suffix.lower()
+    if suffix not in {".md", ".txt"}:
+        raise HTTPException(status_code=415, detail="Upload a Markdown (.md) or text (.txt) dossier.")
+    raw = await dossier.read(MAX_DOSSIER_CHARS + 1)
+    if len(raw) > MAX_DOSSIER_CHARS:
+        raise HTTPException(status_code=413, detail=f"Dossier exceeds the {MAX_DOSSIER_CHARS}-character limit.")
+    try:
+        dossier_text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError as exc:
+        raise HTTPException(status_code=415, detail="Dossier must be UTF-8 text.") from exc
+    if len(dossier_text.strip()) < 40:
+        raise HTTPException(status_code=422, detail="Dossier is too short; include its prose and structural description.")
+
+    request = BoneGenerationRequest(
+        creature_name=creature_name or None,
+        dossier_text=dossier_text,
+        structural_notes=structural_notes or None,
+        max_bones=max_bones,
+    )
+    return await _generate_and_save(request)
+
+
+def _generation_file(generation_id: str, filename: str) -> Path:
+    if len(generation_id) != 32 or any(char not in "0123456789abcdef" for char in generation_id):
+        raise HTTPException(status_code=404, detail="Generation not found.")
+    path = OUTPUT_DIR / generation_id / filename
+    if not path.is_file():
+        raise HTTPException(status_code=404, detail="Generation output not found.")
+    return path
+
+
+@app.get("/api/generation/bones/{generation_id}/preview.png")
+async def get_preview(generation_id: str) -> FileResponse:
+    return FileResponse(
+        _generation_file(generation_id, "preview.png"),
+        media_type="image/png",
+        filename=f"{generation_id}-bone-preview.png",
+    )
+
+
+@app.get("/api/generation/bones/{generation_id}/skeleton.json")
+async def get_skeleton(generation_id: str) -> FileResponse:
+    return FileResponse(
+        _generation_file(generation_id, "skeleton.json"),
+        media_type="application/json",
+        filename=f"{generation_id}-skeleton.json",
+    )
+
+
+@app.get("/api/generation/bones/{generation_id}")
+async def get_generation(generation_id: str) -> dict[str, object]:
+    path = _generation_file(generation_id, "skeleton.json")
+    skeleton = json.loads(path.read_text(encoding="utf-8"))
+    return {
+        "generation_id": generation_id,
+        "bone_count": len(skeleton.get("bones", [])),
+        "preview_url": f"/api/generation/bones/{generation_id}/preview.png",
+        "skeleton_url": f"/api/generation/bones/{generation_id}/skeleton.json",
+        "skeleton": skeleton,
+    }

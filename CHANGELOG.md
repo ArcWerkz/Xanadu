@@ -2,6 +2,17 @@
 
 ## 2026-12-22
 
+### Creature generator — dossier submission and bone preview
+
+- Selected Google Gemini Helium as the default LLM through Google's OpenAI-compatible API; configured the model and endpoint by default while keeping provider settings replaceable.
+- Added a browser authoring page for uploading Markdown or text creature dossiers and submitting optional structural notes.
+- Extended the API with a multipart dossier-upload route while retaining the JSON backend-call route.
+- Added persistent per-generation skeleton JSON and a generated PNG showing front and side projections of the actual bone endpoints.
+- Added retrieval endpoints for generation metadata, preview images, and skeleton JSON.
+- Added Free-tier data-use and quota warnings to the setup guide and browser page; no API credentials were committed.
+- No live Gemini call or service runtime test was performed in this commit.
+
+
 ### Creature generator service — first executable stage
 
 - Established a Python FastAPI authoring service inside `Authorities/10_GENERATION/SERVICE/`.

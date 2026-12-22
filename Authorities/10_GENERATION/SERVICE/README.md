@@ -1,16 +1,23 @@
-# Xanadu Creature Generator Service
+# Xanadu Creature Generator
 
-A small authoring backend located inside the Xanadu repository. The first implemented stage converts creature dossier text into a validated skeletal definition. Later stages will consume that definition to build anatomy and generate the final surface and textures.
+A small Python authoring service inside the Xanadu repository. Submit a creature dossier, generate a validated bone hierarchy, and inspect a two-view image preview drawn from the generated bone coordinates.
 
-## Runtime
+## Recommended model: Gemini Helium
 
-- Python 3.11+
-- FastAPI
-- An OpenAI-compatible chat-completions endpoint for the LLM
+The default provider is Google Gemini through its OpenAI-compatible API:
+- Model: `gemini-helium`
+- API base: `https://generativelanguage.googleapis.com/v1beta/openai`
+- Key setup: [Google AI Studio API keys](https://aistudio.google.com/apikey)
 
-The LLM provider is configurable. No model vendor or model name is hard-coded into the generator.
+Google currently lists Gemini Helium Standard input and output tokens as free of charge on the Free tier. The free tier has usage limits and is not guaranteed to be available to every account/project. Check the quota and eligibility shown in your AI Studio account.
+
+**Data-use warning:** Google states that content submitted on the Free tier may be used to improve its products. Do not submit confidential or sensitive material through a Free-tier key unless you are comfortable with those terms. Google's Paid tier says submitted content is not used to improve its products.
+
+Gemini's OpenAI-compatible interface lets this service use the existing provider adapter. The model can be changed through `LLM_MODEL`; another compatible provider can be configured through `LLM_BASE_URL` and `GEMINI_API_KEY` (or `LLM_API_KEY`).
 
 ## Setup
+
+Requirements: Python 3.11+.
 
 From this directory:
 
@@ -18,13 +25,13 @@ From this directory:
 python -m venv .venv
 ```
 
-Activate the virtual environment, then install dependencies:
+Activate the virtual environment, then:
 
 ```bash
 pip install -r requirements.txt
 ```
 
-Copy `.env.example` to `.env` and set `LLM_API_KEY` and `LLM_MODEL`. Set `LLM_BASE_URL` to the provider's OpenAI-compatible API root. The service loads these values at startup. Do not commit `.env`.
+Copy `.env.example` to `.env`, then paste your Google AI Studio key into `GEMINI_API_KEY`.
 
 Start the service:
 
@@ -32,55 +39,59 @@ Start the service:
 uvicorn app.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
-Health check: `GET http://127.0.0.1:8001/health`
+Open the authoring page at:
+
+`http://127.0.0.1:8001/`
+
+Health check: `http://127.0.0.1:8001/health`
 
 Interactive API documentation: `http://127.0.0.1:8001/docs`
 
-## First builder: bone generation
+## Submit a dossier
 
-`POST http://127.0.0.1:8001/api/generation/bones`
+The browser page accepts Markdown (`.md`) or text (`.txt`) dossiers. It sends the file to:
 
-Example request:
+`POST /api/generation/bones/upload`
+
+Optional form fields: `creature_name`, `structural_notes`, and `max_bones`.
+
+The JSON API remains available for backend callers:
+
+`POST /api/generation/bones`
+
+Example JSON body:
 
 ```json
 {
   "creature_name": "Tsuchigumo",
-  "dossier_text": "Paste the creature's prose and structural description here.",
-  "structural_notes": "Optional constraints or clarifications.",
+  "dossier_text": "Paste at least 40 characters of dossier prose here.",
+  "structural_notes": "Optional structural constraints.",
   "max_bones": 64
 }
 ```
 
-The response is a normalized JSON skeleton containing:
-- A creature anatomy summary and body-plan classification.
-- One root bone and a connected parent-child hierarchy.
-- Bone head/tail endpoints in creature-local rest-pose coordinates.
-- Joint type, anatomical role, and construction notes.
+## Generated outputs
 
-Coordinate convention: +Y up, +Z forward, +X creature-left. Coordinates are unitless, with the longest overall creature dimension normalized to approximately 1.0 and the bounding-box center at the origin.
+Each successful generation is saved under `generated/<generation_id>/`:
+- `skeleton.json` — validated bone hierarchy and anatomy summary.
+- `preview.png` — front and side orthographic projections rendered from the actual bone endpoints.
 
-The API validates unique IDs, parent references, a single root, non-zero bone lengths, and cycles before returning a result.
+The API response includes:
+- `generation_id`
+- `skeleton` — full structured result
+- `preview_url` — image endpoint
+- `skeleton_url` — downloadable JSON endpoint
 
-## Calling it
+Retrieve a generation with `GET /api/generation/bones/{generation_id}`. Retrieve its image or JSON directly using the returned URLs.
 
-The browser and any game-side/backend process use the same HTTP endpoint and JSON contract. Example browser request:
+The preview is a technical projection of the generated skeleton, not a diffusion-generated concept illustration. It cannot invent anatomy independently of the bone data.
 
-```js
-const response = await fetch("http://127.0.0.1:8001/api/generation/bones", {
-  method: "POST",
-  headers: { "Content-Type": "application/json" },
-  body: JSON.stringify({
-    creature_name: "Tsuchigumo",
-    dossier_text: dossierText
-  })
-});
-const skeleton = await response.json();
-```
+## Coordinate convention
 
-For a browser hosted on a different origin, add that origin to `GENERATOR_CORS_ORIGINS`.
++Y is up, +Z is forward, +X is creature-left. Coordinates are unitless in creature-local rest-pose space. The longest dimension is normalized to approximately 1.0 and the bounding-box center is at the origin.
 
 ## Current boundary
 
-Implemented: service bootstrap, health route, configurable LLM adapter, bone-generation route, response schema, and hierarchy validation.
+Implemented in this stage: browser dossier submission, JSON API, Gemini configuration, LLM interpretation, skeletal validation, PNG front/side preview, and saved JSON/PNG outputs.
 
-Not implemented yet: dossier-file ingestion, anatomical volume/mesh generation, marching-cubes extraction, diffusion texture generation, asset preview/approval, GLB export, authentication, and deployment configuration. Keep this authoring service private/local until authentication and deployment hardening are added.
+Not implemented yet: physical anatomy construction, marching-cubes surface extraction, diffusion texture generation, GLB export, asset approval/catalogue integration, authentication, or production deployment. Keep the service local/private until authentication and deployment hardening are added.
