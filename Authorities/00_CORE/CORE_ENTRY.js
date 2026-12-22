@@ -307,20 +307,51 @@ function getLivingParty() {
             participant.vitals?.targetable !== false && participant.metadata?.targetable !== false);
 }
 
+function storeBattleBurialMounds() {
+    for (const enemy of BATTLE_AUTHORITY.getParticipants("enemy")) {
+        if (enemy.vitals?.hp > 0) continue;
+        const burial = (enemy.conditions || []).find(condition =>
+            condition.type === "burial_sand" && condition.burialMoundStored !== true
+        );
+        if (!burial) continue;
+        const abilities = (enemy.abilities || []).map(entry =>
+            typeof entry === "string" ? entry : entry?.id
+        ).filter(skillId => typeof skillId === "string" && skillId.trim());
+        GAME_STATE_AUTHORITY.addCollectionItem("inventory", {
+            category: "BURIAL_MOUND",
+            type: "BURIAL_MOUND",
+            itemType: "BURIAL_MOUND",
+            name: "Burial Mound",
+            sourceYomaId: enemy.metadata?.yomaId || enemy.id,
+            sourceYomaName: enemy.name,
+            abilities
+        });
+        BATTLE_AUTHORITY.updateParticipant(enemy.id, {
+            conditions: (enemy.conditions || []).map(condition =>
+                condition === burial ? { ...condition, burialMoundStored: true } : condition
+            )
+        });
+        logCombat("A Burial Mound remains from " + enemy.name + " after the battle.");
+    }
+}
+
 function finishBattleIfResolved() {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || player.vitals?.hp <= 0) {
+        storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
         logCombat("DEFEAT — the Player has fallen.");
         return true;
     }
     if (getLivingEnemies().length === 0) {
+        storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "All hostile Yōma defeated." });
         logCombat("VICTORY — all hostile Yōma defeated.");
         return true;
     }
     if (getLivingParty().length === 0) {
+        storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
         logCombat("DEFEAT — the party has fallen.");
         return true;
@@ -1529,6 +1560,14 @@ async function resolveRoundEffects() {
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 else if (condition.type === "vigilance") logCombat("Vigilance expired.");
             }
+            if (condition.type === "burial_sand" && participant.side === "enemy") {
+                const current = BATTLE_AUTHORITY.getParticipant(participant.id);
+                if (current && current.vitals?.hp > 0) {
+                    const damageResult = applyCombatDamage(participant.id, 1);
+                    logCombat("Embalm dealt " + damageResult.damage + " damage to " + participant.name + ".");
+                    if (damageResult.remainingHP <= 0) logCombat(participant.name + " was defeated by Embalm.");
+                }
+            }
             if (condition.type === "burn" && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
                 if (!current || current.vitals.hp <= 0) continue;
@@ -2600,41 +2639,83 @@ console.info(
                         return;
                     }
 
-                    if (command === "occult.createTarot") {
+                    const createTarotMatch = /^occult\\.createTarot(?:\\.(\\d+))?$/.exec(command);
+                    if (createTarotMatch) {
                         requirePlayerTurn();
-                        if (!inBattle) throw new Error("Create Tarot requires an embalmed enemy corpse in the active encounter.");
-                        const eligibleCorpses = BATTLE_AUTHORITY.getParticipants("enemy").filter(enemy =>
-                            enemy.vitals.hp <= 0 &&
-                            (enemy.conditions || []).some(condition => condition.type === "burial_sand") &&
-                            Array.isArray(enemy.abilities) &&
-                            enemy.abilities.length > 0
-                        );
-                        if (eligibleCorpses.length === 0) throw new Error("Create Tarot requires a defeated enemy encased in burial sand.");
-                        if (eligibleCorpses.length > 1) throw new Error("Create Tarot requires a selected corpse; multiple embalmed corpses are available.");
-                        const corpse = eligibleCorpses[0];
-                        const skill = corpse.abilities[Math.floor(Math.random() * corpse.abilities.length)];
-                        if (typeof skill !== "string" || !skill.trim()) throw new Error("The embalmed enemy has no usable ability to imprint.");
-                        const tarot = {
+                        if (inBattle) throw new Error("Create Tarot can only convert a Burial Mound after battle.");
+                        const inventory = GAME_STATE_AUTHORITY.getInventory();
+                        const moundIndexes = inventory.map((item, index) => ({ item, index }))
+                            .filter(entry => String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "BURIAL_MOUND")
+                            .map(entry => entry.index);
+                        const requestedIndex = createTarotMatch[1] === undefined ? null : Number(createTarotMatch[1]);
+                        const moundIndex = requestedIndex === null
+                            ? moundIndexes.length === 1 ? moundIndexes[0] : null
+                            : requestedIndex;
+                        if (moundIndex === null) throw new Error(moundIndexes.length === 0
+                            ? "Create Tarot requires a Burial Mound in inventory."
+                            : "Select one Burial Mound by inventory index.");
+                        const mound = inventory[moundIndex];
+                        if (!mound || String(mound.category || mound.type || mound.itemType || "").toUpperCase() !== "BURIAL_MOUND") {
+                            throw new Error("Selected inventory item is not a Burial Mound.");
+                        }
+                        const abilities = Array.isArray(mound.abilities) ? mound.abilities : [];
+                        if (abilities.length === 0) throw new Error("This Burial Mound has no recorded Spell or Yōma ability to imprint.");
+                        const skill = abilities[Math.floor(Math.random() * abilities.length)];
+                        inventory.splice(moundIndex, 1);
+                        inventory.push({
                             category: "TAROT",
                             type: "TAROT",
                             itemType: "TAROT",
                             name: "Tarot",
                             skill,
-                            sourceYomaId: corpse.id,
-                            sourceYomaName: corpse.name
-                        };
-                        if (Number.isInteger(corpse.metadata?.tarotRank)) tarot.rank = corpse.metadata.tarotRank;
-                        GAME_STATE_AUTHORITY.addCollectionItem("inventory", tarot);
-                        BATTLE_AUTHORITY.updateParticipant(corpse.id, {
-                            conditions: corpse.conditions.filter(condition => condition.type !== "burial_sand")
+                            sourceYomaId: mound.sourceYomaId || null,
+                            sourceYomaName: mound.sourceYomaName || "Unknown Yōma"
                         });
-                        logCombat("Onmyōji created a Tarot from " + corpse.name + ": " + skill + ". Normal combat loot was forfeited.");
-                        await TURN_AUTHORITY.completeAction("player");
+                        GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                        logCombat("Onmyōji created a Tarot from " + (mound.sourceYomaName || "the Burial Mound") + ": " + skill + ".");
+                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
-                    if (command === "occult.fuseTarots") {
-                        throw new Error("Fuse Tarots is registered, but the Lucky Tarot skill-selection rule is not defined yet.");
+                    const fuseTarotsMatch = /^occult\\.fuseTarots(?:\\.(\\d+)\\.(\\d+))?$/.exec(command);
+                    if (fuseTarotsMatch) {
+                        requirePlayerTurn();
+                        if (inBattle) throw new Error("Fuse Tarots can only be used outside battle.");
+                        const inventory = GAME_STATE_AUTHORITY.getInventory();
+                        const tarotIndexes = inventory.map((item, index) => ({ item, index }))
+                            .filter(entry => String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "TAROT")
+                            .map(entry => entry.index);
+                        let firstIndex;
+                        let secondIndex;
+                        if (fuseTarotsMatch[1] !== undefined) {
+                            firstIndex = Number(fuseTarotsMatch[1]);
+                            secondIndex = Number(fuseTarotsMatch[2]);
+                        } else {
+                            if (tarotIndexes.length !== 2) throw new Error("Select two Tarots by inventory index, or keep exactly two regular Tarots in inventory.");
+                            [firstIndex, secondIndex] = tarotIndexes;
+                        }
+                        if (firstIndex === secondIndex) throw new Error("Fuse Tarots requires two different inventory items.");
+                        const first = inventory[firstIndex];
+                        const second = inventory[secondIndex];
+                        const isTarot = item => item && String(item.category || item.type || item.itemType || "").toUpperCase() === "TAROT";
+                        if (!isTarot(first) || !isTarot(second)) throw new Error("Fuse Tarots requires two regular Tarots.");
+                        if (typeof first.skill !== "string" || typeof second.skill !== "string") throw new Error("Each Tarot must contain exactly one skill.");
+                        const skill = Math.random() < 0.5 ? first.skill : second.skill;
+                        const sourceNames = [first.sourceYomaName, second.sourceYomaName].filter(Boolean);
+                        inventory.splice(Math.max(firstIndex, secondIndex), 1);
+                        inventory.splice(Math.min(firstIndex, secondIndex), 1);
+                        inventory.push({
+                            category: "LUCKY TAROT",
+                            type: "LUCKY TAROT",
+                            itemType: "LUCKY TAROT",
+                            name: "Lucky Tarot",
+                            skill,
+                            fusedFrom: sourceNames
+                        });
+                        GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                        logCombat("Onmyōji fused two Tarots into a Lucky Tarot containing " + skill + ".");
+                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
+                        return;
                     }
 
                     if (command === "purification.seal") {
