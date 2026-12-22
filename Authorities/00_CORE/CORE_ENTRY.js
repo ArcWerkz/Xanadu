@@ -964,13 +964,13 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
             }
-            if (condition.type === "guard" && participant.id === "player") {
+            if (condition.type === "guard" && participant.side === "party") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
                 else {
-                    logCombat("Guard expired.");
+                    logCombat(participant.name + "'s Guard expired.");
                 }
             }
         }
