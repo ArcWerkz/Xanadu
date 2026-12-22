@@ -353,6 +353,26 @@ function createDungeonBuilder(options = {}) {
         plan.mapHeight = mapData.height;
         plan.placementCount = plan.placements.length;
 
+        // Edge markers are valid map data, but their gameplay object
+        // implementations are not registered with Architecture yet.
+        // Keep the placements and report this as a non-blocking warning.
+        plan.missingObjectTypes = Object.freeze([
+            ...new Set(plan.placements.map(placement => placement.objectType))
+        ]);
+
+        plan.warnings = plan.placementCount > 0
+            ? Object.freeze([
+                Object.freeze({
+                    code: "MAP_OBJECTS_NOT_INSTANTIATED",
+                    severity: "warning",
+                    count: plan.placementCount,
+                    objectTypes: plan.missingObjectTypes,
+                    message:
+                        `${plan.placementCount} map object marker(s) were decoded, but their runtime objects are not implemented yet.`
+                })
+            ])
+            : Object.freeze([]);
+
         state.lastPlan = plan;
         return plan;
     }
