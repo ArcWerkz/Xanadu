@@ -12,15 +12,20 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Gated Doggo's Pester response passive behind Form 5.
 - Added Guard as a player-selected ability for the Player, Doggo, and friendly Charm Yōma. Guard consumes the acting character's action and caps incoming damage at 1 per hit during the following enemy turn; it expires at round end.
 - Changed the exploration back input (S / ArrowDown) to turn the Player around rather than move backward. Extended Inspect to scan one tile ahead and then two tiles ahead, nearest first.
-- Added Spellbook inventory context actions: READ displays the selected book's Spells and Conditions; TRANSMOG converts the selected Spellbook into one Talisman. Selected-item targeting supports inventories containing multiple Spellbooks.
+- Connected Spellbook READ: it uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, grants exactly one result, and consumes the book. Doggo-exclusive Spells are excluded; a book with no eligible result is retained.
+- Added Form 13 Onmyōji Transfer context action for Spellbooks with Conditions. It equips one listed Condition in Doggo's single persistent slot, replacing the prior Condition; the physical book is retained. The slot marker is attached to Doggo in battle only while he is present; Condition-specific passive execution remains outstanding.
+- Preserved TRANSMOG: converts the selected Spellbook into one Talisman. Selected-item targeting supports inventories containing multiple Spellbooks.
+- Reconciled Merchant Spellbook entries with the nine-book canonical catalogue and corrected Spell/Condition assignments. Restored the currently defined Temperance, Dissonance, and Curse Word descriptions.
 
 ### Files changed
 
-- `Authorities/00_CORE/CORE_ENTRY.js` — XP awards, Doggo Bite/Pester gates, Seal resolution, and selected-Spellbook Transmog command.
+- `Authorities/00_CORE/CORE_ENTRY.js` — XP awards and level-ups, Doggo Bite/Pester gates, Seal resolution, and Spellbook Read/Transfer commands.
 - `Authorities/01_WORLD/WORLD_INSTANCE.js` — back-input turning and extended Inspect range.
 - `Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js` — Guard added to all eight Charm Yōma profiles.
 - `Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js` — Seal target exclusions and 40% instant-kill chance.
-- `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` — Spellbook READ / TRANSMOG context actions and selected-item support.
+- `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` — canonical Merchant Spellbook entries, READ / TRANSMOG / conditional TRANSFER context actions, and Player XP progress display.
+- `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — Spellbook Read/Transfer state operations and Player XP threshold/level-up progression.
+- `Authorities/07_GAMEPLAY/COMBAT/Player/Player.md` and `Companions/Doggo.md` — updated runtime and progression records.
 
 
 ### Follow-up reference and design records
