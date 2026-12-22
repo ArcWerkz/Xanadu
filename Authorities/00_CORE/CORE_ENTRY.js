@@ -504,6 +504,7 @@ async function continueCompanionTurn() {
                 );
                 if (stagger) {
                     logCombat(current.name + " lost its action to Roar.");
+                    doggoBonusActions = 0;
                     turn.index += 1;
                     continue;
                 }
@@ -544,7 +545,8 @@ async function runDoggoTurn(payload) {
         index: 0,
         doggoActionsRemaining: 0,
         awaitingDoggo: false,
-        processing: false
+        processing: false,
+        doggoActionProcessing: false
     };
     await continueCompanionTurn();
 }
@@ -555,8 +557,12 @@ async function executeDoggoAction(skillId) {
         logCombat("Doggo abilities can only resolve during Doggo's active companion slot.");
         return false;
     }
+    if (turn.doggoActionProcessing) return false;
+    turn.doggoActionProcessing = true;
+
     const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
     if (!doggo || doggo.vitals?.hp <= 0) {
+        turn.doggoActionProcessing = false;
         logCombat("Doggo cannot act because it is not an active living companion.");
         turn.doggoActionsRemaining = 0;
         turn.awaitingDoggo = false;
@@ -596,6 +602,7 @@ async function executeDoggoAction(skillId) {
     } catch (error) {
         logCombat("Doggo could not act: " + error.message);
     }
+    turn.doggoActionProcessing = false;
     // Each selection consumes one opportunity; Pester grants two more in this same slot next turn.
     turn.doggoActionsRemaining -= 1;
     if (finishBattleIfResolved()) {
