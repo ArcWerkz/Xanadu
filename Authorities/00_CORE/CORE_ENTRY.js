@@ -100,6 +100,7 @@ import {
 
 import {
     getCharmProfile,
+    getSummonedYoma,
     CHARM_PROFILES
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
@@ -707,6 +708,45 @@ async function executePlayerClassAbility(action) {
         };
     }
 
+    if (skillId === "substitute") {
+        if (classId !== "soul_etcher") throw new Error("Substitute is only available to the Soul Etcher.");
+        const charmId = action?.parameters?.charmId;
+        const charm = typeof charmId === "string" ? getCharmProfile(charmId) : null;
+        const profile = typeof charmId === "string" ? getSummonedYoma(charmId) : null;
+        if (!charm || !profile || !profile.stats || !profile.size) {
+            throw new Error("Substitute requires a selected Charm whose Yōma has assigned combat stats.");
+        }
+        if (BATTLE_AUTHORITY.getParticipant("soul_etcher_substitute")) {
+            throw new Error("A Substitute Charm Yōma is already active.");
+        }
+        const inventory = GAME_STATE_AUTHORITY.getInventory();
+        const hasCharm = inventory.some(item => {
+            const category = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
+            if (category !== "CHARM") return false;
+            const named = Object.values(CHARM_PROFILES).find(entry =>
+                entry.name.toLowerCase() === String(item.name || "").toLowerCase()
+            );
+            return [item.charmId, item.charm, item.id, named?.id].includes(charmId);
+        });
+        if (!hasCharm) throw new Error("The selected Charm is not in inventory.");
+        CHARM_YOMA_AUTHORITY.summonCharm({
+            charmId,
+            participantId: "soul_etcher_substitute",
+            metadata: { substituteOnly: true, substituteFor: "player" }
+        });
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: [...(player.conditions || []).filter(condition => condition.type !== "substitute_active"),
+                { type: "substitute_active", sourceId: "player", participantId: "soul_etcher_substitute", remainingTurns: 2 }]
+        });
+        logCombat("Soul Etcher used Substitute: " + profile.name + " will take damage in the Player's place for 2 turns.");
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: [{ type: "damage_interception", targetId: "player", protectorId: "soul_etcher_substitute", durationTurns: 2 }],
+            resourceChanges: []
+        };
+    }
+
     if (skillId === "crystalize") {
         if (classId !== "soul_etcher") throw new Error("Crystalize is only available to the Soul Etcher.");
         const targetId = getActionTargetId(action);
@@ -941,6 +981,25 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
 
     const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
     if (target.id === "player") {
+        const substitute = targetConditions.find(condition => condition.type === "substitute_active");
+        const protector = substitute && BATTLE_AUTHORITY.getParticipant(substitute.participantId);
+        if (protector && protector.vitals?.hp > 0) {
+            const redirected = applyCombatDamage(protector.id, baseAmount, sourceActorId);
+            const latestProtector = BATTLE_AUTHORITY.getParticipant(protector.id);
+            if (!latestProtector || latestProtector.vitals?.hp <= 0) {
+                BATTLE_AUTHORITY.updateParticipant("player", {
+                    conditions: (BATTLE_AUTHORITY.getParticipant("player")?.conditions || [])
+                        .filter(condition => condition.type !== "substitute_active")
+                });
+                logCombat(protector.name + " was destroyed while protecting the Player.");
+            }
+            return { damage: redirected.damage, remainingHP: target.vitals.hp, redirected: true, targetId: protector.id };
+        }
+        if (substitute) {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: targetConditions.filter(condition => condition.type !== "substitute_active")
+            });
+        }
         const vigilance = targetConditions.find(condition =>
             condition.type === "vigilance" && Number(condition.remainingTurns) > 0
         );
@@ -1002,7 +1061,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
 
 async function resolveCompanionSlot(companion) {
     const current = BATTLE_AUTHORITY.getParticipant(companion.id);
-    if (!current || current.vitals?.hp <= 0) return;
+    if (!current || current.vitals?.hp <= 0 || current.metadata?.substituteOnly) return;
     const stagger = (current.conditions || []).find(condition =>
         condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
     );
@@ -1601,6 +1660,19 @@ async function resolveRoundEffects() {
                         remainingTurns: condition.remainingTurns - 1,
                         recoveryRemainingTurns: Math.max(0, Number(condition.recoveryRemainingTurns) - 1)
                     });
+                }
+            }
+            if (condition.type === "substitute_active" && participant.id === "player") {
+                const protector = BATTLE_AUTHORITY.getParticipant(condition.participantId);
+                if (!protector || protector.vitals?.hp <= 0 || Number(condition.remainingTurns) <= 1) {
+                    if (CHARM_YOMA_AUTHORITY.getRegisteredYomaById(condition.participantId)) {
+                        CHARM_YOMA_AUTHORITY.removeSummonedYoma(condition.participantId);
+                    }
+                    conditions = conditions.filter(item => item !== condition);
+                    logCombat("Substitute expired; the Charm Yōma returned to its Charm.");
+                } else {
+                    conditions = conditions.filter(item => item !== condition);
+                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
                 }
             }
             if (condition.type === "guard" && participant.side === "party") {
@@ -2500,7 +2572,9 @@ console.info(
                     actionId,
                     source: { type: "player", id: "player" },
                     targets: targetId ? [targetId] : [],
-                    parameters: targetId ? { targetId } : {}
+                    parameters: actionId === "substitute"
+                        ? { charmId: requestedValue }
+                        : targetId ? { targetId } : {}
                 };
                 const result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
                 if (!result.success) logCombat("Spell rejected: " + (result.reason || "unknown error") + ".");
@@ -2514,7 +2588,8 @@ console.info(
                     .replace(/[\s-]+/g, "_");
                 const commandParts = command.slice("ability.".length).split(":");
                 const actionId = commandParts[0];
-                const requestedTargetId = commandParts[1] || null;
+                const requestedValue = commandParts[1] || null;
+                const requestedTargetId = actionId === "substitute" ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline", "ironhide"];
                 const needsEnemyTarget = [
                     "burn", "shoot", "mark", "bluff", "crystalize", "blitz"
