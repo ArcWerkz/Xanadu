@@ -100,8 +100,17 @@ Condition effects currently recorded in the Skill Ledger:
 
 - **Temperance:** costs 1 MP per movement step and attracts enemies.
 - **Curse Word:** draws aggro and halves incoming damage for 2 turns.
-- **Dissonance:** prevents the Player from casting spells for 3 turns.
-- **Burned, Befuddled, Confused, Stalwart, and Frenzied:** catalogue entries exist, but their effects are not yet defined in the ledger.
+- **Burned:** During exploration, the Player takes 1 damage per movement step for 3 steps; in combat, 1 damage per turn for 3 turns.
+- **Befuddled:** The Player cannot use Player Class Abilities for 2 turns during combat.
+- **Confused:** The Player can accidentally target a friendly Yōma when attacking.
+- **Stalwart:** The Player receives 1 less damage for 3 turns in battle.
+- **Frenzied:** Doubles damage dealt and damage received for 3 turns in battle.
+- **Dissonance:** Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns.
+- **Temperance:** Restores 1 MP per movement step and attracts enemies to the Player.
+- **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
+- **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
+
+These are the canonical Spellbook Condition descriptions. Condition-specific passive execution for Doggo's equipped slot remains outstanding.
 
 ## Spellbook progression
 
@@ -121,13 +130,13 @@ Eligible skills are the spells assigned in the Spellbook catalogue, excluding ev
 | Modern Meditation | Samsara, Subjugation | Temperance |
 | Loyal Companion | Safeguard *(Doggo-exclusive)* | — |
 | The Irreverent Scholar | Instigate, Inspire | Curse Word |
-| Writhing Tome | Subsume *(Doggo-exclusive)* | — |
+| Writhing Tome | Subsume *(Doggo-exclusive)* | Silenced |
 
 Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. TRANSFER is available from Form 13 for books with Conditions; it equips one of the book's Conditions in Doggo's slot and retains the book.
 
 ## Open implementation details
 
 - Which turn counter governs the 1 MP restoration every 2 turns.
-- Effects for Burned, Befuddled, Confused, Stalwart, and Frenzied.
+- Condition-specific passive execution for Doggo's equipped Spellbook Condition slot.
 - The precise Form 10 Infuse command sequence.
 - Names and evolved combat stats for forms not yet specified.
