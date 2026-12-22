@@ -419,7 +419,7 @@ function applyCombatDamage(targetId, baseAmount) {
     const shield = Array.isArray(target.conditions)
         ? target.conditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0)
         : null;
-    const guard = target.id === "player" && Array.isArray(target.conditions)
+    const guard = target.side === "party" && Array.isArray(target.conditions)
         ? target.conditions.find(condition => condition.type === "guard" && condition.remainingTurns > 0)
         : null;
     const afterSpectre = spectreActive ? Math.max(0, baseAmount - 1) : baseAmount;
@@ -503,30 +503,25 @@ async function continueCompanionTurn() {
                 turn.index += 1;
                 continue;
             }
+            const stagger = (current.conditions || []).find(condition =>
+                condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
+            );
+            if (stagger) {
+                logCombat(current.name + " lost its action to Roar.");
+                if (current.id === "doggo") doggoBonusActions = 0;
+                turn.index += 1;
+                continue;
+            }
             if (current.id === "doggo") {
-                const stagger = (current.conditions || []).find(condition =>
-                    condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
-                );
-                if (stagger) {
-                    logCombat(current.name + " lost its action to Roar.");
-                    doggoBonusActions = 0;
-                    turn.index += 1;
-                    continue;
-                }
                 if (!turn.awaitingDoggo) {
                     turn.doggoActionsRemaining = 1 + doggoBonusActions;
                     doggoBonusActions = 0;
                     turn.awaitingDoggo = true;
                 }
-                // Doggo's slot remains active until the player selects an ability.
                 return;
             }
-            await resolveCompanionSlot(current);
-            if (finishBattleIfResolved()) {
-                companionTurnState = null;
-                return;
-            }
-            turn.index += 1;
+            turn.awaitingCompanion = true;
+            return;
         }
         const complete = turn.payload.complete;
         companionTurnState = null;
@@ -563,10 +558,52 @@ async function runDoggoTurn(payload) {
         index: 0,
         doggoActionsRemaining: 0,
         awaitingDoggo: false,
+        awaitingCompanion: false,
         processing: false,
         doggoActionProcessing: false
     };
     await continueCompanionTurn();
+}
+
+async function executeActiveCompanionGuard() {
+    const turn = companionTurnState;
+    if (!TURN_AUTHORITY.isDoggoTurn() || !turn || turn.processing) return false;
+    const companion = turn.companions[turn.index];
+    if (!companion || companion.id === "doggo" || !turn.awaitingCompanion) {
+        logCombat("No non-Doggo companion is awaiting Guard.");
+        return false;
+    }
+    const current = BATTLE_AUTHORITY.getParticipant(companion.id);
+    if (!current || current.side !== "party" || current.vitals?.hp <= 0) return false;
+    const conditions = Array.isArray(current.conditions) ? current.conditions : [];
+    BATTLE_AUTHORITY.updateParticipant(current.id, {
+        conditions: [...conditions.filter(condition => condition.type !== "guard"),
+            { type: "guard", sourceId: current.id, remainingTurns: 1, maxIncomingDamage: 1 }]
+    });
+    logCombat(current.name + " used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
+    turn.awaitingCompanion = false;
+    turn.index += 1;
+    await continueCompanionTurn();
+    return true;
+}
+
+async function resolveActiveCompanionAction() {
+    const turn = companionTurnState;
+    if (!TURN_AUTHORITY.isDoggoTurn() || !turn || turn.processing) return false;
+    const companion = turn.companions[turn.index];
+    if (!companion || companion.id === "doggo" || !turn.awaitingCompanion) {
+        logCombat("No non-Doggo companion is awaiting its normal action.");
+        return false;
+    }
+    turn.awaitingCompanion = false;
+    await resolveCompanionSlot(companion);
+    if (finishBattleIfResolved()) {
+        companionTurnState = null;
+        return true;
+    }
+    turn.index += 1;
+    await continueCompanionTurn();
+    return true;
 }
 
 async function executeDoggoAction(skillId) {
@@ -1818,6 +1855,34 @@ console.info(
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
                 }
+                return;
+            }
+            if (command === "doggo.guard") {
+                const turn = companionTurnState;
+                if (!turn || !TURN_AUTHORITY.isDoggoTurn() || !turn.awaitingDoggo || turn.companions[turn.index]?.id !== "doggo") {
+                    logCombat("Doggo Guard can only be selected during Doggo's active companion slot.");
+                    return;
+                }
+                const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+                if (!doggo || doggo.vitals?.hp <= 0) return;
+                const conditions = Array.isArray(doggo.conditions) ? doggo.conditions : [];
+                BATTLE_AUTHORITY.updateParticipant("doggo", {
+                    conditions: [...conditions.filter(condition => condition.type !== "guard"),
+                        { type: "guard", sourceId: "doggo", remainingTurns: 1, maxIncomingDamage: 1 }]
+                });
+                logCombat("Doggo used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
+                turn.doggoActionsRemaining = 0;
+                turn.awaitingDoggo = false;
+                turn.index += 1;
+                await continueCompanionTurn();
+                return;
+            }
+            if (command === "companion.guard") {
+                await executeActiveCompanionGuard();
+                return;
+            }
+            if (command === "companion.act") {
+                await resolveActiveCompanionAction();
                 return;
             }
             if (/^doggo\.(gnash|swipe|devour)$/.test(command)) {
