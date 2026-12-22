@@ -421,12 +421,13 @@ const DEFINITIONS = {
     classification: "subclass_ability",
     owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
     target: "single_friendly",
+    cost: { mp: 0 },
+    cooldownTurns: 2,
     effect: {
       type: "outgoing_damage_modifier",
       amount: 1,
       durationTurns: 1
-    },
-    rulesStatus: "activation_cost_undefined"
+    }
   },
 
   panacea: {
@@ -436,7 +437,8 @@ const DEFINITIONS = {
     owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
     target: "single_friendly",
     effect: {
-      type: "remove_damage_over_time_effects"
+      type: "remove_damage_over_time_effects",
+      successChance: 0.40
     },
     rulesStatus: "activation_cost_undefined"
   },
@@ -447,11 +449,12 @@ const DEFINITIONS = {
     classification: "subclass_ability",
     owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
     target: "single_friendly",
+    cost: { mp: 2 },
     effect: {
       type: "incoming_damage_modifier",
-      multiplier: 0.5
-    },
-    rulesStatus: "duration_and_activation_cost_undefined"
+      multiplier: 0.5,
+      durationTurns: 2
+    }
   },
 
   phosphorous: {
@@ -492,10 +495,9 @@ const DEFINITIONS = {
     effect: {
       type: "damage",
       amount: 1,
-      chanceForDoubleDamage: null,
+      chanceForDoubleDamage: 0.20,
       flavor: "lime_and_crystal_blessed_by_mountain_druids"
-    },
-    rulesStatus: "low_double_damage_probability_undefined"
+    }
   },
 
   /* -------------------------------------------------------
@@ -651,9 +653,9 @@ const DEFINITIONS = {
       hitEvents: 3,
       damagePerHit: 1,
       preventsTargetActionAfterHit: true,
-      preventionDurationTurns: 1
-    },
-    rulesStatus: "action_prevention_scope_undefined"
+      preventionDurationTurns: 1,
+      actionPrevention: "next_enemy_phase_action"
+    }
   },
 
   /* -------------------------------------------------------
@@ -790,9 +792,9 @@ const DEFINITIONS = {
       type: "consecutive_hit_combo",
       damagePerHit: 1,
       consecutiveHitsForExplosion: 3,
-      explosionDamage: 3
-    },
-    rulesStatus: "combo_reset_condition_undefined"
+      explosionDamage: 3,
+      resetAfterExplosion: true
+    }
   },
 
   substitute: {
