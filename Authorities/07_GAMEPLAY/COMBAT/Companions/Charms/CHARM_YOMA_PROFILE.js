@@ -410,9 +410,9 @@ export function getSummonedYoma(charmId) {
 }
 
 export function getProfileSkills(profile) {
-    return Array.isArray(profile?.skills)
-        ? [...profile.skills]
-        : [];
+    const skills = Array.isArray(profile?.skills) ? [...profile.skills] : [];
+    if (profile?.species === "yoma" && !skills.includes("guard")) skills.push("guard");
+    return skills;
 }
 
 export function hasProfileSkill(profile, skillId) {
