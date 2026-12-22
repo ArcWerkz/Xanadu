@@ -1388,7 +1388,7 @@ function renderBag(panel) {
 function renderAbilities(panel) {
     const playerAbilities = makeSection("PLAYER ABILITIES");
     const playerAbilityRow = element("div", "xan-ability-row");
-    playerAbilityRow.appendChild(element("span", "xan-ability-name", "INSPECT"));
+    playerAbilityRow.appendChild(makeCommand("INSPECT", "ability.inspect"));
     playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
     playerAbilities.appendChild(playerAbilityRow);
     panel.appendChild(playerAbilities);
