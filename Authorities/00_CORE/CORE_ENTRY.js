@@ -431,9 +431,19 @@ function selectEnemyTarget(enemy, party) {
     return party[Math.floor(Math.random() * party.length)];
 }
 
-function selectEnemySkill(enemy, assigned) {
+function selectEnemySkill(enemy, assigned, party = []) {
     const maxHp = enemy.vitals.maxHp || enemy.vitals.hp || 1;
     const healthRatio = enemy.vitals.hp / maxHp;
+
+    // Devour is a conditional finisher, not a random attack.
+    if (assigned.includes("devour")) {
+        const weakenedTarget = party.find(target => {
+            const targetMax = target.vitals.maxHp || target.vitals.hp || 1;
+            return target.vitals.hp / targetMax <= 0.3;
+        });
+        if (weakenedTarget) return "devour";
+    }
+
     if (healthRatio <= 0.5 && assigned.includes("swipe")) return "swipe";
     if (assigned.includes("gnash")) return "gnash";
     return null;
@@ -449,7 +459,7 @@ async function runEnemyTurn(payload) {
         const assigned = (current.abilities || []).map(entry =>
             typeof entry === "string" ? entry : entry?.id
         ).filter(Boolean);
-        const skillId = selectEnemySkill(current, assigned);
+        const skillId = selectEnemySkill(current, assigned, party);
         const target = selectEnemyTarget(current, party);
         const before = new Map(party.map(participant => [participant.id, participant.vitals.hp]));
 
@@ -462,9 +472,19 @@ async function runEnemyTurn(payload) {
                 actorId: current.id, skillId, targetId: target.id
             });
             if (result.success) {
-                recordSkillDefeats(result.targets);
-                const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
+                if (skillId === "devour") {
+                    const consumed = BATTLE_AUTHORITY.getParticipant(target.id);
+                    if (result.outcome === "success") {
+                        recordConsumedEnemy(consumed, current.name);
+                        logCombat(`${current.name} used Devour and consumed ${target.name}.`);
+                    } else {
+                        logCombat(`${current.name} attempted Devour on ${target.name}, but the target was not weakened enough.`);
+                    }
+                } else {
+                    recordSkillDefeats(result.targets);
+                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                    logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
+                }
             } else {
                 const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1);
                 logCombat(`${current.name} used a basic attack: ${damage.damage} damage (${skillId} unavailable).`);
