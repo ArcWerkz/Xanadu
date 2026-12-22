@@ -1281,6 +1281,41 @@ const DEFINITIONS = {
     }
   },
 
+  burned: {
+    id: "burned",
+    name: "Burned",
+    classification: "condition",
+    rulesStatus: "effect_undefined"
+  },
+
+  befuddled: {
+    id: "befuddled",
+    name: "Befuddled",
+    classification: "condition",
+    rulesStatus: "effect_undefined"
+  },
+
+  confused: {
+    id: "confused",
+    name: "Confused",
+    classification: "condition",
+    rulesStatus: "effect_undefined"
+  },
+
+  stalwart: {
+    id: "stalwart",
+    name: "Stalwart",
+    classification: "condition",
+    rulesStatus: "effect_undefined"
+  },
+
+  frenzied: {
+    id: "frenzied",
+    name: "Frenzied",
+    classification: "condition",
+    rulesStatus: "effect_undefined"
+  },
+
   /* -------------------------------------------------------
      EXISTING SPELL POOL
      Effects have not yet been defined.
