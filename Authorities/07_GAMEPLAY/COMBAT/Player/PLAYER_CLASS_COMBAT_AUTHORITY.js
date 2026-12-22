@@ -48,6 +48,12 @@ const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
     brawler: Object.freeze({ pugilist: Object.freeze(["roundhouse"]) })
 });
 
+const EXECUTABLE_CLASS_ABILITIES = Object.freeze({
+    mercenary: Object.freeze(["shoot"]),
+    hunter: Object.freeze(["shoot"]),
+    gambler: Object.freeze(["shoot", "bluff", "coin_toss"])
+});
+
 function normalizeClassId(value) {
     return typeof value === "string"
         ? value.trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_")
@@ -130,6 +136,9 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
 
         const activeSubclassId = getActiveSubclassId();
         if (hasClassSkill(activeClassId, action.actionId)) {
+            if (!(EXECUTABLE_CLASS_ABILITIES[activeClassId] || []).includes(action.actionId)) {
+                return createValidationResult(false, "This class ability is registered, but its runtime effect is not yet executable.");
+            }
             return createValidationResult(true, null, {
                 classId: activeClassId,
                 category: "class",
@@ -214,6 +223,7 @@ export {
     CLASS_ABILITIES,
     SUBCLASS_ABILITIES,
     EXECUTABLE_SUBCLASS_ABILITIES,
+    EXECUTABLE_CLASS_ABILITIES,
     createPlayerClassCombatAuthority
 };
 
