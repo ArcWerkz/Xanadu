@@ -362,7 +362,10 @@ async function runDoggoTurn(payload) {
                 const enemies = getLivingEnemies();
                 if (enemies.length) {
                     const target = enemies[Math.floor(Math.random() * enemies.length)];
-                    const result = applyCombatDamage(target.id, 1);
+                    const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+                        participant.metadata?.profileId === "sad_flute"
+                    );
+                    const result = applyCombatDamage(target.id, sadFluteActive ? 2 : 1);
                     logCombat(`Raven's Needle Rain dealt ${result.damage} damage to ${target.name}.`);
                 }
             }
@@ -410,8 +413,11 @@ async function runEnemyTurn(payload) {
             const partyMember = BATTLE_AUTHORITY.getParticipant(partyId);
             if (!partyMember || partyMember.vitals.hp >= previousHP) continue;
             if (partyMember.metadata?.profileId === "granny") {
+                const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+                    participant.metadata?.profileId === "sad_flute"
+                );
                 for (const hostile of getLivingEnemies()) {
-                    const retaliation = applyCombatDamage(hostile.id, 2);
+                    const retaliation = applyCombatDamage(hostile.id, sadFluteActive ? 4 : 2);
                     if (retaliation.damage > 0) {
                         logCombat(`Granny retaliated against ${hostile.name}: ${retaliation.damage} damage.`);
                     }
