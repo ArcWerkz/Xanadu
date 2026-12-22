@@ -648,14 +648,17 @@ export function createSkillExecutionAuthority(
     }
     function validateMpCost(vitals, rules) {
         const cost = Number(rules.cost?.mp) || 0;
-        return Number(vitals.mp) >= cost
+        // Hostile Yōma currently have no persistent MP pool in their roster data.
+        // Enforce and deduct MP when the participant actually tracks it.
+        if (!Number.isFinite(vitals.mp)) return { valid: true, untracked: true };
+        return vitals.mp >= cost
             ? { valid: true }
             : { valid: false, reason: "insufficient_mp" };
     }
 
     function applyMpCost(actorId, actor, vitals, rules) {
         const cost = Number(rules.cost?.mp) || 0;
-        if (!cost) return;
+        if (!cost || !Number.isFinite(vitals.mp)) return;
         const updated = { mp: Number(vitals.mp) - cost };
         if (actorId === "player") gameStateAuthority.updatePlayer(updated);
         battleAuthority.updateParticipant(actorId, {
