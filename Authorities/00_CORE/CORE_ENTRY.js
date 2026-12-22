@@ -33,6 +33,9 @@ import COMBAT_AUTHORITY
 import BATTLE_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js";
 
+import { createSkillExecutionAuthority }
+    from "../07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js";
+
 import { createTurnAuthority }
     from "../07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js";
 
@@ -89,6 +92,13 @@ import {
 
    Turn Authority owns turn order and round progression.
    ========================================================= */
+
+const SKILL_EXECUTION_AUTHORITY =
+    createSkillExecutionAuthority({
+        combatAuthority: COMBAT_AUTHORITY,
+        battleAuthority: BATTLE_AUTHORITY,
+        gameStateAuthority: GAME_STATE_AUTHORITY
+    });
 
 const TURN_AUTHORITY =
     createTurnAuthority({
@@ -426,6 +436,22 @@ async function startXanadu() {
             "battle",
             BATTLE_AUTHORITY,
             { requires: ["gameplay"] }
+        );
+
+        /* =================================================
+           SKILL EXECUTION
+           ================================================= */
+
+        runtime.registerAuthority(
+            "skill-execution",
+            SKILL_EXECUTION_AUTHORITY,
+            {
+                requires: [
+                    "gameplay",
+                    "combat",
+                    "battle"
+                ]
+            }
         );
 
 
