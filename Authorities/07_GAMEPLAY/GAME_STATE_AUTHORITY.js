@@ -877,6 +877,7 @@ export {
     updatePlayer,
     updateDoggo,
     awardDoggoGp,
+    feedDoggoTarot,
     getDoggoGpCap,
     updateSession,
 
