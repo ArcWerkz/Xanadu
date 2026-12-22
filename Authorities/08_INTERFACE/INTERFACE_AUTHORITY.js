@@ -31,7 +31,11 @@ const state = {
     spellbookReadView: false,
     menuActive: true,
     menuScreen: "MAIN",
-    menuMapId: null
+    menuMapId: null,
+    minimapFrame: 0,
+    minimapOpacity: 0.88,
+    minimapLastPosition: null,
+    minimapDrag: null
 };
 
 const PANELS = [
@@ -375,6 +379,67 @@ function createStyles() {
             color: var(--xan-muted);
             font-family: monospace;
             font-size: 10px;
+        }
+
+        .xan-minimap {
+            position: absolute;
+            top: 58px;
+            left: 12px;
+            width: 240px;
+            height: 190px;
+            min-width: 150px;
+            min-height: 125px;
+            max-width: calc(100% - 24px);
+            max-height: calc(100% - 70px);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            resize: both;
+            background: rgba(12, 12, 11, var(--xan-minimap-opacity, .88));
+            border: 1px solid rgba(194, 154, 84, .72);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, .38);
+            pointer-events: auto;
+            z-index: 5;
+        }
+
+        .xan-minimap-bar {
+            flex: 0 0 27px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 3px 7px;
+            color: var(--xan-accent);
+            background: rgba(8, 8, 7, .94);
+            border-bottom: 1px solid var(--xan-border);
+            cursor: move;
+            user-select: none;
+            font: 9px monospace;
+            letter-spacing: 1px;
+        }
+
+        .xan-minimap-opacity {
+            width: 76px;
+            height: 14px;
+            accent-color: var(--xan-accent);
+            cursor: ew-resize;
+        }
+
+        .xan-minimap-canvas-wrap {
+            flex: 1;
+            min-height: 0;
+            padding: 6px;
+        }
+
+        .xan-minimap-canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            image-rendering: pixelated;
+        }
+
+        #xanadu-interface.xan-menu-active > .xan-minimap {
+            display: none;
         }
 
         .xan-sidebar {
@@ -1185,6 +1250,16 @@ function createInterface(mount) {
             <span class="xan-version">INTERFACE ${AUTHORITY_VERSION}</span>
         </header>
 
+        <section class="xan-minimap" data-role="minimap-window" aria-label="World minimap">
+            <div class="xan-minimap-bar" data-minimap-drag>
+                <span>WORLD MAP</span>
+                <label>OPACITY <input class="xan-minimap-opacity" data-minimap-opacity type="range" min="25" max="100" value="88" aria-label="Minimap opacity"></label>
+            </div>
+            <div class="xan-minimap-canvas-wrap">
+                <canvas class="xan-minimap-canvas" data-role="minimap-canvas" aria-label="Map showing terrain and player position"></canvas>
+            </div>
+        </section>
+
         <aside class="xan-sidebar">
             <div class="xan-vitals">
                 <section class="xan-vital-card">
@@ -1232,6 +1307,124 @@ function createInterface(mount) {
 /* =========================================================
    WORLD CANVAS
    ========================================================= */
+
+function drawMinimap() {
+    const canvas = state.root?.querySelector('[data-role="minimap-canvas"]');
+    const map = window.XANADU_RUNTIME?.getAsset?.("worldMap");
+    const world = window.XANADU_RUNTIME?.getAuthority?.("world");
+    if (!canvas || !map || !Array.isArray(map.tiles) || !world ||
+        typeof world.getPlayerState !== "function") return;
+
+    const player = world.getPlayerState();
+    if (!player || !Number.isFinite(player.x) || !Number.isFinite(player.z)) return;
+    const positionKey = `${player.x},${player.z},${player.direction}`;
+    if (state.minimapLastPosition === positionKey &&
+        canvas.width === Math.max(1, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1))) &&
+        canvas.height === Math.max(1, Math.round(canvas.clientHeight * (window.devicePixelRatio || 1)))) return;
+
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
+    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+    context.clearRect(0, 0, width, height);
+
+    const scale = Math.min(width / map.width, height / map.height);
+    const mapWidth = map.width * scale;
+    const mapHeight = map.height * scale;
+    const offsetX = (width - mapWidth) / 2;
+    const offsetY = (height - mapHeight) / 2;
+
+    context.fillStyle = "#090908";
+    context.fillRect(0, 0, width, height);
+    for (const tile of map.tiles) {
+        context.fillStyle = tile.terrain === "room" ? "#92734f" :
+            tile.terrain === "corridor" ? "#777b79" :
+            tile.terrain === "water" ? "#426d91" : "#77736b";
+        context.fillRect(
+            offsetX + tile.x * scale,
+            offsetY + tile.z * scale,
+            Math.max(1, scale),
+            Math.max(1, scale)
+        );
+    }
+
+    const edgeColors = { unlocked: "#64c878", locked: "#d35c54", yoma: "#e3c64f" };
+    for (const edge of map.edges || []) {
+        const color = edgeColors[edge.type];
+        if (!color) continue;
+        context.fillStyle = color;
+        const x = offsetX + edge.x * scale;
+        const y = offsetY + edge.z * scale;
+        const thickness = Math.max(2, scale * .16);
+        if (edge.direction === "north") context.fillRect(x, y, scale, thickness);
+        else if (edge.direction === "south") context.fillRect(x, y + scale - thickness, scale, thickness);
+        else if (edge.direction === "east") context.fillRect(x + scale - thickness, y, thickness, scale);
+        else if (edge.direction === "west") context.fillRect(x, y, thickness, scale);
+    }
+
+    const centerX = offsetX + (player.x + .5) * scale;
+    const centerY = offsetY + (player.z + .5) * scale;
+    const directions = [ [0, -1], [1, 0], [0, 1], [-1, 0] ];
+    const direction = directions[((Math.round(player.direction) % 4) + 4) % 4];
+    const radius = Math.max(4, scale * .34);
+    context.save();
+    context.translate(centerX, centerY);
+    context.rotate(Math.atan2(direction[1], direction[0]) + Math.PI / 2);
+    context.fillStyle = "#fff1c7";
+    context.strokeStyle = "#302316";
+    context.lineWidth = Math.max(1, ratio);
+    context.beginPath();
+    context.moveTo(0, -radius * 1.45);
+    context.lineTo(radius * .9, radius);
+    context.lineTo(0, radius * .55);
+    context.lineTo(-radius * .9, radius);
+    context.closePath();
+    context.fill();
+    context.stroke();
+    context.restore();
+    state.minimapLastPosition = positionKey;
+}
+
+function runMinimapFrame() {
+    if (!state.root) return;
+    if (!state.menuActive) drawMinimap();
+    state.minimapFrame = requestAnimationFrame(runMinimapFrame);
+}
+
+function beginMinimapDrag(event) {
+    if (event.button !== 0 || event.target.closest("input")) return;
+    const panel = state.root?.querySelector('[data-role="minimap-window"]');
+    if (!panel) return;
+    const panelRect = panel.getBoundingClientRect();
+    const rootRect = state.root.getBoundingClientRect();
+    state.minimapDrag = {
+        pointerX: event.clientX,
+        pointerY: event.clientY,
+        left: panelRect.left - rootRect.left,
+        top: panelRect.top - rootRect.top
+    };
+    event.preventDefault();
+}
+
+function moveMinimapDrag(event) {
+    if (!state.minimapDrag) return;
+    const panel = state.root?.querySelector('[data-role="minimap-window"]');
+    if (!panel) return;
+    const rootRect = state.root.getBoundingClientRect();
+    const left = state.minimapDrag.left + event.clientX - state.minimapDrag.pointerX;
+    const top = state.minimapDrag.top + event.clientY - state.minimapDrag.pointerY;
+    const maxLeft = Math.max(0, rootRect.width - panel.offsetWidth);
+    const maxTop = Math.max(48, rootRect.height - panel.offsetHeight);
+    panel.style.left = `${Math.min(maxLeft, Math.max(0, left))}px`;
+    panel.style.top = `${Math.min(maxTop, Math.max(48, top))}px`;
+}
+
+function endMinimapDrag() {
+    state.minimapDrag = null;
+}
 
 function mountWorldCanvas(canvas) {
     if (!canvas) return false;
@@ -2277,6 +2470,13 @@ function handleClick(event) {
 function handleInput(event) {
     const target = event.target;
 
+    if (target instanceof HTMLInputElement && target.matches("[data-minimap-opacity]")) {
+        state.minimapOpacity = Math.max(0.25, Math.min(1, Number(target.value) / 100));
+        const panel = state.root?.querySelector('[data-role="minimap-window"]');
+        panel?.style.setProperty("--xan-minimap-opacity", String(state.minimapOpacity));
+        return;
+    }
+
     if (
         target instanceof HTMLInputElement &&
         (target.matches("[data-merchant-search]") ||
@@ -2431,6 +2631,9 @@ function initialize(context = {}) {
         state.style = createStyles();
         document.head.appendChild(state.style);
         state.root = createInterface(mount);
+        state.root.querySelector('[data-role="minimap-window"]')?.style.setProperty(
+            "--xan-minimap-opacity", String(state.minimapOpacity)
+        );
         state.menuActive = true;
         state.menuScreen = "MAIN";
         state.root.classList.add("xan-menu-active");
@@ -2450,6 +2653,13 @@ function initialize(context = {}) {
         state.root.addEventListener("click", clickHandler);
         state.root.addEventListener("input", inputHandler);
         state.root.addEventListener("change", changeHandler);
+        const minimapDragStart = event => beginMinimapDrag(event);
+        const minimapDragMove = event => moveMinimapDrag(event);
+        const minimapDragEnd = () => endMinimapDrag();
+        state.root.querySelector("[data-minimap-drag]")?.addEventListener("pointerdown", minimapDragStart);
+        document.addEventListener("pointermove", minimapDragMove);
+        document.addEventListener("pointerup", minimapDragEnd);
+        window.addEventListener("resize", drawMinimap);
 
         state.listeners.push(
             {
@@ -2466,11 +2676,21 @@ function initialize(context = {}) {
                 target: state.root,
                 type: "change",
                 handler: changeHandler
-            }
+            },
+            {
+                target: state.root.querySelector("[data-minimap-drag]"),
+                type: "pointerdown",
+                handler: minimapDragStart
+            },
+            { target: document, type: "pointermove", handler: minimapDragMove },
+            { target: document, type: "pointerup", handler: minimapDragEnd },
+            { target: window, type: "resize", handler: drawMinimap }
         );
 
         state.status = "initialized";
         state.error = null;
+        state.minimapLastPosition = null;
+        state.minimapFrame = requestAnimationFrame(runMinimapFrame);
 
         render();
 
@@ -2555,6 +2775,11 @@ function getStatus() {
    ========================================================= */
 
 function shutdown() {
+    if (state.minimapFrame) cancelAnimationFrame(state.minimapFrame);
+    state.minimapFrame = 0;
+    state.minimapDrag = null;
+    state.minimapLastPosition = null;
+
     for (const listener of state.listeners) {
         listener.target.removeEventListener(
             listener.type,
@@ -2591,6 +2816,7 @@ function shutdown() {
     state.menuActive = true;
     state.menuScreen = "MAIN";
     state.menuMapId = null;
+    state.minimapOpacity = 0.88;
     state.merchantCategory = "ALL";
     state.merchantSearch = "";
     state.inventoryCategory = "ALL";
