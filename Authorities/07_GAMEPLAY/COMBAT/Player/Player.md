@@ -101,5 +101,23 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 ## Shared corpse and loot rule
 An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. This includes Embalm and Body Horror. Ability-generated rewards remain separate: Embalm's burial sand and Tarot conversion are still available under their own rules.
 
+## Class ability runtime status
+
+The shared Player class action path validates the submitted class source against the Player's current class and routes non-Onmyōji class abilities through the class executor. Onmyōji continues to use its dedicated executor.
+
+**Connected runtime effects**
+- **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
+- **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP. Randomly applies Heads or Tails for 2 turns:
+  - Heads: Shoot deals +1 damage and costs 1 HP per successful shot.
+  - Tails: Shoot deals 0 damage; the dossier's Bluff increase remains pending because Bluff's aggro-failure behavior is not yet connected.
+
+**Registered but not yet executable**
+- Hunter Mark — its 2-turn cooldown and +1 Charm Yōma/companion damage are recorded; mark duration is not specified.
+- Gambler Bluff — its 20% success chance is recorded; enemy aggro behavior on failure is not yet connected.
+- Brawler Guard Stance / Killer Stance — activation and switching rules are unspecified.
+- Soul Etcher Crystalize — combo reset rules are unspecified.
+- Soul Etcher Substitute — its 2-turn duration is recorded; the Charm selection and interception resolution still need integration.
+- Subclass abilities remain outside this base-class action pass; subclass selection is not represented in the current Player state.
+
 ## Design boundaries
 Unspecified costs, durations, probabilities, damage bases, and resolution details remain open. This dossier does not invent missing mechanics.
