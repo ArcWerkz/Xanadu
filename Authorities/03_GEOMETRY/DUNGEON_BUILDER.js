@@ -141,6 +141,44 @@ function parseMapImageData(imageData) {
 }
 
 
+function parseMapObjectData(data, mapWidth, mapHeight) {
+    if (!data || data.format !== "XANADU_DUNGEON_OBJECTS_V1" ||
+        data.width !== mapWidth || data.height !== mapHeight ||
+        !Array.isArray(data.placements)) {
+        throw new TypeError("[XANADU] Dungeon object sidecar has an invalid format or map size.");
+    }
+
+    const validTypes = new Set(["torch", "chest", "pillar", "oldHag"]);
+    const validSlots = new Set(["center", "edge", "corner"]);
+    const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
+    const seen = new Set();
+
+    const placements = data.placements.map((item, index) => {
+        if (!item || !Number.isInteger(item.x) || !Number.isInteger(item.z) ||
+            item.x < 0 || item.z < 0 || item.x >= mapWidth || item.z >= mapHeight ||
+            !validTypes.has(item.type) || !validSlots.has(item.slot)) {
+            throw new TypeError(`[XANADU] Invalid dungeon object placement at index ${index}.`);
+        }
+        const centerType = item.type === "chest" || item.type === "oldHag";
+        const validSlot = centerType
+            ? item.slot === "center" && item.direction == null
+            : item.type === "torch"
+                ? item.slot === "edge" && validDirections.has(item.direction)
+                : (item.slot === "edge" && ["north","east","south","west"].includes(item.direction)) ||
+                  (item.slot === "corner" && ["NW","NE","SW","SE"].includes(item.direction));
+        if (!validSlot) {
+            throw new TypeError(`[XANADU] Invalid slot for ${item.type} placement at index ${index}.`);
+        }
+        const key = [item.x,item.z,item.slot,item.direction || "",item.type].join(",");
+        if (seen.has(key)) throw new Error("[XANADU] Duplicate dungeon object placement.");
+        seen.add(key);
+        return Object.freeze({
+            x:item.x,z:item.z,slot:item.slot,direction:item.direction || null,type:item.type
+        });
+    });
+    return Object.freeze(placements);
+}
+
 function parseMapBitmap(buffer) {
     if (!(buffer instanceof ArrayBuffer) && !ArrayBuffer.isView(buffer)) {
         throw new TypeError("[XANADU] Dungeon map BMP input must be binary data.");
@@ -342,20 +380,31 @@ function createDungeonBuilder(options = {}) {
         plan.walls = plan.walls.filter(wall =>
             !edgeKeys.has(`${wall.tileX},${wall.tileZ},${wall.direction}`)
         );
-        plan.placements = mapData.edges.map(edge => ({
+        const edgePlacements = mapData.edges.map(edge => ({
             x: edge.x,
             z: edge.z,
+            slot: "edge",
             direction: edge.direction,
             objectType: edge.type
         }));
+        const objectPlacements = Array.isArray(mapData.placements)
+            ? mapData.placements.map(placement => ({
+                x: placement.x,
+                z: placement.z,
+                slot: placement.slot,
+                direction: placement.direction || null,
+                objectType: placement.type
+            }))
+            : [];
+        plan.placements = [...edgePlacements, ...objectPlacements];
         plan.mapId = mapData.id || null;
         plan.mapWidth = mapData.width;
         plan.mapHeight = mapData.height;
         plan.placementCount = plan.placements.length;
 
-        // Edge markers are valid map data, but their gameplay object
-        // implementations are not registered with Architecture yet.
-        // Keep the placements and report this as a non-blocking warning.
+        // Placement data is preserved for the runtime object layer.
+        // Architecture currently builds structural geometry only, so
+        // unregistered gameplay props remain visible as soft warnings.
         plan.missingObjectTypes = Object.freeze([
             ...new Set(plan.placements.map(placement => placement.objectType))
         ]);
