@@ -1025,6 +1025,7 @@ export function createWorldInstance(options = {}) {
             return Object.freeze({ ...player });
         },
 
+        registerInspectableTarget,
         moveForward,
         turn,
         isWalkable,
