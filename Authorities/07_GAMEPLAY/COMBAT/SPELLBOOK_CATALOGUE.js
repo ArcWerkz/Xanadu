@@ -123,6 +123,27 @@ export function getSpellbookConditions(spellbookId) {
     return spellbook ? [...spellbook.conditions] : [];
 }
 
+export function getAllSpellbookConditions() {
+    return getAllSpellbooks().flatMap(book =>
+        book.conditions.map(conditionId => ({
+            id: conditionId,
+            name: conditionId
+                .split("_")
+                .map(part => part.charAt(0).toUpperCase() + part.slice(1))
+                .join(" "),
+            spellbookId: book.id,
+            spellbookName: book.name
+        }))
+    );
+}
+
+export function getSpellbooksForCondition(conditionId) {
+    if (typeof conditionId !== "string") return [];
+    return getAllSpellbooks().filter(book =>
+        book.conditions.includes(conditionId)
+    );
+}
+
 export function getDoggoExclusiveSpells() {
     return [...new Set(
         getAllSpellbooks().flatMap(book => book.exclusiveSpells)
@@ -150,6 +171,8 @@ export default Object.freeze({
     getAllSpellbooks,
     getSpellbooksForSpell,
     getSpellbookConditions,
+    getAllSpellbookConditions,
+    getSpellbooksForCondition,
     getDoggoExclusiveSpells,
     getSpellbookStatus
 });
