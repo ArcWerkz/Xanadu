@@ -1150,7 +1150,7 @@ console.info(
                     let remaining = 3;
                     for (let i = inventory.length - 1; i >= 0 && remaining > 0; i--) {
                         const entry = inventory[i];
-                        const category = String(entry.category || entry.type || "").toUpperCase();
+                        const category = String(entry.category || entry.type || entry.itemType || "").toUpperCase();
                         if (category !== "TALISMAN" && category !== "TALISMANS") continue;
                         const key = Number.isInteger(entry.quantity) ? "quantity" :
                             Number.isInteger(entry.count) ? "count" : null;
