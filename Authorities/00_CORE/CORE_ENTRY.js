@@ -294,6 +294,30 @@ async function executeShield() {
     };
 }
 
+async function executePlayerAbility(action) {
+    if (action?.actionId !== "guard") {
+        throw new Error(`Player ability "${action?.actionId || "unknown"}" is not implemented.`);
+    }
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player || player.vitals.hp <= 0) {
+        throw new Error("Player cannot use Guard while defeated.");
+    }
+    const conditions = Array.isArray(player.conditions) ? player.conditions : [];
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: [
+            ...conditions.filter(condition => condition.type !== "guard"),
+            { type: "guard", sourceId: "player", remainingTurns: 1, maxIncomingDamage: 1 }
+        ]
+    });
+    logCombat("Player used Guard: incoming damage is capped at 1 per hit for the next turn.");
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects: [{ type: "guard", targetId: "player", duration: 1, maxIncomingDamage: 1 }],
+        resourceChanges: []
+    };
+}
+
 async function executePlayerClassAbility(action) {
     const classId = String(action?.source?.id || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
@@ -396,8 +420,14 @@ function applyCombatDamage(targetId, baseAmount) {
     const shield = Array.isArray(target.conditions)
         ? target.conditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0)
         : null;
+    const guard = target.id === "player" && Array.isArray(target.conditions)
+        ? target.conditions.find(condition => condition.type === "guard" && condition.remainingTurns > 0)
+        : null;
     const afterSpectre = spectreActive ? Math.max(0, baseAmount - 1) : baseAmount;
-    const damage = afterSpectre * (shield?.incomingDamageMultiplier ?? 1);
+    const mitigatedDamage = afterSpectre * (shield?.incomingDamageMultiplier ?? 1);
+    const damage = guard
+        ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
+        : mitigatedDamage;
     const hp = Math.max(0, target.vitals.hp - damage);
     if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
     else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp });
@@ -753,6 +783,15 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
             }
+            if (condition.type === "guard" && participant.id === "player") {
+                conditions = conditions.filter(item => item !== condition);
+                if (condition.remainingTurns > 1) {
+                    conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+                }
+                else {
+                    logCombat("Guard expired.");
+                }
+            }
         }
         const current = BATTLE_AUTHORITY.getParticipant(participant.id);
         if (current && JSON.stringify(current.conditions) !== JSON.stringify(conditions)) {
@@ -866,6 +905,10 @@ const PLAYER_ACTION_PIPELINE =
             burn: executeBurn,
             shield: executeShield
         },
+        validateAbility: action => action?.actionId === "guard"
+            ? { valid: true }
+            : { valid: false, reason: "Unknown Player ability." },
+        ability: executePlayerAbility,
         classSkill: executePlayerClassAbility
     });
 
@@ -1516,7 +1559,9 @@ console.info(
                     actorId: "player",
                     actionType: "ability",
                     actionId,
-                    source: { type: "class", id: classId },
+                    source: actionId === "guard"
+                        ? { type: "player", id: "player" }
+                        : { type: "class", id: classId },
                     targets: targetId ? [targetId] : [],
                     parameters: targetId ? { targetId } : {}
                 };
