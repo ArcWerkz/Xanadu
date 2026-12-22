@@ -1,4 +1,13 @@
 
+import {
+    getSpellbook,
+    getAllSpellbooks,
+    getSpellbooksForSpell,
+    getSpellbookConditions,
+    getDoggoExclusiveSpells,
+    getSpellbookStatus
+} from "./SPELLBOOK_CATALOGUE.js";
+
 "use strict";
 
 /* =========================================================
@@ -244,7 +253,7 @@ const SKILL_DEFINITIONS = [
     },
     {
         id: "quick_step",
-        name: "Quick Step",
+        name: "Quickstep",
         category: SKILL_CATEGORIES.SPELL
     },
     {
@@ -320,6 +329,11 @@ const SKILL_DEFINITIONS = [
     {
         id: "inspired",
         name: "Inspired",
+        category: SKILL_CATEGORIES.SPELL
+    },
+    {
+        id: "inspire",
+        name: "Inspire",
         category: SKILL_CATEGORIES.SPELL
     },
     {
@@ -544,6 +558,13 @@ const SKILL_POOL = Object.freeze({
     getAllSkills,
     getSkillsByCategory,
     getSkillsForActor,
+
+    getSpellbook,
+    getAllSpellbooks,
+    getSpellbooksForSpell,
+    getSpellbookConditions,
+    getDoggoExclusiveSpells,
+    getSpellbookStatus,
 
     actorCanAccessSkill,
 
