@@ -138,6 +138,12 @@ function finishBattleIfResolved() {
         logCombat("VICTORY — all hostile Yōma defeated.");
         return true;
     }
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player || player.vitals?.hp <= 0) {
+        BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
+        logCombat("DEFEAT — the Player has fallen.");
+        return true;
+    }
     if (getLivingParty().length === 0) {
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
         logCombat("DEFEAT — the party has fallen.");
