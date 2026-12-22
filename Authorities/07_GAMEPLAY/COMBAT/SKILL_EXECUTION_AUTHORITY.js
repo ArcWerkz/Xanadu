@@ -473,7 +473,7 @@ export function createSkillExecutionAuthority(
                 Number(condition.remainingTurns) > 0
             )
             : null;
-        const guard = target.id === "player" && Array.isArray(target.conditions)
+        const guard = target.side === "party" && Array.isArray(target.conditions)
             ? target.conditions.find(condition =>
                 condition.type === "guard" &&
                 Number(condition.remainingTurns) > 0
