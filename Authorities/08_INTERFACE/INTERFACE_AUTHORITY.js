@@ -1276,6 +1276,13 @@ function createInventoryCard(item) {
     quantity.appendChild(element("strong", "", "×" + item.quantity));
     body.appendChild(quantity);
 
+    if (item.category === "CHARM") {
+        body.appendChild(makeCommand(
+            "CALL YŌMA",
+            "inventory.callCharm." + item.inventoryIndex
+        ));
+    }
+
     if (
         (item.category === "TAROT" || item.category === "LUCKY TAROT") &&
         typeof item.skill === "string" &&
