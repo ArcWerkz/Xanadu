@@ -457,6 +457,16 @@ function selectEnemySkill(enemy, assigned, party = []) {
         if (weakenedTarget) return "devour";
     }
 
+    if (healthRatio <= 0.5 && assigned.includes("shield") &&
+        !(enemy.conditions || []).some(condition => condition.type === "shield" && condition.remainingTurns > 0)) return "shield";
+    if (assigned.includes("needle_rain") && party.length >= 2) return "needle_rain";
+    if (assigned.includes("snipe")) return "snipe";
+    if (assigned.includes("roar") && party.some(target =>
+        target.id === "doggo" || target.category === "unit"
+    )) return "roar";
+    if (assigned.includes("reflex") &&
+        !(enemy.conditions || []).some(condition => condition.type === "reflex" && condition.remainingTurns > 0)) return "reflex";
+
     if (healthRatio <= 0.5 && assigned.includes("swipe")) return "swipe";
     if (assigned.includes("gnash")) return "gnash";
     return null;
@@ -494,6 +504,20 @@ async function runEnemyTurn(payload) {
                 if (skillId === "pester") {
                     doggoBonusActions += Number(result.additionalDoggoActions) || 0;
                     logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
+                } else if (skillId === "roar") {
+                    logCombat(result.outcome === "success"
+                        ? `${current.name} used Roar. The party is staggered for 1 turn.`
+                        : `${current.name} used Roar, but its 20% chance failed.`);
+                } else if (skillId === "shield") {
+                    logCombat(`${current.name} activated Shield: 50% damage reduction and 1 HP recovery per round for 2 turns.`);
+                } else if (skillId === "reflex") {
+                    logCombat(`${current.name} activated Reflex for 2 turns.`);
+                } else if (skillId === "needle_rain") {
+                    logCombat(`${current.name} used Needle Rain: ${result.successfulHits} projectile hits.`);
+                    recordSkillDefeats(result.targets);
+                } else if (skillId === "snipe") {
+                    logCombat(`${current.name} used Snipe on ${target.name}: ${result.targets?.[0]?.damage || 0} damage.`);
+                    recordSkillDefeats(result.targets);
                 } else if (skillId === "split") {
                     const splitClone = BATTLE_AUTHORITY.getParticipant(result.cloneId);
                     if (splitClone) {
