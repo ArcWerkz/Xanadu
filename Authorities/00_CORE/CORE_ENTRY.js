@@ -84,6 +84,15 @@ import {
     createOnmyojiCombatAuthority
 } from "../07_GAMEPLAY/COMBAT/Player/Classes/ONMYOJI/ONMYOJI_COMBAT_AUTHORITY.js";
 
+import {
+    createCharmYomaAuthority
+} from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_AUTHORITY.js";
+
+import {
+    getCharmProfile,
+    CHARM_PROFILES
+} from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
+
 
 /* =========================================================
    TURN AUTHORITY
@@ -98,6 +107,11 @@ const SKILL_EXECUTION_AUTHORITY =
         combatAuthority: COMBAT_AUTHORITY,
         battleAuthority: BATTLE_AUTHORITY,
         gameStateAuthority: GAME_STATE_AUTHORITY
+    });
+
+const CHARM_YOMA_AUTHORITY =
+    createCharmYomaAuthority({
+        battleAuthority: BATTLE_AUTHORITY
     });
 
 const abilityCooldowns = new Map();
@@ -601,6 +615,7 @@ function connectBattleSystems(runtime) {
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
+            CHARM_YOMA_AUTHORITY.clearRegistrations();
             loggedEncounterId = null;
         }
     });
@@ -696,6 +711,12 @@ async function startXanadu() {
             "battle",
             BATTLE_AUTHORITY,
             { requires: ["gameplay"] }
+        );
+
+        runtime.registerAuthority(
+            "charm-yoma",
+            CHARM_YOMA_AUTHORITY,
+            { requires: ["battle"] }
         );
 
         /* =================================================
