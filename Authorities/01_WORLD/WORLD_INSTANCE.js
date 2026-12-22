@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.3.0
+   Version: 1.4.0
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -523,10 +523,10 @@ export function createWorldInstance(options = {}) {
         let pz = z + 0.5;
 
         if (slot === "edge") {
-            if (direction === "north") pz = z;
-            else if (direction === "south") pz = z + 1;
-            else if (direction === "west") px = x;
-            else if (direction === "east") px = x + 1;
+            if (direction === "north") pz = z + 0.42;
+            else if (direction === "south") pz = z + 1 - 0.42;
+            else if (direction === "west") px = x + 0.42;
+            else if (direction === "east") px = x + 1 - 0.42;
         } else if (slot === "corner") {
             if (direction === "NW") { px = x; pz = z; }
             else if (direction === "NE") { px = x + 1; pz = z; }
@@ -672,10 +672,10 @@ export function createWorldInstance(options = {}) {
             x,
             z,
             inspect() {
-                if (opened) return { opened: false, alreadyOpened: true, chestId: id };
+                if (opened) return { opened: false, alreadyOpened: true, roomId: id };
                 opened = true;
                 lid.rotation.x = -Math.PI / 2;
-                return { opened: true, alreadyOpened: false, chestId: id };
+                return { opened: true, alreadyOpened: false, roomId: id };
             }
         });
         occupiedTiles.add(tileKey(x, z));
@@ -701,7 +701,7 @@ export function createWorldInstance(options = {}) {
         "[XANADU] Loot chests placed.",
         {
             count: chestPositions.length,
-            rooms: chestPositions.map(position => position.roomId)
+            chests: chestPositions.map(position => position.chestId)
         }
     );
 
@@ -1102,11 +1102,14 @@ export function createWorldInstance(options = {}) {
         }
     );
 
-    const unsupportedPlacements = (mapData?.placements || [])
-        .filter(placement => placement.type === "oldHag");
+    const unsupportedPlacements = [
+        ...(mapData?.edges || []).map(edge => ({ type: edge.type })),
+        ...(mapData?.placements || [])
+            .filter(placement => placement.type === "oldHag")
+    ];
     if (unsupportedPlacements.length) {
         console.warn(
-            "[XANADU] Generated map contains placements without an existing runtime implementation.",
+            "[XANADU] Generated map contains markers without an existing runtime implementation.",
             {
                 code: "MAP_OBJECTS_NOT_INSTANTIATED",
                 mapId: mapData.id,
