@@ -120,7 +120,6 @@ const CHARM_YOMA_AUTHORITY =
 
 const abilityCooldowns = new Map();
 const recordedEnemyDefeats = new Set();
-let stateDoggoCommand = null;
 let doggoBonusActions = 0;
 
 function logCombat(message) {
@@ -438,112 +437,176 @@ function applyCombatDamage(targetId, baseAmount) {
     return { damage, remainingHP: hp };
 }
 
+async function resolveCompanionSlot(companion) {
+    const current = BATTLE_AUTHORITY.getParticipant(companion.id);
+    if (!current || current.vitals?.hp <= 0) return;
+    const stagger = (current.conditions || []).find(condition =>
+        condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
+    );
+    if (stagger) {
+        logCombat(current.name + " lost its action to Roar.");
+        return;
+    }
+    if (current.category !== "unit" || current.vitals?.hp <= 0) return;
+    const profileId = current.metadata?.profileId;
+    if (profileId === "inugami") {
+        const target = getLivingEnemies()[0];
+        if (!target) return;
+        const devourThreshold = target.vitals.hp / (target.vitals.maxHp || target.vitals.hp || 1);
+        const skillId = current.abilities.includes("devour") && devourThreshold <= 0.3 ? "devour" : "gnash";
+        const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: current.id, skillId, targetId: target.id });
+        if (result.success && skillId === "devour" && result.outcome === "success") {
+            recordConsumedEnemy(target, "Inugami");
+            logCombat("Inugami Devoured " + target.name + ".");
+        } else if (result.success && skillId === "devour") {
+            logCombat("Inugami's Devour failed.");
+        } else if (result.success) {
+            recordSkillDefeats(result.targets);
+            const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+            logCombat("Inugami used Gnash: " + damage + " damage.");
+        } else {
+            logCombat("Inugami could not act: " + (result.reason || "no valid skill") + ".");
+        }
+    } else if (profileId === "raven") {
+        const enemies = getLivingEnemies();
+        if (enemies.length) {
+            const target = enemies[Math.floor(Math.random() * enemies.length)];
+            const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+                participant.metadata?.profileId === "sad_flute"
+            );
+            const result = applyCombatDamage(target.id, sadFluteActive ? 2 : 1);
+            logCombat("Raven's Needle Rain dealt " + result.damage + " damage to " + target.name + ".");
+        }
+    }
+}
+
+let companionTurnState = null;
+
+async function continueCompanionTurn() {
+    const turn = companionTurnState;
+    if (!turn || turn.processing) return;
+    turn.processing = true;
+    try {
+        while (turn.index < turn.companions.length) {
+            if (BATTLE_AUTHORITY.getState().phase !== "active") {
+                companionTurnState = null;
+                return;
+            }
+            const companion = turn.companions[turn.index];
+            const current = BATTLE_AUTHORITY.getParticipant(companion.id);
+            if (!current || current.vitals?.hp <= 0) {
+                turn.index += 1;
+                continue;
+            }
+            if (current.id === "doggo") {
+                const stagger = (current.conditions || []).find(condition =>
+                    condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
+                );
+                if (stagger) {
+                    logCombat(current.name + " lost its action to Roar.");
+                    turn.index += 1;
+                    continue;
+                }
+                if (!turn.awaitingDoggo) {
+                    turn.doggoActionsRemaining = 1 + doggoBonusActions;
+                    doggoBonusActions = 0;
+                    turn.awaitingDoggo = true;
+                }
+                // Doggo's slot remains active until the player selects an ability.
+                return;
+            }
+            await resolveCompanionSlot(current);
+            if (finishBattleIfResolved()) {
+                companionTurnState = null;
+                return;
+            }
+            turn.index += 1;
+        }
+        const complete = turn.payload.complete;
+        companionTurnState = null;
+        if (BATTLE_AUTHORITY.getState().phase === "active") await complete();
+    } finally {
+        if (companionTurnState === turn) turn.processing = false;
+    }
+}
+
 async function runDoggoTurn(payload) {
     const companions = [...(payload.participants || [payload.participant].filter(Boolean))];
-    const doggo = companions.find(participant => participant.id === "doggo");
-    if (doggo && doggoBonusActions > 0) {
-        const bonusActions = doggoBonusActions;
-        doggoBonusActions = 0;
-        for (let i = 0; i < bonusActions; i += 1) companions.push(doggo);
-    }
+    // Onmyōji's Doggo occupies companion slot 1. Other companions retain their existing party order.
+    companions.sort((a, b) => a.id === "doggo" ? -1 : b.id === "doggo" ? 1 : 0);
     if (getLivingEnemies().length === 0) {
         finishBattleIfResolved();
         return;
     }
+    companionTurnState = {
+        payload,
+        companions,
+        index: 0,
+        doggoActionsRemaining: 0,
+        awaitingDoggo: false,
+        processing: false
+    };
+    await continueCompanionTurn();
+}
 
-    for (const companion of companions) {
-        if (BATTLE_AUTHORITY.getState().phase !== "active") return;
-        const current = BATTLE_AUTHORITY.getParticipant(companion.id);
-        if (!current) continue;
-
-        const stagger = (current.conditions || []).find(condition =>
-            condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
-        );
-        if (stagger) {
-            logCombat(`${current.name} lost its action to Roar.`);
-            continue;
-        }
-
-        if (current.id === "doggo" && current.vitals.hp > 0) {
-            const skillId = stateDoggoCommand || "gnash";
-            stateDoggoCommand = null;
-            const targetId = getLivingEnemies()[0]?.id;
-            const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
-            const doggoFormBefore = GAME_STATE_AUTHORITY.getDoggoState().form;
-            let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-                actorId: "doggo",
-                skillId,
-                targetId
-            });
-            if (!result.success && skillId === "gnash") {
-                result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-                    actorId: "doggo", skillId: "swipe"
-                });
-            }
-            if (result.success) {
-                recordSkillDefeats(result.targets);
-                if (skillId === "devour" && result.outcome === "success") {
-                    recordConsumedEnemy(targetBefore);
-                    logCombat(`Doggo successfully Devoured ${targetBefore?.name || "the target"}.`);
-                    const doggoAfter = GAME_STATE_AUTHORITY.getDoggoState();
-                    if (doggoAfter.form > doggoFormBefore) {
-                        logCombat(`Doggo evolved to Form ${doggoAfter.form}. GP reset to 0.`);
-                        if ((doggoAfter.pendingSpellbookLearnings || []).includes(doggoAfter.form)) {
-                            logCombat(`Doggo reached Spellbook learning milestone Form ${doggoAfter.form}. A Spellbook spell can now be learned.`);
-                        }
-                    }
-                } else if (skillId === "devour") {
-                    logCombat("Doggo's Devour failed; accumulated GP was lost.");
-                } else {
-                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                    logCombat(`Doggo used ${skillId.toUpperCase()}: ${damage} damage.`);
-                }
-            } else {
-                logCombat(`Doggo could not act: ${result.reason || "no valid skill"}.`);
-            }
-        } else if (current.category === "unit" && current.vitals?.hp > 0) {
-            const profileId = current.metadata?.profileId;
-            if (profileId === "inugami") {
-                const target = getLivingEnemies()[0];
-                if (target) {
-                    const devourThreshold = target.vitals.hp / (target.vitals.maxHp || target.vitals.hp || 1);
-                    const skillId = current.abilities.includes("devour") && devourThreshold <= 0.3
-                        ? "devour"
-                        : "gnash";
-                    const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-                        actorId: current.id,
-                        skillId,
-                        targetId: target.id
-                    });
-                    if (result.success && skillId === "devour" && result.outcome === "success") {
-                        recordConsumedEnemy(target, "Inugami");
-                        logCombat(`Inugami Devoured ${target.name}.`);
-                    } else if (result.success && skillId === "devour") {
-                        logCombat("Inugami's Devour failed.");
-                    } else if (result.success) {
-                        recordSkillDefeats(result.targets);
-                        const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                        logCombat(`Inugami used Gnash: ${damage} damage.`);
-                    } else {
-                        logCombat(`Inugami could not act: ${result.reason || "no valid skill"}.`);
-                    }
-                }
-            } else if (profileId === "raven") {
-                const enemies = getLivingEnemies();
-                if (enemies.length) {
-                    const target = enemies[Math.floor(Math.random() * enemies.length)];
-                    const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
-                        participant.metadata?.profileId === "sad_flute"
-                    );
-                    const result = applyCombatDamage(target.id, sadFluteActive ? 2 : 1);
-                    logCombat(`Raven's Needle Rain dealt ${result.damage} damage to ${target.name}.`);
-                }
-            }
-        }
-        if (finishBattleIfResolved()) return;
+async function executeDoggoAction(skillId) {
+    const turn = companionTurnState;
+    if (!TURN_AUTHORITY.isDoggoTurn() || !turn || !turn.awaitingDoggo || turn.doggoActionsRemaining <= 0) {
+        logCombat("Doggo abilities can only resolve during Doggo's active companion slot.");
+        return false;
     }
-
-    if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
+    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+    if (!doggo || doggo.vitals?.hp <= 0) {
+        logCombat("Doggo cannot act because it is not an active living companion.");
+        turn.doggoActionsRemaining = 0;
+        turn.awaitingDoggo = false;
+        turn.index += 1;
+        await continueCompanionTurn();
+        return false;
+    }
+    const targetId = getLivingEnemies()[0]?.id;
+    const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
+    const doggoFormBefore = GAME_STATE_AUTHORITY.getDoggoState().form;
+    try {
+        let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId, targetId });
+        if (!result.success && skillId === "gnash") {
+            result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId: "swipe" });
+        }
+        if (result.success) {
+            recordSkillDefeats(result.targets);
+            if (skillId === "devour" && result.outcome === "success") {
+                recordConsumedEnemy(targetBefore);
+                logCombat("Doggo successfully Devoured " + (targetBefore?.name || "the target") + ".");
+                const doggoAfter = GAME_STATE_AUTHORITY.getDoggoState();
+                if (doggoAfter.form > doggoFormBefore) {
+                    logCombat("Doggo evolved to Form " + doggoAfter.form + ". GP reset to 0.");
+                    if ((doggoAfter.pendingSpellbookLearnings || []).includes(doggoAfter.form)) {
+                        logCombat("Doggo reached Spellbook learning milestone Form " + doggoAfter.form + ". A Spellbook spell can now be learned.");
+                    }
+                }
+            } else if (skillId === "devour") {
+                logCombat("Doggo's Devour failed; accumulated GP was lost.");
+            } else {
+                const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                logCombat("Doggo used " + skillId.toUpperCase() + ": " + damage + " damage.");
+            }
+        } else {
+            logCombat("Doggo could not act: " + (result.reason || "no valid skill") + ".");
+        }
+    } catch (error) {
+        logCombat("Doggo could not act: " + error.message);
+    }
+    // Each selection consumes one opportunity; Pester grants two more in this same slot next turn.
+    turn.doggoActionsRemaining -= 1;
+    if (finishBattleIfResolved()) {
+        companionTurnState = null;
+        return true;
+    }
+    if (turn.doggoActionsRemaining > 0) return true;
+    turn.awaitingDoggo = false;
+    turn.index += 1;
+    await continueCompanionTurn();
+    return true;
 }
 
 function getPartyThreat(participant) {
@@ -1125,13 +1188,11 @@ function connectBattleSystems(runtime) {
             loggedEncounterId = snapshot.encounterId;
             recordedEnemyDefeats.clear();
             abilityCooldowns.clear();
-            stateDoggoCommand = null;
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
             CHARM_YOMA_AUTHORITY.clearRegistrations();
             abilityCooldowns.clear();
-            stateDoggoCommand = null;
             loggedEncounterId = null;
         }
     });
@@ -1734,9 +1795,9 @@ console.info(
                 }
                 return;
             }
-            if (/^doggo\.(gnash|swipe|devour)$/.test(command)) {
-                stateDoggoCommand = command.slice("doggo.".length);
-                logCombat(`Doggo command queued: ${stateDoggoCommand.toUpperCase()}.`);
+            if (/^doggo\\.(gnash|swipe|devour)$/.test(command)) {
+                const skillId = command.slice("doggo.".length);
+                await executeDoggoAction(skillId);
                 return;
             }
             if (!feedMatch && !infuseMatch) return;
