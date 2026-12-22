@@ -241,9 +241,17 @@ async function buildMap(mapId, options = {}) {
     const plan = state.builder.buildMapPlan(mapData, options);
     const result = state.architecture.build(plan, options);
 
+    for (const warning of plan.warnings || []) {
+        console.warn(
+            `[XANADU] Map "${mapId}" soft warning: ${warning.message}`,
+            warning
+        );
+    }
+
     return Object.freeze({
         map: mapData,
         plan,
+        warnings: plan.warnings || Object.freeze([]),
         ...result
     });
 }
