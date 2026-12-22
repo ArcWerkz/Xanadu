@@ -335,6 +335,11 @@ async function runDoggoTurn(payload) {
             condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
         );
         if (stagger) {
+            BATTLE_AUTHORITY.updateParticipant(current.id, {
+                conditions: (current.conditions || []).filter(condition =>
+                    condition.type !== "roar_stagger"
+                )
+            });
             logCombat(`${current.name} lost its action to Roar.`);
             continue;
         }
@@ -612,7 +617,7 @@ async function resolveRoundEffects() {
         if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
         let conditions = [...participant.conditions];
         for (const condition of participant.conditions) {
-            if (condition.type === "roar_stagger" || condition.type === "reflex") {
+            if (condition.type === "reflex") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
@@ -698,12 +703,30 @@ async function resolveRoundEffects() {
     finishBattleIfResolved();
 }
 
+function handleTurnPhaseChange(phase) {
+    if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    const stagger = (player?.conditions || []).find(condition =>
+        condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
+    );
+    if (!stagger) return;
+
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: (player.conditions || []).filter(condition =>
+            condition.type !== "roar_stagger"
+        )
+    });
+    logCombat("Player lost the action to Roar.");
+    TURN_AUTHORITY.completeAction("player");
+}
+
 const TURN_AUTHORITY =
     createTurnAuthority({
         battleAuthority: BATTLE_AUTHORITY,
         onDoggoTurn: runDoggoTurn,
         onEnemyTurn: runEnemyTurn,
-        onRoundEnd: resolveRoundEffects
+        onRoundEnd: resolveRoundEffects,
+        onPhaseChange: handleTurnPhaseChange
     });
 
 
