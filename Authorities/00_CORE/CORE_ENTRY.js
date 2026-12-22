@@ -223,32 +223,85 @@ async function executeShield() {
     };
 }
 
+function applyCombatDamage(targetId, baseAmount) {
+    const target = BATTLE_AUTHORITY.getParticipant(targetId);
+    if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
+        return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
+    }
+    const spectreActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
+        participant.metadata?.profileId === "spectre"
+    );
+    const shield = Array.isArray(target.conditions)
+        ? target.conditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0)
+        : null;
+    const afterSpectre = spectreActive ? Math.max(0, baseAmount - 1) : baseAmount;
+    const damage = afterSpectre * (shield?.incomingDamageMultiplier ?? 1);
+    const hp = Math.max(0, target.vitals.hp - damage);
+    if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
+    else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp });
+    BATTLE_AUTHORITY.updateParticipant(target.id, {
+        vitals: { ...target.vitals, hp }
+    });
+    return { damage, remainingHP: hp };
+}
+
 async function runDoggoTurn(payload) {
-    const doggo = payload.participant;
-    const enemies = getLivingEnemies();
-    if (!doggo || doggo.vitals.hp <= 0 || enemies.length === 0) {
+    const companions = payload.participants || [payload.participant].filter(Boolean);
+    if (getLivingEnemies().length === 0) {
         finishBattleIfResolved();
         return;
     }
-    const skillId = stateDoggoCommand || "gnash";
-    stateDoggoCommand = null;
-    let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-        actorId: "doggo",
-        skillId,
-        targetId: enemies[0].id
-    });
-    if (!result.success && skillId === "gnash") {
-        result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-            actorId: "doggo", skillId: "swipe"
-        });
+
+    for (const companion of companions) {
+        if (BATTLE_AUTHORITY.getState().phase !== "active") return;
+        const current = BATTLE_AUTHORITY.getParticipant(companion.id);
+        if (!current) continue;
+
+        if (current.id === "doggo" && current.vitals.hp > 0) {
+            const skillId = stateDoggoCommand || "gnash";
+            stateDoggoCommand = null;
+            let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                actorId: "doggo",
+                skillId,
+                targetId: getLivingEnemies()[0]?.id
+            });
+            if (!result.success && skillId === "gnash") {
+                result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                    actorId: "doggo", skillId: "swipe"
+                });
+            }
+            if (result.success) {
+                const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                logCombat(`Doggo used ${skillId.toUpperCase()}: ${damage} damage.`);
+            } else {
+                logCombat(`Doggo could not act: ${result.reason || "no valid skill"}.`);
+            }
+        } else if (current.category === "unit" && current.vitals?.hp > 0) {
+            const profileId = current.metadata?.profileId;
+            if (profileId === "inugami") {
+                const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                    actorId: current.id,
+                    skillId: "gnash",
+                    targetId: getLivingEnemies()[0]?.id
+                });
+                if (result.success) {
+                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                    logCombat(`Inugami used Gnash: ${damage} damage.`);
+                } else {
+                    logCombat(`Inugami could not act: ${result.reason || "no valid skill"}.`);
+                }
+            } else if (profileId === "raven") {
+                const enemies = getLivingEnemies();
+                if (enemies.length) {
+                    const target = enemies[Math.floor(Math.random() * enemies.length)];
+                    const result = applyCombatDamage(target.id, 1);
+                    logCombat(`Raven's Needle Rain dealt ${result.damage} damage to ${target.name}.`);
+                }
+            }
+        }
+        if (finishBattleIfResolved()) return;
     }
-    if (result.success) {
-        const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-        logCombat(`Doggo used ${skillId.toUpperCase()}: ${damage} damage.`);
-    } else {
-        logCombat(`Doggo could not act: ${result.reason || "no valid skill"}.`);
-    }
-    finishBattleIfResolved();
+
     if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
 }
 
@@ -263,21 +316,14 @@ async function runEnemyTurn(payload) {
             typeof entry === "string" ? entry : entry?.id
         ).filter(Boolean);
         const skillId = ["gnash", "swipe"].find(id => assigned.includes(id));
-        const target = party[Math.floor(Math.random() * party.length)];
+        const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
+        const target = mirror || party[Math.floor(Math.random() * party.length)];
+        const before = new Map(party.map(participant => [participant.id, participant.vitals.hp]));
+
         if (!skillId) {
-            const baseDamage = Number(current.vitals?.damage) || 1;
-            const shield = Array.isArray(target.conditions)
-                ? target.conditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0)
-                : null;
-            const damage = baseDamage * (shield?.incomingDamageMultiplier ?? 1);
-            const hp = Math.max(0, target.vitals.hp - damage);
-            if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
-            else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp });
-            BATTLE_AUTHORITY.updateParticipant(target.id, {
-                vitals: { ...target.vitals, hp }
-            });
-            logCombat(`${current.name} attacked ${target.name}: ${damage} damage.`);
-            if (hp <= 0) logCombat(`${target.name} was defeated.`);
+            const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1);
+            logCombat(`${current.name} attacked ${target.name}: ${damage.damage} damage.`);
+            if (damage.remainingHP <= 0) logCombat(`${target.name} was defeated.`);
         } else {
             const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
                 actorId: current.id, skillId, targetId: target.id
@@ -286,19 +332,32 @@ async function runEnemyTurn(payload) {
                 const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
                 logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
             } else {
-                const baseDamage = Number(current.vitals?.damage) || 1;
-                const shield = Array.isArray(target.conditions)
-                    ? target.conditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0)
-                    : null;
-                const damage = baseDamage * (shield?.incomingDamageMultiplier ?? 1);
-                const hp = Math.max(0, target.vitals.hp - damage);
-                if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
-                else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp });
-                BATTLE_AUTHORITY.updateParticipant(target.id, {
-                    vitals: { ...target.vitals, hp }
-                });
-                logCombat(`${current.name} used a basic attack: ${damage} damage (${skillId} unavailable: ${result.reason || "unknown error"}).`);
-                if (hp <= 0) logCombat(`${target.name} was defeated.`);
+                const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1);
+                logCombat(`${current.name} used a basic attack: ${damage.damage} damage (${skillId} unavailable).`);
+            }
+        }
+
+        for (const [partyId, previousHP] of before) {
+            const partyMember = BATTLE_AUTHORITY.getParticipant(partyId);
+            if (!partyMember || partyMember.vitals.hp >= previousHP) continue;
+            if (partyMember.metadata?.profileId === "granny") {
+                for (const hostile of getLivingEnemies()) {
+                    const retaliation = applyCombatDamage(hostile.id, 2);
+                    if (retaliation.damage > 0) {
+                        logCombat(`Granny retaliated against ${hostile.name}: ${retaliation.damage} damage.`);
+                    }
+                }
+            }
+            if (
+                partyMember.metadata?.profileId === "cursed_mirror" &&
+                previousHP > 0 &&
+                partyMember.vitals.hp <= 0
+            ) {
+                const attacker = BATTLE_AUTHORITY.getParticipant(current.id);
+                if (attacker && attacker.vitals.hp > 0) {
+                    const shatter = applyCombatDamage(current.id, attacker.vitals.hp * 0.5);
+                    logCombat(`Cursed Mirror shattered: ${shatter.damage} damage to ${current.name}.`);
+                }
             }
         }
         if (finishBattleIfResolved()) return;
