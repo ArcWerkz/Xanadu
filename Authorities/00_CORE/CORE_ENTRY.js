@@ -331,7 +331,6 @@ async function executePlayerClassAbility(action) {
         }
 
         logCombat(`Player used Shoot on ${target.name}: ${damage.damage} damage.`);
-        finishBattleIfResolved();
 
         return {
             outcome: "success",
