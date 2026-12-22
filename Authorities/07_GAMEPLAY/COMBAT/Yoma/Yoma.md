@@ -121,10 +121,12 @@ A large werebeast and technically a Yōma, but distinct from Doggo and ordinary 
 | Form | Werebeast |
 
 ### Skills
-- **Bodyguard** — Cost: 2 MP. Takes the next blow intended for Hunter. Interception and damage-transfer timing unspecified.
-- **Assault** — Cost: 1 MP. Attacks Hunter's indicated target for 2 damage; deals +1 damage when Mark is active on that target.
-- **Roar** — Yōma skill; mechanics unspecified.
-- **Swipe** — Yōma skill; mechanics unspecified.
+- **Bodyguard** — Costs 2 MP. Takes the next blow intended for Hunter. Interception and damage-transfer timing unspecified.
+- **Assault** — Costs 1 MP. Attacks Hunter's indicated target for 2 damage; deals +1 damage when Mark is active on that target.
+- **Roar / Swipe** — Hound Yōma skills; effects and costs unspecified.
+- **Poach** — Harvests enemy hides or bits for sale to the Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values are unspecified.
+
+**Unresolved resource contract:** Hound's baseline lists 0 MP, while Bodyguard and Assault list MP costs. The resource payer or payment mechanism is not specified. Do not charge Hunter or assign Hound an MP pool without a further rule.
 
 ## Distinction from Doggo
 
