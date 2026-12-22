@@ -314,6 +314,39 @@ export function createWorldInstance(options = {}) {
 
     scene.add(world);
 
+    const mapData = options.mapData || null;
+    if (
+        mapData &&
+        (
+            mapData.format !== "XANADU_DUNGEON_MAP_V1" ||
+            !Array.isArray(mapData.tiles) ||
+            mapData.tiles.length === 0 ||
+            !Array.isArray(mapData.edges)
+        )
+    ) {
+        throw new TypeError("[XANADU] World Instance received invalid generated map data.");
+    }
+
+    const worldTiles = mapData
+        ? mapData.tiles
+        : [...FLOOR_SET].map(key => {
+            const [x, z] = key.split(",").map(Number);
+            return { x, z, terrain: "floor" };
+        });
+    const worldFloorSet = new Set(
+        worldTiles.map(tile => tileKey(tile.x, tile.z))
+    );
+    const mapEdgeSet = new Set(
+        (mapData?.edges || []).map(edge =>
+            tileKey(edge.x, edge.z) + "," + edge.direction
+        )
+    );
+    const activeRooms = mapData ? [] : ROOMS;
+
+    if (worldFloorSet.size !== worldTiles.length) {
+        throw new Error("[XANADU] Generated map contains duplicate or invalid floor tiles.");
+    }
+
     const materials = createMaterials();
 
     /* -----------------------------------------------------
@@ -365,7 +398,7 @@ export function createWorldInstance(options = {}) {
        FLOOR
        ----------------------------------------------------- */
 
-    for (const key of FLOOR_SET) {
+    for (const key of worldFloorSet) {
         const [x, z] = key.split(",").map(Number);
 
         const position = new THREE.Vector3(
@@ -416,14 +449,20 @@ export function createWorldInstance(options = {}) {
         { x: -1, z: 0, side: "west" }
     ];
 
-    for (const key of FLOOR_SET) {
+    for (const key of worldFloorSet) {
         const [x, z] = key.split(",").map(Number);
 
         for (const direction of directions) {
             const nx = x + direction.x;
             const nz = z + direction.z;
 
-            if (FLOOR_SET.has(tileKey(nx, nz))) {
+            if (worldFloorSet.has(tileKey(nx, nz))) {
+                continue;
+            }
+
+            if (mapEdgeSet.has(
+                tileKey(x, z) + "," + direction.side
+            )) {
                 continue;
             }
 
@@ -479,7 +518,7 @@ export function createWorldInstance(options = {}) {
     const pillarHeight = 3.25;
     const pillarDepth = 0.62;
 
-    for (const room of ROOMS) {
+    for (const room of activeRooms) {
         const positions = [
             [room.minX + 2, room.minZ + 2],
             [room.maxX - 2, room.minZ + 2],
@@ -559,7 +598,7 @@ export function createWorldInstance(options = {}) {
         return id;
     }
 
-    for (const room of ROOMS) {
+    for (const room of activeRooms) {
         // Keep the first chest clear of the player's R1 spawn tile.
         const x = Math.floor((room.minX + room.maxX) / 2) + 1;
         const z = Math.floor((room.minZ + room.maxZ) / 2);
@@ -687,7 +726,7 @@ export function createWorldInstance(options = {}) {
         world.add(group);
     }
 
-    for (const room of ROOMS) {
+    for (const room of activeRooms) {
         const centerX = Math.floor(
             (room.minX + room.maxX) / 2
         );
@@ -706,9 +745,20 @@ export function createWorldInstance(options = {}) {
        PLAYER STATE
        ----------------------------------------------------- */
 
+    const centerX = mapData ? (mapData.width - 1) / 2 : START_POSITION.x;
+    const centerZ = mapData ? (mapData.height - 1) / 2 : START_POSITION.z;
+    const startTile = worldFloorSet.has(tileKey(START_POSITION.x, START_POSITION.z))
+        ? START_POSITION
+        : worldTiles.reduce((best, tile) => {
+            const distance = (tile.x - centerX) ** 2 + (tile.z - centerZ) ** 2;
+            return !best || distance < best.distance
+                ? { x: tile.x, z: tile.z, distance }
+                : best;
+        }, null);
+
     const player = {
-        x: START_POSITION.x,
-        z: START_POSITION.z,
+        x: startTile.x,
+        z: startTile.z,
         direction: START_POSITION.direction
     };
 
@@ -755,7 +805,7 @@ export function createWorldInstance(options = {}) {
 
     function isWalkable(x, z) {
         const key = tileKey(x, z);
-        return FLOOR_SET.has(key) && !occupiedTiles.has(key);
+        return worldFloorSet.has(key) && !occupiedTiles.has(key);
     }
 
     function inspect() {
@@ -999,11 +1049,17 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     console.info(
-        "[XANADU] Prison Tower world instance created.",
+        "[XANADU] World instance created.",
         {
-            floors: FLOOR_SET.size,
-            rooms: ROOMS.length,
-            corridors: CORRIDORS.length,
+            map: mapData ? {
+                id: mapData.id,
+                width: mapData.width,
+                height: mapData.height,
+                edgeMarkers: mapData.edges.length
+            } : null,
+            floors: worldFloorSet.size,
+            rooms: activeRooms.length,
+            corridors: mapData ? 0 : CORRIDORS.length,
             materialTargets: getMaterialTargetCounts(),
             worldUnitUVs: true,
             textureScale: "1 repeat per world unit",
@@ -1041,7 +1097,17 @@ export function createWorldInstance(options = {}) {
         isMovementLocked,
 
         getFloorCount() {
-            return FLOOR_SET.size;
+            return worldFloorSet.size;
+        },
+
+        getMapInfo() {
+            return mapData ? Object.freeze({
+                id: mapData.id,
+                width: mapData.width,
+                height: mapData.height,
+                floorCount: worldFloorSet.size,
+                edgeMarkerCount: mapData.edges.length
+            }) : null;
         },
 
         getMaterialTargets,
