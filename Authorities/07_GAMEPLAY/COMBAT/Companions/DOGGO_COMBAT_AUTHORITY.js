@@ -10,7 +10,7 @@ import {
 } from "../SKILL_POOL.js";
 
 const AUTHORITY_ID = "DOGGO_COMBAT";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 const DOGGO_INNATE_SKILLS = Object.freeze([
     "gnash",
