@@ -55,7 +55,7 @@ Unlocks Onmyōji's ability to distill Tarot essence, gain GP, and make the Tarot
 
 ### The Keenest Herald — Doggo Form 13
 
-Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. The Condition's combat passive remains active only while Doggo is present. Transfer moves one Spellbook Condition to Doggo as a permanently equipped combat passive. Doggo has one Condition equipment slot; transferring another Spellbook Condition replaces the previously equipped Condition. The passive is active only while Doggo is present. Individual Condition effects are defined in the Skill Ledger where supplied.
+Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. TRANSFER appears when interacting with a Spellbook that lists Conditions. It selects one listed Condition (randomly when a book lists more than one), stores it in Doggo's single persistent `spellbookConditionSlot`, and retains the physical book. Transferring another Condition replaces the slot contents. The equipped Condition is attached to Doggo's battle participant only while Doggo is present. The slot and battle marker are connected; Condition-specific passive effect execution is not yet connected.
 
 ### Shares Burden of Life — Form 15
 
@@ -123,7 +123,7 @@ Eligible skills are the spells assigned in the Spellbook catalogue, excluding ev
 | The Irreverent Scholar | Instigate, Inspire | Curse Word |
 | Writhing Tome | Subsume *(Doggo-exclusive)* | — |
 
-Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. The catalogue exposes the Conditions associated with each book. This data registration does not assign an unprovided reading effect or acquisition source.
+Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. TRANSFER is available from Form 13 for books with Conditions; it equips one of the book's Conditions in Doggo's slot and retains the book.
 
 ## Open implementation details
 
