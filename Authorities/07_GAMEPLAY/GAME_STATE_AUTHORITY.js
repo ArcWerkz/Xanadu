@@ -82,7 +82,6 @@ const INITIAL_STATE = {
         hp: 8,
         maxHp: 8,
         mp: 6,
-        maxMp: 6,
         gp: 0,
         form: 0,
         present: true,
@@ -238,10 +237,6 @@ function validateDoggo(doggo) {
     validateVitals(doggo, "Doggo");
 
     assertNonNegativeNumber(doggo.mp, "Doggo MP");
-    assertNonNegativeNumber(doggo.maxMp, "Doggo maximum MP");
-    if (doggo.mp > doggo.maxMp) {
-        throw new RangeError("[XANADU] Doggo MP cannot exceed maximum MP.");
-    }
 
     assertNonNegativeNumber(doggo.gp, "Doggo GP");
 
