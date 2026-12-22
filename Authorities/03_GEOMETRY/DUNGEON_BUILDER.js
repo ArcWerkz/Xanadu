@@ -461,7 +461,8 @@ const DUNGEON_BUILDER = Object.freeze({
     version: DUNGEON_BUILDER_VERSION,
     create: createDungeonBuilder,
     parseMapImageData,
-    parseMapBitmap
+    parseMapBitmap,
+    parseMapObjectData
 });
 
 export {
