@@ -24,6 +24,26 @@
 
 const VERSION = "1.0.0";
 
+/* Shared combat rules and actor baselines. */
+export const COMBAT_RULES = Object.freeze({
+  deliberateCorpseCreation: Object.freeze({
+    normalCombatLoot: "forfeited",
+    appliesTo: ["embalm", "body_horror"]
+  }),
+  companions: Object.freeze({
+    hound: Object.freeze({
+      ownerClass: "hunter",
+      hp: 12,
+      mp: 0,
+      gp: 0,
+      canEvolve: false,
+      progression: "human_player_leveling",
+      species: "werebeast"
+    })
+  })
+});
+
+
 /* =========================================================
    CLASSIFICATIONS
 ========================================================= */
@@ -147,7 +167,9 @@ const DEFINITIONS = {
       type: "encase_in_burial_sand",
       onTargetDeath: {
         choices: ["collect_burial_sand", "convert_to_tarot"]
-      }
+      },
+      deliberateCorpseCreation: true,
+      normalCombatLoot: "forfeited"
     },
     rulesStatus: "burial_sand_collection_resolution_undefined"
   },
@@ -281,6 +303,456 @@ const DEFINITIONS = {
       type: "summon_yoma_from_charm",
       destination: "empty_companion_slot"
     }
+  },
+
+
+  /* -------------------------------------------------------
+     MERCENARY
+  ------------------------------------------------------- */
+
+  shoot: {
+    id: "shoot",
+    name: "Shoot",
+    classification: "class_ability",
+    owners: [
+      { type: "class", id: "mercenary" },
+      { type: "class", id: "hunter" },
+      { type: "class", id: "gambler" }
+    ],
+    cost: { mp: 0 },
+    target: "single_enemy",
+    effect: {
+      type: "damage",
+      amount: 1,
+      blocked: false,
+      misses: false
+    }
+  },
+
+  adrenaline: {
+    id: "adrenaline",
+    name: "Adrenaline",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
+    target: "single_friendly",
+    effect: {
+      type: "outgoing_damage_modifier",
+      amount: 1,
+      durationTurns: 1
+    },
+    rulesStatus: "activation_cost_undefined"
+  },
+
+  panacea: {
+    id: "panacea",
+    name: "Panacea",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
+    target: "single_friendly",
+    effect: {
+      type: "remove_damage_over_time_effects"
+    },
+    rulesStatus: "activation_cost_undefined"
+  },
+
+  ironhide: {
+    id: "ironhide",
+    name: "Ironhide",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
+    target: "single_friendly",
+    effect: {
+      type: "incoming_damage_modifier",
+      multiplier: 0.5
+    },
+    rulesStatus: "duration_and_activation_cost_undefined"
+  },
+
+  phosphorous: {
+    id: "phosphorous",
+    name: "Phosphorous",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "mercenary", id: "bullet" },
+    cost: { mp: 1 },
+    target: "next_shoot",
+    effect: {
+      type: "augment_next_attack",
+      damageType: "fire",
+      targetDamagePerTurn: 1
+    },
+    rulesStatus: "damage_duration_undefined"
+  },
+
+  salpeter: {
+    id: "salpeter",
+    name: "Salpeter",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "mercenary", id: "bullet" },
+    cost: { mp: 2 },
+    target: "single_unit_class_yoma",
+    effect: {
+      type: "instant_kill",
+      chance: 1
+    }
+  },
+
+  diamond_rain: {
+    id: "diamond_rain",
+    name: "Diamond Rain",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "mercenary", id: "bullet" },
+    cost: { mp: 4 },
+    target: "all_enemies",
+    effect: {
+      type: "damage",
+      amount: 1,
+      chanceForDoubleDamage: null,
+      flavor: "lime_and_crystal_blessed_by_mountain_druids"
+    },
+    rulesStatus: "low_double_damage_probability_undefined"
+  },
+
+  /* -------------------------------------------------------
+     HUNTER
+  ------------------------------------------------------- */
+
+  mark: {
+    id: "mark",
+    name: "Mark",
+    classification: "class_ability",
+    owner: { type: "class", id: "hunter" },
+    cost: { mp: 0 },
+    cooldownTurns: 2,
+    target: "single_enemy",
+    effect: {
+      type: "incoming_damage_vulnerability",
+      amount: 1,
+      sources: ["charm_yoma", "companions"]
+    }
+  },
+
+  bodyguard: {
+    id: "bodyguard",
+    name: "Bodyguard",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    cost: { mp: 2 },
+    target: "hunter",
+    effect: {
+      type: "intercept_next_damage_event",
+      protector: "hound"
+    },
+    rulesStatus: "interception_timing_and_damage_transfer_undefined"
+  },
+
+  assault: {
+    id: "assault",
+    name: "Assault",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    cost: { mp: 1 },
+    target: "hunter_indicated_enemy",
+    effect: {
+      type: "damage",
+      amount: 2,
+      conditionalBonus: {
+        when: "mark_active_on_target",
+        amount: 1
+      }
+    }
+  },
+
+  poach: {
+    id: "poach",
+    name: "Poach",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    target: "enemy",
+    effect: {
+      type: "harvest_enemy_materials",
+      materials: ["hides", "bits"],
+      saleDestination: "merchant",
+      reward: "gold",
+      spellbookDropChance: 0.2
+    },
+    rulesStatus: "harvest_timing_and_material_values_undefined"
+  },
+
+  /* -------------------------------------------------------
+     BRAWLER
+  ------------------------------------------------------- */
+
+  guard_stance: {
+    id: "guard_stance",
+    name: "Guard Stance",
+    classification: "class_ability",
+    owner: { type: "class", id: "brawler" },
+    effect: {
+      type: "stance",
+      incomingDamageModifier: -1,
+      outgoingDamageModifier: -1
+    },
+    rulesStatus: "activation_and_stance_switching_undefined"
+  },
+
+  killer_stance: {
+    id: "killer_stance",
+    name: "Killer Stance",
+    classification: "class_ability",
+    owner: { type: "class", id: "brawler" },
+    effect: {
+      type: "stance",
+      incomingDamageModifier: 2,
+      outgoingDamageModifier: 2
+    },
+    rulesStatus: "activation_and_stance_switching_undefined"
+  },
+
+  wild_instinct: {
+    id: "wild_instinct",
+    name: "Wild Instinct",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "brawler", id: "berserk" },
+    cost: { mp: 4 },
+    target: "all_enemies",
+    effect: {
+      type: "repeated_area_damage",
+      durationTurns: 2,
+      includesPrimaryTarget: true,
+      selfDamagePerTurn: 1
+    }
+  },
+
+  stinger: {
+    id: "stinger",
+    name: "Stinger",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "brawler", id: "pugilist" },
+    target: "random_enemies",
+    effect: {
+      type: "multi_hit",
+      hitEvents: 4,
+      hitChance: 0.2,
+      additionalDamagePerSuccessfulHit: 1,
+      resistanceTreatment: "pierce"
+    },
+    rulesStatus: "base_damage_and_hit_roll_scope_undefined"
+  },
+
+  roundhouse: {
+    id: "roundhouse",
+    name: "Roundhouse",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "brawler", id: "pugilist" },
+    cost: { mp: 2, hp: 1 },
+    target: "all_enemies",
+    effect: {
+      type: "damage",
+      amount: 2,
+      flavor: "precise_head_severing_swing"
+    }
+  },
+
+  blitz: {
+    id: "blitz",
+    name: "Blitz",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "brawler", id: "pugilist" },
+    cost: { mp: 3 },
+    target: "single_enemy",
+    effect: {
+      type: "multi_hit",
+      hitEvents: 3,
+      damagePerHit: 1,
+      preventsTargetActionAfterHit: true,
+      preventionDurationTurns: 1
+    },
+    rulesStatus: "action_prevention_scope_undefined"
+  },
+
+  /* -------------------------------------------------------
+     GAMBLER
+  ------------------------------------------------------- */
+
+  bluff: {
+    id: "bluff",
+    name: "Bluff",
+    classification: "class_ability",
+    owner: { type: "class", id: "gambler" },
+    target: "single_enemy",
+    effect: {
+      type: "force_enemy_to_leave",
+      successChance: 0.2
+    },
+    failure: {
+      type: "draw_enemy_aggro"
+    }
+  },
+
+  coin_toss: {
+    id: "coin_toss",
+    name: "Coin Toss",
+    classification: "class_ability",
+    owner: { type: "class", id: "gambler" },
+    cost: { gold: 5, mp: 1 },
+    effect: {
+      type: "random_two_outcome",
+      chancePerOutcome: 0.5,
+      durationTurns: 2,
+      heads: {
+        shootDamageBonus: 1,
+        hpDrainPerSuccessfulShoot: 1
+      },
+      tails: {
+        shootDamage: 0,
+        bluffSuccessChance: 0.5
+      }
+    }
+  },
+
+  haggle: {
+    id: "haggle",
+    name: "Haggle",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "gambler", id: "miser" },
+    cost: { hp: 1, gold: 1 },
+    effect: {
+      type: "skill_cost_modifier",
+      multiplier: 0.5
+    },
+    rulesStatus: "cost_rounding_and_duration_undefined"
+  },
+
+  extort: {
+    id: "extort",
+    name: "Extort",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "gambler", id: "miser" },
+    cost: { mp: 3 },
+    target: "single_enemy",
+    condition: {
+      targetHPPercentAtOrBelow: 30
+    },
+    effect: {
+      type: "force_enemy_to_surrender",
+      takes: ["gold", "items"],
+      targetLeavesOnSuccess: true
+    },
+    failure: {
+      type: "lose_resources",
+      hp: 1,
+      gold: 10
+    }
+  },
+
+  twelve_chambers: {
+    id: "twelve_chambers",
+    name: "12 Chambers",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "gambler", id: "twelve_chambers" },
+    cost: { mp: 0 },
+    cooldownTurns: 3,
+    target: "all_enemies",
+    effect: {
+      type: "area_damage",
+      targetHPPercent: 50,
+      hpBasis: null,
+      chamberOutcomes: {
+        devil: {
+          outgoingDamageModifier: 1,
+          selfDamagePerActionPerTurn: 1,
+          durationTurns: 2
+        },
+        empress: {
+          enemiesIgnoreActor: true,
+          durationTurns: 1
+        },
+        tower: {
+          incomingDamageReduction: 2,
+          durationTurns: 2
+        },
+        judgement: {
+          enemyDamage: 1,
+          enemyDamagePerActionPerTurn: 1,
+          durationTurns: 3
+        },
+        hierophant: {
+          addCurrentHPToMP: true,
+          consumesHP: false
+        },
+        fool: {
+          sealsAbilities: true,
+          sealDurationTurns: 1,
+          nextAbilityDamageBonus: 3
+        }
+      }
+    },
+    rulesStatus: "chamber_selection_and_hp_damage_basis_undefined"
+  },
+
+  /* -------------------------------------------------------
+     SOUL ETCHER
+  ------------------------------------------------------- */
+
+  crystalize: {
+    id: "crystalize",
+    name: "Crystalize",
+    classification: "class_ability",
+    owner: { type: "class", id: "soul_etcher" },
+    target: "single_enemy",
+    effect: {
+      type: "consecutive_hit_combo",
+      damagePerHit: 1,
+      consecutiveHitsForExplosion: 3,
+      explosionDamage: 3
+    },
+    rulesStatus: "combo_reset_condition_undefined"
+  },
+
+  substitute: {
+    id: "substitute",
+    name: "Substitute",
+    classification: "class_ability",
+    owner: { type: "class", id: "soul_etcher" },
+    target: "charm_yoma",
+    effect: {
+      type: "damage_interception",
+      protector: "charm_yoma",
+      durationTurns: 2,
+      protectorDisappearsAfterDuration: true
+    }
+  },
+
+  homunculus_arts: {
+    id: "homunculus_arts",
+    name: "Homunculus Arts",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "soul_etcher", id: "homunculus_arts" },
+    cost: { hp: 1 },
+    target: "tarot",
+    effect: {
+      type: "execute_tarot_skill_as_yoma",
+      destroysTarotAfterUse: true
+    }
+  },
+
+  body_horror: {
+    id: "body_horror",
+    name: "Body Horror",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "soul_etcher", id: "body_horror" },
+    target: ["charm_yoma", "enemy_yoma"],
+    condition: {
+      targetHPPercentAtOrBelow: 30
+    },
+    effect: {
+      type: "subsume_target",
+      regeneratesActor: true,
+      targetBecomesCorpseAfterTurns: 2,
+      deliberateCorpseCreation: true,
+      normalCombatLoot: "forfeited"
+    },
+    rulesStatus: "regeneration_amount_and_targeting_resolution_undefined"
   },
 
   /* -------------------------------------------------------
