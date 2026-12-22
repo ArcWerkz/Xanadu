@@ -1,128 +1,141 @@
 # Combat Authority and Rules
 
-## Purpose
+## Purpose and authority
 
-This document describes the combat model, authority boundaries, action categories, damage resolution, and current runtime coverage. The Skill Pool defines canonical skill identity. The Skill Ledger defines canonical rules. Neither catalogue alone executes a skill.
-
-## Authority ownership
+This document defines the shared combat model and authority boundaries. The Player dossier is the canonical detailed catalogue for Player class abilities, subclass abilities, and Spellbook Spells. The Yōma dossier defines hostile Yōma and Hunter's Hound. The Charm Yōma dossier defines stored/summoned friendly Yōma.
 
 | Authority | Responsibility |
 |---|---|
 | `TURN_AUTHORITY` | Player, Companion, Enemy, and round sequencing. |
-| `PLAYER_COMBAT_AUTHORITY` | Player-turn gate, target validation, action execution handoff, and Player action completion. |
-| `PLAYER_ACTION_PIPELINE` | Player action validation and resolution routing. |
-| `PLAYER_ACTION_VALIDATOR` | Validates action type, source, class/subclass access, learned Spell access, and configured validators. |
-| `PLAYER_ACTION_RESOLVER` | Dispatches a validated action to its registered execution handler. |
-| `ONMYOJI_COMBAT_AUTHORITY` / `ONMYOJI_SKILL_EXECUTOR` | Onmyōji class abilities Burn and Shield. |
-| `PLAYER_CLASS_COMBAT_AUTHORITY` | Active Player class and subclass ability eligibility. |
-| `COMBAT_AUTHORITY` / `COMBAT_ACTORS` | Player and Doggo identities, available skills, and skill access. |
-| `SKILL_EXECUTION_AUTHORITY` | Executable Yōma/Companion skill effects, including Doggo's Subsume. |
+| `PLAYER_COMBAT_AUTHORITY` | Player-turn gate, action handoff, and Player action completion. |
+| `PLAYER_ACTION_PIPELINE` | Player action validation and routing. |
+| `PLAYER_ACTION_VALIDATOR` | Action type, source, class/subclass access, and learned-skill eligibility. |
+| `PLAYER_ACTION_RESOLVER` | Dispatches a validated action to its registered executor. |
+| `PLAYER_CLASS_COMBAT_AUTHORITY` | Current Player class/subclass eligibility. |
+| `ONMYOJI_COMBAT_AUTHORITY` / `ONMYOJI_SKILL_EXECUTOR` | Onmyōji class action validation and execution. |
+| `COMBAT_AUTHORITY` / `COMBAT_ACTORS` | Combat actor identities, skill access, and actor setup. |
+| `SKILL_EXECUTION_AUTHORITY` | Executable Yōma/Companion skill effects. |
 | `BATTLE_AUTHORITY` | Temporary encounter participants, vitals, conditions, and battle state. |
-| `GAME_STATE_AUTHORITY` | Persistent Player and Doggo resources, acquired abilities, inventory, and progression. |
-| `COMBAT_TARGET_VALIDATOR` | Structural validation that requested battle targets exist and are eligible. |
-| `SKILL_POOL` | Canonical skill IDs and classifications. |
-| `SKILL_LEDGER` | Declarative costs, targets, effects, durations, and restrictions. |
+| `GAME_STATE_AUTHORITY` | Persistent Player/Doggo resources, inventory, acquired skills, and progression. |
+| `COMBAT_TARGET_VALIDATOR` | Structural validation of requested combat targets. |
+| `SKILL_POOL` | Skill identity and classification catalogue. |
+| `SKILL_LEDGER` | Declarative skill costs, targets, effects, durations, and restrictions. |
 
-A catalogue entry is not evidence of runtime execution. An action is available only when its access validation and execution handler are both connected.
+A catalogue entry is not evidence of runtime execution. An action is available only when its eligibility validation and execution handler are both connected. The Player dossier distinguishes defined gameplay behavior from implementation status.
 
-## Player action categories
+## Action categories
 
-Player actions use the shared Player action pipeline.
-
-| Category | Action contract | Source |
+| Category | Source | Distinction |
 |---|---|---|
-| Class Ability | `actionType: "ability"` | Current class |
-| Player ability | `actionType: "ability"` | Player |
-| Subclass Ability | `actionType: "ability"` | Current class; validated against active subclass |
-| Spellbook Spell | `actionType: "skill"` | Player; must be learned and on the executable Spell allowlist |
-| Item | `actionType: "item"` | Item |
-| Other | `actionType: "other"` | Action-specific |
+| Player Ability | Player | Player-level abilities such as Guard. |
+| Class Ability | Current Player class | Uses class ability rules and MIGHT scaling where applicable. |
+| Subclass Ability | Current Player subclass | Uses subclass rules and SOUL scaling where applicable. |
+| Spellbook Spell | Player | Learned Spellbook skill; WIT governs Spell damage. |
+| Yōma Skill | Acting Yōma | Uses that Yōma's own skill catalogue and execution rules. |
+| Item / Other | Item or action-specific | Must have an explicit execution route. |
 
-The Player action pipeline validates and resolves an action. `PLAYER_COMBAT_AUTHORITY` owns Player-turn eligibility and completes the Player action only when the handler returns `turnConsumed: true`.
+Class abilities, subclass abilities, and Spellbook Spells are separate categories. Do not make a Spell a class ability merely because both appear in the Player's ABILITIES menu.
 
-### Class and subclass access
+## Probability tiers
 
-The active class is stored in `player.class`. The active subclass is stored in `player.subclass` (the legacy alias `player.subclassId` is also read). A subclass ability is not eligible merely because it exists in the Skill Ledger; it must belong to the active class/subclass and have an executable handler.
+- Low Chance: 20%.
+- Medium Chance: 40%.
+- High Chance: 65%.
 
-The current runtime allowlists are intentionally narrower than the full class/subclass catalogue:
+These probabilities determine success of a named skill effect. They do not randomly select which skill an actor uses. A skill's target, probability, and effect are separate parts of its rule.
 
-- Base class actions connected: Shoot, Bluff, Coin Toss, plus Onmyōji Burn and Shield through the Onmyōji executor.
-- Subclass actions connected: Mercenary/Bullet Salpeter; Brawler/Pugilist Roundhouse.
-- Other registered class and subclass abilities remain unavailable until their missing rules or execution handlers are supplied.
-- No subclass selection/progression UI is currently defined. The runtime reads the active subclass from Player state; it does not invent a subclass choice.
+## Player damage and stat scaling
 
-## Spell execution
-
-Player Spellbook Spells use the Player action pipeline as learned Player skills. The validator checks that the skill is a Spell, is learned by the Player, has complete rules, and is in the current executable Spell allowlist.
-
-The following Player Spells are connected:
-
-| Spell | Runtime effect |
+| Stat | Governs |
 |---|---|
-| Entice | 20% success; affected enemy attacks its own side until it dies. If no other enemy is alive, it attacks itself. |
-| Embolden | All living friendly Companions gain +1 damage for their next Companion turn. |
-| Enthrall | 20% success; affected enemy attacks its allies until it dies. If no other enemy is alive, it kills itself. |
-| Vigilance | For 1 turn, each incoming Player hit independently has a 50% dodge chance. |
-| Inspired | For 2 turns, +1 MP at each round end and +1 Player damage. |
-| Restore | Costs 2 MP and restores 4 Player HP, capped at maximum HP. |
-| Renew | Consumes one living friendly Charm Yōma and restores 30% of Player maximum HP. Doggo and class-based Companions are ineligible. |
+| WIT | Spell damage |
+| SOUL | Subclass damage |
+| HUMANITY | Companion damage |
+| MIGHT | Class Ability damage |
 
-Entice and Enthrall are target-bound statuses; their duration is the affected enemy's remaining life, not a turn counter. Their 20% chance is rolled once when the Spell is cast.
+The Player starts with all four stats at 1. Player level progression and XP formula are recorded in the Player dossier. Do not substitute one category's stat scaling for another.
 
-Doggo-exclusive Subsume is executed through the Yōma Skill Execution Authority, not the Player Spell handler. It latches onto one living enemy for 2 enemy turns, deals 1 damage per enemy turn, prevents that target from acting, and makes Doggo untargetable and unable to act while latched. If the target dies, Doggo returns to maximum HP and deals double damage during his next Companion turn. If the effect expires first, Doggo and the target become available again without the death reward.
+## Player class and subclass catalogue
 
-Other registered Spells are not automatically executable. Incomplete or unconnected entries remain blocked.
+The canonical full descriptions and all unresolved parameters are in `Player/Player.md`.
 
-## Damage resolution
+### Onmyōji
+- **Burn:** 1 MP; 2-turn cooldown. Deals 1 damage, then 1 damage per turn for 2 turns.
+- **Shield:** Heals 1 HP for 1 turn and reduces incoming damage by 1 for 2 turns.
+- **Occultism — Embalm:** Applies 1 damage per turn to a weakened enemy (30% HP or less); a death caused by Embalm leaves a Burial Mound after battle.
+- **Occultism — Create Tarot:** Converts a Burial Mound into a Tarot containing one Spell or Yōma ability of the fallen enemy.
+- **Occultism — Fuse Tarots:** Combines two Tarots into a Lucky Tarot containing one of their two skills. Selection odds are unspecified. Regular Tarot consumption grants Doggo 1 GP; Lucky Tarot consumption grants 3 GP.
+- **Purification — Seal:** Retains the previously established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
+- **Osmose:** Established exchange of 1 HP for 1 MP.
+- **Transmog:** Established 1 MP cost; converts the selected Spellbook into one Talisman.
+- **Call:** Summons the Yōma stored in a Charm into an empty Companion slot; costs 3 Talismans and all current MP.
 
-Damage is applied against current Battle Authority participant state. Persistent Player and Doggo HP are synchronized back to Gameplay State.
+### Mercenary
+- **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
+- **Combat Stim — Adrenaline:** 0 cost; 2-turn cooldown; one friendly target gains +1 damage for 1 turn.
+- **Combat Stim — Panacea:** Medium Chance (40%); immediately ends damage-per-turn effects on one friendly target. Cost unspecified.
+- **Combat Stim — Ironhide:** 2 MP; halves damage received by one friendly target for 2 turns.
+- **Bullet — Phosphorous:** 1 MP; adds fire damage to the next Shoot and causes the target to take 1 damage per turn. Duration beyond the next-shot trigger is unspecified.
+- **Bullet — Salpeter:** 2 MP; kills a Unit-class Yōma in one shot.
+- **Bullet — Diamond Rain:** 4 MP; 1 damage to all enemies, with Low Chance (20%) to deal double damage.
 
-The current damage paths are:
+### Hunter
+- **Mark:** 0 cost; 2-turn cooldown; marked enemies take +1 damage from Charm Yōma and companions. Mark duration is unspecified.
+- **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
+- **Hound:** Hunter-controlled werebeast skill set, 12 HP, 0 MP, 0 GP; cannot evolve; levels like a human Player. Bodyguard (2 MP) intercepts the next blow intended for Hunter; Assault (1 MP) deals 2 damage to a Hunter-indicated target and +1 while Mark is active; Roar and Swipe are Yōma skills with unspecified effects; Poach harvests hides/bits and has a 20% Spellbook poach chance. The payer for Hound MP costs is unresolved.
 
-- Core combat damage for Player actions, direct Companion effects, and turn-resolution effects.
-- Skill Execution Authority damage for Yōma skill execution.
+### Brawler
+- **Guard Stance:** Takes 1 less damage from all sources and deals 1 less damage.
+- **Killer Stance:** Takes 2 more damage and deals 2 more damage.
+- **Berserk — Wild Instinct:** 4 MP; hits affect all enemies for 2 turns, including the primary target, and deal 1 HP damage back to Brawler.
+- **Pugilist — Stinger:** Four jabs at random enemies; each has a 20% hit chance and adds +1 damage per successful hit. Base jab damage and roll scope are unspecified.
+- **Pugilist — Roundhouse:** 2 MP and 1 HP; deals 2 damage to all enemies.
+- **Pugilist — Blitz:** 3 MP; strikes one enemy three times for 1 damage each and prevents its action for 1 turn afterward.
 
-Both paths account for connected outgoing damage modifiers, Spectre's party-wide reduction, Shield mitigation, Guard's per-hit cap, and Player Vigilance. Player/Companion damage bonuses are read from the source participant's active conditions. Marked-target bonus damage is recognized by the damage resolver, but Hunter Mark is not yet an executable action because its mark duration has not been specified.
+### Gambler
+- **Bluff:** Low Chance (20%) to convince an enemy to leave; failure draws enemy aggro.
+- **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
+- **Coin Toss:** 5 Gold and 1 MP; 50/50 result for 2 turns. Heads gives Shoot +1 damage and drains 1 Player HP per successful shot. Tails makes Shoot deal 0 damage and raises Bluff chance to 50%.
+- **Miser — Haggle:** 1 HP and 1 Gold; reduces skill costs by 50%. Rounding and duration unspecified.
+- **Miser — Extort:** 3 MP; against an enemy at 30% HP or less, takes its Gold or items and makes it leave. Failure costs 1 HP and 10 Gold.
+- **12 Chambers:** 0 MP; 3-turn cooldown; explosion deals 50% HP to all enemies. HP basis and chamber selection are unspecified. Six chamber outcomes are currently defined in the Player dossier; the remaining six are not defined.
 
-Damage resolution order:
-1. A Player Vigilance roll is made independently for each incoming hit.
-2. Outgoing source modifiers are applied.
-3. Spectre's active party reduction is applied.
-4. Shield flat reduction and/or multiplier is applied.
-5. Guard caps the final incoming hit at 1 damage.
+### Soul Etcher
+- **Crystalize:** 1 damage; three consecutive hits cause a 3-damage explosion. Combo reset rule unspecified.
+- **Substitute:** A Charm Yōma takes Soul Etcher's place and damage for 2 turns, then disappears.
+- **Homunculus Arts:** 1 HP; uses a Tarot's stored skill as a Yōma would and destroys that Tarot after use.
+- **Body Horror:** Subsumes a Charm Yōma or enemy Yōma at 30% HP or less to regenerate Soul Etcher; the target becomes a corpse after 2 turns. Regeneration amount unspecified.
 
-## Conditions and duration ownership
+## Spellbook Spells and Conditions
 
-Conditions are stored on Battle Authority participants. Turn/round processing is handled by the combat flow, not by the Skill Ledger.
+The Player dossier and individual Spellbook pages are canonical for the Spellbook catalogue. Important execution distinctions:
+- Learned Player Spells use Spell action routing, not Class Ability routing.
+- Doggo-exclusive Safeguard and Subsume are not Player-cast Spells.
+- READ acquisition does not imply a Spell execution handler exists.
+- Spellbook Conditions acquired by READ or equipped through Doggo's Form 13 Transfer slot require their own passive-condition runtime; storing a Condition does not activate its effect.
+- Silenced prevents Player Spells and Subclass Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
-Currently connected condition timing includes:
-- Burn: enemy damage-over-time tick.
-- Shield: flat damage reduction for 2 turns and 1 HP recovery for its first turn.
-- Guard: 1 damage maximum per hit during the following enemy turn; expires at round end.
-- Coin Toss: 2-turn result.
-- Vigilance: one-turn independent dodge.
-- Inspired: 2 round-end MP recoveries and +1 damage during the same duration.
-- Embolden: +1 damage during the next Companion phase.
-- Entice/Enthrall: target-bound until target death.
-- Subsume: 2 enemy turns, with Doggo's action and targetability restrictions.
+## Yōma and Companion distinctions
 
-Spellbook Conditions acquired by READ and the Doggo Form 13 Transfer slot are catalogued and stored. Their complete passive application/execution system is still outstanding; a stored Condition is not proof that its passive is active.
+- Hostile enemy Yōma use the enemy roster, combat category, size, and assigned skills in `Yoma/Yoma.md`.
+- Doggo is a distinct friendly Companion with his own progression and action rules.
+- Charm Yōma are stored in Charms and become friendly Companions when summoned.
+- Hunter's Hound is technically a Yōma but is a Hunter-controlled skill set, not a normal Charm Companion.
+- Guard is an additional, player-selected ability for the Player, Doggo, and every friendly summoned Yōma. It is never autonomously chosen.
 
-## Runtime boundary and remaining work
+## Damage and condition resolution
 
-The following remain registered but are not currently executable:
+Damage resolution must preserve each effect's stated scope:
+1. Determine the attack/effect and its valid target.
+2. Apply the source's relevant outgoing modifiers.
+3. Apply target-side reductions and protections.
+4. Resolve the final damage to current battle vitals.
+5. Synchronize persistent resources where the actor has persistent HP.
 
-- Hunter Mark (mark duration unspecified).
-- Brawler Guard Stance and Killer Stance (activation and stance-switching rules unspecified).
-- Soul Etcher Crystalize (combo reset rule unspecified) and Substitute (Charm selection/interception resolution not connected).
-- Mercenary Combat Stim abilities (activation costs unspecified), Ironhide (duration and cost unspecified), Phosphorous (damage duration unspecified), and Diamond Rain (double-damage chance unspecified).
-- Hunter Hound Bodyguard (interception timing/MP payer unspecified), Assault (MP payer unspecified), and Poach (harvest timing/material values unspecified).
-- Brawler Wild Instinct (damage amount/timing incomplete), Stinger (base damage/roll scope incomplete), and Blitz (action-prevention scope incomplete).
-- Gambler Haggle (cost rounding/duration incomplete), Extort (loot selection/resolution incomplete), and 12 Chambers (chamber selection/HP damage basis incomplete).
-- Soul Etcher Homunculus Arts (Tarot-to-Yōma execution handoff not connected) and Body Horror (regeneration amount/target resolution incomplete).
-- Spellbook spells not in the Player Spell allowlist, including Shadewalk, Falcon, Quickstep, Safeguard, Samsara, Refract, Subjugation, Instigate, and Inspire. Subsume is the Doggo exception and is connected separately.
-- Spellbook Condition passive execution, including the transferred Doggo Condition slot.
-- Onmyōji Occultism and Purification command handlers still use their existing direct command route rather than the shared Player action pipeline.
-- Item and Other Player action categories have contracts but do not yet have general execution handlers.
+Per-hit effects (such as Guard's cap and Vigilance's dodge) are resolved independently for each hit. Do not collapse multi-hit attacks into a single aggregate hit.
 
-Do not add missing costs, probabilities, durations, target-selection rules, or success behavior by inference. Update the Skill Ledger and this document whenever a canonical rule changes.
+Condition durations are owned by combat turn/round processing. Target-bound conditions such as Entice and Enthrall end when their affected enemy dies, not through a fixed duration counter.
+
+## Documentation and implementation boundary
+
+The Player, Yōma, and Charm Yōma dossiers define intended gameplay behavior. Combat and Combat Flow define authority responsibilities and sequencing. The Skill Pool and Skill Ledger are catalogues, not executors. If a defined ability lacks complete parameters or a runtime handler, keep it unavailable rather than inventing behavior. Update the relevant dossier and changelog before changing implementation.
