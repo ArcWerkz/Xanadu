@@ -27,6 +27,9 @@ import CORE_AUTHORITY
 import GAME_STATE_AUTHORITY
     from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 
+import { getAllSpellbooks }
+    from "../07_GAMEPLAY/COMBAT/SKILL_POOL.js";
+
 import COMBAT_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/COMBAT_AUTHORITY.js";
 
@@ -1719,6 +1722,58 @@ console.info(
                 }
                 return;
             }
+            if (command === "ability.inspect") {
+                try {
+                    const inspection = WORLD_AUTHORITY.inspect();
+                    if (!inspection.success) {
+                        GAME_STATE_AUTHORITY.addLog(inspection.reason || "There is nothing to inspect.", "exploration");
+                        return;
+                    }
+                    if (inspection.target.type !== "loot_chest") {
+                        GAME_STATE_AUTHORITY.addLog(
+                            inspection.result?.message || "You inspect " + inspection.target.id + ".",
+                            "interaction"
+                        );
+                        return;
+                    }
+                    if (inspection.result?.alreadyOpened) {
+                        GAME_STATE_AUTHORITY.addLog(
+                            "The chest in " + inspection.result.roomId + " has already been opened.",
+                            "exploration"
+                        );
+                        return;
+                    }
+                    if (inspection.result?.opened !== true) {
+                        throw new Error("The chest could not be opened.");
+                    }
+
+                    const gold = Math.floor(Math.random() * 991) + 10;
+                    const player = GAME_STATE_AUTHORITY.getPlayerState();
+                    GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold + gold });
+
+                    let spellbookName = null;
+                    if (Math.random() < 0.40) {
+                        const spellbooks = getAllSpellbooks();
+                        if (spellbooks.length > 0) {
+                            const spellbook = spellbooks[Math.floor(Math.random() * spellbooks.length)];
+                            GAME_STATE_AUTHORITY.addSpellbookToInventory(spellbook.id);
+                            spellbookName = spellbook.name;
+                        }
+                    }
+
+                    GAME_STATE_AUTHORITY.incrementSession("chestsOpened", 1);
+                    GAME_STATE_AUTHORITY.addLog(
+                        spellbookName
+                            ? "Opened chest in " + inspection.result.roomId + ": +" + gold + " Gold and " + spellbookName + " Spellbook."
+                            : "Opened chest in " + inspection.result.roomId + ": +" + gold + " Gold.",
+                        "exploration"
+                    );
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
+
             if (command.startsWith("ability.")) {
                 const player = GAME_STATE_AUTHORITY.getPlayerState();
                 const classId = String(player.class || "onmyoji")
