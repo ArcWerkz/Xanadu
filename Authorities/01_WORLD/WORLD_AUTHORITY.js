@@ -384,6 +384,7 @@ function initialize(context = {}) {
             "moveForward",
             "turn",
             "isWalkable",
+            "inspect",
             "setMovementLocked",
             "isMovementLocked",
             "getFloorCount",
@@ -512,11 +513,13 @@ function turn(amount = 1) {
 
 function isWalkable(x, z) {
     const world = requireWorld();
-
     validateNumber(x, "Grid X");
     validateNumber(z, "Grid Z");
-
     return world.isWalkable(x, z);
+}
+
+function inspect() {
+    return requireWorld().inspect();
 }
 
 /* =========================================================
@@ -637,6 +640,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     moveForward,
     turn,
     isWalkable,
+    inspect,
 
     setMovementLocked,
     isMovementLocked,
@@ -666,6 +670,7 @@ export {
     moveForward,
     turn,
     isWalkable,
+    inspect,
 
     setMovementLocked,
     isMovementLocked,
