@@ -16,6 +16,7 @@
 - Kept Seal at the established 40% Medium Chance; did not apply the conflicting 20% value from the later outline. Removed an unspecified Shield cooldown. Kept Onmyōji Burn attached to its selected target rather than transferring the effect to another enemy if the first target dies.
 - Corrected the Spell executor's fallback error string and kept incomplete or underspecified abilities unavailable, including Panacea (activation cost), Mark (active duration), Phosphorous (damage duration), Hound's MP payer, Stinger base damage, and the unresolved stance/chamber/Body Horror rules.
 - Updated the Player, Combat, Combat Flow, Yōma, Charm Yōma, and Doggo dossiers to reflect the implementation and remaining gaps.
+- Corrected Doggo's MP reference: Doggo starts with 6 MP, maximum MP is unspecified, and MP restoration is not implemented.
 - Static JavaScript syntax parsing passed for the modified combat entry, class authority, skill executor, skill ledger, and Player action validator/resolver. No gameplay test suite or in-engine runtime test was available/run; behavior still requires in-game verification.
 
 ### Combat class and companion design guide
