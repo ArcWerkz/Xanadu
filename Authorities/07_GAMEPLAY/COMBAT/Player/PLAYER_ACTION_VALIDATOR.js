@@ -17,6 +17,7 @@ function createPlayerActionValidator(dependencies = {}) {
         status: "uninitialized",
         error: null,
         onmyojiAuthority: null,
+        classAuthority: null,
         combatAuthority: null,
         validateAbility: null,
         validateItem: null,
@@ -83,22 +84,26 @@ function createPlayerActionValidator(dependencies = {}) {
        ===================================================== */
 
     function validateClassSkill(action) {
-        if (action.source.id !== ONMYOJI_CLASS_ID) {
-            return reject(
-                "Unsupported Player class action source."
+        if (action.source.id === ONMYOJI_CLASS_ID) {
+            if (!state.onmyojiAuthority) {
+                return reject("Onmyōji Combat Authority is unavailable.");
+            }
+
+            return validateWith(
+                state.onmyojiAuthority.validateAction,
+                action,
+                "Onmyōji action validation is unavailable."
             );
         }
 
-        if (!state.onmyojiAuthority) {
-            return reject(
-                "Onmyōji Combat Authority is unavailable."
-            );
+        if (!state.classAuthority) {
+            return reject("Player Class Combat Authority is unavailable.");
         }
 
         return validateWith(
-            state.onmyojiAuthority.validateAction,
+            state.classAuthority.validateAction,
             action,
-            "Onmyōji action validation is unavailable."
+            "Player class action validation is unavailable."
         );
     }
 
@@ -255,6 +260,7 @@ function createPlayerActionValidator(dependencies = {}) {
             onmyojiConnected: Boolean(
                 state.onmyojiAuthority
             ),
+            classAuthorityConnected: Boolean(state.classAuthority),
             combatConnected: Boolean(
                 state.combatAuthority
             ),
@@ -303,6 +309,12 @@ function createPlayerActionValidator(dependencies = {}) {
                 dependencies.onmyojiAuthority
             );
 
+            state.classAuthority = getAuthority(
+                context,
+                "playerClassCombat",
+                dependencies.classAuthority
+            );
+
             state.combatAuthority = getAuthority(
                 context,
                 "combat",
@@ -317,6 +329,13 @@ function createPlayerActionValidator(dependencies = {}) {
 
             state.validateOther =
                 dependencies.validateOther || null;
+
+            if (
+                state.classAuthority &&
+                typeof state.classAuthority.validateAction !== "function"
+            ) {
+                throw new Error("Player Class Combat Authority is missing validateAction().");
+            }
 
             if (
                 state.onmyojiAuthority &&
@@ -373,6 +392,7 @@ function createPlayerActionValidator(dependencies = {}) {
 
     function shutdown() {
         state.onmyojiAuthority = null;
+        state.classAuthority = null;
         state.combatAuthority = null;
 
         state.validateAbility = null;
