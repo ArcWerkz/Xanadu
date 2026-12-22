@@ -779,10 +779,14 @@ function connectBattleSystems(runtime) {
         if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
             loggedEncounterId = snapshot.encounterId;
             recordedEnemyDefeats.clear();
+            abilityCooldowns.clear();
+            stateDoggoCommand = null;
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
             CHARM_YOMA_AUTHORITY.clearRegistrations();
+            abilityCooldowns.clear();
+            stateDoggoCommand = null;
             loggedEncounterId = null;
         }
     });
