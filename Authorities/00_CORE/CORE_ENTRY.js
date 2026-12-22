@@ -2701,7 +2701,7 @@ console.info(
                         return;
                     }
 
-                    const embalmMatch = /^occult\\.embalm(?:\\.(.+))?$/.exec(command);
+                    const embalmMatch = /^occult\.embalm(?:\.(.+))?$/.exec(command);
                     if (embalmMatch) {
                         requirePlayerTurn();
                         if (!inBattle) throw new Error("Embalm can only target an enemy in an active encounter.");
@@ -2808,7 +2808,7 @@ console.info(
                         return;
                     }
 
-                    const sealMatch = /^purification\\.seal(?:\\.(.+))?$/.exec(command);
+                    const sealMatch = /^purification\.seal(?:\.(.+))?$/.exec(command);
                     if (sealMatch) {
                         requirePlayerTurn();
                         const round = TURN_AUTHORITY.getState().round;
