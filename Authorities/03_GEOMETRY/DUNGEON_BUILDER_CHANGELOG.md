@@ -16,9 +16,13 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Designer now exports a companion `.objects.json` file for layered placements.
 - Geometry Authority loads the companion file when present; legacy BMP-only maps remain valid.
 - Dungeon Builder validates placement coordinates, object types, slots, and directions, then includes object placements in the structural plan.
-- World Instance now consumes chest, torch, and pillar placements through the existing object construction logic. Chest inspection behavior, torch lighting, pillar materials, and pillar material-target registration are retained.
+- CORE startup now loads the map-matched `.objects.json` sidecar and attaches validated placements to the registered `worldMap` asset.
+- World Instance consumes chest, torch, and pillar placements through the existing object construction logic. Chest inspection behavior, torch lighting, pillar materials, and pillar material-target registration are retained.
 - Edge-mounted pillars use the same in-tile mounting offset as torches, allowing a torch and pillar to share the same authored edge position.
-- Old Hag remains a placement marker only until its runtime object/behavior exists. Door and wall Yōma edge markers also retain their existing non-blocking warning until their runtime instances are implemented.
+- Editor edge directions (`N/E/S/W`) are normalized to the cardinal direction names expected by the existing runtime placement logic.
+- Old Hag placements instantiate the existing `yamauba` model through Yōma Instance Authority at the authored tile center. No separate Hag model or object-spawning system was introduced.
+- Door and wall Yōma edge markers remain structural metadata and retain their non-blocking warning; this update concerns the four editor-authored object types only.
+- Maps without an object sidecar remain compatible and load with an empty object-placement list.
 - Legacy maps without an object sidecar continue using their original room-based chest, torch, and pillar placement.
 
 
