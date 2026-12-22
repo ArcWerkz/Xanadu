@@ -4,7 +4,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 ## 2026-12-22
 
-### Version 1.3.0 — Layered object placements
+### Version 1.3.1 — Existing prop instancing
 
 - Added independent object placement tools to Dungeon Map Designer:
   - Torch: orange, edge-mounted.
@@ -16,7 +16,10 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Designer now exports a companion `.objects.json` file for layered placements.
 - Geometry Authority loads the companion file when present; legacy BMP-only maps remain valid.
 - Dungeon Builder validates placement coordinates, object types, slots, and directions, then includes object placements in the structural plan.
-- Object placements remain data-only at this stage. Architecture does not yet instantiate chest, torch, pillar, or Old Hag gameplay objects; these remain covered by the existing non-blocking placement warning.
+- World Instance now consumes chest, torch, and pillar placements through the existing object construction logic. Chest inspection behavior, torch lighting, pillar materials, and pillar material-target registration are retained.
+- Edge-mounted pillars use the same in-tile mounting offset as torches, allowing a torch and pillar to share the same authored edge position.
+- Old Hag remains a placement marker only until its runtime object/behavior exists. Door and wall Yōma edge markers also retain their existing non-blocking warning until their runtime instances are implemented.
+- Legacy maps without an object sidecar continue using their original room-based chest, torch, and pillar placement.
 
 
 ### Version 1.2.0 — Uncompressed BMP map decoding
