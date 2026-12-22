@@ -155,24 +155,16 @@ const DEFINITIONS = {
     id: "burn",
     name: "Burn",
     classification: "onmyoji",
-    owner: {
-      type: "class",
-      id: "onmyoji"
-    },
+    owner: { type: "class", id: "onmyoji" },
     playerCategory: "abilities",
-    cost: {
-      mp: 0
-    },
+    cost: { mp: 1 },
     cooldownTurns: 2,
     target: "single_enemy",
     effect: {
       type: "damage_over_time",
       initialDamage: 1,
       damagePerTurn: 1,
-      durationTurns: 2,
-      onTargetDeath: {
-        type: "jump_to_another_enemy"
-      }
+      durationTurns: 2
     }
   },
 
@@ -180,23 +172,15 @@ const DEFINITIONS = {
     id: "shield",
     name: "Shield",
     classification: "onmyoji",
-    owner: {
-      type: "class",
-      id: "onmyoji"
-    },
+    owner: { type: "class", id: "onmyoji" },
     playerCategory: "abilities",
-    cost: {
-      mp: 0
-    },
-    cooldownTurns: 2,
+    cost: { mp: 0 },
     target: "self",
     effect: {
       type: "damage_reduction_and_recovery",
-      incomingDamageMultiplier: 0.5,
-      recoveryPerTurn: {
-        hp: 1
-      },
-      durationTurns: 2
+      incomingDamageReduction: 1,
+      damageReductionDurationTurns: 2,
+      recovery: { hp: 1, durationTurns: 1 }
     }
   },
 
@@ -240,43 +224,31 @@ const DEFINITIONS = {
     id: "embalm",
     name: "Embalm",
     classification: "discipline_ability",
-    owner: {
-      type: "class",
-      id: "onmyoji"
-    },
+    owner: { type: "class", id: "onmyoji" },
     discipline: "occultism",
     target: "single_enemy",
-    condition: {
-      targetHPPercentAtOrBelow: 30
-    },
+    condition: { targetHPPercentAtOrBelow: 30 },
     effect: {
-      type: "encase_in_burial_sand",
-      onTargetDeath: {
-        choices: ["collect_burial_sand", "convert_to_tarot"]
-      },
+      type: "damage_over_time_and_burial_mound",
+      damagePerTurn: 1,
+      onDeath: "leave_burial_mound_after_battle",
       deliberateCorpseCreation: true,
       normalCombatLoot: "forfeited"
-    },
-    rulesStatus: "burial_sand_collection_resolution_undefined"
+    }
   },
 
   create_tarot: {
     id: "create_tarot",
     name: "Create Tarot",
     classification: "discipline_ability",
-    owner: {
-      type: "class",
-      id: "onmyoji"
-    },
+    owner: { type: "class", id: "onmyoji" },
     discipline: "occultism",
-    cost: {
-      mp: 0
-    },
-    target: "corpse_submerged_in_burial_sand",
+    cost: { mp: 0 },
+    target: "burial_mound",
     effect: {
       type: "create_tarot",
-      abilitySource: "target_yoma_abilities",
-      selection: "random_one"
+      abilitySource: ["fallen_enemy_spell_abilities", "fallen_enemy_yoma_abilities"],
+      skillCount: 1
     }
   },
 
@@ -284,17 +256,15 @@ const DEFINITIONS = {
     id: "fuse_tarots",
     name: "Fuse Tarots",
     classification: "discipline_ability",
-    owner: {
-      type: "class",
-      id: "onmyoji"
-    },
+    owner: { type: "class", id: "onmyoji" },
     discipline: "occultism",
-    target: "two_tarots_same_rank",
+    target: "two_tarots",
     effect: {
       type: "create_lucky_tarot",
       output: {
         skillCount: 1,
-        doggoGpValue: "exceptional"
+        selection: "random_one_of_input_skills",
+        doggoGpValue: 3
       },
       regularTarotDoggoGpValue: 1
     }
@@ -304,14 +274,10 @@ const DEFINITIONS = {
     id: "seal",
     name: "Seal",
     classification: "discipline_ability",
-    owner: {
-      type: "class",
-      id: "onmyoji"
-    },
+    owner: { type: "class", id: "onmyoji" },
     discipline: "purification",
-    cost: {
-      mp: "all"
-    },
+    cost: { mp: "all" },
+    cooldownTurns: 3,
     target: "single_enemy",
     restrictions: {
       excludedTargetTypes: ["stalker", "boss"]
