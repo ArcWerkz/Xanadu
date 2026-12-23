@@ -42,6 +42,7 @@ const state = {
 const PANELS = [
     "STATUS",
     "BAG",
+    "EQUIPMENT",
     "ABILITIES",
     "DOGGO",
     "OCCULT",
@@ -1544,8 +1545,9 @@ function renderVitals() {
         }
     }
 
-    addVital(playerContainer, "HP", player.hp, player.maxHp, "xan-hp-fill");
-    addVital(playerContainer, "MP", player.mp, player.maxMp, "xan-mp-fill");
+    const accessoryBonuses = getEquipmentBonuses();
+    addVital(playerContainer, "HP", player.hp, player.maxHp + accessoryBonuses.maxHp, "xan-hp-fill");
+    addVital(playerContainer, "MP", player.mp, player.maxMp + accessoryBonuses.maxMp, "xan-mp-fill");
     addVital(doggoContainer, "HP", doggo.hp, doggo.maxHp, "xan-hp-fill");
     addVital(doggoContainer, "MP", doggo.mp, doggo.maxMp, "xan-mp-fill");
     addVital(
@@ -1582,6 +1584,12 @@ function renderStatus(panel) {
     playerStats.appendChild(makeStat("KILLS", player.kills));
 
     playerSection.appendChild(playerStats);
+    const accessoryBonuses = getEquipmentBonuses();
+    const effectiveStats = element("div", "xan-stats-grid");
+    for (const stat of ["wit", "soul", "humanity", "might"]) {
+        effectiveStats.appendChild(makeStat(stat.toUpperCase(), player.stats[stat] + accessoryBonuses.stats[stat]));
+    }
+    playerSection.appendChild(effectiveStats);
     panel.appendChild(playerSection);
 
     const doggoSection = makeSection("DOGGO");
@@ -1615,6 +1623,53 @@ function renderStatus(panel) {
         "No equipment recorded."
     ));
     panel.appendChild(equipmentSection);
+}
+
+function getEquipmentBonuses(equipment = state.data?.equipment || []) {
+    const totals = { stats: { wit: 0, soul: 0, humanity: 0, might: 0 }, maxHp: 0, maxMp: 0 };
+    for (const item of equipment) {
+        if (!item || typeof item !== "object" || String(item.category || item.type || item.itemType || "").toUpperCase() !== "ACCESSORY") continue;
+        const stat = String(item.stat || "").toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(totals.stats, stat)) totals.stats[stat] += Number(item.statBonus) || 0;
+        totals.maxHp += Number(item.maxHpBonus) || 0;
+        totals.maxMp += Number(item.maxMpBonus) || 0;
+    }
+    return totals;
+}
+
+function renderEquipment(panel) {
+    const slots = [
+        ["head_face", "HEAD / FACE"], ["ring_1", "RING 1"], ["ring_2", "RING 2"],
+        ["earring", "EARRING"], ["brooch", "BROOCH"], ["amulet", "AMULET"]
+    ];
+    const equipment = Array.isArray(state.data.equipment) ? state.data.equipment : [];
+    const section = makeSection("ACCESSORY SLOTS");
+    for (const [slot, label] of slots) {
+        const row = element("div", "xan-list-item");
+        row.appendChild(element("strong", "xan-item-name", label));
+        const index = equipment.findIndex(item => item && typeof item === "object" && item.category === "ACCESSORY" && item.equipmentSlot === slot);
+        if (index < 0) {
+            row.appendChild(element("span", "xan-empty", "EMPTY"));
+        } else {
+            const item = equipment[index];
+            row.appendChild(element("span", "xan-item-name", item.name));
+            row.appendChild(element("span", "xan-item-description", `${String(item.rarity || "COMMON")} · ${String(item.stat || "").toUpperCase()} +${item.statBonus}`));
+            if (item.maxHpBonus) row.appendChild(element("span", "xan-item-description", `MAX HP +${item.maxHpBonus}`));
+            if (item.maxMpBonus) row.appendChild(element("span", "xan-item-description", `MAX MP +${item.maxMpBonus}`));
+            row.appendChild(makeCommand("UNEQUIP", "equipment.unequip." + index));
+        }
+        section.appendChild(row);
+    }
+    panel.appendChild(section);
+    const totals = getEquipmentBonuses(equipment);
+    const summary = makeSection("ACTIVE EQUIPMENT BONUSES");
+    const stats = element("div", "xan-stats-grid");
+    for (const stat of ["wit", "soul", "humanity", "might"]) stats.appendChild(makeStat(stat.toUpperCase(), "+" + totals.stats[stat]));
+    stats.appendChild(makeStat("MAX HP", "+" + totals.maxHp));
+    stats.appendChild(makeStat("MAX MP", "+" + totals.maxMp));
+    summary.appendChild(stats);
+    panel.appendChild(summary);
+    panel.appendChild(makeCommand("OPEN INVENTORY", "panel.openBag"));
 }
 
 function getInventoryItems() {
@@ -1673,6 +1728,9 @@ function createInventoryCard(item) {
     if (state.talkEncounter?.inventoryMode) {
         body.appendChild(makeCommand("GIVE ITEM", "talk.giveItem." + item.inventoryIndex));
     } else {
+        if (item.category === "ACCESSORY") {
+            body.appendChild(makeCommand("EQUIP", "equipment.equip." + item.inventoryIndex));
+        }
         if (String(item.category || "").toUpperCase() === "SPELLBOOK") {
             body.appendChild(makeCommand("OPEN", "inventory.openSpellbook." + item.inventoryIndex));
         }
@@ -1888,6 +1946,7 @@ function renderAbilities(panel) {
     if (state.talkEncounter?.active && state.talkEncounter.optionsVisible) {
         playerAbilityRow.appendChild(makeCommand("REFUSE", "talk.refuse"));
         playerAbilityRow.appendChild(makeCommand("GIVE ITEM", "talk.giveItem"));
+        if (state.talkEncounter.talkerId === "yamauba") playerAbilityRow.appendChild(makeCommand("SHOP", "talk.shop"));
     }
     playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
     playerAbilityRow.appendChild(makeCommand("GUARD CHARM YŌMA", "companion.guard"));
@@ -2101,7 +2160,47 @@ function createProductCard(product) {
     return card;
 }
 
+function renderOldHagShop(panel) {
+    const shop = element("div", "xan-shop");
+    const banner = element("section", "xan-shop-banner");
+    banner.appendChild(element("div", "xan-shop-kicker", "OLD HAG // ACCESSORY TRADE"));
+    banner.appendChild(element("h3", "xan-shop-heading", "Accessories"));
+    banner.appendChild(element("div", "xan-shop-subtitle", "Each accessory costs 500 Gold. Its STAT is randomly assigned when purchased."));
+    shop.appendChild(banner);
+    const balance = element("div", "xan-shop-balance");
+    balance.appendChild(element("span", "", "AVAILABLE FUNDS"));
+    balance.appendChild(element("strong", "", `${state.data.player.gold} G`));
+    shop.appendChild(balance);
+    const products = [
+        ["head_face", "Gold Mask", "+4 base STAT"], ["ring", "Gold Ring", "+1 base STAT"],
+        ["earring", "Gold Earring", "+2 base STAT"], ["brooch", "Gold Brooch", "+2 base STAT · +1 MAX HP"],
+        ["amulet", "Gold Amulet", "+3 base STAT · +1 MAX MP or MAX HP"]
+    ];
+    const grid = element("div", "xan-shop-grid");
+    for (const [slot, name, effect] of products) {
+        const card = element("article", "xan-product");
+        const body = element("div", "xan-product-body");
+        body.appendChild(element("div", "xan-product-type", "ACCESSORY"));
+        body.appendChild(element("h3", "xan-product-name", name));
+        body.appendChild(element("div", "xan-product-description", effect + " before rarity bonus."));
+        const payment = element("div", "xan-product-payment");
+        payment.appendChild(element("span", "", "PRICE"));
+        payment.appendChild(element("strong", "", "500 G"));
+        body.appendChild(payment);
+        body.appendChild(makeCommand("PURCHASE", "accessory.buy." + slot, state.data.player.gold >= 500));
+        card.appendChild(body);
+        grid.appendChild(card);
+    }
+    shop.appendChild(grid);
+    shop.appendChild(makeCommand("RETURN TO TALK", "talk.shopBack"));
+    panel.appendChild(shop);
+}
+
 function renderMerchant(panel) {
+    if (state.talkEncounter?.active && state.talkEncounter.shopMode && state.talkEncounter.talkerId === "yamauba") {
+        renderOldHagShop(panel);
+        return;
+    }
     const shop = element("div", "xan-shop");
 
     const banner = element("section", "xan-shop-banner");
@@ -2235,7 +2334,7 @@ function renderPanel() {
     panel.appendChild(element(
         "h2",
         "xan-panel-title",
-        state.activePanel === "BAG" ? "INVENTORY" : state.activePanel
+        state.activePanel === "BAG" ? "INVENTORY" : state.activePanel === "EQUIPMENT" ? "EQUIPMENT" : state.activePanel
     ));
 
     switch (state.activePanel) {
@@ -2244,6 +2343,9 @@ function renderPanel() {
             break;
         case "BAG":
             renderBag(panel);
+            break;
+        case "EQUIPMENT":
+            renderEquipment(panel);
             break;
         case "ABILITIES":
             renderAbilities(panel);
