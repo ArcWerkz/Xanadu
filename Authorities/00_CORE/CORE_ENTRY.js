@@ -1292,10 +1292,16 @@ async function continueCompanionTurn() {
                     if (Math.random() < 0.2) {
                         const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
                         const restoredMp = Math.min(1, doggoState.maxMp - doggoState.mp);
-                        if (restoredMp > 0) {
-                            GAME_STATE_AUTHORITY.updateDoggo({ mp: doggoState.mp + restoredMp });
+                        const restoredHp = Math.random() < 0.2
+                            ? Math.min(1, doggoState.maxHp - doggoState.hp)
+                            : 0;
+                        if (restoredMp > 0 || restoredHp > 0) {
+                            GAME_STATE_AUTHORITY.updateDoggo({
+                                ...(restoredMp > 0 ? { mp: doggoState.mp + restoredMp } : {}),
+                                ...(restoredHp > 0 ? { hp: doggoState.hp + restoredHp } : {})
+                            });
                         }
-                        logCombat(`Doggo scratched at his fleas and wasted his turn. +${restoredMp} MP.`);
+                        logCombat(`Doggo scratched at his fleas and wasted his turn. +${restoredMp} MP, +${restoredHp} HP.`);
                         expireDoggoTurnEffects();
                         doggoBonusActions = 0;
                         turn.doggoActionsRemaining = 0;
