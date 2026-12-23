@@ -122,9 +122,15 @@ export const COMBAT_RULES = Object.freeze({
     progression: "human_player_leveling",
     species: "werebeast",
     controlledBy: "hunter",
-    companionSlot: false,
+    companionSlot: true,
+    turnControl: "hunter_commanded_companion_turn",
     autonomousActions: false,
-    skills: ["eat", "bodyguard", "assault", "roar", "swipe", "poach"]
+    forms: {
+      wolf: ["guard", "eat", "bodyguard", "assault", "roar", "swipe", "poach"],
+      human: ["guard", "eat", "revert_at_half_hp"]
+    },
+    fullHumanGaugeRevertBonus: { damageBonus: 2, hpRegeneration: 1, durationTurns: 2 },
+    skills: ["eat", "bodyguard", "assault", "roar", "swipe", "poach", "revert"]
   }),
   companions: Object.freeze({
     doggo: Object.freeze({
@@ -579,13 +585,28 @@ const DEFINITIONS = {
     name: "Eat",
     classification: "subclass_ability",
     owner: { type: "subclass", classId: "hunter", id: "hound" },
-    target: "weakened_enemy",
-    condition: { targetHPPercentAtOrBelow: 30 },
+    target: "living_enemy",
     effect: {
-      type: "consume_enemy",
+      type: "damage_and_leech",
+      damage: 1,
       successTier: "high",
       successChance: 0.65,
-      restore: { hp: 3, mp: 1 }
+      restore: { hp: 3, mp: 1 },
+      targetRemainsAlive: true
+    }
+  },
+
+  revert: {
+    id: "revert",
+    name: "Revert",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    target: "self",
+    condition: { form: "human", hpPercentAtLeast: 50 },
+    effect: {
+      type: "change_form",
+      form: "wolf",
+      fullGaugeBonus: { damageBonus: 2, hpRegeneration: 1, durationTurns: 2 }
     }
   },
 
