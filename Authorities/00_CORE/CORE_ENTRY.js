@@ -1234,7 +1234,7 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "adrenaline") {
-        if (classId !== "mercenary") throw new Error("Adrenaline is only available to the Mercenary's Combat Stim subclass.");
+        if (classId !== "mercenary") throw new Error("Adrenaline is only available to the Mercenary's Combat Stim discipline.");
         const round = TURN_AUTHORITY.getState().round;
         if (round < (abilityCooldowns.get("adrenaline") || 0)) throw new Error("Adrenaline is on cooldown.");
         const targetId = getExplicitActionTargetId(action) || "player";
@@ -1288,7 +1288,7 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "ironhide") {
-        if (classId !== "mercenary") throw new Error("Ironhide is only available to the Mercenary's Combat Stim subclass.");
+        if (classId !== "mercenary") throw new Error("Ironhide is only available to the Mercenary's Combat Stim discipline.");
         const targetId = getExplicitActionTargetId(action) || "player";
         const target = BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "party" || target.vitals?.hp <= 0) {
@@ -1315,7 +1315,7 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "diamond_rain") {
-        if (classId !== "mercenary") throw new Error("Diamond Rain is only available to the Mercenary's Bullet subclass.");
+        if (classId !== "mercenary") throw new Error("Diamond Rain is only available to the Mercenary's Bullet discipline.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         if (player.mp < 4) throw new Error("Diamond Rain requires 4 MP.");
         const enemies = getLivingEnemies();
@@ -1340,7 +1340,7 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "blitz") {
-        if (classId !== "brawler") throw new Error("Blitz is only available to the Brawler's Pugilist subclass.");
+        if (classId !== "brawler") throw new Error("Blitz is only available to the Brawler's Pugilist discipline.");
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Blitz requires a living enemy target.");
@@ -1484,7 +1484,7 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "stinger") {
-        if (classId !== "brawler") throw new Error("Stinger is only available to the Brawler's Pugilist subclass.");
+        if (classId !== "brawler") throw new Error("Stinger is only available to the Brawler's Pugilist discipline.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         if (player.mp < 2) throw new Error("Stinger requires 2 MP.");
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -1581,7 +1581,7 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "roundhouse") {
-        if (classId !== "brawler") throw new Error("Roundhouse is only available to the Brawler's Pugilist subclass.");
+        if (classId !== "brawler") throw new Error("Roundhouse is only available to the Brawler's Pugilist discipline.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         if (player.mp < 2 || player.hp <= 1) throw new Error("Roundhouse requires 2 MP and at least 2 HP.");
         GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2, hp: player.hp - 1 });
@@ -1604,7 +1604,7 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "salpeter") {
-        if (classId !== "mercenary") throw new Error("Salpeter is only available to the Mercenary's Bullet subclass.");
+        if (classId !== "mercenary") throw new Error("Salpeter is only available to the Mercenary's Bullet discipline.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         if (player.mp < 2) throw new Error("Salpeter requires 2 MP.");
         const targetId = getActionTargetId(action);
