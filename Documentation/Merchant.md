@@ -289,8 +289,8 @@ The dossier was traced against these live `main` source blobs:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `a1da57ebd6a08ba8e193de9e0cda0b64693d8ab3` |
-| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `fdd3bedf033bec0e53722a1e956232685347f8c6` |
-| `Authorities/00_CORE/CORE_ENTRY.js` | `e9706e41870ddf0552896411e57c3cf86056f186` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `299feb116105e7e692ddfd7dd9c7f6da12812239` |
+| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `b1c9afbf0d53d90b8f0fe5dbb5f6f947c637091b` |
+| `Authorities/00_CORE/CORE_ENTRY.js` | `41cf56a803c8b0facdd067e0480d7332f4a1e248` |
 
 This is a source-level integration trace. No runtime, browser, or gameplay test was performed while preparing the dossier.
