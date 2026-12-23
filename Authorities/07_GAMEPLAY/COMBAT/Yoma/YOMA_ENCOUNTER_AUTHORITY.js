@@ -455,6 +455,7 @@ export function createYomaEncounterAuthority(options = {}) {
         context = null;
         battleAuthority = null;
         partyProvider = null;
+        enemyMetadataProvider = null;
 
         movementSteps = 0;
         currentThreshold = null;
@@ -527,6 +528,9 @@ export const recordMovementStep = (...args) =>
 
 export const setPartyProvider = (...args) =>
     YOMA_ENCOUNTER_AUTHORITY.setPartyProvider(...args);
+
+export const setEnemyMetadataProvider = (...args) =>
+    YOMA_ENCOUNTER_AUTHORITY.setEnemyMetadataProvider(...args);
 
 export const setStepRange = (...args) =>
     YOMA_ENCOUNTER_AUTHORITY.setStepRange(...args);
