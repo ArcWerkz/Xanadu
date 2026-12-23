@@ -5,7 +5,7 @@
 ### Class-first Character Select and dual-discipline access
 
 - Repositioned Character Select to the same upper-center window position used by the gameplay service panel. The class controls occupy a dedicated selector row; each button selects one Player class.
-- Replaced the multi-card selection grid and separate discipline-selection controls with one large class information card. The card displays class abilities and both recorded disciplines together; selecting a class automatically grants access to its disciplines.
+- Replaced the multi-card selection grid and separate discipline-selection controls with one large class information card. The card displays class abilities and all recorded discipline data together, with Hunter's Hound clearly presented as a Companion; selecting a class automatically grants access to its full discipline loadout.
 - Removed active-subclass gating from the Discipline sidebar. Dosa's Purification and Occultism Mystic Arts are both executable, and other classes display all of their registered discipline panels together.
 - Updated combat actor skill aggregation and Player Class Combat validation so discipline abilities are available across the full class loadout rather than requiring an active subclass selection.
 - Updated the Player dossier to describe class-wide discipline access and the fixed Character Select layout.
