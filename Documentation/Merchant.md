@@ -8,18 +8,18 @@
 
 Xanadu currently has two storefront experiences rendered through the same **MERCHANT** interface panel:
 
-1. **General Merchant storefront** — a static catalogue of Spellbooks and Charms. It supports catalogue presentation, search, category filtering, item selection, and payment labels. Its purchase controls are deliberately disabled because prices and purchase rules are not configured.
-2. **Old Hag accessory shop** — a talk-encounter shop rendered in place of the general storefront. It exposes five accessory slots and has a working purchase route into Gameplay State.
+1. **General Merchant storefront** — a catalogue of Spellbooks and Charms. It supports browsing, search, category filtering, item selection, session pricing, and a working Gold purchase route for Spellbooks.
+2. **Old Hag accessory shop** — a talk-encounter shop rendered in place of the general storefront. It exposes five accessory slots and has a separate working purchase route into Gameplay State.
 
-These are not yet one unified commerce system. The general Merchant is currently a catalogue/presentation surface; Old Hag accessories are the only merchant-side purchases wired to gameplay state.
+These are separate purchase paths. General Merchant Spellbooks and Old Hag accessories are purchasable; general Merchant Charms remain catalogue-only.
 
 ## 2. Source ownership
 
 | Layer | File | Responsibility |
 |---|---|---|
 | Interface / presentation | `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | Static catalogue, product rendering, search/filter state, Old Hag shop rendering, command emission |
-| Gameplay state | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | Merchant inventory state accessors, accessory purchase transaction, inventory mutation |
-| Core command routing | `Authorities/00_CORE/CORE_ENTRY.js` | Old Hag talk routing, accessory command validation, calls into Gameplay State, event-log feedback |
+| Gameplay state | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | Merchant inventory state, Spellbook and accessory purchase transactions, Gold deduction, inventory mutation |
+| Core command routing | `Authorities/00_CORE/CORE_ENTRY.js` | Merchant and Old Hag command validation, calls into Gameplay State, event-log feedback |
 
 No separate Merchant authority or merchant-specific command authority exists in the inspected integration.
 
@@ -69,7 +69,18 @@ Charm prices and Tarot costs remain unset.
 
 ### Purchase state
 
-Every general Merchant product card still renders a disabled **COMING SOON** button. Prices are now established for Spellbooks, but the purchase transaction itself is not implemented. There is no general Merchant purchase command in the inspected Core command listener, and no purchase handler is attached to these catalogue cards. The storefront therefore does **not** yet deduct Gold or Tarot, create inventory items, grant Spellbook contents, or summon Charms through a purchase action.
+Spellbook product cards expose **PURCHASE** when the offer has a valid session price and the Player can afford it. The button is disabled when the Player's Gold balance is below the displayed price.
+
+The purchase flow is:
+
+1. The selected product emits `merchant.buy.<spellbookId>`.
+2. Core routes the command to `GAME_STATE_AUTHORITY.buyMerchantSpellbook(spellbookId)`.
+3. Gameplay State verifies that the requested canonical Spellbook has a configured Gold offer and that the Player can afford it.
+4. One physical Spellbook is added to Player inventory with its session-assigned rarity.
+5. The exact offer price is deducted from Player Gold in the same state commit.
+6. Core writes the purchase result to the gameplay log.
+
+The catalogue offer remains present after purchase; no finite per-item stock, rotation, or refresh rule has been defined. Charm cards remain **COMING SOON** because their Tarot costs and purchase rules are not configured. Purchasing does not grant a Spellbook's contents; the acquired physical book continues through the existing Inventory READ / TRANSFER actions.
 
 ## 4. Merchant inventory data seam
 
@@ -183,10 +194,15 @@ Likewise, the general Merchant catalogue has no configured prices or purchase ro
 General Merchant panel
   INTERFACE_AUTHORITY
     static MERCHANT_CATALOG
-    merchant.inventory ID overrides (if supplied)
+    merchant.inventory session rarity / price records
     search / category filters / product cards
-    disabled COMING SOON control
-    [no purchase command route]
+    merchant.buy.<spellbookId>
+      -> CORE_ENTRY command listener
+        -> GAME_STATE_AUTHORITY.buyMerchantSpellbook(spellbookId)
+          -> validate offer and Gold
+          -> deduct Gold + add physical Spellbook atomically
+        -> event log feedback
+    Charm cards remain disabled
 
 Old Hag talk encounter
   CORE_ENTRY: talk.shop
@@ -204,9 +220,9 @@ Old Hag talk encounter
 
 ## 9. Known boundaries and unfinished work
 
-- General Merchant purchase transactions are not implemented.
-- Spellbook prices are generated at runtime from the 100 Gold base price and the session rarity assignment; Charm prices and Tarot costs remain unset.
-- General Merchant product cards cannot currently purchase or grant their displayed contents.
+- General Merchant Spellbook purchases are implemented using the session-assigned price and Player Gold balance.
+- Charm prices and Tarot costs remain unset, and Charm cards cannot yet be purchased.
+- Purchasing adds a physical Spellbook to inventory; it does not directly grant the book's spells or Conditions.
 - `merchant.inventory` receives the session Spellbook rarity/price records at Gameplay State startup; there is no stock rotation or refresh lifecycle.
 - No dynamic Merchant stock rotation, offer count, or refresh schedule is implemented in this integration.
 - Old Hag accessories are purchasable, but the current runtime price/rarity behavior does not yet match the defined accessory economy.
@@ -218,8 +234,8 @@ The dossier was traced against these live `main` source blobs:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `86e99dbd0327536b4b37574248ff63611f7faca2` |
-| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `b91386670b92954db1768f88c65f7fc2b2dc1d7a` |
-| `Authorities/00_CORE/CORE_ENTRY.js` | `e9357e6db394a2c37f21675c77d983fe47655c99` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | Updated in this purchase integration |
+| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | Updated in this purchase integration |
+| `Authorities/00_CORE/CORE_ENTRY.js` | Updated in this purchase integration |
 
 This is a source-level integration trace. No runtime, browser, or gameplay test was performed while preparing the dossier.
