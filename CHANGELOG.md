@@ -2,6 +2,16 @@
 
 ## 2026-12-23
 
+### Class-specific combat runtime and Hound/Doggo authority
+
+- Added active subclass selection to Character Select and exposed executable discipline actions through the unified Abilities panel. Onmyōji Occultism and Purification remain legacy direct-command routes but now require the selected discipline.
+- Restricted Doggo participation, commands, Tarot feeding, Infuse, Transfer, and Spellbook learning to Onmyōji runs. Non-Onmyōji party construction never adds Doggo.
+- Implemented Mercenary Grenade, Panacea, and Phosphorous; Hunter Mark and the Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach); Brawler stances and Wild Instinct; Gambler Haggle; Soul Etcher Homunculus Arts and Body Horror.
+- Added persistent Hunter Hound vitals under Player state without creating a Companion participant. Poach stores Hide in Inventory; the Merchant buys each Hide for 10 Gold.
+- Corrected Crystalize's third-hit sequence to deal 2 damage to all enemies and implemented Body Horror corpse creation with normal combat loot forfeited.
+- Kept Stinger, Extort, and 12 Chambers unavailable where the dossier still lacks required base damage, enemy-ledger reward mapping, or chamber-selection/six-outcome rules.
+- Source-level verification only. No browser, in-game, or gameplay test was performed.
+
 ### Character Select implementation and combat documentation alignment
 
 - Reconciled the Player, Combat, Combat Flow, hostile Yōma, Charm Yōma, and Onmyōji reference dossiers with the latest approved class and enemy-generation decisions.
