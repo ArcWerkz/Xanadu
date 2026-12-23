@@ -2,6 +2,14 @@
 
 ## 2026-12-23
 
+### Character Select cleanup after Begin As
+
+- The shared Start action now resets the menu content to the main-menu screen before closing the menu. This removes the selected class details and clears the Character Select panel styling when gameplay begins, regardless of the chosen Player class.
+- Incremented Interface Authority to 1.24.1.
+- Source-level verification only; no browser or in-game test was run.
+
+## 2026-12-23
+
 ### Feed Dog disabled-state presentation
 
 - Feed Dog remains visible for an eligible Tarot while Doggo is present, but uses the native disabled/greyed-out button state when Doggo has 0 HP. The command-side and state-side defeat guards remain in place.
