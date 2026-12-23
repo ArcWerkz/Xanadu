@@ -1,2068 +1,3 @@
-
-"use strict";
-
-import { PLAYER_CLASS_ABILITIES, PLAYER_SUBCLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
-import { getDoggoGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
-import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
-import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
-
-const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.15.0";
-
-const state = {
-    status: "uninitialized",
-    error: null,
-    mount: null,
-    root: null,
-    style: null,
-    worldCanvas: null,
-    gameplay: null,
-    unsubscribeGameplay: null,
-    activePanel: "ABILITIES",
-    activeService: null,
-    statusSessionExpanded: false,
-    listeners: [],
-    commandListeners: [],
-    data: null,
-    merchantCategory: "ALL",
-    merchantSearch: "",
-    inventoryCategory: "ALL",
-    inventorySearch: "",
-    inventorySort: "NAME",
-    selectedSpellbookIndex: null,
-    spellbookReadView: false,
-    menuActive: true,
-    menuScreen: "MAIN",
-    menuMapId: null,
-    minimapFrame: 0,
-    minimapOpacity: 0.88,
-    minimapLastPosition: null,
-    minimapDrag: null,
-    talkEncounter: null
-};
-
-const PANELS = ["ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
-const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
-const LEGACY_SERVICE_PANELS = ["SESSION"];
-const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS];
-const SERVICE_PANEL_LABELS = Object.freeze({
-    BAG: "INVENTORY",
-    MERCHANT: "MERCHANT",
-    STATUS: "STATUS",
-    EQUIPMENT: "EQUIPMENT",
-    OPTIONS: "OPTIONS"
-});
-
-/* =========================================================
-   MERCHANT CATALOG
-   Spellbook and Yōma Charm offer values are supplied by Gameplay State at runtime.
-   ========================================================= */
-
-const MERCHANT_CATALOG = [
-    {
-        id: "romance", name: "Romance", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook of attraction and encouragement.",
-        contents: [
-            "Spell: Entice", "Spell: Embolden",
-            "Condition: Burned — During exploration, the Player takes 1 damage per movement step for 3 steps. In combat, the Player takes 1 damage per turn for 3 turns."
-        ]
-    },
-    {
-        id: "melancholy", name: "Melancholy", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook of fascination and quick movement.",
-        contents: [
-            "Spell: Enthrall", "Spell: Quickstep",
-            "Condition: Befuddled — The Player cannot use Player Class Abilities for 2 turns during combat.",
-            "Condition: Confused — When attacking, the Player can accidentally target a friendly Yōma."
-        ]
-    },
-    {
-        id: "old_tale", name: "Old Tale", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook of vigilance and inspiration.",
-        contents: [
-            "Spell: Vigilance", "Spell: Inspired",
-            "Condition: Stalwart — The Player receives 1 less damage for 3 turns in battle."
-        ]
-    },
-    {
-        id: "devotional", name: "Devotional", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook of restoration and renewal.",
-        contents: [
-            "Spell: Restore", "Spell: Renew",
-            "Condition: Frenzied — Doubles damage dealt and damage received for 3 turns in battle."
-        ]
-    },
-    {
-        id: "book_of_poems", name: "Book of Poems", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook of shadow and falconry.",
-        contents: [
-            "Spell: Shadewalk", "Spell: Falcon",
-            "Condition: Dissonance — Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns."
-        ]
-    },
-    {
-        id: "modern_meditation", name: "Modern Meditation", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook of samsara and subjugation.",
-        contents: [
-            "Spell: Samsara", "Spell: Subjugation",
-            "Condition: Temperance — Restores 1 MP per movement step and attracts enemies to the Player."
-        ]
-    },
-    {
-        id: "loyal_companion", name: "Loyal Companion", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook containing a Doggo-exclusive skill.",
-        contents: ["Spell: Safeguard (Doggo-exclusive)"]
-    },
-    {
-        id: "the_irreverent_scholar", name: "The Irreverent Scholar", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook of provocation and inspiration.",
-        contents: [
-            "Spell: Instigate", "Spell: Inspire",
-            "Condition: Curse Word — Draws aggro to the caster and halves incoming damage for 2 turns."
-        ]
-    },
-    {
-        id: "writhing_tome", name: "Writhing Tome", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook containing a Doggo-exclusive skill and a Condition.",
-        contents: [
-            "Spell: Subsume (Doggo-exclusive)",
-            "Condition: Silenced — Prevents the Player from using Spells and Subclass Skills for 2 turns."
-        ]
-    },
-    {
-        id: "ominous_charm",
-        name: "Ominous Charm",
-        category: "CHARM",
-        resource: "TAROT",
-        description: "Summons a Raven Yōma.",
-        contents: [
-            "Deals 1 damage to a random enemy per turn while summoned.",
-            "Additional abilities: TBD."
-        ]
-    },
-    {
-        id: "spirited_charm",
-        name: "Spirited Charm",
-        category: "CHARM",
-        resource: "TAROT",
-        description: "Summons a spirit that aids the party.",
-        contents: [
-            "Restores 1 MP per turn to the party while summoned."
-        ]
-    },
-    {
-        id: "melodious_charm",
-        name: "Melodious Charm",
-        category: "CHARM",
-        resource: "TAROT",
-        description: "A companion whose presence strengthens the party.",
-        contents: [
-            "All companions deal double damage while summoned."
-        ]
-    },
-    {
-        id: "loyal_charm",
-        name: "Loyal Charm",
-        category: "CHARM",
-        resource: "TAROT",
-        description: "Summons an Inugami.",
-        contents: [
-            "Gnash.",
-            "Additional abilities: TBD."
-        ]
-    },
-    {
-        id: "despicable_charm",
-        name: "Despicable Charm",
-        category: "CHARM",
-        resource: "TAROT",
-        description: "A costly and indiscriminate force.",
-        contents: [
-            "Costs gold per turn during combat.",
-            "Deals massive damage equal to 50% HP to a random target, which may be any target.",
-            "Leaves after 2 turns of combat.",
-            "Does nothing and costs nothing outside combat.",
-            "Gold cost: TBD."
-        ]
-    },
-    {
-        id: "cantankerous_charm",
-        name: "Cantankerous Charm",
-        category: "CHARM",
-        resource: "TAROT",
-        description: "A hostile companion that refuses commands.",
-        contents: [
-            "Cannot be controlled.",
-            "Retaliates against all enemies whenever hit by any enemy, dealing 2 damage."
-        ]
-    },
-    {
-        id: "unassuming_charm",
-        name: "Unassuming Charm",
-        category: "CHARM",
-        resource: "TAROT",
-        description: "Conceals the party through stillness.",
-        contents: [
-            "Cloaks the party after standing still for 3 seconds outside combat.",
-            "Causes all combatants to deal 1 less damage."
-        ]
-    },
-    {
-        id: "handsome_charm",
-        name: "Handsome Charm",
-        category: "CHARM",
-        resource: "TAROT",
-        description: "A companion that favors wealth over experience.",
-        contents: [
-            "Doubles gold gained from kills.",
-            "Halves EXP gained.",
-            "Draws enemy attention, reducing the number of steps needed to trigger an encounter."
-        ]
-    }
-];
-
-/* =========================================================
-   DOM HELPERS
-   ========================================================= */
-
-function element(tag, className, text) {
-    const node = document.createElement(tag);
-
-    if (className) node.className = className;
-    if (text !== undefined && text !== null) {
-        node.textContent = String(text);
-    }
-
-    return node;
-}
-
-function clear(node) {
-    while (node.firstChild) node.removeChild(node.firstChild);
-}
-
-function makeSection(title) {
-    const section = element("section", "xan-section");
-    section.appendChild(element("h3", "xan-section-title", title));
-    return section;
-}
-
-function makeStat(label, value) {
-    const item = element("div", "xan-stat");
-    item.appendChild(element("span", "xan-stat-label", label));
-    item.appendChild(element("strong", "xan-stat-value", value));
-    return item;
-}
-
-function makeList(items, emptyText) {
-    const list = element("div", "xan-list");
-
-    if (!Array.isArray(items) || items.length === 0) {
-        list.appendChild(element("div", "xan-empty", emptyText));
-        return list;
-    }
-
-    for (const item of items) {
-        const row = element("div", "xan-list-item");
-
-        if (typeof item === "string") {
-            row.textContent = item;
-        } else {
-            row.appendChild(element(
-                "strong",
-                "xan-item-name",
-                item.name || item.title || "Unknown"
-            ));
-
-            if (item.description) {
-                row.appendChild(element(
-                    "span",
-                    "xan-item-description",
-                    item.description
-                ));
-            }
-
-            if (item.quantity !== undefined) {
-                row.appendChild(element(
-                    "span",
-                    "xan-item-quantity",
-                    `×${item.quantity}`
-                ));
-            }
-        }
-
-        list.appendChild(row);
-    }
-
-    return list;
-}
-
-function makeCommand(label, command, disabled = false) {
-    const button = element("button", "xan-command", label);
-    button.type = "button";
-    button.dataset.command = command;
-    button.disabled = Boolean(disabled);
-    return button;
-}
-
-const CATEGORY_ICON_GLYPHS = Object.freeze({
-    ALL: "✧", ACCESSORY: "◯", SPELLBOOK: "▤", CHARMS: "◈", CHARM: "◈",
-    TAROT: "▱", "LUCKY TAROT": "▱", TALISMAN: "符", TALISMANS: "符",
-    GOLD: "●", CURRENCY: "●", BURIAL_MOUND: "▥", MATERIAL: "◆",
-    CONSUMABLE: "◌", OTHER: "✧"
-});
-
-function createIconNode(src, glyph, className = "xan-category-icon", category = "OTHER") {
-    const normalized = String(category || "OTHER").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "-");
-    const icon = element("span", className + " xan-icon-kind-" + normalized.toLowerCase());
-    const fallback = element("span", "xan-icon-fallback", glyph || "✧");
-    icon.appendChild(fallback);
-    if (typeof src === "string" && src.trim()) {
-        const image = element("img", "xan-icon-image");
-        image.alt = "";
-        image.loading = "lazy";
-        image.draggable = false;
-        image.addEventListener("load", () => icon.classList.add("has-icon"), { once: true });
-        image.addEventListener("error", () => icon.classList.remove("has-icon"), { once: true });
-        image.src = src.trim();
-        icon.appendChild(image);
-    }
-    return icon;
-}
-
-function getCategoryGlyph(category) {
-    const normalized = String(category || "OTHER").trim().toUpperCase();
-    return CATEGORY_ICON_GLYPHS[normalized] || "✧";
-}
-
-function addCategoryIcon(button, category, src = "") {
-    const label = button.textContent;
-    button.textContent = "";
-    button.appendChild(createIconNode(src, getCategoryGlyph(category), "xan-category-icon", category));
-    button.appendChild(document.createTextNode(label));
-}
-
-/* =========================================================
-   STYLES
-   ========================================================= */
-
-function createStyles() {
-    const style = element("style");
-    style.id = "xanadu-interface-styles";
-
-    style.textContent = `
-        #xanadu-interface {
-            --xan-bg: #10100f;
-            --xan-panel: rgba(22, 21, 18, 0.96);
-            --xan-panel-alt: rgba(34, 32, 28, 0.94);
-            --xan-border: #494238;
-            --xan-text: #ded6c5;
-            --xan-muted: #9c927f;
-            --xan-accent: #c29a54;
-            --xan-health: #8c5149;
-            --xan-magic: #637d9b;
-
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            display: block;
-            overflow: hidden;
-            pointer-events: none;
-            background: transparent;
-            color: var(--xan-text);
-            font-family: Georgia, "Times New Roman", serif;
-        }
-
-        #xanadu-interface *,
-        #xanadu-interface *::before,
-        #xanadu-interface *::after {
-            box-sizing: border-box;
-        }
-
-        #xanadu-interface button,
-        #xanadu-interface input {
-            font: inherit;
-        }
-
-        #xanadu-interface button,
-        #xanadu-interface input {
-            pointer-events: auto;
-        }
-
-        .xan-header {
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            min-height: 48px;
-            display: flex;
-            align-items: center;
-            gap: 22px;
-            padding: 8px 18px;
-            background: linear-gradient(
-                to bottom,
-                rgba(8, 8, 7, 0.88),
-                rgba(8, 8, 7, 0.45)
-            );
-            border-bottom: 1px solid rgba(194, 154, 84, 0.22);
-            pointer-events: none;
-        }
-
-        .xan-service-tray {
-            display: flex;
-            flex: 1 1 auto;
-            align-items: center;
-            justify-content: center;
-            gap: 5px;
-            min-width: 0;
-            pointer-events: auto;
-        }
-
-        .xan-service-button {
-            min-height: 30px;
-            padding: 6px 10px;
-            color: var(--xan-muted);
-            background: rgba(23, 22, 19, .88);
-            border: 1px solid var(--xan-border);
-            cursor: pointer;
-            font: 9px monospace;
-            letter-spacing: 1px;
-            white-space: nowrap;
-        }
-
-        .xan-service-button:hover,
-        .xan-service-button.active {
-            color: var(--xan-accent);
-            border-color: var(--xan-accent);
-            background: #29251e;
-        }
-
-        .xan-version { flex: 0 0 auto; margin-left: auto; }
-
-        .xan-title {
-            margin: 0;
-            color: var(--xan-accent);
-            font-size: 19px;
-            font-weight: 400;
-            letter-spacing: 5px;
-        }
-
-        .xan-version {
-            color: var(--xan-muted);
-            font-family: monospace;
-            font-size: 10px;
-        }
-
-        .xan-minimap {
-            position: absolute;
-            top: 58px;
-            left: 12px;
-            width: 240px;
-            height: 190px;
-            min-width: 150px;
-            min-height: 125px;
-            max-width: calc(100% - 24px);
-            max-height: calc(100% - 70px);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            resize: both;
-            background: rgba(12, 12, 11, .92);
-            opacity: var(--xan-minimap-opacity, .88);
-            border: 1px solid rgba(194, 154, 84, .72);
-            box-shadow: 0 5px 20px rgba(0, 0, 0, .38);
-            pointer-events: auto;
-            z-index: 5;
-        }
-
-        .xan-minimap-bar {
-            flex: 0 0 27px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 3px 7px;
-            color: var(--xan-accent);
-            background: rgba(8, 8, 7, .94);
-            border-bottom: 1px solid var(--xan-border);
-            cursor: move;
-            user-select: none;
-            font: 9px monospace;
-            letter-spacing: 1px;
-        }
-
-        .xan-minimap-opacity {
-            width: 76px;
-            height: 14px;
-            accent-color: var(--xan-accent);
-            cursor: ew-resize;
-        }
-
-        .xan-minimap-canvas-wrap {
-            flex: 1;
-            min-height: 0;
-            padding: 6px;
-        }
-
-        .xan-minimap-canvas {
-            display: block;
-            width: 100%;
-            height: 100%;
-            image-rendering: pixelated;
-        }
-
-        #xanadu-interface.xan-menu-active > .xan-minimap {
-            display: none;
-        }
-
-        .xan-service-pane {
-            position: absolute;
-            z-index: 20;
-            top: 56px;
-            left: 50%;
-            width: min(760px, calc(100% - 36px));
-            display: flex;
-            flex-direction: column;
-            transform: translateX(-50%);
-            max-height: calc(100% - 72px);
-            overflow: hidden;
-            background: var(--xan-panel);
-            border: 1px solid var(--xan-accent);
-            box-shadow: 0 10px 32px rgba(0, 0, 0, .62);
-            pointer-events: auto;
-        }
-
-        .xan-service-pane[hidden] { display: none; }
-
-        .xan-service-pane-heading {
-            flex: 0 0 auto;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            min-height: 36px;
-            padding: 6px 10px;
-            color: var(--xan-accent);
-            background: rgba(8, 8, 7, .96);
-            border-bottom: 1px solid var(--xan-border);
-            font: 10px monospace;
-            letter-spacing: 2px;
-        }
-
-        .xan-service-close {
-            width: 25px;
-            height: 24px;
-            color: var(--xan-muted);
-            background: transparent;
-            border: 1px solid var(--xan-border);
-            cursor: pointer;
-            font: 16px Georgia, serif;
-            line-height: 1;
-        }
-
-        .xan-service-close:hover { color: var(--xan-accent); border-color: var(--xan-accent); }
-
-        .xan-service-content {
-            min-height: 0;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            padding: 12px;
-            scrollbar-width: thin;
-            scrollbar-color: #625440 transparent;
-        }
-
-        .xan-status-session-toggle {
-            width: 30px;
-            height: 30px;
-            margin: 10px 0 0;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            color: var(--xan-accent);
-            background: rgba(8, 8, 7, .94);
-            border: 1px solid var(--xan-border);
-            cursor: pointer;
-            font: 17px Georgia, serif;
-        }
-
-        .xan-status-session-toggle:hover,
-        .xan-status-session-toggle[aria-expanded="true"] {
-            border-color: var(--xan-accent);
-            background: #29251e;
-        }
-
-        .xan-status-session-submenu {
-            margin-top: 10px;
-        }
-
-        .xan-service-content > .xan-panel-title { display: none; }
-
-        .xan-service-placeholder {
-            padding: 22px 14px;
-            color: var(--xan-muted);
-            background: var(--xan-panel-alt);
-            border: 1px solid var(--xan-border);
-            font: 11px monospace;
-            line-height: 1.6;
-            text-align: center;
-            letter-spacing: 1px;
-        }
-
-        .xan-sidebar {
-            position: absolute;
-            top: 48px;
-            right: 0;
-            bottom: 0;
-            width: 310px;
-            max-width: 42vw;
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-            overflow: hidden;
-            background: var(--xan-panel);
-            border-left: 1px solid var(--xan-border);
-            pointer-events: auto;
-        }
-
-        .xan-vitals {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 7px;
-            padding: 9px;
-            border-bottom: 1px solid var(--xan-border);
-        }
-
-        .xan-vital-card {
-            min-width: 0;
-            padding: 8px;
-            background: var(--xan-panel-alt);
-            border: 1px solid var(--xan-border);
-        }
-
-        .xan-vital-title {
-            margin: 0 0 7px;
-            color: var(--xan-accent);
-            font-size: 11px;
-            letter-spacing: 1px;
-        }
-
-        .xan-vital-line {
-            display: flex;
-            justify-content: space-between;
-            gap: 4px;
-            margin: 5px 0;
-            font-family: monospace;
-            font-size: 10px;
-        }
-
-        .xan-bar {
-            height: 5px;
-            margin-top: 4px;
-            overflow: hidden;
-            background: #080808;
-        }
-
-        .xan-bar-fill {
-            height: 100%;
-            transition: width 120ms linear;
-        }
-
-        .xan-hp-fill { background: var(--xan-health); }
-        .xan-mp-fill { background: var(--xan-magic); }
-        .xan-gp-fill { background: var(--xan-accent); }
-
-        .xan-nav {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 5px;
-            padding: 9px;
-            border-bottom: 1px solid var(--xan-border);
-        }
-
-        .xan-nav button {
-            min-height: 32px;
-            padding: 6px 3px;
-            color: var(--xan-muted);
-            background: #171613;
-            border: 1px solid var(--xan-border);
-            cursor: pointer;
-            font-size: 10px;
-            letter-spacing: 1px;
-        }
-
-        .xan-nav button:hover,
-        .xan-nav button.active {
-            color: var(--xan-accent);
-            border-color: var(--xan-accent);
-            background: #29251e;
-        }
-
-        .xan-panel {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            padding: 12px;
-            scrollbar-width: thin;
-            scrollbar-color: #625440 transparent;
-        }
-
-        .xan-panel-title {
-            margin: 0 0 12px;
-            padding-bottom: 8px;
-            color: var(--xan-accent);
-            border-bottom: 1px solid var(--xan-border);
-            font-size: 15px;
-            letter-spacing: 2px;
-        }
-
-        .xan-section { margin-bottom: 16px; }
-
-        .xan-section-title {
-            margin: 0 0 8px;
-            color: var(--xan-muted);
-            font-size: 10px;
-            letter-spacing: 2px;
-        }
-
-        .xan-stats-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-
-        .xan-stat {
-            display: flex;
-            justify-content: space-between;
-            gap: 8px;
-            padding: 7px;
-            background: var(--xan-panel-alt);
-            border: 1px solid #39352e;
-            font-size: 11px;
-        }
-
-        .xan-stat-label { color: var(--xan-muted); }
-
-        .xan-stat-value {
-            color: var(--xan-text);
-            font-family: monospace;
-        }
-
-        .xan-list {
-            display: flex;
-            flex-direction: column;
-            gap: 5px;
-        }
-
-        .xan-list-item {
-            display: flex;
-            flex-direction: column;
-            gap: 3px;
-            padding: 8px;
-            background: var(--xan-panel-alt);
-            border: 1px solid #39352e;
-            font-size: 12px;
-        }
-
-        .xan-item-name { color: var(--xan-text); }
-
-        .xan-item-description,
-        .xan-empty {
-            color: var(--xan-muted);
-            font-size: 11px;
-        }
-
-        .xan-item-quantity { color: var(--xan-accent); }
-
-        .xan-command-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 6px;
-        }
-
-        .xan-ability-row {
-            display: flex;
-            flex-direction: row;
-            gap: 6px;
-            overflow-x: auto;
-            padding-bottom: 4px;
-            white-space: nowrap;
-        }
-
-        .xan-ability-row .xan-command {
-            flex: 0 0 auto;
-            min-width: 76px;
-        }
-
-        .xan-command {
-            min-height: 36px;
-            padding: 7px;
-            color: var(--xan-text);
-            background: #24211c;
-            border: 1px solid var(--xan-border);
-            cursor: pointer;
-            font-size: 10px;
-            letter-spacing: 1px;
-        }
-
-        .xan-command:hover:not(:disabled) {
-            color: var(--xan-accent);
-            border-color: var(--xan-accent);
-        }
-
-        .xan-command:disabled {
-            opacity: .35;
-            cursor: not-allowed;
-        }
-
-        /* MERCHANT STOREFRONT */
-
-        .xan-shop {
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .xan-shop-banner {
-            padding: 12px;
-            background:
-                linear-gradient(135deg, #302719, #191713 75%);
-            border: 1px solid #665236;
-        }
-
-        .xan-shop-kicker {
-            margin-bottom: 5px;
-            color: var(--xan-accent);
-            font-family: monospace;
-            font-size: 9px;
-            letter-spacing: 2px;
-        }
-
-        .xan-shop-heading {
-            margin: 0;
-            color: #e7dcc6;
-            font-size: 18px;
-            font-weight: normal;
-            letter-spacing: 1px;
-        }
-
-        .xan-shop-subtitle {
-            margin-top: 5px;
-            color: var(--xan-muted);
-            font-size: 11px;
-            line-height: 1.45;
-        }
-
-        .xan-shop-balance {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 8px;
-            padding: 8px 10px;
-            background: #171613;
-            border: 1px solid var(--xan-border);
-            font-family: monospace;
-            font-size: 11px;
-        }
-
-        .xan-shop-balance strong {
-            color: var(--xan-accent);
-            font-weight: normal;
-        }
-
-        .xan-shop-search {
-            width: 100%;
-            min-height: 35px;
-            padding: 8px 10px;
-            color: var(--xan-text);
-            background: #11110f;
-            border: 1px solid var(--xan-border);
-            outline: none;
-            font-size: 11px;
-        }
-
-        .xan-shop-search:focus {
-            border-color: var(--xan-accent);
-        }
-
-        .xan-shop-search::placeholder {
-            color: #817968;
-        }
-
-        .xan-shop-categories {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
-            gap: 4px;
-        }
-
-        .xan-shop-category {
-            min-height: 31px;
-            padding: 5px 3px;
-            color: var(--xan-muted);
-            background: #191815;
-            border: 1px solid var(--xan-border);
-            cursor: pointer;
-            font-size: 9px;
-            letter-spacing: 1px;
-        }
-
-        .xan-shop-category.active,
-        .xan-shop-category:hover {
-            color: var(--xan-accent);
-            border-color: var(--xan-accent);
-            background: #29251e;
-        }
-
-        .xan-category-icon,
-        .xan-icon-fallback {
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            flex: 0 0 auto;
-        }
-
-        .xan-category-icon {
-            width: 22px; height: 22px; margin-right: 6px; vertical-align: middle;
-            color: #d5ad62; background: transparent; border: 1px solid rgba(213,173,98,.55);
-            border-radius: 3px; font-size: 15px;
-        }
-        .xan-icon-fallback { position: relative; color: #d5ad62; line-height: 1; }
-        .xan-icon-kind-spellbook { background: #263f68; border-color: #48648e; }
-        .xan-icon-kind-spellbook .xan-icon-fallback { font-size: 0; width: 15px; height: 12px; }
-        .xan-icon-kind-spellbook .xan-icon-fallback::before {
-            content: ""; position: absolute; inset: 1px 0 0;
-            background: linear-gradient(90deg, transparent 46%, #d5ad62 47%, #d5ad62 53%, transparent 54%);
-            border: 2px solid #d5ad62; border-radius: 2px 4px 2px 2px;
-        }
-        .xan-icon-kind-accessory { background: #493323; border-color: #76543a; }
-        .xan-icon-kind-accessory .xan-icon-fallback {
-            width: 13px; height: 13px; border: 3px solid #d5ad62; border-radius: 50%; font-size: 0;
-        }
-        .xan-icon-kind-tarot, .xan-icon-kind-lucky-tarot { background: #43264f; border-color: #754b83; }
-        .xan-icon-kind-tarot .xan-icon-fallback, .xan-icon-kind-lucky-tarot .xan-icon-fallback {
-            width: 13px; height: 17px; font-size: 0; background: #d5ad62;
-            clip-path: polygon(50% 0, 88% 13%, 88% 78%, 50% 100%, 12% 78%, 12% 13%);
-        }
-        .xan-icon-kind-talisman, .xan-icon-kind-talismans { background: #672b2b; border-color: #914444; }
-        .xan-icon-kind-talisman .xan-icon-fallback, .xan-icon-kind-talismans .xan-icon-fallback {
-            min-width: 12px; height: 17px; padding: 1px; border: 1px solid #d5ad62;
-            color: #d5ad62; font-size: 11px; font-family: Georgia, serif; line-height: 14px;
-        }
-        .xan-icon-kind-gold, .xan-icon-kind-currency { background: transparent; border: 0; border-radius: 50%; }
-        .xan-icon-kind-gold .xan-icon-fallback, .xan-icon-kind-currency .xan-icon-fallback {
-            width: 15px; height: 15px; border: 2px solid #d5ad62; border-radius: 50%;
-            font-size: 0; box-shadow: inset 0 0 0 2px rgba(213,173,98,.25);
-        }
-        .xan-icon-kind-gold .xan-icon-fallback::after, .xan-icon-kind-currency .xan-icon-fallback::after {
-            content: "¤"; font: 10px Georgia,serif; color: #d5ad62;
-        }
-
-        .xan-icon-image {
-            display: none;
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .has-icon .xan-icon-image { display: block; }
-        .has-icon .xan-icon-fallback { display: none; }
-
-        .xan-inventory-sort {
-            width: 100%;
-            min-height: 31px;
-            padding: 5px 8px;
-            color: var(--xan-muted);
-            background: #191815;
-            border: 1px solid var(--xan-border);
-            font: 10px monospace;
-        }
-
-        .xan-inventory-sort:focus { border-color: var(--xan-accent); }
-
-        .xan-shop-results {
-            display: flex;
-            justify-content: space-between;
-            color: var(--xan-muted);
-            font-family: monospace;
-            font-size: 9px;
-            letter-spacing: 1px;
-        }
-
-        .xan-shop-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, 68px);
-            gap: 12px;
-            align-items: start;
-            overflow: visible;
-        }
-        .xan-product {
-            position: relative;
-            box-sizing: border-box;
-            width: 68px;
-            height: 68px;
-            min-width: 68px;
-            min-height: 68px;
-            display: flex;
-            flex-direction: column;
-            padding: 0;
-            cursor: pointer;
-            background: #1b1915;
-            border: 1px solid #494238;
-        }
-        .xan-product-art {
-            box-sizing: border-box;
-            width: 100%;
-            height: 100%;
-            min-height: 0;
-            flex: 1;
-            padding: 5px;
-            border: 0;
-        }
-        .xan-product-body {
-            display: none;
-            position: fixed;
-            z-index: 1000;
-            top: 8px;
-            left: 8px;
-            width: 220px;
-            max-width: min(260px, calc(100vw - 16px));
-            max-height: calc(100vh - 16px);
-            overflow-x: hidden;
-            overflow-y: auto;
-            overscroll-behavior: contain;
-            scrollbar-width: thin;
-            scrollbar-color: #625440 transparent;
-            box-sizing: border-box;
-            background: rgba(12,12,11,.98);
-            border: 1px solid var(--xan-accent);
-            box-shadow: 0 8px 24px rgba(0,0,0,.65);
-            pointer-events: auto;
-        }
-        .xan-product-body.is-open { display: flex; }
-        .xan-product-body.is-open .xan-command,
-        .xan-product-body.is-open .xan-product-buy { display: block; }
-        .xan-product.selected { border-color: var(--xan-accent); }
-        .xan-product-payment { margin-top: 4px; }
-        .xan-product-quantity { position:absolute; top:2px; right:3px; z-index:2; padding:2px 4px; color:#11100e; background:var(--xan-accent); font: bold 9px monospace; }
-        .xan-shop-category::before { content:"✧"; margin-right:5px; color:var(--xan-accent); }
-        .xan-shop-category[data-inventory-category="ACCESSORY"]::before { content:"◇"; }
-        .xan-shop-category[data-inventory-category="SPELLBOOK"]::before { content:"▤"; }
-        .xan-shop-category[data-inventory-category="CHARM"]::before { content:"◈"; }
-        .xan-shop-category[data-inventory-category="TAROT"]::before,
-        .xan-shop-category[data-inventory-category="LUCKY TAROT"]::before { content:"▱"; }
-        .xan-shop-category[data-inventory-category="TALISMAN"]::before,
-        .xan-shop-category[data-inventory-category="TALISMANS"]::before { content:"◉"; }
-        .xan-shop-category[data-inventory-category="GOLD"]::before,
-        .xan-shop-category[data-inventory-category="CURRENCY"]::before { content:"¤"; }
-        .xan-shop-category[data-inventory-category="BURIAL_MOUND"]::before { content:"▥"; }
-        .xan-shop-category[data-inventory-category="MATERIAL"]::before { content:"◆"; }
-        .xan-shop-category[data-inventory-category="CONSUMABLE"]::before { content:"◌"; }
-
-
-        .xan-product {
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            background: #1b1915;
-            border: 1px solid #494238;
-        }
-
-        .xan-product-art {
-            min-height: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 5px;
-            background:
-                radial-gradient(ellipse at center, #393022 0%, #211e18 65%, #171613 100%);
-            border-bottom: 0;
-            color: #c29a54;
-            font-size: 27px;
-            text-shadow: 0 2px 12px rgba(194,154,84,.25);
-        }
-
-        .xan-product-art.charm {
-            color: #9cabb0;
-            background:
-                radial-gradient(ellipse at center, #293238 0%, #1c2020 65%, #171613 100%);
-        }
-
-        .xan-product-art .xan-product-icon {
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .xan-product-art .xan-icon-fallback {
-            width: 100%;
-            height: 100%;
-        }
-
-        .xan-product-art .xan-icon-image {
-            width: 100%;
-            height: 100%;
-        }
-
-        .xan-product-body {
-            flex: initial;
-            flex-direction: column;
-            gap: 6px;
-            padding: 8px;
-        }
-
-        .xan-product-type {
-            color: var(--xan-accent);
-            font-family: monospace;
-            font-size: 8px;
-            letter-spacing: 1px;
-        }
-
-        .xan-product-rarity {
-            color: var(--xan-muted);
-            font-family: monospace;
-            font-size: 8px;
-            letter-spacing: .7px;
-        }
-
-        .xan-product-name {
-            min-height: 30px;
-            margin: 0;
-            color: var(--xan-text);
-            font-size: 12px;
-            line-height: 1.25;
-            font-weight: normal;
-        }
-
-        .xan-product-description {
-            color: var(--xan-muted);
-            font-size: 10px;
-            line-height: 1.4;
-        }
-
-        .xan-product-details {
-            margin: 2px 0;
-            padding: 0 0 0 13px;
-            color: #b6ad9d;
-            font-size: 9px;
-            line-height: 1.4;
-        }
-
-        .xan-product-details li {
-            margin: 0 0 4px;
-        }
-
-        .xan-product-payment {
-            margin-top: auto;
-            padding-top: 7px;
-            border-top: 1px solid #39352e;
-            color: var(--xan-muted);
-            font-family: monospace;
-            font-size: 9px;
-        }
-
-        .xan-product-payment strong {
-            display: block;
-            margin-top: 3px;
-            color: var(--xan-accent);
-            font-size: 11px;
-            font-weight: normal;
-        }
-
-        .xan-product-buy {
-            width: 100%;
-            min-height: 30px;
-            margin-top: 7px;
-            padding: 6px;
-            color: var(--xan-muted);
-            background: #24211c;
-            border: 1px solid #494238;
-            font-size: 9px;
-            letter-spacing: 1px;
-            cursor: not-allowed;
-        }
-
-        .xan-product-buy:disabled {
-            opacity: .65;
-        }
-
-        .xan-item-context {
-            position: sticky;
-            bottom: 8px;
-            z-index: 5;
-            grid-column: 1 / -1;
-            padding: 12px;
-            background: rgba(12, 12, 11, 0.98);
-            border: 1px solid var(--xan-accent);
-            box-shadow: 0 8px 24px rgba(0,0,0,.55);
-        }
-        .xan-item-context-heading { margin: 0 0 5px; color: var(--xan-accent); font-size: 13px; font-weight: normal; letter-spacing: 2px; }
-        .xan-item-context-copy { margin: 0 0 10px; color: var(--xan-muted); font-size: 10px; line-height: 1.45; }
-        .xan-item-context-actions { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
-        .xan-item-context-content { margin: 8px 0 10px; padding-left: 16px; color: #b6ad9d; font-size: 10px; line-height: 1.5; }
-
-        .xan-shop-empty {
-            grid-column: 1 / -1;
-            padding: 18px 10px;
-            color: var(--xan-muted);
-            text-align: center;
-            background: #171613;
-            border: 1px solid var(--xan-border);
-            font-size: 11px;
-        }
-
-        .xan-shop-note {
-            padding: 8px;
-            color: var(--xan-muted);
-            background: rgba(0,0,0,.2);
-            border-left: 2px solid var(--xan-accent);
-            font-size: 10px;
-            line-height: 1.45;
-        }
-
-               /* EVENT LOG */
-
-        .xan-log {
-            position: absolute;
-            left: 12px;
-            bottom: 12px;
-            width: min(440px, calc(100% - 350px));
-            height: 150px;
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            background: rgba(12, 12, 11, 0.88);
-            border: 1px solid rgba(73, 66, 56, 0.8);
-            pointer-events: auto;
-        }
-
-        .xan-log-heading {
-            flex: 0 0 auto;
-            margin: 0;
-            padding: 7px 10px;
-            color: var(--xan-accent);
-            font-size: 10px;
-            letter-spacing: 2px;
-            border-bottom: 1px solid var(--xan-border);
-        }
-
-        .xan-log-entries {
-            flex: 1;
-            min-height: 0;
-            overflow-y: auto;
-            padding: 6px 10px;
-            font-family: monospace;
-            font-size: 11px;
-            scrollbar-width: thin;
-            scrollbar-color: #625440 transparent;
-            pointer-events: auto;
-        }
-
-        .xan-log-entry {
-            padding: 4px 0;
-            color: var(--xan-muted);
-            overflow-wrap: anywhere;
-            line-height: 1.4;
-            border-bottom: 1px solid rgba(73, 66, 56, 0.18);
-        }
-
-        .xan-log-entry:last-child {
-            border-bottom: 0;
-        }
-
-              .xan-log-entry.system {
-            color: #c8c0b0;
-        }
-
-        .xan-log-entry.combat {
-            color: #e58b78;
-        }
-
-        .xan-log-entry.resource {
-            color: #d9bd72;
-        }
-
-        .xan-log-entry.progression {
-            color: #b99be0;
-        }
-
-        .xan-log-entry.companion {
-            color: #91c6a0;
-        }
-
-        .xan-log-entry.exploration {
-            color: #8ebbd2;
-        }
-
-        .xan-log-entry.interaction {
-            color: #c4a8d0;
-        }
-
-        .xan-footer {
-            position: absolute;
-            left: 12px;
-            bottom: 170px;
-            display: flex;
-            gap: 16px;
-            padding: 5px 9px;
-            color: var(--xan-muted);
-            background: rgba(12, 12, 11, 0.75);
-            font-family: monospace;
-            font-size: 10px;
-            pointer-events: none;
-        }
-
-        @media (max-width: 760px) {
-            .xan-header { min-height: 42px; gap: 8px; padding: 5px 8px; }
-            .xan-title { font-size: 15px; letter-spacing: 3px; }
-            .xan-service-tray {
-                justify-content: flex-start;
-                gap: 3px;
-                overflow-x: auto;
-                scrollbar-width: none;
-            }
-            .xan-service-button { min-height: 28px; padding: 5px 7px; font-size: 8px; }
-            .xan-version { display: none; }
-            .xan-service-pane {
-                top: 48px;
-                width: calc(100% - 16px);
-            }
-
-            .xan-sidebar {
-                top: auto;
-                right: 0;
-                bottom: 0;
-                left: 0;
-                width: 100%;
-                max-width: none;
-                height: 44%;
-                border-top: 1px solid var(--xan-border);
-                border-left: 0;
-            }
-
-            .xan-vitals {
-                padding: 5px;
-                gap: 5px;
-            }
-
-            .xan-vital-card { padding: 5px; }
-
-            .xan-nav {
-                grid-template-columns: repeat(4, 1fr);
-                padding: 5px;
-                gap: 4px;
-            }
-
-            .xan-nav button {
-                min-height: 28px;
-                font-size: 9px;
-            }
-
-            .xan-panel { padding: 8px; }
-
-            .xan-log {
-                left: 7px;
-                bottom: calc(44% + 8px);
-                width: calc(100% - 14px);
-                height: 82px;
-            }
-
-            .xan-footer { display: none; }
-        }
-
-        /* MAIN MENU */
-        #xanadu-interface.xan-menu-active > .xan-header,
-        #xanadu-interface.xan-menu-active > .xan-sidebar,
-        #xanadu-interface.xan-menu-active > .xan-log,
-        #xanadu-interface.xan-menu-active > .xan-footer {
-            display: none;
-        }
-
-        .xan-main-menu {
-            position: absolute;
-            inset: 0;
-            display: flex;
-            align-items: center;
-            justify-content: flex-start;
-            padding: clamp(22px, 6vw, 84px);
-            overflow: hidden;
-            isolation: isolate;
-            background: #080807;
-            pointer-events: auto;
-        }
-
-        .xan-menu-backdrop {
-            position: absolute;
-            inset: 0;
-            z-index: -2;
-            overflow: hidden;
-            background: #090908;
-        }
-
-        .xan-menu-backdrop img {
-            width: 100%;
-            height: 100%;
-            display: block;
-            object-fit: cover;
-            image-rendering: pixelated;
-            opacity: .82;
-            filter: brightness(.62) saturate(.72) contrast(1.08);
-        }
-
-        .xan-main-menu::before {
-            content: "";
-            position: absolute;
-            inset: 0;
-            z-index: -1;
-            background:
-                linear-gradient(90deg, rgba(5,5,5,.96) 0%, rgba(8,8,7,.86) 34%, rgba(8,8,7,.28) 76%, rgba(5,5,5,.52) 100%),
-                linear-gradient(0deg, rgba(5,5,5,.66), transparent 42%, rgba(5,5,5,.28));
-        }
-
-        .xan-menu-panel {
-            width: min(430px, 100%);
-            padding: clamp(22px, 4vw, 42px);
-            background: linear-gradient(145deg, rgba(19,18,15,.94), rgba(9,9,8,.86));
-            border: 1px solid rgba(194,154,84,.48);
-            box-shadow: 0 18px 70px rgba(0,0,0,.62), inset 0 0 36px rgba(0,0,0,.32);
-        }
-
-        .xan-menu-kicker {
-            margin: 0 0 12px;
-            color: #a58a5d;
-            font: 10px monospace;
-            letter-spacing: 3px;
-        }
-
-        .xan-menu-title {
-            margin: 0;
-            color: #e0d4bd;
-            font: normal clamp(34px, 6vw, 56px)/1 Georgia, "Times New Roman", serif;
-            letter-spacing: .18em;
-            text-shadow: 0 3px 22px rgba(0,0,0,.8);
-        }
-
-        .xan-menu-subtitle {
-            margin: 12px 0 28px;
-            color: #9e927d;
-            font-size: 10px;
-            letter-spacing: 2px;
-        }
-
-        .xan-menu-actions {
-            display: flex;
-            flex-direction: column;
-            gap: 7px;
-        }
-
-        .xan-menu-button {
-            min-height: 43px;
-            padding: 10px 13px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            color: #d8cfbd;
-            text-align: left;
-            background: rgba(22,21,18,.72);
-            border: 1px solid rgba(112,99,76,.52);
-            cursor: pointer;
-            font: 12px Georgia, "Times New Roman", serif;
-            letter-spacing: 2px;
-            transition: color 140ms ease, border-color 140ms ease, background 140ms ease;
-        }
-
-        .xan-menu-button:hover,
-        .xan-menu-button:focus-visible {
-            color: #e4bd78;
-            border-color: #b28b50;
-            background: rgba(58,45,27,.72);
-            outline: none;
-        }
-
-        .xan-menu-button span:last-child {
-            color: #8f7956;
-            font: 11px monospace;
-        }
-
-        .xan-menu-copy {
-            min-height: 150px;
-            color: #c9beaa;
-            font-size: 13px;
-            line-height: 1.7;
-        }
-
-        .xan-menu-copy h2 {
-            margin: 0 0 14px;
-            color: #c29a54;
-            font-size: 17px;
-            font-weight: normal;
-            letter-spacing: 2px;
-        }
-
-        .xan-menu-panel.is-character-select {
-            width: min(1180px, calc(100vw - 48px));
-            max-height: calc(100vh - 48px);
-            overflow-y: auto;
-            scrollbar-width: thin;
-            scrollbar-color: #625440 rgba(0,0,0,.2);
-        }
-
-        .xan-class-intro {
-            margin: 0 0 14px;
-            color: #bdb19c;
-            font: 11px/1.55 monospace;
-            letter-spacing: .35px;
-        }
-
-        .xan-class-framework {
-            display: grid;
-            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-            gap: 12px;
-            margin: 0 0 16px;
-            padding: 12px;
-            background: rgba(8,8,7,.72);
-            border: 1px solid rgba(112,99,76,.42);
-        }
-
-        .xan-class-framework h3,
-        .xan-class-framework h4 {
-            margin: 0 0 8px;
-            color: #c29a54;
-            font: 10px monospace;
-            letter-spacing: 1.5px;
-        }
-
-        .xan-class-stat-grid {
-            display: grid;
-            grid-template-columns: repeat(4, minmax(0, 1fr));
-            gap: 6px;
-        }
-
-        .xan-class-stat {
-            padding: 7px 5px;
-            background: rgba(36,32,25,.72);
-            border: 1px solid rgba(112,99,76,.32);
-            text-align: center;
-        }
-
-        .xan-class-stat strong {
-            display: block;
-            color: #e0d4bd;
-            font: 12px Georgia, "Times New Roman", serif;
-        }
-
-        .xan-class-stat span {
-            display: block;
-            margin-top: 4px;
-            color: #9e927d;
-            font: 9px/1.35 monospace;
-        }
-
-        .xan-class-framework p {
-            margin: 5px 0 0;
-            color: #bdb19c;
-            font: 10px/1.5 monospace;
-        }
-
-        .xan-class-grid {
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            align-items: start;
-            gap: 12px;
-        }
-
-        .xan-class-card {
-            min-width: 0;
-            padding: 13px;
-            color: #c9beaa;
-            background: linear-gradient(150deg, rgba(24,22,18,.96), rgba(10,10,9,.94));
-            border: 1px solid rgba(160,128,76,.48);
-            box-shadow: inset 0 0 24px rgba(0,0,0,.22);
-        }
-
-        .xan-class-card.is-selected {
-            border-color: #d2ad68;
-            box-shadow: inset 0 0 0 1px rgba(210,173,104,.32), 0 0 18px rgba(194,154,84,.16);
-        }
-
-        .xan-class-card.is-selected .xan-class-card-head {
-            border-bottom-color: rgba(210,173,104,.72);
-        }
-
-        .xan-class-select {
-            width: 100%;
-            min-height: 34px;
-            margin-top: 12px;
-            padding: 7px 9px;
-            color: #d8cfbd;
-            background: rgba(22,21,18,.88);
-            border: 1px solid rgba(160,128,76,.65);
-            cursor: pointer;
-            font: 9px monospace;
-            letter-spacing: 1.5px;
-        }
-
-        .xan-class-select:hover:not(:disabled),
-        .xan-class-select:focus-visible {
-            color: #e4bd78;
-            border-color: #d2ad68;
-            outline: none;
-        }
-
-        .xan-class-select:disabled {
-            color: #d2ad68;
-            background: rgba(58,45,27,.58);
-            border-color: #b28b50;
-            cursor: default;
-        }
-
-        .xan-class-card-head {
-            padding-bottom: 9px;
-            margin-bottom: 10px;
-            border-bottom: 1px solid rgba(160,128,76,.36);
-        }
-
-        .xan-class-index {
-            display: block;
-            color: #9b8158;
-            font: 9px monospace;
-            letter-spacing: 1.5px;
-        }
-
-        .xan-class-card h3 {
-            margin: 5px 0 4px;
-            color: #e0d4bd;
-            font: normal 20px Georgia, "Times New Roman", serif;
-            letter-spacing: 1px;
-        }
-
-        .xan-class-role {
-            margin: 0;
-            color: #b99b68;
-            font: 9px monospace;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-        }
-
-        .xan-class-description {
-            margin: 8px 0 12px;
-            color: #bdb19c;
-            font: 11px/1.5 Georgia, "Times New Roman", serif;
-        }
-
-        .xan-class-section-title {
-            margin: 12px 0 7px;
-            padding-bottom: 4px;
-            color: #c29a54;
-            border-bottom: 1px solid rgba(112,99,76,.3);
-            font: 9px monospace;
-            letter-spacing: 1.5px;
-        }
-
-        .xan-class-ability {
-            margin: 0 0 8px;
-            padding-left: 8px;
-            border-left: 1px solid rgba(160,128,76,.38);
-        }
-
-        .xan-class-ability:last-child { margin-bottom: 0; }
-
-        .xan-class-ability-head {
-            display: flex;
-            flex-wrap: wrap;
-            align-items: baseline;
-            justify-content: space-between;
-            gap: 3px 7px;
-        }
-
-        .xan-class-ability strong {
-            color: #e0d4bd;
-            font: 11px Georgia, "Times New Roman", serif;
-        }
-
-
-        .xan-class-ability p {
-            margin: 3px 0 0;
-            color: #aaa18f;
-            font: 10px/1.45 monospace;
-        }
-
-        .xan-class-subclass {
-            margin-top: 9px;
-            padding: 9px;
-            background: rgba(7,7,6,.52);
-            border: 1px solid rgba(112,99,76,.28);
-        }
-
-        .xan-class-subclass h5 {
-            margin: 0 0 4px;
-            color: #d4b77f;
-            font: 11px Georgia, "Times New Roman", serif;
-            letter-spacing: .5px;
-        }
-
-        .xan-class-subclass > p {
-            margin: 0 0 8px;
-            color: #9e9686;
-            font: 10px/1.4 monospace;
-        }
-
-        .xan-class-shared-note {
-            margin: 12px 0 0;
-            color: #938975;
-            font: 9px/1.5 monospace;
-        }
-
-        .xan-menu-map-label {
-            margin-top: 20px;
-            color: rgba(190,176,151,.65);
-            font: 9px monospace;
-            letter-spacing: 1px;
-        }
-
-        @media (max-width: 980px) {
-            .xan-class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-
-        @media (max-width: 600px) {
-            .xan-main-menu {
-                align-items: flex-end;
-                padding: 18px;
-            }
-            .xan-menu-panel {
-                width: 100%;
-                max-height: calc(100vh - 36px);
-                padding: 22px;
-            }
-            .xan-class-grid { grid-template-columns: 1fr; }
-            .xan-class-framework { grid-template-columns: 1fr; }
-            .xan-menu-title { font-size: 38px; }
-            .xan-menu-subtitle { margin-bottom: 18px; }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-            .xan-menu-button { transition: none; }
-        }
-
-        @media (max-width: 380px) {
-            .xan-shop-grid { grid-template-columns: 1fr; }
-            .xan-product-art { min-height: 58px; }
-        }
-    `;
-
-    return style;
-}
-
-/* =========================================================
-   INTERFACE STRUCTURE
-   ========================================================= */
-
-function createInterface(mount) {
-    const root = element("div");
-    root.id = "xanadu-interface";
-
-    root.innerHTML = `
-        <section class="xan-main-menu" data-role="main-menu" aria-label="Xanadu main menu">
-            <div class="xan-menu-backdrop" aria-hidden="true">
-                <img data-role="menu-map-background" alt="">
-            </div>
-            <div class="xan-menu-panel">
-                <p class="xan-menu-kicker">THE FORGOTTEN REALM</p>
-                <h1 class="xan-menu-title">XANADU</h1>
-                <p class="xan-menu-subtitle">A WORLD BENEATH THE VEIL</p>
-                <div class="xan-menu-content" data-role="menu-content">
-                    <nav class="xan-menu-actions" aria-label="Main menu">
-                        <button class="xan-menu-button" type="button" data-menu-action="START"><span>START GAME</span><span>01</span></button>
-                        <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHARACTER SELECT</span><span>02</span></button>
-                        <button class="xan-menu-button" type="button" data-menu-action="HELP"><span>HELP</span><span>03</span></button>
-                        <button class="xan-menu-button" type="button" data-menu-action="ABOUT"><span>ABOUT</span><span>04</span></button>
-                        <button class="xan-menu-button" type="button" data-menu-action="QUIT"><span>QUIT GAME</span><span>05</span></button>
-                    </nav>
-                </div>
-                <p class="xan-menu-map-label" data-role="menu-map-label">LOADING MAP BACKDROP</p>
-            </div>
-        </section>
-        <header class="xan-header">
-            <h1 class="xan-title">XANADU</h1>
-            <nav class="xan-service-tray" aria-label="Service tray">
-                ${SERVICE_PANELS.map(panel => `
-                    <button class="xan-service-button" type="button" data-service="${panel}" aria-expanded="false">
-                        ${SERVICE_PANEL_LABELS[panel]}
-                    </button>
-                `).join("")}
-            </nav>
-            <span class="xan-version">INTERFACE ${AUTHORITY_VERSION}</span>
-        </header>
-
-        <section class="xan-service-pane" data-role="service-pane" aria-label="Service display" hidden>
-            <div class="xan-service-pane-heading">
-                <span data-role="service-title">SERVICE</span>
-                <button class="xan-service-close" type="button" data-service-close aria-label="Close service pane">×</button>
-            </div>
-            <div class="xan-service-content" data-role="service-content" aria-live="polite"></div>
-        </section>
-
-        <section class="xan-minimap" data-role="minimap-window" aria-label="World minimap">
-            <div class="xan-minimap-bar" data-minimap-drag>
-                <span>WORLD MAP</span>
-                <label>OPACITY <input class="xan-minimap-opacity" data-minimap-opacity type="range" min="25" max="100" value="88" aria-label="Minimap opacity"></label>
-            </div>
-            <div class="xan-minimap-canvas-wrap">
-                <canvas class="xan-minimap-canvas" data-role="minimap-canvas" aria-label="Map showing terrain and player position"></canvas>
-            </div>
-        </section>
-
-        <aside class="xan-sidebar">
-            <div class="xan-vitals">
-                <section class="xan-vital-card">
-                    <h2 class="xan-vital-title">PLAYER</h2>
-                    <div data-role="player-vitals"></div>
-                </section>
-
-                ${state.data?.player?.class === "onmyoji" ? `
-                <section class="xan-vital-card">
-                    <h2 class="xan-vital-title">DOGGO</h2>
-                    <div data-role="doggo-vitals"></div>
-                </section>` : ""}
-                ${state.data?.player?.class === "hunter" ? `
-                <section class="xan-vital-card">
-                    <h2 class="xan-vital-title">HOUND</h2>
-                    <div data-role="hound-vitals"></div>
-                </section>` : ""}
-            </div>
-
-            <nav class="xan-nav" data-role="navigation">
-                ${(state.data?.player?.class === "onmyoji" ? PANELS.filter(panel => panel !== "OCCULT" && panel !== "PURIFICATION" || panel === "OCCULT" && state.data.player?.subclass === "occultism" || panel === "PURIFICATION" && state.data.player?.subclass === "purification") : PANELS.filter(panel => !["DOGGO", "OCCULT", "PURIFICATION"].includes(panel))).map(panel => `
-                    <button type="button" data-panel="${panel}">
-                        ${panel}
-                    </button>
-                `).join("")}
-            </nav>
-
-            <section
-                class="xan-panel"
-                data-role="panel"
-                aria-live="polite"
-            ></section>
-        </aside>
-
-        <section class="xan-log">
-            <h2 class="xan-log-heading">EVENT LOG</h2>
-            <div class="xan-log-entries" data-role="log" aria-live="polite"></div>
-        </section>
-
-        <footer class="xan-footer">
-            <span data-role="footer-level">LEVEL 1</span>
-            <span data-role="footer-gold">GOLD 0</span>
-            <span data-role="footer-location">TOWER</span>
-        </footer>
-    `;
-
-    mount.appendChild(root);
-    return root;
-}
-
-/* =========================================================
-   WORLD CANVAS
-   ========================================================= */
-
-function drawMinimap() {
-    const canvas = state.root?.querySelector('[data-role="minimap-canvas"]');
-    const map = window.XANADU_RUNTIME?.getAsset?.("worldMap");
-    const world = window.XANADU_RUNTIME?.getAuthority?.("world");
-    if (!canvas || !map || !Array.isArray(map.tiles) || !world ||
-        typeof world.getPlayerState !== "function") return;
-
-    const player = world.getPlayerState();
-    if (!player || !Number.isFinite(player.x) || !Number.isFinite(player.z)) return;
-    const positionKey = `${player.x},${player.z},${player.direction}`;
-    if (state.minimapLastPosition === positionKey &&
-        canvas.width === Math.max(1, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1))) &&
-        canvas.height === Math.max(1, Math.round(canvas.clientHeight * (window.devicePixelRatio || 1)))) return;
-
-    const ratio = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.max(1, Math.round(canvas.clientWidth * ratio));
-    const height = Math.max(1, Math.round(canvas.clientHeight * ratio));
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) return;
-    context.clearRect(0, 0, width, height);
-
-    const scale = Math.min(width / map.width, height / map.height);
-    const mapWidth = map.width * scale;
-    const mapHeight = map.height * scale;
-    const offsetX = (width - mapWidth) / 2;
-    const offsetY = (height - mapHeight) / 2;
-
-    context.fillStyle = "#090908";
-    context.fillRect(0, 0, width, height);
-    for (const tile of map.tiles) {
-        context.fillStyle = tile.terrain === "room" ? "#92734f" :
-            tile.terrain === "corridor" ? "#777b79" :
-            tile.terrain === "water" ? "#426d91" : "#77736b";
-        context.fillRect(
-            offsetX + tile.x * scale,
-            offsetY + tile.z * scale,
-            Math.max(1, scale),
-            Math.max(1, scale)
-        );
-    }
-
-    const edgeColors = { unlocked: "#64c878", locked: "#d35c54", yoma: "#e3c64f" };
-    for (const edge of map.edges || []) {
-        const color = edgeColors[edge.type];
-        if (!color) continue;
-        context.fillStyle = color;
-        const x = offsetX + edge.x * scale;
-        const y = offsetY + edge.z * scale;
-        const thickness = Math.max(2, scale * .16);
-        if (edge.direction === "north") context.fillRect(x, y, scale, thickness);
-        else if (edge.direction === "south") context.fillRect(x, y + scale - thickness, scale, thickness);
-        else if (edge.direction === "east") context.fillRect(x + scale - thickness, y, thickness, scale);
-        else if (edge.direction === "west") context.fillRect(x, y, thickness, scale);
-    }
-
-    const centerX = offsetX + (player.x + .5) * scale;
-    const centerY = offsetY + (player.z + .5) * scale;
-    const directions = [ [0, -1], [1, 0], [0, 1], [-1, 0] ];
-    const direction = directions[((Math.round(player.direction) % 4) + 4) % 4];
-    const radius = Math.max(4, scale * .34);
-    context.save();
-    context.translate(centerX, centerY);
-    context.rotate(Math.atan2(direction[1], direction[0]) + Math.PI / 2);
-    context.fillStyle = "#fff1c7";
-    context.strokeStyle = "#302316";
-    context.lineWidth = Math.max(1, ratio);
-    context.beginPath();
-    context.moveTo(0, -radius * 1.45);
-    context.lineTo(radius * .9, radius);
-    context.lineTo(0, radius * .55);
-    context.lineTo(-radius * .9, radius);
-    context.closePath();
-    context.fill();
-    context.stroke();
-    context.restore();
-    state.minimapLastPosition = positionKey;
-}
-
-function runMinimapFrame() {
-    if (!state.root) return;
-    if (!state.menuActive) drawMinimap();
-    state.minimapFrame = requestAnimationFrame(runMinimapFrame);
-}
-
-function beginMinimapDrag(event) {
-    if (event.button !== 0 || event.target.closest("input")) return;
-    const panel = state.root?.querySelector('[data-role="minimap-window"]');
-    if (!panel) return;
-    const panelRect = panel.getBoundingClientRect();
-    const rootRect = state.root.getBoundingClientRect();
-    state.minimapDrag = {
-        pointerX: event.clientX,
-        pointerY: event.clientY,
-        left: panelRect.left - rootRect.left,
-        top: panelRect.top - rootRect.top
-    };
-    event.preventDefault();
-}
-
-function moveMinimapDrag(event) {
-    if (!state.minimapDrag) return;
-    const panel = state.root?.querySelector('[data-role="minimap-window"]');
-    if (!panel) return;
-    const rootRect = state.root.getBoundingClientRect();
-    const left = state.minimapDrag.left + event.clientX - state.minimapDrag.pointerX;
-    const top = state.minimapDrag.top + event.clientY - state.minimapDrag.pointerY;
-    const maxLeft = Math.max(0, rootRect.width - panel.offsetWidth);
-    const maxTop = Math.max(48, rootRect.height - panel.offsetHeight);
-    panel.style.left = `${Math.min(maxLeft, Math.max(0, left))}px`;
-    panel.style.top = `${Math.min(maxTop, Math.max(48, top))}px`;
-}
-
-function endMinimapDrag() {
-    state.minimapDrag = null;
-}
-
-function mountWorldCanvas(canvas) {
-    if (!canvas) return false;
-
-    if (!(canvas instanceof HTMLCanvasElement)) {
-        throw new TypeError(
-            "[XANADU] World mount must be a canvas element."
-        );
-    }
-
-    state.worldCanvas = canvas;
-    return true;
-}
-
-function restoreWorldCanvas() {
-    state.worldCanvas = null;
-}
-
-/* =========================================================
-   GAMEPLAY STATE CONNECTION
-   ========================================================= */
-
-function connectGameplay(context) {
-    const gameplay =
-        context.getAuthority?.("gameplay") ||
-        context.runtime?.getAuthority?.("gameplay");
-
-    if (!gameplay) {
-        throw new Error(
-            "[XANADU] Gameplay Authority is unavailable."
-        );
-    }
-
-    for (const method of [
-        "getState",
-        "updateState",
-        "addLog",
-        "subscribe"
-    ]) {
-        if (typeof gameplay[method] !== "function") {
-            throw new Error(
-                `[XANADU] Gameplay Authority is missing ${method}().`
-            );
-        }
-    }
-
-    state.gameplay = gameplay;
-    state.data = gameplay.getState();
-
-    if (!state.data || typeof state.data !== "object") {
-        throw new Error(
-            "[XANADU] Gameplay Authority returned invalid state."
-        );
-    }
-
-    state.unsubscribeGameplay = gameplay.subscribe(snapshot => {
-        if (!snapshot || typeof snapshot !== "object") return;
-        state.data = snapshot;
-        render();
-    });
-}
-
-/* =========================================================
-   VITALS
-   ========================================================= */
-
-function setBar(container, value, maximum, className) {
-    const percentage = maximum > 0
-        ? Math.max(0, Math.min(100, (value / maximum) * 100))
-        : 0;
-
-    const bar = element("div", "xan-bar");
-    const fill = element("div", `xan-bar-fill ${className}`);
-
-    fill.style.width = `${percentage}%`;
-    bar.appendChild(fill);
-    container.appendChild(bar);
-}
-
 function renderVitals() {
     if (!state.data || !state.root) return;
 
@@ -2134,7 +69,242 @@ function renderVitals() {
         `GOLD ${player.gold}`;
 }
 
+function renderVitals() {
+    if (!state.data || !state.root) return;
+
+    const strip = state.root.querySelector('[data-role="party-slots"]');
+    if (!strip) return;
+
+    const playerState = state.data.player || {};
+    const doggoState = state.data.doggo || {};
+    const playerParticipant = state.combatParticipants.find(participant => participant.id === "player");
+    const companionParticipants = state.combatParticipants
+        .filter(participant => participant.id !== "player" && participant.side === "party")
+        .map((participant, index) => ({
+            participant,
+            declaredSlot: Number(participant.metadata?.companionSlot),
+            fallbackSlot: participant.id === "doggo" ? 1 : index + 1
+        }))
+        .sort((a, b) => {
+            const slotA = Number.isInteger(a.declaredSlot) && a.declaredSlot >= 1 && a.declaredSlot <= 2
+                ? a.declaredSlot : a.fallbackSlot;
+            const slotB = Number.isInteger(b.declaredSlot) && b.declaredSlot >= 1 && b.declaredSlot <= 2
+                ? b.declaredSlot : b.fallbackSlot;
+            return slotA - slotB;
+        })
+        .slice(0, 2)
+        .map(entry => entry.participant);
+
+    const fallbackCompanions = [];
+    if (playerState.class === "onmyoji" && doggoState.present === true) {
+        fallbackCompanions.push({
+            id: "doggo",
+            name: "Dog",
+            category: "companion",
+            vitals: {
+                hp: doggoState.hp,
+                maxHp: doggoState.maxHp,
+                mp: doggoState.mp,
+                maxMp: doggoState.maxMp,
+                gp: doggoState.gp,
+                maxGp: getDoggoGpCap(doggoState.form)
+            }
+        });
+    } else if (playerState.class === "hunter" && playerState.hound) {
+        fallbackCompanions.push({
+            id: "hound",
+            name: "Hound",
+            category: "companion",
+            vitals: playerState.hound
+        });
+    }
+
+    const companions = state.combatParticipants.length > 0
+        ? companionParticipants
+        : fallbackCompanions;
+
+    const slots = [
+        {
+            id: "player",
+            label: "PLAYER",
+            name: playerParticipant?.name || playerState.name || "PLAYER",
+            participant: playerParticipant || {
+                id: "player",
+                vitals: {
+                    hp: playerState.hp,
+                    maxHp: playerState.maxHp + getEquipmentBonuses().maxHp,
+                    mp: playerState.mp,
+                    maxMp: playerState.maxMp + getEquipmentBonuses().maxMp
+                }
+            }
+        },
+        { id: "companion-1", label: "COMPANION 1", participant: companions[0] || null },
+        { id: "companion-2", label: "COMPANION 2", participant: companions[1] || null }
+    ];
+
+    function appendVital(container, label, value, maximum, barClass) {
+        if (value === undefined || value === null) return;
+        const line = element("div", "xan-vital-line");
+        line.appendChild(element("span", "", label));
+        line.appendChild(element("strong", "", maximum === undefined || maximum === null
+            ? String(value)
+            : String(value) + "/" + String(maximum)));
+        container.appendChild(line);
+        if (maximum !== undefined && maximum !== null) setBar(container, Number(value), Number(maximum), barClass);
+    }
+
+    for (const slot of slots) {
+        const card = strip.querySelector('[data-party-slot="' + slot.id + '"]');
+        if (!card) continue;
+        clear(card);
+        card.classList.toggle("is-active", state.activeCombatTurn?.actorId === (slot.id === "player"
+            ? "player" : slot.participant?.id));
+        card.classList.toggle("is-empty", !slot.participant);
+        card.appendChild(element("div", "xan-party-slot-label", slot.label));
+
+        if (!slot.participant) {
+            card.appendChild(element("div", "xan-party-empty", "EMPTY SLOT"));
+            continue;
+        }
+
+        const participant = slot.participant;
+        const vitals = participant.vitals || {};
+        const name = participant.id === "doggo" ? "DOG" : participant.name || slot.label;
+        card.appendChild(element("div", "xan-party-name", name));
+        const values = element("div", "xan-party-vitals");
+
+        appendVital(values, "HP", vitals.hp, vitals.maxHp, "xan-hp-fill");
+        if (vitals.mp !== undefined || (participant.id === "doggo" && doggoState.mp !== undefined)) {
+            const mp = vitals.mp !== undefined ? vitals.mp : doggoState.mp;
+            const maxMp = vitals.maxMp !== undefined ? vitals.maxMp : doggoState.maxMp;
+            appendVital(values, "MP", mp, maxMp, "xan-mp-fill");
+        }
+        if (vitals.gp !== undefined || (participant.id === "doggo" && doggoState.gp !== undefined)) {
+            const gp = vitals.gp !== undefined ? vitals.gp : doggoState.gp;
+            const gpMax = vitals.maxGp !== undefined ? vitals.maxGp :
+                participant.id === "doggo" ? getDoggoGpCap(doggoState.form) : null;
+            appendVital(values, "GP", gp, gpMax, "xan-gp-fill");
+        }
+        if (participant.id === "player") {
+            appendVital(values, "LV", playerState.level, null, "");
+        }
+        card.appendChild(values);
+    }
+
+    const level = state.root.querySelector('[data-role="footer-level"]');
+    const gold = state.root.querySelector('[data-role="footer-gold"]');
+    if (level) level.textContent = "LEVEL " + playerState.level;
+    if (gold) gold.textContent = "GOLD " + playerState.gold;
+}
+
+function renderTurnMenu() {
+    if (!state.root) return;
+    const menu = state.root.querySelector('[data-role="turn-menu"]');
+    const heading = state.root.querySelector('[data-role="turn-menu-heading"]');
+    const options = state.root.querySelector('[data-role="turn-menu-options"]');
+    if (!menu || !heading || !options) return;
+
+    const turn = state.activeCombatTurn;
+    if (!turn || state.menuActive) {
+        menu.hidden = true;
+        return;
+    }
+
+    const card = state.root.querySelector('[data-party-slot="' +
+        (turn.actorId === "player" ? "player" :
+            state.combatParticipants.findIndex(participant => participant.id === turn.actorId) === -1
+                ? "companion-1"
+                : (function () {
+                    const companions = state.combatParticipants.filter(participant =>
+                        participant.id !== "player" && participant.side === "party");
+                    const index = companions.findIndex(participant => participant.id === turn.actorId);
+                    return index === 1 ? "companion-2" : "companion-1";
+                })()) + '"]');
+
+    if (!card) {
+        menu.hidden = true;
+        return;
+    }
+
+    options.replaceChildren();
+    const participantName = turn.actorId === "doggo" ? "DOG" :
+        turn.participant?.name || turn.actorId.toUpperCase();
+    heading.textContent = turn.kind === "player" ? "PLAYER COMMANDS" :
+        turn.kind === "doggo" ? "DOG COMMANDS" :
+        participantName.toUpperCase() + " // AUTOMATIC ACTION";
+
+    function addOption(label, command, readOnly = false) {
+        if (readOnly) {
+            options.appendChild(element("div", "xan-turn-option is-readonly", label));
+            return;
+        }
+        const button = makeCommand(label, command);
+        button.classList.add("xan-turn-option");
+        options.appendChild(button);
+    }
+
+    if (turn.kind === "player") {
+        addOption("INSPECT", "ability.inspect");
+        addOption("GUARD", "ability.guard");
+        addOption("GUARD COMPANION", "companion.guard");
+        const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
+        const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
+        for (const skillId of classAbilities) {
+            if (skillId === "substitute") continue;
+            addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+        }
+    } else {
+        const skills = Array.isArray(turn.skills) ? turn.skills :
+            Array.isArray(turn.participant?.abilities) ? turn.participant.abilities : [];
+        const uniqueSkills = [...new Set(skills.filter(skill => typeof skill === "string"))];
+        if (uniqueSkills.length === 0) {
+            addOption(turn.kind === "doggo" ? "NO AVAILABLE SKILLS" : "AUTOMATIC ACTION", "", true);
+        } else {
+            for (const skillId of uniqueSkills) {
+                const label = skillId.replace(/_/g, " ").toUpperCase();
+                if (turn.kind === "doggo") addOption(label, "doggo." + skillId);
+                else addOption(label, "", true);
+            }
+        }
+    }
+
+    menu.hidden = false;
+    const rootRect = state.root.getBoundingClientRect();
+    const cardRect = card.getBoundingClientRect();
+    const menuRect = menu.getBoundingClientRect();
+    const width = menuRect.width || 204;
+    const height = menuRect.height || 180;
+    let left = cardRect.right - rootRect.left + 8;
+    if (left + width > rootRect.width - 8) left = cardRect.left - rootRect.left - width - 8;
+    left = Math.max(8, Math.min(left, rootRect.width - width - 8));
+    let top = cardRect.top - rootRect.top + (cardRect.height - height) / 2;
+    top = Math.max(56, Math.min(top, rootRect.height - height - 128));
+    menu.style.left = left + "px";
+    menu.style.top = top + "px";
+}
+
+function setCombatTurn(turn = null) {
+    if (!turn || !["player", "doggo"].includes(turn.phase)) {
+        state.activeCombatTurn = null;
+    } else {
+        state.activeCombatTurn = {
+            phase: turn.phase,
+            actorId: turn.actorId || turn.activeActorId || null,
+            kind: turn.kind || (turn.actorId === "player" ? "player" : "automatic"),
+            participant: turn.participant ? { ...turn.participant } : null,
+            skills: Array.isArray(turn.skills) ? [...turn.skills] : []
+        };
+    }
+    if (state.root) {
+        renderVitals();
+        renderTurnMenu();
+    }
+    return state.activeCombatTurn ? { ...state.activeCombatTurn } : null;
+}
+
 /* =========================================================
+   STANDARD PANELS
+   ========================================================= *//* =========================================================
    STANDARD PANELS
    ========================================================= */
 
@@ -2555,89 +725,100 @@ function renderBag(panel) {
     panel.appendChild(shop);
 }
 
+function renderDosaMysticArts(panel) {
+    const section = makeSection("MYSTIC ARTS // PURIFICATION & OCCULTISM");
+    const wheel = element("div", "xan-mystic-wheel");
+
+    const purification = element("section", "xan-mystic-half purification");
+    purification.appendChild(element("h3", "xan-mystic-half-title", "PURIFICATION"));
+    const purificationNodes = element("div", "xan-mystic-nodes");
+    for (const [label, command] of [
+        ["SEAL", "purification.seal"],
+        ["OSMOSE", "purification.osmose"],
+        ["TRANSMOG", "purification.transmog"]
+    ]) {
+        const button = makeCommand(label, command);
+        button.classList.add("xan-mystic-node");
+        purificationNodes.appendChild(button);
+    }
+    purification.appendChild(purificationNodes);
+
+    const occult = element("section", "xan-mystic-half occult");
+    occult.appendChild(element("h3", "xan-mystic-half-title", "OCCULTISM"));
+    const occultNodes = element("div", "xan-mystic-nodes");
+    for (const [label, command] of [
+        ["EMBALM", "occult.embalm"],
+        ["CREATE TAROT", "occult.createTarot"],
+        ["FUSE TAROTS", "occult.fuseTarots"]
+    ]) {
+        const button = makeCommand(label, command);
+        button.classList.add("xan-mystic-node");
+        occultNodes.appendChild(button);
+    }
+    occult.appendChild(occultNodes);
+
+    wheel.appendChild(purification);
+    wheel.appendChild(occult);
+    wheel.appendChild(element("div", "xan-mystic-emblem", "☯"));
+    section.appendChild(wheel);
+    section.appendChild(element("p", "xan-help-text", "Mystic Arts are separate from Player Class Abilities. Call a Charm from Inventory to summon its Yōma."));
+    panel.appendChild(section);
+}
+
 function renderAbilities(panel) {
-    const playerAbilities = makeSection("PLAYER ABILITIES");
-    const playerAbilityRow = element("div", "xan-ability-row");
-    playerAbilityRow.appendChild(makeCommand(
-        state.talkEncounter?.active ? "TALK" : "INSPECT",
-        "ability.inspect"
-    ));
-    if (state.talkEncounter?.active && state.talkEncounter.optionsVisible) {
-        playerAbilityRow.appendChild(makeCommand("REFUSE", "talk.refuse"));
-        playerAbilityRow.appendChild(makeCommand("GIVE ITEM", "talk.giveItem"));
-        if (state.talkEncounter.talkerId === "yamauba") playerAbilityRow.appendChild(makeCommand("SHOP", "talk.shop"));
+    const currentClass = String(state.data.player?.class || "onmyoji").toLowerCase();
+    if (currentClass === "onmyoji") {
+        renderDosaMysticArts(panel);
+        return;
     }
-    playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
-    playerAbilityRow.appendChild(makeCommand("GUARD CHARM YŌMA", "companion.guard"));
-    playerAbilities.appendChild(playerAbilityRow);
-    panel.appendChild(playerAbilities);
-
-    const currentClass = state.data.player?.class || "onmyoji";
-    const classAbilities = PLAYER_CLASS_ABILITIES[currentClass] || [];
-
-    const spells = makeSection("SPELLS");
-    const abilityRow = element("div", "xan-ability-row");
-
-    if (classAbilities.length === 0) {
-        abilityRow.appendChild(element(
-            "div",
-            "xan-empty",
-            "No class abilities assigned."
-        ));
-    } else {
-        for (const skillId of classAbilities) {
-            const label = skillId.replace(/_/g, " ").toUpperCase();
-            if (skillId === "substitute") continue;
-            abilityRow.appendChild(makeCommand(label, `ability.${skillId}`));
-        }
-        if (classAbilities.includes("substitute")) {
-            abilityRow.appendChild(element("div", "xan-empty", "Select a Charm in Inventory to activate Substitute."));
-        }
-    }
-
-    spells.appendChild(abilityRow);
-    panel.appendChild(spells);
 
     const subclassId = String(state.data.player?.subclass || "").trim().toLowerCase();
     const subclassAbilities = PLAYER_SUBCLASS_ABILITIES[currentClass]?.[subclassId] || [];
-    if (subclassId) {
-        const discipline = makeSection("SUBCLASS DISCIPLINE // " + subclassId.replace(/_/g, " ").toUpperCase());
-        const disciplineRow = element("div", "xan-ability-row");
-        const legacyCommands = {
-            embalm: "occult.embalm",
-            create_tarot: "occult.createTarot",
-            fuse_tarots: "occult.fuseTarots",
-            seal: "purification.seal",
-            osmose: "purification.osmose",
-            transmog: "purification.transmog"
-        };
-        const unavailableActions = new Set(["stinger", "extort", "twelve_chambers"]);
-        let visibleActions = 0;
-        for (const skillId of subclassAbilities) {
-            if (unavailableActions.has(skillId) || skillId === "homunculus_arts") continue;
-            const command = legacyCommands[skillId] || `ability.${skillId}`;
-            disciplineRow.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), command));
-            visibleActions += 1;
-        }
-        if (subclassAbilities.includes("homunculus_arts")) {
-            disciplineRow.appendChild(element("div", "xan-empty", "Select a Tarot in Inventory to use Homunculus Arts."));
-            visibleActions += 1;
-        }
-        if (visibleActions === 0) disciplineRow.appendChild(element("div", "xan-empty", "No direct action is available in this discipline panel."));
-        discipline.appendChild(disciplineRow);
-        panel.appendChild(discipline);
-    } else {
-        const discipline = makeSection("SUBCLASS DISCIPLINE");
-        discipline.appendChild(element("div", "xan-empty", "Select a discipline in Character Select to unlock its abilities."));
-        panel.appendChild(discipline);
+    if (!subclassId || subclassAbilities.length === 0) {
+        panel.appendChild(element("div", "xan-empty", "Select a discipline in Character Select to display its interface here."));
+        return;
     }
 
-    const knownSpells = makeSection("KNOWN SPELLS");
-    knownSpells.appendChild(makeList(
-        state.data.abilities,
-        "No known spells."
-    ));
-    panel.appendChild(knownSpells);
+    const section = makeSection("DISCIPLINE // " + subclassId.replace(/_/g, " ").toUpperCase());
+    if (currentClass === "gambler" && subclassId === "twelve_chambers") {
+        const discipline = element("div", "xan-gambler-discipline");
+        discipline.appendChild(element("p", "xan-help-text", "The Gambler's revolver and the Sharpshooter's ghost cylinder resolve through one matching chamber."));
+        discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
+        const outcomes = element("div", "xan-gambler-outcomes");
+        for (const name of ["DEVIL", "EMPRESS", "TOWER", "JUDGEMENT", "HIEROPHANT", "FOOL"]) {
+            outcomes.appendChild(element("div", "xan-gambler-outcome", name));
+        }
+        discipline.appendChild(outcomes);
+        section.appendChild(discipline);
+        panel.appendChild(section);
+        return;
+    }
+
+    const commands = element("div", "xan-command-grid");
+    const legacyCommands = {
+        embalm: "occult.embalm",
+        create_tarot: "occult.createTarot",
+        fuse_tarots: "occult.fuseTarots",
+        seal: "purification.seal",
+        osmose: "purification.osmose",
+        transmog: "purification.transmog"
+    };
+    let visibleActions = 0;
+    for (const skillId of subclassAbilities) {
+        if (skillId === "homunculus_arts") {
+            section.appendChild(element("p", "xan-help-text", "Select a Tarot in Inventory to use Homunculus Arts."));
+            continue;
+        }
+        const command = legacyCommands[skillId] || "ability." + skillId;
+        commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), command));
+        visibleActions += 1;
+    }
+    if (visibleActions === 0) {
+        section.appendChild(element("div", "xan-empty", "No direct action is available in this discipline panel."));
+    } else {
+        section.appendChild(commands);
+    }
+    panel.appendChild(section);
 }
 
 function renderDoggo(panel) {
@@ -3055,7 +1236,8 @@ function renderPanelContent(panel, panelName) {
         "xan-panel-title",
         panelName === "BAG" ? "INVENTORY" :
             panelName === "EQUIPMENT" ? "EQUIPMENT" :
-            panelName === "SESSION" ? "SESSION STATUS" : panelName
+            panelName === "SESSION" ? "SESSION STATUS" :
+            panelName === "ABILITIES" ? (state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE") : panelName
     ));
 
     switch (panelName) {
@@ -3826,6 +2008,7 @@ function render() {
     renderVitals();
     renderPanel();
     renderLog();
+    renderTurnMenu();
 }
 
 /* =========================================================
@@ -3846,6 +2029,7 @@ function initialize(context = {}) {
 
     try {
         connectGameplay(context);
+        connectBattle(context);
 
         const mount =
             context.mounts?.interface ||
@@ -3888,6 +2072,7 @@ function initialize(context = {}) {
         const changeHandler = event => handleChange(event);
         const productContextLayoutHandler = () => positionProductContext();
         const productContextDocumentClickHandler = event => handleProductContextDocumentClick(event);
+        const turnMenuLayoutHandler = () => renderTurnMenu();
 
         state.root.addEventListener("click", clickHandler);
         state.root.addEventListener("input", inputHandler);
@@ -3942,7 +2127,8 @@ function initialize(context = {}) {
             },
             { target: document, type: "pointermove", handler: minimapDragMove },
             { target: document, type: "pointerup", handler: minimapDragEnd },
-            { target: window, type: "resize", handler: drawMinimap }
+            { target: window, type: "resize", handler: drawMinimap },
+            { target: window, type: "resize", handler: turnMenuLayoutHandler }
         );
 
         state.status = "initialized";
@@ -4025,6 +2211,8 @@ function getStatus() {
         activeService: state.activeService,
         worldCanvasAvailable: Boolean(state.worldCanvas),
         gameplayConnected: Boolean(state.gameplay),
+        battleConnected: Boolean(state.battle),
+        activeCombatActorId: state.activeCombatTurn?.actorId || null,
         error: state.error ? state.error.message : null
     });
 }
@@ -4053,9 +2241,16 @@ function shutdown() {
     if (typeof state.unsubscribeGameplay === "function") {
         state.unsubscribeGameplay();
     }
+    if (typeof state.unsubscribeBattle === "function") {
+        state.unsubscribeBattle();
+    }
 
     state.unsubscribeGameplay = null;
     state.gameplay = null;
+    state.unsubscribeBattle = null;
+    state.battle = null;
+    state.combatParticipants = [];
+    state.activeCombatTurn = null;
 
     restoreWorldCanvas();
 
@@ -4115,6 +2310,7 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     setPanel,
     getPanel,
     setTalkEncounter,
+    setCombatTurn,
 
     mountWorldCanvas,
     onCommand
@@ -4135,6 +2331,7 @@ export {
     setPanel,
     getPanel,
     setTalkEncounter,
+    setCombatTurn,
 
     mountWorldCanvas,
     onCommand
