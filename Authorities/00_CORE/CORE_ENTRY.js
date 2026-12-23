@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.8
+   Version: 1.8.9
 
    Responsibilities:
    - Register all runtime authorities.
@@ -389,6 +389,7 @@ function getHoundState() {
 function updateHound(patch) {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     const nextHound = { ...player.hound, ...patch };
+    if (Number(player.hound.hp) <= 0 && Number(nextHound.hp) > 0) nextHound.hp = 0;
     nextHound.humanForm = Number(nextHound.hp) <= 0 ? true : nextHound.humanForm === true;
     GAME_STATE_AUTHORITY.updatePlayer({ hound: nextHound });
     const participant = BATTLE_AUTHORITY.getParticipant("hound");
@@ -492,6 +493,7 @@ function completeDoggoSubsume(targetId) {
     );
     if (!active) return false;
     const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+    if (Number(doggoState.hp) <= 0 || Number(doggo.vitals?.hp) <= 0) return false;
     GAME_STATE_AUTHORITY.updateDoggo({ hp: doggoState.maxHp });
     BATTLE_AUTHORITY.updateParticipant("doggo", {
         vitals: { ...doggo.vitals, hp: doggoState.maxHp, targetable: true },
@@ -4209,6 +4211,21 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
+            if (command === "battle.retry") {
+                try {
+                    const restarted = BATTLE_AUTHORITY.retryBattle();
+                    recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
+                    houndPoachSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
+                    const p = restarted.participants.find(x => x.id === "player");
+                    if (p) GAME_STATE_AUTHORITY.updatePlayer({hp:p.vitals.hp,maxHp:p.vitals.maxHp,mp:p.vitals.mp,maxMp:p.vitals.maxMp});
+                    const d = restarted.participants.find(x => x.id === "doggo");
+                    if (d) GAME_STATE_AUTHORITY.updateDoggo({hp:d.vitals.hp,maxHp:d.vitals.maxHp,mp:d.vitals.mp,maxMp:d.vitals.maxMp});
+                    const h = restarted.participants.find(x => x.id === "hound");
+                    if (h) { const ps=GAME_STATE_AUTHORITY.getPlayerState(); GAME_STATE_AUTHORITY.updatePlayer({hound:{...ps.hound,hp:h.vitals.hp,maxHp:h.vitals.maxHp,mp:h.vitals.mp,maxMp:h.vitals.maxMp,humanForm:h.metadata?.humanForm===true}}); }
+                    GAME_STATE_AUTHORITY.addLog("Battle restarted from its original starting state.","combat");
+                } catch (error) { GAME_STATE_AUTHORITY.addLog(error.message,"system"); }
+                return;
+            }
             if (handleTalkerCommand(command)) return;
             const merchantBuyMatch = /^merchant\.buy\.([a-z0-9_]+)$/.exec(command);
             if (merchantBuyMatch) {
@@ -4788,6 +4805,7 @@ console.info(
                     if (player.class !== "onmyoji") throw new Error("Doggo BARGAIN is exclusive to the Onmyōji.");
                     const inBattle = BATTLE_AUTHORITY.getStatus().active;
                     if (Number(doggo.hp) > 0) throw new Error("BARGAIN is only available while Doggo has 0 HP.");
+                    if (inBattle) throw new Error("BARGAIN cannot revive a defeated Companion during battle.");
                     if (Number(player.hp) <= 0) throw new Error("The Player must be alive to make the BARGAIN.");
                     if (Number(player.mp) < 1) throw new Error("BARGAIN requires 1 MP.");
                     const inventory = GAME_STATE_AUTHORITY.getInventory();
@@ -4909,6 +4927,7 @@ console.info(
 
             try {
                 if (feedMatch) {
+                    if (Number(GAME_STATE_AUTHORITY.getDoggoState().hp) <= 0) throw new Error("Doggo cannot be fed while defeated.");
                     const result = GAME_STATE_AUTHORITY.feedDoggoTarot(
                         Number(feedMatch[1])
                     );
