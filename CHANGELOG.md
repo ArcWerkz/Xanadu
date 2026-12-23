@@ -2,6 +2,12 @@
 
 ## 2026-12-22
 
+### Strict item-hover tooltip behavior
+
+- Tooltips appear immediately when the pointer enters an item and hide immediately when it leaves the item's actual bounds.
+- Hit-testing treats grid gaps, panel padding, and the tooltip overlay itself as outside the item. Only one tooltip is shown at a time, with no hover-start or linger delay.
+## 2026-12-22
+
 ### Status service navigation
 
 - Removed Status from the legacy sidebar navigation. Status and its expandable Session Status sub-menu are accessed through the header Service Panel; the sidebar now contains Abilities, Doggo, Occult, and Purification.
