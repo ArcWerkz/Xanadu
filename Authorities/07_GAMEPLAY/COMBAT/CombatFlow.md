@@ -63,13 +63,13 @@ The active class and active subclass determine eligibility. Catalogue membership
 ### Occultism
 - **Embalm:** valid only against an enemy at 30% HP or less; applies 1 damage per turn. A death caused by Embalm leaves a Burial Mound after battle. Deliberate corpse creation forfeits normal combat loot.
 - **Create Tarot:** converts a Burial Mound into a Tarot containing one Spell or Yōma ability of the fallen enemy.
-- **Fuse Tarots:** combines two Tarots into one Lucky Tarot holding one of the two skills. Skill selection odds are unspecified. Doggo receives 1 GP when a regular Tarot is consumed and 3 GP when a Lucky Tarot is consumed.
+- **Fuse Tarots:** combines two regular Tarots into one Lucky Tarot holding one of the two skills, selected at random with equal 50/50 odds. Doggo receives 1 GP when a regular Tarot is consumed and 3 GP when a Lucky Tarot is consumed.
 
 ### Purification
 - **Seal:** uses the established 40% success chance (Medium Chance), consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma but permits Stalkers, and costs the Player 1 HP on a miss. Select a target with `purification.seal.<participantId>`.
 - **Osmose:** exchanges 1 HP for 1 MP.
 - **Transmog:** costs 1 MP and converts the selected Spellbook into one Talisman.
-- **Call:** summons a Charm's Yōma into an empty Companion slot; costs 3 Talismans and all current MP.
+- **Call / Dismiss:** shared Player abilities, not Onmyōji Purification skills. Call summons a Charm's Yōma into an empty Companion slot and costs exactly 3 MP; no Talismans are consumed and no additional MP is drained.
 
 Occultism and Purification are conceptually Player subclass abilities. Their current command/turn integration must be checked against the actual command handlers; do not infer that a direct command has been migrated into the shared action pipeline.
 
@@ -79,8 +79,8 @@ The current runtime connects these Player combat actions:
 
 - **Player ability:** Guard.
 - **Onmyōji class:** Burn and Shield through the shared Player action pipeline.
-- **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Charm Call remains an inventory action that summons a stored Charm Yōma and consumes 3 Talismans plus all current MP.
-- **Other class abilities:** Shoot, Bluff, Coin Toss, Crystalize, and Substitute.
+- **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Shared Player Call / Dismiss remains an inventory action; Call summons a stored Charm Yōma and consumes exactly 3 MP, with no Talisman cost.
+- **Other class abilities:** Shoot, Bluff, Coin Toss, Crystalize, and Substitute. Mercenary Grenade is specified as a class ability but is not yet executable.
 - **Subclass abilities:** Mercenary Adrenaline, Ironhide, Salpeter, and Diamond Rain; Brawler Roundhouse and Blitz.
 - **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
 - **Doggo Spell:** Subsume through the Yōma Skill Execution Authority.
@@ -103,7 +103,7 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - Soul Etcher selects a targetable Charm by Charm ID.
 - The summoned Charm Yōma receives damage that would otherwise hit the Player for 2 turns.
 - It does not take a normal Companion action.
-- It is removed when defeated or when its 2-turn protection ends; the Charm item itself is retained.
+- It is removed when defeated or when its 2-turn protection ends; the Charm item itself is retained. If defeated before expiry, Soul Etcher takes 1 HP and 1 MP damage.
 
 ## Companion phase
 

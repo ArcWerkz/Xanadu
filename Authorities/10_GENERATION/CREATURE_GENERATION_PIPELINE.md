@@ -71,6 +71,7 @@ The model and provider remain configurable through environment variables.
 
 ## Authority boundaries
 
+- For canonical hostile Yōma, use `Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js` for machine-readable identity, category, physical size, combat profile, assigned skills, and visual description, with `Yoma/Yoma.md` as the consolidated design dossier.
 - The dossier is the source of truth for anatomy and appearance.
 - The LLM interprets prose and proposes skeletal data; validation decides whether it is structurally acceptable.
 - The anatomy builder owns physical geometry construction.

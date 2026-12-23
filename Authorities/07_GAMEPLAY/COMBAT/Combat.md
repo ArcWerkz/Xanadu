@@ -59,6 +59,8 @@ The Player starts with all four stats at 1. Player level progression and XP form
 
 The canonical full descriptions and all unresolved parameters are in `Player/Player.md`.
 
+Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Doggo's BARGAIN remains separate.
+
 ### Onmyōji
 - **Burn:** 1 MP; 2-turn cooldown. Deals 1 damage, then 1 damage per turn for 2 turns.
 - **Shield:** Heals 1 HP for 1 turn and reduces incoming damage by 1 for 2 turns.
@@ -68,27 +70,27 @@ The canonical full descriptions and all unresolved parameters are in `Player/Pla
 - **Purification — Seal:** Retains the previously established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
 - **Osmose:** Established exchange of 1 HP for 1 MP.
 - **Transmog:** Established 1 MP cost; converts the selected Spellbook into one Talisman.
-- **Call:** Summons the Yōma stored in a Charm into an empty Companion slot; costs 3 Talismans and all current MP.
+
 
 ### Mercenary
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
 - **Combat Stim — Adrenaline:** 0 cost; 2-turn cooldown; one friendly target gains +1 damage for 1 turn.
-- **Combat Stim — Panacea:** Medium Chance (40%); immediately ends damage-per-turn effects on one friendly target. Cost unspecified.
+- **Combat Stim — Panacea:** No activation cost; Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target.
 - **Combat Stim — Ironhide:** 2 MP; halves damage received by one friendly target for 2 turns.
-- **Bullet — Phosphorous:** 1 MP; adds fire damage to the next Shoot and causes the target to take 1 damage per turn. Duration beyond the next-shot trigger is unspecified.
+- **Bullet — Phosphorous:** 1 MP; adds fire damage to the next Shoot and causes the target to take 1 damage per turn for 3 turns.
 - **Bullet — Salpeter:** 2 MP; kills a Unit-class Yōma in one shot.
 - **Bullet — Diamond Rain:** 4 MP; 1 damage to all enemies, with Low Chance (20%) to deal double damage.
 
 ### Hunter
 - **Mark:** 0 cost; 2-turn cooldown; marked enemies take +1 damage from Charm Yōma and companions. Mark duration is unspecified.
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
-- **Hound:** Hunter-controlled werebeast skill set, 12 HP, 0 MP, 0 GP; cannot evolve; levels like a human Player. Bodyguard (2 MP) intercepts the next blow intended for Hunter; Assault (1 MP) deals 2 damage to a Hunter-indicated target and +1 while Mark is active; Roar and Swipe are Yōma skills with unspecified effects; Poach harvests hides/bits and has a 20% Spellbook poach chance. The payer for Hound MP costs is unresolved.
+- **Hound:** Hunter-controlled werebeast skill set, 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. Eat has a High Chance to consume a weakened enemy, restoring 3 HP and 1 MP. Bodyguard (2 MP) intercepts the next blow intended for Hunter; Assault (1 MP) deals 2 damage to Hunter's indicated target and +1 while Mark is active. Roar / Swipe defer to the Yōma Ability Ledger. Poach costs 1 MP and resolves instantly: Medium Chance to harvest Hide (10 Gold each), Low Chance to also harvest a Spellbook; failure forfeits Hunter's next turn.
 
 ### Brawler
 - **Guard Stance:** Takes 1 less damage from all sources and deals 1 less damage.
 - **Killer Stance:** Takes 2 more damage and deals 2 more damage.
-- **Berserk — Wild Instinct:** 4 MP; hits affect all enemies for 2 turns, including the primary target, and deal 1 HP damage back to Brawler.
-- **Pugilist — Stinger:** Four jabs at random enemies; each has a 20% hit chance and adds +1 damage per successful hit. Base jab damage and roll scope are unspecified.
+- **Berserk — Wild Instinct:** 4 MP; hits affect all enemies for 2 turns, including the primary target. Brawler takes 1 HP damage at the end of the casting turn.
+- **Pugilist — Stinger:** Costs 2 MP; fires four jabs at random enemies. Each jab has a Low Chance to hit and punctures resistance; each successful hit adds 1 damage. Base jab damage remains unspecified.
 - **Pugilist — Roundhouse:** 2 MP and 1 HP; deals 2 damage to all enemies.
 - **Pugilist — Blitz:** 3 MP; strikes one enemy three times for 1 damage each and prevents its action for 1 turn afterward.
 
@@ -96,32 +98,32 @@ The canonical full descriptions and all unresolved parameters are in `Player/Pla
 - **Bluff:** Low Chance (20%) to convince an enemy to leave; failure draws enemy aggro.
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
 - **Coin Toss:** 5 Gold and 1 MP; 50/50 result for 2 turns. Heads gives Shoot +1 damage and drains 1 Player HP per successful shot. Tails makes Shoot deal 0 damage and raises Bluff chance to 50%.
-- **Miser — Haggle:** 1 HP and 1 Gold; reduces skill costs by 50%. Rounding and duration unspecified.
-- **Miser — Extort:** 3 MP; against an enemy at 30% HP or less, takes its Gold or items and makes it leave. Failure costs 1 HP and 10 Gold.
-- **12 Chambers:** 0 MP; 3-turn cooldown; explosion deals 50% HP to all enemies. HP basis and chamber selection are unspecified. Six chamber outcomes are currently defined in the Player dossier; the remaining six are not defined.
+- **Miser — Haggle:** 1 HP and 1 Gold; halves Gambler Class Ability costs for 1 turn.
+- **Miser — Extort:** 3 MP; against an enemy at 30% HP or less, Medium Chance to extort Tarot or Gold according to the enemy's ledger and size; Low Chance to extort a Yōma Charm.
+- **12 Chambers:** 0 MP; 3-turn cooldown. Actual and opposite-spinning ghost tumblers must match for the effect to land; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP. Six chamber outcomes are defined; the remaining six are unspecified.
 
 ### Soul Etcher
-- **Crystalize:** 1 damage; three consecutive hits cause a 3-damage explosion. Combo reset rule unspecified.
-- **Substitute:** A Charm Yōma takes Soul Etcher's place and damage for 2 turns, then disappears.
+- **Crystalize:** 1 damage per use; after a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
+- **Substitute:** A Charm Yōma takes damage intended for Soul Etcher for 2 turns, then disappears. If killed early, Soul Etcher takes 1 HP and 1 MP damage.
 - **Homunculus Arts:** 1 HP; uses a Tarot's stored skill as a Yōma would and destroys that Tarot after use.
-- **Body Horror:** Subsumes a Charm Yōma or enemy Yōma at 30% HP or less to regenerate Soul Etcher; the target becomes a corpse after 2 turns. Regeneration amount unspecified.
+- **Body Horror:** Subsumes a Charm Yōma or enemy Yōma at 30% HP or less, restoring 4 HP and 2 MP to Soul Etcher; the target becomes a corpse after 2 turns.
 
 ## Current executable coverage
 
 The current Player runtime allowlists these actions:
 - Player: Guard.
 - Onmyōji class: Burn and Shield.
-- Other base classes: Shoot (Mercenary, Hunter, Gambler), Bluff and Coin Toss (Gambler), Crystalize and Substitute (Soul Etcher).
+- Other base classes: Shoot (Mercenary, Hunter, Gambler), Bluff and Coin Toss (Gambler), Crystalize and Substitute (Soul Etcher). Mercenary Grenade is defined but not yet executable.
 - Mercenary subclasses: Adrenaline, Ironhide, Salpeter, Diamond Rain.
 - Brawler/Pugilist: Roundhouse and Blitz.
 - Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
 - Doggo: Subsume through the Yōma Skill Execution Authority.
 
-Onmyōji Occultism/Purification commands are implemented in the core command route rather than the shared Player action pipeline. Connected effects include Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, Seal, and Charm Call.
+Onmyōji Occultism/Purification commands are implemented in the core command route rather than the shared Player action pipeline. Connected effects include Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal. Call / Dismiss are shared Player abilities; Call is routed through the Charm inventory action and costs exactly 3 MP with no Talisman cost.
 
 Embalm now applies 1 damage at each round end until the target dies. A defeated Embalm target produces a persistent Burial Mound after battle. Create Tarot consumes a Burial Mound; Fuse Tarots consumes two regular Tarots and produces a Lucky Tarot with a random 50/50 choice between the two stored skills.
 
-Substitute redirects incoming Player damage to a selected targetable Charm Yōma for 2 turns. The temporary Yōma does not take a normal Companion action and is removed at defeat or duration end.
+Substitute redirects incoming Player damage to a selected targetable Charm Yōma for 2 turns. The temporary Yōma does not take a normal Companion action and is removed at defeat or duration end. If it is defeated before the duration ends, Soul Etcher takes 1 HP and 1 MP damage.
 
 Abilities with incomplete rules remain registered but unavailable. See the Player dossier for the exact unresolved parameter list. This runtime list is not a claim that every catalogue entry executes.
 

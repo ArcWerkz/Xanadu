@@ -2,6 +2,16 @@
 
 The Onmyōji class dossier contains its class abilities and subclass commands. Command behavior is documented here with the class that owns it; no separate command files are required.
 
+## Player abilities
+
+These are shared Player capabilities, not Onmyōji class abilities:
+
+- **Inspect / Talk** — General Player interaction ability.
+- **Guard** — General Player combat ability.
+- **Call / Dismiss** — Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dismiss is the paired Player ability.
+
+Call / Dismiss is distinct from Doggo's **BARGAIN**.
+
 ## Class abilities
 
 - **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
@@ -20,12 +30,11 @@ The Onmyōji class dossier contains its class abilities and subclass commands. C
 - **Seal** — Consumes all current MP to attempt to instantly kill one eligible enemy. Medium Chance (40%); 3-turn cooldown. Bosses and Swarms are excluded; Stalkers remain eligible. A failed attempt costs the Player 1 HP.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Converts one Spellbook into one Talisman. Costs 1 MP.
-- **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Costs 3 Talismans and all current Player MP.
 
 ## Runtime boundary
 
 Burn and Shield are class abilities under Player → Abilities, attributed to Onmyōji. Occultism and Purification are Onmyōji subclass disciplines. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
 
-Doggo's **BARGAIN** is a separate Doggo companion command, documented in the Doggo dossier. It is not an Onmyōji subclass command. The Onmyōji **Call** command above remains the Charm-summoning ability.
+Doggo's **BARGAIN** is a separate Doggo companion command, documented in the Doggo dossier. It is not a Player class or subclass ability. **Call / Dismiss** are shared Player abilities and are available independently of class.
 
 Where an exact resolution detail is not defined in this dossier or the Skill Ledger, the runtime must not invent one.

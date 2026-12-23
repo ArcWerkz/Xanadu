@@ -136,19 +136,20 @@ A large werebeast and technically a Yōma, but distinct from Doggo and ordinary 
 | Attribute | Value |
 |---|---:|
 | HP | 12 |
-| MP | 0 |
+| MP | 8 |
 | GP | 0 |
 | Evolution | Cannot evolve |
 | Progression | Levels like a human Player |
 | Form | Werebeast |
 
 ### Skills
-- **Bodyguard** — Costs 2 MP. Takes the next blow intended for Hunter. Interception and damage-transfer timing unspecified.
-- **Assault** — Costs 1 MP. Attacks Hunter's indicated target for 2 damage; deals +1 damage when Mark is active on that target.
-- **Roar / Swipe** — Hound Yōma skills; effects and costs unspecified.
-- **Poach** — Harvests enemy hides or bits for sale to the Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values are unspecified.
+- **Eat** — High Chance to consume one weakened enemy, restoring 3 HP and 1 MP to Hound.
+- **Bodyguard** — Costs 2 MP from Hound's own MP pool. Takes the next blow intended for Hunter.
+- **Assault** — Costs 1 MP from Hound's own MP pool. Attacks Hunter's indicated target for 2 damage; deals +1 damage when Mark is active on that target.
+- **Roar / Swipe** — Hound Yōma skills; consult the Yōma Ability Ledger for their definitions.
+- **Poach** — Costs 1 MP and resolves instantly. Medium Chance to harvest an enemy Hide; Low Chance to also harvest a Spellbook. Each Hide sells for 10 Gold. Failure forfeits Hunter's next turn.
 
-**Unresolved resource contract:** Hound's baseline lists 0 MP, while Bodyguard and Assault list MP costs. The resource payer or payment mechanism is not specified. Do not charge Hunter or assign Hound an MP pool without a further rule.
+Hound's 8 MP baseline supplies the costs of Bodyguard and Assault; do not charge those costs to Hunter.
 
 ## Distinction from Doggo
 

@@ -39,10 +39,11 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 - For 2 turns, incoming damage directed at Soul Etcher is redirected to the summoned Charm Yōma.
 - The temporary Yōma does not take a normal Companion action.
 - It is removed from battle when the 2-turn duration ends or when it is defeated. The Charm item is not consumed; the summon still counts toward that Charm's summoned-battle durability.
+- If the summoned Yōma is defeated before the 2-turn duration ends, Soul Etcher takes 1 HP damage and 1 MP damage.
 
 ### Soul Etcher — Body Horror
 - Can subsume a Charm Yōma or enemy Yōma at 30% of maximum HP or less.
-- Regenerates Soul Etcher from damage; exact amount unspecified.
+- Restores 4 HP and 2 MP to Soul Etcher.
 - The bitten target becomes a corpse after 2 turns.
 
 ### Hunter — Mark
@@ -59,11 +60,11 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 - **Mercenary — Adrenaline:** One friendly target gains +1 damage for 1 turn. Costs 0 and has a 2-turn cooldown.
 - **Mercenary — Panacea:** Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target. Activation cost is unspecified.
 - **Mercenary — Ironhide:** Costs 2 MP; halves damage received by one friendly target for 2 turns.
-- **Soul Etcher — Body Horror:** A Charm Yōma at 30% HP or less may be subsumed to regenerate Soul Etcher; the target becomes a corpse after 2 turns. Regeneration amount is unspecified.
+- **Soul Etcher — Body Horror:** A Charm Yōma at 30% HP or less may be subsumed; Soul Etcher restores 4 HP and 2 MP, and the target becomes a corpse after 2 turns.
 - **Soul Etcher — Homunculus Arts:** Uses one Tarot's stored skill as a Yōma would, costs 1 HP, and destroys that Tarot after use.
 
 ## Hunter's Hound is a separate case
-The Hound is a large werebeast, technically a Yōma, but completely controlled by Hunter and trusting of its master. It functions as Hunter's skill set rather than as an ordinary Charm Yōma. It has 12 HP, 0 MP, and 0 GP; cannot evolve; and levels like a human Player. Its defined skills are Bodyguard (2 MP), Assault (1 MP), Roar, and Swipe. The MP payer for Bodyguard and Assault is not yet specified.
+The Hound is a large werebeast, technically a Yōma, but completely controlled by Hunter and trusting of its master. It functions as Hunter's skill set rather than as an ordinary Charm Yōma. It has 12 HP, 8 MP, and 0 GP; cannot evolve; and levels like a human Player using its own progression and human STATs. Its skills are Eat (High Chance to consume a weakened enemy, restoring 3 HP and 1 MP), Bodyguard (2 MP), Assault (1 MP), Roar, Swipe, and Poach (1 MP; instant; Medium Chance to harvest Hide worth 10 Gold, Low Chance to also harvest a Spellbook; failure forfeits Hunter's next turn). Bodyguard and Assault costs are paid from Hound's MP pool.
 
 The Hound's control model must not be applied to all Charm Yōma.
 

@@ -20,6 +20,16 @@ The design takes its interaction cue from the systems tray in *Shin Megami Tense
 
 The Service Panel is an Interface presentation change. It reuses existing service renderers and their current data and command routes; it does not create a new Gameplay authority or replace the underlying service logic.
 
+## Main menu and Character Select
+
+The main menu is the entry point to the game and includes **Start Game**, **Character Select**, **Help**, **About**, and **Quit Game**. It uses the selected world-map BMP as its backdrop, with the existing dark overlay and antique-gold / charcoal / parchment presentation.
+
+Character Select presents the six available Player classes: Onmyōji, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher. Each class card exposes its role, defining Class Abilities, subclass disciplines, ability descriptions, and current runtime availability. Shared Player abilities are presented separately from class abilities.
+
+Selecting a class updates the existing Gameplay State Player identity (`player.class` and its display `player.name`) and clears the active subclass. It does not create a separate character record, class authority, or save system. The selected class is the identity used by the existing combat actor and class-eligibility authorities when gameplay starts. The current selection is marked on the class card; Start Game begins with that selection.
+
+Gambler intentionally has three defining Class Abilities—Bluff, Shoot, and Coin Toss. The two-ability pattern used by several other classes is not a universal limit.
+
 ## 2. Header tray
 
 The tray contains five buttons, in this order:
@@ -226,6 +236,6 @@ The dossier was prepared against the live `main` source:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `cb3b02cd5a2ab98c2fd9b9e0a7f41289e21a83ef` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `ad361e329d7340391fd39a2083702d8138b2ab15` |
 
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.

@@ -4,8 +4,13 @@
 The Player is the human-controlled combatant. The current class determines the class ability loadout. Class abilities appear in the unified ABILITIES menu, under SPELLS. Player-level abilities remain distinct from class abilities.
 
 ### Player abilities
-- **Inspect** — Player-level ability, independent of class. Effect not yet specified.
-- **Guard** — Player-level combat ability, independent of class. The Player must select it; it consumes the Player's action and passes the turn through the companion phase to the enemy phase. During the following enemy turn, incoming damage to the guarding actor is capped at 1 per hit. Guard expires at round end. Doggo and every summoned friendly Charm Yōma also have Guard as an additional player-selected ability during their own companion slots. It consumes that actor's action and is never autonomous.
+These capabilities are shared by every Player class and are not class abilities.
+
+- **Inspect / Talk** — General Player interaction ability.
+- **Guard** — Player-selected combat ability. It consumes the Player's action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Guard expires at round end. Doggo and every summoned friendly Charm Yōma also have Guard as an additional Player-selected ability during their own Companion slots; it is never autonomous.
+- **Call / Dismiss** — Available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs exactly 3 MP. It consumes no Talismans and does not drain MP beyond those 3. Dismiss is the paired Player ability. A physical Charm loses durability once per battle in which it is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
+
+Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**.
 
 ## Onmyōji
 ### Class abilities
@@ -22,7 +27,7 @@ The Player is the human-controlled combatant. The current class determines the c
 - **Seal** — Consumes all current MP to attempt an instant kill against one eligible enemy. Has a 40% success chance and a 3-turn cooldown. Boss and Swarm Yōma are excluded; Stalkers remain eligible. A miss costs the Player 1 HP.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Costs 1 MP and converts the selected Spellbook into one Talisman. Multiple Spellbooks are supported; the selected inventory item is the target.
-- **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Cost: 3 Talismans plus all current Player MP.
+
 
 ## Doggo BARGAIN
 - Replaces Doggo's former CALL command. It is available only while Doggo has 0 HP.
@@ -32,14 +37,15 @@ The Player is the human-controlled combatant. The current class determines the c
 ## Mercenary
 A direct-fire combatant with Combat Stim and Bullet disciplines.
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
+- **Grenade** — Costs 2 MP; 3-turn cooldown. Medium Chance to hit all enemies with shrapnel for 2 damage; Low Chance to inflict 1 damage per turn for the following 2 turns.
 
 **Combat Stim**
 - **Adrenaline** — Costs 0; 2-turn cooldown. Increases one friendly target's damage by 1 for 1 turn.
-- **Panacea** — Medium Chance (40%); immediately ends damage-per-turn effects on one friendly target. Cost unspecified.
+- **Panacea** — No activation cost. Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target.
 - **Ironhide** — Costs 2 MP; reduces damage to one friendly target by half for 2 turns.
 
 **Bullet**
-- **Phosphorous** — Cost: 1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn. Duration unspecified.
+- **Phosphorous** — Costs 1 MP. Adds fire damage to the next Shoot; the target then takes 1 damage per turn for 3 turns.
 - **Salpeter** — Cost: 2 MP. Kills a Unit-class Yōma in one shot.
 - **Diamond Rain** — Costs 4 MP. Deals 1 damage to all enemies, with Low Chance (20%) to deal double damage. Flavor: lime and crystal blessed by mountain druids.
 
@@ -51,23 +57,24 @@ A marksman whose Mark coordinates damage from Charm Yōma and companions.
 **Subclass: Hound**
 The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is completely under Hunter's control, trusts its master, and functions as a skill set wielded by the Hunter. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
 
-Hound baseline: 12 HP, 0 MP, 0 GP; cannot evolve; levels like a human Player using werebeast progression.
-- **Bodyguard** — Cost: 2 MP. Takes the next blow intended for Hunter. Exact interception resolution and which actor pays the MP cost are unspecified.
-- **Assault** — Cost: 1 MP. Attacks a Hunter-indicated target for 2 damage; +1 damage while Mark is active on that target. Which actor pays the MP cost is unspecified.
-- **Roar / Swipe** — Identified as Yōma skills; effects and costs unspecified.
-
-- **Poach** — Harvests enemy hides or bits for sale to the Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values are unspecified.
+Hound baseline: 12 HP, 8 MP, 0 GP; cannot evolve; levels like a human Player and takes on human STATs. The Hound is the Hunter's second skill set, with its own progression; it does not learn new Yōma skills like Doggo.
+- **Eat** — High Chance to consume one weakened enemy, restoring 3 HP and 1 MP to Hound.
+- **Bodyguard** — Costs 2 MP. Takes the next blow intended for Hunter.
+- **Assault** — Costs 1 MP. Attacks Hunter's indicated target for 2 damage; +1 damage while Mark is active on that target.
+- **Roar / Swipe** — Hound Yōma skills; consult the Yōma Ability Ledger for their definitions.
+- **Poach** — Costs 1 MP and resolves instantly. Medium Chance to harvest an enemy Hide; Low Chance to also harvest a Spellbook. Each Hide sells for 10 Gold. Failure forfeits Hunter's next turn.
 
 ## Brawler
 A stance-based close-combatant.
-- **Guard Stance** — Takes 1 less damage from all sources and deals 1 less damage. Activation/switching rules unspecified.
-- **Killer Stance** — Takes 2 more damage and deals 2 more damage. Activation/switching rules unspecified.
+- **Guard Stance** — Takes 1 less damage from all sources and deals 1 less damage. Accumulates a 5-point gauge from damage taken.
+- **Killer Stance** — Takes 2 more damage and deals 2 more damage. Accumulates a 10-point gauge from damage dealt.
+- **Stance switching:** Switching consumes the points accumulated in the stance being left. Consuming Guard points makes the first hit in Killer Stance deal double damage. Consuming Killer points causes the Brawler to deal 1 damage to an attacker whenever that attacker takes an action directly against the Brawler, hit or miss.
 
 **Berserk**
-- **Wild Instinct** — Cost: 4 MP. For 2 turns, hits affect all enemies, including the main target, but deal 1 HP damage back to Brawler. Exact hit/self-damage timing unspecified.
+- **Wild Instinct** — Costs 4 MP. For 2 turns, hits affect all enemies, including the main target. Brawler takes 1 HP damage at the end of the turn in which Wild Instinct is cast.
 
 **Pugilist**
-- **Stinger** — Fires 4 jabs at random enemies; each has a 20% hit chance and adds +1 damage per successful hit. Base damage and roll scope unspecified.
+- **Stinger** — Costs 2 MP. Fires four jabs at random enemies. Each jab has a Low Chance to hit and punctures enemy resistance; each successful hit adds 1 damage. Base jab damage remains unspecified.
 - **Roundhouse** — Cost: 2 MP and 1 HP. Deals 2 damage to all enemies with a precise, head-severing swing.
 - **Blitz** — Cost: 3 MP. Hits one enemy 3 times for 1 damage each and prevents it acting for 1 turn. Prevention timing unspecified.
 
@@ -80,11 +87,11 @@ A risk-oriented combatant using deception, firearms, wagers, and chamber effects
   - **Tails:** Shoot deals 0 damage; Bluff chance becomes 50%.
 
 **Miser**
-- **Haggle** — Cost: 1 HP and 1 Gold. Reduces skill costs by 50%. Rounding and duration unspecified.
-- **Extort** — Cost: 3 MP. Against an enemy at 30% of maximum HP or less, takes its Gold or items and makes it leave. Failure costs Gambler 1 HP and 10 Gold.
+- **Haggle** — Costs 1 HP and 1 Gold. Lasts 1 turn and halves Gambler Class Ability skill costs.
+- **Extort** — Costs 3 MP. Against an enemy at 30% HP or less, Medium Chance to extort a Tarot or Gold according to the enemy's ledger and size; Low Chance to extort a Yōma Charm.
 
 **12 Chambers**
-- **12 Chambers** — 0 MP; 3-turn cooldown. Lines up a single bullet in two rotating chambers; large explosion deals 50% HP to all enemies. HP basis and chamber selection unspecified.
+- **12 Chambers** — Costs 0 MP; 3-turn cooldown. Uses a double tumbler: the actual gun and an opposite-spinning ghost gun. The tumblers must match for the effect to land; the ghost gun must also land identically for the bonus condition. The explosion deals half of each target's current HP.
   1. **Devil:** +1 damage; take 1 damage per action, per turn, for 2 turns.
   2. **Empress:** Enemies ignore Gambler for 1 turn.
   3. **Tower:** Reduce damage taken by 2 for 2 turns.
@@ -94,25 +101,27 @@ A risk-oriented combatant using deception, firearms, wagers, and chamber effects
 
 ## Soul Etcher
 A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and subsumption.
-- **Crystalize** — Fires condensed soul-energy blades for 1 damage. Three consecutive hits cause a 3-damage explosion. Combo reset rule unspecified.
-- **Substitute** — Summons a Charm Yōma to take Soul Etcher's place and damage for 2 turns; it disappears after the duration.
+- **Crystalize** — Fires condensed soul-energy blades for 1 damage. When a target has taken three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
+- **Substitute** — Summons a Charm Yōma to take damage Soul Etcher would otherwise receive for 2 turns. It disappears when the duration ends or if killed early; if killed early, Soul Etcher takes 1 HP and 1 MP damage. The Charm item is not consumed.
 
 **Homunculus Arts**
 - **Homunculus Arts** — Cost: 1 HP. Uses Tarot skills as a Yōma would; Tarot is destroyed after use.
 
 **Body Horror**
-- **Body Horror** — Subsumes a Charm Yōma or enemy Yōma at 30% of maximum HP or less to regenerate Soul Etcher from damage. The bitten target becomes a corpse after 2 turns. Regeneration amount and exact resolution are unspecified.
+- **Body Horror** — Subsumes a Charm Yōma or enemy Yōma at 30% of maximum HP or less, restoring 4 HP and 2 MP to Soul Etcher. The target becomes a corpse after 2 turns.
 
 
 
 ### Class and subclass specification notes
-- **Osmose** remains the established 1 HP to 1 MP exchange; the latest class outline left its effect blank and does not revoke the established rule.
-- **Transmog** remains the established 1 MP conversion of a selected Spellbook into one Talisman; the latest class outline left its effect blank and does not revoke the established rule.
-- **Seal** remains the established 40% success chance (Medium Chance), not the 20% Low Chance used by the new outline. It still consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma, allows Stalkers, and costs 1 Player HP on a miss.
-- **Hound MP costs:** Hound's baseline is 0 MP while Bodyguard costs 2 MP and Assault costs 1 MP. The source of those skill costs is unresolved; do not silently charge Hunter or give Hound a new MP pool.
-- **12 Chambers:** six chamber outcomes are currently specified. The remaining six chambers and the exact HP basis for the 50% explosion remain unspecified.
-- **Panacea:** Medium Chance is 40%, following the established global skill probability tiers (Low 20%, Medium 40%, High 65%).
-
+- The six Player class dossiers are the canonical detailed class references. Gambler intentionally has three defining Class Abilities: Bluff, Shoot, and Coin Toss.
+- **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Doggo BARGAIN remains separate.
+- **Hunter's Hound** has 12 HP, 8 MP, and 0 GP. Its Bodyguard and Assault MP costs are paid from Hound's MP pool. Eat restores 3 HP and 1 MP on a High Chance success. Poach costs 1 MP; Medium Chance harvests Hide (10 Gold each), Low Chance also harvests a Spellbook, and failure forfeits Hunter's next turn.
+- **12 Chambers** uses matching actual/ghost tumblers; identical ghost-gun landing satisfies the bonus condition. Its explosion deals half each target's current HP. Six of twelve chamber outcomes are currently defined.
+- **Panacea** has no activation cost and Medium Chance (40%). **Phosphorous** deals 1 damage per turn for 3 turns after the next Shoot.
+- **Crystalize** deals 2 damage to all enemies on its third-hit sequence. **Substitute** inflicts 1 HP and 1 MP damage on Soul Etcher if the summoned Charm is killed before its 2-turn duration ends.
+- **Body Horror** restores 4 HP and 2 MP; its target becomes a corpse after 2 turns.
+- Unspecified mechanics remain unspecified; do not infer missing base damage, timing, or unrecorded chamber outcomes.
+ 
 ## Shared corpse and loot rule
 An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. This includes Embalm and Body Horror. Ability-generated rewards remain separate: Embalm's burial sand and Tarot conversion are still available under their own rules.
 
@@ -173,7 +182,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Create Tarot** — Connected outside battle: consumes one Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy. Command accepts an inventory index when multiple Burial Mounds exist.
 - **Fuse Tarots** — Connected outside battle: consumes two regular Tarots and creates one Lucky Tarot. One of the two stored skills is selected at random (equal 50/50 selection). Command accepts two inventory indexes when more than two regular Tarots exist.
 - **Seal** — Connected through the legacy Purification command route. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty. Select a target with `purification.seal.<participantId>`.
-- **Call** — Connected through the Charm inventory action: summons the Charm's Yōma into an empty Companion slot, consuming 3 Talismans and all current Player MP.
+- **Call / Dismiss** — Shared Player ability. Call is available when a Charm is in inventory, requires an empty Companion slot, and consumes exactly 3 MP with no Talisman cost.
 - **Doggo BARGAIN** — Revives Doggo from 0 HP by consuming 50% of current Player HP, 1 Talisman, and 1 MP; Doggo returns at 50% maximum HP and full MP.
 - **Spellbook READ / Onmyōji Transfer** — Acquisition and Doggo's Form 13 Condition-slot assignment are connected as described above. Condition passive execution remains incomplete.
 
@@ -182,7 +191,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
 - **Bluff** — Gambler only. Low Chance (20%) to make the target leave; failure applies aggro to the Player.
 - **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP; Heads/Tails lasts 2 turns and modifies Shoot/Bluff as specified above.
-- **Crystalize** — Soul Etcher only. Each use deals 1 damage; the third consecutive use triggers an additional 3-damage explosion, then resets the combo.
+- **Crystalize** — Soul Etcher only. Each use deals 1 damage; after a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
 - **Substitute** — Soul Etcher only. Select a targetable Charm Yōma by Charm ID using `ability.substitute:<charmId>`. It takes incoming damage in the Player's place for 2 turns, then is removed from battle; the Charm item is not consumed.
 
 **Connected Subclass Abilities**
@@ -194,19 +203,19 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Brawler / Pugilist — Blitz:** Costs 3 MP; hits one enemy up to three times for 1 damage per hit and prevents its next Enemy-phase action for 1 turn.
 
 **Registered but not yet executable**
-- **Mercenary / Combat Stim — Panacea:** Medium Chance (40%) is defined, but activation cost remains unspecified.
-- **Mercenary / Bullet — Phosphorous:** Next-Shoot trigger and 1 damage-per-turn effect are defined; damage duration is unspecified.
+- **Mercenary — Grenade:** Class ability is specified (2 MP, 3-turn cooldown, Medium Chance to hit all enemies for 2 damage, Low Chance for 1 damage per turn over the following 2 turns); runtime execution is not established.
+- **Mercenary / Combat Stim — Panacea:** Defined with no cost and Medium Chance (40%); registered but not executable.
+- **Mercenary / Bullet — Phosphorous:** Defined as a 1 MP next-Shoot effect with 1 damage per turn for 3 turns; registered but not executable.
 - **Hunter — Mark:** +1 damage from Charm Yōma/companions and 2-turn cooldown are defined; active mark duration is unspecified.
-- **Hunter / Hound — Bodyguard and Assault:** Hound has 0 MP baseline while the abilities list costs of 2 MP and 1 MP; the payer is unresolved. Roar and Swipe effects are unspecified.
-- **Hunter / Hound — Poach:** 20% Spellbook chance is defined; harvest timing and material values are unspecified.
-- **Brawler — Guard Stance / Killer Stance:** Activation and switching rules are unspecified.
-- **Brawler / Berserk — Wild Instinct:** 4 MP and 2-turn duration are defined; the exact timing of the 1-HP self-damage is unspecified.
-- **Brawler / Pugilist — Stinger:** Four jabs and 20% hit chance are defined; base damage and hit-roll scope are unspecified.
-- **Gambler / Miser — Haggle:** 1 HP and 1 Gold cost are defined; cost rounding and duration are unspecified.
-- **Gambler / Miser — Extort:** 3 MP, weakened-target threshold, and failure penalty are defined; reward selection/amount is not.
-- **Gambler — 12 Chambers:** Six chamber outcomes are defined; chamber selection, the remaining six outcomes, and the 50% explosion HP basis are unspecified.
+- **Hunter / Hound — Eat, Bodyguard, Assault, and Poach:** Their design effects and costs are defined in the Hunter dossier; these abilities are not established as executable. Roar and Swipe defer to the Yōma Ability Ledger.
+- **Brawler — Guard Stance / Killer Stance:** Gauge, switching, and consumption rules are defined; registered but not executable.
+- **Brawler / Berserk — Wild Instinct:** 4 MP, 2-turn duration, and 1 HP self-damage at end of casting turn are defined; registered but not executable.
+- **Brawler / Pugilist — Stinger:** Four random-target jabs, Low Chance hit probability, resistance puncture, and +1 damage per successful hit are defined; base jab damage is unspecified.
+- **Gambler / Miser — Haggle:** 1 HP and 1 Gold; halves Class Ability costs for 1 turn.
+- **Gambler / Miser — Extort:** 3 MP; Medium Chance for Tarot or Gold per enemy ledger/size, Low Chance for a Yōma Charm.
+- **Gambler — 12 Chambers:** Six outcomes and the double-tumbler/half-current-HP explosion rules are defined; the other six outcomes remain unspecified.
 - **Soul Etcher / Homunculus Arts:** 1 HP cost and Tarot destruction are defined; Tarot-to-Yōma-skill execution is not connected.
-- **Soul Etcher / Body Horror:** Weakened-target threshold and 2-turn corpse creation are defined; regeneration amount is unspecified.
+- **Soul Etcher / Body Horror:** 30% threshold, 4 HP / 2 MP restoration, and 2-turn corpse creation are defined; registered but not executable.
 
 **Spellbook Spell runtime status**
 - Connected Player Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.

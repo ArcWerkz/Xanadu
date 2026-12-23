@@ -1,5 +1,17 @@
 # Changelog
 
+## 2026-12-23
+
+### Character Select implementation and combat documentation alignment
+
+- Reconciled the Player, Combat, Combat Flow, hostile Yōma, Charm Yōma, and Onmyōji reference dossiers with the latest approved class and enemy-generation decisions.
+- Corrected shared Call / Dismiss classification and the exact 3 MP Call cost; removed the obsolete Talisman and all-current-MP cost.
+- Updated Mercenary Grenade, Panacea, and Phosphorous; Hunter Hound's 8 MP baseline, Eat, and Poach; Brawler stance gauges and ability timing; Gambler's three defining abilities, Haggle, Extort, and double-tumbler rules; and Soul Etcher's Crystalize, Substitute penalty, and Body Horror restoration.
+- Clarified that the consolidated Yōma dossier and `YOMA_ROSTER.js` are the canonical enemy references used by the creature-generation pipeline.
+- Replaced the informational-only Character Select class reference with an interactive six-class selection screen. Selecting a class updates the existing Gameplay State `player.class` and display `player.name`, clears the active subclass, and marks the current class. Start Game begins with the selected class; no separate character system was added.
+- Updated Interface Authority to 1.15.0 and documented Character Select behavior.
+- Source-level verification only. No browser, in-game, or gameplay test was performed.
+
 ## 2026-12-22
 
 ### Character Select Player class cards
