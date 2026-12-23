@@ -43,7 +43,9 @@ The general storefront renders:
 - Category filters: **All**, **Spellbooks**, and **Charms**.
 - A result count and compact product grid.
 - Product type, name, description, contents, and payment label.
-- Click selection and hover-revealed product information using the shared product-card presentation.
+- A fixed-size icon grid with spacing between independent item cells.
+- Item detail tooltips appear only for the item currently under the pointer; no item descriptions remain visible at rest or merely because an item is selected.
+- Clicking an item selects it for its available context actions; selection does not pin or reveal the detail tooltip. Action controls are exposed within that item's tooltip while it is hovered.
 
 The payment label is derived from the product's configured resource:
 
@@ -95,6 +97,12 @@ The purchase flow is:
 6. Core writes the purchase result to the gameplay log.
 
 The catalogue offer remains present after purchase; no finite per-item stock, rotation, or refresh rule has been defined. Charm cards remain **COMING SOON** because their Tarot costs and purchase rules are not configured. Purchasing does not grant a Spellbook's contents; the acquired physical book continues through the existing Inventory READ / TRANSFER actions.
+
+
+
+### Icon grid and hover tooltip behavior
+
+Inventory, General Merchant, and Old Hag accessory offers share the same compact icon-grid presentation. Cells are fixed at 68 × 68 CSS pixels with 12-pixel grid gaps. Item details are hidden by default and shown only for the single card currently hovered; moving the pointer away hides that card's tooltip. Selection is separate from hover and does not reveal or pin item details. Clicking selects the item so its available actions can appear in its tooltip while hovered. The grid preserves individual item cells and stack quantity badges.
 
 ## 4. Merchant inventory data seam
 
