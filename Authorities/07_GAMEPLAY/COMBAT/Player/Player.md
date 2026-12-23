@@ -208,7 +208,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Hunter / Hound — Bodyguard:** Costs 2 Hound MP; intercepts the next blow intended for Hunter and transfers its damage to Hound.
 - **Hunter / Hound — Assault:** Costs 1 Hound MP; deals 2 damage to the selected/default enemy, or 3 while Mark is active.
 - **Hunter / Hound — Roar / Swipe:** Roar uses the Yōma Ability Ledger's 20% stagger chance and skips affected enemies' next action; Swipe costs 1 Hound HP and deals 1 damage to all enemies.
-- **Hunter / Hound — Poach:** Costs 1 Hound MP. 40% chance to harvest a Hide; an independent 20% chance to also harvest a Spellbook. Failure to obtain either reward forfeits Hunter's next Player turn. Hide is stored in Inventory and can be sold to the Merchant for 10 Gold.
+- **Hunter / Hound — Poach:** Costs 1 Hound MP. 40% chance to harvest a Hide; an independent 20% chance to also harvest a Spellbook. If neither reward is obtained, Hunter forfeits the next Player turn. Hide is stored in Inventory and can be sold to the Merchant for 10 Gold.
 - **Brawler / Berserk — Wild Instinct:** Costs 4 MP; hits affect all enemies for 2 turns; Brawler takes 1 HP damage at the end of the casting action.
 - **Brawler / Pugilist — Roundhouse:** Costs 2 MP and 1 HP; deals 2 damage to all living enemies.
 - **Brawler / Pugilist — Blitz:** Costs 3 MP; hits one enemy up to three times for 1 damage per hit and prevents its next Enemy-phase action for 1 turn.
