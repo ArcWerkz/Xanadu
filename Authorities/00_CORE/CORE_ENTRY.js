@@ -1165,7 +1165,8 @@ async function executePlayerClassAbility(action) {
             if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Poach requires a living enemy target.");
             updateHound({ mp: hound.mp - 1 });
             const hideFound = Math.random() < 0.40;
-            const spellbookFound = hideFound && Math.random() < 0.20;
+            const spellbookFound = Math.random() < 0.20;
+            const poachSuccess = hideFound || spellbookFound;
             if (hideFound) {
                 const inventory = GAME_STATE_AUTHORITY.getInventory();
                 const hide = inventory.find(item => String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "HIDE");
@@ -1173,9 +1174,6 @@ async function executePlayerClassAbility(action) {
                 else inventory.push({ category: "HIDE", type: "HIDE", itemType: "HIDE", name: "Hide", quantity: 1, sellValue: 10 });
                 GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
                 logCombat("Hound harvested a Hide. Each Hide can be sold to the Merchant for 10 Gold.");
-            } else {
-                houndPoachSkipNextPlayerTurn = true;
-                logCombat("Hound failed to Poach. Hunter will forfeit the next Player turn.");
             }
             if (spellbookFound) {
                 const books = getAllSpellbooks();
@@ -1187,7 +1185,11 @@ async function executePlayerClassAbility(action) {
                     logCombat("Hound also poached the Spellbook " + book.name + ".");
                 }
             }
-            return { outcome: hideFound ? "success" : "failed", turnConsumed: true, effects: [{ type: "poach", hideFound, spellbookFound }], resourceChanges: [{ resource: "hound_mp", amount: -1 }, ...(hideFound ? [{ resource: "gold", amount: 10 }] : [])] };
+            if (!poachSuccess) {
+                houndPoachSkipNextPlayerTurn = true;
+                logCombat("Hound failed to Poach. Hunter will forfeit the next Player turn.");
+            }
+            return { outcome: poachSuccess ? "success" : "failed", turnConsumed: true, effects: [{ type: "poach", hideFound, spellbookFound }], resourceChanges: [{ resource: "hound_mp", amount: -1 }] };
         }
     }
 
