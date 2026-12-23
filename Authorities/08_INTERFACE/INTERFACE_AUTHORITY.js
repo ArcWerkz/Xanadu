@@ -782,6 +782,10 @@ function createStyles() {
         .xan-product-body { display: none; position: absolute; z-index: 8; top: 100%; left: 0; width: max(100%, 190px); max-width: min(260px, 80vw); background: rgba(12,12,11,.98); border: 1px solid var(--xan-accent); box-shadow: 0 8px 24px rgba(0,0,0,.55); }
         .xan-product:hover .xan-product-body { display: flex; }
         .xan-product.selected .xan-product-body { display: flex; }
+        .xan-product-body .xan-command,
+        .xan-product-body .xan-product-buy { display: none; }
+        .xan-product.selected .xan-product-body .xan-command,
+        .xan-product.selected .xan-product-body .xan-product-buy { display: block; }
         .xan-product.selected { border-color: var(--xan-accent); }
         .xan-product-payment { margin-top: 4px; }
         .xan-product-quantity { position:absolute; top:2px; right:3px; z-index:2; padding:2px 4px; color:#11100e; background:var(--xan-accent); font: bold 9px monospace; }
