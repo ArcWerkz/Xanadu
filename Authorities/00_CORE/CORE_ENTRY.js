@@ -368,6 +368,7 @@ function applyGamblerActionTicks(applyDevil, applyJudgement) {
             logCombat("Judgement dealt " + result.damage + " damage to " + enemy.name + " for the Player's action.");
         }
     }
+    return (applyDevil || applyJudgement) ? finishBattleIfResolved() : false;
 }
 
 function getHoundState() {
@@ -2708,7 +2709,14 @@ async function executePlayerActionWithFoolBonus(handler, action) {
             (result?.effects || []).some(effect => effect.type === "stinger_miss") ||
             (action?.actionId === "grenade" && result?.outcome === "failed");
         if (missed) loadSharpshooterRound("empress");
-        applyGamblerActionTicks(hadDevil, hadJudgement);
+        const battleEnded = applyGamblerActionTicks(hadDevil, hadJudgement);
+        if (hadFoolBonus && !wasSealed) {
+            const player = BATTLE_AUTHORITY.getParticipant("player");
+            if (player) BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
+            });
+        }
+        if (battleEnded) return { ...result, turnConsumed: false };
     }
     if (hadFoolBonus && !wasSealed) {
         const player = BATTLE_AUTHORITY.getParticipant("player");
