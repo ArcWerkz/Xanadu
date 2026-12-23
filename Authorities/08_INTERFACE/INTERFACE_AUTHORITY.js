@@ -2547,7 +2547,8 @@ function renderVitals() {
             picker.appendChild(element("h3", "xan-call-picker-title", "SELECT CHARM YŌMA"));
             for (const entry of charmItems) {
                 const name = entry.item.name || entry.item.title || "CHARM YŌMA";
-                const choice = makeCommand(name, "inventory.callCharm." + entry.index);
+                const slotNumber = state.callSelectionSlot === "companion-2" ? 2 : 1;
+                const choice = makeCommand(name, "inventory.callCharm." + entry.index + ":" + slotNumber);
                 choice.classList.add("xan-call-choice");
                 picker.appendChild(choice);
             }
