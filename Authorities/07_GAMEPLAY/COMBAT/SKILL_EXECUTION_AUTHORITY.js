@@ -38,7 +38,7 @@ import { getSkill } from "./SKILL_POOL.js";
 import { getSkillRules } from "./SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "SKILL_EXECUTION";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 const EXECUTABLE_SKILLS = new Set([
     "gnash",
