@@ -698,8 +698,8 @@ export function createWorldInstance(options = {}) {
 
                     const inspectMessage = () => {
                         if (door.opened) return "The " + doorClass + " door stands open.";
-                        const description = doorClass === "single" ? "A narrow, single door" :
-                            doorClass === "double" ? "A broad double door" : "An immense grand door";
+                        const description = doorClass === "single" ? "A narrow doorway" :
+                            doorClass === "double" ? "A broad pair of doors" : "An immense, towering doorway";
                         return description + " blocks the way. A menacing presence stirs beyond it.";
                     };
                     registerInspectableTarget({
