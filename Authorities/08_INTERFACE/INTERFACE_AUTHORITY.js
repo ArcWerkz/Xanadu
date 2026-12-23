@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.11.1";
+const AUTHORITY_VERSION = "1.12.0";
 
 const state = {
     status: "uninitialized",
@@ -20,6 +20,7 @@ const state = {
     unsubscribeGameplay: null,
     activePanel: "STATUS",
     activeService: null,
+    statusSessionExpanded: false,
     listeners: [],
     commandListeners: [],
     data: null,
@@ -41,12 +42,13 @@ const state = {
 };
 
 const PANELS = ["STATUS", "ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
-const SERVICE_PANELS = ["BAG", "MERCHANT", "SESSION", "EQUIPMENT", "OPTIONS"];
-const ALL_PANELS = [...PANELS, ...SERVICE_PANELS];
+const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
+const LEGACY_SERVICE_PANELS = ["SESSION"];
+const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS];
 const SERVICE_PANEL_LABELS = Object.freeze({
     BAG: "INVENTORY",
     MERCHANT: "MERCHANT",
-    SESSION: "SESSION STATUS",
+    STATUS: "STATUS",
     EQUIPMENT: "EQUIPMENT",
     OPTIONS: "OPTIONS"
 });
@@ -364,7 +366,7 @@ function createStyles() {
             width: 100%;
             height: 100%;
             display: block;
-            overflow: hidden;
+            overflow: visible;
             pointer-events: none;
             background: transparent;
             color: var(--xan-text);
@@ -519,11 +521,10 @@ function createStyles() {
             top: 56px;
             left: 50%;
             width: min(760px, calc(100% - 36px));
-            max-height: calc(100% - 72px);
             display: flex;
             flex-direction: column;
             transform: translateX(-50%);
-            overflow: hidden;
+            overflow: visible;
             background: var(--xan-panel);
             border: 1px solid var(--xan-accent);
             box-shadow: 0 10px 32px rgba(0, 0, 0, .62);
@@ -562,11 +563,32 @@ function createStyles() {
 
         .xan-service-content {
             min-height: 0;
-            overflow-y: auto;
-            overscroll-behavior: contain;
+            overflow: visible;
             padding: 12px;
-            scrollbar-width: thin;
-            scrollbar-color: #625440 transparent;
+        }
+
+        .xan-status-session-toggle {
+            width: 30px;
+            height: 30px;
+            margin: 10px 0 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--xan-accent);
+            background: rgba(8, 8, 7, .94);
+            border: 1px solid var(--xan-border);
+            cursor: pointer;
+            font: 17px Georgia, serif;
+        }
+
+        .xan-status-session-toggle:hover,
+        .xan-status-session-toggle[aria-expanded="true"] {
+            border-color: var(--xan-accent);
+            background: #29251e;
+        }
+
+        .xan-status-session-submenu {
+            margin-top: 10px;
         }
 
         .xan-service-content > .xan-panel-title { display: none; }
@@ -1000,8 +1022,7 @@ function createStyles() {
             left: 8px;
             width: 220px;
             max-width: min(260px, calc(100vw - 16px));
-            max-height: calc(100vh - 16px);
-            overflow-y: auto;
+            overflow: visible;
             box-sizing: border-box;
             background: rgba(12,12,11,.98);
             border: 1px solid var(--xan-accent);
@@ -1299,7 +1320,6 @@ function createStyles() {
             .xan-service-pane {
                 top: 48px;
                 width: calc(100% - 16px);
-                max-height: calc(100% - 56px);
             }
 
             .xan-sidebar {
@@ -1870,6 +1890,25 @@ function renderVitals() {
 /* =========================================================
    STANDARD PANELS
    ========================================================= */
+
+function renderStatusService(panel) {
+    renderStatus(panel);
+
+    const toggle = element("button", "xan-status-session-toggle", "◷");
+    toggle.type = "button";
+    toggle.dataset.statusSessionToggle = "true";
+    toggle.title = "Session Status";
+    toggle.setAttribute("aria-label", "Expand Session Status");
+    toggle.setAttribute("aria-expanded", String(state.statusSessionExpanded));
+    panel.appendChild(toggle);
+
+    if (state.statusSessionExpanded) {
+        const submenu = element("section", "xan-status-session-submenu");
+        submenu.appendChild(element("h3", "xan-section-title", "SESSION STATUS"));
+        renderSession(submenu);
+        panel.appendChild(submenu);
+    }
+}
 
 function renderStatus(panel) {
     const player = state.data.player;
@@ -2684,7 +2723,7 @@ function renderPanelContent(panel, panelName) {
     ));
 
     switch (panelName) {
-        case "STATUS": renderStatus(panel); break;
+        case "STATUS": renderStatusService(panel); break;
         case "BAG": renderBag(panel); break;
         case "EQUIPMENT": renderEquipment(panel); break;
         case "ABILITIES": renderAbilities(panel); break;
@@ -2874,14 +2913,16 @@ function positionProductTooltip(event) {
     const tooltip = card.querySelector(":scope > .xan-product-body");
     if (!tooltip) return;
 
-    const cardRect = card.getBoundingClientRect();
     const tooltipRect = tooltip.getBoundingClientRect();
     const width = tooltipRect.width || 220;
-    const height = tooltipRect.height || 180;
-    let left = cardRect.right + 8;
-    if (left + width > window.innerWidth - 8) left = cardRect.left - width - 8;
+    const height = tooltipRect.height || 120;
+    const offset = 16;
+    let left = event.clientX + offset;
+    let top = event.clientY + offset;
+    if (left + width > window.innerWidth - 8) left = event.clientX - width - offset;
+    if (top + height > window.innerHeight - 8) top = event.clientY - height - offset;
     left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
-    const top = Math.max(8, Math.min(cardRect.top, window.innerHeight - height - 8));
+    top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
     tooltip.style.left = `${left}px`;
     tooltip.style.top = `${top}px`;
 }
@@ -2905,6 +2946,13 @@ function handleClick(event) {
             return;
         }
         renderMenuScreen(action);
+        return;
+    }
+
+    const statusSessionToggle = target.closest("[data-status-session-toggle]");
+    if (statusSessionToggle && state.root.contains(statusSessionToggle)) {
+        state.statusSessionExpanded = !state.statusSessionExpanded;
+        renderPanel();
         return;
     }
 
@@ -3095,8 +3143,12 @@ function setPanel(panel) {
         throw new Error(`[XANADU] Unknown interface panel: ${panel}`);
     }
 
-    if (SERVICE_PANELS.includes(normalized)) {
+    if (normalized === "SESSION") {
+        state.activeService = "STATUS";
+        state.statusSessionExpanded = true;
+    } else if (SERVICE_PANELS.includes(normalized)) {
         state.activeService = normalized;
+        if (normalized !== "STATUS") state.statusSessionExpanded = false;
     } else {
         state.activePanel = normalized;
         state.activeService = null;
@@ -3200,6 +3252,7 @@ function initialize(context = {}) {
         state.root.addEventListener("input", inputHandler);
         state.root.addEventListener("change", changeHandler);
         state.root.addEventListener("pointerover", tooltipHandler);
+        state.root.addEventListener("pointermove", tooltipHandler);
         const minimapDragStart = event => beginMinimapDrag(event);
         const minimapDragMove = event => moveMinimapDrag(event);
         const minimapDragEnd = () => endMinimapDrag();
@@ -3227,6 +3280,11 @@ function initialize(context = {}) {
             {
                 target: state.root,
                 type: "pointerover",
+                handler: tooltipHandler
+            },
+            {
+                target: state.root,
+                type: "pointermove",
                 handler: tooltipHandler
             },
             {
@@ -3367,6 +3425,7 @@ function shutdown() {
 
     state.activePanel = "STATUS";
     state.activeService = null;
+    state.statusSessionExpanded = false;
     state.menuActive = true;
     state.menuScreen = "MAIN";
     state.menuMapId = null;
