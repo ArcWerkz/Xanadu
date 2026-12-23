@@ -35,7 +35,7 @@ The Player must own the active Player phase before a Player action can resolve.
 1. The command/UI submits an action request.
 2. Player combat authority verifies that the Player owns the active turn.
 3. Target validation checks requested battle targets.
-4. The Player action pipeline validates action type, source, active class/subclass access, and learned Spell eligibility.
+4. The Player action pipeline validates action type, source, active class/discipline access, and learned Spell eligibility.
 5. The Player action resolver dispatches to the appropriate executor.
 6. The executor applies the action's costs and effects and returns a resolution result.
 7. The Player action is completed exactly once when the action contract says the turn is consumed.
@@ -47,13 +47,13 @@ A handler must not both advance the turn itself and ask the shared pipeline to c
 Keep these categories distinct:
 
 - **Class Ability:** Uses the active class's ability list and MIGHT damage scaling where applicable.
-- **Subclass Ability:** Requires the active subclass and uses SOUL damage scaling where applicable.
+- **discipline Ability:** Requires the active discipline and uses SOUL damage scaling where applicable.
 - **Spellbook Spell:** Player-sourced learned skill; uses WIT damage scaling where applicable.
 - **Item / Other:** Requires an explicit item/action executor.
 
-The active class and active subclass determine eligibility. Character Select writes both Player class and selected subclass; changing class clears the previous subclass. Catalogue membership alone does not grant use. A Spellbook Spell must be learned and have a connected execution handler. Doggo-exclusive Spells are routed as Doggo skills, not as Player Spellbook casts.
+The selected Player class determines eligibility for its class abilities and all of its registered disciplines. Character Select writes only the Player class; every discipline in that class loadout is included automatically, with no active-discipline selection or state. Catalogue membership alone does not grant use. A Spellbook Spell must be learned and have a connected execution handler. Doggo-exclusive Spells are routed as Doggo skills, not as Player Spellbook casts.
 
-## Onmyōji class and subclass routes
+## Onmyōji class and discipline routes
 
 ### Class abilities
 - **Burn:** 1 MP, 2-turn cooldown; deals 1 damage immediately and 1 damage per turn for 2 turns.
@@ -70,7 +70,7 @@ The active class and active subclass determine eligibility. Character Select wri
 - **Transmog:** costs 1 MP and converts the selected Spellbook into one Talisman.
 - **Call / Dismiss:** shared Player abilities, not Onmyōji Purification skills. Call summons a Charm's Yōma into an empty Companion slot and costs exactly 3 MP; no Talismans are consumed and no additional MP is drained.
 
-Occultism and Purification are selected Player subclass disciplines. Their current command/turn integration remains on the legacy direct-command route; each command validates both Onmyōji class and the selected discipline, and completes its own Player turn.
+Occultism and Purification are both available whenever Dosa is the selected Player class. Their command/turn integration remains on the legacy direct-command route; each command validates the Onmyōji class and completes its own Player turn. No active-discipline selection is involved.
 
 ## Connected Player combat routes
 
@@ -79,7 +79,7 @@ The current runtime connects these Player combat actions:
 - **Onmyōji class:** Burn and Shield through the shared Player action pipeline.
 - **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Shared Player Call / Dismiss remains an inventory action; Call summons a stored Charm Yōma and consumes exactly 3 MP, with no Talisman cost.
 - **Other class abilities:** Mercenary Shoot and Grenade; Hunter Shoot and Mark; Brawler Guard Stance and Killer Stance; Gambler Shoot, Bluff, and Coin Toss; Soul Etcher Crystalize and Substitute.
-- **Subclass abilities:** Mercenary Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain; Hunter Hound actions on Hound's commanded Companion turn; Brawler Wild Instinct, Stinger, Roundhouse, and Blitz; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
+- **discipline abilities:** Mercenary Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain; Hunter Hound actions on Hound's commanded Companion turn; Brawler Wild Instinct, Stinger, Roundhouse, and Blitz; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
 - **12 Chambers:** Gambler's empty right-handed cylinder rotates clockwise once and locks a random glyph validator when called. The Sharpshooter's empty left-handed ghost cylinder loads each qualifying event's glyph into one randomly selected vacant chamber; glyphs are not tied to chamber numbers, repeated triggers can fill additional vacant chambers, and occupied chambers are never overwritten. It then spins three counterclockwise revolutions and stops on a random chamber (which may be empty). Matching final glyphs fire the chamber effect and half-current-HP explosion; mismatch does nothing. All six triggers and outcomes are connected in runtime.
 - **Hierophant:** Restores MP equal to current HP without consuming HP. MP restored beyond the previous maximum increases maximum MP by the overflow amount. When it matches, Turn Authority also grants one additional immediate Player action. Completing the action that triggered Hierophant keeps the Player phase active once; the following completed Player action advances normal turn order.
 - **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
@@ -186,7 +186,7 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 - Companion Guard is selected by the Player during the acting Companion's turn, never AI-chosen.
 - Every incoming hit is independently subject to applicable per-hit effects.
 - A multi-hit action resolves its hits separately; do not collapse them if a rule depends on hit count.
-- Class Ability, Subclass Ability, Spell, and Yōma Skill damage retain their distinct scaling/authority.
+- Class Ability, discipline Ability, Spell, and Yōma Skill damage retain their distinct scaling/authority.
 - An ability that deliberately creates or consumes an enemy as a corpse forfeits that enemy's normal combat loot. Ability-specific rewards remain separate.
 - Do not invent missing costs, target rules, probabilities, cooldowns, duration, damage bases, or resource payers.
 
