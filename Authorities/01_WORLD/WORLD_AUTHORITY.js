@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.5.0
+   Version: 1.6.1
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.6.0";
+const AUTHORITY_VERSION = "1.6.1";
 
 const state = {
     status: "uninitialized",
@@ -396,6 +396,7 @@ function initialize(context = {}) {
         const requiredMethods = [
             "getWorldRoot",
             "getPlayerState",
+            "resetPlayerPosition",
             "moveForward",
             "turn",
             "isWalkable",
@@ -503,6 +504,16 @@ function getPlayerState() {
 
 function getWorldStatus() {
     return getStatus();
+}
+
+function resetSession() {
+    const world = requireWorld();
+    const player = world.resetPlayerPosition();
+    setMovementLocked(false);
+    state.movementSteps = 0;
+    state.randomEncountersTriggered = 0;
+    state.manifestationsTriggered = 0;
+    return player;
 }
 
 /* =========================================================
@@ -701,6 +712,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     getMaterialTargetMeshes,
     getMaterialTargetCounts,
 
+    resetSession,
     getStatus,
     shutdown
 });
@@ -736,6 +748,7 @@ export {
     getMaterialTargetMeshes,
     getMaterialTargetCounts,
 
+    resetSession,
     getStatus,
     shutdown
 };
