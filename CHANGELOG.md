@@ -265,3 +265,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Core routes `merchant.buy.<spellbookId>` and records successful purchases or errors in the gameplay log.
 - Purchasing acquires the physical Spellbook only; existing Inventory READ / TRANSFER behavior remains the next step. Offers remain listed because finite stock and refresh rules have not been defined.
 - Updated `Documentation/Merchant.md`. Source-level verification only; no browser or gameplay test was run.
+
+
+### Inventory and shop category glyph identity
+
+- Applied category-specific fallback glyphs and backgrounds across Inventory, Merchant, and Old Hag item icons and category tabs.
+- Spellbooks use a gold open-book glyph on blue; Accessories use a gold Ring on brown; Tarots use a gold coffin silhouette on purple; Talismans use a gold Chinese talisman silhouette on red.
+- Gold uses its own gold coin icon with no category background and is excluded from the Inventory category-tab strip.
+- Preserved optional per-item and per-category image sources; missing or failed images fall back to the category glyph.
+- Updated the Merchant and Accessories dossiers with the shared visual specification.
+- Source-level verification only; no browser or in-game visual test was run.
