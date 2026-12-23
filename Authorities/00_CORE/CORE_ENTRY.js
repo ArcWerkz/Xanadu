@@ -124,7 +124,7 @@ function createRoomKeyLootProvider(mapData) {
     let roomNumber = 0;
 
     for (const tile of mapData.tiles || []) {
-        if (tile.terrain !== "room") continue;
+        if (!["room", "startRoom"].includes(tile.terrain)) continue;
         const startKey = tile.x + "," + tile.z;
         if (visited.has(startKey)) continue;
         roomNumber++;
@@ -137,7 +137,7 @@ function createRoomKeyLootProvider(mapData) {
             for (const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
                 const nx = current.x + dx, nz = current.z + dz;
                 const key = nx + "," + nz;
-                if (visited.has(key) || tileByKey.get(key)?.terrain !== "room") continue;
+                if (visited.has(key) || !["room", "startRoom"].includes(tileByKey.get(key)?.terrain)) continue;
                 visited.add(key);
                 queue.push({ x: nx, z: nz });
             }
