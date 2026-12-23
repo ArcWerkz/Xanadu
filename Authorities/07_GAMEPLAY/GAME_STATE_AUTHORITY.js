@@ -1261,6 +1261,35 @@ function initialize() {
    START
    ========================================================= */
 
+const SPELLBOOK_MERCHANT_RARITIES = Object.freeze([
+    Object.freeze({ name: "Nameless", multiplier: 1 }),
+    Object.freeze({ name: "Timeless", multiplier: 2.5 }),
+    Object.freeze({ name: "Transcendent", multiplier: 4 })
+]);
+
+function initializeMerchantSpellbookValues() {
+    const inventory = getAllSpellbooks().map(spellbook => {
+        const rarity = SPELLBOOK_MERCHANT_RARITIES[
+            Math.floor(Math.random() * SPELLBOOK_MERCHANT_RARITIES.length)
+        ];
+        const basePrice = 100;
+
+        return {
+            id: spellbook.id,
+            category: "SPELLBOOK",
+            resource: "GOLD",
+            rarity: rarity.name,
+            basePrice,
+            rarityMultiplier: rarity.multiplier,
+            price: basePrice * rarity.multiplier
+        };
+    });
+
+    updateState({
+        merchant: { inventory }
+    });
+}
+
 function start() {
     if (state.status === "started") {
         return getStatus();
@@ -1272,6 +1301,7 @@ function start() {
         );
     }
 
+    initializeMerchantSpellbookValues();
     state.status = "started";
 
     console.info(
