@@ -239,6 +239,13 @@ export function createYomaBattleAdapter() {
             return getSnapshot();
         }
 
+        if (snapshot.metadata?.encounterType === "talk") {
+            removeActiveInstances();
+            activeEncounterId = snapshot.encounterId;
+            lastError = null;
+            return getSnapshot();
+        }
+
         processing = true;
 
         try {
