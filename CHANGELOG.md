@@ -92,7 +92,7 @@
 - Implemented Mercenary Grenade, Panacea, and Phosphorous; Hunter Mark and the Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach); Brawler stances and Wild Instinct; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
 - Added persistent Hunter Hound vitals under Player state without creating a Companion participant. Poach stores Hide in Inventory; the Merchant buys each Hide for 10 Gold.
 - Implemented Stinger's four random jabs (1 base + 1 hit bonus, 20% per jab, resistance pierce). Extort now derives Tarot skills from the target's actual combat-assigned abilities and Gold from the shared size/category reward formula, with a separate Charm roll.
-- Documented the revised 12 Chambers revolver design and connected its six defined outcomes to runtime. Six additional chamber outcomes remain unspecified.
+- Documented the revised 12 Chambers revolver design and connected all six defined glyph outcomes to runtime, including the random vacant-chamber loading rule and Hierophant MP overflow behavior.
 - Corrected Crystalize's third-hit sequence to deal 2 damage to all enemies and implemented Body Horror corpse creation with normal combat loot forfeited.
 - Source-level verification only. No browser, in-game, or gameplay test was performed.
 
