@@ -2,6 +2,16 @@
 
 ## 2026-12-23
 
+### Combat HUD and discipline interface
+
+- Moved Player Class Abilities into a single vertical command menu that appears beside the active party slot on Player and Dog turns. Dog's available combat skills remain selectable; Charm Yōma companion skills are displayed as read-only options while their existing automatic action path remains unchanged.
+- Replaced the sidebar's persistent vitals cards with three always-visible bottom party slots in Player / Companion 1 / Companion 2 order. Empty companion slots remain visible, HP / MP / GP values are retained, and the active unit's slot is highlighted.
+- Expanded the event log and moved it to the right side of the battlefield area.
+- Reserved the sidebar for discipline interfaces. Dosa's six Mystic Arts are arranged in a Purification / Occultism yin-yang wheel; the selected discipline remains the executable branch. Gambler's 12 Chambers remains in its own discipline panel.
+- Updated the Player-facing class and companion names to Dosa and Dog while preserving existing internal class and companion identifiers.
+- Updated Interface Authority to 1.16.0. Source-level structure checks only; no browser or in-engine visual test was run.
+
+
 ### 12 Chambers revolver runtime alignment
 
 - Replaced the old independent random-tumbler rolls with two six-round Army Action cylinder states. Gambler's right-handed cylinder begins empty, rotates clockwise once on activation, and locks one random chamber with a random glyph as the validator.
