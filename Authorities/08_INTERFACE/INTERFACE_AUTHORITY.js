@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.19.0";
+const AUTHORITY_VERSION = "1.20.0";
 
 const state = {
     status: "uninitialized",
@@ -1283,6 +1283,22 @@ function createStyles() {
             outline: none;
         }
 
+        .xan-hound-portrait {
+            display: block;
+            width: 64px;
+            height: 64px;
+            margin: 7px auto 2px;
+            filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .5));
+        }
+
+        .xan-hound-form-label {
+            margin: 0 0 5px;
+            color: var(--xan-muted);
+            text-align: center;
+            font: 8px monospace;
+            letter-spacing: 1.5px;
+        }
+
         .xan-party-card {
             position: relative;
             min-width: 0;
@@ -2434,6 +2450,39 @@ function connectBattle(context) {
    VITALS
    ========================================================= */
 
+function createHoundPortrait(humanForm, hp, maxHp) {
+    const namespace = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(namespace, "svg");
+    svg.setAttribute("class", "xan-hound-portrait");
+    svg.setAttribute("viewBox", "0 0 100 100");
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label", (humanForm ? "Human" : "Wolf") + " form Hound health");
+    const defs = document.createElementNS(namespace, "defs");
+    const clip = document.createElementNS(namespace, "clipPath");
+    clip.setAttribute("id", "xan-hound-silhouette-clip");
+    const silhouette = document.createElementNS(namespace, "path");
+    silhouette.setAttribute("d", humanForm
+        ? "M50 7 C35 7 26 19 27 34 C18 36 14 45 19 56 L24 65 C25 82 37 94 50 94 C63 94 75 82 76 65 L81 56 C86 45 82 36 73 34 C74 19 65 7 50 7 Z M27 34 C18 20 14 31 17 45 L24 49 Z M73 34 C82 20 86 31 83 45 L76 49 Z"
+        : "M50 5 L69 23 L91 14 L85 43 L94 57 L82 82 L64 94 L50 84 L36 94 L18 82 L6 57 L15 43 L9 14 L31 23 Z");
+    clip.appendChild(silhouette);
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+    const base = document.createElementNS(namespace, "path");
+    base.setAttribute("d", silhouette.getAttribute("d"));
+    base.setAttribute("fill", "#403936");
+    svg.appendChild(base);
+    const ratio = maxHp > 0 ? Math.max(0, Math.min(1, hp / maxHp)) : 0;
+    const fill = document.createElementNS(namespace, "rect");
+    fill.setAttribute("x", "0");
+    fill.setAttribute("y", String(100 * (1 - ratio)));
+    fill.setAttribute("width", "100");
+    fill.setAttribute("height", String(100 * ratio));
+    fill.setAttribute("fill", "#b94343");
+    fill.setAttribute("clip-path", "url(#xan-hound-silhouette-clip)");
+    svg.appendChild(fill);
+    return svg;
+}
+
 function setBar(container, value, maximum, className) {
     const percentage = maximum > 0
         ? Math.max(0, Math.min(100, (value / maximum) * 100))
@@ -2525,7 +2574,7 @@ function renderVitals() {
         { id: "companion-2", label: "COMPANION 2", participant: companions[1] || null }
     ];
 
-    function appendVital(container, label, value, maximum, barClass) {
+    function appendVital(container, label, value, maximum, barClass, showBar = true) {
         if (value === undefined || value === null) return;
         const line = element("div", "xan-vital-line");
         line.appendChild(element("span", "", label));
@@ -2533,7 +2582,7 @@ function renderVitals() {
             ? String(value)
             : String(value) + "/" + String(maximum)));
         container.appendChild(line);
-        if (maximum !== undefined && maximum !== null) {
+        if (showBar && maximum !== undefined && maximum !== null) {
             setBar(container, Number(value), Number(maximum), barClass);
         }
     }
@@ -2558,10 +2607,15 @@ function renderVitals() {
         const participant = slot.participant;
         const vitals = participant.vitals || {};
         const name = participant.id === "doggo" ? "DOG" : participant.name || slot.label;
+        if (participant.id === "hound") {
+            const humanForm = participant.metadata?.humanForm === true || state.data.player?.hound?.humanForm === true;
+            card.appendChild(createHoundPortrait(humanForm, Number(vitals.hp) || 0, Number(vitals.maxHp) || 0));
+            card.appendChild(element("div", "xan-hound-form-label", humanForm ? "HUMAN FORM" : "WOLF FORM"));
+        }
         card.appendChild(element("div", "xan-party-name", name));
         const values = element("div", "xan-party-vitals");
 
-        appendVital(values, "HP", vitals.hp, vitals.maxHp, "xan-hp-fill");
+        appendVital(values, "HP", vitals.hp, vitals.maxHp, "xan-hp-fill", participant.id !== "hound");
         if (vitals.mp !== undefined || (participant.id === "doggo" && doggoState.mp !== undefined)) {
             const mp = vitals.mp !== undefined ? vitals.mp : doggoState.mp;
             const maxMp = vitals.maxMp !== undefined ? vitals.maxMp : doggoState.maxMp;
@@ -2640,6 +2694,7 @@ function renderTurnMenu() {
         turn.participant?.name || turn.actorId.toUpperCase();
     heading.textContent = turn.kind === "player" ? "PLAYER COMMANDS" :
         turn.kind === "doggo" ? "DOG COMMANDS" :
+        turn.kind === "hound" ? "HOUND COMMANDS" :
         participantName.toUpperCase() + " // AUTOMATIC ACTION";
 
     function addOption(label, command, readOnly = false) {
@@ -2674,7 +2729,13 @@ function renderTurnMenu() {
             for (const skillId of uniqueSkills) {
                 const label = skillId.replace(/_/g, " ").toUpperCase();
                 if (turn.kind === "doggo") addOption(label, "doggo." + skillId);
-                else addOption(label, "", true);
+                else if (turn.kind === "hound") {
+                    const houndState = state.data.player?.hound || {};
+                    const optionLabel = skillId === "revert" && Number(houndState.hp) >= Number(houndState.maxHp)
+                        ? "REVERT // FULL GAUGE"
+                        : label;
+                    addOption(optionLabel, "hound." + skillId);
+                } else addOption(label, "", true);
             }
         }
     }
