@@ -3008,6 +3008,17 @@ function renderMerchant(panel) {
         "Spellbooks use session-assigned Gold prices. Yōma Charms use session-assigned rarity and are acquired with regular or Lucky Tarots."
     );
 
+    const hideItems = getInventoryItems().filter(item => item.category === "HIDE");
+    if (hideItems.length > 0) {
+        const sellSection = makeSection("SELL MATERIALS");
+        const sellRow = element("div", "xan-ability-row");
+        for (const hide of hideItems) {
+            sellRow.appendChild(makeCommand("SELL HIDE // 10 G EACH · ×" + hide.quantity, "merchant.sellHide." + hide.inventoryIndex));
+        }
+        sellSection.appendChild(sellRow);
+        shop.appendChild(sellSection);
+    }
+
     shop.appendChild(note);
     panel.appendChild(shop);
 }
