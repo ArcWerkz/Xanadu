@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.0";
+const AUTHORITY_VERSION = "1.25.1";
 
 const state = {
     status: "uninitialized",
@@ -2159,6 +2159,10 @@ function createStyles() {
         .xan-death-button { min-height:48px; padding:12px 18px; color:#e4d9d0; background:rgba(36,9,10,.92); border:1px solid rgba(205,20,30,.72); font:12px monospace; letter-spacing:2px; cursor:pointer; }
         .xan-death-button:hover { color:#fff; background:rgba(100,5,12,.92); border-color:#ef1524; }
         .xan-death-screen[hidden] { display:none; }
+        .xan-death-confirm { position:absolute; z-index:1001; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; background:rgba(5,3,3,.985); }
+        .xan-death-confirm[hidden] { display:none; }
+        .xan-death-confirm-title { margin:0; max-width:520px; color:#e4d9d0; font:16px/1.6 monospace; letter-spacing:1px; }
+        .xan-death-confirm-actions { width:min(360px,100%); display:grid; grid-template-columns:1fr 1fr; gap:10px; }
 
         .xan-menu-map-label {
             margin-top: 20px;
@@ -2240,6 +2244,13 @@ function createInterface(mount) {
                 <button class="xan-death-button" type="button" data-death-action="RETRY">RETRY</button>
                 <button class="xan-death-button" type="button" data-death-action="MENU">RETURN TO MAIN MENU</button>
             </div>
+            <section class="xan-death-confirm" data-role="return-menu-confirm" role="alertdialog" aria-modal="true" aria-labelledby="xan-return-menu-title" hidden>
+                <h2 class="xan-death-confirm-title" id="xan-return-menu-title">Return to the Main Menu and begin a fresh session?</h2>
+                <div class="xan-death-confirm-actions">
+                    <button class="xan-death-button" type="button" data-death-confirm-action="YES">YES</button>
+                    <button class="xan-death-button" type="button" data-death-confirm-action="NO">NO</button>
+                </div>
+            </section>
         </section>
         <header class="xan-header">
             <h1 class="xan-title">XANADU</h1>
@@ -4366,21 +4377,26 @@ function handleProductContextDocumentClick(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const returnMenuConfirmation = target.closest("[data-death-confirm-action]");
+    if (returnMenuConfirmation && state.root.contains(returnMenuConfirmation)) {
+        const confirmation = state.root.querySelector('[data-role="return-menu-confirm"]');
+        if (returnMenuConfirmation.dataset.deathConfirmAction === "NO") {
+            if (confirmation) confirmation.hidden = true;
+        } else if (returnMenuConfirmation.dataset.deathConfirmAction === "YES") {
+            if (confirmation) confirmation.hidden = true;
+            emitCommand("session.returnToMenu");
+            window.refresh();
+        }
+        return;
+    }
+
     const deathAction = target.closest("[data-death-action]");
     if (deathAction && state.root.contains(deathAction)) {
-        if (deathAction.dataset.deathAction === "RETRY") emitCommand("battle.retry");
-        else if (deathAction.dataset.deathAction === "MENU") {
-            state.deathScreenVisible = false;
-            const deathScreen = state.root.querySelector('[data-role="death-screen"]');
-            if (deathScreen) deathScreen.hidden = true;
-            state.activePanel = "ABILITIES";
-            state.activeService = null;
-            state.statusSessionExpanded = false;
-            state.menuActive = true;
-            state.root.classList.add("xan-menu-active");
-            emitCommand("session.returnToMenu");
-            renderMenuScreen("MAIN");
-            loadMenuBackground();
+        if (deathAction.dataset.deathAction === "RETRY") {
+            emitCommand("battle.retry");
+        } else if (deathAction.dataset.deathAction === "MENU") {
+            const confirmation = state.root.querySelector('[data-role="return-menu-confirm"]');
+            if (confirmation) confirmation.hidden = false;
         }
         return;
     }
