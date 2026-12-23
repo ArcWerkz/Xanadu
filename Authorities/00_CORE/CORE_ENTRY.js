@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.7
+   Version: 1.8.8
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3369,11 +3369,149 @@ function giveTalkGold() {
     return true;
 }
 
+function getTalkerMood(record) {
+    return record.talkerId === "yamauba"
+        ? "impatient and expectant"
+        : "wary and insistent";
+}
+
+function getCombatConditionPhrases(participant) {
+    const conditions = Array.isArray(participant?.conditions) ? participant.conditions : [];
+    const phrases = new Set();
+    const active = conditions.filter(condition =>
+        !Number.isFinite(Number(condition.remainingTurns)) || Number(condition.remainingTurns) > 0
+    );
+    for (const condition of active) {
+        switch (condition.type) {
+            case "burn":
+            case "phosphorous_burn":
+            case "grenade_burn":
+            case "damage_over_time":
+            case "poison":
+                phrases.add("suffering from a lingering injury");
+                break;
+            case "stagger":
+            case "roar_stagger":
+            case "blitz_stagger":
+                phrases.add("staggered and struggling to act");
+                break;
+            case "shield":
+            case "ironhide":
+            case "chamber_tower":
+            case "guard":
+            case "hound_bodyguard":
+            case "damage_interception":
+                phrases.add("protected against incoming blows");
+                break;
+            case "mark":
+                phrases.add("marked and easier for your side to pressure");
+                break;
+            case "burial_sand":
+            case "burial_mound":
+                phrases.add("caught in burial sand");
+                break;
+            case "entice":
+            case "enthrall":
+                phrases.add("under a bewitching influence");
+                break;
+            case "taunt":
+                phrases.add("focused on the Player");
+                break;
+            case "chamber_judgement":
+                phrases.add("under a looming judgement");
+                break;
+            case "body_horror_pending":
+            case "subsume_active":
+            case "subsume_latched":
+            case "subsumption":
+                phrases.add("being consumed by a terrible force");
+                break;
+            case "adrenaline":
+            case "embolden":
+            case "inspired":
+            case "hound_wolf_frenzy":
+            case "wild_instinct":
+            case "damage_bonus":
+                phrases.add("fighting with increased ferocity");
+                break;
+            case "vigilance":
+                phrases.add("watchful and ready to react");
+                break;
+            case "brawler_stance":
+                phrases.add(condition.stance === "killer"
+                    ? "in an aggressive fighting stance"
+                    : "holding a defensive stance");
+                break;
+            case "substitute_active":
+                phrases.add("protected by a summoned substitute");
+                break;
+            case "spellbook_condition":
+                phrases.add("under the influence of a Spellbook effect");
+                break;
+            default:
+                break;
+        }
+    }
+    return [...phrases];
+}
+
+function describeCombatantCondition(participant) {
+    const vitals = participant?.vitals || {};
+    const hp = Number(vitals.hp);
+    const maxHp = Number(vitals.maxHp);
+    let condition;
+    if (participant?.metadata?.humanForm === true) {
+        condition = "in human form and unable to fight normally";
+    } else if (Number.isFinite(hp) && hp <= 0) {
+        condition = "fallen";
+    } else if (Number.isFinite(hp) && Number.isFinite(maxHp) && maxHp > 0) {
+        const ratio = hp / maxHp;
+        condition = ratio <= 0.25 ? "near defeat" :
+            ratio <= 0.5 ? "badly wounded" :
+            ratio <= 0.75 ? "wounded" : "in good condition";
+    } else {
+        condition = "still standing";
+    }
+    const details = getCombatConditionPhrases(participant);
+    return details.length ? condition + ", " + details.join(", and ") : condition;
+}
+
+function inspectCombatConditions() {
+    const battle = BATTLE_AUTHORITY.getState();
+    if (!battle || battle.phase !== "active") return false;
+    const enemies = battle.participants.filter(participant => participant.side === "enemy");
+    const allies = battle.participants.filter(participant => participant.side === "party");
+    const lines = ["You take stock of the fight."];
+    if (allies.length) {
+        lines.push("Your side: " + allies.map(participant =>
+            participant.name + " is " + describeCombatantCondition(participant)
+        ).join("; ") + ".");
+    }
+    if (enemies.length) {
+        lines.push("Enemy: " + enemies.map(participant =>
+            participant.name + " is " + describeCombatantCondition(participant)
+        ).join("; ") + ".");
+    }
+    GAME_STATE_AUTHORITY.addLog(lines.join(" "), "interaction");
+    return true;
+}
+
 function handleTalkerCommand(command) {
     if (!activeTalkerEncounter) return false;
     if (command === "ability.inspect") {
         if (TURN_AUTHORITY.isPlayerTurn()) {
-            INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(true, false));
+            const record = activeTalkerEncounter.record;
+            const mood = getTalkerMood(record);
+            const demand = getTalkerDemandLabel(record.demand);
+            GAME_STATE_AUTHORITY.addLog(
+                "You inspect " + getTalkerName(record) + ". It seems " + mood +
+                " and still wants " + demand + ".",
+                "interaction"
+            );
+            INTERFACE_AUTHORITY.setTalkEncounter({
+                ...getTalkInterfaceState(true, false),
+                moodLabel: mood
+            });
         }
         return true;
     }
@@ -4211,6 +4349,9 @@ console.info(
             }
             if (command === "ability.inspect") {
                 try {
+                    if (BATTLE_AUTHORITY.getStatus().active) {
+                        if (inspectCombatConditions()) return;
+                    }
                     const inspection = WORLD_AUTHORITY.inspect();
                     if (inspection.success && inspection.target.type === "talker") {
                         if (!beginTalkerEncounter(inspection.result?.talkerId)) {
