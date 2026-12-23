@@ -160,7 +160,11 @@ The interface's `getMerchantProducts()` reads `state.data.merchant.inventory`:
 
 No dynamic stock rotation, offer count, or refresh schedule is implemented.
 
-## 5. Old Hag accessory shop
+## 5. Hound Hide buyback
+
+Hunter's Hound can harvest Hide through Poach. Each Hide is stored as an Inventory item rather than converted directly into Gold. The General Merchant panel lists held Hides under **Sell Materials**; selling one Hide consumes one unit and awards 10 Gold. This buyback route is limited to Hides and does not add a general player-item selling system.
+
+## 6. Old Hag accessory shop
 
 ### Entry and presentation route
 
@@ -217,7 +221,7 @@ Gameplay State's `buyAccessory(slot)`:
 
 The purchase is a real Gameplay State transaction. It does not use the general Merchant catalogue or `merchant.inventory`.
 
-## 6. Equipment continuation
+## 7. Equipment continuation
 
 After purchase, the accessory is placed in Player inventory. The wider accessory integration supports:
 
@@ -230,7 +234,7 @@ After purchase, the accessory is placed in Player inventory. The wider accessory
 
 Core routes `equipment.equip.<inventoryIndex>` and `equipment.unequip.<equipmentIndex>` into Gameplay State. During battle, the active Player turn is required and the Player battle participant's vitals are synchronized after the equipment change.
 
-## 7. Current implementation versus the defined accessory economy
+## 8. Current implementation versus the defined accessory economy
 
 The current Old Hag runtime is a **legacy flat-price implementation**:
 
@@ -242,7 +246,7 @@ The current accessory design rules specify slot price factors, rarity bonuses, a
 
 The general Merchant has working Gold purchases for session-priced Spellbooks and Tarot-based acquisition for session-rarity Yōma Charms. Charm durability is tracked across summoned battles; no stock rotation or refresh schedule is defined.
 
-## 8. Integration map
+## 9. Integration map
 
 ```text
 General Merchant panel
@@ -273,7 +277,7 @@ Old Hag talk encounter
               -> event log feedback
 ```
 
-## 9. Known boundaries and unfinished work
+## 10. Known boundaries and unfinished work
 
 - General Merchant Spellbook purchases are implemented using the session-assigned price and Player Gold balance.
 - All eight canonical Yōma Charms have session-assigned rarity and configured Tarot crafting costs; their physical copies track summoned-battle durability.
@@ -283,7 +287,7 @@ Old Hag talk encounter
 - Old Hag accessories are purchasable, but the current runtime price/rarity behavior does not yet match the defined accessory economy.
 - The Old Hag shop is a special mode of the shared Merchant panel, not a separate interface panel or authority.
 
-## 10. Source snapshot
+## 11. Source snapshot
 
 The dossier was traced against these live `main` source blobs:
 
