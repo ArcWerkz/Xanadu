@@ -847,6 +847,13 @@ function createStyles() {
             letter-spacing: 1px;
         }
 
+        .xan-product-rarity {
+            color: var(--xan-muted);
+            font-family: monospace;
+            font-size: 8px;
+            letter-spacing: .7px;
+        }
+
         .xan-product-name {
             min-height: 30px;
             margin: 0;
