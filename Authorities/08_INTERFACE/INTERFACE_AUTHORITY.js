@@ -3290,7 +3290,8 @@ function renderCharacterSelect() {
             ${subclass.abilities.map(abilityMarkup).join("")}
             <button class="xan-class-select" type="button"
                 data-select-subclass="${classId}:${subclass.id}"
-                aria-pressed="${state.data.player?.class === classId && state.data.player?.subclass === subclass.id}">
+                aria-pressed="${state.data.player?.class === classId && state.data.player?.subclass === subclass.id}"
+                ${state.data.player?.class !== classId ? "disabled" : ""}>
                 ${state.data.player?.class === classId && state.data.player?.subclass === subclass.id ? "CURRENT DISCIPLINE" : "SELECT DISCIPLINE"}
             </button>
         </section>`;
@@ -3304,7 +3305,7 @@ function renderCharacterSelect() {
             <div>
                 <h3>SHARED PLAYER ABILITIES</h3>
                 <p><strong>Inspect / Talk:</strong> General Player interaction ability, independent of class.</p>
-                <p><strong>Guard:</strong> Player-selected action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Expires at round end. Doggo and summoned friendly Charm Yōma also have Guard during their own Companion slots.</p>
+                <p><strong>Guard:</strong> Player-selected action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Expires at round end. Doggo has Guard only in Onmyōji runs; summoned friendly Charm Yōma have Guard in every class.</p>
                 <p><strong>Call / Dismiss:</strong> Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Doggo BARGAIN is separate.</p>
             </div>
             <div>
