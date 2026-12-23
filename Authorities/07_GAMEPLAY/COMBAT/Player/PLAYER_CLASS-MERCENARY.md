@@ -18,7 +18,11 @@ Call / Dismiss is not a class ability or subclass discipline skill. It is distin
 - **Cost:** 0.
 - **Effect:** Deals 1 damage; cannot be blocked and never misses.
 
-The current class specification identifies Shoot as the Mercenary's defining class ability. A second defining class ability is not identified in this dossier; do not promote a discipline skill to fill that slot without an explicit design decision.
+### Grenade
+- **Cost:** 2 MP.
+- **Cooldown:** 3 turns.
+- **Effect:** Medium Chance to hit all enemies with shrapnel, dealing 2 damage.
+- **Secondary effect:** Low Chance to inflict 1 damage per turn for the following 2 turns.
 
 ## Subclass disciplines
 
@@ -64,6 +68,7 @@ Additional skills may be learned into Combat Stim or Bullet for a class or indiv
 ## Runtime status
 
 - **Shoot** — Connected as a base-class ability.
+- **Grenade** — Class ability specified; runtime implementation status not established in this dossier.
 - **Adrenaline** — Connected; selected friendly target gains +1 damage for 1 turn; 2-turn cooldown.
 - **Ironhide** — Connected; selected friendly target receives half damage for 2 turns.
 - **Salpeter** — Connected; instantly kills a living Unit-class enemy Yōma.
@@ -74,7 +79,7 @@ Additional skills may be learned into Combat Stim or Bullet for a class or indiv
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
-- Shoot is a Mercenary class ability.
+- Shoot and Grenade are Mercenary class abilities.
 - Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain belong to Mercenary subclass disciplines.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
