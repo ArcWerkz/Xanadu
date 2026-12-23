@@ -1,5 +1,17 @@
 ## 2026-12-23
 
+### Debug map selection and character-aware game launch
+
+- Replaced the main-menu **START GAME** action with **SELECT MAP // DEBUG**. The selector reads the registered map catalogue and presents every listed BMP as a selectable preview; it is not hardcoded to the current `test-001` map.
+- Linked the existing Character Select data to the map-selection screen. The chosen Player name/class is shown with the selected map and is included in the launch URL parameters.
+- Added a map-screen **START GAME** action. It launches with the selected `map` and `class` parameters plus a one-time `start=1` flag. Core validates the map against `catalogue.json`, applies the selected class to Gameplay State before authority startup, and constructs world geometry/collision from the selected BMP and sidecar.
+- A launch flag bypasses the menu after the selected world is built. The flag is removed from browser history after startup; returning to the Main Menu also clears map/class launch parameters.
+- Updated the map catalogue instructions. Current catalogue still contains only `test-001`; additional maps appear automatically when their IDs are added.
+- Runtime versions: CORE_ENTRY 1.8.14; INTERFACE_AUTHORITY 1.25.4.
+- Source-level verification only; no browser, multi-map, or in-game start-flow test was run.
+
+## 2026-12-23
+
 ### Return to Main Menu — full session reset correction
 
 - Corrected Gameplay State's fresh-session reset so it no longer preserves the previous Player's selected class or name; it restores the complete initial Player and Companion state and regenerates Merchant session values.
