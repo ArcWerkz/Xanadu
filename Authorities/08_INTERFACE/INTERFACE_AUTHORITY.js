@@ -3165,7 +3165,7 @@ function renderAbilities(panel) {
         seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog"
     };
     for (const [disciplineId, skillIds] of Object.entries(disciplines)) {
-        const section = makeSection("DISCIPLINE // " + disciplineId.replace(/_/g," ").toUpperCase());
+        const section = makeSection((currentClass === "hunter" && disciplineId === "hound" ? "COMPANION // " : "DISCIPLINE // ") + disciplineId.replace(/_/g," ").toUpperCase());
         if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
             const discipline = element("div","xan-gambler-discipline");
             discipline.appendChild(element("p","xan-help-text","The Gambler's revolver and the Sharpshooter's ghost cylinder resolve through one matching chamber."));
@@ -3777,7 +3777,7 @@ function renderCharacterSelect() {
         {
             id: "hunter", name: "Hunter",
             role: "Marksman // companion coordination",
-            description: "A precision fighter who marks prey for increased Companion damage and wields a loyal werebeast Hound as a second skill set.",
+            description: "A precision fighter who marks prey for increased Companion damage and is accompanied by a loyal werebeast Hound with its own HP and MP.",
             abilities: [
                 ["Mark", "0 cost; 2-turn cooldown. Marks one enemy so Charm Yōma and Companions deal +1 damage to it. Active duration is unspecified."],
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."]
