@@ -2623,15 +2623,15 @@ const PLAYER_CLASS_COMBAT_AUTHORITY =
     });
 
 async function executePlayerActionWithFoolBonus(handler, action) {
+    const before = BATTLE_AUTHORITY.getParticipant("player");
+    const hadFoolBonus = (before?.conditions || []).some(condition => condition.type === "chamber_fool_bonus");
     const result = await handler(action);
     const wasSealed = (result?.effects || []).some(effect => effect.type === "abilities_sealed");
-    if (!wasSealed) {
+    if (hadFoolBonus && !wasSealed) {
         const player = BATTLE_AUTHORITY.getParticipant("player");
-        if (player && (player.conditions || []).some(condition => condition.type === "chamber_fool_bonus")) {
-            BATTLE_AUTHORITY.updateParticipant("player", {
-                conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
-            });
-        }
+        if (player) BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
+        });
     }
     return result;
 }
