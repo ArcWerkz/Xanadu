@@ -42,6 +42,11 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="palette" id="terrainPalette"></div>
 </section>
 <section>
+<h2>Player markers</h2>
+<div class="palette" id="markerPalette"></div>
+<p class="note">Place one player start chevron on a beige start-room tile. The chevron faces north, matching the minimap's player indicator.</p>
+</section>
+<section>
 <h2>Edge markings</h2>
 <div class="palette" id="edgePalette"></div>
 <p class="note">Edge markings are placed between cells or along the map boundary. They do not replace terrain.</p>
@@ -63,6 +68,7 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <h2>Editing</h2>
 <button class="action" id="erase">Eraser / clear edge</button>
 <button class="action" id="eraseObject">Erase object at tile</button>
+<button class="action" id="eraseStart">Erase player start position</button>
 <button class="action" id="clear">Clear map to black</button>
 <button class="action" id="undo">Undo</button>
 </section>
@@ -89,9 +95,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
  * Outer edges use x=0 / 2W and y=0 / 2H.
  * Even/even corner pixels are reserved black.
  * Exact RGB palette: black 000000, corridor 808080, room 80502D,
- * water 0000FF, unlocked door 00FF00, locked door FF0000,
- * wall Yoma FFFF00. Object placements are exported in a companion JSON
- * file so terrain, edge markers, and overlapping objects remain independent.
+ * start room D8C6A0, water 0000FF, unlocked door 00FF00,
+ * locked door FF0000, wall Yoma FFFF00. Object placements and the
+ * player start position are exported in a companion JSON sidecar.
  * Each terrain pixel is one map cell: corridor footprints are never
  * expanded, contracted, smoothed, or inferred from neighboring pixels.
  */
@@ -100,6 +106,7 @@ const COLORS = Object.freeze({
   black: "#000000",
   corridor: "#808080",
   room: "#80502D",
+  startRoom: "#D8C6A0",
   water: "#0000FF",
   unlocked: "#00FF00",
   locked: "#FF0000",
@@ -109,6 +116,7 @@ const TERRAIN = [
   ["black","Black · boundary"],
   ["corridor","Grey · corridor"],
   ["room","Brown · room"],
+  ["startRoom","Beige · player start room"],
   ["water","Blue · water"]
 ];
 const EDGES = [
@@ -129,6 +137,7 @@ let width = 32, height = 24;
 let cells = new Array(width*height).fill("black");
 let edges = new Map();
 let placements = new Map();
+let startPosition = null;
 let active = "corridor";
 let mode = "terrain";
 let painting = false;
@@ -138,14 +147,14 @@ let history = [];
 const keyCell = (x,y)=>y*width+x;
 const edgeKey = (x,y,side)=>x+","+y+","+side;
 function snapshot(){
-  history.push({cells:cells.slice(),edges:new Map(edges),placements:new Map(placements)});
+  history.push({cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),startPosition:startPosition?{...startPosition}:null});
   if(history.length>80)history.shift();
   document.getElementById("undo").disabled=false;
 }
 function restore(){
   const s=history.pop();
   if(!s)return;
-  cells=s.cells;edges=s.edges;placements=s.placements||new Map();render();
+  cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;render();
   document.getElementById("undo").disabled=!history.length;
 }
 function makePalette(target,items,kind){
@@ -167,6 +176,18 @@ function makePalette(target,items,kind){
 }
 makePalette("terrainPalette",TERRAIN,"terrain");
 makePalette("edgePalette",EDGES,"edge");
+function makeMarkerPalette(){
+  const root=document.getElementById("markerPalette");
+  const b=document.createElement("button");b.className="tool";b.type="button";
+  b.innerHTML='<span class="swatch" style="background:#fff1c7;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)"></span><span>White · player start</span>';
+  b.addEventListener("click",()=>{
+    active="playerStart";mode="marker";
+    document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");updateStatus();
+  });
+  root.appendChild(b);
+}
+makeMarkerPalette();
 function makeObjectPalette(){
   const root=document.getElementById("objectPalette");
   for(const [id,color,label] of OBJECTS){
@@ -204,6 +225,15 @@ function render(){
     if(side==="E"){ctx.moveTo(px+CELL,py+2);ctx.lineTo(px+CELL,py+CELL-2);}
     ctx.stroke();
   }
+  if(startPosition){
+    const cx=(startPosition.x+.5)*CELL,cy=(startPosition.z+.5)*CELL;
+    const radius=CELL*.34;
+    ctx.save();ctx.translate(cx,cy);
+    ctx.fillStyle="#fff1c7";ctx.strokeStyle="#302316";ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(0,-radius*1.45);ctx.lineTo(radius*.9,radius);
+    ctx.lineTo(0,radius*.55);ctx.lineTo(-radius*.9,radius);ctx.closePath();
+    ctx.fill();ctx.stroke();ctx.restore();
+  }
   for(const [k,type] of placements){
     const [x,y,slot,side]=k.split(",");const px=Number(x)*CELL,py=Number(y)*CELL;
     ctx.fillStyle=OBJECTS.find(o=>o[0]===type)?.[1]||"#fff";ctx.strokeStyle="#111";ctx.lineWidth=1;
@@ -233,6 +263,9 @@ function applyAt(event){
   }else if(mode==="edge"){
     const k=edgeKey(p.x,p.y,p.side);
     if(active==="erase")edges.delete(k);else edges.set(k,active);
+    render();
+  }else if(mode==="marker"){
+    startPosition={x:p.x,z:p.y,direction:0};
     render();
   }else{
     let slot="center",side="";
@@ -268,16 +301,18 @@ document.getElementById("resize").addEventListener("click",()=>{
   for(const [k,v] of edges){const [x,y,s]=k.split(",");if(Number(x)<w&&Number(y)<h)nextEdges.set(k,v);}
   const nextPlacements=new Map();
   for(const [k,v] of placements){const [x,y]=k.split(",");if(Number(x)<w&&Number(y)<h)nextPlacements.set(k,v);}
+  if(startPosition&&(startPosition.x>=w||startPosition.z>=h))startPosition=null;
   width=w;height=h;cells=next;edges=nextEdges;placements=nextPlacements;render();
 });
 document.getElementById("eraseObject").addEventListener("click",()=>{active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
+document.getElementById("eraseStart").addEventListener("click",()=>{snapshot();startPosition=null;render();});
 document.getElementById("erase").addEventListener("click",()=>{
   active="erase";mode="edge";
   document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
   updateStatus();
 });
 document.getElementById("clear").addEventListener("click",()=>{
-  snapshot();cells.fill("black");edges.clear();placements.clear();render();
+  snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;render();
 });
 document.getElementById("undo").addEventListener("click",restore);
 document.getElementById("export").addEventListener("click",()=>{
@@ -296,7 +331,7 @@ document.getElementById("export").addEventListener("click",()=>{
   view.setUint32(30,0,true);view.setUint32(34,pixelBytes,true);
   view.setInt32(38,2835,true);view.setInt32(42,2835,true);
   const rgb={
-    black:[0,0,0],corridor:[128,128,128],room:[128,80,45],water:[0,0,255],
+    black:[0,0,0],corridor:[128,128,128],room:[128,80,45],startRoom:[216,198,160],water:[0,0,255],
     unlocked:[0,255,0],locked:[255,0,0],yoma:[255,255,0]
   };
   function put(x,y,id){
@@ -318,7 +353,7 @@ document.getElementById("export").addEventListener("click",()=>{
   const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;a.download="dungeon-map.bmp";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
-  const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width,height,placements:[...placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};})};
+  const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width,height,startPosition:startPosition?{...startPosition}:null,placements:[...placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};})};
   const jsonBlob=new Blob([JSON.stringify(placementData,null,2)],{type:"application/json"});
   const jsonUrl=URL.createObjectURL(jsonBlob);const jsonLink=document.createElement("a");jsonLink.href=jsonUrl;jsonLink.download="dungeon-map.objects.json";jsonLink.click();
   setTimeout(()=>URL.revokeObjectURL(jsonUrl),1000);
