@@ -23,7 +23,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.1.0
+   Version: 1.3.1
 
    Responsibilities:
    - Own persistent runtime gameplay state.
