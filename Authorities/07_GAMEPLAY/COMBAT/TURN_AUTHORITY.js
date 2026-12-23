@@ -24,6 +24,7 @@ function createTurnAuthority(dependencies = {}) {
         activeActorId: null,
         activeActorIds: [],
         actionRequired: false,
+        playerBonusActions: 0,
 
         advancing: false,
         revision: 0
@@ -133,6 +134,7 @@ function createTurnAuthority(dependencies = {}) {
         state.activeActorId = null;
         state.activeActorIds = [];
         state.actionRequired = false;
+        state.playerBonusActions = 0;
         state.advancing = false;
 
         publish();
@@ -407,6 +409,14 @@ function createTurnAuthority(dependencies = {}) {
                     state.round += 1;
                     return beginPlayerPhase();
                 }
+                if (state.playerBonusActions > 0) {
+                    state.playerBonusActions -= 1;
+                    const player = getLivingParticipant("player");
+                    if (player) {
+                        setPhase(TURN_PHASES.PLAYER, player.id, [player.id], true);
+                        return true;
+                    }
+                }
                 const advanced = beginDoggoPhase();
                 return advanced || !isBattleActive();
             }
@@ -603,6 +613,14 @@ function createTurnAuthority(dependencies = {}) {
             .map(clone);
     }
 
+    function grantPlayerBonusAction(count = 1) {
+        const amount = Math.max(0, Math.floor(Number(count) || 0));
+        if (state.phase !== TURN_PHASES.PLAYER || !isBattleActive() || amount < 1) return false;
+        state.playerBonusActions += amount;
+        publish();
+        return true;
+    }
+
     function isPlayerTurn() {
         return state.phase === TURN_PHASES.PLAYER;
     }
@@ -683,6 +701,7 @@ function createTurnAuthority(dependencies = {}) {
         getActiveParticipants,
 
         isPlayerTurn,
+        grantPlayerBonusAction,
         isDoggoTurn,
         isEnemyTurn,
         isRoundEnd,
