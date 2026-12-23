@@ -100,6 +100,10 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - Outside battle, Create Tarot consumes the selected Burial Mound and creates a Tarot with one randomly selected recorded ability. Each Burial Mound's Inventory card displays its source Yōma and recorded abilities and submits `occult.createTarot.<inventoryIndex>` so multiple mounds can be converted individually. The existing conversion, random ability selection, and item replacement behavior are unchanged.
 - Outside battle, Fuse Tarots consumes two regular Tarots and creates a Lucky Tarot containing one of the two skills. Doggo's existing Tarot feed handler awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
 
+### Doggo Tarot Inventory actions
+- **FEED DOG** consumes the selected Tarot. A regular Tarot restores 1 HP and grants 1 GP; a Lucky Tarot restores 2 HP and grants 3 GP. The action remains visible but disabled at 0 HP, and the Gameplay State authority rejects direct feeding while Doggo is defeated.
+- **INFUSE INTO DOG** unlocks at Form 10. In an Onmyōji run, when Doggo is present, alive, and has Infuse, the selected Tarot or Lucky Tarot is consumed and its stored canonical Yōma skill is added to Doggo's acquired commanded skills. Gnash, Swipe, and already acquired skills are rejected. Infuse does not grant HP or GP.
+
 ### Substitute lifecycle
 - Soul Etcher selects a targetable Charm from Inventory by Charm ID.
 - The summoned Charm Yōma receives damage that would otherwise hit the Player for 2 turns.
