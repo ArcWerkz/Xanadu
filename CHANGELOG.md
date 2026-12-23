@@ -2,6 +2,17 @@
 
 ## 2026-12-23
 
+### Defeat lock, Doggo feeding restriction, and battle retry
+
+- Feed Dog is hidden and rejected while Doggo is at 0 HP; Tarot feeding can no longer revive him.
+- Battle Authority prevents any participant at 0 HP from gaining HP through later participant updates. This covers the Player, Doggo, Hound, summoned Charm Yōma, and enemies. Hound's 0-HP human form remains present but cannot heal above 0 during battle.
+- Doggo no longer returns to full HP when Subsume ends if he has already been defeated. BARGAIN remains an out-of-battle revival and is rejected during an active battle.
+- Added a red skull **YOU DIED** screen with **Retry** and **Return to Main Menu**. Retry restores the original encounter roster, HP, MP, conditions, and metadata, clears battle-local defeat/cooldown state, and restarts the Player phase.
+- Updated Battle Authority to 1.1.0, Core Entry to 1.8.9, Gameplay State Authority to 1.3.4, and Interface Authority to 1.24.0; synchronized Doggo, Combat, and Combat Flow dossiers.
+- Source-level verification only; no browser or in-game test was run.
+
+
+
 ### Combat and Talk contextual Inspect reports
 
 - During active combat, Inspect now summarizes the current condition of the party and every enemy, including injury severity and recognizable ongoing effects, using plain language without numerical values or internal status terminology. Inspect does not consume an action.
