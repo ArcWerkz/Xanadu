@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Accessories are equippable Player items. Their item names are generic material-and-slot labels (for example, Gold Ring or Iron Amulet); the meaningful properties are equipment slot, rarity, stat bonus, and mechanical inscription effects.
+Accessories are equippable Player items. Their item names are generic material-and-slot labels (for example, Gold Ring or Iron Amulet); the meaningful properties are equipment slot, rarity, rolled STAT bonus, fixed vitality bonus, and mechanical inscription effects.
 
 ## Equipment slots
 
@@ -18,7 +18,16 @@ The Player has six accessory positions:
 
 STAT means one of the Player's four attributes: WIT, SOUL, HUMANITY, or MIGHT.
 
-The wearable slot formerly called Talisman is renamed **Brooch**. This is separate from the Talisman consumable used by Onmyōji abilities.
+The wearable slot formerly called Talisman is named **Brooch**. It is separate from the Talisman consumable used by Onmyōji abilities and Doggo BARGAIN.
+
+## Rolled STAT and equipped effects
+
+- Each accessory is assigned one STAT at random when it is generated, spawned, or sold: WIT, SOUL, HUMANITY, or MIGHT.
+- The Player accepts the STAT rolled on the item; the Player cannot choose or reroll it.
+- The item's STAT bonus is the slot's base bonus plus its rarity bonus.
+- STAT and fixed MAX HP / MAX MP bonuses apply only while the item is equipped. Unequipping the item removes its contribution; it does not permanently alter the Player's base stats.
+- A Brooch provides +1 MAX HP.
+- An Amulet provides either +1 MAX MP or +1 MAX HP.
 
 ## Rarity bonus
 
@@ -34,7 +43,53 @@ The rarity bonus is additive to the slot's base STAT bonus.
 
 Final accessory STAT bonus = slot base bonus + rarity bonus.
 
-Rarity bonus applies to the accessory's selected STAT bonus. The fixed Brooch and Amulet HP/MP bonuses are listed separately.
+Rarity bonus applies to the accessory's selected STAT bonus. Fixed Brooch and Amulet HP/MP bonuses are separate.
+
+## Old Hag shop
+
+The Old Hag's shop has exactly **six accessory offers** available at any one time.
+
+### Guaranteed offer composition
+
+1. One accessory is always either **Brilliant** or **Prismatic** rarity.
+2. One accessory is always **Rare** and marked **On Sale**.
+3. One accessory is always **Common** and marked **On Sale**.
+4. The remaining three offers have unrestricted random rarity and slot selection.
+
+The Brilliant-or-Prismatic offer is a random choice between those two rarities. The three unrestricted offers may roll any rarity, including rarities already represented by the guaranteed offers. Slots are randomly selected for shop offers.
+
+All offers are randomly generated within these constraints. The shop must never display more or fewer than six offers at a time.
+
+The On Sale designation identifies the guaranteed Rare and Common offers. A separate sale discount or altered sale price has not been specified; do not infer one. Their price follows the normal slot-and-rarity pricing rule unless a discount is defined later.
+
+### Price by slot and rarity
+
+Price is calculated in hundreds of Gold:
+
+**Price = slot price factor × rarity bonus × 100 Gold.**
+
+| Slot | Price factor |
+|---|---:|
+| Ring | 10 |
+| Earring | 30 |
+| Brooch | 50 |
+| Amulet | 80 |
+
+| Rarity | Bonus multiplier |
+|---|---:|
+| Common | 1 |
+| Rare | 2 |
+| Brilliant | 3 |
+| Prismatic | 4 |
+| Ancestral | 5 |
+
+Examples:
+- Common Ring: 10 × 1 × 100 = 1,000 Gold.
+- Rare Earring: 30 × 2 × 100 = 6,000 Gold.
+- Brilliant Brooch: 50 × 3 × 100 = 15,000 Gold.
+- Prismatic Amulet: 80 × 4 × 100 = 32,000 Gold.
+
+A Head / Face slot price has not been supplied and remains undefined. Do not infer its price from another slot.
 
 ## Inscription generation
 
@@ -100,19 +155,19 @@ Valid combinations:
 - Hope For A Time
 - Hope For Now
 
-## Vendor
-
-The Old Hag sells accessories for **500 Gold each** for the current implementation.
+**Threshold distinction:** Yours activates at or below 50% Player HP. Of The Day activates strictly below 50% Player HP.
 
 ## Runtime implementation status
 
-The dossier is the design authority. The first runtime slice now supports Old Hag purchases, inventory storage, equipping/unequipping, equipment-slot display, and active stat/vital bonuses.
+The dossier is the design authority. The first runtime slice supports Old Hag accessory purchases, inventory storage, equipping/unequipping, equipment-slot display, and active stat/vital bonuses.
 
-- The Old Hag sells one generated accessory for 500 Gold.
-- The item's STAT is randomly assigned at purchase from WIT, SOUL, HUMANITY, or MIGHT. The Player accepts the rolled result; there is no selection or reroll.
+- The current runtime shop implementation predates this shop catalogue and pricing specification. It does not yet implement the six-offer stock, guaranteed rarity composition, sale labels, or slot/rarity pricing above.
+- The earlier flat 500-Gold purchase price is superseded by the pricing rules in this dossier.
+- The existing purchase path randomly assigns WIT, SOUL, HUMANITY, or MIGHT. The Player accepts the rolled result; there is no selection or reroll.
 - Accessory bonuses are applied only while equipped. Removing an item removes its contribution; underlying Player stats are not mutated.
-- Runtime rarity is currently Common (+1) for all Old Hag purchases because rarity distribution/roll weights have not been specified.
-- The Amulet currently rolls either +1 MAX MP or +1 MAX HP at purchase. Confirm this secondary-bonus roll if the original rule differs.
-- Inscription text/effect generation and inscription combat execution are not yet connected. The recovered effect tables above remain design reference pending confirmation of the original inscription data and unresolved timing/stacking behavior.
+- Runtime rarity generation and the new shop stock rules are not yet connected.
+- Inscription generation and inscription combat execution are not yet connected. The effects and conditions above are the canonical design reference.
+- No discount percentage or alternate sale price is defined for the Rare and Common On Sale offers.
+- Head / Face pricing remains unspecified.
 
 Equipment positions: 2 Rings, 1 Earring, 1 Head/Face, 1 Brooch, and 1 Amulet.
