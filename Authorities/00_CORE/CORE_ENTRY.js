@@ -1253,7 +1253,7 @@ async function executePlayerClassAbility(action) {
         BATTLE_AUTHORITY.updateParticipant(targetId, {
             vitals: { ...target.vitals, targetable: false },
             metadata: { ...target.metadata, targetable: false },
-            conditions: [...(target.conditions || []), { type: "body_horror_pending", sourceId: "player", remainingTurns: 2 }]
+            conditions: [...(target.conditions || []), { type: "body_horror_pending", sourceId: "player", remainingTurns: 2, deliberateCorpseCreation: true, normalCombatLoot: "forfeited" }]
         });
         logCombat("Soul Etcher used Body Horror on " + target.name + ": restored 4 HP and 2 MP. The target will become a corpse after 2 turns.");
         return { outcome: "success", turnConsumed: true, effects: [{ type: "subsumption", targetId, durationTurns: 2, hpRestored: hp - player.hp, mpRestored: mp - player.mp }], resourceChanges: [{ resource: "hp", amount: hp - player.hp }, { resource: "mp", amount: mp - player.mp }] };
