@@ -58,7 +58,7 @@ The Player starts with all four stats at 1. Player level progression and XP form
 
 The canonical full descriptions and all unresolved parameters are in `Player/Player.md`.
 
-Shared Player interactions are **Inspect / Talk** and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Doggo's BARGAIN remains separate. Guard is not a Player ability.
+The Player has a standalone **Guard** ability, available independently of class. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. Shared Player interactions are **Inspect / Talk** and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Doggo's BARGAIN remains separate.
 
 ### Onmyōji
 - **Burn:** 1 MP; 2-turn cooldown. Deals 1 damage, then 1 damage per turn for 2 turns.
@@ -158,7 +158,7 @@ Talker identities, demands, and world placement belong to the map Talker integra
 - Doggo is a distinct friendly Companion with his own progression and action rules, exclusive to Onmyōji runs. He is not added to the party or Companion phase for any other Player class.
 - Hunter's Hound is a Hunter-controlled Yōma Companion with its own HP/MP, represented as a Battle participant in a fixed Companion slot. Hound takes a player-commanded Companion turn; wolf form exposes its full skill set, while human form at 0 HP exposes only Guard and Eat until Revert is unlocked at 50% HP.
 - Charm Yōma are stored in Charms and become friendly Companions when summoned.
-- Guard is an inherent Companion ability for Doggo, Hunter's Hound, and every friendly summoned Charm Yōma; the Player does not have Guard. It is selected only during the acting Companion's own turn and is never autonomously chosen.
+- Guard is available both as a standalone Player ability and as an inherent Companion ability for Doggo, Hunter's Hound, and every friendly summoned Charm Yōma. The Player selects Guard during the Player turn; a Companion selects its inherent Guard during its own turn. It is never autonomously chosen.
 
 ## Damage and condition resolution
 
