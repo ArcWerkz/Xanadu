@@ -635,6 +635,21 @@ export function createWorldInstance(options = {}) {
         return id;
     }
 
+    function updateInspectableTarget(id, x, z) {
+        if (!Number.isInteger(x) || !Number.isInteger(z)) {
+            throw new TypeError("[XANADU] Inspectable target updates require integer grid coordinates.");
+        }
+        const target = inspectableTargets.get(id);
+        if (!target) return false;
+        target.x = x;
+        target.z = z;
+        return true;
+    }
+
+    function removeInspectableTarget(id) {
+        return inspectableTargets.delete(id);
+    }
+
     function addChest(x, z, id) {
         if (occupiedTiles.has(tileKey(x, z))) {
             throw new Error(
@@ -1218,6 +1233,8 @@ export function createWorldInstance(options = {}) {
         },
 
         registerInspectableTarget,
+        updateInspectableTarget,
+        removeInspectableTarget,
         setYomaEdgeBlocked,
         isPlacementClear,
         moveForward,
