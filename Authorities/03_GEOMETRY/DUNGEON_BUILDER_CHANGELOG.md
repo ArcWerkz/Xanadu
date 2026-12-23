@@ -2,6 +2,18 @@
 
 Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
+## 2026-12-23
+
+### Version 1.4.0 — Room markers, key loot, and locked doors
+
+- Expanded the existing `.objects.json` sidecar marker vocabulary with Boss Marker, Stalker Spawn Marker, Rusty Key, Silver Key, and Boss Key. These are tile-centered room placements; they do not use wall edges.
+- Boss and Stalker markers register map-positioned Yōma manifestations. Boss markers select from the existing Boss manifestation roster; Stalker markers select from the existing Stalker manifestation roster.
+- Key markers are room loot directives. Each placed key is assigned to one Yōma that spawns in that room; a defeated carrier drops exactly one corresponding key. Multiple key markers queue multiple independent key-bearing Yōma. Room key queues reset with a fresh session.
+- Red locked-door edge markers are grouped into consecutive straight runs. One line creates a single door requiring a Rusty Key; two create a double door requiring a Silver Key; three or more create a grand door requiring a Boss Key. The generated door plan records its width, class, required key, and edge segments.
+- World Instance constructs a blocking door mesh for each red run. Passage checks the Player's carried keys; the matching key opens the door and remains in Inventory. Inspect gives a vague size hint and warns of a menacing presence beyond, without naming the required key.
+- Player Position remains a separate start-position field but now supports north/east/south/west facing. The editor's Rotate Player Position control and R shortcut rotate the chevron; the runtime uses the authored facing.
+- Existing BMP V1 terrain/edge encoding and existing sidecars remain compatible. No map binary or existing map placement was rewritten in this pass.
+
 ## 2026-12-22
 
 ### Version 1.3.3 — Player start room and position
