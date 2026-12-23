@@ -4,7 +4,7 @@
 
 - Corrected the Dungeon Builder changelog's outdated startup guidance. Core now loads the requested catalogue map, or randomly selects one when no map is specified, and registers its decoded BMP and matching sidecar before world startup.
 - Retained the explicit Geometry Authority `loadMap()` and `buildMap()` examples as optional caller-driven APIs rather than describing them as required for normal game startup.
-- Verified the Combat, Combat Flow, Player, and Yōma dossiers against the current combat, encounter, key-loot, and door integration; no further dossier corrections were required.
+- Verified the Combat, Combat Flow, Player, Yōma, and Hunter class dossiers against current combat, encounter, key-loot, and door integration. Corrected one stale Player dossier summary for Hound Eat to match the Hunter dossier and live runtime: 65% success against any living enemy, 1 damage, leeches up to 3 HP and 1 MP, and does not consume the target.
 - Documentation-only correction; no runtime files or authority versions changed.
 
 ## 2026-12-23
