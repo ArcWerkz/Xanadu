@@ -106,7 +106,7 @@ Each acquired physical Charm stores its assigned rarity and its own remaining su
 
 Durability is spent once after a battle in which that physical Charm was summoned. Onmyōji Call and Soul Etcher Substitute both count as summons; repeated use within the same encounter does not spend additional durability. A Charm with no remaining battles breaks and is removed from inventory after that battle. Master Charms are permanent.
 
-The crafting cost is separate from Onmyōji Call's existing in-battle cost of 3 Talismans plus all current MP. Acquiring a Charm does not summon it or consume the Call resources.
+The crafting cost is separate from Onmyōji Call's in-battle cost of 3 MP. Call requires at least 3 MP, consumes exactly 3 MP, and requires no Talismans. Acquiring a Charm does not summon it or consume MP.
 
 ### Purchase state
 
