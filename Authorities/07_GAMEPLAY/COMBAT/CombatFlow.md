@@ -23,7 +23,7 @@ Talk encounters reuse Battle Authority participant/lifecycle records and Turn Au
 3. The Player's **Talk** command exposes **Refuse** and **Give Item**. Talk itself does not complete the turn or end the encounter.
 4. **Give Item** opens the inventory. The selected entry is checked against the canonical ledger and the Talker's exact demand. A matching item consumes one unit and ends the encounter satisfied; a mismatch consumes nothing.
 5. **Refuse** ends negatively. The Old Hag relocates to a different room on the same floor; Nurikabe remains at its marked wall edge.
-6. An attack, Guard, or active skill attempt ends neutrally before any ordinary action executor runs. No cost, damage, condition, or other combat effect is applied.
+6. An attack or active skill attempt ends neutrally before any ordinary action executor runs. No cost, damage, condition, or other combat effect is applied.
 7. Talk mode never advances into Companion or Enemy phases and never resolves ordinary round-end effects.
 
 Nurikabe's marked edge remains a movement blocker until its exact requested item is accepted. On satisfaction, the Nurikabe model and its inspect targets are removed and the marked edges become traversable. Old Hag placement and relocation use actual wall, pillar, and chest geometry bounds; initial authored placement may be on valid floor terrain, while post-refusal relocation is restricted to a different brown room region.
@@ -46,7 +46,6 @@ A handler must not both advance the turn itself and ask the shared pipeline to c
 
 Keep these categories distinct:
 
-- **Player Ability:** Player-sourced actions such as Guard.
 - **Class Ability:** Uses the active class's ability list and MIGHT damage scaling where applicable.
 - **Subclass Ability:** Requires the active subclass and uses SOUL damage scaling where applicable.
 - **Spellbook Spell:** Player-sourced learned skill; uses WIT damage scaling where applicable.
@@ -77,7 +76,6 @@ Occultism and Purification are selected Player subclass disciplines. Their curre
 
 The current runtime connects these Player combat actions:
 
-- **Player ability:** Guard.
 - **Onmyōji class:** Burn and Shield through the shared Player action pipeline.
 - **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Shared Player Call / Dismiss remains an inventory action; Call summons a stored Charm Yōma and consumes exactly 3 MP, with no Talisman cost.
 - **Other class abilities:** Mercenary Shoot and Grenade; Hunter Shoot and Mark; Brawler Guard Stance and Killer Stance; Gambler Shoot, Bluff, and Coin Toss; Soul Etcher Crystalize and Substitute.
@@ -119,11 +117,12 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 
 The Companion phase processes assigned friendly Companion actors in slot order. Dog is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Hunter Hound occupies a fixed Companion slot and takes a player-commanded Hound turn. In wolf form, the full Hound skill set is available; in human form at 0 HP, only Guard and Eat are available, with Revert unlocked at 50% HP. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
 
-Every friendly Companion action is player-directed. Guard is an additional player-selected ability:
-- Guard is never selected autonomously.
-- Selecting Guard consumes the acting Companion's current slot/action.
-- Incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn.
+Every friendly Companion action is player-directed. Doggo and every summoned friendly Charm Yōma have Guard as an inherent Companion ability, not a Yōma skill or Player ability:
+- Guard is selectable only during the acting Companion's own turn and is never selected autonomously.
+- Selecting Guard consumes that Companion's current slot/action.
+- Incoming damage to the guarding Companion is capped at 1 per hit during the following enemy turn.
 - Guard expires at round end.
+- Charm Yōma Guard is an actionable turn command; their other profile skills may remain informational while their existing automatic action resolves.
 
 Doggo's Form 1 Scratch Fleas passive has a 20% chance to waste Doggo's entire Companion turn grooming, consuming the whole Doggo slot including Pester bonus actions. When triggered, it restores 1 MP (capped at 5) and independently rolls a 20% chance to restore 1 HP (capped at Doggo's maximum HP). The HP roll is independent of the MP restoration; its overall chance per Doggo turn is 4%.
 
@@ -147,7 +146,7 @@ Enemy Yōma act in the order supplied by Battle Authority. For each enemy:
 5. Apply damage, status, resource, and defeat effects.
 6. Record enemy defeat/consumption and its associated progression/reward consequences.
 
-The AI must not choose Player-selected Guard as an action. Probability tiers govern skill effect success, not random skill selection.
+The AI must not choose Companion Guard as an action. Probability tiers govern skill effect success, not random skill selection.
 
 ### Forced targeting and action suppression
 - **Entice:** Affected enemy attacks members of its own side until it dies; if no other targets are present, it attacks itself.
@@ -181,9 +180,8 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 
 - Each action consumes at most one actor action/slot; a result must not complete the same turn twice.
 - Hierophant may grant one immediate additional Player action without advancing to the Companion phase; the next completed Player action resumes normal sequencing.
-- Player Guard ends the Player action and signals Companion slot 1; normal sequencing continues.
-- Doggo or friendly Charm Yōma Guard consumes only that actor's own Companion slot.
-- Guard is selected by the Player, never AI-chosen.
+- Doggo or friendly Charm Yōma Guard consumes only that actor's own Companion slot; the Player has no Guard action.
+- Guard is selected by the Player during the acting Companion's turn, never AI-chosen.
 - Every incoming hit is independently subject to applicable per-hit effects.
 - A multi-hit action resolves its hits separately; do not collapse them if a rule depends on hit count.
 - Class Ability, Subclass Ability, Spell, and Yōma Skill damage retain their distinct scaling/authority.
