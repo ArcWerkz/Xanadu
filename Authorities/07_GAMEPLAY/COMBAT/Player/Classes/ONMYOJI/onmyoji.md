@@ -17,7 +17,7 @@ Call / Dismiss is distinct from Doggo's **BARGAIN**.
 - **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
 - **Shield** — Restores 1 HP for 1 turn. For 2 turns, reduces incoming damage by 1 for every living party member.
 
-## disciplinees
+## Disciplines
 
 ### Occultism
 
