@@ -622,3 +622,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Kept the existing in-game header version display unchanged.
 - Incremented Interface Authority to 1.24.3.
 - Source-level verification only; no browser or in-game visual test was run.
+
+
+### Doggo BARGAIN companion-slot visibility
+
+- Added an immediate **BARGAIN** control over Dog's Companion slot when his current HP reaches 0 or below.
+- The control overlays the dimmed Dog status without inheriting its reduced opacity; Dog's name and HP / MP / GP remain visible beneath it.
+- The control routes through the existing `doggo.bargain` command. Revival requirements and effects are unchanged.
+- Incremented `INTERFACE_AUTHORITY.js` to version 1.24.7.
+- Updated the Player dossier to specify the slot-overlay presentation.
+- Source-level verification only; no browser or in-game visual test was run.
