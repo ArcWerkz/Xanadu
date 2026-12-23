@@ -89,7 +89,8 @@ const INITIAL_STATE = {
             might: 1
         },
         gold: 0,
-        kills: 0
+        kills: 0,
+        hound: { hp: 12, maxHp: 12, mp: 8, maxMp: 8, gp: 0 }
     },
 
     doggo: {
@@ -248,6 +249,13 @@ function validatePlayer(player) {
     assertNonNegativeNumber(player.experience, "Player experience");
     assertNonNegativeNumber(player.gold, "Player gold");
     assertNonNegativeNumber(player.kills, "Player kills");
+    assertObject(player.hound, "Hunter Hound state");
+    validateVitals(player.hound, "Hunter Hound");
+    assertNonNegativeNumber(player.hound.mp, "Hound MP");
+    assertNonNegativeNumber(player.hound.maxMp, "Hound maximum MP");
+    assertNonNegativeNumber(player.hound.gp, "Hound GP");
+    if (player.hound.mp > player.hound.maxMp) throw new RangeError("[XANADU] Hound MP cannot exceed maximum MP.");
+    if (player.hound.gp !== 0) throw new RangeError("[XANADU] Hunter Hound GP is fixed at 0.");
 }
 
 function validateDoggo(doggo) {
