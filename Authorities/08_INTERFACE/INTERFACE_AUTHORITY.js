@@ -2999,6 +2999,12 @@ function renderBag(panel) {
     panel.appendChild(shop);
 }
 
+function renderKnownSpells(panel) {
+    const knownSpells = makeSection("KNOWN SPELLS");
+    knownSpells.appendChild(makeList(state.data.abilities, "No known spells."));
+    panel.appendChild(knownSpells);
+}
+
 function renderDosaMysticArts(panel) {
     const section = makeSection("MYSTIC ARTS // PURIFICATION & OCCULTISM");
     const wheel = element("div", "xan-mystic-wheel");
@@ -3038,6 +3044,7 @@ function renderDosaMysticArts(panel) {
     section.appendChild(wheel);
     section.appendChild(element("p", "xan-help-text", "Mystic Arts are separate from Player Class Abilities. Call a Charm from Inventory to summon its Yōma."));
     panel.appendChild(section);
+    renderKnownSpells(panel);
 }
 
 function renderAbilities(panel) {
@@ -3051,6 +3058,7 @@ function renderAbilities(panel) {
     const subclassAbilities = PLAYER_SUBCLASS_ABILITIES[currentClass]?.[subclassId] || [];
     if (!subclassId || subclassAbilities.length === 0) {
         panel.appendChild(element("div", "xan-empty", "Select a discipline in Character Select to display its interface here."));
+        renderKnownSpells(panel);
         return;
     }
 
@@ -3066,6 +3074,7 @@ function renderAbilities(panel) {
         discipline.appendChild(outcomes);
         section.appendChild(discipline);
         panel.appendChild(section);
+        renderKnownSpells(panel);
         return;
     }
 
@@ -3094,6 +3103,7 @@ function renderAbilities(panel) {
         section.appendChild(commands);
     }
     panel.appendChild(section);
+    renderKnownSpells(panel);
 }
 
 function renderDoggo(panel) {
