@@ -2,7 +2,7 @@
 "use strict";
 
 import { PLAYER_CLASS_ABILITIES, PLAYER_SUBCLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
-import { getDogGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+import { getDoggoGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
@@ -45,7 +45,7 @@ const state = {
     talkEncounter: null
 };
 
-const PANELS = ["ABILITIES", "DOG", "OCCULT", "PURIFICATION"];
+const PANELS = ["ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
 const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
 const LEGACY_SERVICE_PANELS = ["SESSION"];
 const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS];
@@ -2386,7 +2386,7 @@ function renderVitals() {
                 mp: doggoState.mp,
                 maxMp: doggoState.maxMp,
                 gp: doggoState.gp,
-                maxGp: getDogGpCap(doggoState.form)
+                maxGp: getDoggoGpCap(doggoState.form)
             }
         });
     } else if (playerState.class === "hunter" && playerState.hound) {
@@ -2466,7 +2466,7 @@ function renderVitals() {
         if (vitals.gp !== undefined || (participant.id === "doggo" && doggoState.gp !== undefined)) {
             const gp = vitals.gp !== undefined ? vitals.gp : doggoState.gp;
             const gpMax = vitals.maxGp !== undefined ? vitals.maxGp :
-                participant.id === "doggo" ? getDogGpCap(doggoState.form) : null;
+                participant.id === "doggo" ? getDoggoGpCap(doggoState.form) : null;
             appendVital(values, "GP", gp, gpMax, "xan-gp-fill");
         }
         if (participant.id === "player") appendVital(values, "LV", playerState.level, null, "");
@@ -2629,7 +2629,7 @@ function renderStatus(panel) {
         const doggoStats = element("div", "xan-stats-grid");
 
         doggoStats.appendChild(makeStat("HP", `${doggo.hp}/${doggo.maxHp}`));
-        const doggoGpCap = getDogGpCap(doggo.form);
+        const doggoGpCap = getDoggoGpCap(doggo.form);
         doggoStats.appendChild(makeStat(
             "GP",
             doggoGpCap === null ? "MAX" : `${doggo.gp}/${doggoGpCap}`
@@ -3096,7 +3096,7 @@ function renderAbilities(panel) {
     panel.appendChild(section);
 }
 
-function renderDog(panel) {
+function renderDoggo(panel) {
     const section = makeSection("DOG COMMANDS");
     const commands = element("div", "xan-command-grid");
 
@@ -3120,7 +3120,7 @@ function renderDog(panel) {
 
     const info = makeSection("DOG STATUS");
     const doggo = state.data.doggo;
-    const cap = getDogGpCap(doggo.form);
+    const cap = getDoggoGpCap(doggo.form);
     info.appendChild(element(
         "div",
         "xan-empty",
@@ -3520,7 +3520,7 @@ function renderPanelContent(panel, panelName) {
         case "BAG": renderBag(panel); break;
         case "EQUIPMENT": renderEquipment(panel); break;
         case "ABILITIES": renderAbilities(panel); break;
-        case "DOG": renderDog(panel); break;
+        case "DOGGO": renderDoggo(panel); break;
         case "OCCULT": renderOccult(panel); break;
         case "PURIFICATION": renderPurification(panel); break;
         case "MERCHANT": renderMerchant(panel); break;
@@ -3557,7 +3557,7 @@ function renderServicePane() {
 function renderPanel() {
     if (!state.root || !state.data) return;
     if ((state.data.player?.class !== "onmyoji" &&
-        ["DOG", "OCCULT", "PURIFICATION"].includes(state.activePanel)) ||
+        ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) ||
         (state.activePanel === "OCCULT" && state.data.player?.subclass !== "occultism") ||
         (state.activePanel === "PURIFICATION" && state.data.player?.subclass !== "purification")) {
         state.activePanel = "ABILITIES";
@@ -4069,7 +4069,7 @@ function handleClick(event) {
     if (panelButton && state.root.contains(panelButton)) {
         const requestedPanel = panelButton.dataset.panel;
         if ((state.data.player?.class !== "onmyoji" &&
-            ["DOG", "OCCULT", "PURIFICATION"].includes(requestedPanel)) ||
+            ["DOGGO", "OCCULT", "PURIFICATION"].includes(requestedPanel)) ||
             (requestedPanel === "OCCULT" && state.data.player?.subclass !== "occultism") ||
             (requestedPanel === "PURIFICATION" && state.data.player?.subclass !== "purification")) return;
         state.activePanel = requestedPanel;
