@@ -1,7 +1,7 @@
 
 /**
  * CHARM_YOMA_PARTICIPANT_ADAPTER.js
- * Version: 3.0.0
+ * Version: 3.1.0
  *
  * Converts Charm Yoma profiles into Battle Authority
  * participant records.
@@ -22,11 +22,12 @@
  */
 
 import {
-    CHARM_YOMA_CATEGORY
+    CHARM_YOMA_CATEGORY,
+    CHARM_YOMA_INHERENT_ABILITIES
 } from "./CHARM_YOMA_PROFILE.js";
 
 const MODULE_ID = "charm-yoma-participant-adapter";
-const MODULE_VERSION = "3.0.0";
+const MODULE_VERSION = "3.1.0";
 
 const PARTY_SIDE = "party";
 
@@ -186,7 +187,7 @@ export function createCharmYomaParticipant(input) {
         vitals: Object.freeze(vitals),
 
         abilities: Object.freeze(
-            [...new Set([...cloneArray(profile.skills), "guard"])]
+            [...new Set([...cloneArray(profile.skills), ...CHARM_YOMA_INHERENT_ABILITIES])]
         ),
 
         conditions: Object.freeze(
