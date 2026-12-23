@@ -3188,43 +3188,23 @@ console.info(
                     const charmId = item.charmId || item.charm || item.id || namedCharm?.id;
                     const charm = getCharmProfile(charmId) || namedCharm;
                     if (!charm) throw new Error("Charm does not identify a known Yōma.");
-                    let talismans = 0;
-                    for (const entry of inventory) {
-                        const category = String(entry.category || entry.type || entry.itemType || "").toUpperCase();
-                        if (category !== "TALISMAN" && category !== "TALISMANS") continue;
-                        const key = Number.isInteger(entry.quantity) ? "quantity" :
-                            Number.isInteger(entry.count) ? "count" : null;
-                        talismans += key ? entry[key] : 1;
+                    const playerMp = GAME_STATE_AUTHORITY.getPlayerState().mp;
+                    if (!Number.isFinite(playerMp) || playerMp < 3) {
+                        throw new Error("Onmyōji Call requires 3 MP.");
                     }
-                    if (talismans < 3) throw new Error("Onmyōji Call requires 3 Talismans.");
                     const encounterId = BATTLE_AUTHORITY.getState().encounterId;
                     const participantId = `charm-${encounterId}-${charm.id}`;
                     CHARM_YOMA_AUTHORITY.summonCharm({
                         charmId: charm.id,
                         participantId
                     });
-                    let remaining = 3;
-                    for (let i = inventory.length - 1; i >= 0 && remaining > 0; i--) {
-                        const entry = inventory[i];
-                        const category = String(entry.category || entry.type || entry.itemType || "").toUpperCase();
-                        if (category !== "TALISMAN" && category !== "TALISMANS") continue;
-                        const key = Number.isInteger(entry.quantity) ? "quantity" :
-                            Number.isInteger(entry.count) ? "count" : null;
-                        const quantity = key ? entry[key] : 1;
-                        const consumed = Math.min(quantity, remaining);
-                        if (key && quantity > consumed) entry[key] = quantity - consumed;
-                        else inventory.splice(i, 1);
-                        remaining -= consumed;
-                    }
-                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
                     const updatedInventory = GAME_STATE_AUTHORITY.getInventory();
                     const summonedCharmIndex = updatedInventory.findIndex(entry => entry.id === item.id && entry.charmId === charmId);
                     if (summonedCharmIndex >= 0) {
                         GAME_STATE_AUTHORITY.markCharmSummoned(summonedCharmIndex, encounterId);
                     }
-                    const mpSpent = GAME_STATE_AUTHORITY.getPlayerState().mp;
-                    GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
-                    logCombat(`Player called ${charm.name.replace(" Charm", "")}. 3 Talismans and ${mpSpent} MP consumed.`);
+                    GAME_STATE_AUTHORITY.updatePlayer({ mp: playerMp - 3 });
+                    logCombat(`Player called ${charm.name.replace(" Charm", "")}. 3 MP consumed.`);
                     await TURN_AUTHORITY.completeAction("player");
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
