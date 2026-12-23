@@ -2028,21 +2028,21 @@ function createStyles() {
             font: 10px/1.45 monospace;
         }
 
-        .xan-class-subclass {
+        .xan-class-discipline {
             margin-top: 9px;
             padding: 9px;
             background: rgba(7,7,6,.52);
             border: 1px solid rgba(112,99,76,.28);
         }
 
-        .xan-class-subclass h5 {
+        .xan-class-discipline h5 {
             margin: 0 0 4px;
             color: #d4b77f;
             font: 11px Georgia, "Times New Roman", serif;
             letter-spacing: .5px;
         }
 
-        .xan-class-subclass > p {
+        .xan-class-discipline > p {
             margin: 0 0 8px;
             color: #9e9686;
             font: 10px/1.4 monospace;
@@ -3611,7 +3611,7 @@ function renderPanelContent(panel, panelName) {
         panelName === "BAG" ? "INVENTORY" :
             panelName === "EQUIPMENT" ? "EQUIPMENT" :
             panelName === "SESSION" ? "SESSION STATUS" :
-            panelName === "ABILITIES" ? (state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE") : panelName
+            panelName === "ABILITIES" ? (state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINES") : panelName
     ));
 
     switch (panelName) {
@@ -3666,7 +3666,7 @@ function renderPanel() {
     for (const button of state.root.querySelectorAll("[data-panel]")) {
         button.classList.toggle("active", button.dataset.panel === state.activePanel);
         if (button.dataset.panel === "ABILITIES") {
-            button.textContent = state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE";
+            button.textContent = state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINES";
         }
     }
 }
@@ -3738,7 +3738,7 @@ function renderCharacterSelect() {
                 ["Burn", "1 MP; 2-turn cooldown. Deals 1 damage immediately, then 1 damage per turn for 2 turns."],
                 ["Shield", "Restores 1 Player HP for 1 turn and reduces incoming damage by 1 per hit for the party for 2 turns."]
             ],
-            subclasses: [
+            disciplines: [
                 { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
                     ["Embalm", "Targets an enemy at 30% HP or less; deals 1 damage at each round end until death. Normal loot is forfeited; a Burial Mound remains after battle."],
                     ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy."],
@@ -3759,7 +3759,7 @@ function renderCharacterSelect() {
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
                 ["Grenade", "2 MP; 3-turn cooldown. Medium Chance to hit all enemies for 2 shrapnel damage; Low Chance to inflict 1 damage per turn for the following 2 turns."]
             ],
-            subclasses: [
+            disciplines: [
                 { id: "combat_stim", name: "Combat Stim", description: "Enhances friendly targets and controls damage over time.", abilities: [
                     ["Adrenaline", "0 cost; 2-turn cooldown. One friendly target deals +1 damage for 1 turn."],
                     ["Panacea", "No cost. Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target."],
@@ -3780,7 +3780,7 @@ function renderCharacterSelect() {
                 ["Mark", "0 cost; 2-turn cooldown. Marks one enemy so Charm Yōma and Companions deal +1 damage to it. Active duration is unspecified."],
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."]
             ],
-            subclasses: [
+            disciplines: [
                 { id: "hound", name: "Hound", description: "A large werebeast Yōma, fully controlled by Hunter. It scouts, stalks, clears obstacles, and goads targets into Hunter's sights. Baseline: 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. It does not learn new Yōma skills like Dog.", abilities: [
                     ["Eat", "High Chance to consume a weakened enemy, restoring 3 HP and 1 MP to Hound."],
                     ["Bodyguard", "2 Hound MP. Takes the next blow intended for Hunter."],
@@ -3798,7 +3798,7 @@ function renderCharacterSelect() {
                 ["Guard Stance", "Takes 1 less damage from all sources and deals 1 less damage; accumulates a 5-point damage-taken gauge. When leaving this stance, consuming its gauge makes the first hit in Killer Stance deal double damage."],
                 ["Killer Stance", "Takes 2 more damage and deals 2 more damage; accumulates a 10-point damage-dealt gauge. When leaving this stance, consuming its gauge makes attackers take 1 damage whenever they act directly against Brawler, hit or miss."]
             ],
-            subclasses: [
+            disciplines: [
                 { id: "berserk", name: "Berserk", description: "Trades personal vitality for attacks that strike the entire enemy group.", abilities: [
                     ["Wild Instinct", "4 MP. For 2 turns, hits affect all enemies. Brawler takes 1 HP damage at the end of the casting turn."]
                 ]},
@@ -3818,7 +3818,7 @@ function renderCharacterSelect() {
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
                 ["Coin Toss", "5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot +1 damage and each successful shot drains 1 HP. Tails: Shoot deals 0 damage and Bluff chance becomes 50%."]
             ],
-            subclasses: [
+            disciplines: [
                 { id: "miser", name: "Miser", description: "Turns bargaining and desperation into combat leverage.", abilities: [
                     ["Haggle", "1 HP and 1 Gold; lasts 1 turn and halves Gambler Class Ability costs."],
                     ["Extort", "3 MP. At 30% HP or less: Medium Chance to extort Tarot or Gold per enemy ledger and size; Low Chance to extort a Yōma Charm."]
@@ -3842,7 +3842,7 @@ function renderCharacterSelect() {
                 ["Crystalize", "Deals 1 damage. After a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies."],
                 ["Substitute", "Summons a Charm Yōma to take incoming damage in Soul Etcher's place for 2 turns. If killed early, Soul Etcher takes 1 HP and 1 MP damage; the Charm item is not consumed."]
             ],
-            subclasses: [
+            disciplines: [
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "Uses stored enemy techniques through Tarot vessels.", abilities: [
                     ["Homunculus Arts", "1 HP. Uses Tarot skills as a Yōma would; the Tarot is destroyed after use."]
                 ]},
@@ -3869,7 +3869,7 @@ function renderCharacterSelect() {
     };
 
     const disciplineMarkup = discipline => `
-        <section class="xan-class-subclass">
+        <section class="xan-class-discipline">
             <h5>${discipline.name}</h5>
             <p>${discipline.description}</p>
             ${discipline.abilities.map(abilityMarkup).join("")}
@@ -3904,7 +3904,7 @@ function renderCharacterSelect() {
                 </section>
                 <section>
                     <h4 class="xan-class-section-title">DISCIPLINES // BOTH INCLUDED</h4>
-                    <div class="xan-class-disciplines">${selectedClass.subclasses.map(disciplineMarkup).join("")}</div>
+                    <div class="xan-class-disciplines">${selectedClass.disciplines.map(disciplineMarkup).join("")}</div>
                 </section>
             </div>
         </article>
