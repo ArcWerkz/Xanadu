@@ -1,34 +1,74 @@
 # PLAYER CLASS DOSSIER — HUNTER
 
-Source: `Player.md` class specification and class ability runtime status.
+A marksman whose Mark coordinates damage from Charm Yōma and companions, supported by the Hound discipline.
 
-A marksman whose Mark coordinates damage from Charm Yōma and companions.
+## Player abilities
+
+These are shared Player capabilities, independent of class:
+
+- **Inspect / Talk** — General Player ability.
+- **Guard** — General Player ability.
+- **Call / Dismiss** — General Player ability, available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs 3 MP. Dismiss is the paired Player ability. Call does not consume Talismans or drain MP beyond its 3 MP cost. Charm durability is decremented once per battle in which that Charm is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
+
+Call / Dismiss is not a class ability or subclass discipline skill. It is distinct from **NEW BARGAIN**.
 
 ## Class abilities
 
-- **Mark** — 0 cost; 2-turn cooldown. Marks one enemy; Charm Yōma and companions deal +1 damage to it.
-- **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
+### Mark
+- **Cost:** 0.
+- **Cooldown:** 2 turns.
+- **Target:** One enemy.
+- **Effect:** Charm Yōma and companions deal +1 damage to the marked enemy.
 
-## Subclass: Hound
+### Shoot
+- **Cost:** 0.
+- **Effect:** Deals 1 damage; cannot be blocked and never misses.
+
+Both are Hunter class abilities.
+
+## Subclass discipline
+
+### Hound
 
 The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is completely under Hunter's control, trusts its master, and functions as a skill set wielded by the Hunter. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
 
-**Hound baseline:** 12 HP, 0 MP, 0 GP; cannot evolve; levels like a human Player using werebeast progression.
+**Hound baseline:** 12 HP, 8 MP, 0 GP; cannot evolve; levels like a human Player using werebeast progression.
 
-- **Bodyguard** — Cost: 2 MP. Takes the next blow intended for Hunter. Exact interception resolution and which actor pays the MP cost are unspecified.
-- **Assault** — Cost: 1 MP. Attacks a Hunter-indicated target for 2 damage; +1 damage while Mark is active on that target. Which actor pays the MP cost is unspecified.
-- **Roar / Swipe** — Identified as Yōma skills; effects and costs unspecified.
-- **Poach** — Harvests enemy hides or bits for sale to the Merchant for Gold; has a 20% chance to poach a Spellbook. Harvest timing and material values are unspecified.
+#### Bodyguard
+- **Cost:** 2 MP.
+- **Effect:** Takes the next blow intended for Hunter.
+
+#### Assault
+- **Cost:** 1 MP.
+- **Target:** Hunter-indicated enemy.
+- **Effect:** Deals 2 damage; deals +1 damage when Mark is active on that target.
+
+#### Roar / Swipe
+- Yōma abilities. Their definitions are in the Yōma Ability Ledger; this dossier does not duplicate or override those entries.
+
+#### Poach
+- **Cost:** 1 MP.
+- **Resolution:** Instant.
+- **Success chance:** Medium Chance to harvest an enemy Hide; Low Chance to also harvest a Spellbook.
+- **Reward:** Each Hide can be sold to the Merchant for 10 Gold.
+- **Failure:** Forfeits the Hunter's next turn.
+
+## Learned discipline skills
+
+Additional skills may be learned into Hound for a class or individual Player. They remain Hound discipline abilities.
 
 ## Runtime status
 
 - **Shoot** — Connected as a base-class ability.
-- **Mark** — Registered but not yet executable. +1 damage from Charm Yōma/companions and 2-turn cooldown are defined; active mark duration is unspecified.
-- **Bodyguard / Assault** — Registered but not yet executable. Hound has 0 MP baseline while these abilities list costs of 2 MP and 1 MP; the payer is unresolved.
-- **Roar / Swipe** — Effects and costs unspecified.
-- **Poach** — Registered but not yet executable. 20% Spellbook chance is defined; harvest timing and material values are unspecified.
+- **Mark** — Registered but not yet executable; +1 damage from Charm Yōma/companions and 2-turn cooldown are defined.
+- **Bodyguard / Assault** — Registered but not yet executable; costs and effects are specified above.
+- **Roar / Swipe** — Refer to the Yōma Ability Ledger.
+- **Poach** — Registered but not yet executable; resolution, chances, Hide value, MP cost, and miss penalty are specified above.
 
-## Specification notes
+## Class boundaries and source references
 
-- Do not silently charge Hunter for Hound abilities or assign Hound a new MP pool.
-- See `Player.md` for shared Player rules, Spellbook data, stats, progression, and equipment.
+- Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
+- Mark and Shoot are Hunter class abilities.
+- Bodyguard, Assault, Roar, Swipe, and Poach belong to the Hound discipline.
+- Learned Spellbook Spells remain separate Player Spell actions.
+- See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment. Consult the Yōma Ability Ledger for Roar and Swipe.
