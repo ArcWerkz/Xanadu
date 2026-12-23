@@ -1200,7 +1200,7 @@ async function executePlayerClassAbility(action) {
         const tarot = Number.isInteger(inventoryIndex) ? inventory[inventoryIndex] : null;
         const category = String(tarot?.category || tarot?.type || tarot?.itemType || "").toUpperCase();
         if (!tarot || !["TAROT", "LUCKY TAROT"].includes(category) || typeof tarot.skill !== "string" || !tarot.skill.trim()) throw new Error("Homunculus Arts requires a selected Tarot containing one skill.");
-        const skillId = tarot.skill.trim().toLowerCase().replace(/[\\s-]+/g, "_");
+        const skillId = tarot.skill.trim().toLowerCase().replace(/[\s-]+/g, "_");
         const skill = getSkill(skillId) || getAllSkills().find(entry => entry.name.toLowerCase() === tarot.skill.trim().toLowerCase());
         if (!skill || String(skill.classification || skill.category).toLowerCase() !== "yoma") throw new Error("Homunculus Arts requires a Tarot containing a Yōma skill.");
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
