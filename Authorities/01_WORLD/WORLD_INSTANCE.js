@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.5.0
+   Version: 1.5.1
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -827,11 +827,12 @@ export function createWorldInstance(options = {}) {
                     : best;
             }, null);
 
-    const player = {
+    const initialPlayerPosition = Object.freeze({
         x: startTile.x,
         z: startTile.z,
         direction: authoredStart?.direction ?? START_POSITION.direction
-    };
+    });
+    const player = { ...initialPlayerPosition };
 
     function syncWorldPosition() {
         world.position.set(
@@ -847,6 +848,12 @@ export function createWorldInstance(options = {}) {
     }
 
     syncWorldPosition();
+
+    function resetPlayerPosition() {
+        Object.assign(player, initialPlayerPosition);
+        syncWorldPosition();
+        return Object.freeze({ ...player });
+    }
 
     /* -----------------------------------------------------
        MOVEMENT LOCK
@@ -1250,6 +1257,8 @@ export function createWorldInstance(options = {}) {
         getPlayerState() {
             return Object.freeze({ ...player });
         },
+
+        resetPlayerPosition,
 
         registerInspectableTarget,
         updateInspectableTarget,
