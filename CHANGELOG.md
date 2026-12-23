@@ -1,5 +1,15 @@
 ## 2026-12-23
 
+### Return to Main Menu — full session reset correction
+
+- Corrected Gameplay State's fresh-session reset so it no longer preserves the previous Player's selected class or name; it restores the complete initial Player and Companion state and regenerates Merchant session values.
+- The defeat-screen confirmation still issues the Core reset command first. The interface now calls the host-provided `window.refresh()` when available and falls back to a full page reload when that method is absent, ensuring the application reinitializes into its Main Menu instead of continuing the previous run.
+- Updated the Combat, Combat Flow, and Player dossiers to remove the prior claim that the selected Player class is retained.
+- Runtime versions: GAME_STATE_AUTHORITY 1.3.7; INTERFACE_AUTHORITY 1.25.3. CORE_ENTRY remains 1.8.13.
+- Source-level verification only; no browser or in-game refresh test was run.
+
+## 2026-12-23
+
 ### Room markers, Yōma key loot, and width-based locked doors
 
 - Extended Dungeon Map Designer room markers with Boss Marker, Stalker Spawn Marker, Rusty Key, Silver Key, and Boss Key. All are tile-centered room placements in the existing `.objects.json` sidecar; they are not edge markers.
