@@ -2976,12 +2976,29 @@ console.info(
                 edges.push(edge);
                 WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, true);
                 const targetId = "talker-inspect-" + instanceId + "-" + offset;
-                inspectTargetIds.push(targetId);
+                const reverseDirection = {
+                    north: "south",
+                    east: "west",
+                    south: "north",
+                    west: "east"
+                }[run.direction];
+                const forwardTargetId = targetId + "-forward";
+                const reverseTargetId = targetId + "-reverse";
+                inspectTargetIds.push(forwardTargetId, reverseTargetId);
                 WORLD_AUTHORITY.registerInspectableTarget({
-                    id: targetId,
+                    id: forwardTargetId,
                     type: "talker",
                     x: targetX,
                     z: targetZ,
+                    direction: run.direction,
+                    inspect: () => ({ talkerId: instanceId })
+                });
+                WORLD_AUTHORITY.registerInspectableTarget({
+                    id: reverseTargetId,
+                    type: "talker",
+                    x: edge.x,
+                    z: edge.z,
+                    direction: reverseDirection,
                     inspect: () => ({ talkerId: instanceId })
                 });
             }
