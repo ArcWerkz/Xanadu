@@ -183,7 +183,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Fuse Tarots** — Connected outside battle: consumes two regular Tarots and creates one Lucky Tarot. One of the two stored skills is selected at random (equal 50/50 selection). Command accepts two inventory indexes when more than two regular Tarots exist.
 - **Seal** — Connected through the legacy Purification command route. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty. Select a target with `purification.seal.<participantId>`.
 - **Call / Dismiss** — Shared Player ability. Call is available when a Charm is in inventory, requires an empty Companion slot, and consumes exactly 3 MP with no Talisman cost.
-- **Doggo BARGAIN** — Revives Doggo from 0 HP by consuming 50% of current Player HP, 1 Talisman, and 1 MP; Doggo returns at 50% maximum HP and full MP.
+- **Doggo BARGAIN** — Onmyōji-only. Revives Doggo from 0 HP by consuming 50% of current Player HP, 1 Talisman, and 1 MP; Doggo returns at 50% maximum HP and full MP.
 - **Spellbook READ / Onmyōji Transfer** — Acquisition and Doggo's Form 13 Condition-slot assignment are connected as described above. Condition passive execution remains incomplete.
 
 **Connected Player-level and base-class effects**
