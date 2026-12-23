@@ -2,6 +2,15 @@
 
 ## 2026-12-23
 
+### Player Guard restored alongside inherent Companion Guard
+
+- Restored Guard as a standalone Player ability available independently of class. It uses the Player action and caps incoming damage at 1 per hit during the following Enemy turn, expiring at round end.
+- Kept Guard out of the shared Yōma Skill Pool. Doggo, Hunter's Hound, and every summoned Charm Yōma retain their separate inherent Companion Guard.
+- Routed Player Guard through the Player ability action path, added it to every Player active-turn menu, and documented it as a Player ability in the Skill Ledger.
+- Updated Combat Actors with the Player's inherent Guard access and synchronized the Player, Combat, Combat Flow, and interface reference documentation.
+- Updated Core Entry to 1.8.6, Combat Actors to 1.2.2, and Skill Ledger to 1.0.3.
+- Source-level verification only; no browser or in-game test was run.
+
 ### Doggo commanded skills and inherent Companion Guard
 
 - Connected Doggo's active turn menu to his complete commanded loadout: innate Gnash and Swipe, all acquired Yōma skills, and all learned Spellbook skills. Removed the interface whitelist that hid acquired skills.
