@@ -583,6 +583,7 @@ const DEFINITIONS = {
     effect: {
       type: "consume_enemy",
       successTier: "high",
+      successChance: 0.65,
       restore: { hp: 3, mp: 1 }
     }
   },
