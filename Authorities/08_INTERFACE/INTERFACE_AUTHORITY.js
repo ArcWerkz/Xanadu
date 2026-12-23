@@ -3453,7 +3453,8 @@ function shutdown() {
     for (const listener of state.listeners) {
         listener.target.removeEventListener(
             listener.type,
-            listener.handler
+            listener.handler,
+            listener.options || false
         );
     }
 
