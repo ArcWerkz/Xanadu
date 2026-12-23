@@ -351,6 +351,7 @@ export function createWorldInstance(options = {}) {
             .map(edge => tileKey(edge.x, edge.z) + "," + edge.direction)
     );
     const doorRecords = new Map();
+    const doorMaterials = [];
     const placementObstacles = [];
     const activeRooms = mapData ? [] : ROOMS;
 
@@ -654,6 +655,7 @@ export function createWorldInstance(options = {}) {
         }
 
         const material = new THREE.MeshStandardMaterial({ color: 0x3b2118, roughness: 0.88, metalness: 0.08 });
+        doorMaterials.push(material);
         for (const group of groups.values()) {
             const starts = [...new Set(group.starts)].sort((a,b) => a-b);
             let run = [];
@@ -1054,6 +1056,8 @@ export function createWorldInstance(options = {}) {
             if (!opened) return true;
             door.opened = true;
             door.mesh.visible = false;
+            const obstacleIndex = placementObstacles.indexOf(door.mesh);
+            if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
         }
         return false;
     }
@@ -1435,6 +1439,8 @@ export function createWorldInstance(options = {}) {
             for (const material of Object.values(chestMaterials)) {
                 material.dispose();
             }
+
+            for (const material of doorMaterials) material.dispose();
 
             renderer.dispose();
 
