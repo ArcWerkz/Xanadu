@@ -24,7 +24,7 @@ import {
 } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_ENCOUNTER";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 /*
  * Ordinary random encounter pool.
@@ -79,6 +79,7 @@ export function createYomaEncounterAuthority(options = {}) {
     let lastError = null;
 
     let partyProvider = null;
+    let enemyMetadataProvider = null;
 
     const subscribers = new Set();
 
@@ -221,6 +222,10 @@ export function createYomaEncounterAuthority(options = {}) {
 
         const combatProfile = getYomaCombatProfile(selectedYoma.id);
 
+        const enemyMetadata = typeof enemyMetadataProvider === "function"
+            ? enemyMetadataProvider() || {}
+            : {};
+
         const enemyParticipant = {
             id: `enemy-${encounterNumber}-${selectedYoma.id}`,
             name: selectedYoma.definition.name,
@@ -236,7 +241,8 @@ export function createYomaEncounterAuthority(options = {}) {
                 combatCategory: combatProfile.combatCategory,
                 yomaSize: combatProfile.size,
                 randomSkillSlots: combatProfile.randomSkillSlots,
-                encounterType: "random"
+                encounterType: "random",
+                ...enemyMetadata
             }
         };
 
@@ -327,6 +333,12 @@ export function createYomaEncounterAuthority(options = {}) {
 
             throw error;
         }
+    }
+
+    function setEnemyMetadataProvider(provider) {
+        if (typeof provider !== "function") throw new TypeError("Enemy metadata provider must be a function.");
+        enemyMetadataProvider = provider;
+        return true;
     }
 
     function setPartyProvider(provider) {
@@ -469,6 +481,7 @@ export function createYomaEncounterAuthority(options = {}) {
 
         recordMovementStep,
         setPartyProvider,
+        setEnemyMetadataProvider,
         setStepRange,
         resetEncounterCounter,
 
