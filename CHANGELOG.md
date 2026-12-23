@@ -721,3 +721,16 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Preserved the existing equal 50/50 choice between the two stored skills and the Lucky Tarot's existing Doggo feed rewards. Lucky Tarots cannot be selected as fusion inputs.
 - Updated the Skill Ledger and Player, Combat, and Combat Flow dossiers. Runtime versions: CORE_ENTRY 1.8.11; INTERFACE_AUTHORITY 1.24.8.
 - Source-level verification only; no browser or in-game test was run.
+
+
+### Runtime map discovery ledger and confirmed map preview
+
+- CORE now scans the public GitHub MAPS folder at session startup instead of treating `catalogue.json` as the runtime allow-list.
+- The session `mapLedger` records every discovered BMP map ID and whether its matching `.objects.json` sidecar exists. New maps committed to the folder are recognized automatically on the next session start; sidecars remain optional for BMP-only maps.
+- The existing `mapCatalogue` runtime asset name remains as a compatibility alias to the discovered ledger.
+- Rebuilt Map Select as a two-column layout: available map IDs in a sidebar and a large preview of the currently highlighted map.
+- Changing the highlighted map clears confirmation. A dedicated checkbox confirms the previewed map; Start Game remains disabled until that exact map is confirmed and launches with its ID.
+- Preserved the selected character display and existing Start Game, Change Character, and Return to Main Menu flow.
+- Updated the MAPS README and Dungeon Builder changelog to document automatic discovery, optional sidecars, and explicit map confirmation.
+- Runtime versions: CORE_ENTRY 1.8.15; INTERFACE_AUTHORITY 1.25.5.
+- Source-level verification only; no browser, hosted GitHub API/CORS, map-preview, or in-game test was run.
