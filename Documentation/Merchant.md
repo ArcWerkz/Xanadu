@@ -290,7 +290,7 @@ The dossier was traced against these live `main` source blobs:
 | File | Blob SHA |
 |---|---|
 | `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `4f97f8704855fc6622503d7ce2aa5b2d1f20cd9b` |
-| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `b1c9afbf0d53d90b8f0fe5dbb5f6f947c637091b` |
+| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `66dfb9b52fafd6b57a9fd4f8d123c8324945cf98` |
 | `Authorities/00_CORE/CORE_ENTRY.js` | `41cf56a803c8b0facdd067e0480d7332f4a1e248` |
 
 This is a source-level integration trace. No runtime, browser, or gameplay test was performed while preparing the dossier.
