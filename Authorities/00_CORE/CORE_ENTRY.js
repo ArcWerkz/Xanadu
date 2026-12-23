@@ -1206,6 +1206,7 @@ async function executePlayerClassAbility(action) {
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         if (playerState.hp <= 1) throw new Error("Homunculus Arts requires at least 2 Player HP.");
         const targetId = getActionTargetId(action) || getLivingEnemies()[0]?.id || null;
+        const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
         const sourceDefinition = getYomaDefinition(tarot.sourceYomaId);
         const homunculusHp = Number(sourceDefinition?.combatStats?.hp) || playerState.maxHp;
         const homunculusDamage = Number(sourceDefinition?.combatStats?.damage) || 1;
@@ -1231,6 +1232,7 @@ async function executePlayerClassAbility(action) {
         if (quantityKey && latestTarot[quantityKey] > 1) latestTarot[quantityKey] -= 1;
         else latestInventory.splice(inventoryIndex, 1);
         GAME_STATE_AUTHORITY.replaceCollection("inventory", latestInventory);
+        if (result.targetId && targetBefore?.side === "enemy" && !BATTLE_AUTHORITY.getParticipant(result.targetId)) recordConsumedEnemy(targetBefore, "Homunculus");
         recordSkillDefeats(result.targets || []);
         logCombat("Soul Etcher used Homunculus Arts: " + skill.name + ". The Tarot was destroyed.");
         return { outcome: result.outcome === "miss" ? "failed" : "success", turnConsumed: true, effects: result.targets || [{ type: "homunculus_skill", skillId: skill.id }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "tarot", amount: -1 }] };
