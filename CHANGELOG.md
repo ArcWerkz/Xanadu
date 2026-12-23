@@ -2,6 +2,12 @@
 
 ## 2026-12-22
 
+### Swarm size and derived combat stats
+
+- Changed Wisp Colony from Large to Medium; its Swarm-derived profile is now 4 HP / 3 damage.
+- Changed Worm Swarm from Large to Small; its Swarm-derived profile is now 2 HP / 2 damage.
+- Updated the canonical Yōma dossier and runtime roster. Existing Swarm category modifiers and skill assignments remain unchanged.
+
 ### Doggo — Scratch Fleas regeneration
 
 - Documented the independent 20% HP-restoration roll that occurs when the existing 20% Scratch Fleas turn-interruption trigger activates. A successful HP roll restores 1 HP, capped at Doggo's maximum; this is a 4% overall chance per Doggo turn.
