@@ -625,6 +625,10 @@ async function executeShield() {
 }
 
 async function executePlayerAbility(action) {
+    const activePlayer = BATTLE_AUTHORITY.getParticipant("player");
+    if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
+        throw new Error("The Fool has sealed all Player abilities for this turn.");
+    }
     if (action?.actionId !== "guard") {
         throw new Error(`Player ability "${action?.actionId || "unknown"}" is not implemented.`);
     }
@@ -818,7 +822,6 @@ async function executePlayerClassAbility(action) {
         if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || !definition || maxHp <= 0 || target.vitals.hp / maxHp > 0.30) {
             throw new Error("Extort requires a living Yōma at 30% HP or less.");
         }
-        const round = TURN_AUTHORITY.getState().round;
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         const participant = BATTLE_AUTHORITY.getParticipant("player");
         if (player.mp < 3) throw new Error("Extort requires 3 MP.");
@@ -841,18 +844,17 @@ async function executePlayerClassAbility(action) {
                 });
                 GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
                 effects.push({ type: "extort_tarot", skill, sourceYomaId: definition.id });
+                standardReward = true;
                 logCombat("Extort succeeded: Gambler took a Tarot carrying " + skill + " from " + target.name + ".");
             } else {
                 const gold = calculateEnemyGoldReward(target);
                 if (gold > 0) {
                     GAME_STATE_AUTHORITY.updatePlayer({ gold: GAME_STATE_AUTHORITY.getPlayerState().gold + gold });
                     effects.push({ type: "extort_gold", amount: gold, size: definition.size, combatCategory: definition.combatCategory });
-                    logCombat("Extort succeeded: Gambler took " + gold + " Gold from " + target.name + " using its size and combat-category ledger values.");
-                } else {
                     standardReward = true;
+                    logCombat("Extort succeeded: Gambler took " + gold + " Gold from " + target.name + " using its size and combat-category ledger values.");
                 }
             }
-            standardReward = true;
         }
         const charmFound = Math.random() < 0.20;
         if (charmFound) {
@@ -948,8 +950,8 @@ async function executePlayerClassAbility(action) {
         } else if (chamber === "fool") {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => !["chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)),
-                    { type: "chamber_fool_seal", sourceId: "player", remainingTurns: 1 },
-                    { type: "chamber_fool_bonus", sourceId: "player", damageBonus: 3, remainingTurns: 1 }]
+                    { type: "chamber_fool_seal", sourceId: "player", remainingTurns: 2 },
+                    { type: "chamber_fool_bonus", sourceId: "player", damageBonus: 3, remainingTurns: 2 }]
             });
             effects.push({ type: "chamber_effect", chamber, sealsAbilitiesForTurns: 1, nextAbilityDamageBonus: 3 });
         }
