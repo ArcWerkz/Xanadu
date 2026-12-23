@@ -186,7 +186,7 @@ The current Old Hag runtime is a **legacy flat-price implementation**:
 
 The current accessory design rules specify slot price factors, rarity bonuses, and a 45% discount for the guaranteed Rare and Common sale offers. Those rules are not reflected in the current Old Hag purchase path described above. The dossier records this as an integration gap, not as implemented behavior.
 
-Likewise, the general Merchant catalogue has no configured prices or purchase route. Its Spellbook Gold and Charm Tarot payment labels describe intended payment resources, not functioning transactions.
+The general Merchant now has a working Gold purchase route for session-priced Spellbooks. Charm Tarot costs and purchase rules remain undefined, so Charm cards are still unavailable.
 
 ## 8. Integration map
 
@@ -234,8 +234,8 @@ The dossier was traced against these live `main` source blobs:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | Updated in this purchase integration |
-| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | Updated in this purchase integration |
-| `Authorities/00_CORE/CORE_ENTRY.js` | Updated in this purchase integration |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `c5c611471a140b46debb27e527f270ddf94f5986` |
+| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `fdd3bedf033bec0e53722a1e956232685347f8c6` |
+| `Authorities/00_CORE/CORE_ENTRY.js` | `e9706e41870ddf0552896411e57c3cf86056f186` |
 
 This is a source-level integration trace. No runtime, browser, or gameplay test was performed while preparing the dossier.
