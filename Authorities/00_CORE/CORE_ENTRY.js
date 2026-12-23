@@ -317,7 +317,8 @@ function logCombat(message) {
 }
 
 function getHoundState() {
-    return GAME_STATE_AUTHORITY.getPlayerState().hound;
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    return { ...player.hound, level: player.level, stats: { ...player.stats } };
 }
 
 function updateHound(patch) {
