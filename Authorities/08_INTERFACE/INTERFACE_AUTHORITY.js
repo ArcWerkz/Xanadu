@@ -1,7 +1,7 @@
 
 "use strict";
 
-import { PLAYER_CLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
+import { PLAYER_CLASS_ABILITIES, PLAYER_SUBCLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 import { getDoggoGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
@@ -2579,6 +2579,26 @@ function renderAbilities(panel) {
     spells.appendChild(abilityRow);
     panel.appendChild(spells);
 
+    const subclassId = String(state.data.player?.subclass || "").trim().toLowerCase();
+    const subclassAbilities = PLAYER_SUBCLASS_ABILITIES[currentClass]?.[subclassId] || [];
+    if (subclassId) {
+        const discipline = makeSection("SUBCLASS DISCIPLINE // " + subclassId.replace(/_/g, " ").toUpperCase());
+        const disciplineRow = element("div", "xan-ability-row");
+        for (const skillId of subclassAbilities) {
+            disciplineRow.appendChild(makeCommand(
+                skillId.replace(/_/g, " ").toUpperCase(),
+                `ability.${skillId}`
+            ));
+        }
+        if (subclassAbilities.length === 0) disciplineRow.appendChild(element("div", "xan-empty", "No active discipline."));
+        discipline.appendChild(disciplineRow);
+        panel.appendChild(discipline);
+    } else {
+        const discipline = makeSection("SUBCLASS DISCIPLINE");
+        discipline.appendChild(element("div", "xan-empty", "Select a discipline in Character Select to unlock its abilities."));
+        panel.appendChild(discipline);
+    }
+
     const knownSpells = makeSection("KNOWN SPELLS");
     knownSpells.appendChild(makeList(
         state.data.abilities,
@@ -3116,12 +3136,12 @@ function renderCharacterSelect() {
                 ["Shield", "Restores 1 Player HP for 1 turn and reduces incoming damage by 1 per hit for the party for 2 turns."]
             ],
             subclasses: [
-                { name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
+                { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
                     ["Embalm", "Targets an enemy at 30% HP or less; deals 1 damage at each round end until death. Normal loot is forfeited; a Burial Mound remains after battle."],
                     ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy."],
                     ["Fuse Tarot", "Consumes two regular Tarots to create one Lucky Tarot, retaining one stored ability at random with equal 50/50 odds."]
                 ]},
-                { name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
+                { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
                     ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm excluded; Stalkers eligible. A miss costs 1 HP."],
                     ["Osmose", "Exchanges 1 HP for 1 MP."],
                     ["Transmog", "Costs 1 MP; consumes the selected Spellbook and creates one Talisman."]
@@ -3137,12 +3157,12 @@ function renderCharacterSelect() {
                 ["Grenade", "2 MP; 3-turn cooldown. Medium Chance to hit all enemies for 2 shrapnel damage; Low Chance to inflict 1 damage per turn for the following 2 turns."]
             ],
             subclasses: [
-                { name: "Combat Stim", description: "Enhances friendly targets and controls damage over time.", abilities: [
+                { id: "combat_stim", name: "Combat Stim", description: "Enhances friendly targets and controls damage over time.", abilities: [
                     ["Adrenaline", "0 cost; 2-turn cooldown. One friendly target deals +1 damage for 1 turn."],
                     ["Panacea", "No cost. Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target."],
                     ["Ironhide", "2 MP. One friendly target receives half damage for 2 turns."]
                 ]},
-                { name: "Bullet", description: "Elemental ammunition, specialized kills, and battlefield coverage.", abilities: [
+                { id: "bullet", name: "Bullet", description: "Elemental ammunition, specialized kills, and battlefield coverage.", abilities: [
                     ["Phosphorous", "1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn for 3 turns."],
                     ["Salpeter", "2 MP. Kills a Unit-class Yōma in one shot."],
                     ["Diamond Rain", "4 MP. Deals 1 damage to all enemies; Low Chance (20%) to deal double damage."]
@@ -3158,7 +3178,7 @@ function renderCharacterSelect() {
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."]
             ],
             subclasses: [
-                { name: "Hound", description: "A large werebeast Yōma, fully controlled by Hunter. It scouts, stalks, clears obstacles, and goads targets into Hunter's sights. Baseline: 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. It does not learn new Yōma skills like Doggo.", abilities: [
+                { id: "hound", name: "Hound", description: "A large werebeast Yōma, fully controlled by Hunter. It scouts, stalks, clears obstacles, and goads targets into Hunter's sights. Baseline: 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. It does not learn new Yōma skills like Doggo.", abilities: [
                     ["Eat", "High Chance to consume a weakened enemy, restoring 3 HP and 1 MP to Hound."],
                     ["Bodyguard", "2 Hound MP. Takes the next blow intended for Hunter."],
                     ["Assault", "1 Hound MP. Deals 2 damage to Hunter's indicated target, or 3 while Mark is active."],
@@ -3176,10 +3196,10 @@ function renderCharacterSelect() {
                 ["Killer Stance", "Takes 2 more damage and deals 2 more damage; accumulates a 10-point damage-dealt gauge. When leaving this stance, consuming its gauge makes attackers take 1 damage whenever they act directly against Brawler, hit or miss."]
             ],
             subclasses: [
-                { name: "Berserk", description: "Trades personal vitality for attacks that strike the entire enemy group.", abilities: [
+                { id: "berserk", name: "Berserk", description: "Trades personal vitality for attacks that strike the entire enemy group.", abilities: [
                     ["Wild Instinct", "4 MP. For 2 turns, hits affect all enemies. Brawler takes 1 HP damage at the end of the casting turn."]
                 ]},
-                { name: "Pugilist", description: "Jabs, sweeping strikes, and chained blows.", abilities: [
+                { id: "pugilist", name: "Pugilist", description: "Jabs, sweeping strikes, and chained blows.", abilities: [
                     ["Stinger", "2 MP. Fires four jabs at random enemies; each has a Low Chance to hit and punctures resistance. Each successful hit adds 1 damage; base jab damage is unspecified."],
                     ["Roundhouse", "2 MP and 1 HP. Deals 2 damage to all enemies."],
                     ["Blitz", "3 MP. Hits one enemy three times for 1 damage per hit; the target forfeits its following turn if any hit lands."]
@@ -3196,11 +3216,11 @@ function renderCharacterSelect() {
                 ["Coin Toss", "5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot +1 damage and each successful shot drains 1 HP. Tails: Shoot deals 0 damage and Bluff chance becomes 50%."]
             ],
             subclasses: [
-                { name: "Miser", description: "Turns bargaining and desperation into combat leverage.", abilities: [
+                { id: "miser", name: "Miser", description: "Turns bargaining and desperation into combat leverage.", abilities: [
                     ["Haggle", "1 HP and 1 Gold; lasts 1 turn and halves Gambler Class Ability costs."],
                     ["Extort", "3 MP. At 30% HP or less: Medium Chance to extort Tarot or Gold per enemy ledger and size; Low Chance to extort a Yōma Charm."]
                 ]},
-                { name: "12 Chambers", description: "A double-tumbler weapon: the ghost gun spins opposite the actual gun. Both must match for the effect; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP.", abilities: [
+                { id: "twelve_chambers", name: "12 Chambers", description: "A double-tumbler weapon: the ghost gun spins opposite the actual gun. Both must match for the effect; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP.", abilities: [
                     ["Devil", "+1 damage; Gambler takes 1 damage per action per turn for 2 turns."],
                     ["Empress", "Enemies ignore Gambler for 1 turn."],
                     ["Tower", "Gambler takes 2 less damage for 2 turns."],
@@ -3220,10 +3240,10 @@ function renderCharacterSelect() {
                 ["Substitute", "Summons a Charm Yōma to take incoming damage in Soul Etcher's place for 2 turns. If killed early, Soul Etcher takes 1 HP and 1 MP damage; the Charm item is not consumed."]
             ],
             subclasses: [
-                { name: "Homunculus Arts", description: "Uses stored enemy techniques through Tarot vessels.", abilities: [
+                { id: "homunculus_arts", name: "Homunculus Arts", description: "Uses stored enemy techniques through Tarot vessels.", abilities: [
                     ["Homunculus Arts", "1 HP. Uses Tarot skills as a Yōma would; the Tarot is destroyed after use."]
                 ]},
-                { name: "Body Horror", description: "Consumes weakened supernatural beings to regenerate.", abilities: [
+                { id: "body_horror", name: "Body Horror", description: "Consumes weakened supernatural beings to regenerate.", abilities: [
                     ["Body Horror", "At 30% HP or less, subsumes a Charm Yōma or enemy Yōma, restoring 4 HP and 2 MP. The target becomes a corpse after 2 turns."]
                 ]}
             ]
@@ -3245,11 +3265,16 @@ function renderCharacterSelect() {
             </div>`;
     };
 
-    const subclassMarkup = subclass => `
+    const subclassMarkup = (subclass, classId) => `
         <section class="xan-class-subclass">
             <h5>${subclass.name}</h5>
             <p>${subclass.description}</p>
             ${subclass.abilities.map(abilityMarkup).join("")}
+            <button class="xan-class-select" type="button"
+                data-select-subclass="${classId}:${subclass.id}"
+                aria-pressed="${state.data.player?.class === classId && state.data.player?.subclass === subclass.id}">
+                ${state.data.player?.class === classId && state.data.player?.subclass === subclass.id ? "CURRENT DISCIPLINE" : "SELECT DISCIPLINE"}
+            </button>
         </section>`;
 
     return `
@@ -3290,7 +3315,7 @@ function renderCharacterSelect() {
                         <h4 class="xan-class-section-title">CLASS ABILITIES</h4>
                         ${playerClass.abilities.map(abilityMarkup).join("")}
                         <h4 class="xan-class-section-title">SUBCLASS DISCIPLINES</h4>
-                        ${playerClass.subclasses.map(subclassMarkup).join("")}
+                        ${playerClass.subclasses.map(subclass => subclassMarkup(subclass, playerClass.id)).join("")}
                         ${playerClass.note ? `<p class="xan-class-shared-note">${playerClass.note}</p>` : ""}
                         <button class="xan-class-select" type="button"
                             data-select-class="${playerClass.id}"
@@ -3458,6 +3483,16 @@ function handleClick(event) {
     if (openContext && !openContext.contains(target) &&
         !(clickedProduct && state.root.contains(clickedProduct))) {
         closeProductContext();
+    }
+
+    const subclassSelectionButton = target.closest("[data-select-subclass]");
+    if (subclassSelectionButton && state.root.contains(subclassSelectionButton)) {
+        const [classId, subclassId] = String(subclassSelectionButton.dataset.selectSubclass || "").split(":");
+        if (state.data.player?.class !== classId || !PLAYER_SUBCLASS_ABILITIES[classId]?.[subclassId]) return;
+        state.gameplay.updatePlayer({ subclass: subclassId });
+        state.data = state.gameplay.getState();
+        renderMenuScreen("CHARACTER");
+        return;
     }
 
     const classSelectionButton = target.closest("[data-select-class]");
