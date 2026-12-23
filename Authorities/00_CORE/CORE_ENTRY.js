@@ -2387,6 +2387,14 @@ function handleTalkerCommand(command) {
         return true;
     }
     if (command === "talk.back") {
+        if (!hasTalkItem(activeTalkerEncounter.record)) {
+            GAME_STATE_AUTHORITY.addLog(
+                "You cannot offer the requested item. The encounter ends without an offering.",
+                "interaction"
+            );
+            finishTalkerEncounter("refused");
+            return true;
+        }
         INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(true, false));
         INTERFACE_AUTHORITY.setPanel("ABILITIES");
         return true;
