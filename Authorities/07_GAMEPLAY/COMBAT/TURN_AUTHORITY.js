@@ -79,7 +79,8 @@ function createTurnAuthority(dependencies = {}) {
 
         const hp = participant.vitals.hp;
 
-        return Number.isFinite(hp) && hp > 0;
+        return (Number.isFinite(hp) && hp > 0) ||
+            (participant.id === "hound" && participant.metadata?.humanForm === true);
     }
 
     function getLivingParticipant(id) {
@@ -226,7 +227,7 @@ function createTurnAuthority(dependencies = {}) {
 
         const companions = getParticipants().filter(participant =>
             participant.side === "party" &&
-            (participant.id === "doggo" || participant.category === "unit") &&
+            (participant.id === "doggo" || participant.id === "hound" || participant.category === "unit") &&
             isAlive(participant)
         );
 
