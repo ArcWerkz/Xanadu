@@ -2885,6 +2885,8 @@ console.info(
         );
 
         talkerMapData = startingMap;
+        talkerRecords.clear();
+        activeTalkerEncounter = null;
         const oldHagPlacements = startingMap.placements
             .filter(placement => placement.type === "oldHag");
 
