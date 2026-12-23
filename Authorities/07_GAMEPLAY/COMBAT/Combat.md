@@ -85,7 +85,7 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 ### Hunter
 - **Mark:** 0 cost; 2-turn cooldown; marked enemies take +1 damage from Charm Yōma and companions. Mark duration is unspecified.
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
-- **Hound:** Hunter-controlled werebeast skill set, 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. Eat has a High Chance to consume a weakened enemy, restoring 3 HP and 1 MP. Bodyguard (2 MP) intercepts the next blow intended for Hunter; Assault (1 MP) deals 2 damage to Hunter's indicated target and +1 while Mark is active. Roar / Swipe defer to the Yōma Ability Ledger. Poach costs 1 MP and resolves instantly: 40% chance to harvest a Hide and an independent 20% chance to harvest a Spellbook. Hide is stored in Inventory and sells to the Merchant for 10 Gold; failure to obtain either reward forfeits Hunter's next turn.
+- **Hound:** Hunter-controlled werebeast skill set, 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. Eat has a High Chance to consume a weakened enemy, restoring 3 HP and 1 MP. Bodyguard (2 MP) intercepts the next blow intended for Hunter; Assault (1 MP) deals 2 damage to Hunter's indicated target and +1 while Mark is active. Roar / Swipe defer to the Yōma Ability Ledger. Poach costs 1 MP and resolves instantly: 40% chance to harvest a Hide and an independent 20% chance to harvest a Spellbook. Hide is stored in Inventory and sells to the Merchant for 10 Gold; if neither reward is obtained, Hunter forfeits the next Player turn.
 
 ### Brawler
 - **Guard Stance:** Takes 1 less damage from all sources and deals 1 less damage; accumulates a 5-point damage-taken gauge.
