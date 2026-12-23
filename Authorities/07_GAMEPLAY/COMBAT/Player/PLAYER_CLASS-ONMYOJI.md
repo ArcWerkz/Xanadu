@@ -4,7 +4,7 @@ The Dosa is a Korean mystic in a foreign land where Yōma roam. After finding a 
 
 The Dosa's bonded beast is identified in the interface and player-facing text as **Dog**.
 
-The Dosa's six discipline skills are **Mystic Arts**, organized into **Occultism** and **Purification**. Their gameplay mechanics remain unchanged.
+The Dosa's six discipline skills are **Mystic Arts**, organized into **Occultism** and **Purification**. Both disciplines are included automatically whenever Dosa is the selected Player class; neither requires a separate selection. Their gameplay mechanics remain unchanged.
 
 ## Player abilities
 
