@@ -134,6 +134,19 @@ The Player dossier and individual Spellbook pages are canonical for the Spellboo
 - Spellbook Conditions acquired by READ or equipped through Doggo's Form 13 Transfer slot require their own passive-condition runtime; storing a Condition does not activate its effect.
 - Silenced prevents Player Spells and Subclass Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
+## Talker encounters
+
+Talkers use the existing Battle and Turn Authorities as a dedicated noncombat encounter mode. A Talk encounter has a Player phase and a Talker offering; it does not enter Companion, Enemy, or round-effect phases. Talkers have no combat profile, assigned combat skills, damage, or targetable combat behavior.
+
+- **Talk** replaces Inspect while a Talk encounter is active and exposes the two response options: **Refuse** and **Give Item**.
+- **Give Item** opens the Player inventory. The selected item is checked against the canonical skill, Spellbook, or Charm ledger before consumption. Only the exact requested item is consumed.
+- **Refuse** ends the encounter negatively. A refused Old Hag relocates to a different valid room on the same floor without changing her demand. A refused Nurikabe remains in place and continues blocking its marked edge.
+- An attack, Guard, or active skill attempt ends the encounter neutrally. No combat action, cost, damage, or effect is resolved. The Old Hag is impressed by the Player's viciousness; Nurikabe is intimidated.
+- A satisfied Old Hag accepts the item and delivers ominous, antagonizing commentary. A satisfied Nurikabe rejoices, crumbles, and releases its movement-blocking edges.
+- An unavailable requested item is not consumed. Returning from the inventory without the requested item resolves as a negative encounter.
+
+Talker identities, demands, and world placement belong to the map Talker integration. Their dialogue and response handling do not make them ordinary enemy Yōma.
+
 ## Yōma and Companion distinctions
 
 - Hostile enemy Yōma use the enemy roster, combat category, size, and assigned skills in `Yoma/Yoma.md`.
