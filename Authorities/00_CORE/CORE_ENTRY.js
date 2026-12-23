@@ -319,6 +319,52 @@ function logCombat(message) {
     GAME_STATE_AUTHORITY.addLog(message, "combat");
 }
 
+const GAMBLER_CHAMBERS = Object.freeze(["devil", "empress", "tower", "judgement", "hierophant", "fool"]);
+let gamblerCylinderState = null;
+
+function getGamblerCylinderState() {
+    const battle = BATTLE_AUTHORITY.getState();
+    if (battle?.phase !== "active") {
+        gamblerCylinderState = null;
+        return null;
+    }
+    if (GAME_STATE_AUTHORITY.getPlayerState().class !== "gambler") return null;
+    if (!gamblerCylinderState || gamblerCylinderState.encounterId !== battle.encounterId) {
+        gamblerCylinderState = { encounterId: battle.encounterId, sharpshooterSlots: Array(6).fill(null) };
+    }
+    return gamblerCylinderState;
+}
+
+function loadSharpshooterRound(glyph) {
+    const state = getGamblerCylinderState();
+    const chamberIndex = GAMBLER_CHAMBERS.indexOf(glyph);
+    if (!state || chamberIndex < 0 || state.sharpshooterSlots[chamberIndex]) return false;
+    state.sharpshooterSlots[chamberIndex] = { glyph, loadedAtRound: TURN_AUTHORITY.getState().round };
+    logCombat("Sharpshooter loaded chamber " + (chamberIndex + 1) + ": " + glyph.toUpperCase() + ".");
+    return true;
+}
+
+function recordPlayerRegeneration(previousHp, currentHp) {
+    if (Number(currentHp) > Number(previousHp)) loadSharpshooterRound("tower");
+}
+
+function applyGamblerActionTicks(applyDevil, applyJudgement) {
+    if (applyDevil) {
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        const hp = Math.max(0, playerState.hp - 1);
+        GAME_STATE_AUTHORITY.updatePlayer({ hp });
+        const participant = BATTLE_AUTHORITY.getParticipant("player");
+        if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, hp } });
+        logCombat("Devil drained 1 Player HP for the action taken.");
+    }
+    if (applyJudgement) {
+        for (const enemy of getLivingEnemies()) {
+            const result = applyCombatDamage(enemy.id, 1, null, true);
+            logCombat("Judgement dealt " + result.damage + " damage to " + enemy.name + " for the Player's action.");
+        }
+    }
+}
+
 function getHoundState() {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     return { ...player.hound, level: player.level, stats: { ...player.stats } };
