@@ -10,7 +10,7 @@ The Service Panel is a shared access point for five player-facing services:
 
 1. **Inventory**
 2. **Merchant**
-3. **Session Status**
+3. **Status** — includes an expandable Session Status sub-menu
 4. **Equipment**
 5. **Options** — placeholder only
 
@@ -28,7 +28,7 @@ The tray contains five buttons, in this order:
 |---|---|
 | INVENTORY | Player's carried items |
 | MERCHANT | General Merchant catalogue, or the Old Hag accessory shop during her shop encounter |
-| SESSION STATUS | Current session activity record |
+| STATUS | Player / Doggo status, active conditions, equipment summary, and an expandable Session Status sub-menu |
 | EQUIPMENT | Equipped accessory slots and active equipment bonuses |
 | OPTIONS | Placeholder; no settings are implemented |
 
@@ -65,11 +65,9 @@ The display pane is centered below the header tray. It has:
 - A service heading that updates to the selected service name.
 - A close control in the heading.
 - One content region into which the selected service renderer is mounted.
-- An internal vertical scroll region for content that exceeds the available pane height.
+- A content region that expands to display its service content without an internal scroll container or clipping overflow.
 
-The pane is capped at 760 CSS pixels wide on larger screens, with viewport-relative width and height limits. On narrow screens it uses nearly the full available width. The pane clips its outer frame while its content region owns vertical scrolling.
-
-This keeps service content within a single predictable display area instead of expanding the main page around every opened service.
+The pane is capped at 760 CSS pixels wide on larger screens. On narrow screens it uses nearly the full available width. The pane and content region allow overflow to remain visible rather than clipping expanded content.
 
 ## 5. Service contents
 
@@ -109,9 +107,11 @@ Spellbook offers retain their session-assigned rarity and Gold price. Configured
 
 **Old Hag shop mode:** When the active talk encounter is the Old Hag (`yamauba`) and her shop mode is active, the Merchant renderer displays the Old Hag's accessory offers instead of the general catalogue. The five current offers are Head / Face, Ring, Earring, Brooch, and Amulet. They retain the existing accessory purchase commands and **RETURN TO TALK** action. This is a contextual mode of the Merchant service, not a sixth tray button or a separate panel.
 
-### 5.3 Session Status
+### 5.3 Status and Session Status
 
-Session Status presents the current session record:
+Status presents the Player and Doggo vitals, effective Player stats, active conditions, and equipment summary. A compact icon button at the bottom-left of the Status content expands the Session Status sub-menu in the same pane. The icon toggles the sub-menu open and closed; it does not open a second service window.
+
+The Session Status sub-menu presents the current session record:
 
 | Metric | Meaning |
 |---|---|
@@ -160,7 +160,7 @@ Options is deliberately a placeholder button. Selecting it opens the shared pane
 
 No preferences, configuration controls, or settings persistence are implemented by this placeholder.
 
-## 6. Item hover details and pane scrolling
+## 6. Item hover details and overflow
 
 Inventory, Merchant, and Old Hag product cards use the shared icon-grid and hover-detail behavior.
 
@@ -169,21 +169,20 @@ Inventory, Merchant, and Old Hag product cards use the shared icon-grid and hove
 - Clicking an item does not permanently pin its hover details.
 - Available item actions remain inside the hovered item's detail panel.
 
-The detail panel is positioned as a viewport-level overlay rather than participating in the service pane's content layout. Its position is calculated relative to the hovered icon and adjusted to remain within the viewport where possible.
+The detail panel is positioned at the pointer cursor, regardless of which item is hovered. It follows pointer movement and flips to the opposite side of the cursor when the tooltip would extend beyond the right or bottom viewport edge, then clamps to the visible viewport margins.
 
-This separation is intended to prevent a tooltip from increasing the service pane's scrollable content height or pushing purchase controls out of view. The service pane's own content can still scroll when the actual service content is taller than the available pane.
+The tooltip, service pane, and service content use visible overflow rather than hidden or scroll overflow. This allows the tooltip to extend beyond the icon grid and pane boundaries without being clipped or creating an internal tooltip scrollbar.
 
 ## 7. Sidebar relationship
 
 The Service Panel does not replace the entire right sidebar. The sidebar continues to host:
 
-- Status
 - Abilities
 - Doggo
 - Occult
 - Purification
 
-The Player and Doggo vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Session Status, Equipment, and Options are the services moved to the header tray.
+The Player and Doggo vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Status (including its Session Status sub-menu), Equipment, and Options are available from the header tray.
 
 Selecting a sidebar panel closes the active service pane so the two navigation systems do not remain open as competing content views.
 
@@ -205,7 +204,8 @@ The service content is delegated to the existing renderers:
 
 - `renderBag()`
 - `renderMerchant()` / `renderOldHagShop()`
-- `renderSession()`
+- `renderStatusService()` / `renderStatus()`
+- `renderSession()` (nested beneath Status)
 - `renderEquipment()`
 
 Options currently falls through to the explicit placeholder content.
@@ -216,7 +216,8 @@ Options currently falls through to the explicit placeholder content.
 - Inventory, Merchant, Old Hag, and Equipment continue to use their existing state and command paths.
 - Session Status is read-only session telemetry.
 - Options has no settings behavior yet.
-- The pane's internal scroll behavior and viewport-positioned hover inspector are source-implemented, but their visual behavior still requires browser/in-game verification.
+- Status is a tray service; Session Status is expanded in-place from the bottom-left Status icon. The legacy programmatic `SESSION` panel selection opens Status with the sub-menu expanded.
+- Tooltips follow the cursor and use edge-aware positioning. Tooltip and service-pane overflow is visible rather than clipped or internally scrolled; visual behavior still requires browser/in-game verification.
 - No gameplay data schema or save format was changed for the Service Panel.
 
 ## 10. Source snapshot
@@ -225,6 +226,6 @@ The dossier was prepared against the live `main` source:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `e594826e4c158100bb734ec4e03250d1fede0502` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `1973f8b516d04bfb5bcc55cf577847c6becb8b64` |
 
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.
