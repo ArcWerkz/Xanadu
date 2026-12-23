@@ -215,3 +215,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ### Validation
 
 - Automated tests were not run for this change set.
+
+## 2026-12-23
+
+### Accessory design dossier
+
+- Added the Player Accessories dossier with the confirmed equipment slots, additive rarity bonuses, both mechanical inscription families and their activation conditions, and the Old Hag's 500-Gold accessory price.
+- Recorded unresolved generation and timing details explicitly rather than inventing them.
