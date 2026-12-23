@@ -875,21 +875,36 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     function isBlockedByYomaEdge(nextX, nextZ) {
-        const currentX = Math.floor(player.x);
-        const currentZ = Math.floor(player.z);
-        const dx = Math.round(nextX - player.x);
-        const dz = Math.round(nextZ - player.z);
-        let direction;
-        let opposite;
+        const deltaX = nextX - player.x;
+        const deltaZ = nextZ - player.z;
+        if ((deltaX !== 0 && deltaZ !== 0) || (deltaX === 0 && deltaZ === 0)) {
+            return false;
+        }
 
-        if (dx === 1 && dz === 0) { direction = "east"; opposite = "west"; }
-        else if (dx === -1 && dz === 0) { direction = "west"; opposite = "east"; }
-        else if (dz === 1 && dx === 0) { direction = "south"; opposite = "north"; }
-        else if (dz === -1 && dx === 0) { direction = "north"; opposite = "south"; }
-        else return false;
+        const dx = Math.sign(deltaX);
+        const dz = Math.sign(deltaZ);
+        const direction = dx > 0 ? "east" : dx < 0 ? "west" : dz > 0 ? "south" : "north";
+        const opposite = {
+            north: "south",
+            east: "west",
+            south: "north",
+            west: "east"
+        }[direction];
+        const steps = Math.ceil(Math.abs(deltaX || deltaZ));
 
-        return blockedYomaEdges.has(tileKey(currentX, currentZ) + "," + direction) ||
-            blockedYomaEdges.has(tileKey(currentX + dx, currentZ + dz) + "," + opposite);
+        for (let step = 0; step < steps; step++) {
+            const currentX = Math.floor(player.x + dx * step);
+            const currentZ = Math.floor(player.z + dz * step);
+            const nextTileX = currentX + dx;
+            const nextTileZ = currentZ + dz;
+            if (
+                blockedYomaEdges.has(tileKey(currentX, currentZ) + "," + direction) ||
+                blockedYomaEdges.has(tileKey(nextTileX, nextTileZ) + "," + opposite)
+            ) {
+                return true;
+            }
+        }
+        return false;
     }
 
     function setYomaEdgeBlocked(x, z, direction, blocked = true) {
