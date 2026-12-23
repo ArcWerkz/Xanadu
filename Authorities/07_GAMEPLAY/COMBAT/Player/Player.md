@@ -227,7 +227,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Mercenary / Bullet — Phosphorous:** Costs 1 MP; primes the next Shoot to apply 1 fire damage per turn for 3 turns.
 - **Mercenary / Bullet — Salpeter:** Costs 2 MP; instantly kills a living Unit-class enemy Yōma.
 - **Mercenary / Bullet — Diamond Rain:** Costs 4 MP; deals 1 damage to all living enemies, with Low Chance (20%) to deal double damage. Current runtime applies one double-damage roll to the cast.
-- **Hunter / Hound — Eat:** Targets an enemy at 30% HP or less; High Chance to consume it and restore 3 Hound HP and 1 Hound MP.
+- **Hunter / Hound — Eat:** High Chance (65%) against any living enemy. On success, deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP; the enemy is not consumed and remains eligible for normal combat loot.
 - **Hunter / Hound — Bodyguard:** Costs 2 Hound MP; intercepts the next blow intended for Hunter and transfers its damage to Hound.
 - **Hunter / Hound — Assault:** Costs 1 Hound MP; deals 2 damage to the selected/default enemy, or 3 while Mark is active.
 - **Hunter / Hound — Roar / Swipe:** Roar uses the Yōma Ability Ledger's 20% stagger chance and skips affected enemies' next action; Swipe costs 1 Hound HP and deals 1 damage to all enemies.
