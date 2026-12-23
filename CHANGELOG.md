@@ -7,7 +7,7 @@
 - Added a Lucky Tarot result preview showing both input skills and their equal 50/50 selection chance. **FUSE** submits the two inventory indexes to the existing Core fusion handler.
 - Preserved Core validation, two-item consumption, Lucky Tarot creation, and the existing random 50/50 skill selection. Lucky Tarots remain ineligible as inputs.
 - Updated the Skill Ledger activation metadata and the Player, Combat Flow, and Combat dossiers.
-- Runtime version: INTERFACE_AUTHORITY 1.24.9; CORE_ENTRY remains 1.8.11 because its existing fusion validation and result logic are unchanged.
+- Runtime versions: INTERFACE_AUTHORITY 1.24.9 and SKILL_LEDGER 1.0.5; CORE_ENTRY remains 1.8.11 because its existing fusion validation and result logic are unchanged.
 - Source-level verification only; no browser or in-game drag-and-drop test was run.
 
 # Changelog
