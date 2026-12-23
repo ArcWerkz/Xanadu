@@ -65,9 +65,9 @@ The display pane is centered below the header tray. It has:
 - A service heading that updates to the selected service name.
 - A close control in the heading.
 - One content region into which the selected service renderer is mounted.
-- A content region that expands to display its service content without an internal scroll container or clipping overflow.
+- A content region that retains its own vertical scrolling when service content exceeds the available pane height.
 
-The pane is capped at 760 CSS pixels wide on larger screens. On narrow screens it uses nearly the full available width. The pane and content region allow overflow to remain visible rather than clipping expanded content.
+The pane is capped at 760 CSS pixels wide on larger screens and retains its existing height limit and clipped outer frame. On narrow screens it uses nearly the full available width.
 
 ## 5. Service contents
 
@@ -171,7 +171,7 @@ Inventory, Merchant, and Old Hag product cards use the shared icon-grid and hove
 
 The detail panel is positioned at the pointer cursor, regardless of which item is hovered. It follows pointer movement and flips to the opposite side of the cursor when the tooltip would extend beyond the right or bottom viewport edge, then clamps to the visible viewport margins.
 
-The tooltip, service pane, and service content use visible overflow rather than hidden or scroll overflow. This allows the tooltip to extend beyond the icon grid and pane boundaries without being clipped or creating an internal tooltip scrollbar.
+Only the tooltip itself uses visible overflow. To prevent the Service Panel's clipping frame and scrolling content region from occluding it, the active tooltip is temporarily moved to the interface root as a viewport-positioned overlay. The Service Panel and its content retain their normal bounded frame and scrolling behavior.
 
 ## 7. Sidebar relationship
 
@@ -218,7 +218,7 @@ Options currently falls through to the explicit placeholder content.
 - Session Status is read-only session telemetry.
 - Options has no settings behavior yet.
 - Status is a tray service; Session Status is expanded in-place from the bottom-left Status icon. The legacy programmatic `SESSION` panel selection opens Status with the sub-menu expanded.
-- Tooltips follow the cursor and use edge-aware positioning. Tooltip and service-pane overflow is visible rather than clipped or internally scrolled; visual behavior still requires browser/in-game verification.
+- Tooltips follow the cursor and use edge-aware positioning. Only the tooltip is exempt from clipping: it is rendered as an interface-root overlay while the Service Panel retains its normal bounded frame and content scrolling. Visual behavior still requires browser/in-game verification.
 - No gameplay data schema or save format was changed for the Service Panel.
 
 ## 10. Source snapshot
