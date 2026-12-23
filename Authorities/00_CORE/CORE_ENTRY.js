@@ -4333,6 +4333,7 @@ console.info(
                     }
                     BATTLE_AUTHORITY.resetBattle();
                     GAME_STATE_AUTHORITY.resetSession();
+                    roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
                     YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for (const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
