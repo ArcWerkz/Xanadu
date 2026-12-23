@@ -35,7 +35,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -83,7 +83,8 @@ const INITIAL_STATE = {
         name: "Doggo",
         hp: 8,
         maxHp: 8,
-        mp: 6,
+        mp: 5,
+        maxMp: 5,
         gp: 0,
         form: 0,
         present: true,
@@ -240,6 +241,10 @@ function validateDoggo(doggo) {
     validateVitals(doggo, "Doggo");
 
     assertNonNegativeNumber(doggo.mp, "Doggo MP");
+    assertNonNegativeNumber(doggo.maxMp, "Doggo maximum MP");
+    if (doggo.mp > doggo.maxMp) {
+        throw new RangeError("[XANADU] Doggo MP cannot exceed maximum MP.");
+    }
 
     assertNonNegativeNumber(doggo.gp, "Doggo GP");
 
@@ -457,6 +462,7 @@ function awardDoggoGp(amount = 1) {
     if (evolved) {
         doggo.form += 1;
         doggo.gp = 0;
+        doggo.maxHp += 2;
     } else {
         doggo.gp = earnedGp;
     }
@@ -621,6 +627,9 @@ function feedDoggoTarot(inventoryIndex) {
     }
 
     const gpAward = category === "LUCKY TAROT" ? 3 : 1;
+    const hpRestored = category === "LUCKY TAROT" ? 2 : 1;
+    const hpBefore = doggo.hp;
+    doggo.hp = Math.min(doggo.maxHp, doggo.hp + hpRestored);
     const quantityKey = Number.isInteger(item.quantity)
         ? "quantity"
         : Number.isInteger(item.count)
@@ -644,6 +653,7 @@ function feedDoggoTarot(inventoryIndex) {
     if (evolved) {
         doggo.form += 1;
         doggo.gp = 0;
+        doggo.maxHp += 2;
     } else {
         doggo.gp = earnedGp;
     }
@@ -661,6 +671,7 @@ function feedDoggoTarot(inventoryIndex) {
     return Object.freeze({
         item: cloneData(item),
         gpAward,
+        hpRestored: doggo.hp - hpBefore,
         evolved,
         form: doggo.form,
         gp: doggo.gp,
