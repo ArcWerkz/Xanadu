@@ -1888,9 +1888,7 @@ function renderAbilities(panel) {
         playerAbilityRow.appendChild(makeCommand("REFUSE", "talk.refuse"));
         playerAbilityRow.appendChild(makeCommand("GIVE ITEM", "talk.giveItem"));
     }
-    if (!state.talkEncounter?.active) {
-        playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
-    }
+    playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
     playerAbilityRow.appendChild(makeCommand("GUARD CHARM YŌMA", "companion.guard"));
     playerAbilities.appendChild(playerAbilityRow);
     panel.appendChild(playerAbilities);
