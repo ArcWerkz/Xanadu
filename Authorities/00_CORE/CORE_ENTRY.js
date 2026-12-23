@@ -669,6 +669,21 @@ async function executePlayerClassAbility(action) {
         if (wager?.result === "tails") amount = 0;
 
         const damage = applyCombatDamage(targetId, amount, "player");
+        const phosphorous = (player?.conditions || []).find(condition => condition.type === "phosphorous_ready");
+        if (phosphorous) {
+            const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
+            if (latestTarget && latestTarget.vitals?.hp > 0) {
+                BATTLE_AUTHORITY.updateParticipant(targetId, {
+                    conditions: [...(latestTarget.conditions || []).filter(condition => condition.type !== "phosphorous_burn"),
+                        { type: "phosphorous_burn", sourceId: "player", damagePerTurn: 1, remainingTurns: 3, damageType: "fire" }]
+                });
+            }
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: (latestPlayer.conditions || []).filter(condition => condition.type !== "phosphorous_ready")
+            });
+            logCombat("Phosphorous ignited " + target.name + " for 1 damage per turn over 3 turns.");
+        }
         if (wager?.result === "heads") {
             const playerState = GAME_STATE_AUTHORITY.getPlayerState();
             const hp = Math.max(0, playerState.hp - 1);
@@ -691,6 +706,48 @@ async function executePlayerClassAbility(action) {
                 ? [{ resource: "hp", amount: -1 }]
                 : []
         };
+    }
+
+    if (skillId === "grenade") {
+        if (classId !== "mercenary") throw new Error("Grenade is only available to the Mercenary.");
+        const round = TURN_AUTHORITY.getState().round;
+        if (round < (abilityCooldowns.get("grenade") || 0)) throw new Error("Grenade is on cooldown.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 2) throw new Error("Grenade requires 2 MP.");
+        const enemies = getLivingEnemies();
+        if (enemies.length === 0) throw new Error("Grenade requires at least one living enemy.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, mp: player.mp - 2 } });
+        abilityCooldowns.set("grenade", round + 3);
+        const hit = Math.random() < 0.40;
+        const effects = [];
+        if (hit) {
+            for (const enemy of enemies) {
+                const damage = applyCombatDamage(enemy.id, 2, "player");
+                effects.push({ type: "shrapnel", targetId: enemy.id, amount: damage.damage });
+                if (BATTLE_AUTHORITY.getParticipant(enemy.id)?.vitals?.hp > 0 && Math.random() < 0.20) {
+                    const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
+                    BATTLE_AUTHORITY.updateParticipant(enemy.id, { conditions: [...(latest.conditions || []).filter(condition => condition.type !== "grenade_burn"), { type: "grenade_burn", sourceId: "player", damagePerTurn: 1, remainingTurns: 2 }] });
+                    effects.push({ type: "damage_over_time", targetId: enemy.id, amount: 1, durationTurns: 2 });
+                }
+            }
+        }
+        logCombat(hit ? "Mercenary used Grenade: shrapnel struck all enemies." : "Mercenary used Grenade, but the shrapnel missed.");
+        return { outcome: hit ? "success" : "failed", turnConsumed: true, effects, resourceChanges: [{ resource: "mp", amount: -2 }] };
+    }
+
+    if (skillId === "mark") {
+        if (classId !== "hunter") throw new Error("Mark is only available to the Hunter.");
+        const round = TURN_AUTHORITY.getState().round;
+        if (round < (abilityCooldowns.get("mark") || 0)) throw new Error("Mark is on cooldown.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Mark requires a living enemy target.");
+        BATTLE_AUTHORITY.updateParticipant(targetId, { conditions: [...(target.conditions || []).filter(condition => condition.type !== "mark"), { type: "mark", sourceId: "player", persistentUntilDeath: true }] });
+        abilityCooldowns.set("mark", round + 2);
+        logCombat("Hunter marked " + target.name + ". Charm Yoma and companions deal +1 damage to the target.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "mark", targetId, companionDamageBonus: 1 }], resourceChanges: [] };
     }
 
     if (skillId === "coin_toss") {
