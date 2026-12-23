@@ -2,6 +2,15 @@
 
 ## 2026-12-23
 
+### Talk encounter contextual Player Abilities
+
+- Moved Refuse and Give into the Player's active-turn command menu as contextual Player Abilities during Talk encounters. The Talk menu replaces ordinary combat abilities while the encounter is active.
+- Give opens Inventory; exact-demand item selection and Gold offering retain their existing validation and resolution. Refuse retains each Talker's existing negative outcome.
+- The turn menu is hidden while the offering Inventory is open, then returns to the Talk context when the Player returns.
+- Updated Interface Authority to 1.23.0 and synchronized the Player, Combat, and Combat Flow dossiers. Existing Talk command handlers remain authoritative; no new encounter resolution path was introduced.
+- Source-level verification only; no browser or in-game test was run.
+
+
 ### Discipline selection removal and class-wide discipline access
 
 - Removed the obsolete Dosa command gate that required an active Occultism or Purification selection. Both Mystic Arts disciplines now execute whenever Dosa is the selected Player class.
