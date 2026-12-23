@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.2.1
+   Version: 1.2.2
 
    Responsibilities:
    - Define Player and Doggo combat identities.
@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.2.1";
+const MODULE_VERSION = "1.2.2";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -94,6 +94,10 @@ const PLAYER_DEFINITION = Object.freeze({
     class: "onmyoji",
 
     role: "occult_practitioner",
+
+    abilityAccess: Object.freeze({
+        inherent: Object.freeze(["guard"])
+    }),
 
     skillAccess: Object.freeze({
         inherent: Object.freeze([
