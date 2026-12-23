@@ -833,7 +833,8 @@ const DEFINITIONS = {
           durationTurns: 3
         },
         hierophant: {
-          addCurrentHPToMP: true,
+          restoreMPByCurrentHP: true,
+          overflowIncreasesMaxMP: true,
           consumesHP: false,
           grantsImmediateExtraPlayerAction: 1
         },
