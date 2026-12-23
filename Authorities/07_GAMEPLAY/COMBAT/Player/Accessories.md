@@ -70,6 +70,7 @@ Price is calculated in hundreds of Gold:
 
 | Slot | Price factor |
 |---|---:|
+| Head / Face | 120 |
 | Ring | 10 |
 | Earring | 30 |
 | Brooch | 50 |
@@ -89,7 +90,7 @@ Examples:
 - Brilliant Brooch: 50 × 3 × 100 = 15,000 Gold.
 - Prismatic Amulet: 80 × 4 × 100 = 32,000 Gold.
 
-A Head / Face slot price has not been supplied and remains undefined. Do not infer its price from another slot.
+Head / Face uses a price factor of 120.
 
 ## Inscription generation
 
@@ -168,6 +169,6 @@ The dossier is the design authority. The first runtime slice supports Old Hag ac
 - Runtime rarity generation and the new shop stock rules are not yet connected.
 - Inscription generation and inscription combat execution are not yet connected. The effects and conditions above are the canonical design reference.
 - No discount percentage or alternate sale price is defined for the Rare and Common On Sale offers.
-- Head / Face pricing remains unspecified.
+- Head / Face pricing uses the 120 factor shown above.
 
 Equipment positions: 2 Rings, 1 Earring, 1 Head/Face, 1 Brooch, and 1 Amulet.
