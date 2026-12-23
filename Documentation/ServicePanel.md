@@ -236,6 +236,6 @@ The dossier was prepared against the live `main` source:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `ad361e329d7340391fd39a2083702d8138b2ab15` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `55442357ccda6c39fff878d9b7f3999a039c1a60` |
 
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.

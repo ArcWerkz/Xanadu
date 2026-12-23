@@ -289,7 +289,7 @@ The dossier was traced against these live `main` source blobs:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `ad361e329d7340391fd39a2083702d8138b2ab15` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `55442357ccda6c39fff878d9b7f3999a039c1a60` |
 | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `66dfb9b52fafd6b57a9fd4f8d123c8324945cf98` |
 | `Authorities/00_CORE/CORE_ENTRY.js` | `c43b2cf1d67a1a3af97d2e69a8327911904a4e18` |
 
