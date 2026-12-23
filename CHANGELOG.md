@@ -2,6 +2,12 @@
 
 ## 2026-12-22
 
+### Doggo — Scratch Fleas regeneration
+
+- Documented the independent 20% HP-restoration roll that occurs when the existing 20% Scratch Fleas turn-interruption trigger activates. A successful HP roll restores 1 HP, capped at Doggo's maximum; this is a 4% overall chance per Doggo turn.
+- Scratch Fleas continues to restore 1 MP on its trigger, capped at 5 MP, and still consumes Doggo's entire Companion slot, including Pester bonus actions.
+- Updated the Doggo and Combat Flow dossiers to record the passive's complete behavior.
+
 ### Talker encounters — shared turn integration
 
 - Added a dedicated Talk encounter mode to Turn Authority. Talkers use the existing Battle/Turn lifecycle and Player phase, while Companion turns, Enemy AI, and ordinary round-end combat resolution are bypassed.
