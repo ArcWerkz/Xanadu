@@ -20,8 +20,8 @@ Talk encounters reuse Battle Authority participant/lifecycle records and Turn Au
 
 1. Inspecting a registered Talker starts a Talk encounter and locks exploration movement through the existing battle/world integration.
 2. Turn Authority enters the Player phase and delivers the Talker's current offering. The demand is stored on the map Talker record and does not reroll when the encounter is refused or the Old Hag relocates.
-3. The Player's **Talk** command exposes **Refuse** and **Give Item**. Talk itself does not complete the turn or end the encounter.
-4. **Give Item** opens the inventory. The selected entry is checked against the canonical ledger and the Talker's exact demand. A matching item consumes one unit and ends the encounter satisfied; a mismatch consumes nothing.
+3. The Player's active-turn command menu replaces ordinary combat abilities with the contextual Player Abilities **Refuse** and **Give**. These are available only while a Talk encounter is active.
+4. **Give** opens the inventory. The selected entry is checked against the canonical ledger and the Talker's exact demand. A matching item consumes one unit and ends the encounter satisfied; a mismatch consumes nothing.
 5. **Refuse** ends negatively. The Old Hag relocates to a different room on the same floor; Nurikabe remains at its marked wall edge.
 6. An attack or active skill attempt ends neutrally before any ordinary action executor runs. No cost, damage, condition, or other combat effect is applied.
 7. Talk mode never advances into Companion or Enemy phases and never resolves ordinary round-end effects.
