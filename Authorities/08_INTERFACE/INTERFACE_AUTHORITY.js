@@ -2357,22 +2357,19 @@ function renderVitals() {
     const doggoState = state.data.doggo || {};
     const accessoryBonuses = getEquipmentBonuses();
     const playerParticipant = state.combatParticipants.find(participant => participant.id === "player");
-    const companionParticipants = state.combatParticipants
-        .filter(participant => participant.id !== "player" && participant.side === "party")
-        .map((participant, index) => ({
-            participant,
-            declaredSlot: Number(participant.metadata?.companionSlot),
-            fallbackSlot: participant.id === "doggo" ? 1 : index + 1
-        }))
-        .sort((a, b) => {
-            const slotA = Number.isInteger(a.declaredSlot) && a.declaredSlot >= 1 && a.declaredSlot <= 2
-                ? a.declaredSlot : a.fallbackSlot;
-            const slotB = Number.isInteger(b.declaredSlot) && b.declaredSlot >= 1 && b.declaredSlot <= 2
-                ? b.declaredSlot : b.fallbackSlot;
-            return slotA - slotB;
-        })
-        .slice(0, 2)
-        .map(entry => entry.participant);
+    const companionParticipants = [null, null];
+    for (const participant of state.combatParticipants.filter(entry =>
+        entry.id !== "player" && entry.side === "party")) {
+        const declaredSlot = Number(participant.metadata?.companionSlot);
+        const slotIndex = Number.isInteger(declaredSlot) && declaredSlot >= 1 && declaredSlot <= 2
+            ? declaredSlot - 1
+            : participant.id === "doggo"
+                ? 0
+                : companionParticipants.findIndex(slot => slot === null);
+        if (slotIndex >= 0 && slotIndex < companionParticipants.length && companionParticipants[slotIndex] === null) {
+            companionParticipants[slotIndex] = participant;
+        }
+    }
 
     const fallbackCompanions = [];
     if (playerState.class === "onmyoji" && doggoState.present === true) {
