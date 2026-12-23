@@ -24,7 +24,7 @@ The Player is the human-controlled combatant. The current class determines the c
 - **Transmog** — Costs 1 MP and converts the selected Spellbook into one Talisman. Multiple Spellbooks are supported; the selected inventory item is the target.
 - **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Cost: 3 Talismans plus all current Player MP.
 
-### Doggo BARGAIN
+## Doggo BARGAIN
 - Replaces Doggo's former CALL command. It is available only while Doggo has 0 HP.
 - The Player pays 50% of current HP, 1 Talisman, and 1 MP.
 - Doggo is revived at 50% of maximum HP with full MP.
