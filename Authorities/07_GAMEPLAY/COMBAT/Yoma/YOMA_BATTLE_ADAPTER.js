@@ -22,7 +22,7 @@
 import { getYomaDefinition } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_BATTLE_ADAPTER";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
