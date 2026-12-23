@@ -1,38 +1,80 @@
 # PLAYER CLASS DOSSIER — MERCENARY
 
-Source: `Player.md` class specification and class ability runtime status.
+A direct-fire combatant whose subclass disciplines provide combat stimulants and specialized ammunition.
 
-A direct-fire combatant with Combat Stim and Bullet disciplines.
+## Player abilities
 
-## Class ability
+These are shared Player capabilities, independent of class:
 
-- **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
+- **Inspect / Talk** — General Player ability.
+- **Guard** — General Player ability.
+- **Call / Dismiss** — General Player ability, available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs 3 MP. Dismiss is the paired Player ability. Call does not consume Talismans or drain MP beyond its 3 MP cost. Charm durability is decremented once per battle in which that Charm is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
 
-## Subclasses
+Call / Dismiss is not a class ability or subclass discipline skill. It is distinct from **NEW BARGAIN**.
+
+## Class abilities
+
+### Shoot
+- **Cost:** 0.
+- **Effect:** Deals 1 damage; cannot be blocked and never misses.
+
+The current class specification identifies Shoot as the Mercenary's defining class ability. A second defining class ability is not identified in this dossier; do not promote a discipline skill to fill that slot without an explicit design decision.
+
+## Subclass disciplines
 
 ### Combat Stim
 
-- **Adrenaline** — Costs 0; 2-turn cooldown. Increases one friendly target's damage by 1 for 1 turn.
-- **Panacea** — Medium Chance (40%); immediately ends damage-per-turn effects on one friendly target. Cost unspecified.
-- **Ironhide** — Costs 2 MP; reduces damage to one friendly target by half for 2 turns.
+#### Adrenaline
+- **Cost:** 0.
+- **Cooldown:** 2 turns.
+- **Target:** One friendly target.
+- **Effect:** Increases that target's damage by 1 for 1 turn.
+
+#### Panacea
+- **Cost:** None.
+- **Success chance:** Medium (40%).
+- **Target:** One friendly target.
+- **Effect:** Immediately ends damage-per-turn effects on that target.
+
+#### Ironhide
+- **Cost:** 2 MP.
+- **Target:** One friendly target.
+- **Effect:** Reduces damage received by half for 2 turns.
 
 ### Bullet
 
-- **Phosphorous** — Cost: 1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn. Duration unspecified.
-- **Salpeter** — Cost: 2 MP. Kills a Unit-class Yōma in one shot.
-- **Diamond Rain** — Costs 4 MP. Deals 1 damage to all enemies, with Low Chance (20%) to deal double damage. Flavor: lime and crystal blessed by mountain druids.
+#### Phosphorous
+- **Cost:** 1 MP.
+- **Trigger:** Next Shoot.
+- **Effect:** Adds fire damage to the next Shoot; the target then takes 1 damage per turn for 3 turns.
+
+#### Salpeter
+- **Cost:** 2 MP.
+- **Effect:** Kills a Unit-class Yōma in one shot.
+
+#### Diamond Rain
+- **Cost:** 4 MP.
+- **Effect:** Deals 1 damage to all enemies, with Low Chance (20%) to deal double damage.
+- **Description:** A wide array of lime and crystal blessed by mountain druids.
+
+## Learned discipline skills
+
+Additional skills may be learned into Combat Stim or Bullet for a class or individual Player. Such skills remain discipline abilities, not defining class abilities.
 
 ## Runtime status
 
 - **Shoot** — Connected as a base-class ability.
-- **Adrenaline** — Connected; selected friendly target gains +1 damage for 1 turn. 2-turn cooldown.
+- **Adrenaline** — Connected; selected friendly target gains +1 damage for 1 turn; 2-turn cooldown.
 - **Ironhide** — Connected; selected friendly target receives half damage for 2 turns.
 - **Salpeter** — Connected; instantly kills a living Unit-class enemy Yōma.
 - **Diamond Rain** — Connected; deals 1 damage to all living enemies, with Low Chance (20%) to deal double damage. Runtime currently applies one double-damage roll to the cast.
-- **Panacea** — Registered but not executable; Medium Chance (40%) is defined, activation cost remains unspecified.
-- **Phosphorous** — Registered but not executable; next-Shoot trigger and 1 damage-per-turn effect are defined, duration remains unspecified.
+- **Panacea** — Registered but not executable; Medium Chance (40%) is defined.
+- **Phosphorous** — Registered but not executable; next-Shoot trigger and 3-turn damage-over-time effect are defined.
 
-## Specification notes
+## Class boundaries and source references
 
-- Do not infer a cost for Panacea or a duration for Phosphorous.
-- See `Player.md` for shared Player rules, Spellbook data, stats, progression, and equipment.
+- Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
+- Shoot is a Mercenary class ability.
+- Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain belong to Mercenary subclass disciplines.
+- Learned Spellbook Spells remain separate Player Spell actions.
+- See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
