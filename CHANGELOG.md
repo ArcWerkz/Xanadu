@@ -480,7 +480,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Hound enters human form at 0 HP. Human form permits only Guard and Eat; Revert appears on Hound's turn once the HP gauge reaches 50%.
 - Reworked Eat to a 65% chance to deal 1 damage to any living enemy and leech up to 3 HP / 1 MP without consuming the target.
 - Reverting at a full human-form gauge grants +2 damage and +1 HP regeneration for 2 Hound turns.
-- Updated Gameplay State validation, Turn Authority, Hound skill registration and Skill Ledger, Hunter and master Player dossiers, Combat and CombatFlow documentation.
+- Updated Gameplay State validation, Turn Authority, Hound skill registration and Skill Ledger, Hunter, master Player, and Yoma dossiers, Combat and CombatFlow documentation.
 - Updated `INTERFACE_AUTHORITY.js` to version 1.20.0.
 - Source-level verification only; no browser or in-game visual test was run.
 - Authority versions advanced for this pass: CORE_ENTRY 1.8.4, TURN_AUTHORITY 1.3.1, GAME_STATE_AUTHORITY 1.3.2, SKILL_LEDGER 1.0.1, COMBAT_ACTORS 1.2.1, and INTERFACE_AUTHORITY 1.20.0.
