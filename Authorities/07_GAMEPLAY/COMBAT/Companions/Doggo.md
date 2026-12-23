@@ -39,7 +39,7 @@ The GP threshold follows the same doubling progression throughout: the next-form
 | 10 | Infuse |
 | 15 | Shares Burden of Life |
 
-Names for Forms 4 and 6–15, except where a feature is listed above, remain unspecified. Evolved-form HP and damage values are also unspecified.
+Names for Forms 4 and 6–15, except where a feature is listed above, remain unspecified. Each Form Up increases Doggo maximum HP by 2; other existing form bonuses remain unchanged. Current HP is not automatically restored by a Form Up.
 
 ### Bite — Form 3
 
@@ -63,11 +63,11 @@ When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own l
 
 ### Scratch Fleas
 
-Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's companion slot, a 20% low-chance trigger makes him waste the entire turn grooming himself instead of taking an action.
+Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's companion slot, a 20% low-chance trigger makes him waste the entire turn grooming himself instead of taking an action. When triggered, Scratch Fleas restores 1 MP, up to his 5 MP maximum.
 
 ## Tarot GP and skill inheritance
 
-- Feeding a regular Tarot grants +1 GP; feeding a Lucky Tarot grants +3 GP.
+- Feeding a regular Tarot restores 1 HP and grants +1 GP; feeding a Lucky Tarot restores 2 HP and grants +3 GP. HP restoration is capped at Doggo maximum HP.
 - Each Tarot stores exactly one ability from the affected Yōma and is named for that skill (for example, Tarot: Gnash). A Lucky Tarot also retains exactly one skill.
 - Feeding consumes one Tarot and grants GP; it does not itself grant the stored skill.
 - The stored Yōma skill can be made teachable through Infuse and added to Doggo's acquired commanded skills. Doggo cannot inherit an innate skill or a skill he already knows.
@@ -90,7 +90,7 @@ The exact reconciliation between the Form 10 Infuse unlock and the existing Taro
 
 ## MP
 
-Doggo starts with 6 MP. Maximum MP is unspecified. MP restoration is not implemented; do not apply the older 1 MP every 2 turns statement as a runtime rule. The turn unit for any future restoration rule remains undefined.
+Doggo starts with 5/5 MP. Maximum MP is 5. Scratch Fleas restores 1 MP on the turn it triggers; MP cannot exceed the maximum.
 
 ## Combat skills and costs
 
