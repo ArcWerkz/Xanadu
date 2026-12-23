@@ -298,7 +298,7 @@ function buildDoorRuns(edges = []) {
         const fixed = direction === "north" ? edge.z : direction === "south" ? edge.z + 1 :
             direction === "west" ? edge.x : edge.x + 1;
         const start = horizontal ? edge.x : edge.z;
-        const key = axis + ":" + fixed + ":" + direction;
+        const key = axis + ":" + fixed;
         if (!groups.has(key)) groups.set(key, { axis, fixed, direction, starts: [] });
         groups.get(key).starts.push(start);
     }
@@ -541,7 +541,8 @@ const DUNGEON_BUILDER = Object.freeze({
     create: createDungeonBuilder,
     parseMapImageData,
     parseMapBitmap,
-    parseMapObjectData
+    parseMapObjectData,
+    buildDoorRuns
 });
 
 export {
