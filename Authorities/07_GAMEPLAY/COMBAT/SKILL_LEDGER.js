@@ -661,14 +661,17 @@ const DEFINITIONS = {
     classification: "subclass_ability",
     owner: { type: "subclass", classId: "brawler", id: "pugilist" },
     target: "random_enemies",
+    cost: { mp: 2 },
     effect: {
       type: "multi_hit",
       hitEvents: 4,
+      targetSelection: "random_enemy_per_jab",
       hitChance: 0.2,
+      baseDamagePerSuccessfulHit: 1,
       additionalDamagePerSuccessfulHit: 1,
+      totalDamagePerSuccessfulHit: 2,
       resistanceTreatment: "pierce"
-    },
-    rulesStatus: "base_damage_and_hit_roll_scope_undefined"
+    }
   },
 
   roundhouse: {
@@ -768,12 +771,15 @@ const DEFINITIONS = {
     effect: {
       type: "extort_enemy_reward",
       successChance: 0.4,
-      rewardTypes: ["tarot", "gold"],
-      rewardSource: "enemy_ledger_and_size",
+      standardRewardSelection: "random_available_tarot_or_gold",
+      tarotSkillSource: "target_yoma_roster_assigned_skills",
+      goldFormula: "5 * sizeRank * combatCategoryMultiplier",
+      sizeRanks: { Small: 1, Medium: 2, Large: 3, "X-Large": 4 },
+      combatCategoryMultipliers: { Unit: 10, Swarm: 10, Stalker: 20, Boss: 30 },
       charmChance: 0.2,
-      charmReward: "yoma_charm"
-    },
-    rulesStatus: "enemy_ledger_reward_mapping_undefined"
+      charmReward: "random_merchant_yoma_charm_profile",
+      charmRollIndependent: true
+    }
   },
 
   twelve_chambers: {
@@ -785,9 +791,17 @@ const DEFINITIONS = {
     cooldownTurns: 3,
     target: "all_enemies",
     effect: {
-      type: "area_damage",
-      targetHPPercent: 50,
-      hpBasis: "target_current_hp",
+      type: "matching_tumblers",
+      tumblerCount: 2,
+      tumblerSelection: "independent_random",
+      symbols: ["devil", "empress", "tower", "judgement", "hierophant", "fool"],
+      trigger: "both_tumblers_match",
+      mismatch: "no_effect",
+      matchedEffect: {
+        type: "area_damage",
+        targetHPPercent: 50,
+        hpBasis: "target_current_hp"
+      },
       chamberOutcomes: {
         devil: {
           outgoingDamageModifier: 1,
@@ -817,8 +831,7 @@ const DEFINITIONS = {
           nextAbilityDamageBonus: 3
         }
       }
-    },
-    rulesStatus: "chamber_selection_and_six_remaining_outcomes_undefined"
+    }
   },
 
   /* -------------------------------------------------------
