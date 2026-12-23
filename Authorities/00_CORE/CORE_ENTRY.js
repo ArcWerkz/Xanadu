@@ -332,6 +332,18 @@ function getLivingEnemies() {
         .filter(participant => Number(participant.vitals?.hp) > 0 && participant.vitals?.targetable !== false && participant.metadata?.targetable !== false);
 }
 
+function calculateEnemyGoldReward(enemy) {
+    if (!enemy || enemy.side !== "enemy") return 0;
+    const definition = getYomaDefinition(enemy.metadata?.yomaId);
+    const size = definition?.size || enemy.metadata?.yomaSize;
+    const category = definition?.combatCategory || enemy.metadata?.combatCategory;
+    const sizeRanks = { Small: 1, Medium: 2, Large: 3, "X-Large": 4 };
+    const categoryMultipliers = { Unit: 10, Swarm: 10, Stalker: 20, Boss: 30 };
+    const sizeRank = sizeRanks[size];
+    const multiplier = categoryMultipliers[category];
+    return sizeRank && multiplier ? 5 * sizeRank * multiplier : 0;
+}
+
 function awardEnemyGold(enemy) {
     if (!enemy || enemy.side !== "enemy") return 0;
 
@@ -345,35 +357,14 @@ function awardEnemyGold(enemy) {
         return 0;
     }
 
-    const definition = getYomaDefinition(enemy.metadata?.yomaId);
-    const size = definition?.size || enemy.metadata?.yomaSize;
-    const category = definition?.combatCategory || enemy.metadata?.combatCategory;
-    const sizeRanks = {
-        Small: 1,
-        Medium: 2,
-        Large: 3,
-        "X-Large": 4
-    };
-    const categoryMultipliers = {
-        Unit: 10,
-        Swarm: 10,
-        Stalker: 20,
-        Boss: 30
-    };
-    const sizeRank = sizeRanks[size];
-    const multiplier = categoryMultipliers[category];
-
-    if (!sizeRank || !multiplier) {
+    const gold = calculateEnemyGoldReward(enemy);
+    if (gold <= 0) {
         console.warn("[XANADU] Gold reward skipped: enemy size or combat category is missing.", {
             enemyId: enemy.id,
-            yomaId: enemy.metadata?.yomaId,
-            size,
-            category
+            yomaId: enemy.metadata?.yomaId
         });
         return 0;
     }
-
-    const gold = 5 * sizeRank * multiplier;
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold + gold });
     logCombat(`${enemy.name} dropped ${gold} Gold.`);
@@ -660,6 +651,10 @@ async function executePlayerAbility(action) {
 async function executePlayerClassAbility(action) {
     const classId = String(action?.source?.id || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
+    const activePlayer = BATTLE_AUTHORITY.getParticipant("player");
+    if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
+        throw new Error("The Fool has sealed all Player abilities for this turn.");
+    }
 
     if (skillId === "shoot") {
         if (!["mercenary", "hunter", "gambler"].includes(classId)) {
@@ -812,6 +807,154 @@ async function executePlayerClassAbility(action) {
         });
         logCombat("Gambler used Haggle. Gambler Class Ability costs are halved for this turn.");
         return { outcome: "success", turnConsumed: false, effects: [{ type: "skill_cost_modifier", multiplier: 0.5, durationTurns: 1 }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "gold", amount: -1 }] };
+    }
+
+    if (skillId === "extort") {
+        if (classId !== "gambler") throw new Error("Extort is only available to the Gambler's Miser discipline.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        const definition = target && getYomaDefinition(target.metadata?.yomaId);
+        const maxHp = Number(target?.vitals?.maxHp) || 0;
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || !definition || maxHp <= 0 || target.vitals.hp / maxHp > 0.30) {
+            throw new Error("Extort requires a living Yōma at 30% HP or less.");
+        }
+        const round = TURN_AUTHORITY.getState().round;
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        const participant = BATTLE_AUTHORITY.getParticipant("player");
+        if (player.mp < 3) throw new Error("Extort requires 3 MP.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 3 });
+        if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, mp: player.mp - 3 } });
+        const effects = [];
+        let standardReward = false;
+        if (Math.random() < 0.40) {
+            const skills = (Array.isArray(definition.skills) ? definition.skills : [])
+                .filter(skill => typeof skill === "string" && skill.trim());
+            const chooseTarot = skills.length > 0 && Math.random() < 0.5;
+            if (chooseTarot) {
+                const skill = skills[Math.floor(Math.random() * skills.length)];
+                const inventory = GAME_STATE_AUTHORITY.getInventory();
+                inventory.push({
+                    category: "TAROT", type: "TAROT", itemType: "TAROT",
+                    name: "Tarot", skill,
+                    sourceYomaId: definition.id,
+                    sourceYomaName: definition.name
+                });
+                GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                effects.push({ type: "extort_tarot", skill, sourceYomaId: definition.id });
+                logCombat("Extort succeeded: Gambler took a Tarot carrying " + skill + " from " + target.name + ".");
+            } else {
+                const gold = calculateEnemyGoldReward(target);
+                if (gold > 0) {
+                    GAME_STATE_AUTHORITY.updatePlayer({ gold: GAME_STATE_AUTHORITY.getPlayerState().gold + gold });
+                    effects.push({ type: "extort_gold", amount: gold, size: definition.size, combatCategory: definition.combatCategory });
+                    logCombat("Extort succeeded: Gambler took " + gold + " Gold from " + target.name + " using its size and combat-category ledger values.");
+                } else {
+                    standardReward = true;
+                }
+            }
+            standardReward = true;
+        }
+        const charmFound = Math.random() < 0.20;
+        if (charmFound) {
+            const offers = GAME_STATE_AUTHORITY.getMerchantInventory().filter(offer =>
+                offer?.category === "CHARM" && offer?.resource === "TAROT" && typeof offer.charmId === "string"
+            );
+            if (offers.length > 0) {
+                const offer = offers[Math.floor(Math.random() * offers.length)];
+                const durabilityByRarity = { Apprentice: 3, Novice: 7, Herald: 10, Master: null };
+                const inventory = GAME_STATE_AUTHORITY.getInventory();
+                inventory.push({
+                    id: "charm-extort-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+                    category: "CHARM", type: "CHARM", itemType: "CHARM",
+                    charmId: offer.charmId,
+                    name: offer.charmId.replace(/[_-]+/g, " ") + " Charm",
+                    rarity: offer.rarity,
+                    battlesRemaining: durabilityByRarity[offer.rarity],
+                    battlesSummoned: 0
+                });
+                GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                effects.push({ type: "extort_charm", charmId: offer.charmId, rarity: offer.rarity });
+                logCombat("Extort also secured a " + offer.rarity + " Yōma Charm.");
+            }
+        }
+        if (!standardReward && !charmFound) logCombat("Extort failed against " + target.name + ".");
+        else if (!standardReward && charmFound && effects.length === 0) logCombat("Extort's Charm attempt found no available Charm.");
+        return {
+            outcome: effects.length > 0 ? "success" : "failed",
+            turnConsumed: true,
+            effects,
+            resourceChanges: [{ resource: "mp", amount: -3 }]
+        };
+    }
+
+    if (skillId === "twelve_chambers") {
+        if (classId !== "gambler") throw new Error("12 Chambers is only available to the Gambler.");
+        const round = TURN_AUTHORITY.getState().round;
+        if (round < (abilityCooldowns.get("twelve_chambers") || 0)) throw new Error("12 Chambers is on cooldown.");
+        const symbols = ["devil", "empress", "tower", "judgement", "hierophant", "fool"];
+        const actualTumbler = symbols[Math.floor(Math.random() * symbols.length)];
+        const ghostTumbler = symbols[Math.floor(Math.random() * symbols.length)];
+        abilityCooldowns.set("twelve_chambers", round + 3);
+        if (actualTumbler !== ghostTumbler) {
+            logCombat("12 Chambers: actual tumbler " + actualTumbler + ", ghost tumbler " + ghostTumbler + ". No match; the chamber did not fire.");
+            return { outcome: "failed", turnConsumed: true, effects: [{ type: "tumbler_mismatch", actualTumbler, ghostTumbler }], resourceChanges: [] };
+        }
+        const chamber = actualTumbler;
+        const effects = [{ type: "tumbler_match", chamber, actualTumbler, ghostTumbler }];
+        for (const enemy of getLivingEnemies()) {
+            const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
+            if (!current || current.vitals?.hp <= 0) continue;
+            const result = applyCombatDamage(enemy.id, current.vitals.hp * 0.5, "player", true);
+            effects.push({ type: "chamber_explosion", targetId: enemy.id, amount: result.damage });
+        }
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (chamber === "devil") {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: [...(currentPlayer?.conditions || []).filter(condition => condition.type !== "chamber_devil"),
+                    { type: "chamber_devil", sourceId: "player", damageBonus: 1, remainingTurns: 2 }]
+            });
+            effects.push({ type: "chamber_effect", chamber, damageBonus: 1, selfDamagePerTurn: 1, durationTurns: 2 });
+        } else if (chamber === "empress") {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: [...(currentPlayer?.conditions || []).filter(condition => condition.type !== "chamber_empress"),
+                    { type: "chamber_empress", sourceId: "player", remainingTurns: 1 }]
+            });
+            effects.push({ type: "chamber_effect", chamber, enemiesIgnorePlayer: true, durationTurns: 1 });
+        } else if (chamber === "tower") {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: [...(currentPlayer?.conditions || []).filter(condition => condition.type !== "chamber_tower"),
+                    { type: "chamber_tower", sourceId: "player", incomingDamageReduction: 2, remainingTurns: 2 }]
+            });
+            effects.push({ type: "chamber_effect", chamber, incomingDamageReduction: 2, durationTurns: 2 });
+        } else if (chamber === "judgement") {
+            for (const enemy of getLivingEnemies()) {
+                const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
+                if (!latest) continue;
+                const immediate = applyCombatDamage(enemy.id, 1, "player", true);
+                const afterHit = BATTLE_AUTHORITY.getParticipant(enemy.id);
+                if (afterHit?.vitals?.hp > 0) BATTLE_AUTHORITY.updateParticipant(enemy.id, {
+                    conditions: [...(afterHit.conditions || []).filter(condition => condition.type !== "chamber_judgement"),
+                        { type: "chamber_judgement", sourceId: "player", damagePerTurn: 1, remainingTurns: 3 }]
+                });
+                effects.push({ type: "chamber_judgement", targetId: enemy.id, immediateDamage: immediate.damage, damagePerTurn: 1, durationTurns: 3 });
+            }
+        } else if (chamber === "hierophant") {
+            const player = GAME_STATE_AUTHORITY.getPlayerState();
+            const restored = Math.min(player.maxMp - player.mp, player.hp);
+            const mp = player.mp + Math.max(0, restored);
+            GAME_STATE_AUTHORITY.updatePlayer({ mp });
+            if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, mp } });
+            effects.push({ type: "chamber_effect", chamber, mpRestored: Math.max(0, restored), hpConsumed: 0 });
+        } else if (chamber === "fool") {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: [...(currentPlayer?.conditions || []).filter(condition => !["chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)),
+                    { type: "chamber_fool_seal", sourceId: "player", remainingTurns: 1 },
+                    { type: "chamber_fool_bonus", sourceId: "player", damageBonus: 3, remainingTurns: 1 }]
+            });
+            effects.push({ type: "chamber_effect", chamber, sealsAbilitiesForTurns: 1, nextAbilityDamageBonus: 3 });
+        }
+        logCombat("12 Chambers matched " + chamber.toUpperCase() + ". The explosion struck all living enemies for half their current HP.");
+        return { outcome: "success", turnConsumed: true, effects, resourceChanges: [] };
     }
 
     if (skillId === "bluff") {
@@ -1097,6 +1240,31 @@ async function executePlayerClassAbility(action) {
         return { outcome: "success", turnConsumed: true, effects: [{ type: "area_attack_modifier", durationTurns: 2 }], resourceChanges: [{ resource: "mp", amount: -4 }, { resource: "hp", amount: -1 }] };
     }
 
+    if (skillId === "stinger") {
+        if (classId !== "brawler") throw new Error("Stinger is only available to the Brawler's Pugilist subclass.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 2) throw new Error("Stinger requires 2 MP.");
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (!currentPlayer || currentPlayer.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Stinger.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
+        BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, mp: player.mp - 2 } });
+        const effects = [];
+        for (let jab = 0; jab < 4; jab += 1) {
+            const targets = getLivingEnemies();
+            if (targets.length === 0) break;
+            const target = targets[Math.floor(Math.random() * targets.length)];
+            if (Math.random() < 0.20) {
+                const result = applyCombatDamage(target.id, 2, "player", false, true);
+                effects.push({ type: "stinger_hit", jab: jab + 1, targetId: target.id, damage: result.damage, baseDamage: 1, hitBonus: 1, resistancePierced: true });
+            } else {
+                effects.push({ type: "stinger_miss", jab: jab + 1, targetId: target.id, damage: 0 });
+            }
+        }
+        const landed = effects.filter(effect => effect.type === "stinger_hit").length;
+        logCombat("Brawler used Stinger: " + landed + " of 4 jabs landed for 2 damage each, piercing resistance.");
+        return { outcome: landed > 0 ? "success" : "failed", turnConsumed: true, effects, resourceChanges: [{ resource: "mp", amount: -2 }] };
+    }
+
     if (["eat", "bodyguard", "assault", "roar", "swipe", "poach"].includes(skillId)) {
         if (classId !== "hunter") throw new Error("Hound disciplines are only available to the Hunter.");
         let hound = getHoundState();
@@ -1324,6 +1492,10 @@ async function executePlayerClassAbility(action) {
 
 async function executePlayerSpell(action) {
     const skillId = String(action?.actionId || "").trim().toLowerCase();
+    const activePlayer = BATTLE_AUTHORITY.getParticipant("player");
+    if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
+        throw new Error("The Fool has sealed all Player abilities for this turn.");
+    }
     const targetId = getActionTargetId(action);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     const battlePlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -1463,8 +1635,8 @@ function applyDoggoBite(targetId) {
     return bite.damage;
 }
 
-function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false) {
-    const target = BATTLE_AUTHORITY.getParticipant(targetId);
+function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false, pierceResistance = false) {
+    let target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
     }
@@ -1472,11 +1644,26 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
     const source = sourceActorId ? BATTLE_AUTHORITY.getParticipant(sourceActorId) : null;
     const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
+    const empress = target.id === "player" && source?.side === "enemy" &&
+        targetConditions.some(condition => condition.type === "chamber_empress" && Number(condition.remainingTurns) > 0);
+    if (empress) {
+        const alternate = BATTLE_AUTHORITY.getParticipants("party").find(participant =>
+            participant.id !== "player" && participant.vitals?.hp > 0 && participant.vitals?.targetable !== false &&
+            participant.metadata?.targetable !== false
+        );
+        if (!alternate) return { damage: 0, remainingHP: target.vitals.hp, ignored: true };
+        return applyCombatDamage(alternate.id, baseAmount, sourceActorId, suppressWildInstinct, pierceResistance);
+    }
     let outgoingDamage = baseAmount;
     const sourceStance = sourceConditions.find(condition => condition.type === "brawler_stance");
     if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
     if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
+    if (source?.id === "player") {
+        outgoingDamage += sourceConditions
+            .filter(condition => condition.type === "chamber_devil" || condition.type === "chamber_fool_bonus")
+            .reduce((total, condition) => total + (Number(condition.damageBonus) || 0), 0);
+    }
     for (const condition of sourceConditions) {
         if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") outgoingDamage += Number(condition.damageBonus) || 0;
         if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
@@ -1538,6 +1725,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     );
     const shield = targetConditions.find(condition => condition.type === "shield" && condition.remainingTurns > 0);
     const ironhide = targetConditions.find(condition => condition.type === "ironhide" && Number(condition.remainingTurns) > 0);
+    const chamberTower = targetConditions.find(condition => condition.type === "chamber_tower" && Number(condition.remainingTurns) > 0);
     const guard = target.side === "party" && targetConditions.find(condition =>
         condition.type === "guard" && condition.remainingTurns > 0
     );
@@ -1546,13 +1734,17 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (targetStance?.stance === "guard") stanceAdjustedDamage = Math.max(0, stanceAdjustedDamage - 1);
     if (targetStance?.stance === "killer") stanceAdjustedDamage += 2;
     const afterSpectre = spectreActive ? Math.max(0, stanceAdjustedDamage - 1) : stanceAdjustedDamage;
-    const afterFlatReduction = Math.max(0, afterSpectre - (Number(shield?.incomingDamageReduction) || 0));
+    const afterFlatReduction = Math.max(0, afterSpectre -
+        (Number(shield?.incomingDamageReduction) || 0) -
+        (Number(chamberTower?.incomingDamageReduction) || 0));
     const mitigatedDamage = afterFlatReduction *
         (shield?.incomingDamageMultiplier ?? 1) *
         (ironhide?.incomingDamageMultiplier ?? 1);
-    const damage = guard
-        ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
-        : mitigatedDamage;
+    const damage = pierceResistance && target.side === "enemy"
+        ? Math.max(0, outgoingDamage)
+        : guard
+            ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
+            : mitigatedDamage;
     const hp = Math.max(0, target.vitals.hp - damage);
     if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
     else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp });
@@ -2165,6 +2357,31 @@ async function resolveRoundEffects() {
             }
         }
         for (const condition of participant.conditions) {
+            if (condition.type === "chamber_devil" && participant.id === "player") {
+                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                const hp = Math.max(0, playerState.hp - 1);
+                GAME_STATE_AUTHORITY.updatePlayer({ hp });
+                const current = BATTLE_AUTHORITY.getParticipant("player");
+                if (current) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...current.vitals, hp } });
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1 && hp > 0) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                logCombat("Devil drained 1 Player HP for the action taken this turn.");
+            }
+            if (condition.type === "chamber_judgement" && participant.side === "enemy") {
+                const current = BATTLE_AUTHORITY.getParticipant(participant.id);
+                if (current?.vitals?.hp > 0) {
+                    const result = applyCombatDamage(participant.id, Number(condition.damagePerTurn) || 1, "player", true);
+                    logCombat("Judgement dealt " + result.damage + " damage to " + participant.name + ".");
+                }
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1 && BATTLE_AUTHORITY.getParticipant(participant.id)?.vitals?.hp > 0) {
+                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                }
+            }
+            if (["chamber_empress", "chamber_tower", "chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)) {
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+            }
             if (condition.type === "body_horror_pending") {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) {
