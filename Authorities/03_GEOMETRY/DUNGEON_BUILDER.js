@@ -31,6 +31,7 @@ const MAP_IMAGE_PALETTE = Object.freeze({
     "0,0,0": "black",
     "128,128,128": "corridor",
     "128,80,45": "room",
+    "216,198,160": "startRoom",
     "0,0,255": "water",
     "0,255,0": "unlocked",
     "255,0,0": "locked",
@@ -93,7 +94,7 @@ function parseMapImageData(imageData) {
             );
         }
         if (marker === "black") return;
-        if (marker === "corridor" || marker === "room" || marker === "water") {
+        if (marker === "corridor" || marker === "room" || marker === "startRoom" || marker === "water") {
             throw new Error(
                 `[XANADU] Terrain color used as an edge marker at ${px},${py}.`
             );
@@ -141,7 +142,7 @@ function parseMapImageData(imageData) {
 }
 
 
-function parseMapObjectData(data, mapWidth, mapHeight) {
+function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     if (!data || data.format !== "XANADU_DUNGEON_OBJECTS_V1" ||
         data.width !== mapWidth || data.height !== mapHeight ||
         !Array.isArray(data.placements)) {
@@ -181,6 +182,25 @@ function parseMapObjectData(data, mapWidth, mapHeight) {
         return Object.freeze({
             x:item.x,z:item.z,slot:item.slot,direction:normalizedDirection || null,type:item.type
         });
+    });
+    let startPosition = null;
+    if (data.startPosition != null) {
+        const marker = data.startPosition;
+        if (!marker || !Number.isInteger(marker.x) || !Number.isInteger(marker.z) ||
+            marker.x < 0 || marker.z < 0 || marker.x >= mapWidth || marker.z >= mapHeight ||
+            (marker.direction ?? 0) !== 0) {
+            throw new TypeError("[XANADU] Player start position must be an in-bounds north-facing map cell.");
+        }
+        if (Array.isArray(mapTiles) && !mapTiles.some(tile =>
+            tile.x === marker.x && tile.z === marker.z && tile.terrain === "startRoom"
+        )) {
+            throw new Error("[XANADU] Player start position must be placed on beige player start-room terrain.");
+        }
+        startPosition = Object.freeze({ x: marker.x, z: marker.z, direction: 0 });
+    }
+    Object.defineProperty(placements, "startPosition", {
+        value: startPosition,
+        enumerable: false
     });
     return Object.freeze(placements);
 }
