@@ -2,6 +2,16 @@
 
 ## 2026-12-23
 
+### Discipline selection removal and class-wide discipline access
+
+- Removed the obsolete Dosa command gate that required an active Occultism or Purification selection. Both Mystic Arts disciplines now execute whenever Dosa is the selected Player class.
+- Removed the Player subclass field from initial Gameplay State and Character Select writes; Gameplay State strips legacy `subclass` / `subclassId` values from every committed Player record.
+- Removed the stale active-subclass field from Combat Actors and renamed the shared skill categories, class discipline registries, Skill Ledger ownership metadata, and validation metadata to use discipline terminology.
+- Discipline eligibility is resolved from the selected Player class's complete discipline catalogue. Character Select offers only Player class selection and displays every discipline belonging to that class; Dosa's Mystic Arts wheel displays Occultism and Purification together.
+- Updated Core Entry to 1.8.7, Interface Authority to 1.22.0, Gameplay State Authority to 1.3.3, Combat Actors to 1.2.3, Player Class Combat Authority to 1.2.0, Skill Pool to 1.3.2, and Skill Ledger to 1.0.4.
+- Synchronized the Dosa, Player, Combat, and Combat Flow dossiers. Source-level verification only; no browser or in-game test was run.
+
+
 ### Gambler 12 Chambers dossier and changelog reconciliation
 
 - Removed the obsolete claim that six additional chamber outcomes remain undefined; all six defined glyph outcomes are documented.
