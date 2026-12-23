@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.4
+   Version: 1.8.5
 
    Responsibilities:
    - Register all runtime authorities.
@@ -708,35 +708,6 @@ async function executeShield() {
         turnConsumed: true,
         effects: [{ type: "shield", target: "party", duration: 2, incomingDamageReduction: 1 },
             { type: "recovery", targetId: "player", hp: 1, duration: 1 }],
-        resourceChanges: []
-    };
-}
-
-async function executePlayerAbility(action) {
-    const activePlayer = BATTLE_AUTHORITY.getParticipant("player");
-    if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
-        logCombat("The Fool sealed the Player's abilities. The attempted action was lost.");
-        return { outcome: "failed", turnConsumed: true, effects: [{ type: "abilities_sealed" }], resourceChanges: [] };
-    }
-    if (action?.actionId !== "guard") {
-        throw new Error(`Player ability "${action?.actionId || "unknown"}" is not implemented.`);
-    }
-    const player = BATTLE_AUTHORITY.getParticipant("player");
-    if (!player || player.vitals.hp <= 0) {
-        throw new Error("Player cannot use Guard while defeated.");
-    }
-    const conditions = Array.isArray(player.conditions) ? player.conditions : [];
-    BATTLE_AUTHORITY.updateParticipant("player", {
-        conditions: [
-            ...conditions.filter(condition => condition.type !== "guard"),
-            { type: "guard", sourceId: "player", remainingTurns: 1, maxIncomingDamage: 1 }
-        ]
-    });
-    logCombat("Player used Guard: incoming damage is capped at 1 per hit for the next turn.");
-    return {
-        outcome: "success",
-        turnConsumed: true,
-        effects: [{ type: "guard", targetId: "player", duration: 1, maxIncomingDamage: 1 }],
         resourceChanges: []
     };
 }
@@ -2916,10 +2887,8 @@ const PLAYER_ACTION_PIPELINE =
             burn: executeBurn,
             shield: executeShield
         },
-        validateAbility: action => action?.actionId === "guard"
-            ? { valid: true }
-            : { valid: false, reason: "Unknown Player ability." },
-        ability: action => executePlayerActionWithFoolBonus(executePlayerAbility, action),
+        validateAbility: () => ({ valid: false, reason: "No shared Player combat ability is available." }),
+        ability: null,
         classSkill: action => executePlayerActionWithFoolBonus(executePlayerClassAbility, action),
         playerSkill: action => executePlayerActionWithFoolBonus(executePlayerSpell, action)
     });
@@ -2994,6 +2963,8 @@ function getBattlePartyParticipants() {
             },
 
             abilities: [...new Set([
+                "gnash",
+                "swipe",
                 ...(Array.isArray(doggo.acquiredSkills) ? doggo.acquiredSkills : []),
                 ...(Array.isArray(doggo.spellbookSkills) ? doggo.spellbookSkills : []),
                 "guard"
@@ -4395,9 +4366,7 @@ console.info(
                     actorId: "player",
                     actionType: "ability",
                     actionId,
-                    source: actionId === "guard"
-                        ? { type: "player", id: "player" }
-                        : { type: "class", id: classId },
+                    source: { type: "class", id: classId },
                     targets: targetId ? [targetId] : [],
                     parameters: actionId === "substitute"
                         ? { charmId: requestedValue }
