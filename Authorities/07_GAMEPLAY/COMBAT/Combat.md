@@ -101,7 +101,7 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
 - **Coin Toss:** 5 Gold and 1 MP; 50/50 result for 2 turns. Heads gives Shoot +1 damage and drains 1 Player HP per successful shot. Tails makes Shoot deal 0 damage and raises Bluff chance to 50%.
 - **Miser — Haggle:** 1 HP and 1 Gold; halves Gambler Class Ability costs for 1 turn.
-- **Miser — Extort:** 3 MP; targets a living Yōma at 30% HP or less. A 40% roll awards either a Tarot carrying one of its assigned roster skills or Gold using the existing formula (5 × size rank × combat-category multiplier). An independent 20% roll can also award a Yōma Charm.
+- **Miser — Extort:** 3 MP; targets a living Yōma at 30% HP or less. A 40% roll selects 50/50 between a Tarot carrying one of its assigned roster skills and Gold using the existing formula (5 × size rank × combat-category multiplier). An independent 20% roll can also award a Yōma Charm.
 - **12 Chambers:** 0 MP; 3-turn cooldown. The actual and opposite-spinning ghost tumblers roll independently from the six recorded symbols. A matching pair triggers its chamber effect and an explosion dealing half each living enemy's current HP; a mismatch produces no effect. The six defined symbols are Devil, Empress, Tower, Judgement, Hierophant, and Fool.
 
 ### Soul Etcher
