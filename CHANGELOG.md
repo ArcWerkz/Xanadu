@@ -312,3 +312,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Incremented the Interface authority version to 1.11.1.
 - Updated `Documentation/ServicePanel.md` to describe the corrected Equipment-to-Inventory route.
 - Source-level verification only; no browser or gameplay test was run.
+
+### Status service and cursor-following item tooltips
+
+- Added Status to the header Service Panel tray. Status displays the existing Player / Doggo status, active conditions, and equipment summary.
+- Added a bottom-left icon control within Status that expands or collapses Session Status in place as a nested sub-menu; it does not open a separate service window. Legacy programmatic SESSION selection opens Status with the sub-menu expanded.
+- Changed item tooltips to appear beside the pointer cursor, follow pointer movement, and flip sides near viewport edges.
+- Changed the Service Panel, its content region, and item tooltips to visible overflow so tooltips are not clipped or internally scrolled.
+- Incremented Interface authority version to 1.12.0.
+- Updated `Documentation/ServicePanel.md`.
+- Source-level verification only; no browser or in-game visual test was run.
