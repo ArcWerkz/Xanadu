@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.13.0";
+const AUTHORITY_VERSION = "1.14.0";
 
 const state = {
     status: "uninitialized",
@@ -1500,11 +1500,201 @@ function createStyles() {
             letter-spacing: 2px;
         }
 
+        .xan-menu-panel.is-character-select {
+            width: min(1180px, calc(100vw - 48px));
+            max-height: calc(100vh - 48px);
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #625440 rgba(0,0,0,.2);
+        }
+
+        .xan-class-intro {
+            margin: 0 0 14px;
+            color: #bdb19c;
+            font: 11px/1.55 monospace;
+            letter-spacing: .35px;
+        }
+
+        .xan-class-framework {
+            display: grid;
+            grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+            gap: 12px;
+            margin: 0 0 16px;
+            padding: 12px;
+            background: rgba(8,8,7,.72);
+            border: 1px solid rgba(112,99,76,.42);
+        }
+
+        .xan-class-framework h3,
+        .xan-class-framework h4 {
+            margin: 0 0 8px;
+            color: #c29a54;
+            font: 10px monospace;
+            letter-spacing: 1.5px;
+        }
+
+        .xan-class-stat-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 6px;
+        }
+
+        .xan-class-stat {
+            padding: 7px 5px;
+            background: rgba(36,32,25,.72);
+            border: 1px solid rgba(112,99,76,.32);
+            text-align: center;
+        }
+
+        .xan-class-stat strong {
+            display: block;
+            color: #e0d4bd;
+            font: 12px Georgia, "Times New Roman", serif;
+        }
+
+        .xan-class-stat span {
+            display: block;
+            margin-top: 4px;
+            color: #9e927d;
+            font: 9px/1.35 monospace;
+        }
+
+        .xan-class-framework p {
+            margin: 5px 0 0;
+            color: #bdb19c;
+            font: 10px/1.5 monospace;
+        }
+
+        .xan-class-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            align-items: start;
+            gap: 12px;
+        }
+
+        .xan-class-card {
+            min-width: 0;
+            padding: 13px;
+            color: #c9beaa;
+            background: linear-gradient(150deg, rgba(24,22,18,.96), rgba(10,10,9,.94));
+            border: 1px solid rgba(160,128,76,.48);
+            box-shadow: inset 0 0 24px rgba(0,0,0,.22);
+        }
+
+        .xan-class-card-head {
+            padding-bottom: 9px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid rgba(160,128,76,.36);
+        }
+
+        .xan-class-index {
+            display: block;
+            color: #9b8158;
+            font: 9px monospace;
+            letter-spacing: 1.5px;
+        }
+
+        .xan-class-card h3 {
+            margin: 5px 0 4px;
+            color: #e0d4bd;
+            font: normal 20px Georgia, "Times New Roman", serif;
+            letter-spacing: 1px;
+        }
+
+        .xan-class-role {
+            margin: 0;
+            color: #b99b68;
+            font: 9px monospace;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        .xan-class-description {
+            margin: 8px 0 12px;
+            color: #bdb19c;
+            font: 11px/1.5 Georgia, "Times New Roman", serif;
+        }
+
+        .xan-class-section-title {
+            margin: 12px 0 7px;
+            padding-bottom: 4px;
+            color: #c29a54;
+            border-bottom: 1px solid rgba(112,99,76,.3);
+            font: 9px monospace;
+            letter-spacing: 1.5px;
+        }
+
+        .xan-class-ability {
+            margin: 0 0 8px;
+            padding-left: 8px;
+            border-left: 1px solid rgba(160,128,76,.38);
+        }
+
+        .xan-class-ability:last-child { margin-bottom: 0; }
+
+        .xan-class-ability-head {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            justify-content: space-between;
+            gap: 3px 7px;
+        }
+
+        .xan-class-ability strong {
+            color: #e0d4bd;
+            font: 11px Georgia, "Times New Roman", serif;
+        }
+
+        .xan-class-status {
+            color: #8eb99a;
+            font: 8px monospace;
+            letter-spacing: .4px;
+            text-transform: uppercase;
+        }
+
+        .xan-class-status.pending { color: #c7a36c; }
+
+        .xan-class-ability p {
+            margin: 3px 0 0;
+            color: #aaa18f;
+            font: 10px/1.45 monospace;
+        }
+
+        .xan-class-subclass {
+            margin-top: 9px;
+            padding: 9px;
+            background: rgba(7,7,6,.52);
+            border: 1px solid rgba(112,99,76,.28);
+        }
+
+        .xan-class-subclass h5 {
+            margin: 0 0 4px;
+            color: #d4b77f;
+            font: 11px Georgia, "Times New Roman", serif;
+            letter-spacing: .5px;
+        }
+
+        .xan-class-subclass > p {
+            margin: 0 0 8px;
+            color: #9e9686;
+            font: 10px/1.4 monospace;
+        }
+
+        .xan-class-shared-note {
+            margin: 12px 0 0;
+            color: #938975;
+            font: 9px/1.5 monospace;
+        }
+
         .xan-menu-map-label {
             margin-top: 20px;
             color: rgba(190,176,151,.65);
             font: 9px monospace;
             letter-spacing: 1px;
+        }
+
+        @media (max-width: 980px) {
+            .xan-class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
 
         @media (max-width: 600px) {
@@ -1514,8 +1704,11 @@ function createStyles() {
             }
             .xan-menu-panel {
                 width: 100%;
+                max-height: calc(100vh - 36px);
                 padding: 22px;
             }
+            .xan-class-grid { grid-template-columns: 1fr; }
+            .xan-class-framework { grid-template-columns: 1fr; }
             .xan-menu-title { font-size: 38px; }
             .xan-menu-subtitle { margin-bottom: 18px; }
         }
@@ -2873,17 +3066,253 @@ function emitCommand(command) {
     }
 }
 
+function renderCharacterSelect() {
+    const classes = [
+        {
+            name: "Onmyōji",
+            role: "Occult practitioner // spell and spirit control",
+            description: "A versatile occult combatant who manipulates damage over time, protects the party, creates enemy-derived Tarots, and seals or summons supernatural allies.",
+            abilities: [
+                ["Burn", "1 MP; 2-turn cooldown. Deals 1 damage immediately, then 1 damage per turn for 2 turns.", "CONNECTED"],
+                ["Shield", "Restores 1 Player HP for 1 turn and reduces incoming damage by 1 per hit for the entire party for 2 turns.", "CONNECTED"]
+            ],
+            subclasses: [
+                {
+                    name: "Occultism",
+                    description: "Corpse rites, enemy skill harvesting, and Tarot crafting.",
+                    abilities: [
+                        ["Embalm", "Targets an enemy at 30% HP or less; applies 1 damage at each round end until it dies. Deliberate corpse creation forfeits normal loot and leaves a Burial Mound after battle.", "CONNECTED"],
+                        ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy.", "CONNECTED"],
+                        ["Fuse Tarots", "Consumes two regular Tarots to create one Lucky Tarot. One stored skill is retained at random with equal 50/50 odds.", "CONNECTED"]
+                    ]
+                },
+                {
+                    name: "Purification",
+                    description: "Resource exchange, item conversion, sealing, and Charm summoning.",
+                    abilities: [
+                        ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm Yōma are excluded; Stalkers remain eligible. A miss costs 1 HP.", "CONNECTED"],
+                        ["Osmose", "Exchanges 1 HP for 1 MP.", "CONNECTED"],
+                        ["Transmog", "Costs 1 MP and converts the selected Spellbook into one Talisman.", "CONNECTED"],
+                        ["Call", "Summons the Yōma stored in a Charm into an empty Companion slot. Costs exactly 3 MP; no Talismans required.", "CONNECTED"]
+                    ]
+                }
+            ]
+        },
+        {
+            name: "Mercenary",
+            role: "Direct-fire combatant // damage support",
+            description: "A reliable shooter who strengthens allies, mitigates incoming damage, and uses specialized ammunition and area attacks.",
+            abilities: [
+                ["Shoot", "0 cost. Deals 1 damage; cannot be blocked and does not miss.", "CONNECTED"]
+            ],
+            subclasses: [
+                {
+                    name: "Combat Stim",
+                    description: "Enhances friendly targets and controls damage over time.",
+                    abilities: [
+                        ["Adrenaline", "0 cost; 2-turn cooldown. One friendly target deals +1 damage for 1 turn.", "CONNECTED"],
+                        ["Panacea", "Medium Chance (40%). Immediately ends damage-per-turn effects on one friendly target. Activation cost remains unspecified.", "PENDING"],
+                        ["Ironhide", "Costs 2 MP. One friendly target takes half damage for 2 turns.", "CONNECTED"]
+                    ]
+                },
+                {
+                    name: "Bullet",
+                    description: "Elemental ammunition, specialized kills, and battlefield coverage.",
+                    abilities: [
+                        ["Phosphorous", "Costs 1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn. Duration remains unspecified.", "PENDING"],
+                        ["Salpeter", "Costs 2 MP. Kills a Unit-class Yōma in one shot.", "CONNECTED"],
+                        ["Diamond Rain", "Costs 4 MP. Deals 1 damage to all enemies; Low Chance (20%) to deal double damage.", "CONNECTED"]
+                    ]
+                }
+            ]
+        },
+        {
+            name: "Hunter",
+            role: "Marksman // companion coordination",
+            description: "A precision fighter who marks prey for increased companion damage and commands a fully loyal werebeast Hound as a specialized skill set.",
+            abilities: [
+                ["Mark", "0 cost; 2-turn cooldown. Marks one enemy so Charm Yōma and companions deal +1 damage to it. Mark duration is not yet specified.", "PENDING"],
+                ["Shoot", "0 cost. Deals 1 damage; cannot be blocked and does not miss.", "CONNECTED"]
+            ],
+            subclasses: [
+                {
+                    name: "Hound",
+                    description: "A large werebeast Yōma, completely under Hunter's control. It scouts, stalks, clears obstacles, and goads targets into the Hunter's sights. Baseline: 12 HP, 0 MP, 0 GP; cannot evolve and levels like a human Player using werebeast progression.",
+                    abilities: [
+                        ["Bodyguard", "Costs 2 MP. Takes the next blow intended for Hunter. Exact interception resolution and MP payer remain unresolved.", "PENDING"],
+                        ["Assault", "Costs 1 MP. Attacks a Hunter-indicated target for 2 damage, or 3 while Mark is active. MP payer remains unresolved.", "PENDING"],
+                        ["Roar / Swipe", "Identified as Hound Yōma skills; effects and costs are not yet specified.", "PENDING"],
+                        ["Poach", "Harvests enemy hides or bits for Merchant sale; 20% chance to poach a Spellbook. Harvest timing and material values remain unspecified.", "PENDING"]
+                    ]
+                }
+            ]
+        },
+        {
+            name: "Brawler",
+            role: "Close-combatant // stance fighter",
+            description: "A melee specialist who changes the balance between offense and defense through combat stances, then commits to wide-area or multi-hit attacks.",
+            abilities: [
+                ["Guard Stance", "Takes 1 less damage from all sources and deals 1 less damage. Activation and switching rules are not yet executable.", "PENDING"],
+                ["Killer Stance", "Takes 2 more damage and deals 2 more damage. Activation and switching rules are not yet executable.", "PENDING"]
+            ],
+            subclasses: [
+                {
+                    name: "Berserk",
+                    description: "Trades personal vitality for attacks that strike the entire enemy group.",
+                    abilities: [
+                        ["Wild Instinct", "Costs 4 MP. For 2 turns, hits affect all enemies including the main target, while dealing 1 HP damage back to Brawler. Self-damage timing remains unspecified.", "PENDING"]
+                    ]
+                },
+                {
+                    name: "Pugilist",
+                    description: "Jabs, sweeping strikes, and chained blows.",
+                    abilities: [
+                        ["Stinger", "Fires 4 jabs at random enemies; each has a 20% hit chance and adds +1 damage per successful hit. Base damage and roll scope remain unspecified.", "PENDING"],
+                        ["Roundhouse", "Costs 2 MP and 1 HP. Deals 2 damage to all enemies.", "CONNECTED"],
+                        ["Blitz", "Costs 3 MP. Hits one enemy up to 3 times for 1 damage per hit and prevents its next Enemy-phase action for 1 turn.", "CONNECTED"]
+                    ]
+                }
+            ]
+        },
+        {
+            name: "Gambler",
+            role: "Risk specialist // deception and firearms",
+            description: "A volatile combatant who manipulates enemy behavior, wagers Gold and HP for temporary advantages, and channels the outcomes of a rotating chamber.",
+            abilities: [
+                ["Bluff", "Low Chance (20%) to convince one enemy to leave. On failure, draws enemy aggro.", "CONNECTED"],
+                ["Shoot", "0 cost. Deals 1 damage; cannot be blocked and does not miss.", "CONNECTED"],
+                ["Coin Toss", "Costs 5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot gains +1 damage and each successful shot drains 1 HP. Tails: Shoot deals 0 damage and Bluff chance becomes 50%.", "CONNECTED"]
+            ],
+            subclasses: [
+                {
+                    name: "Miser",
+                    description: "Turns bargaining and desperation into combat leverage.",
+                    abilities: [
+                        ["Haggle", "Costs 1 HP and 1 Gold. Reduces skill costs by 50%; rounding and duration remain unspecified.", "PENDING"],
+                        ["Extort", "Costs 3 MP. Against an enemy at 30% maximum HP or less, takes its Gold or items and makes it leave. Failure costs Gambler 1 HP and 10 Gold; reward selection and amount remain unspecified.", "PENDING"]
+                    ]
+                },
+                {
+                    name: "12 Chambers",
+                    description: "0 MP; 3-turn cooldown. Lines up a single bullet in two rotating chambers; the large explosion deals 50% HP to all enemies. HP basis and chamber selection are unresolved. Six chamber outcomes are currently specified:",
+                    abilities: [
+                        ["Devil", "+1 damage; take 1 damage per action, per turn, for 2 turns.", "PENDING"],
+                        ["Empress", "Enemies ignore Gambler for 1 turn.", "PENDING"],
+                        ["Tower", "Reduce damage taken by 2 for 2 turns.", "PENDING"],
+                        ["Judgement", "All enemies take 1 damage and 1 damage per action per turn for 3 turns.", "PENDING"],
+                        ["Hierophant", "Adds current HP value to MP without consuming HP.", "PENDING"],
+                        ["Fool", "Seals all abilities for 1 turn; next ability cast gains +3 damage.", "PENDING"]
+                    ]
+                }
+            ],
+            note: "The remaining six chamber outcomes are not yet documented."
+        },
+        {
+            name: "Soul Etcher",
+            role: "Soul-energy combatant // Charm and Tarot techniques",
+            description: "A supernatural fighter who weaponizes condensed soul energy, substitutes a Charm Yōma into danger, casts Tarot skills through Yōma techniques, and subsumes weakened beings.",
+            abilities: [
+                ["Crystalize", "Deals 1 damage. Three consecutive uses trigger an additional 3-damage explosion, then reset the combo.", "CONNECTED"],
+                ["Substitute", "Summons a Charm Yōma to take Soul Etcher's place and incoming damage for 2 turns; it then disappears. The Charm item is not consumed.", "CONNECTED"]
+            ],
+            subclasses: [
+                {
+                    name: "Homunculus Arts",
+                    description: "Uses stored enemy techniques through Tarot vessels.",
+                    abilities: [
+                        ["Homunculus Arts", "Costs 1 HP. Uses Tarot skills as a Yōma would; the Tarot is destroyed after use. Tarot-to-Yōma-skill execution is not yet connected.", "PENDING"]
+                    ]
+                },
+                {
+                    name: "Body Horror",
+                    description: "Consumes weakened supernatural beings to regenerate.",
+                    abilities: [
+                        ["Body Horror", "Subsumes a Charm Yōma or enemy Yōma at 30% maximum HP or less to regenerate Soul Etcher from damage. The target becomes a corpse after 2 turns; regeneration amount remains unspecified.", "PENDING"]
+                    ]
+                }
+            ]
+        }
+    ];
+
+    const abilityMarkup = ability => {
+        const [name, description, status] = ability;
+        const pending = status !== "CONNECTED";
+        return `
+            <div class="xan-class-ability">
+                <div class="xan-class-ability-head">
+                    <strong>${name}</strong>
+                    <span class="xan-class-status ${pending ? "pending" : ""}">${status}</span>
+                </div>
+                <p>${description}</p>
+            </div>`;
+    };
+
+    const subclassMarkup = subclass => `
+        <section class="xan-class-subclass">
+            <h5>${subclass.name}</h5>
+            <p>${subclass.description}</p>
+            ${subclass.abilities.map(abilityMarkup).join("")}
+        </section>`;
+
+    return `
+        <section class="xan-menu-copy">
+            <h2>PLAYER CLASS DOSSIERS</h2>
+            <p class="xan-class-intro">Six combat disciplines. Review each class identity, its subclass paths, and the abilities currently defined for the Player. This is a class reference; it does not change the active Player class.</p>
+        </section>
+        <section class="xan-class-framework" aria-label="Shared Player combat framework">
+            <div>
+                <h3>PLAYER STAT PROFILE // STARTING VALUES</h3>
+                <div class="xan-class-stat-grid">
+                    <div class="xan-class-stat"><strong>WIT 01</strong><span>Spell damage</span></div>
+                    <div class="xan-class-stat"><strong>SOUL 01</strong><span>Subclass damage</span></div>
+                    <div class="xan-class-stat"><strong>HUMANITY 01</strong><span>Companion damage</span></div>
+                    <div class="xan-class-stat"><strong>MIGHT 01</strong><span>Class Ability damage</span></div>
+                </div>
+                <p>All four stats begin at 1. On level-up, one stat is randomly increased by +1 to +3; the Player does not choose the stat or increment.</p>
+                <p>Next-level XP = Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT).</p>
+            </div>
+            <div>
+                <h3>SHARED PLAYER COMBAT</h3>
+                <p><strong>Resources:</strong> HP and MP. Some class abilities also spend Gold or HP; costs are shown on each ability.</p>
+                <p><strong>Guard:</strong> Player-selected action. During the following enemy turn, incoming damage to the guarding actor is capped at 1 per hit; Guard expires at round end. Doggo and summoned friendly Charm Yōma also have Guard as a Player-selected action during their companion slots.</p>
+                <p><strong>Inspect:</strong> Player-level ability independent of class; its effect is not yet specified.</p>
+            </div>
+        </section>
+        <section class="xan-class-grid" aria-label="Player class cards">
+            ${classes.map((playerClass, index) => `
+                <article class="xan-class-card">
+                    <header class="xan-class-card-head">
+                        <span class="xan-class-index">PLAYER CLASS // 0${index + 1}</span>
+                        <h3>${playerClass.name}</h3>
+                        <p class="xan-class-role">${playerClass.role}</p>
+                    </header>
+                    <p class="xan-class-description">${playerClass.description}</p>
+                    <h4 class="xan-class-section-title">CLASS ABILITIES</h4>
+                    ${playerClass.abilities.map(abilityMarkup).join("")}
+                    <h4 class="xan-class-section-title">SUBCLASS PATHS</h4>
+                    ${playerClass.subclasses.map(subclassMarkup).join("")}
+                    ${playerClass.note ? `<p class="xan-class-shared-note">${playerClass.note}</p>` : ""}
+                </article>
+            `).join("")}
+        </section>
+        <p class="xan-class-shared-note">CONNECTED = current runtime execution is present. PENDING = registered or specified, but not yet executable or still missing required resolution details. Ability descriptions preserve the documented costs, probabilities, durations, and open design questions.</p>
+        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
+}
+
 function renderMenuScreen(screen) {
     const content = state.root?.querySelector('[data-role="menu-content"]');
     if (!content) return;
 
     state.menuScreen = screen;
+    const menuPanel = state.root?.querySelector(".xan-menu-panel");
+    menuPanel?.classList.toggle("is-character-select", screen === "CHARACTER");
+
+    if (screen === "CHARACTER") {
+        content.innerHTML = renderCharacterSelect();
+        return;
+    }
+
     const pages = {
-        CHARACTER: {
-            title: "CHARACTER SELECT",
-            body: "Character selection will be connected to the player roster. The current game character remains unchanged.",
-            back: true
-        },
         HELP: {
             title: "HELP",
             body: "Explore the world, investigate its ruins, and use the available controls to move and interact. Further controls guidance will be added as the gameplay systems are finalized.",
