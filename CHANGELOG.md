@@ -2,6 +2,14 @@
 
 ## 2026-12-23
 
+### Gambler 12 Chambers dossier and changelog reconciliation
+
+- Removed the obsolete claim that six additional chamber outcomes remain undefined; all six defined glyph outcomes are documented.
+- Reconciled the Gambler dossier and historical runtime entry with the final Sharpshooter loading rule: every qualifying event loads its glyph into a randomly selected vacant chamber, repeated events may load duplicate glyphs into separate vacant chambers, and occupied chambers are never overwritten.
+- Confirmed Hierophant restores MP equal to current HP without consuming HP, raises maximum MP by any overflow, and grants one immediate additional Player action.
+- Confirmed the Player, Combat, Combat Flow, and Skill Ledger references already reflect the corrected cylinder and Hierophant rules.
+
+
 ### Player Guard restored alongside inherent Companion Guard
 
 - Restored Guard as a standalone Player ability available independently of class. It uses the Player action and caps incoming damage at 1 per hit during the following Enemy turn, expiring at round end.
@@ -66,14 +74,13 @@
 ### 12 Chambers revolver runtime alignment
 
 - Replaced the old independent random-tumbler rolls with two six-round Army Action cylinder states. Gambler's right-handed cylinder begins empty, rotates clockwise once on activation, and locks one random chamber with a random glyph as the validator.
-- Sharpshooter's left-handed ghost cylinder begins empty and passively loads six fixed numbered chambers from their corresponding combat events: Companion damage, Player ability/skill miss, Player HP regeneration, Player taking at least 3 damage in one instance, Player casting a Spellbook spell, and Player spending all remaining MP (including shared Charm Call).
-- Each Sharpshooter chamber loads once per battle; repeated trigger events do not replace or duplicate an occupied round. Activation spins the ghost cylinder counterclockwise three revolutions and selects a random final chamber, including the possibility of an empty chamber. Only matching glyphs trigger an effect and the half-current-HP explosion.
-- Connected all six currently defined outcomes. Devil adds +1 damage and deals 1 Player damage after each Player action for 2 turns; Empress makes enemies ignore Gambler for 1 turn; Tower reduces incoming damage by 2 for 2 turns; Judgement deals 1 immediate damage to all enemies and 1 damage per Player action for 3 turns; Fool seals abilities for 1 turn and gives the next Ability or Skill cast +3 damage.
-- Hierophant adds current HP as MP without consuming HP and grants one immediate additional Player action. Turn Authority now tracks and consumes that bonus action before advancing to the Companion phase.
-- Routed Yōma skill damage events into the same chamber trigger path as core combat damage. Empress redirection and Tower's flat damage reduction now also apply to Yōma skill damage.
+- Sharpshooter's left-handed ghost cylinder begins empty and passively loads one round of the triggering glyph into a randomly selected vacant chamber. Glyphs are not tied to chamber numbers; repeated qualifying events can load additional rounds of the same glyph into other vacant chambers. Occupied chambers are never overwritten, and further triggers load nothing once all six chambers are full.
+- Activation spins the Sharpshooter cylinder counterclockwise three revolutions and selects a random final chamber, including the possibility of an empty chamber. Only matching glyphs trigger an effect and the half-current-HP explosion.
+- Connected all six defined glyph outcomes. Devil adds +1 damage and deals 1 Player damage after each Player action for 2 turns; Empress makes enemies ignore Gambler for 1 turn; Tower reduces incoming damage by 2 for 2 turns; Judgement deals 1 immediate damage to all enemies and 1 damage per Player action for 3 turns; Hierophant restores MP equal to current HP without consuming HP, increases maximum MP by any overflow, and grants one immediate additional Player action; Fool seals abilities for 1 turn and gives the next Ability or Skill cast +3 damage.
+- Routed Yōma skill damage events into the same chamber trigger path as core combat damage. Empress redirection and Tower's flat damage reduction also apply to Yōma skill damage.
 - Player action ticks resolve Devil self-damage and Judgement enemy damage before turn advancement, including battle defeat/victory checks.
 - Updated Core Entry to 1.8.1, Turn Authority to 1.3.0, and Skill Execution Authority to 1.1.0.
-- Updated the Gambler, Player, Combat, Combat Flow, and Skill Ledger references. Six additional chamber outcomes remain unspecified.
+- Updated the Gambler, Player, Combat, Combat Flow, and Skill Ledger references.
 - Source-level verification only; no gameplay, browser, or in-engine test was run.
 
 
