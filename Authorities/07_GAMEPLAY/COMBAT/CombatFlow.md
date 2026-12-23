@@ -111,7 +111,7 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - Assault spends 1 Hound MP and deals 2 damage, or 3 against a marked target.
 - Eat consumes an enemy at 30% HP or less on a High Chance success and restores 3 Hound HP / 1 Hound MP.
 - Roar and Swipe use the Yōma Ability Ledger's costs/effects; Roar can suppress the next enemy action, while Swipe deals 1 damage to all enemies.
-- Poach spends 1 Hound MP. A 40% Hide roll and independent 20% Spellbook roll can each succeed; failure to obtain either reward skips Hunter's next Player turn. A Hide sells to the Merchant for 10 Gold.
+- Poach spends 1 Hound MP. A 40% Hide roll and independent 20% Spellbook roll can each succeed; if neither reward is obtained, Hunter skips the next Player turn. A Hide sells to the Merchant for 10 Gold.
 
 ## Companion phase
 
