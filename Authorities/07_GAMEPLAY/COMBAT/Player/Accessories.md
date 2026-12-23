@@ -20,6 +20,10 @@ STAT means one of the Player's four attributes: WIT, SOUL, HUMANITY, or MIGHT.
 
 The wearable slot formerly called Talisman is named **Brooch**. It is separate from the Talisman consumable used by Onmyōji abilities and Doggo BARGAIN.
 
+## Item icon identity
+
+The shared Inventory / shop presentation uses a gold Ring glyph on a brown background for the Accessories category. This is a category-level fallback, not a claim that every accessory item is a Ring: individual accessory artwork may be supplied through the item's icon source, with the category glyph used when no usable source is available.
+
 ## Rolled STAT and equipped effects
 
 - Each accessory is assigned one STAT at random when it is generated, spawned, or sold: WIT, SOUL, HUMANITY, or MIGHT.
