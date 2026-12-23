@@ -72,7 +72,7 @@ The matching numbered round is loaded into the Sharpshooter's cylinder when its 
 5. **Hierophant:** Restores MP equal to current HP without consuming HP. Any restoration above current maximum MP increases maximum MP by the overflow amount. Grants the Player one additional action immediately.
 6. **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
 
-Only these six chamber effects are currently defined. The remaining six chambers are unspecified.
+All six defined glyph outcomes are recorded above; the two cylinders each have six physical chamber positions, and chamber positions are not assigned fixed glyph identities.
 
 ## Learned discipline skills
 
