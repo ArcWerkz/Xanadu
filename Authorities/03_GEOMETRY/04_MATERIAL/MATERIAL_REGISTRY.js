@@ -1,10 +1,11 @@
 
 "use strict";
 
-const MATERIAL_REGISTRY_VERSION = "1.3.0";
+const MATERIAL_REGISTRY_VERSION = "1.4.0";
 
 const MATERIAL_IDS = Object.freeze({
     FLOOR: "MAT-FLOOR-001",
+    START_ROOM: "MAT-START-ROOM-001",
     WALL: "MAT-WALL-001",
     PILLAR: "MAT-PILLAR-001"
 });
@@ -30,6 +31,18 @@ const SOURCE_SETS = Object.freeze({
     FLOOR: Object.freeze({
         id: "SRC-FLOOR-001",
         source: "Meshy AI Texture Generator",
+        sourceRef: null,
+        maps: Object.freeze({
+            diffuse: null,
+            specular: null,
+            ao: null,
+            normal: null
+        })
+    }),
+
+    START_ROOM: Object.freeze({
+        id: "SRC-START-ROOM-001",
+        source: "Dungeon Map Start Room",
         sourceRef: null,
         maps: Object.freeze({
             diffuse: null,
@@ -79,6 +92,30 @@ const MATERIAL_PROFILES = Object.freeze({
 
         description:
             "Checkerboard marble with grout, pale veining, and a polished surface."
+    }),
+
+    [MATERIAL_IDS.START_ROOM]: Object.freeze({
+        id: MATERIAL_IDS.START_ROOM,
+        name: "Start Room Floor",
+        sourceSet: SOURCE_SETS.START_ROOM.id,
+        category: "floor",
+
+        color: 0xffffff,
+        roughness: 0.92,
+        metalness: 0.02,
+
+        normalScale: 1,
+        aoStrength: 1,
+
+        specularIntensity: 0.5,
+        specularInterpretation: null,
+
+        repeat: Object.freeze({ x: 1, y: 1 }),
+        rotation: 0,
+        flipY: true,
+
+        description:
+            "Dedicated start-room floor source; uses the standard floor fallback until a texture file is assigned."
     }),
 
     [MATERIAL_IDS.WALL]: Object.freeze({
