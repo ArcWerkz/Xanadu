@@ -48,18 +48,31 @@ Call / Dismiss is not a class ability or subclass discipline skill. It is distin
 #### 12 Chambers
 - **Cost:** 0 MP.
 - **Cooldown:** 3 turns.
-- **Mechanism:** Uses a double-tumbler resolution. One tumbler represents the actual gun; the other is the ghost gun, which spins in the opposite direction. The tumblers must match for the effect to land. The ghost gun must also land identically to satisfy the bonus condition.
-- **Explosion:** Deals damage equal to half of each target's current HP.
+- **Identity:** Gambler is a gunslinger who is missing a gun. The second revolver belongs to his dead wife, the Sharpshooter; her ghost watches and judges him from Hell.
+- **Firearms:** The visual mechanism uses two six-round Army Action revolvers. Each cylinder displays six bullet positions, with the effect glyph shown on the butt of each bullet casing.
+- **Gambler's revolver:** The right-handed cylinder begins empty. When 12 Chambers is called, it rotates clockwise for one revolution. A randomly selected chamber receives a round/glyph and is locked in place as the validator for this resolution.
+- **Sharpshooter's revolver:** The left-handed ghost cylinder passively loads rounds during combat when the six recorded trigger events occur. When 12 Chambers is called, it spins in the opposite direction for three complete revolutions, then stops on its result.
+- **Resolution:** The Sharpshooter's final chamber must match the locked Gambler chamber's glyph. A match triggers that chamber's effect and the explosion; a mismatch triggers neither. The Gambler cylinder is not continuously spinning or passively loaded.
+- **Explosion:** On a match, each living enemy takes damage equal to half its current HP.
+
+#### Sharpshooter cylinder loading triggers
+The corresponding round is loaded into a chamber of the Sharpshooter's cylinder when its event occurs during combat:
+1. **Devil round:** A Companion takes damage.
+2. **Empress round:** The Player misses an enemy with an ability or skill.
+3. **Tower round:** The Player regenerates 1 HP from any source.
+4. **Judgement round:** The Player takes 3 damage in one instance.
+5. **Hierophant round:** The Player casts one Spellbook spell.
+6. **Fool round:** The Player spends all remaining MP.
 
 #### Recorded chamber outcomes
-1. **Devil:** +1 damage; Gambler takes 1 damage per action, per turn, for 2 turns.
+1. **Devil:** Deal +1 damage; take 1 damage per action, per turn, for 2 turns.
 2. **Empress:** Enemies ignore Gambler for 1 turn.
-3. **Tower:** Gambler takes 2 less damage for 2 turns.
+3. **Tower:** Reduce damage taken by 2 for 2 turns.
 4. **Judgement:** All enemies take 1 damage and 1 damage per action per turn for 3 turns.
-5. **Hierophant:** Adds current HP value to MP without consuming HP.
-6. **Fool:** Seals all abilities for 1 turn; next ability cast gains +3 damage.
+5. **Hierophant:** Adds the value of current HP as MP without consuming HP; also adds an action chance to the Player (non-destructive).
+6. **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
 
-Only these six chamber outcomes are currently recorded in this dossier; the remaining six are not specified here.
+Only these six chamber effects are currently defined. The remaining six chambers are unspecified.
 
 ## Learned discipline skills
 
@@ -68,7 +81,8 @@ Additional skills may be learned into Miser or 12 Chambers for a class or indivi
 ## Runtime status
 
 - **Shoot / Bluff / Coin Toss** — Connected.
-- **Haggle / Extort / 12 Chambers** — Registered but not yet executable; current design rules are recorded above.
+- **Haggle / Extort** — Connected.
+- **12 Chambers** — The previous six-symbol random-tumbler implementation is connected, but it does not yet implement the cylinder-loading, fixed Gambler validator, or three-revolution Sharpshooter resolution specified above. Runtime alignment remains outstanding.
 
 ## Class boundaries and source references
 
