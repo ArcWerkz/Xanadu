@@ -35,6 +35,7 @@ const state = {
     inventorySearch: "",
     inventorySort: "NAME",
     selectedSpellbookIndex: null,
+    selectedFuseTarotIndex: null,
     spellbookReadView: false,
     menuActive: true,
     menuScreen: "MAIN",
@@ -3108,6 +3109,16 @@ function createInventoryCard(item) {
             typeof item.skill === "string" &&
             item.skill.trim().length > 0
         ) {
+            if (item.category === "TAROT" && state.data.player?.class === "onmyoji") {
+                const selectedIndex = state.selectedFuseTarotIndex;
+                if (selectedIndex === null) {
+                    body.appendChild(makeCommand("SELECT FOR FUSION", "inventory.selectFuseTarot." + item.inventoryIndex));
+                } else if (selectedIndex === item.inventoryIndex) {
+                    body.appendChild(makeCommand("CANCEL FUSION", "inventory.cancelFuseTarot"));
+                } else {
+                    body.appendChild(makeCommand("FUSE WITH SELECTED", "inventory.fuseTarots." + selectedIndex + "." + item.inventoryIndex));
+                }
+            }
             if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true) {
                 body.appendChild(makeCommand(
                     "FEED DOG",
@@ -3168,6 +3179,10 @@ function renderBag(panel) {
     shop.appendChild(search);
 
     const items = getInventoryItems();
+    if (state.selectedFuseTarotIndex !== null &&
+        !items.some(item => item.inventoryIndex === state.selectedFuseTarotIndex && item.category === "TAROT")) {
+        state.selectedFuseTarotIndex = null;
+    }
     const categories = ["ALL", ...new Set(items.map(item => item.category).filter(category =>
         Boolean(category) && !["GOLD", "CURRENCY"].includes(String(category).toUpperCase())
     ))];
@@ -3339,8 +3354,7 @@ function renderDosaMysticArts(panel) {
     const occultNodes = element("div", "xan-mystic-nodes");
     for (const [label, command] of [
         ["EMBALM", "occult.embalm"],
-        ["CREATE TAROT", "occult.createTarot"],
-        ["FUSE TAROTS", "occult.fuseTarots"]
+        ["CREATE TAROT", "occult.createTarot"]
     ]) {
         const button = makeCommand(label, command);
         button.classList.add("xan-mystic-node");
@@ -3365,7 +3379,7 @@ function renderAbilities(panel) {
     }
     const disciplines = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
     const legacyCommands = {
-        embalm:"occult.embalm", create_tarot:"occult.createTarot", fuse_tarots:"occult.fuseTarots",
+        embalm:"occult.embalm", create_tarot:"occult.createTarot",
         seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog"
     };
     for (const [disciplineId, skillIds] of Object.entries(disciplines)) {
@@ -3456,7 +3470,7 @@ function renderOccult(panel) {
 
     commands.appendChild(makeCommand("EMBALM", "occult.embalm"));
     commands.appendChild(makeCommand("CREATE TAROT", "occult.createTarot"));
-    commands.appendChild(makeCommand("FUSE TAROTS", "occult.fuseTarots"));
+    section.appendChild(element("p", "xan-help-text", "FUSE TAROTS is a Dosa-only Tarot item command. Select two regular Tarots in Inventory."));
 
     section.appendChild(commands);
     panel.appendChild(section);
@@ -3949,7 +3963,7 @@ function renderCharacterSelect() {
                 { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
                     ["Embalm", "Targets an enemy at 30% HP or less; deals 1 damage at each round end until death. Normal loot is forfeited; a Burial Mound remains after battle."],
                     ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy."],
-                    ["Fuse Tarot", "Consumes two regular Tarots to create one Lucky Tarot, retaining one stored ability at random with equal 50/50 odds."]
+                    ["Fuse Tarots", "Dosa-exclusive item command: select two regular Tarots in Inventory to create one Lucky Tarot, retaining one stored ability at random with equal 50/50 odds."]
                 ]},
                 { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
                     ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm excluded; Stalkers eligible. A miss costs 1 HP."],
@@ -4401,6 +4415,23 @@ function handleClick(event) {
         !commandButton.disabled
     ) {
         const command = commandButton.dataset.command || "";
+        const selectFuseMatch = /^inventory\\.selectFuseTarot\\.(\\d+)$/.exec(command);
+        if (selectFuseMatch) {
+            state.selectedFuseTarotIndex = Number(selectFuseMatch[1]);
+            renderPanel();
+            return;
+        }
+        if (command === "inventory.cancelFuseTarot") {
+            state.selectedFuseTarotIndex = null;
+            renderPanel();
+            return;
+        }
+        if (command.startsWith("inventory.fuseTarots.")) {
+            state.selectedFuseTarotIndex = null;
+            closeProductContext();
+            emitCommand(command);
+            return;
+        }
         if (command === "companion.call") {
             state.callSelectionSlot = commandButton.dataset.companionSlot || null;
             renderVitals();
