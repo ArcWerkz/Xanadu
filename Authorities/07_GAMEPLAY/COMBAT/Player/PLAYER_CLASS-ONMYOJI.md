@@ -1,6 +1,10 @@
-# PLAYER CLASS DOSSIER — ONMYŌJI
+# PLAYER CLASS DOSSIER — DOSA
 
-The Onmyōji is a Player class with two defining class abilities and two subclass disciplines: **Occultism** and **Purification**.
+The Dosa is a Korean mystic in a foreign land where Yōma roam. After finding a wounded beast that had protected a small child, the Dosa felt compelled to help it. He infused the wounded Yōma beast with his own essence through mysticism, restoring it. The beast then insisted on forming a bond with the young Dosa. Having no medium and no understanding of Charms, the beast chose to hide its core within the Dosa's left eye.
+
+The Dosa's bonded beast is identified in the interface and player-facing text as **Dog**.
+
+The Dosa's six discipline skills are **Mystic Arts**, organized into **Occultism** and **Purification**. Their gameplay mechanics remain unchanged.
 
 ## Player abilities
 
@@ -10,11 +14,11 @@ These are shared Player capabilities, independent of class:
 - **Guard** — General Player ability.
 - **Call / Dismiss** — General Player ability, available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs 3 MP. Dismiss is the paired Player ability. Call does not consume Talismans or drain MP beyond its 3 MP cost. Charm durability is decremented once per battle in which that Charm is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
 
-Call / Dismiss is not a class ability or subclass discipline skill. It is distinct from **NEW BARGAIN**.
+Call / Dismiss is not a class ability or Mystic Art. It is distinct from **NEW BARGAIN**.
 
 ## Class abilities
 
-The Onmyōji's two class abilities express its core playstyle:
+The Dosa's existing class abilities retain their current mechanics:
 
 ### Burn
 - **Cost:** 1 MP.
@@ -29,9 +33,9 @@ The Onmyōji's two class abilities express its core playstyle:
 
 Both are connected through the shared Player action pipeline.
 
-## Subclass disciplines — Onmyōji Arts
+## Mystic Arts
 
-Each discipline is the organizational home for its own abilities and any additional skills learned into that discipline.
+Mystic Arts contains two disciplines. Each discipline is the organizational home for its own abilities and any additional skills learned into that discipline.
 
 ### Occultism
 
@@ -53,7 +57,7 @@ Each discipline is the organizational home for its own abilities and any additio
 - **Input:** Two regular Tarots.
 - **Effect:** Consumes both inputs and creates one Lucky Tarot. It retains one of the two stored abilities, selected at random with equal 50/50 odds.
 
-Tarot feeding remains a separate Doggo interaction, not an Onmyōji ability: a regular Tarot restores 1 HP and grants 1 GP; a Lucky Tarot restores 2 HP and grants 3 GP. HP restoration is capped at Doggo's maximum HP.
+Tarot feeding remains a separate Dog interaction, not a Mystic Art: a regular Tarot restores 1 HP and grants 1 GP; a Lucky Tarot restores 2 HP and grants 3 GP. HP restoration is capped at Dog's maximum HP.
 
 ### Purification
 
@@ -75,9 +79,9 @@ Tarot feeding remains a separate Doggo interaction, not an Onmyōji ability: a r
 - **Target:** One selected Spellbook in Player inventory.
 - **Effect:** Consumes the selected Spellbook and creates one Talisman.
 
-## Learned discipline skills
+## Learned Mystic Arts
 
-Additional skills may be learned and added to a particular discipline for a class or individual Player. A learned discipline skill remains part of that discipline; it does not become one of the class's two defining abilities.
+Additional skills may be learned and added to a particular discipline for a class or individual Player. A learned Mystic Art remains part of that discipline; it does not become one of the Dosa's defining class abilities.
 
 ## Runtime routing
 
@@ -95,11 +99,11 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
-- Burn and Shield are Onmyōji class abilities.
-- Embalm, Create Tarot, Fuse Tarot, Seal, Osmose, and Transmog belong to Onmyōji Arts disciplines.
+- Burn and Shield remain the Dosa's class abilities, with their existing mechanics.
+- Embalm, Create Tarot, Fuse Tarot, Seal, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
 - Learned Spellbook Spells are separate Player Spell actions.
-- **Doggo BARGAIN** is a Doggo companion command, not an Onmyōji ability. **NEW BARGAIN** is distinct from Call / Dismiss.
-- MIGHT governs Class Ability damage; SOUL governs Subclass Ability damage where applicable. Apply scaling only where an effect calls for damage scaling.
+- **Dog BARGAIN** is a Dog companion command, not a Dosa ability. **NEW BARGAIN** is distinct from Call / Dismiss.
+- MIGHT governs Class Ability damage; SOUL governs Mystic Art damage where applicable. Apply scaling only where an effect calls for damage scaling.
 - Shared Player rules and stat progression are documented in [Player.md](./Player.md). Charm rarity, crafting, and durability are documented in [CharmYomas.md](../Companions/Charms/CharmYomas.md). The Skill Ledger supplies structured skill definitions.
 
 Unspecified resolution details remain unspecified; this dossier does not infer additional costs, durations, probabilities, or turn behavior.
