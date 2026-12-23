@@ -1268,7 +1268,7 @@ function applyDoggoBite(targetId) {
     return bite.damage;
 }
 
-function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
+function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false) {
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
@@ -1307,6 +1307,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
     const source = sourceActorId ? BATTLE_AUTHORITY.getParticipant(sourceActorId) : null;
     const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
     let outgoingDamage = baseAmount;
+    const sourceStance = sourceConditions.find(condition => condition.type === "brawler_stance");
+    if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
+    if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
+    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
     for (const condition of sourceConditions) {
         if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
             outgoingDamage += Number(condition.damageBonus) || 0;
@@ -1330,7 +1334,11 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
     const guard = target.side === "party" && targetConditions.find(condition =>
         condition.type === "guard" && condition.remainingTurns > 0
     );
-    const afterSpectre = spectreActive ? Math.max(0, outgoingDamage - 1) : outgoingDamage;
+    const targetStance = target.id === "player" ? targetConditions.find(condition => condition.type === "brawler_stance") : null;
+    let stanceAdjustedDamage = outgoingDamage;
+    if (targetStance?.stance === "guard") stanceAdjustedDamage = Math.max(0, stanceAdjustedDamage - 1);
+    if (targetStance?.stance === "killer") stanceAdjustedDamage += 2;
+    const afterSpectre = spectreActive ? Math.max(0, stanceAdjustedDamage - 1) : stanceAdjustedDamage;
     const afterFlatReduction = Math.max(0, afterSpectre - (Number(shield?.incomingDamageReduction) || 0));
     const mitigatedDamage = afterFlatReduction *
         (shield?.incomingDamageMultiplier ?? 1) *
@@ -1344,6 +1352,26 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
     BATTLE_AUTHORITY.updateParticipant(target.id, {
         vitals: { ...target.vitals, hp }
     });
+    if (damage > 0 && source?.id === "player" && sourceStance?.stance === "killer") {
+        const latestSource = BATTLE_AUTHORITY.getParticipant("player");
+        const conditions = [...(latestSource?.conditions || [])];
+        const stanceIndex = conditions.findIndex(condition => condition.type === "brawler_stance");
+        if (stanceIndex >= 0) conditions[stanceIndex] = { ...conditions[stanceIndex], gauge: (Number(conditions[stanceIndex].gauge) || 0) + damage };
+        if (latestSource) BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+    }
+    if (damage > 0 && target.id === "player" && targetStance?.stance === "guard") {
+        const latestTarget = BATTLE_AUTHORITY.getParticipant("player");
+        const conditions = [...(latestTarget?.conditions || [])];
+        const stanceIndex = conditions.findIndex(condition => condition.type === "brawler_stance");
+        if (stanceIndex >= 0) conditions[stanceIndex] = { ...conditions[stanceIndex], gauge: (Number(conditions[stanceIndex].gauge) || 0) + damage };
+        if (latestTarget) BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+    }
+    if (damage > 0 && source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double") && target.side === "enemy") {
+        const latestSource = BATTLE_AUTHORITY.getParticipant("player");
+        if (latestSource) BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: (latestSource.conditions || []).filter(condition => condition.type !== "brawler_first_hit_double")
+        });
+    }
     if (hp <= 0 && target.side === "enemy") recordEnemyDefeat(target.id);
 
     let remainingHP = hp;
@@ -1351,7 +1379,16 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null) {
         applyDoggoBite(target.id);
         remainingHP = BATTLE_AUTHORITY.getParticipant(target.id)?.vitals?.hp ?? hp;
     }
-    return { damage, remainingHP };
+    const wildInstinct = source?.id === "player" && sourceConditions.some(condition => condition.type === "wild_instinct" && Number(condition.remainingTurns) > 0);
+    const splash = [];
+    if (wildInstinct && target.side === "enemy" && !suppressWildInstinct) {
+        for (const enemy of getLivingEnemies()) {
+            if (enemy.id === targetId) continue;
+            const result = applyCombatDamage(enemy.id, baseAmount, sourceActorId, true);
+            splash.push({ targetId: enemy.id, damage: result.damage });
+        }
+    }
+    return { damage, remainingHP, splash };
 }
 
 async function resolveCompanionSlot(companion) {
