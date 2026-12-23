@@ -772,6 +772,7 @@ const DEFINITIONS = {
       type: "extort_enemy_reward",
       successChance: 0.4,
       standardRewardSelection: "random_available_tarot_or_gold",
+      standardRewardDistribution: { tarot: 0.5, gold: 0.5 },
       tarotSkillSource: "target_yoma_roster_assigned_skills",
       goldFormula: "5 * sizeRank * combatCategoryMultiplier",
       sizeRanks: { Small: 1, Medium: 2, Large: 3, "X-Large": 4 },
