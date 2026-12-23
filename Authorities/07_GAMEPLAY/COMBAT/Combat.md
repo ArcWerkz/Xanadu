@@ -92,7 +92,7 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 - **Killer Stance:** Takes 2 more damage and deals 2 more damage; accumulates a 10-point damage-dealt gauge.
 - **Stance switching:** Switching consumes the points accumulated in the stance being left. Consuming Guard points makes the first hit in Killer Stance deal double damage. Consuming Killer points makes attackers take 1 damage whenever they act directly against Brawler, whether they hit or miss.
 - **Berserk — Wild Instinct:** 4 MP; hits affect all enemies for 2 turns, including the primary target. Brawler takes 1 HP damage at the end of the casting turn.
-- **Pugilist — Stinger:** Costs 2 MP; fires four jabs at random enemies. Each jab has a Low Chance to hit and punctures resistance; each successful hit adds 1 damage. Base jab damage remains unspecified.
+- **Pugilist — Stinger:** Costs 2 MP; fires four jabs, each independently selecting a random living enemy with a 20% hit chance. Each successful jab deals 2 damage (1 base + 1 hit bonus) and pierces enemy resistance.
 - **Pugilist — Roundhouse:** 2 MP and 1 HP; deals 2 damage to all enemies.
 - **Pugilist — Blitz:** 3 MP; strikes one enemy three times for 1 damage each and prevents its action for 1 turn afterward.
 
@@ -101,8 +101,8 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
 - **Coin Toss:** 5 Gold and 1 MP; 50/50 result for 2 turns. Heads gives Shoot +1 damage and drains 1 Player HP per successful shot. Tails makes Shoot deal 0 damage and raises Bluff chance to 50%.
 - **Miser — Haggle:** 1 HP and 1 Gold; halves Gambler Class Ability costs for 1 turn.
-- **Miser — Extort:** 3 MP; against an enemy at 30% HP or less, Medium Chance to extort Tarot or Gold according to the enemy's ledger and size; Low Chance to extort a Yōma Charm.
-- **12 Chambers:** 0 MP; 3-turn cooldown. Actual and opposite-spinning ghost tumblers must match for the effect to land; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP. Six chamber outcomes are defined; the remaining six are unspecified.
+- **Miser — Extort:** 3 MP; targets a living Yōma at 30% HP or less. A 40% roll awards either a Tarot carrying one of its assigned roster skills or Gold using the existing formula (5 × size rank × combat-category multiplier). An independent 20% roll can also award a Yōma Charm.
+- **12 Chambers:** 0 MP; 3-turn cooldown. The actual and opposite-spinning ghost tumblers roll independently from the six recorded symbols. A matching pair triggers its chamber effect and an explosion dealing half each living enemy's current HP; a mismatch produces no effect. The six defined symbols are Devil, Empress, Tower, Judgement, Hierophant, and Fool.
 
 ### Soul Etcher
 - **Crystalize:** 1 damage per use; after a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
