@@ -63,7 +63,7 @@ When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own l
 
 ### Scratch Fleas
 
-Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's companion slot, a 20% low-chance trigger makes him waste the entire turn grooming himself instead of taking an action. When triggered, Scratch Fleas restores 1 MP, up to his 5 MP maximum.
+Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's companion slot, a 20% low-chance trigger makes him waste the entire turn grooming himself instead of taking an action. When triggered, it restores 1 MP, up to his 5 MP maximum, and independently has a 20% chance to restore 1 HP, up to his maximum HP (a 4% overall HP-restoration chance per Doggo turn).
 
 ## Tarot GP and skill inheritance
 
