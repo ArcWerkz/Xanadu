@@ -223,14 +223,15 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Hunter / Hound — Roar / Swipe:** Roar uses the Yōma Ability Ledger's 20% stagger chance and skips affected enemies' next action; Swipe costs 1 Hound HP and deals 1 damage to all enemies.
 - **Hunter / Hound — Poach:** Costs 1 Hound MP. 40% chance to harvest a Hide; an independent 20% chance to also harvest a Spellbook. If neither reward is obtained, Hunter forfeits the next Player turn. Hide is stored in Inventory and can be sold to the Merchant for 10 Gold.
 - **Brawler / Berserk — Wild Instinct:** Costs 4 MP; hits affect all enemies for 2 turns; Brawler takes 1 HP damage at the end of the casting action.
+- **Brawler / Pugilist — Stinger:** Costs 2 MP; fires four jabs, each independently selecting a random living enemy with a 20% hit chance. Each landed jab deals 2 damage and pierces resistance.
 - **Brawler / Pugilist — Roundhouse:** Costs 2 MP and 1 HP; deals 2 damage to all living enemies.
 - **Brawler / Pugilist — Blitz:** Costs 3 MP; hits one enemy up to three times for 1 damage per hit and prevents its next Enemy-phase action for 1 turn.
 - **Gambler / Miser — Haggle:** Costs 1 HP and 1 Gold; lasts 1 turn, does not consume the Player action, and halves Gambler Class Ability costs. Coin Toss therefore costs 0.5 MP and 2.5 Gold while Haggle is active.
 - **Soul Etcher / Homunculus Arts:** Costs 1 Player HP; executes the selected Tarot's stored Yōma skill through a temporary Yōma actor and destroys the Tarot after use.
 - **Soul Etcher / Body Horror:** Targets a living enemy Yōma or summoned Charm Yōma at 30% HP or less; restores 4 Player HP and 2 Player MP. The target is subsumed, cannot act or be targeted, and becomes a corpse after 2 turns. Enemy corpse creation forfeits normal combat loot.
 
-**Remaining class-specific design gap**
-- **Gambler — 12 Chambers:** All six chamber outcomes and their trigger conditions are defined and connected to the revolver matching runtime.
+**Class-specific runtime coverage**
+- All currently specified class abilities and discipline abilities across Dosa, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher are connected to combat execution. This status applies to the mechanics recorded in the class dossiers; it does not imply that unspecified future learned discipline skills are implemented.
 
 **Spellbook Spell runtime status**
 - Connected Player Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
