@@ -3116,7 +3116,6 @@ function renderDosaMysticArts(panel) {
     const section = makeSection("MYSTIC ARTS // PURIFICATION & OCCULTISM");
     const wheel = element("div", "xan-mystic-wheel");
 
-    const selectedDiscipline = "all";
     const purification = element("section", "xan-mystic-half purification");
     purification.appendChild(element("h3", "xan-mystic-half-title", "PURIFICATION"));
     const purificationNodes = element("div", "xan-mystic-nodes");
@@ -3869,43 +3868,43 @@ function renderCharacterSelect() {
             </div>`;
     };
 
-    const disciplineMarkup = discipline => \`
+    const disciplineMarkup = discipline => `
         <section class="xan-class-subclass">
-            <h5>\${discipline.name}</h5>
-            <p>\${discipline.description}</p>
-            \${discipline.abilities.map(abilityMarkup).join("")}
-        </section>\`;
+            <h5>${discipline.name}</h5>
+            <p>${discipline.description}</p>
+            ${discipline.abilities.map(abilityMarkup).join("")}
+        </section>`;
 
-    return \`
+    return `
         <section class="xan-character-select-heading">
             <div><h2>CHARACTER SELECT</h2><p>Choose a Player class. Both disciplines belonging to that class are included automatically.</p></div>
             <p class="xan-class-intro">CLASS SELECTION // DISCIPLINES ARE NOT SEPARATE CHOICES</p>
         </section>
         <nav class="xan-class-selector" aria-label="Player classes">
-            \${classes.map(playerClass => {
+            ${classes.map(playerClass => {
                 const selected = playerClass.id === selectedClass.id;
-                return \`
-                    <button class="xan-class-select" type="button" data-select-class="\${playerClass.id}"
-                        data-class-name="\${playerClass.name}" aria-pressed="\${selected}" \${selected ? "disabled" : ""}>
-                        \${playerClass.name.toUpperCase()}
-                    </button>\`;
+                return `
+                    <button class="xan-class-select" type="button" data-select-class="${playerClass.id}"
+                        data-class-name="${playerClass.name}" aria-pressed="${selected}" ${selected ? "disabled" : ""}>
+                        ${playerClass.name.toUpperCase()}
+                    </button>`;
             }).join("")}
         </nav>
         <article class="xan-class-card xan-class-detail-card is-selected">
             <header class="xan-class-card-head">
-                <span class="xan-class-index">PLAYER CLASS // \${String(classes.findIndex(item => item.id === selectedClass.id)+1).padStart(2,"0")}</span>
-                <h3>\${selectedClass.name}</h3><p class="xan-class-role">\${selectedClass.role}</p>
+                <span class="xan-class-index">PLAYER CLASS // ${String(classes.findIndex(item => item.id === selectedClass.id)+1).padStart(2,"0")}</span>
+                <h3>${selectedClass.name}</h3><p class="xan-class-role">${selectedClass.role}</p>
             </header>
             <div class="xan-class-detail-layout">
                 <section class="xan-class-overview">
-                    <p class="xan-class-description">\${selectedClass.description}</p>
+                    <p class="xan-class-description">${selectedClass.description}</p>
                     <h4 class="xan-class-section-title">CLASS ABILITIES</h4>
-                    \${selectedClass.abilities.map(abilityMarkup).join("")}
-                    \${selectedClass.note ? \`<p class="xan-class-shared-note">\${selectedClass.note}</p>\` : ""}
+                    ${selectedClass.abilities.map(abilityMarkup).join("")}
+                    ${selectedClass.note ? `<p class="xan-class-shared-note">${selectedClass.note}</p>` : ""}
                 </section>
                 <section>
                     <h4 class="xan-class-section-title">DISCIPLINES // BOTH INCLUDED</h4>
-                    <div class="xan-class-disciplines">\${selectedClass.subclasses.map(disciplineMarkup).join("")}</div>
+                    <div class="xan-class-disciplines">${selectedClass.subclasses.map(disciplineMarkup).join("")}</div>
                 </section>
             </div>
         </article>
@@ -3926,8 +3925,8 @@ function renderCharacterSelect() {
                 <p>Next-level XP = Player Level + (Dog Form × lowest of WIT, SOUL, HUMANITY, and MIGHT).</p>
             </div>
         </section>
-        <button class="xan-menu-button" type="button" data-menu-action="START"><span>BEGIN AS \${selectedClass.name.toUpperCase()}</span><span>→</span></button>
-        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>\`;
+        <button class="xan-menu-button" type="button" data-menu-action="START"><span>BEGIN AS ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
+        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
 
 }
 
