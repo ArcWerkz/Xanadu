@@ -2207,7 +2207,7 @@ function relocateYamauba(record) {
         record.position = { x: tile.x, z: tile.z };
         WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, tile.x, tile.z);
         GAME_STATE_AUTHORITY.addLog(
-            "The Old Hag vanishes. A distant cackle echoes through the tower.",
+            "The Old Hag reappears in another room. Her demand has not changed.",
             "interaction"
         );
         return true;
