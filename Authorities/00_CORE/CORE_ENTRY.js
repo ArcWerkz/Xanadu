@@ -587,18 +587,25 @@ async function executeBurn(action) {
 async function executeShield() {
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || player.vitals.hp <= 0) throw new Error("Player cannot use Shield while defeated.");
-    const conditions = Array.isArray(player.conditions) ? player.conditions : [];
-    BATTLE_AUTHORITY.updateParticipant("player", {
-        conditions: [...conditions.filter(condition => condition.type !== "shield"), {
-            type: "shield", sourceId: "player", remainingTurns: 2,
-            incomingDamageReduction: 1, recoveryPerTurn: 1, recoveryRemainingTurns: 1
-        }]
-    });
-    logCombat("Player used Shield: reduces incoming damage by 1 for 2 turns and restores 1 HP for 1 turn.");
+    const party = BATTLE_AUTHORITY.getParticipants("party")
+        .filter(participant => participant.vitals?.hp > 0);
+    for (const member of party) {
+        const conditions = Array.isArray(member.conditions) ? member.conditions : [];
+        BATTLE_AUTHORITY.updateParticipant(member.id, {
+            conditions: [...conditions.filter(condition => condition.type !== "shield"), {
+                type: "shield", sourceId: "player", remainingTurns: 2,
+                incomingDamageReduction: 1,
+                recoveryPerTurn: member.id === "player" ? 1 : 0,
+                recoveryRemainingTurns: member.id === "player" ? 1 : 0
+            }]
+        });
+    }
+    logCombat("Player used Shield: the party takes 1 less damage per hit for 2 turns; Player restores 1 HP for 1 turn.");
     return {
         outcome: "success",
         turnConsumed: true,
-        effects: [{ type: "shield", targetId: "player", duration: 2 }],
+        effects: [{ type: "shield", target: "party", duration: 2, incomingDamageReduction: 1 },
+            { type: "recovery", targetId: "player", hp: 1, duration: 1 }],
         resourceChanges: []
     };
 }
@@ -1800,8 +1807,8 @@ async function resolveRoundEffects() {
                 logCombat(`Burn dealt ${damageResult.damage} damage to ${participant.name}.`);
                 if (hp <= 0) logCombat(`${participant.name} was defeated by Burn.`);
             }
-            if (condition.type === "shield" && participant.id === "player") {
-                if (Number(condition.recoveryRemainingTurns) > 0) {
+            if (condition.type === "shield") {
+                if (participant.id === "player" && Number(condition.recoveryRemainingTurns) > 0) {
                     const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                     const healed = Math.min(condition.recoveryPerTurn || 1, playerState.maxHp - playerState.hp);
                     if (healed > 0) {
@@ -3550,29 +3557,72 @@ console.info(
                 }
                 return;
             }
-            if (command === "doggo.call") {
+            if (command === "doggo.bargain") {
                 try {
                     const doggo = GAME_STATE_AUTHORITY.getDoggoState();
                     const player = GAME_STATE_AUTHORITY.getPlayerState();
-                    if ((player.class || "onmyoji") !== "onmyoji") {
-                        throw new Error("Only the Onmyōji can Call a Charm Yōma.");
-                    }
-                    if (doggo.present) throw new Error("Doggo is already present.");
-                    if (player.mp < 1) throw new Error("Calling Doggo requires at least 1 MP.");
                     const inBattle = BATTLE_AUTHORITY.getStatus().active;
-                    if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) {
-                        throw new Error("Doggo can only be called during the Player's turn.");
+                    if (Number(doggo.hp) > 0) throw new Error("BARGAIN is only available while Doggo has 0 HP.");
+                    if (Number(player.hp) <= 0) throw new Error("The Player must be alive to make the BARGAIN.");
+                    if (Number(player.mp) < 1) throw new Error("BARGAIN requires 1 MP.");
+                    const inventory = GAME_STATE_AUTHORITY.getInventory();
+                    let talismanIndex = -1;
+                    for (let i = inventory.length - 1; i >= 0; i--) {
+                        const category = String(inventory[i]?.category || inventory[i]?.type || inventory[i]?.itemType || "").toUpperCase();
+                        if (category !== "TALISMAN" && category !== "TALISMANS") continue;
+                        const key = Number.isInteger(inventory[i].quantity) ? "quantity" :
+                            Number.isInteger(inventory[i].count) ? "count" : null;
+                        const quantity = key ? inventory[i][key] : 1;
+                        if (quantity > 0) {
+                            talismanIndex = i;
+                            break;
+                        }
                     }
-                    GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
-                    GAME_STATE_AUTHORITY.updateDoggo({ present: true, hp: doggo.maxHp });
+                    if (talismanIndex < 0) throw new Error("BARGAIN requires 1 Talisman.");
+                    if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) {
+                        throw new Error("BARGAIN can only be used during the Player's turn.");
+                    }
+
+                    const hpPayment = player.hp * 0.5;
+                    const talisman = inventory[talismanIndex];
+                    const quantityKey = Number.isInteger(talisman.quantity) ? "quantity" :
+                        Number.isInteger(talisman.count) ? "count" : null;
+                    if (quantityKey && talisman[quantityKey] > 1) {
+                        talisman[quantityKey] -= 1;
+                    } else {
+                        inventory.splice(talismanIndex, 1);
+                    }
+                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                    GAME_STATE_AUTHORITY.updatePlayer({
+                        hp: player.hp - hpPayment,
+                        mp: player.mp - 1
+                    });
+                    const revivedHp = doggo.maxHp * 0.5;
+                    GAME_STATE_AUTHORITY.updateDoggo({
+                        present: true,
+                        hp: revivedHp,
+                        mp: doggo.maxMp
+                    });
+
                     if (inBattle) {
-                        const participant = getBattlePartyParticipants().find(entry => entry.id === "doggo");
-                        if (!participant) throw new Error("Doggo battle participant could not be created.");
-                        BATTLE_AUTHORITY.addParticipant(participant);
-                        logCombat(`Doggo returned at full HP. ${player.mp} MP consumed.`);
+                        const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
+                        if (playerParticipant) BATTLE_AUTHORITY.updateParticipant("player", {
+                            vitals: { ...playerParticipant.vitals, hp: player.hp - hpPayment, mp: player.mp - 1 }
+                        });
+                        const existingDoggo = BATTLE_AUTHORITY.getParticipant("doggo");
+                        if (existingDoggo) {
+                            BATTLE_AUTHORITY.updateParticipant("doggo", {
+                                vitals: { ...existingDoggo.vitals, hp: revivedHp, mp: doggo.maxMp, targetable: true }
+                            });
+                        } else {
+                            const participant = getBattlePartyParticipants().find(entry => entry.id === "doggo");
+                            if (!participant) throw new Error("Doggo battle participant could not be created.");
+                            BATTLE_AUTHORITY.addParticipant(participant);
+                        }
+                        logCombat(`Player used BARGAIN: paid ${hpPayment} HP, 1 Talisman, and 1 MP. Doggo returned with ${revivedHp}/${doggo.maxHp} HP and full MP.`);
                         await TURN_AUTHORITY.completeAction("player");
                     } else {
-                        GAME_STATE_AUTHORITY.addLog(`Doggo returned at full HP. ${player.mp} MP consumed.`, "system");
+                        GAME_STATE_AUTHORITY.addLog(`BARGAIN restored Doggo at ${revivedHp}/${doggo.maxHp} HP and full MP. Player paid ${hpPayment} HP, 1 Talisman, and 1 MP.`, "system");
                     }
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
