@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.3";
+const AUTHORITY_VERSION = "1.25.4";
 
 const state = {
     status: "uninitialized",
@@ -40,6 +40,7 @@ const state = {
     menuActive: true,
     menuScreen: "MAIN",
     menuMapId: null,
+    menuSelectedMapId: null,
     minimapFrame: 0,
     minimapOpacity: 0.88,
     minimapLastPosition: null,
@@ -1925,6 +1926,30 @@ function createStyles() {
             letter-spacing: 2px;
         }
 
+        .xan-menu-panel.is-map-select {
+            position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+            width:min(780px,calc(100vw - 36px)); max-height:calc(100vh - 72px);
+            padding:22px; overflow-y:auto; scrollbar-width:thin;
+            scrollbar-color:#625440 rgba(0,0,0,.2);
+        }
+        .xan-menu-panel.is-map-select > .xan-menu-kicker,
+        .xan-menu-panel.is-map-select > .xan-menu-title,
+        .xan-menu-panel.is-map-select > .xan-menu-subtitle,
+        .xan-menu-panel.is-map-select > .xan-menu-map-label { display:none; }
+        .xan-map-select-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:14px; }
+        .xan-map-select-heading h2 { margin:0 0 5px; color:#c29a54; font:normal 19px Georgia,serif; letter-spacing:2px; }
+        .xan-map-select-heading p { margin:0; color:#bdb19c; font:10px/1.5 monospace; }
+        .xan-map-select-character { padding:10px 12px; margin-bottom:12px; color:#d8cfbd; background:rgba(8,8,7,.78); border:1px solid rgba(194,154,84,.55); font:11px/1.5 monospace; }
+        .xan-map-select-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-bottom:14px; }
+        .xan-map-select-card { min-width:0; padding:8px; color:#d8cfbd; text-align:left; background:rgba(12,12,10,.88); border:1px solid rgba(112,99,76,.52); cursor:pointer; }
+        .xan-map-select-card:hover,.xan-map-select-card:focus-visible,.xan-map-select-card.is-selected { border-color:#d2ad68; outline:none; background:rgba(58,45,27,.55); }
+        .xan-map-select-preview { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; image-rendering:pixelated; background:#090908; }
+        .xan-map-select-name { display:block; padding:8px 2px 2px; color:#e0d4bd; font:12px Georgia,serif; letter-spacing:1px; }
+        .xan-map-select-status { display:block; padding:2px; color:#9e927d; font:9px monospace; }
+        .xan-map-select-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+        .xan-map-select-actions .xan-menu-button:first-child { grid-column:1/-1; border-color:#b28b50; color:#e4bd78; }
+        .xan-map-select-empty { padding:16px; color:#bdb19c; background:rgba(8,8,7,.72); border:1px solid rgba(112,99,76,.4); font:11px/1.6 monospace; }
+
         .xan-menu-panel.is-character-select {
             position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
             width: min(1180px, calc(100vw - 36px)); max-height: calc(100vh - 72px);
@@ -2179,6 +2204,7 @@ function createStyles() {
             .xan-main-menu { align-items:flex-end; padding:8px; }
             .xan-menu-panel { width:100%; max-height:calc(100vh - 36px); padding:14px; }
             .xan-menu-panel.is-character-select { top:48px; width:calc(100vw - 16px); max-height:calc(100vh - 56px); padding:10px; }
+            .xan-menu-panel.is-map-select { top:50%; width:calc(100vw - 16px); max-height:calc(100vh - 24px); padding:12px; }
             .xan-class-selector { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:6px; }
             .xan-class-disciplines { grid-template-columns:1fr; }
             .xan-class-detail-card { min-height:0; padding:12px; }
@@ -2220,7 +2246,7 @@ function createInterface(mount) {
                 <p class="xan-menu-subtitle">A WORLD BENEATH THE VEIL</p>
                 <div class="xan-menu-content" data-role="menu-content">
                     <nav class="xan-menu-actions" aria-label="Main menu">
-                        <button class="xan-menu-button" type="button" data-menu-action="START"><span>START GAME</span><span>01</span></button>
+                        <button class="xan-menu-button" type="button" data-menu-action="MAP"><span>SELECT MAP // DEBUG</span><span>01</span></button>
                         <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHARACTER SELECT</span><span>02</span></button>
                         <button class="xan-menu-button" type="button" data-menu-action="HELP"><span>HELP</span><span>03</span></button>
                         <button class="xan-menu-button" type="button" data-menu-action="ABOUT"><span>ABOUT</span><span>04</span></button>
@@ -4232,9 +4258,74 @@ function renderCharacterSelect() {
                 <p>Next-level XP = Player Level + (Dog Form × lowest of WIT, SOUL, HUMANITY, and MIGHT).</p>
             </div>
         </section>
-        <button class="xan-menu-button" type="button" data-menu-action="START"><span>BEGIN AS ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
+        <button class="xan-menu-button" type="button" data-menu-action="MAP"><span>CONTINUE TO MAP SELECT // ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
         <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
 
+}
+
+function renderMapSelect() {
+    const catalogue = window.XANADU_RUNTIME?.getAsset?.("mapCatalogue");
+    const maps = Array.isArray(catalogue?.maps) ? catalogue.maps : [];
+    const player = state.gameplay?.getState?.()?.player || state.data?.player || {};
+    const classId = String(player.class || "onmyoji");
+    const characterName = String(player.name || classId);
+    const classLabel = classId.replace(/_/g, " ").toUpperCase();
+
+    if (!maps.includes(state.menuSelectedMapId)) {
+        state.menuSelectedMapId = maps.includes(state.menuMapId)
+            ? state.menuMapId
+            : (maps[0] || null);
+    }
+
+    const mapCards = maps.map(mapId => {
+        const previewUrl = new URL(`../03_GEOMETRY/MAPS/${mapId}.bmp`, import.meta.url).href;
+        const selected = mapId === state.menuSelectedMapId;
+        return `
+            <button class="xan-map-select-card ${selected ? "is-selected" : ""}" type="button"
+                data-select-map="${mapId}" aria-pressed="${selected}">
+                <img class="xan-map-select-preview" src="${previewUrl}" alt="${mapId} map preview">
+                <strong class="xan-map-select-name">${mapId.toUpperCase()}</strong>
+                <span class="xan-map-select-status">${selected ? "SELECTED FOR START" : "AVAILABLE MAP"}</span>
+            </button>`;
+    }).join("");
+
+    return `
+        <section class="xan-map-select-heading">
+            <div><h2>SELECT MAP</h2><p>DEBUG MAP ITERATION // CHOOSE THE WORLD INSTANCE TO BUILD</p></div>
+        </section>
+        <div class="xan-map-select-character">
+            STARTING CHARACTER // <strong>${characterName.toUpperCase()}</strong>
+            <span> · ${classLabel}</span>
+        </div>
+        ${maps.length
+            ? `<div class="xan-map-select-grid" aria-label="Available maps">${mapCards}</div>`
+            : `<div class="xan-map-select-empty">No maps are registered in MAPS/catalogue.json.</div>`}
+        <div class="xan-map-select-actions">
+            <button class="xan-menu-button" type="button" data-menu-action="START" ${!state.menuSelectedMapId ? "disabled" : ""}><span>START GAME</span><span>${state.menuSelectedMapId ? state.menuSelectedMapId.toUpperCase() : "NO MAP"}</span></button>
+            <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHANGE CHARACTER</span><span>←</span></button>
+            <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>
+        </div>`;
+}
+
+function startSelectedGame() {
+    const catalogue = window.XANADU_RUNTIME?.getAsset?.("mapCatalogue");
+    const maps = Array.isArray(catalogue?.maps) ? catalogue.maps : [];
+    const session = state.gameplay?.getState?.() || state.data;
+    const mapId = state.menuSelectedMapId;
+    const classId = String(session?.player?.class || "");
+
+    if (!maps.includes(mapId)) {
+        throw new Error("[XANADU] Select a valid catalogue map before starting.");
+    }
+    if (!Object.prototype.hasOwnProperty.call(PLAYER_CLASS_ABILITIES, classId)) {
+        throw new Error("[XANADU] Select a valid Player class before starting.");
+    }
+
+    const launchUrl = new URL(window.location.href);
+    launchUrl.searchParams.set("map", mapId);
+    launchUrl.searchParams.set("class", classId);
+    launchUrl.searchParams.set("start", "1");
+    window.location.assign(launchUrl.toString());
 }
 
 function renderMenuScreen(screen) {
@@ -4244,9 +4335,15 @@ function renderMenuScreen(screen) {
     state.menuScreen = screen;
     const menuPanel = state.root?.querySelector(".xan-menu-panel");
     menuPanel?.classList.toggle("is-character-select", screen === "CHARACTER");
+    menuPanel?.classList.toggle("is-map-select", screen === "MAP");
 
     if (screen === "CHARACTER") {
         content.innerHTML = renderCharacterSelect();
+        return;
+    }
+
+    if (screen === "MAP") {
+        content.innerHTML = renderMapSelect();
         return;
     }
 
@@ -4271,7 +4368,7 @@ function renderMenuScreen(screen) {
     if (screen === "MAIN") {
         content.innerHTML = `
             <nav class="xan-menu-actions" aria-label="Main menu">
-                <button class="xan-menu-button" type="button" data-menu-action="START"><span>START GAME</span><span>01</span></button>
+                <button class="xan-menu-button" type="button" data-menu-action="MAP"><span>SELECT MAP // DEBUG</span><span>01</span></button>
                 <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHARACTER SELECT</span><span>02</span></button>
                 <button class="xan-menu-button" type="button" data-menu-action="HELP"><span>HELP</span><span>03</span></button>
                 <button class="xan-menu-button" type="button" data-menu-action="ABOUT"><span>ABOUT</span><span>04</span></button>
@@ -4389,6 +4486,9 @@ function handleClick(event) {
             if (confirmation) confirmation.hidden = true;
         } else if (returnMenuConfirmation.dataset.deathConfirmAction === "YES") {
             if (confirmation) confirmation.hidden = true;
+            const menuUrl = new URL(window.location.href);
+            ["map", "class", "start"].forEach(parameter => menuUrl.searchParams.delete(parameter));
+            window.history.replaceState(window.history.state, "", menuUrl.toString());
             emitCommand("session.returnToMenu");
             if (typeof window.refresh === "function") {
                 window.refresh();
@@ -4417,6 +4517,17 @@ function handleClick(event) {
         closeProductContext();
     }
 
+    const mapSelectionButton = target.closest("[data-select-map]");
+    if (mapSelectionButton && state.root.contains(mapSelectionButton)) {
+        const mapId = mapSelectionButton.dataset.selectMap || "";
+        const maps = window.XANADU_RUNTIME?.getAsset?.("mapCatalogue")?.maps || [];
+        if (maps.includes(mapId)) {
+            state.menuSelectedMapId = mapId;
+            renderMenuScreen("MAP");
+        }
+        return;
+    }
+
     const classSelectionButton = target.closest("[data-select-class]");
     if (classSelectionButton && state.root.contains(classSelectionButton)) {
         const classId = classSelectionButton.dataset.selectClass || "";
@@ -4443,10 +4554,13 @@ function handleClick(event) {
     if (menuButton && state.root.contains(menuButton)) {
         const action = menuButton.dataset.menuAction;
         if (action === "START") {
-            renderMenuScreen("MAIN");
-            state.menuActive = false;
-            state.root.classList.remove("xan-menu-active");
-            renderTurnMenu();
+            try {
+                startSelectedGame();
+            } catch (error) {
+                console.error("[XANADU] Unable to start selected map:", error);
+                const status = state.root.querySelector(".xan-map-select-empty");
+                if (status) status.textContent = error.message;
+            }
             return;
         }
         if (action === "BACK") {
@@ -4802,9 +4916,19 @@ function initialize(context = {}) {
         state.root.querySelector('[data-role="minimap-window"]')?.style.setProperty(
             "--xan-minimap-opacity", String(state.minimapOpacity)
         );
-        state.menuActive = true;
+        const launchRequested = new URLSearchParams(window.location.search).get("start") === "1";
+        state.menuActive = !launchRequested;
         state.menuScreen = "MAIN";
-        state.root.classList.add("xan-menu-active");
+        state.menuSelectedMapId =
+            new URLSearchParams(window.location.search).get("map") ||
+            window.XANADU_RUNTIME?.getAsset?.("worldMap")?.id ||
+            null;
+        state.root.classList.toggle("xan-menu-active", state.menuActive);
+        if (launchRequested) {
+            const cleanUrl = new URL(window.location.href);
+            cleanUrl.searchParams.delete("start");
+            window.history.replaceState(window.history.state, "", cleanUrl.toString());
+        }
         loadMenuBackground();
 
         const canvas =
@@ -5029,6 +5153,7 @@ function shutdown() {
     state.menuActive = true;
     state.menuScreen = "MAIN";
     state.menuMapId = null;
+    state.menuSelectedMapId = null;
     state.minimapOpacity = 0.88;
     state.talkEncounter = null;
     state.merchantCategory = "ALL";
