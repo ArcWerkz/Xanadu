@@ -123,13 +123,15 @@ Skill definitions and effects remain in the shared Skill Ledger. The roster reco
 
 ## Hunter's Hound
 
-A large werebeast and technically a Yōma, but distinct from Doggo and ordinary Charm Yōma.
+A large werebeast and technically a Yōma, distinct from Dog and ordinary Charm Yōma.
 
 ### Relationship and role
+- A Hunter-controlled Companion with its own HP and MP, occupying one of the fixed Companion slots during Hunter battles.
 - Completely under Hunter's control and trusts its master.
-- Functions as a skill set wielded by Hunter, not as an independently directed companion.
+- Its Hound-discipline abilities remain a skill set wielded by Hunter during the Player phase; Hound does not take an autonomous Companion action.
 - Silently scouts and stalks, clears obstacles, and goads targets into Hunter's sights.
 - Hunter indicates the target for Assault.
+- Persistent Hound vitals remain stored under Player state and are synchronized with the Battle participant.
 
 ### Baseline
 
@@ -153,7 +155,7 @@ Hound's 8 MP baseline supplies the costs of Bodyguard and Assault; do not charge
 
 ## Distinction from Doggo
 
-The Hound is a Hunter-controlled werebeast skill set. Doggo is a separate companion with its own combat authority and progression. The Hound's control model is not generalized to Doggo or other Yōma.
+The Hound is a Hunter-controlled werebeast Companion with its own persistent HP/MP and fixed party slot. Dog is a separate Onmyōji Companion with its own combat authority and progression. Hound's Player-directed skill control is not generalized to Dog or other Yōma.
 
 ## Corpse and loot handling
 
