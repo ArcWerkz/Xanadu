@@ -2,7 +2,7 @@
 "use strict";
 
 import { PLAYER_CLASS_ABILITIES, PLAYER_SUBCLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
-import { getDoggoGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+import { getDogGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
@@ -45,7 +45,7 @@ const state = {
     talkEncounter: null
 };
 
-const PANELS = ["ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
+const PANELS = ["ABILITIES", "DOG", "OCCULT", "PURIFICATION"];
 const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
 const LEGACY_SERVICE_PANELS = ["SESSION"];
 const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS];
@@ -114,8 +114,8 @@ const MERCHANT_CATALOG = [
     },
     {
         id: "loyal_companion", name: "Loyal Companion", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook containing a Doggo-exclusive skill.",
-        contents: ["Spell: Safeguard (Doggo-exclusive)"]
+        description: "A Spellbook containing a Dog-exclusive skill.",
+        contents: ["Spell: Safeguard (Dog-exclusive)"]
     },
     {
         id: "the_irreverent_scholar", name: "The Irreverent Scholar", category: "SPELLBOOK", resource: "GOLD",
@@ -127,9 +127,9 @@ const MERCHANT_CATALOG = [
     },
     {
         id: "writhing_tome", name: "Writhing Tome", category: "SPELLBOOK", resource: "GOLD",
-        description: "A Spellbook containing a Doggo-exclusive skill and a Condition.",
+        description: "A Spellbook containing a Dog-exclusive skill and a Condition.",
         contents: [
-            "Spell: Subsume (Doggo-exclusive)",
+            "Spell: Subsume (Dog-exclusive)",
             "Condition: Silenced — Prevents the Player from using Spells and Subclass Skills for 2 turns."
         ]
     },
@@ -2379,7 +2379,7 @@ function renderVitals() {
                 mp: doggoState.mp,
                 maxMp: doggoState.maxMp,
                 gp: doggoState.gp,
-                maxGp: getDoggoGpCap(doggoState.form)
+                maxGp: getDogGpCap(doggoState.form)
             }
         });
     } else if (playerState.class === "hunter" && playerState.hound) {
@@ -2456,7 +2456,7 @@ function renderVitals() {
         if (vitals.gp !== undefined || (participant.id === "doggo" && doggoState.gp !== undefined)) {
             const gp = vitals.gp !== undefined ? vitals.gp : doggoState.gp;
             const gpMax = vitals.maxGp !== undefined ? vitals.maxGp :
-                participant.id === "doggo" ? getDoggoGpCap(doggoState.form) : null;
+                participant.id === "doggo" ? getDogGpCap(doggoState.form) : null;
             appendVital(values, "GP", gp, gpMax, "xan-gp-fill");
         }
         if (participant.id === "player") appendVital(values, "LV", playerState.level, null, "");
@@ -2519,7 +2519,10 @@ function renderTurnMenu() {
     } else {
         const skills = Array.isArray(turn.skills) ? turn.skills :
             Array.isArray(turn.participant?.abilities) ? turn.participant.abilities : [];
-        const uniqueSkills = [...new Set(skills.filter(skill => typeof skill === "string"))];
+        const dogSkills = new Set(["guard", "gnash", "swipe", "devour", "subsume"]);
+        const uniqueSkills = [...new Set(skills.filter(skill =>
+            typeof skill === "string" && (turn.kind !== "doggo" || dogSkills.has(skill))
+        ))];
         if (uniqueSkills.length === 0) {
             addOption(turn.kind === "doggo" ? "NO AVAILABLE SKILLS" : "AUTOMATIC ACTION", "", true);
         } else {
@@ -2612,11 +2615,11 @@ function renderStatus(panel) {
     panel.appendChild(playerSection);
 
     if (player.class === "onmyoji") {
-        const doggoSection = makeSection("DOGGO");
+        const doggoSection = makeSection("DOG");
         const doggoStats = element("div", "xan-stats-grid");
 
         doggoStats.appendChild(makeStat("HP", `${doggo.hp}/${doggo.maxHp}`));
-        const doggoGpCap = getDoggoGpCap(doggo.form);
+        const doggoGpCap = getDogGpCap(doggo.form);
         doggoStats.appendChild(makeStat(
             "GP",
             doggoGpCap === null ? "MAX" : `${doggo.gp}/${doggoGpCap}`
@@ -2789,7 +2792,7 @@ function createInventoryCard(item) {
             item.skill.trim().length > 0
         ) {
             if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true) {
-                body.appendChild(makeCommand("FEED DOGGO", "inventory.feedTarot." + item.inventoryIndex));
+                body.appendChild(makeCommand("FEED DOG", "inventory.feedTarot." + item.inventoryIndex));
             }
             if (state.data.player?.class === "soul_etcher" && state.data.player?.subclass === "homunculus_arts") {
                 body.appendChild(makeCommand("USE HOMUNCULUS ARTS", "ability.homunculus_arts:" + item.inventoryIndex));
@@ -2803,7 +2806,7 @@ function createInventoryCard(item) {
                 state.data.doggo?.present === true &&
                 state.data.doggo?.hp > 0) {
                 body.appendChild(makeCommand(
-                    "INFUSE INTO DOGGO",
+                    "INFUSE INTO DOG",
                     "inventory.infuseTarot." + item.inventoryIndex
                 ));
             }
@@ -3082,8 +3085,8 @@ function renderAbilities(panel) {
     panel.appendChild(section);
 }
 
-function renderDoggo(panel) {
-    const section = makeSection("DOGGO COMMANDS");
+function renderDog(panel) {
+    const section = makeSection("DOG COMMANDS");
     const commands = element("div", "xan-command-grid");
 
     commands.appendChild(makeCommand("SWIPE", "doggo.swipe"));
@@ -3104,14 +3107,14 @@ function renderDoggo(panel) {
     section.appendChild(commands);
     panel.appendChild(section);
 
-    const info = makeSection("DOGGO STATUS");
+    const info = makeSection("DOG STATUS");
     const doggo = state.data.doggo;
-    const cap = getDoggoGpCap(doggo.form);
+    const cap = getDogGpCap(doggo.form);
     info.appendChild(element(
         "div",
         "xan-empty",
         cap === null
-            ? "Doggo has reached the final form."
+            ? "Dog has reached the final form."
             : `Form ${doggo.form} · GP ${doggo.gp}/${cap}`
     ));
     panel.appendChild(info);
@@ -3506,7 +3509,7 @@ function renderPanelContent(panel, panelName) {
         case "BAG": renderBag(panel); break;
         case "EQUIPMENT": renderEquipment(panel); break;
         case "ABILITIES": renderAbilities(panel); break;
-        case "DOGGO": renderDoggo(panel); break;
+        case "DOG": renderDog(panel); break;
         case "OCCULT": renderOccult(panel); break;
         case "PURIFICATION": renderPurification(panel); break;
         case "MERCHANT": renderMerchant(panel); break;
@@ -3543,7 +3546,7 @@ function renderServicePane() {
 function renderPanel() {
     if (!state.root || !state.data) return;
     if ((state.data.player?.class !== "onmyoji" &&
-        ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) ||
+        ["DOG", "OCCULT", "PURIFICATION"].includes(state.activePanel)) ||
         (state.activePanel === "OCCULT" && state.data.player?.subclass !== "occultism") ||
         (state.activePanel === "PURIFICATION" && state.data.player?.subclass !== "purification")) {
         state.activePanel = "ABILITIES";
@@ -3620,9 +3623,9 @@ function emitCommand(command) {
 function renderCharacterSelect() {
     const classes = [
         {
-            id: "onmyoji", name: "Onmyōji",
-            role: "Occult practitioner // spell and spirit control",
-            description: "A versatile occult combatant who manipulates damage over time, protects the party, harvests enemy abilities, and seals supernatural threats.",
+            id: "onmyoji", name: "Dosa",
+            role: "Korean mystic // Mystic Arts and spirit bond",
+            description: "A Korean mystic in a foreign land who restored a wounded Yōma with his essence and formed a bond through the creature hidden within his left eye.",
             abilities: [
                 ["Burn", "1 MP; 2-turn cooldown. Deals 1 damage immediately, then 1 damage per turn for 2 turns."],
                 ["Shield", "Restores 1 Player HP for 1 turn and reduces incoming damage by 1 per hit for the party for 2 turns."]
@@ -3670,7 +3673,7 @@ function renderCharacterSelect() {
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."]
             ],
             subclasses: [
-                { id: "hound", name: "Hound", description: "A large werebeast Yōma, fully controlled by Hunter. It scouts, stalks, clears obstacles, and goads targets into Hunter's sights. Baseline: 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. It does not learn new Yōma skills like Doggo.", abilities: [
+                { id: "hound", name: "Hound", description: "A large werebeast Yōma, fully controlled by Hunter. It scouts, stalks, clears obstacles, and goads targets into Hunter's sights. Baseline: 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. It does not learn new Yōma skills like Dog.", abilities: [
                     ["Eat", "High Chance to consume a weakened enemy, restoring 3 HP and 1 MP to Hound."],
                     ["Bodyguard", "2 Hound MP. Takes the next blow intended for Hunter."],
                     ["Assault", "1 Hound MP. Deals 2 damage to Hunter's indicated target, or 3 while Mark is active."],
@@ -3779,8 +3782,8 @@ function renderCharacterSelect() {
             <div>
                 <h3>SHARED PLAYER ABILITIES</h3>
                 <p><strong>Inspect / Talk:</strong> General Player interaction ability, independent of class.</p>
-                <p><strong>Guard:</strong> Player-selected action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Expires at round end. Doggo has Guard only in Onmyōji runs; summoned friendly Charm Yōma have Guard in every class.</p>
-                <p><strong>Call / Dismiss:</strong> Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Doggo BARGAIN is separate.</p>
+                <p><strong>Guard:</strong> Player-selected action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Expires at round end. Dog has Guard only in Dosa runs; summoned friendly Charm Yōma have Guard in every class.</p>
+                <p><strong>Call / Dismiss:</strong> Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dog BARGAIN is separate.</p>
             </div>
             <div>
                 <h3>PLAYER STAT PROFILE // STARTING VALUES</h3>
@@ -3791,7 +3794,7 @@ function renderCharacterSelect() {
                     <div class="xan-class-stat"><strong>MIGHT 01</strong><span>Class Ability damage</span></div>
                 </div>
                 <p>All four stats begin at 1. On level-up, one stat is randomly increased by +1 to +3; the Player does not choose the stat or increment.</p>
-                <p>Next-level XP = Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT).</p>
+                <p>Next-level XP = Player Level + (Dog Form × lowest of WIT, SOUL, HUMANITY, and MIGHT).</p>
             </div>
         </section>
         <section class="xan-class-grid" aria-label="Selectable Player classes">
@@ -4054,7 +4057,7 @@ function handleClick(event) {
     if (panelButton && state.root.contains(panelButton)) {
         const requestedPanel = panelButton.dataset.panel;
         if ((state.data.player?.class !== "onmyoji" &&
-            ["DOGGO", "OCCULT", "PURIFICATION"].includes(requestedPanel)) ||
+            ["DOG", "OCCULT", "PURIFICATION"].includes(requestedPanel)) ||
             (requestedPanel === "OCCULT" && state.data.player?.subclass !== "occultism") ||
             (requestedPanel === "PURIFICATION" && state.data.player?.subclass !== "purification")) return;
         state.activePanel = requestedPanel;
