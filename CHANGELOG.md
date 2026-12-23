@@ -2,6 +2,17 @@
 
 ## 2026-12-23
 
+### Talk encounter Player command menu
+
+- Restored the Player's active-turn handoff to the Interface during Talk encounters, allowing the contextual command menu to display.
+- Talk encounters now present **Give**, **Refuse**, and **Attack**. Attack ends the encounter neutrally and produces the Talker's response without executing an attack or skill, spending resources, dealing damage, or applying combat effects.
+- Companion and Enemy turns remain suppressed throughout Talk encounters.
+- Incremented CORE_ENTRY to 1.8.10 and INTERFACE_AUTHORITY to 1.24.5.
+- Updated the Player, Combat, and Combat Flow dossiers.
+- Source-level verification only; no browser or in-game test was run.
+
+## 2026-12-23
+
 ### Burial Mound Tarot selection
 
 - Added an item-specific **CREATE TAROT** action to each Burial Mound in Inventory for the Onmyōji. Each card identifies its source Yōma and displays the abilities recorded in the mound.
