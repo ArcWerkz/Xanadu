@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.4";
+const AUTHORITY_VERSION = "1.25.5";
 
 const state = {
     status: "uninitialized",
@@ -41,6 +41,7 @@ const state = {
     menuScreen: "MAIN",
     menuMapId: null,
     menuSelectedMapId: null,
+    menuConfirmedMapId: null,
     minimapFrame: 0,
     minimapOpacity: 0.88,
     minimapLastPosition: null,
@@ -1927,9 +1928,9 @@ function createStyles() {
         }
 
         .xan-menu-panel.is-map-select {
-            position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-            width:min(780px,calc(100vw - 36px)); max-height:calc(100vh - 72px);
-            padding:22px; overflow-y:auto; scrollbar-width:thin;
+            position:absolute; top:42px; left:50%; transform:translateX(-50%);
+            width:min(1120px,calc(100vw - 36px)); max-height:calc(100vh - 58px);
+            padding:20px; overflow-y:auto; scrollbar-width:thin;
             scrollbar-color:#625440 rgba(0,0,0,.2);
         }
         .xan-menu-panel.is-map-select > .xan-menu-kicker,
@@ -1940,15 +1941,30 @@ function createStyles() {
         .xan-map-select-heading h2 { margin:0 0 5px; color:#c29a54; font:normal 19px Georgia,serif; letter-spacing:2px; }
         .xan-map-select-heading p { margin:0; color:#bdb19c; font:10px/1.5 monospace; }
         .xan-map-select-character { padding:10px 12px; margin-bottom:12px; color:#d8cfbd; background:rgba(8,8,7,.78); border:1px solid rgba(194,154,84,.55); font:11px/1.5 monospace; }
-        .xan-map-select-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(190px,1fr)); gap:10px; margin-bottom:14px; }
-        .xan-map-select-card { min-width:0; padding:8px; color:#d8cfbd; text-align:left; background:rgba(12,12,10,.88); border:1px solid rgba(112,99,76,.52); cursor:pointer; }
+        .xan-map-select-layout { display:grid; grid-template-columns:minmax(190px, .36fr) minmax(0, 1fr); gap:14px; min-height:300px; margin-bottom:14px; }
+        .xan-map-select-sidebar { min-width:0; padding:10px; background:rgba(8,8,7,.82); border:1px solid rgba(112,99,76,.52); }
+        .xan-map-select-sidebar h3 { margin:0 0 9px; color:#c29a54; font:11px monospace; letter-spacing:1px; }
+        .xan-map-select-list { display:grid; gap:6px; max-height:390px; overflow-y:auto; }
+        .xan-map-select-card { display:block; width:100%; padding:10px; color:#d8cfbd; text-align:left; background:rgba(12,12,10,.88); border:1px solid rgba(112,99,76,.52); cursor:pointer; font:11px monospace; }
         .xan-map-select-card:hover,.xan-map-select-card:focus-visible,.xan-map-select-card.is-selected { border-color:#d2ad68; outline:none; background:rgba(58,45,27,.55); }
-        .xan-map-select-preview { display:block; width:100%; aspect-ratio:16/9; object-fit:contain; image-rendering:pixelated; background:#090908; }
-        .xan-map-select-name { display:block; padding:8px 2px 2px; color:#e0d4bd; font:12px Georgia,serif; letter-spacing:1px; }
-        .xan-map-select-status { display:block; padding:2px; color:#9e927d; font:9px monospace; }
+        .xan-map-select-status { display:block; margin-top:4px; color:#9e927d; font:9px monospace; }
+        .xan-map-preview-panel { min-width:0; display:flex; flex-direction:column; gap:10px; padding:10px; background:rgba(8,8,7,.82); border:1px solid rgba(194,154,84,.52); }
+        .xan-map-preview-title { color:#e0d4bd; font:13px Georgia,serif; letter-spacing:1px; }
+        .xan-map-preview-stage { display:flex; align-items:center; justify-content:center; min-height:230px; flex:1; background:#050505; border:1px solid rgba(112,99,76,.42); }
+        .xan-map-select-preview { display:block; width:100%; max-height:390px; aspect-ratio:16/9; object-fit:contain; image-rendering:pixelated; }
+        .xan-map-preview-empty { color:#bdb19c; font:11px monospace; }
+        .xan-map-confirm { display:flex; align-items:center; gap:9px; padding:10px; color:#d8cfbd; background:rgba(35,29,19,.72); border:1px solid rgba(194,154,84,.55); font:11px monospace; cursor:pointer; }
+        .xan-map-confirm input { width:17px; height:17px; accent-color:#c29a54; }
         .xan-map-select-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
         .xan-map-select-actions .xan-menu-button:first-child { grid-column:1/-1; border-color:#b28b50; color:#e4bd78; }
+        .xan-map-select-actions .xan-menu-button:disabled { opacity:.42; cursor:not-allowed; }
         .xan-map-select-empty { padding:16px; color:#bdb19c; background:rgba(8,8,7,.72); border:1px solid rgba(112,99,76,.4); font:11px/1.6 monospace; }
+        @media (max-width:680px) {
+            .xan-menu-panel.is-map-select { top:12px; width:calc(100vw - 20px); max-height:calc(100vh - 24px); padding:12px; }
+            .xan-map-select-layout { grid-template-columns:minmax(0,1fr); }
+            .xan-map-select-list { grid-template-columns:repeat(2,minmax(0,1fr)); max-height:150px; }
+            .xan-map-preview-stage { min-height:170px; }
+        }
 
         .xan-menu-panel.is-character-select {
             position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
@@ -4264,8 +4280,10 @@ function renderCharacterSelect() {
 }
 
 function renderMapSelect() {
-    const catalogue = window.XANADU_RUNTIME?.getAsset?.("mapCatalogue");
-    const maps = Array.isArray(catalogue?.maps) ? catalogue.maps : [];
+    const ledger = window.XANADU_RUNTIME?.getAsset?.("mapLedger") ||
+        window.XANADU_RUNTIME?.getAsset?.("mapCatalogue");
+    const entries = Array.isArray(ledger?.entries) ? ledger.entries : [];
+    const maps = entries.map(entry => entry.id);
     const player = state.gameplay?.getState?.()?.player || state.data?.player || {};
     const classId = String(player.class || "onmyoji");
     const characterName = String(player.name || classId);
@@ -4275,50 +4293,76 @@ function renderMapSelect() {
         state.menuSelectedMapId = maps.includes(state.menuMapId)
             ? state.menuMapId
             : (maps[0] || null);
+        state.menuConfirmedMapId = null;
     }
 
-    const mapCards = maps.map(mapId => {
-        const previewUrl = new URL(`../03_GEOMETRY/MAPS/${mapId}.bmp`, import.meta.url).href;
-        const selected = mapId === state.menuSelectedMapId;
+    if (state.menuConfirmedMapId !== state.menuSelectedMapId) {
+        state.menuConfirmedMapId = null;
+    }
+
+    const selectedEntry = entries.find(entry => entry.id === state.menuSelectedMapId);
+    const previewUrl = selectedEntry
+        ? new URL(`../03_GEOMETRY/MAPS/${selectedEntry.id}.bmp`, import.meta.url).href
+        : null;
+    const mapRows = entries.map(entry => {
+        const selected = entry.id === state.menuSelectedMapId;
         return `
             <button class="xan-map-select-card ${selected ? "is-selected" : ""}" type="button"
-                data-select-map="${mapId}" aria-pressed="${selected}">
-                <img class="xan-map-select-preview" src="${previewUrl}" alt="${mapId} map preview">
-                <strong class="xan-map-select-name">${mapId.toUpperCase()}</strong>
-                <span class="xan-map-select-status">${selected ? "SELECTED FOR START" : "AVAILABLE MAP"}</span>
+                data-select-map="${entry.id}" aria-pressed="${selected}">
+                <strong>${entry.id.toUpperCase()}</strong>
+                <span class="xan-map-select-status">${selected ? "PREVIEWING" : "AVAILABLE MAP"}</span>
             </button>`;
     }).join("");
+    const confirmed = Boolean(selectedEntry && state.menuConfirmedMapId === selectedEntry.id);
 
     return `
         <section class="xan-map-select-heading">
-            <div><h2>SELECT MAP</h2><p>DEBUG MAP ITERATION // CHOOSE THE WORLD INSTANCE TO BUILD</p></div>
+            <div><h2>SELECT MAP</h2><p>DEBUG MAP ITERATION // PREVIEW, CONFIRM, THEN START</p></div>
         </section>
         <div class="xan-map-select-character">
             STARTING CHARACTER // <strong>${characterName.toUpperCase()}</strong>
             <span> · ${classLabel}</span>
         </div>
-        ${maps.length
-            ? `<div class="xan-map-select-grid" aria-label="Available maps">${mapCards}</div>`
-            : `<div class="xan-map-select-empty">No maps are registered in MAPS/catalogue.json.</div>`}
+        ${entries.length
+            ? `<div class="xan-map-select-layout">
+                <aside class="xan-map-select-sidebar" aria-label="Available maps">
+                    <h3>AVAILABLE MAPS // ${entries.length}</h3>
+                    <div class="xan-map-select-list">${mapRows}</div>
+                </aside>
+                <section class="xan-map-preview-panel" aria-label="Selected map preview">
+                    <strong class="xan-map-preview-title">${selectedEntry ? selectedEntry.id.toUpperCase() : "NO MAP SELECTED"}</strong>
+                    <div class="xan-map-preview-stage">
+                        ${previewUrl
+                            ? `<img class="xan-map-select-preview" src="${previewUrl}" alt="${selectedEntry.id} map preview">`
+                            : `<span class="xan-map-preview-empty">Select a map to preview.</span>`}
+                    </div>
+                    <label class="xan-map-confirm">
+                        <input type="checkbox" data-confirm-map ${confirmed ? "checked" : ""} ${!selectedEntry ? "disabled" : ""}>
+                        <span>CONFIRM THIS MAP FOR GAME START</span>
+                    </label>
+                </section>
+            </div>`
+            : `<div class="xan-map-select-empty">No BMP maps were discovered in the MAPS folder.</div>`}
         <div class="xan-map-select-actions">
-            <button class="xan-menu-button" type="button" data-menu-action="START" ${!state.menuSelectedMapId ? "disabled" : ""}><span>START GAME</span><span>${state.menuSelectedMapId ? state.menuSelectedMapId.toUpperCase() : "NO MAP"}</span></button>
+            <button class="xan-menu-button" type="button" data-menu-action="START" ${!confirmed ? "disabled" : ""}><span>START GAME</span><span>${confirmed ? selectedEntry.id.toUpperCase() : "CONFIRM MAP FIRST"}</span></button>
             <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHANGE CHARACTER</span><span>←</span></button>
             <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>
         </div>`;
 }
 
 function startSelectedGame() {
-    const catalogue = window.XANADU_RUNTIME?.getAsset?.("mapCatalogue");
-    const maps = Array.isArray(catalogue?.maps) ? catalogue.maps : [];
+    const ledger = window.XANADU_RUNTIME?.getAsset?.("mapLedger") ||
+        window.XANADU_RUNTIME?.getAsset?.("mapCatalogue");
+    const maps = Array.isArray(ledger?.maps) ? ledger.maps : [];
     const session = state.gameplay?.getState?.() || state.data;
-    const mapId = state.menuSelectedMapId;
+    const mapId = state.menuConfirmedMapId;
     const classId = String(session?.player?.class || "");
 
-    if (!maps.includes(mapId)) {
-        throw new Error("[XANADU] Select a valid catalogue map before starting.");
+    if (!mapId || mapId !== state.menuSelectedMapId || !maps.includes(mapId)) {
+        throw new Error("Confirm the previewed map before starting.");
     }
     if (!Object.prototype.hasOwnProperty.call(PLAYER_CLASS_ABILITIES, classId)) {
-        throw new Error("[XANADU] Select a valid Player class before starting.");
+        throw new Error("Select a valid Player class before starting.");
     }
 
     const launchUrl = new URL(window.location.href);
@@ -4520,9 +4564,10 @@ function handleClick(event) {
     const mapSelectionButton = target.closest("[data-select-map]");
     if (mapSelectionButton && state.root.contains(mapSelectionButton)) {
         const mapId = mapSelectionButton.dataset.selectMap || "";
-        const maps = window.XANADU_RUNTIME?.getAsset?.("mapCatalogue")?.maps || [];
+        const maps = window.XANADU_RUNTIME?.getAsset?.("mapLedger")?.maps || [];
         if (maps.includes(mapId)) {
             state.menuSelectedMapId = mapId;
+            state.menuConfirmedMapId = null;
             renderMenuScreen("MAP");
         }
         return;
@@ -4757,6 +4802,11 @@ function handleInput(event) {
 
 function handleChange(event) {
     const target = event.target;
+    if (target instanceof HTMLInputElement && target.matches("[data-confirm-map]")) {
+        state.menuConfirmedMapId = target.checked ? state.menuSelectedMapId : null;
+        renderMenuScreen("MAP");
+        return;
+    }
     if (target instanceof HTMLSelectElement && target.matches("[data-inventory-sort]")) {
         state.inventorySort = target.value;
         renderPanel();
@@ -4923,6 +4973,7 @@ function initialize(context = {}) {
             new URLSearchParams(window.location.search).get("map") ||
             window.XANADU_RUNTIME?.getAsset?.("worldMap")?.id ||
             null;
+        state.menuConfirmedMapId = null;
         state.root.classList.toggle("xan-menu-active", state.menuActive);
         if (launchRequested) {
             const cleanUrl = new URL(window.location.href);
