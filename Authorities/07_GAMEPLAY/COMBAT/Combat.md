@@ -63,10 +63,10 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 
 ### Onmyōji
 - **Burn:** 1 MP; 2-turn cooldown. Deals 1 damage, then 1 damage per turn for 2 turns.
-- **Shield:** Heals 1 HP for 1 turn and reduces incoming damage by 1 for 2 turns.
-- **Occultism — Embalm:** Applies 1 damage per turn to a weakened enemy (30% HP or less); a death caused by Embalm leaves a Burial Mound after battle.
+- **Shield:** Restores 1 HP to the Player for 1 turn and reduces incoming damage by 1 per hit for the entire party for 2 turns.
+- **Occultism — Embalm:** Applies 1 damage at each round end to a weakened enemy (30% HP or less); a death caused by Embalm leaves a Burial Mound after battle.
 - **Occultism — Create Tarot:** Converts a Burial Mound into a Tarot containing one Spell or Yōma ability of the fallen enemy.
-- **Occultism — Fuse Tarots:** Combines two Tarots into a Lucky Tarot containing one of their two skills. Selection odds are unspecified. Regular Tarot consumption grants Doggo 1 GP; Lucky Tarot consumption grants 3 GP.
+- **Occultism — Fuse Tarots:** Combines two regular Tarots into a Lucky Tarot containing one of their two skills, selected at random with equal 50/50 odds. Regular Tarot consumption grants Doggo 1 GP; Lucky Tarot consumption grants 3 GP.
 - **Purification — Seal:** Retains the previously established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
 - **Osmose:** Established exchange of 1 HP for 1 MP.
 - **Transmog:** Established 1 MP cost; converts the selected Spellbook into one Talisman.
@@ -74,6 +74,7 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 
 ### Mercenary
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
+- **Grenade:** 2 MP; 3-turn cooldown. Medium Chance to hit all enemies with shrapnel for 2 damage; Low Chance to inflict 1 damage per turn for the following 2 turns. Runtime execution is not yet established.
 - **Combat Stim — Adrenaline:** 0 cost; 2-turn cooldown; one friendly target gains +1 damage for 1 turn.
 - **Combat Stim — Panacea:** No activation cost; Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target.
 - **Combat Stim — Ironhide:** 2 MP; halves damage received by one friendly target for 2 turns.
@@ -87,8 +88,9 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 - **Hound:** Hunter-controlled werebeast skill set, 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. Eat has a High Chance to consume a weakened enemy, restoring 3 HP and 1 MP. Bodyguard (2 MP) intercepts the next blow intended for Hunter; Assault (1 MP) deals 2 damage to Hunter's indicated target and +1 while Mark is active. Roar / Swipe defer to the Yōma Ability Ledger. Poach costs 1 MP and resolves instantly: Medium Chance to harvest Hide (10 Gold each), Low Chance to also harvest a Spellbook; failure forfeits Hunter's next turn.
 
 ### Brawler
-- **Guard Stance:** Takes 1 less damage from all sources and deals 1 less damage.
-- **Killer Stance:** Takes 2 more damage and deals 2 more damage.
+- **Guard Stance:** Takes 1 less damage from all sources and deals 1 less damage; accumulates a 5-point damage-taken gauge.
+- **Killer Stance:** Takes 2 more damage and deals 2 more damage; accumulates a 10-point damage-dealt gauge.
+- **Stance switching:** Switching consumes the points accumulated in the stance being left. Consuming Guard points makes the first hit in Killer Stance deal double damage. Consuming Killer points makes attackers take 1 damage whenever they act directly against Brawler, whether they hit or miss.
 - **Berserk — Wild Instinct:** 4 MP; hits affect all enemies for 2 turns, including the primary target. Brawler takes 1 HP damage at the end of the casting turn.
 - **Pugilist — Stinger:** Costs 2 MP; fires four jabs at random enemies. Each jab has a Low Chance to hit and punctures resistance; each successful hit adds 1 damage. Base jab damage remains unspecified.
 - **Pugilist — Roundhouse:** 2 MP and 1 HP; deals 2 damage to all enemies.
