@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.2";
+const VERSION = "1.0.3";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -222,11 +222,13 @@ const DEFINITIONS = {
   guard: {
     id: "guard",
     name: "Guard",
-    classification: "companion_ability",
+    classification: "player_ability",
     owner: {
-      type: "companion",
-      id: "doggo_hound_and_friendly_charm_yoma"
+      type: "player",
+      id: "player"
     },
+    playerCategory: "abilities",
+    companionAccess: ["doggo", "hound", "friendly_charm_yoma"],
     target: "self",
     effect: {
       type: "guard",
