@@ -255,3 +255,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Spellbook prices use a 100 Gold base multiplied by rarity: Nameless ×1 (100 Gold), Timeless ×2.5 (250 Gold), Transcendent ×4 (400 Gold).
 - Merchant product cards now display the assigned rarity and calculated Gold price. Purchase controls remain disabled; this change does not implement buying.
 - Updated `Documentation/Merchant.md` with the runtime assignment, pricing formula, and current purchase boundary.
+
+
+### Merchant Spellbook purchasing
+
+- Connected the general Merchant's session-priced Spellbook offers to a working purchase command.
+- Gameplay State validates the canonical Spellbook offer and available Gold, then deducts the displayed price and adds one physical Spellbook carrying its session rarity in a single state commit.
+- Interface product cards now expose PURCHASE for configured Spellbook offers and disable it when the Player cannot afford the item. Charm purchasing remains unavailable because its Tarot costs and purchase rules are not defined.
+- Core routes `merchant.buy.<spellbookId>` and records successful purchases or errors in the gameplay log.
+- Purchasing acquires the physical Spellbook only; existing Inventory READ / TRANSFER behavior remains the next step. Offers remain listed because finite stock and refresh rules have not been defined.
+- Updated `Documentation/Merchant.md`. Source-level verification only; no browser or gameplay test was run.
