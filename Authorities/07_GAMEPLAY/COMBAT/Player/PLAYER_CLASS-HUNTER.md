@@ -37,7 +37,9 @@ The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is comp
 Hound is the Hunter's second set of skills: the Hunter uses the Hound through the Hound subclass discipline as an additional skill set. Although Hound is technically a Yōma, it does not learn new Yōma skills like Doggo. Hound has its own skill dynamic tied to its human-style leveling and STAT progression.
 
 #### Eat
-- Hound has the **Eat** ability. Its effect and resolution are not specified in this dossier.
+- **Success chance:** High.
+- **Target:** One weakened enemy.
+- **Effect:** Consumes the target and restores 3 HP and 1 MP to Hound.
 
 #### Bodyguard
 - **Cost:** 2 MP.
