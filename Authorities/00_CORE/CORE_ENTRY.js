@@ -4025,7 +4025,7 @@ console.info(
             }
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
-            const charmMatch = /^inventory\.callCharm\.(\d+)$/.exec(command);
+            const charmMatch = /^inventory\.callCharm\.(\d+)(?::([12]))?$/.exec(command);
             if (charmMatch) {
                 try {
                     if (!TURN_AUTHORITY.isPlayerTurn()) {
@@ -4040,8 +4040,11 @@ console.info(
                             .map(participant => Number(participant.metadata?.companionSlot))
                             .filter(slot => Number.isInteger(slot) && slot >= 1 && slot <= 2)
                     );
-                    const companionSlot = [1, 2].find(slot => !occupiedCompanionSlots.has(slot));
-                    if (!companionSlot) throw new Error("No empty Companion slot is available.");
+                    const requestedSlot = charmMatch[2] ? Number(charmMatch[2]) : null;
+                    const companionSlot = requestedSlot
+                        ? occupiedCompanionSlots.has(requestedSlot) ? null : requestedSlot
+                        : [1, 2].find(slot => !occupiedCompanionSlots.has(slot));
+                    if (!companionSlot) throw new Error("The selected Companion slot is no longer vacant.");
                     const inventory = GAME_STATE_AUTHORITY.getInventory();
                     const inventoryIndex = Number(charmMatch[1]);
                     const item = inventory[inventoryIndex];
