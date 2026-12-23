@@ -60,6 +60,9 @@ import YOMA_BATTLE_ADAPTER
 import YOMA_MANIFESTATION_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js";
 
+import { getCharmProfile }
+    from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
+
 import { getYomaDefinition }
     from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
@@ -865,20 +868,23 @@ async function executePlayerClassAbility(action) {
             );
             if (offers.length > 0) {
                 const offer = offers[Math.floor(Math.random() * offers.length)];
+                const charmProfile = getCharmProfile(offer.charmId);
                 const durabilityByRarity = { Apprentice: 3, Novice: 7, Herald: 10, Master: null };
-                const inventory = GAME_STATE_AUTHORITY.getInventory();
-                inventory.push({
-                    id: "charm-extort-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
-                    category: "CHARM", type: "CHARM", itemType: "CHARM",
-                    charmId: offer.charmId,
-                    name: offer.charmId.replace(/[_-]+/g, " ") + " Charm",
-                    rarity: offer.rarity,
-                    battlesRemaining: durabilityByRarity[offer.rarity],
-                    battlesSummoned: 0
-                });
-                GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                effects.push({ type: "extort_charm", charmId: offer.charmId, rarity: offer.rarity });
-                logCombat("Extort also secured a " + offer.rarity + " Yōma Charm.");
+                if (charmProfile && Object.prototype.hasOwnProperty.call(durabilityByRarity, offer.rarity)) {
+                    const inventory = GAME_STATE_AUTHORITY.getInventory();
+                    inventory.push({
+                        id: "charm-extort-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+                        category: "CHARM", type: "CHARM", itemType: "CHARM",
+                        charmId: charmProfile.id,
+                        name: charmProfile.name,
+                        rarity: offer.rarity,
+                        battlesRemaining: durabilityByRarity[offer.rarity],
+                        battlesSummoned: 0
+                    });
+                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                    effects.push({ type: "extort_charm", charmId: charmProfile.id, rarity: offer.rarity });
+                    logCombat("Extort also secured a " + offer.rarity + " " + charmProfile.name + " Charm.");
+                }
             }
         }
         if (!standardReward && !charmFound) logCombat("Extort failed against " + target.name + ".");
