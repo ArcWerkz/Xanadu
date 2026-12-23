@@ -232,3 +232,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Inscription generation and combat effects remain unconnected pending confirmation of the original inscription data and unresolved timing/stacking rules.
 - Updated the Player and Accessories dossiers to reflect the equipment rules and runtime boundary.
 - No browser/gameplay test was run; in-game verification remains outstanding.
+
+### Inventory and shop interface presentation
+
+- Updated Inventory, Merchant, and Old Hag item presentation to use compact icon-sized grid cells with hover-revealed item details.
+- Item actions are hidden until the corresponding item is clicked; the selected item's action area then opens within the grid.
+- Inventory stack quantities are displayed as badges on item icons rather than as separate quantity rows.
+- Added representative icons to inventory category tabs.
+- Preserved existing inventory search, category filtering, sorting, purchase availability, and command routing.
+- Updated `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` only. No separate UI dossier was found for these presentation rules; this changelog entry records the interface change.
+- Source verification completed; browser/gameplay visual testing was not run.
+
