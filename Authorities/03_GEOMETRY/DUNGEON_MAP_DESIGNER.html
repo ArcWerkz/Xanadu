@@ -42,9 +42,9 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <div class="palette" id="terrainPalette"></div>
 </section>
 <section>
-<h2>Player markers</h2>
+<h2>Room markers</h2>
 <div class="palette" id="markerPalette"></div>
-<p class="note">Place one player start chevron on a beige start-room tile. The chevron faces north, matching the minimap's player indicator.</p>
+<p class="note">Place Player Position with a chosen facing, Boss Markers, Stalker Spawn Markers, and key markers on room cells. Each marker records its room location.</p>
 </section>
 <section>
 <h2>Edge markings</h2>
@@ -68,7 +68,8 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <h2>Editing</h2>
 <button class="action" id="erase">Eraser / clear edge</button>
 <button class="action" id="eraseObject">Erase object at tile</button>
-<button class="action" id="eraseStart">Erase player start position</button>
+<button class="action" id="eraseStart">Erase Player Position</button>
+<button class="action" id="rotateStart">Rotate Player Position</button>
 <button class="action" id="clear">Clear map to black</button>
 <button class="action" id="undo">Undo</button>
 </section>
@@ -128,7 +129,19 @@ const OBJECTS = [
   ["torch","#ff8a24","Orange · torch (edge)"],
   ["chest","#ffffff","White · chest (center)"],
   ["pillar","#d8c6a0","Beige · pillar (edge/corner)"],
-  ["oldHag","#9b59d0","Purple · Old Hag (center)"]
+  ["oldHag","#9b59d0","Purple · Old Hag (center)"],
+  ["bossMarker","#d83a3a","Red · Boss Marker (room)"],
+  ["stalkerSpawnMarker","#a84fce","Violet · Stalker Spawn (room)"],
+  ["rustyKey","#b56c35","Copper · Rusty Key (room)"],
+  ["silverKey","#c5cbd2","Silver · Silver Key (room)"],
+  ["bossKey","#e1b82e","Gold · Boss Key (room)"]
+];
+const ROOM_MARKERS = [
+  ["bossMarker","#d83a3a","Boss Marker"],
+  ["stalkerSpawnMarker","#a84fce","Stalker Spawn Marker"],
+  ["rustyKey","#b56c35","Rusty Key"],
+  ["silverKey","#c5cbd2","Silver Key"],
+  ["bossKey","#e1b82e","Boss Key"]
 ];
 const CELL = 24;
 const canvas = document.getElementById("map");
@@ -176,27 +189,31 @@ function makePalette(target,items,kind){
 }
 makePalette("terrainPalette",TERRAIN,"terrain");
 makePalette("edgePalette",EDGES,"edge");
+function activateTool(button,id,kind){
+  button.addEventListener("click",()=>{
+    active=id;mode=kind;
+    document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
+    button.classList.add("active");updateStatus();
+  });
+}
 function makeMarkerPalette(){
   const root=document.getElementById("markerPalette");
-  const b=document.createElement("button");b.className="tool";b.type="button";
-  b.innerHTML='<span class="swatch" style="background:#fff1c7;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)"></span><span>White · player start</span>';
-  b.addEventListener("click",()=>{
-    active="playerStart";mode="marker";
-    document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
-    b.classList.add("active");updateStatus();
-  });
-  root.appendChild(b);
+  const player=document.createElement("button");player.className="tool";player.type="button";
+  player.innerHTML='<span class="swatch" style="background:#fff1c7;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)"></span><span>White · Player Position</span>';
+  activateTool(player,"playerStart","marker");root.appendChild(player);
+  for(const [id,color,label] of ROOM_MARKERS){
+    const b=document.createElement("button");b.className="tool";b.type="button";
+    b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';
+    activateTool(b,id,"marker");root.appendChild(b);
+  }
 }
 makeMarkerPalette();
 function makeObjectPalette(){
   const root=document.getElementById("objectPalette");
-  for(const [id,color,label] of OBJECTS){
+  for(const [id,color,label] of OBJECTS.filter(o=>["torch","chest","pillar","oldHag"].includes(o[0]))){
     const b=document.createElement("button");b.className="tool";b.type="button";
     b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';
-    b.addEventListener("click",()=>{
-      active=id;mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
-      b.classList.add("active");updateStatus();
-    });root.appendChild(b);
+    activateTool(b,id,"object");root.appendChild(b);
   }
 }
 makeObjectPalette();
@@ -228,7 +245,7 @@ function render(){
   if(startPosition){
     const cx=(startPosition.x+.5)*CELL,cy=(startPosition.z+.5)*CELL;
     const radius=CELL*.34;
-    ctx.save();ctx.translate(cx,cy);
+    ctx.save();ctx.translate(cx,cy);ctx.rotate((startPosition.direction||0)*Math.PI/2);
     ctx.fillStyle="#fff1c7";ctx.strokeStyle="#302316";ctx.lineWidth=1.5;
     ctx.beginPath();ctx.moveTo(0,-radius*1.45);ctx.lineTo(radius*.9,radius);
     ctx.lineTo(0,radius*.55);ctx.lineTo(-radius*.9,radius);ctx.closePath();
@@ -269,11 +286,20 @@ function applyAt(event){
     if(active==="erase")edges.delete(k);else edges.set(k,active);
     render();
   }else if(mode==="marker"){
-    if(cells[keyCell(p.x,p.y)]!=="startRoom"){
-      document.getElementById("status").textContent="Paint the beige player start room before placing its chevron.";
-      return;
+    if(active==="playerStart"){
+      if(cells[keyCell(p.x,p.y)]!=="startRoom"){
+        document.getElementById("status").textContent="Paint the beige player start room before placing Player Position.";
+        return;
+      }
+      startPosition={x:p.x,z:p.y,direction:startPosition?.direction||0};
+    }else{
+      if(cells[keyCell(p.x,p.y)]!=="room"){
+        document.getElementById("status").textContent="Room markers must be placed on brown room terrain.";
+        return;
+      }
+      const markerKey=[p.x,p.y,"center","",active].join(",");
+      placements.set(markerKey,active);
     }
-    startPosition={x:p.x,z:p.y,direction:0};
     render();
   }else{
     let slot="center",side="";
@@ -314,6 +340,15 @@ document.getElementById("resize").addEventListener("click",()=>{
 });
 document.getElementById("eraseObject").addEventListener("click",()=>{active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 document.getElementById("eraseStart").addEventListener("click",()=>{snapshot();startPosition=null;render();});
+document.getElementById("rotateStart").addEventListener("click",()=>{
+  if(!startPosition){document.getElementById("status").textContent="Place Player Position before rotating it.";return;}
+  snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
+});
+window.addEventListener("keydown",event=>{
+  if(event.key.toLowerCase()==="r"&&startPosition&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){
+    snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
+  }
+});
 document.getElementById("erase").addEventListener("click",()=>{
   active="erase";mode="edge";
   document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
