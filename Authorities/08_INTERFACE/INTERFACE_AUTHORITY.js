@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.12.2";
+const AUTHORITY_VERSION = "1.12.3";
 
 const state = {
     status: "uninitialized",
@@ -1033,11 +1033,9 @@ function createStyles() {
             box-shadow: 0 8px 24px rgba(0,0,0,.65);
             pointer-events: auto;
         }
-        .xan-product-body.is-visible { display: flex; }
-        .xan-product-body .xan-command,
-        .xan-product-body .xan-product-buy { display: none; }
-        .xan-product.selected .xan-product-body .xan-command,
-        .xan-product.selected .xan-product-body .xan-product-buy { display: block; }
+        .xan-product-body.is-open { display: flex; }
+        .xan-product-body.is-open .xan-command,
+        .xan-product-body.is-open .xan-product-buy { display: block; }
         .xan-product.selected { border-color: var(--xan-accent); }
         .xan-product-payment { margin-top: 4px; }
         .xan-product-quantity { position:absolute; top:2px; right:3px; z-index:2; padding:2px 4px; color:#11100e; background:var(--xan-accent); font: bold 9px monospace; }
@@ -2909,61 +2907,79 @@ async function loadMenuBackground() {
     }
 }
 
-function hideProductTooltip() {
-    const activeTooltips = state.root?.querySelectorAll(".xan-product-body.is-visible") || [];
-    for (const tooltip of activeTooltips) {
-        tooltip.classList.remove("is-visible");
-        const owner = tooltip.__xanOwnerCard;
-        if (owner && state.root.contains(owner)) owner.appendChild(tooltip);
-        else tooltip.remove();
-        tooltip.__xanOwnerCard = null;
+function closeProductContext() {
+    const context = state.root?.querySelector(".xan-product-body.is-open");
+    if (!context) {
+        state.root?.querySelectorAll(".xan-product.selected").forEach(card => card.classList.remove("selected"));
+        return;
     }
+    context.classList.remove("is-open");
+    const owner = context.__xanOwnerCard;
+    if (owner && state.root.contains(owner)) {
+        owner.appendChild(context);
+        owner.classList.remove("selected");
+    } else {
+        context.remove();
+    }
+    context.__xanOwnerCard = null;
 }
 
-function positionProductTooltip(event) {
-    if (!state.root || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
-    const hit = document.elementFromPoint(event.clientX, event.clientY);
-    const card = hit instanceof Element ? hit.closest(".xan-product") : null;
-    if (!card || !state.root.contains(card)) {
-        hideProductTooltip();
+function positionProductContext() {
+    const context = state.root?.querySelector(".xan-product-body.is-open");
+    if (!context) return;
+    const owner = context.__xanOwnerCard;
+    if (!owner || !state.root.contains(owner)) {
+        closeProductContext();
         return;
     }
 
-    let tooltip = card.querySelector(":scope > .xan-product-body");
-    if (!tooltip) {
-        tooltip = state.root.querySelector(".xan-product-body.is-visible");
-        if (tooltip?.__xanOwnerCard !== card) tooltip = null;
-    }
-    if (!tooltip) return;
-
-    const current = state.root.querySelector(".xan-product-body.is-visible");
-    if (current && current !== tooltip) hideProductTooltip();
-    tooltip.__xanOwnerCard = card;
-    if (tooltip.parentElement !== state.root) state.root.appendChild(tooltip);
-    tooltip.classList.add("is-visible");
-
-    const tooltipRect = tooltip.getBoundingClientRect();
-    const width = tooltipRect.width || 220;
-    const height = tooltipRect.height || 120;
-    const offset = 16;
-    let left = event.clientX + offset;
-    let top = event.clientY + offset;
-    if (left + width > window.innerWidth - 8) left = event.clientX - width - offset;
-    if (top + height > window.innerHeight - 8) top = event.clientY - height - offset;
+    const anchor = owner.getBoundingClientRect();
+    const bounds = context.getBoundingClientRect();
+    const width = bounds.width || 220;
+    const height = bounds.height || 120;
+    const gap = 12;
+    let left = anchor.right + gap;
+    if (left + width > window.innerWidth - 8) left = anchor.left - width - gap;
     left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+    let top = anchor.top;
+    if (top + height > window.innerHeight - 8) top = window.innerHeight - height - 8;
     top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
-    tooltip.style.left = left + "px";
-    tooltip.style.top = top + "px";
+    context.style.left = left + "px";
+    context.style.top = top + "px";
 }
 
-function handleProductTooltipExit(event) {
-    if (!event.relatedTarget) hideProductTooltip();
+function openProductContext(card) {
+    closeProductContext();
+    const context = card.querySelector(":scope > .xan-product-body");
+    if (!context) return;
+    card.classList.add("selected");
+    context.__xanOwnerCard = card;
+    state.root.appendChild(context);
+    context.classList.add("is-open");
+    positionProductContext();
+}
+
+function handleProductContextDocumentClick(event) {
+    const context = state.root?.querySelector(".xan-product-body.is-open");
+    if (!context) return;
+    const target = event.target;
+    if (target instanceof Node && context.contains(target)) return;
+    const card = target instanceof Element ? target.closest(".xan-product") : null;
+    if (card && state.root.contains(card)) return;
+    if (!state.root.contains(target)) closeProductContext();
 }
 
 function handleClick(event) {
     const target = event.target;
 
     if (!(target instanceof Element)) return;
+
+    const openContext = state.root.querySelector(".xan-product-body.is-open");
+    const clickedProduct = target.closest(".xan-product");
+    if (openContext && !openContext.contains(target) &&
+        !(clickedProduct && state.root.contains(clickedProduct))) {
+        closeProductContext();
+    }
 
     const menuButton = target.closest("[data-menu-action]");
     if (menuButton && state.root.contains(menuButton)) {
@@ -3036,6 +3052,7 @@ function handleClick(event) {
     ) {
         const command = commandButton.dataset.command || "";
         if (command.startsWith("inventory.openSpellbook.")) {
+            closeProductContext();
             state.selectedSpellbookIndex = Number(command.split(".").pop());
             state.spellbookReadView = false;
             renderPanel();
@@ -3043,37 +3060,38 @@ function handleClick(event) {
         }
         const action = commandButton.dataset.spellbookAction;
         if (action === "read" || action === "transfer") {
+            closeProductContext();
             state.selectedSpellbookIndex = null;
             state.spellbookReadView = false;
             emitCommand(commandButton.dataset.command);
             return;
         }
         if (action === "close") {
+            closeProductContext();
             state.selectedSpellbookIndex = null;
             state.spellbookReadView = false;
             renderPanel();
             return;
         }
         if (action === "transmog") {
+            closeProductContext();
             state.selectedSpellbookIndex = null;
             state.spellbookReadView = false;
             emitCommand(commandButton.dataset.command);
             return;
         }
+        closeProductContext();
         emitCommand(commandButton.dataset.command);
         return;
     }
 
     const itemCard = target.closest(".xan-product");
     if (itemCard && state.root.contains(itemCard)) {
-        const wasSelected = itemCard.classList.contains("selected");
-        state.root.querySelectorAll(".xan-product.selected").forEach(card => card.classList.remove("selected"));
-        if (!wasSelected) itemCard.classList.add("selected");
-        const openButton = itemCard.querySelector('[data-command^="inventory.openSpellbook."]');
-        if (openButton && !wasSelected) {
-            state.selectedSpellbookIndex = Number(openButton.dataset.command.split(".").pop());
-            state.spellbookReadView = false;
-            renderPanel();
+        const activeContext = state.root.querySelector(".xan-product-body.is-open");
+        if (activeContext?.__xanOwnerCard === itemCard) {
+            closeProductContext();
+        } else {
+            openProductContext(itemCard);
         }
     }
 }
@@ -3279,14 +3297,15 @@ function initialize(context = {}) {
         const clickHandler = event => handleClick(event);
         const inputHandler = event => handleInput(event);
         const changeHandler = event => handleChange(event);
-        const tooltipHandler = event => positionProductTooltip(event);
+        const productContextLayoutHandler = () => positionProductContext();
+        const productContextDocumentClickHandler = event => handleProductContextDocumentClick(event);
 
         state.root.addEventListener("click", clickHandler);
         state.root.addEventListener("input", inputHandler);
         state.root.addEventListener("change", changeHandler);
-        document.addEventListener("pointerover", tooltipHandler);
-        document.addEventListener("pointermove", tooltipHandler);
-        document.addEventListener("pointerout", handleProductTooltipExit);
+        document.addEventListener("click", productContextDocumentClickHandler);
+        document.addEventListener("scroll", productContextLayoutHandler, true);
+        window.addEventListener("resize", productContextLayoutHandler);
         const minimapDragStart = event => beginMinimapDrag(event);
         const minimapDragMove = event => moveMinimapDrag(event);
         const minimapDragEnd = () => endMinimapDrag();
@@ -3313,18 +3332,19 @@ function initialize(context = {}) {
             },
             {
                 target: document,
-                type: "pointerover",
-                handler: tooltipHandler
+                type: "click",
+                handler: productContextDocumentClickHandler
             },
             {
                 target: document,
-                type: "pointermove",
-                handler: tooltipHandler
+                type: "scroll",
+                handler: productContextLayoutHandler,
+                options: true
             },
             {
-                target: document,
-                type: "pointerout",
-                handler: handleProductTooltipExit
+                target: window,
+                type: "resize",
+                handler: productContextLayoutHandler
             },
             {
                 target: state.root.querySelector("[data-minimap-drag]"),
