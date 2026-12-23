@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.1";
+const AUTHORITY_VERSION = "1.25.2";
 
 const state = {
     status: "uninitialized",
@@ -314,7 +314,7 @@ function makeCommand(label, command, disabled = false) {
 const CATEGORY_ICON_GLYPHS = Object.freeze({
     ALL: "✧", ACCESSORY: "◯", SPELLBOOK: "▤", CHARMS: "◈", CHARM: "◈",
     TAROT: "▱", "LUCKY TAROT": "▱", TALISMAN: "符", TALISMANS: "符",
-    GOLD: "●", CURRENCY: "●", BURIAL_MOUND: "▥", MATERIAL: "◆",
+    GOLD: "●", CURRENCY: "●", KEY: "⚿", BURIAL_MOUND: "▥", MATERIAL: "◆",
     CONSUMABLE: "◌", OTHER: "✧"
 });
 
@@ -2316,6 +2316,7 @@ function createInterface(mount) {
 
         <footer class="xan-footer">
             <span data-role="footer-level">LEVEL 1</span>
+            <span data-role="footer-keys">KEYS 0</span>
             <span data-role="footer-gold">GOLD 0</span>
             <span data-role="footer-location">TOWER</span>
         </footer>
@@ -2767,8 +2768,12 @@ function renderVitals() {
     }
 
     const level = state.root.querySelector('[data-role="footer-level"]');
+    const keys = state.root.querySelector('[data-role="footer-keys"]');
     const gold = state.root.querySelector('[data-role="footer-gold"]');
+    const keyCount = (Array.isArray(state.data.inventory) ? state.data.inventory : [])
+        .filter(item => String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "KEY").length;
     if (level) level.textContent = "LEVEL " + playerState.level;
+    if (keys) keys.textContent = "KEYS " + keyCount;
     if (gold) gold.textContent = "GOLD " + playerState.gold;
 }
 
