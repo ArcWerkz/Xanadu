@@ -23,7 +23,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.3.2
+   Version: 1.3.3
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -40,7 +40,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.3.2";
+const AUTHORITY_VERSION = "1.3.3";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -75,7 +75,6 @@ const INITIAL_STATE = {
     player: {
         name: "Dosa",
         class: "onmyoji",
-        subclass: null,
         hp: 10,
         maxHp: 10,
         mp: 5,
@@ -363,6 +362,8 @@ function notifySubscribers() {
 }
 
 function commit(nextData) {
+    delete nextData.player.subclass;
+    delete nextData.player.subclassId;
     validateState(nextData);
 
     data = nextData;
