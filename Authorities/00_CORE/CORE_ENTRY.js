@@ -1853,6 +1853,13 @@ async function runEnemyTurn(payload) {
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
 
+        const roarStagger = (current.conditions || []).find(condition => condition.type === "roar_stagger" && condition.sourceId === "hound");
+        if (roarStagger) {
+            BATTLE_AUTHORITY.updateParticipant(current.id, { conditions: (current.conditions || []).filter(condition => condition !== roarStagger) });
+            logCombat(current.name + " lost its action to Hound Roar.");
+            continue;
+        }
+
         const blitzStagger = (current.conditions || []).find(condition =>
             condition.type === "blitz_stagger" && Number(condition.remainingTurns) > 0
         );
@@ -2222,6 +2229,12 @@ function handleTurnPhaseChange(phase) {
     const stagger = (player?.conditions || []).find(condition =>
         condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
     );
+    if (houndPoachSkipNextPlayerTurn) {
+        houndPoachSkipNextPlayerTurn = false;
+        logCombat("Hunter forfeited the Player turn after Hound failed to Poach.");
+        TURN_AUTHORITY.completeAction("player");
+        return;
+    }
     if (!stagger) return;
 
     logCombat("Player lost the action to Roar.");
@@ -2907,6 +2920,7 @@ function connectBattleSystems(runtime) {
             if (!isTalkEncounter) {
                 recordedEnemyDefeats.clear();
                 abilityCooldowns.clear();
+                houndPoachSkipNextPlayerTurn = false;
             }
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             if (!isTalkEncounter) {
@@ -2916,6 +2930,7 @@ function connectBattleSystems(runtime) {
             if (snapshot.metadata?.encounterType !== "talk") {
                 CHARM_YOMA_AUTHORITY.clearRegistrations();
                 abilityCooldowns.clear();
+                houndPoachSkipNextPlayerTurn = false;
             }
             loggedEncounterId = null;
         }
@@ -3668,7 +3683,7 @@ console.info(
                 const requestedTargetId = actionId === "substitute" ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline", "panacea", "ironhide"];
                 const needsEnemyTarget = [
-                    "burn", "shoot", "mark", "bluff", "crystalize", "blitz"
+                    "burn", "shoot", "mark", "bluff", "crystalize", "blitz", "eat", "assault", "poach"
                 ].includes(actionId);
                 const targetId = requestedTargetId ||
                     (friendlyTargetActions.includes(actionId)
