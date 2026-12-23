@@ -864,15 +864,49 @@ function createStyles() {
 
         .xan-shop-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 7px;
+            grid-template-columns: repeat(auto-fill, 68px);
+            gap: 12px;
+            align-items: start;
+            overflow: visible;
         }
-        .xan-shop-grid { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; }
-        .xan-product { position: relative; min-height: 70px; cursor: pointer; }
-        .xan-product-art { min-height: 54px; border-bottom: 0; }
-        .xan-product-body { display: none; position: absolute; z-index: 8; top: 100%; left: 0; width: max(100%, 190px); max-width: min(260px, 80vw); background: rgba(12,12,11,.98); border: 1px solid var(--xan-accent); box-shadow: 0 8px 24px rgba(0,0,0,.55); }
-        .xan-product:hover .xan-product-body { display: flex; }
-        .xan-product.selected .xan-product-body { display: flex; }
+        .xan-product {
+            position: relative;
+            box-sizing: border-box;
+            width: 68px;
+            height: 68px;
+            min-width: 68px;
+            min-height: 68px;
+            display: flex;
+            flex-direction: column;
+            padding: 0;
+            cursor: pointer;
+            background: #1b1915;
+            border: 1px solid #494238;
+        }
+        .xan-product-art {
+            box-sizing: border-box;
+            width: 100%;
+            height: 100%;
+            min-height: 0;
+            flex: 1;
+            padding: 5px;
+            border: 0;
+        }
+        .xan-product-body {
+            display: none;
+            position: absolute;
+            z-index: 30;
+            top: calc(100% + 5px);
+            left: -1px;
+            width: 220px;
+            max-width: min(260px, 80vw);
+            box-sizing: border-box;
+            background: rgba(12,12,11,.98);
+            border: 1px solid var(--xan-accent);
+            box-shadow: 0 8px 24px rgba(0,0,0,.65);
+            pointer-events: auto;
+        }
+        .xan-product:hover > .xan-product-body { display: flex; }
         .xan-product-body .xan-command,
         .xan-product-body .xan-product-buy { display: none; }
         .xan-product.selected .xan-product-body .xan-command,
@@ -904,14 +938,14 @@ function createStyles() {
         }
 
         .xan-product-art {
-            min-height: 76px;
+            min-height: 0;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 10px;
+            padding: 5px;
             background:
                 radial-gradient(ellipse at center, #393022 0%, #211e18 65%, #171613 100%);
-            border-bottom: 1px solid #494238;
+            border-bottom: 0;
             color: #c29a54;
             font-size: 27px;
             text-shadow: 0 2px 12px rgba(194,154,84,.25);
@@ -942,8 +976,7 @@ function createStyles() {
         }
 
         .xan-product-body {
-            flex: 1;
-            display: flex;
+            flex: initial;
             flex-direction: column;
             gap: 6px;
             padding: 8px;
