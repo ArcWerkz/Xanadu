@@ -3169,8 +3169,8 @@ function renderCharacterSelect() {
             role: "Close-combatant // stance fighter",
             description: "A melee specialist who manages defensive and offensive stance gauges before committing to sweeping or chained attacks.",
             abilities: [
-                ["Guard Stance", "Takes 1 less damage from all sources and deals 1 less damage. Accumulates a 5-point damage-taken gauge.", "PENDING"],
-                ["Killer Stance", "Takes 2 more damage and deals 2 more damage. Accumulates a 10-point damage-dealt gauge.", "PENDING"]
+                ["Guard Stance", "Takes 1 less damage from all sources and deals 1 less damage; accumulates a 5-point damage-taken gauge. When leaving this stance, consuming its gauge makes the first hit in Killer Stance deal double damage.", "PENDING"],
+                ["Killer Stance", "Takes 2 more damage and deals 2 more damage; accumulates a 10-point damage-dealt gauge. When leaving this stance, consuming its gauge makes attackers take 1 damage whenever they act directly against Brawler, hit or miss.", "PENDING"]
             ],
             subclasses: [
                 { name: "Berserk", description: "Trades personal vitality for attacks that strike the entire enemy group.", abilities: [
