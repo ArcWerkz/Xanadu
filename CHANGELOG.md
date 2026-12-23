@@ -2,6 +2,13 @@
 
 ## 2026-12-23
 
+### Feed Dog disabled-state presentation
+
+- Feed Dog remains visible for an eligible Tarot while Doggo is present, but uses the native disabled/greyed-out button state when Doggo has 0 HP. The command-side and state-side defeat guards remain in place.
+- Updated the Doggo dossier to match the interface behavior.
+
+
+
 ### Defeat lock, Doggo feeding restriction, and battle retry
 
 - Feed Dog is hidden and rejected while Doggo is at 0 HP; Tarot feeding can no longer revive him.
