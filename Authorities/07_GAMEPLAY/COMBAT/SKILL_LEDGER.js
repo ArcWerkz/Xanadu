@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.2
+ * Version: 1.0.4
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,14 +22,14 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.3";
+const VERSION = "1.0.4";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   onmyoji: Object.freeze({
     name: "Onmyōji",
     abilities: Object.freeze(["burn", "shield"]),
-    subclasses: Object.freeze({
+    disciplinees: Object.freeze({
       occultism: Object.freeze({
         name: "Occultism",
         abilities: Object.freeze(["embalm", "create_tarot", "fuse_tarots"])
@@ -43,7 +43,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   mercenary: Object.freeze({
     name: "Mercenary",
     abilities: Object.freeze(["shoot"]),
-    subclasses: Object.freeze({
+    disciplinees: Object.freeze({
       combat_stim: Object.freeze({
         name: "Combat Stim",
         abilities: Object.freeze(["adrenaline", "panacea", "ironhide"])
@@ -57,7 +57,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   hunter: Object.freeze({
     name: "Hunter",
     abilities: Object.freeze(["mark", "shoot"]),
-    subclasses: Object.freeze({
+    disciplinees: Object.freeze({
       hound: Object.freeze({
         name: "Hound",
         abilities: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
@@ -67,7 +67,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   brawler: Object.freeze({
     name: "Brawler",
     abilities: Object.freeze(["guard_stance", "killer_stance"]),
-    subclasses: Object.freeze({
+    disciplinees: Object.freeze({
       berserk: Object.freeze({
         name: "Berserk",
         abilities: Object.freeze(["wild_instinct"])
@@ -81,7 +81,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   gambler: Object.freeze({
     name: "Gambler",
     abilities: Object.freeze(["bluff", "shoot", "coin_toss"]),
-    subclasses: Object.freeze({
+    disciplinees: Object.freeze({
       miser: Object.freeze({
         name: "Miser",
         abilities: Object.freeze(["haggle", "extort"])
@@ -95,7 +95,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   soul_etcher: Object.freeze({
     name: "Soul Etcher",
     abilities: Object.freeze(["crystalize", "substitute"]),
-    subclasses: Object.freeze({
+    disciplinees: Object.freeze({
       homunculus_arts: Object.freeze({
         name: "Homunculus Arts",
         abilities: Object.freeze(["homunculus_arts"])
@@ -447,8 +447,8 @@ const DEFINITIONS = {
   adrenaline: {
     id: "adrenaline",
     name: "Adrenaline",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "combat_stim" },
     target: "single_friendly",
     cost: { mp: 0 },
     cooldownTurns: 2,
@@ -462,8 +462,8 @@ const DEFINITIONS = {
   panacea: {
     id: "panacea",
     name: "Panacea",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "combat_stim" },
     cost: { mp: 0 },
     target: "single_friendly",
     effect: {
@@ -475,8 +475,8 @@ const DEFINITIONS = {
   ironhide: {
     id: "ironhide",
     name: "Ironhide",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "combat_stim" },
     target: "single_friendly",
     cost: { mp: 2 },
     effect: {
@@ -489,8 +489,8 @@ const DEFINITIONS = {
   phosphorous: {
     id: "phosphorous",
     name: "Phosphorous",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "mercenary", id: "bullet" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "bullet" },
     cost: { mp: 1 },
     target: "next_shoot",
     effect: {
@@ -504,8 +504,8 @@ const DEFINITIONS = {
   salpeter: {
     id: "salpeter",
     name: "Salpeter",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "mercenary", id: "bullet" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "bullet" },
     cost: { mp: 2 },
     target: "single_unit_class_yoma",
     effect: {
@@ -517,8 +517,8 @@ const DEFINITIONS = {
   diamond_rain: {
     id: "diamond_rain",
     name: "Diamond Rain",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "mercenary", id: "bullet" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "bullet" },
     cost: { mp: 4 },
     target: "all_enemies",
     effect: {
@@ -553,8 +553,8 @@ const DEFINITIONS = {
   bodyguard: {
     id: "bodyguard",
     name: "Bodyguard",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "hunter", id: "hound" },
     cost: { mp: 2 },
     target: "hunter",
     effect: {
@@ -567,8 +567,8 @@ const DEFINITIONS = {
   assault: {
     id: "assault",
     name: "Assault",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "hunter", id: "hound" },
     cost: { mp: 1 },
     target: "hunter_indicated_enemy",
     effect: {
@@ -584,8 +584,8 @@ const DEFINITIONS = {
   eat: {
     id: "eat",
     name: "Eat",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "hunter", id: "hound" },
     target: "living_enemy",
     effect: {
       type: "damage_and_leech",
@@ -600,8 +600,8 @@ const DEFINITIONS = {
   revert: {
     id: "revert",
     name: "Revert",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "hunter", id: "hound" },
     target: "self",
     condition: { form: "human", hpPercentAtLeast: 50 },
     effect: {
@@ -614,8 +614,8 @@ const DEFINITIONS = {
   poach: {
     id: "poach",
     name: "Poach",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "hunter", id: "hound" },
     cost: { mp: 1 },
     target: "enemy",
     effect: {
@@ -664,8 +664,8 @@ const DEFINITIONS = {
   wild_instinct: {
     id: "wild_instinct",
     name: "Wild Instinct",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "brawler", id: "berserk" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "brawler", id: "berserk" },
     cost: { mp: 4 },
     target: "all_enemies",
     effect: {
@@ -680,8 +680,8 @@ const DEFINITIONS = {
   stinger: {
     id: "stinger",
     name: "Stinger",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "brawler", id: "pugilist" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "brawler", id: "pugilist" },
     target: "random_enemies",
     cost: { mp: 2 },
     effect: {
@@ -699,8 +699,8 @@ const DEFINITIONS = {
   roundhouse: {
     id: "roundhouse",
     name: "Roundhouse",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "brawler", id: "pugilist" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "brawler", id: "pugilist" },
     cost: { mp: 2, hp: 1 },
     target: "all_enemies",
     effect: {
@@ -713,8 +713,8 @@ const DEFINITIONS = {
   blitz: {
     id: "blitz",
     name: "Blitz",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "brawler", id: "pugilist" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "brawler", id: "pugilist" },
     cost: { mp: 3 },
     target: "single_enemy",
     effect: {
@@ -770,8 +770,8 @@ const DEFINITIONS = {
   haggle: {
     id: "haggle",
     name: "Haggle",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "gambler", id: "miser" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "gambler", id: "miser" },
     cost: { hp: 1, gold: 1 },
     effect: {
       type: "skill_cost_modifier",
@@ -783,8 +783,8 @@ const DEFINITIONS = {
   extort: {
     id: "extort",
     name: "Extort",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "gambler", id: "miser" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "gambler", id: "miser" },
     cost: { mp: 3 },
     target: "single_enemy",
     condition: {
@@ -808,8 +808,8 @@ const DEFINITIONS = {
   twelve_chambers: {
     id: "twelve_chambers",
     name: "12 Chambers",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "gambler", id: "twelve_chambers" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "gambler", id: "twelve_chambers" },
     cost: { mp: 0 },
     cooldownTurns: 3,
     target: "all_enemies",
@@ -906,8 +906,8 @@ const DEFINITIONS = {
   homunculus_arts: {
     id: "homunculus_arts",
     name: "Homunculus Arts",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "soul_etcher", id: "homunculus_arts" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
     cost: { hp: 1 },
     target: "tarot",
     effect: {
@@ -919,8 +919,8 @@ const DEFINITIONS = {
   body_horror: {
     id: "body_horror",
     name: "Body Horror",
-    classification: "subclass_ability",
-    owner: { type: "subclass", classId: "soul_etcher", id: "body_horror" },
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "soul_etcher", id: "body_horror" },
     target: ["charm_yoma", "enemy_yoma"],
     condition: {
       targetHPPercentAtOrBelow: 30
@@ -1365,8 +1365,8 @@ const DEFINITIONS = {
 
   silenced: {
     id: "silenced", name: "Silenced", classification: "condition", target: "player",
-    description: "Prevents the Player from using Spells and Subclass Skills for 2 turns.",
-    effect: { type: "ability_restriction", restrictions: ["spells", "subclass_skills"], durationTurns: 2 }
+    description: "Prevents the Player from using Spells and discipline Skills for 2 turns.",
+    effect: { type: "ability_restriction", restrictions: ["spells", "discipline_skills"], durationTurns: 2 }
   },
 
   instigate: {
