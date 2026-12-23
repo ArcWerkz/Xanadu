@@ -3877,6 +3877,9 @@ function renderServicePane() {
 
 function renderPanel() {
     if (!state.root || !state.data) return;
+    if (state.data.player?.class !== "onmyoji") {
+        state.selectedFuseTarotIndex = null;
+    }
     if (state.data.player?.class !== "onmyoji" &&
         ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
         state.activePanel = "ABILITIES";
@@ -4416,7 +4419,7 @@ function handleClick(event) {
         !commandButton.disabled
     ) {
         const command = commandButton.dataset.command || "";
-        const selectFuseMatch = /^inventory\\.selectFuseTarot\\.(\\d+)$/.exec(command);
+        const selectFuseMatch = /^inventory\.selectFuseTarot\.(\d+)$/.exec(command);
         if (selectFuseMatch) {
             state.selectedFuseTarotIndex = Number(selectFuseMatch[1]);
             renderPanel();
