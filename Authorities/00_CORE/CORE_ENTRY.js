@@ -627,7 +627,8 @@ async function executeShield() {
 async function executePlayerAbility(action) {
     const activePlayer = BATTLE_AUTHORITY.getParticipant("player");
     if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
-        throw new Error("The Fool has sealed all Player abilities for this turn.");
+        logCombat("The Fool sealed the Player's abilities. The attempted action was lost.");
+        return { outcome: "failed", turnConsumed: true, effects: [{ type: "abilities_sealed" }], resourceChanges: [] };
     }
     if (action?.actionId !== "guard") {
         throw new Error(`Player ability "${action?.actionId || "unknown"}" is not implemented.`);
@@ -657,7 +658,8 @@ async function executePlayerClassAbility(action) {
     const skillId = String(action?.actionId || "").toLowerCase();
     const activePlayer = BATTLE_AUTHORITY.getParticipant("player");
     if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
-        throw new Error("The Fool has sealed all Player abilities for this turn.");
+        logCombat("The Fool sealed the Player's abilities. The attempted action was lost.");
+        return { outcome: "failed", turnConsumed: true, effects: [{ type: "abilities_sealed" }], resourceChanges: [] };
     }
 
     if (skillId === "shoot") {
@@ -1496,7 +1498,8 @@ async function executePlayerSpell(action) {
     const skillId = String(action?.actionId || "").trim().toLowerCase();
     const activePlayer = BATTLE_AUTHORITY.getParticipant("player");
     if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
-        throw new Error("The Fool has sealed all Player abilities for this turn.");
+        logCombat("The Fool sealed the Player's abilities. The attempted action was lost.");
+        return { outcome: "failed", turnConsumed: true, effects: [{ type: "abilities_sealed" }], resourceChanges: [] };
     }
     const targetId = getActionTargetId(action);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
