@@ -67,12 +67,13 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 ## Runtime status
 
 - **Shoot** — Connected as a base-class ability.
-- **Mark** — Registered but not yet executable; +1 damage from Charm Yōma/companions and 2-turn cooldown are defined.
-- **Eat** — Hound ability; effect and runtime status are not specified here.
-- **Bodyguard / Assault** — Registered but not yet executable; costs and effects are specified above.
-- **Roar / Swipe** — Refer to the Yōma Ability Ledger; Hound does not learn new Yōma skills.
-- **Poach** — Registered but not yet executable; resolution, chances, Hide value, MP cost, and miss penalty are specified above.
-
+- **Mark** — Connected; marks one living enemy until it dies or another enemy is marked, has a 2-turn cooldown, and grants +1 damage to Charm Yōma and Companions attacking that target.
+- **Eat** — Connected; targets a living enemy at 30% HP or less, has a 65% success chance, and consumes it on success to restore up to 3 Hound HP and 1 Hound MP.
+- **Bodyguard** — Connected; costs 2 Hound MP and intercepts the next blow intended for Hunter, transferring the damage to Hound.
+- **Assault** — Connected; costs 1 Hound MP and deals 2 damage to the selected enemy, or 3 damage while Mark is active on that target.
+- **Roar** — Connected; costs 1 Hound HP and has a 20% chance to stagger all living enemies, causing them to lose their next action.
+- **Swipe** — Connected; costs 1 Hound HP and deals 1 damage to all living enemies.
+- **Poach** — Connected; costs 1 Hound MP and resolves instantly against a selected living enemy. The Hide roll (40%) and Spellbook roll (20%) are independent and can both succeed. Hide is added to Inventory and sells for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
