@@ -2813,7 +2813,7 @@ function getBattlePartyParticipants() {
     const participants = [
         {
             id: "player",
-            name: player.name || "Onmyoji",
+            name: player.name || "Dosa",
             side: "party",
             category: "player",
             sourceAuthority: "GAME_STATE",
