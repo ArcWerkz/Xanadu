@@ -12,7 +12,9 @@ The normal round sequence is:
 4. Round-end effects.
 5. Next Player phase.
 
-If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory.
+If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory. Once any participant reaches 0 HP, no subsequent HP restoration can revive that participant during the encounter. This applies to the Player, Doggo, Hound, summoned Charm Yōma, and enemies. Doggo cannot be fed while defeated; BARGAIN is an out-of-battle revival only.
+
+A defeat displays a red skull and **YOU DIED** with **Retry** and **Return to Main Menu**. Retry reconstructs the encounter from its original starting participant snapshot, not from the defeated battle state.
 
 ## Talker encounter lifecycle
 
