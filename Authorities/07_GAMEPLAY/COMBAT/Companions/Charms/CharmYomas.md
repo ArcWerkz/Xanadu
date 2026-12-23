@@ -31,7 +31,7 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 
 ### Onmyōji — Call
 - Summons the Yōma stored in a Charm into an empty Companion slot.
-- Cost: 3 Talismans plus all current MP.
+- Cost: 3 MP. No Talismans are required, and remaining MP is not consumed.
 - Requires an empty Companion slot.
 
 ### Soul Etcher — Substitute
