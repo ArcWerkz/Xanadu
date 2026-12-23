@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.3.0";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -585,6 +585,7 @@ function createTurnAuthority(dependencies = {}) {
                 ...state.activeActorIds
             ]),
             actionRequired: state.actionRequired,
+            playerBonusActions: state.playerBonusActions,
             advancing: state.advancing,
             error: state.error,
             revision: state.revision
