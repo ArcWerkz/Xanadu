@@ -2608,7 +2608,9 @@ function renderVitals() {
         const vitals = participant.vitals || {};
         const name = participant.id === "doggo" ? "DOG" : participant.name || slot.label;
         if (participant.id === "hound") {
-            const humanForm = participant.metadata?.humanForm === true || state.data.player?.hound?.humanForm === true;
+            const humanForm = typeof participant.metadata?.humanForm === "boolean"
+                ? participant.metadata.humanForm
+                : state.data.player?.hound?.humanForm === true;
             card.appendChild(createHoundPortrait(humanForm, Number(vitals.hp) || 0, Number(vitals.maxHp) || 0));
             card.appendChild(element("div", "xan-hound-form-label", humanForm ? "HUMAN FORM" : "WOLF FORM"));
         }
