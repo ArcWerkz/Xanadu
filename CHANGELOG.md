@@ -632,3 +632,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Incremented `INTERFACE_AUTHORITY.js` to version 1.24.7.
 - Updated the Player dossier to specify the slot-overlay presentation.
 - Source-level verification only; no browser or in-game visual test was run.
+
+
+### Fuse Tarots as a Dosa-only Tarot item command
+
+- Removed the standalone **FUSE TAROTS** action from the Mystic Arts / Occultism command wheel while preserving Fuse Tarots as a Dosa-exclusive Occultism skill.
+- Added a Tarot Inventory selection flow: select one regular Tarot, then choose **FUSE WITH SELECTED** on a second regular Tarot. The item command submits both inventory indexes to Core.
+- Core now validates Dosa eligibility, out-of-battle use, distinct inventory entries, regular Tarot categories, and each Tarot's stored skill before consuming both and creating one Lucky Tarot.
+- Preserved the existing equal 50/50 choice between the two stored skills and the Lucky Tarot's existing Doggo feed rewards. Lucky Tarots cannot be selected as fusion inputs.
+- Updated the Skill Ledger and Player, Combat, and Combat Flow dossiers. Runtime versions: CORE_ENTRY 1.8.11; INTERFACE_AUTHORITY 1.24.8.
+- Source-level verification only; no browser or in-game test was run.
