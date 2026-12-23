@@ -17,7 +17,7 @@ Source: `Player.md` class specification and class ability runtime status, with t
 
 ### Purification
 
-- **Seal** — Consumes all current MP to attempt a Low Chance instant kill against one enemy. 3-turn cooldown. The exact numerical probability is not specified in the latest class specification.
+- **Seal** — Consumes all current MP to attempt an instant kill against one eligible enemy. Medium Chance (40%). 3-turn cooldown. Boss and Swarm Yōma are excluded; Stalkers remain eligible. A miss costs the Player 1 HP.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Costs 1 MP and converts the selected Spellbook into one Talisman. Multiple Spellbooks are supported; the selected inventory item is the target.
 - **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Cost: 3 Talismans plus all current MP.
@@ -28,13 +28,13 @@ Source: `Player.md` class specification and class ability runtime status, with t
 - **Osmose / Transmog** — Connected.
 - **Embalm** — Connected through `occult.embalm.<participantId>`; applies 1 damage at each round end until the enemy dies. Burial Mound is added to inventory after battle. Embalm still forfeits normal combat loot; the updated design only broadens which damage sources can trigger the Burial Mound.
 - **Create Tarot / Fuse Tarots** — Connected outside battle. Create Tarot consumes one Burial Mound; Fuse Tarots consumes two regular Tarots and selects one stored skill at random.
-- **Seal** — Connected through the legacy Purification command route. The currently documented runtime implementation uses a 40% success chance; this does not match the latest Low Chance design specification and requires runtime alignment.
+- **Seal** — Connected through the legacy Purification command route. Uses Medium Chance (40%), consumes all current MP, has a 3-turn cooldown, excludes Boss and Swarm Yōma (Stalkers remain eligible), and costs the Player 1 HP on a miss.
 - **Call** — Connected through the Charm inventory action.
 - Spellbook READ acquisition and Doggo's Form 13 Condition-slot assignment are connected; Condition passive execution remains incomplete.
 
 ## Specification notes
 
-- Seal consumes all current MP and has a 3-turn cooldown. The latest specification says Low Chance but does not state an exact percentage.
-- The runtime's documented 40% Seal chance is retained here as an implementation status, not as the current design specification.
+- Seal consumes all current MP, has a 3-turn cooldown, and uses Medium Chance (40%). Boss and Swarm Yōma are excluded; Stalkers remain eligible. A miss costs the Player 1 HP.
+- The dossier, Skill Ledger, and runtime all use the same Medium Chance (40%) Seal success probability.
 - Embalm still forfeits normal combat loot. It leaves a Burial Mound after battle if the weakened enemy dies from Embalm or any other damage source.
 - See `Player.md` for shared Player rules, Spellbook data, stats, progression, and equipment.
