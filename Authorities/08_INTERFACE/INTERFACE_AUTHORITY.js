@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.12.0";
+const AUTHORITY_VERSION = "1.12.1";
 
 const state = {
     status: "uninitialized",
@@ -18,7 +18,7 @@ const state = {
     worldCanvas: null,
     gameplay: null,
     unsubscribeGameplay: null,
-    activePanel: "STATUS",
+    activePanel: "ABILITIES",
     activeService: null,
     statusSessionExpanded: false,
     listeners: [],
@@ -41,7 +41,7 @@ const state = {
     talkEncounter: null
 };
 
-const PANELS = ["STATUS", "ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
+const PANELS = ["ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
 const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
 const LEGACY_SERVICE_PANELS = ["SESSION"];
 const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS];
@@ -3434,7 +3434,7 @@ function shutdown() {
     state.style = null;
     state.data = null;
 
-    state.activePanel = "STATUS";
+    state.activePanel = "ABILITIES";
     state.activeService = null;
     state.statusSessionExpanded = false;
     state.menuActive = true;
