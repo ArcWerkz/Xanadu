@@ -1835,6 +1835,8 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     BATTLE_AUTHORITY.updateParticipant(target.id, {
         vitals: { ...target.vitals, hp }
     });
+    if (damage > 0 && target.side === "party" && target.id !== "player") loadSharpshooterRound("devil");
+    if (damage >= 3 && target.id === "player") loadSharpshooterRound("judgement");
     if (damage > 0 && source?.id === "player" && sourceStance?.stance === "killer") {
         const latestSource = BATTLE_AUTHORITY.getParticipant("player");
         const conditions = [...(latestSource?.conditions || [])];
@@ -2442,25 +2444,15 @@ async function resolveRoundEffects() {
         }
         for (const condition of participant.conditions) {
             if (condition.type === "chamber_devil" && participant.id === "player") {
-                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-                const hp = Math.max(0, playerState.hp - 1);
-                GAME_STATE_AUTHORITY.updatePlayer({ hp });
-                const current = BATTLE_AUTHORITY.getParticipant("player");
-                if (current) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...current.vitals, hp } });
                 conditions = conditions.filter(item => item !== condition);
-                if (Number(condition.remainingTurns) > 1 && hp > 0) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
-                logCombat("Devil drained 1 Player HP for the action taken this turn.");
+                if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                else logCombat("Devil's two-turn effect expired.");
             }
             if (condition.type === "chamber_judgement" && participant.side === "enemy") {
-                const current = BATTLE_AUTHORITY.getParticipant(participant.id);
-                if (current?.vitals?.hp > 0) {
-                    const result = applyCombatDamage(participant.id, Number(condition.damagePerTurn) || 1, "player", true);
-                    logCombat("Judgement dealt " + result.damage + " damage to " + participant.name + ".");
-                }
                 conditions = conditions.filter(item => item !== condition);
-                if (Number(condition.remainingTurns) > 1 && BATTLE_AUTHORITY.getParticipant(participant.id)?.vitals?.hp > 0) {
+                if (Number(condition.remainingTurns) > 1) {
                     conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
-                }
+                } else logCombat("Judgement's three-turn effect expired on " + participant.name + ".");
             }
             if (["chamber_empress", "chamber_tower", "chamber_fool_seal"].includes(condition.type)) {
                 conditions = conditions.filter(item => item !== condition);
@@ -2541,6 +2533,7 @@ async function resolveRoundEffects() {
                     const healed = Math.min(condition.recoveryPerTurn || 1, playerState.maxHp - playerState.hp);
                     if (healed > 0) {
                         GAME_STATE_AUTHORITY.updatePlayer({ hp: playerState.hp + healed });
+                        recordPlayerRegeneration(playerState.hp, playerState.hp + healed);
                         const current = BATTLE_AUTHORITY.getParticipant("player");
                         if (current) BATTLE_AUTHORITY.updateParticipant("player", {
                             vitals: { ...current.vitals, hp: playerState.hp + healed }
@@ -2693,9 +2686,25 @@ const PLAYER_CLASS_COMBAT_AUTHORITY =
 
 async function executePlayerActionWithFoolBonus(handler, action) {
     const before = BATTLE_AUTHORITY.getParticipant("player");
+    const playerStateBefore = GAME_STATE_AUTHORITY.getPlayerState();
     const hadFoolBonus = (before?.conditions || []).some(condition => condition.type === "chamber_fool_bonus");
+    const hadDevil = (before?.conditions || []).some(condition => condition.type === "chamber_devil" && Number(condition.remainingTurns) > 0);
+    const hadJudgement = BATTLE_AUTHORITY.getParticipants("enemy").some(enemy =>
+        (enemy.conditions || []).some(condition => condition.type === "chamber_judgement" && Number(condition.remainingTurns) > 0)
+    );
     const result = await handler(action);
     const wasSealed = (result?.effects || []).some(effect => effect.type === "abilities_sealed");
+    if (result?.turnConsumed) {
+        const playerStateAfter = GAME_STATE_AUTHORITY.getPlayerState();
+        recordPlayerRegeneration(playerStateBefore.hp, playerStateAfter.hp);
+        if (playerStateBefore.mp > 0 && playerStateAfter.mp <= 0) loadSharpshooterRound("fool");
+        if (handler === executePlayerSpell) loadSharpshooterRound("hierophant");
+        const missed = result?.outcome === "missed" ||
+            (result?.effects || []).some(effect => effect.type === "stinger_miss") ||
+            (action?.actionId === "grenade" && result?.outcome === "failed");
+        if (missed) loadSharpshooterRound("empress");
+        applyGamblerActionTicks(hadDevil, hadJudgement);
+    }
     if (hadFoolBonus && !wasSealed) {
         const player = BATTLE_AUTHORITY.getParticipant("player");
         if (player) BATTLE_AUTHORITY.updateParticipant("player", {
