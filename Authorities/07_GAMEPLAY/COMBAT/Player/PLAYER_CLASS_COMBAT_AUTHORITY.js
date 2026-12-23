@@ -169,14 +169,17 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
             });
         }
 
+        const disciplineSkillId = typeof action.actionId === "string"
+            ? action.actionId.trim().toLowerCase()
+            : "";
         const disciplineEntry = Object.entries(SUBCLASS_ABILITIES[activeClassId] || {})
-            .find(([, skills]) => skills.includes(action.actionId));
+            .find(([, skills]) => skills.includes(disciplineSkillId));
         if (!disciplineEntry) {
             return createValidationResult(false, "The active class does not provide this discipline ability.");
         }
 
         const [disciplineId] = disciplineEntry;
-        if (!canExecuteSubclassSkill(activeClassId, disciplineId, action.actionId)) {
+        if (!canExecuteSubclassSkill(activeClassId, disciplineId, disciplineSkillId)) {
             return createValidationResult(false, "This discipline ability is registered, but its runtime effect is not yet executable.");
         }
 
