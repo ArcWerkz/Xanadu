@@ -2466,7 +2466,6 @@ function renderVitals() {
                 participant.id === "doggo" ? getDoggoGpCap(doggoState.form) : null;
             appendVital(values, "GP", gp, gpMax, "xan-gp-fill");
         }
-        if (participant.id === "player") appendVital(values, "LV", playerState.level, null, "");
         card.appendChild(values);
     }
 
