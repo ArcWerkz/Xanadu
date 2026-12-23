@@ -285,3 +285,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Kept stack quantity badges on the icon cells and preserved existing purchase and inventory command routes.
 - Updated the Merchant dossier with the corrected interaction and layout behavior.
 - Source-level verification only; no browser or in-game visual test was run.
+
+
+### Header service tray and expandable service panes
+
+- Moved Inventory, Merchant, Session Status, and Equipment out of the permanent sidebar navigation into a compact header service tray to the right of the Xanadu title.
+- Added an Options placeholder button. Selecting a service opens one shared display pane beneath the tray; selecting another switches the pane, and selecting the active button or close control collapses it.
+- Reused the existing Inventory, Merchant/Old Hag, Equipment, and Session renderers and preserved their existing data and command paths. The sidebar retains Status, Abilities, Doggo, Occult, and Purification.
+- Changed item hover details to viewport-positioned overlays so they no longer extend the service pane's scrollable content or push purchase controls out of view.
+- Updated `Documentation/Merchant.md` with the service-tray layout and interaction model.
+- Source-level verification only; no browser or in-game visual test was run.
