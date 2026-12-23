@@ -3546,6 +3546,27 @@ console.info(
                 }
                 return;
             }
+            const sellHideMatch = /^merchant\.sellHide\.(\d+)$/.exec(command);
+            if (sellHideMatch) {
+                try {
+                    if (INTERFACE_AUTHORITY.getPanel() !== "MERCHANT") throw new Error("Hides can only be sold at the Merchant.");
+                    const index = Number(sellHideMatch[1]);
+                    const inventory = GAME_STATE_AUTHORITY.getInventory();
+                    const hide = inventory[index];
+                    if (!hide || String(hide.category || hide.type || hide.itemType || "").toUpperCase() !== "HIDE") throw new Error("Select a Hide from inventory.");
+                    const quantity = Number(hide.quantity) || 1;
+                    if (quantity > 1) hide.quantity = quantity - 1;
+                    else inventory.splice(index, 1);
+                    const player = GAME_STATE_AUTHORITY.getPlayerState();
+                    GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold + 10 });
+                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                    GAME_STATE_AUTHORITY.addLog("Sold 1 Hide to the Merchant for 10 Gold.", "resource");
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
+
             const accessoryBuyMatch = /^accessory\.buy\.(head_face|ring|earring|brooch|amulet)$/.exec(command);
             const accessoryEquipMatch = /^equipment\.equip\.(\d+)$/.exec(command);
             const accessoryUnequipMatch = /^equipment\.unequip\.(\d+)$/.exec(command);
