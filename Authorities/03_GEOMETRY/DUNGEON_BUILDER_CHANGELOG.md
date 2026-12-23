@@ -82,7 +82,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Terrain is passed into the existing Dungeon Builder and Architecture pipeline.
 - Door and wall Yōma edge records are decoded into `plan.placements`. During CORE startup, wall Yōma records are grouped into continuous Nurikabe runs and instantiated through Yōma Instance Authority; door gameplay entities remain outside this integration.
 - Existing Architecture and Material Authority texture behavior remains unchanged.
-- Normal Core startup reads `catalogue.json`, loads the map requested by the `map` launch parameter when valid, or selects a catalogue map at random when no map is requested. It decodes the selected BMP and matching `.objects.json` sidecar and registers that map as the runtime world source before world startup. The map-selection flow supplies the chosen map ID; explicit callers may still use the Geometry Authority map-loading/building APIs when they need to load a map independently.
+- Normal Core startup queries the live GitHub MAPS folder listing, discovers BMP files with valid map IDs, detects each matching `.objects.json` sidecar, and registers the session `mapLedger` before world startup. It loads the map requested by the `map` launch parameter when present, or selects a discovered map at random when no map is requested. The Map Select menu reads this same ledger, previews the selected BMP, and requires explicit checkbox confirmation before Start Game. `catalogue.json` remains a legacy reference but is no longer the runtime discovery source. Explicit callers may still use the Geometry Authority map-loading/building APIs when they need to load a map independently.
 
 ## USER NOTES
 
