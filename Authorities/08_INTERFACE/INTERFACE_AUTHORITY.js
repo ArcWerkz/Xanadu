@@ -366,7 +366,7 @@ function createStyles() {
             width: 100%;
             height: 100%;
             display: block;
-            overflow: visible;
+            overflow: hidden;
             pointer-events: none;
             background: transparent;
             color: var(--xan-text);
@@ -524,7 +524,8 @@ function createStyles() {
             display: flex;
             flex-direction: column;
             transform: translateX(-50%);
-            overflow: visible;
+            max-height: calc(100% - 72px);
+            overflow: hidden;
             background: var(--xan-panel);
             border: 1px solid var(--xan-accent);
             box-shadow: 0 10px 32px rgba(0, 0, 0, .62);
@@ -563,8 +564,11 @@ function createStyles() {
 
         .xan-service-content {
             min-height: 0;
-            overflow: visible;
+            overflow-y: auto;
+            overscroll-behavior: contain;
             padding: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: #625440 transparent;
         }
 
         .xan-status-session-toggle {
@@ -1017,7 +1021,7 @@ function createStyles() {
         .xan-product-body {
             display: none;
             position: fixed;
-            z-index: 50;
+            z-index: 1000;
             top: 8px;
             left: 8px;
             width: 220px;
@@ -1029,7 +1033,7 @@ function createStyles() {
             box-shadow: 0 8px 24px rgba(0,0,0,.65);
             pointer-events: auto;
         }
-        .xan-product:hover > .xan-product-body { display: flex; }
+        .xan-product-body.is-visible { display: flex; }
         .xan-product-body .xan-command,
         .xan-product-body .xan-product-buy { display: none; }
         .xan-product.selected .xan-product-body .xan-command,
@@ -2909,9 +2913,16 @@ function positionProductTooltip(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
     const card = target.closest(".xan-product");
-    if (!card || !state.root?.contains(card)) return;
+    if (!card || !state.root?.contains(card)) {
+        const activeTooltip = state.root?.querySelector(".xan-product-body.is-visible");
+        if (activeTooltip && !target.closest(".xan-product-body")) activeTooltip.classList.remove("is-visible");
+        return;
+    }
     const tooltip = card.querySelector(":scope > .xan-product-body");
     if (!tooltip) return;
+
+    if (tooltip.parentElement !== state.root) state.root.appendChild(tooltip);
+    tooltip.classList.add("is-visible");
 
     const tooltipRect = tooltip.getBoundingClientRect();
     const width = tooltipRect.width || 220;
