@@ -378,7 +378,12 @@ function applyGamblerActionTicks(applyDevil, applyJudgement) {
 
 function getHoundState() {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
-    return { ...player.hound, level: player.level, stats: { ...player.stats } };
+    return {
+        ...player.hound,
+        humanForm: Number(player.hound.hp) <= 0 || player.hound.humanForm === true,
+        level: player.level,
+        stats: { ...player.stats }
+    };
 }
 
 function updateHound(patch) {
@@ -1998,7 +2003,7 @@ async function continueCompanionTurn() {
                 continue;
             }
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
-            const houndHumanForm = current?.id === "hound" && GAME_STATE_AUTHORITY.getPlayerState().hound?.humanForm === true;
+            const houndHumanForm = current?.id === "hound" && getHoundState().humanForm;
             if (!current || (current.vitals?.hp <= 0 && !houndHumanForm) || current.metadata?.substituteOnly || (current.conditions || []).some(condition => condition.type === "body_horror_pending")) {
                 turn.index += 1;
                 continue;
@@ -2154,7 +2159,7 @@ async function executeActiveCompanionGuard() {
         return false;
     }
     const current = BATTLE_AUTHORITY.getParticipant(companion.id);
-    const humanHound = current?.id === "hound" && GAME_STATE_AUTHORITY.getPlayerState().hound?.humanForm === true;
+    const humanHound = current?.id === "hound" && getHoundState().humanForm;
     if (!current || current.side !== "party" || (current.vitals?.hp <= 0 && !humanHound)) return false;
     if (!Array.isArray(current.abilities) || !current.abilities.includes("guard")) {
         logCombat(current.name + " does not have Guard.");
@@ -3012,6 +3017,7 @@ function getBattlePartyParticipants() {
     }
 
     if (player.class === "hunter" && player.hound) {
+        const houndHumanForm = Number(player.hound.hp) <= 0 || player.hound.humanForm === true;
         participants.push({
             id: "hound",
             name: "Hound",
@@ -3025,7 +3031,7 @@ function getBattlePartyParticipants() {
                 maxMp: player.hound.maxMp,
                 gp: 0
             },
-            abilities: player.hound.humanForm
+            abilities: houndHumanForm
                 ? ["guard", "eat"]
                 : ["guard", "eat", "bodyguard", "assault", "roar", "swipe", "poach"],
             conditions: [],
@@ -3035,7 +3041,7 @@ function getBattlePartyParticipants() {
                 companionSlotCost: 1,
                 controlledBy: "player",
                 discipline: "hound",
-                humanForm: player.hound.humanForm === true
+                humanForm: houndHumanForm
             }
         });
     }
