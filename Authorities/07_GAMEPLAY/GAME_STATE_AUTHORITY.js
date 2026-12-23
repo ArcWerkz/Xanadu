@@ -1302,9 +1302,9 @@ function initialize() {
    ========================================================= */
 
 const SPELLBOOK_MERCHANT_RARITIES = Object.freeze([
-    Object.freeze({ name: "Nameless", multiplier: 1 }),
-    Object.freeze({ name: "Timeless", multiplier: 2.5 }),
-    Object.freeze({ name: "Transcendent", multiplier: 4 })
+    Object.freeze({ name: "Nameless", multiplier: 100 }),
+    Object.freeze({ name: "Timeless", multiplier: 250 }),
+    Object.freeze({ name: "Transcendent", multiplier: 400 })
 ]);
 
 function initializeMerchantSpellbookValues() {
