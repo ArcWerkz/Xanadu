@@ -846,6 +846,37 @@ async function executePlayerClassAbility(action) {
         };
     }
 
+    if (skillId === "panacea") {
+        if (classId !== "mercenary") throw new Error("Panacea is only available to the Mercenary Combat Stim discipline.");
+        const targetId = getExplicitActionTargetId(action) || "player";
+        const target = BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "party" || target.vitals?.hp <= 0) throw new Error("Panacea requires one living friendly target.");
+        const success = Math.random() < 0.40;
+        if (success) {
+            const conditions = (target.conditions || []).filter(condition =>
+                !["burn", "phosphorous_burn", "grenade_burn", "poison", "damage_over_time"].includes(condition.type) &&
+                !(Number(condition.damagePerTurn) > 0)
+            );
+            BATTLE_AUTHORITY.updateParticipant(targetId, { conditions });
+        }
+        logCombat(success ? "Mercenary used Panacea on " + target.name + ": all damage-per-turn effects ended." : "Mercenary used Panacea on " + target.name + ", but the treatment chance failed.");
+        return { outcome: success ? "success" : "failed", turnConsumed: true, effects: success ? [{ type: "remove_damage_over_time", targetId }] : [], resourceChanges: [] };
+    }
+
+    if (skillId === "phosphorous") {
+        if (classId !== "mercenary") throw new Error("Phosphorous is only available to the Mercenary Bullet discipline.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 1) throw new Error("Phosphorous requires 1 MP.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 1 });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...currentPlayer.vitals, mp: player.mp - 1 },
+            conditions: [...(currentPlayer.conditions || []).filter(condition => condition.type !== "phosphorous_ready"), { type: "phosphorous_ready", sourceId: "player", damageType: "fire" }]
+        });
+        logCombat("Mercenary loaded Phosphorous. The next Shoot ignites its target for 1 damage per turn over 3 turns.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "next_shoot_fire", damagePerTurn: 1, durationTurns: 3 }], resourceChanges: [{ resource: "mp", amount: -1 }] };
+    }
+
     if (skillId === "ironhide") {
         if (classId !== "mercenary") throw new Error("Ironhide is only available to the Mercenary's Combat Stim subclass.");
         const targetId = getExplicitActionTargetId(action);
@@ -1863,7 +1894,7 @@ async function resolveRoundEffects() {
                     if (damageResult.remainingHP <= 0) logCombat(participant.name + " was defeated by Embalm.");
                 }
             }
-            if (condition.type === "burn" && participant.side === "enemy") {
+            if (["burn", "phosphorous_burn", "grenade_burn"].includes(condition.type) && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
                 if (!current || current.vitals.hp <= 0) continue;
                 const damageResult = applyCombatDamage(participant.id, condition.damagePerTurn || 1);
@@ -1873,8 +1904,8 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
                 BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
-                logCombat(`Burn dealt ${damageResult.damage} damage to ${participant.name}.`);
-                if (hp <= 0) logCombat(`${participant.name} was defeated by Burn.`);
+                logCombat(`${condition.type === "phosphorous_burn" ? "Phosphorous" : condition.type === "grenade_burn" ? "Grenade shrapnel" : "Burn"} dealt ${damageResult.damage} damage to ${participant.name}.`);
+                if (hp <= 0) logCombat(`${participant.name} was defeated by damage over time.`);
             }
             if (condition.type === "shield") {
                 if (participant.id === "player" && Number(condition.recoveryRemainingTurns) > 0) {
