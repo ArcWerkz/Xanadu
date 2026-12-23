@@ -158,7 +158,7 @@ Talker identities, demands, and world placement belong to the map Talker integra
 - Doggo is a distinct friendly Companion with his own progression and action rules, exclusive to Onmyōji runs. He is not added to the party or Companion phase for any other Player class.
 - Hunter's Hound is a Hunter-controlled Yōma Companion with its own HP/MP, represented as a Battle participant in a fixed Companion slot. Hound takes a player-commanded Companion turn; wolf form exposes its full skill set, while human form at 0 HP exposes only Guard and Eat until Revert is unlocked at 50% HP.
 - Charm Yōma are stored in Charms and become friendly Companions when summoned.
-- Guard is an inherent Companion ability for Doggo and every friendly summoned Charm Yōma; the Player does not have Guard. It is selected only during the acting Companion's own turn and is never autonomously chosen.
+- Guard is an inherent Companion ability for Doggo, Hunter's Hound, and every friendly summoned Charm Yōma; the Player does not have Guard. It is selected only during the acting Companion's own turn and is never autonomously chosen.
 
 ## Damage and condition resolution
 
