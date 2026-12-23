@@ -109,6 +109,9 @@ import {
     CHARM_PROFILES
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
+// Seal uses the canonical Medium Chance (40%) success tier.
+const SEAL_SUCCESS_CHANCE = 0.40;
+
 let talkerMapData = null;
 const talkerRecords = new Map();
 let activeTalkerEncounter = null;
@@ -3517,7 +3520,7 @@ console.info(
                         GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
                         abilityCooldowns.set("seal", round + 3);
 
-                        if (Math.random() < 0.40) {
+                        if (Math.random() < SEAL_SUCCESS_CHANCE) {
                             BATTLE_AUTHORITY.updateParticipant(target.id, {
                                 vitals: { ...target.vitals, hp: 0 }
                             });
