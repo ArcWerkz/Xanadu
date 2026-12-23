@@ -2700,6 +2700,7 @@ async function executePlayerActionWithFoolBonus(handler, action) {
     );
     const result = await handler(action);
     const wasSealed = (result?.effects || []).some(effect => effect.type === "abilities_sealed");
+    let battleEnded = false;
     if (result?.turnConsumed) {
         const playerStateAfter = GAME_STATE_AUTHORITY.getPlayerState();
         recordPlayerRegeneration(playerStateBefore.hp, playerStateAfter.hp);
@@ -2709,14 +2710,7 @@ async function executePlayerActionWithFoolBonus(handler, action) {
             (result?.effects || []).some(effect => effect.type === "stinger_miss") ||
             (action?.actionId === "grenade" && result?.outcome === "failed");
         if (missed) loadSharpshooterRound("empress");
-        const battleEnded = applyGamblerActionTicks(hadDevil, hadJudgement);
-        if (hadFoolBonus && !wasSealed) {
-            const player = BATTLE_AUTHORITY.getParticipant("player");
-            if (player) BATTLE_AUTHORITY.updateParticipant("player", {
-                conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
-            });
-        }
-        if (battleEnded) return { ...result, turnConsumed: false };
+        battleEnded = applyGamblerActionTicks(hadDevil, hadJudgement);
     }
     if (hadFoolBonus && !wasSealed) {
         const player = BATTLE_AUTHORITY.getParticipant("player");
@@ -2724,7 +2718,7 @@ async function executePlayerActionWithFoolBonus(handler, action) {
             conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
         });
     }
-    return result;
+    return battleEnded ? { ...result, turnConsumed: false } : result;
 }
 
 const PLAYER_ACTION_PIPELINE =
