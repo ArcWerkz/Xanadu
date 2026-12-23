@@ -3550,7 +3550,7 @@ console.info(
                     }
 
                     if (command === "purification.callDoggo") {
-                        throw new Error("Call summons a Yōma from a Charm. Select CALL on a Charm in Inventory; it is not the Doggo return command.");
+                        throw new Error("Call summons a Yōma from a Charm. Select CALL on a Charm in Inventory; Doggo resurrection uses BARGAIN.");
                     }
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
