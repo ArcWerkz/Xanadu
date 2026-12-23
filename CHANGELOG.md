@@ -2,6 +2,18 @@
 
 ## 2026-12-23
 
+### Doggo commanded skills and inherent Companion Guard
+
+- Connected Doggo's active turn menu to his complete commanded loadout: innate Gnash and Swipe, all acquired Yōma skills, and all learned Spellbook skills. Removed the interface whitelist that hid acquired skills.
+- Updated the Dog sidebar command list to expose the same complete skill set.
+- Removed Guard from the shared Yōma Skill Pool and removed the Player's Guard action and Player-turn menu entries.
+- Reclassified Guard in the Skill Ledger as an inherent Companion ability. Doggo retains Guard as an inherent ability; every Charm Yōma receives Guard separately from its profile skill list.
+- Made Charm Yōma Guard selectable during that Yōma's own Companion slot while leaving its other profile skills informational and its existing automatic action behavior intact.
+- Synchronized Player, Doggo, Charm Yōma, Combat, Combat Flow, and Talker dossiers.
+- Updated Core Entry to 1.8.5, Interface Authority to 1.21.0, Skill Pool to 1.3.1, Skill Ledger to 1.0.2, Charm Yōma Profile to 3.1.0, and Charm Yōma Participant Adapter to 3.1.0.
+- Source-level verification only; no browser or in-game test was run.
+
+
 ### Class dossier runtime-status reconciliation
 
 - Reconciled the Mercenary, Hunter, Brawler, and Soul Etcher class dossiers against current combat execution in `CORE_ENTRY.js`, `SKILL_EXECUTION_AUTHORITY.js`, and the Player action pipeline.
