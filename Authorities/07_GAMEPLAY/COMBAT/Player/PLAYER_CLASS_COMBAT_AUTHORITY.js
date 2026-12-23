@@ -49,6 +49,7 @@ const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
         bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
     }),
     brawler: Object.freeze({
+        berserk: Object.freeze(["wild_instinct"]),
         pugilist: Object.freeze(["roundhouse", "blitz"])
     })
 });
@@ -56,6 +57,7 @@ const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
 const EXECUTABLE_CLASS_ABILITIES = Object.freeze({
     mercenary: Object.freeze(["shoot", "grenade"]),
     hunter: Object.freeze(["mark", "shoot"]),
+    brawler: Object.freeze(["guard_stance", "killer_stance"]),
     gambler: Object.freeze(["shoot", "bluff", "coin_toss"]),
     soul_etcher: Object.freeze(["crystalize", "substitute"])
 });
