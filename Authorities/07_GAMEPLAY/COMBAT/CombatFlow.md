@@ -107,16 +107,17 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 ### Hunter Hound Companion lifecycle
 - Hound is a Hunter-controlled Companion represented in a fixed Companion slot and as a Battle Authority participant during Hunter battles.
 - Hound baseline vitals are 12 HP, 8 MP, and 0 GP. Its persistent vitals remain under Player state and are mirrored to/from the battle participant; it shares the Player's human-level/STAT progression and cannot evolve.
-- Hound's skills remain controlled by Hunter during the Player phase. Hound occupies a Companion slot but does not take an autonomous Companion action.
-- Bodyguard spends 2 Hound MP and redirects the next blow intended for Hunter to Hound.
-- Assault spends 1 Hound MP and deals 2 damage, or 3 against a marked target.
-- Eat consumes an enemy at 30% HP or less on a High Chance success and restores 3 Hound HP / 1 Hound MP.
+- Hound takes a player-commanded Companion turn in slot order; it does not act autonomously.
+- Wolf form exposes Guard, Eat, Bodyguard, Assault, Roar, Swipe, and Poach.
+- Human form begins at 0 Hound HP and exposes only Guard and Eat. Its portrait is a small girl's head silhouette filled according to the recovering HP gauge.
+- Eat has a 65% success chance against any living enemy; success deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP without consuming the target.
+- Revert appears on Hound's turn at 50% maximum HP and remains a player choice. Reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.
 - Roar and Swipe use the Yōma Ability Ledger's costs/effects; Roar can suppress the next enemy action, while Swipe deals 1 damage to all enemies.
 - Poach spends 1 Hound MP. A 40% Hide roll and independent 20% Spellbook roll can each succeed; if neither reward is obtained, Hunter skips the next Player turn. A Hide sells to the Merchant for 10 Gold.
 
 ## Companion phase
 
-The Companion phase processes assigned friendly Companion actors in slot order. Dog is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Hunter Hound occupies a fixed Companion slot and exposes HP/MP, but its skills remain Hunter-controlled Player-phase actions rather than an autonomous Companion turn. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
+The Companion phase processes assigned friendly Companion actors in slot order. Dog is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Hunter Hound occupies a fixed Companion slot and takes a player-commanded Hound turn. In wolf form, the full Hound skill set is available; in human form at 0 HP, only Guard and Eat are available, with Revert unlocked at 50% HP. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
 
 Every friendly Companion action is player-directed. Guard is an additional player-selected ability:
 - Guard is never selected autonomously.
