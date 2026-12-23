@@ -3027,8 +3027,12 @@ function createInventoryCard(item) {
             typeof item.skill === "string" &&
             item.skill.trim().length > 0
         ) {
-            if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true && Number(state.data.doggo?.hp) > 0) {
-                body.appendChild(makeCommand("FEED DOG", "inventory.feedTarot." + item.inventoryIndex));
+            if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true) {
+                body.appendChild(makeCommand(
+                    "FEED DOG",
+                    "inventory.feedTarot." + item.inventoryIndex,
+                    Number(state.data.doggo?.hp) <= 0
+                ));
             }
             if (state.data.player?.class === "soul_etcher") {
                 body.appendChild(makeCommand("USE HOMUNCULUS ARTS", "ability.homunculus_arts:" + item.inventoryIndex));
