@@ -60,7 +60,7 @@ The Brilliant-or-Prismatic offer is a random choice between those two rarities. 
 
 All offers are randomly generated within these constraints. The shop must never display more or fewer than six offers at a time.
 
-The On Sale designation identifies the guaranteed Rare and Common offers. A separate sale discount or altered sale price has not been specified; do not infer one. Their price follows the normal slot-and-rarity pricing rule unless a discount is defined later.
+The On Sale designation identifies the guaranteed Rare and Common offers. Each On Sale offer receives a **45% discount** from its normal slot-and-rarity price; the Player pays **55% of the normal price**. Calculate the normal price first, then apply the discount. For example, a Common Ring normally costs 1,000 Gold and costs 550 Gold when On Sale; a Rare Ring normally costs 2,000 Gold and costs 1,100 Gold when On Sale.
 
 ### Price by slot and rarity
 
@@ -168,7 +168,7 @@ The dossier is the design authority. The first runtime slice supports Old Hag ac
 - Accessory bonuses are applied only while equipped. Removing an item removes its contribution; underlying Player stats are not mutated.
 - Runtime rarity generation and the new shop stock rules are not yet connected.
 - Inscription generation and inscription combat execution are not yet connected. The effects and conditions above are the canonical design reference.
-- No discount percentage or alternate sale price is defined for the Rare and Common On Sale offers.
+- The guaranteed Rare and Common On Sale offers are discounted by 45% from their normal price (the sale price is 55% of normal). This discount is a shop-offer pricing rule; it does not change the accessory's underlying value or properties.
 - Head / Face pricing uses the 90 factor shown above.
 
 Equipment positions: 2 Rings, 1 Earring, 1 Head/Face, 1 Brooch, and 1 Amulet.
