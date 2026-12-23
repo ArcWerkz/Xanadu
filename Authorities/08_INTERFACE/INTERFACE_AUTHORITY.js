@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.12.1";
+const AUTHORITY_VERSION = "1.12.2";
 
 const state = {
     status: "uninitialized",
@@ -2909,18 +2909,36 @@ async function loadMenuBackground() {
     }
 }
 
+function hideProductTooltip() {
+    const activeTooltips = state.root?.querySelectorAll(".xan-product-body.is-visible") || [];
+    for (const tooltip of activeTooltips) {
+        tooltip.classList.remove("is-visible");
+        const owner = tooltip.__xanOwnerCard;
+        if (owner && state.root.contains(owner)) owner.appendChild(tooltip);
+        else tooltip.remove();
+        tooltip.__xanOwnerCard = null;
+    }
+}
+
 function positionProductTooltip(event) {
-    const target = event.target;
-    if (!(target instanceof Element)) return;
-    const card = target.closest(".xan-product");
-    if (!card || !state.root?.contains(card)) {
-        const activeTooltip = state.root?.querySelector(".xan-product-body.is-visible");
-        if (activeTooltip && !target.closest(".xan-product-body")) activeTooltip.classList.remove("is-visible");
+    if (!state.root || !Number.isFinite(event.clientX) || !Number.isFinite(event.clientY)) return;
+    const hit = document.elementFromPoint(event.clientX, event.clientY);
+    const card = hit instanceof Element ? hit.closest(".xan-product") : null;
+    if (!card || !state.root.contains(card)) {
+        hideProductTooltip();
         return;
     }
-    const tooltip = card.querySelector(":scope > .xan-product-body");
+
+    let tooltip = card.querySelector(":scope > .xan-product-body");
+    if (!tooltip) {
+        tooltip = state.root.querySelector(".xan-product-body.is-visible");
+        if (tooltip?.__xanOwnerCard !== card) tooltip = null;
+    }
     if (!tooltip) return;
 
+    const current = state.root.querySelector(".xan-product-body.is-visible");
+    if (current && current !== tooltip) hideProductTooltip();
+    tooltip.__xanOwnerCard = card;
     if (tooltip.parentElement !== state.root) state.root.appendChild(tooltip);
     tooltip.classList.add("is-visible");
 
@@ -2934,8 +2952,12 @@ function positionProductTooltip(event) {
     if (top + height > window.innerHeight - 8) top = event.clientY - height - offset;
     left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
     top = Math.max(8, Math.min(top, window.innerHeight - height - 8));
-    tooltip.style.left = `${left}px`;
-    tooltip.style.top = `${top}px`;
+    tooltip.style.left = left + "px";
+    tooltip.style.top = top + "px";
+}
+
+function handleProductTooltipExit(event) {
+    if (!event.relatedTarget) hideProductTooltip();
 }
 
 function handleClick(event) {
@@ -3262,8 +3284,9 @@ function initialize(context = {}) {
         state.root.addEventListener("click", clickHandler);
         state.root.addEventListener("input", inputHandler);
         state.root.addEventListener("change", changeHandler);
-        state.root.addEventListener("pointerover", tooltipHandler);
-        state.root.addEventListener("pointermove", tooltipHandler);
+        document.addEventListener("pointerover", tooltipHandler);
+        document.addEventListener("pointermove", tooltipHandler);
+        document.addEventListener("pointerout", handleProductTooltipExit);
         const minimapDragStart = event => beginMinimapDrag(event);
         const minimapDragMove = event => moveMinimapDrag(event);
         const minimapDragEnd = () => endMinimapDrag();
@@ -3289,14 +3312,19 @@ function initialize(context = {}) {
                 handler: changeHandler
             },
             {
-                target: state.root,
+                target: document,
                 type: "pointerover",
                 handler: tooltipHandler
             },
             {
-                target: state.root,
+                target: document,
                 type: "pointermove",
                 handler: tooltipHandler
+            },
+            {
+                target: document,
+                type: "pointerout",
+                handler: handleProductTooltipExit
             },
             {
                 target: state.root.querySelector("[data-minimap-drag]"),
