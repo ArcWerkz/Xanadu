@@ -116,7 +116,7 @@ The Player runtime connects the following class-specific actions:
 - Player: Guard; Call / Dismiss remain shared Charm inventory actions.
 - Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal.
 - Mercenary: Shoot, Grenade; Combat Stim (Adrenaline, Panacea, Ironhide); Bullet (Phosphorous, Salpeter, Diamond Rain).
-- Hunter: Shoot, Mark; Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach).
+- Hunter: Shoot, Mark; Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach, Revert).
 - Brawler: Guard Stance, Killer Stance; Berserk (Wild Instinct); Pugilist (Stinger, Roundhouse, Blitz).
 - Gambler: Bluff, Shoot, Coin Toss; Miser (Haggle, Extort); 12 Chambers.
 - Soul Etcher: Crystalize, Substitute; Homunculus Arts and Body Horror.
@@ -157,7 +157,7 @@ Talker identities, demands, and world placement belong to the map Talker integra
 
 - Hostile enemy Yōma use the enemy roster, combat category, size, and assigned skills in `Yoma/Yoma.md`.
 - Doggo is a distinct friendly Companion with his own progression and action rules, exclusive to Onmyōji runs. He is not added to the party or Companion phase for any other Player class.
-- Hunter's Hound is a Hunter-controlled Yōma Companion with its own HP/MP, represented as a Battle participant in a fixed Companion slot. Its Hound-discipline skills remain controlled by Hunter during the Player phase; Hound does not take an autonomous Companion action.
+- Hunter's Hound is a Hunter-controlled Yōma Companion with its own HP/MP, represented as a Battle participant in a fixed Companion slot. Hound takes a player-commanded Companion turn; wolf form exposes its full skill set, while human form at 0 HP exposes only Guard and Eat until Revert is unlocked at 50% HP.
 - Charm Yōma are stored in Charms and become friendly Companions when summoned.
 - Guard is an additional, player-selected ability for the Player, Doggo, and every friendly summoned Yōma. It is never autonomously chosen.
 
