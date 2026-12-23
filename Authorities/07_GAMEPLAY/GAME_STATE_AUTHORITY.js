@@ -556,6 +556,9 @@ function addSpellbookToInventory(spellbookId) {
  * not invent a random/automatic selection rule.
  */
 function learnDoggoSpellbookSkill(skillId) {
+    if (data.player.class !== "onmyoji") {
+        throw new Error("[XANADU] Doggo Spellbook learning is exclusive to the Onmyōji.");
+    }
     if (typeof skillId !== "string" || !skillId.trim()) {
         throw new TypeError("[XANADU] A Spellbook skill ID is required.");
     }
@@ -602,7 +605,7 @@ function learnDoggoSpellbookSkill(skillId) {
 }
 
 function getDoggoSpellbookLearningOptions() {
-    if (!(data.doggo.pendingSpellbookLearnings || []).length) return [];
+    if (data.player.class !== "onmyoji" || !(data.doggo.pendingSpellbookLearnings || []).length) return [];
     const acquired = new Set(data.doggo.acquiredSkills || []);
     return getAllSpellbooks()
         .flatMap(book => book.spells)
@@ -618,6 +621,9 @@ function getDoggoSpellbookLearningOptions() {
  * Stacks are supported; one card is consumed per call.
  */
 function feedDoggoTarot(inventoryIndex) {
+    if (data.player.class !== "onmyoji" || data.doggo.present !== true) {
+        throw new Error("[XANADU] Doggo can only be fed during an Onmyōji run.");
+    }
     if (
         !Number.isInteger(inventoryIndex) ||
         inventoryIndex < 0 ||
@@ -719,6 +725,9 @@ function feedDoggoTarot(inventoryIndex) {
  * can be inherited. One Tarot is consumed on success.
  */
 function infuseDoggoTarot(inventoryIndex) {
+    if (data.player.class !== "onmyoji" || data.doggo.present !== true) {
+        throw new Error("[XANADU] Doggo Infuse is exclusive to the Onmyōji.");
+    }
     if (
         !Number.isInteger(inventoryIndex) ||
         inventoryIndex < 0 ||
@@ -932,6 +941,9 @@ function readSpellbook(inventoryIndex) {
 }
 
 function transferSpellbookCondition(inventoryIndex) {
+    if (data.player.class !== "onmyoji" || data.doggo.present !== true) {
+        throw new Error("[XANADU] Onmyōji Transfer is exclusive to the Onmyōji.");
+    }
     if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) {
         throw new RangeError("[XANADU] Spellbook inventory selection is invalid.");
     }
