@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.16.0";
+const AUTHORITY_VERSION = "1.17.0";
 
 const state = {
     status: "uninitialized",
@@ -22,6 +22,7 @@ const state = {
     unsubscribeBattle: null,
     combatParticipants: [],
     activeCombatTurn: null,
+    callSelectionSlot: null,
     activePanel: "ABILITIES",
     activeService: null,
     statusSessionExpanded: false,
@@ -1302,6 +1303,66 @@ function createStyles() {
             text-align: center;
         }
 
+        .xan-party-call {
+            width: 100%;
+            min-height: 36px;
+            margin: auto 0;
+            color: var(--xan-accent);
+            background: rgba(194, 154, 84, .08);
+            border: 1px dashed rgba(194, 154, 84, .65);
+            cursor: pointer;
+            font: 11px monospace;
+            letter-spacing: 3px;
+        }
+
+        .xan-party-call:hover:not(:disabled) {
+            color: #f0dfbd;
+            background: rgba(194, 154, 84, .18);
+            border-style: solid;
+        }
+
+        .xan-party-call:disabled {
+            color: #625b50;
+            background: rgba(20, 19, 17, .45);
+            border-color: #494238;
+            cursor: not-allowed;
+            opacity: .58;
+        }
+
+        .xan-call-picker {
+            position: absolute;
+            z-index: 45;
+            width: 224px;
+            max-height: min(320px, calc(100% - 72px));
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+            padding: 9px;
+            overflow: hidden auto;
+            background: rgba(12, 12, 11, .99);
+            border: 1px solid var(--xan-accent);
+            box-shadow: 0 10px 30px rgba(0,0,0,.68);
+            pointer-events: auto;
+        }
+
+        .xan-call-picker-title {
+            margin: 0 0 3px;
+            color: var(--xan-accent);
+            font: 9px monospace;
+            letter-spacing: 1.5px;
+        }
+
+        .xan-call-choice {
+            width: 100%;
+            text-align: left;
+        }
+
+        .xan-call-cancel {
+            width: 100%;
+            margin-top: 3px;
+            color: var(--xan-muted);
+        }
+
         .xan-party-vitals {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -2355,6 +2416,10 @@ function renderVitals() {
 
     const playerState = state.data.player || {};
     const doggoState = state.data.doggo || {};
+    const charmItems = (Array.isArray(state.data.inventory) ? state.data.inventory : [])
+        .map((item, index) => ({ item, index }))
+        .filter(entry => String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "CHARM");
+    const canCall = charmItems.length > 0 && Number(playerState.mp) >= 3;
     const accessoryBonuses = getEquipmentBonuses();
     const playerParticipant = state.combatParticipants.find(participant => participant.id === "player");
     const companionParticipants = [null, null];
@@ -2444,7 +2509,10 @@ function renderVitals() {
         card.appendChild(element("div", "xan-party-slot-label", slot.label));
 
         if (!slot.participant) {
-            card.appendChild(element("div", "xan-party-empty", "EMPTY SLOT"));
+            const call = makeCommand("CALL", "companion.call", !canCall);
+            call.classList.add("xan-party-call");
+            call.dataset.companionSlot = slot.id;
+            card.appendChild(call);
             continue;
         }
 
@@ -2467,6 +2535,38 @@ function renderVitals() {
             appendVital(values, "GP", gp, gpMax, "xan-gp-fill");
         }
         card.appendChild(values);
+    }
+
+    state.root.querySelector(".xan-call-picker")?.remove();
+    if (state.callSelectionSlot) {
+        const selectedCard = strip.querySelector('[data-party-slot="' + state.callSelectionSlot + '"]');
+        if (!selectedCard || !selectedCard.classList.contains("is-empty") || !canCall) {
+            state.callSelectionSlot = null;
+        } else {
+            const picker = element("section", "xan-call-picker");
+            picker.appendChild(element("h3", "xan-call-picker-title", "SELECT CHARM YŌMA"));
+            for (const entry of charmItems) {
+                const name = entry.item.name || entry.item.title || "CHARM YŌMA";
+                const choice = makeCommand(name, "inventory.callCharm." + entry.index);
+                choice.classList.add("xan-call-choice");
+                picker.appendChild(choice);
+            }
+            const cancel = makeCommand("CANCEL", "companion.cancelCall");
+            cancel.classList.add("xan-call-cancel");
+            picker.appendChild(cancel);
+            state.root.appendChild(picker);
+            const rootRect = state.root.getBoundingClientRect();
+            const cardRect = selectedCard.getBoundingClientRect();
+            const pickerWidth = picker.offsetWidth || 224;
+            const pickerHeight = picker.offsetHeight || 180;
+            let left = cardRect.right - rootRect.left + 8;
+            if (left + pickerWidth > rootRect.width - 8) left = cardRect.left - rootRect.left - pickerWidth - 8;
+            left = Math.max(8, Math.min(left, rootRect.width - pickerWidth - 8));
+            let top = cardRect.top - rootRect.top;
+            top = Math.max(56, Math.min(top, rootRect.height - pickerHeight - 8));
+            picker.style.left = left + "px";
+            picker.style.top = top + "px";
+        }
     }
 
     const level = state.root.querySelector('[data-role="footer-level"]');
@@ -4107,6 +4207,19 @@ function handleClick(event) {
         !commandButton.disabled
     ) {
         const command = commandButton.dataset.command || "";
+        if (command === "companion.call") {
+            state.callSelectionSlot = commandButton.dataset.companionSlot || null;
+            renderVitals();
+            return;
+        }
+        if (command === "companion.cancelCall") {
+            state.callSelectionSlot = null;
+            renderVitals();
+            return;
+        }
+        if (command.startsWith("inventory.callCharm.")) {
+            state.callSelectionSlot = null;
+        }
         if (command.startsWith("inventory.openSpellbook.")) {
             closeProductContext();
             state.selectedSpellbookIndex = Number(command.split(".").pop());
