@@ -6,6 +6,7 @@ The Player is the human-controlled combatant. The current class determines the c
 ### Player abilities
 These capabilities are shared by every Player class and are not class abilities.
 
+- **Guard** — Standalone Player ability. Consumes the Player's action; incoming damage is capped at 1 per hit during the following Enemy turn. Guard expires at round end.
 - **Inspect / Talk** — General Player interaction ability.
 - **Call / Dismiss** — Available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs exactly 3 MP. It consumes no Talismans and does not drain MP beyond those 3. Dismiss is the paired Player ability. A physical Charm loses durability once per battle in which it is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
 
@@ -19,7 +20,7 @@ Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CA
 - Class, Discipline, and Companion data populate these fixed positions; they never create, remove, reorder, or relocate the structural slots.
 - The active actor's slot is highlighted. Its vertical command menu appears beside that slot and may overlap inactive slots.
 - Hunter's Hound has its own commanded Companion turn. Its turn menu changes with its form: wolf form exposes the full Hound skill set; human form exposes Guard and Eat, plus Revert once its HP gauge reaches 50%.
-- The Player slot owns shared Inspect / Talk interactions, Call / Dismiss access, and the current class's Player Class Abilities. Changing class changes the available command entries, not the menu's placement or structure.
+- The Player slot owns the standalone Guard ability, shared Inspect / Talk interactions, Call / Dismiss access, and the current class's Player Class Abilities. Changing class changes the available command entries, not the menu's placement or structure.
 - The sidebar retains one fixed Discipline interface location. It presents every discipline belonging to the selected class together (including Dosa's combined Mystic Arts wheel and Gambler's Miser and 12 Chambers disciplines), but its structural placement remains fixed.
 - A Companion slot displays that Companion's name and available vitals. Doggo's active-turn menu exposes his innate Gnash and Swipe plus every acquired Yōma skill and learned Spellbook skill. Each Charm Yōma has an inherent, player-selectable Guard ability on its own Companion turn; its other profile skills may remain informational while its existing automatic action resolves.
 - A vacant Companion slot displays CALL in place of an occupant. CALL opens the Charm selection list; it is disabled if Inventory contains no Charm Yōma or Player MP is below 3.
@@ -205,7 +206,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Spellbook READ / Onmyōji Transfer** — Acquisition and Doggo's Form 13 Condition-slot assignment are connected as described above. Condition passive execution remains incomplete.
 
 **Connected Player-level and base-class effects**
-- **Guard** — Available independently of class. Consumes the Player action; caps incoming damage at 1 per hit for the following enemy turn, then expires at round end.
+- **Guard** — Available independently of class as a standalone Player ability. Consumes the Player action; caps incoming damage at 1 per hit for the following enemy turn, then expires at round end.
 - **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
 - **Bluff** — Gambler only. Low Chance (20%) to make the target leave; failure applies aggro to the Player.
 - **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP; Heads/Tails lasts 2 turns and modifies Shoot/Bluff as specified above.
