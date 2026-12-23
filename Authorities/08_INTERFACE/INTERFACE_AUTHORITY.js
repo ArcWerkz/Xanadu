@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.18.0";
+const AUTHORITY_VERSION = "1.19.0";
 
 const state = {
     status: "uninitialized",
@@ -1230,8 +1230,10 @@ function createStyles() {
 
         .xan-log {
             position: absolute;
-            right: 322px;
-            bottom: 144px;
+            top: 258px;
+            left: 12px;
+            right: auto;
+            bottom: auto;
             width: min(310px, calc(100% - 350px));
             height: min(42vh, 360px);
             min-height: 180px;
@@ -1255,6 +1257,30 @@ function createStyles() {
             gap: 8px;
             z-index: 8;
             pointer-events: none;
+        }
+
+        .xan-inspect-button {
+            position: absolute;
+            left: 0;
+            bottom: calc(100% + 8px);
+            min-width: 88px;
+            min-height: 30px;
+            padding: 6px 10px;
+            color: var(--xan-accent);
+            background: rgba(12, 12, 11, .94);
+            border: 1px solid rgba(194, 154, 84, .72);
+            cursor: pointer;
+            font: 9px monospace;
+            letter-spacing: 1.5px;
+            pointer-events: auto;
+        }
+
+        .xan-inspect-button:hover,
+        .xan-inspect-button:focus-visible {
+            color: #f0dfbd;
+            border-color: var(--xan-accent);
+            background: #29251e;
+            outline: none;
         }
 
         .xan-party-card {
@@ -1682,8 +1708,10 @@ function createStyles() {
             .xan-party-vitals .xan-vital-line { font-size: 8px; }
 
             .xan-log {
-                right: 7px;
-                bottom: calc(44% + 112px);
+                top: 258px;
+                left: 7px;
+                right: auto;
+                bottom: auto;
                 width: min(310px, calc(100% - 14px));
                 height: 82px;
                 min-height: 82px;
@@ -2165,6 +2193,7 @@ function createInterface(mount) {
         </aside>
 
         <section class="xan-party-strip" data-role="party-slots" aria-label="Party status slots">
+            <button class="xan-inspect-button" type="button" data-command="ability.inspect">INSPECT</button>
             <section class="xan-party-card" data-party-slot="player"></section>
             <section class="xan-party-card" data-party-slot="companion-1"></section>
             <section class="xan-party-card" data-party-slot="companion-2"></section>
@@ -2624,7 +2653,6 @@ function renderTurnMenu() {
     }
 
     if (turn.kind === "player") {
-        addOption("INSPECT", "ability.inspect");
         addOption("GUARD", "ability.guard");
         addOption("GUARD COMPANION", "companion.guard");
         const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
