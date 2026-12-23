@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.5.0";
+const AUTHORITY_VERSION = "1.6.0";
 
 const state = {
     status: "uninitialized",
