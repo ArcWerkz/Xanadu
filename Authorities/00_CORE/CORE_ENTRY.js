@@ -2554,13 +2554,18 @@ function connectBattleSystems(runtime) {
     battle.subscribe(snapshot => {
         if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
             loggedEncounterId = snapshot.encounterId;
-            recordedEnemyDefeats.clear();
-            abilityCooldowns.clear();
+            const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
+            if (!isTalkEncounter) {
+                recordedEnemyDefeats.clear();
+                abilityCooldowns.clear();
+            }
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
-            CHARM_YOMA_AUTHORITY.clearRegistrations();
-            abilityCooldowns.clear();
+            if (snapshot.metadata?.encounterType !== "talk") {
+                CHARM_YOMA_AUTHORITY.clearRegistrations();
+                abilityCooldowns.clear();
+            }
             loggedEncounterId = null;
         }
     });
