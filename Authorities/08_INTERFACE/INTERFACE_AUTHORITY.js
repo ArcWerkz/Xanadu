@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.24.8";
+const AUTHORITY_VERSION = "1.24.9";
 
 const state = {
     status: "uninitialized",
@@ -35,7 +35,7 @@ const state = {
     inventorySearch: "",
     inventorySort: "NAME",
     selectedSpellbookIndex: null,
-    selectedFuseTarotIndex: null,
+    fuseTarotSlots: [null, null],
     spellbookReadView: false,
     menuActive: true,
     menuScreen: "MAIN",
@@ -51,7 +51,7 @@ const state = {
 const PANELS = ["ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
 const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
 const LEGACY_SERVICE_PANELS = ["SESSION"];
-const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS];
+const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS, "FUSE TAROTS"];
 const SERVICE_PANEL_LABELS = Object.freeze({
     BAG: "INVENTORY",
     MERCHANT: "MERCHANT",
@@ -816,6 +816,15 @@ function createStyles() {
             color: var(--xan-accent);
             border-color: var(--xan-accent);
         }
+
+        .xan-fusion-slots { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:10px 0; }
+        .xan-fusion-slot { min-height:104px; display:flex; flex-direction:column; justify-content:center; gap:7px; padding:10px; color:var(--xan-muted); background:rgba(8,8,7,.72); border:1px dashed #766344; text-align:center; font:10px monospace; letter-spacing:1px; }
+        .xan-fusion-slot.is-filled { color:var(--xan-text); border-style:solid; border-color:var(--xan-accent); }
+        .xan-fusion-slot.is-over { background:#302719; border-color:#e0bd7d; }
+        .xan-fusion-slot-name { color:var(--xan-accent); font:13px Georgia,serif; letter-spacing:.3px; }
+        .xan-fusion-preview { margin:12px 0; padding:10px; background:rgba(28,25,20,.8); border:1px solid var(--xan-border); color:var(--xan-muted); font:10px/1.5 monospace; }
+        .xan-product[draggable="true"] { cursor:grab; }
+        .xan-product.is-fusion-source { border-color:var(--xan-accent); }
 
         .xan-command:disabled {
             opacity: .35;
@@ -2267,6 +2276,7 @@ function createInterface(mount) {
                 <button type="button" data-panel="ABILITIES">
                     ${state.data?.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE"}
                 </button>
+                ${state.data?.player?.class === "onmyoji" ? '<button type="button" data-panel="FUSE TAROTS">FUSE TAROTS</button>' : ""}
             </nav>
 
             <section
@@ -3023,6 +3033,11 @@ function getInventoryItems() {
 
 function createInventoryCard(item) {
     const card = element("article", "xan-product");
+    if (item.category === "TAROT" && state.data.player?.class === "onmyoji" && !isFusionBattleActive()) {
+        card.draggable = true;
+        card.dataset.fusionSourceIndex = String(item.inventoryIndex);
+        if (state.fuseTarotSlots.includes(item.inventoryIndex)) card.classList.add("is-fusion-source");
+    }
     const art = element("div",
         "xan-product-art" + (item.category === "CHARM" ? " charm" : "")
     );
@@ -3109,16 +3124,6 @@ function createInventoryCard(item) {
             typeof item.skill === "string" &&
             item.skill.trim().length > 0
         ) {
-            if (item.category === "TAROT" && state.data.player?.class === "onmyoji") {
-                const selectedIndex = state.selectedFuseTarotIndex;
-                if (selectedIndex === null) {
-                    body.appendChild(makeCommand("SELECT FOR FUSION", "inventory.selectFuseTarot." + item.inventoryIndex));
-                } else if (selectedIndex === item.inventoryIndex) {
-                    body.appendChild(makeCommand("CANCEL FUSION", "inventory.cancelFuseTarot"));
-                } else {
-                    body.appendChild(makeCommand("FUSE WITH SELECTED", "inventory.fuseTarots." + selectedIndex + "." + item.inventoryIndex));
-                }
-            }
             if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true) {
                 body.appendChild(makeCommand(
                     "FEED DOG",
@@ -3179,10 +3184,9 @@ function renderBag(panel) {
     shop.appendChild(search);
 
     const items = getInventoryItems();
-    if (state.selectedFuseTarotIndex !== null &&
-        !items.some(item => item.inventoryIndex === state.selectedFuseTarotIndex && item.category === "TAROT")) {
-        state.selectedFuseTarotIndex = null;
-    }
+    state.fuseTarotSlots = state.fuseTarotSlots.map(index =>
+        index !== null && items.some(item => item.inventoryIndex === index && item.category === "TAROT") ? index : null
+    );
     const categories = ["ALL", ...new Set(items.map(item => item.category).filter(category =>
         Boolean(category) && !["GOLD", "CURRENCY"].includes(String(category).toUpperCase())
     ))];
@@ -3825,6 +3829,60 @@ function renderSession(panel) {
    PANEL RENDERING
    ========================================================= */
 
+function isFusionBattleActive() {
+    return state.battle?.getState?.()?.phase === "active";
+}
+
+function renderFuseTarots(panel) {
+    if (state.data.player?.class !== "onmyoji") {
+        panel.appendChild(element("p", "xan-help-text", "Fuse Tarots is exclusive to Dosa."));
+        return;
+    }
+    if (isFusionBattleActive()) {
+        panel.appendChild(element("p", "xan-help-text", "Fuse Tarots is available outside battle only."));
+        return;
+    }
+    const intro = makeSection("TWO REGULAR TAROTS");
+    intro.appendChild(element("p", "xan-help-text", "Drag a regular Tarot from Inventory into each slot. Each Tarot must contain one stored skill."));
+    panel.appendChild(intro);
+    const items = getInventoryItems();
+    state.fuseTarotSlots = state.fuseTarotSlots.map(index =>
+        index !== null && items.some(item => item.inventoryIndex === index && item.category === "TAROT") ? index : null
+    );
+    const slots = element("div", "xan-fusion-slots");
+    state.fuseTarotSlots.forEach((index, slotIndex) => {
+        const item = index === null ? null : items.find(candidate => candidate.inventoryIndex === index);
+        const slot = element("div", "xan-fusion-slot" + (item ? " is-filled" : ""));
+        slot.dataset.fuseSlot = String(slotIndex);
+        slot.appendChild(element("span", "", "FUSION SLOT " + (slotIndex + 1)));
+        slot.appendChild(element("strong", "xan-fusion-slot-name", item ? item.name : "DROP TAROT HERE"));
+        if (item) slot.appendChild(element("span", "", item.skill));
+        slots.appendChild(slot);
+    });
+    panel.appendChild(slots);
+    const first = state.fuseTarotSlots[0] === null ? null : items.find(item => item.inventoryIndex === state.fuseTarotSlots[0]);
+    const second = state.fuseTarotSlots[1] === null ? null : items.find(item => item.inventoryIndex === state.fuseTarotSlots[1]);
+    const preview = element("section", "xan-fusion-preview");
+    preview.appendChild(element("strong", "", "RESULT PREVIEW // LUCKY TAROT"));
+    if (first && second && first.inventoryIndex !== second.inventoryIndex && first.skill && second.skill) {
+        preview.appendChild(element("div", "", "50% · " + first.skill));
+        preview.appendChild(element("div", "", "50% · " + second.skill));
+        preview.appendChild(element("div", "", "Both inputs are consumed. One of these skills is retained."));
+    } else {
+        preview.appendChild(element("div", "", "Fill both slots with different regular Tarots to preview the possible result."));
+    }
+    panel.appendChild(preview);
+    const actions = element("div", "xan-command-grid");
+    actions.appendChild(makeCommand("FUSE", "inventory.fuseTarots.submit", !(first && second && first.inventoryIndex !== second.inventoryIndex && first.skill && second.skill)));
+    actions.appendChild(makeCommand("CLEAR SLOTS", "inventory.fuseTarots.clear", state.fuseTarotSlots.every(value => value === null)));
+    panel.appendChild(actions);
+    const inventory = makeSection("AVAILABLE TAROTS");
+    const available = items.filter(item => item.category === "TAROT" && typeof item.skill === "string" && item.skill.trim());
+    inventory.appendChild(makeList(available.map(item => ({name:item.name,description:item.skill})), "No regular Tarots with stored skills are available."));
+    inventory.appendChild(element("p", "xan-help-text", "Open Inventory and drag any listed regular Tarot into a slot."));
+    panel.appendChild(inventory);
+}
+
 function renderPanelContent(panel, panelName) {
     clear(panel);
     panel.appendChild(element(
@@ -3844,6 +3902,7 @@ function renderPanelContent(panel, panelName) {
         case "DOGGO": renderDoggo(panel); break;
         case "OCCULT": renderOccult(panel); break;
         case "PURIFICATION": renderPurification(panel); break;
+        case "FUSE TAROTS": renderFuseTarots(panel); break;
         case "MERCHANT": renderMerchant(panel); break;
         case "SESSION": renderSession(panel); break;
         default:
@@ -3878,8 +3937,14 @@ function renderServicePane() {
 function renderPanel() {
     if (!state.root || !state.data) return;
     if (state.data.player?.class !== "onmyoji") {
-        state.selectedFuseTarotIndex = null;
+        state.fuseTarotSlots = [null, null];
+        if (state.activePanel === "FUSE TAROTS") state.activePanel = "ABILITIES";
     }
+    const fusionNav = state.root.querySelector('[data-panel="FUSE TAROTS"]');
+    if (state.data.player?.class === "onmyoji" && !fusionNav) {
+        const nav = state.root.querySelector('[data-role="navigation"]');
+        if (nav) { const button = element("button", "", "FUSE TAROTS"); button.type = "button"; button.dataset.panel = "FUSE TAROTS"; nav.appendChild(button); }
+    } else if (state.data.player?.class !== "onmyoji") { fusionNav?.remove(); }
     if (state.data.player?.class !== "onmyoji" &&
         ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
         state.activePanel = "ABILITIES";
@@ -4389,7 +4454,8 @@ function handleClick(event) {
     if (panelButton && state.root.contains(panelButton)) {
         const requestedPanel = panelButton.dataset.panel;
         if (state.data.player?.class !== "onmyoji" &&
-            ["DOGGO", "OCCULT", "PURIFICATION"].includes(requestedPanel)) return;
+            ["DOGGO", "OCCULT", "PURIFICATION", "FUSE TAROTS"].includes(requestedPanel)) return;
+        if (requestedPanel === "FUSE TAROTS" && isFusionBattleActive()) return;
         state.activePanel = requestedPanel;
         state.activeService = null;
         renderPanel();
@@ -4419,23 +4485,17 @@ function handleClick(event) {
         !commandButton.disabled
     ) {
         const command = commandButton.dataset.command || "";
-        const selectFuseMatch = /^inventory\.selectFuseTarot\.(\d+)$/.exec(command);
-        if (selectFuseMatch) {
-            state.selectedFuseTarotIndex = Number(selectFuseMatch[1]);
-            renderPanel();
-            return;
-        }
-        if (command === "inventory.cancelFuseTarot") {
-            state.selectedFuseTarotIndex = null;
-            renderPanel();
-            return;
-        }
-        if (command.startsWith("inventory.fuseTarots.")) {
-            state.selectedFuseTarotIndex = null;
+        if (command === "inventory.fuseTarots.submit") {
+            const [first, second] = state.fuseTarotSlots;
+            if (first === null || second === null || first === second) return;
+            const valid = getInventoryItems();
+            if (![first, second].every(index => valid.some(item => item.inventoryIndex === index && item.category === "TAROT" && typeof item.skill === "string" && item.skill.trim()))) return;
+            state.fuseTarotSlots = [null, null];
             closeProductContext();
-            emitCommand(command);
+            emitCommand("inventory.fuseTarots." + first + "." + second);
             return;
         }
+        if (command === "inventory.fuseTarots.clear") { state.fuseTarotSlots = [null, null]; renderPanel(); return; }
         if (command === "companion.call") {
             state.callSelectionSlot = commandButton.dataset.companionSlot || null;
             renderVitals();
@@ -4492,6 +4552,36 @@ function handleClick(event) {
             openProductContext(itemCard);
         }
     }
+}
+
+function handleFusionDragStart(event) {
+    const card = event.target instanceof Element ? event.target.closest("[data-fusion-source-index]") : null;
+    if (!card || !state.root.contains(card) || isFusionBattleActive() || state.data.player?.class !== "onmyoji") return;
+    event.dataTransfer?.setData("text/plain", card.dataset.fusionSourceIndex);
+    if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
+}
+
+function handleFusionDragOver(event) {
+    const slot = event.target instanceof Element ? event.target.closest("[data-fuse-slot]") : null;
+    if (!slot || !state.root.contains(slot)) return;
+    event.preventDefault();
+    if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+    slot.classList.add("is-over");
+}
+
+function handleFusionDrop(event) {
+    const slot = event.target instanceof Element ? event.target.closest("[data-fuse-slot]") : null;
+    if (!slot || !state.root.contains(slot)) return;
+    event.preventDefault();
+    slot.classList.remove("is-over");
+    if (isFusionBattleActive() || state.data.player?.class !== "onmyoji") return;
+    const index = Number(event.dataTransfer?.getData("text/plain"));
+    const item = getInventoryItems().find(candidate => candidate.inventoryIndex === index);
+    const slotIndex = Number(slot.dataset.fuseSlot);
+    if (!Number.isInteger(index) || ![0,1].includes(slotIndex) || item?.category !== "TAROT" || typeof item.skill !== "string" || !item.skill.trim()) return;
+    if (state.fuseTarotSlots[1 - slotIndex] === index) state.fuseTarotSlots[slotIndex] = null;
+    else state.fuseTarotSlots[slotIndex] = index;
+    renderPanel();
 }
 
 function handleInput(event) {
@@ -4703,6 +4793,12 @@ function initialize(context = {}) {
         const turnMenuLayoutHandler = () => renderTurnMenu();
 
         state.root.addEventListener("click", clickHandler);
+        const fusionDragStartHandler = event => handleFusionDragStart(event);
+        const fusionDragOverHandler = event => handleFusionDragOver(event);
+        const fusionDropHandler = event => handleFusionDrop(event);
+        state.root.addEventListener("dragstart", fusionDragStartHandler);
+        state.root.addEventListener("dragover", fusionDragOverHandler);
+        state.root.addEventListener("drop", fusionDropHandler);
         state.root.addEventListener("input", inputHandler);
         state.root.addEventListener("change", changeHandler);
         document.addEventListener("click", productContextDocumentClickHandler);
@@ -4722,6 +4818,9 @@ function initialize(context = {}) {
                 type: "click",
                 handler: clickHandler
             },
+            { target: state.root, type: "dragstart", handler: fusionDragStartHandler },
+            { target: state.root, type: "dragover", handler: fusionDragOverHandler },
+            { target: state.root, type: "drop", handler: fusionDropHandler },
             {
                 target: state.root,
                 type: "input",
