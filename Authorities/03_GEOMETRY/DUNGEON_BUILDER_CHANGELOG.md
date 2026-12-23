@@ -114,4 +114,4 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - The map ID must match the filename exactly, excluding `.bmp`.
 - The map must be deployed at the same repository path before the hosted game can fetch it.
 - No map is loaded automatically at startup. A runtime caller still needs to request its ID after Geometry Authority initialization.
-- A successful Geometry decode/build returns placement descriptors; CORE performs runtime instancing. Wall-Yōma runs create Nurikabe instances. Door gameplay objects are not part of this integration.
+- A successful Geometry decode/build returns placement descriptors and generated door runs. CORE registers Boss/Stalker manifestations and room key-loot assignments; World Instance builds blocking red-edge doors. Wall-Yōma runs create Nurikabe instances.
