@@ -3092,6 +3092,20 @@ console.info(
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
             if (handleTalkerCommand(command)) return;
+            const merchantBuyMatch = /^merchant\.buy\.([a-z0-9_]+)$/.exec(command);
+            if (merchantBuyMatch) {
+                try {
+                    const result = GAME_STATE_AUTHORITY.buyMerchantSpellbook(merchantBuyMatch[1]);
+                    GAME_STATE_AUTHORITY.addLog(
+                        "Purchased " + result.item.name + " Spellbook (" + result.item.rarity +
+                        ") for " + result.price + " Gold.",
+                        "resource"
+                    );
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
             const accessoryBuyMatch = /^accessory\.buy\.(head_face|ring|earring|brooch|amulet)$/.exec(command);
             const accessoryEquipMatch = /^equipment\.equip\.(\d+)$/.exec(command);
             const accessoryUnequipMatch = /^equipment\.unequip\.(\d+)$/.exec(command);
