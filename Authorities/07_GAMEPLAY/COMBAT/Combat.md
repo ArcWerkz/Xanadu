@@ -2,16 +2,16 @@
 
 ## Purpose and authority
 
-This document defines the shared combat model and authority boundaries. The Player dossier is the canonical detailed catalogue for Player class abilities, subclass abilities, and Spellbook Spells. The Yōma dossier defines hostile Yōma and Hunter's Hound. The Charm Yōma dossier defines stored/summoned friendly Yōma.
+This document defines the shared combat model and authority boundaries. The Player dossier is the canonical detailed catalogue for Player class abilities, discipline abilities, and Spellbook Spells. The Yōma dossier defines hostile Yōma and Hunter's Hound. The Charm Yōma dossier defines stored/summoned friendly Yōma.
 
 | Authority | Responsibility |
 |---|---|
 | `TURN_AUTHORITY` | Player, Companion, Enemy, and round sequencing. |
 | `PLAYER_COMBAT_AUTHORITY` | Player-turn gate, action handoff, and Player action completion. |
 | `PLAYER_ACTION_PIPELINE` | Player action validation and routing. |
-| `PLAYER_ACTION_VALIDATOR` | Action type, source, class/subclass access, and learned-skill eligibility. |
+| `PLAYER_ACTION_VALIDATOR` | Action type, source, class/discipline access, and learned-skill eligibility. |
 | `PLAYER_ACTION_RESOLVER` | Dispatches a validated action to its registered executor. |
-| `PLAYER_CLASS_COMBAT_AUTHORITY` | Current Player class/subclass eligibility. |
+| `PLAYER_CLASS_COMBAT_AUTHORITY` | Current Player class/discipline eligibility. |
 | `ONMYOJI_COMBAT_AUTHORITY` / `ONMYOJI_SKILL_EXECUTOR` | Onmyōji class action validation and execution. |
 | `COMBAT_AUTHORITY` / `COMBAT_ACTORS` | Combat actor identities, skill access, and actor setup. |
 | `SKILL_EXECUTION_AUTHORITY` | Executable Yōma/Companion skill effects. |
@@ -28,12 +28,12 @@ A catalogue entry is not evidence of runtime execution. An action is available o
 | Category | Source | Distinction |
 |---|---|---|
 | Class Ability | Current Player class | Uses class ability rules and MIGHT scaling where applicable. |
-| Subclass Ability | Current Player subclass | Uses subclass rules and SOUL scaling where applicable. |
+| discipline Ability | Current Player discipline | Uses discipline rules and SOUL scaling where applicable. |
 | Spellbook Spell | Player | Learned Spellbook skill; WIT governs Spell damage. |
 | Yōma Skill | Acting Yōma | Uses that Yōma's own skill catalogue and execution rules. |
 | Item / Other | Item or action-specific | Must have an explicit execution route. |
 
-Class abilities, subclass abilities, and Spellbook Spells are separate categories. Do not make a Spell a class ability merely because both appear in the Player's ABILITIES menu.
+Class abilities, discipline abilities, and Spellbook Spells are separate categories. Do not make a Spell a class ability merely because both appear in the Player's ABILITIES menu.
 
 ## Probability tiers
 
@@ -48,13 +48,13 @@ These probabilities determine success of a named skill effect. They do not rando
 | Stat | Governs |
 |---|---|
 | WIT | Spell damage |
-| SOUL | Subclass damage |
+| SOUL | discipline damage |
 | HUMANITY | Companion damage |
 | MIGHT | Class Ability damage |
 
 The Player starts with all four stats at 1. Player level progression and XP formula are recorded in the Player dossier. Do not substitute one category's stat scaling for another.
 
-## Player class and subclass catalogue
+## Player class and discipline catalogue
 
 The canonical full descriptions and all unresolved parameters are in `Player/Player.md`.
 
@@ -137,7 +137,7 @@ The Player dossier and individual Spellbook pages are canonical for the Spellboo
 - Doggo-exclusive Safeguard and Subsume are not Player-cast Spells.
 - READ acquisition does not imply a Spell execution handler exists.
 - Spellbook Conditions acquired by READ or equipped through Doggo's Form 13 Transfer slot require their own passive-condition runtime; storing a Condition does not activate its effect.
-- Silenced prevents Player Spells and Subclass Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
+- Silenced prevents Player Spells and discipline Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
 ## Talker encounters
 
