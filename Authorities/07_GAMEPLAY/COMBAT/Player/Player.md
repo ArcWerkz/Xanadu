@@ -28,7 +28,7 @@ Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CA
 
 ## Defeat and battle restart
 - **Retry** restores the encounter's original opening participant state, including the Player's opening vitals and battle conditions, then begins again at round 1 in the Player phase. It does not carry forward the defeated state.
-- **Return to Main Menu** opens a Yes / No confirmation. Yes resets the gameplay and world session, then calls `window.refresh()` to create a fresh runtime session; No returns to the defeat screen without changing the session.
+- **Return to Main Menu** opens a Yes / No confirmation. Yes resets the complete gameplay session, including Player identity and class selection, then calls `window.refresh()` when available or reloads the page to create a fresh runtime session and return to the Main Menu. No returns to the defeat screen without changing the session.
 
 ## Onmyōji
 ### Class abilities
