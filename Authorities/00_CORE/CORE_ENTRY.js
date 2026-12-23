@@ -2892,7 +2892,8 @@ console.info(
             const tile = startingMap.tiles.find(entry =>
                 entry.x === placement.x && entry.z === placement.z
             );
-            if (!tile || tile.terrain === "water") {
+            const terrain = String(tile?.terrain || "").toLowerCase();
+            if (!tile || !["room", "corridor", "startroom"].includes(terrain)) {
                 console.warn("[XANADU] Old Hag placement rejected: marker is not on valid floor terrain.", placement);
                 return;
             }
