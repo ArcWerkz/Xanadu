@@ -3979,6 +3979,7 @@ console.info(
                         GAME_STATE_AUTHORITY.markCharmSummoned(summonedCharmIndex, encounterId);
                     }
                     GAME_STATE_AUTHORITY.updatePlayer({ mp: playerMp - 3 });
+                    if (playerMp > 0 && playerMp - 3 <= 0) loadSharpshooterRound("fool");
                     logCombat(`Player called ${charm.name.replace(" Charm", "")}. 3 MP consumed.`);
                     await TURN_AUTHORITY.completeAction("player");
                 } catch (error) {
