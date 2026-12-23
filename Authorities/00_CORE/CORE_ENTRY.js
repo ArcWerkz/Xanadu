@@ -835,7 +835,11 @@ async function executePlayerClassAbility(action) {
         const effects = [];
         let standardReward = false;
         if (Math.random() < 0.40) {
-            const skills = (Array.isArray(definition.skills) ? definition.skills : [])
+            const recordedSkills = Array.isArray(target.abilities) && target.abilities.length > 0
+                ? target.abilities
+                : definition.skills;
+            const skills = (Array.isArray(recordedSkills) ? recordedSkills : [])
+                .map(entry => typeof entry === "string" ? entry : entry?.id)
                 .filter(skill => typeof skill === "string" && skill.trim());
             const chooseTarot = skills.length > 0 && Math.random() < 0.5;
             if (chooseTarot) {
