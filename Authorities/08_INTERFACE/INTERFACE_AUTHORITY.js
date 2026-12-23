@@ -53,7 +53,7 @@ const PANELS = [
 
 /* =========================================================
    MERCHANT CATALOG
-   Prices are intentionally unset until the economy is defined.
+   Spellbook prices are supplied by Gameplay State at runtime; Charm prices remain unset.
    ========================================================= */
 
 const MERCHANT_CATALOG = [
@@ -2191,12 +2191,22 @@ function createProductCard(product) {
 
     body.appendChild(payment);
 
-    const button = element("button", "xan-product-buy", "COMING SOON");
-    button.type = "button";
-    button.disabled = true;
-    button.title = "Purchase rules and prices have not been configured.";
-
-    body.appendChild(button);
+    if (
+        product.category === "SPELLBOOK" &&
+        product.resource === "GOLD" &&
+        Number.isFinite(product.price)
+    ) {
+        const canAfford = state.data.player.gold >= product.price;
+        const button = makeCommand("PURCHASE", "merchant.buy." + product.id, !canAfford);
+        if (!canAfford) button.title = "Not enough Gold.";
+        body.appendChild(button);
+    } else {
+        const button = element("button", "xan-product-buy", "COMING SOON");
+        button.type = "button";
+        button.disabled = true;
+        button.title = "This product's purchase rules are not configured.";
+        body.appendChild(button);
+    }
 
     card.appendChild(art);
     card.appendChild(body);
@@ -2338,7 +2348,7 @@ function renderMerchant(panel) {
     const note = element(
         "div",
         "xan-shop-note",
-        "Spellbooks require Gold. Charms require Tarots. Prices and purchase availability will appear when the Merchant economy is configured."
+        "Spellbooks can be purchased with Gold at their session-assigned rarity price. Charm purchasing is not yet configured."
     );
 
     shop.appendChild(note);
