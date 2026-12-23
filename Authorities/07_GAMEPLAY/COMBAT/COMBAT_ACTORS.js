@@ -278,9 +278,9 @@ export function getActorSkills(actorId, gameState) {
         const classAbilities = [
             ...(PLAYER_CLASS_ABILITIES[currentClass] ?? [])
         ];
-        const disciplineAbilities = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
+        const disciplineGroups = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
         const disciplineAbilities = [
-            ...new Set(Object.values(disciplineAbilities).flat())
+            ...new Set(Object.values(disciplineGroups).flat())
         ];
         const inherentAbilities = [...new Set([...classAbilities, ...disciplineAbilities])];
 
@@ -297,10 +297,9 @@ export function getActorSkills(actorId, gameState) {
             class: classAbilities,
             discipline: disciplineAbilities,
             disciplines: Object.fromEntries(
-                Object.entries(disciplineAbilities).map(([disciplineId, skills]) => [disciplineId, [...skills]])
+                Object.entries(disciplineGroups).map(([disciplineId, skills]) => [disciplineId, [...skills]])
             ),
             currentClass,
-            currentSubclass: null
         };
     }
 
