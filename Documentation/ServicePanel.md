@@ -163,21 +163,20 @@ Inventory, Merchant, and Old Hag product cards use the shared icon-grid and hove
 - Clicking an item does not permanently pin its hover details.
 - Available item actions remain inside the hovered item's detail panel.
 
-The detail panel is positioned at the pointer cursor, regardless of which item is hovered. It follows pointer movement and flips to the opposite side of the cursor when the tooltip would extend beyond the right or bottom viewport edge, then clamps to the visible viewport margins.
+The detail panel appears immediately on item hover and is positioned at the pointer cursor. It follows pointer movement and flips to the opposite side of the cursor when it would extend beyond the right or bottom viewport edge, then clamps to the visible viewport margins. Actual pointer hit-testing controls visibility: leaving the item's bounds—including crossing grid gaps, panel padding, or the tooltip overlay itself—hides the detail panel immediately. There is no hover-start delay or linger/fade-out delay, and only one tooltip can be visible at a time.
 
 Only the tooltip itself uses visible overflow. To prevent the Service Panel's clipping frame and scrolling content region from occluding it, the active tooltip is temporarily moved to the interface root as a viewport-positioned overlay. The Service Panel and its content retain their normal bounded frame and scrolling behavior.
 
 ## 7. Sidebar relationship
 
-The Service Panel does not replace the entire right sidebar. The sidebar continues to host:
+The Service Panel does not replace the entire right sidebar. The sidebar retains only the legacy panels:
 
-- Status
 - Abilities
 - Doggo
 - Occult
 - Purification
 
-Status remains available from the sidebar as well as the header tray; both routes use the same Status renderer and Session Status expansion control. The Player and Doggo vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Status (including its Session Status sub-menu), Equipment, and Options are available from the header tray.
+Status and its expandable Session Status sub-menu are accessed through the header Service Panel, not the sidebar. The Player and Doggo vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Status (including its Session Status sub-menu), Equipment, and Options are available from the header tray.
 
 Selecting a sidebar panel closes the active service pane so the two navigation systems do not remain open as competing content views.
 
