@@ -1,6 +1,6 @@
 # Onmyōji
 
-The Onmyōji class dossier contains its class abilities and subclass commands. Command behavior is documented here with the class that owns it; no separate command files are required.
+The Dosa class dossier contains its class abilities and Mystic Arts disciplines. Both Occultism and Purification are included whenever Dosa is the selected Player class; neither is selected separately. Command behavior is documented here with the class that owns it; no separate command files are required.
 
 ## Player abilities
 
@@ -17,7 +17,7 @@ Call / Dismiss is distinct from Doggo's **BARGAIN**.
 - **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
 - **Shield** — Restores 1 HP for 1 turn. For 2 turns, reduces incoming damage by 1 for every living party member.
 
-## Subclasses
+## disciplinees
 
 ### Occultism
 
@@ -35,6 +35,6 @@ Call / Dismiss is distinct from Doggo's **BARGAIN**.
 
 Burn and Shield are class abilities under Player → Abilities, attributed to Onmyōji. Occultism and Purification are both disciplines within the Dosa class loadout. Both are available whenever Dosa is selected; there is no separate discipline selection. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
 
-Doggo's **BARGAIN** is a separate Doggo companion command, documented in the Doggo dossier. It is not a Player class or subclass ability. **Call / Dismiss** are shared Player abilities and are available independently of class.
+Doggo's **BARGAIN** is a separate Doggo companion command, documented in the Doggo dossier. It is not a Player class or discipline ability. **Call / Dismiss** are shared Player abilities and are available independently of class.
 
 Where an exact resolution detail is not defined in this dossier or the Skill Ledger, the runtime must not invent one.
