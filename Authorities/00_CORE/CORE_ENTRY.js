@@ -1190,6 +1190,46 @@ async function executePlayerClassAbility(action) {
         }
     }
 
+    if (skillId === "homunculus_arts") {
+        if (classId !== "soul_etcher") throw new Error("Homunculus Arts is only available to the Soul Etcher.");
+        const inventoryIndex = Number(action?.parameters?.inventoryIndex);
+        const inventory = GAME_STATE_AUTHORITY.getInventory();
+        const tarot = Number.isInteger(inventoryIndex) ? inventory[inventoryIndex] : null;
+        const category = String(tarot?.category || tarot?.type || tarot?.itemType || "").toUpperCase();
+        if (!tarot || !["TAROT", "LUCKY TAROT"].includes(category) || typeof tarot.skill !== "string" || !tarot.skill.trim()) throw new Error("Homunculus Arts requires a selected Tarot containing one skill.");
+        const skillId = tarot.skill.trim().toLowerCase().replace(/[\\s-]+/g, "_");
+        const skill = getSkill(skillId) || getAllSkills().find(entry => entry.name.toLowerCase() === tarot.skill.trim().toLowerCase());
+        if (!skill || String(skill.category).toLowerCase() !== "yoma") throw new Error("Homunculus Arts requires a Tarot containing a Yōma skill.");
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        if (playerState.hp <= 1) throw new Error("Homunculus Arts requires at least 2 Player HP.");
+        const targetId = getActionTargetId(action) || getLivingEnemies()[0]?.id || null;
+        const actorId = "homunculus:" + BATTLE_AUTHORITY.getState().encounterId;
+        BATTLE_AUTHORITY.addParticipant({
+            id: actorId, name: "Homunculus", side: "party", category: "unit", sourceAuthority: "HOMUNCULUS_ARTS",
+            vitals: { hp: playerState.maxHp, maxHp: playerState.maxHp, mp: playerState.maxMp, maxMp: playerState.maxMp, gp: 0, targetable: false },
+            abilities: [skill.id], conditions: [], metadata: { profileId: "homunculus", actorType: "yoma", targetable: false, tarotInvocation: true }
+        });
+        let result;
+        try {
+            result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId, skillId: skill.id, targetId });
+        } finally {
+            if (BATTLE_AUTHORITY.getParticipant(actorId)) BATTLE_AUTHORITY.removeParticipant(actorId);
+        }
+        if (!result?.success) throw new Error(result?.reason || "The Tarot skill could not be executed as a Yōma.");
+        GAME_STATE_AUTHORITY.updatePlayer({ hp: playerState.hp - 1 });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp: playerState.hp - 1 } });
+        const latestInventory = GAME_STATE_AUTHORITY.getInventory();
+        const latestTarot = latestInventory[inventoryIndex];
+        const quantityKey = Number.isInteger(latestTarot?.quantity) ? "quantity" : Number.isInteger(latestTarot?.count) ? "count" : null;
+        if (quantityKey && latestTarot[quantityKey] > 1) latestTarot[quantityKey] -= 1;
+        else latestInventory.splice(inventoryIndex, 1);
+        GAME_STATE_AUTHORITY.replaceCollection("inventory", latestInventory);
+        recordSkillDefeats(result.targets || []);
+        logCombat("Soul Etcher used Homunculus Arts: " + skill.name + ". The Tarot was destroyed.");
+        return { outcome: result.outcome === "miss" ? "failed" : "success", turnConsumed: true, effects: result.targets || [{ type: "homunculus_skill", skillId: skill.id }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "tarot", amount: -1 }] };
+    }
+
     if (skillId === "roundhouse") {
         if (classId !== "brawler") throw new Error("Roundhouse is only available to the Brawler's Pugilist subclass.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
