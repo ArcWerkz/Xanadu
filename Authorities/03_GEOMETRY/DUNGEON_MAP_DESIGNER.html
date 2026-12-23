@@ -218,7 +218,7 @@ function makeObjectPalette(){
 }
 makeObjectPalette();
 function updateStatus(){
-  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":"object: ")+active;
+  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":"object: ")+active;
 }
 function render(){
   canvas.width=width*CELL+1;canvas.height=height*CELL+1;
