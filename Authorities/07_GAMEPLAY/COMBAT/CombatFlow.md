@@ -18,7 +18,7 @@ If the Player is defeated, the battle ends in defeat. If no living hostile Yōma
 
 Talk encounters reuse Battle Authority participant/lifecycle records and Turn Authority's Player phase, but are explicitly marked encounterType: "talk".
 
-1. Inspecting a registered Talker starts a Talk encounter and locks exploration movement through the existing battle/world integration.
+1. Inspecting a registered Talker starts a Talk encounter and locks exploration movement through the existing battle/world integration. Inspecting again during the encounter repeats the Talker's requested offering and current mood.
 2. Turn Authority enters the Player phase and delivers the Talker's current offering. The demand is stored on the map Talker record and does not reroll when the encounter is refused or the Old Hag relocates.
 3. The Player's active-turn command menu replaces ordinary combat abilities with the contextual Player Abilities **Refuse** and **Give**. These are available only while a Talk encounter is active.
 4. **Give** opens the inventory. The selected entry is checked against the canonical ledger and the Talker's exact demand. A matching item consumes one unit and ends the encounter satisfied; a mismatch consumes nothing.
@@ -27,6 +27,8 @@ Talk encounters reuse Battle Authority participant/lifecycle records and Turn Au
 7. Talk mode never advances into Companion or Enemy phases and never resolves ordinary round-end effects.
 
 Nurikabe's marked edge remains a movement blocker until its exact requested item is accepted. On satisfaction, the Nurikabe model and its inspect targets are removed and the marked edges become traversable. Old Hag placement and relocation use actual wall, pillar, and chest geometry bounds; initial authored placement may be on valid floor terrain, while post-refusal relocation is restricted to a different brown room region.
+
+During ordinary combat, Inspect reports the party's and enemies' current visible condition in non-numerical, player-facing language. It does not consume the Player action.
 
 ## Player action lifecycle
 
