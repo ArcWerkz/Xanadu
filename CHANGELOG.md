@@ -2,6 +2,13 @@
 
 ## 2026-12-22
 
+### Status service navigation
+
+- Removed Status from the legacy sidebar navigation. Status and its expandable Session Status sub-menu are accessed through the header Service Panel; the sidebar now contains Abilities, Doggo, Occult, and Purification.
+- Kept `setPanel("STATUS")` and the legacy `setPanel("SESSION")` compatibility route directed to the header Status service.
+
+## 2026-12-22
+
 ### Onmyōji Shield, Tarot, and Doggo BARGAIN alignment
 
 - Changed Shield to reduce incoming damage by 1 per hit for the entire party for 2 turns, while restoring 1 HP to the Player for 1 turn. Runtime now applies and expires the reduction on each living party participant.
