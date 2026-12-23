@@ -2560,12 +2560,7 @@ function connectBattleSystems(runtime) {
                 abilityCooldowns.clear();
             }
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
-            if (isTalkEncounter) {
-                GAME_STATE_AUTHORITY.addLog(
-                    "Talk encounter started: " + (enemy?.name || "Talker") + ".",
-                    "interaction"
-                );
-            } else {
+            if (!isTalkEncounter) {
                 logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
             }
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
