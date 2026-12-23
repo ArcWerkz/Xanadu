@@ -2,7 +2,7 @@
 
 ## Battle lifecycle and phase order
 
-`BATTLE_AUTHORITY` owns the active encounter and temporary participant records. `TURN_AUTHORITY` owns action order and phase transitions. Persistent Player, Doggo, and Hunter Hound resources remain under `GAME_STATE_AUTHORITY`; Hound vitals are stored in the Player record and do not create a battle participant.
+`BATTLE_AUTHORITY` owns the active encounter and temporary participant records. `TURN_AUTHORITY` owns action order and phase transitions. Persistent Player, Doggo, and Hunter Hound resources remain under `GAME_STATE_AUTHORITY`. Hunter Hound is also mirrored as a fixed-slot Companion participant during Hunter battles; its battle HP/MP synchronize back to the persistent Hound record.
 
 The normal round sequence is:
 
@@ -104,10 +104,10 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - It does not take a normal Companion action.
 - It is removed when defeated or when its 2-turn protection ends; the Charm item itself is retained. If defeated before expiry, Soul Etcher takes 1 HP and 1 MP damage.
 
-### Hunter Hound skill-set lifecycle
-- Hound is a Hunter-controlled second skill set, not a Companion and not a Battle Authority participant.
-- Hound baseline vitals are 12 HP, 8 MP, and 0 GP. Its vitals are stored under Player state; it shares the Player's human-level/STAT progression and cannot evolve.
-- Hound actions execute during the Player phase; Hound never receives a Companion slot or autonomous turn.
+### Hunter Hound Companion lifecycle
+- Hound is a Hunter-controlled Companion represented in a fixed Companion slot and as a Battle Authority participant during Hunter battles.
+- Hound baseline vitals are 12 HP, 8 MP, and 0 GP. Its persistent vitals remain under Player state and are mirrored to/from the battle participant; it shares the Player's human-level/STAT progression and cannot evolve.
+- Hound's skills remain controlled by Hunter during the Player phase. Hound occupies a Companion slot but does not take an autonomous Companion action.
 - Bodyguard spends 2 Hound MP and redirects the next blow intended for Hunter to Hound.
 - Assault spends 1 Hound MP and deals 2 damage, or 3 against a marked target.
 - Eat consumes an enemy at 30% HP or less on a High Chance success and restores 3 Hound HP / 1 Hound MP.
@@ -116,7 +116,7 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 
 ## Companion phase
 
-The Companion phase processes assigned friendly Companion slots in order. Doggo is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Hunter Hound is not part of this phase and never occupies a Companion slot. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
+The Companion phase processes assigned friendly Companion actors in slot order. Dog is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Hunter Hound occupies a fixed Companion slot and exposes HP/MP, but its skills remain Hunter-controlled Player-phase actions rather than an autonomous Companion turn. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
 
 Every friendly Companion action is player-directed. Guard is an additional player-selected ability:
 - Guard is never selected autonomously.
