@@ -1944,9 +1944,9 @@ function renderDoggo(panel) {
         commands.appendChild(makeCommand("DEVOUR", "doggo.devour"));
     }
     commands.appendChild(makeCommand(
-        "CALL",
-        "doggo.call",
-        state.data.doggo.present
+        "BARGAIN",
+        "doggo.bargain",
+        Number(state.data.doggo.hp) > 0
     ));
 
     section.appendChild(commands);
