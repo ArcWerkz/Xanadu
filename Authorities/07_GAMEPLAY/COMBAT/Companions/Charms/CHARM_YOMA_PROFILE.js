@@ -1,7 +1,7 @@
 
 /**
  * CHARM_YOMA_PROFILE.js
- * Version: 3.0.0
+ * Version: 3.1.0
  *
  * Canonical Charm and Charm Yoma profiles.
  *
@@ -17,10 +17,11 @@
  */
 
 const MODULE_ID = "charm-yoma-profile";
-const MODULE_VERSION = "3.0.0";
+const MODULE_VERSION = "3.1.0";
 
 export const CHARM_SLOT_COST = 1;
 export const CHARM_YOMA_CATEGORY = "unit";
+export const CHARM_YOMA_INHERENT_ABILITIES = Object.freeze(["guard"]);
 
 export const YOMA_SIZES = Object.freeze([
     "small",
@@ -108,8 +109,7 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         combatCategory: CHARM_YOMA_CATEGORY,
         skills: Object.freeze([
             "needle_rain",
-            "snipe",
-            "guard"
+            "snipe"
         ]),
         effects: Object.freeze([
             Object.freeze({
@@ -128,9 +128,7 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         species: "yoma",
         size: null,
         combatCategory: CHARM_YOMA_CATEGORY,
-        skills: Object.freeze([
-            "guard"
-        ]),
+        skills: Object.freeze([]),
         effects: Object.freeze([
             Object.freeze({
                 id: "party_mp_regeneration",
@@ -179,8 +177,7 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         combatCategory: CHARM_YOMA_CATEGORY,
         skills: Object.freeze([
             "gnash",
-            "devour",
-            "guard"
+            "devour"
         ]),
         effects: Object.freeze([]),
         stats: deriveCombatStats("medium")
@@ -424,9 +421,7 @@ export function getSummonedYoma(charmId) {
 }
 
 export function getProfileSkills(profile) {
-    const skills = Array.isArray(profile?.skills) ? [...profile.skills] : [];
-    if (profile?.species === "yoma" && !skills.includes("guard")) skills.push("guard");
-    return skills;
+    return Array.isArray(profile?.skills) ? [...profile.skills] : [];
 }
 
 export function hasProfileSkill(profile, skillId) {
@@ -514,6 +509,7 @@ export function getModuleStatus() {
 export default Object.freeze({
     CHARM_SLOT_COST,
     CHARM_YOMA_CATEGORY,
+    CHARM_YOMA_INHERENT_ABILITIES,
     CHARM_IDS,
     CHARM_YOMA_IDS,
     CHARM_PROFILES,
