@@ -189,12 +189,12 @@ const DEFINITIONS = {
     owner: { type: "class", id: "onmyoji" },
     playerCategory: "abilities",
     cost: { mp: 0 },
-    target: "self",
+    target: "party",
     effect: {
       type: "damage_reduction_and_recovery",
       incomingDamageReduction: 1,
       damageReductionDurationTurns: 2,
-      recovery: { hp: 1, durationTurns: 1 }
+      recovery: { target: "player", hp: 1, durationTurns: 1 }
     }
   },
 
@@ -299,8 +299,10 @@ const DEFINITIONS = {
         skillCount: 1,
         selection: "random_one_of_input_skills",
         selectionChancePerInput: 0.5,
+        doggoHpRestoration: 2,
         doggoGpValue: 3
       },
+      regularTarotDoggoHpRestoration: 1,
       regularTarotDoggoGpValue: 1
     }
   },
@@ -1056,6 +1058,27 @@ const DEFINITIONS = {
       type: "counter_projectiles",
       durationTurns: 2,
       projectileTreatment: "melee_ability"
+    }
+  },
+
+  bargain: {
+    id: "bargain",
+    name: "Bargain",
+    classification: "companion_command",
+    owner: { type: "companion", id: "doggo" },
+    cost: {
+      playerHpPercent: 50,
+      talismans: 1,
+      mp: 1
+    },
+    condition: {
+      doggoHP: 0
+    },
+    target: "doggo",
+    effect: {
+      type: "revive_companion",
+      hpPercent: 50,
+      mp: "full"
     }
   },
 
