@@ -2359,7 +2359,7 @@ function renderVitals() {
     const playerParticipant = state.combatParticipants.find(participant => participant.id === "player");
     const companionParticipants = [null, null];
     for (const participant of state.combatParticipants.filter(entry =>
-        entry.id !== "player" && entry.side === "party")) {
+        entry.id !== "player" && entry.side === "party" && !entry.metadata?.substituteOnly)) {
         const declaredSlot = Number(participant.metadata?.companionSlot);
         const slotIndex = Number.isInteger(declaredSlot) && declaredSlot >= 1 && declaredSlot <= 2
             ? declaredSlot - 1
