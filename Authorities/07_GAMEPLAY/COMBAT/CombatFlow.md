@@ -115,7 +115,7 @@ Every friendly Companion action is player-directed. Guard is an additional playe
 - Incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn.
 - Guard expires at round end.
 
-Doggo's Form 1 Scratch Fleas passive has a 20% chance to waste Doggo's entire Companion turn grooming. It consumes the whole Doggo slot, including Pester bonus actions.
+Doggo's Form 1 Scratch Fleas passive has a 20% chance to waste Doggo's entire Companion turn grooming, consuming the whole Doggo slot including Pester bonus actions. When triggered, it restores 1 MP (capped at 5) and independently rolls a 20% chance to restore 1 HP (capped at Doggo's maximum HP). The HP roll is independent of the MP restoration; its overall chance per Doggo turn is 4%.
 
 ### Doggo and Subsume
 Subsume is Doggo-exclusive:
