@@ -3,6 +3,24 @@
 ## Overview
 A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enemy Yōma and from Hunter's Hound. The Hound is technically a Yōma but is directly controlled by Hunter as a skill set; it is not an ordinary Charm Yōma.
 
+## Merchant acquisition, rarity, and durability
+- The General Merchant offers all eight canonical Yōma Charms.
+- Each Charm offer receives an independent random rarity assignment at runtime start. The assigned rarity remains fixed for that game session, like Merchant Spellbook rarity.
+- The rarity determines the crafting material, quantity, and number of battles the physical Charm can be summoned in:
+
+| Rarity | Crafting cost | Durability |
+|---|---|---|
+| Apprentice | 2 regular Tarots | Breaks after being summoned in 3 battles |
+| Novice | 5 regular Tarots | Breaks after being summoned in 7 battles |
+| Herald | 3 Lucky Tarots | Breaks after being summoned in 10 battles |
+| Master | 5 Lucky Tarots | Does not break |
+
+- A purchased Charm retains its session-assigned rarity and its own remaining summoned-battle count in Player inventory.
+- Durability is reduced once after each battle in which that physical Charm was summoned. Calling it repeatedly within the same encounter does not consume extra durability.
+- Onmyōji Call and Soul Etcher Substitute both count as summons. When a finite-durability Charm reaches zero remaining battles, it breaks and is removed from inventory after that battle.
+- Master Charms do not lose durability.
+- Crafting a Charm consumes Tarots or Lucky Tarots only; it does not cost Gold. This crafting cost is separate from the in-battle cost of Call.
+
 ## Established interactions
 
 ### Shared combat command — Guard
@@ -20,7 +38,7 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 - Runtime connected: select a targetable Charm Yōma by Charm ID; it is summoned as a temporary protector.
 - For 2 turns, incoming damage directed at Soul Etcher is redirected to the summoned Charm Yōma.
 - The temporary Yōma does not take a normal Companion action.
-- It is removed from battle when the 2-turn duration ends or when it is defeated. The Charm item is not consumed.
+- It is removed from battle when the 2-turn duration ends or when it is defeated. The Charm item is not consumed; the summon still counts toward that Charm's summoned-battle durability.
 
 ### Soul Etcher — Body Horror
 - Can subsume a Charm Yōma or enemy Yōma at 30% of maximum HP or less.
@@ -52,7 +70,7 @@ The Hound's control model must not be applied to all Charm Yōma.
 
 ## Not yet specified
 - Individual Charm Yōma names, appearances, species, and personalities.
-- Charm capacity, acquisition, storage, and release rules.
+- Charm capacity, storage, and release rules.
 - Individual Charm Yōma stats, levels, costs, and skill lists.
 - Whether summoned Charm Yōma remain in the Companion slot after combat.
 - Whether Charm Yōma have independent AI or another command model.
