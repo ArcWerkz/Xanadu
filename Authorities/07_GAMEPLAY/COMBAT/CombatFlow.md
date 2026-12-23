@@ -117,7 +117,7 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 
 The Companion phase processes assigned friendly Companion actors in slot order. Dog is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Hunter Hound occupies a fixed Companion slot and takes a player-commanded Hound turn. In wolf form, the full Hound skill set is available; in human form at 0 HP, only Guard and Eat are available, with Revert unlocked at 50% HP. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
 
-Every friendly Companion action is player-directed. Doggo and every summoned friendly Charm Yōma have Guard as an inherent Companion ability, not a Yōma skill or Player ability:
+Every friendly Companion action is player-directed. Doggo, Hunter's Hound, and every summoned friendly Charm Yōma have Guard as an inherent Companion ability, not a Yōma skill or Player ability:
 - Guard is selectable only during the acting Companion's own turn and is never selected autonomously.
 - Selecting Guard consumes that Companion's current slot/action.
 - Incoming damage to the guarding Companion is capped at 1 per hit during the following enemy turn.
