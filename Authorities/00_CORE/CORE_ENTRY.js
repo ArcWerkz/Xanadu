@@ -2154,6 +2154,7 @@ function getTalkInterfaceState(optionsVisible = false, inventoryMode = false) {
         optionsVisible,
         inventoryMode,
         talkerName: getTalkerName(record),
+        talkerId: record.talkerId,
         demandLabel: getTalkerDemandLabel(record.demand),
         demandType: record.demand.type,
         hasRequestedItem: hasTalkItem(record)
@@ -2407,6 +2408,17 @@ function handleTalkerCommand(command) {
         if (!TURN_AUTHORITY.isPlayerTurn()) return true;
         INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(true, true));
         INTERFACE_AUTHORITY.setPanel("BAG");
+        return true;
+    }    if (command === "talk.shop") {
+        if (activeTalkerEncounter.record.talkerId !== "yamauba" || !TURN_AUTHORITY.isPlayerTurn()) return true;
+        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), shopMode: true });
+        INTERFACE_AUTHORITY.setPanel("MERCHANT");
+        return true;
+    }
+    if (command === "talk.shopBack") {
+        if (activeTalkerEncounter.record.talkerId !== "yamauba") return true;
+        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(true, false));
+        INTERFACE_AUTHORITY.setPanel("ABILITIES");
         return true;
     }
     if (command === "talk.back") {
@@ -3080,6 +3092,29 @@ console.info(
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
             if (handleTalkerCommand(command)) return;
+            const accessoryBuyMatch = /^accessory\.buy\.(head_face|ring|earring|brooch|amulet)$/.exec(command);
+            const accessoryEquipMatch = /^equipment\.equip\.(\d+)$/.exec(command);
+            const accessoryUnequipMatch = /^equipment\.unequip\.(\d+)$/.exec(command);
+            if (accessoryBuyMatch || accessoryEquipMatch || accessoryUnequipMatch) {
+                try {
+                    const inBattle = BATTLE_AUTHORITY.getStatus().active;
+                    if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) throw new Error("Equipment interactions require the active Player turn.");
+                    if (accessoryBuyMatch) {
+                        if (activeTalkerEncounter?.record?.talkerId !== "yamauba") throw new Error("Only the Old Hag sells accessories.");
+                        const result = GAME_STATE_AUTHORITY.buyAccessory(accessoryBuyMatch[1]);
+                        GAME_STATE_AUTHORITY.addLog("Purchased " + result.item.name + ": " + result.item.stat.toUpperCase() + " +" + result.item.statBonus + " for 500 Gold.", "resource");
+                    } else if (accessoryEquipMatch) {
+                        const result = GAME_STATE_AUTHORITY.equipAccessory(Number(accessoryEquipMatch[1]));
+                        GAME_STATE_AUTHORITY.addLog("Equipped " + result.item.name + ". " + result.item.stat.toUpperCase() + " +" + result.item.statBonus + " is now active.", "resource");
+                    } else {
+                        const result = GAME_STATE_AUTHORITY.unequipAccessory(Number(accessoryUnequipMatch[1]));
+                        GAME_STATE_AUTHORITY.addLog("Unequipped " + result.item.name + ". Its bonuses are no longer active.", "resource");
+                    }
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
             const charmMatch = /^inventory\.callCharm\.(\d+)$/.exec(command);
