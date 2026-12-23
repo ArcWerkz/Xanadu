@@ -75,8 +75,10 @@ Its existing controls remain available:
 - Category tabs generated from the categories currently represented in inventory.
 - Sort by **Name**, **Type**, or **Quantity**.
 - A compact icon grid with separate cells and quantity badges on stackable item icons.
-- Hover-only item details for the item currently under the pointer.
-- Item context actions through the existing inventory command flow.
+- Click-to-select item cards with one contextual submenu anchored beside the selected item.
+- Item descriptions and available actions remain visible while the submenu is open, independent of pointer position.
+- Clicking the selected item again or clicking elsewhere dismisses the submenu; selecting another item switches the submenu to that item.
+- Item actions continue through the existing inventory command flow.
 
 Gold remains an item in the grid with its own coin icon; Gold/Currency is excluded from the category-tab strip.
 
@@ -95,7 +97,7 @@ The normal Merchant view contains:
 - **All**, **Spellbooks**, and **Charms** category filters.
 - Catalogue result count.
 - The compact item icon grid.
-- Hover-only product details and the available purchase action.
+- Click-selected product context menus containing product details, payment information, and the available purchase action.
 
 Spellbook offers retain their session-assigned rarity and Gold price. Configured Spellbook purchases use the existing `merchant.buy.<spellbookId>` command path. Charm entries remain unavailable for purchase while their Tarot cost and purchase rules are undefined.
 
@@ -154,18 +156,22 @@ Options is deliberately a placeholder button. Selecting it opens the shared pane
 
 No preferences, configuration controls, or settings persistence are implemented by this placeholder.
 
-## 6. Item hover details and overflow
+## 6. Item selection and contextual menus
 
-Inventory, Merchant, and Old Hag product cards use the shared icon-grid and hover-detail behavior.
+Inventory, Merchant, and Old Hag use one shared click-to-select interaction model inspired by *Resident Evil* inventory interfaces.
 
-- Item details are hidden when the pointer is not over an item.
-- Only the currently hovered item exposes its detail panel.
-- Clicking an item does not permanently pin its hover details.
-- Available item actions remain inside the hovered item's detail panel.
+- Item details and actions are hidden while no item is selected.
+- Clicking an item opens that item's contextual submenu, anchored beside the selected icon.
+- The submenu contains the item's available description, details, payment information, and applicable actions.
+- The submenu remains open when the pointer leaves the item; it is not tied to hover or cursor position.
+- Clicking the selected item again closes its submenu.
+- Clicking another item closes the previous submenu and opens the newly selected item's submenu.
+- Clicking elsewhere dismisses the open submenu.
+- Only one item submenu can be open at a time.
 
-The detail panel appears immediately on item hover and is positioned at the pointer cursor. It follows pointer movement and flips to the opposite side of the cursor when it would extend beyond the right or bottom viewport edge, then clamps to the visible viewport margins. Actual pointer hit-testing controls visibility: leaving the item's bounds—including crossing grid gaps, panel padding, or the tooltip overlay itself—hides the detail panel immediately. There is no hover-start delay or linger/fade-out delay, and only one tooltip can be visible at a time.
+The submenu is rendered as an interface-root overlay positioned from the selected card's viewport bounds. It opens to the right when space permits and to the left when needed, then clamps vertically and horizontally to the visible viewport. Its position is recalculated when the page scrolls or the viewport is resized. This keeps the submenu visible above the Service Panel's bounded, scrollable content without changing the pane's overflow behavior.
 
-Only the tooltip itself uses visible overflow. To prevent the Service Panel's clipping frame and scrolling content region from occluding it, the active tooltip is temporarily moved to the interface root as a viewport-positioned overlay. The Service Panel and its content retain their normal bounded frame and scrolling behavior.
+Hover no longer opens, follows, or dismisses item details. Existing item-specific command routes and transaction rules remain unchanged.
 
 ## 7. Sidebar relationship
 
@@ -192,7 +198,7 @@ Selecting a sidebar panel closes the active service pane so the two navigation s
 | Shared content routing | `renderPanelContent(panel, panelName)` |
 | Click / close behavior | `handleClick()` |
 | Programmatic panel selection | `setPanel()` |
-| Hover inspector positioning | `positionProductTooltip()` |
+| Selected-item submenu positioning | `positionProductContext()` |
 
 The service content is delegated to the existing renderers:
 
@@ -211,7 +217,7 @@ Options currently falls through to the explicit placeholder content.
 - Session Status is read-only session telemetry.
 - Options has no settings behavior yet.
 - Status is a tray service; Session Status is expanded in-place from the bottom-left Status icon. The legacy programmatic `SESSION` panel selection opens Status with the sub-menu expanded.
-- Tooltips follow the cursor and use edge-aware positioning. Only the tooltip is exempt from clipping: it is rendered as an interface-root overlay while the Service Panel retains its normal bounded frame and content scrolling. Visual behavior still requires browser/in-game verification.
+- Item context menus are click-selected, anchored to the selected item, and rendered as interface-root overlays above the Service Panel's bounded, scrollable content. Hover does not control their visibility. Visual behavior still requires browser/in-game verification.
 - No gameplay data schema or save format was changed for the Service Panel.
 
 ## 10. Source snapshot
@@ -220,6 +226,6 @@ The dossier was prepared against the live `main` source:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `1973f8b516d04bfb5bcc55cf577847c6becb8b64` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `34454d34412b0d7a69af5c89888a372d9d495d38` |
 
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.
