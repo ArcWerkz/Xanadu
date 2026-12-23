@@ -2311,7 +2311,6 @@ function beginTalkerEncounter(talkerId) {
                     side: "enemy",
                     category: "talker",
                     sourceAuthority: "TALKER_INTERACTION",
-                    vitals: { hp: 1, maxHp: 1 },
                     abilities: [],
                     conditions: [],
                     metadata: {
