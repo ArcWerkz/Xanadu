@@ -20,7 +20,7 @@ const CLASS_ABILITIES = Object.freeze({
 const SUBCLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze({
         occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
-        purification: Object.freeze(["seal", "osmose", "transmog", "call"])
+        purification: Object.freeze(["seal", "osmose", "transmog"])
     }),
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
