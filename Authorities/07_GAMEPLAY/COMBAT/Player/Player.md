@@ -124,7 +124,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 
 
 
-### Class and subclass specification notes
+### Class and discipline specification notes
 - The six Player class dossiers are the canonical detailed class references. Gambler intentionally has three defining Class Abilities: Bluff, Shoot, and Coin Toss.
 - **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Doggo BARGAIN remains separate.
 - **Hunter's Hound** is a Hunter-controlled Companion occupying one fixed Companion slot and displaying its own HP/MP. Its baseline is 12 HP, 8 MP, and 0 GP, and it shares the Player's human-level/STAT progression without evolving. Its Hound companion actions remain Hunter-controlled Player-phase commands rather than an autonomous Companion turn. Bodyguard and Assault MP costs are paid from Hound's MP pool. Eat restores 3 HP and 1 MP on a High Chance success. Poach costs 1 Hound MP; a 40% Hide roll and independent 20% Spellbook roll can each succeed. Hide is stored in Inventory and sells to the Merchant for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
