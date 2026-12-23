@@ -657,6 +657,7 @@ export function createYomaManifestationAuthority() {
         context = null;
         battleAuthority = null;
         partyProvider = null;
+        enemyMetadataProvider = null;
 
         nextManifestationNumber = 1;
         lastTriggeredManifestation = null;
@@ -755,6 +756,9 @@ export const checkPlayerContact = (...args) =>
 
 export const setPartyProvider = (...args) =>
     YOMA_MANIFESTATION_AUTHORITY.setPartyProvider(...args);
+
+export const setEnemyMetadataProvider = (...args) =>
+    YOMA_MANIFESTATION_AUTHORITY.setEnemyMetadataProvider(...args);
 
 export const subscribe = (...args) =>
     YOMA_MANIFESTATION_AUTHORITY.subscribe(...args);
