@@ -2,6 +2,17 @@
 
 ## 2026-12-23
 
+### Combat dossier and runtime synchronization audit
+
+- Reconciled Doggo's Form 10 Infuse documentation with the connected **INFUSE INTO DOG** Inventory action: selected Tarot consumption, Onmyōji/Doggo eligibility, Yōma-skill validation, and acquired-skill registration.
+- Clarified that **FEED DOG** grants HP/GP while **INFUSE INTO DOG** teaches the stored skill; the two Tarot actions are separate.
+- Updated Combat Flow to record both item-specific Tarot routes and their defeat/eligibility guards.
+- Audited current Talk encounter Inspect / Give / Refuse / Attack routing, defeated-participant HP lock and Retry, Burial Mound / Create Tarot handling, Dog BARGAIN, and the 1.24.6 dimmed Dog HUD against live runtime. No additional runtime discrepancy requiring a code change was found in these areas.
+- Runtime versions verified: CORE_ENTRY 1.8.10, INTERFACE_AUTHORITY 1.24.6, BATTLE_AUTHORITY 1.1.0, TURN_AUTHORITY 1.3.1, GAME_STATE_AUTHORITY source current.
+- Source-level verification only; no browser, in-game, or gameplay test was run.
+
+## 2026-12-23
+
 ### Defeated Dog party status presentation
 
 - Kept Dog's name and current HP, MP, and GP visible in the Companion slot when he has 0 HP, while dimming the normal status display.
