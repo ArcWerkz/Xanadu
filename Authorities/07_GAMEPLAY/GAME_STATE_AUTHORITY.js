@@ -23,7 +23,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.3.3
+   Version: 1.3.4
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -672,6 +672,7 @@ function feedDoggoTarot(inventoryIndex) {
     }
 
     const doggo = next.doggo;
+    if (Number(doggo.hp) <= 0) throw new Error("[XANADU] Doggo cannot be fed while defeated.");
     const currentCap = getDoggoGpCap(doggo.form);
 
     if (currentCap === null) {
