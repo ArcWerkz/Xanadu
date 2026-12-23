@@ -400,6 +400,8 @@ function initialize(context = {}) {
             "turn",
             "isWalkable",
             "registerInspectableTarget",
+            "setYomaEdgeBlocked",
+            "isPlacementClear",
             "inspect",
             "setMovementLocked",
             "isMovementLocked",
@@ -544,6 +546,14 @@ function inspect() {
     return requireWorld().inspect();
 }
 
+function setYomaEdgeBlocked(x, z, direction, blocked = true) {
+    return requireWorld().setYomaEdgeBlocked(x, z, direction, blocked);
+}
+
+function isPlacementClear(object) {
+    return requireWorld().isPlacementClear(object);
+}
+
 /* =========================================================
    ENCOUNTER INTEGRATION STATUS
    ========================================================= */
@@ -664,6 +674,8 @@ export const WORLD_AUTHORITY = Object.freeze({
     isWalkable,
     registerInspectableTarget,
     inspect,
+    setYomaEdgeBlocked,
+    isPlacementClear,
 
     setMovementLocked,
     isMovementLocked,
@@ -695,6 +707,8 @@ export {
     isWalkable,
     registerInspectableTarget,
     inspect,
+    setYomaEdgeBlocked,
+    isPlacementClear,
 
     setMovementLocked,
     isMovementLocked,
