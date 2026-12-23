@@ -1026,7 +1026,12 @@ function createStyles() {
             left: 8px;
             width: 220px;
             max-width: min(260px, calc(100vw - 16px));
-            overflow: visible;
+            max-height: calc(100vh - 16px);
+            overflow-x: hidden;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: #625440 transparent;
             box-sizing: border-box;
             background: rgba(12,12,11,.98);
             border: 1px solid var(--xan-accent);
