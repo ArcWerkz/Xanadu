@@ -1,5 +1,14 @@
 ## 2026-12-23
 
+### Documentation audit — map startup integration
+
+- Corrected the Dungeon Builder changelog's outdated startup guidance. Core now loads the requested catalogue map, or randomly selects one when no map is specified, and registers its decoded BMP and matching sidecar before world startup.
+- Retained the explicit Geometry Authority `loadMap()` and `buildMap()` examples as optional caller-driven APIs rather than describing them as required for normal game startup.
+- Verified the Combat, Combat Flow, Player, and Yōma dossiers against the current combat, encounter, key-loot, and door integration; no further dossier corrections were required.
+- Documentation-only correction; no runtime files or authority versions changed.
+
+## 2026-12-23
+
 ### Debug map selection and character-aware game launch
 
 - Replaced the main-menu **START GAME** action with **SELECT MAP // DEBUG**. The selector reads the registered map catalogue and presents every listed BMP as a selectable preview; it is not hardcoded to the current `test-001` map.
