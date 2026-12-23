@@ -246,7 +246,8 @@ async function registerStartingWorldMap(runtime) {
         placements = parseMapObjectData(
             await objectResponse.json(),
             decoded.width,
-            decoded.height
+            decoded.height,
+            decoded.tiles
         );
     } else if (objectResponse.status !== 404) {
         throw new Error(
@@ -258,6 +259,7 @@ async function registerStartingWorldMap(runtime) {
     const mapAsset = Object.freeze({
         ...decoded,
         placements,
+        startPosition: placements.startPosition,
         id: mapId,
         source: mapUrl.href,
         objectSource: objectResponse.ok ? objectUrl.href : null
