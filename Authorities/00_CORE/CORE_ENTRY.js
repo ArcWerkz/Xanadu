@@ -359,6 +359,7 @@ function applyGamblerActionTicks(applyDevil, applyJudgement) {
     }
     if (applyJudgement) {
         for (const enemy of getLivingEnemies()) {
+            if (!(enemy.conditions || []).some(condition => condition.type === "chamber_judgement" && Number(condition.remainingTurns) > 0)) continue;
             const result = applyCombatDamage(enemy.id, 1, null, true);
             logCombat("Judgement dealt " + result.damage + " damage to " + enemy.name + " for the Player's action.");
         }
