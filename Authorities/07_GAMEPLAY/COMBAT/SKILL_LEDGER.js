@@ -29,7 +29,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   onmyoji: Object.freeze({
     name: "Onmyōji",
     abilities: Object.freeze(["burn", "shield"]),
-    disciplinees: Object.freeze({
+    disciplines: Object.freeze({
       occultism: Object.freeze({
         name: "Occultism",
         abilities: Object.freeze(["embalm", "create_tarot", "fuse_tarots"])
@@ -43,7 +43,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   mercenary: Object.freeze({
     name: "Mercenary",
     abilities: Object.freeze(["shoot"]),
-    disciplinees: Object.freeze({
+    disciplines: Object.freeze({
       combat_stim: Object.freeze({
         name: "Combat Stim",
         abilities: Object.freeze(["adrenaline", "panacea", "ironhide"])
@@ -57,7 +57,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   hunter: Object.freeze({
     name: "Hunter",
     abilities: Object.freeze(["mark", "shoot"]),
-    disciplinees: Object.freeze({
+    disciplines: Object.freeze({
       hound: Object.freeze({
         name: "Hound",
         abilities: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
@@ -67,7 +67,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   brawler: Object.freeze({
     name: "Brawler",
     abilities: Object.freeze(["guard_stance", "killer_stance"]),
-    disciplinees: Object.freeze({
+    disciplines: Object.freeze({
       berserk: Object.freeze({
         name: "Berserk",
         abilities: Object.freeze(["wild_instinct"])
@@ -81,7 +81,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   gambler: Object.freeze({
     name: "Gambler",
     abilities: Object.freeze(["bluff", "shoot", "coin_toss"]),
-    disciplinees: Object.freeze({
+    disciplines: Object.freeze({
       miser: Object.freeze({
         name: "Miser",
         abilities: Object.freeze(["haggle", "extort"])
@@ -95,7 +95,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   soul_etcher: Object.freeze({
     name: "Soul Etcher",
     abilities: Object.freeze(["crystalize", "substitute"]),
-    disciplinees: Object.freeze({
+    disciplines: Object.freeze({
       homunculus_arts: Object.freeze({
         name: "Homunculus Arts",
         abilities: Object.freeze(["homunculus_arts"])
