@@ -2,7 +2,7 @@
 /*
  * XANADU — BATTLE AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js
- * Version: 1.0.0
+ * Version: 1.1.0
  *
  * Generic battle lifecycle and participant registry.
  *
