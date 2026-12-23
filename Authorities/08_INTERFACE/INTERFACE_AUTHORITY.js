@@ -3361,6 +3361,7 @@ function renderDosaMysticArts(panel) {
         occultNodes.appendChild(button);
     }
     occult.appendChild(occultNodes);
+    occult.appendChild(element("p", "xan-help-text", "FUSE TAROTS is a Dosa-only item command. Select two regular Tarots in Inventory to create a Lucky Tarot."));
 
     wheel.appendChild(purification);
     wheel.appendChild(occult);
