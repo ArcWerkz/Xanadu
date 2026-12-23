@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.1
+ * Version: 1.0.2
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.1";
+const VERSION = "1.0.2";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -222,12 +222,11 @@ const DEFINITIONS = {
   guard: {
     id: "guard",
     name: "Guard",
-    classification: "player",
+    classification: "companion_ability",
     owner: {
-      type: "shared",
-      id: "friendly_party"
+      type: "companion",
+      id: "doggo_and_friendly_charm_yoma"
     },
-    playerCategory: "abilities",
     target: "self",
     effect: {
       type: "guard",
