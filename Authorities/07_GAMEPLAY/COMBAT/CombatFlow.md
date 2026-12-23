@@ -47,7 +47,7 @@ A handler must not both advance the turn itself and ask the shared pipeline to c
 Keep these categories distinct:
 
 - **Class Ability:** Uses the active class's ability list and MIGHT damage scaling where applicable.
-- **discipline Ability:** Requires the active discipline and uses SOUL damage scaling where applicable.
+- **Discipline Ability:** Belongs to the selected Player class's discipline catalogue and uses SOUL damage scaling where applicable; no separate discipline selection is required.
 - **Spellbook Spell:** Player-sourced learned skill; uses WIT damage scaling where applicable.
 - **Item / Other:** Requires an explicit item/action executor.
 
@@ -79,7 +79,7 @@ The current runtime connects these Player combat actions:
 - **Onmyōji class:** Burn and Shield through the shared Player action pipeline.
 - **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Shared Player Call / Dismiss remains an inventory action; Call summons a stored Charm Yōma and consumes exactly 3 MP, with no Talisman cost.
 - **Other class abilities:** Mercenary Shoot and Grenade; Hunter Shoot and Mark; Brawler Guard Stance and Killer Stance; Gambler Shoot, Bluff, and Coin Toss; Soul Etcher Crystalize and Substitute.
-- **discipline abilities:** Mercenary Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain; Hunter Hound actions on Hound's commanded Companion turn; Brawler Wild Instinct, Stinger, Roundhouse, and Blitz; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
+- **Discipline abilities:** Mercenary Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain; Hunter Hound actions on Hound's commanded Companion turn; Brawler Wild Instinct, Stinger, Roundhouse, and Blitz; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
 - **12 Chambers:** Gambler's empty right-handed cylinder rotates clockwise once and locks a random glyph validator when called. The Sharpshooter's empty left-handed ghost cylinder loads each qualifying event's glyph into one randomly selected vacant chamber; glyphs are not tied to chamber numbers, repeated triggers can fill additional vacant chambers, and occupied chambers are never overwritten. It then spins three counterclockwise revolutions and stops on a random chamber (which may be empty). Matching final glyphs fire the chamber effect and half-current-HP explosion; mismatch does nothing. All six triggers and outcomes are connected in runtime.
 - **Hierophant:** Restores MP equal to current HP without consuming HP. MP restored beyond the previous maximum increases maximum MP by the overflow amount. When it matches, Turn Authority also grants one additional immediate Player action. Completing the action that triggered Hierophant keeps the Player phase active once; the following completed Player action advances normal turn order.
 - **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
@@ -186,7 +186,7 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 - Companion Guard is selected by the Player during the acting Companion's turn, never AI-chosen.
 - Every incoming hit is independently subject to applicable per-hit effects.
 - A multi-hit action resolves its hits separately; do not collapse them if a rule depends on hit count.
-- Class Ability, discipline Ability, Spell, and Yōma Skill damage retain their distinct scaling/authority.
+- Class Ability, Discipline Ability, Spell, and Yōma Skill damage retain their distinct scaling/authority.
 - An ability that deliberately creates or consumes an enemy as a corpse forfeits that enemy's normal combat loot. Ability-specific rewards remain separate.
 - Do not invent missing costs, target rules, probabilities, cooldowns, duration, damage bases, or resource payers.
 
