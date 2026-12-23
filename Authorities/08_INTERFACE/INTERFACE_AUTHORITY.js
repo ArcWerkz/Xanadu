@@ -1825,6 +1825,11 @@ function createInterface(mount) {
                     <h2 class="xan-vital-title">DOGGO</h2>
                     <div data-role="doggo-vitals"></div>
                 </section>` : ""}
+                ${state.data?.player?.class === "hunter" ? `
+                <section class="xan-vital-card">
+                    <h2 class="xan-vital-title">HOUND</h2>
+                    <div data-role="hound-vitals"></div>
+                </section>` : ""}
             </div>
 
             <nav class="xan-nav" data-role="navigation">
@@ -2063,6 +2068,7 @@ function renderVitals() {
 
     const player = state.data.player;
     const doggo = state.data.doggo;
+    const hound = player.hound;
 
     const playerContainer = state.root.querySelector(
         '[data-role="player-vitals"]'
@@ -2071,11 +2077,15 @@ function renderVitals() {
     const doggoContainer = state.root.querySelector(
         '[data-role="doggo-vitals"]'
     );
+    const houndContainer = state.root.querySelector('[data-role="hound-vitals"]');
 
     clear(playerContainer);
     clear(doggoContainer);
+    clear(houndContainer);
     const doggoCard = doggoContainer?.closest(".xan-vital-card");
     if (doggoCard) doggoCard.hidden = player.class !== "onmyoji";
+    const houndCard = houndContainer?.closest(".xan-vital-card");
+    if (houndCard) houndCard.hidden = player.class !== "hunter";
 
     function addVital(container, label, value, maximum, barClass) {
         const line = element("div", "xan-vital-line");
@@ -2101,6 +2111,10 @@ function renderVitals() {
     const accessoryBonuses = getEquipmentBonuses();
     addVital(playerContainer, "HP", player.hp, player.maxHp + accessoryBonuses.maxHp, "xan-hp-fill");
     addVital(playerContainer, "MP", player.mp, player.maxMp + accessoryBonuses.maxMp, "xan-mp-fill");
+    if (player.class === "hunter" && houndContainer) {
+        addVital(houndContainer, "HP", hound.hp, hound.maxHp, "xan-hp-fill");
+        addVital(houndContainer, "MP", hound.mp, hound.maxMp, "xan-mp-fill");
+    }
     if (player.class === "onmyoji") {
         addVital(doggoContainer, "HP", doggo.hp, doggo.maxHp, "xan-hp-fill");
         addVital(doggoContainer, "MP", doggo.mp, doggo.maxMp, "xan-mp-fill");
