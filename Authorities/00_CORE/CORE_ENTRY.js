@@ -2837,7 +2837,7 @@ function getBattlePartyParticipants() {
     if (player.class === "onmyoji" && doggo && doggo.present === true) {
         participants.push({
             id: "doggo",
-            name: doggo.name || "Doggo",
+            name: doggo.name || "Dog",
             side: "party",
             category: "companion",
             sourceAuthority: "GAME_STATE",
