@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.6
+   Version: 1.8.7
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4411,12 +4411,6 @@ console.info(
                     GAME_STATE_AUTHORITY.addLog("Onmyōji disciplines are unavailable to the current class.", "system");
                     return;
                 }
-                const requiredDiscipline = command.startsWith("occult.") ? "occultism" : "purification";
-                if (player.subclass !== requiredDiscipline) {
-                    GAME_STATE_AUTHORITY.addLog("Select the " + requiredDiscipline.toUpperCase() + " discipline in Character Select to use these abilities.", "system");
-                    return;
-                }
-
                 const inBattle = BATTLE_AUTHORITY.getStatus().active;
                 const requirePlayerTurn = () => {
                     if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) {
