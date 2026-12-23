@@ -2153,6 +2153,13 @@ function createProductCard(product) {
     ));
 
     body.appendChild(element("h3", "xan-product-name", product.name));
+    if (product.category === "SPELLBOOK" && product.rarity) {
+        body.appendChild(element(
+            "div",
+            "xan-product-rarity",
+            `RARITY: ${product.rarity}`
+        ));
+    }
     body.appendChild(element(
         "div",
         "xan-product-description",
