@@ -169,7 +169,7 @@ Inventory, Merchant, and Old Hag use one shared click-to-select interaction mode
 - Clicking elsewhere dismisses the open submenu.
 - Only one item submenu can be open at a time.
 
-The submenu is rendered as an interface-root overlay positioned from the selected card's viewport bounds. It opens to the right when space permits and to the left when needed, then clamps vertically and horizontally to the visible viewport. Its position is recalculated when the page scrolls or the viewport is resized. This keeps the submenu visible above the Service Panel's bounded, scrollable content without changing the pane's overflow behavior.
+The submenu is rendered as an interface-root overlay positioned from the selected card's viewport bounds. It opens to the right when space permits and to the left when needed, then clamps vertically and horizontally to the visible viewport. Its position is recalculated when the page scrolls or the viewport is resized. The submenu has its own viewport-bounded height and internal scrolling when its contents exceed the available space. This keeps the submenu visible above the Service Panel's bounded, scrollable content without changing the pane's overflow behavior.
 
 Hover no longer opens, follows, or dismisses item details. Existing item-specific command routes and transaction rules remain unchanged.
 
@@ -226,6 +226,6 @@ The dossier was prepared against the live `main` source:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `dcec1bc83be73f88e645ca53466ea953fa70a73f` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `cb3b02cd5a2ab98c2fd9b9e0a7f41289e21a83ef` |
 
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.
