@@ -2,7 +2,7 @@
 
 ## Battle lifecycle and phase order
 
-`BATTLE_AUTHORITY` owns the active encounter and temporary participant records. `TURN_AUTHORITY` owns action order and phase transitions. Persistent Player and Doggo resources remain under `GAME_STATE_AUTHORITY`.
+`BATTLE_AUTHORITY` owns the active encounter and temporary participant records. `TURN_AUTHORITY` owns action order and phase transitions. Persistent Player, Doggo, and Hunter Hound resources remain under `GAME_STATE_AUTHORITY`; Hound vitals are stored in the Player record and do not create a battle participant.
 
 The normal round sequence is:
 
@@ -52,7 +52,7 @@ Keep these categories distinct:
 - **Spellbook Spell:** Player-sourced learned skill; uses WIT damage scaling where applicable.
 - **Item / Other:** Requires an explicit item/action executor.
 
-The active class and active subclass determine eligibility. Catalogue membership alone does not grant use. A Spellbook Spell must be learned and have a connected execution handler. Doggo-exclusive Spells are routed as Doggo skills, not as Player Spellbook casts.
+The active class and active subclass determine eligibility. Character Select writes both Player class and selected subclass; changing class clears the previous subclass. Catalogue membership alone does not grant use. A Spellbook Spell must be learned and have a connected execution handler. Doggo-exclusive Spells are routed as Doggo skills, not as Player Spellbook casts.
 
 ## Onmyōji class and subclass routes
 
@@ -71,7 +71,7 @@ The active class and active subclass determine eligibility. Catalogue membership
 - **Transmog:** costs 1 MP and converts the selected Spellbook into one Talisman.
 - **Call / Dismiss:** shared Player abilities, not Onmyōji Purification skills. Call summons a Charm's Yōma into an empty Companion slot and costs exactly 3 MP; no Talismans are consumed and no additional MP is drained.
 
-Occultism and Purification are conceptually Player subclass abilities. Their current command/turn integration must be checked against the actual command handlers; do not infer that a direct command has been migrated into the shared action pipeline.
+Occultism and Purification are selected Player subclass disciplines. Their current command/turn integration remains on the legacy direct-command route; each command validates both Onmyōji class and the selected discipline, and completes its own Player turn.
 
 ## Connected Player combat routes
 
@@ -80,15 +80,13 @@ The current runtime connects these Player combat actions:
 - **Player ability:** Guard.
 - **Onmyōji class:** Burn and Shield through the shared Player action pipeline.
 - **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Shared Player Call / Dismiss remains an inventory action; Call summons a stored Charm Yōma and consumes exactly 3 MP, with no Talisman cost.
-- **Other class abilities:** Shoot, Bluff, Coin Toss, Crystalize, and Substitute. Mercenary Grenade is specified as a class ability but is not yet executable.
-- **Subclass abilities:** Mercenary Adrenaline, Ironhide, Salpeter, and Diamond Rain; Brawler Roundhouse and Blitz.
+- **Other class abilities:** Shoot, Bluff, Coin Toss, Crystalize, Substitute, Mark, Grenade, Guard Stance, and Killer Stance.
+- **Subclass abilities:** Mercenary Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain; Hunter Hound actions; Brawler Wild Instinct, Roundhouse, and Blitz; Gambler Haggle; Soul Etcher Homunculus Arts and Body Horror.
+- **Unavailable pending missing rules:** Brawler Stinger base jab damage; Gambler Extort enemy-ledger reward mapping; 12 Chambers chamber-selection logic and six remaining outcomes.
 - **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
 - **Doggo Spell:** Subsume through the Yōma Skill Execution Authority.
 
-Targeted class actions that need a friendly recipient use a participant-specific command target:
-- `ability.adrenaline:<participantId>`
-- `ability.ironhide:<participantId>`
-- `ability.substitute:<charmId>`
+Targeted class actions that need a friendly recipient default to Player when no ally is selected; participant-specific targets remain supported. Soul Etcher Substitute is selected from the Charm inventory by Charm ID. Homunculus Arts is selected from the Tarot inventory by inventory index.
 
 Other enemy-targeted class actions use the selected/default enemy target route. A registered ability not listed as connected remains unavailable.
 
@@ -100,14 +98,24 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - Outside battle, Fuse Tarots consumes two regular Tarots and creates a Lucky Tarot containing one of the two skills. Doggo's existing Tarot feed handler awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
 
 ### Substitute lifecycle
-- Soul Etcher selects a targetable Charm by Charm ID.
+- Soul Etcher selects a targetable Charm from Inventory by Charm ID.
 - The summoned Charm Yōma receives damage that would otherwise hit the Player for 2 turns.
 - It does not take a normal Companion action.
 - It is removed when defeated or when its 2-turn protection ends; the Charm item itself is retained. If defeated before expiry, Soul Etcher takes 1 HP and 1 MP damage.
 
+### Hunter Hound skill-set lifecycle
+- Hound is a Hunter-controlled second skill set, not a Companion and not a Battle Authority participant.
+- Hound baseline vitals are 12 HP, 8 MP, and 0 GP. Its vitals are stored under Player state; it shares the Player's human-level/STAT progression and cannot evolve.
+- Hound actions execute during the Player phase; Hound never receives a Companion slot or autonomous turn.
+- Bodyguard spends 2 Hound MP and redirects the next blow intended for Hunter to Hound.
+- Assault spends 1 Hound MP and deals 2 damage, or 3 against a marked target.
+- Eat consumes an enemy at 30% HP or less on a High Chance success and restores 3 Hound HP / 1 Hound MP.
+- Roar and Swipe use the Yōma Ability Ledger's costs/effects; Roar can suppress the next enemy action, while Swipe deals 1 damage to all enemies.
+- Poach spends 1 Hound MP. A 40% Hide harvest stores a Hide item; a separate 20% roll may also award a Spellbook. A Hide sells to the Merchant for 10 Gold. Failure skips Hunter's next Player turn.
+
 ## Companion phase
 
-The Companion phase processes assigned friendly Companion slots in order. Doggo is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
+The Companion phase processes assigned friendly Companion slots in order. Doggo is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Hunter Hound is not part of this phase and never occupies a Companion slot. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
 
 Every friendly Companion action is player-directed. Guard is an additional player-selected ability:
 - Guard is never selected autonomously.
