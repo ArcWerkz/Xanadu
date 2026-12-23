@@ -107,7 +107,7 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 
 ## Companion phase
 
-The Companion phase processes assigned friendly Companion slots in order. Doggo and summoned Charm Yōma remain distinct actor types with their own state and skill access.
+The Companion phase processes assigned friendly Companion slots in order. Doggo is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
 
 Every friendly Companion action is player-directed. Guard is an additional player-selected ability:
 - Guard is never selected autonomously.
