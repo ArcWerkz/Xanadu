@@ -102,7 +102,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
    const result = await GEOMETRY_AUTHORITY.buildMap("crypt_001");
    ```
    The result includes the decoded map, structural plan, generated architecture group, and placement descriptors.
-7. **Check placements.** Door and wall Yōma edge markings plus object sidecar placements appear in `result.plan.placements`. During CORE startup, consecutive collinear wall-Yōma markers become one Nurikabe per continuous run; a two-edge run creates one two-tile-wide instance. Door markers remain structural metadata.
+7. **Check placements.** Door and wall Yōma edge markings plus object sidecar placements appear in `result.plan.placements`. `result.plan.doors` contains consecutive red-door runs with width, door class, and required key. During CORE startup, consecutive collinear wall-Yōma markers become one Nurikabe per continuous run; room Boss/Stalker markers register manifestations and room key markers assign key loot to Yōma spawns.
 
 ### Important checks
 
