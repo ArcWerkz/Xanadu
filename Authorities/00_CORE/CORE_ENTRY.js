@@ -786,8 +786,10 @@ async function executeHoundDisciplineSkill(action) {
             if (hound.mp < 1) throw new Error("Assault requires 1 Hound MP.");
             if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Assault requires a living enemy target.");
             updateHound({ mp: hound.mp - 1 });
-            const marked = (target.conditions || []).some(condition => condition.type === "mark");
-            const damage = applyCombatDamage(target.id, marked ? 3 : 2, "hound");
+            const frenzy = (BATTLE_AUTHORITY.getParticipant("hound")?.conditions || [])
+                .find(condition => condition.type === "hound_wolf_frenzy");
+            const frenzyBonus = Number(frenzy?.damageBonus) || 0;
+            const damage = applyCombatDamage(target.id, 2 + frenzyBonus, "hound");
             logCombat("Hound used Assault on " + target.name + ": " + damage.damage + " damage.");
             return { outcome: "success", turnConsumed: true, effects: [{ type: "damage", targetId, amount: damage.damage }], resourceChanges: [{ resource: "hound_mp", amount: -1 }] };
         }
