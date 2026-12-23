@@ -59,7 +59,7 @@ Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Conditio
 
 ### Shares Burden of Life — Form 15
 
-When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned and must be summoned again through the normal calling process. The Player can then revive through the normal Player revival process. This is a one-time sacrifice, not a recurring HP payment or reusable damage-prevention effect. No separate recovery amount is specified.
+When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned at 0 HP. The Player can restore him through BARGAIN, paying the normal BARGAIN costs. This is a one-time sacrifice, not a recurring HP payment or reusable damage-prevention effect. No separate recovery amount is specified.
 
 ### Scratch Fleas
 
