@@ -81,12 +81,12 @@ The exact reconciliation between the Form 10 Infuse unlock and the existing Taro
 - Selecting Guard consumes Doggo's action for that slot; it is never selected autonomously.
 - During the following enemy turn, incoming damage to Doggo is capped at 1 per hit. Guard expires at round end.
 
-## Calling Doggo
+## BARGAIN — Doggo resurrection
 
-- Doggo must currently be absent.
-- Calling requires at least 1 MP and consumes all current Player MP.
-- Doggo returns at full HP.
-- His GP and current form are preserved.
+- Replaces Doggo's former CALL command and is available only while Doggo has 0 HP.
+- The Player pays 50% of current HP, 1 Talisman, and 1 MP.
+- Doggo returns at 50% of maximum HP and full MP.
+- Doggo's GP, current form, and maximum HP are preserved.
 
 ## MP
 
