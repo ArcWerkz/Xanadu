@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.0";
+const AUTHORITY_VERSION = "1.3.1";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
