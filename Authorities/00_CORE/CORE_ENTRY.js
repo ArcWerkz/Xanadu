@@ -2560,7 +2560,14 @@ function connectBattleSystems(runtime) {
                 abilityCooldowns.clear();
             }
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
-            logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
+            if (isTalkEncounter) {
+                GAME_STATE_AUTHORITY.addLog(
+                    "Talk encounter started: " + (enemy?.name || "Talker") + ".",
+                    "interaction"
+                );
+            } else {
+                logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
+            }
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
             if (snapshot.metadata?.encounterType !== "talk") {
                 CHARM_YOMA_AUTHORITY.clearRegistrations();
