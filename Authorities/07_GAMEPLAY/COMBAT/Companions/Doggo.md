@@ -67,7 +67,7 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 
 ## Defeat and Tarot feeding
 
-Doggo cannot gain HP after reaching 0 HP. **Feed Dog** is unavailable while he is defeated, and the Gameplay State handler rejects the feed even if invoked directly. Subsume does not restore a defeated Doggo. BARGAIN remains the dedicated out-of-combat revival; it cannot revive a Companion during an active battle.
+Doggo cannot gain HP after reaching 0 HP. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. BARGAIN remains the dedicated out-of-combat revival; it cannot revive a Companion during an active battle.
 
 ## Tarot GP and skill inheritance
 
