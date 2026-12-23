@@ -216,10 +216,8 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Soul Etcher / Homunculus Arts:** Costs 1 Player HP; executes the selected Tarot's stored Yōma skill through a temporary Yōma actor and destroys the Tarot after use.
 - **Soul Etcher / Body Horror:** Targets a living enemy Yōma or summoned Charm Yōma at 30% HP or less; restores 4 Player HP and 2 Player MP. The target is subsumed, cannot act or be targeted, and becomes a corpse after 2 turns. Enemy corpse creation forfeits normal combat loot.
 
-**Registered but unavailable because the dossiers leave required rules undefined**
-- **Brawler / Pugilist — Stinger:** Four random-target jabs, each with a 20% hit chance and resistance pierce; each successful jab deals 2 damage (1 base + 1 bonus).
-- **Gambler / Miser — Extort:** 3 MP; against a living Yōma at 30% HP or less, a 40% roll awards either a Tarot carrying one assigned roster skill or Gold using the existing size/category formula. An independent 20% roll can also award a Yōma Charm.
-- **Gambler — 12 Chambers:** Two independent tumblers roll from the six recorded symbols; a match triggers that chamber effect and the half-current-HP explosion, while a mismatch has no effect. Six additional chamber outcomes remain undefined.
+**Remaining class-specific design gap**
+- **Gambler — 12 Chambers:** Six additional chamber outcomes have not yet been defined. The six recorded outcomes and matching-tumbler resolution are connected.
 
 **Spellbook Spell runtime status**
 - Connected Player Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
