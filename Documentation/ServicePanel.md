@@ -44,19 +44,13 @@ Only one service pane is active at a time.
 - **Select a different service:** Replaces the current pane contents with the newly selected service.
 - **Select the active service again:** Closes the pane.
 - **Select the pane's × control:** Closes the pane.
-- **Select a legacy sidebar panel:** Closes the service pane and switches the sidebar panel.
+- **Select a remaining sidebar panel:** Closes the service pane and switches the sidebar panel. The sidebar contains Abilities, Doggo, Occult, and Purification; Status and Session Status are available only through the header Status service.
 
 The active tray button receives the active visual treatment and exposes its expanded state through `aria-expanded`. Inactive buttons report `aria-expanded="false"`.
 
 The active service is held in Interface state as `activeService`. The panel renderer reads that value and routes the selected service to its existing content renderer. When no service is active, the pane is hidden and its content container is cleared.
 
-The public `setPanel()` interface entry point accepts both the service names and the remaining sidebar panel names. The service identifiers are:
-
-- `BAG`
-- `MERCHANT`
-- `SESSION`
-- `EQUIPMENT`
-- `OPTIONS`
+The public `setPanel()` interface entry point accepts both the service names and the remaining sidebar panel names. `STATUS` opens the header Status service, while `SESSION` remains a compatibility alias that opens Status with its Session Status sub-menu expanded. Neither Status nor Session Status appears in the sidebar. The remaining sidebar panels are Abilities, Doggo, Occult, and Purification.
 
 ## 4. Shared display pane
 
