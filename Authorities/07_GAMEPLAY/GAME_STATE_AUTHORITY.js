@@ -1191,7 +1191,7 @@ function buyMerchantCharm(charmId) {
     );
     if (!offer) throw new Error("[XANADU] This Yōma Charm is not available from the Merchant.");
 
-    const charm = getCharmProfile(charmId);
+    const charm = getCharmProfile(offer.charmId || charmId);
     if (!charm) throw new Error("[XANADU] Unknown Yōma Charm: " + String(charmId));
 
     const tarotType = String(offer.tarotType || "").toUpperCase();
@@ -1489,7 +1489,8 @@ function initializeMerchantSpellbookValues() {
             Math.floor(Math.random() * YOMA_CHARM_MERCHANT_RARITIES.length)
         ];
         return {
-            id: charm.id,
+            id: charm.id + "_charm",
+            charmId: charm.id,
             category: "CHARM",
             resource: "TAROT",
             rarity: rarity.name,
