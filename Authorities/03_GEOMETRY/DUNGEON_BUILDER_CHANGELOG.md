@@ -109,7 +109,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - The file must be a Windows BMP, 24-bit, uncompressed BI_RGB.
 - Keep the exported dimensions and exact palette colors. Do not resize, recolor, optimize, or resave it through an editor that may alter pixel values.
 - The pixel dimensions must be odd and at least 9 × 9; the logical map dimensions are half the pixel dimensions minus the edge/corner encoding.
-- Paint the player start room with the beige terrain tool, then place the white player-start chevron on one of those beige cells. The marker faces north and determines the initial player tile when the map loads.
+- Paint the player start room with the beige terrain tool, then place the white Player Position chevron on one of those beige cells. Rotate it with the Rotate Player Position control or the R shortcut; its authored cardinal facing determines the initial camera direction.
 - Export both the BMP and the companion JSON sidecar. The beige room is encoded in the BMP; the player start position is encoded in the sidecar.
 - The map ID must match the filename exactly, excluding `.bmp`.
 - The map must be deployed at the same repository path before the hosted game can fetch it.
