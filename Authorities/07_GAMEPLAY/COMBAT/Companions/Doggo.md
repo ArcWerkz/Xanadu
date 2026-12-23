@@ -94,6 +94,8 @@ Doggo starts with 5/5 MP. Maximum MP is 5. Scratch Fleas restores 1 MP on the tu
 
 ## Combat skills and costs
 
+Doggo's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma skill he has acquired through Tarot inheritance, and every Spellbook skill he has learned. All currently available commanded skills are presented in the active Doggo turn menu; the menu is not restricted to a fixed subset. Guard is a separate inherent Companion ability, not a Yōma skill.
+
 | Skill | Cost |
 |---|---|
 | Gnash | 1 HP; cannot reduce Doggo below 2 HP |
