@@ -12,7 +12,7 @@
 - A satisfied Yamauba delivers ominous commentary. A satisfied Nurikabe crumbles, its movement-blocking edge markers and inspect targets are removed, and the passage becomes traversable.
 - Added actual geometry-bound placement validation for initial and relocated Yamauba instances against wall, pillar, and chest geometry. Initial placement remains valid on any non-water floor tile; post-refusal relocation is restricted to a different room region.
 - Updated Yōma battle adaptation to recognize Talk encounters without trying to instantiate combat-profile enemies.
-- No browser/gameplay test was run in this commit; in-game verification remains required.
+- Static JavaScript syntax parsing passed for the six modified runtime modules. An isolated Turn Authority check confirmed Talk mode remains in the Player phase and bypasses Companion, Enemy, and round-end callbacks. No browser/gameplay test was run; in-game verification remains required.
 
 ### Generated dungeon map runtime integration
 
