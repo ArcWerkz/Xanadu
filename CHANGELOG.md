@@ -2,6 +2,14 @@
 
 ## 2026-12-23
 
+### Main menu visibility during gameplay
+
+- Corrected the main-menu visibility rule: the main-menu layer is hidden by default and displayed only while the interface has the active menu state. Resetting its content after Begin As no longer exposes the main menu over gameplay.
+- Incremented Interface Authority to 1.24.2.
+- Source-level verification only; no browser or in-game test was run.
+
+## 2026-12-23
+
 ### Character Select cleanup after Begin As
 
 - The shared Start action now resets the menu content to the main-menu screen before closing the menu. This removes the selected class details and clears the Character Select panel styling when gameplay begins, regardless of the chosen Player class.
