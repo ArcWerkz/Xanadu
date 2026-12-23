@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.23.0";
+const AUTHORITY_VERSION = "1.24.0";
 
 const state = {
     status: "uninitialized",
@@ -43,7 +43,8 @@ const state = {
     minimapOpacity: 0.88,
     minimapLastPosition: null,
     minimapDrag: null,
-    talkEncounter: null
+    talkEncounter: null,
+    deathScreenVisible: false
 };
 
 const PANELS = ["ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
@@ -2098,6 +2099,14 @@ function createStyles() {
             font: 9px/1.5 monospace;
         }
 
+        .xan-death-screen { position:absolute; z-index:1000; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:24px; background:rgba(5,3,3,.97); text-align:center; pointer-events:auto; }
+        .xan-death-skull { width:clamp(150px,24vw,250px); height:auto; filter:drop-shadow(0 0 18px rgba(180,0,12,.55)); }
+        .xan-death-title { margin:0; color:#e00016; font:900 clamp(38px,8vw,76px)/1 Georgia,serif; letter-spacing:.12em; text-shadow:0 0 22px rgba(220,0,18,.45); }
+        .xan-death-actions { width:min(360px,100%); display:grid; gap:10px; }
+        .xan-death-button { min-height:48px; padding:12px 18px; color:#e4d9d0; background:rgba(36,9,10,.92); border:1px solid rgba(205,20,30,.72); font:12px monospace; letter-spacing:2px; cursor:pointer; }
+        .xan-death-button:hover { color:#fff; background:rgba(100,5,12,.92); border-color:#ef1524; }
+        .xan-death-screen[hidden] { display:none; }
+
         .xan-menu-map-label {
             margin-top: 20px;
             color: rgba(190,176,151,.65);
@@ -2162,6 +2171,20 @@ function createInterface(mount) {
                     </nav>
                 </div>
                 <p class="xan-menu-map-label" data-role="menu-map-label">LOADING MAP BACKDROP</p>
+            </div>
+        </section>
+        <section class="xan-death-screen" data-role="death-screen" role="alertdialog" aria-modal="true" aria-labelledby="xan-death-title" hidden>
+            <svg class="xan-death-skull" viewBox="0 0 240 250" role="img" aria-label="Gruesome red skull" xmlns="http://www.w3.org/2000/svg">
+                <path d="M120 12 C58 12 22 56 24 112 C25 146 42 165 62 180 L62 218 L178 218 L178 180 C198 165 215 146 216 112 C218 56 182 12 120 12Z" fill="#65050b" stroke="#e20b1b" stroke-width="8"/>
+                <path d="M54 105 C56 76 79 61 99 78 C113 90 105 119 84 128 C65 136 51 124 54 105Z M186 105 C184 76 161 61 141 78 C127 90 135 119 156 128 C175 136 189 124 186 105Z" fill="#090606" stroke="#ff2634" stroke-width="5"/>
+                <path d="M120 119 L99 159 L141 159Z" fill="#090606" stroke="#ff2634" stroke-width="4"/>
+                <path d="M68 177 L88 168 L101 181 L114 169 L128 181 L141 169 L155 181 L172 171" fill="none" stroke="#ff2634" stroke-width="7"/>
+                <path d="M78 218 L78 237 M98 218 L98 241 M120 218 L120 244 M142 218 L142 241 M162 218 L162 237" stroke="#e20b1b" stroke-width="8"/>
+            </svg>
+            <h1 class="xan-death-title" id="xan-death-title">YOU DIED</h1>
+            <div class="xan-death-actions">
+                <button class="xan-death-button" type="button" data-death-action="RETRY">RETRY</button>
+                <button class="xan-death-button" type="button" data-death-action="MENU">RETURN TO MAIN MENU</button>
             </div>
         </section>
         <header class="xan-header">
@@ -2433,13 +2456,12 @@ function connectBattle(context) {
     state.battle = battle;
     const initial = battle.getState();
     state.combatParticipants = initial?.phase === "active" && Array.isArray(initial.participants)
-        ? initial.participants.filter(participant => participant.side === "party")
-        : [];
-
+        ? initial.participants.filter(participant => participant.side === "party") : [];
+    state.deathScreenVisible = initial?.phase === "ended" && initial.result?.outcome === "defeat";
     state.unsubscribeBattle = battle.subscribe(snapshot => {
         state.combatParticipants = snapshot?.phase === "active" && Array.isArray(snapshot.participants)
-            ? snapshot.participants.filter(participant => participant.side === "party")
-            : [];
+            ? snapshot.participants.filter(participant => participant.side === "party") : [];
+        state.deathScreenVisible = snapshot?.phase === "ended" && snapshot.result?.outcome === "defeat";
         render();
     });
 
@@ -3005,7 +3027,7 @@ function createInventoryCard(item) {
             typeof item.skill === "string" &&
             item.skill.trim().length > 0
         ) {
-            if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true) {
+            if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true && Number(state.data.doggo?.hp) > 0) {
                 body.appendChild(makeCommand("FEED DOG", "inventory.feedTarot." + item.inventoryIndex));
             }
             if (state.data.player?.class === "soul_etcher") {
@@ -4175,8 +4197,21 @@ function handleProductContextDocumentClick(event) {
 
 function handleClick(event) {
     const target = event.target;
-
     if (!(target instanceof Element)) return;
+    const deathAction = target.closest("[data-death-action]");
+    if (deathAction && state.root.contains(deathAction)) {
+        if (deathAction.dataset.deathAction === "RETRY") emitCommand("battle.retry");
+        else if (deathAction.dataset.deathAction === "MENU") {
+            state.deathScreenVisible = false;
+            const deathScreen = state.root.querySelector('[data-role="death-screen"]');
+            if (deathScreen) deathScreen.hidden = true;
+            state.menuActive = true;
+            state.root.classList.add("xan-menu-active");
+            renderMenuScreen("MAIN");
+            loadMenuBackground();
+        }
+        return;
+    }
 
     const openContext = state.root.querySelector(".xan-product-body.is-open");
     const clickedProduct = target.closest(".xan-product");
@@ -4213,7 +4248,6 @@ function handleClick(event) {
         if (action === "START") {
             state.menuActive = false;
             state.root.classList.remove("xan-menu-active");
-            state.root.querySelector('[data-role="main-menu"]')?.remove();
             renderTurnMenu();
             return;
         }
@@ -4476,11 +4510,12 @@ function onCommand(callback) {
 
 function render() {
     if (!state.root || !state.data) return;
-
     renderVitals();
     renderPanel();
     renderLog();
     renderTurnMenu();
+    const deathScreen = state.root.querySelector('[data-role="death-screen"]');
+    if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
 }
 
 /* =========================================================
