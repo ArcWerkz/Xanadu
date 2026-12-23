@@ -3451,7 +3451,7 @@ console.info(
                 const actionId = commandParts[0];
                 const requestedValue = commandParts[1] || null;
                 const requestedTargetId = actionId === "substitute" ? null : requestedValue;
-                const friendlyTargetActions = ["adrenaline", "ironhide"];
+                const friendlyTargetActions = ["adrenaline", "panacea", "ironhide"];
                 const needsEnemyTarget = [
                     "burn", "shoot", "mark", "bluff", "crystalize", "blitz"
                 ].includes(actionId);
@@ -3469,7 +3469,9 @@ console.info(
                         ? { type: "player", id: "player" }
                         : { type: "class", id: classId },
                     targets: targetId ? [targetId] : [],
-                    parameters: targetId ? { targetId } : {}
+                    parameters: actionId === "substitute"
+                        ? { charmId: requestedValue }
+                        : targetId ? { targetId } : {}
                 };
                 const result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
                 if (!result.success) {
