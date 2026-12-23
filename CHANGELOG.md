@@ -573,3 +573,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated `INTERFACE_AUTHORITY.js` to version 1.20.0.
 - Source-level verification only; no browser or in-game visual test was run.
 - Authority versions advanced for this pass: CORE_ENTRY 1.8.4, TURN_AUTHORITY 1.3.1, GAME_STATE_AUTHORITY 1.3.2, SKILL_LEDGER 1.0.1, COMBAT_ACTORS 1.2.1, and INTERFACE_AUTHORITY 1.20.0.
+
+### Main menu interface version
+
+- Added the current Interface Authority version to the main menu, positioned unobtrusively at the lower-right edge.
+- Kept the existing in-game header version display unchanged.
+- Incremented Interface Authority to 1.24.3.
+- Source-level verification only; no browser or in-game visual test was run.
