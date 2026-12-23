@@ -408,3 +408,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Incremented Interface authority version to 1.12.0.
 - Updated `Documentation/ServicePanel.md`.
 - Source-level verification only; no browser or in-game visual test was run.
+
+
+### 12 Chambers loading-rule correction
+
+- Corrected the Sharpshooter cylinder: a qualifying event loads one round of its glyph into a randomly selected vacant chamber; the glyph is not assigned to a fixed chamber number.
+- Repeated qualifying events may load additional rounds of the same glyph into other vacant chambers. Occupied chambers are never overwritten, and loading stops when all six chambers are full.
+- Kept the six defined event triggers and their corresponding effects unchanged.
+- Updated the Gambler dossier, Combat and Combat Flow references, and Skill Ledger metadata to match the corrected random-vacant-chamber rule.
+- Corrected the prior documentation claim that six outcomes remained undefined; all six outcomes are defined.
