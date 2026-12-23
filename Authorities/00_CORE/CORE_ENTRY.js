@@ -27,7 +27,7 @@ import CORE_AUTHORITY
 import GAME_STATE_AUTHORITY
     from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 
-import { getAllSpellbooks }
+import { getAllSpellbooks, getSkill }
     from "../07_GAMEPLAY/COMBAT/SKILL_POOL.js";
 
 import COMBAT_AUTHORITY
@@ -109,6 +109,9 @@ import {
     CHARM_PROFILES
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
+let talkerMapData = null;
+const talkerRecords = new Map();
+let activeTalkerEncounter = null;
 
 function buildNurikabeRuns(edges) {
     const groups = new Map();
@@ -1877,6 +1880,7 @@ async function resolveRoundEffects() {
 }
 
 function handleTurnPhaseChange(phase) {
+    if (activeTalkerEncounter) return;
     if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     const stagger = (player?.conditions || []).find(condition =>
@@ -1891,6 +1895,7 @@ function handleTurnPhaseChange(phase) {
 const TURN_AUTHORITY =
     createTurnAuthority({
         battleAuthority: BATTLE_AUTHORITY,
+        onPlayerTurn: handleTalkerPlayerTurn,
         onDoggoTurn: runDoggoTurn,
         onEnemyTurn: runEnemyTurn,
         onRoundEnd: resolveRoundEffects,
@@ -2041,6 +2046,375 @@ function getBattlePartyParticipants() {
     }
 
     return participants;
+}
+
+function getTalkerDemand(talkerId) {
+    const options = talkerId === "yamauba"
+        ? ["tarot", "lucky_tarot", "gold"]
+        : ["spellbook", "tarot", "lucky_tarot", "charm"];
+    let type = options[Math.floor(Math.random() * options.length)];
+    if (type === "spellbook") {
+        const books = getAllSpellbooks();
+        if (books.length === 0) type = "tarot";
+        else {
+            const book = books[Math.floor(Math.random() * books.length)];
+            return { type, spellbookId: book.id, name: book.name };
+        }
+    }
+    return { type };
+}
+
+function getTalkerDemandLabel(demand) {
+    if (demand.type === "spellbook") return demand.name + " Spellbook";
+    if (demand.type === "tarot") return "Tarot";
+    if (demand.type === "lucky_tarot") return "Lucky Tarot";
+    if (demand.type === "charm") return "Yōma Charm";
+    return "Gold";
+}
+
+function getTalkerName(record) {
+    return record.talkerId === "yamauba" ? "Old Hag" : "Nurikabe";
+}
+
+function getCanonicalTarotSkill(item) {
+    const value = typeof item?.skill === "string" ? item.skill.trim() : "";
+    if (!value) return null;
+    return getSkill(value.toLowerCase().replace(/[\s-]+/g, "_")) || null;
+}
+
+function getCanonicalCharm(item) {
+    const id = item?.charmId || item?.charm || item?.id;
+    const direct = typeof id === "string" ? getCharmProfile(id) : null;
+    if (direct) return direct;
+    const name = String(item?.name || "").trim().toLowerCase();
+    return Object.values(CHARM_PROFILES).find(profile =>
+        profile.name.toLowerCase() === name
+    ) || null;
+}
+
+function isTalkItemMatch(item, demand) {
+    if (!item || typeof item !== "object" || !demand) return false;
+    const category = String(item.category || item.type || item.itemType || "")
+        .trim().toUpperCase();
+    if (demand.type === "tarot") {
+        return category === "TAROT" && Boolean(getCanonicalTarotSkill(item));
+    }
+    if (demand.type === "lucky_tarot") {
+        return category === "LUCKY TAROT" && Boolean(getCanonicalTarotSkill(item));
+    }
+    if (demand.type === "spellbook") {
+        return category === "SPELLBOOK" &&
+            item.spellbookId === demand.spellbookId &&
+            getAllSpellbooks().some(book => book.id === item.spellbookId);
+    }
+    if (demand.type === "charm") {
+        return category === "CHARM" && Boolean(getCanonicalCharm(item));
+    }
+    return false;
+}
+
+function hasTalkItem(record) {
+    if (record.demand.type === "gold") {
+        return GAME_STATE_AUTHORITY.getPlayerState().gold > 0;
+    }
+    return GAME_STATE_AUTHORITY.getInventory().some(item =>
+        isTalkItemMatch(item, record.demand)
+    );
+}
+
+function getTalkInterfaceState(optionsVisible = false, inventoryMode = false) {
+    const record = activeTalkerEncounter?.record;
+    if (!record) return null;
+    return {
+        active: true,
+        optionsVisible,
+        inventoryMode,
+        talkerName: getTalkerName(record),
+        demandLabel: getTalkerDemandLabel(record.demand),
+        demandType: record.demand.type,
+        hasRequestedItem: hasTalkItem(record)
+    };
+}
+
+function handleTalkerPlayerTurn() {
+    const active = activeTalkerEncounter;
+    if (!active) return;
+    const record = active.record;
+    const demand = getTalkerDemandLabel(record.demand);
+    const offering = record.talkerId === "yamauba"
+        ? 'The Old Hag eyes you from beneath her white hair. "Bring me ' + demand + '."'
+        : "Nurikabe's green eyes turn toward you. It demands " + demand + ".";
+    GAME_STATE_AUTHORITY.addLog(offering, "interaction");
+    INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+}
+
+function getRoomComponents(mapData) {
+    const roomTiles = (mapData?.tiles || []).filter(tile => tile.terrain === "room");
+    const byKey = new Map(roomTiles.map(tile => [tile.x + "," + tile.z, tile]));
+    const componentByKey = new Map();
+    let component = 0;
+
+    for (const tile of roomTiles) {
+        const startKey = tile.x + "," + tile.z;
+        if (componentByKey.has(startKey)) continue;
+        component += 1;
+        const queue = [tile];
+        componentByKey.set(startKey, component);
+        while (queue.length) {
+            const current = queue.shift();
+            for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                const key = (current.x + dx) + "," + (current.z + dz);
+                const neighbor = byKey.get(key);
+                if (neighbor && !componentByKey.has(key)) {
+                    componentByKey.set(key, component);
+                    queue.push(neighbor);
+                }
+            }
+        }
+    }
+    return { roomTiles, componentByKey };
+}
+
+function relocateYamauba(record) {
+    if (!talkerMapData || !record?.model) return false;
+    const { roomTiles, componentByKey } = getRoomComponents(talkerMapData);
+    if (roomTiles.length === 0) return false;
+
+    const previous = {
+        x: record.model.position.x,
+        y: record.model.position.y,
+        z: record.model.position.z
+    };
+    const currentKey = Math.floor(previous.x) + "," + Math.floor(previous.z);
+    const currentComponent = componentByKey.get(currentKey) ?? null;
+    const candidates = roomTiles.filter(tile =>
+        componentByKey.get(tile.x + "," + tile.z) !== currentComponent &&
+        (tile.x !== Math.floor(previous.x) || tile.z !== Math.floor(previous.z))
+    );
+
+    for (let i = candidates.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+
+    for (const tile of candidates) {
+        record.model.position.set(tile.x + 0.5, 0, tile.z + 0.5);
+        record.model.updateMatrixWorld(true);
+        if (!WORLD_AUTHORITY.isPlacementClear(record.model)) continue;
+        record.position = { x: tile.x, z: tile.z };
+        WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, tile.x, tile.z);
+        GAME_STATE_AUTHORITY.addLog(
+            "The Old Hag vanishes. A distant cackle echoes through the tower.",
+            "interaction"
+        );
+        return true;
+    }
+
+    record.model.position.set(previous.x, previous.y, previous.z);
+    record.model.updateMatrixWorld(true);
+    GAME_STATE_AUTHORITY.addLog(
+        "The Old Hag vanishes, but no clear room elsewhere on this floor is available.",
+        "system"
+    );
+    return false;
+}
+
+function finishTalkerEncounter(outcome) {
+    const active = activeTalkerEncounter;
+    if (!active) return false;
+    const record = active.record;
+    const name = getTalkerName(record);
+
+    if (outcome === "refused") {
+        if (record.talkerId === "yamauba") {
+            GAME_STATE_AUTHORITY.addLog(
+                'The Old Hag sneers, "Then keep your trinkets. You are as dull as you look."',
+                "interaction"
+            );
+            relocateYamauba(record);
+        } else {
+            GAME_STATE_AUTHORITY.addLog(
+                "Nurikabe recoils from your refusal, but the wall remains sealed.",
+                "interaction"
+            );
+        }
+    } else if (outcome === "neutral") {
+        GAME_STATE_AUTHORITY.addLog(
+            record.talkerId === "yamauba"
+                ? 'The Old Hag chuckles. "Such viciousness. How very entertaining."'
+                : "Nurikabe's constellation eyes dim. The wall seems momentarily intimidated.",
+            "interaction"
+        );
+    } else if (outcome === "satisfied") {
+        if (record.talkerId === "yamauba") {
+            const comments = [
+                'The Old Hag accepts the offering. "The tower has a way of remembering every step you take."',
+                'The Old Hag accepts the offering. "Some doors open only after you have forgotten why you sought them."',
+                'The Old Hag accepts the offering. "What follows you is not always behind you."'
+            ];
+            GAME_STATE_AUTHORITY.addLog(
+                comments[Math.floor(Math.random() * comments.length)],
+                "interaction"
+            );
+        } else {
+            GAME_STATE_AUTHORITY.addLog(
+                "Nurikabe rejoices. Its stone-and-flesh body crumbles away, leaving the passage open.",
+                "interaction"
+            );
+            for (const edge of record.edges || []) {
+                WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, false);
+            }
+            for (const targetId of record.inspectTargetIds || []) {
+                WORLD_AUTHORITY.removeInspectableTarget(targetId);
+            }
+            YOMA_INSTANCE_AUTHORITY.removeYomaInstance(record.id);
+            talkerRecords.delete(record.id);
+        }
+    }
+
+    if (BATTLE_AUTHORITY.getStatus().active) {
+        BATTLE_AUTHORITY.finishBattle({
+            outcome: "escaped",
+            reason: name + " talk encounter ended: " + outcome + ".",
+            metadata: { talkOutcome: outcome, talkerId: record.talkerId }
+        });
+    }
+    activeTalkerEncounter = null;
+    INTERFACE_AUTHORITY.setTalkEncounter(null);
+    return true;
+}
+
+function beginTalkerEncounter(talkerId) {
+    const record = talkerRecords.get(talkerId);
+    if (!record || activeTalkerEncounter || BATTLE_AUTHORITY.getStatus().active) return false;
+
+    const encounterId = "talk-" + record.id + "-" + Date.now();
+    activeTalkerEncounter = { encounterId, record };
+    try {
+        BATTLE_AUTHORITY.beginBattle({
+            encounterId,
+            source: "scripted",
+            metadata: {
+                encounterType: "talk",
+                talkerId: record.talkerId,
+                talkerInstanceId: record.id,
+                demand: record.demand
+            },
+            participants: [
+                ...getBattlePartyParticipants(),
+                {
+                    id: "talker-" + record.id,
+                    name: getTalkerName(record),
+                    side: "enemy",
+                    category: "talker",
+                    sourceAuthority: "TALKER_INTERACTION",
+                    vitals: { hp: 1, maxHp: 1 },
+                    abilities: [],
+                    conditions: [],
+                    metadata: {
+                        encounterType: "talk",
+                        talkerId: record.talkerId,
+                        talkerInstanceId: record.id
+                    }
+                }
+            ]
+        });
+        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+        return true;
+    } catch (error) {
+        activeTalkerEncounter = null;
+        throw error;
+    }
+}
+
+function giveTalkItem(inventoryIndex) {
+    const active = activeTalkerEncounter;
+    if (!active || !TURN_AUTHORITY.isPlayerTurn()) return false;
+    const inventory = GAME_STATE_AUTHORITY.getInventory();
+    const item = inventory[inventoryIndex];
+
+    if (!isTalkItemMatch(item, active.record.demand)) {
+        GAME_STATE_AUTHORITY.addLog(
+            "The " + getTalkerName(active.record) + " does not want that item. Nothing is consumed.",
+            "interaction"
+        );
+        return false;
+    }
+
+    const quantityKey = Number.isInteger(item.quantity)
+        ? "quantity"
+        : Number.isInteger(item.count) ? "count" : null;
+    const quantity = quantityKey ? item[quantityKey] : 1;
+    if (quantity < 1) return false;
+    if (quantityKey && quantity > 1) item[quantityKey] = quantity - 1;
+    else inventory.splice(inventoryIndex, 1);
+
+    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+    finishTalkerEncounter("satisfied");
+    return true;
+}
+
+function giveTalkGold() {
+    const active = activeTalkerEncounter;
+    if (!active || active.record.demand.type !== "gold" ||
+        !TURN_AUTHORITY.isPlayerTurn()) return false;
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    if (player.gold < 1) {
+        GAME_STATE_AUTHORITY.addLog("You do not have the requested Gold.", "interaction");
+        return false;
+    }
+    GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold - 1 });
+    finishTalkerEncounter("satisfied");
+    return true;
+}
+
+function handleTalkerCommand(command) {
+    if (!activeTalkerEncounter) return false;
+    if (command === "ability.inspect") {
+        if (TURN_AUTHORITY.isPlayerTurn()) {
+            INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(true, false));
+        }
+        return true;
+    }
+    if (command === "talk.refuse") {
+        finishTalkerEncounter("refused");
+        return true;
+    }
+    if (command === "talk.giveItem") {
+        if (!TURN_AUTHORITY.isPlayerTurn()) return true;
+        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(true, true));
+        INTERFACE_AUTHORITY.setPanel("BAG");
+        return true;
+    }
+    if (command === "talk.back") {
+        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(true, false));
+        INTERFACE_AUTHORITY.setPanel("ABILITIES");
+        return true;
+    }
+    if (command === "talk.giveGold") {
+        giveTalkGold();
+        return true;
+    }
+    if (command.startsWith("talk.giveItem.")) {
+        const inventoryIndex = Number(command.slice("talk.giveItem.".length));
+        if (Number.isInteger(inventoryIndex)) giveTalkItem(inventoryIndex);
+        return true;
+    }
+
+    const combatAttempt =
+        command.startsWith("spell.") ||
+        command.startsWith("ability.") ||
+        command.startsWith("occult.") ||
+        command.startsWith("purification.") ||
+        command.startsWith("doggo.") ||
+        command.startsWith("companion.") ||
+        command.startsWith("attack.") ||
+        /^(inventory\.(feedTarot|infuseTarot|callCharm|readSpellbook|transferSpellbook))\./.test(command);
+    if (combatAttempt) {
+        finishTalkerEncounter("neutral");
+        return true;
+    }
+    return false;
 }
 
 
@@ -2500,24 +2874,55 @@ console.info(
             "[XANADU] Runtime startup completed."
         );
 
+        talkerMapData = startingMap;
         const oldHagPlacements = startingMap.placements
             .filter(placement => placement.type === "oldHag");
 
         oldHagPlacements.forEach((placement, index) => {
-            YOMA_INSTANCE_AUTHORITY.createYomaInstance("yamauba", {
-                instanceId: "map-" + startingMap.id + "-old-hag-" + (index + 1),
-                position: {
-                    x: placement.x + 0.5,
-                    y: 0,
-                    z: placement.z + 0.5
-                }
+            const tile = startingMap.tiles.find(entry =>
+                entry.x === placement.x && entry.z === placement.z
+            );
+            if (!tile || tile.terrain === "water") {
+                console.warn("[XANADU] Old Hag placement rejected: marker is not on valid floor terrain.", placement);
+                return;
+            }
+
+            const instanceId = "map-" + startingMap.id + "-old-hag-" + (index + 1);
+            const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance("yamauba", {
+                instanceId,
+                position: { x: placement.x + 0.5, y: 0, z: placement.z + 0.5 }
+            });
+
+            if (!WORLD_AUTHORITY.isPlacementClear(model)) {
+                YOMA_INSTANCE_AUTHORITY.removeYomaInstance(instanceId);
+                console.warn("[XANADU] Old Hag placement rejected: occupied wall, pillar, or chest geometry.", placement);
+                return;
+            }
+
+            const record = {
+                id: instanceId,
+                talkerId: "yamauba",
+                model,
+                demand: getTalkerDemand("yamauba"),
+                position: { x: placement.x, z: placement.z },
+                inspectTargetId: "talker-inspect-" + instanceId,
+                inspectTargetIds: [],
+                edges: []
+            };
+            talkerRecords.set(instanceId, record);
+            WORLD_AUTHORITY.registerInspectableTarget({
+                id: record.inspectTargetId,
+                type: "talker",
+                x: placement.x,
+                z: placement.z,
+                inspect: () => ({ talkerId: instanceId })
             });
         });
 
         if (oldHagPlacements.length > 0) {
-            console.info("[XANADU] Map Old Hag instances placed.", {
+            console.info("[XANADU] Validated map Old Hag instances placed.", {
                 mapId: startingMap.id,
-                count: oldHagPlacements.length
+                count: [...talkerRecords.values()].filter(record => record.talkerId === "yamauba").length
             });
         }
 
@@ -2525,31 +2930,65 @@ console.info(
         nurikabeRuns.forEach((run, index) => {
             const length = run.length;
             const position = run.axis === "horizontal"
-                ? {
-                    x: run.start + length / 2,
-                    y: 0,
-                    z: run.fixed
-                }
-                : {
-                    x: run.fixed,
-                    y: 0,
-                    z: run.start + length / 2
-                };
-
+                ? { x: run.start + length / 2, y: 0, z: run.fixed }
+                : { x: run.fixed, y: 0, z: run.start + length / 2 };
             const rotationY = run.axis === "horizontal"
                 ? (run.direction === "north" ? 0 : Math.PI)
                 : (run.direction === "west" ? Math.PI / 2 : -Math.PI / 2);
-
-            YOMA_INSTANCE_AUTHORITY.createYomaInstance("nurikabe", {
-                instanceId: "map-" + startingMap.id + "-nurikabe-" + (index + 1),
+            const instanceId = "map-" + startingMap.id + "-nurikabe-" + (index + 1);
+            const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance("nurikabe", {
+                instanceId,
                 position,
                 rotation: { x: 0, y: rotationY, z: 0 },
                 scale: { x: length / 1.65, y: 1, z: 1 }
             });
+
+            const edges = [];
+            const inspectTargetIds = [];
+            for (let offset = 0; offset < length; offset++) {
+                let edge;
+                let targetX;
+                let targetZ;
+                if (run.axis === "vertical") {
+                    const x = run.direction === "east" ? run.fixed - 1 : run.fixed;
+                    const z = run.start + offset;
+                    edge = { x, z, direction: run.direction };
+                    targetX = run.direction === "east" ? x + 1 : x - 1;
+                    targetZ = z;
+                } else {
+                    const x = run.start + offset;
+                    const z = run.direction === "south" ? run.fixed - 1 : run.fixed;
+                    edge = { x, z, direction: run.direction };
+                    targetX = x;
+                    targetZ = run.direction === "south" ? z + 1 : z - 1;
+                }
+                edges.push(edge);
+                WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, true);
+                const targetId = "talker-inspect-" + instanceId + "-" + offset;
+                inspectTargetIds.push(targetId);
+                WORLD_AUTHORITY.registerInspectableTarget({
+                    id: targetId,
+                    type: "talker",
+                    x: targetX,
+                    z: targetZ,
+                    inspect: () => ({ talkerId: instanceId })
+                });
+            }
+
+            talkerRecords.set(instanceId, {
+                id: instanceId,
+                talkerId: "nurikabe",
+                model,
+                demand: getTalkerDemand("nurikabe"),
+                position: { x: Math.floor(position.x), z: Math.floor(position.z) },
+                inspectTargetId: null,
+                inspectTargetIds,
+                edges
+            });
         });
 
         if (nurikabeRuns.length > 0) {
-            console.info("[XANADU] Map Nurikabe wall runs instantiated.", {
+            console.info("[XANADU] Map Nurikabe wall runs instantiated and movement-blocking.", {
                 mapId: startingMap.id,
                 runs: nurikabeRuns.length,
                 totalMarkedEdges: nurikabeRuns.reduce((sum, run) => sum + run.length, 0),
@@ -2582,6 +3021,7 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
+            if (handleTalkerCommand(command)) return;
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
             const charmMatch = /^inventory\.callCharm\.(\d+)$/.exec(command);
@@ -2649,6 +3089,12 @@ console.info(
             if (command === "ability.inspect") {
                 try {
                     const inspection = WORLD_AUTHORITY.inspect();
+                    if (inspection.success && inspection.target.type === "talker") {
+                        if (!beginTalkerEncounter(inspection.result?.talkerId)) {
+                            GAME_STATE_AUTHORITY.addLog("That Talker cannot be engaged right now.", "interaction");
+                        }
+                        return;
+                    }
                     if (!inspection.success) {
                         GAME_STATE_AUTHORITY.addLog(inspection.reason || "There is nothing to inspect.", "exploration");
                         return;
