@@ -1681,14 +1681,6 @@ function createStyles() {
             font: 11px Georgia, "Times New Roman", serif;
         }
 
-        .xan-class-status {
-            color: #8eb99a;
-            font: 8px monospace;
-            letter-spacing: .4px;
-            text-transform: uppercase;
-        }
-
-        .xan-class-status.pending { color: #c7a36c; }
 
         .xan-class-ability p {
             margin: 3px 0 0;
@@ -3109,19 +3101,19 @@ function renderCharacterSelect() {
             role: "Occult practitioner // spell and spirit control",
             description: "A versatile occult combatant who manipulates damage over time, protects the party, harvests enemy abilities, and seals supernatural threats.",
             abilities: [
-                ["Burn", "1 MP; 2-turn cooldown. Deals 1 damage immediately, then 1 damage per turn for 2 turns.", "CONNECTED"],
-                ["Shield", "Restores 1 Player HP for 1 turn and reduces incoming damage by 1 per hit for the party for 2 turns.", "CONNECTED"]
+                ["Burn", "1 MP; 2-turn cooldown. Deals 1 damage immediately, then 1 damage per turn for 2 turns."],
+                ["Shield", "Restores 1 Player HP for 1 turn and reduces incoming damage by 1 per hit for the party for 2 turns."]
             ],
             subclasses: [
                 { name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
-                    ["Embalm", "Targets an enemy at 30% HP or less; deals 1 damage at each round end until death. Normal loot is forfeited; a Burial Mound remains after battle.", "CONNECTED"],
-                    ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy.", "CONNECTED"],
-                    ["Fuse Tarot", "Consumes two regular Tarots to create one Lucky Tarot, retaining one stored ability at random with equal 50/50 odds.", "CONNECTED"]
+                    ["Embalm", "Targets an enemy at 30% HP or less; deals 1 damage at each round end until death. Normal loot is forfeited; a Burial Mound remains after battle."],
+                    ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy."],
+                    ["Fuse Tarot", "Consumes two regular Tarots to create one Lucky Tarot, retaining one stored ability at random with equal 50/50 odds."]
                 ]},
                 { name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
-                    ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm excluded; Stalkers eligible. A miss costs 1 HP.", "CONNECTED"],
-                    ["Osmose", "Exchanges 1 HP for 1 MP.", "CONNECTED"],
-                    ["Transmog", "Costs 1 MP; consumes the selected Spellbook and creates one Talisman.", "CONNECTED"]
+                    ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm excluded; Stalkers eligible. A miss costs 1 HP."],
+                    ["Osmose", "Exchanges 1 HP for 1 MP."],
+                    ["Transmog", "Costs 1 MP; consumes the selected Spellbook and creates one Talisman."]
                 ]}
             ]
         },
@@ -3130,19 +3122,19 @@ function renderCharacterSelect() {
             role: "Direct-fire combatant // damage support",
             description: "A reliable shooter who strengthens allies, mitigates incoming damage, and uses specialized ammunition and area attacks.",
             abilities: [
-                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses.", "CONNECTED"],
-                ["Grenade", "2 MP; 3-turn cooldown. Medium Chance to hit all enemies for 2 shrapnel damage; Low Chance to inflict 1 damage per turn for the following 2 turns.", "PENDING"]
+                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
+                ["Grenade", "2 MP; 3-turn cooldown. Medium Chance to hit all enemies for 2 shrapnel damage; Low Chance to inflict 1 damage per turn for the following 2 turns."]
             ],
             subclasses: [
                 { name: "Combat Stim", description: "Enhances friendly targets and controls damage over time.", abilities: [
-                    ["Adrenaline", "0 cost; 2-turn cooldown. One friendly target deals +1 damage for 1 turn.", "CONNECTED"],
-                    ["Panacea", "No cost. Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target.", "PENDING"],
-                    ["Ironhide", "2 MP. One friendly target receives half damage for 2 turns.", "CONNECTED"]
+                    ["Adrenaline", "0 cost; 2-turn cooldown. One friendly target deals +1 damage for 1 turn."],
+                    ["Panacea", "No cost. Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target."],
+                    ["Ironhide", "2 MP. One friendly target receives half damage for 2 turns."]
                 ]},
                 { name: "Bullet", description: "Elemental ammunition, specialized kills, and battlefield coverage.", abilities: [
-                    ["Phosphorous", "1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn for 3 turns.", "PENDING"],
-                    ["Salpeter", "2 MP. Kills a Unit-class Yōma in one shot.", "CONNECTED"],
-                    ["Diamond Rain", "4 MP. Deals 1 damage to all enemies; Low Chance (20%) to deal double damage.", "CONNECTED"]
+                    ["Phosphorous", "1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn for 3 turns."],
+                    ["Salpeter", "2 MP. Kills a Unit-class Yōma in one shot."],
+                    ["Diamond Rain", "4 MP. Deals 1 damage to all enemies; Low Chance (20%) to deal double damage."]
                 ]}
             ]
         },
@@ -3151,16 +3143,16 @@ function renderCharacterSelect() {
             role: "Marksman // companion coordination",
             description: "A precision fighter who marks prey for increased Companion damage and wields a loyal werebeast Hound as a second skill set.",
             abilities: [
-                ["Mark", "0 cost; 2-turn cooldown. Marks one enemy so Charm Yōma and Companions deal +1 damage to it. Active duration is unspecified.", "PENDING"],
-                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses.", "CONNECTED"]
+                ["Mark", "0 cost; 2-turn cooldown. Marks one enemy so Charm Yōma and Companions deal +1 damage to it. Active duration is unspecified."],
+                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."]
             ],
             subclasses: [
                 { name: "Hound", description: "A large werebeast Yōma, fully controlled by Hunter. It scouts, stalks, clears obstacles, and goads targets into Hunter's sights. Baseline: 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. It does not learn new Yōma skills like Doggo.", abilities: [
-                    ["Eat", "High Chance to consume a weakened enemy, restoring 3 HP and 1 MP to Hound.", "PENDING"],
-                    ["Bodyguard", "2 Hound MP. Takes the next blow intended for Hunter.", "PENDING"],
-                    ["Assault", "1 Hound MP. Deals 2 damage to Hunter's indicated target, or 3 while Mark is active.", "PENDING"],
-                    ["Roar / Swipe", "Hound Yōma skills; consult the Yōma Ability Ledger for their definitions.", "PENDING"],
-                    ["Poach", "1 MP; instant. Medium Chance to harvest Hide (10 Gold each); Low Chance to also harvest a Spellbook. Failure forfeits Hunter's next turn.", "PENDING"]
+                    ["Eat", "High Chance to consume a weakened enemy, restoring 3 HP and 1 MP to Hound."],
+                    ["Bodyguard", "2 Hound MP. Takes the next blow intended for Hunter."],
+                    ["Assault", "1 Hound MP. Deals 2 damage to Hunter's indicated target, or 3 while Mark is active."],
+                    ["Roar / Swipe", "Hound Yōma skills; consult the Yōma Ability Ledger for their definitions."],
+                    ["Poach", "1 MP; instant. Medium Chance to harvest Hide (10 Gold each); Low Chance to also harvest a Spellbook. Failure forfeits Hunter's next turn."]
                 ]}
             ]
         },
@@ -3169,17 +3161,17 @@ function renderCharacterSelect() {
             role: "Close-combatant // stance fighter",
             description: "A melee specialist who manages defensive and offensive stance gauges before committing to sweeping or chained attacks.",
             abilities: [
-                ["Guard Stance", "Takes 1 less damage from all sources and deals 1 less damage; accumulates a 5-point damage-taken gauge. When leaving this stance, consuming its gauge makes the first hit in Killer Stance deal double damage.", "PENDING"],
-                ["Killer Stance", "Takes 2 more damage and deals 2 more damage; accumulates a 10-point damage-dealt gauge. When leaving this stance, consuming its gauge makes attackers take 1 damage whenever they act directly against Brawler, hit or miss.", "PENDING"]
+                ["Guard Stance", "Takes 1 less damage from all sources and deals 1 less damage; accumulates a 5-point damage-taken gauge. When leaving this stance, consuming its gauge makes the first hit in Killer Stance deal double damage."],
+                ["Killer Stance", "Takes 2 more damage and deals 2 more damage; accumulates a 10-point damage-dealt gauge. When leaving this stance, consuming its gauge makes attackers take 1 damage whenever they act directly against Brawler, hit or miss."]
             ],
             subclasses: [
                 { name: "Berserk", description: "Trades personal vitality for attacks that strike the entire enemy group.", abilities: [
-                    ["Wild Instinct", "4 MP. For 2 turns, hits affect all enemies. Brawler takes 1 HP damage at the end of the casting turn.", "PENDING"]
+                    ["Wild Instinct", "4 MP. For 2 turns, hits affect all enemies. Brawler takes 1 HP damage at the end of the casting turn."]
                 ]},
                 { name: "Pugilist", description: "Jabs, sweeping strikes, and chained blows.", abilities: [
-                    ["Stinger", "2 MP. Fires four jabs at random enemies; each has a Low Chance to hit and punctures resistance. Each successful hit adds 1 damage; base jab damage is unspecified.", "PENDING"],
-                    ["Roundhouse", "2 MP and 1 HP. Deals 2 damage to all enemies.", "CONNECTED"],
-                    ["Blitz", "3 MP. Hits one enemy three times for 1 damage per hit; the target forfeits its following turn if any hit lands.", "CONNECTED"]
+                    ["Stinger", "2 MP. Fires four jabs at random enemies; each has a Low Chance to hit and punctures resistance. Each successful hit adds 1 damage; base jab damage is unspecified."],
+                    ["Roundhouse", "2 MP and 1 HP. Deals 2 damage to all enemies."],
+                    ["Blitz", "3 MP. Hits one enemy three times for 1 damage per hit; the target forfeits its following turn if any hit lands."]
                 ]}
             ]
         },
@@ -3188,22 +3180,22 @@ function renderCharacterSelect() {
             role: "Risk specialist // deception and firearms",
             description: "A volatile combatant who manipulates enemy behavior, wagers resources for temporary advantages, and channels chance through a rotating chamber.",
             abilities: [
-                ["Bluff", "Low Chance (20%) to convince one enemy to leave; failure draws enemy aggro.", "CONNECTED"],
-                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses.", "CONNECTED"],
-                ["Coin Toss", "5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot +1 damage and each successful shot drains 1 HP. Tails: Shoot deals 0 damage and Bluff chance becomes 50%.", "CONNECTED"]
+                ["Bluff", "Low Chance (20%) to convince one enemy to leave; failure draws enemy aggro."],
+                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
+                ["Coin Toss", "5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot +1 damage and each successful shot drains 1 HP. Tails: Shoot deals 0 damage and Bluff chance becomes 50%."]
             ],
             subclasses: [
                 { name: "Miser", description: "Turns bargaining and desperation into combat leverage.", abilities: [
-                    ["Haggle", "1 HP and 1 Gold; lasts 1 turn and halves Gambler Class Ability costs.", "PENDING"],
-                    ["Extort", "3 MP. At 30% HP or less: Medium Chance to extort Tarot or Gold per enemy ledger and size; Low Chance to extort a Yōma Charm.", "PENDING"]
+                    ["Haggle", "1 HP and 1 Gold; lasts 1 turn and halves Gambler Class Ability costs."],
+                    ["Extort", "3 MP. At 30% HP or less: Medium Chance to extort Tarot or Gold per enemy ledger and size; Low Chance to extort a Yōma Charm."]
                 ]},
                 { name: "12 Chambers", description: "A double-tumbler weapon: the ghost gun spins opposite the actual gun. Both must match for the effect; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP.", abilities: [
-                    ["Devil", "+1 damage; Gambler takes 1 damage per action per turn for 2 turns.", "PENDING"],
-                    ["Empress", "Enemies ignore Gambler for 1 turn.", "PENDING"],
-                    ["Tower", "Gambler takes 2 less damage for 2 turns.", "PENDING"],
-                    ["Judgement", "All enemies take 1 damage and 1 damage per action per turn for 3 turns.", "PENDING"],
-                    ["Hierophant", "Adds current HP value to MP without consuming HP.", "PENDING"],
-                    ["Fool", "Seals all abilities for 1 turn; the next ability cast gains +3 damage.", "PENDING"]
+                    ["Devil", "+1 damage; Gambler takes 1 damage per action per turn for 2 turns."],
+                    ["Empress", "Enemies ignore Gambler for 1 turn."],
+                    ["Tower", "Gambler takes 2 less damage for 2 turns."],
+                    ["Judgement", "All enemies take 1 damage and 1 damage per action per turn for 3 turns."],
+                    ["Hierophant", "Adds current HP value to MP without consuming HP."],
+                    ["Fool", "Seals all abilities for 1 turn; the next ability cast gains +3 damage."]
                 ]}
             ],
             note: "Gambler intentionally has three defining Class Abilities. Six of the twelve chamber outcomes are currently specified."
@@ -3213,15 +3205,15 @@ function renderCharacterSelect() {
             role: "Soul-energy combatant // Charm and Tarot techniques",
             description: "A supernatural fighter who weaponizes condensed soul energy, substitutes a Charm Yōma into danger, casts Tarot skills through Yōma techniques, and subsumes weakened beings.",
             abilities: [
-                ["Crystalize", "Deals 1 damage. After a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.", "CONNECTED"],
-                ["Substitute", "Summons a Charm Yōma to take incoming damage in Soul Etcher's place for 2 turns. If killed early, Soul Etcher takes 1 HP and 1 MP damage; the Charm item is not consumed.", "CONNECTED"]
+                ["Crystalize", "Deals 1 damage. After a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies."],
+                ["Substitute", "Summons a Charm Yōma to take incoming damage in Soul Etcher's place for 2 turns. If killed early, Soul Etcher takes 1 HP and 1 MP damage; the Charm item is not consumed."]
             ],
             subclasses: [
                 { name: "Homunculus Arts", description: "Uses stored enemy techniques through Tarot vessels.", abilities: [
-                    ["Homunculus Arts", "1 HP. Uses Tarot skills as a Yōma would; the Tarot is destroyed after use.", "PENDING"]
+                    ["Homunculus Arts", "1 HP. Uses Tarot skills as a Yōma would; the Tarot is destroyed after use."]
                 ]},
                 { name: "Body Horror", description: "Consumes weakened supernatural beings to regenerate.", abilities: [
-                    ["Body Horror", "At 30% HP or less, subsumes a Charm Yōma or enemy Yōma, restoring 4 HP and 2 MP. The target becomes a corpse after 2 turns.", "PENDING"]
+                    ["Body Horror", "At 30% HP or less, subsumes a Charm Yōma or enemy Yōma, restoring 4 HP and 2 MP. The target becomes a corpse after 2 turns."]
                 ]}
             ]
         }
@@ -3232,13 +3224,11 @@ function renderCharacterSelect() {
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || classes[0];
 
     const abilityMarkup = ability => {
-        const [name, description, status] = ability;
-        const pending = status !== "CONNECTED";
+        const [name, description] = ability;
         return `
             <div class="xan-class-ability">
                 <div class="xan-class-ability-head">
                     <strong>${name}</strong>
-                    <span class="xan-class-status ${pending ? "pending" : ""}">${status}</span>
                 </div>
                 <p>${description}</p>
             </div>`;
@@ -3301,7 +3291,6 @@ function renderCharacterSelect() {
                     </article>`;
             }).join("")}
         </section>
-        <p class="xan-class-shared-note">CONNECTED = current runtime execution is present. PENDING = specified or registered, but not yet executable. Gambler's three defining Class Abilities are intentional.</p>
         <button class="xan-menu-button" type="button" data-menu-action="START"><span>BEGIN AS ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
         <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
 }
