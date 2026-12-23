@@ -2367,7 +2367,8 @@ function createInventoryCard(item) {
             const doggoAbilities = Array.isArray(state.data.doggo?.abilities)
                 ? state.data.doggo.abilities
                 : [];
-            if (doggoAbilities.includes("infuse") &&
+            if (state.data.player?.class === "onmyoji" &&
+                doggoAbilities.includes("infuse") &&
                 state.data.doggo?.present === true &&
                 state.data.doggo?.hp > 0) {
                 body.appendChild(makeCommand(
