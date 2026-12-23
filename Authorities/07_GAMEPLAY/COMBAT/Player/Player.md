@@ -7,7 +7,7 @@ The Player is the human-controlled combatant. The current class determines the c
 These capabilities are shared by every Player class and are not class abilities.
 
 - **Inspect / Talk** — General Player interaction ability.
-- **Guard** — Player-selected combat ability. It consumes the Player's action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Guard expires at round end. Doggo and every summoned friendly Charm Yōma also have Guard as an additional Player-selected ability during their own Companion slots; it is never autonomous.
+- **Guard** — Player-selected combat ability. It consumes the Player's action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Guard expires at round end. Onmyōji runs also give Doggo Guard during his Companion slot. Every summoned friendly Charm Yōma has Guard during its own Companion slot; it is never autonomous. Doggo is Onmyōji-specific and is not a Companion in other Player class runs.
 - **Call / Dismiss** — Available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs exactly 3 MP. It consumes no Talismans and does not drain MP beyond those 3. Dismiss is the paired Player ability. A physical Charm loses durability once per battle in which it is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
 
 Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**.
