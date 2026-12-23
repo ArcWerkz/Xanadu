@@ -402,6 +402,22 @@ const DEFINITIONS = {
      MERCENARY
   ------------------------------------------------------- */
 
+  grenade: {
+    id: "grenade",
+    name: "Grenade",
+    classification: "class_ability",
+    owner: { type: "class", id: "mercenary" },
+    cost: { mp: 2 },
+    cooldownTurns: 3,
+    target: "all_enemies",
+    effect: {
+      type: "shrapnel_area_damage",
+      hitChance: 0.4,
+      damage: 2,
+      burn: { chance: 0.2, chanceRollScope: "per_hit_enemy", damagePerTurn: 1, durationTurns: 2 }
+    }
+  },
+
   shoot: {
     id: "shoot",
     name: "Shoot",
@@ -441,12 +457,12 @@ const DEFINITIONS = {
     name: "Panacea",
     classification: "subclass_ability",
     owner: { type: "subclass", classId: "mercenary", id: "combat_stim" },
+    cost: { mp: 0 },
     target: "single_friendly",
     effect: {
       type: "remove_damage_over_time_effects",
       successChance: 0.40
-    },
-    rulesStatus: "activation_cost_undefined"
+    }
   },
 
   ironhide: {
@@ -473,9 +489,9 @@ const DEFINITIONS = {
     effect: {
       type: "augment_next_attack",
       damageType: "fire",
-      targetDamagePerTurn: 1
-    },
-    rulesStatus: "damage_duration_undefined"
+      targetDamagePerTurn: 1,
+      durationTurns: 3
+    }
   },
 
   salpeter: {
@@ -535,9 +551,9 @@ const DEFINITIONS = {
     target: "hunter",
     effect: {
       type: "intercept_next_damage_event",
-      protector: "hound"
-    },
-    rulesStatus: "interception_timing_and_damage_transfer_undefined"
+      protector: "hound",
+      damageTransfer: "full_incoming_damage"
+    }
   },
 
   assault: {
