@@ -1,9 +1,11 @@
 # Onmyōji
 
+The Onmyōji class dossier contains its class abilities and subclass commands. Command behavior is documented here with the class that owns it; no separate command files are required.
+
 ## Class abilities
 
 - **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
-- **Shield** — Restores 1 HP for 1 turn and reduces incoming damage by 1 for 2 turns.
+- **Shield** — Restores 1 HP for 1 turn. For 2 turns, reduces incoming damage by 1 for every living party member.
 
 ## Subclasses
 
@@ -11,17 +13,19 @@
 
 - **Embalm** — Targets an enemy at 30% HP or less. Deals 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Normal combat loot is forfeited when Embalm deliberately creates the corpse.
 - **Create Tarot** — Transforms a burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. A Tarot possesses only one ability.
-- **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. One of the two input skills is selected randomly for the Lucky Tarot. Consuming a regular Tarot grants Doggo 1 GP; consuming a Lucky Tarot grants Doggo 3 GP.
+- **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot randomly retains one of the two input skills, with each skill having an equal chance of selection. Feeding a regular Tarot restores 1 HP and grants Doggo 1 GP; feeding a Lucky Tarot restores 2 HP and grants Doggo 3 GP. HP restoration is capped at Doggo's maximum HP.
 
 ### Purification
 
-- **Seal** — Consumes all current MP to attempt to instantly kill one enemy. Low success chance; 3-turn cooldown. The existing restrictions against Stalkers and Bosses remain, as does the 1 HP penalty on a miss. Exact success probability is not yet specified.
+- **Seal** — Consumes all current MP to attempt to instantly kill one eligible enemy. Medium Chance (40%); 3-turn cooldown. Bosses and Swarms are excluded; Stalkers remain eligible. A failed attempt costs the Player 1 HP.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Converts one Spellbook into one Talisman. Costs 1 MP.
-- **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Costs 3 Talismans and all current MP.
+- **Call** — Summons the Yōma stored in a Charm into an empty Companion slot. Costs 3 Talismans and all current Player MP.
 
 ## Runtime boundary
 
-Burn and Shield are class abilities under Player → Abilities, attributed to Onmyōji. Occultism and Purification are Onmyōji subclass disciplines. Existing Osmose and Transmog rules are retained; their definitions were not changed as part of this update.
+Burn and Shield are class abilities under Player → Abilities, attributed to Onmyōji. Occultism and Purification are Onmyōji subclass disciplines. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
 
-The ledger is authoritative for costs, cooldowns, targets, effects, and restrictions. Where an exact probability or other resolution detail is not defined above, the runtime must not invent one.
+Doggo's **BARGAIN** is a separate Doggo companion command, documented in the Doggo dossier. It is not an Onmyōji subclass command. The Onmyōji **Call** command above remains the Charm-summoning ability.
+
+Where an exact resolution detail is not defined in this dossier or the Skill Ledger, the runtime must not invent one.
