@@ -1169,9 +1169,12 @@ async function executePlayerClassAbility(action) {
             const hideFound = Math.random() < 0.40;
             const spellbookFound = hideFound && Math.random() < 0.20;
             if (hideFound) {
-                const player = GAME_STATE_AUTHORITY.getPlayerState();
-                GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold + 10 });
-                logCombat("Hound poached a Hide and sold it for 10 Gold.");
+                const inventory = GAME_STATE_AUTHORITY.getInventory();
+                const hide = inventory.find(item => String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "HIDE");
+                if (hide) hide.quantity = (Number(hide.quantity) || 1) + 1;
+                else inventory.push({ category: "HIDE", type: "HIDE", itemType: "HIDE", name: "Hide", quantity: 1, sellValue: 10 });
+                GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                logCombat("Hound harvested a Hide. Each Hide can be sold to the Merchant for 10 Gold.");
             } else {
                 houndPoachSkipNextPlayerTurn = true;
                 logCombat("Hound failed to Poach. Hunter will forfeit the next Player turn.");
