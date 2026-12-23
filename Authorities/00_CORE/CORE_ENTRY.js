@@ -953,7 +953,7 @@ async function executePlayerClassAbility(action) {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => !["chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)),
                     { type: "chamber_fool_seal", sourceId: "player", remainingTurns: 2 },
-                    { type: "chamber_fool_bonus", sourceId: "player", damageBonus: 3, remainingTurns: 2 }]
+                    { type: "chamber_fool_bonus", sourceId: "player", damageBonus: 3 }]
             });
             effects.push({ type: "chamber_effect", chamber, sealsAbilitiesForTurns: 1, nextAbilityDamageBonus: 3 });
         }
@@ -2387,15 +2387,6 @@ async function resolveRoundEffects() {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
             }
-            if (condition.type === "chamber_fool_bonus") {
-                const sealWasActive = participant.conditions.some(item =>
-                    item.type === "chamber_fool_seal" && Number(item.remainingTurns) > 0
-                );
-                if (!sealWasActive) {
-                    conditions = conditions.filter(item => item !== condition);
-                    if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
-                }
-            }
             if (condition.type === "body_horror_pending") {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) {
@@ -2621,6 +2612,20 @@ const PLAYER_CLASS_COMBAT_AUTHORITY =
         gameStateAuthority: GAME_STATE_AUTHORITY
     });
 
+async function executePlayerActionWithFoolBonus(handler, action) {
+    const result = await handler(action);
+    const wasSealed = (result?.effects || []).some(effect => effect.type === "abilities_sealed");
+    if (!wasSealed) {
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        if (player && (player.conditions || []).some(condition => condition.type === "chamber_fool_bonus")) {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
+            });
+        }
+    }
+    return result;
+}
+
 const PLAYER_ACTION_PIPELINE =
     createPlayerActionPipeline({
         onmyojiAuthority: ONMYOJI_COMBAT_AUTHORITY,
@@ -2633,9 +2638,9 @@ const PLAYER_ACTION_PIPELINE =
         validateAbility: action => action?.actionId === "guard"
             ? { valid: true }
             : { valid: false, reason: "Unknown Player ability." },
-        ability: executePlayerAbility,
-        classSkill: executePlayerClassAbility,
-        playerSkill: executePlayerSpell
+        ability: action => executePlayerActionWithFoolBonus(executePlayerAbility, action),
+        classSkill: action => executePlayerActionWithFoolBonus(executePlayerClassAbility, action),
+        playerSkill: action => executePlayerActionWithFoolBonus(executePlayerSpell, action)
     });
 
 const PLAYER_COMBAT_AUTHORITY =
