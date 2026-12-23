@@ -776,6 +776,20 @@ function createStyles() {
             grid-template-columns: 1fr 1fr;
             gap: 7px;
         }
+        .xan-shop-grid { grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 7px; }
+        .xan-product { position: relative; min-height: 70px; cursor: pointer; }
+        .xan-product-art { min-height: 54px; border-bottom: 0; }
+        .xan-product-body { display: none; position: absolute; z-index: 8; top: 100%; left: 0; width: max(100%, 190px); max-width: min(260px, 80vw); background: rgba(12,12,11,.98); border: 1px solid var(--xan-accent); box-shadow: 0 8px 24px rgba(0,0,0,.55); }
+        .xan-product:hover .xan-product-body { display: flex; }
+        .xan-product.selected .xan-product-body { display: flex; }
+        .xan-product.selected { border-color: var(--xan-accent); }
+        .xan-product-payment { margin-top: 4px; }
+        .xan-product-quantity { position:absolute; top:2px; right:3px; z-index:2; padding:2px 4px; color:#11100e; background:var(--xan-accent); font: bold 9px monospace; }
+        .xan-shop-category::before { content:"✧"; margin-right:5px; color:var(--xan-accent); }
+        .xan-shop-category[data-inventory-category="ACCESSORY"]::before { content:"◇"; }
+        .xan-shop-category[data-inventory-category="SPELLBOOK"]::before { content:"▤"; }
+        .xan-shop-category[data-inventory-category="CHARM"]::before { content:"◈"; }
+
 
         .xan-product {
             min-width: 0;
@@ -1723,10 +1737,10 @@ function createInventoryCard(item) {
         ));
         body.appendChild(details);
     }
-    const quantity = element("div", "xan-product-payment");
-    quantity.appendChild(element("span", "", "IN POSSESSION"));
-    quantity.appendChild(element("strong", "", "×" + item.quantity));
-    body.appendChild(quantity);
+    if (item.quantity > 1) {
+        const quantity = element("span", "xan-product-quantity", "×" + item.quantity);
+        card.appendChild(quantity);
+    }
 
     if (state.talkEncounter?.inventoryMode) {
         body.appendChild(makeCommand("GIVE ITEM", "talk.giveItem." + item.inventoryIndex));
@@ -2600,10 +2614,13 @@ function handleClick(event) {
         return;
     }
 
-    const spellbookCard = target.closest(".xan-product");
-    if (spellbookCard && state.root.contains(spellbookCard)) {
-        const openButton = spellbookCard.querySelector('[data-command^="inventory.openSpellbook."]');
-        if (openButton) {
+    const itemCard = target.closest(".xan-product");
+    if (itemCard && state.root.contains(itemCard)) {
+        const wasSelected = itemCard.classList.contains("selected");
+        state.root.querySelectorAll(".xan-product.selected").forEach(card => card.classList.remove("selected"));
+        if (!wasSelected) itemCard.classList.add("selected");
+        const openButton = itemCard.querySelector('[data-command^="inventory.openSpellbook."]');
+        if (openButton && !wasSelected) {
             state.selectedSpellbookIndex = Number(openButton.dataset.command.split(".").pop());
             state.spellbookReadView = false;
             renderPanel();
