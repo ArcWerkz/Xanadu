@@ -1243,7 +1243,7 @@ async function executePlayerClassAbility(action) {
         if (result.targetId && targetBefore?.side === "enemy" && !BATTLE_AUTHORITY.getParticipant(result.targetId)) recordConsumedEnemy(targetBefore, "Homunculus");
         recordSkillDefeats(result.targets || []);
         logCombat("Soul Etcher used Homunculus Arts: " + skill.name + ". The Tarot was destroyed.");
-        return { outcome: result.outcome === "miss" ? "failed" : "success", turnConsumed: true, effects: result.targets || [{ type: "homunculus_skill", skillId: skill.id }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "tarot", amount: -1 }] };
+        return { outcome: result.outcome === "success" ? "success" : "failed", turnConsumed: true, effects: result.targets || [{ type: "homunculus_skill", skillId: skill.id }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "tarot", amount: -1 }] };
     }
 
     if (skillId === "body_horror") {
