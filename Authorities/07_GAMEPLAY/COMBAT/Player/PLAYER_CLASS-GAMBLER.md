@@ -69,7 +69,7 @@ The matching numbered round is loaded into the Sharpshooter's cylinder when its 
 2. **Empress:** Enemies ignore Gambler for 1 turn.
 3. **Tower:** Reduce damage taken by 2 for 2 turns.
 4. **Judgement:** All enemies take 1 immediate damage, then take 1 damage per Player action for 3 turns.
-5. **Hierophant:** Adds the value of current HP as MP without consuming HP; grants the Player one additional action immediately.
+5. **Hierophant:** Restores MP equal to current HP without consuming HP. Any restoration above current maximum MP increases maximum MP by the overflow amount. Grants the Player one additional action immediately.
 6. **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
 
 Only these six chamber effects are currently defined. The remaining six chambers are unspecified.
