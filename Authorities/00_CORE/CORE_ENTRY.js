@@ -302,7 +302,11 @@ const SKILL_EXECUTION_AUTHORITY =
     createSkillExecutionAuthority({
         combatAuthority: COMBAT_AUTHORITY,
         battleAuthority: BATTLE_AUTHORITY,
-        gameStateAuthority: GAME_STATE_AUTHORITY
+        gameStateAuthority: GAME_STATE_AUTHORITY,
+        onDamage: ({ targetId, targetSide, damage }) => {
+            if (targetSide === "party" && targetId !== "player" && damage > 0) loadSharpshooterRound("devil");
+            if (targetId === "player" && damage >= 3) loadSharpshooterRound("judgement");
+        }
     });
 
 const CHARM_YOMA_AUTHORITY =
