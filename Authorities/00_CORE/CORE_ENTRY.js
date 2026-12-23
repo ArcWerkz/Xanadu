@@ -1924,7 +1924,7 @@ async function runEnemyTurn(payload) {
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
 
-        const roarStagger = (current.conditions || []).find(condition => condition.type === "roar_stagger" && condition.sourceId === "hound");
+        const roarStagger = (current.conditions || []).find(condition => condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0);
         if (roarStagger) {
             BATTLE_AUTHORITY.updateParticipant(current.id, { conditions: (current.conditions || []).filter(condition => condition !== roarStagger) });
             logCombat(current.name + " lost its action to Hound Roar.");
