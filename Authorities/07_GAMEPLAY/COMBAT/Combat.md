@@ -186,3 +186,9 @@ Condition durations are owned by combat turn/round processing. Target-bound cond
 ## Documentation and implementation boundary
 
 The Player, Yōma, and Charm Yōma dossiers define intended gameplay behavior. Combat and Combat Flow define authority responsibilities and sequencing. The Skill Pool and Skill Ledger are catalogues, not executors. If a defined ability lacks complete parameters or a runtime handler, keep it unavailable rather than inventing behavior. Update the relevant dossier and changelog before changing implementation.
+
+## Map-authored encounters, key loot, and locked doors
+
+Map-authored Boss and Stalker room markers register Yōma manifestations at their authored tile positions. Random encounters and map manifestations can receive one queued room key as enemy metadata. Core awards the assigned key on normal enemy defeat; deliberate corpse creation that forfeits normal combat loot suppresses the key drop as well.
+
+Gameplay State owns key inventory. World Instance constructs blocking doors from consecutive red edge markers and asks World Authority to verify the corresponding carried key before allowing passage. Single, double, and grand door widths require Rusty, Silver, and Boss Keys respectively. Matching keys remain in Inventory after opening a door.
