@@ -302,6 +302,55 @@ function makeCommand(label, command, disabled = false) {
     return button;
 }
 
+const CATEGORY_ICON_GLYPHS = Object.freeze({
+    ALL: "✧",
+    ACCESSORY: "◇",
+    SPELLBOOK: "▤",
+    CHARMS: "◈",
+    CHARM: "◈",
+    TAROT: "▱",
+    "LUCKY TAROT": "▱",
+    TALISMAN: "◉",
+    TALISMANS: "◉",
+    GOLD: "¤",
+    CURRENCY: "¤",
+    BURIAL_MOUND: "▥",
+    MATERIAL: "◆",
+    CONSUMABLE: "◌",
+    OTHER: "✧"
+});
+
+function createIconNode(src, glyph, className = "xan-category-icon") {
+    const icon = element("span", className);
+    const fallback = element("span", "xan-icon-fallback", glyph || "✧");
+    icon.appendChild(fallback);
+
+    if (typeof src === "string" && src.trim()) {
+        const image = element("img", "xan-icon-image");
+        image.alt = "";
+        image.loading = "lazy";
+        image.draggable = false;
+        image.addEventListener("load", () => icon.classList.add("has-icon"), { once: true });
+        image.addEventListener("error", () => icon.classList.remove("has-icon"), { once: true });
+        image.src = src.trim();
+        icon.appendChild(image);
+    }
+
+    return icon;
+}
+
+function getCategoryGlyph(category) {
+    const normalized = String(category || "OTHER").trim().toUpperCase();
+    return CATEGORY_ICON_GLYPHS[normalized] || "✧";
+}
+
+function addCategoryIcon(button, category, src = "") {
+    const label = button.textContent;
+    button.textContent = "";
+    button.appendChild(createIconNode(src, getCategoryGlyph(category)));
+    button.appendChild(document.createTextNode(label));
+}
+
 /* =========================================================
    STYLES
    ========================================================= */
@@ -750,6 +799,33 @@ function createStyles() {
             background: #29251e;
         }
 
+        .xan-category-icon,
+        .xan-icon-fallback {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex: 0 0 auto;
+        }
+
+        .xan-category-icon {
+            width: 18px;
+            height: 18px;
+            margin-right: 5px;
+            vertical-align: middle;
+            color: var(--xan-accent);
+            font-size: 15px;
+        }
+
+        .xan-icon-image {
+            display: none;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+
+        .has-icon .xan-icon-image { display: block; }
+        .has-icon .xan-icon-fallback { display: none; }
+
         .xan-inventory-sort {
             width: 100%;
             min-height: 31px;
@@ -830,6 +906,16 @@ function createStyles() {
             color: #9cabb0;
             background:
                 radial-gradient(ellipse at center, #293238 0%, #1c2020 65%, #171613 100%);
+        }
+
+        .xan-product-art .xan-icon-fallback {
+            width: 100%;
+            height: 100%;
+        }
+
+        .xan-product-art .xan-icon-image {
+            width: 100%;
+            height: 100%;
         }
 
         .xan-product-body {
@@ -1739,9 +1825,13 @@ function getInventoryItems() {
 function createInventoryCard(item) {
     const card = element("article", "xan-product");
     const art = element("div",
-        "xan-product-art" + (item.category === "CHARM" ? " charm" : ""),
-        item.category === "CHARM" ? "◇" : "▤"
+        "xan-product-art" + (item.category === "CHARM" ? " charm" : "")
     );
+    art.appendChild(createIconNode(
+        item.iconSrc || item.src || "",
+        getCategoryGlyph(item.category),
+        "xan-product-icon"
+    ));
     const body = element("div", "xan-product-body");
     body.appendChild(element("div", "xan-product-type", item.category));
     body.appendChild(element("h3", "xan-product-name", item.name));
@@ -1848,6 +1938,7 @@ function renderBag(panel) {
         );
         button.type = "button";
         button.dataset.inventoryCategory = category;
+        addCategoryIcon(button, category, state.data.inventoryCategoryIcons?.[category] || "");
         categoryBar.appendChild(button);
     }
     shop.appendChild(categoryBar);
@@ -2147,9 +2238,13 @@ function createProductCard(product) {
 
     const art = element(
         "div",
-        `xan-product-art ${product.category === "CHARM" ? "charm" : ""}`,
-        product.category === "CHARM" ? "◇" : "▤"
+        `xan-product-art ${product.category === "CHARM" ? "charm" : ""}`
     );
+    art.appendChild(createIconNode(
+        product.iconSrc || product.src || "",
+        getCategoryGlyph(product.category),
+        "xan-product-icon"
+    ));
 
     const body = element("div", "xan-product-body");
 
@@ -2233,6 +2328,8 @@ function renderOldHagShop(panel) {
     const grid = element("div", "xan-shop-grid");
     for (const [slot, name, effect] of products) {
         const card = element("article", "xan-product");
+        const art = element("div", "xan-product-art");
+        art.appendChild(createIconNode("", getCategoryGlyph("ACCESSORY"), "xan-product-icon"));
         const body = element("div", "xan-product-body");
         body.appendChild(element("div", "xan-product-type", "ACCESSORY"));
         body.appendChild(element("h3", "xan-product-name", name));
@@ -2242,6 +2339,7 @@ function renderOldHagShop(panel) {
         payment.appendChild(element("strong", "", "500 G"));
         body.appendChild(payment);
         body.appendChild(makeCommand("PURCHASE", "accessory.buy." + slot, state.data.player.gold < 500));
+        card.appendChild(art);
         card.appendChild(body);
         grid.appendChild(card);
     }
@@ -2295,6 +2393,13 @@ function renderMerchant(panel) {
 
         button.type = "button";
         button.dataset.merchantCategory = category;
+        const iconCategory = category === "SPELLBOOKS" ? "SPELLBOOK" :
+            category === "CHARMS" ? "CHARM" : "ALL";
+        addCategoryIcon(
+            button,
+            iconCategory,
+            state.data.merchantCategoryIcons?.[category] || ""
+        );
         categories.appendChild(button);
     }
 
