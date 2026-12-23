@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.2";
+const AUTHORITY_VERSION = "1.25.3";
 
 const state = {
     status: "uninitialized",
@@ -4390,7 +4390,11 @@ function handleClick(event) {
         } else if (returnMenuConfirmation.dataset.deathConfirmAction === "YES") {
             if (confirmation) confirmation.hidden = true;
             emitCommand("session.returnToMenu");
-            window.refresh();
+            if (typeof window.refresh === "function") {
+                window.refresh();
+            } else {
+                window.location.reload();
+            }
         }
         return;
     }
