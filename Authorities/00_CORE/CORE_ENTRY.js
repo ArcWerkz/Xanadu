@@ -2004,9 +2004,23 @@ async function continueCompanionTurn() {
                     doggoBonusActions = 0;
                     turn.awaitingDoggo = true;
                 }
+                INTERFACE_AUTHORITY.setCombatTurn({
+                    phase: "doggo",
+                    actorId: current.id,
+                    kind: "doggo",
+                    participant: current,
+                    skills: Array.isArray(current.abilities) ? current.abilities : []
+                });
                 return;
             }
             turn.awaitingCompanion = true;
+            INTERFACE_AUTHORITY.setCombatTurn({
+                phase: "doggo",
+                actorId: current.id,
+                kind: "automatic",
+                participant: current,
+                skills: Array.isArray(current.abilities) ? current.abilities : []
+            });
             return;
         }
         const complete = turn.payload.complete;
@@ -2642,7 +2656,20 @@ async function resolveRoundEffects() {
 }
 
 function handleTurnPhaseChange(phase) {
-    if (activeTalkerEncounter) return;
+    if (activeTalkerEncounter) {
+        INTERFACE_AUTHORITY.setCombatTurn(null);
+        return;
+    }
+    if (phase?.phase === "player" && phase.activeActorId === "player") {
+        INTERFACE_AUTHORITY.setCombatTurn({
+            phase: "player",
+            actorId: "player",
+            kind: "player",
+            participant: BATTLE_AUTHORITY.getParticipant("player")
+        });
+    } else {
+        INTERFACE_AUTHORITY.setCombatTurn(null);
+    }
     if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     const stagger = (player?.conditions || []).find(condition =>
