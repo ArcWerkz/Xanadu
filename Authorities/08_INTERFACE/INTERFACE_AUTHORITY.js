@@ -1669,7 +1669,10 @@ function renderEquipment(panel) {
     stats.appendChild(makeStat("MAX MP", "+" + totals.maxMp));
     summary.appendChild(stats);
     panel.appendChild(summary);
-    panel.appendChild(makeCommand("OPEN INVENTORY", "panel.openBag"));
+    const inventoryButton = element("button", "xan-command", "OPEN INVENTORY");
+    inventoryButton.type = "button";
+    inventoryButton.dataset.panel = "BAG";
+    panel.appendChild(inventoryButton);
 }
 
 function getInventoryItems() {
