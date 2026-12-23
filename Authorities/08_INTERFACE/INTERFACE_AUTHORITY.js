@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.10.0";
+const AUTHORITY_VERSION = "1.11.0";
 
 const state = {
     status: "uninitialized",
@@ -19,6 +19,7 @@ const state = {
     gameplay: null,
     unsubscribeGameplay: null,
     activePanel: "STATUS",
+    activeService: null,
     listeners: [],
     commandListeners: [],
     data: null,
@@ -39,17 +40,16 @@ const state = {
     talkEncounter: null
 };
 
-const PANELS = [
-    "STATUS",
-    "BAG",
-    "EQUIPMENT",
-    "ABILITIES",
-    "DOGGO",
-    "OCCULT",
-    "PURIFICATION",
-    "MERCHANT",
-    "SESSION"
-];
+const PANELS = ["STATUS", "ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
+const SERVICE_PANELS = ["BAG", "MERCHANT", "SESSION", "EQUIPMENT", "OPTIONS"];
+const ALL_PANELS = [...PANELS, ...SERVICE_PANELS];
+const SERVICE_PANEL_LABELS = Object.freeze({
+    BAG: "INVENTORY",
+    MERCHANT: "MERCHANT",
+    SESSION: "SESSION STATUS",
+    EQUIPMENT: "EQUIPMENT",
+    OPTIONS: "OPTIONS"
+});
 
 /* =========================================================
    MERCHANT CATALOG
@@ -395,7 +395,7 @@ function createStyles() {
             min-height: 48px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            gap: 22px;
             padding: 8px 18px;
             background: linear-gradient(
                 to bottom,
@@ -405,6 +405,37 @@ function createStyles() {
             border-bottom: 1px solid rgba(194, 154, 84, 0.22);
             pointer-events: none;
         }
+
+        .xan-service-tray {
+            display: flex;
+            flex: 1 1 auto;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            min-width: 0;
+            pointer-events: auto;
+        }
+
+        .xan-service-button {
+            min-height: 30px;
+            padding: 6px 10px;
+            color: var(--xan-muted);
+            background: rgba(23, 22, 19, .88);
+            border: 1px solid var(--xan-border);
+            cursor: pointer;
+            font: 9px monospace;
+            letter-spacing: 1px;
+            white-space: nowrap;
+        }
+
+        .xan-service-button:hover,
+        .xan-service-button.active {
+            color: var(--xan-accent);
+            border-color: var(--xan-accent);
+            background: #29251e;
+        }
+
+        .xan-version { flex: 0 0 auto; margin-left: auto; }
 
         .xan-title {
             margin: 0;
@@ -480,6 +511,75 @@ function createStyles() {
 
         #xanadu-interface.xan-menu-active > .xan-minimap {
             display: none;
+        }
+
+        .xan-service-pane {
+            position: absolute;
+            z-index: 20;
+            top: 56px;
+            left: 50%;
+            width: min(760px, calc(100% - 36px));
+            max-height: calc(100% - 72px);
+            display: flex;
+            flex-direction: column;
+            transform: translateX(-50%);
+            overflow: hidden;
+            background: var(--xan-panel);
+            border: 1px solid var(--xan-accent);
+            box-shadow: 0 10px 32px rgba(0, 0, 0, .62);
+            pointer-events: auto;
+        }
+
+        .xan-service-pane[hidden] { display: none; }
+
+        .xan-service-pane-heading {
+            flex: 0 0 auto;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            min-height: 36px;
+            padding: 6px 10px;
+            color: var(--xan-accent);
+            background: rgba(8, 8, 7, .96);
+            border-bottom: 1px solid var(--xan-border);
+            font: 10px monospace;
+            letter-spacing: 2px;
+        }
+
+        .xan-service-close {
+            width: 25px;
+            height: 24px;
+            color: var(--xan-muted);
+            background: transparent;
+            border: 1px solid var(--xan-border);
+            cursor: pointer;
+            font: 16px Georgia, serif;
+            line-height: 1;
+        }
+
+        .xan-service-close:hover { color: var(--xan-accent); border-color: var(--xan-accent); }
+
+        .xan-service-content {
+            min-height: 0;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 12px;
+            scrollbar-width: thin;
+            scrollbar-color: #625440 transparent;
+        }
+
+        .xan-service-content > .xan-panel-title { display: none; }
+
+        .xan-service-placeholder {
+            padding: 22px 14px;
+            color: var(--xan-muted);
+            background: var(--xan-panel-alt);
+            border: 1px solid var(--xan-border);
+            font: 11px monospace;
+            line-height: 1.6;
+            text-align: center;
+            letter-spacing: 1px;
         }
 
         .xan-sidebar {
@@ -894,12 +994,14 @@ function createStyles() {
         }
         .xan-product-body {
             display: none;
-            position: absolute;
-            z-index: 30;
-            top: calc(100% + 5px);
-            left: -1px;
+            position: fixed;
+            z-index: 50;
+            top: 8px;
+            left: 8px;
             width: 220px;
-            max-width: min(260px, 80vw);
+            max-width: min(260px, calc(100vw - 16px));
+            max-height: calc(100vh - 16px);
+            overflow-y: auto;
             box-sizing: border-box;
             background: rgba(12,12,11,.98);
             border: 1px solid var(--xan-accent);
@@ -1184,12 +1286,21 @@ function createStyles() {
         }
 
         @media (max-width: 760px) {
-            .xan-header {
-                min-height: 38px;
-                padding: 6px 10px;
+            .xan-header { min-height: 42px; gap: 8px; padding: 5px 8px; }
+            .xan-title { font-size: 15px; letter-spacing: 3px; }
+            .xan-service-tray {
+                justify-content: flex-start;
+                gap: 3px;
+                overflow-x: auto;
+                scrollbar-width: none;
             }
-
-            .xan-title { font-size: 15px; }
+            .xan-service-button { min-height: 28px; padding: 5px 7px; font-size: 8px; }
+            .xan-version { display: none; }
+            .xan-service-pane {
+                top: 48px;
+                width: calc(100% - 16px);
+                max-height: calc(100% - 56px);
+            }
 
             .xan-sidebar {
                 top: auto;
@@ -1426,8 +1537,23 @@ function createInterface(mount) {
         </section>
         <header class="xan-header">
             <h1 class="xan-title">XANADU</h1>
+            <nav class="xan-service-tray" aria-label="Service tray">
+                ${SERVICE_PANELS.map(panel => `
+                    <button class="xan-service-button" type="button" data-service="${panel}" aria-expanded="false">
+                        ${SERVICE_PANEL_LABELS[panel]}
+                    </button>
+                `).join("")}
+            </nav>
             <span class="xan-version">INTERFACE ${AUTHORITY_VERSION}</span>
         </header>
+
+        <section class="xan-service-pane" data-role="service-pane" aria-label="Service display" hidden>
+            <div class="xan-service-pane-heading">
+                <span data-role="service-title">SERVICE</span>
+                <button class="xan-service-close" type="button" data-service-close aria-label="Close service pane">×</button>
+            </div>
+            <div class="xan-service-content" data-role="service-content" aria-live="polite"></div>
+        </section>
 
         <section class="xan-minimap" data-role="minimap-window" aria-label="World minimap">
             <div class="xan-minimap-bar" data-minimap-drag>
@@ -1455,7 +1581,7 @@ function createInterface(mount) {
             <nav class="xan-nav" data-role="navigation">
                 ${PANELS.map(panel => `
                     <button type="button" data-panel="${panel}">
-                        ${panel === "BAG" ? "INVENTORY" : panel}
+                        ${panel}
                     </button>
                 `).join("")}
             </nav>
@@ -2547,59 +2673,62 @@ function renderSession(panel) {
    PANEL RENDERING
    ========================================================= */
 
-function renderPanel() {
-    if (!state.root || !state.data) return;
-
-    const panel = state.root.querySelector('[data-role="panel"]');
+function renderPanelContent(panel, panelName) {
     clear(panel);
-
     panel.appendChild(element(
         "h2",
         "xan-panel-title",
-        state.activePanel === "BAG" ? "INVENTORY" : state.activePanel === "EQUIPMENT" ? "EQUIPMENT" : state.activePanel
+        panelName === "BAG" ? "INVENTORY" :
+            panelName === "EQUIPMENT" ? "EQUIPMENT" :
+            panelName === "SESSION" ? "SESSION STATUS" : panelName
     ));
 
-    switch (state.activePanel) {
-        case "STATUS":
-            renderStatus(panel);
-            break;
-        case "BAG":
-            renderBag(panel);
-            break;
-        case "EQUIPMENT":
-            renderEquipment(panel);
-            break;
-        case "ABILITIES":
-            renderAbilities(panel);
-            break;
-        case "DOGGO":
-            renderDoggo(panel);
-            break;
-        case "OCCULT":
-            renderOccult(panel);
-            break;
-        case "PURIFICATION":
-            renderPurification(panel);
-            break;
-        case "MERCHANT":
-            renderMerchant(panel);
-            break;
-        case "SESSION":
-            renderSession(panel);
-            break;
+    switch (panelName) {
+        case "STATUS": renderStatus(panel); break;
+        case "BAG": renderBag(panel); break;
+        case "EQUIPMENT": renderEquipment(panel); break;
+        case "ABILITIES": renderAbilities(panel); break;
+        case "DOGGO": renderDoggo(panel); break;
+        case "OCCULT": renderOccult(panel); break;
+        case "PURIFICATION": renderPurification(panel); break;
+        case "MERCHANT": renderMerchant(panel); break;
+        case "SESSION": renderSession(panel); break;
         default:
-            state.activePanel = "STATUS";
-            renderStatus(panel);
+            panel.appendChild(element("div", "xan-service-placeholder",
+                "OPTIONS // CONFIGURATION PANEL NOT YET AVAILABLE"));
             break;
     }
+}
 
-    const buttons = state.root.querySelectorAll("[data-panel]");
+function renderServicePane() {
+    const pane = state.root.querySelector('[data-role="service-pane"]');
+    const content = state.root.querySelector('[data-role="service-content"]');
+    const title = state.root.querySelector('[data-role="service-title"]');
+    if (!pane || !content || !title) return;
 
-    for (const button of buttons) {
-        button.classList.toggle(
-            "active",
-            button.dataset.panel === state.activePanel
-        );
+    if (!state.activeService) {
+        pane.hidden = true;
+        clear(content);
+    } else {
+        pane.hidden = false;
+        title.textContent = SERVICE_PANEL_LABELS[state.activeService] || state.activeService;
+        renderPanelContent(content, state.activeService);
+    }
+
+    for (const button of state.root.querySelectorAll("[data-service]")) {
+        const active = button.dataset.service === state.activeService;
+        button.classList.toggle("active", active);
+        button.setAttribute("aria-expanded", String(active));
+    }
+}
+
+function renderPanel() {
+    if (!state.root || !state.data) return;
+    const panel = state.root.querySelector('[data-role="panel"]');
+    renderPanelContent(panel, state.activePanel);
+    renderServicePane();
+    for (const button of state.root.querySelectorAll("[data-panel]")) {
+        button.classList.toggle("active", button.dataset.panel === state.activePanel);
     }
 }
 
@@ -2737,6 +2866,26 @@ async function loadMenuBackground() {
     }
 }
 
+function positionProductTooltip(event) {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+    const card = target.closest(".xan-product");
+    if (!card || !state.root?.contains(card)) return;
+    const tooltip = card.querySelector(":scope > .xan-product-body");
+    if (!tooltip) return;
+
+    const cardRect = card.getBoundingClientRect();
+    const tooltipRect = tooltip.getBoundingClientRect();
+    const width = tooltipRect.width || 220;
+    const height = tooltipRect.height || 180;
+    let left = cardRect.right + 8;
+    if (left + width > window.innerWidth - 8) left = cardRect.left - width - 8;
+    left = Math.max(8, Math.min(left, window.innerWidth - width - 8));
+    const top = Math.max(8, Math.min(cardRect.top, window.innerHeight - height - 8));
+    tooltip.style.left = `${left}px`;
+    tooltip.style.top = `${top}px`;
+}
+
 function handleClick(event) {
     const target = event.target;
 
@@ -2759,10 +2908,25 @@ function handleClick(event) {
         return;
     }
 
-    const panelButton = target.closest("[data-panel]");
+    const serviceButton = target.closest("[data-service]");
+    if (serviceButton && state.root.contains(serviceButton)) {
+        const requested = serviceButton.dataset.service;
+        state.activeService = state.activeService === requested ? null : requested;
+        renderPanel();
+        return;
+    }
 
+    const serviceClose = target.closest("[data-service-close]");
+    if (serviceClose && state.root.contains(serviceClose)) {
+        state.activeService = null;
+        renderPanel();
+        return;
+    }
+
+    const panelButton = target.closest("[data-panel]");
     if (panelButton && state.root.contains(panelButton)) {
         state.activePanel = panelButton.dataset.panel;
+        state.activeService = null;
         renderPanel();
         return;
     }
@@ -2908,7 +3072,7 @@ function getState() {
 }
 
 function getPanel() {
-    return state.activePanel;
+    return state.activeService || state.activePanel;
 }
 
 function setTalkEncounter(encounter = null) {
@@ -2927,18 +3091,19 @@ function setTalkEncounter(encounter = null) {
 
 function setPanel(panel) {
     const normalized = String(panel).toUpperCase();
-
-    if (!PANELS.includes(normalized)) {
-        throw new Error(
-            `[XANADU] Unknown interface panel: ${panel}`
-        );
+    if (!ALL_PANELS.includes(normalized)) {
+        throw new Error(`[XANADU] Unknown interface panel: ${panel}`);
     }
 
-    state.activePanel = normalized;
+    if (SERVICE_PANELS.includes(normalized)) {
+        state.activeService = normalized;
+    } else {
+        state.activePanel = normalized;
+        state.activeService = null;
+    }
 
     if (state.root) renderPanel();
-
-    return state.activePanel;
+    return SERVICE_PANELS.includes(normalized) ? state.activeService : state.activePanel;
 }
 
 function onCommand(callback) {
@@ -3029,10 +3194,12 @@ function initialize(context = {}) {
         const clickHandler = event => handleClick(event);
         const inputHandler = event => handleInput(event);
         const changeHandler = event => handleChange(event);
+        const tooltipHandler = event => positionProductTooltip(event);
 
         state.root.addEventListener("click", clickHandler);
         state.root.addEventListener("input", inputHandler);
         state.root.addEventListener("change", changeHandler);
+        state.root.addEventListener("pointerover", tooltipHandler);
         const minimapDragStart = event => beginMinimapDrag(event);
         const minimapDragMove = event => moveMinimapDrag(event);
         const minimapDragEnd = () => endMinimapDrag();
@@ -3056,6 +3223,11 @@ function initialize(context = {}) {
                 target: state.root,
                 type: "change",
                 handler: changeHandler
+            },
+            {
+                target: state.root,
+                type: "pointerover",
+                handler: tooltipHandler
             },
             {
                 target: state.root.querySelector("[data-minimap-drag]"),
@@ -3144,6 +3316,7 @@ function getStatus() {
             state.status === "initialized" ||
             state.status === "started",
         activePanel: state.activePanel,
+        activeService: state.activeService,
         worldCanvasAvailable: Boolean(state.worldCanvas),
         gameplayConnected: Boolean(state.gameplay),
         error: state.error ? state.error.message : null
@@ -3193,6 +3366,7 @@ function shutdown() {
     state.data = null;
 
     state.activePanel = "STATUS";
+    state.activeService = null;
     state.menuActive = true;
     state.menuScreen = "MAIN";
     state.menuMapId = null;
