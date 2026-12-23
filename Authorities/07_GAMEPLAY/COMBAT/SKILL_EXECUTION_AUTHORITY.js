@@ -551,6 +551,14 @@ export function createSkillExecutionAuthority(
                 }
             });
         }
+        if (typeof dependencies.onDamage === "function" && appliedDamage > 0) {
+            dependencies.onDamage({
+                targetId: target.id,
+                targetSide: target.side,
+                damage: appliedDamage,
+                remainingHP
+            });
+        }
 
         return {
             targetId: target.id,
