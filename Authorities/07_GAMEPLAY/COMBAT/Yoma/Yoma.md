@@ -169,3 +169,11 @@ A Yōma deliberately turned into a corpse by an ability forfeits all normal comb
 - **Body Horror:** Subsumed target becomes a corpse after 2 turns.
 
 Ability-generated rewards such as burial sand and Tarot conversion are separate from normal combat loot.
+
+## Authored room spawns and key loot
+
+- **Boss Marker** registers a map-positioned Yōma encounter selected from the existing Boss manifestation roster.
+- **Stalker Spawn Marker** registers a map-positioned Yōma encounter selected from the existing Stalker manifestation roster.
+- **Rusty Key**, **Silver Key**, and **Boss Key** markers are placed inside room terrain. Each marker queues one key for one Yōma that spawns in that room, whether through a room manifestation or a random encounter that occurs while the Player is in that room.
+- A key-bearing Yōma drops its assigned key when defeated. Deliberate corpse creation that forfeits normal combat loot also forfeits the key.
+- Multiple key markers in one room assign keys to successive Yōma spawns; one Yōma can carry no more than one key.
