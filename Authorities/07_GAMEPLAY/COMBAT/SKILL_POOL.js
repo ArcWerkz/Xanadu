@@ -419,7 +419,7 @@ function normalizeDefinition(definition) {
         SKILL_CATEGORIES.SPELL,
         SKILL_CATEGORIES.CONDITION,
         SKILL_CATEGORIES.CLASS,
-        SKILL_CATEGORIES.discipline
+        SKILL_CATEGORIES.DISCIPLINE
     ];
 
     if (!validCategories.includes(definition.category)) {
@@ -479,7 +479,7 @@ export function getSkillsByCategory(category) {
         SKILL_CATEGORIES.SPELL,
         SKILL_CATEGORIES.CONDITION,
         SKILL_CATEGORIES.CLASS,
-        SKILL_CATEGORIES.discipline
+        SKILL_CATEGORIES.DISCIPLINE
     ];
 
     if (!validCategories.includes(category)) {
