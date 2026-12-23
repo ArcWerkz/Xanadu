@@ -74,7 +74,7 @@ The selected Player class determines eligibility for its class abilities and all
 - **Transmog:** costs 1 MP and converts the selected Spellbook into one Talisman.
 - **Call / Dismiss:** shared Player abilities, not Onmyōji Purification skills. Call summons a Charm's Yōma into an empty Companion slot and costs exactly 3 MP; no Talismans are consumed and no additional MP is drained.
 
-Occultism and Purification are both available whenever Dosa is the selected Player class. Their command/turn integration remains on the legacy direct-command route where applicable. Fuse Tarots retains its Occultism identity and Dosa-only eligibility, but is activated by selecting two regular Tarot items in Inventory rather than from the Mystic Arts wheel. No active-discipline selection is involved.
+Occultism and Purification are both available whenever Dosa is the selected Player class. Their command/turn integration remains on the legacy direct-command route where applicable. Fuse Tarots retains its Occultism identity and Dosa-only eligibility, but is activated from the dedicated sidebar menu by dragging two regular Tarot cards from Inventory into separate fusion slots rather than from the Mystic Arts wheel. No active-discipline selection is involved.
 
 ## Connected Player combat routes
 
@@ -98,7 +98,7 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - The Embalm condition forfeits normal combat loot.
 - When battle resolves, each defeated Embalm target produces a persistent Burial Mound inventory item containing the fallen enemy's recorded abilities.
 - Outside battle, Create Tarot consumes the selected Burial Mound and creates a Tarot with one randomly selected recorded ability. Each Burial Mound's Inventory card displays its source Yōma and recorded abilities and submits `occult.createTarot.<inventoryIndex>` so multiple mounds can be converted individually. The existing conversion, random ability selection, and item replacement behavior are unchanged.
-- Outside battle, the Dosa selects **SELECT FOR FUSION** on one regular Tarot, then **FUSE WITH SELECTED** on a second. The Inventory item command validates both entries, consumes both regular Tarots, and creates one Lucky Tarot containing one input skill at equal 50/50 odds. Lucky Tarot feeding remains a separate Doggo action.
+- Outside battle, the Dosa opens the **FUSE TAROTS** sidebar menu and drags two different regular Tarot cards from Inventory into its fusion slots. The menu previews both possible Lucky Tarot skills at equal 50/50 odds. **FUSE** submits both inventory indexes to the existing handler, which validates and consumes both regular Tarots and creates one Lucky Tarot containing one randomly selected input skill. Lucky Tarot feeding remains a separate Doggo action.
 
 ### Doggo Tarot Inventory actions
 - **FEED DOG** consumes the selected Tarot. A regular Tarot restores 1 HP and grants 1 GP; a Lucky Tarot restores 2 HP and grants 3 GP. The action remains visible but disabled at 0 HP, and the Gameplay State authority rejects direct feeding while Doggo is defeated.
