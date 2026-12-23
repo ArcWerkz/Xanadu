@@ -773,7 +773,7 @@ const DEFINITIONS = {
       successChance: 0.4,
       standardRewardSelection: "random_available_tarot_or_gold",
       standardRewardDistribution: { tarot: 0.5, gold: 0.5 },
-      tarotSkillSource: "target_yoma_roster_assigned_skills",
+      tarotSkillSource: "target_enemy_actual_combat_abilities_with_roster_fallback",
       goldFormula: "5 * sizeRank * combatCategoryMultiplier",
       sizeRanks: { Small: 1, Medium: 2, Large: 3, "X-Large": 4 },
       combatCategoryMultipliers: { Unit: 10, Swarm: 10, Stalker: 20, Boss: 30 },
