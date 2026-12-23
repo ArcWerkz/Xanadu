@@ -83,7 +83,7 @@ export const CORRIDORS = Object.freeze([
 
 export const MATERIAL_IDS = Object.freeze({
     FLOOR: "MAT-FLOOR-001",
-    START_ROOM: "MAT-START-ROOM-001",
+    START_ROOM: "MAT-FLOOR-START-001",
     WALL: "MAT-WALL-001",
     PILLAR: "MAT-PILLAR-001"
 });
