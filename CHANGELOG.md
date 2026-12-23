@@ -295,3 +295,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Changed item hover details to viewport-positioned overlays so they no longer extend the service pane's scrollable content or push purchase controls out of view.
 - Updated `Documentation/Merchant.md` with the service-tray layout and interaction model.
 - Source-level verification only; no browser or in-game visual test was run.
+
+
+### Service Panel implementation dossier
+
+- Added `Documentation/ServicePanel.md` describing the header service tray, shared accordion-style display pane, five service buttons, open/close behavior, and the relationship to the retained sidebar.
+- Documented the current Inventory, Merchant / Old Hag, Session Status, and Equipment contents and command/data boundaries; recorded Options as a presentation-only placeholder.
+- Documented the viewport-positioned hover inspector and the pane's independent scroll region.
+- Source-level documentation only; no interface implementation changes or browser/gameplay tests were performed.
