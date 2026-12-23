@@ -9,7 +9,7 @@
 - Expanded the event log and moved it to the right side of the battlefield area.
 - Reserved the sidebar for discipline interfaces. Dosa's six Mystic Arts are arranged in a Purification / Occultism yin-yang wheel; the selected discipline remains the executable branch. Gambler's 12 Chambers remains in its own discipline panel.
 - Updated the Player-facing class and companion names to Dosa and Dog while preserving existing internal class and companion identifiers.
-- Updated Interface Authority to 1.16.0. Source-level structure checks only; no browser or in-engine visual test was run.
+- Updated Interface Authority to 1.16.0, Core Entry to 1.8.2, and Gameplay State Authority to 1.3.1. Source-level structure checks only; no browser or in-engine visual test was run.
 
 
 ### 12 Chambers revolver runtime alignment
