@@ -724,7 +724,7 @@ async function executePlayerClassAbility(action) {
         const effects = [];
         if (hit) {
             for (const enemy of enemies) {
-                const damage = applyCombatDamage(enemy.id, 2, "player");
+                const damage = applyCombatDamage(enemy.id, 2, "player", true);
                 effects.push({ type: "shrapnel", targetId: enemy.id, amount: damage.damage });
                 if (BATTLE_AUTHORITY.getParticipant(enemy.id)?.vitals?.hp > 0 && Math.random() < 0.20) {
                     const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
@@ -914,7 +914,7 @@ async function executePlayerClassAbility(action) {
         const doubled = Math.random() < 0.20;
         const hits = [];
         for (const enemy of enemies) {
-            const damage = applyCombatDamage(enemy.id, doubled ? 2 : 1, "player");
+            const damage = applyCombatDamage(enemy.id, doubled ? 2 : 1, "player", true);
             hits.push({ targetId: enemy.id, amount: damage.damage });
         }
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -1014,14 +1014,13 @@ async function executePlayerClassAbility(action) {
         const firstHit = applyCombatDamage(targetId, 1, "player");
         const effects = [{ type: "damage", targetId, amount: firstHit.damage }];
         if (hitCount >= 3) {
-            const latest = BATTLE_AUTHORITY.getParticipant(targetId);
-            if (latest && latest.vitals?.hp > 0) {
-                const explosion = applyCombatDamage(targetId, 3, "player");
-                effects.push({ type: "explosion", targetId, amount: explosion.damage });
-                logCombat("Crystalize's third consecutive hit triggered a 3-damage explosion.");
+            for (const enemy of getLivingEnemies()) {
+                const explosion = applyCombatDamage(enemy.id, 2, "player", true);
+                effects.push({ type: "explosion", targetId: enemy.id, amount: explosion.damage });
             }
+            logCombat("Crystalize third consecutive hit triggered 2 damage to all enemies.");
             BATTLE_AUTHORITY.updateParticipant("player", {
-                conditions: (player.conditions || []).filter(condition => condition.type !== "crystalize_combo")
+                conditions: (BATTLE_AUTHORITY.getParticipant("player")?.conditions || []).filter(condition => condition.type !== "crystalize_combo")
             });
         } else {
             BATTLE_AUTHORITY.updateParticipant("player", {
@@ -1087,7 +1086,7 @@ async function executePlayerClassAbility(action) {
         });
         const hits = [];
         for (const enemy of getLivingEnemies()) {
-            const result = applyCombatDamage(enemy.id, 2, "player");
+            const result = applyCombatDamage(enemy.id, 2, "player", true);
             hits.push({ targetId: enemy.id, damage: result.damage });
         }
         logCombat("Brawler used Roundhouse: 2 damage to all enemies.");
@@ -1942,6 +1941,11 @@ async function resolveRoundEffects() {
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
+            }
+            if (condition.type === "wild_instinct" && participant.id === "player") {
+                conditions = conditions.filter(item => item !== condition);
+                if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
+                else logCombat("Wild Instinct expired.");
             }
             if (condition.type === "inspired" && participant.id === "player") {
                 const playerState = GAME_STATE_AUTHORITY.getPlayerState();
