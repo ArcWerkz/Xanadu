@@ -2,6 +2,15 @@
 
 ## 2026-12-22
 
+### Resident Evil-style item context menus
+
+- Replaced hover-following item tooltips across Inventory, General Merchant, and Old Hag with click-selected contextual submenus anchored beside the selected item.
+- Context menus remain open when the pointer leaves the item; clicking the selected item again or clicking elsewhere closes them, and selecting another item switches the active submenu.
+- Kept item-specific descriptions, details, purchase controls, and inventory actions within each item's contextual submenu. Existing transaction rules and command routes remain unchanged.
+- Added viewport-aware positioning that opens the submenu to the right or left as space allows and repositions it on scroll or resize.
+- Incremented Interface Authority version to 1.12.3.
+- Updated `Documentation/ServicePanel.md`. Source-level verification only; no browser or in-game visual test was run.
+
 ### Strict item-hover tooltip behavior
 
 - Tooltips appear immediately when the pointer enters an item and hide immediately when it leaves the item's actual bounds.
