@@ -8,10 +8,10 @@
 
 Xanadu currently has two storefront experiences rendered through the same **MERCHANT** interface panel:
 
-1. **General Merchant storefront** — a catalogue of Spellbooks and Charms. It supports browsing, search, category filtering, item selection, session pricing, and a working Gold purchase route for Spellbooks.
+1. **General Merchant storefront** — a catalogue of Spellbooks and Charms. It supports browsing, search, category filtering, item selection, session rarity assignment, Gold purchases for Spellbooks, and Tarot-based acquisition of Yōma Charms.
 2. **Old Hag accessory shop** — a talk-encounter shop rendered in place of the general storefront. It exposes five accessory slots and has a separate working purchase route into Gameplay State.
 
-These are separate purchase paths. General Merchant Spellbooks and Old Hag accessories are purchasable; general Merchant Charms remain catalogue-only.
+These are separate purchase paths. General Merchant Spellbooks and Yōma Charms are purchasable; Old Hag accessories use their separate purchase route.
 
 ## 2. Source ownership
 
@@ -50,7 +50,7 @@ The general storefront renders:
 The payment label is derived from the product's configured resource:
 
 - `GOLD`: displays a numeric Gold price only when `product.price` is finite; otherwise displays **Gold price TBD**.
-- `TAROT`: displays a Tarot cost only when `product.tarotCost` is finite; otherwise displays **Tarot cost TBD**.
+- `TAROT`: displays the configured count and type (`TAROT` or `LUCKY TAROT`) when `product.tarotCost` is finite; otherwise displays **Tarot cost TBD**.
 - Other or missing payment configuration displays **Payment TBD**.
 
 ### Header service tray and display pane
@@ -91,22 +91,44 @@ All Spellbooks have a base price of **100 Gold**. Rarity applies its literal Gol
 
 The runtime stores the rarity, 100-Gold base price, literal Gold factor (100 / 250 / 400), and calculated final price against each Spellbook's catalogue ID. The Merchant interface merges those session values into its static product definitions, displays the rarity, and uses the calculated price in the Gold payment field.
 
-Charm prices and Tarot costs remain unset.
+### Yōma Charm rarity and crafting costs
+
+At Gameplay State startup, each of the eight canonical Yōma Charm offers is independently assigned one random rarity. Like Spellbook rarity, the offer assignment remains fixed for the runtime session and is merged into the static Merchant catalogue by Charm ID.
+
+| Rarity | Crafting material | Cost | Durability |
+|---|---|---:|---|
+| Apprentice | Regular Tarot | 2 Tarots | Breaks after being summoned in 3 battles |
+| Novice | Regular Tarot | 5 Tarots | Breaks after being summoned in 7 battles |
+| Herald | Lucky Tarot | 3 Lucky Tarots | Breaks after being summoned in 10 battles |
+| Master | Lucky Tarot | 5 Lucky Tarots | Does not break |
+
+Each acquired physical Charm stores its assigned rarity and its own remaining summoned-battle durability. The Merchant displays the session rarity, durability, and exact Tarot type/cost; its **PURCHASE** control is enabled only when the Player has enough of that Tarot category. The transaction consumes the required Tarot stacks and adds the Charm to Player inventory in one Gameplay State commit. It does not consume Gold.
+
+Durability is spent once after a battle in which that physical Charm was summoned. Onmyōji Call and Soul Etcher Substitute both count as summons; repeated use within the same encounter does not spend additional durability. A Charm with no remaining battles breaks and is removed from inventory after that battle. Master Charms are permanent.
+
+The crafting cost is separate from Onmyōji Call's existing in-battle cost of 3 Talismans plus all current MP. Acquiring a Charm does not summon it or consume the Call resources.
 
 ### Purchase state
 
-Spellbook product cards expose **PURCHASE** when the offer has a valid session price and the Player can afford it. The button is disabled when the Player's Gold balance is below the displayed price.
+Spellbook and Charm product cards expose **PURCHASE** when their session offer is configured and the Player has the required resource. Spellbook buttons check Gold; Charm buttons check the exact regular or Lucky Tarot category and quantity.
 
-The purchase flow is:
+**Spellbook purchase flow**
 
 1. The selected product emits `merchant.buy.<spellbookId>`.
 2. Core routes the command to `GAME_STATE_AUTHORITY.buyMerchantSpellbook(spellbookId)`.
-3. Gameplay State verifies that the requested canonical Spellbook has a configured Gold offer and that the Player can afford it.
+3. Gameplay State validates the canonical offer and available Gold.
 4. One physical Spellbook is added to Player inventory with its session-assigned rarity.
 5. The exact offer price is deducted from Player Gold in the same state commit.
-6. Core writes the purchase result to the gameplay log.
 
-The catalogue offer remains present after purchase; no finite per-item stock, rotation, or refresh rule has been defined. Charm cards remain **COMING SOON** because their Tarot costs and purchase rules are not configured. Purchasing does not grant a Spellbook's contents; the acquired physical book continues through the existing Inventory READ / TRANSFER actions.
+**Yōma Charm acquisition flow**
+
+1. The selected product emits `merchant.buy.<charmId>`.
+2. Core identifies the offer category and routes it to `GAME_STATE_AUTHORITY.buyMerchantCharm(charmId)`.
+3. Gameplay State validates the Charm offer, rarity, Tarot category, and required quantity.
+4. The required Tarot or Lucky Tarot stacks are consumed and one physical Charm is added to Player inventory with its rarity and durability in the same state commit.
+5. Core writes the acquisition result to the gameplay log.
+
+The catalogue offers remain present after acquisition; no finite stock, rotation, or refresh rule has been defined. Purchasing a Spellbook does not grant its contents; the physical book continues through Inventory READ / TRANSFER. Acquiring a Charm stores it for later summoning and does not trigger Onmyōji Call.
 
 
 
@@ -131,7 +153,7 @@ It exposes:
 
 The interface's `getMerchantProducts()` reads `state.data.merchant.inventory`:
 
-- Gameplay State populates this array at runtime start with one independently randomized rarity/price record for each canonical Spellbook.
+- Gameplay State populates this array at runtime start with one independently randomized rarity/price record for each canonical Spellbook and one independently randomized rarity/crafting-cost record for each canonical Yōma Charm.
 - The interface matches those records to static catalogue entries by `id` and merges the session values into the displayed products.
 - The storefront still maps the static catalogue, so supplied records do not introduce entirely new product IDs into the displayed catalogue.
 - `setMerchantInventory(items)` remains available for explicit state updates; it is not the mechanism used for the initial rarity roll.
@@ -218,7 +240,7 @@ The current Old Hag runtime is a **legacy flat-price implementation**:
 
 The current accessory design rules specify slot price factors, rarity bonuses, and a 45% discount for the guaranteed Rare and Common sale offers. Those rules are not reflected in the current Old Hag purchase path described above. The dossier records this as an integration gap, not as implemented behavior.
 
-The general Merchant now has a working Gold purchase route for session-priced Spellbooks. Charm Tarot costs and purchase rules remain undefined, so Charm cards are still unavailable.
+The general Merchant has working Gold purchases for session-priced Spellbooks and Tarot-based acquisition for session-rarity Yōma Charms. Charm durability is tracked across summoned battles; no stock rotation or refresh schedule is defined.
 
 ## 8. Integration map
 
@@ -226,15 +248,16 @@ The general Merchant now has a working Gold purchase route for session-priced Sp
 General Merchant panel
   INTERFACE_AUTHORITY
     static MERCHANT_CATALOG
-    merchant.inventory session rarity / price records
+    merchant.inventory session rarity / price / crafting-cost records
     search / category filters / product cards
-    merchant.buy.<spellbookId>
+    merchant.buy.<spellbookId> / merchant.buy.<charmId>
       -> CORE_ENTRY command listener
-        -> GAME_STATE_AUTHORITY.buyMerchantSpellbook(spellbookId)
-          -> validate offer and Gold
-          -> deduct Gold + add physical Spellbook atomically
+        -> Spellbook: GAME_STATE_AUTHORITY.buyMerchantSpellbook()
+        -> Charm: GAME_STATE_AUTHORITY.buyMerchantCharm()
+          -> validate session offer and required resource
+          -> deduct Gold or Tarot stacks + add physical item atomically
         -> event log feedback
-    Charm cards remain disabled
+    Charm summon markers -> battle completion -> durability decrement / break
 
 Old Hag talk encounter
   CORE_ENTRY: talk.shop
@@ -253,9 +276,9 @@ Old Hag talk encounter
 ## 9. Known boundaries and unfinished work
 
 - General Merchant Spellbook purchases are implemented using the session-assigned price and Player Gold balance.
-- Charm prices and Tarot costs remain unset, and Charm cards cannot yet be purchased.
+- All eight canonical Yōma Charms have session-assigned rarity and configured Tarot crafting costs; their physical copies track summoned-battle durability.
 - Purchasing adds a physical Spellbook to inventory; it does not directly grant the book's spells or Conditions.
-- `merchant.inventory` receives the session Spellbook rarity/price records at Gameplay State startup; there is no stock rotation or refresh lifecycle.
+- `merchant.inventory` receives session Spellbook rarity/price and Yōma Charm rarity/crafting-cost records at Gameplay State startup; there is no stock rotation or refresh lifecycle.
 - No dynamic Merchant stock rotation, offer count, or refresh schedule is implemented in this integration.
 - Old Hag accessories are purchasable, but the current runtime price/rarity behavior does not yet match the defined accessory economy.
 - The Old Hag shop is a special mode of the shared Merchant panel, not a separate interface panel or authority.
