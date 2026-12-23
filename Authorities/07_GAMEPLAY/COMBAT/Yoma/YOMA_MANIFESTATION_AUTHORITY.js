@@ -2,7 +2,7 @@
 /*
  * XANADU — YŌMA MANIFESTATION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js
- * Version: 1.0.0
+ * Version: 1.1.0
  *
  * Responsibilities:
  * - Register stronger Yōma at dungeon map locations.
