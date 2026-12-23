@@ -112,16 +112,18 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 
 ## Current executable coverage
 
-The current Player runtime allowlists these actions:
-- Player: Guard.
-- Onmyōji class: Burn and Shield.
-- Other base classes: Shoot (Mercenary, Hunter, Gambler), Bluff and Coin Toss (Gambler), Crystalize and Substitute (Soul Etcher). Mercenary Grenade is defined but not yet executable.
-- Mercenary subclasses: Adrenaline, Ironhide, Salpeter, Diamond Rain.
-- Brawler/Pugilist: Roundhouse and Blitz.
+The Player runtime connects the following class-specific actions:
+- Player: Guard; Call / Dismiss remain shared Charm inventory actions.
+- Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal.
+- Mercenary: Shoot, Grenade; Combat Stim (Adrenaline, Panacea, Ironhide); Bullet (Phosphorous, Salpeter, Diamond Rain).
+- Hunter: Shoot, Mark; Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach).
+- Brawler: Guard Stance, Killer Stance; Berserk (Wild Instinct); Pugilist (Stinger, Roundhouse, Blitz).
+- Gambler: Bluff, Shoot, Coin Toss; Miser (Haggle, Extort); 12 Chambers.
+- Soul Etcher: Crystalize, Substitute; Homunculus Arts and Body Horror.
 - Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
-- Doggo: Subsume through the Yōma Skill Execution Authority.
+- Doggo: Subsume through the Yōma Skill Execution Authority, only in Onmyōji runs.
 
-Onmyōji Occultism/Purification commands are implemented in the core command route rather than the shared Player action pipeline. Connected effects include Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal. Call / Dismiss are shared Player abilities; Call is routed through the Charm inventory action and costs exactly 3 MP with no Talisman cost.
+Stinger resolves four independent 20% jabs for 2 damage each and pierces enemy resistance. Extort uses the Yōma roster's assigned skills for Tarot rewards and the shared enemy Gold formula for Gold rewards. 12 Chambers uses two independent tumblers; a match triggers the corresponding recorded chamber effect and half-current-HP explosion, while a mismatch has no effect. Six additional chamber outcomes remain undefined.
 
 Embalm now applies 1 damage at each round end until the target dies. A defeated Embalm target produces a persistent Burial Mound after battle. Create Tarot consumes a Burial Mound; Fuse Tarots consumes two regular Tarots and produces a Lucky Tarot with a random 50/50 choice between the two stored skills.
 
