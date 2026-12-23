@@ -239,18 +239,25 @@ On level-up, one of the four stats is selected randomly and increased by +1 to +
 
 ## Accessory equipment
 
-All equipment slots are Accessories.
+See [`Accessories.md`](./Accessories.md) for the accessory catalogue and full equipment rules.
 
-| Slot | Slot value | Quantity |
-|---|---:|---:|
-| Ring | 1 | 2 |
-| Amulet | 3 | 1 |
-| Talisman | 2 | 1 |
-| Head/Face | 4 | Not specified |
+All equipment slots are Accessories. The Player can equip 2 Rings, 1 Earring, 1 Head/Face accessory, 1 Brooch, and 1 Amulet.
 
-Rarity adds directly to the slot value; it does not multiply it.
+Each accessory carries its own randomly assigned STAT bonus. The Player receives that bonus only while the item is equipped; unequipping it removes the contribution without changing the Player's underlying STAT. Fixed MAX HP / MAX MP bonuses and inscription effects are also active only while worn.
 
-| Rarity | Added value |
+| Slot | Base STAT bonus | Quantity | Additional effect |
+|---|---:|---:|---|
+| Ring | +1 | 2 | — |
+| Earring | +2 | 1 | — |
+| Head/Face | +4 | 1 | — |
+| Brooch | +2 | 1 | +1 MAX HP |
+| Amulet | +3 | 1 | +1 MAX MP or +1 MAX HP |
+
+The wearable slot formerly called Talisman is now **Brooch**. This does not rename the Talisman consumable used by abilities.
+
+Rarity adds directly to the accessory's STAT bonus; it does not multiply it.
+
+| Rarity | Added STAT bonus |
 |---|---:|
 | Common | +1 |
 | Rare | +2 |
@@ -258,53 +265,8 @@ Rarity adds directly to the slot value; it does not multiply it.
 | Prismatic | +4 |
 | Ancestral | +5 |
 
-**Accessory stat value = slot value + rarity bonus.** For example, a Common Ring has a value of +2. The stat affected by an accessory has not yet been specified.
+**Final accessory STAT bonus = slot base bonus + rarity bonus.**
 
-### Accessory inscriptions
-
-An accessory can roll either inscription family. It receives one randomly affixed prefix and one randomly affixed suffix from that same family. Their combined phrase defines the battle effect. Prefixes and suffixes are independently combinable within their own family, regardless of accessory slot. Cross-family combinations are not allowed. This creates nine possible phrases per family, eighteen total.
-
-**Family 1 — Player-focused**
-
-Prefixes:
-
-| Prefix | Effect |
-|---|---|
-| Only | +1 HP per turn |
-| Eternally | -1 damage taken |
-| Madly | +2 damage |
-
-Suffixes:
-
-| Suffix | Activation condition |
-|---|---|
-| Yours | Player at 50% HP or lower |
-| For You | All Companions are desummoned or killed |
-| With You | For the first 2 turns after combat starts |
-
-Any of these three prefixes can combine with any of these three suffixes.
-
-**Family 2 — Companion-focused**
-
-Prefixes:
-
-| Prefix | Effect |
-|---|---|
-| Remembrance | Companions deal +1 damage; Player deals -1 damage |
-| Dream | Companions gain +2 damage; Player gains +1 damage |
-| Hope | Companions gain +1 HP per turn; Player MP costs are reduced by 1 |
-
-Suffixes:
-
-| Suffix | Activation condition |
-|---|---|
-| Of The Day | Player has less than 50% HP remaining |
-| For A Time | When a Companion kills an enemy, and for 1 turn afterward |
-| For Now | Companion has 50% HP remaining |
-
-Any of these three prefixes can combine with any of these three suffixes.
-
-The inscription effects and their activation conditions are recorded as supplied. Unspecified stacking, stat selection, and accessory-generation details remain open.
-
+Accessory inscription prefixes and suffixes are mechanical. Their recovered families and activation conditions are documented in [`Accessories.md`](./Accessories.md); the exact source data and any unresolved timing/stacking rules should be confirmed before their runtime effects are activated.
 ## Design boundaries
 Unspecified costs, durations, probabilities, damage bases, and resolution details remain open. This dossier does not invent missing mechanics.
