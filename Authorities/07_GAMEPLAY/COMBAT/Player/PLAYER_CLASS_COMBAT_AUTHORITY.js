@@ -47,6 +47,9 @@ const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
     gambler: Object.freeze({
         miser: Object.freeze(["haggle"])
     }),
+    soul_etcher: Object.freeze({
+        homunculus_arts: Object.freeze(["homunculus_arts"])
+    }),
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
         bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
