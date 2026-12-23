@@ -766,39 +766,46 @@ async function executePlayerClassAbility(action) {
             throw new Error("Coin Toss is only available to the Gambler.");
         }
         const player = GAME_STATE_AUTHORITY.getPlayerState();
-        if (player.mp < 1 || player.gold < 5) {
-            throw new Error("Coin Toss requires 1 MP and 5 Gold.");
+        const participant = BATTLE_AUTHORITY.getParticipant("player");
+        if (!participant) throw new Error("Player battle participant is unavailable.");
+        const haggle = (participant.conditions || []).find(condition => condition.type === "haggle" && Number(condition.remainingTurns) > 0);
+        const mpCost = haggle ? 0.5 : 1;
+        const goldCost = haggle ? 2.5 : 5;
+        if (player.mp < mpCost || player.gold < goldCost) {
+            throw new Error(`Coin Toss requires ${mpCost} MP and ${goldCost} Gold${haggle ? " after Haggle" : ""}.`);
         }
 
         const result = Math.random() < 0.5 ? "heads" : "tails";
         GAME_STATE_AUTHORITY.updatePlayer({
-            mp: player.mp - 1,
-            gold: player.gold - 5
+            mp: player.mp - mpCost,
+            gold: player.gold - goldCost
         });
 
-        const participant = BATTLE_AUTHORITY.getParticipant("player");
-        if (!participant) throw new Error("Player battle participant is unavailable.");
-        const conditions = Array.isArray(participant.conditions)
-            ? participant.conditions.filter(condition => condition.type !== "coin_toss")
-            : [];
-        conditions.push({
-            type: "coin_toss",
-            sourceId: "player",
-            result,
-            remainingTurns: 2
-        });
-        BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+        const conditions = (participant.conditions || []).filter(condition => condition.type !== "coin_toss" && condition.type !== "haggle");
+        conditions.push({ type: "coin_toss", sourceId: "player", result, remainingTurns: 2 });
+        BATTLE_AUTHORITY.updateParticipant("player", { conditions, vitals: { ...participant.vitals, mp: player.mp - mpCost } });
 
-        logCombat(`Player used Coin Toss: ${result.toUpperCase()} for 2 turns.`);
+        logCombat(`Player used Coin Toss: ${result.toUpperCase()} for 2 turns${haggle ? " after Haggle" : ""}.`);
         return {
-            outcome: "success",
-            turnConsumed: true,
-            effects: [{ type: "coin_toss", result, duration: 2 }],
-            resourceChanges: [
-                { resource: "mp", amount: -1 },
-                { resource: "gold", amount: -5 }
-            ]
+            outcome: "success", turnConsumed: true,
+            effects: [{ type: "coin_toss", result, duration: 2, haggleApplied: Boolean(haggle) }],
+            resourceChanges: [{ resource: "mp", amount: -mpCost }, { resource: "gold", amount: -goldCost }]
         };
+    }
+
+    if (skillId === "haggle") {
+        if (classId !== "gambler") throw new Error("Haggle is only available to the Gambler Miser discipline.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        const participant = BATTLE_AUTHORITY.getParticipant("player");
+        if (!participant || participant.vitals?.hp <= 1 || player.hp <= 1) throw new Error("Haggle requires more than 1 Player HP.");
+        if (player.gold < 1) throw new Error("Haggle requires 1 Gold.");
+        GAME_STATE_AUTHORITY.updatePlayer({ hp: player.hp - 1, gold: player.gold - 1 });
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...participant.vitals, hp: player.hp - 1 },
+            conditions: [...(participant.conditions || []).filter(condition => condition.type !== "haggle"), { type: "haggle", sourceId: "player", costMultiplier: 0.5, remainingTurns: 1 }]
+        });
+        logCombat("Gambler used Haggle. Gambler Class Ability costs are halved for this turn.");
+        return { outcome: "success", turnConsumed: false, effects: [{ type: "skill_cost_modifier", multiplier: 0.5, durationTurns: 1 }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "gold", amount: -1 }] };
     }
 
     if (skillId === "bluff") {
@@ -2078,6 +2085,10 @@ async function resolveRoundEffects() {
             }
         }
         for (const condition of participant.conditions) {
+            if (condition.type === "haggle" && participant.id === "player") {
+                conditions = conditions.filter(item => item !== condition);
+                logCombat("Haggle expired.");
+            }
             if (condition.type === "coin_toss") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
