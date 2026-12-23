@@ -417,3 +417,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Kept the six defined event triggers and their corresponding effects unchanged.
 - Updated the Gambler dossier, Combat and Combat Flow references, and Skill Ledger metadata to match the corrected random-vacant-chamber rule.
 - Corrected the prior documentation claim that six outcomes remained undefined; all six outcomes are defined.
+
+
+### Hierophant MP overflow update
+
+- Updated Hierophant to restore current MP by an amount equal to the Player's current HP, without consuming HP.
+- If restored MP exceeds the existing maximum MP, maximum MP increases by the overflow amount; the restored MP is not capped or discarded.
+- Synchronized current MP and maximum MP in both Player state and the active combat participant.
+- Preserved Hierophant's immediate additional Player action.
+- Updated the Skill Ledger and Gambler, Combat, and Combat Flow dossiers.
