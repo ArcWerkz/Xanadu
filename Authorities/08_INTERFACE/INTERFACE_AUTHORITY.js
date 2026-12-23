@@ -2346,6 +2346,10 @@ function createInventoryCard(item) {
                 "CALL YŌMA",
                 "inventory.callCharm." + item.inventoryIndex
             ));
+            if (state.data.player?.class === "soul_etcher") {
+                const charmId = item.charmId || item.charm || item.name;
+                body.appendChild(makeCommand("SUBSTITUTE", "ability.substitute:" + charmId));
+            }
         }
 
         if (
@@ -2581,14 +2585,12 @@ function renderAbilities(panel) {
         ));
     } else {
         for (const skillId of classAbilities) {
-            const label = skillId
-                .replace(/_/g, " ")
-                .toUpperCase();
-
-            abilityRow.appendChild(makeCommand(
-                label,
-                `ability.${skillId}`
-            ));
+            const label = skillId.replace(/_/g, " ").toUpperCase();
+            if (skillId === "substitute") continue;
+            abilityRow.appendChild(makeCommand(label, `ability.${skillId}`));
+        }
+        if (classAbilities.includes("substitute")) {
+            abilityRow.appendChild(element("div", "xan-empty", "Select a Charm in Inventory to activate Substitute."));
         }
     }
 
