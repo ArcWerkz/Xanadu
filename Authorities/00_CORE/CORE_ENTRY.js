@@ -2081,7 +2081,7 @@ function getCanonicalTarotSkill(item) {
     if (!value) return null;
     const normalized = value.toLowerCase().replace(/[\s-]+/g, "_");
     return getSkill(normalized) || getAllSkills().find(skill =>
-        skill.name.toLowerCase() === value.toLowerCase()
+        skill.name?.toLowerCase() === value.toLowerCase()
     ) || null;
 }
 
