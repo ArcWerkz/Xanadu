@@ -1103,6 +1103,46 @@ function setMerchantInventory(items) {
     });
 }
 
+function buyMerchantSpellbook(spellbookId) {
+    const offer = data.merchant.inventory.find(item =>
+        isPlainObject(item) &&
+        item.id === spellbookId &&
+        item.category === "SPELLBOOK" &&
+        item.resource === "GOLD"
+    );
+    if (!offer) throw new Error("[XANADU] This Spellbook is not available from the Merchant.");
+
+    const spellbook = getSpellbook(spellbookId);
+    if (!spellbook) throw new Error("[XANADU] Unknown Spellbook: " + String(spellbookId));
+    if (!Number.isFinite(offer.price) || offer.price < 0) {
+        throw new Error("[XANADU] This Spellbook has no valid Gold price.");
+    }
+    if (data.player.gold < offer.price) {
+        throw new Error("Not enough Gold to purchase " + spellbook.name + ".");
+    }
+
+    const item = {
+        category: "SPELLBOOK",
+        type: "SPELLBOOK",
+        itemType: "SPELLBOOK",
+        spellbookId: spellbook.id,
+        name: spellbook.name,
+        rarity: offer.rarity
+    };
+
+    const next = cloneData(data);
+    next.player.gold -= offer.price;
+    next.inventory.push(item);
+    commit(next);
+
+    return Object.freeze({
+        item: cloneData(item),
+        price: offer.price,
+        remainingGold: next.player.gold,
+        state: getState()
+    });
+}
+
 function buyAccessory(slot) {
     const rule = ACCESSORY_SLOT_RULES[slot];
     if (!rule) throw new Error("[XANADU] Unknown accessory slot.");
@@ -1398,6 +1438,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     replaceCollection,
 
     setMerchantInventory,
+    buyMerchantSpellbook,
     buyAccessory,
     equipAccessory,
     unequipAccessory,
