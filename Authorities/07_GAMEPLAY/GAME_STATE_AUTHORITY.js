@@ -94,7 +94,7 @@ const INITIAL_STATE = {
     },
 
     doggo: {
-        name: "Doggo",
+        name: "Dog",
         hp: 8,
         maxHp: 8,
         mp: 5,
