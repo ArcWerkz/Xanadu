@@ -845,10 +845,10 @@ async function executePlayerClassAbility(action) {
         if (classId !== "mercenary") throw new Error("Adrenaline is only available to the Mercenary's Combat Stim subclass.");
         const round = TURN_AUTHORITY.getState().round;
         if (round < (abilityCooldowns.get("adrenaline") || 0)) throw new Error("Adrenaline is on cooldown.");
-        const targetId = getExplicitActionTargetId(action);
-        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        const targetId = getExplicitActionTargetId(action) || "player";
+        const target = BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "party" || target.vitals?.hp <= 0) {
-            throw new Error("Adrenaline requires a selected living friendly target.");
+            throw new Error("Adrenaline requires a living friendly target.");
         }
         const duration = target.id === "player" ? 2 : 1;
         BATTLE_AUTHORITY.updateParticipant(target.id, {
@@ -897,10 +897,10 @@ async function executePlayerClassAbility(action) {
 
     if (skillId === "ironhide") {
         if (classId !== "mercenary") throw new Error("Ironhide is only available to the Mercenary's Combat Stim subclass.");
-        const targetId = getExplicitActionTargetId(action);
-        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        const targetId = getExplicitActionTargetId(action) || "player";
+        const target = BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "party" || target.vitals?.hp <= 0) {
-            throw new Error("Ironhide requires a selected living friendly target.");
+            throw new Error("Ironhide requires a living friendly target.");
         }
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         if (player.mp < 2) throw new Error("Ironhide requires 2 MP.");
