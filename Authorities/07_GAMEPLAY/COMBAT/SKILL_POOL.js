@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.0
+   Version: 1.3.1
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -174,11 +174,6 @@ const SKILL_DEFINITIONS = [
        - Original or summoned origin.
     ----------------------------------------------------- */
 
-    {
-        id: "guard",
-        name: "Guard",
-        category: SKILL_CATEGORIES.YOMA
-    },
     {
         id: "gnash",
         name: "Gnash",
