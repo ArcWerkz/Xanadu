@@ -2041,7 +2041,7 @@ function getBattlePartyParticipants() {
         }
     ];
 
-    if (doggo && doggo.present === true) {
+    if (player.class === "onmyoji" && doggo && doggo.present === true) {
         participants.push({
             id: "doggo",
             name: doggo.name || "Doggo",
@@ -3628,6 +3628,7 @@ console.info(
                 try {
                     const doggo = GAME_STATE_AUTHORITY.getDoggoState();
                     const player = GAME_STATE_AUTHORITY.getPlayerState();
+                    if (player.class !== "onmyoji") throw new Error("Doggo BARGAIN is exclusive to the Onmyōji.");
                     const inBattle = BATTLE_AUTHORITY.getStatus().active;
                     if (Number(doggo.hp) > 0) throw new Error("BARGAIN is only available while Doggo has 0 HP.");
                     if (Number(player.hp) <= 0) throw new Error("The Player must be alive to make the BARGAIN.");
@@ -3697,6 +3698,10 @@ console.info(
                 return;
             }
             if (command === "doggo.guard") {
+                if (GAME_STATE_AUTHORITY.getPlayerState().class !== "onmyoji") {
+                    logCombat("Doggo is exclusive to the Onmyōji.");
+                    return;
+                }
                 const turn = companionTurnState;
                 if (!turn || !TURN_AUTHORITY.isDoggoTurn() || !turn.awaitingDoggo || turn.companions[turn.index]?.id !== "doggo") {
                     logCombat("Doggo Guard can only be selected during Doggo's active companion slot.");
@@ -3730,6 +3735,10 @@ console.info(
                 return;
             }
             if (/^doggo\.(gnash|swipe|devour|subsume)$/.test(command)) {
+                if (GAME_STATE_AUTHORITY.getPlayerState().class !== "onmyoji") {
+                    logCombat("Doggo skills are exclusive to the Onmyōji.");
+                    return;
+                }
                 const skillId = command.slice("doggo.".length);
                 await executeDoggoAction(skillId);
                 return;
