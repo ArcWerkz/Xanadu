@@ -328,7 +328,7 @@ function updateHound(patch) {
 
 function getLivingEnemies() {
     return BATTLE_AUTHORITY.getParticipants("enemy")
-        .filter(participant => Number(participant.vitals?.hp) > 0);
+        .filter(participant => Number(participant.vitals?.hp) > 0 && participant.vitals?.targetable !== false && participant.metadata?.targetable !== false);
 }
 
 function awardEnemyGold(enemy) {
@@ -1230,6 +1230,31 @@ async function executePlayerClassAbility(action) {
         return { outcome: result.outcome === "miss" ? "failed" : "success", turnConsumed: true, effects: result.targets || [{ type: "homunculus_skill", skillId: skill.id }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "tarot", amount: -1 }] };
     }
 
+    if (skillId === "body_horror") {
+        if (classId !== "soul_etcher") throw new Error("Body Horror is only available to the Soul Etcher.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        const isEnemyYoma = target?.side === "enemy" && typeof target.metadata?.yomaId === "string";
+        const isCharmYoma = target?.side === "party" && target.category === "unit" && Boolean(CHARM_YOMA_AUTHORITY.getRegisteredYomaById(targetId));
+        if (!target || (!isEnemyYoma && !isCharmYoma) || target.vitals?.hp <= 0 || target.vitals?.targetable === false || target.metadata?.targetable === false) throw new Error("Body Horror requires a living enemy Yōma or summoned Charm Yōma.");
+        const maxHp = Number(target.vitals.maxHp) || 0;
+        if (maxHp <= 0 || target.vitals.hp / maxHp > 0.30) throw new Error("Body Horror requires a target at 30% HP or less.");
+        if ((target.conditions || []).some(condition => condition.type === "body_horror_pending")) throw new Error("That target is already being subsumed.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        const hp = Math.min(player.maxHp, player.hp + 4);
+        const mp = Math.min(player.maxMp, player.mp + 2);
+        GAME_STATE_AUTHORITY.updatePlayer({ hp, mp });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp, mp } });
+        BATTLE_AUTHORITY.updateParticipant(targetId, {
+            vitals: { ...target.vitals, targetable: false },
+            metadata: { ...target.metadata, targetable: false },
+            conditions: [...(target.conditions || []), { type: "body_horror_pending", sourceId: "player", remainingTurns: 2 }]
+        });
+        logCombat("Soul Etcher used Body Horror on " + target.name + ": restored 4 HP and 2 MP. The target will become a corpse after 2 turns.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "subsumption", targetId, durationTurns: 2, hpRestored: hp - player.hp, mpRestored: mp - player.mp }], resourceChanges: [{ resource: "hp", amount: hp - player.hp }, { resource: "mp", amount: mp - player.mp }] };
+    }
+
     if (skillId === "roundhouse") {
         if (classId !== "brawler") throw new Error("Roundhouse is only available to the Brawler's Pugilist subclass.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
@@ -1626,7 +1651,7 @@ async function continueCompanionTurn() {
                 continue;
             }
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
-            if (!current || current.vitals?.hp <= 0 || current.metadata?.substituteOnly) {
+            if (!current || current.vitals?.hp <= 0 || current.metadata?.substituteOnly || (current.conditions || []).some(condition => condition.type === "body_horror_pending")) {
                 turn.index += 1;
                 continue;
             }
@@ -1907,6 +1932,12 @@ async function runEnemyTurn(payload) {
             continue;
         }
 
+        const bodyHorror = (current.conditions || []).find(condition => condition.type === "body_horror_pending");
+        if (bodyHorror) {
+            logCombat(current.name + " remains subsumed by Body Horror.");
+            continue;
+        }
+
         const blitzStagger = (current.conditions || []).find(condition =>
             condition.type === "blitz_stagger" && Number(condition.remainingTurns) > 0
         );
@@ -2125,6 +2156,20 @@ async function resolveRoundEffects() {
             }
         }
         for (const condition of participant.conditions) {
+            if (condition.type === "body_horror_pending") {
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1) {
+                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                } else {
+                    const currentTarget = BATTLE_AUTHORITY.getParticipant(participant.id);
+                    if (currentTarget) BATTLE_AUTHORITY.updateParticipant(participant.id, {
+                        vitals: { ...currentTarget.vitals, hp: 0, targetable: false },
+                        metadata: { ...currentTarget.metadata, targetable: false, corpse: true }
+                    });
+                    if (participant.side === "enemy") recordEnemyDefeat(participant.id);
+                    logCombat(participant.name + " became a corpse after Body Horror.");
+                }
+            }
             if (condition.type === "haggle" && participant.id === "player") {
                 conditions = conditions.filter(item => item !== condition);
                 logCombat("Haggle expired.");
@@ -2233,7 +2278,7 @@ async function resolveRoundEffects() {
 
     for (const registration of CHARM_YOMA_AUTHORITY.getRegisteredYoma()) {
         const charm = BATTLE_AUTHORITY.getParticipant(registration.id);
-        if (!charm) continue;
+        if (!charm || charm.vitals?.hp <= 0) continue;
 
         if (charm.metadata?.profileId === "prodigy_child") {
             const player = GAME_STATE_AUTHORITY.getPlayerState();
@@ -3736,7 +3781,7 @@ console.info(
                 const requestedTargetId = ["substitute", "homunculus_arts"].includes(actionId) ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline", "panacea", "ironhide"];
                 const needsEnemyTarget = [
-                    "burn", "shoot", "mark", "bluff", "crystalize", "blitz", "eat", "assault", "poach", "homunculus_arts"
+                    "burn", "shoot", "mark", "bluff", "crystalize", "blitz", "eat", "assault", "poach", "homunculus_arts", "body_horror"
                 ].includes(actionId);
                 const targetId = requestedTargetId ||
                     (friendlyTargetActions.includes(actionId)
