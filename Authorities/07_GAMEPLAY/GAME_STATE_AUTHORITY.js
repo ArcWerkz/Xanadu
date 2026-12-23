@@ -73,7 +73,7 @@ function getDoggoGpCap(form) {
 
 const INITIAL_STATE = {
     player: {
-        name: "Onmyoji",
+        name: "Dosa",
         class: "onmyoji",
         subclass: null,
         hp: 10,
