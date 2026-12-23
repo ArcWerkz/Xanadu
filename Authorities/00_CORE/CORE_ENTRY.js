@@ -755,7 +755,12 @@ async function executePlayerClassAbility(action) {
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Mark requires a living enemy target.");
-        BATTLE_AUTHORITY.updateParticipant(targetId, { conditions: [...(target.conditions || []).filter(condition => condition.type !== "mark"), { type: "mark", sourceId: "player", persistentUntilDeath: true }] });
+        for (const enemy of BATTLE_AUTHORITY.getParticipants("enemy")) {
+            const conditions = (enemy.conditions || []).filter(condition => condition.type !== "mark");
+            if (conditions.length !== (enemy.conditions || []).length) BATTLE_AUTHORITY.updateParticipant(enemy.id, { conditions });
+        }
+        const markedTarget = BATTLE_AUTHORITY.getParticipant(targetId);
+        BATTLE_AUTHORITY.updateParticipant(targetId, { conditions: [...(markedTarget?.conditions || []), { type: "mark", sourceId: "player", persistentUntilDeath: true }] });
         abilityCooldowns.set("mark", round + 2);
         logCombat("Hunter marked " + target.name + ". Charm Yoma and companions deal +1 damage to the target.");
         return { outcome: "success", turnConsumed: true, effects: [{ type: "mark", targetId, companionDamageBonus: 1 }], resourceChanges: [] };
