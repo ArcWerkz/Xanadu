@@ -2765,6 +2765,7 @@ function renderServicePane() {
 
 function renderPanel() {
     if (!state.root || !state.data) return;
+    closeProductContext();
     const panel = state.root.querySelector('[data-role="panel"]');
     renderPanelContent(panel, state.activePanel);
     renderServicePane();
