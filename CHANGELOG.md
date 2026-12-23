@@ -1,5 +1,20 @@
 ## 2026-12-23
 
+### Room markers, Yōma key loot, and width-based locked doors
+
+- Extended Dungeon Map Designer room markers with Boss Marker, Stalker Spawn Marker, Rusty Key, Silver Key, and Boss Key. All are tile-centered room placements in the existing `.objects.json` sidecar; they are not edge markers.
+- Player Position now records north/east/south/west facing. The editor provides a Rotate Player Position control and the R shortcut; World Instance applies the authored camera direction.
+- Dungeon Builder validates the new room placement types and generates door-run data from consecutive red locked-door edges. One edge is a single door, two are a double door, and three or more are a grand door.
+- World Instance builds blocking door meshes, registers Inspect targets on both sides, and opens a door on passage attempt only when Gameplay State confirms the matching carried key. Matching keys remain in Inventory.
+- Boss and Stalker room markers register map-positioned Yōma manifestations selected from their existing category rosters.
+- Each key marker queues one key for one Yōma spawned in that room. Random encounters and map manifestations receive at most one queued key; the defeated carrier drops it. Deliberate corpse creation that forfeits normal combat loot also forfeits the key. Fresh-session reset restores room key queues.
+- Added Rusty, Silver, and Boss Keys to persistent Inventory and added the carried-key count to the compact Level / Keys / Gold / TOWER footer.
+- Updated the Dungeon Builder changelog, map catalogue instructions, Player, Yōma, and Combat dossiers.
+- Runtime versions: DUNGEON_BUILDER 1.4.0; WORLD_INSTANCE 1.6.0; WORLD_AUTHORITY 1.7.0; CORE_ENTRY 1.8.13; GAME_STATE_AUTHORITY 1.3.6; YOMA_ENCOUNTER_AUTHORITY 1.1.0; YOMA_MANIFESTATION_AUTHORITY 1.1.0; INTERFACE_AUTHORITY 1.25.2.
+- Source-level review only. No browser, generated-map, movement, encounter, inventory, or in-game visual test was run. Existing map BMPs and sidecars were left unchanged; new marker data is authored through the editor and exported sidecar.
+
+## 2026-12-23
+
 ### Confirmed fresh-session return and explicit retry opening state
 - Replaced the immediate Return to Main Menu action with an in-interface **Yes / No** confirmation. No leaves the defeat screen and session untouched; Yes issues the existing session reset command and then calls `window.refresh()` to create a fresh runtime instance.
 - Preserved Retry's opening-encounter snapshot behavior and documented its resulting state explicitly: the Player and party return to their battle-start vitals/conditions and the turn authority begins again at round 1, Player phase.
