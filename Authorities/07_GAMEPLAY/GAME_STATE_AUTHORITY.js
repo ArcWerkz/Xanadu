@@ -27,7 +27,7 @@ import {
 
    Responsibilities:
    - Own persistent runtime gameplay state.
-   - Maintain Player and Doggo data separately.
+   - Maintain Player, Doggo, and Hunter Hound gameplay state.
    - Maintain inventory, equipment, abilities,
      conditions, and session records.
    - Provide validated state updates.
