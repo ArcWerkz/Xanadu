@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.7.0
+   Version: 1.8.0
 
    Responsibilities:
    - Register all runtime authorities.
@@ -501,11 +501,20 @@ function cleanupTemporarySubstitute() {
     });
 }
 
+function resolveCharmDurabilityForBattle() {
+    const encounterId = BATTLE_AUTHORITY.getState().encounterId;
+    const result = GAME_STATE_AUTHORITY.resolveCharmBattleUses(encounterId);
+    for (const name of result.broken) {
+        logCombat(name + " broke after its final summoned battle.");
+    }
+}
+
 function finishBattleIfResolved() {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || player.vitals?.hp <= 0) {
         cleanupTemporarySubstitute();
+        resolveCharmDurabilityForBattle();
         storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
         logCombat("DEFEAT — the Player has fallen.");
@@ -513,6 +522,7 @@ function finishBattleIfResolved() {
     }
     if (getLivingEnemies().length === 0) {
         cleanupTemporarySubstitute();
+        resolveCharmDurabilityForBattle();
         storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "All hostile Yōma defeated." });
         logCombat("VICTORY — all hostile Yōma defeated.");
@@ -520,6 +530,7 @@ function finishBattleIfResolved() {
     }
     if (getLivingParty().length === 0) {
         cleanupTemporarySubstitute();
+        resolveCharmDurabilityForBattle();
         storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
         logCombat("DEFEAT — the party has fallen.");
@@ -876,7 +887,7 @@ async function executePlayerClassAbility(action) {
             throw new Error("A Substitute Charm Yōma is already active.");
         }
         const inventory = GAME_STATE_AUTHORITY.getInventory();
-        const hasCharm = inventory.some(item => {
+        const charmInventoryIndex = inventory.findIndex(item => {
             const category = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
             if (category !== "CHARM") return false;
             const named = Object.values(CHARM_PROFILES).find(entry =>
@@ -884,12 +895,13 @@ async function executePlayerClassAbility(action) {
             );
             return [item.charmId, item.charm, item.id, named?.id].includes(charmId);
         });
-        if (!hasCharm) throw new Error("The selected Charm is not in inventory.");
+        if (charmInventoryIndex < 0) throw new Error("The selected Charm is not in inventory.");
         CHARM_YOMA_AUTHORITY.summonCharm({
             charmId,
             participantId: "soul_etcher_substitute",
             metadata: { substituteOnly: true, substituteFor: "player" }
         });
+        GAME_STATE_AUTHORITY.markCharmSummoned(charmInventoryIndex, BATTLE_AUTHORITY.getState().encounterId);
         const player = BATTLE_AUTHORITY.getParticipant("player");
         BATTLE_AUTHORITY.updateParticipant("player", {
             conditions: [...(player.conditions || []).filter(condition => condition.type !== "substitute_active"),
@@ -2298,6 +2310,7 @@ function finishTalkerEncounter(outcome) {
     }
 
     if (BATTLE_AUTHORITY.getStatus().active) {
+        resolveCharmDurabilityForBattle();
         BATTLE_AUTHORITY.finishBattle({
             outcome: "escaped",
             reason: name + " talk encounter ended: " + outcome + ".",
@@ -3095,12 +3108,22 @@ console.info(
             const merchantBuyMatch = /^merchant\.buy\.([a-z0-9_]+)$/.exec(command);
             if (merchantBuyMatch) {
                 try {
-                    const result = GAME_STATE_AUTHORITY.buyMerchantSpellbook(merchantBuyMatch[1]);
-                    GAME_STATE_AUTHORITY.addLog(
-                        "Purchased " + result.item.name + " Spellbook (" + result.item.rarity +
-                        ") for " + result.price + " Gold.",
-                        "resource"
-                    );
+                    const offer = GAME_STATE_AUTHORITY.getMerchantInventory().find(item => item.id === merchantBuyMatch[1]);
+                    if (offer?.category === "CHARM") {
+                        const result = GAME_STATE_AUTHORITY.buyMerchantCharm(merchantBuyMatch[1]);
+                        GAME_STATE_AUTHORITY.addLog(
+                            "Acquired " + result.item.name + " (" + result.item.rarity + ") for " +
+                            result.tarotCost + " " + result.tarotType + ".",
+                            "resource"
+                        );
+                    } else {
+                        const result = GAME_STATE_AUTHORITY.buyMerchantSpellbook(merchantBuyMatch[1]);
+                        GAME_STATE_AUTHORITY.addLog(
+                            "Purchased " + result.item.name + " Spellbook (" + result.item.rarity +
+                            ") for " + result.price + " Gold.",
+                            "resource"
+                        );
+                    }
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
                 }
@@ -3194,6 +3217,11 @@ console.info(
                         remaining -= consumed;
                     }
                     GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                    const updatedInventory = GAME_STATE_AUTHORITY.getInventory();
+                    const summonedCharmIndex = updatedInventory.findIndex(entry => entry.id === item.id && entry.charmId === charmId);
+                    if (summonedCharmIndex >= 0) {
+                        GAME_STATE_AUTHORITY.markCharmSummoned(summonedCharmIndex, encounterId);
+                    }
                     const mpSpent = GAME_STATE_AUTHORITY.getPlayerState().mp;
                     GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
                     logCombat(`Player called ${charm.name.replace(" Charm", "")}. 3 Talismans and ${mpSpent} MP consumed.`);
