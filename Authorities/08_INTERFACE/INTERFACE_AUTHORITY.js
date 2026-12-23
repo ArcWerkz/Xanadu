@@ -4002,10 +4002,10 @@ function renderCharacterSelect() {
             </div>
         </article>
         <section class="xan-class-framework compact" aria-label="Shared Player combat framework">
-            <div><h3>SHARED PLAYER ABILITIES</h3>
+            <div><h3>SHARED ACTIONS & COMPANION ABILITIES</h3>
                 <p><strong>Inspect / Talk:</strong> General Player interaction ability, independent of class.</p>
                 <p><strong>Call / Dismiss:</strong> Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dog BARGAIN is separate.</p>
-                <p><strong>Companion Guard:</strong> Dog and every summoned friendly Charm Yōma have an inherent Guard ability, selectable only during their own Companion turn.</p>
+                <p><strong>Companion Guard:</strong> Dog, Hound, and every summoned friendly Charm Yōma have an inherent Guard ability, selectable only during their own Companion turn.</p>
             </div>
             <div><h3>PLAYER STAT PROFILE // STARTING VALUES</h3>
                 <div class="xan-class-stat-grid">
