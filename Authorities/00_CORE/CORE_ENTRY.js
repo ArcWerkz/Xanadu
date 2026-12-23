@@ -1897,6 +1897,14 @@ async function runEnemyTurn(payload) {
                 }
             }
         }
+        const brawler = BATTLE_AUTHORITY.getParticipant("player");
+        if (target?.id === "player" && (brawler?.conditions || []).some(condition => condition.type === "brawler_counter")) {
+            const attacker = BATTLE_AUTHORITY.getParticipant(current.id);
+            if (attacker && attacker.vitals?.hp > 0) {
+                const retaliation = applyCombatDamage(current.id, 1, null);
+                logCombat("Brawler countered " + current.name + " for " + retaliation.damage + " damage.");
+            }
+        }
         if (finishBattleIfResolved()) return;
     }
     if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
