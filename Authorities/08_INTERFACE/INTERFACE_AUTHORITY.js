@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.24.5";
+const AUTHORITY_VERSION = "1.24.6";
 
 const state = {
     status: "uninitialized",
@@ -1338,6 +1338,10 @@ function createStyles() {
             white-space: nowrap;
         }
 
+        .xan-party-status.is-defeated {
+            opacity: .42;
+        }
+
         .xan-party-empty {
             margin: auto 0;
             color: #71695d;
@@ -2652,7 +2656,13 @@ function renderVitals() {
             card.appendChild(createHoundPortrait(humanForm, Number(vitals.hp) || 0, Number(vitals.maxHp) || 0));
             card.appendChild(element("div", "xan-hound-form-label", humanForm ? "HUMAN FORM" : "WOLF FORM"));
         }
-        card.appendChild(element("div", "xan-party-name", name));
+        const status = element("div", "xan-party-status");
+        const dogHp = Number(vitals.hp ?? doggoState.hp);
+        status.classList.toggle(
+            "is-defeated",
+            participant.id === "doggo" && Number.isFinite(dogHp) && dogHp <= 0
+        );
+        status.appendChild(element("div", "xan-party-name", name));
         const values = element("div", "xan-party-vitals");
 
         appendVital(values, "HP", vitals.hp, vitals.maxHp, "xan-hp-fill", participant.id !== "hound");
@@ -2667,7 +2677,8 @@ function renderVitals() {
                 participant.id === "doggo" ? getDoggoGpCap(doggoState.form) : null;
             appendVital(values, "GP", gp, gpMax, "xan-gp-fill");
         }
-        card.appendChild(values);
+        status.appendChild(values);
+        card.appendChild(status);
     }
 
     state.root.querySelector(".xan-call-picker")?.remove();
