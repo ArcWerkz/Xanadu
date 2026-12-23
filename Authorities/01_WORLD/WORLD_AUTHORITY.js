@@ -400,6 +400,8 @@ function initialize(context = {}) {
             "turn",
             "isWalkable",
             "registerInspectableTarget",
+            "updateInspectableTarget",
+            "removeInspectableTarget",
             "setYomaEdgeBlocked",
             "isPlacementClear",
             "inspect",
@@ -542,6 +544,14 @@ function registerInspectableTarget(target) {
     return requireWorld().registerInspectableTarget(target);
 }
 
+function updateInspectableTarget(id, x, z) {
+    return requireWorld().updateInspectableTarget(id, x, z);
+}
+
+function removeInspectableTarget(id) {
+    return requireWorld().removeInspectableTarget(id);
+}
+
 function inspect() {
     return requireWorld().inspect();
 }
@@ -673,6 +683,8 @@ export const WORLD_AUTHORITY = Object.freeze({
     turn,
     isWalkable,
     registerInspectableTarget,
+    updateInspectableTarget,
+    removeInspectableTarget,
     inspect,
     setYomaEdgeBlocked,
     isPlacementClear,
@@ -706,6 +718,8 @@ export {
     turn,
     isWalkable,
     registerInspectableTarget,
+    updateInspectableTarget,
+    removeInspectableTarget,
     inspect,
     setYomaEdgeBlocked,
     isPlacementClear,
