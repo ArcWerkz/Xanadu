@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.9.0";
+const AUTHORITY_VERSION = "1.10.0";
 
 const state = {
     status: "uninitialized",
@@ -1547,6 +1547,7 @@ function renderVitals() {
     addVital(playerContainer, "HP", player.hp, player.maxHp, "xan-hp-fill");
     addVital(playerContainer, "MP", player.mp, player.maxMp, "xan-mp-fill");
     addVital(doggoContainer, "HP", doggo.hp, doggo.maxHp, "xan-hp-fill");
+    addVital(doggoContainer, "MP", doggo.mp, doggo.maxMp, "xan-mp-fill");
     addVital(
         doggoContainer,
         "GP",
