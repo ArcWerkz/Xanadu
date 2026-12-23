@@ -1209,11 +1209,13 @@ async function executePlayerClassAbility(action) {
         const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
         const sourceDefinition = getYomaDefinition(tarot.sourceYomaId);
         const homunculusHp = Number(sourceDefinition?.combatStats?.hp) || playerState.maxHp;
+        const homunculusMp = Number(sourceDefinition?.combatStats?.mp) || 0;
+        const homunculusGp = Number(sourceDefinition?.combatStats?.gp) || 0;
         const homunculusDamage = Number(sourceDefinition?.combatStats?.damage) || 1;
         const actorId = "homunculus:" + BATTLE_AUTHORITY.getState().encounterId;
         BATTLE_AUTHORITY.addParticipant({
             id: actorId, name: "Homunculus", side: "party", category: "unit", sourceAuthority: "HOMUNCULUS_ARTS",
-            vitals: { hp: homunculusHp, maxHp: homunculusHp, mp: 0, maxMp: 0, gp: 0, damage: homunculusDamage, targetable: false },
+            vitals: { hp: homunculusHp, maxHp: homunculusHp, mp: homunculusMp, maxMp: homunculusMp, gp: homunculusGp, damage: homunculusDamage, targetable: false },
             abilities: [skill.id], conditions: [], metadata: { profileId: sourceDefinition?.id || "homunculus", actorType: "yoma", targetable: false, tarotInvocation: true }
         });
         let result;
