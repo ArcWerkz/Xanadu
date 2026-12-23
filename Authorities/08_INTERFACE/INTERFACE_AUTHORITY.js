@@ -3312,7 +3312,6 @@ function renderDoggo(panel) {
     panel.appendChild(section);
 
     const info = makeSection("DOG STATUS");
-    const doggo = state.data.doggo;
     const cap = getDoggoGpCap(doggo.form);
     info.appendChild(element(
         "div",
