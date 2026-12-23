@@ -1865,6 +1865,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     const hp = Math.max(0, target.vitals.hp - damage);
     if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
     else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp });
+    else if (target.id === "hound") updateHound({ hp });
     BATTLE_AUTHORITY.updateParticipant(target.id, {
         vitals: { ...target.vitals, hp }
     });
