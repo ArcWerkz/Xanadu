@@ -1202,15 +1202,18 @@ async function executePlayerClassAbility(action) {
         if (!tarot || !["TAROT", "LUCKY TAROT"].includes(category) || typeof tarot.skill !== "string" || !tarot.skill.trim()) throw new Error("Homunculus Arts requires a selected Tarot containing one skill.");
         const skillId = tarot.skill.trim().toLowerCase().replace(/[\\s-]+/g, "_");
         const skill = getSkill(skillId) || getAllSkills().find(entry => entry.name.toLowerCase() === tarot.skill.trim().toLowerCase());
-        if (!skill || String(skill.category).toLowerCase() !== "yoma") throw new Error("Homunculus Arts requires a Tarot containing a Yōma skill.");
+        if (!skill || String(skill.classification || skill.category).toLowerCase() !== "yoma") throw new Error("Homunculus Arts requires a Tarot containing a Yōma skill.");
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         if (playerState.hp <= 1) throw new Error("Homunculus Arts requires at least 2 Player HP.");
         const targetId = getActionTargetId(action) || getLivingEnemies()[0]?.id || null;
+        const sourceDefinition = getYomaDefinition(tarot.sourceYomaId);
+        const homunculusHp = Number(sourceDefinition?.combatStats?.hp) || playerState.maxHp;
+        const homunculusDamage = Number(sourceDefinition?.combatStats?.damage) || 1;
         const actorId = "homunculus:" + BATTLE_AUTHORITY.getState().encounterId;
         BATTLE_AUTHORITY.addParticipant({
             id: actorId, name: "Homunculus", side: "party", category: "unit", sourceAuthority: "HOMUNCULUS_ARTS",
-            vitals: { hp: playerState.maxHp, maxHp: playerState.maxHp, mp: playerState.maxMp, maxMp: playerState.maxMp, gp: 0, targetable: false },
-            abilities: [skill.id], conditions: [], metadata: { profileId: "homunculus", actorType: "yoma", targetable: false, tarotInvocation: true }
+            vitals: { hp: homunculusHp, maxHp: homunculusHp, mp: 0, maxMp: 0, gp: 0, damage: homunculusDamage, targetable: false },
+            abilities: [skill.id], conditions: [], metadata: { profileId: sourceDefinition?.id || "homunculus", actorType: "yoma", targetable: false, tarotInvocation: true }
         });
         let result;
         try {
@@ -4008,7 +4011,8 @@ console.info(
                         const isTarot = item => item && String(item.category || item.type || item.itemType || "").toUpperCase() === "TAROT";
                         if (!isTarot(first) || !isTarot(second)) throw new Error("Fuse Tarots requires two regular Tarots.");
                         if (typeof first.skill !== "string" || typeof second.skill !== "string") throw new Error("Each Tarot must contain exactly one skill.");
-                        const skill = Math.random() < 0.5 ? first.skill : second.skill;
+                        const selectedTarot = Math.random() < 0.5 ? first : second;
+                        const skill = selectedTarot.skill;
                         const sourceNames = [first.sourceYomaName, second.sourceYomaName].filter(Boolean);
                         inventory.splice(Math.max(firstIndex, secondIndex), 1);
                         inventory.splice(Math.min(firstIndex, secondIndex), 1);
@@ -4018,6 +4022,8 @@ console.info(
                             itemType: "LUCKY TAROT",
                             name: "Lucky Tarot",
                             skill,
+                            sourceYomaId: selectedTarot.sourceYomaId || null,
+                            sourceYomaName: selectedTarot.sourceYomaName || null,
                             fusedFrom: sourceNames
                         });
                         GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
