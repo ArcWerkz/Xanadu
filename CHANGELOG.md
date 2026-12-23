@@ -1,5 +1,14 @@
 ## 2026-12-23
 
+### Confirmed fresh-session return and explicit retry opening state
+- Replaced the immediate Return to Main Menu action with an in-interface **Yes / No** confirmation. No leaves the defeat screen and session untouched; Yes issues the existing session reset command and then calls `window.refresh()` to create a fresh runtime instance.
+- Preserved Retry's opening-encounter snapshot behavior and documented its resulting state explicitly: the Player and party return to their battle-start vitals/conditions and the turn authority begins again at round 1, Player phase.
+- Updated the Player, Combat Flow, and Combat dossiers to match the runtime interaction and restart contract.
+- Runtime version: INTERFACE_AUTHORITY 1.25.1; CORE_ENTRY remains 1.8.12 because its session-reset and battle-retry handlers already perform the required state restoration.
+- Source-level verification only; no browser or in-game refresh/retry test was run.
+
+## 2026-12-23
+
 ### Fresh gameplay session after Return to Main Menu
 
 - Corrected the defeat-screen **RETURN TO MAIN MENU** action so it issues a Core session-reset command instead of only toggling the menu overlay.
