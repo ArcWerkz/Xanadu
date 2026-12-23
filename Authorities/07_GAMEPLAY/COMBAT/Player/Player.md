@@ -1,7 +1,7 @@
 # PLAYER DOSSIER
 
 ## Player
-The Player is the human-controlled combatant. The current class determines the class ability loadout. Player Class Abilities appear in the Player's active-turn command menu. The selected class Discipline interface remains in the sidebar. Player-level abilities remain distinct from class abilities and subclass Disciplines.
+The Player is the human-controlled combatant. The current class determines the class ability loadout. Player Class Abilities appear in the Player's active-turn command menu. Both disciplines belonging to the selected class are available together in the sidebar. Player-level abilities remain distinct from class abilities and class Disciplines.
 
 ### Player abilities
 These capabilities are shared by every Player class and are not class abilities.
@@ -18,7 +18,7 @@ Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CA
 - Class, Discipline, and Companion data populate these fixed positions; they never create, remove, reorder, or relocate the structural slots.
 - The active actor's slot is highlighted. Its vertical command menu appears beside that slot and may overlap inactive slots.
 - The Player slot owns shared Player abilities and the current class's Player Class Abilities. Changing class changes the available command entries, not the menu's placement or structure.
-- The sidebar retains one Discipline interface location. Its contents may be class-specific (including Dosa's Mystic Arts wheel and Gambler's 12 Chambers panel), but its structural placement remains fixed.
+- The sidebar retains one fixed Discipline interface location. It presents every discipline belonging to the selected class together (including Dosa's combined Mystic Arts wheel and Gambler's Miser and 12 Chambers disciplines), but its structural placement remains fixed.
 - A Companion slot displays that Companion's name and available vitals. Its active-turn menu displays its available commanded skills; Charm Yōma skills may remain informational while their existing automatic action resolves.
 - A vacant Companion slot displays CALL in place of an occupant. CALL opens the Charm selection list; it is disabled if Inventory contains no Charm Yōma or Player MP is below 3.
 - Companion identity, presence, and vitals are data assigned to the slots. They do not alter the Player/Companion slot order or the surrounding interface structure.
@@ -28,7 +28,7 @@ Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CA
 - **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
 - **Shield** — Restores 1 HP to the Player for 1 turn and reduces incoming damage by 1 per hit for the entire party for 2 turns.
 
-### Subclasses
+### Disciplines
 **Occultism**
 - **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Deliberate corpse creation forfeits the enemy's normal combat loot.
 - **Create Tarot** — Transforms a burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Each Tarot holds exactly one ability.
@@ -65,7 +65,7 @@ A marksman whose Mark coordinates damage from Charm Yōma and companions.
 - **Mark** — 0 cost; 2-turn cooldown. Marks one enemy; Charm Yōma and companions deal +1 damage to it.
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
 
-**Subclass: Hound**
+**Companion: Hound**
 The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlled Companion that occupies one fixed Companion slot and displays its own vitals. Its abilities remain a second skill set wielded by Hunter during the Player phase; Hound does not take an autonomous Companion action. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
 
 Hound baseline: 12 HP, 8 MP, 0 GP; cannot evolve; levels like a human Player and takes on human STATs. Hound has its own progression and does not learn new Yōma skills like Dog.
@@ -127,7 +127,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 ### Class and subclass specification notes
 - The six Player class dossiers are the canonical detailed class references. Gambler intentionally has three defining Class Abilities: Bluff, Shoot, and Coin Toss.
 - **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Doggo BARGAIN remains separate.
-- **Hunter's Hound** is a Hunter-controlled Companion occupying one fixed Companion slot and displaying its own HP/MP. Its baseline is 12 HP, 8 MP, and 0 GP, and it shares the Player's human-level/STAT progression without evolving. Its Hound-discipline actions remain Hunter-controlled Player-phase commands rather than an autonomous Companion turn. Bodyguard and Assault MP costs are paid from Hound's MP pool. Eat restores 3 HP and 1 MP on a High Chance success. Poach costs 1 Hound MP; a 40% Hide roll and independent 20% Spellbook roll can each succeed. Hide is stored in Inventory and sells to the Merchant for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
+- **Hunter's Hound** is a Hunter-controlled Companion occupying one fixed Companion slot and displaying its own HP/MP. Its baseline is 12 HP, 8 MP, and 0 GP, and it shares the Player's human-level/STAT progression without evolving. Its Hound companion actions remain Hunter-controlled Player-phase commands rather than an autonomous Companion turn. Bodyguard and Assault MP costs are paid from Hound's MP pool. Eat restores 3 HP and 1 MP on a High Chance success. Poach costs 1 Hound MP; a 40% Hide roll and independent 20% Spellbook roll can each succeed. Hide is stored in Inventory and sells to the Merchant for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
 - **12 Chambers** uses two six-round Army Action revolvers. Gambler's empty right-handed cylinder rotates clockwise once and locks a random chamber/glyph validator. His dead wife's empty left-handed ghost cylinder passively loads each triggered glyph into a randomly selected vacant chamber; glyphs are not tied to chamber numbers, repeated triggers can load duplicate glyphs into additional vacant chambers, and occupied chambers are never overwritten. It then spins counterclockwise three revolutions and stops on a random chamber (possibly empty). Matching glyphs trigger the effect and half-current-HP explosion. All six chamber outcomes are defined. Hierophant restores MP equal to current HP without consuming HP; any overflow beyond previous maximum MP increases maximum MP by that amount, and it grants one immediate additional Player action.
 - **Panacea** has no activation cost and Medium Chance (40%). **Phosphorous** deals 1 damage per turn for 3 turns after the next Shoot.
 - **Crystalize** deals 2 damage to all enemies on its third-hit sequence. **Substitute** inflicts 1 HP and 1 MP damage on Soul Etcher if the summoned Charm is killed before its 2-turn duration ends.
@@ -178,13 +178,13 @@ The canonical Spellbook Condition assignments and effects are:
 | Dissonance | Book of Poems | Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns. |
 | Temperance | Modern Meditation | Restores 1 MP per movement step and attracts enemies to the Player. |
 | Curse Word | The Irreverent Scholar | Draws aggro to the caster and halves incoming damage for 2 turns. |
-| Silenced | Writhing Tome | Prevents the Player from using Spells and Subclass Skills for 2 turns. |
+| Silenced | Writhing Tome | Prevents the Player from using Spells and Discipline Skills for 2 turns. |
 
-Dissonance does not prevent Player spellcasting. Silenced is the Condition that prevents Spells and Subclass Skills; Befuddled separately prevents Player Class Abilities. These are distinct restrictions.
+Dissonance does not prevent Player spellcasting. Silenced is the Condition that prevents Spells and Discipline Skills; Befuddled separately prevents Player Class Abilities. These are distinct restrictions.
 
 ## Class ability runtime status
 
-The Player action pipeline validates and executes Player abilities, base Class Abilities, Subclass Abilities, and learned Player Spellbook Spells. Some Onmyōji Occultism/Purification commands remain on their legacy direct-command route and complete their own Player turn.
+The Player action pipeline validates and executes Player abilities, base Class Abilities, Discipline Abilities, and learned Player Spellbook Spells. Some Onmyōji Occultism/Purification commands remain on their legacy direct-command route and complete their own Player turn.
 
 **Connected Onmyōji effects**
 - **Burn / Shield** — Connected through the Onmyōji class action pipeline. Burn costs 1 MP, has a 2-turn cooldown, deals 1 immediate damage and 1 damage per turn for 2 turns. Shield reduces incoming damage by 1 per hit for the entire party for 2 turns and restores 1 Player HP for 1 turn.
@@ -209,7 +209,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Crystalize** — Soul Etcher only. Each use deals 1 damage; after a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
 - **Substitute** — Soul Etcher only. Select a targetable Charm Yōma from Inventory using its Charm ID. It takes incoming damage in the Player's place for 2 turns, then is removed from battle; the Charm item is not consumed.
 
-**Connected Subclass Abilities**
+**Connected Discipline Abilities**
 - **Mercenary / Combat Stim — Adrenaline:** 0 cost; 2-turn cooldown; defaults to Player if no friendly target is specified; +1 damage for 1 turn.
 - **Mercenary / Combat Stim — Panacea:** No cost; 40% chance to remove all damage-per-turn effects from one friendly target; defaults to Player.
 - **Mercenary / Combat Stim — Ironhide:** Costs 2 MP; defaults to Player if no friendly target is specified; receives half damage for 2 turns.
@@ -250,7 +250,7 @@ The Player's four level-up stats are:
 | Stat | Governs |
 |---|---|
 | WIT | Spell damage |
-| SOUL | Subclass damage |
+| SOUL | Discipline damage |
 | HUMANITY | Companion damage |
 | MIGHT | Class Ability damage |
 
