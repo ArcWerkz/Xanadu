@@ -82,7 +82,8 @@ The current runtime connects these Player combat actions:
 - **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Shared Player Call / Dismiss remains an inventory action; Call summons a stored Charm Yōma and consumes exactly 3 MP, with no Talisman cost.
 - **Other class abilities:** Mercenary Shoot and Grenade; Hunter Shoot and Mark; Brawler Guard Stance and Killer Stance; Gambler Shoot, Bluff, and Coin Toss; Soul Etcher Crystalize and Substitute.
 - **Subclass abilities:** Mercenary Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain; Hunter Hound actions; Brawler Wild Instinct, Stinger, Roundhouse, and Blitz; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
-- **12 Chambers design:** Gambler's empty right-handed cylinder rotates clockwise one revolution and locks a random validator when called. The Sharpshooter's left-handed ghost cylinder passively loads rounds from six combat triggers, then spins three opposite-direction revolutions. Matching final glyphs fire the effect and half-current-HP explosion. The six defined loading triggers and outcomes are in the Gambler dossier. The previous runtime has not yet been aligned to this model; six additional outcomes remain undefined.
+- **12 Chambers:** Gambler's empty right-handed cylinder rotates clockwise once and locks a random glyph validator when called. The Sharpshooter's empty left-handed ghost cylinder passively loads six fixed numbered chambers from their corresponding combat triggers, once per chamber per battle, then spins three counterclockwise revolutions and stops on a random chamber (which may be empty). Matching final glyphs fire the chamber effect and half-current-HP explosion; mismatch does nothing. All six defined triggers and outcomes are connected in runtime; six additional outcomes remain undefined.
+- **Hierophant bonus action:** When Hierophant matches, Turn Authority grants one additional immediate Player action. Completing the action that triggered Hierophant keeps the Player phase active once; the following completed Player action advances normal turn order.
 - **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
 - **Doggo Spell:** Subsume through the Yōma Skill Execution Authority.
 
@@ -167,6 +168,9 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 - Embolden: +1 damage for friendly Companions during their next turn.
 - Inspired: +1 MP per turn and +1 damage for the same 2 turns.
 - Coin Toss: Heads/Tails result lasts 2 turns.
+- 12 Chambers Devil: +1 outgoing damage and 1 self-damage after each Player action for 2 turns.
+- 12 Chambers Judgement: 1 immediate damage to all enemies, then 1 damage to each marked enemy after each Player action for 3 turns.
+- 12 Chambers Empress / Tower / Fool: use their defined 1-turn / 2-turn / 1-turn effects.
 - Mark: 2-turn cooldown; active mark duration remains unspecified.
 - Entice/Enthrall: persist until target death.
 - Subsume: duration decrements on the affected enemy's Enemy-phase turns, not at generic round end.
@@ -175,6 +179,7 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 ## Combat invariants
 
 - Each action consumes at most one actor action/slot; a result must not complete the same turn twice.
+- Hierophant may grant one immediate additional Player action without advancing to the Companion phase; the next completed Player action resumes normal sequencing.
 - Player Guard ends the Player action and signals Companion slot 1; normal sequencing continues.
 - Doggo or friendly Charm Yōma Guard consumes only that actor's own Companion slot.
 - Guard is selected by the Player, never AI-chosen.
