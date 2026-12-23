@@ -32,7 +32,7 @@ import {
 } from "../SPELLBOOK_CATALOGUE.js";
 
 const AUTHORITY_ID = "YOMA_MANIFESTATION";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 /*
  * Stronger map encounters.
@@ -146,6 +146,7 @@ export function createYomaManifestationAuthority() {
     let started = false;
 
     let partyProvider = null;
+    let enemyMetadataProvider = null;
 
     let nextManifestationNumber = 1;
 
@@ -452,6 +453,10 @@ export function createYomaManifestationAuthority() {
             combatProfile.randomSkillSlots
         );
 
+        const enemyMetadata = typeof enemyMetadataProvider === "function"
+            ? enemyMetadataProvider(clone(record.position)) || {}
+            : {};
+
         const enemyParticipant = {
             id: `enemy-${record.yomaId}-${encounterNumber}`,
             name: record.name,
@@ -472,7 +477,8 @@ export function createYomaManifestationAuthority() {
                 randomSkillSlots: combatProfile.randomSkillSlots,
                 randomSkillAssignments,
                 encounterType: "manifestation",
-                manifestationId: record.id
+                manifestationId: record.id,
+                ...enemyMetadata
             }
         };
 
@@ -564,6 +570,12 @@ export function createYomaManifestationAuthority() {
 
             throw error;
         }
+    }
+
+    function setEnemyMetadataProvider(provider) {
+        if (typeof provider !== "function") throw new TypeError("Enemy metadata provider must be a function.");
+        enemyMetadataProvider = provider;
+        return true;
     }
 
     function setPartyProvider(provider) {
@@ -676,6 +688,7 @@ export function createYomaManifestationAuthority() {
 
         checkPlayerContact,
         setPartyProvider,
+        setEnemyMetadataProvider,
 
         subscribe,
 
