@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.12.3";
+const AUTHORITY_VERSION = "1.13.0";
 
 const state = {
     status: "uninitialized",
@@ -55,7 +55,7 @@ const SERVICE_PANEL_LABELS = Object.freeze({
 
 /* =========================================================
    MERCHANT CATALOG
-   Spellbook prices are supplied by Gameplay State at runtime; Charm prices remain unset.
+   Spellbook and Yōma Charm offer values are supplied by Gameplay State at runtime.
    ========================================================= */
 
 const MERCHANT_CATALOG = [
@@ -2458,13 +2458,25 @@ function getMerchantPayment(product) {
 
     if (product.resource === "TAROT") {
         if (Number.isFinite(product.tarotCost)) {
-            return `${product.tarotCost} TAROT`;
+            const tarotType = String(product.tarotType || "TAROT").toUpperCase();
+            return `${product.tarotCost} ${tarotType}`;
         }
 
         return "Tarot cost TBD";
     }
 
     return "Payment TBD";
+}
+
+function getMerchantTarotCount(category) {
+    const inventory = Array.isArray(state.data?.inventory) ? state.data.inventory : [];
+    return inventory.reduce((total, item) => {
+        const itemCategory = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
+        if (itemCategory !== category) return total;
+        const quantity = Number.isInteger(item.quantity) ? item.quantity :
+            Number.isInteger(item.count) ? item.count : 1;
+        return total + Math.max(0, quantity);
+    }, 0);
 }
 
 function createProductCard(product) {
@@ -2490,12 +2502,18 @@ function createProductCard(product) {
     ));
 
     body.appendChild(element("h3", "xan-product-name", product.name));
-    if (product.category === "SPELLBOOK" && product.rarity) {
+    if ((product.category === "SPELLBOOK" || product.category === "CHARM") && product.rarity) {
         body.appendChild(element(
             "div",
             "xan-product-rarity",
             `RARITY: ${product.rarity}`
         ));
+    }
+    if (product.category === "CHARM") {
+        const durability = Number.isInteger(product.battlesToBreak)
+            ? `BREAKS AFTER ${product.battlesToBreak} SUMMONED BATTLES`
+            : product.rarity === "Master" ? "DOES NOT BREAK" : "";
+        if (durability) body.appendChild(element("div", "xan-product-rarity", durability));
     }
     body.appendChild(element(
         "div",
@@ -2529,6 +2547,17 @@ function createProductCard(product) {
         const canAfford = state.data.player.gold >= product.price;
         const button = makeCommand("PURCHASE", "merchant.buy." + product.id, !canAfford);
         if (!canAfford) button.title = "Not enough Gold.";
+        body.appendChild(button);
+    } else if (
+        product.category === "CHARM" &&
+        product.resource === "TAROT" &&
+        ["TAROT", "LUCKY TAROT"].includes(String(product.tarotType || "").toUpperCase()) &&
+        Number.isInteger(product.tarotCost) && product.tarotCost > 0
+    ) {
+        const tarotType = String(product.tarotType).toUpperCase();
+        const canAfford = getMerchantTarotCount(tarotType) >= product.tarotCost;
+        const button = makeCommand("PURCHASE", "merchant.buy." + product.id, !canAfford);
+        if (!canAfford) button.title = "Requires " + product.tarotCost + " " + tarotType + ".";
         body.appendChild(button);
     } else {
         const button = element("button", "xan-product-buy", "COMING SOON");
@@ -2688,7 +2717,7 @@ function renderMerchant(panel) {
     const note = element(
         "div",
         "xan-shop-note",
-        "Spellbooks can be purchased with Gold at their session-assigned rarity price. Charm purchasing is not yet configured."
+        "Spellbooks use session-assigned Gold prices. Yōma Charms use session-assigned rarity and are acquired with regular or Lucky Tarots."
     );
 
     shop.appendChild(note);
