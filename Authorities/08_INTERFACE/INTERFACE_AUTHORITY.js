@@ -1820,14 +1820,15 @@ function createInterface(mount) {
                     <div data-role="player-vitals"></div>
                 </section>
 
+                ${state.data?.player?.class === "onmyoji" ? `
                 <section class="xan-vital-card">
                     <h2 class="xan-vital-title">DOGGO</h2>
                     <div data-role="doggo-vitals"></div>
-                </section>
+                </section>` : ""}
             </div>
 
             <nav class="xan-nav" data-role="navigation">
-                ${PANELS.map(panel => `
+                ${(state.data?.player?.class === "onmyoji" ? PANELS : PANELS.filter(panel => !["DOGGO", "OCCULT", "PURIFICATION"].includes(panel))).map(panel => `
                     <button type="button" data-panel="${panel}">
                         ${panel}
                     </button>
@@ -2073,6 +2074,8 @@ function renderVitals() {
 
     clear(playerContainer);
     clear(doggoContainer);
+    const doggoCard = doggoContainer?.closest(".xan-vital-card");
+    if (doggoCard) doggoCard.hidden = player.class !== "onmyoji";
 
     function addVital(container, label, value, maximum, barClass) {
         const line = element("div", "xan-vital-line");
@@ -2098,15 +2101,17 @@ function renderVitals() {
     const accessoryBonuses = getEquipmentBonuses();
     addVital(playerContainer, "HP", player.hp, player.maxHp + accessoryBonuses.maxHp, "xan-hp-fill");
     addVital(playerContainer, "MP", player.mp, player.maxMp + accessoryBonuses.maxMp, "xan-mp-fill");
-    addVital(doggoContainer, "HP", doggo.hp, doggo.maxHp, "xan-hp-fill");
-    addVital(doggoContainer, "MP", doggo.mp, doggo.maxMp, "xan-mp-fill");
-    addVital(
-        doggoContainer,
-        "GP",
-        doggo.gp,
-        getDoggoGpCap(doggo.form),
-        "xan-gp-fill"
-    );
+    if (player.class === "onmyoji") {
+        addVital(doggoContainer, "HP", doggo.hp, doggo.maxHp, "xan-hp-fill");
+        addVital(doggoContainer, "MP", doggo.mp, doggo.maxMp, "xan-mp-fill");
+        addVital(
+            doggoContainer,
+            "GP",
+            doggo.gp,
+            getDoggoGpCap(doggo.form),
+            "xan-gp-fill"
+        );
+    }
 
     state.root.querySelector('[data-role="footer-level"]').textContent =
         `LEVEL ${player.level}`;
@@ -2161,23 +2166,25 @@ function renderStatus(panel) {
     playerSection.appendChild(effectiveStats);
     panel.appendChild(playerSection);
 
-    const doggoSection = makeSection("DOGGO");
-    const doggoStats = element("div", "xan-stats-grid");
+    if (player.class === "onmyoji") {
+        const doggoSection = makeSection("DOGGO");
+        const doggoStats = element("div", "xan-stats-grid");
 
-    doggoStats.appendChild(makeStat("HP", `${doggo.hp}/${doggo.maxHp}`));
-    const doggoGpCap = getDoggoGpCap(doggo.form);
-    doggoStats.appendChild(makeStat(
-        "GP",
-        doggoGpCap === null ? "MAX" : `${doggo.gp}/${doggoGpCap}`
-    ));
-    doggoStats.appendChild(makeStat("FORM", doggo.form));
-    doggoStats.appendChild(makeStat(
-        "PRESENCE",
-        doggo.present ? "PRESENT" : "VANISHED"
-    ));
+        doggoStats.appendChild(makeStat("HP", `${doggo.hp}/${doggo.maxHp}`));
+        const doggoGpCap = getDoggoGpCap(doggo.form);
+        doggoStats.appendChild(makeStat(
+            "GP",
+            doggoGpCap === null ? "MAX" : `${doggo.gp}/${doggoGpCap}`
+        ));
+        doggoStats.appendChild(makeStat("FORM", doggo.form));
+        doggoStats.appendChild(makeStat(
+            "PRESENCE",
+            doggo.present ? "PRESENT" : "VANISHED"
+        ));
 
-    doggoSection.appendChild(doggoStats);
-    panel.appendChild(doggoSection);
+        doggoSection.appendChild(doggoStats);
+        panel.appendChild(doggoSection);
+    }
 
     const conditionSection = makeSection("ACTIVE CONDITIONS");
     conditionSection.appendChild(makeList(
@@ -3028,6 +3035,10 @@ function renderServicePane() {
 
 function renderPanel() {
     if (!state.root || !state.data) return;
+    if (state.data.player?.class !== "onmyoji" &&
+        ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
+        state.activePanel = "ABILITIES";
+    }
     closeProductContext();
     const panel = state.root.querySelector('[data-role="panel"]');
     renderPanelContent(panel, state.activePanel);
@@ -3462,6 +3473,9 @@ function handleClick(event) {
                 class: classId,
                 name: className,
                 subclass: null
+            },
+            doggo: {
+                present: classId === "onmyoji"
             }
         });
         state.data = state.gameplay.getState();
@@ -3510,7 +3524,10 @@ function handleClick(event) {
 
     const panelButton = target.closest("[data-panel]");
     if (panelButton && state.root.contains(panelButton)) {
-        state.activePanel = panelButton.dataset.panel;
+        const requestedPanel = panelButton.dataset.panel;
+        if (state.data.player?.class !== "onmyoji" &&
+            ["DOGGO", "OCCULT", "PURIFICATION"].includes(requestedPanel)) return;
+        state.activePanel = requestedPanel;
         state.activeService = null;
         renderPanel();
         return;
