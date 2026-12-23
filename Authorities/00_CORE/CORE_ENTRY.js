@@ -27,7 +27,7 @@ import CORE_AUTHORITY
 import GAME_STATE_AUTHORITY
     from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 
-import { getAllSpellbooks, getSkill }
+import { getAllSpellbooks, getSkill, getAllSkills }
     from "../07_GAMEPLAY/COMBAT/SKILL_POOL.js";
 
 import COMBAT_AUTHORITY
@@ -2079,7 +2079,10 @@ function getTalkerName(record) {
 function getCanonicalTarotSkill(item) {
     const value = typeof item?.skill === "string" ? item.skill.trim() : "";
     if (!value) return null;
-    return getSkill(value.toLowerCase().replace(/[\s-]+/g, "_")) || null;
+    const normalized = value.toLowerCase().replace(/[\s-]+/g, "_");
+    return getSkill(normalized) || getAllSkills().find(skill =>
+        skill.name.toLowerCase() === value.toLowerCase()
+    ) || null;
 }
 
 function getCanonicalCharm(item) {
