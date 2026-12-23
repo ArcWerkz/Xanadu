@@ -49,27 +49,27 @@ Call / Dismiss is not a class ability or subclass discipline skill. It is distin
 - **Cost:** 0 MP.
 - **Cooldown:** 3 turns.
 - **Identity:** Gambler is a gunslinger who is missing a gun. The second revolver belongs to his dead wife, the Sharpshooter; her ghost watches and judges him from Hell.
-- **Firearms:** The visual mechanism uses two six-round Army Action revolvers. Each cylinder displays six bullet positions, with the effect glyph shown on the butt of each bullet casing.
-- **Gambler's revolver:** The right-handed cylinder begins empty. When 12 Chambers is called, it rotates clockwise for one revolution. A randomly selected chamber receives a round/glyph and is locked in place as the validator for this resolution.
-- **Sharpshooter's revolver:** The left-handed ghost cylinder passively loads rounds during combat when the six recorded trigger events occur. When 12 Chambers is called, it spins in the opposite direction for three complete revolutions, then stops on its result.
-- **Resolution:** The Sharpshooter's final chamber must match the locked Gambler chamber's glyph. A match triggers that chamber's effect and the explosion; a mismatch triggers neither. The Gambler cylinder is not continuously spinning or passively loaded.
+- **Firearms:** Two six-round Army Action revolvers. Each cylinder displays six bullet positions, with the effect glyph on the butt of each bullet casing.
+- **Gambler's revolver:** The right-handed cylinder begins empty. On activation it rotates clockwise for one revolution. One random chamber is assigned a random glyph from the six defined outcomes and locked as the validator for that resolution.
+- **Sharpshooter's revolver:** The left-handed ghost cylinder begins empty and passively loads rounds during combat from the six event triggers below. Each event fills its corresponding numbered chamber once per battle; repeating an event does not replace or duplicate its loaded round. On activation the cylinder spins counterclockwise for three complete revolutions, then stops on a randomly selected chamber. It may stop on an empty chamber.
+- **Resolution:** The Sharpshooter's final glyph must match the locked Gambler validator glyph. A match triggers that chamber's effect and the explosion; a mismatch, including a stop on an empty chamber, triggers neither. The Gambler cylinder is not continuously spinning or passively loaded.
 - **Explosion:** On a match, each living enemy takes damage equal to half its current HP.
 
 #### Sharpshooter cylinder loading triggers
-The corresponding round is loaded into a chamber of the Sharpshooter's cylinder when its event occurs during combat:
-1. **Devil round:** A Companion takes damage.
-2. **Empress round:** The Player misses an enemy with an ability or skill.
-3. **Tower round:** The Player regenerates 1 HP from any source.
-4. **Judgement round:** The Player takes 3 damage in one instance.
-5. **Hierophant round:** The Player casts one Spellbook spell.
-6. **Fool round:** The Player spends all remaining MP.
+The matching numbered round is loaded into the Sharpshooter's cylinder when its event occurs during combat:
+1. **Devil round / Chamber 1:** A Companion takes damage.
+2. **Empress round / Chamber 2:** The Player misses an enemy with an ability or skill.
+3. **Tower round / Chamber 3:** The Player regenerates HP from any source.
+4. **Judgement round / Chamber 4:** The Player takes at least 3 damage in one instance.
+5. **Hierophant round / Chamber 5:** The Player casts one Spellbook spell.
+6. **Fool round / Chamber 6:** The Player spends all remaining MP.
 
 #### Recorded chamber outcomes
-1. **Devil:** Deal +1 damage; take 1 damage per action, per turn, for 2 turns.
+1. **Devil:** Deal +1 damage; take 1 damage per Player action for 2 turns.
 2. **Empress:** Enemies ignore Gambler for 1 turn.
 3. **Tower:** Reduce damage taken by 2 for 2 turns.
-4. **Judgement:** All enemies take 1 damage and 1 damage per action per turn for 3 turns.
-5. **Hierophant:** Adds the value of current HP as MP without consuming HP; also adds an action chance to the Player (non-destructive).
+4. **Judgement:** All enemies take 1 immediate damage, then take 1 damage per Player action for 3 turns.
+5. **Hierophant:** Adds the value of current HP as MP without consuming HP; grants the Player one additional action immediately.
 6. **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
 
 Only these six chamber effects are currently defined. The remaining six chambers are unspecified.
@@ -82,7 +82,7 @@ Additional skills may be learned into Miser or 12 Chambers for a class or indivi
 
 - **Shoot / Bluff / Coin Toss** — Connected.
 - **Haggle / Extort** — Connected.
-- **12 Chambers** — The previous six-symbol random-tumbler implementation is connected, but it does not yet implement the cylinder-loading, fixed Gambler validator, or three-revolution Sharpshooter resolution specified above. Runtime alignment remains outstanding.
+- **12 Chambers** — Connected to the two-cylinder combat model: event-loaded Sharpshooter chambers, random Gambler validator, three-revolution opposite-direction resolution, matching effects, and Hierophant bonus action. Six additional chamber outcomes remain undefined.
 
 ## Class boundaries and source references
 
