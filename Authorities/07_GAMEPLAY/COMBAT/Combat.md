@@ -58,6 +58,8 @@ The Player starts with all four stats at 1. Player level progression and XP form
 
 The canonical full descriptions and all unresolved parameters are in `Player/Player.md`.
 
+During combat, **Inspect** summarizes the current state of the party and every enemy in plain language. It describes how badly each combatant is hurt and any notable active effects without exposing numerical values or internal status terminology. Inspect does not consume the Player's action.
+
 The Player has a standalone **Guard** ability, available independently of class. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. Shared Player interactions are **Inspect / Talk** and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Doggo's BARGAIN remains separate.
 
 ### Onmyōji
@@ -145,6 +147,7 @@ Talkers use the existing Battle and Turn Authorities as a dedicated noncombat en
 
 - During a Talk encounter, the Player's active-turn command menu replaces ordinary combat abilities with the contextual Player Abilities **Refuse** and **Give**.
 - **Give** opens the Player inventory. The selected item is checked against the canonical skill, Spellbook, or Charm ledger before consumption. Only the exact requested item is consumed.
+- **Inspect** repeats the Talker's exact requested offering and describes its current mood without changing the encounter.
 - **Refuse** ends the encounter negatively. A refused Old Hag relocates to a different valid room on the same floor without changing her demand. A refused Nurikabe remains in place and continues blocking its marked edge.
 - An attack or active skill attempt ends the encounter neutrally. No combat action, cost, damage, or effect is resolved. The Old Hag is impressed by the Player's viciousness; Nurikabe is intimidated.
 - A satisfied Old Hag accepts the item and delivers ominous, antagonizing commentary. A satisfied Nurikabe rejoices, crumbles, and releases its movement-blocking edges.
