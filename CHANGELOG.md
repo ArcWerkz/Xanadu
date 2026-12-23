@@ -2,6 +2,17 @@
 
 ## 2026-12-23
 
+### Fixed party HUD and Companion-slot CALL
+
+- Standardized the party presentation around three persistent positions: Player, Companion 1, and Companion 2. All slots remain visible regardless of class, companion presence, or changing companion data.
+- Kept Player Class Abilities in the Player active-turn menu and Discipline interfaces in the sidebar. Active-unit menus remain anchored beside the active slot; companion skill presentation does not alter the underlying layout.
+- Vacant Companion slots now display CALL. Selecting CALL opens the available Charm Yōma from Inventory; the control is disabled when no Charm exists or Player MP is below 3.
+- Charm Call now assigns the summoned Yōma to the first actually vacant Companion slot, rather than rejecting all additional summons after the first. Participant IDs include the assigned slot.
+- Hunter's Hound is now represented as a fixed-slot Companion participant with HP/MP. Hound vitals remain persistent in Player state and synchronize with battle vitals; Hound-discipline skills remain Hunter-controlled Player-phase actions.
+- Updated the Player, Hunter, Combat, and Combat Flow dossiers to define the fixed interface contract and Hound's Companion classification.
+- Updated Interface to 1.17.0 and Core Entry to 1.8.3. Source-level verification only; no browser or in-engine visual test was run.
+
+
 ### Combat HUD and discipline interface
 
 - Moved Player Class Abilities into a single vertical command menu that appears beside the active party slot on Player and Dog turns. Dog's available combat skills remain selectable; Charm Yōma companion skills are displayed as read-only options while their existing automatic action path remains unchanged.
