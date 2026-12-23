@@ -1,13 +1,13 @@
 
 "use strict";
 
-import { PLAYER_CLASS_ABILITIES, PLAYER_SUBCLASS_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
+import { PLAYER_CLASS_ABILITIES, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 import { getDoggoGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.21.0";
+const AUTHORITY_VERSION = "1.22.0";
 
 const state = {
     status: "uninitialized",
@@ -3250,7 +3250,7 @@ function renderAbilities(panel) {
         renderDosaMysticArts(panel);
         return;
     }
-    const disciplines = PLAYER_SUBCLASS_ABILITIES[currentClass] || {};
+    const disciplines = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
     const legacyCommands = {
         embalm:"occult.embalm", create_tarot:"occult.createTarot", fuse_tarots:"occult.fuseTarots",
         seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog"
@@ -4190,8 +4190,7 @@ function handleClick(event) {
         state.gameplay.updateState({
             player: {
                 class: classId,
-                name: className,
-                subclass: null
+                name: className
             },
             doggo: {
                 present: classId === "onmyoji"
