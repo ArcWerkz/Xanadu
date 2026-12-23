@@ -34,7 +34,7 @@ Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CA
 ### Disciplines
 **Occultism**
 - **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Deliberate corpse creation forfeits the enemy's normal combat loot.
-- **Create Tarot** — Transforms a burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. Each Tarot holds exactly one ability.
+- **Create Tarot** — Transforms one selected Burial Mound into a Tarot containing one randomly selected recorded Spell or Yōma ability belonging to the fallen enemy. In Inventory, each Burial Mound displays its source Yōma and recorded abilities, with its own **CREATE TAROT** action; selecting it sends that mound's inventory index to the existing conversion handler. Each Tarot holds exactly one ability.
 - **Fuse Tarots** — Combines two regular Tarots into one Lucky Tarot. The Lucky Tarot retains one of the two stored skills, selected at random with equal 50/50 odds. Feeding a regular Tarot to Doggo restores 1 HP and grants 1 GP; feeding a Lucky Tarot restores 2 HP and grants 3 GP. HP restoration is capped at Doggo's maximum HP.
 
 **Purification**
