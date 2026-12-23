@@ -3,10 +3,11 @@
 
 import { createMaterialBlob } from "./MATERIAL_BLOB.js";
 
-const MATERIAL_RESOURCES_VERSION = "1.6.0";
+const MATERIAL_RESOURCES_VERSION = "1.7.0";
 
 const SOURCE_SET_IDS = Object.freeze({
     FLOOR: "SRC-FLOOR-001",
+    START_ROOM: "SRC-START-ROOM-001",
     WALL: "SRC-WALL-001"
 });
 
@@ -23,6 +24,17 @@ const MATERIAL_TEXTURES = Object.freeze({
         diffuse: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/floor/PavingStones150_1K-JPG_Color.jpg",
         ao: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/floor/PavingStones150_1K-JPG_AmbientOcclusion.jpg",
         normal: "Authorities/03_GEOMETRY/04_MATERIAL/TEXTURES/floor/PavingStones150_1K-JPG_NormalGL.jpg",
+
+        page: null
+    }),
+
+    startRoom: Object.freeze({
+        name: "Start Room Floor",
+
+        // Assign the future texture file here. Null keeps the standard floor fallback active.
+        src: null,
+        ao: null,
+        normal: null,
 
         page: null
     }),
@@ -95,7 +107,7 @@ function createSourceSet(id, texture) {
     assignTextureInput(
         blob,
         "diffuse",
-        texture.diffuse,
+        texture.diffuse ?? texture.src ?? null,
         texture.page
     );
 
@@ -122,15 +134,21 @@ function createSourceSet(id, texture) {
 }
 
 /*
- * Build the two material source containers.
+ * Build the registered material source containers.
  *
  * MAT-PILLAR-001 reuses SRC-WALL-001 through the registry.
+ * START_ROOM has its own source slot and falls back to the floor texture.
  */
 function createMaterialResources() {
     return Object.freeze({
         [SOURCE_SET_IDS.FLOOR]: createSourceSet(
             SOURCE_SET_IDS.FLOOR,
             MATERIAL_TEXTURES.floor
+        ),
+
+        [SOURCE_SET_IDS.START_ROOM]: createSourceSet(
+            SOURCE_SET_IDS.START_ROOM,
+            MATERIAL_TEXTURES.startRoom
         ),
 
         [SOURCE_SET_IDS.WALL]: createSourceSet(
