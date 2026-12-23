@@ -4,6 +4,15 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 ## 2026-12-22
 
+### Version 1.3.3 — Player start room and position
+
+- Added a beige terrain paint (#D8C6A0, BMP RGB 216,198,160) to designate the player start room. It is decoded as walkable map terrain and does not replace existing room, corridor, water, or edge-marker colors.
+- Added a dedicated player marker tool. It places one white chevron using the minimap player-indicator shape and styling, centered on the selected map cell and facing north.
+- The player start chevron is independent of object placements and is exported as `startPosition` metadata in the existing `.objects.json` sidecar. Repositioning it replaces the previous marker; it can also be erased and restored through Undo.
+- The start-position metadata is validated against map dimensions and must point to a beige start-room tile. Existing sidecars without this optional field remain compatible.
+- CORE and Geometry loading expose the validated start position with the map data. World Instance uses it as the player's initial tile and facing; maps without an authored marker retain the existing fallback spawn behavior.
+- The BMP remains the terrain/edge source; the companion JSON continues to carry authored object placements and now also carries the player start position.
+
 ### Version 1.3.2 — Nurikabe wall runs
 
 - Connected yellow wall-Yōma edge markers to the existing `nurikabe` model through Yōma Instance Authority during CORE runtime startup.
@@ -88,6 +97,8 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - The file must be a Windows BMP, 24-bit, uncompressed BI_RGB.
 - Keep the exported dimensions and exact palette colors. Do not resize, recolor, optimize, or resave it through an editor that may alter pixel values.
 - The pixel dimensions must be odd and at least 9 × 9; the logical map dimensions are half the pixel dimensions minus the edge/corner encoding.
+- Paint the player start room with the beige terrain tool, then place the white player-start chevron on one of those beige cells. The marker faces north and determines the initial player tile when the map loads.
+- Export both the BMP and the companion JSON sidecar. The beige room is encoded in the BMP; the player start position is encoded in the sidecar.
 - The map ID must match the filename exactly, excluding `.bmp`.
 - The map must be deployed at the same repository path before the hosted game can fetch it.
 - No map is loaded automatically at startup. A runtime caller still needs to request its ID after Geometry Authority initialization.
