@@ -2,6 +2,14 @@
 
 ## 2026-12-22
 
+### Onmyōji Shield, Tarot, and Doggo BARGAIN alignment
+
+- Changed Shield to reduce incoming damage by 1 per hit for the entire party for 2 turns, while restoring 1 HP to the Player for 1 turn. Runtime now applies and expires the reduction on each living party participant.
+- Confirmed Fuse Tarots consumes two regular Tarots and creates a Lucky Tarot with one randomly retained input skill at equal 50/50 odds. Updated the Skill Ledger and dossiers to record the existing feed rewards: regular Tarot restores 1 HP and grants 1 GP; Lucky Tarot restores 2 HP and grants 3 GP.
+- Renamed Doggo's former CALL command to BARGAIN. When Doggo has 0 HP, the Player pays 50% of current HP, 1 Talisman, and 1 MP; Doggo revives at 50% maximum HP with full MP.
+- Kept Onmyōji's separate Charm Call unchanged: it summons a Charm's Yōma into an empty Companion slot for 3 Talismans and all current Player MP.
+- Updated the Onmyōji, Player, Doggo, and Skill Ledger records to distinguish Charm Call from Doggo BARGAIN.
+
 ### Onmyōji Seal — Medium Chance alignment
 
 - Corrected the Onmyōji class dossier to specify Seal's Medium Chance (40%) instant-kill probability.
