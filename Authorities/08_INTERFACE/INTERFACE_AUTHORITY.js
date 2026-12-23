@@ -1833,7 +1833,7 @@ function createInterface(mount) {
             </div>
 
             <nav class="xan-nav" data-role="navigation">
-                ${(state.data?.player?.class === "onmyoji" ? PANELS : PANELS.filter(panel => !["DOGGO", "OCCULT", "PURIFICATION"].includes(panel))).map(panel => `
+                ${(state.data?.player?.class === "onmyoji" ? PANELS.filter(panel => panel !== "OCCULT" && panel !== "PURIFICATION" || panel === "OCCULT" && state.data.player?.subclass === "occultism" || panel === "PURIFICATION" && state.data.player?.subclass === "purification") : PANELS.filter(panel => !["DOGGO", "OCCULT", "PURIFICATION"].includes(panel))).map(panel => `
                     <button type="button" data-panel="${panel}">
                         ${panel}
                     </button>
@@ -3071,8 +3071,10 @@ function renderServicePane() {
 
 function renderPanel() {
     if (!state.root || !state.data) return;
-    if (state.data.player?.class !== "onmyoji" &&
-        ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
+    if ((state.data.player?.class !== "onmyoji" &&
+        ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) ||
+        (state.activePanel === "OCCULT" && state.data.player?.subclass !== "occultism") ||
+        (state.activePanel === "PURIFICATION" && state.data.player?.subclass !== "purification")) {
         state.activePanel = "ABILITIES";
     }
     closeProductContext();
@@ -3576,8 +3578,10 @@ function handleClick(event) {
     const panelButton = target.closest("[data-panel]");
     if (panelButton && state.root.contains(panelButton)) {
         const requestedPanel = panelButton.dataset.panel;
-        if (state.data.player?.class !== "onmyoji" &&
-            ["DOGGO", "OCCULT", "PURIFICATION"].includes(requestedPanel)) return;
+        if ((state.data.player?.class !== "onmyoji" &&
+            ["DOGGO", "OCCULT", "PURIFICATION"].includes(requestedPanel)) ||
+            (requestedPanel === "OCCULT" && state.data.player?.subclass !== "occultism") ||
+            (requestedPanel === "PURIFICATION" && state.data.player?.subclass !== "purification")) return;
         state.activePanel = requestedPanel;
         state.activeService = null;
         renderPanel();
