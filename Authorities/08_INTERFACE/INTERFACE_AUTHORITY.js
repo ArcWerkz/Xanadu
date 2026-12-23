@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.11.0";
+const AUTHORITY_VERSION = "1.11.1";
 
 const state = {
     status: "uninitialized",
@@ -1973,7 +1973,7 @@ function renderEquipment(panel) {
     panel.appendChild(summary);
     const inventoryButton = element("button", "xan-command", "OPEN INVENTORY");
     inventoryButton.type = "button";
-    inventoryButton.dataset.panel = "BAG";
+    inventoryButton.dataset.service = "BAG";
     panel.appendChild(inventoryButton);
 }
 
@@ -2775,7 +2775,7 @@ function addLog(text, type = "system") {
 function emitCommand(command) {
     const detail = {
         command,
-        panel: state.activePanel,
+        panel: getPanel(),
         timestamp: Date.now()
     };
 
