@@ -792,11 +792,21 @@ const DEFINITIONS = {
     cooldownTurns: 3,
     target: "all_enemies",
     effect: {
-      type: "matching_tumblers",
-      tumblerCount: 2,
-      tumblerSelection: "independent_random",
-      symbols: ["devil", "empress", "tower", "judgement", "hierophant", "fool"],
-      trigger: "both_tumblers_match",
+      type: "revolver_cylinder_match",
+      cylinders: {
+        gambler: { hand: "right", startingState: "empty", revolutions: 1, direction: "clockwise", validator: "random_chamber_and_glyph" },
+        sharpshooter: { hand: "left", startingState: "empty", loading: "combat_event_triggers", revolutions: 3, direction: "counterclockwise", stop: "random_chamber" }
+      },
+      sharpshooterLoading: {
+        devil: { chamber: 1, trigger: "companion_takes_damage" },
+        empress: { chamber: 2, trigger: "player_misses_enemy_with_ability_or_skill" },
+        tower: { chamber: 3, trigger: "player_regenerates_hp" },
+        judgement: { chamber: 4, trigger: "player_takes_at_least_3_damage_in_one_instance" },
+        hierophant: { chamber: 5, trigger: "player_casts_spellbook_spell" },
+        fool: { chamber: 6, trigger: "player_spends_all_remaining_mp" }
+      },
+      loadingRule: "Each trigger fills its corresponding numbered chamber once per battle; repeat triggers do not replace or duplicate its loaded round.",
+      trigger: "final_glyphs_match",
       mismatch: "no_effect",
       matchedEffect: {
         type: "area_damage",
@@ -824,7 +834,8 @@ const DEFINITIONS = {
         },
         hierophant: {
           addCurrentHPToMP: true,
-          consumesHP: false
+          consumesHP: false,
+          grantsImmediateExtraPlayerAction: 1
         },
         fool: {
           sealsAbilities: true,
