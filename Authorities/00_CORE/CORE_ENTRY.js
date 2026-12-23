@@ -60,9 +60,6 @@ import YOMA_BATTLE_ADAPTER
 import YOMA_MANIFESTATION_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js";
 
-import { getCharmProfile }
-    from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
-
 import { getYomaDefinition }
     from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
