@@ -303,28 +303,17 @@ function makeCommand(label, command, disabled = false) {
 }
 
 const CATEGORY_ICON_GLYPHS = Object.freeze({
-    ALL: "✧",
-    ACCESSORY: "◇",
-    SPELLBOOK: "▤",
-    CHARMS: "◈",
-    CHARM: "◈",
-    TAROT: "▱",
-    "LUCKY TAROT": "▱",
-    TALISMAN: "◉",
-    TALISMANS: "◉",
-    GOLD: "¤",
-    CURRENCY: "¤",
-    BURIAL_MOUND: "▥",
-    MATERIAL: "◆",
-    CONSUMABLE: "◌",
-    OTHER: "✧"
+    ALL: "✧", ACCESSORY: "◯", SPELLBOOK: "▤", CHARMS: "◈", CHARM: "◈",
+    TAROT: "▱", "LUCKY TAROT": "▱", TALISMAN: "符", TALISMANS: "符",
+    GOLD: "●", CURRENCY: "●", BURIAL_MOUND: "▥", MATERIAL: "◆",
+    CONSUMABLE: "◌", OTHER: "✧"
 });
 
-function createIconNode(src, glyph, className = "xan-category-icon") {
-    const icon = element("span", className);
+function createIconNode(src, glyph, className = "xan-category-icon", category = "OTHER") {
+    const normalized = String(category || "OTHER").trim().toUpperCase().replace(/[^A-Z0-9_-]/g, "-");
+    const icon = element("span", className + " xan-icon-kind-" + normalized.toLowerCase());
     const fallback = element("span", "xan-icon-fallback", glyph || "✧");
     icon.appendChild(fallback);
-
     if (typeof src === "string" && src.trim()) {
         const image = element("img", "xan-icon-image");
         image.alt = "";
@@ -335,7 +324,6 @@ function createIconNode(src, glyph, className = "xan-category-icon") {
         image.src = src.trim();
         icon.appendChild(image);
     }
-
     return icon;
 }
 
@@ -347,7 +335,7 @@ function getCategoryGlyph(category) {
 function addCategoryIcon(button, category, src = "") {
     const label = button.textContent;
     button.textContent = "";
-    button.appendChild(createIconNode(src, getCategoryGlyph(category)));
+    button.appendChild(createIconNode(src, getCategoryGlyph(category), "xan-category-icon", category));
     button.appendChild(document.createTextNode(label));
 }
 
@@ -808,12 +796,39 @@ function createStyles() {
         }
 
         .xan-category-icon {
-            width: 18px;
-            height: 18px;
-            margin-right: 5px;
-            vertical-align: middle;
-            color: var(--xan-accent);
-            font-size: 15px;
+            width: 22px; height: 22px; margin-right: 6px; vertical-align: middle;
+            color: #d5ad62; background: transparent; border: 1px solid rgba(213,173,98,.55);
+            border-radius: 3px; font-size: 15px;
+        }
+        .xan-icon-fallback { position: relative; color: #d5ad62; line-height: 1; }
+        .xan-icon-kind-spellbook { background: #263f68; border-color: #48648e; }
+        .xan-icon-kind-spellbook .xan-icon-fallback { font-size: 0; width: 15px; height: 12px; }
+        .xan-icon-kind-spellbook .xan-icon-fallback::before {
+            content: ""; position: absolute; inset: 1px 0 0;
+            background: linear-gradient(90deg, transparent 46%, #d5ad62 47%, #d5ad62 53%, transparent 54%);
+            border: 2px solid #d5ad62; border-radius: 2px 4px 2px 2px;
+        }
+        .xan-icon-kind-accessory { background: #493323; border-color: #76543a; }
+        .xan-icon-kind-accessory .xan-icon-fallback {
+            width: 13px; height: 13px; border: 3px solid #d5ad62; border-radius: 50%; font-size: 0;
+        }
+        .xan-icon-kind-tarot, .xan-icon-kind-lucky-tarot { background: #43264f; border-color: #754b83; }
+        .xan-icon-kind-tarot .xan-icon-fallback, .xan-icon-kind-lucky-tarot .xan-icon-fallback {
+            width: 13px; height: 17px; font-size: 0; background: #d5ad62;
+            clip-path: polygon(50% 0, 88% 13%, 88% 78%, 50% 100%, 12% 78%, 12% 13%);
+        }
+        .xan-icon-kind-talisman, .xan-icon-kind-talismans { background: #672b2b; border-color: #914444; }
+        .xan-icon-kind-talisman .xan-icon-fallback, .xan-icon-kind-talismans .xan-icon-fallback {
+            min-width: 12px; height: 17px; padding: 1px; border: 1px solid #d5ad62;
+            color: #d5ad62; font-size: 11px; font-family: Georgia, serif; line-height: 14px;
+        }
+        .xan-icon-kind-gold, .xan-icon-kind-currency { background: transparent; border: 0; border-radius: 50%; }
+        .xan-icon-kind-gold .xan-icon-fallback, .xan-icon-kind-currency .xan-icon-fallback {
+            width: 15px; height: 15px; border: 2px solid #d5ad62; border-radius: 50%;
+            font-size: 0; box-shadow: inset 0 0 0 2px rgba(213,173,98,.25);
+        }
+        .xan-icon-kind-gold .xan-icon-fallback::after, .xan-icon-kind-currency .xan-icon-fallback::after {
+            content: "¤"; font: 10px Georgia,serif; color: #d5ad62;
         }
 
         .xan-icon-image {
@@ -1838,7 +1853,8 @@ function createInventoryCard(item) {
     art.appendChild(createIconNode(
         item.iconSrc || item.src || "",
         getCategoryGlyph(item.category),
-        "xan-product-icon"
+        "xan-product-icon",
+        item.category
     ));
     const body = element("div", "xan-product-body");
     body.appendChild(element("div", "xan-product-type", item.category));
@@ -1935,7 +1951,9 @@ function renderBag(panel) {
     shop.appendChild(search);
 
     const items = getInventoryItems();
-    const categories = ["ALL", ...new Set(items.map(item => item.category).filter(Boolean))];
+    const categories = ["ALL", ...new Set(items.map(item => item.category).filter(category =>
+        Boolean(category) && !["GOLD", "CURRENCY"].includes(String(category).toUpperCase())
+    ))];
     if (!categories.includes(state.inventoryCategory)) state.inventoryCategory = "ALL";
 
     const categoryBar = element("div", "xan-shop-categories");
@@ -1987,12 +2005,15 @@ function renderBag(panel) {
     const grid = element("div", "xan-shop-grid");
     if (state.talkEncounter?.inventoryMode && state.talkEncounter.demandType === "gold") {
         const goldCard = element("article", "xan-product");
+        const goldArt = element("div", "xan-product-art");
+        goldArt.appendChild(createIconNode("", getCategoryGlyph("GOLD"), "xan-product-icon", "GOLD"));
         const goldBody = element("div", "xan-product-body");
         goldBody.appendChild(element("div", "xan-product-type", "CURRENCY"));
         goldBody.appendChild(element("h3", "xan-product-name", "Gold"));
         goldBody.appendChild(element("div", "xan-product-payment",
             "AVAILABLE · " + String(state.data.player?.gold ?? 0)));
         goldBody.appendChild(makeCommand("GIVE 1 GOLD", "talk.giveGold"));
+        goldCard.appendChild(goldArt);
         goldCard.appendChild(goldBody);
         grid.appendChild(goldCard);
     }
@@ -2251,7 +2272,8 @@ function createProductCard(product) {
     art.appendChild(createIconNode(
         product.iconSrc || product.src || "",
         getCategoryGlyph(product.category),
-        "xan-product-icon"
+        "xan-product-icon",
+        product.category
     ));
 
     const body = element("div", "xan-product-body");
@@ -2337,7 +2359,7 @@ function renderOldHagShop(panel) {
     for (const [slot, name, effect] of products) {
         const card = element("article", "xan-product");
         const art = element("div", "xan-product-art");
-        art.appendChild(createIconNode("", getCategoryGlyph("ACCESSORY"), "xan-product-icon"));
+        art.appendChild(createIconNode("", getCategoryGlyph("ACCESSORY"), "xan-product-icon", "ACCESSORY"));
         const body = element("div", "xan-product-body");
         body.appendChild(element("div", "xan-product-type", "ACCESSORY"));
         body.appendChild(element("h3", "xan-product-name", name));
