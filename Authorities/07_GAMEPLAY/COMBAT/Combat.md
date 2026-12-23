@@ -16,7 +16,7 @@ This document defines the shared combat model and authority boundaries. The Play
 | `COMBAT_AUTHORITY` / `COMBAT_ACTORS` | Combat actor identities, skill access, and actor setup. |
 | `SKILL_EXECUTION_AUTHORITY` | Executable Yōma/Companion skill effects. |
 | `BATTLE_AUTHORITY` | Temporary encounter participants, vitals, conditions, and battle state. |
-| `GAME_STATE_AUTHORITY` | Persistent Player/Doggo resources, inventory, acquired skills, and progression. |
+| `GAME_STATE_AUTHORITY` | Persistent Player/Doggo/Hound resources, inventory, acquired skills, and progression. |
 | `COMBAT_TARGET_VALIDATOR` | Structural validation of requested combat targets. |
 | `SKILL_POOL` | Skill identity and classification catalogue. |
 | `SKILL_LEDGER` | Declarative skill costs, targets, effects, durations, and restrictions. |
@@ -85,7 +85,7 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 ### Hunter
 - **Mark:** 0 cost; 2-turn cooldown; marked enemies take +1 damage from Charm Yōma and companions. Mark duration is unspecified.
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
-- **Hound:** Hunter-controlled werebeast skill set, 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. Eat has a High Chance to consume a weakened enemy, restoring 3 HP and 1 MP. Bodyguard (2 MP) intercepts the next blow intended for Hunter; Assault (1 MP) deals 2 damage to Hunter's indicated target and +1 while Mark is active. Roar / Swipe defer to the Yōma Ability Ledger. Poach costs 1 MP and resolves instantly: Medium Chance to harvest Hide (10 Gold each), Low Chance to also harvest a Spellbook; failure forfeits Hunter's next turn.
+- **Hound:** Hunter-controlled werebeast skill set, 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. Eat has a High Chance to consume a weakened enemy, restoring 3 HP and 1 MP. Bodyguard (2 MP) intercepts the next blow intended for Hunter; Assault (1 MP) deals 2 damage to Hunter's indicated target and +1 while Mark is active. Roar / Swipe defer to the Yōma Ability Ledger. Poach costs 1 MP and resolves instantly: 40% chance to harvest a Hide and an independent 20% chance to harvest a Spellbook. Hide is stored in Inventory and sells to the Merchant for 10 Gold; failure to obtain either reward forfeits Hunter's next turn.
 
 ### Brawler
 - **Guard Stance:** Takes 1 less damage from all sources and deals 1 less damage; accumulates a 5-point damage-taken gauge.
@@ -157,7 +157,6 @@ Talker identities, demands, and world placement belong to the map Talker integra
 - Doggo is a distinct friendly Companion with his own progression and action rules, exclusive to Onmyōji runs. He is not added to the party or Companion phase for any other Player class.
 - Hunter's Hound is a Hunter-controlled Yōma skill set, not a Companion. Its HP/MP/GP are stored with Player state; it does not become a Battle participant, occupy a Companion slot, or take an autonomous turn.
 - Charm Yōma are stored in Charms and become friendly Companions when summoned.
-- Hunter's Hound is technically a Yōma but is a Hunter-controlled skill set, not a normal Charm Companion.
 - Guard is an additional, player-selected ability for the Player, Doggo, and every friendly summoned Yōma. It is never autonomously chosen.
 
 ## Damage and condition resolution
