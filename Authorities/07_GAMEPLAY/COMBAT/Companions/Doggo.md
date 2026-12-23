@@ -75,9 +75,9 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 
 The exact reconciliation between the Form 10 Infuse unlock and the existing Tarot inventory command sequence remains an implementation detail; no alternate behavior is assumed here.
 
-## Combat command: Guard
+## Inherent Companion ability: Guard
 
-- Guard is an additional, player-selected ability available to Doggo during his active companion slot.
+- Guard is available to Doggo during his active Companion slot and is not a Yōma skill.
 - Selecting Guard consumes Doggo's action for that slot; it is never selected autonomously.
 - During the following enemy turn, incoming damage to Doggo is capped at 1 per hit. Guard expires at round end.
 
