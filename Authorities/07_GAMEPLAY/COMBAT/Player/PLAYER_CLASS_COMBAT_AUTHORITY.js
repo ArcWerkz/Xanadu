@@ -48,7 +48,8 @@ const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
         hound: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
     }),
     gambler: Object.freeze({
-        miser: Object.freeze(["haggle"])
+        miser: Object.freeze(["haggle", "extort"]),
+        twelve_chambers: Object.freeze(["twelve_chambers"])
     }),
     soul_etcher: Object.freeze({
         homunculus_arts: Object.freeze(["homunculus_arts"]),
@@ -60,7 +61,7 @@ const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
     }),
     brawler: Object.freeze({
         berserk: Object.freeze(["wild_instinct"]),
-        pugilist: Object.freeze(["roundhouse", "blitz"])
+        pugilist: Object.freeze(["stinger", "roundhouse", "blitz"])
     })
 });
 
