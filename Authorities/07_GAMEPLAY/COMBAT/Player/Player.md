@@ -1,7 +1,7 @@
 # PLAYER DOSSIER
 
 ## Player
-The Player is the human-controlled combatant. The current class determines the class ability loadout. Player Class Abilities appear in the Player's active-turn command menu. All disciplines belonging to the selected class are available together in the sidebar; class Companions such as Hunter's Hound are presented separately from discipline choices. Player-level abilities remain distinct from class abilities and class Disciplines.
+The Player is the human-controlled combatant. The current class determines the class ability loadout. Player Class Abilities appear in the Player's active-turn command menu. All disciplines belonging to the selected class are available together in the sidebar. Character Select selects only the Player class; it does not store or request an active discipline. Class Companions such as Hunter's Hound are presented separately from discipline choices. Player-level abilities remain distinct from class abilities and class Disciplines.
 
 ### Player abilities
 These capabilities are shared by every Player class and are not class abilities.
