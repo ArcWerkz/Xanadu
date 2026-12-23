@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.24.6";
+const AUTHORITY_VERSION = "1.24.7";
 
 const state = {
     status: "uninitialized",
@@ -1340,6 +1340,30 @@ function createStyles() {
 
         .xan-party-status.is-defeated {
             opacity: .42;
+        }
+
+        .xan-party-bargain {
+            position: absolute;
+            z-index: 3;
+            top: 50%;
+            left: 50%;
+            min-width: 112px;
+            min-height: 30px;
+            padding: 6px 12px;
+            transform: translate(-50%, -50%);
+            color: #f0dfbd;
+            background: rgba(20, 16, 12, .96);
+            border: 1px solid var(--xan-accent);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, .72);
+            cursor: pointer;
+            font: 10px monospace;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        .xan-party-bargain:hover {
+            background: rgba(65, 48, 26, .98);
+            border-color: #f0dfbd;
         }
 
         .xan-party-empty {
@@ -2679,6 +2703,12 @@ function renderVitals() {
         }
         status.appendChild(values);
         card.appendChild(status);
+
+        if (participant.id === "doggo" && Number.isFinite(dogHp) && dogHp <= 0) {
+            const bargain = makeCommand("BARGAIN", "doggo.bargain");
+            bargain.classList.add("xan-party-bargain");
+            card.appendChild(bargain);
+        }
     }
 
     state.root.querySelector(".xan-call-picker")?.remove();
