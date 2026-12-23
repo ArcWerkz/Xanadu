@@ -2067,6 +2067,14 @@ function createInventoryCard(item) {
     if (item.description) body.appendChild(element(
         "div", "xan-product-description", item.description
     ));
+    if (item.category === "CHARM" && item.rarity) {
+        body.appendChild(element("div", "xan-product-rarity", "RARITY: " + item.rarity));
+        if (Number.isInteger(item.battlesRemaining)) {
+            body.appendChild(element("div", "xan-product-rarity", "REMAINING SUMMONS: " + item.battlesRemaining + " BATTLES"));
+        } else if (Object.prototype.hasOwnProperty.call(item, "battlesRemaining")) {
+            body.appendChild(element("div", "xan-product-rarity", "DOES NOT BREAK"));
+        }
+    }
     if (item.details.length) {
         const details = element("ul", "xan-product-details");
         for (const detail of item.details) details.appendChild(element(
