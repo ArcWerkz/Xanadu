@@ -27,7 +27,6 @@ A catalogue entry is not evidence of runtime execution. An action is available o
 
 | Category | Source | Distinction |
 |---|---|---|
-| Player Ability | Player | Player-level abilities such as Guard. |
 | Class Ability | Current Player class | Uses class ability rules and MIGHT scaling where applicable. |
 | Subclass Ability | Current Player subclass | Uses subclass rules and SOUL scaling where applicable. |
 | Spellbook Spell | Player | Learned Spellbook skill; WIT governs Spell damage. |
@@ -59,7 +58,7 @@ The Player starts with all four stats at 1. Player level progression and XP form
 
 The canonical full descriptions and all unresolved parameters are in `Player/Player.md`.
 
-Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Doggo's BARGAIN remains separate.
+Shared Player interactions are **Inspect / Talk** and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Doggo's BARGAIN remains separate. Guard is not a Player ability.
 
 ### Onmyōji
 - **Burn:** 1 MP; 2-turn cooldown. Deals 1 damage, then 1 damage per turn for 2 turns.
@@ -113,7 +112,7 @@ Shared Player abilities are **Inspect / Talk**, **Guard**, and **Call / Dismiss*
 ## Current executable coverage
 
 The Player runtime connects the following class-specific actions:
-- Player: Guard; Call / Dismiss remain shared Charm inventory actions.
+- Player: Call / Dismiss remain shared Charm inventory actions.
 - Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal.
 - Mercenary: Shoot, Grenade; Combat Stim (Adrenaline, Panacea, Ironhide); Bullet (Phosphorous, Salpeter, Diamond Rain).
 - Hunter: Shoot, Mark; Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach, Revert).
@@ -147,7 +146,7 @@ Talkers use the existing Battle and Turn Authorities as a dedicated noncombat en
 - **Talk** replaces Inspect while a Talk encounter is active and exposes the two response options: **Refuse** and **Give Item**.
 - **Give Item** opens the Player inventory. The selected item is checked against the canonical skill, Spellbook, or Charm ledger before consumption. Only the exact requested item is consumed.
 - **Refuse** ends the encounter negatively. A refused Old Hag relocates to a different valid room on the same floor without changing her demand. A refused Nurikabe remains in place and continues blocking its marked edge.
-- An attack, Guard, or active skill attempt ends the encounter neutrally. No combat action, cost, damage, or effect is resolved. The Old Hag is impressed by the Player's viciousness; Nurikabe is intimidated.
+- An attack or active skill attempt ends the encounter neutrally. No combat action, cost, damage, or effect is resolved. The Old Hag is impressed by the Player's viciousness; Nurikabe is intimidated.
 - A satisfied Old Hag accepts the item and delivers ominous, antagonizing commentary. A satisfied Nurikabe rejoices, crumbles, and releases its movement-blocking edges.
 - An unavailable requested item is not consumed. Returning from the inventory without the requested item resolves as a negative encounter.
 
@@ -159,7 +158,7 @@ Talker identities, demands, and world placement belong to the map Talker integra
 - Doggo is a distinct friendly Companion with his own progression and action rules, exclusive to Onmyōji runs. He is not added to the party or Companion phase for any other Player class.
 - Hunter's Hound is a Hunter-controlled Yōma Companion with its own HP/MP, represented as a Battle participant in a fixed Companion slot. Hound takes a player-commanded Companion turn; wolf form exposes its full skill set, while human form at 0 HP exposes only Guard and Eat until Revert is unlocked at 50% HP.
 - Charm Yōma are stored in Charms and become friendly Companions when summoned.
-- Guard is an additional, player-selected ability for the Player, Doggo, and every friendly summoned Yōma. It is never autonomously chosen.
+- Guard is an inherent Companion ability for Doggo and every friendly summoned Charm Yōma; the Player does not have Guard. It is selected only during the acting Companion's own turn and is never autonomously chosen.
 
 ## Damage and condition resolution
 
