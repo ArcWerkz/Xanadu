@@ -302,6 +302,8 @@ const DEFINITIONS = {
     classification: "discipline_ability",
     owner: { type: "class", id: "onmyoji" },
     discipline: "occultism",
+    activation: "tarot_inventory_item_command",
+    availability: "outside_battle",
     target: "two_tarots",
     effect: {
       type: "create_lucky_tarot",
