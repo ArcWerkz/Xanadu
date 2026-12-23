@@ -908,6 +908,14 @@ function createStyles() {
                 radial-gradient(ellipse at center, #293238 0%, #1c2020 65%, #171613 100%);
         }
 
+        .xan-product-art .xan-product-icon {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
         .xan-product-art .xan-icon-fallback {
             width: 100%;
             height: 100%;
