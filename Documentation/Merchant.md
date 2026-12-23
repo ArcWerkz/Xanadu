@@ -51,11 +51,25 @@ The payment label is derived from the product's configured resource:
 - `TAROT`: displays a Tarot cost only when `product.tarotCost` is finite; otherwise displays **Tarot cost TBD**.
 - Other or missing payment configuration displays **Payment TBD**.
 
+### Spellbook rarity and session pricing
+
+At Gameplay State startup, every canonical Spellbook is independently assigned one of three rarities at random. The assignment is stored in `merchant.inventory` and remains fixed for the current runtime session; the idempotent start path does not reroll it.
+
+All Spellbooks have a base price of **100 Gold**. Rarity applies a multiplier to that base:
+
+| Rarity | Multiplier | Session price |
+|---|---:|---:|
+| Nameless | ×1 | 100 Gold |
+| Timeless | ×2.5 | 250 Gold |
+| Transcendent | ×4 | 400 Gold |
+
+The runtime stores the rarity, base price, multiplier, and calculated final price against each Spellbook's catalogue ID. The Merchant interface merges those session values into its static product definitions, displays the rarity, and uses the calculated price in the Gold payment field.
+
+Charm prices and Tarot costs remain unset.
+
 ### Purchase state
 
-Every general Merchant product card currently renders a disabled **COMING SOON** button. Its title explains that purchase rules and prices have not been configured. The storefront note likewise identifies Spellbooks as Gold purchases and Charms as Tarot purchases, while stating that prices and availability are pending.
-
-There is no general Merchant purchase command in the inspected Core command listener, and no purchase handler is attached to these catalogue cards. Therefore, the current storefront does **not** deduct Gold or Tarot, create inventory items, grant Spellbook contents, or summon Charms through a purchase action.
+Every general Merchant product card still renders a disabled **COMING SOON** button. Prices are now established for Spellbooks, but the purchase transaction itself is not implemented. There is no general Merchant purchase command in the inspected Core command listener, and no purchase handler is attached to these catalogue cards. The storefront therefore does **not** yet deduct Gold or Tarot, create inventory items, grant Spellbook contents, or summon Charms through a purchase action.
 
 ## 4. Merchant inventory data seam
 
@@ -74,11 +88,12 @@ It exposes:
 
 The interface's `getMerchantProducts()` reads `state.data.merchant.inventory`:
 
-- If the supplied array is absent or empty, it uses the static interface catalogue unchanged.
-- If it is non-empty, supplied records are matched to catalogue entries by `id` and merged over those entries.
+- Gameplay State populates this array at runtime start with one independently randomized rarity/price record for each canonical Spellbook.
+- The interface matches those records to static catalogue entries by `id` and merges the session values into the displayed products.
 - The storefront still maps the static catalogue, so supplied records do not introduce entirely new product IDs into the displayed catalogue.
+- `setMerchantInventory(items)` remains available for explicit state updates; it is not the mechanism used for the initial rarity roll.
 
-The inspected Core file contains no call to `setMerchantInventory`. This is therefore an available state seam, not an active stock-generation or stock-rotation integration.
+No dynamic stock rotation, offer count, or refresh schedule is implemented.
 
 ## 5. Old Hag accessory shop
 
@@ -190,9 +205,9 @@ Old Hag talk encounter
 ## 9. Known boundaries and unfinished work
 
 - General Merchant purchase transactions are not implemented.
-- General Merchant prices and Tarot costs are unset in the static catalogue.
+- Spellbook prices are generated at runtime from the 100 Gold base price and the session rarity assignment; Charm prices and Tarot costs remain unset.
 - General Merchant product cards cannot currently purchase or grant their displayed contents.
-- `merchant.inventory` can override known catalogue entries, but the inspected runtime has no caller that populates it and no stock lifecycle.
+- `merchant.inventory` receives the session Spellbook rarity/price records at Gameplay State startup; there is no stock rotation or refresh lifecycle.
 - No dynamic Merchant stock rotation, offer count, or refresh schedule is implemented in this integration.
 - Old Hag accessories are purchasable, but the current runtime price/rarity behavior does not yet match the defined accessory economy.
 - The Old Hag shop is a special mode of the shared Merchant panel, not a separate interface panel or authority.
@@ -203,8 +218,8 @@ The dossier was traced against these live `main` source blobs:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `c5434559590fd66f27200970b7047aa3d7c184b2` |
-| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `4ee7511a40608911aa38a68305e78c5c22374e0a` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `86e99dbd0327536b4b37574248ff63611f7faca2` |
+| `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `b91386670b92954db1768f88c65f7fc2b2dc1d7a` |
 | `Authorities/00_CORE/CORE_ENTRY.js` | `e9357e6db394a2c37f21675c77d983fe47655c99` |
 
 This is a source-level integration trace. No runtime, browser, or gameplay test was performed while preparing the dossier.
