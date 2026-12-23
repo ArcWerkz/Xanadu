@@ -983,25 +983,23 @@ async function executePlayerClassAbility(action) {
 
     if (skillId === "substitute") {
         if (classId !== "soul_etcher") throw new Error("Substitute is only available to the Soul Etcher.");
-        const charmId = action?.parameters?.charmId;
-        const charm = typeof charmId === "string" ? getCharmProfile(charmId) : null;
-        const profile = typeof charmId === "string" ? getSummonedYoma(charmId) : null;
-        if (!charm || !profile || !profile.stats || !profile.size) {
-            throw new Error("Substitute requires a selected Charm whose Yōma has assigned combat stats.");
-        }
-        if (BATTLE_AUTHORITY.getParticipant("soul_etcher_substitute")) {
-            throw new Error("A Substitute Charm Yōma is already active.");
-        }
+        const requestedCharmId = action?.parameters?.charmId;
+        if (typeof requestedCharmId !== "string" || !requestedCharmId.trim()) throw new Error("Select a Charm from inventory for Substitute.");
         const inventory = GAME_STATE_AUTHORITY.getInventory();
         const charmInventoryIndex = inventory.findIndex(item => {
             const category = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
             if (category !== "CHARM") return false;
-            const named = Object.values(CHARM_PROFILES).find(entry =>
-                entry.name.toLowerCase() === String(item.name || "").toLowerCase()
-            );
-            return [item.charmId, item.charm, item.id, named?.id].includes(charmId);
+            const named = Object.values(CHARM_PROFILES).find(entry => entry.name.toLowerCase() === String(item.name || "").toLowerCase());
+            return [item.charmId, item.charm, item.id, named?.id, item.name].some(value => String(value || "").toLowerCase() === requestedCharmId.toLowerCase());
         });
         if (charmInventoryIndex < 0) throw new Error("The selected Charm is not in inventory.");
+        const selectedItem = inventory[charmInventoryIndex];
+        const namedCharm = Object.values(CHARM_PROFILES).find(entry => entry.name.toLowerCase() === String(selectedItem.name || "").toLowerCase());
+        const charmId = getCharmProfile(requestedCharmId) ? requestedCharmId : selectedItem.charmId || selectedItem.charm || namedCharm?.id || selectedItem.id;
+        const charm = typeof charmId === "string" ? getCharmProfile(charmId) : null;
+        const profile = typeof charmId === "string" ? getSummonedYoma(charmId) : null;
+        if (!charm || !profile || !profile.stats || !profile.size) throw new Error("Substitute requires a selected Charm whose Yōma has assigned combat stats.");
+        if (BATTLE_AUTHORITY.getParticipant("soul_etcher_substitute")) throw new Error("A Substitute Charm Yōma is already active.");
         CHARM_YOMA_AUTHORITY.summonCharm({
             charmId,
             participantId: "soul_etcher_substitute",
