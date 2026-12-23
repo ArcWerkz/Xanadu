@@ -51,7 +51,7 @@ Pester grants Doggo two additional action opportunities on the next turn. The pa
 
 ### Infuse — Form 10
 
-Unlocks Onmyōji's ability to distill Tarot essence, gain GP, and make the Tarot's stored skill teachable. Tarot GP values and the existing Tarot skill-inheritance flow are recorded below; any additional Infuse interaction not defined by those rules remains open.
+Unlocks the **INFUSE INTO DOG** Inventory action for Onmyōji runs. When Doggo is present, alive, and has Infuse in his ability list, each Tarot or Lucky Tarot containing a valid Yōma skill can be selected individually. Infuse consumes one selected Tarot and adds its stored skill to Doggo's acquired commanded skills. Gnash, Swipe, and skills Doggo already knows are ineligible. Infuse does not restore HP or award GP; those are separate effects of **FEED DOG**.
 
 ### The Keenest Herald — Doggo Form 13
 
@@ -69,15 +69,13 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 
 Doggo cannot gain HP after reaching 0 HP. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. BARGAIN remains the dedicated out-of-combat revival; it cannot revive a Companion during an active battle.
 
-## Tarot GP and skill inheritance
+## Tarot feeding and Infuse
 
-- Feeding a regular Tarot restores 1 HP and grants +1 GP; feeding a Lucky Tarot restores 2 HP and grants +3 GP. HP restoration is capped at Doggo maximum HP.
-- Each Tarot stores exactly one ability from the affected Yōma and is named for that skill (for example, Tarot: Gnash). A Lucky Tarot also retains exactly one skill.
-- Feeding consumes one Tarot and grants GP; it does not itself grant the stored skill.
-- The stored Yōma skill can be made teachable through Infuse and added to Doggo's acquired commanded skills. Doggo cannot inherit an innate skill or a skill he already knows.
-- GP awards are processed against the current form's cap. An award that reaches the cap evolves Doggo once and does not carry overflow into the next form.
-
-The exact reconciliation between the Form 10 Infuse unlock and the existing Tarot inventory command sequence remains an implementation detail; no alternate behavior is assumed here.
+- A regular Tarot stores exactly one ability from the affected Yōma and a Lucky Tarot also stores exactly one skill.
+- **FEED DOG** consumes one Tarot: a regular Tarot restores 1 HP and grants +1 GP; a Lucky Tarot restores 2 HP and grants +3 GP. HP restoration is capped at Doggo's maximum HP. Feeding does not teach the stored skill.
+- **INFUSE INTO DOG** is unlocked at Form 10. It consumes one selected Tarot or Lucky Tarot and teaches its stored canonical Yōma skill, adding that skill to Doggo's acquired commanded skills. Gnash, Swipe, and skills Doggo already knows cannot be inherited.
+- Both actions operate on the selected Inventory item. Infuse requires an Onmyōji run, Doggo present and above 0 HP, and the Infuse ability in Doggo's ability list. The state authority validates the Tarot category, skill eligibility, and selection before consuming it.
+- GP awards from feeding are processed against the current form's cap. An award that reaches the cap evolves Doggo once and does not carry overflow into the next form.
 
 ## Inherent Companion ability: Guard
 
@@ -168,5 +166,4 @@ Physical Spellbook records can be added to Player inventory through `addSpellboo
 
 - Which turn counter governs the 1 MP restoration every 2 turns.
 - Condition-specific passive execution for Doggo's equipped Spellbook Condition slot.
-- The precise Form 10 Infuse command sequence.
 - Names and evolved combat stats for forms not yet specified.
