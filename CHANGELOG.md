@@ -222,3 +222,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Added the Player Accessories dossier with the confirmed equipment slots, additive rarity bonuses, both mechanical inscription families and their activation conditions, and the Old Hag's 500-Gold accessory price.
 - Recorded unresolved generation and timing details explicitly rather than inventing them.
+
+### Accessory runtime — first implementation slice
+
+- Added Old Hag accessory purchases at 500 Gold each, with a random WIT / SOUL / HUMANITY / MIGHT assignment on purchase.
+- Added the Equipment submenu with Head/Face, two Ring positions, Earring, Brooch, and Amulet slots; inventory accessories can be equipped and equipped items can be returned to inventory.
+- Accessory STAT and MAX HP / MAX MP bonuses are derived from currently equipped items and are removed when unequipped; base Player stats are not permanently changed.
+- Old Hag purchases currently use Common rarity because rarity roll weights are not defined. Amulets currently roll either +1 MAX MP or +1 MAX HP.
+- Inscription generation and combat effects remain unconnected pending confirmation of the original inscription data and unresolved timing/stacking rules.
+- Updated the Player and Accessories dossiers to reflect the equipment rules and runtime boundary.
+- No browser/gameplay test was run; in-game verification remains outstanding.
