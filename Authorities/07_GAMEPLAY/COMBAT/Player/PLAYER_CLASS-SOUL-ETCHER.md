@@ -47,11 +47,10 @@ Additional skills may be learned into Homunculus Arts or Body Horror for a class
 
 ## Runtime status
 
-- **Crystalize** — Connected. Each use deals 1 damage; the three-hit sequence deals 2 damage to all enemies.
-- **Substitute** — Connected. Charm Yōma takes incoming damage in the Player's place for 2 turns, then is removed from battle; the Charm item is not consumed. The early-death penalty is part of the class specification.
-- **Homunculus Arts** — Registered but not yet executable; 1 HP cost and Tarot destruction are defined, but Tarot-to-Yōma-skill execution is not connected.
-- **Body Horror** — Registered but not yet executable; 30% HP threshold, 4 HP / 2 MP regeneration, and 2-turn corpse creation are specified.
-
+- **Crystalize** — Connected. Each use deals 1 damage; after the target has taken three Crystalize hits, the third-hit sequence deals 2 damage to all living enemies.
+- **Substitute** — Connected. A selected targetable Charm Yōma takes incoming damage in the Player's place for 2 turns and is removed when the duration ends. The Charm item is not consumed; if the summoned Yōma dies early, Soul Etcher takes 1 HP and 1 MP damage.
+- **Homunculus Arts** — Connected; costs 1 Player HP and requires a selected Tarot containing a Yōma skill. A temporary Homunculus actor executes the stored skill, then the Tarot is destroyed.
+- **Body Horror** — Connected; targets a living enemy Yōma or summoned Charm Yōma at 30% HP or less, restores up to 4 Player HP and 2 Player MP, makes the target untargetable, and turns it into a corpse after 2 turns. Deliberate enemy corpse creation forfeits normal combat loot.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
