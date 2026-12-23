@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.24.0";
+const AUTHORITY_VERSION = "1.24.1";
 
 const state = {
     status: "uninitialized",
@@ -4250,6 +4250,7 @@ function handleClick(event) {
     if (menuButton && state.root.contains(menuButton)) {
         const action = menuButton.dataset.menuAction;
         if (action === "START") {
+            renderMenuScreen("MAIN");
             state.menuActive = false;
             state.root.classList.remove("xan-menu-active");
             renderTurnMenu();
