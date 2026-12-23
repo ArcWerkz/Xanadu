@@ -23,6 +23,12 @@ This document defines the shared combat model and authority boundaries. The Play
 
 A catalogue entry is not evidence of runtime execution. An action is available only when its eligibility validation and execution handler are both connected. The Player dossier distinguishes defined gameplay behavior from implementation status.
 
+## Defeat, healing, and retry
+
+A combat participant whose HP reaches 0 is defeated and cannot regain HP during that encounter. Later healing, regeneration, feeding, or other HP updates cannot revive that participant. This applies to the Player, Doggo, Hound, summoned Charm Yōma, and hostile Yōma. Doggo cannot be fed while defeated; BARGAIN remains an out-of-combat revival only.
+
+When the Player's battle ends in defeat, the interface displays a red skull and **YOU DIED**, with **Retry** and **Return to Main Menu**. Retry recreates the encounter from its original participant and condition snapshot, restoring the battle's starting state rather than reviving the defeated state.
+
 ## Action categories
 
 | Category | Source | Distinction |
