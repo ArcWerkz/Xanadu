@@ -3879,7 +3879,7 @@ function renderCharacterSelect() {
 
     return `
         <section class="xan-character-select-heading">
-            <div><h2>CHARACTER SELECT</h2><p>Choose a Player class. Both disciplines belonging to that class are included automatically.</p></div>
+            <div><h2>CHARACTER SELECT</h2><p>Choose a Player class. All of its disciplines and class Companions are included automatically.</p></div>
             <p class="xan-class-intro">CLASS SELECTION // DISCIPLINES ARE NOT SEPARATE CHOICES</p>
         </section>
         <nav class="xan-class-selector" aria-label="Player classes">
