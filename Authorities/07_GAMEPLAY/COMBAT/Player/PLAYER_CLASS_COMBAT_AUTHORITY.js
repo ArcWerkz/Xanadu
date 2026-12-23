@@ -44,6 +44,9 @@ const SUBCLASS_ABILITIES = Object.freeze({
 });
 
 const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
+    hunter: Object.freeze({
+        hound: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
+    }),
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
         bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
