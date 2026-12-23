@@ -30,11 +30,11 @@ Both are Hunter class abilities.
 
 ### Hound
 
-The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is completely under Hunter's control, trusts its master, and functions as a skill set wielded by the Hunter. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
+The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlled Companion with its own HP and MP, occupying one of the fixed Companion slots. Unlike Dog, its abilities remain a skill set wielded by Hunter during the Player phase; Hound does not take an autonomous Companion action. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
 
 **Hound baseline:** 12 HP, 8 MP, 0 GP. Hound levels like a human Player and takes on human STATs. Hound does not evolve.
 
-Hound is the Hunter's second set of skills: the Hunter uses the Hound through the Hound subclass discipline as an additional skill set. Although Hound is technically a Yōma, it does not learn new Yōma skills like Doggo. Hound has its own skill dynamic tied to its human-style leveling and STAT progression.
+Hound is the Hunter's Companion and second set of skills. Its HP/MP are represented in the party HUD and synchronized with persistent Player state. Although Hound is technically a Yōma, it does not learn new Yōma skills like Dog. Hound has its own skill dynamic tied to its human-style leveling and STAT progression.
 
 #### Eat
 - **Success chance:** High.
@@ -78,6 +78,6 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
 - Mark and Shoot are Hunter class abilities.
 - Eat, Bodyguard, Assault, Roar, Swipe, and Poach belong to the Hound discipline.
-- Hound's own skill progression is distinct from Doggo's Yōma skill learning.
+- Hound occupies a fixed Companion slot and displays its own HP/MP; its Hound-discipline skills remain Hunter-controlled Player-phase actions.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment. Consult the Yōma Ability Ledger for Roar and Swipe.
