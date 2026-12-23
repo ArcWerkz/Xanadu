@@ -677,7 +677,7 @@ function createStyles() {
 
         .xan-nav {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: 1fr;
             gap: 5px;
             padding: 9px;
             border-bottom: 1px solid var(--xan-border);
