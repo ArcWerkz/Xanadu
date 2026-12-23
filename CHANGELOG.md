@@ -2,6 +2,16 @@
 
 ## 2026-12-23
 
+### Class-first Character Select and dual-discipline access
+
+- Repositioned Character Select to the same upper-center window position used by the gameplay service panel. The class controls occupy a dedicated selector row; each button selects one Player class.
+- Replaced the multi-card selection grid and separate discipline-selection controls with one large class information card. The card displays class abilities and both recorded disciplines together; selecting a class automatically grants access to its disciplines.
+- Removed active-subclass gating from the Discipline sidebar. Dosa's Purification and Occultism Mystic Arts are both executable, and other classes display all of their registered discipline panels together.
+- Updated combat actor skill aggregation and Player Class Combat validation so discipline abilities are available across the full class loadout rather than requiring an active subclass selection.
+- Updated the Player dossier to describe class-wide discipline access and the fixed Character Select layout.
+- Updated Interface Authority to 1.18.0, Combat Actors to 1.2.0, and Player Class Combat Authority to 1.1.0. Source-level checks only; no browser or in-engine visual test was run.
+
+
 ### Fixed party HUD and Companion-slot CALL
 
 - Standardized the party presentation around three persistent positions: Player, Companion 1, and Companion 2. All slots remain visible regardless of class, companion presence, or changing companion data.
