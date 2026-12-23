@@ -10,7 +10,7 @@ const AUTHORITY_VERSION = "1.0.0";
 
 const CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
-    mercenary: Object.freeze(["shoot"]),
+    mercenary: Object.freeze(["shoot", "grenade"]),
     hunter: Object.freeze(["mark", "shoot"]),
     brawler: Object.freeze(["guard_stance", "killer_stance"]),
     gambler: Object.freeze(["bluff", "shoot", "coin_toss"]),
@@ -54,9 +54,6 @@ const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
         bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
-    }),
-    hunter: Object.freeze({
-        hound: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
     }),
     brawler: Object.freeze({
         berserk: Object.freeze(["wild_instinct"]),
