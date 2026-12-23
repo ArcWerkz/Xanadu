@@ -10,6 +10,8 @@
 - Connected all six currently defined outcomes. Devil adds +1 damage and deals 1 Player damage after each Player action for 2 turns; Empress makes enemies ignore Gambler for 1 turn; Tower reduces incoming damage by 2 for 2 turns; Judgement deals 1 immediate damage to all enemies and 1 damage per Player action for 3 turns; Fool seals abilities for 1 turn and gives the next Ability or Skill cast +3 damage.
 - Hierophant adds current HP as MP without consuming HP and grants one immediate additional Player action. Turn Authority now tracks and consumes that bonus action before advancing to the Companion phase.
 - Routed Yōma skill damage events into the same chamber trigger path as core combat damage. Empress redirection and Tower's flat damage reduction now also apply to Yōma skill damage.
+- Player action ticks resolve Devil self-damage and Judgement enemy damage before turn advancement, including battle defeat/victory checks.
+- Updated Core Entry to 1.8.1, Turn Authority to 1.3.0, and Skill Execution Authority to 1.1.0.
 - Updated the Gambler, Player, Combat, Combat Flow, and Skill Ledger references. Six additional chamber outcomes remain unspecified.
 - Source-level verification only; no gameplay, browser, or in-engine test was run.
 
