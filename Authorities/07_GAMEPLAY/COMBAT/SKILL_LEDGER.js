@@ -645,10 +645,11 @@ const DEFINITIONS = {
     cost: { mp: 4 },
     target: "all_enemies",
     effect: {
-      type: "repeated_area_damage",
+      type: "attack_scope_modifier",
+      target: "all_enemies",
       durationTurns: 2,
       includesPrimaryTarget: true,
-      selfDamagePerTurn: 1
+      selfDamage: { amount: 1, timing: "end_of_casting_turn" }
     }
   },
 
