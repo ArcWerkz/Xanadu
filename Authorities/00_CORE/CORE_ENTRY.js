@@ -2251,9 +2251,9 @@ function finishTalkerEncounter(outcome) {
     } else if (outcome === "satisfied") {
         if (record.talkerId === "yamauba") {
             const comments = [
-                'The Old Hag accepts the offering. "The tower has a way of remembering every step you take."',
-                'The Old Hag accepts the offering. "Some doors open only after you have forgotten why you sought them."',
-                'The Old Hag accepts the offering. "What follows you is not always behind you."'
+                'The Old Hag accepts the offering. "The tower remembers every step you take. Try not to get lost counting them."',
+                'The Old Hag accepts the offering. "Some doors open only after you have forgotten why you sought them. Not that I expect you to remember."',
+                'The Old Hag accepts the offering. "What follows you is not always behind you. But you were never good at looking ahead."'
             ];
             GAME_STATE_AUTHORITY.addLog(
                 comments[Math.floor(Math.random() * comments.length)],
