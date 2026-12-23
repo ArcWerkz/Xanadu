@@ -243,3 +243,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` only. No separate UI dossier was found for these presentation rules; this changelog entry records the interface change.
 - Source verification completed; browser/gameplay visual testing was not run.
 
+### Merchant integration dossier
+
+- Added `Documentation/Merchant.md` as a root-level process dossier tracing the general Merchant catalogue and the Old Hag accessory shop through Interface, Core command routing, and Gameplay State.
+- Documented the implemented versus unfinished purchase paths, merchant inventory data seam, current accessory runtime behavior, and mismatch with the defined accessory economy.
+- Source-level trace only; no browser/gameplay test was performed.
