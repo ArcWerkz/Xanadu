@@ -71,15 +71,15 @@ Gold is represented as its own coin item icon, never as a category tab. Its cate
 
 At Gameplay State startup, every canonical Spellbook is independently assigned one of three rarities at random. The assignment is stored in `merchant.inventory` and remains fixed for the current runtime session; the idempotent start path does not reroll it.
 
-All Spellbooks have a base price of **100 Gold**. Rarity applies a multiplier to that base:
+All Spellbooks have a base price of **100 Gold**. Rarity applies its literal Gold factor to that base price:
 
-| Rarity | Multiplier | Session price |
+| Rarity | Gold factor | Session price |
 |---|---:|---:|
-| Nameless | ×1 | 100 Gold |
-| Timeless | ×2.5 | 250 Gold |
-| Transcendent | ×4 | 400 Gold |
+| Nameless | ×100 Gold | 10,000 Gold |
+| Timeless | ×250 Gold | 25,000 Gold |
+| Transcendent | ×400 Gold | 40,000 Gold |
 
-The runtime stores the rarity, base price, multiplier, and calculated final price against each Spellbook's catalogue ID. The Merchant interface merges those session values into its static product definitions, displays the rarity, and uses the calculated price in the Gold payment field.
+The runtime stores the rarity, 100-Gold base price, literal Gold factor (100 / 250 / 400), and calculated final price against each Spellbook's catalogue ID. The Merchant interface merges those session values into its static product definitions, displays the rarity, and uses the calculated price in the Gold payment field.
 
 Charm prices and Tarot costs remain unset.
 
