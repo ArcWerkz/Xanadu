@@ -1031,13 +1031,23 @@ async function executePlayerClassAbility(action) {
             }
         } else if (chamber === "hierophant") {
             const player = GAME_STATE_AUTHORITY.getPlayerState();
-            const restored = Math.min(player.maxMp - player.mp, player.hp);
-            const mp = player.mp + Math.max(0, restored);
-            GAME_STATE_AUTHORITY.updatePlayer({ mp });
-            if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, mp } });
+            const mpRestored = Math.max(0, Number(player.hp) || 0);
+            const mp = (Number(player.mp) || 0) + mpRestored;
+            const previousMaxMp = Math.max(0, Number(player.maxMp) || 0);
+            const overflow = Math.max(0, mp - previousMaxMp);
+            const maxMp = previousMaxMp + overflow;
+            GAME_STATE_AUTHORITY.updatePlayer({ mp, maxMp });
+            if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                vitals: { ...currentPlayer.vitals, mp, maxMp }
+            });
             const extraActionGranted = TURN_AUTHORITY.grantPlayerBonusAction();
-            effects.push({ type: "chamber_effect", chamber, mpRestored: Math.max(0, restored), hpConsumed: 0, extraActionGranted });
-            logCombat("Hierophant added " + Math.max(0, restored) + " MP without consuming HP and granted one additional Player action.");
+            effects.push({
+                type: "chamber_effect", chamber, mpRestored, mpOverflow: overflow,
+                previousMaxMp, maxMp, hpConsumed: 0, extraActionGranted
+            });
+            logCombat("Hierophant restored " + mpRestored + " MP from current HP without consuming HP; " +
+                overflow + " overflow increased maximum MP to " + maxMp +
+                ". One additional Player action was granted.");
         } else if (chamber === "fool") {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => !["chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)),
