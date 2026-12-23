@@ -303,3 +303,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Documented the current Inventory, Merchant / Old Hag, Session Status, and Equipment contents and command/data boundaries; recorded Options as a presentation-only placeholder.
 - Documented the viewport-positioned hover inspector and the pane's independent scroll region.
 - Source-level documentation only; no interface implementation changes or browser/gameplay tests were performed.
+
+
+### Service Panel navigation and command context correction
+
+- Routed Equipment's **OPEN INVENTORY** control to the header Inventory service, opening the shared Service Panel pane instead of selecting the legacy sidebar BAG panel.
+- Corrected emitted interface command metadata to identify the currently active service or sidebar panel, rather than always reporting the previously selected sidebar panel.
+- Incremented the Interface authority version to 1.11.1.
+- Updated `Documentation/ServicePanel.md` to describe the corrected Equipment-to-Inventory route.
+- Source-level verification only; no browser or gameplay test was run.
