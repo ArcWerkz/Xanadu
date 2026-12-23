@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.2
+   Version: 1.8.3
 
    Responsibilities:
    - Register all runtime authorities.
@@ -382,7 +382,20 @@ function getHoundState() {
 
 function updateHound(patch) {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
-    GAME_STATE_AUTHORITY.updatePlayer({ hound: { ...player.hound, ...patch } });
+    const nextHound = { ...player.hound, ...patch };
+    GAME_STATE_AUTHORITY.updatePlayer({ hound: nextHound });
+    const participant = BATTLE_AUTHORITY.getParticipant("hound");
+    if (participant) {
+        BATTLE_AUTHORITY.updateParticipant("hound", {
+            vitals: {
+                ...participant.vitals,
+                hp: nextHound.hp,
+                maxHp: nextHound.maxHp,
+                mp: nextHound.mp,
+                maxMp: nextHound.maxMp
+            }
+        });
+    }
     return getHoundState();
 }
 
@@ -2866,7 +2879,35 @@ function getBattlePartyParticipants() {
 
             metadata: {
                 actorType: "companion",
-                yomaOrigin: true
+                yomaOrigin: true,
+                companionSlot: 1,
+                companionSlotCost: 1
+            }
+        });
+    }
+
+    if (player.class === "hunter" && player.hound) {
+        participants.push({
+            id: "hound",
+            name: "Hound",
+            side: "party",
+            category: "companion",
+            sourceAuthority: "GAME_STATE",
+            vitals: {
+                hp: player.hound.hp,
+                maxHp: player.hound.maxHp,
+                mp: player.hound.mp,
+                maxMp: player.hound.maxMp,
+                gp: 0
+            },
+            abilities: [],
+            conditions: [],
+            metadata: {
+                actorType: "companion",
+                companionSlot: 1,
+                companionSlotCost: 1,
+                controlledBy: "player",
+                discipline: "hound"
             }
         });
     }
@@ -3989,9 +4030,14 @@ console.info(
                     if (!BATTLE_AUTHORITY.getStatus().active) {
                         throw new Error("Charm Yōma can only be called into an active battle.");
                     }
-                    if (CHARM_YOMA_AUTHORITY.getRegisteredYoma().length > 0) {
-                        throw new Error("No empty Companion slot is available.");
-                    }
+                    const occupiedCompanionSlots = new Set(
+                        BATTLE_AUTHORITY.getParticipants("party")
+                            .filter(participant => participant.id !== "player")
+                            .map(participant => Number(participant.metadata?.companionSlot))
+                            .filter(slot => Number.isInteger(slot) && slot >= 1 && slot <= 2)
+                    );
+                    const companionSlot = [1, 2].find(slot => !occupiedCompanionSlots.has(slot));
+                    if (!companionSlot) throw new Error("No empty Companion slot is available.");
                     const inventory = GAME_STATE_AUTHORITY.getInventory();
                     const inventoryIndex = Number(charmMatch[1]);
                     const item = inventory[inventoryIndex];
@@ -4009,10 +4055,11 @@ console.info(
                         throw new Error("Onmyōji Call requires 3 MP.");
                     }
                     const encounterId = BATTLE_AUTHORITY.getState().encounterId;
-                    const participantId = `charm-${encounterId}-${charm.id}`;
+                    const participantId = `charm-${encounterId}-${charm.id}-${companionSlot}`;
                     CHARM_YOMA_AUTHORITY.summonCharm({
                         charmId: charm.id,
-                        participantId
+                        participantId,
+                        metadata: { companionSlot, companionSlotCost: 1 }
                     });
                     const updatedInventory = GAME_STATE_AUTHORITY.getInventory();
                     const summonedCharmIndex = updatedInventory.findIndex(entry => entry.id === item.id && entry.charmId === charmId);
@@ -4021,7 +4068,7 @@ console.info(
                     }
                     GAME_STATE_AUTHORITY.updatePlayer({ mp: playerMp - 3 });
                     if (playerMp > 0 && playerMp - 3 <= 0) loadSharpshooterRound("fool");
-                    logCombat(`Player called ${charm.name.replace(" Charm", "")}. 3 MP consumed.`);
+                    logCombat(`Player called ${charm.name.replace(" Charm", "")} into Companion slot ${companionSlot}. 3 MP consumed.`);
                     await TURN_AUTHORITY.completeAction("player");
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
