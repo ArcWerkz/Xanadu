@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.11
+   Version: 1.8.12
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4224,6 +4224,41 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
+            if (command === "session.returnToMenu") {
+                try {
+                    const battleState = BATTLE_AUTHORITY.getState();
+                    if (battleState.phase !== "idle" && battleState.phase !== "ended") {
+                        throw new Error("The current battle must finish before starting a fresh session.");
+                    }
+                    BATTLE_AUTHORITY.resetBattle();
+                    GAME_STATE_AUTHORITY.resetSession();
+                    WORLD_AUTHORITY.resetSession();
+                    YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
+                    for (const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
+                        includeInactive: true,
+                        includeTriggered: true
+                    })) {
+                        YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id, true);
+                        YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);
+                    }
+                    CHARM_YOMA_AUTHORITY.clearRegistrations();
+                    recordedEnemyDefeats.clear();
+                    abilityCooldowns.clear();
+                    doggoBonusActions = 0;
+                    houndPoachSkipNextPlayerTurn = false;
+                    gamblerCylinderState = null;
+                    companionTurnState = null;
+                    activeTalkerEncounter = null;
+                    console.info("[XANADU] Fresh gameplay session prepared at the map's authored starting position.", {
+                        player: GAME_STATE_AUTHORITY.getPlayerState(),
+                        world: WORLD_AUTHORITY.getPlayerState()
+                    });
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog("Fresh session reset failed: " + error.message, "system");
+                    console.error("[XANADU] Fresh session reset failed.", error);
+                }
+                return;
+            }
             if (command === "battle.retry") {
                 try {
                     const restarted = BATTLE_AUTHORITY.retryBattle();
