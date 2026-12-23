@@ -1460,6 +1460,20 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
 
     const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
+    const source = sourceActorId ? BATTLE_AUTHORITY.getParticipant(sourceActorId) : null;
+    const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
+    let outgoingDamage = baseAmount;
+    const sourceStance = sourceConditions.find(condition => condition.type === "brawler_stance");
+    if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
+    if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
+    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
+    for (const condition of sourceConditions) {
+        if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") outgoingDamage += Number(condition.damageBonus) || 0;
+        if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
+    }
+    const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant => participant.metadata?.profileId === "sad_flute");
+    if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
+    if (source && source.side === "party" && source.id !== "player" && target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) outgoingDamage += 1;
     if (target.id === "player") {
         const substitute = targetConditions.find(condition => condition.type === "substitute_active");
         const protector = substitute && BATTLE_AUTHORITY.getParticipant(substitute.participantId);
@@ -1484,7 +1498,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (houndGuard) {
             const hound = getHoundState();
             if (hound.hp > 0) {
-                const houndDamage = Math.max(0, Number(baseAmount) || 0);
+                const houndDamage = Math.max(0, Number(outgoingDamage) || 0);
                 updateHound({ hp: Math.max(0, hound.hp - houndDamage) });
                 const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
                 if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
@@ -1508,27 +1522,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         }
     }
 
-    const source = sourceActorId ? BATTLE_AUTHORITY.getParticipant(sourceActorId) : null;
-    const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
-    let outgoingDamage = baseAmount;
-    const sourceStance = sourceConditions.find(condition => condition.type === "brawler_stance");
-    if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
-    if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
-    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
-    for (const condition of sourceConditions) {
-        if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
-            outgoingDamage += Number(condition.damageBonus) || 0;
-        }
-        if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
-    }
-    const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
-        participant.metadata?.profileId === "sad_flute"
-    );
-    if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
-    if (source && source.side === "party" && source.id !== "player" &&
-        target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) {
-        outgoingDamage += 1;
-    }
 
     const spectreActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
         participant.metadata?.profileId === "spectre"
