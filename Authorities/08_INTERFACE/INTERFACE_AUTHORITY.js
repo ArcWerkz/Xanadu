@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.15.0";
+const AUTHORITY_VERSION = "1.16.0";
 
 const state = {
     status: "uninitialized",
@@ -18,6 +18,10 @@ const state = {
     worldCanvas: null,
     gameplay: null,
     unsubscribeGameplay: null,
+    battle: null,
+    unsubscribeBattle: null,
+    combatParticipants: [],
+    activeCombatTurn: null,
     activePanel: "ABILITIES",
     activeService: null,
     statusSessionExpanded: false,
@@ -3552,6 +3556,9 @@ function renderPanel() {
     renderServicePane();
     for (const button of state.root.querySelectorAll("[data-panel]")) {
         button.classList.toggle("active", button.dataset.panel === state.activePanel);
+        if (button.dataset.panel === "ABILITIES") {
+            button.textContent = state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE";
+        }
     }
 }
 
