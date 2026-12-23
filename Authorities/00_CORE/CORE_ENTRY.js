@@ -3105,9 +3105,19 @@ console.info(
                         GAME_STATE_AUTHORITY.addLog("Purchased " + result.item.name + ": " + result.item.stat.toUpperCase() + " +" + result.item.statBonus + " for 500 Gold.", "resource");
                     } else if (accessoryEquipMatch) {
                         const result = GAME_STATE_AUTHORITY.equipAccessory(Number(accessoryEquipMatch[1]));
+                        if (inBattle) {
+                            const player = GAME_STATE_AUTHORITY.getPlayerState();
+                            const participant = BATTLE_AUTHORITY.getParticipant("player");
+                            if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, hp: player.hp, maxHp: player.maxHp, mp: player.mp, maxMp: player.maxMp } });
+                        }
                         GAME_STATE_AUTHORITY.addLog("Equipped " + result.item.name + ". " + result.item.stat.toUpperCase() + " +" + result.item.statBonus + " is now active.", "resource");
                     } else {
                         const result = GAME_STATE_AUTHORITY.unequipAccessory(Number(accessoryUnequipMatch[1]));
+                        if (inBattle) {
+                            const player = GAME_STATE_AUTHORITY.getPlayerState();
+                            const participant = BATTLE_AUTHORITY.getParticipant("player");
+                            if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, hp: player.hp, maxHp: player.maxHp, mp: player.mp, maxMp: player.maxMp } });
+                        }
                         GAME_STATE_AUTHORITY.addLog("Unequipped " + result.item.name + ". Its bonuses are no longer active.", "resource");
                     }
                 } catch (error) {
