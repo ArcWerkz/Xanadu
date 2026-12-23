@@ -157,7 +157,6 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
             return createValidationResult(false, "Action source does not match the Player's current class.");
         }
 
-        const activeSubclassId = getActiveSubclassId();
         if (hasClassSkill(activeClassId, action.actionId)) {
             if (!(EXECUTABLE_CLASS_ABILITIES[activeClassId] || []).includes(action.actionId)) {
                 return createValidationResult(false, "This class ability is registered, but its runtime effect is not yet executable.");
