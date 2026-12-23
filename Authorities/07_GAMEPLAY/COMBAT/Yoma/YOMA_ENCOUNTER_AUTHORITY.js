@@ -2,7 +2,7 @@
 /*
  * XANADU — YŌMA ENCOUNTER AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js
- * Version: 1.0.0
+ * Version: 1.1.0
  *
  * Responsibilities:
  * - Track successful exploration movement steps.
