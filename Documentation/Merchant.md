@@ -44,8 +44,8 @@ The general storefront renders:
 - A result count and compact product grid.
 - Product type, name, description, contents, and payment label.
 - A fixed-size icon grid with spacing between independent item cells.
-- Item detail tooltips appear only for the item currently under the pointer; no item descriptions remain visible at rest or merely because an item is selected.
-- Clicking an item selects it for its available context actions; selection does not pin or reveal the detail tooltip. Action controls are exposed within that item's tooltip while it is hovered.
+- Item descriptions and actions are hidden at rest. Clicking an item opens its anchored context submenu; it remains open when the pointer leaves the item.
+- Clicking the same item again closes its submenu; clicking another item switches the submenu; clicking elsewhere dismisses it. Only one submenu is open at a time.
 
 The payment label is derived from the product's configured resource:
 
@@ -61,7 +61,7 @@ The existing Inventory, Merchant (including the Old Hag shop mode), Equipment, a
 
 Options is currently a presentation placeholder and does not expose settings yet. The public `setPanel()` entry point accepts both the remaining sidebar panels and the service-tray panels; requesting `MERCHANT`, for example, opens the Merchant service pane.
 
-Item hover details are positioned as viewport overlays rather than contributing to the service pane's scrollable layout. This keeps the hovered item's purchase/action controls visible without expanding the pane or introducing scroll range from the tooltip itself.
+Item context menus are root-level viewport overlays rather than children clipped by the service pane. They open to the right or left as space allows, remain bounded by the viewport, reposition on scroll or resize, and use internal scrolling for long content.
 
 ### Shared inventory and shop icon language
 
@@ -132,9 +132,9 @@ The catalogue offers remain present after acquisition; no finite stock, rotation
 
 
 
-### Icon grid and hover tooltip behavior
+### Icon grid and item context menus
 
-Inventory, General Merchant, and Old Hag accessory offers share the same compact icon-grid presentation. Cells are fixed at 68 × 68 CSS pixels with 12-pixel grid gaps. Item details are hidden by default and shown only for the single card currently hovered; moving the pointer away hides that card's tooltip. Selection is separate from hover and does not reveal or pin item details. Clicking selects the item so its available actions can appear in its tooltip while hovered. The grid preserves individual item cells and stack quantity badges.
+Inventory, General Merchant, and Old Hag accessory offers share the same compact icon-grid presentation. Cells are fixed at 68 × 68 CSS pixels with 12-pixel grid gaps. Item details are hidden by default. Clicking a card opens its own anchored context submenu, which remains open independently of pointer hover. Clicking the same card toggles it closed; another card switches the active submenu; clicking elsewhere dismisses it. The grid preserves individual item cells and stack quantity badges.
 
 ## 4. Merchant inventory data seam
 
@@ -289,7 +289,7 @@ The dossier was traced against these live `main` source blobs:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `299feb116105e7e692ddfd7dd9c7f6da12812239` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `4f97f8704855fc6622503d7ce2aa5b2d1f20cd9b` |
 | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `b1c9afbf0d53d90b8f0fe5dbb5f6f947c637091b` |
 | `Authorities/00_CORE/CORE_ENTRY.js` | `41cf56a803c8b0facdd067e0480d7332f4a1e248` |
 
