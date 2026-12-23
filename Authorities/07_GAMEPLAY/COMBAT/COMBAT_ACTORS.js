@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.2.2
+   Version: 1.2.3
 
    Responsibilities:
    - Define Player and Doggo combat identities.
@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.2.2";
+const MODULE_VERSION = "1.2.3";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -46,7 +46,7 @@ export const PLAYER_CLASS_ABILITIES = Object.freeze({
     soul_etcher: Object.freeze(["crystalize", "substitute"])
 });
 
-export const PLAYER_SUBCLASS_ABILITIES = Object.freeze({
+export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
     onmyoji: Object.freeze({
         occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
         purification: Object.freeze(["seal", "osmose", "transmog"])
@@ -278,11 +278,11 @@ export function getActorSkills(actorId, gameState) {
         const classAbilities = [
             ...(PLAYER_CLASS_ABILITIES[currentClass] ?? [])
         ];
-        const disciplineAbilities = PLAYER_SUBCLASS_ABILITIES[currentClass] || {};
-        const subclassAbilities = [
+        const disciplineAbilities = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
+        const disciplineAbilities = [
             ...new Set(Object.values(disciplineAbilities).flat())
         ];
-        const inherentAbilities = [...new Set([...classAbilities, ...subclassAbilities])];
+        const inherentAbilities = [...new Set([...classAbilities, ...disciplineAbilities])];
 
         const abilities = [...new Set([
             ...playerAbilities,
@@ -295,7 +295,7 @@ export function getActorSkills(actorId, gameState) {
             acquired: playerAbilities,
             player: playerAbilities,
             class: classAbilities,
-            subclass: subclassAbilities,
+            discipline: disciplineAbilities,
             disciplines: Object.fromEntries(
                 Object.entries(disciplineAbilities).map(([disciplineId, skills]) => [disciplineId, [...skills]])
             ),
