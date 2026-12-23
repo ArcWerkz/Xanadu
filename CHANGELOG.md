@@ -2,6 +2,18 @@
 
 ## 2026-12-22
 
+### Talker encounters — shared turn integration
+
+- Added a dedicated Talk encounter mode to Turn Authority. Talkers use the existing Battle/Turn lifecycle and Player phase, while Companion turns, Enemy AI, and ordinary round-end combat resolution are bypassed.
+- Replaced Inspect with Talk during an active Talk encounter. Talk exposes Refuse and Give Item; Give Item opens inventory and validates the selected entry against canonical skill, Spellbook, and Charm ledgers before consuming one exact requested item.
+- Added Yamauba and Nurikabe demand records. Yamauba requests Tarot, Lucky Tarot, or Gold; Nurikabe requests a specific Spellbook from the Spellbook ledger, Tarot, Lucky Tarot, or a Yōma Charm. Demands persist across refusals and relocation.
+- Refusal ends negatively. Yamauba relocates to a different valid brown room region on the same floor; Nurikabe remains blocking. Returning from inventory without the requested item resolves as a negative encounter without consuming anything.
+- Attack, Guard, and active skill attempts end neutrally before their executors run. No costs, combat actions, damage, or effects are applied; Yamauba is impressed by the Player's viciousness and Nurikabe is intimidated.
+- A satisfied Yamauba delivers ominous commentary. A satisfied Nurikabe crumbles, its movement-blocking edge markers and inspect targets are removed, and the passage becomes traversable.
+- Added actual geometry-bound placement validation for initial and relocated Yamauba instances against wall, pillar, and chest geometry. Initial placement remains valid on any non-water floor tile; post-refusal relocation is restricted to a different room region.
+- Updated Yōma battle adaptation to recognize Talk encounters without trying to instantiate combat-profile enemies.
+- No browser/gameplay test was run in this commit; in-game verification remains required.
+
 ### Generated dungeon map runtime integration
 
 - Connected the generated dungeon map asset to startup: `CORE_ENTRY.js` loads and decodes the selected catalogue BMP before runtime initialization, then registers it as the `worldMap` asset.
