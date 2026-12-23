@@ -60,7 +60,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
     subclasses: Object.freeze({
       hound: Object.freeze({
         name: "Hound",
-        abilities: Object.freeze(["bodyguard", "assault", "roar", "swipe", "poach"])
+        abilities: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
       })
     })
   }),
@@ -113,20 +113,23 @@ export const COMBAT_RULES = Object.freeze({
     normalCombatLoot: "forfeited",
     appliesTo: ["embalm", "body_horror"]
   }),
+  houndSkillSet: Object.freeze({
+    ownerClass: "hunter",
+    hp: 12,
+    mp: 8,
+    gp: 0,
+    canEvolve: false,
+    progression: "human_player_leveling",
+    species: "werebeast",
+    controlledBy: "hunter",
+    companionSlot: false,
+    autonomousActions: false,
+    skills: ["eat", "bodyguard", "assault", "roar", "swipe", "poach"]
+  }),
   companions: Object.freeze({
-    hound: Object.freeze({
-      ownerClass: "hunter",
-      hp: 12,
-      mp: 0,
-      gp: 0,
-      canEvolve: false,
-      progression: "human_player_leveling",
-      species: "werebeast",
-      commandedBy: "hunter",
-      autonomousActions: false,
-      skills: ["bodyguard", "assault", "roar", "swipe", "poach"]
-    }),
     doggo: Object.freeze({
+      ownerClass: "onmyoji",
+      classExclusive: true,
       hp: 8,
       mp: 6,
       gp: 0,
@@ -554,20 +557,36 @@ const DEFINITIONS = {
     }
   },
 
+  eat: {
+    id: "eat",
+    name: "Eat",
+    classification: "subclass_ability",
+    owner: { type: "subclass", classId: "hunter", id: "hound" },
+    target: "weakened_enemy",
+    condition: { targetHPPercentAtOrBelow: 30 },
+    effect: {
+      type: "consume_enemy",
+      successTier: "high",
+      restore: { hp: 3, mp: 1 }
+    }
+  },
+
   poach: {
     id: "poach",
     name: "Poach",
     classification: "subclass_ability",
     owner: { type: "subclass", classId: "hunter", id: "hound" },
+    cost: { mp: 1 },
     target: "enemy",
     effect: {
       type: "harvest_enemy_materials",
-      materials: ["hides", "bits"],
+      materials: ["hide"],
+      hideChance: 0.4,
+      hideSaleValue: 10,
       saleDestination: "merchant",
-      reward: "gold",
-      spellbookDropChance: 0.2
-    },
-    rulesStatus: "harvest_timing_and_material_values_undefined"
+      spellbookDropChance: 0.2,
+      failure: "forfeit_next_player_turn"
+    }
   },
 
   /* -------------------------------------------------------
@@ -582,9 +601,10 @@ const DEFINITIONS = {
     effect: {
       type: "stance",
       incomingDamageModifier: -1,
-      outgoingDamageModifier: -1
-    },
-    rulesStatus: "activation_and_stance_switching_undefined"
+      outgoingDamageModifier: -1,
+      gauge: { source: "damage_taken", threshold: 5 },
+      onSwitch: { type: "first_hit_double_damage_in_killer_stance" }
+    }
   },
 
   killer_stance: {
@@ -595,9 +615,10 @@ const DEFINITIONS = {
     effect: {
       type: "stance",
       incomingDamageModifier: 2,
-      outgoingDamageModifier: 2
-    },
-    rulesStatus: "activation_and_stance_switching_undefined"
+      outgoingDamageModifier: 2,
+      gauge: { source: "damage_dealt", threshold: 10 },
+      onSwitch: { type: "counter_direct_attacker", damage: 1, triggersOn: ["hit", "miss"] }
+    }
   },
 
   wild_instinct: {
@@ -710,9 +731,9 @@ const DEFINITIONS = {
     cost: { hp: 1, gold: 1 },
     effect: {
       type: "skill_cost_modifier",
-      multiplier: 0.5
-    },
-    rulesStatus: "cost_rounding_and_duration_undefined"
+      multiplier: 0.5,
+      durationTurns: 1
+    }
   },
 
   extort: {
@@ -726,15 +747,14 @@ const DEFINITIONS = {
       targetHPPercentAtOrBelow: 30
     },
     effect: {
-      type: "force_enemy_to_surrender",
-      takes: ["gold", "items"],
-      targetLeavesOnSuccess: true
+      type: "extort_enemy_reward",
+      successChance: 0.4,
+      rewardTypes: ["tarot", "gold"],
+      rewardSource: "enemy_ledger_and_size",
+      charmChance: 0.2,
+      charmReward: "yoma_charm"
     },
-    failure: {
-      type: "lose_resources",
-      hp: 1,
-      gold: 10
-    }
+    rulesStatus: "enemy_ledger_reward_mapping_undefined"
   },
 
   twelve_chambers: {
@@ -748,7 +768,7 @@ const DEFINITIONS = {
     effect: {
       type: "area_damage",
       targetHPPercent: 50,
-      hpBasis: null,
+      hpBasis: "target_current_hp",
       chamberOutcomes: {
         devil: {
           outgoingDamageModifier: 1,
@@ -779,7 +799,7 @@ const DEFINITIONS = {
         }
       }
     },
-    rulesStatus: "chamber_selection_and_hp_damage_basis_undefined"
+    rulesStatus: "chamber_selection_and_six_remaining_outcomes_undefined"
   },
 
   /* -------------------------------------------------------
@@ -796,7 +816,8 @@ const DEFINITIONS = {
       type: "consecutive_hit_combo",
       damagePerHit: 1,
       consecutiveHitsForExplosion: 3,
-      explosionDamage: 3,
+      explosionDamage: 2,
+      explosionTarget: "all_enemies",
       resetAfterExplosion: true
     }
   },
@@ -839,12 +860,11 @@ const DEFINITIONS = {
     },
     effect: {
       type: "subsume_target",
-      regeneratesActor: true,
+      regeneratesActor: { hp: 4, mp: 2 },
       targetBecomesCorpseAfterTurns: 2,
       deliberateCorpseCreation: true,
       normalCombatLoot: "forfeited"
-    },
-    rulesStatus: "regeneration_amount_and_targeting_resolution_undefined"
+    }
   },
 
   /* -------------------------------------------------------
