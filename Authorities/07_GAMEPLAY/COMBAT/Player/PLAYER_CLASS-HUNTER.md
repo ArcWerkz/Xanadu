@@ -32,7 +32,12 @@ Both are Hunter class abilities.
 
 The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is completely under Hunter's control, trusts its master, and functions as a skill set wielded by the Hunter. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
 
-**Hound baseline:** 12 HP, 8 MP, 0 GP; cannot evolve; levels like a human Player using werebeast progression.
+**Hound baseline:** 12 HP, 8 MP, 0 GP. Hound levels like a human Player and takes on human STATs. Hound does not evolve.
+
+Hound is the Hunter's second set of skills: the Hunter uses the Hound through the Hound subclass discipline as an additional skill set. Although Hound is technically a Yōma, it does not learn new Yōma skills like Doggo. Hound has its own skill dynamic tied to its human-style leveling and STAT progression.
+
+#### Eat
+- Hound has the **Eat** ability. Its effect and resolution are not specified in this dossier.
 
 #### Bodyguard
 - **Cost:** 2 MP.
@@ -53,22 +58,24 @@ The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is comp
 - **Reward:** Each Hide can be sold to the Merchant for 10 Gold.
 - **Failure:** Forfeits the Hunter's next turn.
 
-## Learned discipline skills
+## Hound skill progression
 
-Additional skills may be learned into Hound for a class or individual Player. They remain Hound discipline abilities.
+Hound does not learn additional Yōma skills. Its skill dynamic is distinct from Doggo's and follows Hound's own progression as it levels and takes on human STATs. Specific progression rules are not defined here.
 
 ## Runtime status
 
 - **Shoot** — Connected as a base-class ability.
 - **Mark** — Registered but not yet executable; +1 damage from Charm Yōma/companions and 2-turn cooldown are defined.
+- **Eat** — Hound ability; effect and runtime status are not specified here.
 - **Bodyguard / Assault** — Registered but not yet executable; costs and effects are specified above.
-- **Roar / Swipe** — Refer to the Yōma Ability Ledger.
+- **Roar / Swipe** — Refer to the Yōma Ability Ledger; Hound does not learn new Yōma skills.
 - **Poach** — Registered but not yet executable; resolution, chances, Hide value, MP cost, and miss penalty are specified above.
 
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
 - Mark and Shoot are Hunter class abilities.
-- Bodyguard, Assault, Roar, Swipe, and Poach belong to the Hound discipline.
+- Eat, Bodyguard, Assault, Roar, Swipe, and Poach belong to the Hound discipline.
+- Hound's own skill progression is distinct from Doggo's Yōma skill learning.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment. Consult the Yōma Ability Ledger for Roar and Swipe.
