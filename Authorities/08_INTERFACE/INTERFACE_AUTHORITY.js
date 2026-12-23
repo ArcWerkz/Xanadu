@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.24.3";
+const AUTHORITY_VERSION = "1.24.4";
 
 const state = {
     status: "uninitialized",
@@ -2995,6 +2995,21 @@ function createInventoryCard(item) {
     if (item.description) body.appendChild(element(
         "div", "xan-product-description", item.description
     ));
+    if (item.category === "BURIAL_MOUND") {
+        if (item.sourceYomaName) {
+            body.appendChild(element("div", "xan-product-rarity", "SOURCE: " + item.sourceYomaName));
+        }
+        if (Array.isArray(item.abilities) && item.abilities.length) {
+            const recordedAbilities = element("ul", "xan-product-details");
+            for (const ability of item.abilities) {
+                recordedAbilities.appendChild(element(
+                    "li", "",
+                    String(ability).replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())
+                ));
+            }
+            body.appendChild(recordedAbilities);
+        }
+    }
     if (item.category === "CHARM" && item.rarity) {
         body.appendChild(element("div", "xan-product-rarity", "RARITY: " + item.rarity));
         if (Number.isInteger(item.battlesRemaining)) {
@@ -3025,6 +3040,14 @@ function createInventoryCard(item) {
         }
         if (String(item.category || "").toUpperCase() === "SPELLBOOK") {
             body.appendChild(makeCommand("OPEN", "inventory.openSpellbook." + item.inventoryIndex));
+        }
+
+        if (item.category === "BURIAL_MOUND" &&
+            String(state.data.player?.class || "").toLowerCase() === "onmyoji") {
+            body.appendChild(makeCommand(
+                "CREATE TAROT",
+                "occult.createTarot." + item.inventoryIndex
+            ));
         }
 
         if (String(item.category || "").toUpperCase() === "CHARM") {
