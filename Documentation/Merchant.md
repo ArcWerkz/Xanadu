@@ -51,6 +51,20 @@ The payment label is derived from the product's configured resource:
 - `TAROT`: displays a Tarot cost only when `product.tarotCost` is finite; otherwise displays **Tarot cost TBD**.
 - Other or missing payment configuration displays **Payment TBD**.
 
+### Shared inventory and shop icon language
+
+Inventory, the general Merchant, and the Old Hag use the same category-aware icon treatment. Each item remains an individual icon cell; an optional item `iconSrc` / `src` image takes precedence, with a category glyph used when the source is absent or fails to load.
+
+| Category | Fallback glyph | Foreground | Background | Tab |
+|---|---|---|---|---|
+| Spellbooks | Open book | Gold | Blue | Yes |
+| Accessories | Ring | Gold | Brown | Yes |
+| Tarots / Lucky Tarots | Small coffin silhouette | Gold | Purple | Yes |
+| Talismans | Chinese talisman silhouette, using the `符` character | Gold | Red | Yes |
+| Gold | Coin | Gold | None | **No** |
+
+Gold is represented as its own coin item icon, never as a category tab. Its category is omitted from the Inventory tab strip while the currency item remains visible in the item grid. The same category glyph and color treatment is used for item fallbacks and category tabs. The category-tab image-source data seam remains `inventoryCategoryIcons` / `merchantCategoryIcons`; item art uses `iconSrc` or `src`.
+
 ### Spellbook rarity and session pricing
 
 At Gameplay State startup, every canonical Spellbook is independently assigned one of three rarities at random. The assignment is stored in `merchant.inventory` and remains fixed for the current runtime session; the idempotent start path does not reroll it.
