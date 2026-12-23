@@ -6,10 +6,11 @@
 
 - Added active subclass selection to Character Select and exposed executable discipline actions through the unified Abilities panel. Onmyōji Occultism and Purification remain legacy direct-command routes but now require the selected discipline.
 - Restricted Doggo participation, commands, Tarot feeding, Infuse, Transfer, and Spellbook learning to Onmyōji runs. Non-Onmyōji party construction never adds Doggo.
-- Implemented Mercenary Grenade, Panacea, and Phosphorous; Hunter Mark and the Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach); Brawler stances and Wild Instinct; Gambler Haggle; Soul Etcher Homunculus Arts and Body Horror.
+- Implemented Mercenary Grenade, Panacea, and Phosphorous; Hunter Mark and the Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach); Brawler stances and Wild Instinct; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
 - Added persistent Hunter Hound vitals under Player state without creating a Companion participant. Poach stores Hide in Inventory; the Merchant buys each Hide for 10 Gold.
+- Implemented Stinger's four random jabs (1 base + 1 hit bonus, 20% per jab, resistance pierce). Extort now derives Tarot skills from the target Yōma roster and Gold from the shared size/category reward formula, with a separate Charm roll.
+- Implemented 12 Chambers as two independent six-symbol tumbler rolls: a match triggers the recorded chamber effect and half-current-HP explosion; a mismatch does nothing. Devil, Empress, Tower, Judgement, Hierophant, and Fool are currently defined; six additional outcomes remain unspecified.
 - Corrected Crystalize's third-hit sequence to deal 2 damage to all enemies and implemented Body Horror corpse creation with normal combat loot forfeited.
-- Kept Stinger, Extort, and 12 Chambers unavailable where the dossier still lacks required base damage, enemy-ledger reward mapping, or chamber-selection/six-outcome rules.
 - Source-level verification only. No browser, in-game, or gameplay test was performed.
 
 ### Character Select implementation and combat documentation alignment
