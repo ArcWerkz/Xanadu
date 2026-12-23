@@ -538,7 +538,8 @@ const DEFINITIONS = {
     effect: {
       type: "incoming_damage_vulnerability",
       amount: 1,
-      sources: ["charm_yoma", "companions"]
+      sources: ["charm_yoma", "companions"],
+      duration: "until_target_defeated_or_replaced"
     }
   },
 
