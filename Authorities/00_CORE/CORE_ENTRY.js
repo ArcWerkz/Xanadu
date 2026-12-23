@@ -267,7 +267,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         .filter(file => file && file.type === "file" && typeof file.name === "string")
         .map(file => file.name));
     const mapIds = [...new Set([...fileNames]
-        .map(name => name.match(/^([A-Za-z0-9_-]+)\.bmp$/i)?.[1])
+        .map(name => name.match(/^([A-Za-z0-9_-]+)\.bmp$/)?.[1])
         .filter(Boolean))]
         .sort((a, b) => a.localeCompare(b));
 
