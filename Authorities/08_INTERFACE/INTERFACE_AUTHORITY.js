@@ -793,6 +793,15 @@ function createStyles() {
         .xan-shop-category[data-inventory-category="ACCESSORY"]::before { content:"◇"; }
         .xan-shop-category[data-inventory-category="SPELLBOOK"]::before { content:"▤"; }
         .xan-shop-category[data-inventory-category="CHARM"]::before { content:"◈"; }
+        .xan-shop-category[data-inventory-category="TAROT"]::before,
+        .xan-shop-category[data-inventory-category="LUCKY TAROT"]::before { content:"▱"; }
+        .xan-shop-category[data-inventory-category="TALISMAN"]::before,
+        .xan-shop-category[data-inventory-category="TALISMANS"]::before { content:"◉"; }
+        .xan-shop-category[data-inventory-category="GOLD"]::before,
+        .xan-shop-category[data-inventory-category="CURRENCY"]::before { content:"¤"; }
+        .xan-shop-category[data-inventory-category="BURIAL_MOUND"]::before { content:"▥"; }
+        .xan-shop-category[data-inventory-category="MATERIAL"]::before { content:"◆"; }
+        .xan-shop-category[data-inventory-category="CONSUMABLE"]::before { content:"◌"; }
 
 
         .xan-product {
