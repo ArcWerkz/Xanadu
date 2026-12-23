@@ -1347,7 +1347,14 @@ function createStyles() {
             letter-spacing: 1.5px;
         }
 
+        .xan-turn-menu [data-role="turn-menu-options"] {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
         .xan-turn-option {
+            display: block;
             width: 100%;
             min-height: 31px;
             padding: 7px 9px;
@@ -4025,6 +4032,7 @@ function handleClick(event) {
             state.menuActive = false;
             state.root.classList.remove("xan-menu-active");
             state.root.querySelector('[data-role="main-menu"]')?.remove();
+            renderTurnMenu();
             return;
         }
         if (action === "BACK") {
