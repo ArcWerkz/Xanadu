@@ -177,12 +177,13 @@ The tooltip, service pane, and service content use visible overflow rather than 
 
 The Service Panel does not replace the entire right sidebar. The sidebar continues to host:
 
+- Status
 - Abilities
 - Doggo
 - Occult
 - Purification
 
-The Player and Doggo vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Status (including its Session Status sub-menu), Equipment, and Options are available from the header tray.
+Status remains available from the sidebar as well as the header tray; both routes use the same Status renderer and Session Status expansion control. The Player and Doggo vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Status (including its Session Status sub-menu), Equipment, and Options are available from the header tray.
 
 Selecting a sidebar panel closes the active service pane so the two navigation systems do not remain open as competing content views.
 
