@@ -5,7 +5,11 @@ Place authored, uncompressed 24-bit BMP maps in this directory.
 - Filename without extension is the runtime map ID.
 - Example file: `crypt_001.bmp`
 - Runtime request: `GEOMETRY_AUTHORITY.buildMap("crypt_001")`
-- Add each available map ID to `catalogue.json`. The main menu chooses one entry at random for its background.
+- Add each available map ID to `catalogue.json`. The main menu backdrop chooses one entry at random when no map is being launched.
+- The main menu's **SELECT MAP // DEBUG** action reads this same catalogue and presents every listed map for selection. No folder enumeration is required; adding a valid map ID to the catalogue makes it appear in the selector.
+- **Character Select** updates the current Player class before map selection. The map-selection screen displays that selected character and class alongside the available maps.
+- **Start Game** launches with `?map=<mapId>&class=<classId>&start=1`. Core validates both selections, decodes the selected BMP and its object sidecar, and builds the actual world from that map. The selected class is applied to Gameplay State before runtime startup; `start=1` bypasses the menu on the launched session.
+- Returning to the Main Menu clears the launch parameters so a later fresh session does not silently reuse the previous map or character.
 
 ## BMP requirements
 
