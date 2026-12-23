@@ -3365,7 +3365,7 @@ function renderDosaMysticArts(panel) {
         occultNodes.appendChild(button);
     }
     occult.appendChild(occultNodes);
-    occult.appendChild(element("p", "xan-help-text", "FUSE TAROTS is a Dosa-only item command. Select two regular Tarots in Inventory to create a Lucky Tarot."));
+    occult.appendChild(element("p", "xan-help-text", "Use the FUSE TAROTS sidebar menu to drag two regular Tarots into the fusion slots."));
 
     wheel.appendChild(purification);
     wheel.appendChild(occult);
@@ -3475,7 +3475,7 @@ function renderOccult(panel) {
 
     commands.appendChild(makeCommand("EMBALM", "occult.embalm"));
     commands.appendChild(makeCommand("CREATE TAROT", "occult.createTarot"));
-    section.appendChild(element("p", "xan-help-text", "FUSE TAROTS is a Dosa-only Tarot item command. Select two regular Tarots in Inventory."));
+    section.appendChild(element("p", "xan-help-text", "Fuse Tarots is managed from its dedicated sidebar menu."));
 
     section.appendChild(commands);
     panel.appendChild(section);
@@ -4032,7 +4032,7 @@ function renderCharacterSelect() {
                 { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
                     ["Embalm", "Targets an enemy at 30% HP or less; deals 1 damage at each round end until death. Normal loot is forfeited; a Burial Mound remains after battle."],
                     ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy."],
-                    ["Fuse Tarots", "Dosa-exclusive item command: select two regular Tarots in Inventory to create one Lucky Tarot, retaining one stored ability at random with equal 50/50 odds."]
+                    ["Fuse Tarots", "Dosa-exclusive sidebar menu: drag two regular Tarots into separate fusion slots to create one Lucky Tarot, retaining one stored ability at random with equal 50/50 odds."]
                 ]},
                 { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
                     ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm excluded; Stalkers eligible. A miss costs 1 HP."],
