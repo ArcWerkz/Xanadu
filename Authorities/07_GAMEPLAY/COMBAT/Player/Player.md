@@ -91,13 +91,14 @@ A risk-oriented combatant using deception, firearms, wagers, and chamber effects
 - **Extort** — Costs 3 MP. Targets a living Yōma at 30% HP or less. A 40% roll can award a Tarot imprinted with one of that Yōma's actual combat-assigned abilities or Gold calculated by the combat reward formula (5 × size rank × combat-category multiplier), selected 50/50. An independent 20% roll can also award a Yōma Charm.
 
 **12 Chambers**
-- **12 Chambers** — Costs 0 MP; 3-turn cooldown. The actual gun and opposite-spinning ghost gun each roll independently from the six recorded chamber symbols. A matching pair triggers the corresponding chamber effect and an explosion dealing half of each living enemy's current HP; a mismatch produces no effect. The six currently defined symbols are Devil, Empress, Tower, Judgement, Hierophant, and Fool.
-  1. **Devil:** +1 damage; take 1 damage per action, per turn, for 2 turns.
+- **12 Chambers** — Costs 0 MP; 3-turn cooldown. Gambler is a gunslinger missing a gun; the second revolver is his dead wife's ghost, the Sharpshooter, who watches and judges him from Hell. The visual mechanism uses two six-round Army Action revolvers with effect glyphs displayed on the butts of the bullet casings. Gambler's right-handed cylinder begins empty, rotates clockwise for one revolution when the ability is called, and locks a randomly selected loaded chamber as the validator. The Sharpshooter's left-handed ghost cylinder passively loads rounds during combat from the six trigger events below; when called, it spins opposite for three complete revolutions and stops. The final Sharpshooter glyph must match Gambler's locked glyph. A match triggers the chamber effect and an explosion dealing half of each living enemy's current HP; a mismatch triggers neither.
+  - **Sharpshooter loading triggers:** Devil — a Companion takes damage; Empress — Player misses an enemy with an ability or skill; Tower — Player regenerates 1 HP from any source; Judgement — Player takes 3 damage in one instance; Hierophant — Player casts a Spellbook spell; Fool — Player spends all remaining MP.
+  1. **Devil:** Deal +1 damage; take 1 damage per action, per turn, for 2 turns.
   2. **Empress:** Enemies ignore Gambler for 1 turn.
   3. **Tower:** Reduce damage taken by 2 for 2 turns.
   4. **Judgement:** All enemies take 1 damage and 1 damage per action per turn for 3 turns.
-  5. **Hierophant:** Adds current HP value to MP without consuming HP.
-  6. **Fool:** Seals all abilities for 1 turn; next ability cast gains +3 damage.
+  5. **Hierophant:** Adds the value of current HP as MP without consuming HP; also adds an action chance to the Player (non-destructive).
+  6. **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
 
 ## Soul Etcher
 A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and subsumption.
@@ -116,7 +117,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 - The six Player class dossiers are the canonical detailed class references. Gambler intentionally has three defining Class Abilities: Bluff, Shoot, and Coin Toss.
 - **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Doggo BARGAIN remains separate.
 - **Hunter's Hound** is a Hunter-controlled second skill set, not a Companion; it has no Companion slot or autonomous turn. Its baseline is 12 HP, 8 MP, and 0 GP, and it shares the Player's human-level/STAT progression without evolving. Its Bodyguard and Assault MP costs are paid from Hound's MP pool. Eat restores 3 HP and 1 MP on a High Chance success. Poach costs 1 Hound MP; a 40% Hide roll and independent 20% Spellbook roll can each succeed. Hide is stored in Inventory and sells to the Merchant for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
-- **12 Chambers** rolls the actual and opposite-spinning ghost tumblers independently from the six recorded symbols. A matching pair triggers the corresponding effect and an explosion dealing half each living enemy's current HP; a mismatch does nothing. Six additional chamber outcomes remain undefined.
+- **12 Chambers** uses two six-round Army Action revolvers: Gambler's empty right-handed cylinder rotates clockwise one revolution and locks a random validator when called; his dead wife's left-handed ghost cylinder passively loads the six defined effect rounds from combat triggers, then spins three opposite-direction revolutions when called. Matching final glyphs trigger the effect and half-current-HP explosion. Six additional chamber outcomes remain undefined.
 - **Panacea** has no activation cost and Medium Chance (40%). **Phosphorous** deals 1 damage per turn for 3 turns after the next Shoot.
 - **Crystalize** deals 2 damage to all enemies on its third-hit sequence. **Substitute** inflicts 1 HP and 1 MP damage on Soul Etcher if the summoned Charm is killed before its 2-turn duration ends.
 - **Body Horror** restores 4 HP and 2 MP; its target becomes a corpse after 2 turns.
