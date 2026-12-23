@@ -14,6 +14,20 @@ The normal round sequence is:
 
 If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory.
 
+## Talker encounter lifecycle
+
+Talk encounters reuse Battle Authority participant/lifecycle records and Turn Authority's Player phase, but are explicitly marked encounterType: "talk".
+
+1. Inspecting a registered Talker starts a Talk encounter and locks exploration movement through the existing battle/world integration.
+2. Turn Authority enters the Player phase and delivers the Talker's current offering. The demand is stored on the map Talker record and does not reroll when the encounter is refused or the Old Hag relocates.
+3. The Player's **Talk** command exposes **Refuse** and **Give Item**. Talk itself does not complete the turn or end the encounter.
+4. **Give Item** opens the inventory. The selected entry is checked against the canonical ledger and the Talker's exact demand. A matching item consumes one unit and ends the encounter satisfied; a mismatch consumes nothing.
+5. **Refuse** ends negatively. The Old Hag relocates to a different room on the same floor; Nurikabe remains at its marked wall edge.
+6. An attack, Guard, or active skill attempt ends neutrally before any ordinary action executor runs. No cost, damage, condition, or other combat effect is applied.
+7. Talk mode never advances into Companion or Enemy phases and never resolves ordinary round-end effects.
+
+Nurikabe's marked edge remains a movement blocker until its exact requested item is accepted. On satisfaction, the Nurikabe model and its inspect targets are removed and the marked edges become traversable. Old Hag placement and relocation use actual wall, pillar, and chest geometry bounds; initial authored placement may be on valid floor terrain, while post-refusal relocation is restricted to a different brown room region.
+
 ## Player action lifecycle
 
 The Player must own the active Player phase before a Player action can resolve.
