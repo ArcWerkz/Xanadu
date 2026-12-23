@@ -15,6 +15,8 @@ Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CA
 ### Fixed party interface contract
 
 - Every Player instance uses the same party HUD structure: one Player slot followed by Companion slot 1 and Companion slot 2. All three positions remain visible whether occupied or vacant.
+- **Inspect** is a persistent world-interaction control positioned immediately above the Player slot. It remains available independently of the active combat turn and is not confined to the Player command menu.
+- The Event Log is positioned directly beneath the minimap's default starting position; both retain independent placement and sizing.
 - Class, Discipline, and Companion data populate these fixed positions; they never create, remove, reorder, or relocate the structural slots.
 - The active actor's slot is highlighted. Its vertical command menu appears beside that slot and may overlap inactive slots.
 - The Player slot owns shared Player abilities and the current class's Player Class Abilities. Changing class changes the available command entries, not the menu's placement or structure.
