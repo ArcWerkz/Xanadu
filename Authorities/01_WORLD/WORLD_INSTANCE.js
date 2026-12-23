@@ -779,19 +779,23 @@ export function createWorldInstance(options = {}) {
 
     const centerX = mapData ? (mapData.width - 1) / 2 : START_POSITION.x;
     const centerZ = mapData ? (mapData.height - 1) / 2 : START_POSITION.z;
-    const startTile = worldFloorSet.has(tileKey(START_POSITION.x, START_POSITION.z))
-        ? START_POSITION
-        : worldTiles.reduce((best, tile) => {
-            const distance = (tile.x - centerX) ** 2 + (tile.z - centerZ) ** 2;
-            return !best || distance < best.distance
-                ? { x: tile.x, z: tile.z, distance }
-                : best;
-        }, null);
+    const authoredStart = mapData?.startPosition || null;
+    const startTile = authoredStart &&
+        worldFloorSet.has(tileKey(authoredStart.x, authoredStart.z))
+        ? { x: authoredStart.x, z: authoredStart.z }
+        : worldFloorSet.has(tileKey(START_POSITION.x, START_POSITION.z))
+            ? START_POSITION
+            : worldTiles.reduce((best, tile) => {
+                const distance = (tile.x - centerX) ** 2 + (tile.z - centerZ) ** 2;
+                return !best || distance < best.distance
+                    ? { x: tile.x, z: tile.z, distance }
+                    : best;
+            }, null);
 
     const player = {
         x: startTile.x,
         z: startTile.z,
-        direction: START_POSITION.direction
+        direction: authoredStart?.direction ?? START_POSITION.direction
     };
 
     function syncWorldPosition() {
