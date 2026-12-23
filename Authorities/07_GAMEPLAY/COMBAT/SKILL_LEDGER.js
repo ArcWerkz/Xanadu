@@ -225,7 +225,7 @@ const DEFINITIONS = {
     classification: "companion_ability",
     owner: {
       type: "companion",
-      id: "doggo_and_friendly_charm_yoma"
+      id: "doggo_hound_and_friendly_charm_yoma"
     },
     target: "self",
     effect: {
