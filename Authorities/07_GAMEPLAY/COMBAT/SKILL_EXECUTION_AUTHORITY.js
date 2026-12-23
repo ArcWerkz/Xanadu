@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.0.0
+ * Version: 1.1.0
  *
  * PURPOSE
  * Executes defined combat skill effects.
