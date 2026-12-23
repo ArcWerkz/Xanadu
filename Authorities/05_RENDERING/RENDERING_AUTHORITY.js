@@ -11,7 +11,7 @@ const MATERIAL_GROUPS = Object.freeze([
         target: "floor"
     }),
     Object.freeze({
-        id: "MAT-START-ROOM-001",
+        id: "MAT-FLOOR-START-001",
         name: "startRoom",
         target: "startRoom"
     }),
