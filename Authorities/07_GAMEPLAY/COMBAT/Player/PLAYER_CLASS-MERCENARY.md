@@ -68,14 +68,13 @@ Additional skills may be learned into Combat Stim or Bullet for a class or indiv
 ## Runtime status
 
 - **Shoot** — Connected as a base-class ability.
-- **Grenade** — Class ability specified; runtime implementation status not established in this dossier.
-- **Adrenaline** — Connected; selected friendly target gains +1 damage for 1 turn; 2-turn cooldown.
-- **Ironhide** — Connected; selected friendly target receives half damage for 2 turns.
-- **Salpeter** — Connected; instantly kills a living Unit-class enemy Yōma.
-- **Diamond Rain** — Connected; deals 1 damage to all living enemies, with Low Chance (20%) to deal double damage. Runtime currently applies one double-damage roll to the cast.
-- **Panacea** — Registered but not executable; Medium Chance (40%) is defined.
-- **Phosphorous** — Registered but not executable; next-Shoot trigger and 3-turn damage-over-time effect are defined.
-
+- **Grenade** — Connected; costs 2 MP, has a 3-turn cooldown, and makes one 40% hit roll for the shrapnel attack against all living enemies. Each enemy hit independently has a 20% chance to receive 1 damage per turn for 2 turns.
+- **Adrenaline** — Connected; costs 0, has a 2-turn cooldown, defaults to the Player when no friendly target is specified, and grants the selected living friendly target +1 damage for 1 turn.
+- **Panacea** — Connected; costs no MP and has a 40% success chance to remove damage-over-time conditions from one living friendly target. Defaults to the Player.
+- **Ironhide** — Connected; costs 2 MP and gives one living friendly target half incoming damage for 2 turns. Defaults to the Player.
+- **Phosphorous** — Connected; costs 1 MP and primes the next Shoot to apply 1 fire damage per turn for 3 turns to its target.
+- **Salpeter** — Connected; costs 2 MP and instantly defeats a living Unit-class enemy Yōma.
+- **Diamond Rain** — Connected; costs 4 MP and deals 1 damage to all living enemies, with one 20% double-damage roll for the cast.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
