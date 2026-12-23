@@ -74,7 +74,7 @@ A stance-based close-combatant.
 - **Wild Instinct** — Costs 4 MP. For 2 turns, hits affect all enemies, including the main target. Brawler takes 1 HP damage at the end of the turn in which Wild Instinct is cast.
 
 **Pugilist**
-- **Stinger** — Costs 2 MP. Fires four jabs at random enemies. Each jab has a Low Chance to hit and punctures enemy resistance; each successful hit adds 1 damage. Base jab damage remains unspecified.
+- **Stinger** — Costs 2 MP. Fires four jabs, each independently selecting a random living enemy and having a 20% chance to hit. Each successful jab deals 2 damage (1 base + 1 successful-hit bonus) and pierces enemy resistance.
 - **Roundhouse** — Cost: 2 MP and 1 HP. Deals 2 damage to all enemies with a precise, head-severing swing.
 - **Blitz** — Cost: 3 MP. Hits one enemy 3 times for 1 damage each and prevents it acting for 1 turn. Prevention timing unspecified.
 
@@ -88,10 +88,10 @@ A risk-oriented combatant using deception, firearms, wagers, and chamber effects
 
 **Miser**
 - **Haggle** — Costs 1 HP and 1 Gold. Lasts 1 turn and halves Gambler Class Ability skill costs.
-- **Extort** — Costs 3 MP. Against an enemy at 30% HP or less, Medium Chance to extort a Tarot or Gold according to the enemy's ledger and size; Low Chance to extort a Yōma Charm.
+- **Extort** — Costs 3 MP. Targets a living Yōma at 30% HP or less. A 40% roll can award either a Tarot imprinted with one of that Yōma's assigned roster skills or Gold calculated by the combat reward formula (5 × size rank × combat-category multiplier). An independent 20% roll can also award a Yōma Charm.
 
 **12 Chambers**
-- **12 Chambers** — Costs 0 MP; 3-turn cooldown. Uses a double tumbler: the actual gun and an opposite-spinning ghost gun. The tumblers must match for the effect to land; the ghost gun must also land identically for the bonus condition. The explosion deals half of each target's current HP.
+- **12 Chambers** — Costs 0 MP; 3-turn cooldown. The actual gun and opposite-spinning ghost gun each roll independently from the six recorded chamber symbols. A matching pair triggers the corresponding chamber effect and an explosion dealing half of each living enemy's current HP; a mismatch produces no effect. The six currently defined symbols are Devil, Empress, Tower, Judgement, Hierophant, and Fool.
   1. **Devil:** +1 damage; take 1 damage per action, per turn, for 2 turns.
   2. **Empress:** Enemies ignore Gambler for 1 turn.
   3. **Tower:** Reduce damage taken by 2 for 2 turns.
