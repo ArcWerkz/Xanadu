@@ -4384,6 +4384,7 @@ console.info(
 
                         const player = GAME_STATE_AUTHORITY.getPlayerState();
                         GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
+                        if (player.mp > 0) loadSharpshooterRound("fool");
                         abilityCooldowns.set("seal", round + 3);
 
                         if (Math.random() < SEAL_SUCCESS_CHANCE) {
@@ -4393,6 +4394,7 @@ console.info(
                             recordEnemyDefeat(target.id);
                             logCombat("Seal instantly destroyed " + target.name + ".");
                         } else {
+                            loadSharpshooterRound("empress");
                             const remainingHP = Math.max(0, player.hp - 1);
                             GAME_STATE_AUTHORITY.updatePlayer({ hp: remainingHP });
                             const battlePlayer = BATTLE_AUTHORITY.getParticipant("player");
