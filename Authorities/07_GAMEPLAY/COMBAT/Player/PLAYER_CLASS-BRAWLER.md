@@ -57,12 +57,11 @@ Additional skills may be learned into Berserk or Pugilist for a class or individ
 
 ## Runtime status
 
+- **Guard Stance / Killer Stance** — Connected as Brawler class abilities. Stance damage modifiers, gauge accumulation, gauge consumption on switching, Guard-to-Killer first-hit double damage, and Killer-to-Guard direct-attacker counter damage are implemented.
+- **Wild Instinct** — Connected; costs 4 MP, makes hits affect all enemies for 2 turns, and costs 1 HP at the end of the casting action.
+- **Stinger** — Connected; costs 2 MP and fires four jabs. Each jab independently selects a random living enemy and has a 20% hit chance. Each landed jab deals 2 damage and pierces resistance.
 - **Roundhouse** — Connected; costs 2 MP and 1 HP, deals 2 damage to all living enemies.
-- **Blitz** — Connected; costs 3 MP and can hit one enemy up to three times for 1 damage per hit. The target forfeits its following turn if any hit lands.
-- **Guard Stance / Killer Stance** — Registered but not executable; gauge, switching, and consumption rules are specified above.
-- **Wild Instinct** — Registered but not executable; 4 MP, 2-turn duration, and end-of-casting-turn self-damage are specified above.
-- **Stinger** — Registered but not executable; four jabs, random targets, Low hit chance, resistance puncture, and +1 damage per landed hit are specified above.
-
+- **Blitz** — Connected; costs 3 MP and can hit one enemy up to three times for 1 damage per hit. If any hit lands, the target loses its next Enemy-phase action.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities. Guard (the Player ability) is distinct from Brawler's Guard Stance.
