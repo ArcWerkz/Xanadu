@@ -40,7 +40,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.3.0";
+const AUTHORITY_VERSION = "1.3.1";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
