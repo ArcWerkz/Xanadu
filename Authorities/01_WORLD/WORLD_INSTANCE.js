@@ -345,6 +345,12 @@ export function createWorldInstance(options = {}) {
             tileKey(edge.x, edge.z) + "," + edge.direction
         )
     );
+    const blockedYomaEdges = new Set(
+        (mapData?.edges || [])
+            .filter(edge => edge.type === "yoma")
+            .map(edge => tileKey(edge.x, edge.z) + "," + edge.direction)
+    );
+    const placementObstacles = [];
     const activeRooms = mapData ? [] : ROOMS;
 
     if (worldFloorSet.size !== worldTiles.length) {
@@ -515,6 +521,7 @@ export function createWorldInstance(options = {}) {
             );
 
             world.add(wall);
+            placementObstacles.push(wall);
         }
     }
 
@@ -565,6 +572,7 @@ export function createWorldInstance(options = {}) {
 
         registerMaterialTarget(pillar, MATERIAL_IDS.PILLAR);
         world.add(pillar);
+        placementObstacles.push(pillar);
 
         if (slot === "center") occupiedTiles.add(tileKey(x, z));
     }
@@ -674,6 +682,7 @@ export function createWorldInstance(options = {}) {
         chest.add(base, lid, lowerBand, upperBand, latch);
         chest.position.set(x + 0.5, 0, z + 0.5);
         world.add(chest);
+        placementObstacles.push(chest);
 
         let opened = false;
         registerInspectableTarget({
@@ -849,9 +858,58 @@ export function createWorldInstance(options = {}) {
        COLLISION
        ----------------------------------------------------- */
 
+    function isBlockedByYomaEdge(nextX, nextZ) {
+        const currentX = Math.floor(player.x);
+        const currentZ = Math.floor(player.z);
+        const dx = Math.round(nextX - player.x);
+        const dz = Math.round(nextZ - player.z);
+        let direction;
+        let opposite;
+
+        if (dx === 1 && dz === 0) { direction = "east"; opposite = "west"; }
+        else if (dx === -1 && dz === 0) { direction = "west"; opposite = "east"; }
+        else if (dz === 1 && dx === 0) { direction = "south"; opposite = "north"; }
+        else if (dz === -1 && dx === 0) { direction = "north"; opposite = "south"; }
+        else return false;
+
+        return blockedYomaEdges.has(tileKey(currentX, currentZ) + "," + direction) ||
+            blockedYomaEdges.has(tileKey(currentX + dx, currentZ + dz) + "," + opposite);
+    }
+
+    function setYomaEdgeBlocked(x, z, direction, blocked = true) {
+        if (!Number.isInteger(x) || !Number.isInteger(z) ||
+            !["north", "east", "south", "west"].includes(direction) ||
+            typeof blocked !== "boolean") {
+            throw new TypeError("[XANADU] Yōma edge updates require integer coordinates, a cardinal direction, and a boolean state.");
+        }
+        const key = tileKey(x, z) + "," + direction;
+        if (blocked) blockedYomaEdges.add(key);
+        else blockedYomaEdges.delete(key);
+        return blockedYomaEdges.has(key);
+    }
+
+    function isPlacementClear(object) {
+        if (!object || typeof object.updateMatrixWorld !== "function") return false;
+        world.updateMatrixWorld(true);
+        object.updateMatrixWorld(true);
+        const bounds = new THREE.Box3().setFromObject(object);
+        if (bounds.isEmpty()) return false;
+
+        for (const obstacle of placementObstacles) {
+            obstacle.updateMatrixWorld(true);
+            const obstacleBounds = new THREE.Box3().setFromObject(obstacle);
+            if (!obstacleBounds.isEmpty() && bounds.intersectsBox(obstacleBounds)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     function isWalkable(x, z) {
         const key = tileKey(x, z);
-        return worldFloorSet.has(key) && !occupiedTiles.has(key);
+        return worldFloorSet.has(key) &&
+            !occupiedTiles.has(key) &&
+            !isBlockedByYomaEdge(x, z);
     }
 
     function inspect() {
@@ -1160,6 +1218,8 @@ export function createWorldInstance(options = {}) {
         },
 
         registerInspectableTarget,
+        setYomaEdgeBlocked,
+        isPlacementClear,
         moveForward,
         turn,
         isWalkable,
