@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.20.0";
+const AUTHORITY_VERSION = "1.21.0";
 
 const state = {
     status: "uninitialized",
@@ -2710,8 +2710,6 @@ function renderTurnMenu() {
     }
 
     if (turn.kind === "player") {
-        addOption("GUARD", "ability.guard");
-        addOption("GUARD COMPANION", "companion.guard");
         const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
         const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
         for (const skillId of classAbilities) {
@@ -2721,9 +2719,8 @@ function renderTurnMenu() {
     } else {
         const skills = Array.isArray(turn.skills) ? turn.skills :
             Array.isArray(turn.participant?.abilities) ? turn.participant.abilities : [];
-        const dogSkills = new Set(["guard", "gnash", "swipe", "devour", "subsume"]);
         const uniqueSkills = [...new Set(skills.filter(skill =>
-            typeof skill === "string" && (turn.kind !== "doggo" || dogSkills.has(skill))
+            typeof skill === "string" && skill.trim()
         ))];
         if (uniqueSkills.length === 0) {
             addOption(turn.kind === "doggo" ? "NO AVAILABLE SKILLS" : "AUTOMATIC ACTION", "", true);
@@ -2737,6 +2734,8 @@ function renderTurnMenu() {
                         ? "REVERT // FULL GAUGE"
                         : label;
                     addOption(optionLabel, "hound." + skillId);
+                } else if (turn.kind === "automatic" && skillId === "guard") {
+                    addOption("GUARD", "companion.guard");
                 } else addOption(label, "", true);
             }
         }
@@ -3292,15 +3291,17 @@ function renderDoggo(panel) {
     const section = makeSection("DOG COMMANDS");
     const commands = element("div", "xan-command-grid");
 
-    commands.appendChild(makeCommand("SWIPE", "doggo.swipe"));
-    commands.appendChild(makeCommand("GNASH", "doggo.gnash"));
-    commands.appendChild(makeCommand("GUARD", "doggo.guard"));
-    const acquiredSkills = Array.isArray(state.data.doggo.acquiredSkills)
-        ? state.data.doggo.acquiredSkills
-        : [];
-    if (acquiredSkills.includes("devour")) {
-        commands.appendChild(makeCommand("DEVOUR", "doggo.devour"));
+    const doggo = state.data.doggo || {};
+    const acquiredSkills = Array.isArray(doggo.acquiredSkills) ? doggo.acquiredSkills : [];
+    const spellbookSkills = Array.isArray(doggo.spellbookSkills) ? doggo.spellbookSkills : [];
+    const commandedSkills = [...new Set(["gnash", "swipe", ...acquiredSkills, ...spellbookSkills])];
+    for (const skillId of commandedSkills) {
+        commands.appendChild(makeCommand(
+            skillId.replace(/_/g, " ").toUpperCase(),
+            "doggo." + skillId
+        ));
     }
+    commands.appendChild(makeCommand("GUARD", "doggo.guard"));
     commands.appendChild(makeCommand(
         "BARGAIN",
         "doggo.bargain",
@@ -4004,8 +4005,8 @@ function renderCharacterSelect() {
         <section class="xan-class-framework compact" aria-label="Shared Player combat framework">
             <div><h3>SHARED PLAYER ABILITIES</h3>
                 <p><strong>Inspect / Talk:</strong> General Player interaction ability, independent of class.</p>
-                <p><strong>Guard:</strong> Player-selected action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Expires at round end. Dog has Guard only in Dosa runs; summoned friendly Charm Yōma have Guard in every class.</p>
                 <p><strong>Call / Dismiss:</strong> Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dog BARGAIN is separate.</p>
+                <p><strong>Companion Guard:</strong> Dog and every summoned friendly Charm Yōma have an inherent Guard ability, selectable only during their own Companion turn.</p>
             </div>
             <div><h3>PLAYER STAT PROFILE // STARTING VALUES</h3>
                 <div class="xan-class-stat-grid">
