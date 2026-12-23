@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.3
+   Version: 1.8.4
 
    Responsibilities:
    - Register all runtime authorities.
