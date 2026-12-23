@@ -72,7 +72,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 - **Burn:** 1 MP; 2-turn cooldown. Deals 1 damage, then 1 damage per turn for 2 turns.
 - **Shield:** Restores 1 HP to the Player for 1 turn and reduces incoming damage by 1 per hit for the entire party for 2 turns.
 - **Occultism — Embalm:** Applies 1 damage at each round end to a weakened enemy (30% HP or less); a death caused by Embalm leaves a Burial Mound after battle.
-- **Occultism — Create Tarot:** Converts a Burial Mound into a Tarot containing one Spell or Yōma ability of the fallen enemy.
+- **Occultism — Create Tarot:** Converts one selected Burial Mound into a Tarot containing one randomly selected recorded Spell or Yōma ability of the fallen enemy. Inventory presents each mound's source Yōma and recorded abilities with an item-specific **CREATE TAROT** action, which supplies the selected inventory index to the existing conversion route.
 - **Occultism — Fuse Tarots:** Combines two regular Tarots into a Lucky Tarot containing one of their two skills, selected at random with equal 50/50 odds. Regular Tarot consumption grants Doggo 1 GP; Lucky Tarot consumption grants 3 GP.
 - **Purification — Seal:** Retains the previously established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
 - **Osmose:** Established exchange of 1 HP for 1 MP.
