@@ -306,6 +306,13 @@ const SKILL_EXECUTION_AUTHORITY =
         onDamage: ({ targetId, targetSide, damage }) => {
             if (targetSide === "party" && targetId !== "player" && damage > 0) loadSharpshooterRound("devil");
             if (targetId === "player" && damage >= 3) loadSharpshooterRound("judgement");
+            if (targetId === "hound" && targetSide === "party") {
+                const player = GAME_STATE_AUTHORITY.getPlayerState();
+                const hound = BATTLE_AUTHORITY.getParticipant("hound");
+                if (hound) GAME_STATE_AUTHORITY.updatePlayer({
+                    hound: { ...player.hound, hp: hound.vitals.hp }
+                });
+            }
         }
     });
 
