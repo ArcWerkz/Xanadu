@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 const CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
@@ -17,7 +17,7 @@ const CLASS_ABILITIES = Object.freeze({
     soul_etcher: Object.freeze(["crystalize", "substitute"])
 });
 
-const SUBCLASS_ABILITIES = Object.freeze({
+const DISCIPLINE_ABILITIES = Object.freeze({
     onmyoji: Object.freeze({
         occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
         purification: Object.freeze(["seal", "osmose", "transmog"])
@@ -43,7 +43,7 @@ const SUBCLASS_ABILITIES = Object.freeze({
     })
 });
 
-const EXECUTABLE_SUBCLASS_ABILITIES = Object.freeze({
+const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
     hunter: Object.freeze({
         hound: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
     }),
@@ -93,24 +93,19 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
         return normalizeClassId(player.class || "onmyoji");
     }
 
-    function getActiveSubclassId() {
-        const player = gameStateAuthority?.getPlayerState?.() || {};
-        return normalizeClassId(player.subclass || player.subclassId || "");
-    }
-
     function getClassSkills(classId = getActiveClassId()) {
         return [...(CLASS_ABILITIES[normalizeClassId(classId)] || [])];
     }
 
-    function getSubclassSkills(classId = getActiveClassId(), subclassId = null) {
-        const disciplines = SUBCLASS_ABILITIES[normalizeClassId(classId)] || {};
-        if (subclassId) return [...(disciplines[normalizeClassId(subclassId)] || [])];
+    function getDisciplineSkills(classId = getActiveClassId(), disciplineId = null) {
+        const disciplines = DISCIPLINE_ABILITIES[normalizeClassId(classId)] || {};
+        if (disciplineId) return [...(disciplines[normalizeClassId(disciplineId)] || [])];
         return [...new Set(Object.values(disciplines).flat())];
     }
 
-    function getExecutableSubclassSkills(classId = getActiveClassId(), subclassId = null) {
-        const disciplines = EXECUTABLE_SUBCLASS_ABILITIES[normalizeClassId(classId)] || {};
-        if (subclassId) return [...(disciplines[normalizeClassId(subclassId)] || [])];
+    function getExecutableDisciplineSkills(classId = getActiveClassId(), disciplineId = null) {
+        const disciplines = EXECUTABLE_DISCIPLINE_ABILITIES[normalizeClassId(classId)] || {};
+        if (disciplineId) return [...(disciplines[normalizeClassId(disciplineId)] || [])];
         return [...new Set(Object.values(disciplines).flat())];
     }
 
@@ -120,14 +115,14 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
         );
     }
 
-    function hasSubclassSkill(classId, subclassId, skillId) {
-        return getSubclassSkills(classId, subclassId).includes(
+    function hasDisciplineSkill(classId, disciplineId, skillId) {
+        return getDisciplineSkills(classId, disciplineId).includes(
             typeof skillId === "string" ? skillId.trim().toLowerCase() : ""
         );
     }
 
-    function canExecuteSubclassSkill(classId, subclassId, skillId) {
-        return getExecutableSubclassSkills(classId, subclassId).includes(
+    function canExecuteDisciplineSkill(classId, disciplineId, skillId) {
+        return getExecutableDisciplineSkills(classId, disciplineId).includes(
             typeof skillId === "string" ? skillId.trim().toLowerCase() : ""
         );
     }
@@ -171,21 +166,21 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
         const disciplineSkillId = typeof action.actionId === "string"
             ? action.actionId.trim().toLowerCase()
             : "";
-        const disciplineEntry = Object.entries(SUBCLASS_ABILITIES[activeClassId] || {})
+        const disciplineEntry = Object.entries(DISCIPLINE_ABILITIES[activeClassId] || {})
             .find(([, skills]) => skills.includes(disciplineSkillId));
         if (!disciplineEntry) {
             return createValidationResult(false, "The active class does not provide this discipline ability.");
         }
 
         const [disciplineId] = disciplineEntry;
-        if (!canExecuteSubclassSkill(activeClassId, disciplineId, disciplineSkillId)) {
+        if (!canExecuteDisciplineSkill(activeClassId, disciplineId, disciplineSkillId)) {
             return createValidationResult(false, "This discipline ability is registered, but its runtime effect is not yet executable.");
         }
 
         return createValidationResult(true, null, {
             classId: activeClassId,
-            subclassId: disciplineId,
-            category: "subclass",
+            disciplineId: disciplineId,
+            category: "discipline",
             skillId: action.actionId
         });
     }
@@ -222,7 +217,7 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
             status: state.status,
             ready: state.status === "initialized" || state.status === "started",
             activeClassId: getActiveClassId(),
-            activeSubclassId: getActiveSubclassId(),
+            
             error: state.error
         });
     }
@@ -235,12 +230,12 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
         shutdown,
         getStatus,
         getActiveClassId,
-        getActiveSubclassId,
+        
         getClassSkills,
-        getSubclassSkills,
+        getDisciplineSkills,
         hasClassSkill,
-        hasSubclassSkill,
-        canExecuteSubclassSkill,
+        hasDisciplineSkill,
+        canExecuteDisciplineSkill,
         validateAction
     });
 }
@@ -249,8 +244,8 @@ export {
     AUTHORITY_ID,
     AUTHORITY_VERSION,
     CLASS_ABILITIES,
-    SUBCLASS_ABILITIES,
-    EXECUTABLE_SUBCLASS_ABILITIES,
+    DISCIPLINE_ABILITIES,
+    EXECUTABLE_DISCIPLINE_ABILITIES,
     EXECUTABLE_CLASS_ABILITIES,
     createPlayerClassCombatAuthority
 };
