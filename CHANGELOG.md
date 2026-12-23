@@ -1,3 +1,15 @@
+## 2026-12-23
+
+### Fuse Tarots sidebar drag-and-drop menu
+
+- Replaced the Tarot item-card index-selection workflow with a Dosa-only **FUSE TAROTS** sidebar menu, available outside battle.
+- Regular Tarot cards can be dragged from Inventory into either of two fusion slots. The slots reject duplicate selections and only accept regular Tarots containing a stored skill.
+- Added a Lucky Tarot result preview showing both input skills and their equal 50/50 selection chance. **FUSE** submits the two inventory indexes to the existing Core fusion handler.
+- Preserved Core validation, two-item consumption, Lucky Tarot creation, and the existing random 50/50 skill selection. Lucky Tarots remain ineligible as inputs.
+- Updated the Skill Ledger activation metadata and the Player, Combat Flow, and Combat dossiers.
+- Runtime version: INTERFACE_AUTHORITY 1.24.9; CORE_ENTRY remains 1.8.11 because its existing fusion validation and result logic are unchanged.
+- Source-level verification only; no browser or in-game drag-and-drop test was run.
+
 # Changelog
 
 ## 2026-12-23
