@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.24.2";
+const AUTHORITY_VERSION = "1.24.3";
 
 const state = {
     status: "uninitialized",
@@ -1768,6 +1768,17 @@ function createStyles() {
             pointer-events: auto;
         }
 
+        .xan-menu-version {
+            position: absolute;
+            right: clamp(18px, 3vw, 42px);
+            bottom: 18px;
+            color: #8f7956;
+            font: 10px monospace;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 8px rgba(0,0,0,.9);
+            pointer-events: none;
+        }
+
         .xan-menu-backdrop {
             position: absolute;
             inset: 0;
@@ -2176,6 +2187,7 @@ function createInterface(mount) {
                 </div>
                 <p class="xan-menu-map-label" data-role="menu-map-label">LOADING MAP BACKDROP</p>
             </div>
+            <span class="xan-menu-version">INTERFACE ${AUTHORITY_VERSION}</span>
         </section>
         <section class="xan-death-screen" data-role="death-screen" role="alertdialog" aria-modal="true" aria-labelledby="xan-death-title" hidden>
             <svg class="xan-death-skull" viewBox="0 0 240 250" role="img" aria-label="Gruesome red skull" xmlns="http://www.w3.org/2000/svg">
