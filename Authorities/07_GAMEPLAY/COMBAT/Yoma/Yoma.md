@@ -51,8 +51,8 @@ The following values are derived from the size baselines and category modifiers.
 | Yūrei | Unit | Small | 5 | 2 | Pester, Swipe |
 | Oni | Unit | Medium | 7 | 3 | Devour, Roar, Gnash |
 | Undead Pikeman | Unit | Medium | 7 | 3 | Devour, Swipe |
-| Wisp Colony | Swarm | Large | 7 | 5 | Swipe |
-| Worm Swarm | Swarm | Large | 7 | 5 | Split, Devour |
+| Wisp Colony | Swarm | Medium | 4 | 3 | Swipe |
+| Worm Swarm | Swarm | Small | 2 | 2 | Split, Devour |
 | Tsuchigumo | Stalker | X-Large | 15 | 5 | Swipe, Gnash, Pester |
 | Tracker | Stalker | Medium | 8 | 4 | Snipe, Gnash, Swipe, Pester |
 | Jorōgumo | Boss | X-Large | 17 | 7 | Devour, Swipe, Roar + 1 random skill |
