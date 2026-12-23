@@ -3004,7 +3004,7 @@ function createInventoryCard(item) {
             for (const ability of item.abilities) {
                 recordedAbilities.appendChild(element(
                     "li", "",
-                    String(ability).replace(/_/g, " ").replace(/\\b\\w/g, letter => letter.toUpperCase())
+                    String(ability).replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
                 ));
             }
             body.appendChild(recordedAbilities);
