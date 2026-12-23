@@ -1,7 +1,7 @@
 # PLAYER DOSSIER
 
 ## Player
-The Player is the human-controlled combatant. The current class determines the class ability loadout. Class abilities appear in the unified ABILITIES menu, under SPELLS. Player-level abilities remain distinct from class abilities.
+The Player is the human-controlled combatant. The current class determines the class ability loadout. Player Class Abilities appear in the Player's active-turn command menu. The selected class Discipline interface remains in the sidebar. Player-level abilities remain distinct from class abilities and subclass Disciplines.
 
 ### Player abilities
 These capabilities are shared by every Player class and are not class abilities.
@@ -10,7 +10,18 @@ These capabilities are shared by every Player class and are not class abilities.
 - **Guard** — Player-selected combat ability. It consumes the Player's action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Guard expires at round end. Onmyōji runs also give Doggo Guard during his Companion slot. Every summoned friendly Charm Yōma has Guard during its own Companion slot; it is never autonomous. Doggo is Onmyōji-specific and is not a Companion in other Player class runs.
 - **Call / Dismiss** — Available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs exactly 3 MP. It consumes no Talismans and does not drain MP beyond those 3. Dismiss is the paired Player ability. A physical Charm loses durability once per battle in which it is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
 
-Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**.
+Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CALL is presented inside each vacant Companion slot. Selecting it opens the available Charm Yōma in Inventory; the control is disabled when no Charm Yōma is present or the Player has less than 3 MP. A selected Charm is summoned into the first vacant Companion slot and consumes exactly 3 Player MP.
+
+### Fixed party interface contract
+
+- Every Player instance uses the same party HUD structure: one Player slot followed by Companion slot 1 and Companion slot 2. All three positions remain visible whether occupied or vacant.
+- Class, Discipline, and Companion data populate these fixed positions; they never create, remove, reorder, or relocate the structural slots.
+- The active actor's slot is highlighted. Its vertical command menu appears beside that slot and may overlap inactive slots.
+- The Player slot owns shared Player abilities and the current class's Player Class Abilities. Changing class changes the available command entries, not the menu's placement or structure.
+- The sidebar retains one Discipline interface location. Its contents may be class-specific (including Dosa's Mystic Arts wheel and Gambler's 12 Chambers panel), but its structural placement remains fixed.
+- A Companion slot displays that Companion's name and available vitals. Its active-turn menu displays its available commanded skills; Charm Yōma skills may remain informational while their existing automatic action resolves.
+- A vacant Companion slot displays CALL in place of an occupant. CALL opens the Charm selection list; it is disabled if Inventory contains no Charm Yōma or Player MP is below 3.
+- Companion identity, presence, and vitals are data assigned to the slots. They do not alter the Player/Companion slot order or the surrounding interface structure.
 
 ## Onmyōji
 ### Class abilities
@@ -55,9 +66,9 @@ A marksman whose Mark coordinates damage from Charm Yōma and companions.
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
 
 **Subclass: Hound**
-The Hound is a large werebeast and technically a Yōma. Unlike Doggo, it is completely under Hunter's control, trusts its master, and functions as a second skill set wielded by the Hunter—not as a Companion. It never occupies a Companion slot or takes an autonomous Companion turn. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
+The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlled Companion that occupies one fixed Companion slot and displays its own vitals. Its abilities remain a second skill set wielded by Hunter during the Player phase; Hound does not take an autonomous Companion action. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
 
-Hound baseline: 12 HP, 8 MP, 0 GP; cannot evolve; levels like a human Player and takes on human STATs. The Hound is the Hunter's second skill set, with its own progression; it does not learn new Yōma skills like Doggo.
+Hound baseline: 12 HP, 8 MP, 0 GP; cannot evolve; levels like a human Player and takes on human STATs. Hound has its own progression and does not learn new Yōma skills like Dog.
 - **Eat** — High Chance to consume one weakened enemy, restoring 3 HP and 1 MP to Hound.
 - **Bodyguard** — Costs 2 MP. Takes the next blow intended for Hunter.
 - **Assault** — Costs 1 MP. Attacks Hunter's indicated target for 2 damage; +1 damage while Mark is active on that target.
