@@ -2,6 +2,11 @@
 "use strict";
 
 import {
+    getAllCharmProfiles,
+    getCharmProfile
+} from "./COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
+
+import {
     getSkill,
     getAllSkills,
     getAllSpellbooks,
@@ -35,7 +40,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.3.0";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1143,6 +1148,153 @@ function buyMerchantSpellbook(spellbookId) {
     });
 }
 
+const CHARM_DURABILITY_BY_RARITY = Object.freeze({
+    Apprentice: 3,
+    Novice: 7,
+    Herald: 10,
+    Master: null
+});
+
+function getInventoryCategoryCount(inventory, category) {
+    return inventory.reduce((total, item) => {
+        const itemCategory = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
+        if (itemCategory !== category) return total;
+        const quantity = Number.isInteger(item.quantity) ? item.quantity :
+            Number.isInteger(item.count) ? item.count : 1;
+        return total + Math.max(0, quantity);
+    }, 0);
+}
+
+function consumeInventoryCategory(inventory, category, amount) {
+    let remaining = amount;
+    for (let i = inventory.length - 1; i >= 0 && remaining > 0; i--) {
+        const item = inventory[i];
+        const itemCategory = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
+        if (itemCategory !== category) continue;
+        const quantityKey = Number.isInteger(item.quantity) ? "quantity" :
+            Number.isInteger(item.count) ? "count" : null;
+        const quantity = quantityKey ? item[quantityKey] : 1;
+        const consumed = Math.min(quantity, remaining);
+        if (quantityKey && quantity > consumed) item[quantityKey] = quantity - consumed;
+        else inventory.splice(i, 1);
+        remaining -= consumed;
+    }
+    if (remaining > 0) throw new Error("[XANADU] Tarot inventory changed before the Charm purchase could complete.");
+}
+
+function buyMerchantCharm(charmId) {
+    const offer = data.merchant.inventory.find(item =>
+        isPlainObject(item) &&
+        item.id === charmId &&
+        item.category === "CHARM" &&
+        item.resource === "TAROT"
+    );
+    if (!offer) throw new Error("[XANADU] This Yōma Charm is not available from the Merchant.");
+
+    const charm = getCharmProfile(charmId);
+    if (!charm) throw new Error("[XANADU] Unknown Yōma Charm: " + String(charmId));
+
+    const tarotType = String(offer.tarotType || "").toUpperCase();
+    const tarotCost = offer.tarotCost;
+    if (!["TAROT", "LUCKY TAROT"].includes(tarotType) || !Number.isInteger(tarotCost) || tarotCost < 1) {
+        throw new Error("[XANADU] This Yōma Charm has no valid Tarot crafting cost.");
+    }
+
+    const available = getInventoryCategoryCount(data.inventory, tarotType);
+    if (available < tarotCost) {
+        throw new Error("Not enough " + tarotType + " cards to acquire " + charm.name + ".");
+    }
+
+    const durability = CHARM_DURABILITY_BY_RARITY[offer.rarity];
+    if (durability === undefined) throw new Error("[XANADU] This Yōma Charm has an invalid rarity.");
+
+    const next = cloneData(data);
+    consumeInventoryCategory(next.inventory, tarotType, tarotCost);
+    const item = {
+        id: "charm-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+        category: "CHARM",
+        type: "CHARM",
+        itemType: "CHARM",
+        charmId: charm.id,
+        name: charm.name,
+        rarity: offer.rarity,
+        battlesRemaining: durability,
+        battlesSummoned: 0
+    };
+    next.inventory.push(item);
+    commit(next);
+
+    return Object.freeze({
+        item: cloneData(item),
+        tarotCost,
+        tarotType,
+        remainingTarots: getInventoryCategoryCount(next.inventory, tarotType),
+        state: getState()
+    });
+}
+
+function markCharmSummoned(inventoryIndex, encounterId) {
+    if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) {
+        throw new RangeError("[XANADU] Charm inventory selection is invalid.");
+    }
+    if (encounterId === undefined || encounterId === null) {
+        throw new TypeError("[XANADU] A battle encounter ID is required to track Charm durability.");
+    }
+
+    const next = cloneData(data);
+    const item = next.inventory[inventoryIndex];
+    const category = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
+    if (!isPlainObject(item) || category !== "CHARM") {
+        throw new TypeError("[XANADU] Selected inventory item is not a Yōma Charm.");
+    }
+    if (!Object.prototype.hasOwnProperty.call(item, "battlesRemaining")) {
+        return Object.freeze({ tracked: false, item: cloneData(item), state: getState() });
+    }
+
+    const encounterKey = String(encounterId);
+    if (item.lastSummonedEncounterId === encounterKey) {
+        return Object.freeze({ tracked: true, item: cloneData(item), state: getState() });
+    }
+
+    item.lastSummonedEncounterId = encounterKey;
+    commit(next);
+    return Object.freeze({ tracked: true, item: cloneData(item), state: getState() });
+}
+
+function resolveCharmBattleUses(encounterId) {
+    if (encounterId === undefined || encounterId === null) {
+        return Object.freeze({ resolved: 0, broken: [], state: getState() });
+    }
+
+    const encounterKey = String(encounterId);
+    const next = cloneData(data);
+    const broken = [];
+    let resolved = 0;
+
+    for (let i = next.inventory.length - 1; i >= 0; i--) {
+        const item = next.inventory[i];
+        if (
+            !isPlainObject(item) ||
+            String(item.category || item.type || item.itemType || "").toUpperCase() !== "CHARM" ||
+            item.lastSummonedEncounterId !== encounterKey
+        ) continue;
+
+        delete item.lastSummonedEncounterId;
+        item.battlesSummoned = (Number(item.battlesSummoned) || 0) + 1;
+        if (Number.isInteger(item.battlesRemaining)) {
+            item.battlesRemaining = Math.max(0, item.battlesRemaining - 1);
+            if (item.battlesRemaining === 0) {
+                broken.push(item.name || "Yōma Charm");
+                next.inventory.splice(i, 1);
+            }
+        }
+        resolved++;
+    }
+
+    if (resolved > 0) commit(next);
+    return Object.freeze({ resolved, broken: Object.freeze(broken), state: getState() });
+}
+
 function buyAccessory(slot) {
     const rule = ACCESSORY_SLOT_RULES[slot];
     if (!rule) throw new Error("[XANADU] Unknown accessory slot.");
@@ -1307,8 +1459,15 @@ const SPELLBOOK_MERCHANT_RARITIES = Object.freeze([
     Object.freeze({ name: "Transcendent", multiplier: 400 })
 ]);
 
+const YOMA_CHARM_MERCHANT_RARITIES = Object.freeze([
+    Object.freeze({ name: "Apprentice", tarotType: "TAROT", tarotCost: 2, battlesToBreak: 3 }),
+    Object.freeze({ name: "Novice", tarotType: "TAROT", tarotCost: 5, battlesToBreak: 7 }),
+    Object.freeze({ name: "Herald", tarotType: "LUCKY TAROT", tarotCost: 3, battlesToBreak: 10 }),
+    Object.freeze({ name: "Master", tarotType: "LUCKY TAROT", tarotCost: 5, battlesToBreak: null })
+]);
+
 function initializeMerchantSpellbookValues() {
-    const inventory = getAllSpellbooks().map(spellbook => {
+    const spellbooks = getAllSpellbooks().map(spellbook => {
         const rarity = SPELLBOOK_MERCHANT_RARITIES[
             Math.floor(Math.random() * SPELLBOOK_MERCHANT_RARITIES.length)
         ];
@@ -1325,8 +1484,23 @@ function initializeMerchantSpellbookValues() {
         };
     });
 
+    const charmOffers = getAllCharmProfiles().map(charm => {
+        const rarity = YOMA_CHARM_MERCHANT_RARITIES[
+            Math.floor(Math.random() * YOMA_CHARM_MERCHANT_RARITIES.length)
+        ];
+        return {
+            id: charm.id,
+            category: "CHARM",
+            resource: "TAROT",
+            rarity: rarity.name,
+            tarotType: rarity.tarotType,
+            tarotCost: rarity.tarotCost,
+            battlesToBreak: rarity.battlesToBreak
+        };
+    });
+
     updateState({
-        merchant: { inventory }
+        merchant: { inventory: [...spellbooks, ...charmOffers] }
     });
 }
 
@@ -1439,6 +1613,9 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
 
     setMerchantInventory,
     buyMerchantSpellbook,
+    buyMerchantCharm,
+    markCharmSummoned,
+    resolveCharmBattleUses,
     buyAccessory,
     equipAccessory,
     unequipAccessory,
@@ -1486,6 +1663,9 @@ export {
     removeCollectionItem,
     replaceCollection,
     setMerchantInventory,
+    buyMerchantCharm,
+    markCharmSummoned,
+    resolveCharmBattleUses,
     buyAccessory,
     equipAccessory,
     unequipAccessory,
