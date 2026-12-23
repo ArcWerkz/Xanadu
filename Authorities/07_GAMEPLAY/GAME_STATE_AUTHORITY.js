@@ -44,6 +44,14 @@ const DOGGO_GP_CAPS = Object.freeze([
 
 const DOGGO_MAX_FORM = DOGGO_GP_CAPS.length;
 
+const ACCESSORY_SLOT_RULES = Object.freeze({
+    head_face: Object.freeze({ label: "Head / Face", baseStatBonus: 4, rarityBonus: 1 }),
+    ring: Object.freeze({ label: "Ring", baseStatBonus: 1, rarityBonus: 1 }),
+    earring: Object.freeze({ label: "Earring", baseStatBonus: 2, rarityBonus: 1 }),
+    brooch: Object.freeze({ label: "Brooch", baseStatBonus: 2, rarityBonus: 1, maxHpBonus: 1 }),
+    amulet: Object.freeze({ label: "Amulet", baseStatBonus: 3, rarityBonus: 1 })
+});
+
 function getDoggoGpCap(form) {
     if (!Number.isInteger(form) || form < 0 || form > DOGGO_MAX_FORM) {
         throw new RangeError("[XANADU] Doggo form is outside the evolution range.");
@@ -361,8 +369,27 @@ function getRevision() {
     return state.revision;
 }
 
+function getEquippedAccessoryBonuses(equipment = data.equipment) {
+    const totals = { stats: { wit: 0, soul: 0, humanity: 0, might: 0 }, maxHp: 0, maxMp: 0 };
+    for (const item of equipment || []) {
+        if (!isPlainObject(item) || String(item.category || item.type || item.itemType || "").toUpperCase() !== "ACCESSORY") continue;
+        const stat = String(item.stat || "").toLowerCase();
+        if (Object.prototype.hasOwnProperty.call(totals.stats, stat)) totals.stats[stat] += Number(item.statBonus) || 0;
+        totals.maxHp += Number(item.maxHpBonus) || 0;
+        totals.maxMp += Number(item.maxMpBonus) || 0;
+    }
+    return totals;
+}
+
 function getPlayerState() {
-    return cloneData(data.player);
+    const player = cloneData(data.player);
+    const bonuses = getEquippedAccessoryBonuses();
+    for (const stat of Object.keys(bonuses.stats)) player.stats[stat] += bonuses.stats[stat];
+    player.maxHp += bonuses.maxHp;
+    player.maxMp += bonuses.maxMp;
+    player.hp = Math.min(player.hp, player.maxHp);
+    player.mp = Math.min(player.mp, player.maxMp);
+    return player;
 }
 
 function getDoggoState() {
