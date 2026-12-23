@@ -80,9 +80,9 @@ The current runtime connects these Player combat actions:
 - **Player ability:** Guard.
 - **Onmyōji class:** Burn and Shield through the shared Player action pipeline.
 - **Onmyōji legacy disciplines:** Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal remain direct command routes. They validate the Onmyōji class and Player turn where applicable and complete the turn themselves. Shared Player Call / Dismiss remains an inventory action; Call summons a stored Charm Yōma and consumes exactly 3 MP, with no Talisman cost.
-- **Other class abilities:** Shoot, Bluff, Coin Toss, Crystalize, Substitute, Mark, Grenade, Guard Stance, and Killer Stance.
-- **Subclass abilities:** Mercenary Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain; Hunter Hound actions; Brawler Wild Instinct, Roundhouse, and Blitz; Gambler Haggle; Soul Etcher Homunculus Arts and Body Horror.
-- **Remaining dossier gap:** Six additional 12 Chambers outcomes have not yet been defined. Stinger's base damage, Extort's reward source, and the two-tumbler match resolution are implemented from the updated rules.
+- **Other class abilities:** Mercenary Shoot and Grenade; Hunter Shoot and Mark; Brawler Guard Stance and Killer Stance; Gambler Shoot, Bluff, and Coin Toss; Soul Etcher Crystalize and Substitute.
+- **Subclass abilities:** Mercenary Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain; Hunter Hound actions; Brawler Wild Instinct, Stinger, Roundhouse, and Blitz; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
+- **Remaining dossier gap:** Six additional 12 Chambers outcomes have not yet been defined.
 - **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
 - **Doggo Spell:** Subsume through the Yōma Skill Execution Authority.
 
