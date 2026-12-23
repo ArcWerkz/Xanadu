@@ -11,7 +11,7 @@ This document defines the shared combat model and authority boundaries. The Play
 | `PLAYER_ACTION_PIPELINE` | Player action validation and routing. |
 | `PLAYER_ACTION_VALIDATOR` | Action type, source, class/discipline access, and learned-skill eligibility. |
 | `PLAYER_ACTION_RESOLVER` | Dispatches a validated action to its registered executor. |
-| `PLAYER_CLASS_COMBAT_AUTHORITY` | Current Player class/discipline eligibility. |
+| `PLAYER_CLASS_COMBAT_AUTHORITY` | Current Player class and its discipline eligibility. |
 | `ONMYOJI_COMBAT_AUTHORITY` / `ONMYOJI_SKILL_EXECUTOR` | Onmyōji class action validation and execution. |
 | `COMBAT_AUTHORITY` / `COMBAT_ACTORS` | Combat actor identities, skill access, and actor setup. |
 | `SKILL_EXECUTION_AUTHORITY` | Executable Yōma/Companion skill effects. |
@@ -28,7 +28,7 @@ A catalogue entry is not evidence of runtime execution. An action is available o
 | Category | Source | Distinction |
 |---|---|---|
 | Class Ability | Current Player class | Uses class ability rules and MIGHT scaling where applicable. |
-| discipline Ability | Current Player discipline | Uses discipline rules and SOUL scaling where applicable. |
+| Discipline Ability | Selected Player class's discipline catalogue | Uses discipline rules and SOUL scaling where applicable. |
 | Spellbook Spell | Player | Learned Spellbook skill; WIT governs Spell damage. |
 | Yōma Skill | Acting Yōma | Uses that Yōma's own skill catalogue and execution rules. |
 | Item / Other | Item or action-specific | Must have an explicit execution route. |
@@ -48,7 +48,7 @@ These probabilities determine success of a named skill effect. They do not rando
 | Stat | Governs |
 |---|---|
 | WIT | Spell damage |
-| SOUL | discipline damage |
+| SOUL | Discipline damage |
 | HUMANITY | Companion damage |
 | MIGHT | Class Ability damage |
 
