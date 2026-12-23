@@ -19,6 +19,7 @@ Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CA
 - The Event Log is positioned directly beneath the minimap's default starting position; both retain independent placement and sizing.
 - Class, Discipline, and Companion data populate these fixed positions; they never create, remove, reorder, or relocate the structural slots.
 - The active actor's slot is highlighted. Its vertical command menu appears beside that slot and may overlap inactive slots.
+- Hunter's Hound has its own commanded Companion turn. Its turn menu changes with its form: wolf form exposes the full Hound skill set; human form exposes Guard and Eat, plus Revert once its HP gauge reaches 50%.
 - The Player slot owns shared Player abilities and the current class's Player Class Abilities. Changing class changes the available command entries, not the menu's placement or structure.
 - The sidebar retains one fixed Discipline interface location. It presents every discipline belonging to the selected class together (including Dosa's combined Mystic Arts wheel and Gambler's Miser and 12 Chambers disciplines), but its structural placement remains fixed.
 - A Companion slot displays that Companion's name and available vitals. Its active-turn menu displays its available commanded skills; Charm Yōma skills may remain informational while their existing automatic action resolves.
@@ -68,10 +69,13 @@ A marksman whose Mark coordinates damage from Charm Yōma and companions.
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
 
 **Companion: Hound**
-The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlled Companion that occupies one fixed Companion slot and displays its own vitals. Its abilities remain a second skill set wielded by Hunter during the Player phase; Hound does not take an autonomous Companion action. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
+The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlled Companion that occupies one fixed Companion slot and displays its own vitals. Hound takes a Hunter-commanded Companion turn. In wolf form it has its full Hound skill set; at 0 HP it changes to a small human girl and can only Guard and Eat until the Hunter chooses Revert. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
 
 Hound baseline: 12 HP, 8 MP, 0 GP; cannot evolve; levels like a human Player and takes on human STATs. Hound has its own progression and does not learn new Yōma skills like Dog.
-- **Eat** — High Chance to consume one weakened enemy, restoring 3 HP and 1 MP to Hound.
+- **Wolf form:** The wolf-head silhouette is filled red according to Hound's HP. Its full Hound skill set is available on Hound's Companion turn.
+- **Human form:** Hound enters this form automatically at 0 HP; the portrait becomes a small girl's head silhouette, with the same HP gauge filling it as Hound recovers. Human Hound cannot attack and can only Guard or Eat.
+- **Revert:** At 50% of maximum HP, Revert becomes available on Hound's turn. The Hunter chooses when to revert; reaching the threshold does not force it. Reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.
+- **Eat** — High Chance (65%) to deal 1 damage to any living enemy and leech up to 3 Hound HP and 1 Hound MP. The enemy is not consumed.
 - **Bodyguard** — Costs 2 MP. Takes the next blow intended for Hunter.
 - **Assault** — Costs 1 MP. Attacks Hunter's indicated target for 2 damage; +1 damage while Mark is active on that target.
 - **Roar / Swipe** — Hound Yōma skills; consult the Yōma Ability Ledger for their definitions.
