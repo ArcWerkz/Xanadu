@@ -117,7 +117,9 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 
 The Companion phase processes assigned friendly Companion actors in slot order. Dog is an Onmyōji-exclusive Companion; non-Onmyōji runs do not add him to the party or Companion phase. Hunter Hound occupies a fixed Companion slot and takes a player-commanded Hound turn. In wolf form, the full Hound skill set is available; in human form at 0 HP, only Guard and Eat are available, with Revert unlocked at 50% HP. Summoned Charm Yōma remain available to every Player class and retain their own state and skill access.
 
-Every friendly Companion action is player-directed. Doggo, Hunter's Hound, and every summoned friendly Charm Yōma have Guard as an inherent Companion ability, not a Yōma skill or Player ability:
+The Player has a standalone Guard ability, separate from class abilities and Yōma skills. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn, expiring at round end.
+
+Every friendly Companion action is player-directed. Doggo, Hunter's Hound, and every summoned friendly Charm Yōma also have Guard as an inherent Companion ability, not a Yōma skill:
 - Guard is selectable only during the acting Companion's own turn and is never selected autonomously.
 - Selecting Guard consumes that Companion's current slot/action.
 - Incoming damage to the guarding Companion is capped at 1 per hit during the following enemy turn.
@@ -180,8 +182,8 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 
 - Each action consumes at most one actor action/slot; a result must not complete the same turn twice.
 - Hierophant may grant one immediate additional Player action without advancing to the Companion phase; the next completed Player action resumes normal sequencing.
-- Doggo or friendly Charm Yōma Guard consumes only that actor's own Companion slot; the Player has no Guard action.
-- Guard is selected by the Player during the acting Companion's turn, never AI-chosen.
+- Player Guard consumes the Player action. Doggo, Hound, or friendly Charm Yōma Guard consumes only that actor's own Companion slot.
+- Companion Guard is selected by the Player during the acting Companion's turn, never AI-chosen.
 - Every incoming hit is independently subject to applicable per-hit effects.
 - A multi-hit action resolves its hits separately; do not collapse them if a rule depends on hit count.
 - Class Ability, Subclass Ability, Spell, and Yōma Skill damage retain their distinct scaling/authority.
