@@ -53,6 +53,16 @@ The payment label is derived from the product's configured resource:
 - `TAROT`: displays a Tarot cost only when `product.tarotCost` is finite; otherwise displays **Tarot cost TBD**.
 - Other or missing payment configuration displays **Payment TBD**.
 
+### Header service tray and display pane
+
+Inventory, Merchant, Session Status, Equipment, and the Options placeholder are accessed from a compact service tray in the top header, immediately to the right of the Xanadu title. Selecting a service opens its single shared display pane below the tray; selecting another service switches the pane, and selecting the active service or its close control collapses it. This is an accordion-style open/close interaction, not five permanently visible windows.
+
+The existing Inventory, Merchant (including the Old Hag shop mode), Equipment, and Session renderers are reused inside that pane. Their data, search/filter state, purchase commands, and equipment commands remain on their existing paths. The right sidebar retains Status, Abilities, Doggo, Occult, and Purification.
+
+Options is currently a presentation placeholder and does not expose settings yet. The public `setPanel()` entry point accepts both the remaining sidebar panels and the service-tray panels; requesting `MERCHANT`, for example, opens the Merchant service pane.
+
+Item hover details are positioned as viewport overlays rather than contributing to the service pane's scrollable layout. This keeps the hovered item's purchase/action controls visible without expanding the pane or introducing scroll range from the tooltip itself.
+
 ### Shared inventory and shop icon language
 
 Inventory, the general Merchant, and the Old Hag use the same category-aware icon treatment. Each item remains an individual icon cell; an optional item `iconSrc` / `src` image takes precedence, with a category glyph used when the source is absent or fails to load.
@@ -256,7 +266,7 @@ The dossier was traced against these live `main` source blobs:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `c5c611471a140b46debb27e527f270ddf94f5986` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `a1da57ebd6a08ba8e193de9e0cda0b64693d8ab3` |
 | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | `fdd3bedf033bec0e53722a1e956232685347f8c6` |
 | `Authorities/00_CORE/CORE_ENTRY.js` | `e9706e41870ddf0552896411e57c3cf86056f186` |
 
