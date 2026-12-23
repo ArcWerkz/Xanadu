@@ -26,6 +26,10 @@ Call / Dismiss is independent of class and distinct from Doggo's **BARGAIN**. CA
 - A vacant Companion slot displays CALL in place of an occupant. CALL opens the Charm selection list; it is disabled if Inventory contains no Charm Yōma or Player MP is below 3.
 - Companion identity, presence, and vitals are data assigned to the slots. They do not alter the Player/Companion slot order or the surrounding interface structure.
 
+## Defeat and battle restart
+- **Retry** restores the encounter's original opening participant state, including the Player's opening vitals and battle conditions, then begins again at round 1 in the Player phase. It does not carry forward the defeated state.
+- **Return to Main Menu** opens a Yes / No confirmation. Yes resets the gameplay and world session, then calls `window.refresh()` to create a fresh runtime session; No returns to the defeat screen without changing the session.
+
 ## Onmyōji
 ### Class abilities
 - **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
