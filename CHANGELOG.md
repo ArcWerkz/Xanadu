@@ -2,6 +2,17 @@
 
 ## 2026-12-23
 
+### Burial Mound Tarot selection
+
+- Added an item-specific **CREATE TAROT** action to each Burial Mound in Inventory for the Onmyōji. Each card identifies its source Yōma and displays the abilities recorded in the mound.
+- The selected mound's inventory index is passed to the existing Create Tarot command. Multiple Burial Mounds can now be converted individually instead of the generic command failing without a selection.
+- Preserved the existing conversion rules, random ability selection, Tarot contents, and costs; no combat skill mechanics were changed.
+- Incremented Interface Authority to 1.24.4.
+- Updated the Player, Combat, and Combat Flow dossiers.
+- Source-level verification only; no browser or in-game test was run.
+
+## 2026-12-23
+
 ### Main menu visibility during gameplay
 
 - Corrected the main-menu visibility rule: the main-menu layer is hidden by default and displayed only while the interface has the active menu state. Resetting its content after Begin As no longer exposes the main menu over gameplay.
