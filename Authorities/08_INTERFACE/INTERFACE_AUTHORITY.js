@@ -3182,7 +3182,9 @@ function renderAbilities(panel) {
                     continue;
                 }
                 if (currentClass === "hunter" && disciplineId === "hound") {
-                    section.appendChild(element("p","xan-help-text","Hound is Hunter's HP/MP-bearing companion. Its skills appear with Hound's companion command context."));
+                    if (skillId === skillIds[0]) {
+                        section.appendChild(element("p","xan-help-text","Hound is Hunter's HP/MP-bearing Companion. Its skills appear with Hound's companion command context."));
+                    }
                     continue;
                 }
                 commands.appendChild(makeCommand(skillId.replace(/_/g," ").toUpperCase(),legacyCommands[skillId] || "ability."+skillId));
@@ -3870,7 +3872,7 @@ function renderCharacterSelect() {
 
     const disciplineMarkup = discipline => `
         <section class="xan-class-discipline">
-            <h5>${discipline.name}</h5>
+            <h5>${discipline.id === "hound" ? "COMPANION // " : ""}${discipline.name}</h5>
             <p>${discipline.description}</p>
             ${discipline.abilities.map(abilityMarkup).join("")}
         </section>`;
@@ -3903,7 +3905,7 @@ function renderCharacterSelect() {
                     ${selectedClass.note ? `<p class="xan-class-shared-note">${selectedClass.note}</p>` : ""}
                 </section>
                 <section>
-                    <h4 class="xan-class-section-title">DISCIPLINES // BOTH INCLUDED</h4>
+                    <h4 class="xan-class-section-title">DISCIPLINES & COMPANIONS // CLASS LOADOUT</h4>
                     <div class="xan-class-disciplines">${selectedClass.disciplines.map(disciplineMarkup).join("")}</div>
                 </section>
             </div>
