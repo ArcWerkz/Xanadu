@@ -90,7 +90,7 @@ const INITIAL_STATE = {
         },
         gold: 0,
         kills: 0,
-        hound: { hp: 12, maxHp: 12, mp: 8, maxMp: 8, gp: 0 }
+        hound: { hp: 12, maxHp: 12, mp: 8, maxMp: 8, gp: 0, humanForm: false }
     },
 
     doggo: {
@@ -256,6 +256,9 @@ function validatePlayer(player) {
     assertNonNegativeNumber(player.hound.gp, "Hound GP");
     if (player.hound.mp > player.hound.maxMp) throw new RangeError("[XANADU] Hound MP cannot exceed maximum MP.");
     if (player.hound.gp !== 0) throw new RangeError("[XANADU] Hunter Hound GP is fixed at 0.");
+    if (player.hound.humanForm !== undefined && typeof player.hound.humanForm !== "boolean") {
+        throw new TypeError("[XANADU] Hunter Hound humanForm must be a boolean.");
+    }
 }
 
 function validateDoggo(doggo) {
