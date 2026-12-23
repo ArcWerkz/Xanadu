@@ -1037,6 +1037,45 @@ async function executePlayerClassAbility(action) {
         };
     }
 
+    if (skillId === "guard_stance" || skillId === "killer_stance") {
+        if (classId !== "brawler") throw new Error("Stances are only available to the Brawler.");
+        const stance = skillId === "guard_stance" ? "guard" : "killer";
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot change stance.");
+        const previous = (player.conditions || []).find(condition => condition.type === "brawler_stance");
+        if (previous?.stance === stance) throw new Error("That Brawler stance is already active.");
+        const conditions = (player.conditions || []).filter(condition => !["brawler_stance", "brawler_first_hit_double", "brawler_counter"].includes(condition.type));
+        const gauge = Number(previous?.gauge) || 0;
+        if (previous?.stance === "guard" && gauge >= 5 && stance === "killer") {
+            conditions.push({ type: "brawler_first_hit_double", sourceId: "player" });
+            logCombat("Guard Stance gauge consumed: the first hit in Killer Stance will deal double damage.");
+        }
+        if (previous?.stance === "killer" && gauge >= 10 && stance === "guard") {
+            conditions.push({ type: "brawler_counter", sourceId: "player" });
+            logCombat("Killer Stance gauge consumed: attackers take 1 damage whenever they act directly against Brawler.");
+        }
+        conditions.push({ type: "brawler_stance", sourceId: "player", stance, gauge: 0 });
+        BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+        logCombat("Brawler entered " + (stance === "guard" ? "Guard Stance" : "Killer Stance") + ".");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "stance", stance, previousGauge: gauge }], resourceChanges: [] };
+    }
+
+    if (skillId === "wild_instinct") {
+        if (classId !== "brawler") throw new Error("Wild Instinct is only available to the Brawler Berserk discipline.");
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        if (player.mp < 4) throw new Error("Wild Instinct requires 4 MP.");
+        if (player.hp <= 1) throw new Error("Wild Instinct requires at least 2 HP.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 4, hp: player.hp - 1 });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...currentPlayer.vitals, mp: player.mp - 4, hp: player.hp - 1 },
+            conditions: [...(currentPlayer.conditions || []).filter(condition => condition.type !== "wild_instinct"),
+                { type: "wild_instinct", sourceId: "player", remainingTurns: 2 }]
+        });
+        logCombat("Brawler activated Wild Instinct: attacks strike all enemies for 2 turns; 1 HP was paid at the end of the casting action.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "area_attack_modifier", durationTurns: 2 }], resourceChanges: [{ resource: "mp", amount: -4 }, { resource: "hp", amount: -1 }] };
+    }
+
     if (skillId === "roundhouse") {
         if (classId !== "brawler") throw new Error("Roundhouse is only available to the Brawler's Pugilist subclass.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
