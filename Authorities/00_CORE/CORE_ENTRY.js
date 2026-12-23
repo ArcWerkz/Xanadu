@@ -341,10 +341,14 @@ function getGamblerCylinderState() {
 
 function loadSharpshooterRound(glyph) {
     const state = getGamblerCylinderState();
-    const chamberIndex = GAMBLER_CHAMBERS.indexOf(glyph);
-    if (!state || chamberIndex < 0 || state.sharpshooterSlots[chamberIndex]) return false;
+    if (!state || !GAMBLER_CHAMBERS.includes(glyph)) return false;
+    const vacantChambers = state.sharpshooterSlots
+        .map((round, index) => round ? -1 : index)
+        .filter(index => index >= 0);
+    if (vacantChambers.length === 0) return false;
+    const chamberIndex = vacantChambers[Math.floor(Math.random() * vacantChambers.length)];
     state.sharpshooterSlots[chamberIndex] = { glyph, loadedAtRound: TURN_AUTHORITY.getState().round };
-    logCombat("Sharpshooter loaded chamber " + (chamberIndex + 1) + ": " + glyph.toUpperCase() + ".");
+    logCombat("Sharpshooter randomly loaded vacant chamber " + (chamberIndex + 1) + " with a " + glyph.toUpperCase() + " round.");
     return true;
 }
 
