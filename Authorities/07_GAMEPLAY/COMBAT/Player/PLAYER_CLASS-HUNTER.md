@@ -26,7 +26,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It is distin
 
 Both are Hunter class abilities.
 
-## Subclass discipline
+## Subclass disciplines
 
 ### Hound
 
