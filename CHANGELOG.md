@@ -2,6 +2,15 @@
 
 ## 2026-12-23
 
+### Defeated Dog party status presentation
+
+- Kept Dog's name and current HP, MP, and GP visible in the Companion slot when he has 0 HP, while dimming the normal status display.
+- Kept the available BARGAIN command visually prominent and outside the dimmed status content; no vitals, revival rules, or command availability were changed.
+- Incremented Interface Authority to 1.24.6 and updated the Player HUD contract.
+- Source-level verification only; no browser or in-game visual test was run.
+
+## 2026-12-23
+
 ### Talk encounter Player command menu
 
 - Restored the Player's active-turn handoff to the Interface during Talk encounters, allowing the contextual command menu to display.
