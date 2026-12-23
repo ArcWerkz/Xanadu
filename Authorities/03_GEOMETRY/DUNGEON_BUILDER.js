@@ -178,7 +178,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         }
         if (["bossMarker", "stalkerSpawnMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
             const roomTile = Array.isArray(mapTiles) && mapTiles.some(tile =>
-                tile.x === item.x && tile.z === item.z && tile.terrain === "room"
+                tile.x === item.x && tile.z === item.z && ["room", "startRoom"].includes(tile.terrain)
             );
             if (Array.isArray(mapTiles) && !roomTile) {
                 throw new Error(`[XANADU] ${item.type} must be placed inside room terrain.`);
