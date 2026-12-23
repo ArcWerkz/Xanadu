@@ -1034,7 +1034,7 @@ export function createWorldInstance(options = {}) {
         return true;
     }
 
-    function isBlockedByDoor(nextX, nextZ) {
+    function isBlockedByDoor(nextX, nextZ, attemptOpen = false) {
         const deltaX = nextX - player.x;
         const deltaZ = nextZ - player.z;
         if ((deltaX !== 0 && deltaZ !== 0) || (deltaX === 0 && deltaZ === 0)) return false;
@@ -1046,6 +1046,7 @@ export function createWorldInstance(options = {}) {
             const currentZ = Math.floor(player.z + dz * step);
             const door = doorRecords.get(tileKey(currentX,currentZ) + "," + direction);
             if (!door || door.opened) continue;
+            if (!attemptOpen) return true;
             let opened = false;
             try {
                 opened = typeof options.onDoorAttempt === "function" &&
@@ -1153,6 +1154,8 @@ export function createWorldInstance(options = {}) {
 
         const nextX = player.x + vector.x * distance;
         const nextZ = player.z + vector.z * distance;
+
+        if (isBlockedByDoor(nextX, nextZ, true)) return false;
 
         if (!isWalkable(nextX, nextZ)) {
             return false;
