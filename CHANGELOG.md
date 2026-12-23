@@ -1,5 +1,17 @@
 ## 2026-12-23
 
+### Fresh gameplay session after Return to Main Menu
+
+- Corrected the defeat-screen **RETURN TO MAIN MENU** action so it issues a Core session-reset command instead of only toggling the menu overlay.
+- Added a Gameplay State reset for Player and Companion vitals, progression, resources, inventory, equipment, conditions, and session counters while preserving the selected Player class. Merchant stock is regenerated for the new session.
+- Added World Instance / World Authority position reset to restore the authored map starting tile and facing, and clear world movement/encounter counters.
+- Core now resets the ended battle, random encounter counter, battle-local ability/companion state, Charm registrations, and rearms map manifestations before the next start.
+- Updated Combat and Combat Flow dossiers.
+- Runtime versions: CORE_ENTRY 1.8.12; WORLD_AUTHORITY 1.6.1; WORLD_INSTANCE 1.5.1; GAME_STATE_AUTHORITY 1.3.5; INTERFACE_AUTHORITY 1.25.0.
+- Source-level verification only; no browser or in-game session restart test was run.
+
+## 2026-12-23
+
 ### Fuse Tarots sidebar drag-and-drop menu
 
 - Replaced the Tarot item-card index-selection workflow with a Dosa-only **FUSE TAROTS** sidebar menu, available outside battle.
