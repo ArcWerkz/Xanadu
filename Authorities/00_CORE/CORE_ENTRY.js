@@ -3676,7 +3676,9 @@ console.info(
                     targets: targetId ? [targetId] : [],
                     parameters: actionId === "substitute"
                         ? { charmId: requestedValue }
-                        : targetId ? { targetId } : {}
+                        : actionId === "homunculus_arts"
+                            ? { inventoryIndex: Number(requestedValue), ...(targetId ? { targetId } : {}) }
+                            : targetId ? { targetId } : {}
                 };
                 const result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
                 if (!result.success) logCombat("Spell rejected: " + (result.reason || "unknown error") + ".");
@@ -3691,10 +3693,10 @@ console.info(
                 const commandParts = command.slice("ability.".length).split(":");
                 const actionId = commandParts[0];
                 const requestedValue = commandParts[1] || null;
-                const requestedTargetId = actionId === "substitute" ? null : requestedValue;
+                const requestedTargetId = ["substitute", "homunculus_arts"].includes(actionId) ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline", "panacea", "ironhide"];
                 const needsEnemyTarget = [
-                    "burn", "shoot", "mark", "bluff", "crystalize", "blitz", "eat", "assault", "poach"
+                    "burn", "shoot", "mark", "bluff", "crystalize", "blitz", "eat", "assault", "poach", "homunculus_arts"
                 ].includes(actionId);
                 const targetId = requestedTargetId ||
                     (friendlyTargetActions.includes(actionId)
