@@ -252,7 +252,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ### Merchant Spellbook rarity pricing
 
 - Gameplay State now assigns each canonical Spellbook a random Nameless, Timeless, or Transcendent rarity once at runtime start and stores the result for the session.
-- Spellbook prices use a 100 Gold base multiplied by rarity: Nameless ×1 (100 Gold), Timeless ×2.5 (250 Gold), Transcendent ×4 (400 Gold).
+- Spellbook prices use a 100 Gold base multiplied by the literal rarity Gold factor: Nameless ×100 (10,000 Gold), Timeless ×250 (25,000 Gold), Transcendent ×400 (40,000 Gold).
 - Merchant product cards now display the assigned rarity and calculated Gold price. Purchase controls remain disabled; this change does not implement buying.
 - Updated `Documentation/Merchant.md` with the runtime assignment, pricing formula, and current purchase boundary.
 
