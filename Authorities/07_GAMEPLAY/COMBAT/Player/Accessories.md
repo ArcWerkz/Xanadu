@@ -106,11 +106,13 @@ The Old Hag sells accessories for **500 Gold each** for the current implementati
 
 ## Runtime implementation status
 
-The dossier is the design authority. Runtime implementation is being introduced incrementally.
+The dossier is the design authority. The first runtime slice now supports Old Hag purchases, inventory storage, equipping/unequipping, equipment-slot display, and active stat/vital bonuses.
 
-The following generation/equipment details are not yet specified in the recovered design record and must not be inferred:
-- Whether the accessory's selected STAT is randomly rolled or chosen by the Player.
-- Whether the Amulet's +1 MAX MP / +1 MAX HP is randomly rolled or selected by the Player.
-- Rarity distribution/roll weights.
-- Whether the inscription family is selected with equal probability.
-- Exact duration/refresh/stacking rules where an inscription says "per turn", "reduce damage by 1", or "after a Companion kill".
+- The Old Hag sells one generated accessory for 500 Gold.
+- The item's STAT is randomly assigned at purchase from WIT, SOUL, HUMANITY, or MIGHT. The Player accepts the rolled result; there is no selection or reroll.
+- Accessory bonuses are applied only while equipped. Removing an item removes its contribution; underlying Player stats are not mutated.
+- Runtime rarity is currently Common (+1) for all Old Hag purchases because rarity distribution/roll weights have not been specified.
+- The Amulet currently rolls either +1 MAX MP or +1 MAX HP at purchase. Confirm this secondary-bonus roll if the original rule differs.
+- Inscription text/effect generation and inscription combat execution are not yet connected. The recovered effect tables above remain design reference pending confirmation of the original inscription data and unresolved timing/stacking behavior.
+
+Equipment positions: 2 Rings, 1 Earring, 1 Head/Face, 1 Brooch, and 1 Amulet.
