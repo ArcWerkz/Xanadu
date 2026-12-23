@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.24.9";
+const AUTHORITY_VERSION = "1.25.0";
 
 const state = {
     status: "uninitialized",
@@ -4373,8 +4373,12 @@ function handleClick(event) {
             state.deathScreenVisible = false;
             const deathScreen = state.root.querySelector('[data-role="death-screen"]');
             if (deathScreen) deathScreen.hidden = true;
+            state.activePanel = "ABILITIES";
+            state.activeService = null;
+            state.statusSessionExpanded = false;
             state.menuActive = true;
             state.root.classList.add("xan-menu-active");
+            emitCommand("session.returnToMenu");
             renderMenuScreen("MAIN");
             loadMenuBackground();
         }
