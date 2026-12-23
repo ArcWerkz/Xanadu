@@ -128,7 +128,7 @@ A large werebeast and technically a Yōma, distinct from Dog and ordinary Charm 
 ### Relationship and role
 - A Hunter-controlled Companion with its own HP and MP, occupying one of the fixed Companion slots during Hunter battles.
 - Completely under Hunter's control and trusts its master.
-- Its Hound-discipline abilities remain a skill set wielded by Hunter during the Player phase; Hound does not take an autonomous Companion action.
+- Hound takes a player-commanded Companion turn in slot order; it does not act autonomously. Wolf form exposes the full Hound skill set.
 - Silently scouts and stalks, clears obstacles, and goads targets into Hunter's sights.
 - Hunter indicates the target for Assault.
 - Persistent Hound vitals remain stored under Player state and are synchronized with the Battle participant.
@@ -142,10 +142,15 @@ A large werebeast and technically a Yōma, distinct from Dog and ordinary Charm 
 | GP | 0 |
 | Evolution | Cannot evolve |
 | Progression | Levels like a human Player |
-| Form | Werebeast |
+| Form | Wolf / human child |
+
+### Forms
+- **Wolf form:** A wolf-head silhouette is filled red in proportion to Hound's HP. Its full skill set is available on Hound's commanded Companion turn.
+- **Human form:** Entered automatically when Hound's HP reaches 0. The portrait changes to a small girl's head silhouette, with the same HP gauge filling the silhouette as Hound recovers. Human Hound cannot attack and can only Guard and Eat.
+- **Revert:** Once the human-form gauge reaches 50% of maximum HP, Revert appears on Hound's turn. The Hunter chooses when to revert; the threshold does not force the change. If the gauge is full before Revert is selected, Hound gains +2 damage and +1 HP regeneration for 2 Hound turns.
 
 ### Skills
-- **Eat** — High Chance to consume one weakened enemy, restoring 3 HP and 1 MP to Hound.
+- **Eat** — High Chance (65%) against any living enemy. On success, deals 1 damage and leeches up to 3 HP and 1 MP to Hound. The enemy is not consumed and remains eligible for normal combat loot.
 - **Bodyguard** — Costs 2 MP from Hound's own MP pool. Takes the next blow intended for Hunter.
 - **Assault** — Costs 1 MP from Hound's own MP pool. Attacks Hunter's indicated target for 2 damage; deals +1 damage when Mark is active on that target.
 - **Roar / Swipe** — Hound Yōma skills; consult the Yōma Ability Ledger for their definitions.
@@ -155,7 +160,7 @@ Hound's 8 MP baseline supplies the costs of Bodyguard and Assault; do not charge
 
 ## Distinction from Doggo
 
-The Hound is a Hunter-controlled werebeast Companion with its own persistent HP/MP and fixed party slot. Dog is a separate Onmyōji Companion with its own combat authority and progression. Hound's Player-directed skill control is not generalized to Dog or other Yōma.
+The Hound is a Hunter-controlled Companion with its own persistent HP/MP, fixed party slot, and commanded Companion turn. Dog is a separate Onmyōji Companion with its own combat authority and progression. Hound's commanded skill control is not generalized to Dog or other Yōma.
 
 ## Corpse and loot handling
 
