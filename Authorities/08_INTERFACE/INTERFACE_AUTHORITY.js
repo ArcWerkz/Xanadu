@@ -35,7 +35,8 @@ const state = {
     minimapFrame: 0,
     minimapOpacity: 0.88,
     minimapLastPosition: null,
-    minimapDrag: null
+    minimapDrag: null,
+    talkEncounter: null
 };
 
 const PANELS = [
@@ -1668,37 +1669,41 @@ function createInventoryCard(item) {
     quantity.appendChild(element("strong", "", "×" + item.quantity));
     body.appendChild(quantity);
 
-    if (String(item.category || "").toUpperCase() === "SPELLBOOK") {
-        body.appendChild(makeCommand("OPEN", "inventory.openSpellbook." + item.inventoryIndex));
-    }
+    if (state.talkEncounter?.inventoryMode) {
+        body.appendChild(makeCommand("GIVE ITEM", "talk.giveItem." + item.inventoryIndex));
+    } else {
+        if (String(item.category || "").toUpperCase() === "SPELLBOOK") {
+            body.appendChild(makeCommand("OPEN", "inventory.openSpellbook." + item.inventoryIndex));
+        }
 
-    if (String(item.category || "").toUpperCase() === "CHARM") {
-        body.appendChild(makeCommand(
-            "CALL YŌMA",
-            "inventory.callCharm." + item.inventoryIndex
-        ));
-    }
-
-    if (
-        (item.category === "TAROT" || item.category === "LUCKY TAROT") &&
-        typeof item.skill === "string" &&
-        item.skill.trim().length > 0
-    ) {
-        body.appendChild(makeCommand(
-            "FEED DOGGO",
-            "inventory.feedTarot." + item.inventoryIndex
-        ));
-
-        const doggoAbilities = Array.isArray(state.data.doggo?.abilities)
-            ? state.data.doggo.abilities
-            : [];
-        if (doggoAbilities.includes("infuse") &&
-            state.data.doggo?.present === true &&
-            state.data.doggo?.hp > 0) {
+        if (String(item.category || "").toUpperCase() === "CHARM") {
             body.appendChild(makeCommand(
-                "INFUSE INTO DOGGO",
-                "inventory.infuseTarot." + item.inventoryIndex
+                "CALL YŌMA",
+                "inventory.callCharm." + item.inventoryIndex
             ));
+        }
+
+        if (
+            (item.category === "TAROT" || item.category === "LUCKY TAROT") &&
+            typeof item.skill === "string" &&
+            item.skill.trim().length > 0
+        ) {
+            body.appendChild(makeCommand(
+                "FEED DOGGO",
+                "inventory.feedTarot." + item.inventoryIndex
+            ));
+
+            const doggoAbilities = Array.isArray(state.data.doggo?.abilities)
+                ? state.data.doggo.abilities
+                : [];
+            if (doggoAbilities.includes("infuse") &&
+                state.data.doggo?.present === true &&
+                state.data.doggo?.hp > 0) {
+                body.appendChild(makeCommand(
+                    "INFUSE INTO DOGGO",
+                    "inventory.infuseTarot." + item.inventoryIndex
+                ));
+            }
         }
     }
 
@@ -1710,11 +1715,22 @@ function createInventoryCard(item) {
 function renderBag(panel) {
     const shop = element("div", "xan-shop");
     const banner = element("section", "xan-shop-banner");
-    banner.appendChild(element("div", "xan-shop-kicker", "PERSONAL INVENTORY"));
+    banner.appendChild(element("div", "xan-shop-kicker",
+        state.talkEncounter?.inventoryMode ? "TALKER OFFERING" : "PERSONAL INVENTORY"));
     banner.appendChild(element("h3", "xan-shop-heading", "Inventory"));
     banner.appendChild(element("div", "xan-shop-subtitle",
-        "Items currently carried by the Player."));
+        state.talkEncounter?.inventoryMode
+            ? "Requested: " + state.talkEncounter.demandLabel + ". Select the exact requested item."
+            : "Items currently carried by the Player."));
     shop.appendChild(banner);
+
+    if (state.talkEncounter?.inventoryMode) {
+        shop.appendChild(makeCommand("RETURN TO TALK", "talk.back"));
+        if (!state.talkEncounter.hasRequestedItem) {
+            shop.appendChild(element("p", "xan-help-text",
+                "The requested item is not in your inventory. Nothing has been consumed."));
+        }
+    }
 
     const search = element("input", "xan-shop-search");
     search.type = "search";
@@ -1774,9 +1790,23 @@ function renderBag(panel) {
     shop.appendChild(results);
 
     const grid = element("div", "xan-shop-grid");
-    if (!filtered.length) grid.appendChild(element("div", "xan-shop-empty",
-        items.length ? "No matching items." : "Your inventory is empty."));
-    else for (const item of filtered) grid.appendChild(createInventoryCard(item));
+    if (state.talkEncounter?.inventoryMode && state.talkEncounter.demandType === "gold") {
+        const goldCard = element("article", "xan-product");
+        const goldBody = element("div", "xan-product-body");
+        goldBody.appendChild(element("div", "xan-product-type", "CURRENCY"));
+        goldBody.appendChild(element("h3", "xan-product-name", "Gold"));
+        goldBody.appendChild(element("div", "xan-product-payment",
+            "AVAILABLE · " + String(state.data.player?.gold ?? 0)));
+        goldBody.appendChild(makeCommand("GIVE 1 GOLD", "talk.giveGold"));
+        goldCard.appendChild(goldBody);
+        grid.appendChild(goldCard);
+    }
+    if (!filtered.length && !(state.talkEncounter?.inventoryMode && state.talkEncounter.demandType === "gold")) {
+        grid.appendChild(element("div", "xan-shop-empty",
+            items.length ? "No matching items." : "Your inventory is empty."));
+    } else {
+        for (const item of filtered) grid.appendChild(createInventoryCard(item));
+    }
     shop.appendChild(grid);
 
     if (Number.isInteger(state.selectedSpellbookIndex)) {
@@ -1850,8 +1880,17 @@ function renderBag(panel) {
 function renderAbilities(panel) {
     const playerAbilities = makeSection("PLAYER ABILITIES");
     const playerAbilityRow = element("div", "xan-ability-row");
-    playerAbilityRow.appendChild(makeCommand("INSPECT", "ability.inspect"));
-    playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
+    playerAbilityRow.appendChild(makeCommand(
+        state.talkEncounter?.active ? "TALK" : "INSPECT",
+        "ability.inspect"
+    ));
+    if (state.talkEncounter?.active && state.talkEncounter.optionsVisible) {
+        playerAbilityRow.appendChild(makeCommand("REFUSE", "talk.refuse"));
+        playerAbilityRow.appendChild(makeCommand("GIVE ITEM", "talk.giveItem"));
+    }
+    if (!state.talkEncounter?.active) {
+        playerAbilityRow.appendChild(makeCommand("GUARD", "ability.guard"));
+    }
     playerAbilityRow.appendChild(makeCommand("GUARD CHARM YŌMA", "companion.guard"));
     playerAbilities.appendChild(playerAbilityRow);
     panel.appendChild(playerAbilities);
@@ -2546,6 +2585,14 @@ function getPanel() {
     return state.activePanel;
 }
 
+function setTalkEncounter(encounter = null) {
+    state.talkEncounter = encounter && typeof encounter === "object"
+        ? { ...encounter }
+        : null;
+    if (state.root) render();
+    return state.talkEncounter ? { ...state.talkEncounter } : null;
+}
+
 function setPanel(panel) {
     const normalized = String(panel).toUpperCase();
 
@@ -2818,6 +2865,7 @@ function shutdown() {
     state.menuScreen = "MAIN";
     state.menuMapId = null;
     state.minimapOpacity = 0.88;
+    state.talkEncounter = null;
     state.merchantCategory = "ALL";
     state.merchantSearch = "";
     state.inventoryCategory = "ALL";
@@ -2852,6 +2900,7 @@ export const INTERFACE_AUTHORITY = Object.freeze({
 
     setPanel,
     getPanel,
+    setTalkEncounter,
 
     mountWorldCanvas,
     onCommand
@@ -2871,6 +2920,7 @@ export {
 
     setPanel,
     getPanel,
+    setTalkEncounter,
 
     mountWorldCanvas,
     onCommand
