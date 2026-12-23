@@ -82,7 +82,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Terrain is passed into the existing Dungeon Builder and Architecture pipeline.
 - Door and wall Yōma edge records are decoded into `plan.placements`. During CORE startup, wall Yōma records are grouped into continuous Nurikabe runs and instantiated through Yōma Instance Authority; door gameplay entities remain outside this integration.
 - Existing Architecture and Material Authority texture behavior remains unchanged.
-- No map is selected or built automatically during runtime startup. The game or a later caller must request a map by ID.
+- Normal Core startup reads `catalogue.json`, loads the map requested by the `map` launch parameter when valid, or selects a catalogue map at random when no map is requested. It decodes the selected BMP and matching `.objects.json` sidecar and registers that map as the runtime world source before world startup. The map-selection flow supplies the chosen map ID; explicit callers may still use the Geometry Authority map-loading/building APIs when they need to load a map independently.
 
 ## USER NOTES
 
@@ -113,5 +113,5 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Export both the BMP and the companion JSON sidecar. The beige room is encoded in the BMP; the player start position is encoded in the sidecar.
 - The map ID must match the filename exactly, excluding `.bmp`.
 - The map must be deployed at the same repository path before the hosted game can fetch it.
-- No map is loaded automatically at startup. A runtime caller still needs to request its ID after Geometry Authority initialization.
+- Normal game startup loads the requested `map` ID from the catalogue, or selects a catalogue entry at random when no map parameter is supplied. The selected BMP and matching sidecar are loaded before world startup. The explicit `GEOMETRY_AUTHORITY.loadMap()` and `buildMap()` examples above remain available when a caller needs to load or build a map independently after Geometry Authority initialization.
 - A successful Geometry decode/build returns placement descriptors and generated door runs. CORE registers Boss/Stalker manifestations and room key-loot assignments; World Instance builds blocking red-edge doors. Wall-Yōma runs create Nurikabe instances.
