@@ -2602,13 +2602,27 @@ function renderAbilities(panel) {
     if (subclassId) {
         const discipline = makeSection("SUBCLASS DISCIPLINE // " + subclassId.replace(/_/g, " ").toUpperCase());
         const disciplineRow = element("div", "xan-ability-row");
+        const legacyCommands = {
+            embalm: "occult.embalm",
+            create_tarot: "occult.createTarot",
+            fuse_tarots: "occult.fuseTarots",
+            seal: "purification.seal",
+            osmose: "purification.osmose",
+            transmog: "purification.transmog"
+        };
+        const unavailableActions = new Set(["stinger", "extort", "twelve_chambers"]);
+        let visibleActions = 0;
         for (const skillId of subclassAbilities) {
-            disciplineRow.appendChild(makeCommand(
-                skillId.replace(/_/g, " ").toUpperCase(),
-                `ability.${skillId}`
-            ));
+            if (unavailableActions.has(skillId) || skillId === "homunculus_arts") continue;
+            const command = legacyCommands[skillId] || `ability.${skillId}`;
+            disciplineRow.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), command));
+            visibleActions += 1;
         }
-        if (subclassAbilities.length === 0) disciplineRow.appendChild(element("div", "xan-empty", "No active discipline."));
+        if (subclassAbilities.includes("homunculus_arts")) {
+            disciplineRow.appendChild(element("div", "xan-empty", "Select a Tarot in Inventory to use Homunculus Arts."));
+            visibleActions += 1;
+        }
+        if (visibleActions === 0) disciplineRow.appendChild(element("div", "xan-empty", "No direct action is available in this discipline panel."));
         discipline.appendChild(disciplineRow);
         panel.appendChild(discipline);
     } else {
