@@ -150,7 +150,7 @@ An Active Equipment Bonuses summary displays the current total contribution to:
 
 The panel uses the current equipment data and existing equipment command routes. It does not roll new accessory properties or independently calculate a new item when opened.
 
-The Equipment renderer also includes an **OPEN INVENTORY** control. It is currently wired to the existing `BAG` panel selector; the service tray's Inventory button remains the direct route to the new Inventory pane.
+The Equipment renderer's **OPEN INVENTORY** control opens the header tray's Inventory service in the shared pane. It switches the active service to `BAG`, so the Inventory view is the same service window used by the tray button rather than a legacy sidebar panel.
 
 ### 5.5 Options
 
@@ -225,6 +225,6 @@ The dossier was prepared against the live `main` source:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `a1da57ebd6a08ba8e193de9e0cda0b64693d8ab3` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `e594826e4c158100bb734ec4e03250d1fede0502` |
 
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.
