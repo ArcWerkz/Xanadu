@@ -73,7 +73,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 - **Shield:** Restores 1 HP to the Player for 1 turn and reduces incoming damage by 1 per hit for the entire party for 2 turns.
 - **Occultism — Embalm:** Applies 1 damage at each round end to a weakened enemy (30% HP or less); a death caused by Embalm leaves a Burial Mound after battle.
 - **Occultism — Create Tarot:** Converts one selected Burial Mound into a Tarot containing one randomly selected recorded Spell or Yōma ability of the fallen enemy. Inventory presents each mound's source Yōma and recorded abilities with an item-specific **CREATE TAROT** action, which supplies the selected inventory index to the existing conversion route.
-- **Occultism — Fuse Tarots:** Combines two regular Tarots into a Lucky Tarot containing one of their two skills, selected at random with equal 50/50 odds. Regular Tarot consumption grants Doggo 1 GP; Lucky Tarot consumption grants 3 GP.
+- **Occultism — Fuse Tarots:** Dosa-exclusive skill activated from the regular Tarot items in Inventory, not from the Mystic Arts wheel. Select two different regular Tarots; both are consumed and one Lucky Tarot is created with one input skill selected at equal 50/50 odds.
 - **Purification — Seal:** Retains the previously established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
 - **Osmose:** Established exchange of 1 HP for 1 MP.
 - **Transmog:** Established 1 MP cost; converts the selected Spellbook into one Talisman.
@@ -121,7 +121,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 
 The Player runtime connects the following class-specific actions:
 - Player: Call / Dismiss remain shared Charm inventory actions.
-- Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, Fuse Tarots, and Seal.
+- Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is handled as a Dosa-only Tarot Inventory item command.
 - Mercenary: Shoot, Grenade; Combat Stim (Adrenaline, Panacea, Ironhide); Bullet (Phosphorous, Salpeter, Diamond Rain).
 - Hunter: Shoot, Mark; Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach, Revert).
 - Brawler: Guard Stance, Killer Stance; Berserk (Wild Instinct); Pugilist (Stinger, Roundhouse, Blitz).
@@ -132,7 +132,7 @@ The Player runtime connects the following class-specific actions:
 
 Stinger resolves four independent 20% jabs for 2 damage each and pierces enemy resistance. Extort selects 50/50 between a Tarot imprinted with one of the target's actual combat-assigned abilities and Gold calculated by the shared enemy size/category formula; its Charm roll is independent. 12 Chambers' specified cylinder model uses Gambler's one-revolution clockwise validator cylinder and the Sharpshooter's passively loaded, three-revolution opposite-spinning ghost cylinder. Only a matching final glyph triggers the chamber effect and half-current-HP explosion. All six chamber outcomes are defined. 
 
-Embalm now applies 1 damage at each round end until the target dies. A defeated Embalm target produces a persistent Burial Mound after battle. Create Tarot consumes a Burial Mound; Fuse Tarots consumes two regular Tarots and produces a Lucky Tarot with a random 50/50 choice between the two stored skills.
+Embalm now applies 1 damage at each round end until the target dies. A defeated Embalm target produces a persistent Burial Mound after battle. Create Tarot consumes a Burial Mound. Fuse Tarots is activated from two regular Tarot Inventory entries, consumes both selected Tarots, and produces a Lucky Tarot with a random 50/50 choice between the two stored skills.
 
 Substitute redirects incoming Player damage to a selected targetable Charm Yōma for 2 turns. The temporary Yōma does not take a normal Companion action and is removed at defeat or duration end. If it is defeated before the duration ends, Soul Etcher takes 1 HP and 1 MP damage.
 
