@@ -2,6 +2,14 @@
 
 ## 2026-12-23
 
+### Combat and Talk contextual Inspect reports
+
+- During active combat, Inspect now summarizes the current condition of the party and every enemy, including injury severity and recognizable ongoing effects, using plain language without numerical values or internal status terminology. Inspect does not consume an action.
+- During a Talk encounter, Inspect repeats the target's requested offering and describes its current mood. It does not alter the demand or encounter state.
+- Outside combat and Talk encounters, existing world Inspect behavior remains unchanged.
+- Updated Core Entry to 1.8.8 and synchronized the Player, Combat, and Combat Flow dossiers. Source-level verification only; no browser or in-game test was run.
+
+
 ### Talk encounter contextual Player Abilities
 
 - Moved Refuse and Give into the Player's active-turn command menu as contextual Player Abilities during Talk encounters. The Talk menu replaces ordinary combat abilities while the encounter is active.
