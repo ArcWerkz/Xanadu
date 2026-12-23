@@ -3213,7 +3213,7 @@ function renderCharacterSelect() {
             description: "A supernatural fighter who weaponizes condensed soul energy, substitutes a Charm Yōma into danger, casts Tarot skills through Yōma techniques, and subsumes weakened beings.",
             abilities: [
                 ["Crystalize", "Deals 1 damage. Three consecutive uses trigger an additional 3-damage explosion, then reset the combo.", "CONNECTED"],
-                ["Substitute", "Summons a Charm Yōma to take Soul Etcher's place and incoming damage for 2 turns; it then disappears. The Charm item is not consumed.", "CONNECTED"]
+                ["Substitute", "Summons a Charm Yōma to take Soul Etcher's place and incoming damage for 2 turns; it then disappears. The Charm item is not consumed, but the summon counts toward that Charm's battle durability.", "CONNECTED"]
             ],
             subclasses: [
                 {
@@ -3227,7 +3227,7 @@ function renderCharacterSelect() {
                     name: "Body Horror",
                     description: "Consumes weakened supernatural beings to regenerate.",
                     abilities: [
-                        ["Body Horror", "Subsumes a Charm Yōma or enemy Yōma at 30% maximum HP or less to regenerate Soul Etcher from damage. The target becomes a corpse after 2 turns; regeneration amount remains unspecified.", "PENDING"]
+                        ["Body Horror", "Subsumes a Charm Yōma or enemy Yōma at 30% maximum HP or less to regenerate Soul Etcher from damage. The target becomes a corpse after 2 turns; deliberate corpse creation forfeits normal combat loot. Regeneration amount remains unspecified.", "PENDING"]
                     ]
                 }
             ]
