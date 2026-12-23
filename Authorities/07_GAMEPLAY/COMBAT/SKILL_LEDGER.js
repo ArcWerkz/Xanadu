@@ -798,14 +798,14 @@ const DEFINITIONS = {
         sharpshooter: { hand: "left", startingState: "empty", loading: "combat_event_triggers", revolutions: 3, direction: "counterclockwise", stop: "random_chamber" }
       },
       sharpshooterLoading: {
-        devil: { chamber: 1, trigger: "companion_takes_damage" },
-        empress: { chamber: 2, trigger: "player_misses_enemy_with_ability_or_skill" },
-        tower: { chamber: 3, trigger: "player_regenerates_hp" },
-        judgement: { chamber: 4, trigger: "player_takes_at_least_3_damage_in_one_instance" },
-        hierophant: { chamber: 5, trigger: "player_casts_spellbook_spell" },
-        fool: { chamber: 6, trigger: "player_spends_all_remaining_mp" }
+        devil: { trigger: "companion_takes_damage" },
+        empress: { trigger: "player_misses_enemy_with_ability_or_skill" },
+        tower: { trigger: "player_regenerates_hp" },
+        judgement: { trigger: "player_takes_at_least_3_damage_in_one_instance" },
+        hierophant: { trigger: "player_casts_spellbook_spell" },
+        fool: { trigger: "player_spends_all_remaining_mp" }
       },
-      loadingRule: "Each trigger fills its corresponding numbered chamber once per battle; repeat triggers do not replace or duplicate its loaded round.",
+      loadingRule: "Each trigger loads one round of its glyph into a randomly selected vacant Sharpshooter chamber. Chamber number is not tied to glyph. Every qualifying event can load another round while a vacant chamber remains; occupied chambers are never overwritten. If all six chambers are occupied, further triggers load nothing.",
       trigger: "final_glyphs_match",
       mismatch: "no_effect",
       matchedEffect: {
