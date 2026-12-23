@@ -1285,14 +1285,14 @@ function createStyles() {
 
         .xan-hound-portrait {
             display: block;
-            width: 64px;
-            height: 64px;
-            margin: 7px auto 2px;
+            width: 48px;
+            height: 48px;
+            margin: 3px auto 0;
             filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .5));
         }
 
         .xan-hound-form-label {
-            margin: 0 0 5px;
+            margin: 0 0 2px;
             color: var(--xan-muted);
             text-align: center;
             font: 8px monospace;
