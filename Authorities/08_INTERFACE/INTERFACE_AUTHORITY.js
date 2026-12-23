@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.17.0";
+const AUTHORITY_VERSION = "1.18.0";
 
 const state = {
     status: "uninitialized",
@@ -131,7 +131,7 @@ const MERCHANT_CATALOG = [
         description: "A Spellbook containing a Dog-exclusive skill and a Condition.",
         contents: [
             "Spell: Subsume (Dog-exclusive)",
-            "Condition: Silenced — Prevents the Player from using Spells and Subclass Skills for 2 turns."
+            "Condition: Silenced — Prevents the Player from using Spells and Discipline Skills for 2 turns."
         ]
     },
     {
@@ -1828,12 +1828,25 @@ function createStyles() {
         }
 
         .xan-menu-panel.is-character-select {
-            width: min(1180px, calc(100vw - 48px));
-            max-height: calc(100vh - 48px);
-            overflow-y: auto;
-            scrollbar-width: thin;
+            position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
+            width: min(1180px, calc(100vw - 36px)); max-height: calc(100vh - 72px);
+            padding: 18px; overflow-y: auto; scrollbar-width: thin;
             scrollbar-color: #625440 rgba(0,0,0,.2);
         }
+        .xan-menu-panel.is-character-select > .xan-menu-kicker,
+        .xan-menu-panel.is-character-select > .xan-menu-title,
+        .xan-menu-panel.is-character-select > .xan-menu-subtitle,
+        .xan-menu-panel.is-character-select > .xan-menu-map-label { display:none; }
+        .xan-character-select-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px; }
+        .xan-character-select-heading h2 { margin:0 0 5px; color:#c29a54; font:normal 19px Georgia,serif; letter-spacing:2px; }
+        .xan-character-select-heading p { margin:0; color:#bdb19c; font:10px/1.5 monospace; }
+        .xan-class-selector { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; margin-bottom:12px; padding:9px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
+        .xan-class-selector .xan-class-select { min-height:42px; margin:0; font-size:10px; }
+        .xan-class-detail-card { min-height:390px; padding:18px; background:linear-gradient(145deg,rgba(24,22,18,.98),rgba(8,8,7,.97)); border:1px solid rgba(194,154,84,.72); box-shadow:inset 0 0 34px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.4); }
+        .xan-class-detail-layout { display:grid; grid-template-columns:minmax(220px,.85fr) minmax(0,1.6fr); gap:18px; }
+        .xan-class-disciplines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:10px; }
+        .xan-class-detail-card .xan-class-ability p { line-height:1.5; }
+        .xan-class-framework.compact { margin-top:12px; margin-bottom:12px; }
 
         .xan-class-intro {
             margin: 0 0 14px;
@@ -2048,24 +2061,21 @@ function createStyles() {
             letter-spacing: 1px;
         }
 
-        @media (max-width: 980px) {
-            .xan-class-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        @media (max-width:980px) {
+            .xan-class-selector { grid-template-columns:repeat(3,minmax(0,1fr)); }
+            .xan-class-detail-layout { grid-template-columns:1fr; }
         }
-
-        @media (max-width: 600px) {
-            .xan-main-menu {
-                align-items: flex-end;
-                padding: 18px;
-            }
-            .xan-menu-panel {
-                width: 100%;
-                max-height: calc(100vh - 36px);
-                padding: 22px;
-            }
-            .xan-class-grid { grid-template-columns: 1fr; }
-            .xan-class-framework { grid-template-columns: 1fr; }
-            .xan-menu-title { font-size: 38px; }
-            .xan-menu-subtitle { margin-bottom: 18px; }
+        @media (max-width:600px) {
+            .xan-main-menu { align-items:flex-end; padding:8px; }
+            .xan-menu-panel { width:100%; max-height:calc(100vh - 36px); padding:14px; }
+            .xan-menu-panel.is-character-select { top:48px; width:calc(100vw - 16px); max-height:calc(100vh - 56px); padding:10px; }
+            .xan-class-selector { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:6px; }
+            .xan-class-disciplines { grid-template-columns:1fr; }
+            .xan-class-detail-card { min-height:0; padding:12px; }
+            .xan-class-framework { grid-template-columns:1fr; }
+            .xan-character-select-heading { align-items:start; flex-direction:column; }
+            .xan-menu-title { font-size:38px; }
+            .xan-menu-subtitle { margin-bottom:18px; }
         }
 
         @media (prefers-reduced-motion: reduce) {
@@ -2901,7 +2911,7 @@ function createInventoryCard(item) {
             if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true) {
                 body.appendChild(makeCommand("FEED DOG", "inventory.feedTarot." + item.inventoryIndex));
             }
-            if (state.data.player?.class === "soul_etcher" && state.data.player?.subclass === "homunculus_arts") {
+            if (state.data.player?.class === "soul_etcher") {
                 body.appendChild(makeCommand("USE HOMUNCULUS ARTS", "ability.homunculus_arts:" + item.inventoryIndex));
             }
 
@@ -3106,7 +3116,7 @@ function renderDosaMysticArts(panel) {
     const section = makeSection("MYSTIC ARTS // PURIFICATION & OCCULTISM");
     const wheel = element("div", "xan-mystic-wheel");
 
-    const selectedDiscipline = String(state.data.player?.subclass || "").toLowerCase();
+    const selectedDiscipline = "all";
     const purification = element("section", "xan-mystic-half purification");
     purification.appendChild(element("h3", "xan-mystic-half-title", "PURIFICATION"));
     const purificationNodes = element("div", "xan-mystic-nodes");
@@ -3115,7 +3125,7 @@ function renderDosaMysticArts(panel) {
         ["OSMOSE", "purification.osmose"],
         ["TRANSMOG", "purification.transmog"]
     ]) {
-        const button = makeCommand(label, command, selectedDiscipline !== "purification");
+        const button = makeCommand(label, command);
         button.classList.add("xan-mystic-node");
         purificationNodes.appendChild(button);
     }
@@ -3129,7 +3139,7 @@ function renderDosaMysticArts(panel) {
         ["CREATE TAROT", "occult.createTarot"],
         ["FUSE TAROTS", "occult.fuseTarots"]
     ]) {
-        const button = makeCommand(label, command, selectedDiscipline !== "occultism");
+        const button = makeCommand(label, command);
         button.classList.add("xan-mystic-node");
         occultNodes.appendChild(button);
     }
@@ -3150,56 +3160,39 @@ function renderAbilities(panel) {
         renderDosaMysticArts(panel);
         return;
     }
-
-    const subclassId = String(state.data.player?.subclass || "").trim().toLowerCase();
-    const subclassAbilities = PLAYER_SUBCLASS_ABILITIES[currentClass]?.[subclassId] || [];
-    if (!subclassId || subclassAbilities.length === 0) {
-        panel.appendChild(element("div", "xan-empty", "Select a discipline in Character Select to display its interface here."));
-        renderKnownSpells(panel);
-        return;
-    }
-
-    const section = makeSection("DISCIPLINE // " + subclassId.replace(/_/g, " ").toUpperCase());
-    if (currentClass === "gambler" && subclassId === "twelve_chambers") {
-        const discipline = element("div", "xan-gambler-discipline");
-        discipline.appendChild(element("p", "xan-help-text", "The Gambler's revolver and the Sharpshooter's ghost cylinder resolve through one matching chamber."));
-        discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
-        const outcomes = element("div", "xan-gambler-outcomes");
-        for (const name of ["DEVIL", "EMPRESS", "TOWER", "JUDGEMENT", "HIEROPHANT", "FOOL"]) {
-            outcomes.appendChild(element("div", "xan-gambler-outcome", name));
-        }
-        discipline.appendChild(outcomes);
-        section.appendChild(discipline);
-        panel.appendChild(section);
-        renderKnownSpells(panel);
-        return;
-    }
-
-    const commands = element("div", "xan-command-grid");
+    const disciplines = PLAYER_SUBCLASS_ABILITIES[currentClass] || {};
     const legacyCommands = {
-        embalm: "occult.embalm",
-        create_tarot: "occult.createTarot",
-        fuse_tarots: "occult.fuseTarots",
-        seal: "purification.seal",
-        osmose: "purification.osmose",
-        transmog: "purification.transmog"
+        embalm:"occult.embalm", create_tarot:"occult.createTarot", fuse_tarots:"occult.fuseTarots",
+        seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog"
     };
-    let visibleActions = 0;
-    for (const skillId of subclassAbilities) {
-        if (skillId === "homunculus_arts") {
-            section.appendChild(element("p", "xan-help-text", "Select a Tarot in Inventory to use Homunculus Arts."));
-            continue;
+    for (const [disciplineId, skillIds] of Object.entries(disciplines)) {
+        const section = makeSection("DISCIPLINE // " + disciplineId.replace(/_/g," ").toUpperCase());
+        if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
+            const discipline = element("div","xan-gambler-discipline");
+            discipline.appendChild(element("p","xan-help-text","The Gambler's revolver and the Sharpshooter's ghost cylinder resolve through one matching chamber."));
+            discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS","ability.twelve_chambers"));
+            const outcomes = element("div","xan-gambler-outcomes");
+            for (const name of ["DEVIL","EMPRESS","TOWER","JUDGEMENT","HIEROPHANT","FOOL"]) outcomes.appendChild(element("div","xan-gambler-outcome",name));
+            discipline.appendChild(outcomes); section.appendChild(discipline);
+        } else {
+            const commands = element("div","xan-command-grid");
+            let count = 0;
+            for (const skillId of skillIds) {
+                if (skillId === "homunculus_arts") {
+                    section.appendChild(element("p","xan-help-text","Select a Tarot in Inventory to use Homunculus Arts."));
+                    continue;
+                }
+                if (currentClass === "hunter" && disciplineId === "hound") {
+                    section.appendChild(element("p","xan-help-text","Hound is Hunter's HP/MP-bearing companion. Its skills appear with Hound's companion command context."));
+                    continue;
+                }
+                commands.appendChild(makeCommand(skillId.replace(/_/g," ").toUpperCase(),legacyCommands[skillId] || "ability."+skillId));
+                count++;
+            }
+            if (count) section.appendChild(commands);
         }
-        const command = legacyCommands[skillId] || "ability." + skillId;
-        commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), command));
-        visibleActions += 1;
+        panel.appendChild(section);
     }
-    if (visibleActions === 0) {
-        section.appendChild(element("div", "xan-empty", "No direct action is available in this discipline panel."));
-    } else {
-        section.appendChild(commands);
-    }
-    panel.appendChild(section);
     renderKnownSpells(panel);
 }
 
@@ -3663,10 +3656,8 @@ function renderServicePane() {
 
 function renderPanel() {
     if (!state.root || !state.data) return;
-    if ((state.data.player?.class !== "onmyoji" &&
-        ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) ||
-        (state.activePanel === "OCCULT" && state.data.player?.subclass !== "occultism") ||
-        (state.activePanel === "PURIFICATION" && state.data.player?.subclass !== "purification")) {
+    if (state.data.player?.class !== "onmyoji" &&
+        ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
         state.activePanel = "ABILITIES";
     }
     closeProductContext();
@@ -3878,36 +3869,56 @@ function renderCharacterSelect() {
             </div>`;
     };
 
-    const subclassMarkup = (subclass, classId) => `
+    const disciplineMarkup = discipline => \`
         <section class="xan-class-subclass">
-            <h5>${subclass.name}</h5>
-            <p>${subclass.description}</p>
-            ${subclass.abilities.map(abilityMarkup).join("")}
-            <button class="xan-class-select" type="button"
-                data-select-subclass="${classId}:${subclass.id}"
-                aria-pressed="${state.data.player?.class === classId && state.data.player?.subclass === subclass.id}"
-                ${state.data.player?.class !== classId ? "disabled" : ""}>
-                ${state.data.player?.class === classId && state.data.player?.subclass === subclass.id ? "CURRENT DISCIPLINE" : "SELECT DISCIPLINE"}
-            </button>
-        </section>`;
+            <h5>\${discipline.name}</h5>
+            <p>\${discipline.description}</p>
+            \${discipline.abilities.map(abilityMarkup).join("")}
+        </section>\`;
 
-    return `
-        <section class="xan-menu-copy">
-            <h2>CHARACTER SELECT</h2>
-            <p class="xan-class-intro">Choose the Player class for this run. Select a class card to inspect its defining abilities and subclass disciplines; the selected class becomes the active Player identity used by gameplay.</p>
+    return \`
+        <section class="xan-character-select-heading">
+            <div><h2>CHARACTER SELECT</h2><p>Choose a Player class. Both disciplines belonging to that class are included automatically.</p></div>
+            <p class="xan-class-intro">CLASS SELECTION // DISCIPLINES ARE NOT SEPARATE CHOICES</p>
         </section>
-        <section class="xan-class-framework" aria-label="Shared Player combat framework">
-            <div>
-                <h3>SHARED PLAYER ABILITIES</h3>
+        <nav class="xan-class-selector" aria-label="Player classes">
+            \${classes.map(playerClass => {
+                const selected = playerClass.id === selectedClass.id;
+                return \`
+                    <button class="xan-class-select" type="button" data-select-class="\${playerClass.id}"
+                        data-class-name="\${playerClass.name}" aria-pressed="\${selected}" \${selected ? "disabled" : ""}>
+                        \${playerClass.name.toUpperCase()}
+                    </button>\`;
+            }).join("")}
+        </nav>
+        <article class="xan-class-card xan-class-detail-card is-selected">
+            <header class="xan-class-card-head">
+                <span class="xan-class-index">PLAYER CLASS // \${String(classes.findIndex(item => item.id === selectedClass.id)+1).padStart(2,"0")}</span>
+                <h3>\${selectedClass.name}</h3><p class="xan-class-role">\${selectedClass.role}</p>
+            </header>
+            <div class="xan-class-detail-layout">
+                <section class="xan-class-overview">
+                    <p class="xan-class-description">\${selectedClass.description}</p>
+                    <h4 class="xan-class-section-title">CLASS ABILITIES</h4>
+                    \${selectedClass.abilities.map(abilityMarkup).join("")}
+                    \${selectedClass.note ? \`<p class="xan-class-shared-note">\${selectedClass.note}</p>\` : ""}
+                </section>
+                <section>
+                    <h4 class="xan-class-section-title">DISCIPLINES // BOTH INCLUDED</h4>
+                    <div class="xan-class-disciplines">\${selectedClass.subclasses.map(disciplineMarkup).join("")}</div>
+                </section>
+            </div>
+        </article>
+        <section class="xan-class-framework compact" aria-label="Shared Player combat framework">
+            <div><h3>SHARED PLAYER ABILITIES</h3>
                 <p><strong>Inspect / Talk:</strong> General Player interaction ability, independent of class.</p>
                 <p><strong>Guard:</strong> Player-selected action; incoming damage to the guarding actor is capped at 1 per hit during the following enemy turn. Expires at round end. Dog has Guard only in Dosa runs; summoned friendly Charm Yōma have Guard in every class.</p>
                 <p><strong>Call / Dismiss:</strong> Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dog BARGAIN is separate.</p>
             </div>
-            <div>
-                <h3>PLAYER STAT PROFILE // STARTING VALUES</h3>
+            <div><h3>PLAYER STAT PROFILE // STARTING VALUES</h3>
                 <div class="xan-class-stat-grid">
                     <div class="xan-class-stat"><strong>WIT 01</strong><span>Spell damage</span></div>
-                    <div class="xan-class-stat"><strong>SOUL 01</strong><span>Subclass damage</span></div>
+                    <div class="xan-class-stat"><strong>SOUL 01</strong><span>Discipline damage</span></div>
                     <div class="xan-class-stat"><strong>HUMANITY 01</strong><span>Companion damage</span></div>
                     <div class="xan-class-stat"><strong>MIGHT 01</strong><span>Class Ability damage</span></div>
                 </div>
@@ -3915,34 +3926,9 @@ function renderCharacterSelect() {
                 <p>Next-level XP = Player Level + (Dog Form × lowest of WIT, SOUL, HUMANITY, and MIGHT).</p>
             </div>
         </section>
-        <section class="xan-class-grid" aria-label="Selectable Player classes">
-            ${classes.map((playerClass, index) => {
-                const selected = playerClass.id === selectedClass.id;
-                return `
-                    <article class="xan-class-card ${selected ? "is-selected" : ""}">
-                        <header class="xan-class-card-head">
-                            <span class="xan-class-index">PLAYER CLASS // 0${index + 1}</span>
-                            <h3>${playerClass.name}</h3>
-                            <p class="xan-class-role">${playerClass.role}</p>
-                        </header>
-                        <p class="xan-class-description">${playerClass.description}</p>
-                        <h4 class="xan-class-section-title">CLASS ABILITIES</h4>
-                        ${playerClass.abilities.map(abilityMarkup).join("")}
-                        <h4 class="xan-class-section-title">SUBCLASS DISCIPLINES</h4>
-                        ${playerClass.subclasses.map(subclass => subclassMarkup(subclass, playerClass.id)).join("")}
-                        ${playerClass.note ? `<p class="xan-class-shared-note">${playerClass.note}</p>` : ""}
-                        <button class="xan-class-select" type="button"
-                            data-select-class="${playerClass.id}"
-                            data-class-name="${playerClass.name}"
-                            aria-pressed="${selected}"
-                            ${selected ? "disabled" : ""}>
-                            ${selected ? "CURRENT CLASS" : "SELECT CLASS"}
-                        </button>
-                    </article>`;
-            }).join("")}
-        </section>
-        <button class="xan-menu-button" type="button" data-menu-action="START"><span>BEGIN AS ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
-        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
+        <button class="xan-menu-button" type="button" data-menu-action="START"><span>BEGIN AS \${selectedClass.name.toUpperCase()}</span><span>→</span></button>
+        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>\`;
+
 }
 
 function renderMenuScreen(screen) {
@@ -4099,16 +4085,6 @@ function handleClick(event) {
         closeProductContext();
     }
 
-    const subclassSelectionButton = target.closest("[data-select-subclass]");
-    if (subclassSelectionButton && state.root.contains(subclassSelectionButton)) {
-        const [classId, subclassId] = String(subclassSelectionButton.dataset.selectSubclass || "").split(":");
-        if (state.data.player?.class !== classId || !PLAYER_SUBCLASS_ABILITIES[classId]?.[subclassId]) return;
-        state.gameplay.updatePlayer({ subclass: subclassId });
-        state.data = state.gameplay.getState();
-        renderMenuScreen("CHARACTER");
-        return;
-    }
-
     const classSelectionButton = target.closest("[data-select-class]");
     if (classSelectionButton && state.root.contains(classSelectionButton)) {
         const classId = classSelectionButton.dataset.selectClass || "";
@@ -4175,10 +4151,8 @@ function handleClick(event) {
     const panelButton = target.closest("[data-panel]");
     if (panelButton && state.root.contains(panelButton)) {
         const requestedPanel = panelButton.dataset.panel;
-        if ((state.data.player?.class !== "onmyoji" &&
-            ["DOGGO", "OCCULT", "PURIFICATION"].includes(requestedPanel)) ||
-            (requestedPanel === "OCCULT" && state.data.player?.subclass !== "occultism") ||
-            (requestedPanel === "PURIFICATION" && state.data.player?.subclass !== "purification")) return;
+        if (state.data.player?.class !== "onmyoji" &&
+            ["DOGGO", "OCCULT", "PURIFICATION"].includes(requestedPanel)) return;
         state.activePanel = requestedPanel;
         state.activeService = null;
         renderPanel();
