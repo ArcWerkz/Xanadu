@@ -233,7 +233,8 @@ async function loadMap(mapId) {
         placements = state.builder.parseMapObjectData(
             objectData,
             mapData.width,
-            mapData.height
+            mapData.height,
+            mapData.tiles
         );
     } else if (objectResponse.status !== 404) {
         throw new Error(`[XANADU] Map object data for "${mapId}" could not be loaded (HTTP ${objectResponse.status}).`);
@@ -241,6 +242,7 @@ async function loadMap(mapId) {
     return Object.freeze({
         ...mapData,
         placements,
+        startPosition: placements.startPosition,
         id: mapId,
         source: mapUrl.href,
         objectSource: objectResponse.ok ? objectUrl.href : null
