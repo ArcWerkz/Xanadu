@@ -293,7 +293,7 @@ function applyAt(event){
       }
       startPosition={x:p.x,z:p.y,direction:startPosition?.direction||0};
     }else{
-      if(cells[keyCell(p.x,p.y)]!=="room"){
+      if(!["room","startRoom"].includes(cells[keyCell(p.x,p.y)])){
         document.getElementById("status").textContent="Room markers must be placed on brown room terrain.";
         return;
       }
