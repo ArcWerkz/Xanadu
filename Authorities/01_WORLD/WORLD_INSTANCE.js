@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.4.0
+   Version: 1.4.1
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -83,6 +83,7 @@ export const CORRIDORS = Object.freeze([
 
 export const MATERIAL_IDS = Object.freeze({
     FLOOR: "MAT-FLOOR-001",
+    START_ROOM: "MAT-START-ROOM-001",
     WALL: "MAT-WALL-001",
     PILLAR: "MAT-PILLAR-001"
 });
@@ -336,6 +337,9 @@ export function createWorldInstance(options = {}) {
     const worldFloorSet = new Set(
         worldTiles.map(tile => tileKey(tile.x, tile.z))
     );
+    const worldTileByKey = new Map(
+        worldTiles.map(tile => [tileKey(tile.x, tile.z), tile])
+    );
     const mapEdgeSet = new Set(
         (mapData?.edges || []).map(edge =>
             tileKey(edge.x, edge.z) + "," + edge.direction
@@ -355,6 +359,7 @@ export function createWorldInstance(options = {}) {
 
     const materialTargets = {
         [MATERIAL_IDS.FLOOR]: [],
+        [MATERIAL_IDS.START_ROOM]: [],
         [MATERIAL_IDS.WALL]: [],
         [MATERIAL_IDS.PILLAR]: []
     };
@@ -414,6 +419,11 @@ export function createWorldInstance(options = {}) {
             position
         );
 
+        const terrain = worldTileByKey.get(key)?.terrain;
+        const materialId = terrain === "startRoom"
+            ? MATERIAL_IDS.START_ROOM
+            : MATERIAL_IDS.FLOOR;
+
         const tile = new THREE.Mesh(
             geometry,
             (x + z) % 2 === 0
@@ -429,7 +439,7 @@ export function createWorldInstance(options = {}) {
 
         registerMaterialTarget(
             tile,
-            MATERIAL_IDS.FLOOR
+            materialId
         );
 
         world.add(tile);
@@ -1047,6 +1057,10 @@ export function createWorldInstance(options = {}) {
                 ...materialTargets[MATERIAL_IDS.FLOOR]
             ]),
 
+            [MATERIAL_IDS.START_ROOM]: Object.freeze([
+                ...materialTargets[MATERIAL_IDS.START_ROOM]
+            ]),
+
             [MATERIAL_IDS.WALL]: Object.freeze([
                 ...materialTargets[MATERIAL_IDS.WALL]
             ]),
@@ -1071,6 +1085,9 @@ export function createWorldInstance(options = {}) {
         return Object.freeze({
             [MATERIAL_IDS.FLOOR]:
                 materialTargets[MATERIAL_IDS.FLOOR].length,
+
+            [MATERIAL_IDS.START_ROOM]:
+                materialTargets[MATERIAL_IDS.START_ROOM].length,
 
             [MATERIAL_IDS.WALL]:
                 materialTargets[MATERIAL_IDS.WALL].length,
