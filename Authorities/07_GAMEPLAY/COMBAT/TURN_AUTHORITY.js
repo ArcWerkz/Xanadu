@@ -680,6 +680,7 @@ function createTurnAuthority(dependencies = {}) {
         state.activeActorId = null;
         state.activeActorIds = [];
         state.actionRequired = false;
+        state.playerBonusActions = 0;
         state.advancing = false;
         state.error = null;
         state.status = "uninitialized";
