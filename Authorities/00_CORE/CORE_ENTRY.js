@@ -1290,7 +1290,12 @@ async function continueCompanionTurn() {
                     // Scratch Fleas is Doggo's 20% passive action interruption.
                     // It consumes the entire Doggo slot, including any Pester bonus actions.
                     if (Math.random() < 0.2) {
-                        logCombat("Doggo scratched at his fleas and wasted his turn.");
+                        const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+                        const restoredMp = Math.min(1, doggoState.maxMp - doggoState.mp);
+                        if (restoredMp > 0) {
+                            GAME_STATE_AUTHORITY.updateDoggo({ mp: doggoState.mp + restoredMp });
+                        }
+                        logCombat(`Doggo scratched at his fleas and wasted his turn. +${restoredMp} MP.`);
                         expireDoggoTurnEffects();
                         doggoBonusActions = 0;
                         turn.doggoActionsRemaining = 0;
@@ -3616,7 +3621,7 @@ console.info(
                             : "Tarot: " + result.item.skill);
 
                     GAME_STATE_AUTHORITY.addLog(
-                        `Doggo consumed ${itemName}. +${result.gpAward} GP.`,
+                        `Doggo consumed ${itemName}. +${result.hpRestored} HP, +${result.gpAward} GP.`,
                         "system"
                     );
 
