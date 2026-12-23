@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.6.1
+   Version: 1.7.0
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.6.1";
+const AUTHORITY_VERSION = "1.7.0";
 
 const state = {
     status: "uninitialized",
@@ -390,6 +390,7 @@ function initialize(context = {}) {
         const instance = createWorldInstance({
             canvas,
             onStep: recordSuccessfulStep,
+            onDoorAttempt: ({ keyType }) => gameplay.hasKey(keyType),
             mapData
         });
 
