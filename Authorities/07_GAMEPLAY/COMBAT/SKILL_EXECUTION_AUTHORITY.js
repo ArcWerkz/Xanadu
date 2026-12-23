@@ -469,6 +469,20 @@ export function createSkillExecutionAuthority(
     function applyDamage(target, amount, sourceActorId = null) {
         const currentHP = target.vitals.hp;
         const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
+        const source = sourceActorId ? battleAuthority.getParticipant(sourceActorId) : null;
+        const empress = target.id === "player" && source?.side === "enemy" &&
+            targetConditions.some(condition => condition.type === "chamber_empress" && Number(condition.remainingTurns) > 0);
+        if (empress) {
+            const alternate = battleAuthority.getParticipants("party").find(participant =>
+                participant.id !== "player" && participant.vitals?.hp > 0 &&
+                participant.vitals?.targetable !== false && participant.metadata?.targetable !== false
+            );
+            if (!alternate) return {
+                targetId: target.id, damage: 0, baseDamage: amount,
+                previousHP: currentHP, remainingHP: currentHP, ignored: true
+            };
+            return applyDamage(alternate, amount, sourceActorId);
+        }
         if (target.id === "player") {
             const substitute = targetConditions.find(condition => condition.type === "substitute_active");
             const protector = substitute && battleAuthority.getParticipant(substitute.participantId);
@@ -496,7 +510,6 @@ export function createSkillExecutionAuthority(
                 };
             }
         }
-        const source = sourceActorId ? battleAuthority.getParticipant(sourceActorId) : null;
         let outgoingDamage = amount;
         for (const condition of source?.conditions || []) {
             if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
@@ -520,7 +533,11 @@ export function createSkillExecutionAuthority(
         const multiplier = shield && isFiniteNumber(shield.incomingDamageMultiplier)
             ? shield.incomingDamageMultiplier
             : 1;
-        const flatReduction = Number(shield?.incomingDamageReduction) || 0;
+        const chamberTower = targetConditions.find(condition =>
+            condition.type === "chamber_tower" && Number(condition.remainingTurns) > 0
+        );
+        const flatReduction = (Number(shield?.incomingDamageReduction) || 0) +
+            (Number(chamberTower?.incomingDamageReduction) || 0);
         const spectreActive = battleAuthority.getParticipants("party").some(participant =>
             participant.metadata?.profileId === "spectre"
         );
