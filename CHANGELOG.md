@@ -275,3 +275,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Preserved optional per-item and per-category image sources; missing or failed images fall back to the category glyph.
 - Updated the Merchant and Accessories dossiers with the shared visual specification.
 - Source-level verification only; no browser or in-game visual test was run.
+
+
+### Inventory and storefront hover tooltips / icon grid correction
+
+- Corrected the shared Inventory, General Merchant, and Old Hag product-card CSS so item details are hidden at rest and appear only for the card currently hovered.
+- Removed the selected-card rule that permanently exposed item details; selection no longer pins the tooltip. Context actions remain associated with the clicked item and appear when that item is hovered.
+- Converted the item collection to a fixed 68 × 68 CSS-pixel icon grid with 12-pixel gaps, preventing cells from stretching to fill the row.
+- Kept stack quantity badges on the icon cells and preserved existing purchase and inventory command routes.
+- Updated the Merchant dossier with the corrected interaction and layout behavior.
+- Source-level verification only; no browser or in-game visual test was run.
