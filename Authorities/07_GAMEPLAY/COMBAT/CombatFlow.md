@@ -97,7 +97,7 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - Embalm marks a selected weakened enemy (30% HP or less) using `occult.embalm.<participantId>`; it deals 1 damage at each round end until death.
 - The Embalm condition forfeits normal combat loot.
 - When battle resolves, each defeated Embalm target produces a persistent Burial Mound inventory item containing the fallen enemy's recorded abilities.
-- Outside battle, Create Tarot consumes one Burial Mound and creates a Tarot with one of its recorded abilities.
+- Outside battle, Create Tarot consumes the selected Burial Mound and creates a Tarot with one randomly selected recorded ability. Each Burial Mound's Inventory card displays its source Yōma and recorded abilities and submits `occult.createTarot.<inventoryIndex>` so multiple mounds can be converted individually. The existing conversion, random ability selection, and item replacement behavior are unchanged.
 - Outside battle, Fuse Tarots consumes two regular Tarots and creates a Lucky Tarot containing one of the two skills. Doggo's existing Tarot feed handler awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
 
 ### Substitute lifecycle
