@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.12
+   Version: 1.8.13
 
    Responsibilities:
    - Register all runtime authorities.
@@ -60,7 +60,7 @@ import YOMA_BATTLE_ADAPTER
 import YOMA_MANIFESTATION_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js";
 
-import { getYomaDefinition }
+import { getYomaDefinition, getYomaByCategory }
     from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 import WORLD_AUTHORITY
@@ -115,6 +115,54 @@ const SEAL_SUCCESS_CHANCE = 0.40;
 let talkerMapData = null;
 const talkerRecords = new Map();
 let activeTalkerEncounter = null;
+let roomKeyLootProvider = null;
+
+function createRoomKeyLootProvider(mapData) {
+    const roomCells = new Map();
+    const tileByKey = new Map((mapData.tiles || []).map(tile => [tile.x + "," + tile.z, tile]));
+    const visited = new Set();
+    let roomNumber = 0;
+
+    for (const tile of mapData.tiles || []) {
+        if (tile.terrain !== "room") continue;
+        const startKey = tile.x + "," + tile.z;
+        if (visited.has(startKey)) continue;
+        roomNumber++;
+        const roomId = "room-" + roomNumber;
+        const queue = [{ x: tile.x, z: tile.z }];
+        visited.add(startKey);
+        while (queue.length) {
+            const current = queue.shift();
+            roomCells.set(current.x + "," + current.z, roomId);
+            for (const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                const nx = current.x + dx, nz = current.z + dz;
+                const key = nx + "," + nz;
+                if (visited.has(key) || tileByKey.get(key)?.terrain !== "room") continue;
+                visited.add(key);
+                queue.push({ x: nx, z: nz });
+            }
+        }
+    }
+
+    const keyQueues = new Map();
+    const keyTypes = { rustyKey: "rusty", silverKey: "silver", bossKey: "boss" };
+    for (const placement of mapData.placements || []) {
+        const keyType = keyTypes[placement.type];
+        if (!keyType) continue;
+        const roomId = roomCells.get(placement.x + "," + placement.z);
+        if (!roomId) throw new Error("[XANADU] A key marker is not assigned to a room.");
+        if (!keyQueues.has(roomId)) keyQueues.set(roomId, []);
+        keyQueues.get(roomId).push(keyType);
+    }
+
+    return position => {
+        if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return null;
+        const roomId = roomCells.get(Math.floor(position.x) + "," + Math.floor(position.z));
+        const queue = roomId ? keyQueues.get(roomId) : null;
+        return queue?.length ? queue.shift() : null;
+    };
+}
+
 
 function buildNurikabeRuns(edges) {
     const groups = new Map();
@@ -513,11 +561,26 @@ function expireDoggoTurnEffects() {
     }
 }
 
+function awardEnemyKey(enemy) {
+    const keyType = enemy?.metadata?.keyType;
+    if (!keyType) return false;
+    const conditions = Array.isArray(enemy.conditions) ? enemy.conditions : [];
+    const lootForfeited = conditions.some(condition =>
+        condition.deliberateCorpseCreation === true ||
+        condition.normalCombatLoot === "forfeited"
+    );
+    if (lootForfeited) return false;
+    const result = GAME_STATE_AUTHORITY.addKeyToInventory(keyType);
+    logCombat(enemy.name + " dropped a " + result.item.name + ".");
+    return true;
+}
+
 function recordEnemyDefeat(participantId) {
     if (recordedEnemyDefeats.has(participantId)) return;
     const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
     if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
     recordedEnemyDefeats.add(participantId);
+    awardEnemyKey(enemy);
     awardEnemyGold(enemy);
     awardEnemyExperience(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
@@ -538,6 +601,7 @@ function recordSkillDefeats(targets = []) {
 function recordConsumedEnemy(enemy, actorName = "Doggo") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
+    awardEnemyKey(enemy);
     awardEnemyGold(enemy);
     awardEnemyExperience(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
@@ -3700,9 +3764,19 @@ function connectBattleSystems(runtime) {
         getBattlePartyParticipants
     );
 
+    randomEncounter.setEnemyMetadataProvider(() => {
+        const keyType = roomKeyLootProvider?.(world.getPlayerState());
+        return keyType ? { keyType } : {};
+    });
+
     manifestation.setPartyProvider(
         getBattlePartyParticipants
     );
+
+    manifestation.setEnemyMetadataProvider(position => {
+        const keyType = roomKeyLootProvider?.(position);
+        return keyType ? { keyType } : {};
+    });
 
     YOMA_BATTLE_ADAPTER.setPositionResolver(
         resolveBattleEnemyPosition
@@ -3788,6 +3862,7 @@ async function startXanadu() {
         }
 
         const startingMap = await registerStartingWorldMap(runtime);
+        roomKeyLootProvider = createRoomKeyLootProvider(startingMap);
 
 
         /* =================================================
@@ -4109,6 +4184,32 @@ console.info(
             console.info("[XANADU] Validated map Old Hag instances placed.", {
                 mapId: startingMap.id,
                 count: [...talkerRecords.values()].filter(record => record.talkerId === "yamauba").length
+            });
+        }
+
+        const spawnMarkers = startingMap.placements.filter(placement =>
+            placement.type === "bossMarker" || placement.type === "stalkerSpawnMarker"
+        );
+        const manifestationPool = new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
+        spawnMarkers.forEach((placement, index) => {
+            const category = placement.type === "bossMarker" ? "Boss" : "Stalker";
+            const candidates = getYomaByCategory(category).filter(yoma => manifestationPool.has(yoma.id));
+            if (!candidates.length) {
+                console.warn("[XANADU] No eligible " + category + " Yōma for map spawn marker.", placement);
+                return;
+            }
+            const yoma = candidates[Math.floor(Math.random() * candidates.length)];
+            YOMA_MANIFESTATION_AUTHORITY.registerManifestation({
+                id: "map-" + startingMap.id + "-" + placement.type + "-" + (index + 1),
+                yomaId: yoma.id,
+                position: { x: placement.x + 0.5, z: placement.z + 0.5 },
+                metadata: { mapMarkerType: placement.type }
+            });
+        });
+        if (spawnMarkers.length) {
+            console.info("[XANADU] Authored Boss and Stalker room spawn markers registered.", {
+                mapId: startingMap.id,
+                count: spawnMarkers.length
             });
         }
 
