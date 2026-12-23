@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.14
+   Version: 1.8.15
 
    Responsibilities:
    - Register all runtime authorities.
@@ -245,48 +245,66 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         throw new Error("[XANADU] Runtime asset registration is unavailable.");
     }
 
-    const catalogueUrl = new URL(
-        "../03_GEOMETRY/MAPS/catalogue.json",
-        import.meta.url
-    );
-    const catalogueResponse = await fetch(catalogueUrl);
+    const listingUrl = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=main";
+    const listingResponse = await fetch(listingUrl, {
+        headers: { Accept: "application/vnd.github+json" },
+        cache: "no-store"
+    });
 
-    if (!catalogueResponse.ok) {
+    if (!listingResponse.ok) {
         throw new Error(
-            "[XANADU] World map catalogue could not be loaded (HTTP " +
-            catalogueResponse.status + ")."
+            "[XANADU] Map folder could not be scanned (GitHub HTTP " +
+            listingResponse.status + ")."
         );
     }
 
-    const catalogue = await catalogueResponse.json();
-    const mapIds = Array.isArray(catalogue.maps)
-        ? [...new Set(catalogue.maps.filter(id =>
-            typeof id === "string" &&
-            /^[A-Za-z0-9_-]+$/.test(id)
-        ))]
-        : [];
-
-    if (mapIds.length === 0) {
-        throw new Error("[XANADU] World map catalogue contains no valid map IDs.");
+    const folderFiles = await listingResponse.json();
+    if (!Array.isArray(folderFiles)) {
+        throw new Error("[XANADU] Map folder scan returned an invalid file listing.");
     }
 
-    runtime.registerAsset("mapCatalogue", Object.freeze({
-        maps: Object.freeze([...mapIds])
+    const fileNames = new Set(folderFiles
+        .filter(file => file && file.type === "file" && typeof file.name === "string")
+        .map(file => file.name));
+    const mapIds = [...new Set([...fileNames]
+        .map(name => name.match(/^([A-Za-z0-9_-]+)\.bmp$/i)?.[1])
+        .filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+
+    const entries = mapIds.map(id => Object.freeze({
+        id,
+        bmp: new URL("../03_GEOMETRY/MAPS/" + id + ".bmp", import.meta.url).href,
+        objects: fileNames.has(id + ".objects.json")
+            ? new URL("../03_GEOMETRY/MAPS/" + id + ".objects.json", import.meta.url).href
+            : null,
+        hasObjectData: fileNames.has(id + ".objects.json")
     }));
+
+    if (entries.length === 0) {
+        throw new Error("[XANADU] No BMP maps were found in the MAPS folder.");
+    }
+
+    const mapLedger = Object.freeze({
+        source: listingUrl,
+        discoveredAt: new Date().toISOString(),
+        entries: Object.freeze(entries),
+        maps: Object.freeze(entries.map(entry => entry.id))
+    });
+
+    runtime.registerAsset("mapLedger", mapLedger);
+    runtime.registerAsset("mapCatalogue", mapLedger);
 
     let mapId;
     if (requestedMapId !== null && requestedMapId !== "") {
-        if (!mapIds.includes(requestedMapId)) {
-            throw new Error('[XANADU] Requested map "' + requestedMapId + '" is not present in catalogue.json.');
+        if (!mapLedger.maps.includes(requestedMapId)) {
+            throw new Error('[XANADU] Requested map "' + requestedMapId + '" was not found in the MAPS folder ledger.');
         }
         mapId = requestedMapId;
     } else {
-        mapId = mapIds[Math.floor(Math.random() * mapIds.length)];
+        mapId = mapLedger.maps[Math.floor(Math.random() * mapLedger.maps.length)];
     }
-    const mapUrl = new URL(
-        "../03_GEOMETRY/MAPS/" + mapId + ".bmp",
-        import.meta.url
-    );
+
+    const mapUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".bmp", import.meta.url);
     const mapResponse = await fetch(mapUrl);
 
     if (!mapResponse.ok) {
@@ -336,6 +354,13 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     runtime.registerAsset("worldMap", mapAsset);
 
+    console.info("[XANADU] Runtime map ledger discovered.", {
+        maps: mapLedger.maps,
+        entries: mapLedger.entries.map(entry => ({
+            id: entry.id,
+            hasObjectData: entry.hasObjectData
+        }))
+    });
     console.info("[XANADU] World map loaded for world construction.", {
         id: mapAsset.id,
         width: mapAsset.width,
@@ -348,7 +373,6 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     return mapAsset;
 }
-
 
 /* =========================================================
    TURN AUTHORITY
