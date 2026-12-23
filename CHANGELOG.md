@@ -2,6 +2,15 @@
 
 ## 2026-12-23
 
+### Class dossier runtime-status reconciliation
+
+- Reconciled the Mercenary, Hunter, Brawler, and Soul Etcher class dossiers against current combat execution in `CORE_ENTRY.js`, `SKILL_EXECUTION_AUTHORITY.js`, and the Player action pipeline.
+- Marked implemented mechanics as connected rather than merely registered: Mercenary Panacea and Phosphorous; Hunter Mark and all Hound commands; Brawler stances, Wild Instinct, and Stinger; Soul Etcher Homunculus Arts and Body Horror.
+- Recorded runtime-specific details where they differ from shorthand design descriptions, including Grenade's shared hit roll and independent burn rolls, Hound's 65% Eat roll, independent Poach reward rolls, Stinger's four independent 20% jab rolls, and current target/actor handling for Soul Etcher abilities.
+- Updated the master Player dossier to include Stinger and state the current class-wide implementation boundary.
+- Documentation-only reconciliation. No gameplay code was changed and no in-engine test was run.
+
+
 ### Class-first Character Select and dual-discipline access
 
 - Repositioned Character Select to the same upper-center window position used by the gameplay service panel. The class controls occupy a dedicated selector row; each button selects one Player class.
