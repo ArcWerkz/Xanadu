@@ -362,8 +362,10 @@ function notifySubscribers() {
 }
 
 function commit(nextData) {
-    delete nextData.player.subclass;
-    delete nextData.player.subclassId;
+    if (nextData.player && typeof nextData.player === "object") {
+        delete nextData.player.subclass;
+        delete nextData.player.subclassId;
+    }
     validateState(nextData);
 
     data = nextData;
