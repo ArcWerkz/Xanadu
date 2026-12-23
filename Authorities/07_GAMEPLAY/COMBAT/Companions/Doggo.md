@@ -65,6 +65,10 @@ When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own l
 
 Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's companion slot, a 20% low-chance trigger makes him waste the entire turn grooming himself instead of taking an action. When triggered, it restores 1 MP, up to his 5 MP maximum, and independently has a 20% chance to restore 1 HP, up to his maximum HP (a 4% overall HP-restoration chance per Doggo turn).
 
+## Defeat and Tarot feeding
+
+Doggo cannot gain HP after reaching 0 HP. **Feed Dog** is unavailable while he is defeated, and the Gameplay State handler rejects the feed even if invoked directly. Subsume does not restore a defeated Doggo. BARGAIN remains the dedicated out-of-combat revival; it cannot revive a Companion during an active battle.
+
 ## Tarot GP and skill inheritance
 
 - Feeding a regular Tarot restores 1 HP and grants +1 GP; feeding a Lucky Tarot restores 2 HP and grants +3 GP. HP restoration is capped at Doggo maximum HP.
