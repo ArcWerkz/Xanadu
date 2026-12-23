@@ -76,6 +76,28 @@ Shield is a dedicated Emperor's Armory ability. Its effect is an exact clone of 
 | Nurikabe | Talker | Unspecified | Unspecified | Unspecified | Unspecified |
 | Yamauba | Talker | Unspecified | Unspecified | Unspecified | Unspecified |
 
+## Talker behavior
+
+Talkers are not ordinary combat enemies. Their combat category, size, combat stats, and combat skills remain unspecified; do not create a combat profile for them.
+
+### Yamauba / Old Hag
+- Authored manually in the map sidecar and initially allowed on any valid floor tile, provided the model's occupied bounds do not intersect wall, pillar, or chest geometry.
+- Remains stationary during an encounter.
+- Randomly requests one **Tarot**, **Lucky Tarot**, or **Gold**.
+- Accepting the exact requested offering consumes one item/unit and produces ominous, antagonizing commentary about the tower.
+- Refusal, or returning from the inventory without the requested item, ends negatively: she vanishes and relocates to a different valid room on the same floor. Her original demand is preserved.
+- A neutral exit caused by an attack, Guard, or active skill attempt leaves her in place; she is impressed by the Player's viciousness.
+
+### Nurikabe / Wall Yōma
+- Authored through yellow wall-edge markers. Consecutive collinear markers form one continuous Nurikabe wall run.
+- Blocks crossing its marked edge until satisfied.
+- Randomly requests one specific Spellbook selected from the canonical Spellbook ledger independently of Player inventory, a Tarot, Lucky Tarot, or a Yōma Charm.
+- The demand persists if the Player refuses or exits neutrally. If the Player lacks the requested item, no item is consumed and the wall remains blocked.
+- Accepting the exact requested item consumes one unit; Nurikabe rejoices and crumbles, its wall-edge movement blockers are removed, and the passage becomes traversable.
+- A neutral exit caused by an attack, Guard, or active skill attempt intimidates Nurikabe but does not remove it.
+
+Both Talkers use the shared Battle/Turn lifecycle in a dedicated noncombat Talk mode. The mode has Player turns and Talker offerings only; it does not execute Companion turns, Enemy AI, damage, skills, Guard effects, or round-end combat effects.
+
 ## Existing Yōma rules
 
 - **Unit-class Yōma:** Can be killed in one shot by Mercenary's Salpeter.
