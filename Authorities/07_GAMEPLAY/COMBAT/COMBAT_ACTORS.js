@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.1.0
+   Version: 1.2.0
 
    Responsibilities:
    - Define Player and Doggo combat identities.
@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.1.0";
+const MODULE_VERSION = "1.2.0";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -274,9 +274,9 @@ export function getActorSkills(actorId, gameState) {
         const classAbilities = [
             ...(PLAYER_CLASS_ABILITIES[currentClass] ?? [])
         ];
-        const currentSubclass = gameState.player.subclass || gameState.player.subclassId || null;
+        const disciplineAbilities = PLAYER_SUBCLASS_ABILITIES[currentClass] || {};
         const subclassAbilities = [
-            ...(PLAYER_SUBCLASS_ABILITIES[currentClass]?.[currentSubclass] ?? [])
+            ...new Set(Object.values(disciplineAbilities).flat())
         ];
         const inherentAbilities = [...new Set([...classAbilities, ...subclassAbilities])];
 
@@ -292,8 +292,11 @@ export function getActorSkills(actorId, gameState) {
             player: playerAbilities,
             class: classAbilities,
             subclass: subclassAbilities,
+            disciplines: Object.fromEntries(
+                Object.entries(disciplineAbilities).map(([disciplineId, skills]) => [disciplineId, [...skills]])
+            ),
             currentClass,
-            currentSubclass
+            currentSubclass: null
         };
     }
 
