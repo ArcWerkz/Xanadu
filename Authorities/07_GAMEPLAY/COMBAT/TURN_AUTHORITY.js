@@ -30,6 +30,7 @@ function createTurnAuthority(dependencies = {}) {
     };
 
     let callbacks = {
+        onPlayerTurn: null,
         onDoggoTurn: null,
         onEnemyTurn: null,
         onRoundEnd: null,
@@ -94,6 +95,10 @@ function createTurnAuthority(dependencies = {}) {
 
     function isBattleActive() {
         return getBattleState()?.phase === "active";
+    }
+
+    function isTalkEncounter(snapshot = getBattleState()) {
+        return snapshot?.metadata?.encounterType === "talk";
     }
 
     function publish() {
@@ -195,6 +200,19 @@ function createTurnAuthority(dependencies = {}) {
             true
         );
 
+        if (isTalkEncounter() && typeof callbacks.onPlayerTurn === "function") {
+            invokeCallback(
+                callbacks.onPlayerTurn,
+                {
+                    round: state.round,
+                    participant: clone(player),
+                    participantId: player.id,
+                    battle: clone(getBattleState())
+                },
+                "Talker offering"
+            );
+        }
+
         return true;
     }
 
@@ -209,6 +227,10 @@ function createTurnAuthority(dependencies = {}) {
             (participant.id === "doggo" || participant.category === "unit") &&
             isAlive(participant)
         );
+
+        if (isTalkEncounter()) {
+            return beginPlayerPhase();
+        }
 
         if (companions.length === 0) {
             return beginEnemyPhase();
@@ -381,6 +403,10 @@ function createTurnAuthority(dependencies = {}) {
 
             if (state.phase === TURN_PHASES.PLAYER) {
                 state.advancing = false;
+                if (isTalkEncounter()) {
+                    state.round += 1;
+                    return beginPlayerPhase();
+                }
                 const advanced = beginDoggoPhase();
                 return advanced || !isBattleActive();
             }
@@ -466,6 +492,10 @@ function createTurnAuthority(dependencies = {}) {
             }
 
             state.battle = battle;
+
+            if (typeof dependencies.onPlayerTurn === "function") {
+                callbacks.onPlayerTurn = dependencies.onPlayerTurn;
+            }
 
             if (typeof dependencies.onDoggoTurn === "function") {
                 callbacks.onDoggoTurn = dependencies.onDoggoTurn;
@@ -620,6 +650,7 @@ function createTurnAuthority(dependencies = {}) {
         state.battle = null;
 
         callbacks = {
+            onPlayerTurn: null,
             onDoggoTurn: null,
             onEnemyTurn: null,
             onRoundEnd: null,
