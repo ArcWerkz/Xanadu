@@ -88,7 +88,7 @@ A risk-oriented combatant using deception, firearms, wagers, and chamber effects
 
 **Miser**
 - **Haggle** — Costs 1 HP and 1 Gold. Lasts 1 turn and halves Gambler Class Ability skill costs.
-- **Extort** — Costs 3 MP. Targets a living Yōma at 30% HP or less. A 40% roll can award either a Tarot imprinted with one of that Yōma's assigned roster skills or Gold calculated by the combat reward formula (5 × size rank × combat-category multiplier). An independent 20% roll can also award a Yōma Charm.
+- **Extort** — Costs 3 MP. Targets a living Yōma at 30% HP or less. A 40% roll can award a Tarot imprinted with one of that Yōma's assigned roster skills or Gold calculated by the combat reward formula (5 × size rank × combat-category multiplier), selected 50/50. An independent 20% roll can also award a Yōma Charm.
 
 **12 Chambers**
 - **12 Chambers** — Costs 0 MP; 3-turn cooldown. The actual gun and opposite-spinning ghost gun each roll independently from the six recorded chamber symbols. A matching pair triggers the corresponding chamber effect and an explosion dealing half of each living enemy's current HP; a mismatch produces no effect. The six currently defined symbols are Devil, Empress, Tower, Judgement, Hierophant, and Fool.
