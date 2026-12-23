@@ -23,7 +23,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.3.5
+   Version: 1.3.6
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -40,7 +40,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.3.5";
+const AUTHORITY_VERSION = "1.3.6";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -417,6 +417,44 @@ function getDoggoState() {
 
 function getInventory() {
     return cloneData(data.inventory);
+}
+
+const KEY_DEFINITIONS = Object.freeze({
+    rusty: Object.freeze({ name: "Rusty Key", doorClass: "single" }),
+    silver: Object.freeze({ name: "Silver Key", doorClass: "double" }),
+    boss: Object.freeze({ name: "Boss Key", doorClass: "grand" })
+});
+
+function getKeyCount() {
+    return data.inventory.filter(item =>
+        isPlainObject(item) &&
+        String(item.category || item.type || item.itemType || "").toUpperCase() === "KEY"
+    ).length;
+}
+
+function hasKey(keyType) {
+    if (!Object.prototype.hasOwnProperty.call(KEY_DEFINITIONS, keyType)) return false;
+    return data.inventory.some(item =>
+        isPlainObject(item) &&
+        String(item.category || item.type || item.itemType || "").toUpperCase() === "KEY" &&
+        item.keyType === keyType
+    );
+}
+
+function addKeyToInventory(keyType) {
+    const definition = KEY_DEFINITIONS[keyType];
+    if (!definition) throw new Error("[XANADU] Unknown dungeon key type.");
+    const item = {
+        id: "key-" + keyType + "-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+        category: "KEY", type: "KEY", itemType: "KEY", keyType,
+        name: definition.name,
+        description: "Opens " + definition.doorClass + " locked doors.",
+        details: ["Fits " + definition.doorClass + " locked doors."]
+    };
+    const next = cloneData(data);
+    next.inventory.push(item);
+    commit(next);
+    return Object.freeze({ item: cloneData(item), keyCount: getKeyCount() });
 }
 
 function getSpellbookInventory() {
@@ -1621,6 +1659,9 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     getPlayerState,
     getDoggoState,
     getInventory,
+    getKeyCount,
+    hasKey,
+    addKeyToInventory,
     getSpellbookInventory,
     getSpellbookConditionCatalog,
     getEquipment,
