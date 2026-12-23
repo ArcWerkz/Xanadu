@@ -2383,9 +2383,18 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
                 }
             }
-            if (["chamber_empress", "chamber_tower", "chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)) {
+            if (["chamber_empress", "chamber_tower", "chamber_fool_seal"].includes(condition.type)) {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+            }
+            if (condition.type === "chamber_fool_bonus") {
+                const sealWasActive = participant.conditions.some(item =>
+                    item.type === "chamber_fool_seal" && Number(item.remainingTurns) > 0
+                );
+                if (!sealWasActive) {
+                    conditions = conditions.filter(item => item !== condition);
+                    if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                }
             }
             if (condition.type === "body_horror_pending") {
                 conditions = conditions.filter(item => item !== condition);
