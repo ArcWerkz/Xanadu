@@ -2402,7 +2402,10 @@ function renderVitals() {
             label: "PLAYER",
             participant: {
                 id: "player",
-                name: playerParticipant?.name || playerState.name || "PLAYER",
+                name: playerState.class === "onmyoji" &&
+                    ["onmyoji", "onmyōji"].includes(String(playerParticipant?.name || playerState.name || "").toLowerCase())
+                    ? "DOSA"
+                    : playerParticipant?.name || playerState.name || "PLAYER",
                 vitals: {
                     ...playerVitals,
                     maxHp: Number(playerState.maxHp ?? playerVitals.maxHp) + accessoryBonuses.maxHp,
@@ -2993,6 +2996,7 @@ function renderDosaMysticArts(panel) {
     const section = makeSection("MYSTIC ARTS // PURIFICATION & OCCULTISM");
     const wheel = element("div", "xan-mystic-wheel");
 
+    const selectedDiscipline = String(state.data.player?.subclass || "").toLowerCase();
     const purification = element("section", "xan-mystic-half purification");
     purification.appendChild(element("h3", "xan-mystic-half-title", "PURIFICATION"));
     const purificationNodes = element("div", "xan-mystic-nodes");
@@ -3001,7 +3005,7 @@ function renderDosaMysticArts(panel) {
         ["OSMOSE", "purification.osmose"],
         ["TRANSMOG", "purification.transmog"]
     ]) {
-        const button = makeCommand(label, command);
+        const button = makeCommand(label, command, selectedDiscipline !== "purification");
         button.classList.add("xan-mystic-node");
         purificationNodes.appendChild(button);
     }
@@ -3015,7 +3019,7 @@ function renderDosaMysticArts(panel) {
         ["CREATE TAROT", "occult.createTarot"],
         ["FUSE TAROTS", "occult.fuseTarots"]
     ]) {
-        const button = makeCommand(label, command);
+        const button = makeCommand(label, command, selectedDiscipline !== "occultism");
         button.classList.add("xan-mystic-node");
         occultNodes.appendChild(button);
     }
