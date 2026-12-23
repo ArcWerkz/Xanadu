@@ -22,7 +22,7 @@
  */
 
 const AUTHORITY_ID = "BATTLE";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 const VALID_PHASES = new Set([
     "idle",
@@ -190,6 +190,7 @@ function createInitialState() {
 
 export function createBattleAuthority() {
     let state = createInitialState();
+    let initialEncounter = null;
     let context = null;
     let initialized = false;
     let started = false;
@@ -269,6 +270,7 @@ export function createBattleAuthority() {
         }
 
         const encounter = validateEncounter(encounterInput);
+        initialEncounter = clone(encounter);
 
         state = {
             ...createInitialState(),
@@ -350,11 +352,11 @@ export function createBattleAuthority() {
             throw new Error(`Unknown participant: ${participantId}`);
         }
 
-        const updated = normalizeParticipant({
-            ...current,
-            ...clone(updates),
-            id: current.id
-        });
+        const safeUpdates = clone(updates);
+        if (safeUpdates.vitals && current.vitals && Number(current.vitals.hp) <= 0) {
+            safeUpdates.vitals = { ...current.vitals, ...safeUpdates.vitals, hp: 0 };
+        }
+        const updated = normalizeParticipant({ ...current, ...safeUpdates, id: current.id });
 
         state.participants.set(participantId, updated);
 
@@ -412,6 +414,13 @@ export function createBattleAuthority() {
         commit("battle-ended");
 
         return getSnapshot();
+    }
+
+    function retryBattle() {
+        requireStarted();
+        if (state.phase !== "ended" || state.result?.outcome !== "defeat") throw new Error("Retry is available only after a battle defeat.");
+        if (!initialEncounter) throw new Error("The original battle setup is unavailable for retry.");
+        return beginBattle(clone(initialEncounter));
     }
 
     function resetBattle() {
@@ -491,6 +500,7 @@ export function createBattleAuthority() {
         shutdown,
 
         beginBattle,
+        retryBattle,
         addParticipant,
         removeParticipant,
         updateParticipant,
