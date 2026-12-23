@@ -2,6 +2,13 @@
 
 ## 2026-12-22
 
+### Onmyōji Seal — Medium Chance alignment
+
+- Corrected the Onmyōji class dossier to specify Seal's Medium Chance (40%) instant-kill probability.
+- Made the runtime's 40% Seal success threshold explicit as `SEAL_SUCCESS_CHANCE` and used it for the legacy Purification command resolution.
+- Verified the Skill Ledger already specifies 0.40 (40%). Seal continues to consume all current MP, use a 3-turn cooldown, exclude Boss and Swarm Yōma while allowing Stalkers, and cost 1 HP on a miss.
+
+
 ### Swarm size and derived combat stats
 
 - Changed Wisp Colony from Large to Medium; its Swarm-derived profile is now 4 HP / 3 damage.
