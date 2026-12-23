@@ -2587,6 +2587,12 @@ function setTalkEncounter(encounter = null) {
     state.talkEncounter = encounter && typeof encounter === "object"
         ? { ...encounter }
         : null;
+    if (state.talkEncounter?.inventoryMode) {
+        state.inventoryCategory = "ALL";
+        state.inventorySearch = "";
+        state.selectedSpellbookIndex = null;
+        state.spellbookReadView = false;
+    }
     if (state.root) render();
     return state.talkEncounter ? { ...state.talkEncounter } : null;
 }
