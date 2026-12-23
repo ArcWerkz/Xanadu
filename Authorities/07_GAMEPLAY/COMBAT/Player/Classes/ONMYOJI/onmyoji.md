@@ -33,7 +33,7 @@ Call / Dismiss is distinct from Doggo's **BARGAIN**.
 
 ## Runtime boundary
 
-Burn and Shield are class abilities under Player → Abilities, attributed to Onmyōji. Occultism and Purification are Onmyōji subclass disciplines. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
+Burn and Shield are class abilities under Player → Abilities, attributed to Onmyōji. Occultism and Purification are both disciplines within the Dosa class loadout. Both are available whenever Dosa is selected; there is no separate discipline selection. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
 
 Doggo's **BARGAIN** is a separate Doggo companion command, documented in the Doggo dossier. It is not a Player class or subclass ability. **Call / Dismiss** are shared Player abilities and are available independently of class.
 
