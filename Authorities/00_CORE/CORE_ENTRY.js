@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.5
+   Version: 1.8.6
 
    Responsibilities:
    - Register all runtime authorities.
@@ -826,6 +826,27 @@ async function executeHoundDisciplineSkill(action) {
     }
 
 
+}
+
+async function executePlayerAbility(action) {
+    const skillId = String(action?.actionId || "").toLowerCase();
+    if (skillId !== "guard") throw new Error(`Unknown Player ability "${skillId || "unknown"}".`);
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player || player.vitals.hp <= 0) throw new Error("Player cannot use Guard while defeated.");
+    const conditions = Array.isArray(player.conditions) ? player.conditions : [];
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: [
+            ...conditions.filter(condition => condition.type !== "guard"),
+            { type: "guard", sourceId: "player", remainingTurns: 1, maxIncomingDamage: 1 }
+        ]
+    });
+    logCombat("Player used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects: [{ type: "guard", targetId: "player", duration: 1, maxIncomingDamage: 1 }],
+        resourceChanges: []
+    };
 }
 
 async function executePlayerClassAbility(action) {
@@ -2887,8 +2908,10 @@ const PLAYER_ACTION_PIPELINE =
             burn: executeBurn,
             shield: executeShield
         },
-        validateAbility: () => ({ valid: false, reason: "No shared Player combat ability is available." }),
-        ability: null,
+        validateAbility: action => action?.actionId === "guard" && action?.source?.id === "player"
+            ? { valid: true }
+            : { valid: false, reason: "Unknown Player ability." },
+        ability: action => executePlayerActionWithFoolBonus(executePlayerAbility, action),
         classSkill: action => executePlayerActionWithFoolBonus(executePlayerClassAbility, action),
         playerSkill: action => executePlayerActionWithFoolBonus(executePlayerSpell, action)
     });
@@ -4366,7 +4389,7 @@ console.info(
                     actorId: "player",
                     actionType: "ability",
                     actionId,
-                    source: { type: "class", id: classId },
+                    source: actionId === "guard" ? { type: "player", id: "player" } : { type: "class", id: classId },
                     targets: targetId ? [targetId] : [],
                     parameters: actionId === "substitute"
                         ? { charmId: requestedValue }
