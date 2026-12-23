@@ -1001,7 +1001,7 @@ async function executePlayerClassAbility(action) {
         if (charmInventoryIndex < 0) throw new Error("The selected Charm is not in inventory.");
         const selectedItem = inventory[charmInventoryIndex];
         const namedCharm = Object.values(CHARM_PROFILES).find(entry => entry.name.toLowerCase() === String(selectedItem.name || "").toLowerCase());
-        const charmId = getCharmProfile(requestedCharmId) ? requestedCharmId : selectedItem.charmId || selectedItem.charm || namedCharm?.id || selectedItem.id;
+        const charmId = [requestedCharmId, selectedItem.charmId, selectedItem.charm, namedCharm?.id, selectedItem.id].find(value => typeof value === "string" && getCharmProfile(value));
         const charm = typeof charmId === "string" ? getCharmProfile(charmId) : null;
         const profile = typeof charmId === "string" ? getSummonedYoma(charmId) : null;
         if (!charm || !profile || !profile.stats || !profile.size) throw new Error("Substitute requires a selected Charm whose Yōma has assigned combat stats.");
