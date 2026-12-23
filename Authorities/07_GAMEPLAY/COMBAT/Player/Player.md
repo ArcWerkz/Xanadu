@@ -91,14 +91,14 @@ A risk-oriented combatant using deception, firearms, wagers, and chamber effects
 - **Extort** — Costs 3 MP. Targets a living Yōma at 30% HP or less. A 40% roll can award a Tarot imprinted with one of that Yōma's actual combat-assigned abilities or Gold calculated by the combat reward formula (5 × size rank × combat-category multiplier), selected 50/50. An independent 20% roll can also award a Yōma Charm.
 
 **12 Chambers**
-- **12 Chambers** — Costs 0 MP; 3-turn cooldown. Gambler is a gunslinger missing a gun; the second revolver is his dead wife's ghost, the Sharpshooter, who watches and judges him from Hell. The visual mechanism uses two six-round Army Action revolvers with effect glyphs displayed on the butts of the bullet casings. Gambler's right-handed cylinder begins empty, rotates clockwise for one revolution when the ability is called, and locks a randomly selected loaded chamber as the validator. The Sharpshooter's left-handed ghost cylinder passively loads rounds during combat from the six trigger events below; when called, it spins opposite for three complete revolutions and stops. The final Sharpshooter glyph must match Gambler's locked glyph. A match triggers the chamber effect and an explosion dealing half of each living enemy's current HP; a mismatch triggers neither.
-  - **Sharpshooter loading triggers:** Devil — a Companion takes damage; Empress — Player misses an enemy with an ability or skill; Tower — Player regenerates 1 HP from any source; Judgement — Player takes 3 damage in one instance; Hierophant — Player casts a Spellbook spell; Fool — Player spends all remaining MP.
-  1. **Devil:** Deal +1 damage; take 1 damage per action, per turn, for 2 turns.
-  2. **Empress:** Enemies ignore Gambler for 1 turn.
-  3. **Tower:** Reduce damage taken by 2 for 2 turns.
-  4. **Judgement:** All enemies take 1 damage and 1 damage per action per turn for 3 turns.
-  5. **Hierophant:** Adds the value of current HP as MP without consuming HP; also adds an action chance to the Player (non-destructive).
-  6. **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
+- **12 Chambers** — Costs 0 MP; 3-turn cooldown. Two six-round Army Action revolvers carry glyphs on the butts of their bullet casings. Gambler's right-handed cylinder begins empty, rotates clockwise once on activation, and locks one random chamber with a random glyph as the validator. His dead wife's left-handed Sharpshooter ghost cylinder begins empty and passively loads six fixed numbered chambers from combat events; each chamber loads once per battle. When activated, it spins counterclockwise for three complete revolutions and stops on a random chamber, which may be empty. Matching final glyphs trigger the chamber effect and an explosion dealing half each living enemy's current HP; a mismatch does nothing.
+  - **Loading triggers:** Chamber 1 Devil — a Companion takes damage; Chamber 2 Empress — Player misses an enemy with an Ability or Skill; Chamber 3 Tower — Player regenerates HP from any source; Chamber 4 Judgement — Player takes at least 3 damage in one instance; Chamber 5 Hierophant — Player casts a Spellbook spell; Chamber 6 Fool — Player spends all remaining MP. Repeated triggers do not reload or replace an occupied chamber.
+  - **Devil:** +1 damage; Player takes 1 damage per Player action for 2 turns.
+  - **Empress:** Enemies ignore Gambler for 1 turn.
+  - **Tower:** Reduces incoming damage by 2 for 2 turns.
+  - **Judgement:** All enemies take 1 immediate damage, then 1 damage per Player action for 3 turns.
+  - **Hierophant:** Adds current HP as MP without consuming HP and immediately grants one additional Player action.
+  - **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
 
 ## Soul Etcher
 A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and subsumption.
