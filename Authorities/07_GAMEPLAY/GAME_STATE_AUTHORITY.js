@@ -23,7 +23,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.3.4
+   Version: 1.3.5
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -40,7 +40,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.3.4";
+const AUTHORITY_VERSION = "1.3.5";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1437,6 +1437,18 @@ function resetState() {
     return commit(cloneData(INITIAL_STATE));
 }
 
+function resetSession() {
+    const selectedClass = data.player.class;
+    const selectedName = data.player.name;
+    const nextState = cloneData(INITIAL_STATE);
+    nextState.player.class = selectedClass;
+    nextState.player.name = selectedName;
+    nextState.doggo.present = selectedClass === "onmyoji";
+    commit(nextState);
+    initializeMerchantSpellbookValues();
+    return getState();
+}
+
 /* =========================================================
    INITIALIZATION
    ========================================================= */
@@ -1651,7 +1663,8 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     addLog,
     subscribe,
 
-    resetState
+    resetState,
+    resetSession
 });
 
 export {
@@ -1699,7 +1712,8 @@ export {
     unequipAccessory,
     addLog,
     subscribe,
-    resetState
+    resetState,
+    resetSession
 };
 
 export default GAME_STATE_AUTHORITY;
