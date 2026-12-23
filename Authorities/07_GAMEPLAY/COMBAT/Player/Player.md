@@ -191,7 +191,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
 - **Bluff** — Gambler only. Low Chance (20%) to make the target leave; failure applies aggro to the Player.
 - **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP; Heads/Tails lasts 2 turns and modifies Shoot/Bluff as specified above.
-- **Mark** — Hunter only. Marks the selected/default enemy; Charm Yōma and Companions deal +1 damage to it. Cooldown: 2 turns.
+- **Mark** — Hunter only. Marks one enemy; Charm Yōma and Companions deal +1 damage to it. The mark persists until that enemy dies or another enemy is marked. Cooldown: 2 turns.
 - **Grenade** — Mercenary only. Costs 2 MP; 3-turn cooldown; 40% chance to hit all enemies for 2 damage, with an independent 20% chance per hit enemy to apply 1 damage per turn for 2 turns.
 - **Guard Stance / Killer Stance** — Brawler only. Stance modifiers, gauge accumulation, stance-switch consumption, first-hit double damage, and direct-attacker counter are connected.
 - **Crystalize** — Soul Etcher only. Each use deals 1 damage; after a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
