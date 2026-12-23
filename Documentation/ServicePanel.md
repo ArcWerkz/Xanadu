@@ -1,0 +1,230 @@
+# Service Panel Dossier
+
+**Status:** Implemented presentation system  
+**Scope:** Header service tray, expandable service display pane, service contents, interaction model, and current boundaries  
+**Source branch:** `main`
+
+## 1. Overview
+
+The Service Panel is a shared access point for five player-facing services:
+
+1. **Inventory**
+2. **Merchant**
+3. **Session Status**
+4. **Equipment**
+5. **Options** — placeholder only
+
+The services are presented as a compact tray in the top header, immediately to the right of the **XANADU** title. Selecting a tray button opens one shared display pane beneath the header. The pane changes content according to the selected service; the interface does not open five separate windows.
+
+The design takes its interaction cue from the systems tray in *Shin Megami Tensei: Imagine*: a compact row of service controls that exposes a larger working area when requested. Xanadu retains its existing dark panels, antique-gold accents, restrained borders, and terminal-like typography.
+
+The Service Panel is an Interface presentation change. It reuses existing service renderers and their current data and command routes; it does not create a new Gameplay authority or replace the underlying service logic.
+
+## 2. Header tray
+
+The tray contains five buttons, in this order:
+
+| Button | Displayed content |
+|---|---|
+| INVENTORY | Player's carried items |
+| MERCHANT | General Merchant catalogue, or the Old Hag accessory shop during her shop encounter |
+| SESSION STATUS | Current session activity record |
+| EQUIPMENT | Equipped accessory slots and active equipment bonuses |
+| OPTIONS | Placeholder; no settings are implemented |
+
+The Xanadu title remains at the left of the header. The tray occupies the available header space beside it, and the interface version label remains at the far right on wider screens.
+
+At narrower viewport widths, the tray aligns to the left and can scroll horizontally so its buttons remain reachable. The version label is hidden at the mobile breakpoint to preserve room for the service controls.
+
+## 3. Open / close behavior
+
+Only one service pane is active at a time.
+
+- **Select a closed service:** Opens the shared pane and renders that service.
+- **Select a different service:** Replaces the current pane contents with the newly selected service.
+- **Select the active service again:** Closes the pane.
+- **Select the pane's × control:** Closes the pane.
+- **Select a legacy sidebar panel:** Closes the service pane and switches the sidebar panel.
+
+The active tray button receives the active visual treatment and exposes its expanded state through `aria-expanded`. Inactive buttons report `aria-expanded="false"`.
+
+The active service is held in Interface state as `activeService`. The panel renderer reads that value and routes the selected service to its existing content renderer. When no service is active, the pane is hidden and its content container is cleared.
+
+The public `setPanel()` interface entry point accepts both the service names and the remaining sidebar panel names. The service identifiers are:
+
+- `BAG`
+- `MERCHANT`
+- `SESSION`
+- `EQUIPMENT`
+- `OPTIONS`
+
+## 4. Shared display pane
+
+The display pane is centered below the header tray. It has:
+
+- A service heading that updates to the selected service name.
+- A close control in the heading.
+- One content region into which the selected service renderer is mounted.
+- An internal vertical scroll region for content that exceeds the available pane height.
+
+The pane is capped at 760 CSS pixels wide on larger screens, with viewport-relative width and height limits. On narrow screens it uses nearly the full available width. The pane clips its outer frame while its content region owns vertical scrolling.
+
+This keeps service content within a single predictable display area instead of expanding the main page around every opened service.
+
+## 5. Service contents
+
+### 5.1 Inventory
+
+Inventory displays the items currently carried by the Player.
+
+Its existing controls remain available:
+
+- Search by item name, category, description, and item details.
+- Category tabs generated from the categories currently represented in inventory.
+- Sort by **Name**, **Type**, or **Quantity**.
+- A compact icon grid with separate cells and quantity badges on stackable item icons.
+- Hover-only item details for the item currently under the pointer.
+- Item context actions through the existing inventory command flow.
+
+Gold remains an item in the grid with its own coin icon; Gold/Currency is excluded from the category-tab strip.
+
+Inventory search text, selected category, sort choice, and selected Spellbook state remain in Interface state. Re-rendering the pane does not create a separate inventory data store.
+
+During a talker's item-request interaction, the same Inventory renderer can enter its existing request mode. In that case it identifies the requested item, provides the return-to-talk control, and exposes the exact requested item or Gold interaction as appropriate. This is a contextual Inventory mode, not a second Inventory service.
+
+### 5.2 Merchant
+
+Merchant reuses the existing storefront renderer.
+
+The normal Merchant view contains:
+
+- Xanadu Exchange heading and available Gold balance.
+- Product search.
+- **All**, **Spellbooks**, and **Charms** category filters.
+- Catalogue result count.
+- The compact item icon grid.
+- Hover-only product details and the available purchase action.
+
+Spellbook offers retain their session-assigned rarity and Gold price. Configured Spellbook purchases use the existing `merchant.buy.<spellbookId>` command path. Charm entries remain unavailable for purchase while their Tarot cost and purchase rules are undefined.
+
+**Old Hag shop mode:** When the active talk encounter is the Old Hag (`yamauba`) and her shop mode is active, the Merchant renderer displays the Old Hag's accessory offers instead of the general catalogue. The five current offers are Head / Face, Ring, Earring, Brooch, and Amulet. They retain the existing accessory purchase commands and **RETURN TO TALK** action. This is a contextual mode of the Merchant service, not a sixth tray button or a separate panel.
+
+### 5.3 Session Status
+
+Session Status presents the current session record:
+
+| Metric | Meaning |
+|---|---|
+| Steps | Player movement steps recorded |
+| Enemies Killed | Enemies defeated during the session |
+| Skills Used | Skills used |
+| Spells Learned | Spells learned |
+| Spells Cast | Spells cast |
+| Chests Opened | Chests opened |
+
+The panel reads the existing `state.data.session` values. It is a session activity summary, not a save/load screen or a settings panel.
+
+### 5.4 Equipment
+
+Equipment displays the Player's accessory loadout and the bonuses currently contributed by equipped accessories.
+
+The slots shown are:
+
+- Head / Face
+- Ring 1
+- Ring 2
+- Earring
+- Brooch
+- Amulet
+
+For an occupied slot, the panel displays the item name, rarity, assigned STAT and STAT bonus, plus any MAX HP or MAX MP bonus. Each occupied slot has an **UNEQUIP** action.
+
+An Active Equipment Bonuses summary displays the current total contribution to:
+
+- WIT
+- SOUL
+- HUMANITY
+- MIGHT
+- MAX HP
+- MAX MP
+
+The panel uses the current equipment data and existing equipment command routes. It does not roll new accessory properties or independently calculate a new item when opened.
+
+The Equipment renderer also includes an **OPEN INVENTORY** control. It is currently wired to the existing `BAG` panel selector; the service tray's Inventory button remains the direct route to the new Inventory pane.
+
+### 5.5 Options
+
+Options is deliberately a placeholder button. Selecting it opens the shared pane and displays:
+
+`OPTIONS // CONFIGURATION PANEL NOT YET AVAILABLE`
+
+No preferences, configuration controls, or settings persistence are implemented by this placeholder.
+
+## 6. Item hover details and pane scrolling
+
+Inventory, Merchant, and Old Hag product cards use the shared icon-grid and hover-detail behavior.
+
+- Item details are hidden when the pointer is not over an item.
+- Only the currently hovered item exposes its detail panel.
+- Clicking an item does not permanently pin its hover details.
+- Available item actions remain inside the hovered item's detail panel.
+
+The detail panel is positioned as a viewport-level overlay rather than participating in the service pane's content layout. Its position is calculated relative to the hovered icon and adjusted to remain within the viewport where possible.
+
+This separation is intended to prevent a tooltip from increasing the service pane's scrollable content height or pushing purchase controls out of view. The service pane's own content can still scroll when the actual service content is taller than the available pane.
+
+## 7. Sidebar relationship
+
+The Service Panel does not replace the entire right sidebar. The sidebar continues to host:
+
+- Status
+- Abilities
+- Doggo
+- Occult
+- Purification
+
+The Player and Doggo vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Session Status, Equipment, and Options are the services moved to the header tray.
+
+Selecting a sidebar panel closes the active service pane so the two navigation systems do not remain open as competing content views.
+
+## 8. Implementation map
+
+| Interface element | Implementation |
+|---|---|
+| Service list and labels | `SERVICE_PANELS`, `SERVICE_PANEL_LABELS` |
+| Active service selection | `state.activeService` |
+| Header tray markup | `data-service` buttons inside `xan-service-tray` |
+| Shared pane markup | `data-role="service-pane"` |
+| Pane content mounting | `renderServicePane()` |
+| Shared content routing | `renderPanelContent(panel, panelName)` |
+| Click / close behavior | `handleClick()` |
+| Programmatic panel selection | `setPanel()` |
+| Hover inspector positioning | `positionProductTooltip()` |
+
+The service content is delegated to the existing renderers:
+
+- `renderBag()`
+- `renderMerchant()` / `renderOldHagShop()`
+- `renderSession()`
+- `renderEquipment()`
+
+Options currently falls through to the explicit placeholder content.
+
+## 9. Current boundaries
+
+- The tray and shared pane are implemented in `INTERFACE_AUTHORITY.js`; there is no separate Service Panel authority.
+- Inventory, Merchant, Old Hag, and Equipment continue to use their existing state and command paths.
+- Session Status is read-only session telemetry.
+- Options has no settings behavior yet.
+- The pane's internal scroll behavior and viewport-positioned hover inspector are source-implemented, but their visual behavior still requires browser/in-game verification.
+- No gameplay data schema or save format was changed for the Service Panel.
+
+## 10. Source snapshot
+
+The dossier was prepared against the live `main` source:
+
+| File | Blob SHA |
+|---|---|
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `a1da57ebd6a08ba8e193de9e0cda0b64693d8ab3` |
+
+This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.
