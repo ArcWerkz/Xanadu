@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 const CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
@@ -102,12 +102,16 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
         return [...(CLASS_ABILITIES[normalizeClassId(classId)] || [])];
     }
 
-    function getSubclassSkills(classId = getActiveClassId(), subclassId = getActiveSubclassId()) {
-        return [...(SUBCLASS_ABILITIES[normalizeClassId(classId)]?.[normalizeClassId(subclassId)] || [])];
+    function getSubclassSkills(classId = getActiveClassId(), subclassId = null) {
+        const disciplines = SUBCLASS_ABILITIES[normalizeClassId(classId)] || {};
+        if (subclassId) return [...(disciplines[normalizeClassId(subclassId)] || [])];
+        return [...new Set(Object.values(disciplines).flat())];
     }
 
-    function getExecutableSubclassSkills(classId = getActiveClassId(), subclassId = getActiveSubclassId()) {
-        return [...(EXECUTABLE_SUBCLASS_ABILITIES[normalizeClassId(classId)]?.[normalizeClassId(subclassId)] || [])];
+    function getExecutableSubclassSkills(classId = getActiveClassId(), subclassId = null) {
+        const disciplines = EXECUTABLE_SUBCLASS_ABILITIES[normalizeClassId(classId)] || {};
+        if (subclassId) return [...(disciplines[normalizeClassId(subclassId)] || [])];
+        return [...new Set(Object.values(disciplines).flat())];
     }
 
     function hasClassSkill(classId, skillId) {
@@ -165,17 +169,20 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
             });
         }
 
-        if (!hasSubclassSkill(activeClassId, activeSubclassId, action.actionId)) {
-            return createValidationResult(false, "The active class or subclass does not provide this ability.");
+        const disciplineEntry = Object.entries(SUBCLASS_ABILITIES[activeClassId] || {})
+            .find(([, skills]) => skills.includes(action.actionId));
+        if (!disciplineEntry) {
+            return createValidationResult(false, "The active class does not provide this discipline ability.");
         }
 
-        if (!canExecuteSubclassSkill(activeClassId, activeSubclassId, action.actionId)) {
-            return createValidationResult(false, "This subclass ability is registered, but its runtime effect is not yet executable.");
+        const [disciplineId] = disciplineEntry;
+        if (!canExecuteSubclassSkill(activeClassId, disciplineId, action.actionId)) {
+            return createValidationResult(false, "This discipline ability is registered, but its runtime effect is not yet executable.");
         }
 
         return createValidationResult(true, null, {
             classId: activeClassId,
-            subclassId: activeSubclassId,
+            subclassId: disciplineId,
             category: "subclass",
             skillId: action.actionId
         });
