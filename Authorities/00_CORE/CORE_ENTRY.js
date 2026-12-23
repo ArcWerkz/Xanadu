@@ -951,29 +951,50 @@ async function executePlayerClassAbility(action) {
         if (classId !== "gambler") throw new Error("12 Chambers is only available to the Gambler.");
         const round = TURN_AUTHORITY.getState().round;
         if (round < (abilityCooldowns.get("twelve_chambers") || 0)) throw new Error("12 Chambers is on cooldown.");
-        const symbols = ["devil", "empress", "tower", "judgement", "hierophant", "fool"];
-        const actualTumbler = symbols[Math.floor(Math.random() * symbols.length)];
-        const ghostTumbler = symbols[Math.floor(Math.random() * symbols.length)];
+        const cylinder = getGamblerCylinderState();
+        if (!cylinder) throw new Error("12 Chambers requires an active Gambler combat encounter.");
+
+        const gamblerChamberIndex = Math.floor(Math.random() * 6);
+        const validatorGlyph = GAMBLER_CHAMBERS[Math.floor(Math.random() * GAMBLER_CHAMBERS.length)];
+        const sharpshooterChamberIndex = Math.floor(Math.random() * 6);
+        const sharpshooterRound = cylinder.sharpshooterSlots[sharpshooterChamberIndex];
+        const sharpshooterGlyph = sharpshooterRound?.glyph || null;
+
         abilityCooldowns.set("twelve_chambers", round + 3);
-        if (actualTumbler !== ghostTumbler) {
-            logCombat("12 Chambers: actual tumbler " + actualTumbler + ", ghost tumbler " + ghostTumbler + ". No match; the chamber did not fire.");
-            return { outcome: "failed", turnConsumed: true, effects: [{ type: "tumbler_mismatch", actualTumbler, ghostTumbler }], resourceChanges: [] };
+        logCombat("Gambler's cylinder completed one clockwise revolution and locked chamber " +
+            (gamblerChamberIndex + 1) + " as " + validatorGlyph.toUpperCase() + ".");
+        logCombat("Sharpshooter's cylinder completed three counterclockwise revolutions and stopped on chamber " +
+            (sharpshooterChamberIndex + 1) + (sharpshooterGlyph ? ": " + sharpshooterGlyph.toUpperCase() + "." : ": EMPTY."));
+
+        const effects = [{
+            type: "twelve_chambers_spin",
+            gambler: { revolutions: 1, direction: "clockwise", chamberIndex: gamblerChamberIndex, glyph: validatorGlyph },
+            sharpshooter: { revolutions: 3, direction: "counterclockwise", chamberIndex: sharpshooterChamberIndex, glyph: sharpshooterGlyph }
+        }];
+        if (validatorGlyph !== sharpshooterGlyph) {
+            logCombat("12 Chambers mismatch: " + validatorGlyph.toUpperCase() + " did not match " +
+                (sharpshooterGlyph ? sharpshooterGlyph.toUpperCase() : "an empty chamber") + ".");
+            return { outcome: "failed", turnConsumed: true, effects: [...effects, {
+                type: "tumbler_mismatch", actualTumbler: validatorGlyph, ghostTumbler: sharpshooterGlyph
+            }], resourceChanges: [] };
         }
-        const chamber = actualTumbler;
-        const effects = [{ type: "tumbler_match", chamber, actualTumbler, ghostTumbler }];
+
+        const chamber = validatorGlyph;
+        effects.push({ type: "tumbler_match", chamber, actualTumbler: validatorGlyph, ghostTumbler: sharpshooterGlyph });
         for (const enemy of getLivingEnemies()) {
             const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
             if (!current || current.vitals?.hp <= 0) continue;
-            const result = applyCombatDamage(enemy.id, current.vitals.hp * 0.5, "player", true);
+            const result = applyCombatDamage(enemy.id, current.vitals.hp * 0.5, null, true);
             effects.push({ type: "chamber_explosion", targetId: enemy.id, amount: result.damage });
         }
+
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         if (chamber === "devil") {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => condition.type !== "chamber_devil"),
-                    { type: "chamber_devil", sourceId: "player", damageBonus: 1, remainingTurns: 2 }]
+                    { type: "chamber_devil", sourceId: "player", damageBonus: 1, remainingTurns: 3 }]
             });
-            effects.push({ type: "chamber_effect", chamber, damageBonus: 1, selfDamagePerTurn: 1, durationTurns: 2 });
+            effects.push({ type: "chamber_effect", chamber, damageBonus: 1, selfDamagePerAction: 1, durationTurns: 2 });
         } else if (chamber === "empress") {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => condition.type !== "chamber_empress"),
@@ -990,13 +1011,13 @@ async function executePlayerClassAbility(action) {
             for (const enemy of getLivingEnemies()) {
                 const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
                 if (!latest) continue;
-                const immediate = applyCombatDamage(enemy.id, 1, "player", true);
+                const immediate = applyCombatDamage(enemy.id, 1, null, true);
                 const afterHit = BATTLE_AUTHORITY.getParticipant(enemy.id);
                 if (afterHit?.vitals?.hp > 0) BATTLE_AUTHORITY.updateParticipant(enemy.id, {
                     conditions: [...(afterHit.conditions || []).filter(condition => condition.type !== "chamber_judgement"),
-                        { type: "chamber_judgement", sourceId: "player", damagePerTurn: 1, remainingTurns: 3 }]
+                        { type: "chamber_judgement", sourceId: "player", damagePerAction: 1, remainingTurns: 4 }]
                 });
-                effects.push({ type: "chamber_judgement", targetId: enemy.id, immediateDamage: immediate.damage, damagePerTurn: 1, durationTurns: 3 });
+                effects.push({ type: "chamber_judgement", targetId: enemy.id, immediateDamage: immediate.damage, damagePerAction: 1, durationTurns: 3 });
             }
         } else if (chamber === "hierophant") {
             const player = GAME_STATE_AUTHORITY.getPlayerState();
@@ -1004,7 +1025,9 @@ async function executePlayerClassAbility(action) {
             const mp = player.mp + Math.max(0, restored);
             GAME_STATE_AUTHORITY.updatePlayer({ mp });
             if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, mp } });
-            effects.push({ type: "chamber_effect", chamber, mpRestored: Math.max(0, restored), hpConsumed: 0 });
+            const extraActionGranted = TURN_AUTHORITY.grantPlayerBonusAction();
+            effects.push({ type: "chamber_effect", chamber, mpRestored: Math.max(0, restored), hpConsumed: 0, extraActionGranted });
+            logCombat("Hierophant added " + Math.max(0, restored) + " MP without consuming HP and granted one additional Player action.");
         } else if (chamber === "fool") {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => !["chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)),
