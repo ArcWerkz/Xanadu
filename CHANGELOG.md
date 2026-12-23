@@ -2,6 +2,17 @@
 
 ## 2026-12-23
 
+### 12 Chambers revised cylinder design
+
+- Replaced the continuous independent-tumbler description with the two six-round Army Action revolver model.
+- Gambler's right-handed cylinder begins empty, rotates clockwise for one revolution on activation, and locks a randomly selected chamber as the validator.
+- The dead wife's left-handed Sharpshooter ghost cylinder passively loads the six defined effect rounds from their combat triggers and spins three complete revolutions in the opposite direction on activation.
+- Matching final chamber glyphs trigger the effect and the half-current-HP explosion; a mismatch triggers neither.
+- Recorded the six loading triggers: Companion takes damage; Player misses an enemy with an Ability or Skill; Player regenerates 1 HP; Player takes 3 damage in one instance; Player casts a Spellbook spell; Player spends all remaining MP.
+- Updated the six defined effects, including Hierophant's non-destructive action chance. The remaining six chamber outcomes remain unspecified.
+- Updated the Gambler, Player, Combat, and Combat Flow dossiers. Documentation only; the existing runtime still uses the previous independent random-tumbler implementation and has not yet been aligned or gameplay-tested.
+
+
 ### Class-specific combat runtime and Hound/Doggo authority
 
 - Added active subclass selection to Character Select and exposed executable discipline actions through the unified Abilities panel. Onmyōji Occultism and Purification remain legacy direct-command routes but now require the selected discipline.
@@ -9,7 +20,7 @@
 - Implemented Mercenary Grenade, Panacea, and Phosphorous; Hunter Mark and the Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach); Brawler stances and Wild Instinct; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
 - Added persistent Hunter Hound vitals under Player state without creating a Companion participant. Poach stores Hide in Inventory; the Merchant buys each Hide for 10 Gold.
 - Implemented Stinger's four random jabs (1 base + 1 hit bonus, 20% per jab, resistance pierce). Extort now derives Tarot skills from the target's actual combat-assigned abilities and Gold from the shared size/category reward formula, with a separate Charm roll.
-- Implemented 12 Chambers as two independent six-symbol tumbler rolls: a match triggers the recorded chamber effect and half-current-HP explosion; a mismatch does nothing. Devil, Empress, Tower, Judgement, Hierophant, and Fool are currently defined; six additional outcomes remain unspecified.
+- Documented the revised 12 Chambers design: two six-round Army Action revolvers; Gambler's empty right-handed cylinder makes one clockwise revolution and locks a random validator when called; his dead wife's left-handed Sharpshooter ghost cylinder passively loads rounds from six combat triggers and spins three opposite-direction revolutions on activation. Matching final glyphs trigger the corresponding effect and half-current-HP explosion. Recorded the six round-loading triggers and effects, including Hierophant's non-destructive action chance. Runtime alignment remains outstanding; six further chamber outcomes remain unspecified.
 - Corrected Crystalize's third-hit sequence to deal 2 damage to all enemies and implemented Body Horror corpse creation with normal combat loot forfeited.
 - Source-level verification only. No browser, in-game, or gameplay test was performed.
 
