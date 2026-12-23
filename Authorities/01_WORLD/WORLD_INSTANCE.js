@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.5.1
+   Version: 1.6.0
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -350,6 +350,7 @@ export function createWorldInstance(options = {}) {
             .filter(edge => edge.type === "yoma")
             .map(edge => tileKey(edge.x, edge.z) + "," + edge.direction)
     );
+    const doorRecords = new Map();
     const placementObstacles = [];
     const activeRooms = mapData ? [] : ROOMS;
 
@@ -635,6 +636,94 @@ export function createWorldInstance(options = {}) {
         inspectableTargets.set(id, { id, type, x, z, direction, inspect });
         return id;
     }
+
+    function buildLockedDoors() {
+        const groups = new Map();
+        for (const edge of mapData?.edges || []) {
+            if (edge.type !== "locked") continue;
+            const direction = String(edge.direction || "").toLowerCase();
+            const horizontal = direction === "north" || direction === "south";
+            if (!horizontal && direction !== "east" && direction !== "west") continue;
+            const axis = horizontal ? "horizontal" : "vertical";
+            const fixed = direction === "north" ? edge.z : direction === "south" ? edge.z + 1 :
+                direction === "west" ? edge.x : edge.x + 1;
+            const start = horizontal ? edge.x : edge.z;
+            const groupKey = axis + ":" + fixed;
+            if (!groups.has(groupKey)) groups.set(groupKey, { axis, fixed, direction, starts: [] });
+            groups.get(groupKey).starts.push(start);
+        }
+
+        const material = new THREE.MeshStandardMaterial({ color: 0x3b2118, roughness: 0.88, metalness: 0.08 });
+        for (const group of groups.values()) {
+            const starts = [...new Set(group.starts)].sort((a,b) => a-b);
+            let run = [];
+            const createRun = () => {
+                if (!run.length) return;
+                const width = run.length;
+                const doorClass = width === 1 ? "single" : width === 2 ? "double" : "grand";
+                const keyType = width === 1 ? "rusty" : width === 2 ? "silver" : "boss";
+                const thickness = 0.14;
+                const geometry = group.axis === "horizontal"
+                    ? new THREE.BoxGeometry(width, 3.0, thickness)
+                    : new THREE.BoxGeometry(thickness, 3.0, width);
+                const mesh = new THREE.Mesh(geometry, material);
+                mesh.name = "LOCKED_" + doorClass.toUpperCase() + "_DOOR_" + group.axis + "_" + group.fixed + "_" + run[0];
+                mesh.position.set(
+                    group.axis === "horizontal" ? run[0] + width / 2 : group.fixed,
+                    1.5,
+                    group.axis === "horizontal" ? group.fixed : run[0] + width / 2
+                );
+                mesh.castShadow = true;
+                mesh.receiveShadow = true;
+                world.add(mesh);
+                placementObstacles.push(mesh);
+
+                const door = { mesh, width, doorClass, keyType, opened: false };
+                const direction = group.direction;
+                const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
+                const delta = { north: [0,-1], east: [1,0], south: [0,1], west: [-1,0] }[direction];
+                for (const start of run) {
+                    let x, z;
+                    if (group.axis === "horizontal") {
+                        x = start;
+                        z = direction === "north" ? group.fixed : group.fixed - 1;
+                    } else {
+                        x = direction === "west" ? group.fixed : group.fixed - 1;
+                        z = start;
+                    }
+                    doorRecords.set(tileKey(x,z) + "," + direction, door);
+                    doorRecords.set(tileKey(x + delta[0],z + delta[1]) + "," + opposite, door);
+
+                    const inspectMessage = () => {
+                        if (door.opened) return "The " + doorClass + " door stands open.";
+                        const description = doorClass === "single" ? "A narrow, single door" :
+                            doorClass === "double" ? "A broad double door" : "An immense grand door";
+                        return description + " blocks the way. A menacing presence stirs beyond it.";
+                    };
+                    registerInspectableTarget({
+                        id: mesh.name + "-inspect-forward-" + start,
+                        type: "locked_door",
+                        x: x + delta[0], z: z + delta[1], direction,
+                        inspect: () => ({ message: inspectMessage(), doorClass, opened: door.opened })
+                    });
+                    registerInspectableTarget({
+                        id: mesh.name + "-inspect-reverse-" + start,
+                        type: "locked_door",
+                        x, z, direction: opposite,
+                        inspect: () => ({ message: inspectMessage(), doorClass, opened: door.opened })
+                    });
+                }
+                run = [];
+            };
+            for (const start of starts) {
+                if (run.length && start !== run[run.length - 1] + 1) createRun();
+                run.push(start);
+            }
+            createRun();
+        }
+    }
+
+    buildLockedDoors();
 
     function updateInspectableTarget(id, x, z) {
         if (!Number.isInteger(x) || !Number.isInteger(z)) {
@@ -943,11 +1032,38 @@ export function createWorldInstance(options = {}) {
         return true;
     }
 
+    function isBlockedByDoor(nextX, nextZ) {
+        const deltaX = nextX - player.x;
+        const deltaZ = nextZ - player.z;
+        if ((deltaX !== 0 && deltaZ !== 0) || (deltaX === 0 && deltaZ === 0)) return false;
+        const dx = Math.sign(deltaX), dz = Math.sign(deltaZ);
+        const direction = dx > 0 ? "east" : dx < 0 ? "west" : dz > 0 ? "south" : "north";
+        const steps = Math.ceil(Math.abs(deltaX || deltaZ));
+        for (let step = 0; step < steps; step++) {
+            const currentX = Math.floor(player.x + dx * step);
+            const currentZ = Math.floor(player.z + dz * step);
+            const door = doorRecords.get(tileKey(currentX,currentZ) + "," + direction);
+            if (!door || door.opened) continue;
+            let opened = false;
+            try {
+                opened = typeof options.onDoorAttempt === "function" &&
+                    options.onDoorAttempt({ keyType: door.keyType, doorClass: door.doorClass, width: door.width }) === true;
+            } catch (error) {
+                console.warn("[XANADU] Locked door key check failed.", error);
+            }
+            if (!opened) return true;
+            door.opened = true;
+            door.mesh.visible = false;
+        }
+        return false;
+    }
+
     function isWalkable(x, z) {
         const key = tileKey(x, z);
         return worldFloorSet.has(key) &&
             !occupiedTiles.has(key) &&
-            !isBlockedByYomaEdge(x, z);
+            !isBlockedByYomaEdge(x, z) &&
+            !isBlockedByDoor(x, z);
     }
 
     function inspect() {
@@ -1224,9 +1340,9 @@ export function createWorldInstance(options = {}) {
 
     // Old Hag and Nurikabe placements are instantiated through Yōma Instance
     // Authority by CORE_ENTRY after the runtime authorities have started.
-    // Door markers remain structural metadata.
+    // Locked doors are constructed from red edge runs; green edges remain open passages.
     const unsupportedPlacements = (mapData?.edges || [])
-        .filter(edge => edge.type !== "yoma")
+        .filter(edge => !["yoma", "locked", "unlocked"].includes(edge.type))
         .map(edge => ({ type: edge.type }));
     if (unsupportedPlacements.length) {
         console.warn(
