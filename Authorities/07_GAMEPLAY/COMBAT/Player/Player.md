@@ -305,3 +305,17 @@ Rarity adds directly to the accessory's STAT bonus; it does not multiply it.
 Accessory inscription prefixes and suffixes are mechanical. Their recovered families and activation conditions are documented in [`Accessories.md`](./Accessories.md); the exact source data and any unresolved timing/stacking rules should be confirmed before their runtime effects are activated.
 ## Design boundaries
 Unspecified costs, durations, probabilities, damage bases, and resolution details remain open. This dossier does not invent missing mechanics.
+
+## Dungeon keys and locked doors
+
+The Player can carry three dungeon key types in Inventory:
+
+- **Rusty Key** — opens a single locked door.
+- **Silver Key** — opens a double locked door.
+- **Boss Key** — opens a grand locked door.
+
+A matching carried key opens its door when the Player attempts to pass through it. The key remains in Inventory and can open other doors of the same class. The compact HUD footer displays the current carried-key count beside Level, Gold, and the current location.
+
+Room-placed key markers assign one matching key to one Yōma that spawns in that room. A defeated key-bearing Yōma drops its assigned key. Each placed key creates one independent key-bearing Yōma assignment; room key assignments are restored when a fresh session is started.
+
+Player Position is authored separately from room placements and includes a cardinal facing: north, east, south, or west. The initial camera direction follows that facing.
