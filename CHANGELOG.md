@@ -2,6 +2,15 @@
 
 ## 2026-12-22
 
+### Character Select Player class cards
+
+- Replaced the Character Select placeholder with six class reference cards: Onmyōji, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher.
+- Added each class identity, class abilities, subclass paths, ability costs/effects, and current runtime availability labels.
+- Added the shared Player combat framework: starting WIT / SOUL / HUMANITY / MIGHT values, stat responsibilities, level-up behavior, XP formula, and shared Inspect / Guard information.
+- Kept Character Select informational only; it does not change the active Player class or add a character-selection transaction.
+- Expanded the menu panel and added responsive class-card layouts for desktop, tablet, and mobile widths.
+- Incremented Interface Authority to 1.14.0. Source-level verification only; no browser or in-game visual test was run.
+
 ### Onmyōji Call cost adjustment
 
 - Changed Charm summoning to require and consume exactly 3 MP. Removed the 3-Talisman requirement and stopped draining all remaining Player MP.
