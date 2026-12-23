@@ -7,12 +7,12 @@
 - Assigned each of the eight canonical Yōma Charm offers an independent random rarity at runtime start; each offer's rarity remains fixed for the session, matching the Merchant Spellbook model.
 - Implemented the four Charm tiers: Apprentice (2 regular Tarots / 3 summoned battles), Novice (5 regular Tarots / 7 battles), Herald (3 Lucky Tarots / 10 battles), and Master (5 Lucky Tarots / does not break).
 - Enabled Merchant Charm purchases using the required Tarot category and quantity. Gameplay State atomically consumes Tarot stacks and adds a physical Charm carrying its rarity and durability.
-- Connected the Merchant storefront to display Charm rarity, durability, exact Tarot cost, and an affordability-gated PURCHASE action.
+- Connected the Merchant storefront to display Charm rarity, durability, exact Tarot cost, and an affordability-gated PURCHASE action; Inventory also displays each acquired Charm's rarity and remaining summons.
 - Connected Core command routing for Charm acquisition and added summoned-battle durability tracking for Onmyōji Call and Soul Etcher Substitute. Durability decreases once when the battle ends; finite-durability Charms are removed after their final summoned battle.
 - Kept Onmyōji Call's existing 3-Talisman plus all-current-MP summon cost separate from the Tarot crafting cost.
 - Updated Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CharmYomas.md and Documentation/Merchant.md.
 - Incremented Gameplay State to 1.3.0, Core Entry to 1.8.0, and Interface Authority to 1.13.0.
-- Source-level verification only; no browser, gameplay, or in-engine test was run.
+- Isolated Gameplay State smoke checks passed for session offer initialization, Tarot consumption, durability decrement/idempotence, and Master permanence. No browser, gameplay, or in-engine test was run.
 
 ### Resident Evil-style item context menus
 
