@@ -3783,11 +3783,19 @@ console.info(
                 const needsEnemyTarget = [
                     "burn", "shoot", "mark", "bluff", "crystalize", "blitz", "eat", "assault", "poach", "homunculus_arts", "body_horror"
                 ].includes(actionId);
+                const weakenedEnemy = getLivingEnemies().find(enemy => {
+                    const maxHp = Number(enemy.vitals?.maxHp) || 0;
+                    return maxHp > 0 && enemy.vitals.hp / maxHp <= 0.30;
+                });
+                const bodyHorrorEnemy = getLivingEnemies().find(enemy => {
+                    const maxHp = Number(enemy.vitals?.maxHp) || 0;
+                    return typeof enemy.metadata?.yomaId === "string" && maxHp > 0 && enemy.vitals.hp / maxHp <= 0.30;
+                });
                 const targetId = requestedTargetId ||
                     (friendlyTargetActions.includes(actionId)
                         ? null
                         : needsEnemyTarget
-                            ? getLivingEnemies()[0]?.id || null
+                            ? (["eat", "extort"].includes(actionId) ? weakenedEnemy?.id : actionId === "body_horror" ? bodyHorrorEnemy?.id : getLivingEnemies()[0]?.id) || null
                             : null);
                 const action = {
                     actorId: "player",
