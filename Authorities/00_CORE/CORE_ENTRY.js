@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.10
+   Version: 1.8.11
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4318,6 +4318,50 @@ console.info(
                 }
                 return;
             }
+            const fuseTarotsMatch = /^inventory\.fuseTarots\.(\d+)\.(\d+)$/.exec(command);
+            if (fuseTarotsMatch) {
+                try {
+                    const player = GAME_STATE_AUTHORITY.getPlayerState();
+                    if (player.class !== "onmyoji") throw new Error("Fuse Tarots is exclusive to the Dosa.");
+                    if (BATTLE_AUTHORITY.getStatus().active) throw new Error("Fuse Tarots can only be used outside battle.");
+                    const firstIndex = Number(fuseTarotsMatch[1]);
+                    const secondIndex = Number(fuseTarotsMatch[2]);
+                    if (firstIndex === secondIndex) throw new Error("Fuse Tarots requires two different Tarot items.");
+                    const inventory = GAME_STATE_AUTHORITY.getInventory();
+                    const first = inventory[firstIndex];
+                    const second = inventory[secondIndex];
+                    const isRegularTarot = item =>
+                        item && String(item.category || item.type || item.itemType || "").toUpperCase() === "TAROT";
+                    if (!isRegularTarot(first) || !isRegularTarot(second)) {
+                        throw new Error("Fuse Tarots requires two regular Tarots.");
+                    }
+                    if (typeof first.skill !== "string" || !first.skill.trim() ||
+                        typeof second.skill !== "string" || !second.skill.trim()) {
+                        throw new Error("Each Tarot must contain exactly one skill.");
+                    }
+                    const selectedTarot = Math.random() < 0.5 ? first : second;
+                    const skill = selectedTarot.skill;
+                    const sourceNames = [first.sourceYomaName, second.sourceYomaName].filter(Boolean);
+                    inventory.splice(Math.max(firstIndex, secondIndex), 1);
+                    inventory.splice(Math.min(firstIndex, secondIndex), 1);
+                    inventory.push({
+                        category: "LUCKY TAROT",
+                        type: "LUCKY TAROT",
+                        itemType: "LUCKY TAROT",
+                        name: "Lucky Tarot",
+                        skill,
+                        sourceYomaId: selectedTarot.sourceYomaId || null,
+                        sourceYomaName: selectedTarot.sourceYomaName || null,
+                        fusedFrom: sourceNames
+                    });
+                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                    logCombat("Dosa fused two Tarots into a Lucky Tarot containing " + skill + ".");
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
+
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
             const charmMatch = /^inventory\.callCharm\.(\d+)(?::([12]))?$/.exec(command);
@@ -4708,50 +4752,6 @@ console.info(
                         });
                         GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
                         logCombat("Onmyōji created a Tarot from " + (mound.sourceYomaName || "the Burial Mound") + ": " + skill + ".");
-                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
-                        return;
-                    }
-
-                    const fuseTarotsMatch = /^occult\.fuseTarots(?:\.(\d+)\.(\d+))?$/.exec(command);
-                    if (fuseTarotsMatch) {
-                        requirePlayerTurn();
-                        if (inBattle) throw new Error("Fuse Tarots can only be used outside battle.");
-                        const inventory = GAME_STATE_AUTHORITY.getInventory();
-                        const tarotIndexes = inventory.map((item, index) => ({ item, index }))
-                            .filter(entry => String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "TAROT")
-                            .map(entry => entry.index);
-                        let firstIndex;
-                        let secondIndex;
-                        if (fuseTarotsMatch[1] !== undefined) {
-                            firstIndex = Number(fuseTarotsMatch[1]);
-                            secondIndex = Number(fuseTarotsMatch[2]);
-                        } else {
-                            if (tarotIndexes.length !== 2) throw new Error("Select two Tarots by inventory index, or keep exactly two regular Tarots in inventory.");
-                            [firstIndex, secondIndex] = tarotIndexes;
-                        }
-                        if (firstIndex === secondIndex) throw new Error("Fuse Tarots requires two different inventory items.");
-                        const first = inventory[firstIndex];
-                        const second = inventory[secondIndex];
-                        const isTarot = item => item && String(item.category || item.type || item.itemType || "").toUpperCase() === "TAROT";
-                        if (!isTarot(first) || !isTarot(second)) throw new Error("Fuse Tarots requires two regular Tarots.");
-                        if (typeof first.skill !== "string" || typeof second.skill !== "string") throw new Error("Each Tarot must contain exactly one skill.");
-                        const selectedTarot = Math.random() < 0.5 ? first : second;
-                        const skill = selectedTarot.skill;
-                        const sourceNames = [first.sourceYomaName, second.sourceYomaName].filter(Boolean);
-                        inventory.splice(Math.max(firstIndex, secondIndex), 1);
-                        inventory.splice(Math.min(firstIndex, secondIndex), 1);
-                        inventory.push({
-                            category: "LUCKY TAROT",
-                            type: "LUCKY TAROT",
-                            itemType: "LUCKY TAROT",
-                            name: "Lucky Tarot",
-                            skill,
-                            sourceYomaId: selectedTarot.sourceYomaId || null,
-                            sourceYomaName: selectedTarot.sourceYomaName || null,
-                            fusedFrom: sourceNames
-                        });
-                        GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                        logCombat("Onmyōji fused two Tarots into a Lucky Tarot containing " + skill + ".");
                         if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
