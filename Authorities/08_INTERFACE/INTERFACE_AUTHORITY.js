@@ -2190,7 +2190,7 @@ function renderOldHagShop(panel) {
         payment.appendChild(element("span", "", "PRICE"));
         payment.appendChild(element("strong", "", "500 G"));
         body.appendChild(payment);
-        body.appendChild(makeCommand("PURCHASE", "accessory.buy." + slot, state.data.player.gold >= 500));
+        body.appendChild(makeCommand("PURCHASE", "accessory.buy." + slot, state.data.player.gold < 500));
         card.appendChild(body);
         grid.appendChild(card);
     }
