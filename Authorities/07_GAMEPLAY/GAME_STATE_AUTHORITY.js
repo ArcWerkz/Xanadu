@@ -1103,6 +1103,66 @@ function setMerchantInventory(items) {
     });
 }
 
+function buyAccessory(slot) {
+    const rule = ACCESSORY_SLOT_RULES[slot];
+    if (!rule) throw new Error("[XANADU] Unknown accessory slot.");
+    if (data.player.gold < 500) throw new Error("Old Hag accessories cost 500 Gold.");
+    const statKeys = ["wit", "soul", "humanity", "might"];
+    const stat = statKeys[Math.floor(Math.random() * statKeys.length)];
+    const names = { head_face: "Gold Mask", ring: "Gold Ring", earring: "Gold Earring", brooch: "Gold Brooch", amulet: "Gold Amulet" };
+    const item = {
+        id: "accessory-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+        category: "ACCESSORY", type: "ACCESSORY", name: names[slot], slot,
+        rarity: "COMMON", rarityBonus: rule.rarityBonus, stat,
+        statBonus: rule.baseStatBonus + rule.rarityBonus,
+        maxHpBonus: slot === "brooch" ? 1 : 0, maxMpBonus: 0,
+        description: rule.label + " accessory. Its rolled bonuses apply only while equipped.",
+        details: [stat.toUpperCase() + " +" + (rule.baseStatBonus + rule.rarityBonus)]
+    };
+    if (slot === "brooch") item.details.push("MAX HP +1");
+    if (slot === "amulet") {
+        if (Math.random() < 0.5) { item.maxMpBonus = 1; item.details.push("MAX MP +1"); }
+        else { item.maxHpBonus = 1; item.details.push("MAX HP +1"); }
+    }
+    const next = cloneData(data);
+    next.player.gold -= 500;
+    next.inventory.push(item);
+    commit(next);
+    return Object.freeze({ item: cloneData(item), state: getState() });
+}
+
+function equipAccessory(inventoryIndex) {
+    if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) throw new RangeError("[XANADU] Accessory inventory selection is invalid.");
+    const selected = data.inventory[inventoryIndex];
+    if (!isPlainObject(selected) || String(selected.category || selected.type || selected.itemType || "").toUpperCase() !== "ACCESSORY") throw new TypeError("[XANADU] Selected item is not an accessory.");
+    const next = cloneData(data);
+    const item = next.inventory[inventoryIndex];
+    const occupied = new Set(next.equipment.filter(entry => isPlainObject(entry) && String(entry.category || entry.type || entry.itemType || "").toUpperCase() === "ACCESSORY").map(entry => entry.equipmentSlot));
+    let equipmentSlot = item.slot;
+    if (item.slot === "ring") equipmentSlot = !occupied.has("ring_1") ? "ring_1" : !occupied.has("ring_2") ? "ring_2" : null;
+    if (!equipmentSlot || occupied.has(equipmentSlot)) throw new Error("That accessory slot is already occupied.");
+    const equipped = next.inventory.splice(inventoryIndex, 1)[0];
+    equipped.equipmentSlot = equipmentSlot;
+    next.equipment.push(equipped);
+    commit(next);
+    return Object.freeze({ item: cloneData(equipped), state: getState() });
+}
+
+function unequipAccessory(equipmentIndex) {
+    if (!Number.isInteger(equipmentIndex) || equipmentIndex < 0 || equipmentIndex >= data.equipment.length) throw new RangeError("[XANADU] Equipment selection is invalid.");
+    const selected = data.equipment[equipmentIndex];
+    if (!isPlainObject(selected) || String(selected.category || selected.type || selected.itemType || "").toUpperCase() !== "ACCESSORY") throw new TypeError("[XANADU] Selected equipment is not an accessory.");
+    const next = cloneData(data);
+    const removed = next.equipment.splice(equipmentIndex, 1)[0];
+    delete removed.equipmentSlot;
+    next.inventory.push(removed);
+    const bonuses = getEquippedAccessoryBonuses(next.equipment);
+    next.player.hp = Math.min(next.player.hp, next.player.maxHp + bonuses.maxHp);
+    next.player.mp = Math.min(next.player.mp, next.player.maxMp + bonuses.maxMp);
+    commit(next);
+    return Object.freeze({ item: cloneData(removed), state: getState() });
+}
+
 /* =========================================================
    EVENT LOG
    ========================================================= */
@@ -1308,6 +1368,9 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     replaceCollection,
 
     setMerchantInventory,
+    buyAccessory,
+    equipAccessory,
+    unequipAccessory,
 
     addLog,
     subscribe,
@@ -1352,6 +1415,9 @@ export {
     removeCollectionItem,
     replaceCollection,
     setMerchantInventory,
+    buyAccessory,
+    equipAccessory,
+    unequipAccessory,
     addLog,
     subscribe,
     resetState
