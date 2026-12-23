@@ -2,13 +2,18 @@
 "use strict";
 
 const AUTHORITY_ID = "RENDERING";
-const AUTHORITY_VERSION = "1.1.1";
+const AUTHORITY_VERSION = "1.1.2";
 
 const MATERIAL_GROUPS = Object.freeze([
     Object.freeze({
         id: "MAT-FLOOR-001",
         name: "floor",
         target: "floor"
+    }),
+    Object.freeze({
+        id: "MAT-START-ROOM-001",
+        name: "startRoom",
+        target: "startRoom"
     }),
     Object.freeze({
         id: "MAT-WALL-001",
