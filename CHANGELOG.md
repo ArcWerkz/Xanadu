@@ -466,3 +466,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Synchronized current MP and maximum MP in both Player state and the active combat participant.
 - Preserved Hierophant's immediate additional Player action.
 - Updated the Skill Ledger and Gambler, Combat, and Combat Flow dossiers.
+
+### Combat HUD interaction placement
+
+- Moved **Inspect** out of the turn-context command menu and placed it persistently above the Player party slot, so world inspection remains available regardless of the active combat turn.
+- Repositioned the Event Log directly beneath the minimap's default starting position on desktop and mobile layouts.
+- Incremented `INTERFACE_AUTHORITY.js` to version 1.19.0 and updated the Player HUD contract.
+- Source-level verification only; no browser or in-game visual test was run.
