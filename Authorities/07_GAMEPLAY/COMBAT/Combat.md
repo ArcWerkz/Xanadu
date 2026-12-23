@@ -123,7 +123,7 @@ The Player runtime connects the following class-specific actions:
 - Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
 - Doggo: Subsume through the Yōma Skill Execution Authority, only in Onmyōji runs.
 
-Stinger resolves four independent 20% jabs for 2 damage each and pierces enemy resistance. Extort uses the Yōma roster's assigned skills for Tarot rewards and the shared enemy Gold formula for Gold rewards. 12 Chambers uses two independent tumblers; a match triggers the corresponding recorded chamber effect and half-current-HP explosion, while a mismatch has no effect. Six additional chamber outcomes remain undefined.
+Stinger resolves four independent 20% jabs for 2 damage each and pierces enemy resistance. Extort selects 50/50 between a Tarot imprinted with one of the target's actual combat-assigned abilities and Gold calculated by the shared enemy size/category formula; its Charm roll is independent. 12 Chambers uses two independent tumblers; a match triggers the corresponding recorded chamber effect and half-current-HP explosion, while a mismatch has no effect. Six additional chamber outcomes remain undefined.
 
 Embalm now applies 1 damage at each round end until the target dies. A defeated Embalm target produces a persistent Burial Mound after battle. Create Tarot consumes a Burial Mound; Fuse Tarots consumes two regular Tarots and produces a Lucky Tarot with a random 50/50 choice between the two stored skills.
 
