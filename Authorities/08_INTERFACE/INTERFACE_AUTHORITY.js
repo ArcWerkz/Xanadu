@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.24.1";
+const AUTHORITY_VERSION = "1.24.2";
 
 const state = {
     status: "uninitialized",
@@ -1742,6 +1742,10 @@ function createStyles() {
         }
 
         /* MAIN MENU */
+        #xanadu-interface.xan-menu-active > .xan-main-menu {
+            display: flex;
+        }
+
         #xanadu-interface.xan-menu-active > .xan-header,
         #xanadu-interface.xan-menu-active > .xan-sidebar,
         #xanadu-interface.xan-menu-active > .xan-log,
@@ -1754,7 +1758,7 @@ function createStyles() {
         .xan-main-menu {
             position: absolute;
             inset: 0;
-            display: flex;
+            display: none;
             align-items: center;
             justify-content: flex-start;
             padding: clamp(22px, 6vw, 84px);
