@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.3.0";
+const DUNGEON_BUILDER_VERSION = "1.4.0";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -149,7 +149,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         throw new TypeError("[XANADU] Dungeon object sidecar has an invalid format or map size.");
     }
 
-    const validTypes = new Set(["torch", "chest", "pillar", "oldHag"]);
+    const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "bossMarker", "stalkerSpawnMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
@@ -166,7 +166,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
                 north: "north", east: "east", south: "south", west: "west"
             })[item.direction] || item.direction
             : item.direction;
-        const centerType = item.type === "chest" || item.type === "oldHag";
+        const centerType = ["chest", "oldHag", "bossMarker", "stalkerSpawnMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "torch"
@@ -175,6 +175,14 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
                   (item.slot === "corner" && ["NW","NE","SW","SE"].includes(normalizedDirection));
         if (!validSlot) {
             throw new TypeError(`[XANADU] Invalid slot for ${item.type} placement at index ${index}.`);
+        }
+        if (["bossMarker", "stalkerSpawnMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
+            const roomTile = Array.isArray(mapTiles) && mapTiles.some(tile =>
+                tile.x === item.x && tile.z === item.z && tile.terrain === "room"
+            );
+            if (Array.isArray(mapTiles) && !roomTile) {
+                throw new Error(`[XANADU] ${item.type} must be placed inside room terrain.`);
+            }
         }
         const key = [item.x,item.z,item.slot,item.direction || "",item.type].join(",");
         if (seen.has(key)) throw new Error("[XANADU] Duplicate dungeon object placement.");
@@ -188,15 +196,15 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         const marker = data.startPosition;
         if (!marker || !Number.isInteger(marker.x) || !Number.isInteger(marker.z) ||
             marker.x < 0 || marker.z < 0 || marker.x >= mapWidth || marker.z >= mapHeight ||
-            (marker.direction ?? 0) !== 0) {
-            throw new TypeError("[XANADU] Player start position must be an in-bounds north-facing map cell.");
+            !Number.isInteger(marker.direction ?? 0) || (marker.direction ?? 0) < 0 || (marker.direction ?? 0) > 3) {
+            throw new TypeError("[XANADU] Player start position must be an in-bounds map cell with a cardinal facing.");
         }
         if (Array.isArray(mapTiles) && !mapTiles.some(tile =>
             tile.x === marker.x && tile.z === marker.z && tile.terrain === "startRoom"
         )) {
             throw new Error("[XANADU] Player start position must be placed on beige player start-room terrain.");
         }
-        startPosition = Object.freeze({ x: marker.x, z: marker.z, direction: 0 });
+        startPosition = Object.freeze({ x: marker.x, z: marker.z, direction: marker.direction ?? 0 });
     }
     Object.defineProperty(placements, "startPosition", {
         value: startPosition,
@@ -278,6 +286,47 @@ function parseMapBitmap(buffer) {
         data: rgba
     });
 }
+
+function buildDoorRuns(edges = []) {
+    const groups = new Map();
+    for (const edge of edges) {
+        if (edge.type !== "locked") continue;
+        const direction = String(edge.direction || "").toLowerCase();
+        const horizontal = direction === "north" || direction === "south";
+        if (!horizontal && direction !== "east" && direction !== "west") continue;
+        const axis = horizontal ? "horizontal" : "vertical";
+        const fixed = direction === "north" ? edge.z : direction === "south" ? edge.z + 1 :
+            direction === "west" ? edge.x : edge.x + 1;
+        const start = horizontal ? edge.x : edge.z;
+        const key = axis + ":" + fixed + ":" + direction;
+        if (!groups.has(key)) groups.set(key, { axis, fixed, direction, starts: [] });
+        groups.get(key).starts.push(start);
+    }
+    const doors = [];
+    for (const group of groups.values()) {
+        const starts = [...new Set(group.starts)].sort((a,b) => a-b);
+        let run = [];
+        const flush = () => {
+            if (!run.length) return;
+            const width = run.length;
+            doors.push(Object.freeze({
+                axis: group.axis, fixed: group.fixed, direction: group.direction,
+                start: run[0], width,
+                doorClass: width === 1 ? "single" : width === 2 ? "double" : "grand",
+                keyType: width === 1 ? "rusty" : width === 2 ? "silver" : "boss",
+                segments: Object.freeze([...run])
+            }));
+            run = [];
+        };
+        for (const start of starts) {
+            if (run.length && start !== run[run.length - 1] + 1) flush();
+            run.push(start);
+        }
+        flush();
+    }
+    return Object.freeze(doors);
+}
+
 
 function createDungeonBuilder(options = {}) {
     const state = {
@@ -423,16 +472,16 @@ function createDungeonBuilder(options = {}) {
             }))
             : [];
         plan.placements = [...edgePlacements, ...objectPlacements];
+        plan.doors = buildDoorRuns(mapData.edges);
         plan.mapId = mapData.id || null;
         plan.mapWidth = mapData.width;
         plan.mapHeight = mapData.height;
         plan.placementCount = plan.placements.length;
 
-        // Chests, torches, and pillars use World Instance construction.
-        // Old Hag and continuous Nurikabe wall runs use Yōma Instance Authority.
-        // Door markers remain structural metadata.
+        // Door runs are generated from consecutive red edge markers.
+        // Yellow wall Yōma runs and room-sidecar markers are consumed by CORE.
         const unsupportedPlacements = edgePlacements.filter(
-            placement => placement.objectType !== "yoma"
+            placement => !["yoma", "locked", "unlocked"].includes(placement.objectType)
         );
         plan.missingObjectTypes = Object.freeze([
             ...new Set(unsupportedPlacements.map(placement => placement.objectType))
@@ -480,6 +529,7 @@ function createDungeonBuilder(options = {}) {
         parseMapImageData,
         parseMapBitmap,
         parseMapObjectData,
+        buildDoorRuns,
         getLastPlan,
         getStatus,
         shutdown
@@ -501,6 +551,7 @@ export {
     parseMapImageData,
     parseMapBitmap,
     parseMapObjectData,
+    buildDoorRuns,
     DUNGEON_BUILDER
 };
 
