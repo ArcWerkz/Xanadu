@@ -259,12 +259,20 @@ function applyAt(event){
   if(mode==="terrain"){
     const i=keyCell(p.x,p.y);
     const next=active==="erase"?"black":active;
-    if(cells[i]!==next){cells[i]=next;render();}
+    if(cells[i]!==next){
+      cells[i]=next;
+      if(startPosition&&startPosition.x===p.x&&startPosition.z===p.y&&next!=="startRoom")startPosition=null;
+      render();
+    }
   }else if(mode==="edge"){
     const k=edgeKey(p.x,p.y,p.side);
     if(active==="erase")edges.delete(k);else edges.set(k,active);
     render();
   }else if(mode==="marker"){
+    if(cells[keyCell(p.x,p.y)]!=="startRoom"){
+      document.getElementById("status").textContent="Paint the beige player start room before placing its chevron.";
+      return;
+    }
     startPosition={x:p.x,z:p.y,direction:0};
     render();
   }else{
