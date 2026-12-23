@@ -1081,7 +1081,7 @@ async function executePlayerClassAbility(action) {
         if (classId !== "brawler") throw new Error("Wild Instinct is only available to the Brawler Berserk discipline.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         if (player.mp < 4) throw new Error("Wild Instinct requires 4 MP.");
-        if (player.hp <= 1) throw new Error("Wild Instinct requires at least 2 HP.");
+        if (player.hp < 1) throw new Error("Wild Instinct requires a living Player.");
         GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 4, hp: player.hp - 1 });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
