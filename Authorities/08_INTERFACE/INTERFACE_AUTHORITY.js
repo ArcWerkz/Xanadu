@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.22.0";
+const AUTHORITY_VERSION = "1.23.0";
 
 const state = {
     status: "uninitialized",
@@ -2679,7 +2679,7 @@ function renderTurnMenu() {
     if (!menu || !heading || !options) return;
 
     const turn = state.activeCombatTurn;
-    if (!turn || state.menuActive) {
+    if (!turn || state.menuActive || (state.talkEncounter?.active && state.talkEncounter.inventoryMode)) {
         menu.hidden = true;
         return;
     }
@@ -2694,7 +2694,8 @@ function renderTurnMenu() {
     options.replaceChildren();
     const participantName = turn.actorId === "doggo" ? "DOG" :
         turn.participant?.name || turn.actorId.toUpperCase();
-    heading.textContent = turn.kind === "player" ? "PLAYER COMMANDS" :
+    heading.textContent = turn.kind === "player" && state.talkEncounter?.active ? "TALK // PLAYER ABILITIES" :
+        turn.kind === "player" ? "PLAYER COMMANDS" :
         turn.kind === "doggo" ? "DOG COMMANDS" :
         turn.kind === "hound" ? "HOUND COMMANDS" :
         participantName.toUpperCase() + " // AUTOMATIC ACTION";
@@ -2710,12 +2711,17 @@ function renderTurnMenu() {
     }
 
     if (turn.kind === "player") {
-        addOption("GUARD", "ability.guard");
-        const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
-        const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
-        for (const skillId of classAbilities) {
-            if (skillId === "substitute") continue;
-            addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+        if (state.talkEncounter?.active) {
+            addOption("REFUSE", "talk.refuse");
+            addOption("GIVE", "talk.giveItem");
+        } else {
+            addOption("GUARD", "ability.guard");
+            const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
+            const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
+            for (const skillId of classAbilities) {
+                if (skillId === "substitute") continue;
+                addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+            }
         }
     } else {
         const skills = Array.isArray(turn.skills) ? turn.skills :
