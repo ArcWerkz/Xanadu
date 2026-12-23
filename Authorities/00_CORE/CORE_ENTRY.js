@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.13
+   Version: 1.8.14
 
    Responsibilities:
    - Register all runtime authorities.
@@ -26,6 +26,9 @@ import CORE_AUTHORITY
 
 import GAME_STATE_AUTHORITY
     from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+
+import { PLAYER_CLASS_ABILITIES }
+    from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 
 import { getAllSpellbooks, getSkill, getAllSkills }
     from "../07_GAMEPLAY/COMBAT/SKILL_POOL.js";
@@ -237,7 +240,7 @@ function buildNurikabeRuns(edges) {
 }
 
 
-async function registerStartingWorldMap(runtime) {
+async function registerStartingWorldMap(runtime, requestedMapId = null) {
     if (typeof runtime.registerAsset !== "function") {
         throw new Error("[XANADU] Runtime asset registration is unavailable.");
     }
@@ -267,7 +270,19 @@ async function registerStartingWorldMap(runtime) {
         throw new Error("[XANADU] World map catalogue contains no valid map IDs.");
     }
 
-    const mapId = mapIds[Math.floor(Math.random() * mapIds.length)];
+    runtime.registerAsset("mapCatalogue", Object.freeze({
+        maps: Object.freeze([...mapIds])
+    }));
+
+    let mapId;
+    if (requestedMapId !== null && requestedMapId !== "") {
+        if (!mapIds.includes(requestedMapId)) {
+            throw new Error('[XANADU] Requested map "' + requestedMapId + '" is not present in catalogue.json.');
+        }
+        mapId = requestedMapId;
+    } else {
+        mapId = mapIds[Math.floor(Math.random() * mapIds.length)];
+    }
     const mapUrl = new URL(
         "../03_GEOMETRY/MAPS/" + mapId + ".bmp",
         import.meta.url
@@ -3861,7 +3876,32 @@ async function startXanadu() {
             );
         }
 
-        const startingMap = await registerStartingWorldMap(runtime);
+        const launchParameters = new URLSearchParams(window.location.search);
+        const requestedClassId = launchParameters.get("class");
+        const requestedMapId = launchParameters.get("map");
+        const classNames = {
+            onmyoji: "Dosa",
+            mercenary: "Mercenary",
+            hunter: "Hunter",
+            brawler: "Brawler",
+            gambler: "Gambler",
+            soul_etcher: "Soul Etcher"
+        };
+
+        if (requestedClassId !== null) {
+            if (!Object.prototype.hasOwnProperty.call(PLAYER_CLASS_ABILITIES, requestedClassId)) {
+                throw new Error('[XANADU] Requested Player class "' + requestedClassId + '" is invalid.');
+            }
+            GAME_STATE_AUTHORITY.updatePlayer({
+                class: requestedClassId,
+                name: classNames[requestedClassId]
+            });
+            GAME_STATE_AUTHORITY.updateDoggo({
+                present: requestedClassId === "onmyoji"
+            });
+        }
+
+        const startingMap = await registerStartingWorldMap(runtime, requestedMapId);
         roomKeyLootProvider = createRoomKeyLootProvider(startingMap);
 
 
