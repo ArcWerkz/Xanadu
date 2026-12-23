@@ -623,15 +623,16 @@ export function createWorldInstance(options = {}) {
     const chestPositions = [];
     const inspectableTargets = new Map();
 
-    function registerInspectableTarget({ id, type = "event", x, z, inspect }) {
+    function registerInspectableTarget({ id, type = "event", x, z, direction = null, inspect }) {
         if (typeof id !== "string" || !id.trim() || !Number.isInteger(x) ||
-            !Number.isInteger(z) || typeof inspect !== "function") {
-            throw new TypeError("[XANADU] Inspectable targets require an ID, integer grid position, and inspect handler.");
+            !Number.isInteger(z) || typeof inspect !== "function" ||
+            (direction !== null && !["north", "east", "south", "west"].includes(direction))) {
+            throw new TypeError("[XANADU] Inspectable targets require an ID, integer grid position, optional cardinal facing, and inspect handler.");
         }
         if (inspectableTargets.has(id)) {
             throw new Error("[XANADU] Duplicate inspectable target: " + id);
         }
-        inspectableTargets.set(id, { id, type, x, z, inspect });
+        inspectableTargets.set(id, { id, type, x, z, direction, inspect });
         return id;
     }
 
@@ -939,8 +940,11 @@ export function createWorldInstance(options = {}) {
         for (let distance = 1; distance <= 2; distance++) {
             const targetX = player.x + direction.x * distance;
             const targetZ = player.z + direction.z * distance;
+            const facing = ["north", "east", "south", "west"][player.direction];
             target = [...inspectableTargets.values()].find(entry =>
-                entry.x === targetX && entry.z === targetZ
+                entry.x === targetX &&
+                entry.z === targetZ &&
+                (entry.direction === null || entry.direction === undefined || entry.direction === facing)
             );
             if (target) break;
         }
