@@ -116,7 +116,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 - The six Player class dossiers are the canonical detailed class references. Gambler intentionally has three defining Class Abilities: Bluff, Shoot, and Coin Toss.
 - **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Doggo BARGAIN remains separate.
 - **Hunter's Hound** is a Hunter-controlled second skill set, not a Companion; it has no Companion slot or autonomous turn. Its baseline is 12 HP, 8 MP, and 0 GP, and it shares the Player's human-level/STAT progression without evolving. Its Bodyguard and Assault MP costs are paid from Hound's MP pool. Eat restores 3 HP and 1 MP on a High Chance success. Poach costs 1 Hound MP; a 40% Hide roll and independent 20% Spellbook roll can each succeed. Hide is stored in Inventory and sells to the Merchant for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
-- **12 Chambers** uses matching actual/ghost tumblers; identical ghost-gun landing satisfies the bonus condition. Its explosion deals half each target's current HP. Six of twelve chamber outcomes are currently defined.
+- **12 Chambers** rolls the actual and opposite-spinning ghost tumblers independently from the six recorded symbols. A matching pair triggers the corresponding effect and an explosion dealing half each living enemy's current HP; a mismatch does nothing. Six additional chamber outcomes remain undefined.
 - **Panacea** has no activation cost and Medium Chance (40%). **Phosphorous** deals 1 damage per turn for 3 turns after the next Shoot.
 - **Crystalize** deals 2 damage to all enemies on its third-hit sequence. **Substitute** inflicts 1 HP and 1 MP damage on Soul Etcher if the summoned Charm is killed before its 2-turn duration ends.
 - **Body Horror** restores 4 HP and 2 MP; its target becomes a corpse after 2 turns.
@@ -217,9 +217,9 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Soul Etcher / Body Horror:** Targets a living enemy Yōma or summoned Charm Yōma at 30% HP or less; restores 4 Player HP and 2 Player MP. The target is subsumed, cannot act or be targeted, and becomes a corpse after 2 turns. Enemy corpse creation forfeits normal combat loot.
 
 **Registered but unavailable because the dossiers leave required rules undefined**
-- **Brawler / Pugilist — Stinger:** Four random-target jabs, each with a 20% hit chance and resistance pierce; +1 damage per successful hit. Base jab damage is unspecified.
-- **Gambler / Miser — Extort:** 3 MP; 40% chance to extort Tarot or Gold according to the enemy ledger and size; 20% chance to extort a Yōma Charm. The enemy-ledger reward mapping is not defined.
-- **Gambler — 12 Chambers:** The known explosion is half each target's current HP, with six recorded chamber outcomes. Chamber-selection resolution and the other six outcomes remain unspecified.
+- **Brawler / Pugilist — Stinger:** Four random-target jabs, each with a 20% hit chance and resistance pierce; each successful jab deals 2 damage (1 base + 1 bonus).
+- **Gambler / Miser — Extort:** 3 MP; against a living Yōma at 30% HP or less, a 40% roll awards either a Tarot carrying one assigned roster skill or Gold using the existing size/category formula. An independent 20% roll can also award a Yōma Charm.
+- **Gambler — 12 Chambers:** Two independent tumblers roll from the six recorded symbols; a match triggers that chamber effect and the half-current-HP explosion, while a mismatch has no effect. Six additional chamber outcomes remain undefined.
 
 **Spellbook Spell runtime status**
 - Connected Player Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
