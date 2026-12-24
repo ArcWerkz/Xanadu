@@ -1,3 +1,11 @@
+## 2026-12-24 — Cursed Pot cost and curse timing revision
+
+- Increased Cursed Pot's combat-turn payment from 100 to 1,000 Gold for each of its first two turn resolutions.
+- Its curse now triggers once immediately when a 1,000-Gold payment cannot be made, or when the second-turn limit is reached even if the second payment succeeds. It still departs after the second resolution.
+- Updated CORE runtime, Charm Yōma profile metadata, and the CORE / Combat / Combat Flow / Charm Yōma dossiers.
+- Runtime versions: CORE_ENTRY 1.9.13; CHARM_YOMA_PROFILE 3.1.3.
+- Source-level verification pending.
+
 ## 2026-12-24 — Charm Invoke, Spectre encounter protection, and Cursed Pot payment
 
 - Added a profile-driven **INVOKE** action to physical Charm Inventory entries only when the summoned Yōma defines an outside-combat effect. Invocation consumes one durability use immediately through Gameplay State; carrying a Charm alone does not activate its field effect. Master Charms retain unlimited durability.
