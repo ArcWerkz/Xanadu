@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.15
+   Version: 1.8.16
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3247,6 +3247,8 @@ function getTalkInterfaceState(optionsVisible = false, inventoryMode = false) {
         talkerId: record.talkerId,
         demandLabel: getTalkerDemandLabel(record.demand),
         demandType: record.demand.type,
+        demandId: record.demand.spellbookId || null,
+        moodLabel: getTalkerMood(record),
         hasRequestedItem: hasTalkItem(record)
     };
 }
@@ -3622,10 +3624,9 @@ function handleTalkerCommand(command) {
                 " and still wants " + demand + ".",
                 "interaction"
             );
-            INTERFACE_AUTHORITY.setTalkEncounter({
-                ...getTalkInterfaceState(true, false),
-                moodLabel: mood
-            });
+            INTERFACE_AUTHORITY.setTalkEncounter(
+                getTalkInterfaceState(true, false)
+            );
         }
         return true;
     }
