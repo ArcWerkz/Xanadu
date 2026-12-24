@@ -31,9 +31,9 @@ The profile data is defined in `CHARM_YOMA_PROFILE.js`. The current runtime conn
 | Prodigy Child | At round end, restores 1 MP to the Player when Player MP is below maximum. |
 | Sad Flute | While summoned, doubles outgoing damage from friendly Companions. |
 | Inugami | Takes an automatic Companion action. Uses Gnash normally; selects Devour when its current enemy target is at 30% HP or less. |
-| Cursed Pot | At round end, selects a random living targetable battle participant other than itself and deals damage equal to half that target's current HP, rounded up. It departs after two such round-end resolutions. |
+| Cursed Pot | At each of its first two combat-turn resolutions, attempts to collect 100 Gold from the Player. If the cost cannot be paid in full, it curses a random living targetable battle participant other than itself for damage equal to half that target's current HP, rounded up. It departs after two combat-turn resolutions. |
 | Granny | When hit by an enemy, retaliates against all living enemies for 2 damage each. |
-| Spectre | While summoned in combat, reduces incoming damage to all combatants by 1. |
+| Spectre | While summoned in combat, reduces incoming damage to all combatants by 1. Outside combat, Inventory **Invoke** reduces random-encounter threshold progress to one quarter for the next six successful movement steps. Carrying Spectre alone has no field effect. |
 | Cursed Mirror | Enemies preferentially target it; Player XP from enemy defeats is halved while it is alive; enemy Gold rewards are doubled while it is alive; when it is defeated, it deals damage equal to half the attacker's current HP to the attacker. |
 
 The following profile effects are not implemented by the current runtime:
@@ -53,7 +53,7 @@ The General Merchant offers all eight canonical physical Charms. Each offer rece
 | Herald | 3 Lucky Tarots | Breaks after being summoned in 10 battles |
 | Master | 5 Lucky Tarots | Does not break |
 
-A purchased physical Charm retains its rarity and remaining summoned-battle count in Inventory. Onmyōji Call and Soul Etcher Substitute both count as summons. Repeated use of the same physical Charm within one encounter does not spend additional durability. At battle completion, a marked Charm loses one use; a finite Charm at zero is removed from Inventory. Master Charms do not lose durability. Crafting consumes Tarots or Lucky Tarots, not Gold; this is separate from Call's in-battle cost.
+A purchased physical Charm retains its rarity and remaining durability in Inventory. Onmyōji Call and Soul Etcher Substitute count as summons: repeated use of the same physical Charm within one encounter does not spend additional durability, and each marked Charm loses one use at battle completion. Inventory **Invoke** is available only for a Charm whose summoned Yōma profile defines an outside-combat effect; invoking consumes one durability use immediately, using the same durability accounting as a combat summon. A finite Charm at zero is removed from Inventory. Master Charms do not lose durability. Carrying a qualifying Charm without invoking it does not activate its outside-combat effect. Crafting consumes Tarots or Lucky Tarots, not Gold; this is separate from Call's in-battle cost.
 
 A summoned Yōma is a battle participant, not a permanent party member. Battle cleanup removes the summoned participant; the physical Charm remains in Inventory unless its finite durability expires.
 
@@ -61,7 +61,7 @@ A summoned Yōma is a battle participant, not a permanent party member. Battle c
 
 ### Companion turn and inherent ability — Guard
 - Every summoned friendly Charm Yōma has Guard inherently.
-- Select **ACT** to resolve its profile-defined automatic action, or **END TURN** for a passive-only profile. Raven chooses Needle Rain against multiple living enemies and Snipe when one enemy remains; Inugami uses Gnash and chooses Devour against a target at 30% HP or less.
+- Profile-defined actions resolve automatically when the Player selects **END TURN**. There is no **ACT** ability. Raven chooses Needle Rain against multiple living enemies and Snipe when one enemy remains; Inugami uses Gnash and chooses Devour against a target at 30% HP or less. Passive profile effects remain active without manual activation.
 - Guard is selectable only during that Yōma's own active Companion slot and consumes that slot's action.
 - During the following Enemy turn, incoming damage to that Yōma is capped at 1 per hit. Guard expires at round end.
 - Guard is not an autonomous action.
