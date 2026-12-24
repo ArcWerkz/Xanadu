@@ -290,7 +290,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }
 
     const dungeonIds = [...new Set([...fileNames]
-        .map(name => name.match(/^([A-Za-z0-9_-]+)\\.dungeon$/)?.[1])
+        .map(name => name.match(/^([A-Za-z0-9_-]+)\.dungeon$/)?.[1])
         .filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
     const mapLedger = Object.freeze({
