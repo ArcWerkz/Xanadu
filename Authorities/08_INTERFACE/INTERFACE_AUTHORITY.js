@@ -5194,6 +5194,19 @@ function handleClick(event) {
         state.root.contains(commandButton) &&
         !commandButton.disabled
     ) {
+        const transferChoice = commandButton.dataset.transferCondition;
+        if (transferChoice && state.pendingDoggoTransfer) {
+            if (!state.pendingDoggoTransfer.options.some(option => option.id === transferChoice)) return;
+            state.pendingDoggoTransfer.conditionId = transferChoice;
+            if (state.data.doggo?.spellbookConditionSlot) renderPanel();
+            else submitDoggoTransfer();
+            return;
+        }
+        const transferConfirm = commandButton.dataset.transferConfirm;
+        if (transferConfirm && state.pendingDoggoTransfer) {
+            submitDoggoTransfer(transferConfirm === "yes");
+            return;
+        }
         const command = commandButton.dataset.command || "";
         if (command === "inventory.fuseTarots.submit") {
             const [first, second] = state.fuseTarotSlots;
@@ -5761,6 +5774,7 @@ function shutdown() {
     state.data = null;
 
     state.activePanel = "ABILITIES";
+    state.pendingDoggoTransfer = null;
     state.activeService = null;
     state.statusSessionExpanded = false;
     state.menuActive = true;
