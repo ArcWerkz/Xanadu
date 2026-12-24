@@ -14,6 +14,8 @@ A successful movement step records one Gameplay session step, resolves active Sp
 
 World Instance exposes controlled access to the world root and material targets. Other authorities may attach their own objects through the world-root contract; they do not take ownership of the World Instance.
 
+Authored map transitions render a diagnostic purple cylinder at each transition point. Stair transitions have one marker; Area Transitions have one at each endpoint. Each cylinder is 0.8 units in diameter inside its 1-unit tile and 3.5 units high, extending from floor level (Y=0) to the wall-height ceiling boundary (Y=3.5). Markers are visual-only and are not added to movement occupancy or placement obstacles. `getTransitionMarkers()` exposes the generated meshes for runtime inspection.
+
 ## World Authority responsibilities
 
 World Authority:

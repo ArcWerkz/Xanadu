@@ -906,6 +906,7 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     const transitionMaterials = [];
+    const transitionPointMarkers = [];
     const transitionRecords = mapData?.transitions || [];
     if (transitionRecords.length) {
         const upMaterial = new THREE.MeshStandardMaterial({
@@ -925,7 +926,51 @@ export function createWorldInstance(options = {}) {
             transparent: true,
             opacity: 0.82
         });
-        transitionMaterials.push(upMaterial, downMaterial, areaMaterial);
+        const transitionPointMaterial = new THREE.MeshBasicMaterial({
+            color: 0x9b59ff,
+            transparent: true,
+            opacity: 0.38,
+            depthWrite: false
+        });
+        transitionMaterials.push(upMaterial, downMaterial, areaMaterial, transitionPointMaterial);
+
+        function addTransitionPointMarker(transition, point, x, z) {
+            if (!worldFloorSet.has(tileKey(x, z))) {
+                console.warn("[XANADU] Transition point has no floor tile and was not rendered.", {
+                    transitionId: transition.id,
+                    point,
+                    x,
+                    z
+                });
+                return false;
+            }
+
+            const diameter = 0.8;
+            const marker = new THREE.Mesh(
+                new THREE.CylinderGeometry(diameter / 2, diameter / 2, wallHeight, 24),
+                transitionPointMaterial
+            );
+            marker.name = "TRANSITION_POINT_" + transition.id + "_" + point.toUpperCase();
+            marker.position.set(x + 0.5, wallHeight / 2, z + 0.5);
+            marker.renderOrder = 2;
+            marker.userData = {
+                xanaduType: "transition-point",
+                transitionId: transition.id,
+                transitionKind: transition.kind,
+                point,
+                tileX: x,
+                tileZ: z,
+                diameter,
+                height: wallHeight,
+                floorY: 0,
+                ceilingY: wallHeight,
+                passable: true
+            };
+            world.add(marker);
+            transitionPointMarkers.push(marker);
+            // Deliberately not registered in placementObstacles or occupiedTiles.
+            return true;
+        }
 
         const facingVectors = {
             north: { x: 0, z: -1 },
@@ -935,6 +980,11 @@ export function createWorldInstance(options = {}) {
         };
 
         for (const transition of transitionRecords) {
+            addTransitionPointMarker(transition, "start", transition.x, transition.z);
+            if (transition.kind === "area") {
+                addTransitionPointMarker(transition, "end", transition.x2, transition.z2);
+            }
+
             if (transition.kind === "up" || transition.kind === "down") {
                 const facing = facingVectors[transition.facing];
                 if (!facing) continue;
@@ -1472,7 +1522,9 @@ export function createWorldInstance(options = {}) {
                 width: mapData.width,
                 height: mapData.height,
                 edgeMarkers: mapData.edges.length,
-                objectPlacements: (mapData.placements || []).length
+                objectPlacements: (mapData.placements || []).length,
+                transitions: (mapData.transitions || []).length,
+                transitionPointMarkers: transitionPointMarkers.length
             } : null,
             floors: worldFloorSet.size,
             rooms: activeRooms.length,
@@ -1560,12 +1612,17 @@ export function createWorldInstance(options = {}) {
                 height: mapData.height,
                 floorCount: worldFloorSet.size,
                 edgeMarkerCount: mapData.edges.length,
-                transitionCount: (mapData.transitions || []).length
+                transitionCount: (mapData.transitions || []).length,
+                transitionPointMarkerCount: transitionPointMarkers.length
             }) : null;
         },
 
         getTransitions() {
             return Object.freeze([...(mapData?.transitions || [])]);
+        },
+
+        getTransitionMarkers() {
+            return Object.freeze([...transitionPointMarkers]);
         },
 
         getMaterialTargets,
