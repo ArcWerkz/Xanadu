@@ -26,11 +26,13 @@ The reference is available from the Main Menu before a run. Category and topic n
 ## Content and authority rules
 
 - Help articles explain established player-facing behavior; they do not create or modify gameplay rules.
+- Player Stats Help defines additive category scaling: `Final Damage = Base Damage + (Relevant Stat × 0.10)`. The stat categories are WIT for Spells, SOUL for Discipline abilities, HUMANITY for Companion damage, and MIGHT for Player Class Abilities.
+- Runtime audit on 2026-12-24 found that CORE and Skill Execution damage resolution do not yet add this primary-stat contribution. The Help and gameplay dossiers state the intended rule; runtime integration is explicitly outstanding.
 - Gameplay dossiers remain the detailed source of truth for stats, progression, combat, Companions, items, movement, and encounters.
 - Shared Player Abilities and Player Stats remain in Help rather than the Character Select lower-right information area.
 - Character Select retains the four starting stats inline with the class name and class title, beneath PLAYER CLASS//01.
 - Article text is escaped before insertion into the Help article pane.
-- Interface Authority version: **1.25.18**.
+- Interface Authority version: **1.25.19**.
 
 ## Verification
 
