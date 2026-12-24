@@ -1,0 +1,54 @@
+# CORE Runtime Dossier
+
+## Scope and authority
+
+CORE is the runtime composition and orchestration layer. It registers the project's authorities, resolves their dependencies, supplies shared configuration and assets, starts them in dependency order, and coordinates cross-authority gameplay operations.
+
+The CORE directory contains three distinct responsibilities:
+
+- `BOOTSTRAP.js` — creates the browser runtime container and its authority, dependency, configuration, asset, and lifecycle registries. It exposes `window.XANADU_RUNTIME` and communicates startup state through `window.XANADU_BOOT`.
+- `CORE_CONFIG.js` and `CORE_CONFIG_VALIDATOR.js` — provide immutable shared configuration and validate required project/spatial configuration before dependent systems start.
+- `CORE_AUTHORITY.js` — validates configuration and owns the foundational Core lifecycle. It does not generate the world, initialize rendering, or start gameplay.
+- `CORE_ENTRY.js` — registers and connects the concrete runtime authorities and coordinates cross-system operations.
+
+## Runtime startup
+
+The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
+
+CORE Entry currently reports version **1.9.2**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+
+## World and map integration
+
+At startup, CORE discovers map assets in `Authorities/03_GEOMETRY/MAPS`, selects the requested map or a random available map, and loads its BMP plus any applicable sidecar or dungeon manifest. It validates manifest identity and floor membership, parses map geometry and authored data through Dungeon Builder, and registers the loaded map as a runtime asset.
+
+For multi-floor dungeons, CORE resolves the active floor and destination transition. Stairs and Area Transitions use a shared active-world replacement path. That path locks exploration movement, clears map-bound Yōma instances and manifestation records, replaces the active world, rebinds Spatial, Geometry, Rendering, and Yōma Instance Authority, restores destination placement/facing, and registers the new map's authored content. Gameplay State and session encounter counters are not reset by ordinary map transitions.
+
+Player startup placement is resolved by World Instance: an authored Player Position takes precedence; otherwise the existing beige start-room terrain is used as a fallback; the legacy fixed coordinate and nearest-walkable fallback are last resorts. CORE does not spawn a Player Room object.
+
+## Gameplay and encounter orchestration
+
+CORE connects battle lifecycle to Turn Authority and the combat execution systems. It coordinates Player actions, Companion actions, enemy turns, round effects, battle completion, defeat/retry handling, rewards, enemy defeat bookkeeping, Charm durability resolution, and temporary combat participant cleanup. Detailed combat rules and authority boundaries are recorded in `../07_GAMEPLAY/COMBAT/Combat.md` and `CombatFlow.md`.
+
+CORE also coordinates map-authored Talkers in a dedicated noncombat Talk mode. Talkers use the Battle and Turn lifecycle but do not receive ordinary combat profiles or execute enemy/Companion turns. Talker-specific interaction rules remain in the Yōma and Player dossiers.
+
+Room key markers are assigned to Yōma spawned in their room. Normal enemy defeat processing awards applicable keys, Gold, XP, kill/session counts, and other established rewards. Deliberate corpse-creating effects follow their documented loot restrictions.
+
+## Authority boundaries
+
+CORE coordinates systems but does not replace their ownership:
+
+- Gameplay State owns persistent Player, Doggo, Hound, inventory, equipment, progression, conditions, and session records.
+- World Authority and World Instance own active world and world-space state.
+- Spatial Authority supplies Grid, Collision, and Movement services over the active World.
+- Geometry Authority parses and builds map/geometry plans and manages material resources.
+- Rendering Authority applies world materials.
+- Battle Authority owns temporary battle participants and lifecycle.
+- Turn Authority owns phase and action sequencing.
+- Skill Pool and Skill Ledger define skill identity and declarative rules; execution authorities perform supported effects.
+- Yōma roster/generator/instance/encounter/manifestation systems retain their respective responsibilities.
+
+## Current boundaries
+
+CORE Entry is the integration point for several cross-system operations, including map replacement, Talker flow, and some Player class/Spellbook action handlers. A skill's presence in a catalogue does not establish that it executes; use the runtime coverage in the combat dossiers. Unspecified mechanics remain unavailable rather than inferred.
+
+This dossier records the implemented runtime architecture. It does not prescribe new authority boundaries or authorize a refactor.
