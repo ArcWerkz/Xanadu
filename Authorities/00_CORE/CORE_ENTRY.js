@@ -2266,7 +2266,7 @@ async function continueCompanionTurn() {
             const dissonance = playerConditions.find(condition =>
                 condition.type === "spellbook_condition" && condition.conditionId === "dissonance" && Number(condition.remainingTurns) > 0
             );
-            if (dissonance && (current.metadata?.yomaOrigin === true || current.category === "unit") && Math.random() < 0.20) {
+            if (dissonance && (current.metadata?.yomaOrigin === true || current.category === "unit" || current.id === "hound") && Math.random() < 0.20) {
                 const damage = applyCombatDamage("player", 1, current.id);
                 logCombat(current.name + " was overcome by Dissonance and struck the Player for " + damage.damage + " damage.");
                 if (current.id === "doggo") expireDoggoTurnEffects();
