@@ -157,3 +157,13 @@ Transition records may include an optional final generatedFrom field. This ident
 - Tooltips close when the pointer leaves the focused control or keyboard focus moves elsewhere. Tool descriptions distinguish terrain, edge markings, room markers, objects, and transition behavior.
 - Persistent placement, dimension, floor, import, and export instruction paragraphs were removed from the workspace; the corresponding guidance is now attached to the relevant controls.
 - This is a presentation-only update. Map data, BMP encoding, sidecar formats, validation, editing behavior, undo, transition pairing, and export behavior are unchanged.
+
+
+### Transition and object-selection controls
+
+- **Area Transition:** select the tool and click the starting tile (Location 1), then click the destination tile (Location 2). The editor displays a numbered marker at each endpoint and stores both coordinates in one transition record.
+- **Select objects:** choose Select in the Toolbox. It selects placed objects and room markers only; floor terrain cannot be selected or moved with this tool.
+- Click a placed item to select it. Drag to move it to another valid placement position. Room markers and keys remain restricted to room terrain.
+- Right-click while an item is selected to delete it. Undo restores the deletion or move.
+- Double-click a selected torch or pillar to rotate its edge/corner orientation clockwise by 90 degrees. Centered objects and room markers have no directional orientation in the current placement format.
+- The selected placement is outlined on the map. The ordinary terrain, edge, marker, and object tools continue to paint/place as before.
