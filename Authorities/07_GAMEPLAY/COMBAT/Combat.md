@@ -199,7 +199,7 @@ Condition durations are owned by combat turn/round processing. Target-bound cond
 
 ## Charm Yōma action and field-effect rules
 
-Summoned Charm Yōma do not have an ACT ability. Their profile-defined action resolves when the Player selects END TURN; inherent Guard remains a selectable alternative. Passive traits remain active continuously while the Yōma is present, unless the profile explicitly defines another trigger. Outside combat, a Charm profile may expose Inventory INVOKE; it consumes one durability use immediately and activates only that profile's defined field effect. Cursed Pot collects 100 Gold per combat-turn resolution and triggers its random-target curse when the full cost cannot be paid. Spectre's Inventory Invoke applies quarter encounter-threshold progress for six successful movement steps.
+Summoned Charm Yōma do not have an ACT ability. Their profile-defined action resolves when the Player selects END TURN; inherent Guard remains a selectable alternative. Passive traits remain active continuously while the Yōma is present, unless the profile explicitly defines another trigger. Outside combat, a Charm profile may expose Inventory INVOKE; it consumes one durability use immediately and activates only that profile's defined field effect. Cursed Pot attempts to collect 1,000 Gold per combat-turn resolution for up to two turns. Its random-target curse triggers once when a payment cannot be made or when the second-turn limit is reached, even if that payment succeeds. Spectre's Inventory Invoke applies quarter encounter-threshold progress for six successful movement steps.
 
 ## Documentation and implementation boundary
 
