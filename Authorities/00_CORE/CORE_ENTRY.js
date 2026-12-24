@@ -5035,7 +5035,7 @@ console.info(
                 INTERFACE_AUTHORITY.closeDoorKeyInventory();
                 return;
             }
-            const doorKeySelection = /^door\\.useKey\\.(\\d+)$/.exec(command);
+            const doorKeySelection = /^door\.useKey\.(\d+)$/.exec(command);
             if (doorKeySelection) {
                 try {
                     if (!pendingDoorUnlock) throw new Error("There is no locked door awaiting a key.");
