@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.7";
+const VERSION = "1.0.8";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -1352,8 +1352,8 @@ const DEFINITIONS = {
 
   temperance: {
     id: "temperance", name: "Temperance", classification: "condition", target: "player",
-    description: "Restores 1 MP per successful movement step and doubles the chance of a random encounter per step. Lasts for 4 steps and ends immediately when an encounter begins while active.",
-    effect: { type: "condition", mpPerStep: 1, exploration: { durationSteps: 4 }, attractsEnemies: true, encounterChanceMultiplierPerStep: 2, endsOnEncounter: true }
+    description: "Restores 1 MP per successful movement step and advances the randomized encounter movement threshold twice as fast for 4 successful steps. It ends immediately when an encounter begins while active.",
+    effect: { type: "condition", mpPerStep: 1, exploration: { durationSteps: 4 }, attractsEnemies: true, encounterStepProgressMultiplier: 2, endsOnEncounter: true }
   },
 
   curse_word: {
