@@ -84,6 +84,14 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Existing Architecture and Material Authority texture behavior remains unchanged.
 - Normal Core startup queries the live GitHub MAPS folder listing, discovers BMP files with valid map IDs, detects each matching `.objects.json` sidecar, and registers the session `mapLedger` before world startup. It loads the map requested by the `map` launch parameter when present, or selects a discovered map at random when no map is requested. The Map Select menu reads this same ledger, previews the selected BMP, and requires explicit checkbox confirmation before Start Game. `catalogue.json` remains a legacy reference but is no longer the runtime discovery source. Explicit callers may still use the Geometry Authority map-loading/building APIs when they need to load a map independently.
 
+## Designer local map editing
+
+- **Load a local map** in Dungeon Map Designer by selecting its `.bmp` file and, when present, the matching `<map-id>.objects.json` sidecar, then clicking **Load selected files**. The BMP and sidecar filenames must share the same map ID.
+- The BMP restores terrain and edge markings. A matching sidecar restores object placements, room markers, keys, and Player Position/facing. The sidecar is optional; loading without one clears those authored placements and start metadata.
+- The editor validates the BMP format, dimensions, palette, sidecar format, map dimensions, placement coordinates, room-marker terrain, and Player Position before replacing the current map. Invalid input leaves the current editor map unchanged.
+- **Export BMP + JSON sidecar** creates a fresh matching pair using the loaded map ID: `<map-id>.bmp` and `<map-id>.objects.json`. The JSON is regenerated from the current editor state, not copied from the imported sidecar. For a new blank map, the default ID is `dungeon-map`.
+- Export downloads both files locally. It does not upload to GitHub or overwrite repository files. Add or replace both files in `Authorities/03_GEOMETRY/MAPS/` yourself when ready to publish the edited map.
+
 ## USER NOTES
 
 ### Using your first exported dungeon map
