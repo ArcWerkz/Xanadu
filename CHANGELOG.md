@@ -3,7 +3,7 @@
 - Added a 120 ms smooth ease-in/ease-out visual translation for successful one-tile movement in World Instance. The Player's logical tile changes immediately; collision validation, successful-step recording, Spellbook movement effects, encounter modifiers, and encounter/manifestation callbacks retain their existing once-per-step timing.
 - Movement and turning inputs are ignored while the visual step is in progress, preventing overlapping steps. Stationary turns remain immediate. The interpolation finishes by snapping the rendered World to the exact destination; explicit Player position handoffs and session resets cancel any in-flight interpolation and snap immediately.
 - Kept interpolation in World Instance. Spatial Grid/Collision/Movement and Gameplay/encounter authorities retain their existing ownership and discrete step contracts.
-- World Instance version: **1.6.6**. Source-level syntax and behavioral checks passed; browser visual and in-game movement/encounter testing remain outstanding.
+- World Instance version: **1.6.6**. JavaScript syntax parsing and static contract checks passed; browser visual and in-game movement/encounter testing remain outstanding.
 
 ## 2026-12-24 — Tile-sized staircases and continuous Stairs Tool stamping
 
