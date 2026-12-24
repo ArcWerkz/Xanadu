@@ -46,7 +46,7 @@ The standalone Designer uses a compact, desktop-first workspace:
 - The left **Toolbox** keeps Terrain, Edge Markings, Room Markers, and Objects available beside the map.
 - The central viewport displays the map against a neutral checkerboard work surface. The canvas fits the available viewport while preserving pixelated rendering and direct painting coordinates.
 - A horizontal **Properties** strip sits directly beneath the status/zoom bar and contains map dimensions, floor selection/count, and transition editing controls. The **Import Map** and **Export Map** controls are grouped horizontally in the workspace footer.
-- The desktop layout is sized to the browser window so routine editing does not require page or canvas scrolling. Narrow screens use a responsive fallback layout.
+- The desktop layout is sized to the browser window. Properties and import/export controls wrap into additional rows as needed instead of creating horizontal scrollbars; the map canvas remains clipped to its viewport. Narrow screens use a responsive fallback layout with vertical page scrolling only.
 - The workspace redesign changes presentation only; the BMP format, exact palette, placement data, validation, undo behavior, and paired export contract remain unchanged.
 
 ### Canvas navigation and dock controls
