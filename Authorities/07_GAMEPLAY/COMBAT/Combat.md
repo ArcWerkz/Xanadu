@@ -221,3 +221,8 @@ All four stats begin at 1. Each Player level randomly increases one stat by 1–
 Player damage scaling is divided into four primary-stat categories: **WIT** for Spells, **SOUL** for Disciplines, **HUMANITY** for Companions, and **MIGHT** for Class Abilities. All begin at 1. These are not automatic flat bonuses; individual ability definitions determine whether and how the relevant stat scales their damage.
 
 Each Player level-up randomly increases one primary stat by 1–3, independently increases maximum HP by either 1 or 3 and maximum MP by either 1 or 2, then fully restores current HP and MP to their new maximums. The existing XP threshold formula remains Player Level + (Dog Form × the lowest primary stat). All classes use the same progression transaction.
+
+
+## Main Menu Help — Combat reference
+
+The Civilopedia-style Help library includes a Combat category with separate entries for Turn Order, Combat Action Types, Inspect and Guard, and Defeat and Retry. These entries are player-facing summaries of the established combat rules in this dossier and CombatFlow.md. They do not create new action types, effects, or eligibility.
