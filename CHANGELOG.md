@@ -1,5 +1,16 @@
 ## 2026-12-23
 
+### Dungeon Map Designer — formatting and contextual tooltips
+
+- Cleaned up the Toolbox and Properties presentation and slightly tightened panel spacing and tool sizing.
+- Removed static instructional paragraphs from the Toolbox and Properties docks. Their guidance now appears contextually on the relevant tool or control.
+- Added tool-specific descriptions for terrain, edge markings, room markers, objects, and transitions, plus contextual help for toolbar actions, zoom controls, dimensions, floors, transition assignments, and import/export.
+- Tooltips appear on pointer hover or keyboard focus and disappear when the pointer leaves the control or focus moves elsewhere.
+- Updated the MAPS README and Dungeon Builder changelog. Map data formats, validation, painting, placement, transition pairing, undo, and export behavior are unchanged.
+- Source-level JavaScript syntax verification only; no browser visual, pointer, or keyboard test was run.
+
+## 2026-12-23
+
 ### Xanadu IDE Surfacer — workspace formatting and contextual tooltips
 
 - Refined the browser editor's spacing, typography, contrast, toolbar, repository tree, and responsive layout while preserving its existing file browsing, editing, token handling, and direct-to-main commit behavior.
