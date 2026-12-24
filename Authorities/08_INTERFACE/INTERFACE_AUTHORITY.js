@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.19";
+const AUTHORITY_VERSION = "1.25.20";
 
 const state = {
     status: "uninitialized",
@@ -36,6 +36,7 @@ const state = {
     inventorySort: "NAME",
     selectedSpellbookIndex: null,
     fuseTarotSlots: [null, null],
+    pendingDoggoTransfer: null,
     spellbookReadView: false,
     menuActive: true,
     menuScreen: "MAIN",
@@ -849,6 +850,16 @@ function createStyles() {
         .xan-fusion-slot.is-over { background:#302719; border-color:#e0bd7d; }
         .xan-fusion-slot-name { color:var(--xan-accent); font:13px Georgia,serif; letter-spacing:.3px; }
         .xan-fusion-preview { margin:12px 0; padding:10px; background:rgba(28,25,20,.8); border:1px solid var(--xan-border); color:var(--xan-muted); font:10px/1.5 monospace; }
+        .xan-doggo-discipline-heading { margin:16px 0 8px; padding-bottom:6px; color:var(--xan-accent); border-bottom:1px solid var(--xan-border); font:11px monospace; letter-spacing:1.5px; }
+        .xan-transfer-capability { margin:10px 0 6px; padding:9px 10px; color:var(--xan-accent); background:rgba(28,25,20,.8); border:1px solid var(--xan-border); font:10px monospace; letter-spacing:1px; }
+        .xan-transfer-capability.is-locked { color:#716b60; border-color:rgba(112,105,93,.3); background:rgba(8,8,7,.48); }
+        .xan-transfer-slot { min-height:76px; display:flex; flex-direction:column; justify-content:center; gap:7px; margin:8px 0; padding:12px; color:var(--xan-muted); background:rgba(8,8,7,.72); border:1px dashed #766344; text-align:center; font:10px monospace; letter-spacing:1px; }
+        .xan-transfer-slot.is-locked { color:#625e56; border-color:rgba(112,105,93,.3); background:rgba(8,8,7,.42); }
+        .xan-transfer-slot.is-over { color:var(--xan-text); background:#302719; border-color:#e0bd7d; }
+        .xan-transfer-slot.is-filled { color:var(--xan-text); border-style:solid; border-color:var(--xan-accent); }
+        .xan-transfer-slot strong { color:var(--xan-accent); font:13px Georgia,serif; letter-spacing:.3px; }
+        .xan-transfer-prompt { margin:10px 0; padding:10px; background:rgba(28,25,20,.8); border:1px solid var(--xan-border); color:var(--xan-muted); font:10px/1.5 monospace; }
+        .xan-transfer-prompt-title { margin-bottom:7px; color:var(--xan-accent); letter-spacing:1px; }
         .xan-product[draggable="true"] { cursor:grab; }
         .xan-product.is-fusion-source { border-color:var(--xan-accent); }
 
