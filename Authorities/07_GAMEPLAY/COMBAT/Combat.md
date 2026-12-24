@@ -74,7 +74,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 - **Occultism — Embalm:** Applies 1 damage at each round end to a weakened enemy (30% HP or less); a death caused by Embalm leaves a Burial Mound after battle.
 - **Occultism — Create Tarot:** Converts one selected Burial Mound into a Tarot containing one randomly selected recorded Spell or Yōma ability of the fallen enemy. Inventory presents each mound's source Yōma and recorded abilities with an item-specific **CREATE TAROT** action, which supplies the selected inventory index to the existing conversion route.
 - **Occultism — Fuse Tarots:** Dosa-exclusive capability accessed from Doggo's Discipline tab outside battle. It opens the existing **FUSE TAROTS** interface unchanged; drag two different regular Tarots from Inventory into the fusion slots; the preview shows both possible Lucky Tarot skills at equal 50/50 odds. **FUSE** consumes both inputs and creates one Lucky Tarot containing the randomly selected skill.
-- **Purification — Seal:** Retains the previously established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
+- **Purification — Seal:** Requires at least 3 Player HP before casting; below that threshold it is rejected without consuming MP or starting cooldown. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
 - **Osmose:** Established exchange of 1 HP for 1 MP.
 - **Transmog:** Established 1 MP cost; converts the selected Spellbook into one Talisman.
 
@@ -144,7 +144,7 @@ The Player dossier and individual Spellbook pages are canonical for the Spellboo
 - Learned Player Spells use Spell action routing, not Class Ability routing.
 - Doggo-exclusive Safeguard and Subsume are not Player-cast Spells. Subsume is connected through Doggo's Yōma skill execution; Safeguard remains registered but has no execution handler.
 - READ acquisition does not imply a Spell execution handler exists.
-- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Doggo's Form 13 Transfer equips a physical Spellbook without READ acquisition. Multi-Condition books require an explicit choice (Melancholy offers Befuddled or Confused); an occupied slot requires Yes/No confirmation, with Yes destroying the old equipped Spellbook and No preserving both. Gameplay State and CORE command logic are connected; the visual equip and confirmation UI remains outstanding.
+- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Doggo's Form 13 Transfer equips a physical Spellbook without READ acquisition. Multi-Condition books require an explicit choice (Melancholy offers Befuddled or Confused); an occupied slot requires Yes/No confirmation, with Yes destroying the old equipped Spellbook and No preserving both. Gameplay State and CORE command logic are connected; the visual equip and confirmation UI remains outstanding. On successful battle victory, defeated persistent Doggo and Hunter Hound recover at 1 HP; summoned Charm Yōma and explicitly destroyed Companions are excluded.
 - Silenced prevents Player Spells and discipline Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
 ## Source metadata notes
