@@ -531,49 +531,39 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   return {placements,startPosition};
 }
 
+function downloadText(name,text,type){
+  const url=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function encodeFloorBmp(floor){
+  const w=floor.width,h=floor.height,bw=2*w+1,bh=2*h+1,stride=Math.floor((bw*3+3)/4)*4,pixelBytes=stride*bh,buffer=new ArrayBuffer(54+pixelBytes),view=new DataView(buffer),bytes=new Uint8Array(buffer);
+  view.setUint8(0,0x42);view.setUint8(1,0x4D);view.setUint32(2,54+pixelBytes,true);view.setUint32(10,54,true);view.setUint32(14,40,true);view.setInt32(18,bw,true);view.setInt32(22,bh,true);view.setUint16(26,1,true);view.setUint16(28,24,true);view.setUint32(30,0,true);view.setUint32(34,pixelBytes,true);view.setInt32(38,2835,true);view.setInt32(42,2835,true);
+  const rgb={black:[0,0,0],corridor:[128,128,128],room:[128,80,45],startRoom:[216,198,160],water:[0,0,255],unlocked:[0,255,0],locked:[255,0,0],yoma:[255,255,0]};
+  const put=(x,y,id)=>{const i=54+(bh-1-y)*stride+x*3,c=rgb[id];bytes[i]=c[2];bytes[i+1]=c[1];bytes[i+2]=c[0];};
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)put(2*x+1,2*y+1,floor.cells[y*w+x]);
+  for(const [key,type] of floor.edges){const [x,y,side]=key.split(",");const px=2*Number(x)+1,py=2*Number(y)+1;if(side==="N")put(px,py-1,type);if(side==="S")put(px,py+1,type);if(side==="W")put(px-1,py,type);if(side==="E")put(px+1,py,type);}
+  return new Blob([buffer],{type:"image/bmp"});
+}
+function floorMapData(floor){
+  const lines=["XANADU_MAPDATA_V1","width="+floor.width,"height="+floor.height];
+  if(floor.startPosition)lines.push("start="+floor.startPosition.x+"|"+floor.startPosition.z+"|"+floor.startPosition.direction);
+  for(const [key,type] of floor.placements){const [x,z,slot,direction]=key.split(",");lines.push("placement="+x+"|"+z+"|"+slot+"|"+direction+"|"+type);}
+  for(const t of floor.transitions.values()){const d=t.destination||{};lines.push("transition="+[t.id,t.kind,t.x,t.z,t.facing||"north",t.x2??"",t.z2??"",d.mapId||"",d.floor??"",d.transitionId||""].join("|"));}
+  return lines.join("\n")+"\n";
+}
 document.getElementById("export").addEventListener("click",()=>{
-  const bmpWidth=2*width+1,bmpHeight=2*height+1;
-  const rowStride=Math.floor((bmpWidth*3+3)/4)*4;
-  const pixelBytes=rowStride*bmpHeight;
-  const fileBytes=54+pixelBytes;
-  const buffer=new ArrayBuffer(fileBytes);
-  const view=new DataView(buffer);
-  const bytes=new Uint8Array(buffer);
-  view.setUint8(0,0x42);view.setUint8(1,0x4D);
-  view.setUint32(2,fileBytes,true);view.setUint32(10,54,true);
-  view.setUint32(14,40,true);
-  view.setInt32(18,bmpWidth,true);view.setInt32(22,bmpHeight,true);
-  view.setUint16(26,1,true);view.setUint16(28,24,true);
-  view.setUint32(30,0,true);view.setUint32(34,pixelBytes,true);
-  view.setInt32(38,2835,true);view.setInt32(42,2835,true);
-  const rgb={
-    black:[0,0,0],corridor:[128,128,128],room:[128,80,45],startRoom:[216,198,160],water:[0,0,255],
-    unlocked:[0,255,0],locked:[255,0,0],yoma:[255,255,0]
-  };
-  function put(x,y,id){
-    const row=bmpHeight-1-y;
-    const i=54+row*rowStride+x*3;
-    const color=rgb[id];
-    bytes[i]=color[2];bytes[i+1]=color[1];bytes[i+2]=color[0];
-  }
-  for(let y=0;y<height;y++)for(let x=0;x<width;x++)put(2*x+1,2*y+1,cells[keyCell(x,y)]);
-  for(const [k,v] of edges){
-    const [x,y,s]=k.split(",").map((v,i)=>i<2?Number(v):v);
-    const px=2*x+1,py=2*y+1;
-    if(s==="N")put(px,py-1,v);
-    if(s==="S")put(px,py+1,v);
-    if(s==="W")put(px-1,py,v);
-    if(s==="E")put(px+1,py,v);
-  }
-  const blob=new Blob([buffer],{type:"image/bmp"});
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;a.download=mapBaseName+".bmp";a.click();
-  setTimeout(()=>URL.revokeObjectURL(url),1000);
-  const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width,height,startPosition:startPosition?{...startPosition}:null,placements:[...placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};})};
-  const jsonBlob=new Blob([JSON.stringify(placementData,null,2)],{type:"application/json"});
-  const jsonUrl=URL.createObjectURL(jsonBlob);const jsonLink=document.createElement("a");jsonLink.href=jsonUrl;jsonLink.download=mapBaseName+".objects.json";jsonLink.click();
-  setTimeout(()=>URL.revokeObjectURL(jsonUrl),1000);
-  document.getElementById("status").textContent="Exported "+mapBaseName+".bmp and "+mapBaseName+".objects.json";
+  syncActiveFloor();
+  const manifest=["XANADU_DUNGEON_V1","id="+mapBaseName,"floorCount="+floorLayers.length];
+  floorLayers.forEach((floor,index)=>{
+    const id=floorLayers.length===1?mapBaseName:mapBaseName+"-floor-"+(index+1);
+    const bmpName=id+".bmp",objectsName=id+".objects.json",mapdataName=id+".mapdata";
+    const bmpUrl=URL.createObjectURL(encodeFloorBmp(floor));const bmpLink=document.createElement("a");bmpLink.href=bmpUrl;bmpLink.download=bmpName;bmpLink.click();setTimeout(()=>URL.revokeObjectURL(bmpUrl),1000);
+    const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};})};
+    downloadText(objectsName,JSON.stringify(placementData,null,2),"application/json");
+    downloadText(mapdataName,floorMapData(floor),"text/plain");
+    manifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+mapdataName);
+  });
+  downloadText(mapBaseName+".dungeon",manifest.join("\n")+"\n","text/plain");
+  document.getElementById("status").textContent="Exported "+floorLayers.length+" floor(s), legacy JSON sidecars, mapdata sidecars, and dungeon manifest.";
 });
 render();
 requestAnimationFrame(fitView);
