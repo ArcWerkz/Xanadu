@@ -1,3 +1,10 @@
+## 2026-12-23 — Movable, resizable, minimizable Event Log
+
+- Updated Interface Authority Event Log presentation. The open panel can be dragged by its title bar and resized from its native resize handle; its position and dimensions remain intact when minimized and restored.
+- Added a compact draggable log glyph that replaces the panel while minimized. Clicking the glyph restores the Event Log; dragging it repositions it without accidentally opening the panel.
+- Preserved existing log rendering, message history, ordering, and Gameplay Authority integration. Interface Authority version 1.25.8 → 1.25.9.
+- No gameplay authority or event storage behavior changed. Source-level checks only; no browser or in-game interaction test was run.
+
 ## 2026-12-23 — Inspect behavior and combat dossier synchronization
 
 - Synchronized the shared Inspect contract across Combat, Combat Flow, Player, Yōma, Doggo, and Charm Yōma dossiers.
