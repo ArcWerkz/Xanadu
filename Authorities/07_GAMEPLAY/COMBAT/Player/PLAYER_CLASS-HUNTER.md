@@ -55,8 +55,8 @@ The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlle
 **Hound baseline:** 12 HP, 8 MP, 0 GP. Hound levels like a human Player and takes on human STATs. Hound does not evolve.
 
 #### Two forms
-- **Wolf form:** The Hound tab displays only the active wolf-head silhouette, filled red in proportion to Hound's HP, and indicates the form risk: Hound form cannot regenerate HP normally. Wolf-form abilities appear only on Hound's commanded Companion turn.
-- **Human form:** Reached automatically when Hound's HP reaches 0. The Hound tab switches to the human silhouette, with the HP gauge filling it as Hound recovers, and indicates the risk of death. Human-form Hound cannot attack and has only Guard and Eat available.
+- **Wolf form:** The Hound tab displays only the active wolf-head silhouette, filled red in proportion to Hound's HP, and indicates the form risk: Hound form cannot regenerate HP normally. Hound's commanded turn offers Guard, Roar, and Swipe; Eat is unavailable in wolf form.
+- **Human form:** Reached automatically when Hound's HP reaches 0. The Hound tab switches to the human silhouette, with the HP gauge filling it as Hound recovers, and indicates the risk of death. Human-form Hound cannot attack and has only Guard and Eat available. Eat is exclusive to human form because wolf form cannot regenerate HP.
 - **Revert:** Once the human-form HP gauge reaches at least 50% of Hound's maximum HP, Revert appears as an option on Hound's Companion turn. Revert is player-selected; reaching 50% does not force the transformation. The Hunter may continue using Eat until the gauge is full.
 - **Full-gauge reward:** Reverting only after the human-form gauge reaches 100% grants Hound +2 damage and +1 HP regeneration for 2 Hound turns. Reverting between 50% and below 100% restores wolf form and its skill set without this bonus.
 
@@ -78,7 +78,7 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 
 - **Shoot** — Connected as a base-class ability.
 - **Mark** — Connected; marks one living enemy until it dies or another enemy is marked, has a 2-turn cooldown, and grants +1 damage to Charm Yōma and Companions attacking that target.
-- **Eat** — Connected; has a 65% success chance against any living enemy. On success it deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP; the target is not consumed.
+- **Eat** — Connected; human-form Hound only. Has a 65% success chance against any living enemy. On success it deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP; the target is not consumed.
 - **Hound forms** — Connected; reaching 0 HP changes Hound to human form. Human form exposes only Guard and Eat; Revert appears on Hound's turn at 50% HP. Reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.
 - **Bodyguard** — Hunter Hunt discipline action; costs 2 MP and intercepts the next blow intended for Hunter, transferring the damage to Hound.
 - **Assault** — Hunter Hunt discipline action; costs 1 MP and deals 2 damage to the selected enemy, or 3 damage while Mark is active on that target.
