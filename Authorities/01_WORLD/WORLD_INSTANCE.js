@@ -1019,14 +1019,14 @@ export function createWorldInstance(options = {}) {
         throw new TypeError("[XANADU] World Instance received an invalid Player handoff position.");
     }
 
-    const initialPlayerPosition = Object.freeze(requestedPlayerPosition
-        ? { ...requestedPlayerPosition }
-        : {
-            x: startTile.x,
-            z: startTile.z,
-            direction: authoredStart?.direction ?? START_POSITION.direction
-        });
-    const player = { ...initialPlayerPosition };
+    const initialPlayerPosition = Object.freeze({
+        x: startTile.x,
+        z: startTile.z,
+        direction: authoredStart?.direction ?? START_POSITION.direction
+    });
+    const player = {
+        ...(requestedPlayerPosition || initialPlayerPosition)
+    };
 
     function syncWorldPosition() {
         world.position.set(
