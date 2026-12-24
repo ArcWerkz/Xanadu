@@ -142,3 +142,12 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Canvas painting and placement continue using the transformed canvas bounds, preserving map-cell and edge targeting while zoomed or panned.
 - Fit View runs at startup, after viewport resize, after dock changes, after map import or dimension changes, and when undo restores a different map size.
 - Source-level verification only; no browser gesture or visual testing was performed.
+
+
+### Authored Player start-position handoff correction
+
+- Changed the Dungeon Builder sidecar parser to return an explicit data object containing both `placements` and `startPosition`; Player start data is no longer stored as a hidden property on the placements array.
+- Updated CORE to read the two parsed fields independently and register the authored Player coordinates and cardinal facing directly on the runtime `worldMap` asset.
+- Added the authored starting position to CORE's world-map startup diagnostic so the loaded coordinates and facing can be checked against the sidecar.
+- Preserved the sidecar format: `direction` remains 0 North, 1 East, 2 South, 3 West. World Instance uses that authored direction for the initial camera facing and restores it on a fresh-session reset.
+- Source-level verification only; browser and in-game spawn/facing tests were not performed.
