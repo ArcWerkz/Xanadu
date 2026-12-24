@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.9.3";
+const AUTHORITY_VERSION = "1.9.4";
 
 const state = {
     status: "uninitialized",
@@ -38,7 +38,6 @@ const state = {
     gameplay: null,
     canvas: null,
     mapData: null,
-    onDoorAttempt: null,
     stepHandler: null,
 
     battle: null,
@@ -391,8 +390,7 @@ function initialize(context = {}) {
 
         if (
             !gameplay ||
-            typeof gameplay.incrementSession !== "function" ||
-            typeof gameplay.hasKey !== "function"
+            typeof gameplay.incrementSession !== "function"
         ) {
             throw new Error(
                 "[XANADU] Gameplay Authority is unavailable or does not expose incrementSession() and hasKey()."
@@ -416,12 +414,9 @@ function initialize(context = {}) {
         state.gameplay = gameplay;
         state.canvas = canvas;
         state.mapData = mapData;
-        state.onDoorAttempt = ({ keyType }) => gameplay.hasKey(keyType) === true;
-
         const instance = createWorldInstance({
             canvas,
             onStep: recordSuccessfulStep,
-            onDoorAttempt: state.onDoorAttempt,
             mapData
         });
 
@@ -436,6 +431,7 @@ function initialize(context = {}) {
             "isWalkable",
             "registerInspectableTarget",
             "updateInspectableTarget",
+            "unlockDoor",
             "removeInspectableTarget",
             "setYomaEdgeBlocked",
             "isPlacementClear",
@@ -683,6 +679,10 @@ function inspect() {
     return requireWorld().inspect();
 }
 
+function unlockDoor(doorId, keyType) {
+    return requireWorld().unlockDoor(doorId, keyType);
+}
+
 function setYomaEdgeBlocked(x, z, direction, blocked = true) {
     return requireWorld().setYomaEdgeBlocked(x, z, direction, blocked);
 }
@@ -820,6 +820,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     updateInspectableTarget,
     removeInspectableTarget,
     inspect,
+    unlockDoor,
     setYomaEdgeBlocked,
     isPlacementClear,
 
