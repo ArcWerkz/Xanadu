@@ -882,7 +882,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Added `WORLD_AUTHORITY.setStepHandler(handler)` and invoked the registered handler after successful movement/session-step recording but before random encounter and manifestation checks.
 - A handler returning `true` claims the step and suppresses ordinary encounter checks for that movement. Handler errors are logged and do not interrupt the movement pipeline.
-- World Authority version advanced to 1.9.0. CORE has not yet registered a transition handler; this is the event seam for the next runtime step.
+- World Authority version advanced to 1.9.0. At this intermediate stage CORE had not yet registered the transition handler; the subsequent runtime transition integration below connects it.
 - Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
 
 
