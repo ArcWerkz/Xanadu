@@ -1,3 +1,9 @@
+## 2026-12-24 — Tile-sized staircases and continuous Stairs Tool stamping
+
+- Resized runtime UP/DN staircases to a one-tile cubic footprint with three graduated steps and banisters on both sides. Existing colors and passable transition behavior are retained.
+- Updated the Designer preview. One stamp creates one tile segment; dragging or clicking an orthogonally adjacent tile extends the run, with a generated counterpart for each segment on the adjacent floor. Non-adjacent stamps begin separate runs.
+- World Instance version: 1.6.5. Source-level checks only; browser visual and in-game traversal testing remain outstanding.
+
 ## 2026-12-23 — Dungeon key matching and triple-door mapping
 
 - Made Gameplay State resolve carried keys by canonical key type or exact key item name, so existing Inventory records without the newer `keyType` field still match. The HUD key count uses the same recognition.

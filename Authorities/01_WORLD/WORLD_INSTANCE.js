@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.6.4
+   Version: 1.6.5
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -989,34 +989,22 @@ export function createWorldInstance(options = {}) {
                 const facing = facingVectors[transition.facing];
                 if (!facing) continue;
                 const material = transition.kind === "up" ? upMaterial : downMaterial;
-                const acrossX = facing.x === 0;
-                const group = new THREE.Group();
-
-                for (let step = 0; step < 3; step++) {
-                    const height = (transition.kind === "up" ? step + 1 : 3 - step) * 0.075;
-                    const geometry = new THREE.BoxGeometry(
-                        acrossX ? 0.68 : 0.22,
-                        height,
-                        acrossX ? 0.22 : 0.68
-                    );
-                    const mesh = new THREE.Mesh(geometry, material);
-                    const offset = (1 - step) * 0.22;
-                    mesh.position.set(
-                        facing.x * offset,
-                        height / 2 + 0.015,
-                        facing.z * offset
-                    );
-                    mesh.castShadow = true;
-                    mesh.receiveShadow = true;
-                    group.add(mesh);
+                const acrossX = facing.x === 0, group = new THREE.Group();
+                const stepCount = 3, stepRun = 0.3, stepRise = 0.25, stairWidth = 0.86, railOffset = 0.39, railHeight = 0.2;
+                const side = new THREE.Vector3(-facing.z, 0, facing.x);
+                for (let step = 0; step < stepCount; step++) {
+                    const height = (transition.kind === "up" ? step + 1 : stepCount - step) * stepRise;
+                    const mesh = new THREE.Mesh(new THREE.BoxGeometry(acrossX ? stairWidth : stepRun, height, acrossX ? stepRun : stairWidth), material);
+                    const offset = (1 - step) * stepRun;mesh.position.set(facing.x * offset,height/2,facing.z * offset);mesh.castShadow=true;mesh.receiveShadow=true;group.add(mesh);
+                    for(const sign of [-1,1]){const post=new THREE.Mesh(new THREE.BoxGeometry(0.045,railHeight,0.045),material);post.position.set(facing.x*offset+side.x*railOffset,height+railHeight/2,facing.z*offset+side.z*railOffset);post.castShadow=true;post.receiveShadow=true;group.add(post);}
                 }
-
-                group.position.set(
-                    transition.x + 0.5,
-                    0,
-                    transition.z + 0.5
-                );
-                world.add(group);
+                // Sloped banisters connect the low and high ends on both sides.
+                const lowPoint=new THREE.Vector3(facing.x*0.45+side.x*railOffset,stepRise+railHeight,facing.z*0.45+side.z*railOffset);
+                const highPoint=new THREE.Vector3(-facing.x*0.45+side.x*railOffset,stepCount*stepRise+railHeight,-facing.z*0.45+side.z*railOffset);
+                for(const sign of [-1,1]){const start=lowPoint.clone().addScaledVector(side,sign===1?0:-2*railOffset),end=highPoint.clone().addScaledVector(side,sign===1?0:-2*railOffset),direction=end.clone().sub(start);const rail=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,direction.length(),8),material);rail.position.copy(start).add(end).multiplyScalar(0.5);rail.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());rail.castShadow=true;rail.receiveShadow=true;group.add(rail);}
+                group.name="STAIR_"+transition.kind.toUpperCase()+"_"+transition.id;
+                group.userData={xanaduType:"staircase",transitionId:transition.id,transitionKind:transition.kind,tileX:transition.x,tileZ:transition.z,footprint:1,stairWidth,stepCount,stepRun,stepRise,railingCount:2,passable:true};
+                group.position.set(transition.x+0.5,0,transition.z+0.5);world.add(group);
             } else if (transition.kind === "area") {
                 const dx = transition.x2 - transition.x;
                 const dz = transition.z2 - transition.z;

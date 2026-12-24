@@ -155,6 +155,7 @@ let edges = new Map();
 let placements = new Map();
 let startPosition = null;
 let transitions=new Map(),selectedTransitionId=null,transitionPending=null,floorLayers=[],activeFloorIndex=0,transitionSerial=1;
+let lastStairStamp=null,stairStrokeLast=null;
 let selectedPlacementKey=null,selectDrag=null;
 let active = "corridor";
 let mode = "terrain";
@@ -190,7 +191,7 @@ function makePalette(target,items,kind){
     b.dataset.tip=TOOL_TIPS[id]||label;
     b.innerHTML='<span class="swatch" style="background:'+COLORS[id]+'"></span><span>'+label+'</span>';
     b.addEventListener("click",()=>{
-      const hadPending=!!transitionPending;transitionPending=null;active=id;mode=kind;
+      const hadPending=!!transitionPending;transitionPending=null;if(active!==id||mode!==kind)lastStairStamp=null;active=id;mode=kind;
       document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
       b.classList.add("active");
       updateStatus();if(hadPending)render();
@@ -266,7 +267,7 @@ function validateFloorNaming(id,floors){
   });
 }
 function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();const naming=getDungeonNaming(dungeonBaseName||mapBaseName);while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:getFloorMapId(naming,floorLayers.length,n),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;for(let fi=0;fi<floorLayers.length;fi++)for(const [id,t] of floorLayers[fi].transitions){if((t.kind==="up"&&fi===floorLayers.length-1)||(t.kind==="down"&&fi===0))floorLayers[fi].transitions.delete(id);}const nextIndex=Math.min(activeFloorIndex,n-1);loadFloor(nextIndex,true);document.getElementById("floorCount").value=n;}
-function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){const ex=t.x2*CELL+CELL/2,ey=t.z2*CELL+CELL/2;ctx.strokeStyle="#168fe5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();for(const [x,y,n,color] of [[cx,cy,"1","#75c5ff"],[ex,ey,"2","#ffffff"]]){ctx.fillStyle=color;ctx.strokeStyle="#07131d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#07131d";ctx.font="bold 9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,x,y);}}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);ctx.lineWidth=4;ctx.strokeStyle=t.kind==="up"?"#168fe5":"#26a65b";ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(9,-7);ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();ctx.strokeStyle=t.kind==="up"?"#26a65b":"#168fe5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-5,8);ctx.lineTo(5,8);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
+function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){const ex=t.x2*CELL+CELL/2,ey=t.z2*CELL+CELL/2;ctx.strokeStyle="#168fe5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();for(const [x,y,n,color] of [[cx,cy,"1","#75c5ff"],[ex,ey,"2","#ffffff"]]){ctx.fillStyle=color;ctx.strokeStyle="#07131d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#07131d";ctx.font="bold 9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,x,y);}}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);const color=t.kind==="up"?"#168fe5":"#26a65b";ctx.fillStyle=color;ctx.strokeStyle="#101820";ctx.lineWidth=1.2;ctx.fillRect(-10,-10,20,20);ctx.strokeRect(-10,-10,20,20);ctx.strokeStyle="#dce5ec";ctx.lineWidth=1.5;for(let i=0;i<3;i++){const y=-10+i*20/3;ctx.beginPath();ctx.moveTo(-9,y);ctx.lineTo(9,y);ctx.stroke();}ctx.strokeStyle="#f1f4f6";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,-9);ctx.lineTo(-9,9);ctx.moveTo(9,-9);ctx.lineTo(9,9);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
 
 function findTransition(id){for(let i=0;i<floorLayers.length;i++){const t=floorLayers[i].transitions.get(id);if(t)return {floor:i,transition:t};}return null;}
 function renderTransitionRegistry(){syncActiveFloor();const list=document.getElementById("transitionList");if(!list)return;list.innerHTML="";const items=floorLayers.flatMap((f,i)=>[...f.transitions.values()].map(t=>({...t,floorIndex:i})));if(!items.length){list.textContent="No transitions placed.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="transitionItem"+(t.id===selectedTransitionId?" selected":"");b.textContent=t.id+" · "+t.kind.toUpperCase()+" · floor "+(t.floorIndex+1)+(t.destination?" → "+(t.destination.mapId||"map"):" · unassigned");b.dataset.tip=(t.kind==="area"?"Area Transition line":t.kind==="up"?"UP Stair":"DN Stair")+" · floor "+(t.floorIndex+1)+" · facing "+(t.facing||"north")+(t.destination?" · destination assigned":" · destination unassigned")+". Select to edit.";b.addEventListener("click",()=>{selectedTransitionId=t.id;if(t.floorIndex!==activeFloorIndex)loadFloor(t.floorIndex);document.getElementById("destMap").value=t.destination?.mapId||"";document.getElementById("destFloor").value=t.destination?.floor==null?"":t.destination.floor+1;document.getElementById("destTransition").value=t.destination?.transitionId||"";document.getElementById("transitionFacing").value=t.facing||"north";render();});list.appendChild(b);}}
@@ -355,10 +356,15 @@ function pointerCell(event){
 function placementAt(event){const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height,px=(event.clientX-r.left)*sx,py=(event.clientY-r.top)*sy;for(const [key] of [...placements.entries()].reverse()){const [xs,zs,slot,side]=key.split(","),x=Number(xs),z=Number(zs),left=x*CELL,top=z*CELL,cx=left+CELL/2,cy=top+CELL/2;let hit=false;if(slot==="center")hit=Math.hypot(px-cx,py-cy)<=10;else if(slot==="corner"){const tx=left+(side.includes("E")?CELL:0),ty=top+(side.includes("S")?CELL:0);hit=Math.hypot(px-tx,py-ty)<=7;}else if(slot==="edge"){if(side==="N"||side==="S"){const ey=top+(side==="N"?2:CELL-2);hit=Math.abs(py-ey)<=6&&Math.abs(px-cx)<=8;}else{const ex=left+(side==="W"?2:CELL-2);hit=Math.abs(px-ex)<=6&&Math.abs(py-cy)<=8;}}if(hit)return key;}return null;}
 function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;const value=placements.get(oldKey);placements.delete(oldKey);placements.set(nextKey,value);selectDrag.key=nextKey;selectedPlacementKey=nextKey;render();}
 function rotateSelectedPlacement(){if(!selectedPlacementKey||!placements.has(selectedPlacementKey))return;const [x,z,slot,side,type]=selectedPlacementKey.split(",");let nextSide=side;if(type==="torch"||type==="pillar"){const edge={N:"E",E:"S",S:"W",W:"N"},corner={NW:"NE",NE:"SE",SE:"SW",SW:"NW"};nextSide=slot==="corner"?corner[side]:edge[side];if(!nextSide)return;}else{document.getElementById("status").textContent="Centered objects and room markers have no directional orientation.";return;}snapshot();const nextKey=[x,z,slot,nextSide,type].join(",");const value=placements.get(selectedPlacementKey);placements.delete(selectedPlacementKey);placements.set(nextKey,value);selectedPlacementKey=nextKey;render();}
+function addStairTile(x,z,kind,facing){if((kind==="up"&&activeFloorIndex===floorLayers.length-1)||(kind==="down"&&activeFloorIndex===0)){document.getElementById("status").textContent=kind==="up"?"UP Stairs require a floor below.":"DN Stairs require a floor above.";return false;}if([...transitions.values()].some(t=>t.x===x&&t.z===z)){document.getElementById("status").textContent="A transition already occupies this tile.";return false;}const id=kind+"-"+(transitionSerial++);transitions.set(id,{id,kind,x,z,facing,destination:null});const target=floorLayers[activeFloorIndex+(kind==="up"?1:-1)],otherKind=kind==="up"?"down":"up",otherId=otherKind+"-"+(transitionSerial++);target.transitions.set(otherId,{id:otherId,kind:otherKind,x,z,facing,destination:null,generatedFrom:id});selectedTransitionId=id;return true;}
+function stampStairPath(from,to,kind,facing){let x=from.x,z=from.z,changed=false;while(x!==to.x||z!==to.z){if(x!==to.x)x+=Math.sign(to.x-x);else z+=Math.sign(to.z-z);changed=addStairTile(x,z,kind,facing)||changed;}return changed;}
 function applyAt(event){
   const p=pointerCell(event);
   if(mode==="transition"){
-    if(event.type==="pointermove")return;
+    if(event.type==="pointermove"){
+      if((active==="upStairs"||active==="downStairs")&&stairStrokeLast){const end={x:p.x,z:p.y};const changed=stampStairPath(stairStrokeLast,end,active==="upStairs"?"up":"down",document.getElementById("transitionFacing").value);stairStrokeLast=end;if(changed)render();}
+      return;
+    }
     if(active==="moveTransition"){
       const found=findTransition(selectedTransitionId);
       if(!found){document.getElementById("status").textContent="Select a transition in the registry first.";return;}
@@ -376,16 +382,11 @@ function applyAt(event){
       transitions.set(id,{id,kind:"area",x:transitionPending.x,z:transitionPending.z,x2:p.x,z2:p.y,facing:document.getElementById("transitionFacing").value,destination:null});
       transitionPending=null;selectedTransitionId=id;document.getElementById("status").textContent="Area Transition saved · Location 1 and Location 2 recorded.";render();return;
     }
-    const kind=active==="upStairs"?"up":"down";
-    if((kind==="up"&&activeFloorIndex===floorLayers.length-1)||(kind==="down"&&activeFloorIndex===0)){
-      document.getElementById("status").textContent=kind==="up"?"UP Stairs require a floor below.":"DN Stairs require a floor above.";return;
-    }
-    const id=kind+"-"+(transitionSerial++);
-    const facing=document.getElementById("transitionFacing").value;
-    transitions.set(id,{id,kind,x:p.x,z:p.y,facing,destination:null});
-    const target=floorLayers[activeFloorIndex+(kind==="up"?1:-1)],otherKind=kind==="up"?"down":"up",otherId=otherKind+"-"+(transitionSerial++);
-    target.transitions.set(otherId,{id:otherId,kind:otherKind,x:p.x,z:p.y,facing,destination:null,generatedFrom:id});
-    selectedTransitionId=id;render();return;
+    const kind=active==="upStairs"?"up":"down",facing=document.getElementById("transitionFacing").value;
+    if((kind==="up"&&activeFloorIndex===floorLayers.length-1)||(kind==="down"&&activeFloorIndex===0)){document.getElementById("status").textContent=kind==="up"?"UP Stairs require a floor below.":"DN Stairs require a floor above.";return;}
+    const adjacent=lastStairStamp&&lastStairStamp.floor===activeFloorIndex&&lastStairStamp.kind===kind&&lastStairStamp.facing===facing&&Math.abs(lastStairStamp.x-p.x)+Math.abs(lastStairStamp.z-p.y)===1;
+    if(adjacent)stampStairPath(lastStairStamp,{x:p.x,z:p.y},kind,facing);else addStairTile(p.x,p.y,kind,facing);
+    stairStrokeLast={x:p.x,z:p.y};render();return;
   }
   if(mode==="select")return;
   if(mode==="terrain"){
@@ -437,8 +438,8 @@ canvas.addEventListener("pointerdown",e=>{
   snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
 });
 canvas.addEventListener("pointermove",e=>{if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
-canvas.addEventListener("pointerup",()=>{painting=false;selectDrag=null;});
-canvas.addEventListener("pointercancel",()=>{painting=false;selectDrag=null;panning=false;panPointerId=null;scroll.style.cursor="grab";});
+canvas.addEventListener("pointerup",()=>{painting=false;selectDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:document.getElementById("transitionFacing").value};stairStrokeLast=null;}});
+canvas.addEventListener("pointercancel",()=>{painting=false;selectDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:document.getElementById("transitionFacing").value};stairStrokeLast=null;}panning=false;panPointerId=null;scroll.style.cursor="grab";});
 canvas.addEventListener("dblclick",e=>{if(mode!=="select")return;const hit=placementAt(e);if(!hit)return;selectedPlacementKey=hit;rotateSelectedPlacement();});
 scroll.addEventListener("pointerdown",e=>{if(panning||!(e.button===1||(e.button===0&&spaceDown)))return;e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);});
 scroll.addEventListener("pointermove",e=>{if(!panning||e.pointerId!==panPointerId)return;viewX+=e.clientX-panLast.x;viewY+=e.clientY-panLast.y;panLast={x:e.clientX,y:e.clientY};syncCanvasView();});

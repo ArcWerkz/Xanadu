@@ -1,3 +1,9 @@
+## 2026-12-24 — Tile-sized staircases and continuous Stairs Tool stamping
+
+- Resized runtime UP/DN staircases to fill a single 1×1×1 tile volume, retaining three graduated steps and adding matching-color banisters on both sides. Existing UP/DN colors and transition pairing/activation are unchanged; stair geometry remains passable.
+- Updated the Dungeon Map Designer stair preview and Stairs Tool: one stamp creates one tile segment; dragging across tiles or clicking an orthogonally adjacent tile extends the run. Each segment receives its own generated counterpart on the adjacent floor; non-adjacent stamps start separate runs.
+- World Instance version: **1.6.5**. Source-level syntax and structural checks only; browser visual and in-game traversal testing remain outstanding.
+
 ## 2026-12-24 — Transition point runtime visibility markers
 
 - Added purple, visual-only CylinderGeometry markers to every authored transition point in World Instance. Stair transitions receive one marker; Area Transitions receive markers at both endpoints.

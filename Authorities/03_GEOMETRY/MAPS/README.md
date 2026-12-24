@@ -66,6 +66,12 @@ The standalone Designer uses a compact, desktop-first workspace:
 - A BMP without its matching sidecar has no authored Player Position and uses the existing Player Room placement fallback when beige start-room terrain is present; otherwise it uses the legacy fallback spawn.
 
 
+### Staircase dimensions and continuous stamping (2026-12-24)
+
+- Runtime UP/DN stair models fill one 1×1 tile footprint and one tile in height, with three graduated steps and matching-color banisters on both sides. They remain passable.
+- One Stairs Tool stamp creates one tile segment. Dragging across tiles or clicking an orthogonally adjacent tile extends the same run; each segment has its own paired transition to the corresponding tile on the adjacent floor. A non-adjacent stamp begins a separate run.
+- The Designer preview shows the tile-sized stair footprint and side rails. Existing UP/DN colors are unchanged.
+
 ### Boss and Stalker marker appearance
 
 - Boss Marker and Stalker Spawn Marker use skull-shaped icons in the Designer toolbox and on the map canvas.
