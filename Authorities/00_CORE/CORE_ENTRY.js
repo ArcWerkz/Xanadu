@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.18
+   Version: 1.9.0
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4361,7 +4361,9 @@ function handlePlayerStep(playerState) {
                 "interaction"
             );
         } catch (error) {
-            WORLD_AUTHORITY.setMovementLocked(false);
+            if (WORLD_AUTHORITY.getStatus().ready) {
+                WORLD_AUTHORITY.setMovementLocked(false);
+            }
             GAME_STATE_AUTHORITY.addLog("The transition could not be completed: " + error.message, "system");
             console.error("[XANADU] Player transition failed.", error);
         } finally {
