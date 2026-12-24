@@ -1673,6 +1673,10 @@ function createStyles() {
         .xan-mystic-node {
             min-width: 0;
             min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
             padding: 5px 2px;
             border-radius: 50%;
             color: #f0e8dc;
@@ -1680,7 +1684,18 @@ function createStyles() {
             border: 1px solid rgba(225,205,167,.8);
             font: 8px monospace;
             letter-spacing: .2px;
+            text-align: center;
             white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .xan-mystic-node img,
+        .xan-mystic-node svg,
+        .xan-mystic-node .xan-category-icon {
+            flex: 0 0 auto;
+            max-width: 1.1em;
+            max-height: 1.1em;
+            object-fit: contain;
         }
 
         .xan-mystic-half.occult .xan-mystic-node {
