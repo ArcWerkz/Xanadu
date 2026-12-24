@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.0";
+const AUTHORITY_VERSION = "1.5.1";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -889,6 +889,7 @@ function awardPlayerExperience(amount = 0) {
 
     const statKeys = ["wit", "soul", "humanity", "might"];
     const statIncreases = [];
+    const resourceIncreases = [];
     let levelsGained = 0;
 
     while (player.experience >= getPlayerExperienceToNextLevel(player, next.doggo)) {
@@ -900,6 +901,18 @@ function awardPlayerExperience(amount = 0) {
         const increase = 1 + Math.floor(Math.random() * 3);
         player.stats[stat] += increase;
         statIncreases.push({ stat, amount: increase, level: player.level });
+
+        const hpIncrease = Math.random() < 0.5 ? 1 : 3;
+        const mpIncrease = Math.random() < 0.5 ? 1 : 2;
+        player.maxHp += hpIncrease;
+        player.maxMp += mpIncrease;
+        player.hp = player.maxHp;
+        player.mp = player.maxMp;
+        resourceIncreases.push({
+            hp: hpIncrease,
+            mp: mpIncrease,
+            level: player.level
+        });
         levelsGained += 1;
     }
 
@@ -908,6 +921,7 @@ function awardPlayerExperience(amount = 0) {
         awarded: amount,
         levelsGained,
         statIncreases: cloneData(statIncreases),
+        resourceIncreases: cloneData(resourceIncreases),
         experience: player.experience,
         level: player.level,
         experienceToNextLevel: getPlayerExperienceToNextLevel(player, next.doggo),
