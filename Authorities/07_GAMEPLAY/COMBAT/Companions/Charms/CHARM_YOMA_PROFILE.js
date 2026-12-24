@@ -193,12 +193,11 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
                 id: "gold_cost",
                 trigger: "combat_turn",
                 resource: "gold",
-                amount: null,
-                amountStatus: "TBD"
+                amount: 100
             }),
             Object.freeze({
                 id: "random_target_damage",
-                trigger: "round_end",
+                trigger: "cost_unpaid",
                 target: "any_random_target",
                 damagePercent: 50,
                 damageBasis: "target_hp"
@@ -217,8 +216,7 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         stats: null,
         unspecified: Object.freeze([
             "Size",
-            "Abilities",
-            "Gold cost per combat turn"
+            "Abilities"
         ])
     }),
 
@@ -252,12 +250,12 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
         skills: Object.freeze([]),
         effects: Object.freeze([
             Object.freeze({
-                id: "stationary_party_cloak",
-                trigger: "standing_still",
+                id: "encounter_frequency_reduction",
+                trigger: "inventory_invoke",
                 location: "outside_combat",
-                durationSeconds: 3,
-                target: "party",
-                effect: "cloak"
+                encounterMultiplier: 0.25,
+                durationSteps: 6,
+                target: "random_encounters"
             }),
             Object.freeze({
                 id: "combat_damage_reduction",
@@ -267,6 +265,12 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
                 damageModifier: -1
             })
         ]),
+        outsideCombat: Object.freeze({
+            active: true,
+            trigger: "inventory_invoke",
+            encounterMultiplier: 0.25,
+            durationSteps: 6
+        }),
         stats: null,
         unspecified: Object.freeze([
             "Size",
