@@ -33,6 +33,9 @@ import { PLAYER_CLASS_ABILITIES }
 import { getAllSpellbooks, getSkill, getAllSkills }
     from "../07_GAMEPLAY/COMBAT/SKILL_POOL.js";
 
+import { getSkillRules }
+    from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
+
 import COMBAT_AUTHORITY
     from "../07_GAMEPLAY/COMBAT/COMBAT_AUTHORITY.js";
 
@@ -1269,7 +1272,7 @@ async function executePlayerClassAbility(action) {
         if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, mp: player.mp - 3 } });
         const effects = [];
         let standardReward = false;
-        if (Math.random() < 0.40) {
+        if (Math.random() < (Number(getSkillRules("confused")?.effect?.chance) || 0)) {
             const recordedSkills = Array.isArray(target.abilities) && target.abilities.length > 0
                 ? target.abilities
                 : definition.skills;
@@ -2054,7 +2057,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
     if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
-    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= 2;
+    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
     if (source?.id === "player") {
         outgoingDamage += sourceConditions
             .filter(condition => condition.type === "chamber_devil" || condition.type === "chamber_fool_bonus")
@@ -2131,17 +2134,18 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (targetStance?.stance === "killer") stanceAdjustedDamage += 2;
     const afterSpectre = spectreActive ? Math.max(0, stanceAdjustedDamage - 1) : stanceAdjustedDamage;
     const spellbookStalwart = targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "stalwart");
+    const stalwartReduction = spellbookStalwart ? Math.max(0, Number(getSkillRules("stalwart")?.effect?.amount) || 0) : 0;
     const spellbookFrenzied = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied");
     const spellbookCurseWord = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word");
     const afterFlatReduction = Math.max(0, afterSpectre -
         (Number(shield?.incomingDamageReduction) || 0) -
         (Number(chamberTower?.incomingDamageReduction) || 0) -
-        (spellbookStalwart ? 1 : 0));
+        stalwartReduction);
     const mitigatedDamage = afterFlatReduction *
         (shield?.incomingDamageMultiplier ?? 1) *
         (ironhide?.incomingDamageMultiplier ?? 1) *
-        (spellbookFrenzied ? 2 : 1) *
-        (spellbookCurseWord ? 0.5 : 1);
+        (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
+        (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
     const damage = pierceResistance && target.side === "enemy"
         ? Math.max(0, outgoingDamage)
         : guard
@@ -2271,8 +2275,9 @@ async function continueCompanionTurn() {
                 (current.id === "doggo" && (current.conditions || []).some(condition => condition.type === "subsume_active"));
             if (dissonance && !dissonanceBlocked &&
                 (current.metadata?.yomaOrigin === true || current.category === "unit" || current.id === "hound") &&
-                Math.random() < 0.20) {
-                const damage = applyCombatDamage("player", 1, current.id);
+                Math.random() < (Number(getSkillRules("dissonance")?.effect?.chance) || 0)) {
+                const dissonanceDamage = Math.max(0, Number(getSkillRules("dissonance")?.effect?.damage) || 0);
+                const damage = applyCombatDamage("player", dissonanceDamage, current.id);
                 logCombat(current.name + " was overcome by Dissonance and struck the Player for " + damage.damage + " damage.");
                 if (current.id === "doggo") expireDoggoTurnEffects();
                 turn.index += 1;
@@ -2886,7 +2891,8 @@ async function resolveRoundEffects() {
         for (const condition of participant.conditions) {
             if (condition.type === "spellbook_condition" && participant.id === "player" && Number(condition.remainingTurns) > 0) {
                 if (condition.conditionId === "burned") {
-                    const damage = applyCombatDamage("player", 1);
+                    const burnedDamage = Math.max(0, Number(getSkillRules("burned")?.effect?.combat?.damagePerTurn) || 0);
+                    const damage = applyCombatDamage("player", burnedDamage);
                     logCombat("Burned dealt " + damage.damage + " damage to the Player.");
                 }
                 const advanced = GAME_STATE_AUTHORITY.advanceSpellbookConditionTurn(condition.conditionId, condition.source || "player");
