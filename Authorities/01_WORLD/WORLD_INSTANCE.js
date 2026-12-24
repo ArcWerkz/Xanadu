@@ -714,7 +714,7 @@ export function createWorldInstance(options = {}) {
                         id: mesh.name + "-inspect-reverse-" + start,
                         type: "locked_door",
                         x, z, direction: opposite,
-                        inspect: () => ({ message: inspectMessage(), doorClass, opened: door.opened })
+                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, opened: door.opened })
                     });
                 }
                 run = [];
