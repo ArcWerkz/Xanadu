@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.1";
+const AUTHORITY_VERSION = "1.5.2";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1753,6 +1753,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     getDoggoState,
     getInventory,
     getKeyCount,
+    getInventoryKeyType,
     hasKey,
     addKeyToInventory,
     getSpellbookInventory,
@@ -1815,6 +1816,7 @@ export {
     getDoggoState,
     getInventory,
     getKeyCount,
+    getInventoryKeyType,
     hasKey,
     addKeyToInventory,
     getSpellbookInventory,
