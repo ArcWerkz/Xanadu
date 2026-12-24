@@ -5160,6 +5160,16 @@ function handleClick(event) {
     const serviceButton = target.closest("[data-service]");
     if (serviceButton && state.root.contains(serviceButton)) {
         const requested = serviceButton.dataset.service;
+        if (state.doorKeyInventoryMode) {
+            if (requested === "BAG") {
+                state.doorKeyInventoryMode = false;
+                emitCommand("door.cancelKeySelection");
+                state.inventoryCategory = "ALL";
+                state.activeService = null;
+                renderPanel();
+            }
+            return;
+        }
         state.activeService = state.activeService === requested ? null : requested;
         renderPanel();
         return;
@@ -5470,6 +5480,7 @@ function openDoorKeyInventory() {
 
 function closeDoorKeyInventory() {
     state.doorKeyInventoryMode = false;
+    state.inventoryCategory = "ALL";
     state.activeService = null;
     if (state.root) renderPanel();
     return true;
