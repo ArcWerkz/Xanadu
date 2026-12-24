@@ -4717,6 +4717,7 @@ console.info(
            ================================================= */
 
         connectBattleSystems(runtime);
+        WORLD_AUTHORITY.setStepHandler(handlePlayerStep);
 
         /* =================================================
            DOGGO TAROT FEED COMMAND
