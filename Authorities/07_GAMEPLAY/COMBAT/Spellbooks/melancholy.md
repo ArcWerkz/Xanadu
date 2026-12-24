@@ -14,15 +14,15 @@
 ## Conditions
 
 - **Befuddled** — The Player cannot use Player Class Abilities for 2 turns during combat.
-- **Confused** — When attacking, the Player has a Medium Chance (40%) of accidentally targeting a living friendly Yōma.
+- **Confused** — During combat only, the Player has a Medium Chance (40%) of accidentally targeting a living friendly Yōma. If acquired in the field, it waits until the next combat encounter and lasts for its first 2 turns.
 
 ## Catalogue boundary
 
-This pager reproduces the canonical Spellbook catalogue assignment and records the defined effects of its contents. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. A Condition result activates immediately on the Player while remaining recorded as acquired; expiry removes it from the acquired collection so it can be acquired again. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained.
+This pager reproduces the canonical Spellbook catalogue assignment and records the defined effects of its contents. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. A Condition result activates immediately on the Player while remaining recorded as acquired; expiry removes it from the acquired collection so it can be acquired again. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained. Doggo's Form 13 Transfer is a separate Discipline-tab equip slot: drag a physical Spellbook into it to equip its Condition aura while Doggo is present. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the previously equipped Spellbook. The new interface/equip workflow remains pending implementation.
 
 ## Runtime status
 
 - **Enthrall** — Connected through the Player Spell action route; uses a 20% success roll and remains bound to the affected enemy until it dies.
 - **Quickstep** — Effect remains unspecified and unavailable.
-- **Befuddled** — Connected; blocks Player Class Abilities for 2 combat turns. **Confused** — Connected; Medium Chance (40%) to redirect a Player attack to a living friendly Yōma.
+- **Befuddled** — Connected; blocks Player Class Abilities for 2 combat turns. **Confused** — Connected; dormant after field acquisition, activates at the next combat encounter, and redirects attacks with Medium Chance (40%) for the first 2 combat turns.
 
