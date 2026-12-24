@@ -264,8 +264,9 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - READ acquisition does not itself make a Spell executable.
 
 **Spellbook Condition runtime status**
-- Conditions can be acquired and Doggo can store one Condition through Form 13 Transfer.
-- The complete passive runtime for Spellbook Conditions is not yet connected. A stored Condition does not imply its passive is active.
+- READ immediately activates the acquired Condition on the Player and records it in the acquired Condition collection. Its defined movement-step or combat-turn duration advances in the corresponding context; expiry removes it from the collection so READ can acquire it again.
+- Burned applies 1 damage per exploration step for 3 steps and 1 damage per combat turn for 3 turns. Befuddled blocks Player Class Abilities for 2 turns. Confused has a Medium Chance (40%) to redirect a Player attack to a living friendly Yōma. Stalwart reduces incoming damage by 1 for 3 turns. Frenzied doubles outgoing and incoming damage for 3 turns. Dissonance gives each Yōma Companion a 20% chance on its Companion turn to strike the Player for 1 damage; it lasts 2 turns. Temperance restores 1 MP per movement step and doubles random-encounter threshold progress for each step. Curse Word forces ordinary enemy targeting onto the Player and halves incoming damage for 2 turns. Silenced blocks Spells and Discipline Skills for 2 turns.
+- Form 13 Transfer moves an already acquired Condition out of the Player collection and into Doggo's single slot. The effect's current duration is preserved; the equipped passive is active only while Doggo is present. A later Transfer replaces the slot occupant.
 
 ## Player stats and level progression
 
