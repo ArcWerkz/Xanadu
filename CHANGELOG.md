@@ -815,3 +815,4 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Extended .objects.json backward-compatibly with an optional transitions array. Dungeon Builder validates these records and includes parsed transition metadata in map plans.
 - CORE and Geometry now load .mapdata preferentially, fall back to .objects.json, and expose transition metadata in the map asset. No Player instancing, runtime floor/map replacement, or session lifecycle changes were made.
 - Updated Dungeon Builder changelog and MAPS README. Designer, Builder, manifest, and sidecar parser syntax/round-trip tests passed; no browser visual or in-game tests were run.
+- Added optional generatedFrom references to transition sidecars so automatic stair counterparts remain paired through mapdata and legacy JSON export/import.
