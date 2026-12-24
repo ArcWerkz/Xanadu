@@ -370,7 +370,7 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
   const bmpFile=document.getElementById("loadBmp").files[0];
   const objectsFile=document.getElementById("loadObjects").files[0];
   if(!bmpFile){alert("Choose a BMP map file first.");return;}
-  const baseName=bmpFile.name.replace(/\\.bmp$/i,"");
+  const baseName=bmpFile.name.replace(/\.bmp$/i,"");
   if(!/^[A-Za-z0-9_-]+$/.test(baseName)){alert("The BMP filename must use only letters, numbers, underscores, and hyphens.");return;}
   if(objectsFile&&objectsFile.name!==baseName+".objects.json"){
     alert("The JSON sidecar must be named exactly "+baseName+".objects.json to match the selected BMP.");
