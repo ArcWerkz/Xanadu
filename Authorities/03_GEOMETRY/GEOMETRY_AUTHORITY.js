@@ -339,7 +339,7 @@ async function loadDungeon(dungeonId) {
         throw new Error("[XANADU] Dungeon manifest ID does not match its filename.");
     }
 
-    const floors = await Promise.all(manifest.floors.map(async floor => {
+    let floors = await Promise.all(manifest.floors.map(async floor => {
         const map = await loadMap(floor.mapId, {
             sidecarFormat: floor.sidecarFormat
         });
@@ -351,10 +351,52 @@ async function loadDungeon(dungeonId) {
         });
     }));
 
+    const validation = state.builder.validateDungeonFloorTransitions(
+        floors.map((floor, index) => ({
+            index,
+            transitions: floor.transitions
+        }))
+    );
+    if (validation.generatedCounterparts.length) {
+        const generatedByFloor = new Map();
+        for (const counterpart of validation.generatedCounterparts) {
+            if (!generatedByFloor.has(counterpart.floor)) {
+                generatedByFloor.set(counterpart.floor, []);
+            }
+            const existingIds = new Set(floors[counterpart.floor].transitions.map(item => item.id));
+            let id = "generated-" + counterpart.generatedFrom + "-" + counterpart.kind;
+            let suffix = 1;
+            while (existingIds.has(id)) {
+                id = "generated-" + counterpart.generatedFrom + "-" + counterpart.kind + "-" + suffix++;
+            }
+            generatedByFloor.get(counterpart.floor).push(Object.freeze({
+                id,
+                kind: counterpart.kind,
+                x: counterpart.x,
+                z: counterpart.z,
+                facing: counterpart.facing,
+                x2: null,
+                z2: null,
+                destination: null,
+                generatedFrom: counterpart.generatedFrom
+            }));
+        }
+        floors = floors.map((floor, index) => {
+            const generated = generatedByFloor.get(index) || [];
+            return generated.length
+                ? Object.freeze({
+                    ...floor,
+                    transitions: Object.freeze([...floor.transitions, ...generated])
+                })
+                : floor;
+        });
+    }
+
     return Object.freeze({
         manifest,
         floors: Object.freeze(floors),
-        source: manifestUrl.href
+        source: manifestUrl.href,
+        generatedStairCounterparts: validation.generatedCounterparts.length
     });
 }
 
