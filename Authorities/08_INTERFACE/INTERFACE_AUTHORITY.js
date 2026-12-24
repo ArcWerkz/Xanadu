@@ -2586,7 +2586,7 @@ function createInterface(mount) {
                 <button type="button" data-panel="ABILITIES">
                     ${state.data?.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE"}
                 </button>
-                ${state.data?.player?.class === "onmyoji" ? '<button type="button" data-panel="FUSE TAROTS">FUSE TAROTS</button>' : ""}
+                ${state.data?.player?.class === "onmyoji" ? '<button type="button" data-panel="DOGGO">DOG\'S DISCIPLINE</button>' : ""}
                 ${state.data?.player?.class === "hunter" ? '<button type="button" data-panel="HOUND">HOUND STATUS</button>' : ""}
             </nav>
 
