@@ -4,7 +4,7 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.9.3**. The source comment header and exported `AUTHORITY_VERSION` are synchronized. World Instance reports version **1.6.2**.
+World Authority reports runtime version **1.9.4**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.6.3**.
 
 ## World Instance
 
@@ -25,6 +25,7 @@ World Authority:
 - Connects Battle Authority state to the exploration movement lock.
 - Coordinates random encounter and map manifestation checks through their dedicated authorities.
 - Registers, updates, removes, and inspects world inspectable targets.
+- Opens a registered locked door only through the explicit `unlockDoor(doorId, keyType)` operation after CORE validates the selected carried key.
 - Exposes Yōma-edge blocking, placement-clearance checks, floor count, and material-target information.
 - Exposes the current world root for controlled attachment by other authorities.
 
@@ -53,6 +54,10 @@ World Authority locks exploration movement during battle and unlocks it when the
 ## Inspection and placement
 
 World Authority provides a stable inspection target registry and delegates each target's inspection description. It also exposes checks for object placement clearance and Yōma wall-edge blockers. Talker and map-object records are coordinated by CORE and the relevant gameplay/geometry authorities.
+
+## Locked door interaction
+
+Red-edge door runs remain blocking until the Player explicitly selects the matching key. Inspect targets are registered on both sides of each door and return its identity, width class, and required key type. Inspecting a closed door presents the existing descriptive text and asks whether to use a key. Yes opens Inventory in key-only selection mode; CORE validates the selected item through Gameplay State's canonical key resolver and asks World Authority to unlock that exact door. A matching key is reusable and is never consumed. A wrong key leaves the door closed and remains in Inventory. No turns the Player 180 degrees away from the door. Walking into a closed door never attempts or performs an unlock.
 
 ## Source boundaries
 
