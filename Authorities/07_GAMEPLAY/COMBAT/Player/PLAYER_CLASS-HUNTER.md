@@ -43,6 +43,11 @@ The Hunter's discipline consists of **Bodyguard**, **Poach**, and **Assault**. T
 - **Reward:** Each Hide can be sold to the Merchant for 10 Gold.
 - **Failure:** Forfeits the Hunter's next turn if neither reward is obtained.
 
+#### Assault
+- **Cost:** 1 MP.
+- **Target:** Hunter-indicated enemy.
+- **Effect:** Deals 2 damage; deals +1 damage when Mark is active on that target.
+
 ### Hound Companion
 
 The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlled Companion with its own HP and MP, occupying one of the fixed Companion slots. Hound takes a player-commanded Companion turn and does not act autonomously. Its available combat abilities change with its current form. When its HP reaches 0, its portrait changes to a small human girl; in this human form it can only Guard and Eat until the Hunter chooses Revert. It silently scouts, stalks, clears obstacles, and goads targets into the Hunter's sights.
@@ -61,11 +66,6 @@ Hound is the Hunter's Companion. Its standard Companion slot displays its name a
 - **Success chance:** High (65%).
 - **Target:** One living enemy.
 - **Effect:** On success, deals 1 damage to the enemy and leeches up to 3 HP and 1 MP to Hound. The enemy is not consumed and remains eligible for normal combat loot.
-
-#### Assault
-- **Cost:** 1 MP.
-- **Target:** Hunter-indicated enemy.
-- **Effect:** Deals 2 damage; deals +1 damage when Mark is active on that target.
 
 #### Roar / Swipe
 - Yōma abilities. Their definitions are in the Yōma Ability Ledger; this dossier does not duplicate or override those entries.
