@@ -3,6 +3,7 @@
 - Added purple, visual-only CylinderGeometry markers to every authored transition point in World Instance. Stair transitions receive one marker; Area Transitions receive markers at both endpoints.
 - Each cylinder is 0.8 units in diameter within its 1-unit tile and 3.5 units high, with its base at floor level and top at the ceiling boundary. Markers are deliberately excluded from movement occupancy and placement obstacles.
 - Added `getTransitionMarkers()` and transition-point marker counts to the World Instance runtime inspection API. Invalid points without a corresponding floor tile are skipped with a warning.
+- World Instance version: **1.6.4**.
 - Updated the World and Geometry runtime dossiers. Static source checks passed; browser and in-game visibility/movement testing remain to be performed.
 
 ## 2026-12-24 — Doggo Brace, Hibernation, and Awaken runtime integration
