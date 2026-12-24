@@ -4,7 +4,7 @@
 
 Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Doggo, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
 
-The exported runtime version is **1.4.0**.
+The exported runtime version is **1.5.0**.
 
 Gameplay State does not own world position or movement, rendering/interface presentation, battle participant state, turn order, or the effects of combat skills. Temporary encounter participants belong to Battle Authority; CORE and the combat authorities coordinate changes to persistent resources.
 
@@ -41,7 +41,7 @@ Spellbook READ:
 - Selects one available outcome at random.
 - Consumes the physical Spellbook only when a valid outcome exists; if no outcomes remain, it rejects the action and retains the book.
 
-A Condition result activates immediately on the Player while remaining recorded in the acquired Condition collection. Defined movement-step and combat-turn counters advance in their respective contexts; expiry removes the Condition so it can be acquired again. Confused remains dormant after field acquisition, activates at the start of the next combat encounter, and expires after the first 2 combat turns. Temperance restores 1 MP and doubles random-encounter chance on each of 4 successful movement steps; it expires after the fourth step or immediately when an encounter begins while it is active. Doggo's Form 13 Transfer design is now a Discipline-tab equip slot that accepts a physical Spellbook by drag-and-drop; an occupied slot requires Yes/No confirmation, and confirming replacement destroys the old equipped Spellbook. The interface and replacement-confirmation workflow remain to be implemented; the previous direct move of an acquired Condition is superseded.
+A Condition result activates immediately on the Player while remaining recorded in the acquired Condition collection. Defined movement-step and combat-turn counters advance in their respective contexts; expiry removes the Condition so it can be acquired again. Confused remains dormant after field acquisition, activates at the start of the next combat encounter, and expires after the first 2 combat turns. Temperance restores 1 MP and doubles random-encounter chance on each of 4 successful movement steps; it expires after the fourth step or immediately when an encounter begins while it is active. Doggo's Form 13 Transfer is a Discipline-tab equip slot that accepts a physical Spellbook without READ acquisition. Gameplay State exposes the book's eligible Condition choices; Melancholy returns both Befuddled and Confused for explicit player selection. If the slot is occupied, the transaction pauses for Yes/No confirmation. Yes consumes the incoming Spellbook and replaces/destroys the old equipped Spellbook; No changes neither item. The transaction and command-level choice/confirmation states are connected; the visual drag/drop and dialog UI remain pending. The previous direct move of an acquired Condition is removed.
 
 Doggo Spellbook learning records acquired skills in persistent Doggo state and exposes them through the existing commanded-skill access path. Skill execution remains subject to the Combat/Skill Execution authorities.
 
@@ -69,7 +69,7 @@ The six-offer Old Hag stock composition, sale labels/discounts, slot-and-rarity 
 
 ## Session and lifecycle operations
 
-Gameplay State exposes validated state/player/Doggo updates, inventory collection operations, merchant purchase operations, accessory equip/unequip, session counter updates, log writes, subscriptions, and reset operations. The Doggo Spellbook equip transaction and its replacement-confirmation UI are design requirements not yet implemented.
+Gameplay State exposes validated state/player/Doggo updates, inventory collection operations, merchant purchase operations, accessory equip/unequip, session counter updates, log writes, subscriptions, and reset operations. Gameplay State implements the Doggo Spellbook equip transaction, including multi-Condition selection, replacement confirmation, physical Spellbook consumption, and slot replacement. The visual Discipline tab, drag/drop, and dialog UI remain outstanding.
 
 A full session reset restores the initial gameplay data and then rerolls session-fixed Spellbook and Charm merchant offer values. Ordinary map transitions do not reset Gameplay State or session counters.
 
