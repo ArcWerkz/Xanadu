@@ -32,7 +32,7 @@ Doggo GP is capped by the current form's progression table; awards that reach a 
 
 ## Inventory and Spellbooks
 
-Gameplay State stores physical inventory records. It provides canonical key recognition through `getInventoryKeyType(item)`, using the declared key type or normalized exact key name. The carried key count and `hasKey()` use the same resolver. CORE also uses this resolver to validate the exact Inventory item selected for a locked door; keys remain reusable and are not consumed when a door opens.
+Gameplay State stores physical inventory records. It provides canonical key recognition through `getInventoryKeyType(item)`, using the declared key type or normalized exact key name. The carried key count and `hasKey()` use the same resolver. CORE also uses this resolver to validate the exact Inventory item selected for a locked door. After World Authority confirms a successful unlock, CORE removes that exact Inventory record through `removeCollectionItem`; wrong keys and cancelled selections are retained. Every dungeon key is single-use and destroyed after successfully opening a door.
 
 Spellbook READ:
 - Validates the selected inventory item and canonical Spellbook ID.
