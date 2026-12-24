@@ -12,8 +12,7 @@ body{background:var(--bg);color:var(--text);font:12px "Segoe UI",Arial,Helvetica
 button,input{font:inherit}button{color:inherit}
 #appHeader{height:46px;flex:none;background:#202328;border-bottom:1px solid #111316;display:flex;align-items:center;gap:18px;padding:0 12px;box-shadow:0 1px 0 #353a40}
 .brand{display:flex;align-items:center;gap:9px;white-space:nowrap}.brandMark{width:22px;height:22px;border:1px solid #858d96;background:linear-gradient(135deg,#d8dce0 0 24%,#555d66 24% 48%,#24282d 48%);box-shadow:inset 0 0 0 3px #25292e}
-h1{font-size:12px;font-weight:650;letter-spacing:.1em;margin:0}.menuStrip{display:flex;align-items:center;gap:14px;color:#c1c6cc;font-size:11px}.menuStrip span{cursor:default}
-.topActions{margin-left:auto;display:flex;align-items:center;gap:5px;white-space:nowrap}.actionGroup{display:flex;align-items:center;gap:4px;padding-right:8px;margin-right:3px;border-right:1px solid var(--line)}
+h1{font-size:12px;font-weight:650;letter-spacing:.1em;margin:0}.topActions{margin-left:auto;display:flex;align-items:center;gap:5px;white-space:nowrap}.actionGroup{display:flex;align-items:center;gap:4px;padding-right:8px;margin-right:3px;border-right:1px solid var(--line)}
 button.action{height:28px;padding:0 9px;border:1px solid #454a51;border-radius:3px;background:linear-gradient(#34383e,#2a2e33);cursor:pointer;font-size:11px}
 button.action:hover:not(:disabled){background:#41474f;border-color:#66717d}button.action.primary{background:#c7cdd3;color:#171a1d;border-color:#e1e5e9;font-weight:700}button:disabled{opacity:.38;cursor:not-allowed}
 main{display:grid;grid-template-columns:224px minmax(0,1fr) 248px;min-height:0;flex:1}
@@ -35,14 +34,14 @@ input[type=file]{height:30px;padding:4px;font-size:9px}.dimensions{display:grid;
 #map{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 5px 22px #000a;border:1px solid #747b83}
 .panelBlock{padding:0 0 9px;border-bottom:1px solid #373c42}.panelBlock:last-child{border-bottom:0}.panelActions{display:flex;gap:5px}.panelActions .action{flex:1}
 .note{font-size:9px;line-height:1.35;color:#929ba5;margin:0}#loadMap{width:100%}#exportHint{margin-top:1px}
-@media(max-width:1000px){main{grid-template-columns:195px minmax(0,1fr) 218px}.menuStrip{gap:8px}.topActions{gap:3px}button.action{padding:0 6px}}
-@media(max-width:760px){html,body{height:auto;min-height:100%;overflow:auto}#appHeader{height:auto;min-height:46px;flex-wrap:wrap;padding:8px}.menuStrip{display:none}.topActions{flex-wrap:wrap}main{grid-template-columns:180px minmax(0,1fr)}#inspector{grid-column:1/-1;border-left:0;border-top:1px solid #101215;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#workspace{min-height:65vh}#scroll{min-height:55vh}.tool{font-size:9px}}
+@media(max-width:1000px){main{grid-template-columns:195px minmax(0,1fr) 218px}.topActions{gap:3px}button.action{padding:0 6px}}
+@media(max-width:900px){#appHeader{height:auto;min-height:46px;flex-wrap:wrap;padding:8px}.topActions{margin-left:0;flex-wrap:wrap}}
+@media(max-width:760px){html,body{height:auto;min-height:100%;overflow:auto}#appHeader{height:auto;min-height:46px;flex-wrap:wrap;padding:8px}.topActions{flex-wrap:wrap}main{grid-template-columns:180px minmax(0,1fr)}#inspector{grid-column:1/-1;border-left:0;border-top:1px solid #101215;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#workspace{min-height:65vh}#scroll{min-height:55vh}.tool{font-size:9px}}
 </style>
 </head>
 <body>
 <header id="appHeader">
   <div class="brand"><span class="brandMark" aria-hidden="true"></span><h1>XANADU / DUNGEON MAP DESIGNER</h1></div>
-  <nav class="menuStrip" aria-label="Application menu"><span>FILE</span><span>EDIT</span><span>VIEW</span><span>WINDOW</span><span>HELP</span></nav>
   <div class="topActions">
     <div class="actionGroup"><button class="action" id="undo" title="Undo last edit">UNDO</button><button class="action" id="erase" title="Erase terrain or edge marking">ERASER</button><button class="action" id="eraseObject" title="Erase object at tile">ERASE OBJECT</button></div>
     <div class="actionGroup"><button class="action" id="rotateStart" title="Rotate Player Position clockwise">ROTATE START</button><button class="action" id="eraseStart" title="Remove Player Position">CLEAR START</button><button class="action" id="clear" title="Clear all map content">CLEAR MAP</button></div>
