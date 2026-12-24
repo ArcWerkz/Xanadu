@@ -1,3 +1,12 @@
+## 2026-12-24 — Charm Yōma combat action and passive integration
+
+- Connected Raven's registered skills to the Companion action: it uses Needle Rain against multiple living enemies and Snipe when one remains, with a basic-attack fallback if Snipe cannot be paid. These actions run through Skill Execution and receive the existing HUMANITY, Mark, and Sad Flute modifiers.
+- Added the missing ACT / END TURN command to the automatic Charm Yōma turn menu. Guard remains player-selectable; passive-only Yōma can end their slot without an attack. Inugami retains its automatic Gnash / conditional Devour behavior.
+- Applied Sad Flute's damage doubling to executable Companion skills, not only CORE's direct damage path. Implemented Cursed Mirror's double-Gold kill reward using its profile multiplier.
+- Aligned Cursed Pot's damage and departure profile triggers with its actual round-end runtime counter. Its separate per-combat-turn Gold cost remains unimplemented because the amount is still TBD; Spectre's outside-combat cloak remains unimplemented because its effect is unspecified.
+- Updated CORE, Skill Execution, Charm profiles, Interface Authority, and the Combat / Combat Flow / Charm Yōma / CORE / Interface dossiers. Runtime versions: CORE_ENTRY 1.9.11; SKILL_EXECUTION_AUTHORITY 1.1.3; CHARM_YOMA_PROFILE 3.1.1; INTERFACE_AUTHORITY 1.25.23.
+- Source-level verification only; no browser or in-game combat test was performed.
+
 ## 2026-12-24 — Remove automatic post-combat Companion recovery
 
 - Removed the victory-time recovery transaction for persistent Companions from CORE_ENTRY. Doggo and Hunter's Hound no longer return at 1 HP after a successful battle.
