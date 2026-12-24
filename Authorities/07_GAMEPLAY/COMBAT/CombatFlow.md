@@ -50,9 +50,9 @@ A handler must not both advance the turn itself and ask the shared pipeline to c
 
 Keep these categories distinct:
 
-- **Class Ability:** Uses the active class's ability list and MIGHT damage scaling where applicable.
-- **Discipline Ability:** Belongs to the selected Player class's discipline catalogue and uses SOUL damage scaling where applicable; no separate discipline selection is required.
-- **Spellbook Spell:** Player-sourced learned skill; uses WIT damage scaling where applicable.
+- **Class Ability:** Uses the active class's ability list; MIGHT inherently contributes to its damage.
+- **Discipline Ability:** Belongs to the selected Player class's discipline catalogue; SOUL inherently contributes to its damage. No separate discipline selection is required.
+- **Spellbook Spell:** Player-sourced learned skill; WIT inherently contributes to its direct damage.
 - **Item / Other:** Requires an explicit item/action executor.
 
 The selected Player class determines eligibility for its class abilities and all of its registered disciplines. Character Select writes only the Player class; every discipline in that class loadout is included automatically, with no active-discipline selection or state. Catalogue membership alone does not grant use. A Spellbook Spell must be learned and have a connected execution handler. Doggo-exclusive Spells are routed as Doggo skills, not as Player Spellbook casts.
