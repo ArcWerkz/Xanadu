@@ -584,7 +584,6 @@ function replaceWorld(mapData, playerPosition = null) {
             state.instance = createWorldInstance({
                 canvas: state.canvas,
                 onStep: recordSuccessfulStep,
-                onDoorAttempt: state.onDoorAttempt,
                 mapData: previousMap,
                 playerPosition: previousPosition
             });
@@ -771,7 +770,6 @@ function shutdown() {
     state.gameplay = null;
     state.canvas = null;
     state.mapData = null;
-    state.onDoorAttempt = null;
     state.stepHandler = null;
 
     state.battle = null;
