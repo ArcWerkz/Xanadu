@@ -33,18 +33,18 @@ Both are Hunter class abilities.
 The Hunter's **Hunt** discipline consists of **Bodyguard**, **Poach**, and **Assault**. These are Hunter actions, separate from Hound's form-dependent Companion abilities.
 
 #### Bodyguard
-- **Cost:** 2 MP.
+- **Cost:** 2 Hunter MP.
 - **Effect:** Takes the next blow intended for Hunter; the damage is transferred to Hound.
 
 #### Poach
-- **Cost:** 1 MP.
+- **Cost:** 1 Hunter MP.
 - **Resolution:** Instant.
 - **Success chance:** Medium Chance to harvest an enemy Hide; Low Chance to also harvest a Spellbook.
 - **Reward:** Each Hide can be sold to the Merchant for 10 Gold.
 - **Failure:** Forfeits the Hunter's next turn if neither reward is obtained.
 
 #### Assault
-- **Cost:** 1 MP.
+- **Cost:** 1 Hunter MP.
 - **Target:** Hunter-indicated enemy.
 - **Effect:** Deals 2 damage; deals +1 damage when Mark is active on that target.
 
