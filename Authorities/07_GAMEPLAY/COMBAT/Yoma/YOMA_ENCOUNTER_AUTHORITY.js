@@ -285,7 +285,7 @@ export function createYomaEncounterAuthority(options = {}) {
      * must not call this method.
      */
 
-    function recordMovementStep() {
+    function recordMovementStep(stepMultiplier = 1) {
         requireStarted();
 
         if (battleAuthority?.getStatus?.().active) {
@@ -296,7 +296,10 @@ export function createYomaEncounterAuthority(options = {}) {
             };
         }
 
-        movementSteps += 1;
+        if (!isValidInteger(stepMultiplier) || stepMultiplier < 1) {
+            throw new RangeError("Movement step multiplier must be a positive integer.");
+        }
+        movementSteps += stepMultiplier;
 
         notify("movement-step");
 
