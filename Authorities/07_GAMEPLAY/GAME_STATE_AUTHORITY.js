@@ -1876,6 +1876,7 @@ export {
     setMerchantInventory,
     buyMerchantCharm,
     markCharmSummoned,
+    consumeCharmUse,
     resolveCharmBattleUses,
     buyAccessory,
     equipAccessory,
