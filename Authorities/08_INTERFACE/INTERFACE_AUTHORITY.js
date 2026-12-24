@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.5";
+const AUTHORITY_VERSION = "1.25.6";
 
 const state = {
     status: "uninitialized",
@@ -2863,6 +2863,9 @@ function renderTurnMenu() {
             addOption("GIVE", "talk.giveItem");
             addOption("REFUSE", "talk.refuse");
             addOption("ATTACK", "talk.attack");
+            if (state.talkEncounter.talkerId === "yamauba") {
+                addOption("SHOP", "talk.shop");
+            }
         } else {
             addOption("GUARD", "ability.guard");
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
