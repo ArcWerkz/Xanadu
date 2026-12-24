@@ -5,6 +5,7 @@ import { PLAYER_CLASS_ABILITIES, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEP
 import { getDoggoGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
+import { getCharmProfile } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
 const AUTHORITY_VERSION = "1.25.23";
@@ -3213,8 +3214,7 @@ function renderTurnMenu() {
             typeof skill === "string" && skill.trim()
         ))];
         if (turn.kind === "automatic") {
-            const hasProfileAction = uniqueSkills.some(skillId => skillId !== "guard");
-            addOption(hasProfileAction ? "ACT" : "END TURN", "companion.act");
+            addOption("END TURN", "companion.act");
         }
         if (uniqueSkills.length === 0) {
             addOption(turn.kind === "doggo" ? "NO AVAILABLE SKILLS" : "AUTOMATIC ACTION", "", true);
@@ -3517,6 +3517,11 @@ function createInventoryCard(item) {
                 "CALL YŌMA",
                 "inventory.callCharm." + item.inventoryIndex
             ));
+            const charmLookupId = item.charmId || item.charm || item.id || item.name;
+            const charmProfile = getCharmProfile(charmLookupId);
+            if (charmProfile?.outsideCombat?.active && !isFusionBattleActive()) {
+                body.appendChild(makeCommand("INVOKE", "inventory.invokeCharm." + item.inventoryIndex));
+            }
             if (state.data.player?.class === "soul_etcher") {
                 const charmId = item.charmId || item.charm || item.name;
                 body.appendChild(makeCommand("SUBSTITUTE", "ability.substitute:" + charmId));
