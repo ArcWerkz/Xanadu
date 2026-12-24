@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.9.2";
+const AUTHORITY_VERSION = "1.9.3";
 
 const state = {
     status: "uninitialized",
@@ -268,9 +268,9 @@ function recordSuccessfulStep(playerState) {
             const conditionStep = state.gameplay.resolveSpellbookMovementStep();
             encounterMultiplier = conditionStep?.encounterMultiplier || 1;
             for (const effect of conditionStep?.effects || []) {
-                if (effect.type === "damage") state.gameplay.addLog("Burned dealt 1 damage during movement.", "combat");
-                if (effect.type === "mp") state.gameplay.addLog("Temperance restored 1 MP.", "system");
-                if (effect.type === "expired") state.gameplay.addLog("Burned wore off.", "system");
+                if (effect.type === "damage") state.gameplay.addLog("Burned dealt " + effect.amount + " damage during movement.", "combat");
+                if (effect.type === "mp") state.gameplay.addLog("Temperance restored " + effect.amount + " MP.", "system");
+                if (effect.type === "expired") state.gameplay.addLog((effect.conditionId === "temperance" ? "Temperance" : "Burned") + " wore off.", "system");
             }
         } catch (error) {
             console.error("[XANADU] Spellbook Condition movement effect failed.", error);
