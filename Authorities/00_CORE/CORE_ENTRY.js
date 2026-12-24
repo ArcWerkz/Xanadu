@@ -2595,10 +2595,10 @@ function getPartyThreat(participant) {
 }
 
 function selectEnemyTarget(enemy, party) {
-    const player = party.find(participant => participant.id === "player");
-    if ((player?.conditions || []).some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word" && Number(condition.remainingTurns) > 0)) return player;
     const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
     if (mirror) return mirror;
+    const player = party.find(participant => participant.id === "player");
+    if ((player?.conditions || []).some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word" && Number(condition.remainingTurns) > 0)) return player;
 
     const category = String(enemy.metadata?.yomaCategory || "").toLowerCase();
     const strategic = category === "stalker" || category === "boss";
@@ -2891,7 +2891,15 @@ async function resolveRoundEffects() {
                     remainingTurns: advanced.condition.remainingTurns,
                     ...(Number.isInteger(advanced.condition.remainingSteps) ? { remainingSteps: advanced.condition.remainingSteps } : {})
                 });
-                else logCombat(condition.conditionName + " expired.");
+                else {
+                    logCombat(condition.conditionName + " expired.");
+                    if (condition.source === "doggo") {
+                        const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+                        if (doggo) BATTLE_AUTHORITY.updateParticipant("doggo", {
+                            conditions: (doggo.conditions || []).filter(item => !(item.type === "spellbook_condition" && item.conditionId === condition.conditionId))
+                        });
+                    }
+                }
             }
             if (condition.type === "roar_stagger" || condition.type === "reflex") {
                 conditions = conditions.filter(item => item !== condition);
