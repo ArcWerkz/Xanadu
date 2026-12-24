@@ -83,3 +83,13 @@ A full session reset restores the initial gameplay data and then rerolls session
 - World position, map state, and movement: World Authority/World Instance.
 
 This dossier records current implemented state ownership and transactions. Spellbook Condition effects are connected through the Gameplay State, World, CORE, and combat execution paths; unrelated catalogued items and skills may still remain without handlers.
+
+## Player level-up transaction
+
+Gameplay State owns Player progression. Each gained level:
+- Randomly increases one of WIT, SOUL, HUMANITY, or MIGHT by 1–3.
+- Randomly increases maximum HP by either 1 or 3.
+- Independently increases maximum MP by either 1 or 2.
+- Restores current HP and MP to the new maximums.
+
+Multiple levels gained from one XP award apply the complete transaction once per level. The XP threshold remains Player Level + (Dog Form × the lowest current primary stat). The award result reports each primary-stat increase and each level's HP/MP gains.
