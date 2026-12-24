@@ -3694,13 +3694,6 @@ function renderBag(panel) {
                 const transmog = makeCommand("TRANSMOG", "purification.transmog." + selectedItem.inventoryIndex);
                 transmog.dataset.spellbookAction = "transmog";
                 actions.appendChild(transmog);
-                const transferBook = getSpellbook(selectedItem.spellbookId);
-                const currentClass = String(state.data.player?.class || "onmyoji").toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
-                if (currentClass === "onmyoji" && state.data.doggo.form >= 13 && (transferBook?.conditions || []).length > 0) {
-                    const transfer = makeCommand("TRANSFER", "inventory.transferSpellbook." + selectedItem.inventoryIndex);
-                    transfer.dataset.spellbookAction = "transfer";
-                    actions.appendChild(transfer);
-                }
             }
             const close = makeCommand("CLOSE", "inventory.closeSpellbook");
             close.dataset.spellbookAction = "close";
