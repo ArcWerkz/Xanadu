@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.5
+ * Version: 1.0.6
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.4";
+const VERSION = "1.0.6";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -60,7 +60,11 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
     disciplines: Object.freeze({
       hound: Object.freeze({
         name: "Hound",
-        abilities: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
+        abilities: Object.freeze(["eat", "roar", "swipe"])
+      }),
+      hunt: Object.freeze({
+        name: "Hunt",
+        abilities: Object.freeze(["bodyguard", "poach", "assault"])
       })
     })
   }),
@@ -126,11 +130,11 @@ export const COMBAT_RULES = Object.freeze({
     turnControl: "hunter_commanded_companion_turn",
     autonomousActions: false,
     forms: {
-      wolf: ["guard", "eat", "bodyguard", "assault", "roar", "swipe", "poach"],
+      wolf: ["guard", "roar", "swipe"],
       human: ["guard", "eat", "revert_at_half_hp"]
     },
     fullHumanGaugeRevertBonus: { damageBonus: 2, hpRegeneration: 1, durationTurns: 2 },
-    skills: ["eat", "bodyguard", "assault", "roar", "swipe", "poach", "revert"]
+    skills: ["eat", "roar", "swipe", "revert"]
   }),
   companions: Object.freeze({
     doggo: Object.freeze({
