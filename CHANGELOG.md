@@ -1,3 +1,10 @@
+## 2026-12-23 — Old Hag shop encounter action
+
+- Added **SHOP** as the fourth Player action during Old Hag encounters, alongside Give, Refuse, and Attack. The action is shown only for the Old Hag (yamauba); Nurikabe's Talk menu is unchanged.
+- Reused the existing talk.shop route and five-slot accessory storefront. Returning from the shop restores the Old Hag's encounter options without ending the encounter.
+- Incremented Interface Authority to version 1.25.6. Updated the Combat, Yōma, and Merchant dossiers.
+- Source-level checks only; no browser or in-game test was run.
+
 ## 2026-12-23 — Unified collapsible Dungeon Map Designer settings sidebar
 
 - Consolidated DOCUMENT, FLOORS, and TRANSITIONS into one horizontally collapsible sidebar, with each section independently collapsible in a vertical stack.
