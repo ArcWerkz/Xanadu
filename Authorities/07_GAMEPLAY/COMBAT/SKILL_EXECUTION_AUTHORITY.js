@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.1.1
+ * Version: 1.1.2
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -38,7 +38,7 @@ import { getSkill } from "./SKILL_POOL.js";
 import { getSkillRules } from "./SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "SKILL_EXECUTION";
-const AUTHORITY_VERSION = "1.1.1";
+const AUTHORITY_VERSION = "1.1.2";
 
 const EXECUTABLE_SKILLS = new Set([
     "gnash",
@@ -195,6 +195,12 @@ export function createSkillExecutionAuthority(
         }
 
         return null;
+    }
+
+    function getPlayerDamageStatBonus(statKey) {
+        const player = getPersistentActor("player");
+        const stat = Number(player?.stats?.[statKey]);
+        return Number.isFinite(stat) ? stat * 0.10 : 0;
     }
 
     function getActorVitals(actorId, participant) {
@@ -525,6 +531,9 @@ export function createSkillExecutionAuthority(
             }
         }
         let outgoingDamage = amount;
+        if (source?.side === "party" && source.id !== "player") {
+            outgoingDamage += getPlayerDamageStatBonus("humanity");
+        }
         for (const condition of sourceConditions) {
             if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
                 outgoingDamage += Number(condition.damageBonus) || 0;
