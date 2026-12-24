@@ -46,7 +46,7 @@ The World Map minimap consumes the active map data exposed by World Authority, n
 
 ## Encounter integration
 
-Successful movement steps feed the random Yōma encounter authority and check active map manifestations. Random encounter selection, manifestation selection, battle participant construction, enemy model generation, and combat resolution remain owned by their respective systems.
+Successful movement steps first resolve active exploration Conditions through Gameplay State, then feed the random Yōma encounter authority and check active map manifestations. Temperance restores 1 MP per movement step and advances the random-encounter threshold twice for that step. Random encounter selection, manifestation selection, battle participant construction, enemy model generation, and combat resolution remain owned by their respective systems.
 
 World Authority locks exploration movement during battle and unlocks it when the battle lifecycle ends. It does not own enemy AI or combat turns.
 
