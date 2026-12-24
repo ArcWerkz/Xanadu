@@ -4,7 +4,7 @@
 
 Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Doggo, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
 
-The exported runtime version is **1.5.1**.
+The exported runtime version is **1.5.2**.
 
 Gameplay State does not own world position or movement, rendering/interface presentation, battle participant state, turn order, or the effects of combat skills. Temporary encounter participants belong to Battle Authority; CORE and the combat authorities coordinate changes to persistent resources.
 
@@ -32,7 +32,7 @@ Doggo GP is capped by the current form's progression table; awards that reach a 
 
 ## Inventory and Spellbooks
 
-Gameplay State stores physical inventory records. It provides canonical key recognition by declared key type or normalized exact key name; the carried key count and `hasKey()` use the same resolver.
+Gameplay State stores physical inventory records. It provides canonical key recognition through `getInventoryKeyType(item)`, using the declared key type or normalized exact key name. The carried key count and `hasKey()` use the same resolver. CORE also uses this resolver to validate the exact Inventory item selected for a locked door; keys remain reusable and are not consumed when a door opens.
 
 Spellbook READ:
 - Validates the selected inventory item and canonical Spellbook ID.
