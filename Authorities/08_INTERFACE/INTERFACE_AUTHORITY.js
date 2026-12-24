@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.9";
+const AUTHORITY_VERSION = "1.25.10";
 
 const state = {
     status: "uninitialized",
@@ -46,6 +46,8 @@ const state = {
     minimapOpacity: 0.88,
     minimapLastPosition: null,
     minimapDrag: null,
+    minimapSuppressClick: false,
+    disciplineSidebarExpanded: false,
     eventLogDrag: null,
     eventLogSuppressClick: false,
     talkEncounter: null,
@@ -522,9 +524,13 @@ function createStyles() {
             image-rendering: pixelated;
         }
 
-        #xanadu-interface.xan-menu-active > .xan-minimap {
-            display: none;
-        }
+        #xanadu-interface.xan-menu-active > .xan-minimap, #xanadu-interface.xan-menu-active > .xan-minimap-glyph { display:none; }
+        .xan-minimap[hidden], .xan-minimap-glyph[hidden] { display:none!important; }
+        .xan-minimap-toggle { width:22px;height:20px;padding:0;color:var(--xan-muted);background:transparent;border:1px solid var(--xan-border);cursor:pointer;font:15px/1 Georgia,serif; }
+        .xan-minimap-toggle:hover { color:var(--xan-accent);border-color:var(--xan-accent); }
+        .xan-minimap-glyph { position:absolute;top:58px;left:12px;width:38px;height:38px;padding:0;display:grid;place-items:center;color:var(--xan-accent);background:rgba(12,12,11,.96);border:1px solid rgba(194,154,84,.82);box-shadow:0 4px 14px rgba(0,0,0,.45);cursor:grab;font:21px/1 monospace;touch-action:none;pointer-events:auto;z-index:6; }
+        .xan-minimap-glyph:active { cursor:grabbing; }
+        .xan-minimap-glyph:hover,.xan-minimap-glyph:focus-visible { color:#f0dfbd;border-color:var(--xan-accent);outline:none; }
 
         .xan-service-pane {
             position: absolute;
@@ -619,21 +625,12 @@ function createStyles() {
             letter-spacing: 1px;
         }
 
-        .xan-sidebar {
-            position: absolute;
-            top: 48px;
-            right: 0;
-            bottom: 0;
-            width: 310px;
-            max-width: 42vw;
-            display: flex;
-            flex-direction: column;
-            min-height: 0;
-            overflow: hidden;
-            background: var(--xan-panel);
-            border-left: 1px solid var(--xan-border);
-            pointer-events: auto;
-        }
+        .xan-sidebar { position:absolute;top:48px;right:0;bottom:0;width:310px;max-width:42vw;display:flex;flex-direction:column;min-height:0;overflow:hidden;background:var(--xan-panel);border-left:1px solid var(--xan-border);pointer-events:auto;transition:width 180ms ease;z-index:7; }
+        .xan-sidebar-toggle { flex:0 0 30px;min-height:30px;width:100%;padding:5px 8px;color:var(--xan-accent);background:rgba(8,8,7,.96);border:0;border-bottom:1px solid var(--xan-border);cursor:pointer;font:9px monospace;letter-spacing:1.5px;text-align:left; }
+        .xan-sidebar-toggle:hover { background:#29251e; }
+        .xan-sidebar.is-collapsed { width:34px;max-width:34px; }
+        .xan-sidebar.is-collapsed .xan-sidebar-toggle { flex-basis:100%;height:100%;writing-mode:vertical-rl;text-align:center;letter-spacing:2px;border-bottom:0;border-left:1px solid var(--xan-border); }
+        .xan-sidebar.is-collapsed .xan-nav,.xan-sidebar.is-collapsed .xan-panel { display:none; }
 
         .xan-vitals {
             display: grid;
@@ -1323,13 +1320,8 @@ function createStyles() {
         }
 
         .xan-party-strip {
-            position: absolute;
-            left: 12px;
-            right: 322px;
-            bottom: 12px;
-            height: 116px;
-            display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
+            position:absolute;left:284px;right:auto;width:calc(100% - 334px);bottom:12px;height:116px;display:grid;
+            grid-template-columns:repeat(3,minmax(0,1fr));transition:left 180ms ease;
             gap: 8px;
             z-index: 8;
             pointer-events: none;
@@ -1889,6 +1881,7 @@ function createStyles() {
             .xan-party-strip {
                 left: 7px;
                 right: 7px;
+                width: auto;
                 bottom: calc(44% + 8px);
                 height: 98px;
                 gap: 4px;
@@ -2461,13 +2454,16 @@ function createInterface(mount) {
             <div class="xan-minimap-bar" data-minimap-drag>
                 <span>WORLD MAP</span>
                 <label>OPACITY <input class="xan-minimap-opacity" data-minimap-opacity type="range" min="25" max="100" value="88" aria-label="Minimap opacity"></label>
+                <button class="xan-minimap-toggle" type="button" data-minimap-toggle="minimize" aria-label="Minimize world map" title="Minimize world map">−</button>
             </div>
             <div class="xan-minimap-canvas-wrap">
                 <canvas class="xan-minimap-canvas" data-role="minimap-canvas" aria-label="Map showing terrain and player position"></canvas>
             </div>
         </section>
+        <button class="xan-minimap-glyph" type="button" data-minimap-drag data-minimap-toggle="restore" aria-label="Restore world map" title="Restore world map" hidden>▦</button>
 
-        <aside class="xan-sidebar">
+        <aside class="xan-sidebar is-collapsed">
+            <button class="xan-sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-label="Open discipline panel">DISCIPLINE ›</button>
             <nav class="xan-nav" data-role="navigation">
                 <button type="button" data-panel="ABILITIES">
                     ${state.data?.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE"}
@@ -2607,36 +2603,17 @@ function runMinimapFrame() {
 }
 
 function beginMinimapDrag(event) {
-    if (event.button !== 0 || event.target.closest("input")) return;
-    const panel = state.root?.querySelector('[data-role="minimap-window"]');
-    if (!panel) return;
-    const panelRect = panel.getBoundingClientRect();
-    const rootRect = state.root.getBoundingClientRect();
-    state.minimapDrag = {
-        pointerX: event.clientX,
-        pointerY: event.clientY,
-        left: panelRect.left - rootRect.left,
-        top: panelRect.top - rootRect.top
-    };
-    event.preventDefault();
+    if(event.button!==0||event.target.closest("input,[data-minimap-toggle]"))return;
+    const target=event.target instanceof Element?event.target:null;
+    const panel=target?.closest("[data-minimap-drag]")?.closest(".xan-minimap,.xan-minimap-glyph");
+    if(!panel||!state.root?.contains(panel))return;
+    const rect=panel.getBoundingClientRect(),rootRect=state.root.getBoundingClientRect();
+    state.minimapDrag={panel,pointerX:event.clientX,pointerY:event.clientY,left:rect.left-rootRect.left,top:rect.top-rootRect.top,moved:false};event.preventDefault();
 }
-
-function moveMinimapDrag(event) {
-    if (!state.minimapDrag) return;
-    const panel = state.root?.querySelector('[data-role="minimap-window"]');
-    if (!panel) return;
-    const rootRect = state.root.getBoundingClientRect();
-    const left = state.minimapDrag.left + event.clientX - state.minimapDrag.pointerX;
-    const top = state.minimapDrag.top + event.clientY - state.minimapDrag.pointerY;
-    const maxLeft = Math.max(0, rootRect.width - panel.offsetWidth);
-    const maxTop = Math.max(48, rootRect.height - panel.offsetHeight);
-    panel.style.left = `${Math.min(maxLeft, Math.max(0, left))}px`;
-    panel.style.top = `${Math.min(maxTop, Math.max(48, top))}px`;
-}
-
-function endMinimapDrag() {
-    state.minimapDrag = null;
-}
+function moveMinimapDrag(event){const drag=state.minimapDrag;if(!drag)return;const panel=drag.panel;if(!panel?.isConnected){state.minimapDrag=null;return;}const dx=event.clientX-drag.pointerX,dy=event.clientY-drag.pointerY;if(Math.abs(dx)>3||Math.abs(dy)>3)drag.moved=true;const rr=state.root.getBoundingClientRect(),left=drag.left+dx,top=drag.top+dy;panel.style.left=`${Math.min(Math.max(0,rr.width-panel.offsetWidth),Math.max(0,left))}px`;panel.style.top=`${Math.min(Math.max(48,rr.height-panel.offsetHeight),Math.max(48,top))}px`;if(drag.moved&&panel.classList.contains("xan-minimap-glyph"))state.minimapSuppressClick=true;}
+function endMinimapDrag(){const drag=state.minimapDrag;state.minimapDrag=null;if(drag?.moved)window.setTimeout(()=>{state.minimapSuppressClick=false;},0);}
+function toggleMinimap(mode){const panel=state.root?.querySelector('[data-role="minimap-window"]'),glyph=state.root?.querySelector(".xan-minimap-glyph");if(!panel||!glyph)return;const rr=state.root.getBoundingClientRect();if(mode==="minimize"){const rect=panel.getBoundingClientRect();glyph.style.left=`${Math.max(0,rect.left-rr.left)}px`;glyph.style.top=`${Math.max(48,rect.top-rr.top)}px`;panel.hidden=true;glyph.hidden=false;}else if(mode==="restore"){panel.hidden=false;glyph.hidden=true;}}
+function toggleDisciplineSidebar(){const sidebar=state.root?.querySelector(".xan-sidebar"),toggle=state.root?.querySelector("[data-sidebar-toggle]");if(!sidebar||!toggle)return;state.disciplineSidebarExpanded=!state.disciplineSidebarExpanded;sidebar.classList.toggle("is-collapsed",!state.disciplineSidebarExpanded);state.root.classList.toggle("discipline-expanded",state.disciplineSidebarExpanded);toggle.setAttribute("aria-expanded",String(state.disciplineSidebarExpanded));toggle.setAttribute("aria-label",state.disciplineSidebarExpanded?"Close discipline panel":"Open discipline panel");toggle.textContent=state.disciplineSidebarExpanded?"DISCIPLINE ‹":"DISCIPLINE ›";}
 
 function beginEventLogDrag(event) {
     if (event.button !== 0) return;
@@ -4764,6 +4741,9 @@ function handleProductContextDocumentClick(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const mapToggle=target.closest("[data-minimap-toggle]");
+    if(mapToggle&&state.root.contains(mapToggle)){if(state.minimapSuppressClick){state.minimapSuppressClick=false;event.preventDefault();return;}toggleMinimap(mapToggle.dataset.minimapToggle);return;}
+    const sidebarToggle=target.closest("[data-sidebar-toggle]");if(sidebarToggle&&state.root.contains(sidebarToggle)){toggleDisciplineSidebar();return;}
     const logToggle = target.closest("[data-log-toggle]");
     if (logToggle && state.root.contains(logToggle)) {
         if (state.eventLogSuppressClick) {
@@ -5263,9 +5243,10 @@ function initialize(context = {}) {
         const minimapDragStart = event => beginMinimapDrag(event);
         const minimapDragMove = event => moveMinimapDrag(event);
         const minimapDragEnd = () => endMinimapDrag();
-        state.root.querySelector("[data-minimap-drag]")?.addEventListener("pointerdown", minimapDragStart);
+        state.root.addEventListener("pointerdown", minimapDragStart);
         document.addEventListener("pointermove", minimapDragMove);
         document.addEventListener("pointerup", minimapDragEnd);
+        document.addEventListener("pointercancel", minimapDragEnd);
         const eventLogDragStart = event => beginEventLogDrag(event);
         const eventLogDragMove = event => moveEventLogDrag(event);
         const eventLogDragEnd = () => endEventLogDrag();
@@ -5419,6 +5400,7 @@ function shutdown() {
     if (state.minimapFrame) cancelAnimationFrame(state.minimapFrame);
     state.minimapFrame = 0;
     state.minimapDrag = null;
+    state.minimapSuppressClick = false;
     state.eventLogDrag = null;
     state.eventLogSuppressClick = false;
     state.minimapLastPosition = null;
