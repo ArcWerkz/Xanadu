@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.10
+   Version: 1.9.11
 
    Responsibilities:
    - Register all runtime authorities.
@@ -591,17 +591,28 @@ function awardEnemyGold(enemy) {
         return 0;
     }
 
-    const gold = calculateEnemyGoldReward(enemy);
-    if (gold <= 0) {
+    const baseGold = calculateEnemyGoldReward(enemy);
+    if (baseGold <= 0) {
         console.warn("[XANADU] Gold reward skipped: enemy size or combat category is missing.", {
             enemyId: enemy.id,
             yomaId: enemy.metadata?.yomaId
         });
         return 0;
     }
+    const mirror = BATTLE_AUTHORITY.getParticipants("party").find(participant =>
+        participant.metadata?.profileId === "cursed_mirror" &&
+        participant.vitals?.hp > 0
+    );
+    const mirrorGoldEffect = mirror?.metadata?.effects?.find(effect =>
+        effect.id === "double_kill_gold"
+    );
+    const goldMultiplier = Number(mirrorGoldEffect?.multiplier) > 0
+        ? Number(mirrorGoldEffect.multiplier)
+        : 1;
+    const gold = Math.floor(baseGold * goldMultiplier);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold + gold });
-    logCombat(`${enemy.name} dropped ${gold} Gold.`);
+    logCombat(enemy.name + " dropped " + gold + " Gold" + (goldMultiplier > 1 ? " (Cursed Mirror: doubled)" : "") + ".");
     return gold;
 }
 
@@ -2244,12 +2255,29 @@ async function resolveCompanionSlot(companion) {
         const enemies = getLivingEnemies();
         if (enemies.length) {
             const target = enemies[Math.floor(Math.random() * enemies.length)];
-            const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
-                participant.metadata?.profileId === "sad_flute"
-            );
-            const result = applyCombatDamage(target.id, 1, current.id);
-            logCombat("Raven's Needle Rain dealt " + result.damage + " damage to " + target.name + ".");
+            const assigned = Array.isArray(current.abilities) ? current.abilities : [];
+            const skillId = enemies.length >= 2 && assigned.includes("needle_rain")
+                ? "needle_rain"
+                : assigned.includes("snipe")
+                    ? "snipe"
+                    : null;
+            const result = skillId
+                ? await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: current.id, skillId, targetId: target.id })
+                : { success: false, reason: "no assigned Raven skill" };
+            if (result.success) {
+                recordSkillDefeats(result.targets);
+                if (skillId === "needle_rain") {
+                    logCombat("Raven used Needle Rain: " + result.successfulHits + " projectile hits.");
+                } else {
+                    logCombat("Raven used Snipe on " + target.name + ": " + (result.targets?.[0]?.damage || 0) + " damage.");
+                }
+            } else {
+                const damage = applyCombatDamage(target.id, Number(current.metadata?.baseDamage) || 1, current.id);
+                logCombat("Raven used a basic attack on " + target.name + ": " + damage.damage + " damage.");
+            }
         }
+    } else {
+        logCombat(current.name + " held position; its passive effects remain active.");
     }
 }
 
@@ -2840,9 +2868,6 @@ async function runEnemyTurn(payload) {
             const partyMember = BATTLE_AUTHORITY.getParticipant(partyId);
             if (!partyMember || partyMember.vitals.hp >= previousHP) continue;
             if (partyMember.metadata?.profileId === "granny") {
-                const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
-                    participant.metadata?.profileId === "sad_flute"
-                );
                 for (const hostile of getLivingEnemies()) {
                     const retaliation = applyCombatDamage(hostile.id, 2, partyMember.id);
                     if (retaliation.damage > 0) {
@@ -3082,7 +3107,7 @@ async function resolveRoundEffects() {
         }
 
         if (charm.metadata?.profileId === "cursed_pot") {
-            const turns = Number(charm.metadata.combatTurnCount) || 0;
+            const turns = Number(charm.metadata.roundEndCount) || 0;
             if (turns < 2) {
                 const targets = BATTLE_AUTHORITY.getParticipants().filter(participant =>
                     participant.id !== charm.id &&
@@ -3098,7 +3123,7 @@ async function resolveRoundEffects() {
                     logCombat(`Cursed Pot struck ${target.name} for ${applied.damage} damage.`);
                 }
                 BATTLE_AUTHORITY.updateParticipant(charm.id, {
-                    metadata: { ...charm.metadata, combatTurnCount: turns + 1 }
+                    metadata: { ...charm.metadata, roundEndCount: turns + 1 }
                 });
                 if (turns + 1 >= 2) {
                     CHARM_YOMA_AUTHORITY.removeSummonedYoma(charm.id);
