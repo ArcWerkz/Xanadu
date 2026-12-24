@@ -170,7 +170,7 @@ Entice and Enthrall are target-bound until death; do not apply an invented fixed
 
 READ immediately activates the acquired Condition on the Player while retaining it in Gameplay State's acquired Condition collection. Conditions with a defined duration decrement in their specified context; expiry removes the Condition from the collection, making it eligible for a later READ. Burned tracks its 3 exploration steps and 3 combat turns independently. Conditions without a stated duration (Confused and Temperance) remain active until transferred or replaced.
 
-Form 13 Transfer moves an already acquired Condition from the Player collection into Doggo's single equipped slot; it does not generate or teach a Condition. The remaining duration is preserved, a later transfer replaces the previous occupant, and the passive is active only while Doggo is present.
+Form 13 Transfer moves an already acquired Condition from the Player collection into Doggo's single equipped slot; it does not generate or teach a Condition. The remaining duration is preserved, a later transfer replaces the previous occupant, and the passive is active only while Doggo is present. When READ or Transfer is used during the Player's battle turn, CORE refreshes the live Player and Doggo participant markers immediately so the effect is active in the current battle.
 
 - **Burned:** 1 damage per successful exploration step for 3 steps and 1 damage at round end for 3 combat turns.
 - **Befuddled:** rejects Player Class Ability actions for 2 turns.
