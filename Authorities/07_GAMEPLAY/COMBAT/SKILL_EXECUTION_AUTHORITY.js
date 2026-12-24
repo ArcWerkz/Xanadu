@@ -471,7 +471,7 @@ export function createSkillExecutionAuthority(
         const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
         if (source?.id === "player" && target.side === "enemy" &&
             sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "confused") &&
-            Math.random() < 0.40) {
+            Math.random() < (Number(getSkillRules("confused")?.effect?.chance) || 0)) {
             const friendlyYoma = battleAuthority.getParticipants("party").filter(participant =>
                 participant.id !== "player" && participant.vitals?.hp > 0 &&
                 (participant.metadata?.yomaOrigin === true || participant.category === "unit" || participant.category === "companion") &&
@@ -525,7 +525,7 @@ export function createSkillExecutionAuthority(
             }
         }
         let outgoingDamage = amount;
-        if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= 2;
+        if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
         for (const condition of sourceConditions) {
             if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
                 outgoingDamage += Number(condition.damageBonus) || 0;
@@ -556,7 +556,7 @@ export function createSkillExecutionAuthority(
         const spellbookCurseWord = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word");
         const flatReduction = (Number(shield?.incomingDamageReduction) || 0) +
             (Number(chamberTower?.incomingDamageReduction) || 0) +
-            (spellbookStalwart ? 1 : 0);
+            (spellbookStalwart ? Math.max(0, Number(getSkillRules("stalwart")?.effect?.amount) || 0) : 0);
         const spectreActive = battleAuthority.getParticipants("party").some(participant =>
             participant.metadata?.profileId === "spectre"
         );
@@ -565,8 +565,8 @@ export function createSkillExecutionAuthority(
             : outgoingDamage;
         const mitigatedDamage = Math.max(0, damageAfterSpectre - flatReduction) *
             multiplier * (ironhide?.incomingDamageMultiplier ?? 1) *
-            (spellbookFrenzied ? 2 : 1) *
-            (spellbookCurseWord ? 0.5 : 1);
+            (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
+            (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
         const appliedDamage = guard
             ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
             : mitigatedDamage;
