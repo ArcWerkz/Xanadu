@@ -198,5 +198,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 - CORE resolves authored stair pairs across the ordered floor bundle and assigned Area Transition destinations across dungeon manifests or standalone maps.
 - World replacement preserves the existing camera-based Player position/state contract, then rebinds Spatial, Geometry, Rendering, and Yōma Instance Authority before reconstructing map-authored content and reapplying materials.
+- Geometry validates adjacent-floor stair pairs and synthesizes a missing generated counterpart at load time; invalid UP/DN markers on the outermost floors are rejected.
+- World Instance renders simple stair-step and Area Transition line markers from the authored records. These are functional indicators rather than final art assets.
 - This is runtime integration; the Dungeon Builder's BMP, JSON, mapdata, and manifest formats remain unchanged.
-- Map-local manifestation/Yōma progress is recreated on revisit rather than persisted. In-world transition artwork remains a separate presentation task.
+- Map-local manifestation/Yōma progress and room key-drop assignments are recreated on revisit rather than persisted.
