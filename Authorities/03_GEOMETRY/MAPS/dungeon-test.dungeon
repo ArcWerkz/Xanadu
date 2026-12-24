@@ -1,0 +1,6 @@
+XANADU_DUNGEON_V1
+id=dungeon-map
+floorCount=3
+floor=0|dungeon-map-floor-1|dungeon-map-floor-1.bmp|dungeon-map-floor-1.mapdata
+floor=1|dungeon-map-floor-2|dungeon-map-floor-2.bmp|dungeon-map-floor-2.mapdata
+floor=2|dungeon-map-floor-3|dungeon-map-floor-3.bmp|dungeon-map-floor-3.mapdata

@@ -1,0 +1,174 @@
+{
+  "format": "XANADU_DUNGEON_OBJECTS_V1",
+  "width": 32,
+  "height": 24,
+  "startPosition": null,
+  "placements": [
+    {
+      "x": 23,
+      "z": 0,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 23,
+      "z": 12,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 31,
+      "z": 12,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 31,
+      "z": 0,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 31,
+      "z": 9,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 31,
+      "z": 2,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 31,
+      "z": 6,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 28,
+      "z": 6,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 29,
+      "z": 8,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 26,
+      "z": 9,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 25,
+      "z": 5,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 26,
+      "z": 3,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 28,
+      "z": 2,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 28,
+      "z": 0,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 26,
+      "z": 0,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 23,
+      "z": 3,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 26,
+      "z": 11,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 28,
+      "z": 11,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 30,
+      "z": 1,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 30,
+      "z": 10,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 27,
+      "z": 7,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 24,
+      "z": 1,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "area-12",
+      "kind": "area",
+      "x": 28,
+      "z": 6,
+      "x2": 5,
+      "z2": 6,
+      "facing": "north",
+      "destination": null
+    }
+  ]
+}
