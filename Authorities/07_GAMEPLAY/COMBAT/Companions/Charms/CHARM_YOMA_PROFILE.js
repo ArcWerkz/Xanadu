@@ -1,7 +1,7 @@
 
 /**
  * CHARM_YOMA_PROFILE.js
- * Version: 3.1.0
+ * Version: 3.1.1
  *
  * Canonical Charm and Charm Yoma profiles.
  *
@@ -17,7 +17,7 @@
  */
 
 const MODULE_ID = "charm-yoma-profile";
-const MODULE_VERSION = "3.1.0";
+const MODULE_VERSION = "3.1.1";
 
 export const CHARM_SLOT_COST = 1;
 export const CHARM_YOMA_CATEGORY = "unit";
@@ -198,14 +198,14 @@ export const CHARM_YOMA_PROFILES = Object.freeze({
             }),
             Object.freeze({
                 id: "random_target_damage",
-                trigger: "combat_turn",
+                trigger: "round_end",
                 target: "any_random_target",
                 damagePercent: 50,
                 damageBasis: "target_hp"
             }),
             Object.freeze({
                 id: "combat_departure",
-                trigger: "combat_turn_count",
+                trigger: "round_end_count",
                 duration: 2,
                 action: "leave_combat"
             })
