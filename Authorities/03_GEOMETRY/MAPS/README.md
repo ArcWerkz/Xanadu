@@ -107,7 +107,15 @@ Each transition record contains an ID, kind, origin position, facing, optional s
 
 Stair counterparts are determined by adjacent floor and identical coordinates, not by manually linking destination IDs: UP Stairs on a floor produce DN Stairs at the same position on the floor below; DN Stairs produce UP Stairs on the floor above. A top-floor DN stair or bottom-floor UP stair is invalid.
 
-The Designer now imports and exports these manifests and sidecars, provides floor layers and a transition registry, and preserves generated stair-pair references. CORE and Geometry load the transition metadata into the map asset and map plan. The World Instance now exposes transition records and accepts a validated Player position handoff/setter while retaining the camera as the Player's spatial representation. This is preparatory support only: coordinated world replacement, destination map/floor loading, and active transition triggering remain deferred; metadata loading does not itself activate transitions.
+The Designer imports and exports these manifests and sidecars, provides floor layers and a transition registry, and preserves generated stair-pair references. Runtime transition behavior is now connected:
+
+- **Stairs:** the Designer's generated pair is authoritative. An UP marker on floor index *i* links to its DN counterpart on floor *i+1*; a DN marker links to its UP counterpart on floor *i-1*. The Player must step onto the marker while facing its authored direction.
+- **Area Transition:** stepping onto any cell along the authored line while facing its authored direction activates the assigned destination. Unassigned Area Transition lines remain inert. A destination transition ID places the Player at that marker facing into the destination map; without one, the destination's authored Player start or normal fallback is used.
+- **World replacement:** CORE locks movement, clears old map-bound Yōma instances and manifestation records, replaces the World Instance, rebinds Spatial / Geometry / Rendering / Yōma Instance, reconstructs map-authored content, and reapplies world materials. The camera remains the Player's spatial representation; no separate Player scene object or browser reload is involved.
+- Gameplay State and session encounter counters are retained. If replacement/rebinding fails, CORE attempts to reconstruct the previous map and restore the previous Player position.
+- Map-local Yōma and manifestation progress is not persisted between visits; authored map content is recreated when revisiting. In-world stair and Area Transition artwork remains a presentation task; the functional triggers use the authored mapdata coordinates and facing.
+
+CORE's map ledger still selects individual BMP maps at startup. Dungeon manifests are loaded lazily when a stair or destination requires them.
 
 
 ## Dungeon floor Designer workflow (2026-12-23)
@@ -137,5 +145,5 @@ Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata 
 
 Legacy .objects.json sidecars now accept an optional transitions array. Older sidecars remain valid and are interpreted as containing no transitions. Both manifest variants can describe single-floor or multi-floor maps.
 
-CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. CORE's map ledger also records discovered .dungeon manifest IDs in its dungeons collection. The current startup map selection still resolves an individual BMP; CORE has not yet switched startup or gameplay transitions to the loaded dungeon bundle; active floor/map travel remains outstanding.
+CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. CORE's map ledger also records discovered .dungeon manifest IDs in its dungeons collection. The current startup map selection still resolves an individual BMP. CORE lazily loads the matching dungeon manifest when a transition requires floor-level travel.
 Transition records may include an optional final generatedFrom field. This identifies an automatically generated stair counterpart and is preserved by both JSON and mapdata exports. Ten-field mapdata transition records remain accepted for compatibility.
