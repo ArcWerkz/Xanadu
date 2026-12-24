@@ -206,9 +206,62 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         }
         startPosition = Object.freeze({ x: marker.x, z: marker.z, direction: marker.direction ?? 0 });
     }
+    const transitions = data.transitions == null ? [] : data.transitions;
+    if (!Array.isArray(transitions)) {
+        throw new TypeError("[XANADU] Dungeon transitions must be an array when provided.");
+    }
+    const transitionIds = new Set();
+    const normalizedTransitions = transitions.map((item, index) => {
+        if (!item || typeof item.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(item.id) ||
+            transitionIds.has(item.id) || !["area", "up", "down"].includes(item.kind) ||
+            !Number.isInteger(item.x) || !Number.isInteger(item.z) ||
+            item.x < 0 || item.z < 0 || item.x >= mapWidth || item.z >= mapHeight ||
+            !["north", "east", "south", "west"].includes(item.facing)) {
+            throw new TypeError(`[XANADU] Invalid dungeon transition at index ${index}.`);
+        }
+        transitionIds.add(item.id);
+        const x2 = item.x2 == null ? null : item.x2;
+        const z2 = item.z2 == null ? null : item.z2;
+        if (item.kind === "area") {
+            if (!Number.isInteger(x2) || !Number.isInteger(z2) ||
+                x2 < 0 || z2 < 0 || x2 >= mapWidth || z2 >= mapHeight ||
+                (item.x === x2 && item.z === z2)) {
+                throw new TypeError("[XANADU] Area Transition requires two distinct in-bounds endpoints.");
+            }
+        } else if (x2 !== null || z2 !== null) {
+            throw new TypeError("[XANADU] Stair transitions cannot contain line endpoints.");
+        }
+        let destination = null;
+        if (item.destination != null) {
+            const target = item.destination;
+            if (!target || (target.mapId != null && (typeof target.mapId !== "string" || !/^[A-Za-z0-9_-]+$/.test(target.mapId))) ||
+                (target.floor != null && (!Number.isInteger(target.floor) || target.floor < 0)) ||
+                (target.transitionId != null && (typeof target.transitionId !== "string" || !/^[A-Za-z0-9_-]+$/.test(target.transitionId))) ||
+                (!target.mapId && target.floor == null && !target.transitionId)) {
+                throw new TypeError("[XANADU] Invalid dungeon transition destination.");
+            }
+            destination = Object.freeze({
+                mapId: target.mapId || null,
+                floor: target.floor == null ? null : target.floor,
+                transitionId: target.transitionId || null
+            });
+        }
+        return Object.freeze({
+            id: item.id,
+            kind: item.kind,
+            x: item.x,
+            z: item.z,
+            facing: item.facing,
+            x2,
+            z2,
+            destination,
+            generatedFrom: item.generatedFrom || null
+        });
+    });
     return Object.freeze({
         placements: Object.freeze(placements),
-        startPosition
+        startPosition,
+        transitions: Object.freeze(normalizedTransitions)
     });
 }
 
@@ -643,7 +696,7 @@ function createDungeonBuilder(options = {}) {
         plan.mapId = mapData.id || null;
         plan.mapWidth = mapData.width;
         plan.mapHeight = mapData.height;
-        plan.placementCount = plan.placements.length;
+        plan.placementCount = plan.placements.length;\n        plan.transitions = Array.isArray(mapData.transitions) ? mapData.transitions : [];
 
         // Door runs are generated from consecutive red edge markers.
         // Yellow wall Yōma runs and room-sidecar markers are consumed by CORE.
