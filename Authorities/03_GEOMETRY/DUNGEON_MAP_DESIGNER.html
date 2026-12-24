@@ -470,7 +470,7 @@ function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
     if(key==="width")w=Number(v);else if(key==="height")h=Number(v);
     else if(key==="start"){if(p.length!==3||start)throw new Error("Invalid or duplicate Player start.");start={x:Number(p[0]),z:Number(p[1]),direction:Number(p[2])};}
     else if(key==="placement"){if(p.length!==5)throw new Error("Invalid placement record.");placements.push({x:Number(p[0]),z:Number(p[1]),slot:p[2],direction:p[3]||null,type:p[4]});}
-    else if(key==="transition"){if(p.length!==10)throw new Error("Invalid transition record.");const [id,kind,x,z,facing,x2,z2,destMap,destFloor,destId]=p;transitions.push({id,kind,x:Number(x),z:Number(z),facing,x2:x2===""?null:Number(x2),z2:z2===""?null:Number(z2),destination:destMap||destFloor!==""||destId?{mapId:destMap||null,floor:destFloor===""?null:Number(destFloor),transitionId:destId||null}:null});}
+    else if(key==="transition"){if(p.length!==10&&p.length!==11)throw new Error("Invalid transition record.");const [id,kind,x,z,facing,x2,z2,destMap,destFloor,destId,generatedFrom]=p;transitions.push({id,kind,x:Number(x),z:Number(z),facing,x2:x2===""?null:Number(x2),z2:z2===""?null:Number(z2),destination:destMap||destFloor!==""||destId?{mapId:destMap||null,floor:destFloor===""?null:Number(destFloor),transitionId:destId||null}:null,generatedFrom:generatedFrom||null});}
     else throw new Error("Unknown mapdata record: "+key);
   }
   if(w!==mapWidth||h!==mapHeight)throw new Error("Mapdata dimensions do not match the BMP.");
@@ -628,7 +628,7 @@ function floorMapData(floor){
   const lines=["XANADU_MAPDATA_V1","width="+floor.width,"height="+floor.height];
   if(floor.startPosition)lines.push("start="+floor.startPosition.x+"|"+floor.startPosition.z+"|"+floor.startPosition.direction);
   for(const [key,type] of floor.placements){const [x,z,slot,direction]=key.split(",");lines.push("placement="+x+"|"+z+"|"+slot+"|"+direction+"|"+type);}
-  for(const t of floor.transitions.values()){const d=t.destination||{};lines.push("transition="+[t.id,t.kind,t.x,t.z,t.facing||"north",t.x2??"",t.z2??"",d.mapId||"",d.floor??"",d.transitionId||""].join("|"));}
+  for(const t of floor.transitions.values()){const d=t.destination||{};lines.push("transition="+[t.id,t.kind,t.x,t.z,t.facing||"north",t.x2??"",t.z2??"",d.mapId||"",d.floor??"",d.transitionId||"",t.generatedFrom||""].join("|"));}
   return lines.join("\n")+"\n";
 }
 document.getElementById("export").addEventListener("click",()=>{
