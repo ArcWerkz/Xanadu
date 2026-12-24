@@ -445,7 +445,7 @@ function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
   const ids=new Set();for(const t of transitions){if(!/^[A-Za-z0-9_-]+$/.test(t.id)||ids.has(t.id)||!["area","up","down"].includes(t.kind)||!["north","east","south","west"].includes(t.facing)||!Number.isInteger(t.x)||!Number.isInteger(t.z)||t.x<0||t.z<0||t.x>=w||t.z>=h)throw new Error("Invalid transition record.");ids.add(t.id);if(t.kind==="area"&&(!Number.isInteger(t.x2)||!Number.isInteger(t.z2)||t.x2<0||t.z2<0||t.x2>=w||t.z2>=h||(t.x===t.x2&&t.z===t.z2)))throw new Error("Area Transition endpoints are invalid.");if(t.kind!=="area"&&(t.x2!==null||t.z2!==null))throw new Error("Stairs cannot have line endpoints.");}
   return {...restored,transitions:new Map(transitions.map(t=>[t.id,t]))};
 }
-\ndocument.getElementById("loadMap").addEventListener("click",async()=>{
+document.getElementById("loadMap").addEventListener("click",async()=>{
   const bmpFile=document.getElementById("loadBmp").files[0];
   const objectsFile=document.getElementById("loadObjects").files[0];
   if(!bmpFile){alert("Choose a BMP map file first.");return;}
