@@ -1,3 +1,12 @@
+## 2026-12-23 — Character Select, Help reference, and Player level-up growth
+
+- Moved the shared Player Ability explanations out of the Character Select lower-right panel into Main Menu → Help → Player Abilities.
+- Added Help → Player Stats with player-facing explanations of WIT, SOUL, HUMANITY, and MIGHT, their damage categories, primary-stat growth, XP threshold, and HP/MP progression.
+- Moved the four starting primary stats into the Character Select class header, directly beneath the PLAYER CLASS index and alongside the selected character name/class title.
+- Updated the Gameplay State level-up transaction: each level randomly adds either 1 or 3 maximum HP and independently either 1 or 2 maximum MP; current HP and MP refill to their new maxima. Existing random +1–3 increase to one primary stat and the existing XP threshold formula remain intact.
+- Updated Interface Authority to 1.25.15 and Gameplay State Authority to 1.5.1. Updated Player, Combat, Gameplay State, CORE, all six Player class dossiers, and this changelog.
+- Source-level checks performed for the updated JavaScript and progression transaction; no browser/in-game visual test or deployment.
+
 ## 2026-12-23 — Companion victory recovery and Seal HP safeguard
 
 - On successful battle victory, a defeated persistent Companion (Doggo or Hunter's Hound) recovers at exactly 1 HP. This occurs after the battle is resolved as a victory and does not revive Companions during the encounter or after a party defeat.
