@@ -172,7 +172,7 @@ Doggo's other skill costs, bonus actions, and progression remain defined in the 
 
 Brace is Doggo's 0-MP stance, with a 2-turn cooldown and 1-turn duration. Fatal damage received while Brace is active is intercepted, leaving Doggo at 1 HP and entering Hibernation. Fatal damage outside Brace defeats Doggo at 0 HP; nonfatal damage that leaves him at 1 HP does not trigger Hibernation.
 
-Hibernation preserves Doggo's current Form and passive abilities but prevents active attacks. Doggo regenerates 1 HP on each Doggo turn until reaching 50% maximum HP. Reaching that threshold does not wake him; he remains hibernating until Awaken. Hibernation cannot be entered at 0 HP.
+Hibernation preserves Doggo's current Form and passive abilities. Passive turn effects continue to resolve while active actions are suppressed. Doggo regenerates 1 HP on each Doggo turn until reaching 50% maximum HP. Reaching that threshold does not wake him; he remains hibernating until Awaken. Hibernation cannot be entered at 0 HP.
 
 Awaken is an Onmyōji Purification discipline ability. It requires at least 40% maximum HP and forces Doggo out of Hibernation. Below full HP, he wakes normally. At full HP, Awaken triggers Hidden Potential regardless of whether Roar has been learned: a forced Roar that cannot be blocked or missed, deals 2 + the Player's missing HP to every living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn. A defeated Doggo at 0 HP cannot Awaken.
 
