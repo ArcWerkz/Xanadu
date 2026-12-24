@@ -3815,52 +3815,141 @@ function renderHoundStatus(panel) {
 }
 
 function renderDoggo(panel) {
+    const doggo = state.data.doggo || {};
     const section = makeSection("DOG COMMANDS");
     const commands = element("div", "xan-command-grid");
-
-    const doggo = state.data.doggo || {};
     const acquiredSkills = Array.isArray(doggo.acquiredSkills) ? doggo.acquiredSkills : [];
     const spellbookSkills = Array.isArray(doggo.spellbookSkills) ? doggo.spellbookSkills : [];
     const commandedSkills = [...new Set(["gnash", "swipe", ...acquiredSkills, ...spellbookSkills])];
     for (const skillId of commandedSkills) {
-        commands.appendChild(makeCommand(
-            skillId.replace(/_/g, " ").toUpperCase(),
-            "doggo." + skillId
-        ));
+        commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "doggo." + skillId));
     }
     commands.appendChild(makeCommand("GUARD", "doggo.guard"));
-    commands.appendChild(makeCommand(
-        "BARGAIN",
-        "doggo.bargain",
-        Number(state.data.doggo.hp) > 0
-    ));
-
+    commands.appendChild(makeCommand("BARGAIN", "doggo.bargain", Number(doggo.hp) > 0));
     section.appendChild(commands);
     panel.appendChild(section);
 
     const info = makeSection("DOG STATUS");
     const cap = getDoggoGpCap(doggo.form);
-    info.appendChild(element(
-        "div",
-        "xan-empty",
-        cap === null
-            ? "Dog has reached the final form."
-            : `Form ${doggo.form} · GP ${doggo.gp}/${cap}`
-    ));
+    info.appendChild(element("div", "xan-empty", cap === null
+        ? "Dog has reached the final form."
+        : "Form " + doggo.form + " · GP " + doggo.gp + "/" + cap));
     panel.appendChild(info);
 
-    const conditionSlot = makeSection("SPELLBOOK CONDITION SLOT");
-    const equippedCondition = doggo.spellbookConditionSlot;
-    conditionSlot.appendChild(element(
-        "div",
-        "xan-empty",
-        doggo.form < 13
-            ? "Unlocks at Form 13."
-            : equippedCondition?.name
-                ? equippedCondition.name + " · " + equippedCondition.spellbookName
-                : "Empty."
-    ));
-    panel.appendChild(conditionSlot);
+    panel.appendChild(element("h3", "xan-doggo-discipline-heading", "TAROT SKILLS"));
+    renderFuseTarots(panel);
+    renderDoggoTransfer(panel);
+}
+
+function submitDoggoTransfer(confirmation) {
+    const pending = state.pendingDoggoTransfer;
+    if (!pending || !pending.conditionId) return;
+    const item = getInventoryItems().find(entry =>
+        entry.inventoryIndex === pending.inventoryIndex && entry.category === "SPELLBOOK");
+    if (!item || state.data.player?.class !== "onmyoji" ||
+        Number(state.data.doggo?.form) < 13 || state.data.doggo?.present !== true) {
+        state.pendingDoggoTransfer = null;
+        renderPanel();
+        return;
+    }
+    const replacing = Boolean(state.data.doggo?.spellbookConditionSlot);
+    if (replacing && confirmation === undefined) {
+        renderPanel();
+        return;
+    }
+    const suffix = confirmation === true ? ".yes" : confirmation === false ? ".no" : "";
+    const command = "inventory.transferSpellbook." + pending.inventoryIndex + "." +
+        pending.conditionId + suffix;
+    state.pendingDoggoTransfer = null;
+    emitCommand(command);
+}
+
+function beginDoggoTransfer(inventoryIndex) {
+    const doggo = state.data.doggo || {};
+    if (state.data.player?.class !== "onmyoji" || doggo.present !== true || Number(doggo.form) < 13) return;
+    const item = getInventoryItems().find(entry =>
+        entry.inventoryIndex === inventoryIndex && entry.category === "SPELLBOOK");
+    const book = item ? getSpellbook(item.spellbookId) : null;
+    const options = (book?.conditions || []).map(conditionId => {
+        const condition = getSkillRules(conditionId);
+        return condition ? { id: conditionId, name: condition.name } : null;
+    }).filter(Boolean);
+    if (!item || options.length === 0) return;
+    state.pendingDoggoTransfer = {
+        inventoryIndex,
+        spellbookName: item.name,
+        options,
+        conditionId: options.length === 1 ? options[0].id : null
+    };
+    if (options.length === 1 && !doggo.spellbookConditionSlot) {
+        submitDoggoTransfer();
+        return;
+    }
+    renderPanel();
+}
+
+function renderDoggoTransfer(panel) {
+    const doggo = state.data.doggo || {};
+    const form = Number(doggo.form) || 1;
+    const unlocked = form >= 13 && doggo.present === true;
+    const section = makeSection("TRANSFER // THE KEENEST HERALD");
+    section.appendChild(element("div",
+        "xan-transfer-capability" + (unlocked ? "" : " is-locked"),
+        unlocked ? "TRANSFER // AVAILABLE" :
+            form < 13 ? "TRANSFER // LOCKED · UNLOCKS AT FORM 13" : "TRANSFER // DOG MUST BE PRESENT"));
+
+    const equipped = doggo.spellbookConditionSlot;
+    const slot = element("div", "xan-transfer-slot" + (!unlocked ? " is-locked" : equipped ? " is-filled" : ""));
+    if (unlocked) slot.dataset.transferSlot = "doggo";
+    slot.appendChild(element("span", "", "SPELLBOOK CONDITION SLOT"));
+    slot.appendChild(element("strong", "", equipped?.name
+        ? equipped.name + " · " + (equipped.spellbookName || "SPELLBOOK")
+        : unlocked ? "DROP SPELLBOOK HERE" : "LOCKED"));
+    slot.appendChild(element("span", "", unlocked
+        ? equipped ? "DROP ANOTHER SPELLBOOK TO REPLACE" : "DRAG A PHYSICAL SPELLBOOK FROM INVENTORY"
+        : "FORM 13 REQUIRED"));
+    section.appendChild(slot);
+
+    const pending = state.pendingDoggoTransfer;
+    if (pending) {
+        const item = getInventoryItems().find(entry =>
+            entry.inventoryIndex === pending.inventoryIndex && entry.category === "SPELLBOOK");
+        if (!item || !unlocked) {
+            state.pendingDoggoTransfer = null;
+        } else {
+            const prompt = element("section", "xan-transfer-prompt");
+            prompt.appendChild(element("div", "xan-transfer-prompt-title",
+                pending.conditionId ? "CONFIRM SPELLBOOK TRANSFER" : "SELECT ONE CONDITION"));
+            prompt.appendChild(element("div", "", pending.spellbookName));
+            if (!pending.conditionId) {
+                for (const option of pending.options) {
+                    const choice = makeCommand(option.name.toUpperCase(), "");
+                    choice.dataset.transferCondition = option.id;
+                    prompt.appendChild(choice);
+                }
+            } else if (equipped) {
+                prompt.appendChild(element("div", "",
+                    "Replace " + equipped.name + " with " +
+                    pending.options.find(option => option.id === pending.conditionId)?.name + "?"));
+                const actions = element("div", "xan-command-grid");
+                const yes = makeCommand("YES", "");
+                yes.dataset.transferConfirm = "yes";
+                const no = makeCommand("NO", "");
+                no.dataset.transferConfirm = "no";
+                actions.appendChild(yes);
+                actions.appendChild(no);
+                prompt.appendChild(actions);
+            } else {
+                prompt.appendChild(element("div", "",
+                    "Equip " + pending.options.find(option => option.id === pending.conditionId)?.name + " to Dog?"));
+                const equip = makeCommand("EQUIP", "");
+                equip.dataset.transferConfirm = "yes";
+                prompt.appendChild(equip);
+            }
+            section.appendChild(prompt);
+        }
+    }
+    panel.appendChild(section);
 }
 
 function renderOccult(panel) {
