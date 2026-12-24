@@ -220,6 +220,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
             throw new TypeError(`[XANADU] Invalid dungeon transition at index ${index}.`);
         }
         transitionIds.add(item.id);
+        if (item.generatedFrom != null && (typeof item.generatedFrom !== "string" || !/^[A-Za-z0-9_-]+$/.test(item.generatedFrom))) throw new TypeError("[XANADU] Invalid generated stair counterpart reference.");
         const x2 = item.x2 == null ? null : item.x2;
         const z2 = item.z2 == null ? null : item.z2;
         if (item.kind === "area") {
