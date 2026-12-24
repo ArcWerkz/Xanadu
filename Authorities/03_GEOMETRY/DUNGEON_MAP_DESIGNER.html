@@ -598,7 +598,17 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
     if(mapCells[p.z*mapWidth+p.x]!=="startRoom")throw new Error("Player Position must be on beige start-room terrain.");
     startPosition={x:p.x,z:p.z,direction:p.direction??0};
   }
-  return {placements,startPosition};
+  const transitionItems=data.transitions==null?[]:data.transitions;
+  if(!Array.isArray(transitionItems))throw new Error("JSON transitions must be an array.");
+  const transitionIds=new Set();
+  for(const t of transitionItems){
+    if(!t||typeof t.id!=="string"||!/^[A-Za-z0-9_-]+$/.test(t.id)||transitionIds.has(t.id)||!["area","up","down"].includes(t.kind)||!["north","east","south","west"].includes(t.facing)||!Number.isInteger(t.x)||!Number.isInteger(t.z)||t.x<0||t.z<0||t.x>=mapWidth||t.z>=mapHeight)throw new Error("Invalid transition in JSON sidecar.");
+    transitionIds.add(t.id);
+    if(t.kind==="area"&&(!Number.isInteger(t.x2)||!Number.isInteger(t.z2)||t.x2<0||t.z2<0||t.x2>=mapWidth||t.z2>=mapHeight||(t.x===t.x2&&t.z===t.z2)))throw new Error("Area Transition endpoints are invalid.");
+    if(t.kind!=="area"&&(t.x2!=null||t.z2!=null))throw new Error("Stairs cannot have line endpoints.");
+    if(t.destination!=null){const d=t.destination;if(!d||(d.mapId!=null&&(typeof d.mapId!=="string"||!/^[A-Za-z0-9_-]+$/.test(d.mapId)))||(d.floor!=null&&(!Number.isInteger(d.floor)||d.floor<0))||(d.transitionId!=null&&(typeof d.transitionId!=="string"||!/^[A-Za-z0-9_-]+$/.test(d.transitionId)))||(!d.mapId&&d.floor==null&&!d.transitionId))throw new Error("Invalid transition destination.");}
+  }
+  return {placements,startPosition,transitions:new Map(transitionItems.map(t=>[t.id,t]))};
 }
 
 function downloadText(name,text,type){
@@ -627,7 +637,7 @@ document.getElementById("export").addEventListener("click",()=>{
     const id=floorLayers.length===1?mapBaseName:mapBaseName+"-floor-"+(index+1);
     const bmpName=id+".bmp",objectsName=id+".objects.json",mapdataName=id+".mapdata";
     const bmpUrl=URL.createObjectURL(encodeFloorBmp(floor));const bmpLink=document.createElement("a");bmpLink.href=bmpUrl;bmpLink.download=bmpName;bmpLink.click();setTimeout(()=>URL.revokeObjectURL(bmpUrl),1000);
-    const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};})};
+    const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};}),transitions:[...floor.transitions.values()]};
     downloadText(objectsName,JSON.stringify(placementData,null,2),"application/json");
     downloadText(mapdataName,floorMapData(floor),"text/plain");
     manifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+mapdataName);
