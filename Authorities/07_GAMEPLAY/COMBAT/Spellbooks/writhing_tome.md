@@ -14,6 +14,11 @@ Subsume is designated Doggo-exclusive in the canonical catalogue.
 
 - **Silenced** — Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
+## Runtime status
+
+- **Subsume** — Doggo-exclusive and connected through the Yōma Skill Execution Authority. It is not a Player-cast Spell.
+- **Silenced** — Catalogue and acquisition are connected; its Spell/Discipline restriction does not have a passive Condition runtime handler.
+
 ## Catalogue boundary
 
 This pager reproduces the canonical Spellbook catalogue assignment. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained. This catalogue does not define the execution behavior of skills or Conditions.
