@@ -191,4 +191,12 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Manifest floor entries now control sidecar selection: `.mapdata` and legacy `.objects.json` are loaded explicitly as authored instead of allowing the standalone map loader's automatic preference to override the manifest.
 - Each loaded floor carries its dungeon ID, floor index, and total floor count alongside the existing map data and transition records.
 - `loadMap(mapId)` remains backward-compatible and uses automatic sidecar selection unless a manifest supplies a format.
-- Geometry Authority version advanced to 1.6.0. Runtime world switching and transition activation are not part of this parser/loader step.
+- Geometry Authority version advanced to 1.6.0. CORE uses the loader for runtime floor and map transitions; transition activation is implemented outside the Dungeon Builder parser.
+
+
+### Runtime transition integration
+
+- CORE resolves authored stair pairs across the ordered floor bundle and assigned Area Transition destinations across dungeon manifests or standalone maps.
+- World replacement preserves the existing camera-based Player position/state contract, then rebinds Spatial, Geometry, Rendering, and Yōma Instance Authority before reconstructing map-authored content and reapplying materials.
+- This is runtime integration; the Dungeon Builder's BMP, JSON, mapdata, and manifest formats remain unchanged.
+- Map-local manifestation/Yōma progress is recreated on revisit rather than persisted. In-world transition artwork remains a separate presentation task.
