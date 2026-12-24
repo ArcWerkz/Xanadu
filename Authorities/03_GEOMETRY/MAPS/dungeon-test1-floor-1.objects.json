@@ -1,0 +1,480 @@
+{
+  "format": "XANADU_DUNGEON_OBJECTS_V1",
+  "width": 32,
+  "height": 24,
+  "startPosition": null,
+  "placements": [
+    {
+      "x": 11,
+      "z": 3,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 18,
+      "z": 12,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 5,
+      "z": 9,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 7,
+      "z": 20,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 9,
+      "z": 21,
+      "slot": "center",
+      "direction": null,
+      "type": "silverKey"
+    },
+    {
+      "x": 7,
+      "z": 18,
+      "slot": "center",
+      "direction": null,
+      "type": "bossMarker"
+    },
+    {
+      "x": 1,
+      "z": 18,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 1,
+      "z": 21,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 0,
+      "z": 20,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 0,
+      "z": 19,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 15,
+      "z": 3,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 14,
+      "z": 5,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 6,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 3,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 9,
+      "z": 2,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 9,
+      "z": 6,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 3,
+      "z": 1,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 0,
+      "z": 1,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 19,
+      "z": 13,
+      "slot": "edge",
+      "direction": "S",
+      "type": "pillar"
+    },
+    {
+      "x": 14,
+      "z": 13,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 18,
+      "z": 14,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 9,
+      "z": 16,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 8,
+      "z": 21,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 0,
+      "z": 18,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 0,
+      "z": 22,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 2,
+      "z": 9,
+      "slot": "edge",
+      "direction": "N",
+      "type": "pillar"
+    },
+    {
+      "x": 2,
+      "z": 13,
+      "slot": "edge",
+      "direction": "S",
+      "type": "pillar"
+    },
+    {
+      "x": 3,
+      "z": 8,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 4,
+      "z": 14,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 1,
+      "z": 20,
+      "slot": "center",
+      "direction": null,
+      "type": "oldHag"
+    },
+    {
+      "x": 17,
+      "z": 11,
+      "slot": "center",
+      "direction": null,
+      "type": "stalkerSpawnMarker"
+    },
+    {
+      "x": 3,
+      "z": 1,
+      "slot": "center",
+      "direction": null,
+      "type": "rustyKey"
+    },
+    {
+      "x": 13,
+      "z": 3,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 13,
+      "z": 5,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 16,
+      "z": 3,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 16,
+      "z": 5,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 9,
+      "z": 2,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 9,
+      "z": 7,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 9,
+      "z": 6,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 6,
+      "z": 5,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 2,
+      "z": 0,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 3,
+      "z": 5,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 0,
+      "z": 3,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 2,
+      "z": 10,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 2,
+      "z": 11,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 11,
+      "z": 9,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 11,
+      "z": 13,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 15,
+      "z": 10,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 15,
+      "z": 11,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 18,
+      "z": 14,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 10,
+      "z": 17,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 6,
+      "z": 20,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 6,
+      "z": 18,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 10,
+      "z": 21,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 0,
+      "z": 18,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 0,
+      "z": 21,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 3,
+      "z": 20,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 3,
+      "z": 19,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 10,
+      "z": 10,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 1,
+      "z": 1,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 7,
+      "z": 2,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 12,
+      "z": 12,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "area-1",
+      "kind": "area",
+      "x": 8,
+      "z": 4,
+      "x2": 16,
+      "z2": 13,
+      "facing": "north",
+      "destination": null
+    },
+    {
+      "id": "area-2",
+      "kind": "area",
+      "x": 9,
+      "z": 19,
+      "x2": 3,
+      "z2": 11,
+      "facing": "north",
+      "destination": null
+    },
+    {
+      "id": "up-3",
+      "kind": "up",
+      "x": 10,
+      "z": 13,
+      "facing": "west",
+      "destination": null
+    },
+    {
+      "id": "up-6",
+      "kind": "up",
+      "x": 1,
+      "z": 5,
+      "facing": "west",
+      "destination": null
+    }
+  ]
+}
