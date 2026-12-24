@@ -1334,7 +1334,7 @@ const DEFINITIONS = {
 
   confused: {
     id: "confused", name: "Confused", classification: "condition", target: "player",
-    description: "When attacking, the Player can accidentally target a friendly Yōma.",
+    description: "Medium Chance (40%): when attacking, the Player can accidentally target a living friendly Yōma.",
     effect: { type: "friendly_yoma_target_misdirection", chance: 0.40 }
   },
 
@@ -1352,7 +1352,7 @@ const DEFINITIONS = {
 
   temperance: {
     id: "temperance", name: "Temperance", classification: "condition", target: "player",
-    description: "Restores 1 MP per movement step and attracts enemies to the Player.",
+    description: "Restores 1 MP per movement step and doubles the chance of a random encounter on each successful movement step.",
     effect: { type: "condition", mpPerStep: 1, attractsEnemies: true, encounterChanceMultiplierPerStep: 2 }
   },
 
@@ -1364,7 +1364,7 @@ const DEFINITIONS = {
 
   dissonance: {
     id: "dissonance", name: "Dissonance", classification: "condition", target: "companion_yoma",
-    description: "Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns.",
+    description: "Companion Yōma feel compelled to attack the Player. Low Chance (20%): on a Companion turn, a Yōma Companion may strike the Player for 1 damage. The effect lasts 2 turns.",
     effect: { type: "companion_attack_player", chance: 0.20, damage: 1, durationTurns: 2 }
   },
 
