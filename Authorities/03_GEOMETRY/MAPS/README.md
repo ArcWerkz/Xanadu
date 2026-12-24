@@ -69,3 +69,42 @@ The standalone Designer uses a docked, desktop-first workspace:
 
 - Boss Marker and Stalker Spawn Marker use skull-shaped icons in the Designer toolbox and on the map canvas.
 - Boss remains red and Stalker remains violet. Their placement types and runtime manifestation behavior are unchanged.
+
+
+
+## Dungeon floors and transition data (2026-12-23)
+
+The map data layer now defines two compatible authoring paths:
+
+- **Legacy map:** one BMP plus an optional matching `.objects.json` sidecar.
+- **Dungeon manifest:** a plain-text `.dungeon` file listing an explicit ordered floor count. Each floor references its own BMP and may use either an `.objects.json` or `.mapdata` sidecar.
+
+Both paths are intended to support single-floor and multi-floor maps. The manifest floor order is top-to-bottom: floor index 0 is the top floor, and the final index is the bottom floor. No legacy BMP or JSON sidecar needs conversion merely to be referenced by a manifest.
+
+### Plain-text manifest
+
+```text
+XANADU_DUNGEON_V1
+id=crypt
+floorCount=2
+floor=0|crypt-upper|crypt-upper.bmp|crypt-upper.mapdata
+floor=1|crypt-lower|crypt-lower.bmp|crypt-lower.objects.json
+```
+
+### Plain-text mapdata
+
+```text
+XANADU_MAPDATA_V1
+width=32
+height=24
+start=4|5|1
+placement=8|6|center||bossMarker
+transition=upper-exit|area|2|4|east|2|12|overworld|0|town-entry
+transition=upper-stairs|down|10|8|south|||||
+```
+
+Each transition record contains an ID, kind, origin position, facing, optional second endpoint, and optional destination map/floor/transition ID. Area transitions use two distinct in-bounds endpoints and may remain unassigned or one-way. A reciprocal connection is optional and is represented by assigning the destination transition to point back to the origin transition.
+
+Stair counterparts are determined by adjacent floor and identical coordinates, not by manually linking destination IDs: UP Stairs on a floor produce DN Stairs at the same position on the floor below; DN Stairs produce UP Stairs on the floor above. A top-floor DN stair or bottom-floor UP stair is invalid.
+
+The current implementation adds the manifest/mapdata parsers and stair-pair validation to Dungeon Builder. The visual floor editor, transition registry and destination-assignment controls, runtime floor/map switching, Player instancing, and session lifecycle remain subsequent work. The parsers do not by themselves activate runtime transitions.
