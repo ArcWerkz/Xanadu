@@ -980,3 +980,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - No Player Room object is spawned or instantiated; the existing map placement is only used to resolve the Player's starting tile.
 - Updated the Player and MAPS documentation. World Instance version: 1.6.2.
 - Source-level verification only; no browser or in-game test was run.
+
+### Dungeon Map Designer — responsive layout without horizontal scrolling
+
+- Reworked the Properties strip into a responsive grid so document, floor, and transition controls wrap within the available workspace width.
+- Reworked Import Map / Export Map footer groups to wrap labels and controls rather than extending the workspace horizontally.
+- Narrow layouts use vertical page scrolling only; the map viewport remains constrained and the Toolbox keeps its independent vertical scroll.
+- Updated the MAPS README and Dungeon Builder changelog. Map data and import/export behavior are unchanged.
+- Source-level CSS and markup checks only; no browser visual or interaction test was run.
