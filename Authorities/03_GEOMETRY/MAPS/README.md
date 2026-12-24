@@ -45,7 +45,7 @@ The standalone Designer uses a compact, desktop-first workspace:
 - The top application bar contains Undo, Eraser, object erase, Player Position rotation/removal, Clear Map, and Export Map actions.
 - The left **Toolbox** keeps Terrain, Edge Markings, Room Markers, and Objects available beside the map.
 - The central viewport displays the map against a neutral checkerboard work surface. The canvas fits the available viewport while preserving pixelated rendering and direct painting coordinates.
-- The **FLOORS** and **TRANSITIONS** controls remain in the horizontal Properties strip directly beneath the status/zoom bar. **DOCUMENT** (Width, Height, Apply) opens as a vanishing sidebar over the map viewport; close it with its × control, the DOCUMENT toggle, or Escape. The **Import Map** and **Export Map** controls are grouped horizontally in the workspace footer.
+- **SETTINGS** opens one horizontally collapsible sidebar over the map viewport. It contains vertical, independently collapsible **DOCUMENT**, **FLOORS**, and **TRANSITIONS** sections. Document dimensions, floor count/selection, and transition facing/destination controls all live inside their respective sections. The **Import Map** and **Export Map** controls are grouped horizontally in the workspace footer.
 - The desktop layout is sized to the browser window. Properties and import/export controls wrap into additional rows as needed instead of creating horizontal scrollbars; the map canvas remains clipped to its viewport. Narrow screens use a responsive fallback layout with vertical page scrolling only.
 - The workspace redesign changes presentation only; the BMP format, exact palette, placement data, validation, undo behavior, and paired export contract remain unchanged.
 
@@ -54,7 +54,7 @@ The standalone Designer uses a compact, desktop-first workspace:
 - Use the mouse wheel over the map viewport to zoom toward the pointer.
 - Use **+ / −** to zoom around the viewport center, **100%** for actual pixel scale, and **FIT** to fit the full map in the available viewport.
 - Pan with the middle mouse button, or hold **Space** and drag with the left mouse button. A pan gesture does not paint the map.
-- Use **TOOLS** and **PROPERTIES** in the top bar to collapse or restore the Toolbox and horizontal Properties strip independently. Use **DOCUMENT** to reveal or dismiss the document settings sidebar without moving the Floors or Transitions controls.
+- Use **TOOLS** and **PROPERTIES** in the top bar to collapse or restore the Toolbox and horizontal Properties strip independently. Use **SETTINGS** to reveal or dismiss the entire Map Settings sidebar. Expand or collapse each of its three vertical sections independently.
 - Painting, edge snapping, and object placement remain available at any zoom level.
 
 
