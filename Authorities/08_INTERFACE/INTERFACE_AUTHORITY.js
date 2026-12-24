@@ -5316,8 +5316,9 @@ function handleFusionDrop(event) {
     if (transferSlot && state.root.contains(transferSlot)) {
         event.preventDefault();
         transferSlot.classList.remove("is-over");
-        const index = Number(event.dataTransfer?.getData("application/x-xanadu-spellbook") ||
-            event.dataTransfer?.getData("text/plain"));
+        const rawIndex = event.dataTransfer?.getData("application/x-xanadu-spellbook") ||
+            event.dataTransfer?.getData("text/plain") || "";
+        const index = rawIndex.trim() ? Number(rawIndex) : NaN;
         if (Number.isInteger(index)) beginDoggoTransfer(index);
         return;
     }
@@ -5433,8 +5434,9 @@ function setTalkEncounter(encounter = null) {
 }
 
 function setPanel(panel) {
-    const normalized = String(panel).toUpperCase();
-    if (!ALL_PANELS.includes(normalized)) {
+    const requested = String(panel).toUpperCase();
+    const normalized = requested === "FUSE TAROTS" ? "DOGGO" : requested;
+    if (!ALL_PANELS.includes(requested)) {
         throw new Error(`[XANADU] Unknown interface panel: ${panel}`);
     }
 
