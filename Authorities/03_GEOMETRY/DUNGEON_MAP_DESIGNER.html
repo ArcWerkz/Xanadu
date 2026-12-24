@@ -154,7 +154,7 @@ const canvas = document.getElementById("map");
 const scroll = document.getElementById("scroll");
 const ctx = canvas.getContext("2d");
 let width = 32, height = 24;
-let mapBaseName = "dungeon-map";
+let mapBaseName = "dungeon-map";\nlet dungeonBaseName = "dungeon-map";
 let cells = new Array(width*height).fill("black");
 let edges = new Map();
 let placements = new Map();
@@ -171,7 +171,7 @@ const keyCell = (x,y)=>y*width+x;
 const edgeKey = (x,y,side)=>x+","+y+","+side;
 function snapshot(){
   syncActiveFloor();
-  history.push({width,height,mapBaseName,cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),startPosition:startPosition?{...startPosition}:null,transitions:cloneTransitions(transitions),floorLayers:floorLayers.map(cloneFloor),activeFloorIndex});
+  history.push({width,height,mapBaseName,dungeonBaseName,cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),startPosition:startPosition?{...startPosition}:null,transitions:cloneTransitions(transitions),floorLayers:floorLayers.map(cloneFloor),activeFloorIndex});
   if(history.length>80)history.shift();
   document.getElementById("undo").disabled=false;
 }
@@ -179,7 +179,7 @@ function restore(){
   const previousWidth=width,previousHeight=height;
   const s=history.pop();
   if(!s)return;
-  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;transitions=s.transitions||new Map();floorLayers=s.floorLayers||floorLayers;activeFloorIndex=s.activeFloorIndex||0;document.getElementById("width").value=width;document.getElementById("height").value=height;document.getElementById("floorCount").value=floorLayers.length||1;populateFloorSelect();render();
+  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;dungeonBaseName=s.dungeonBaseName||mapBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;transitions=s.transitions||new Map();floorLayers=s.floorLayers||floorLayers;activeFloorIndex=s.activeFloorIndex||0;document.getElementById("width").value=width;document.getElementById("height").value=height;document.getElementById("floorCount").value=floorLayers.length||1;populateFloorSelect();render();
   if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
@@ -498,7 +498,7 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
   const sidecarFiles=[...document.getElementById("loadObjects").files];
   const dungeonFile=document.getElementById("loadDungeon").files[0];
   if(dungeonFile){
-    try{const manifest=parseLocalDungeonManifest(await dungeonFile.text());const nextFloors=[];for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}snapshot();floorLayers=nextFloors;activeFloorIndex=0;mapBaseName=manifest.id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=manifest.id;document.getElementById("status").textContent="Loaded dungeon "+manifest.id+" · "+floorLayers.length+" floor(s)";return;}catch(error){alert("Could not load dungeon: "+(error&&error.message?error.message:String(error)));return;}
+    try{const manifest=parseLocalDungeonManifest(await dungeonFile.text());const nextFloors=[];for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}snapshot();floorLayers=nextFloors;activeFloorIndex=0;mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("status").textContent="Loaded dungeon "+manifest.id+" · "+floorLayers.length+" floor(s)";return;}catch(error){alert("Could not load dungeon: "+(error&&error.message?error.message:String(error)));return;}
   }
   const bmpFile=bmpFiles[0],objectsFile=sidecarFiles[0];
   if(!bmpFile){alert("Choose a BMP map file or dungeon manifest first.");return;}
@@ -632,9 +632,9 @@ function floorMapData(floor){
 }
 document.getElementById("export").addEventListener("click",()=>{
   syncActiveFloor();
-  const manifest=["XANADU_DUNGEON_V1","id="+mapBaseName,"floorCount="+floorLayers.length],legacyManifest=["XANADU_DUNGEON_V1","id="+mapBaseName+"-legacy","floorCount="+floorLayers.length];
+  const exportId=dungeonBaseName||mapBaseName;\n  const manifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length],legacyManifest=["XANADU_DUNGEON_V1","id="+exportId+"-legacy","floorCount="+floorLayers.length];
   floorLayers.forEach((floor,index)=>{
-    const id=floorLayers.length===1?mapBaseName:mapBaseName+"-floor-"+(index+1);
+    const id=floorLayers.length===1?exportId:exportId+"-floor-"+(index+1);
     const bmpName=id+".bmp",objectsName=id+".objects.json",mapdataName=id+".mapdata";
     const bmpUrl=URL.createObjectURL(encodeFloorBmp(floor));const bmpLink=document.createElement("a");bmpLink.href=bmpUrl;bmpLink.download=bmpName;bmpLink.click();setTimeout(()=>URL.revokeObjectURL(bmpUrl),1000);
     const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};}),transitions:[...floor.transitions.values()]};
