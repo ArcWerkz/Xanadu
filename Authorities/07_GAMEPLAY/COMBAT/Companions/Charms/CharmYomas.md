@@ -1,12 +1,51 @@
 # CHARM YŌMA DOSSIER
 
 ## Overview
-A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enemy Yōma and from Hunter's Hound. The Hound is technically a Yōma but is directly controlled by Hunter as a skill set; it is not an ordinary Charm Yōma.
+
+A physical Charm stores one canonical friendly Yōma. Each Charm summons exactly one Yōma and occupies one Companion slot. All summoned Charm Yōma use Unit combat classification. Hunter's Hound is a separate Hunter-controlled Companion and is not part of the Charm catalogue.
+
+Every summoned Charm Yōma has an inherent, player-selectable **Guard** ability. Guard is not part of its profile skill list or the shared Skill Pool.
+
+## Canonical Charm and summoned Yōma catalogue
+
+| Physical Charm | Summoned Yōma | Size | Derived HP | Base damage | Registered profile skills |
+|---|---|---:|---:|---:|---|
+| Ominous Charm | Raven | Small | 5 | 2 | Needle Rain, Snipe |
+| Spirited Charm | Prodigy Child | Unassigned | — | — | None |
+| Melodious Charm | Sad Flute | Unassigned | — | — | None |
+| Loyal Charm | Inugami | Medium | 7 | 3 | Gnash, Devour |
+| Despicable Charm | Cursed Pot | Unassigned | — | — | None |
+| Cantankerous Charm | Granny | Medium | 7 | 3 | None |
+| Unassuming Charm | Spectre | Unassigned | — | — | None |
+| Handsome Charm | Cursed Mirror | Small | 5 | 2 | None |
+
+All eight summoned profiles have species `yoma` and combat category `unit`. For targetable profiles, stats are derived from the shared physical-size baseline plus the Unit modifier (+2 HP, +1 base damage): Small 3/1 becomes 5 HP/2 damage; Medium 5/2 becomes 7 HP/3 damage; Large 8/4 becomes 10 HP/5 damage; X-Large 12/3 becomes 14 HP/4 damage. Profiles without an assigned size have no combat stats and are non-targetable effect providers.
+
+## Profile effects and current runtime status
+
+The profile data is defined in `CHARM_YOMA_PROFILE.js`. The current runtime connects the following behavior:
+
+| Summoned Yōma | Implemented behavior |
+|---|---|
+| Raven | During its Companion action, deals 1 damage to one randomly selected living enemy. The current CORE handler resolves this as a random hit; it does not dispatch the profile's Needle Rain/Snipe entries through the ordinary enemy skill-selection route. |
+| Prodigy Child | At round end, restores 1 MP to the Player when Player MP is below maximum. |
+| Sad Flute | While summoned, doubles outgoing damage from friendly Companions. |
+| Inugami | Takes an automatic Companion action. Uses Gnash normally; selects Devour when its current enemy target is at 30% HP or less. |
+| Cursed Pot | At round end, selects a random living targetable battle participant other than itself and deals damage equal to half that target's current HP, rounded up. It departs after two such round-end resolutions. |
+| Granny | When hit by an enemy, retaliates against all living enemies for 2 damage each. |
+| Spectre | While summoned in combat, reduces incoming damage to all combatants by 1. |
+| Cursed Mirror | Enemies preferentially target it; Player XP from enemy defeats is halved while it is alive; when it is defeated, it deals damage equal to half the attacker's current HP to the attacker. |
+
+The following profile effects are not implemented by the current runtime:
+- Cursed Pot's per-combat-turn Gold cost. Its amount is still TBD in the profile.
+- Spectre's outside-combat stationary-party cloak.
+- Cursed Mirror's listed double-kill Gold multiplier.
+
+The Cursed Pot profile metadata labels its trigger as `combat_turn`, while CORE currently resolves its two attacks during round-end processing. The dossier records the actual runtime timing; the profile metadata remains a source-level mismatch.
 
 ## Merchant acquisition, rarity, and durability
-- The General Merchant offers all eight canonical Yōma Charms.
-- Each Charm offer receives an independent random rarity assignment at runtime start. The assigned rarity remains fixed for that game session, like Merchant Spellbook rarity.
-- The rarity determines the crafting material, quantity, and number of battles the physical Charm can be summoned in:
+
+The General Merchant offers all eight canonical physical Charms. Each offer receives an independent random rarity assignment at Gameplay State startup; the assignment remains fixed for that runtime session.
 
 | Rarity | Crafting cost | Durability |
 |---|---|---|
@@ -15,70 +54,69 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 | Herald | 3 Lucky Tarots | Breaks after being summoned in 10 battles |
 | Master | 5 Lucky Tarots | Does not break |
 
-- A purchased Charm retains its session-assigned rarity and its own remaining summoned-battle count in Player inventory.
-- Durability is reduced once after each battle in which that physical Charm was summoned. Calling it repeatedly within the same encounter does not consume extra durability.
-- Onmyōji Call and Soul Etcher Substitute both count as summons. When a finite-durability Charm reaches zero remaining battles, it breaks and is removed from inventory after that battle.
-- Master Charms do not lose durability.
-- Crafting a Charm consumes Tarots or Lucky Tarots only; it does not cost Gold. This crafting cost is separate from the in-battle cost of Call.
+A purchased physical Charm retains its rarity and remaining summoned-battle count in Inventory. Onmyōji Call and Soul Etcher Substitute both count as summons. Repeated use of the same physical Charm within one encounter does not spend additional durability. At battle completion, a marked Charm loses one use; a finite Charm at zero is removed from Inventory. Master Charms do not lose durability. Crafting consumes Tarots or Lucky Tarots, not Gold; this is separate from Call's in-battle cost.
 
-## Inspect coverage
-
-A summoned Charm Yōma appears in the shared combat Inspect report while it is an active party participant. Inspect describes its current condition and recognizable active effects in plain player-facing language, without numerical values, internal status names, or technical design terminology. Inspect does not consume an action.
+A summoned Yōma is a battle participant, not a permanent party member. Battle cleanup removes the summoned participant; the physical Charm remains in Inventory unless its finite durability expires.
 
 ## Established interactions
 
 ### Inherent Companion ability — Guard
-- Every summoned friendly Charm Yōma has Guard inherently; it is not part of the Yōma skill list or Skill Pool.
+- Every summoned friendly Charm Yōma has Guard inherently.
 - Guard is selectable only during that Yōma's own active Companion slot and consumes that slot's action.
-- During the following enemy turn, incoming damage to that Yōma is capped at 1 per hit. Guard expires at round end.
+- During the following Enemy turn, incoming damage to that Yōma is capped at 1 per hit. Guard expires at round end.
 - Guard is not an autonomous action.
 
 ### Onmyōji — Call
-- Summons the Yōma stored in a Charm into an empty Companion slot.
-- Cost: 3 MP. No Talismans are required, and remaining MP is not consumed.
+- Summons the Yōma stored in a physical Charm into an empty Companion slot.
+- Costs exactly 3 Player MP. No Talismans are required.
 - Requires an empty Companion slot.
 
 ### Soul Etcher — Substitute
-- Runtime connected: select a targetable Charm Yōma by Charm ID; it is summoned as a temporary protector.
-- For 2 turns, incoming damage directed at Soul Etcher is redirected to the summoned Charm Yōma.
+- Runtime connected: selects a targetable Charm Yōma by Charm ID and summons it as a temporary protector.
+- For 2 turns, incoming damage directed at Soul Etcher is redirected to that Yōma.
 - The temporary Yōma does not take a normal Companion action.
-- It is removed from battle when the 2-turn duration ends or when it is defeated. The Charm item is not consumed; the summon still counts toward that Charm's summoned-battle durability.
-- If the summoned Yōma is defeated before the 2-turn duration ends, Soul Etcher takes 1 HP damage and 1 MP damage.
+- It is removed when the duration ends or it is defeated. The physical Charm is not consumed; the summon counts toward its battle durability.
+- If defeated before the duration ends, Soul Etcher takes 1 HP and 1 MP damage.
 
 ### Soul Etcher — Body Horror
 - Can subsume a Charm Yōma or enemy Yōma at 30% of maximum HP or less.
 - Restores 4 HP and 2 MP to Soul Etcher.
-- The bitten target becomes a corpse after 2 turns.
+- The target becomes a corpse after 2 turns. Deliberate corpse creation forfeits normal combat loot.
 
 ### Hunter — Mark
-- Marked enemies take +1 damage from Charm Yōma and companions.
+- Marked enemies take +1 damage from Charm Yōma and Companions.
 - Mark costs 0 and has a 2-turn cooldown.
 
-### Soul Etcher — Homunculus Arts
-- Uses Tarot skills as a Yōma would.
-- Cost: 1 HP.
-- Tarot is destroyed after use.
+### Mercenary — Combat Stim
+- Adrenaline grants one friendly target +1 damage for 1 turn; costs 0 and has a 2-turn cooldown.
+- Panacea has a 40% chance to end damage-per-turn effects on one friendly target; no activation cost.
+- Ironhide costs 2 MP and halves incoming damage to one friendly target for 2 turns.
 
-### Class interactions affecting Charm Yōma
-- **Hunter — Mark:** Marked enemies take +1 damage from Charm Yōma and companions. Mark costs 0 and has a 2-turn cooldown; active duration is unspecified.
-- **Mercenary — Adrenaline:** One friendly target gains +1 damage for 1 turn. Costs 0 and has a 2-turn cooldown.
-- **Mercenary — Panacea:** Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target. Activation cost is unspecified.
-- **Mercenary — Ironhide:** Costs 2 MP; halves damage received by one friendly target for 2 turns.
-- **Soul Etcher — Body Horror:** A Charm Yōma at 30% HP or less may be subsumed; Soul Etcher restores 4 HP and 2 MP, and the target becomes a corpse after 2 turns.
-- **Soul Etcher — Homunculus Arts:** Uses one Tarot's stored skill as a Yōma would, costs 1 HP, and destroys that Tarot after use.
+### Soul Etcher — Homunculus Arts
+- Uses a Tarot's stored skill as a Yōma would.
+- Costs 1 HP and destroys the Tarot after use.
 
 ## Hunter's Hound is a separate case
-The Hound is a large werebeast, technically a Yōma, but completely controlled by Hunter and trusting of its master. It functions as Hunter's skill set rather than as an ordinary Charm Yōma. It has 12 HP, 8 MP, and 0 GP; cannot evolve; and levels like a human Player using its own progression and human STATs. Its skills are Eat (High Chance to consume a weakened enemy, restoring 3 HP and 1 MP), Bodyguard (2 MP), Assault (1 MP), Roar, Swipe, and Poach (1 MP; instant; Medium Chance to harvest Hide worth 10 Gold, Low Chance to also harvest a Spellbook; failure forfeits Hunter's next turn). Bodyguard and Assault costs are paid from Hound's MP pool.
 
-The Hound's control model must not be applied to all Charm Yōma.
+Hound is a large werebeast, technically a Yōma, but is directly controlled by Hunter rather than stored in a Charm. It has 12 HP, 8 MP, and 0 GP; cannot evolve; and levels like a human Player using human STATs.
 
+Hound takes a player-commanded Companion turn:
+- Wolf form: Guard, Roar, and Swipe.
+- Human form: Guard and Eat; Revert becomes available at 50% HP.
+- Eat is human-form only. At 65% success, it deals 1 damage to a living enemy and leeches up to 3 HP and 1 MP without consuming the target.
+- Bodyguard, Assault, and Poach belong to Hunter's **Hunt** discipline, not Hound's skill set. They spend Hunter MP: Bodyguard costs 2 MP; Assault and Poach cost 1 MP each.
+- Bodyguard redirects the next blow intended for Hunter to Hound. Assault deals 2 damage, or 3 while Mark is active. Poach has independent 40% Hide and 20% Spellbook rolls; either success instantly kills the target except Bosses and Stalkers. Failure forfeits Hunter's next Player turn.
 
-## Not yet specified
-- Individual Charm Yōma names, appearances, species, and personalities.
-- Charm capacity, storage, and release rules.
-- Individual Charm Yōma stats, levels, costs, and skill lists.
-- Whether summoned Charm Yōma remain in the Companion slot after combat.
-- Whether Charm Yōma have independent AI or another command model.
+Hound's control model must not be generalized to ordinary Charm Yōma.
+
+## Remaining unspecified design details
+
+- Visual appearance and personality for the individual summoned Yōma.
+- Sizes and any future skills for Prodigy Child, Sad Flute, Cursed Pot, and Spectre.
+- Cursed Pot's per-combat-turn Gold cost amount.
+- Whether additional progression or stat growth will be assigned to Charm Yōma.
+- Any inventory capacity rule beyond the current one-Companion-slot cost per summoned Charm.
 
 ## Corpse and loot rule
+
 When an ability deliberately creates a corpse from a Yōma, that target forfeits all normal combat loot it would otherwise drop. Ability-specific effects and rewards remain separate.
