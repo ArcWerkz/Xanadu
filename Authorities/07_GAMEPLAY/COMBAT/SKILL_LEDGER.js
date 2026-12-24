@@ -1335,8 +1335,7 @@ const DEFINITIONS = {
   confused: {
     id: "confused", name: "Confused", classification: "condition", target: "player",
     description: "When attacking, the Player can accidentally target a friendly Yōma.",
-    effect: { type: "friendly_yoma_target_misdirection", chance: null },
-    rulesStatus: "chance_undefined"
+    effect: { type: "friendly_yoma_target_misdirection", chance: 0.40 }
   },
 
   stalwart: {
@@ -1354,7 +1353,7 @@ const DEFINITIONS = {
   temperance: {
     id: "temperance", name: "Temperance", classification: "condition", target: "player",
     description: "Restores 1 MP per movement step and attracts enemies to the Player.",
-    effect: { type: "condition", mpPerStep: 1, attractsEnemies: true }
+    effect: { type: "condition", mpPerStep: 1, attractsEnemies: true, encounterChanceMultiplierPerStep: 2 }
   },
 
   curse_word: {
