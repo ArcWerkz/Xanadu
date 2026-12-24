@@ -1,3 +1,11 @@
+## 2026-12-24 — Dog's Discipline tab and Spellbook Transfer interface
+
+- Added a dedicated **DOG'S DISCIPLINE** sidebar tab for Onmyōji runs, separate from Dosa's **MYSTIC ARTS** tab.
+- Moved **FUSE TAROTS** under Dog's **TAROT SKILLS** section. The existing two-slot fusion layout, 50/50 skill preview, drag/drop behavior, and FUSE transaction remain unchanged; the former standalone panel route redirects to Dog's Discipline for compatibility.
+- Added Dog's **TRANSFER** Spellbook slot. It is visibly greyed out until Form 13. At Form 13, physical Spellbooks can be dragged from Inventory into the slot without prior READ acquisition. Multi-Condition books present a selection prompt; replacing an equipped book presents Yes/No confirmation. Yes consumes the incoming book and destroys the old equipped book; No preserves both.
+- Reused the existing Gameplay State equip transaction and CORE command protocol; no gameplay authority or transfer rules were duplicated. Updated the Doggo Help article, Doggo dossier, Combat Flow dossier, Interface dossier, and this changelog.
+- Interface Authority version: 1.25.20. Source-level syntax and interaction-path checks only; no browser or in-game visual test performed.
+
 ## 2026-12-24 — Primary-stat damage scaling runtime integration
 
 - Implemented the additive rule **Final Damage = Base Damage + (Relevant Stat × 0.10)** in CORE and Skill Execution Authority.
