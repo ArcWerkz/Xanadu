@@ -40,6 +40,7 @@ function createPlayerActionPipeline(dependencies = {}) {
         onmyojiAuthority,
         classAuthority,
         combatAuthority,
+        gameStateAuthority: dependencies.gameStateAuthority,
         validateAbility: dependencies.validateAbility,
         validateItem: dependencies.validateItem,
         validateOther: dependencies.validateOther
