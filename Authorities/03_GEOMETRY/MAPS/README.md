@@ -107,7 +107,7 @@ Each transition record contains an ID, kind, origin position, facing, optional s
 
 Stair counterparts are determined by adjacent floor and identical coordinates, not by manually linking destination IDs: UP Stairs on a floor produce DN Stairs at the same position on the floor below; DN Stairs produce UP Stairs on the floor above. A top-floor DN stair or bottom-floor UP stair is invalid.
 
-The Designer now imports and exports these manifests and sidecars, provides floor layers and a transition registry, and preserves generated stair-pair references. CORE and Geometry load the transition metadata into the map asset and map plan. Runtime floor/map switching, Player instancing, and session lifecycle remain deferred; metadata loading does not itself activate transitions.
+The Designer now imports and exports these manifests and sidecars, provides floor layers and a transition registry, and preserves generated stair-pair references. CORE and Geometry load the transition metadata into the map asset and map plan. The World Instance now exposes transition records and accepts a validated Player position handoff/setter while retaining the camera as the Player's spatial representation. This is preparatory support only: coordinated world replacement, destination map/floor loading, and active transition triggering remain deferred; metadata loading does not itself activate transitions.
 
 
 ## Dungeon floor Designer workflow (2026-12-23)
