@@ -5296,7 +5296,17 @@ console.info(
                                 `Read ${result.spellbookName}: acquired the ${result.outcome.name} Condition. The Spellbook was consumed.`,
                                 "system"
                             );
-                            if (inBattle) {
+                            const battleState = BATTLE_AUTHORITY.getState();
+                            const isCombatEncounter = inBattle && battleState?.metadata?.encounterType !== "talk";
+                            if (isCombatEncounter && result.outcome.id === "confused") {
+                                const acquired = GAME_STATE_AUTHORITY.getConditions().map(condition =>
+                                    condition.id === "confused"
+                                        ? { ...condition, active: true, pendingCombatActivation: false }
+                                        : condition
+                                );
+                                GAME_STATE_AUTHORITY.replaceCollection("conditions", acquired);
+                            }
+                            if (isCombatEncounter) {
                                 const participant = BATTLE_AUTHORITY.getParticipant("player");
                                 if (participant) {
                                     const conditions = GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
