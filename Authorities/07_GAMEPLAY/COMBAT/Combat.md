@@ -58,7 +58,7 @@ These probabilities determine success of a named skill effect. They do not rando
 | HUMANITY | Companion damage |
 | MIGHT | Class Ability damage |
 
-The Player starts with all four stats at 1. Player level progression and XP formula are recorded in the Player dossier. Do not substitute one category's stat scaling for another.
+The Player starts with all four stats at 1. Each damage instance receives an additive contribution from the stat assigned to its category: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. This is not a percentage multiplier of base damage; for example, a relevant stat of 10 adds 1 damage. Do not substitute one category's stat for another. The current CORE and Skill Execution damage paths do not yet apply this stat contribution; runtime integration remains outstanding. Player level progression and XP formula are recorded in the Player dossier.
 
 ## Player class and discipline catalogue
 
