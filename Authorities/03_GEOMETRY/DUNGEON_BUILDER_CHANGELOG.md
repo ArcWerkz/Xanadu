@@ -133,3 +133,12 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Replaced the map's independent scroll area with a fitted, centered viewport. The canvas scales down to the available workspace while retaining its pixelated rendering and coordinate mapping.
 - Kept the full desktop workspace within the browser viewport to avoid routine page and canvas scrolling. Narrow layouts fall back to a responsive arrangement.
 - Source-level verification: embedded script parses; all required control IDs remain present and unique. Browser visual and interaction testing was not performed.
+
+### Designer canvas navigation and dock controls
+
+- Added pointer-centered mouse-wheel zoom, toolbar zoom-in/zoom-out, 100% zoom, and Fit View.
+- Added canvas panning with middle mouse or Space + left mouse. Panning is available from the map and empty viewport area; painting remains a left-click/drag action without the pan modifier.
+- Added top-bar TOOLS and PROPERTIES toggles to collapse or restore either dock independently and expand the central workspace.
+- Canvas painting and placement continue using the transformed canvas bounds, preserving map-cell and edge targeting while zoomed or panned.
+- Fit View runs at startup, after viewport resize, after dock changes, after map import or dimension changes, and when undo restores a different map size.
+- Source-level verification only; no browser gesture or visual testing was performed.
