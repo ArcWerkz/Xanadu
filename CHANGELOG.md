@@ -6,7 +6,7 @@
 - Removed the Charm Yōma **ACT** label/ability. END TURN resolves the profile action, while GUARD remains selectable; passive traits remain continuously active without manual activation.
 - Updated Charm Yōma, Combat, Combat Flow, Gameplay State, World, Interface, and CORE dossiers.
 - Runtime versions: CORE_ENTRY 1.9.12; GAME_STATE_AUTHORITY 1.5.3; WORLD_AUTHORITY 1.10.0; CHARM_YOMA_PROFILE 3.1.2; INTERFACE_AUTHORITY 1.25.24.
-- Source-level checks are pending; no browser or in-game test has been performed.
+- JavaScript syntax checks passed for all six changed runtime modules (module wrappers and `import.meta` references normalized for the check). Static checks confirmed the Inventory Invoke command pattern, profile-driven Invoke eligibility, immediate durability transaction exports, and the World encounter-step modifier hook. No browser or in-game test has been performed.
 
 ## 2026-12-24 — Charm Yōma combat action and passive integration
 
