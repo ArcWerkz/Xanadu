@@ -462,6 +462,9 @@ function initialize(context = {}) {
         state.error = error;
         state.instance = null;
         state.gameplay = null;
+        state.canvas = null;
+        state.mapData = null;
+        state.onDoorAttempt = null;
 
         throw error;
     }
@@ -806,6 +809,8 @@ export {
     start,
 
     getWorld,
+    getMapData,
+    replaceWorld,
     getWorldRoot,
     getPlayerState,
     getWorldStatus,
