@@ -439,14 +439,14 @@ function validateDungeonFloorTransitions(floors) {
     const generated = [];
     for (let index = 0; index < byFloor.length; index++) {
         for (const transition of byFloor[index].transitions) {
-            if (transition.kind === "up" && index === 0) throw new Error("[XANADU] UP Stairs cannot be placed on the bottom floor.");
-            if (transition.kind === "down" && index === byFloor.length - 1) throw new Error("[XANADU] DN Stairs cannot be placed on the top floor.");
+            if (transition.kind === "up" && index === byFloor.length - 1) throw new Error("[XANADU] UP Stairs cannot be placed on the bottom floor.");
+            if (transition.kind === "down" && index === 0) throw new Error("[XANADU] DN Stairs cannot be placed on the top floor.");
             if (transition.kind === "up") {
-                const counterpart = byFloor[index - 1].transitions.find(item => item.kind === "down" && item.x === transition.x && item.z === transition.z);
-                if (!counterpart) generated.push(Object.freeze({ floor: index - 1, kind: "down", x: transition.x, z: transition.z, facing: transition.facing, generatedFrom: transition.id }));
+                const counterpart = byFloor[index + 1].transitions.find(item => item.kind === "down" && item.x === transition.x && item.z === transition.z);
+                if (!counterpart) generated.push(Object.freeze({ floor: index + 1, kind: "down", x: transition.x, z: transition.z, facing: transition.facing, generatedFrom: transition.id }));
             } else if (transition.kind === "down") {
-                const counterpart = byFloor[index + 1].transitions.find(item => item.kind === "up" && item.x === transition.x && item.z === transition.z);
-                if (!counterpart) generated.push(Object.freeze({ floor: index + 1, kind: "up", x: transition.x, z: transition.z, facing: transition.facing, generatedFrom: transition.id }));
+                const counterpart = byFloor[index - 1].transitions.find(item => item.kind === "up" && item.x === transition.x && item.z === transition.z);
+                if (!counterpart) generated.push(Object.freeze({ floor: index - 1, kind: "up", x: transition.x, z: transition.z, facing: transition.facing, generatedFrom: transition.id }));
             }
         }
     }
