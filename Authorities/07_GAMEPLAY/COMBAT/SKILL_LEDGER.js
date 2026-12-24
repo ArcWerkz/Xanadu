@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.7
+ * Version: 1.0.9
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.8";
+const VERSION = "1.0.9";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -333,7 +333,8 @@ const DEFINITIONS = {
     cooldownTurns: 3,
     target: "single_enemy",
     restrictions: {
-      excludedTargetTypes: ["boss", "swarm"]
+      excludedTargetTypes: ["boss", "swarm"],
+      minimumCasterHp: 3
     },
     effect: {
       type: "divine_technique",
