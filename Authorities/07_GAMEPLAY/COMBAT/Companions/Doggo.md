@@ -65,6 +65,16 @@ When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own l
 
 Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's companion slot, a 20% low-chance trigger makes him waste the entire turn grooming himself instead of taking an action. When triggered, it restores 1 MP, up to his 5 MP maximum, and independently has a 20% chance to restore 1 HP, up to his maximum HP (a 4% overall HP-restoration chance per Doggo turn).
 
+## Runtime implementation status
+
+- **Bite — Form 3:** Connected. After the Player deals positive direct damage to a living enemy, a living Doggo at Form 3 or higher follows with 1 damage. Companion damage and damage-over-time do not trigger Bite.
+- **Pester — Form 5:** Connected. When Doggo uses Pester, it grants two additional action opportunities on his next Companion turn. Below Form 5, the action does not grant the bonus.
+- **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
+- **Onmyōji Transfer — Form 13:** Connected; selects one listed Condition, replaces Doggo's persistent Condition slot, and retains the physical Spellbook. Passive execution of the equipped Condition is not connected.
+- **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
+- **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
+- **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Doggo-exclusive access but has no execution handler and remains unavailable.
+
 ## Defeat and Tarot feeding
 
 Doggo cannot gain HP after reaching 0 HP. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. BARGAIN remains the dedicated out-of-combat revival; it cannot revive a Companion during an active battle.
