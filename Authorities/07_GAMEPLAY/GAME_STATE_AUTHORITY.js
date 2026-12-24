@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.4.0
+   Version: 1.5.0
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.4.0";
+const AUTHORITY_VERSION = "1.5.0";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1007,26 +1007,59 @@ function readSpellbook(inventoryIndex) {
     });
 }
 
-function transferSpellbookCondition(inventoryIndex) {
+function getDoggoSpellbookEquipOptions(inventoryIndex) {
     if (data.player.class !== "onmyoji" || data.doggo.present !== true) throw new Error("[XANADU] Onmyōji Transfer is exclusive to the Onmyōji.");
     if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) throw new RangeError("[XANADU] Spellbook inventory selection is invalid.");
     const selected = data.inventory[inventoryIndex];
     const category = String(selected?.category || selected?.type || selected?.itemType || "").toUpperCase();
     if (category !== "SPELLBOOK" || typeof selected.spellbookId !== "string") throw new TypeError("[XANADU] Selected item is not a physical Spellbook.");
-    if (data.doggo.form < 13) throw new Error("[XANADU] Onmyōji Transfer unlocks at Doggo Form 13.");
+    if (data.doggo.form < 13) throw new Error("[XANADU] Transfer unlocks at Doggo Form 13.");
     const book = getSpellbook(selected.spellbookId);
     if (!book) throw new Error("[XANADU] Selected Spellbook has no catalogue entry.");
-    const acquired = (data.conditions || []).filter(condition => (book.conditions || []).includes(condition.id));
-    if (acquired.length === 0) throw new Error("[XANADU] READ must acquire a Condition from this Spellbook before it can be Transferred.");
-    const selectedCondition = acquired[Math.floor(Math.random() * acquired.length)];
+    const options = (book.conditions || []).map(conditionId => {
+        const skill = getSkill(conditionId);
+        return skill ? { id: conditionId, name: skill.name } : null;
+    }).filter(Boolean);
+    if (options.length === 0) throw new Error("[XANADU] This Spellbook has no equip-eligible Condition.");
+    return Object.freeze({ spellbookId: book.id, spellbookName: book.name, options: cloneData(options), currentSlot: cloneData(data.doggo.spellbookConditionSlot || null) });
+}
+
+function equipDoggoSpellbook(inventoryIndex, conditionId = null, confirmReplacement = undefined) {
+    const selection = getDoggoSpellbookEquipOptions(inventoryIndex);
+    const selected = data.inventory[inventoryIndex];
+    const book = getSpellbook(selected.spellbookId);
+    if (conditionId === null || conditionId === undefined) {
+        if (selection.options.length > 1) return Object.freeze({ requiresConditionSelection: true, ...selection });
+        conditionId = selection.options[0].id;
+    }
+    const option = selection.options.find(entry => entry.id === conditionId);
+    if (!option) throw new Error("[XANADU] Select one of the Conditions listed for this Spellbook.");
     const replaced = cloneData(data.doggo.spellbookConditionSlot || null);
+    if (replaced && confirmReplacement === undefined) return Object.freeze({ requiresReplacementConfirmation: true, conditionId, conditionName: option.name, spellbookId: book.id, spellbookName: book.name, replaced });
+    if (confirmReplacement !== undefined && typeof confirmReplacement !== "boolean") throw new TypeError("[XANADU] Replacement confirmation must be Yes or No.");
+    if (replaced && confirmReplacement === false) return Object.freeze({ cancelled: true, conditionId, replaced, slot: replaced, state: getState() });
+
+    const rules = getSkillRules(conditionId)?.effect || {};
+    const pendingCombatActivation = rules.activation === "combat_start";
     const next = cloneData(data);
-    const index = next.conditions.findIndex(entry => entry.id === selectedCondition.id);
-    if (index < 0) throw new Error("[XANADU] The acquired Condition is no longer available to Transfer.");
-    const [moved] = next.conditions.splice(index, 1);
-    next.doggo.spellbookConditionSlot = { ...moved, source: "doggo_spellbook_condition", equipped: true };
+    const item = next.inventory[inventoryIndex];
+    const quantityKey = Number.isInteger(item.quantity) ? "quantity" : Number.isInteger(item.count) ? "count" : null;
+    const quantity = quantityKey ? item[quantityKey] : 1;
+    if (quantity < 1) throw new RangeError("[XANADU] Selected Spellbook has no remaining quantity.");
+    if (quantityKey && quantity > 1) item[quantityKey] = quantity - 1;
+    else next.inventory.splice(inventoryIndex, 1);
+    const slot = {
+        id: conditionId, name: option.name, source: "doggo_spellbook_condition",
+        spellbookId: book.id, spellbookName: book.name, equipped: true,
+        active: !pendingCombatActivation,
+        ...(pendingCombatActivation ? { pendingCombatActivation: true } : {}),
+        ...(Number.isInteger(rules.durationTurns) ? { remainingTurns: rules.durationTurns } : {}),
+        ...(Number.isInteger(rules.combat?.durationTurns) ? { remainingTurns: rules.combat.durationTurns } : {}),
+        ...(Number.isInteger(rules.exploration?.durationSteps) ? { remainingSteps: rules.exploration.durationSteps } : {})
+    };
+    next.doggo.spellbookConditionSlot = slot;
     commit(next);
-    return Object.freeze({ conditionId: moved.id, conditionName: moved.name, spellbookId: book.id, replaced, slot: cloneData(next.doggo.spellbookConditionSlot), state: getState() });
+    return Object.freeze({ equipped: true, conditionId, conditionName: option.name, spellbookId: book.id, spellbookName: book.name, replaced, slot: cloneData(slot), inventory: getSpellbookInventory(), state: getState() });
 }
 
 function getActiveSpellbookConditions() {
@@ -1054,7 +1087,7 @@ function resolveSpellbookMovementStep() {
             const before = next.player.mp;
             next.player.mp = Math.min(maxMp, next.player.mp + mpPerStep);
             if (next.player.mp > before) effects.push({ type: "mp", conditionId: "temperance", amount: next.player.mp - before });
-            encounterMultiplier = Math.max(1, Number(rules.encounterChanceMultiplierPerStep) || 1);
+            encounterMultiplier = Math.max(1, Number(rules.encounterStepProgressMultiplier) || 1);
             condition.remainingSteps -= 1;
         }
         const hasStepDuration = Number.isInteger(condition.remainingSteps);
@@ -1724,7 +1757,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     awardPlayerExperience,
     addSpellbookToInventory,
     readSpellbook,
-    transferSpellbookCondition,
+    equipDoggoSpellbook,
     getActiveSpellbookConditions,
     resolveSpellbookMovementStep,
     advanceSpellbookConditionTurn,
@@ -1785,7 +1818,7 @@ export {
     awardPlayerExperience,
     addSpellbookToInventory,
     readSpellbook,
-    transferSpellbookCondition,
+    equipDoggoSpellbook,
     getActiveSpellbookConditions,
     resolveSpellbookMovementStep,
     advanceSpellbookConditionTurn,
