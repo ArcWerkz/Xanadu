@@ -1,3 +1,10 @@
+## 2026-12-23 — Hunter discipline and Hound form-risk display
+
+- Corrected Hunter's sidebar tab label to POACH and confirmed its discipline contains Bodyguard, Poach, and Assault; Hound remains a separate tab.
+- HOUND now displays only the active form silhouette and HP/MP vitals, plus the active form risk: human form carries a risk of death; wolf form cannot regenerate HP normally.
+- Kept Hound's form-dependent abilities in its commanded combat-turn menu. No Hound skills are listed in the HOUND sidebar tab; all other effects remain unchanged.
+- Updated the Hunter and Player dossiers.
+
 ## 2026-12-23 — Hunter Poach discipline and Hound status correction
 
 - Corrected Hunter's discipline catalogue: POACH contains Bodyguard, Poach, and Assault; these are no longer classified as Hound discipline skills.
