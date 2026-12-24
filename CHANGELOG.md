@@ -939,3 +939,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added a Select Objects tool that manipulates placements and room markers without selecting floor tiles: click to select, drag to move, right-click to delete, and double-click to rotate directional torches/pillars clockwise by 90 degrees.
 - Room marker/key movement preserves room-terrain restrictions. Undo captures object moves, rotations, and deletions.
 - Updated the MAPS README and Dungeon Builder changelog. Embedded JavaScript syntax validation passed; no browser interaction/visual or in-game testing was run.
+
+- Kept the Toolbox independently scrollable so all tool groups remain accessible when the added selection controls exceed the viewport height.
