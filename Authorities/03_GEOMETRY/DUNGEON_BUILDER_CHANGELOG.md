@@ -169,3 +169,16 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - The floor index convention is top-to-bottom: index 0 is the top floor and the final index is the bottom floor.
 - These are map-data/parser functions only. Designer controls, runtime map replacement, Player instancing, and session lifecycle are not part of this pass.
 - Source-level parser checks performed; no browser or in-game tests were run.
+
+## 2026-12-23 — Dungeon floor Designer and transition integration
+
+- Dungeon Map Designer now supports 1–32 independently editable floor layers, floor switching, and a multi-file dungeon-manifest import workflow.
+- Added blue Area Transition line placement by selecting two endpoints. The transition registry lists transitions across every floor; selecting an entry selects its canvas marker and exposes its destination fields.
+- Added destination map, floor, and transition assignment. Links may remain unassigned or one-way; reciprocal travel is configured by assigning the reverse transition.
+- Added UP/DN stair drawing with the requested two-line step color and short directional indicator color. UP creates DN on the floor below; DN creates UP on the floor above. Moving or deleting a stair updates/removes its generated counterpart.
+- Added selected-transition repositioning and deletion, including paired-stair maintenance.
+- Designer imports BMP + legacy JSON or plain-text mapdata sidecars, and imports .dungeon manifests with all referenced BMP and sidecar files selected together.
+- Export now emits each floor's BMP, legacy .objects.json sidecar, plain-text .mapdata sidecar, and two manifests: one referencing mapdata and one referencing legacy JSON.
+- Extended legacy JSON sidecars with an optional transitions array. Existing sidecars without that property remain valid. Dungeon Builder now validates those transition records and exposes parsed transitions in the generated map plan.
+- CORE and Geometry now prefer .mapdata when present, otherwise load .objects.json; both publish transition metadata with the map asset. This is data loading only: no runtime floor switching, Player instancing, or session/world replacement was implemented.
+- Source syntax and parser round-trip tests passed. No browser visual or in-game tests were run.
