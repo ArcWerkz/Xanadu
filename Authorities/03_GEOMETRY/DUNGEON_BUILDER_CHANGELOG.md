@@ -1,3 +1,10 @@
+## 2026-12-23 — Unified collapsible map settings sidebar
+
+- Moved Document dimensions/apply, Floors count/selection, and Transitions editing into one sidebar over the map viewport.
+- Added independent vertical collapsible sections for DOCUMENT, FLOORS, and TRANSITIONS, plus horizontal slide-in/slide-out behavior for the entire sidebar through the SETTINGS toggle. The close control and Escape also dismiss the sidebar.
+- Removed the separate horizontal Properties strip. The map viewport and Import/Export footer remain in place; map data and editing behavior are unchanged.
+- Updated the MAPS README. Source-level markup/CSS/JavaScript checks only; no browser visual or interaction test was run.
+
 ## 2026-12-23 — Document settings sidebar
 
 - Moved only the map Width, Height, and Apply controls from the Properties strip into a collapsible sidebar over the map viewport.
