@@ -10,7 +10,7 @@ World Authority reports runtime version **1.9.3**. The source comment header and
 
 `WORLD_INSTANCE.js` owns the Three.js scene, camera, renderer, render loop, world geometry, world-space UV coordinates, material-target registration, exploration movement lock, and the underlying keyboard movement/turn handling.
 
-A successful movement step records one Gameplay session step, resolves active Spellbook movement effects, and invokes the configured step callback before random-encounter and manifestation checks. Temperance applies its doubled random-encounter chance on each of its 4 active steps; it is consumed when an encounter begins. Blocked movement and turning do not record a step. Movement and turning are blocked while a battle is active.
+A successful movement step records one Gameplay session step, resolves active Spellbook movement effects, and invokes the configured step callback before random-encounter and manifestation checks. Temperance advances the randomized encounter movement threshold twice as fast on each of its 4 active steps; it is consumed when an encounter begins. Blocked movement and turning do not record a step. Movement and turning are blocked while a battle is active.
 
 World Instance exposes controlled access to the world root and material targets. Other authorities may attach their own objects through the world-root contract; they do not take ownership of the World Instance.
 
@@ -46,7 +46,7 @@ The World Map minimap consumes the active map data exposed by World Authority, n
 
 ## Encounter integration
 
-Successful movement steps first resolve active exploration Conditions through Gameplay State, then feed the random Yōma encounter authority and check active map manifestations. Temperance restores 1 MP per movement step and advances the random-encounter threshold twice for that step. Random encounter selection, manifestation selection, battle participant construction, enemy model generation, and combat resolution remain owned by their respective systems.
+Successful movement steps first resolve active exploration Conditions through Gameplay State, then feed the random Yōma encounter authority and check active map manifestations. Temperance restores 1 MP per movement step and advances the randomized encounter movement threshold by 2 for that step. Random encounter selection, manifestation selection, battle participant construction, enemy model generation, and combat resolution remain owned by their respective systems.
 
 World Authority locks exploration movement during battle and unlocks it when the battle lifecycle ends. It does not own enemy AI or combat turns.
 
