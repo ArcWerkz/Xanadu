@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.11";
+const AUTHORITY_VERSION = "1.25.12";
 
 const state = {
     status: "uninitialized",
@@ -1320,14 +1320,17 @@ function createStyles() {
         }
 
         .xan-party-strip {
-            position:absolute;left:284px;right:auto;width:calc(100% - 334px);bottom:12px;height:116px;display:grid;
-            grid-template-columns:repeat(3,minmax(0,1fr));transition:left 180ms ease;
+            position: absolute;
+            left: 12px;
+            right: 322px;
+            bottom: 12px;
+            height: 116px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
             gap: 8px;
             z-index: 8;
             pointer-events: none;
         }
-
-        #xanadu-interface.discipline-expanded .xan-party-strip { left:12px; }
 
         .xan-inspect-button {
             position: absolute;
@@ -1897,7 +1900,6 @@ function createStyles() {
                 gap: 4px;
             }
 
-            #xanadu-interface.discipline-expanded .xan-party-strip { left:7px; }
             .xan-sidebar.is-collapsed { left:auto; right:0; width:34px; max-width:34px; height:44%; }
 
             .xan-party-card { padding: 5px; }
@@ -2625,7 +2627,7 @@ function beginMinimapDrag(event) {
 function moveMinimapDrag(event){const drag=state.minimapDrag;if(!drag)return;const panel=drag.panel;if(!panel?.isConnected){state.minimapDrag=null;return;}const dx=event.clientX-drag.pointerX,dy=event.clientY-drag.pointerY;if(Math.abs(dx)>3||Math.abs(dy)>3)drag.moved=true;const rr=state.root.getBoundingClientRect(),left=drag.left+dx,top=drag.top+dy;panel.style.left=`${Math.min(Math.max(0,rr.width-panel.offsetWidth),Math.max(0,left))}px`;panel.style.top=`${Math.min(Math.max(48,rr.height-panel.offsetHeight),Math.max(48,top))}px`;if(drag.moved&&panel.classList.contains("xan-minimap-glyph"))state.minimapSuppressClick=true;}
 function endMinimapDrag(){const drag=state.minimapDrag;state.minimapDrag=null;if(drag?.moved)window.setTimeout(()=>{state.minimapSuppressClick=false;},0);}
 function toggleMinimap(mode){const panel=state.root?.querySelector('[data-role="minimap-window"]'),glyph=state.root?.querySelector(".xan-minimap-glyph");if(!panel||!glyph)return;const rr=state.root.getBoundingClientRect();if(mode==="minimize"){const rect=panel.getBoundingClientRect();glyph.style.left=`${Math.max(0,rect.left-rr.left)}px`;glyph.style.top=`${Math.max(48,rect.top-rr.top)}px`;panel.hidden=true;glyph.hidden=false;}else if(mode==="restore"){panel.hidden=false;glyph.hidden=true;}}
-function toggleDisciplineSidebar(){const sidebar=state.root?.querySelector(".xan-sidebar"),toggle=state.root?.querySelector("[data-sidebar-toggle]");if(!sidebar||!toggle)return;state.disciplineSidebarExpanded=!state.disciplineSidebarExpanded;sidebar.classList.toggle("is-collapsed",!state.disciplineSidebarExpanded);state.root.classList.toggle("discipline-expanded",state.disciplineSidebarExpanded);toggle.setAttribute("aria-expanded",String(state.disciplineSidebarExpanded));toggle.setAttribute("aria-label",state.disciplineSidebarExpanded?"Close discipline panel":"Open discipline panel");toggle.textContent=state.disciplineSidebarExpanded?"DISCIPLINE ‹":"DISCIPLINE ›";}
+function toggleDisciplineSidebar(){const sidebar=state.root?.querySelector(".xan-sidebar"),toggle=state.root?.querySelector("[data-sidebar-toggle]");if(!sidebar||!toggle)return;state.disciplineSidebarExpanded=!state.disciplineSidebarExpanded;sidebar.classList.toggle("is-collapsed",!state.disciplineSidebarExpanded);toggle.setAttribute("aria-expanded",String(state.disciplineSidebarExpanded));toggle.setAttribute("aria-label",state.disciplineSidebarExpanded?"Close discipline panel":"Open discipline panel");toggle.textContent=state.disciplineSidebarExpanded?"DISCIPLINE ‹":"DISCIPLINE ›";}
 
 function beginEventLogDrag(event) {
     if (event.button !== 0) return;
