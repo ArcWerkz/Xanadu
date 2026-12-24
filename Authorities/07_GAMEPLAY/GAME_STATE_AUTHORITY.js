@@ -6,6 +6,8 @@ import {
     getCharmProfile
 } from "./COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
+import { getSkillRules } from "./COMBAT/SKILL_LEDGER.js";
+
 import {
     getSkill,
     getAllSkills,
@@ -980,12 +982,14 @@ function readSpellbook(inventoryIndex) {
         next.abilities.push(outcome.id);
         next.session.spellsLearned += 1;
     } else {
+        const rules = getSkillRules(outcome.id);
+        const effect = rules?.effect || {};
         next.conditions.push({
-            id: outcome.id,
-            name: outcome.name,
-            source: "spellbook",
-            spellbookId: book.id,
-            spellbookName: book.name
+            id: outcome.id, name: outcome.name, source: "spellbook",
+            spellbookId: book.id, spellbookName: book.name, active: true,
+            ...(Number.isInteger(effect.durationTurns) ? { remainingTurns: effect.durationTurns } : {}),
+            ...(Number.isInteger(effect.combat?.durationTurns) ? { remainingTurns: effect.combat.durationTurns } : {}),
+            ...(Number.isInteger(effect.exploration?.durationSteps) ? { remainingSteps: effect.exploration.durationSteps } : {})
         });
     }
 
@@ -1000,52 +1004,77 @@ function readSpellbook(inventoryIndex) {
 }
 
 function transferSpellbookCondition(inventoryIndex) {
-    if (data.player.class !== "onmyoji" || data.doggo.present !== true) {
-        throw new Error("[XANADU] Onmyōji Transfer is exclusive to the Onmyōji.");
-    }
-    if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) {
-        throw new RangeError("[XANADU] Spellbook inventory selection is invalid.");
-    }
-
+    if (data.player.class !== "onmyoji" || data.doggo.present !== true) throw new Error("[XANADU] Onmyōji Transfer is exclusive to the Onmyōji.");
+    if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) throw new RangeError("[XANADU] Spellbook inventory selection is invalid.");
     const selected = data.inventory[inventoryIndex];
     const category = String(selected?.category || selected?.type || selected?.itemType || "").toUpperCase();
-    if (category !== "SPELLBOOK" || typeof selected.spellbookId !== "string") {
-        throw new TypeError("[XANADU] Selected item is not a physical Spellbook.");
-    }
-
-    const doggo = data.doggo;
-    if (doggo.form < 13) {
-        throw new Error("[XANADU] Onmyōji Transfer unlocks at Doggo Form 13.");
-    }
-
+    if (category !== "SPELLBOOK" || typeof selected.spellbookId !== "string") throw new TypeError("[XANADU] Selected item is not a physical Spellbook.");
+    if (data.doggo.form < 13) throw new Error("[XANADU] Onmyōji Transfer unlocks at Doggo Form 13.");
     const book = getSpellbook(selected.spellbookId);
     if (!book) throw new Error("[XANADU] Selected Spellbook has no catalogue entry.");
-    const conditions = book.conditions || [];
-    if (conditions.length === 0) {
-        throw new Error("[XANADU] This Spellbook contains no Condition to Transfer.");
-    }
-
-    const conditionId = conditions[Math.floor(Math.random() * conditions.length)];
-    const condition = getSkill(conditionId);
+    const acquired = (data.conditions || []).filter(condition => (book.conditions || []).includes(condition.id));
+    if (acquired.length === 0) throw new Error("[XANADU] READ must acquire a Condition from this Spellbook before it can be Transferred.");
+    const selectedCondition = acquired[Math.floor(Math.random() * acquired.length)];
+    const replaced = cloneData(data.doggo.spellbookConditionSlot || null);
     const next = cloneData(data);
-    next.doggo.spellbookConditionSlot = {
-        id: conditionId,
-        name: condition?.name || conditionId,
-        spellbookId: book.id,
-        spellbookName: book.name
-    };
-
+    const index = next.conditions.findIndex(entry => entry.id === selectedCondition.id);
+    if (index < 0) throw new Error("[XANADU] The acquired Condition is no longer available to Transfer.");
+    const [moved] = next.conditions.splice(index, 1);
+    next.doggo.spellbookConditionSlot = { ...moved, source: "doggo_spellbook_condition", equipped: true };
     commit(next);
-    return Object.freeze({
-        conditionId,
-        conditionName: next.doggo.spellbookConditionSlot.name,
-        spellbookId: book.id,
-        replaced: cloneData(doggo.spellbookConditionSlot || null),
-        slot: cloneData(next.doggo.spellbookConditionSlot),
-        state: getState()
-    });
+    return Object.freeze({ conditionId: moved.id, conditionName: moved.name, spellbookId: book.id, replaced, slot: cloneData(next.doggo.spellbookConditionSlot), state: getState() });
 }
 
+function getActiveSpellbookConditions() {
+    const conditions = (data.conditions || []).filter(condition => condition?.active !== false).map(condition => ({ ...cloneData(condition), source: "player" }));
+    if (data.doggo?.present === true && data.doggo.spellbookConditionSlot) conditions.push({ ...cloneData(data.doggo.spellbookConditionSlot), source: "doggo" });
+    return conditions;
+}
+
+function resolveSpellbookMovementStep() {
+    const next = cloneData(data);
+    const effects = [];
+    let encounterMultiplier = 1;
+    const resolveRecord = (condition, owner) => {
+        if (!condition || condition.active === false) return;
+        if (condition.id === "burned" && Number(condition.remainingSteps) > 0) {
+            next.player.hp = Math.max(0, next.player.hp - 1);
+            condition.remainingSteps -= 1;
+            effects.push({ type: "damage", conditionId: "burned", amount: 1 });
+        }
+        if (condition.id === "temperance") {
+            const maxMp = next.player.maxMp + getEquippedAccessoryBonuses(next.equipment).maxMp;
+            const before = next.player.mp;
+            next.player.mp = Math.min(maxMp, next.player.mp + 1);
+            if (next.player.mp > before) effects.push({ type: "mp", conditionId: "temperance", amount: 1 });
+            encounterMultiplier = 2;
+        }
+        if (condition.id === "burned" && Number(condition.remainingSteps) <= 0 && Number(condition.remainingTurns) <= 0) {
+            if (owner === "player") next.conditions = next.conditions.filter(entry => entry !== condition);
+            else next.doggo.spellbookConditionSlot = null;
+            effects.push({ type: "expired", conditionId: "burned" });
+        }
+    };
+    for (const condition of next.conditions || []) resolveRecord(condition, "player");
+    if (next.doggo?.present === true && next.doggo.spellbookConditionSlot) resolveRecord(next.doggo.spellbookConditionSlot, "doggo");
+    if (effects.length > 0 || encounterMultiplier > 1) commit(next);
+    return Object.freeze({ effects, encounterMultiplier, state: getState() });
+}
+
+function advanceSpellbookConditionTurn(conditionId, source = "player") {
+    const next = cloneData(data);
+    const owner = source === "doggo" ? "doggo" : "player";
+    const condition = owner === "doggo" ? next.doggo.spellbookConditionSlot : next.conditions.find(entry => entry.id === conditionId);
+    if (!condition || condition.id !== conditionId || !Number.isInteger(condition.remainingTurns)) return Object.freeze({ expired: false, condition: cloneData(condition || null), state: getState() });
+    condition.remainingTurns = Math.max(0, condition.remainingTurns - 1);
+    const expired = condition.remainingTurns <= 0 && (!Number.isInteger(condition.remainingSteps) || condition.remainingSteps <= 0);
+    if (expired) {
+        if (owner === "doggo") next.doggo.spellbookConditionSlot = null;
+        else next.conditions = next.conditions.filter(entry => entry.id !== conditionId);
+    }
+    commit(next);
+    return Object.freeze({ expired, condition: cloneData(expired ? null : condition), state: getState() });
+}
 function updateSession(patch) {
     assertObject(patch, "Session patch");
 
@@ -1680,6 +1709,9 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     addSpellbookToInventory,
     readSpellbook,
     transferSpellbookCondition,
+    getActiveSpellbookConditions,
+    resolveSpellbookMovementStep,
+    advanceSpellbookConditionTurn,
     learnDoggoSpellbookSkill,
     getDoggoSpellbookLearningOptions,
     feedDoggoTarot,
