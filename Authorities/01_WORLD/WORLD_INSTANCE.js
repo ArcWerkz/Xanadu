@@ -1066,7 +1066,9 @@ export function createWorldInstance(options = {}) {
     }
 
     function resetPlayerPosition() {
-        return setPlayerPosition(initialPlayerPosition);
+        Object.assign(player, initialPlayerPosition);
+        syncWorldPosition();
+        return Object.freeze({ ...player });
     }
 
     /* -----------------------------------------------------
