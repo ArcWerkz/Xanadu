@@ -8,7 +8,7 @@
 
 ## Condition
 
-- **Temperance** — Restores 1 MP per movement step and attracts enemies to the Player.
+- **Temperance** — Restores 1 MP per movement step and doubles the chance of a random encounter on each successful movement step.
 
 ## Runtime status
 
