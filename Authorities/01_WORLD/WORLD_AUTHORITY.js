@@ -393,7 +393,7 @@ function initialize(context = {}) {
             typeof gameplay.incrementSession !== "function"
         ) {
             throw new Error(
-                "[XANADU] Gameplay Authority is unavailable or does not expose incrementSession() and hasKey()."
+                "[XANADU] Gameplay Authority is unavailable or does not expose incrementSession()."
             );
         }
 
