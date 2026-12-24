@@ -79,7 +79,7 @@ The map data layer now defines two compatible authoring paths:
 - **Legacy map:** one BMP plus an optional matching `.objects.json` sidecar.
 - **Dungeon manifest:** a plain-text `.dungeon` file listing an explicit ordered floor count. Each floor references its own BMP and may use either an `.objects.json` or `.mapdata` sidecar.
 
-Both paths are intended to support single-floor and multi-floor maps. The manifest floor order is top-to-bottom: floor index 0 is the top floor, and the final index is the bottom floor. No legacy BMP or JSON sidecar needs conversion merely to be referenced by a manifest.
+Both paths are intended to support single-floor and multi-floor maps. The manifest floor order is top-to-bottom: floor index 0 is the top floor, and the final index is the bottom floor. No legacy BMP or JSON sidecar needs conversion merely to be referenced by a manifest. Geometry Authority's loadDungeon(dungeonId) now loads the manifest and every referenced floor, respecting whether each floor explicitly references .mapdata or .objects.json; loadMap(mapId) retains automatic sidecar selection for standalone map loads.
 
 ### Plain-text manifest
 
@@ -137,5 +137,5 @@ Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata 
 
 Legacy .objects.json sidecars now accept an optional transitions array. Older sidecars remain valid and are interpreted as containing no transitions. Both manifest variants can describe single-floor or multi-floor maps.
 
-CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. CORE's map ledger also records discovered .dungeon manifest IDs in its dungeons collection. The current startup map selection still resolves an individual BMP; loading a manifest as a multi-floor runtime world and triggering runtime floor/map transitions remain outstanding.
+CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. CORE's map ledger also records discovered .dungeon manifest IDs in its dungeons collection. The current startup map selection still resolves an individual BMP; CORE has not yet switched startup or gameplay transitions to the loaded dungeon bundle; active floor/map travel remains outstanding.
 Transition records may include an optional final generatedFrom field. This identifies an automatically generated stair counterpart and is preserved by both JSON and mapdata exports. Ten-field mapdata transition records remain accepted for compatibility.
