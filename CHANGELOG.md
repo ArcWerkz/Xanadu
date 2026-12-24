@@ -792,3 +792,15 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Replaced Boss Marker and Stalker Spawn Marker color swatches with skull glyphs in the Toolbox and on the map canvas.
 - Retained red Boss and violet Stalker distinction, existing marker data, sidecar format, and runtime spawn behavior.
 - Source-level verification only; no browser visual test was run.
+
+
+
+### Dungeon Builder — floor manifest and transition data functions
+
+- Added the `.dungeon` plain-text manifest contract with explicit floor count and ordered per-floor BMP/sidecar references.
+- Added the `.mapdata` plain-text sidecar contract for existing placements and Player start position plus identified Area Transition, UP Stairs, and DN Stairs records.
+- Preserved legacy BMP + optional `.objects.json` maps; manifests may reference legacy sidecars or `.mapdata` per floor, supporting single-floor and multi-floor authoring without mandatory conversion.
+- Added validation for unique transition IDs, transition kinds, map bounds, area-line endpoints, cardinal facing, and optional destination references.
+- Added ordered-floor stair pairing rules using top-to-bottom floor indices: UP creates DN below; DN creates UP above. Invalid top/bottom placements are rejected.
+- This pass is limited to map data parsing and validation. It does not implement Designer floor-layer controls, transition registry UI, runtime map switching, Player instancing, or session logic.
+- Updated the Dungeon Builder changelog and MAPS README. Source-level checks only; no browser or in-game tests were run.
