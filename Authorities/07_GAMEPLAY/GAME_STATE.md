@@ -82,4 +82,4 @@ A full session reset restores the initial gameplay data and then rerolls session
 - Skill execution and battle effects: CORE/combat execution authorities.
 - World position, map state, and movement: World Authority/World Instance.
 
-This dossier records current implemented state ownership and transactions. It does not imply that every catalogued item, Condition, or skill has a connected effect handler.
+This dossier records current implemented state ownership and transactions. Spellbook Condition effects are connected through the Gameplay State, World, CORE, and combat execution paths; unrelated catalogued items and skills may still remain without handlers.
