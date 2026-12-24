@@ -1177,3 +1177,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated the Interface, CORE, Player, Combat, Gameplay State, and World dossiers to document the Help structure and authority boundaries.
 - JavaScript syntax validation passed after removing module-only import/export syntax for the parser check. No browser visual/interaction test or in-game test was performed; no deployment was performed.
 
+### Main Menu Help — expanded three-pane reference layout
+
+- Corrected Help's menu-panel sizing: it now uses a dedicated full-width, centered panel instead of inheriting the 430px default Main Menu width.
+- Kept major category tabs in a horizontal strip across the top, with horizontal scrolling when the tab row exceeds the available width.
+- Kept category entries in a vertically scrollable left sidebar and the selected subject article in the main pane; the sidebar and article scroll independently.
+- Preserved the two-column sidebar/article structure on narrow screens using compact sizing rather than collapsing the entries into the article column.
+- Explicitly enabled pointer interaction on the Help panel, content region, navigation, and return control. Existing category/topic click handlers and article content are unchanged.
+- Interface Authority version: 1.25.18. Updated the Interface Authority dossier.
+- Source-level syntax and layout/navigation selector checks only; no browser visual/interaction or in-game test was performed.
