@@ -30,7 +30,7 @@ Talk encounters reuse Battle Authority participant/lifecycle records and Turn Au
 
 Nurikabe's marked edge remains a movement blocker until its exact requested item is accepted. On satisfaction, the Nurikabe model and its inspect targets are removed and the marked edges become traversable. Old Hag placement and relocation use actual wall, pillar, and chest geometry bounds; initial authored placement may be on valid floor terrain, while post-refusal relocation is restricted to a different brown room region.
 
-During ordinary combat, Inspect reassesses current Battle participant data and reports the Player, all active party members, and every enemy by current injury severity and recognizable active effects. It uses plain player-facing language without numbers, internal status names, or technical design terminology. It does not consume the Player action.
+During ordinary combat, Inspect reassesses the Player, every active party member, and every enemy. It describes each as fallen, near defeat, badly wounded, wounded, in good condition, or still standing; Hound in human form is identified as unable to fight normally. Recognizable active effects are added in plain player-facing language. The report contains no numerical values, internal status names, or technical design terminology and does not consume an action. During a Talk encounter, Inspect repeats the exact stored offering and current mood without rerolling the demand or changing the encounter.
 
 ## Player action lifecycle
 
