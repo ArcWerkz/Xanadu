@@ -1,3 +1,10 @@
+## 2026-12-24 — Dungeon keys are single-use
+
+- Corrected the locked-door success transaction: after World Authority confirms that the selected matching key opened the inspected door, CORE removes that exact Inventory item through Gameplay State's `removeCollectionItem` operation.
+- All keys are single-use and destroyed after a successful unlock. Wrong keys and cancelled selections are not consumed. A failed door unlock does not consume the key.
+- CORE_ENTRY version: 1.9.9. Updated CORE, Gameplay State, Player, Combat, Combat Flow, Interface dossiers, and this changelog.
+- Source-level syntax and transaction-order checks only; no in-game test has been performed.
+
 ## 2026-12-24 — Explicit locked-door key selection
 
 - Corrected locked-door interaction: Inspect now presents the door's configured description and asks whether to use a key. Yes opens Inventory in KEY-only selection mode; selecting the matching key unlocks the inspected door. No automatically turns the Player 180 degrees away from the door.
