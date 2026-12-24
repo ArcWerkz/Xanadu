@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.9.4
+   Version: 1.10.0
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.9.4";
+const AUTHORITY_VERSION = "1.10.0";
 
 const state = {
     status: "uninitialized",
@@ -39,6 +39,7 @@ const state = {
     canvas: null,
     mapData: null,
     stepHandler: null,
+    encounterStepModifier: null,
 
     battle: null,
     randomEncounter: null,
@@ -273,6 +274,17 @@ function recordSuccessfulStep(playerState) {
             }
         } catch (error) {
             console.error("[XANADU] Spellbook Condition movement effect failed.", error);
+        }
+    }
+
+    if (typeof state.encounterStepModifier === "function") {
+        try {
+            const modifier = state.encounterStepModifier(Object.freeze({ ...playerState }));
+            if (typeof modifier === "number" && Number.isFinite(modifier) && modifier > 0) {
+                encounterMultiplier *= modifier;
+            }
+        } catch (error) {
+            console.error("[XANADU] Encounter step modifier failed.", error);
         }
     }
 
@@ -536,6 +548,14 @@ function setStepHandler(handler) {
     }
     state.stepHandler = handler;
     return Boolean(state.stepHandler);
+}
+
+function setEncounterStepModifier(handler) {
+    if (handler !== null && typeof handler !== "function") {
+        throw new TypeError("[XANADU] Encounter step modifier must be a function or null.");
+    }
+    state.encounterStepModifier = handler;
+    return Boolean(state.encounterStepModifier);
 }
 
 function replaceWorld(mapData, playerPosition = null) {
@@ -804,6 +824,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     getWorld,
     getMapData,
     setStepHandler,
+    setEncounterStepModifier,
     replaceWorld,
     getWorldRoot,
     getPlayerState,
