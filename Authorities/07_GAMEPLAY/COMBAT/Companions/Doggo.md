@@ -138,7 +138,7 @@ Doggo's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma s
 
 ## Spellbook Conditions and Transfer
 
-The Keenest Herald grants the Transfer capability and one Spellbook equip slot in Doggo's Discipline tab. Transfer is drag-and-drop: place a physical Spellbook in the slot to equip its Condition as a constant aura while Doggo is present. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the old Spellbook. Fuse Tarots remains in its existing layout and behavior as a separate capability in this tab. The Discipline tab, slot, drag/drop, and confirmation flow are design requirements; their interface implementation is outstanding.
+The Keenest Herald grants the Transfer capability and one Spellbook equip slot in Doggo's Discipline tab. Transfer is drag-and-drop: place a physical Spellbook in the slot to equip its Condition as a constant aura while Doggo is present. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the old Spellbook. Fuse Tarots remains in its existing layout and behavior as a separate capability in this tab. The Discipline tab, slot, drag/drop, and confirmation flow are design requirements; their interface implementation is outstanding. The Melancholy Spellbook lists both Befuddled and Confused; whether equipping it activates both Conditions or selects one remains unspecified.
 
 Condition effects currently recorded in the Skill Ledger:
 
