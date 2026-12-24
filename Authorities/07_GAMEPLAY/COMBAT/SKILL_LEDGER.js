@@ -560,7 +560,7 @@ const DEFINITIONS = {
     id: "bodyguard",
     name: "Bodyguard",
     classification: "discipline_ability",
-    owner: { type: "discipline", classId: "hunter", id: "hound" },
+    owner: { type: "discipline", classId: "hunter", id: "hunt" },
     cost: { mp: 2 },
     target: "hunter",
     effect: {
@@ -574,7 +574,7 @@ const DEFINITIONS = {
     id: "assault",
     name: "Assault",
     classification: "discipline_ability",
-    owner: { type: "discipline", classId: "hunter", id: "hound" },
+    owner: { type: "discipline", classId: "hunter", id: "hunt" },
     cost: { mp: 1 },
     target: "hunter_indicated_enemy",
     effect: {
@@ -621,7 +621,7 @@ const DEFINITIONS = {
     id: "poach",
     name: "Poach",
     classification: "discipline_ability",
-    owner: { type: "discipline", classId: "hunter", id: "hound" },
+    owner: { type: "discipline", classId: "hunter", id: "hunt" },
     cost: { mp: 1 },
     target: "enemy",
     effect: {
