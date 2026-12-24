@@ -74,7 +74,7 @@ The selected Player class determines eligibility for its class abilities and all
 - **Transmog:** costs 1 MP and converts the selected Spellbook into one Talisman.
 - **Call / Dismiss:** shared Player abilities, not Onmyōji Purification skills. Call summons a Charm's Yōma into an empty Companion slot and costs exactly 3 MP; no Talismans are consumed and no additional MP is drained.
 
-Occultism and Purification are both available whenever Dosa is the selected Player class. Their command/turn integration remains on the legacy direct-command route where applicable. Fuse Tarots retains its Occultism identity and Dosa-only eligibility. Its capability entry is in Doggo's Discipline tab and opens the existing fusion interface unchanged; two regular Tarot cards are dragged from Inventory into separate fusion slots. No Mystic Arts wheel or active-discipline selection is involved. No active-discipline selection is involved.
+Occultism and Purification are both available whenever Dosa is the selected Player class. Their command/turn integration remains on the legacy direct-command route where applicable. Fuse Tarots retains its Occultism identity and Dosa-only eligibility. Its capability entry is in Doggo's Discipline tab and opens the existing fusion interface unchanged; two regular Tarot cards are dragged from Inventory into separate fusion slots. No Mystic Arts wheel or active-discipline selection is involved.
 
 ## Connected Player combat routes
 
