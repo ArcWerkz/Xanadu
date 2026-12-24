@@ -52,3 +52,7 @@ CORE coordinates systems but does not replace their ownership:
 CORE Entry is the integration point for several cross-system operations, including map replacement, Talker flow, and some Player class/Spellbook action handlers. A skill's presence in a catalogue does not establish that it executes; use the runtime coverage in the combat dossiers. Unspecified mechanics remain unavailable rather than inferred.
 
 This dossier records the implemented runtime architecture. It does not prescribe new authority boundaries or authorize a refactor.
+
+## Player progression and Help presentation
+
+Gameplay State owns Player level progression, primary stats, maximum HP/MP growth, and level-up restoration. Interface Authority presents the shared Player abilities and stat/progression reference under Main Menu → Help, and displays the four starting primary stats in the Character Select class header. See the Gameplay State and Player dossiers for the authoritative rules.
