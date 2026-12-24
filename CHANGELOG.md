@@ -845,3 +845,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The operation validates the new World Instance, constructs a matching Grid, Collision, and Movement chain, and only then shuts down and replaces the previous Spatial systems. If construction fails, the current Spatial systems remain intact.
 - Spatial Authority version advanced to 1.1.0. Existing movement and collision contracts are unchanged; no second Player position or floor map was introduced.
 - Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
+
+
+### Geometry world rebinding
+
+- Added `GEOMETRY_AUTHORITY.rebindWorld(world)` for an already-started Geometry Authority.
+- The operation prepares a new Architecture instance and Material Authority against the replacement world's scene before releasing the previous Geometry resources. The Dungeon Builder is retained because its parsing/planning functions are not bound to a particular world scene.
+- Geometry Authority version advanced to 1.5.0. The new method is exposed through both the authority object and named module exports.
+- Updated Player and MAPS documentation. Rendering rebinding and CORE orchestration remain outstanding. Source-level checks only; no browser or in-game test was run.
