@@ -828,3 +828,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Exposed the map's authored transition records through the World Instance API and added a transition count to map diagnostics.
 - Updated the Player dossier and MAPS README to distinguish this handoff foundation from the still-unimplemented coordinated world replacement and active travel.
 - Source-level checks only; no browser or in-game test was run.
+
+
+### World Authority replacement lifecycle
+
+- World Authority now retains the active canvas, decoded map asset, and door-key callback needed to construct a replacement World Instance.
+- Added `getMapData()` and `replaceWorld(mapData, playerPosition)`. Replacement carries the camera-based Player's current position by default or accepts a validated destination position, preserves the movement lock, and attempts to reconstruct the previous map/position if destination construction fails.
+- Added the World Instance position/transition methods to World Authority's required interface and exposed the replacement operation through its authority API. World Authority version: 1.8.0.
+- This operation is not yet called by CORE. Spatial, Geometry, Rendering, and map-content rebinding must be completed before it is safe to invoke during play.
+- Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
