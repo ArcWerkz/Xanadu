@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.5
+   Version: 1.9.6
 
    Responsibilities:
    - Register all runtime authorities.
@@ -625,6 +625,9 @@ function awardEnemyExperience(enemy) {
     logCombat(`${enemy.name} granted ${experience} XP${cursedMirrorActive ? " (Cursed Mirror: 50%)" : ""}.`);
     for (const increase of progression.statIncreases) {
         logCombat(`Player reached Level ${increase.level}: ${increase.stat.toUpperCase()} +${increase.amount}.`);
+    }
+    for (const increase of progression.resourceIncreases || []) {
+        logCombat(`Player reached Level ${increase.level}: MAX HP +${increase.hp}, MAX MP +${increase.mp}; HP and MP fully restored.`);
     }
     return experience;
 }
