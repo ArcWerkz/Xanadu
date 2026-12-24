@@ -861,3 +861,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The method reads the current Geometry systems, validates the replacement world's scene/camera/renderer and Material Authority, then refreshes Rendering's references and resets the material-application report to pending.
 - Rendering Authority version advanced to 1.2.0. Rendering continues to borrow ownership from World and Geometry; it does not dispose or construct those resources.
 - Updated Player and MAPS documentation. CORE orchestration and map-content rebinding remain outstanding. Source-level checks only; no browser or in-game test was run.
+
+
+### Yōma instance world-root rebinding
+
+- Added `YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(worldRoot)` for map/world replacement.
+- The method validates the replacement root, removes all currently tracked Yōma instances from their parents, and updates the authority's root reference. Yōma Generator's shared model templates remain untouched.
+- Yōma Instance Authority version advanced to 1.1.0. Updated the Yōma and Player dossiers and MAPS README. CORE map-content reconstruction is still outstanding; source-level checks only, no browser or in-game test was run.
