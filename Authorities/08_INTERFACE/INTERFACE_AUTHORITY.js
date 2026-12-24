@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.6";
+const AUTHORITY_VERSION = "1.25.7";
 
 const state = {
     status: "uninitialized",
@@ -50,7 +50,7 @@ const state = {
     deathScreenVisible: false
 };
 
-const PANELS = ["ABILITIES", "DOGGO", "OCCULT", "PURIFICATION"];
+const PANELS = ["ABILITIES", "DOGGO", "HOUND", "OCCULT", "PURIFICATION"];
 const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
 const LEGACY_SERVICE_PANELS = ["SESSION"];
 const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS, "FUSE TAROTS"];
@@ -785,8 +785,31 @@ function createStyles() {
 
         .xan-command-grid {
             display: grid;
-            grid-template-columns: 1fr 1fr;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 6px;
+        }
+
+        .xan-command-grid > .xan-command {
+            width: 100%;
+            min-width: 0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            text-align: center;
+            line-height: 1.25;
+            white-space: normal;
+            overflow-wrap: anywhere;
+        }
+
+        .xan-command img,
+        .xan-command svg,
+        .xan-command .xan-category-icon {
+            flex: 0 0 auto;
+            max-width: 1.25rem;
+            max-height: 1.25rem;
+            object-fit: contain;
         }
 
         .xan-ability-row {
@@ -1310,6 +1333,91 @@ function createStyles() {
             text-align: center;
             font: 8px monospace;
             letter-spacing: 1.5px;
+        }
+
+        .xan-hound-discipline-forms {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+
+        .xan-hound-form-card {
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 7px;
+            background: rgba(8,8,7,.62);
+            border: 1px solid var(--xan-border);
+        }
+
+        .xan-hound-form-card.is-current {
+            border-color: var(--xan-accent);
+            box-shadow: inset 0 0 0 1px rgba(194,154,84,.2);
+        }
+
+        .xan-hound-form-card .xan-hound-portrait {
+            width: 64px;
+            height: 64px;
+            margin: 0;
+        }
+
+        .xan-hound-form-title {
+            color: var(--xan-accent);
+            font: 9px monospace;
+            letter-spacing: 1.2px;
+            text-align: center;
+        }
+
+        .xan-hound-skill-list {
+            width: 100%;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+        }
+
+        .xan-hound-skill {
+            max-width: 100%;
+            padding: 4px 5px;
+            color: var(--xan-text);
+            background: rgba(36,32,25,.72);
+            border: 1px solid rgba(112,99,76,.38);
+            font: 8px/1.25 monospace;
+            text-align: center;
+            overflow-wrap: anywhere;
+        }
+
+        .xan-hound-status-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            padding: 10px;
+            background: var(--xan-panel-alt);
+            border: 1px solid var(--xan-border);
+        }
+
+        .xan-hound-status-header .xan-hound-portrait {
+            width: 72px;
+            height: 72px;
+            margin: 0;
+            flex: 0 0 auto;
+        }
+
+        .xan-hound-status-copy { min-width: 0; }
+        .xan-hound-status-copy strong {
+            display: block;
+            color: var(--xan-accent);
+            font: 12px monospace;
+            letter-spacing: 1px;
+        }
+        .xan-hound-status-copy span {
+            display: block;
+            margin-top: 5px;
+            color: var(--xan-muted);
+            font: 9px monospace;
         }
 
         .xan-party-card {
@@ -2330,6 +2438,7 @@ function createInterface(mount) {
                     ${state.data?.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE"}
                 </button>
                 ${state.data?.player?.class === "onmyoji" ? '<button type="button" data-panel="FUSE TAROTS">FUSE TAROTS</button>' : ""}
+                ${state.data?.player?.class === "hunter" ? '<button type="button" data-panel="HOUND">HOUND STATUS</button>' : ""}
             </nav>
 
             <section
@@ -2581,16 +2690,20 @@ function connectBattle(context) {
    VITALS
    ========================================================= */
 
-function createHoundPortrait(humanForm, hp, maxHp) {
+let houndPortraitSequence = 0;
+
+function createHoundPortrait(humanForm, hp, maxHp, className = "xan-hound-portrait") {
     const namespace = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(namespace, "svg");
-    svg.setAttribute("class", "xan-hound-portrait");
+    svg.setAttribute("class", className);
+    svg.setAttribute("data-hound-form", humanForm ? "human" : "wolf");
     svg.setAttribute("viewBox", "0 0 100 100");
     svg.setAttribute("role", "img");
     svg.setAttribute("aria-label", (humanForm ? "Human" : "Wolf") + " form Hound health");
     const defs = document.createElementNS(namespace, "defs");
     const clip = document.createElementNS(namespace, "clipPath");
-    clip.setAttribute("id", "xan-hound-silhouette-clip");
+    const clipId = "xan-hound-silhouette-clip-" + (++houndPortraitSequence);
+    clip.setAttribute("id", clipId);
     const silhouette = document.createElementNS(namespace, "path");
     silhouette.setAttribute("d", humanForm
         ? "M50 7 C35 7 26 19 27 34 C18 36 14 45 19 56 L24 65 C25 82 37 94 50 94 C63 94 75 82 76 65 L81 56 C86 45 82 36 73 34 C74 19 65 7 50 7 Z M27 34 C18 20 14 31 17 45 L24 49 Z M73 34 C82 20 86 31 83 45 L76 49 Z"
@@ -2609,7 +2722,7 @@ function createHoundPortrait(humanForm, hp, maxHp) {
     fill.setAttribute("width", "100");
     fill.setAttribute("height", String(100 * ratio));
     fill.setAttribute("fill", "#b94343");
-    fill.setAttribute("clip-path", "url(#xan-hound-silhouette-clip)");
+    fill.setAttribute("clip-path", "url(#" + clipId + ")");
     svg.appendChild(fill);
     return svg;
 }
@@ -2738,13 +2851,6 @@ function renderVitals() {
         const participant = slot.participant;
         const vitals = participant.vitals || {};
         const name = participant.id === "doggo" ? "DOG" : participant.name || slot.label;
-        if (participant.id === "hound") {
-            const humanForm = typeof participant.metadata?.humanForm === "boolean"
-                ? participant.metadata.humanForm
-                : state.data.player?.hound?.humanForm === true;
-            card.appendChild(createHoundPortrait(humanForm, Number(vitals.hp) || 0, Number(vitals.maxHp) || 0));
-            card.appendChild(element("div", "xan-hound-form-label", humanForm ? "HUMAN FORM" : "WOLF FORM"));
-        }
         const status = element("div", "xan-party-status");
         const dogHp = Number(vitals.hp ?? doggoState.hp);
         status.classList.toggle(
@@ -2754,7 +2860,7 @@ function renderVitals() {
         status.appendChild(element("div", "xan-party-name", name));
         const values = element("div", "xan-party-vitals");
 
-        appendVital(values, "HP", vitals.hp, vitals.maxHp, "xan-hp-fill", participant.id !== "hound");
+        appendVital(values, "HP", vitals.hp, vitals.maxHp, "xan-hp-fill");
         if (vitals.mp !== undefined || (participant.id === "doggo" && doggoState.mp !== undefined)) {
             const mp = vitals.mp !== undefined ? vitals.mp : doggoState.mp;
             const maxMp = vitals.maxMp !== undefined ? vitals.maxMp : doggoState.maxMp;
@@ -3426,13 +3532,11 @@ function renderDosaMysticArts(panel) {
         occultNodes.appendChild(button);
     }
     occult.appendChild(occultNodes);
-    occult.appendChild(element("p", "xan-help-text", "Use the FUSE TAROTS sidebar menu to drag two regular Tarots into the fusion slots."));
 
     wheel.appendChild(purification);
     wheel.appendChild(occult);
     wheel.appendChild(element("div", "xan-mystic-emblem", "☯"));
     section.appendChild(wheel);
-    section.appendChild(element("p", "xan-help-text", "Mystic Arts are separate from Player Class Abilities. Call a Charm from Inventory to summon its Yōma."));
     panel.appendChild(section);
     renderKnownSpells(panel);
 }
@@ -3452,25 +3556,35 @@ function renderAbilities(panel) {
         const section = makeSection((currentClass === "hunter" && disciplineId === "hound" ? "COMPANION // " : "DISCIPLINE // ") + disciplineId.replace(/_/g," ").toUpperCase());
         if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
             const discipline = element("div","xan-gambler-discipline");
-            discipline.appendChild(element("p","xan-help-text","The Gambler's revolver and the Sharpshooter's ghost cylinder resolve through one matching chamber."));
             discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS","ability.twelve_chambers"));
             const outcomes = element("div","xan-gambler-outcomes");
             for (const name of ["DEVIL","EMPRESS","TOWER","JUDGEMENT","HIEROPHANT","FOOL"]) outcomes.appendChild(element("div","xan-gambler-outcome",name));
             discipline.appendChild(outcomes); section.appendChild(discipline);
+        } else if (currentClass === "hunter" && disciplineId === "hound") {
+            const hound = state.data.player?.hound || {};
+            const hp = Math.max(0, Number(hound.hp) || 0);
+            const maxHp = Math.max(1, Number(hound.maxHp) || 12);
+            const forms = element("div", "xan-hound-discipline-forms");
+            const formDefinitions = [
+                { human: false, title: "WOLF FORM", skills: ["EAT", "BODYGUARD", "ASSAULT", "ROAR", "SWIPE", "POACH"] },
+                { human: true, title: "HUMAN FORM", skills: ["GUARD", "EAT", "REVERT // 50% HP"] }
+            ];
+            for (const form of formDefinitions) {
+                const card = element("div", "xan-hound-form-card" + (Boolean(hound.humanForm) === form.human ? " is-current" : ""));
+                card.appendChild(createHoundPortrait(form.human, hp, maxHp));
+                card.appendChild(element("div", "xan-hound-form-title", form.title));
+                const skillList = element("div", "xan-hound-skill-list");
+                for (const skill of form.skills) skillList.appendChild(element("span", "xan-hound-skill", skill));
+                card.appendChild(skillList);
+                forms.appendChild(card);
+            }
+            section.appendChild(forms);
         } else {
             const commands = element("div","xan-command-grid");
             let count = 0;
             for (const skillId of skillIds) {
-                if (skillId === "homunculus_arts") {
-                    section.appendChild(element("p","xan-help-text","Select a Tarot in Inventory to use Homunculus Arts."));
-                    continue;
-                }
-                if (currentClass === "hunter" && disciplineId === "hound") {
-                    if (skillId === skillIds[0]) {
-                        section.appendChild(element("p","xan-help-text","Hound is Hunter's HP/MP-bearing Companion. Its skills appear with Hound's companion command context."));
-                    }
-                    continue;
-                }
+                if (skillId === "homunculus_arts") continue;
+                if (currentClass === "hunter" && disciplineId === "hound") continue;
                 commands.appendChild(makeCommand(skillId.replace(/_/g," ").toUpperCase(),legacyCommands[skillId] || "ability."+skillId));
                 count++;
             }
@@ -3479,6 +3593,28 @@ function renderAbilities(panel) {
         panel.appendChild(section);
     }
     renderKnownSpells(panel);
+}
+
+function renderHoundStatus(panel) {
+    const hound = state.data.player?.hound || {};
+    const hp = Math.max(0, Number(hound.hp) || 0);
+    const maxHp = Math.max(1, Number(hound.maxHp) || 12);
+    const humanForm = hound.humanForm === true;
+    const section = makeSection("HOUND STATUS");
+    const header = element("div", "xan-hound-status-header");
+    header.appendChild(createHoundPortrait(humanForm, hp, maxHp));
+    const copy = element("div", "xan-hound-status-copy");
+    copy.appendChild(element("strong", "", humanForm ? "HUMAN FORM" : "WOLF FORM"));
+    copy.appendChild(element("span", "", "HUNTER COMPANION"));
+    header.appendChild(copy);
+    section.appendChild(header);
+    const stats = element("div", "xan-stats-grid");
+    stats.appendChild(makeStat("HP", String(hp) + "/" + String(maxHp)));
+    stats.appendChild(makeStat("MP", String(Number(hound.mp) || 0) + "/" + String(Number(hound.maxMp) || 8)));
+    if (hound.level !== undefined) stats.appendChild(makeStat("LEVEL", hound.level));
+    if (humanForm) stats.appendChild(makeStat("REVERT", hp >= maxHp * 0.5 ? "AVAILABLE" : "50% HP REQUIRED"));
+    section.appendChild(stats);
+    panel.appendChild(section);
 }
 
 function renderDoggo(panel) {
@@ -3952,7 +4088,8 @@ function renderPanelContent(panel, panelName) {
         panelName === "BAG" ? "INVENTORY" :
             panelName === "EQUIPMENT" ? "EQUIPMENT" :
             panelName === "SESSION" ? "SESSION STATUS" :
-            panelName === "ABILITIES" ? (state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINES") : panelName
+            panelName === "ABILITIES" ? (state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINES") :
+            panelName === "HOUND" ? "HOUND STATUS" : panelName
     ));
 
     switch (panelName) {
@@ -3961,6 +4098,7 @@ function renderPanelContent(panel, panelName) {
         case "EQUIPMENT": renderEquipment(panel); break;
         case "ABILITIES": renderAbilities(panel); break;
         case "DOGGO": renderDoggo(panel); break;
+        case "HOUND": renderHoundStatus(panel); break;
         case "OCCULT": renderOccult(panel); break;
         case "PURIFICATION": renderPurification(panel); break;
         case "FUSE TAROTS": renderFuseTarots(panel); break;
@@ -4010,6 +4148,14 @@ function renderPanel() {
         ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
         state.activePanel = "ABILITIES";
     }
+    if (state.data.player?.class !== "hunter" && state.activePanel === "HOUND") {
+        state.activePanel = "ABILITIES";
+    }
+    const houndNav = state.root.querySelector('[data-panel="HOUND"]');
+    if (state.data.player?.class === "hunter" && !houndNav) {
+        const nav = state.root.querySelector('[data-role="navigation"]');
+        if (nav) { const button = element("button", "", "HOUND STATUS"); button.type = "button"; button.dataset.panel = "HOUND"; nav.appendChild(button); }
+    } else if (state.data.player?.class !== "hunter") { houndNav?.remove(); }
     closeProductContext();
     const panel = state.root.querySelector('[data-role="panel"]');
     renderPanelContent(panel, state.activePanel);
@@ -4646,6 +4792,7 @@ function handleClick(event) {
         const requestedPanel = panelButton.dataset.panel;
         if (state.data.player?.class !== "onmyoji" &&
             ["DOGGO", "OCCULT", "PURIFICATION", "FUSE TAROTS"].includes(requestedPanel)) return;
+        if (requestedPanel === "HOUND" && state.data.player?.class !== "hunter") return;
         if (requestedPanel === "FUSE TAROTS" && isFusionBattleActive()) return;
         state.activePanel = requestedPanel;
         state.activeService = null;
