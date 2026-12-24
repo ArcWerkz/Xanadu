@@ -1,3 +1,12 @@
+## 2026-12-23 — Separate Hunter Hunt actions from Hound forms
+
+- Moved Bodyguard, Assault, and Poach into the Hunter's Hunt discipline. They now appear in the HUNT discipline tab, execute as Hunter actions, and spend Hunter MP; they are no longer part of Hound's Companion turn.
+- Corrected Hound's wolf-form command set to Guard, Roar, and Swipe. Human form exposes Guard and Eat, with Revert available from 50% HP. Eat is human-form only and is rejected outside that form.
+- Restored human-form Eat recovery from 0 HP so its HP leech can fill Hound's recovery gauge; wolf form remains unable to regenerate HP.
+- Updated the initial Hound participant abilities, live form-change abilities, and commanded-turn menu in CORE. Updated the Hunter discipline registries, skill ownership, and combat validation.
+- Synchronized Combat, Combat Flow, Player, Hunter, and Yōma dossiers. CORE Entry 1.9.0 → 1.9.1; Combat Actors 1.2.3 → 1.2.4; Player Class Combat Authority 1.2.0 → 1.2.1; Skill Ledger 1.0.4 → 1.0.6.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
 ## 2026-12-23 — Reduce initial Event Log height
 
 - Reduced the Event Log's initial open height by 40px on desktop and narrow layouts, preserving its minimum size, drag behavior, and user resizing.
