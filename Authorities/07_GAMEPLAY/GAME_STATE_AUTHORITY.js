@@ -1434,7 +1434,7 @@ function consumeCharmUse(inventoryIndex) {
     if (!isPlainObject(item) || category !== "CHARM") {
         throw new TypeError("[XANADU] Selected inventory item is not a Yōma Charm.");
     }
-    if (!Object.prototype.hasOwnProperty.call(item, "battlesRemaining")) {
+    if (!Number.isInteger(item.battlesRemaining)) {
         item.battlesSummoned = (Number(item.battlesSummoned) || 0) + 1;
         commit(next);
         return Object.freeze({ consumed: true, broken: false, item: null, state: getState() });
