@@ -1357,6 +1357,11 @@ function createStyles() {
             color: var(--xan-muted);
             font: 9px monospace;
         }
+        .xan-hound-status-copy .xan-hound-form-risk {
+            color: #c98d70;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
 
         .xan-party-card {
             position: relative;
@@ -3533,12 +3538,16 @@ function renderHoundStatus(panel) {
     const hp = Math.max(0, Number(hound.hp) || 0);
     const maxHp = Math.max(1, Number(hound.maxHp) || 12);
     const humanForm = hound.humanForm === true;
-    const section = makeSection("HOUND STATUS");
+    const section = makeSection("HOUND");
     const header = element("div", "xan-hound-status-header");
     header.appendChild(createHoundPortrait(humanForm, hp, maxHp));
     const copy = element("div", "xan-hound-status-copy");
     copy.appendChild(element("strong", "", humanForm ? "HUMAN FORM" : "WOLF FORM"));
-    copy.appendChild(element("span", "", "HUNTER COMPANION"));
+    copy.appendChild(element(
+        "span",
+        "xan-hound-form-risk",
+        humanForm ? "RISK // DEATH" : "RISK // CANNOT REGENERATE HP NORMALLY"
+    ));
     header.appendChild(copy);
     section.appendChild(header);
     const stats = element("div", "xan-stats-grid");
@@ -4020,7 +4029,7 @@ function renderPanelContent(panel, panelName) {
             panelName === "EQUIPMENT" ? "EQUIPMENT" :
             panelName === "SESSION" ? "SESSION STATUS" :
             panelName === "ABILITIES" ? (state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINES") :
-            panelName === "HOUND" ? "HOUND STATUS" : panelName
+            panelName === "HOUND" ? "HOUND" : panelName
     ));
 
     switch (panelName) {
@@ -4094,7 +4103,8 @@ function renderPanel() {
     for (const button of state.root.querySelectorAll("[data-panel]")) {
         button.classList.toggle("active", button.dataset.panel === state.activePanel);
         if (button.dataset.panel === "ABILITIES") {
-            button.textContent = state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINES";
+            button.textContent = state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" :
+                state.data.player?.class === "hunter" ? "POACH" : "DISCIPLINES";
         }
     }
 }
@@ -4209,13 +4219,12 @@ function renderCharacterSelect() {
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."]
             ],
             disciplines: [
-                { id: "hound", name: "Hound", description: "A large werebeast Yōma, fully controlled by Hunter. It scouts, stalks, clears obstacles, and goads targets into Hunter's sights. Baseline: 12 HP, 8 MP, 0 GP; cannot evolve and levels like a human Player using human STATs. It does not learn new Yōma skills like Dog.", abilities: [
-                    ["Eat", "High Chance to consume a weakened enemy, restoring 3 HP and 1 MP to Hound."],
-                    ["Bodyguard", "2 Hound MP. Takes the next blow intended for Hunter."],
-                    ["Assault", "1 Hound MP. Deals 2 damage to Hunter's indicated target, or 3 while Mark is active."],
-                    ["Roar / Swipe", "Hound Yōma skills; consult the Yōma Ability Ledger for their definitions."],
-                    ["Poach", "1 MP; instant. Medium Chance to harvest Hide (10 Gold each); Low Chance to also harvest a Spellbook. Failure forfeits Hunter's next turn."]
-                ]}
+                { id: "poach", name: "Poach", description: "Hunter discipline // interception, harvesting, and focused attacks.", abilities: [
+                    ["Bodyguard", "Costs 2 MP. Takes the next blow intended for Hunter; damage is transferred to Hound."],
+                    ["Poach", "Costs 1 MP. Independently rolls for Hide (40%) and Spellbook (20%); either or both may succeed. If neither succeeds, Hunter forfeits the next Player turn."],
+                    ["Assault", "Costs 1 MP. Deals 2 damage to the selected enemy, or 3 damage while Mark is active."]
+                ]},
+                { id: "hound", name: "Hound", description: "Hunter's controlled Companion. Its active form and form risk are shown in the Hound sidebar tab; its form-dependent combat abilities appear only on its commanded turn.", abilities: [] }
             ]
         },
         {
