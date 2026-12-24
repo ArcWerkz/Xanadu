@@ -4,13 +4,13 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.10.0**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.6.5**.
+World Authority reports runtime version **1.10.0**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.6.6**.
 
 ## World Instance
 
 `WORLD_INSTANCE.js` owns the Three.js scene, camera, renderer, render loop, world geometry, world-space UV coordinates, material-target registration, exploration movement lock, and the underlying keyboard movement/turn handling.
 
-A successful movement step records one Gameplay session step, resolves active Spellbook movement effects, applies the optional encounter-step modifier, and invokes the configured step callback before random-encounter and manifestation checks. Encounter modifiers multiply together: Temperance advances threshold progress twice as fast, while Spectre's active field protection advances it at one quarter rate. Spectre's counter consumes one of its six steps on each successful movement step only. Blocked movement and turning do not record a step. Movement and turning are blocked while a battle is active.
+A successful movement step records one Gameplay session step, resolves active Spellbook movement effects, applies the optional encounter-step modifier, and invokes the configured step callback before random-encounter and manifestation checks. The Player's logical tile and successful-step effects update immediately, while the rendered World translates between tile centers over 120 ms with a smooth ease-in/ease-out. Movement and turning input are ignored until that visual step completes; the destination is snapped exactly at the end. Direct position handoffs and session resets cancel any in-flight visual interpolation and snap to their authoritative destination. Encounter modifiers multiply together: Temperance advances threshold progress twice as fast, while Spectre's active field protection advances it at one quarter rate. Spectre's counter consumes one of its six steps on each successful movement step only. Blocked movement and turning do not record a step. Movement and turning are blocked while a battle is active.
 
 World Instance exposes controlled access to the world root and material targets. Other authorities may attach their own objects through the world-root contract; they do not take ownership of the World Instance.
 

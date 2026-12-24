@@ -24,7 +24,7 @@ Spatial Authority reports version **1.1.0**.
 
 `MOVEMENT.js` coordinates Grid and Collision to execute validated one-tile movement and cardinal turns. Forward/backward movement is one tile; left/right turns change heading without recording a movement step. Movement reports state and operation results but does not install keyboard listeners.
 
-The World Instance remains responsible for its own input handling and Player/world position. World Authority connects successful World movement to Gameplay session and encounter systems.
+The World Instance remains responsible for its own input handling and Player/world position. It visually interpolates the rendered World over 120 ms after each accepted tile step, without changing the one-tile logical move, collision result, or step-event timing. Movement and turning input are held during that short visual translation. World Authority connects successful World movement to Gameplay session and encounter systems.
 
 ## Lifecycle and rebinding
 

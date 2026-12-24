@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.6.5
+   Version: 1.6.6
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1096,17 +1096,50 @@ export function createWorldInstance(options = {}) {
         ...(requestedPlayerPosition || initialPlayerPosition)
     };
 
-    function syncWorldPosition() {
-        world.position.set(
-            -(player.x + 0.5),
-            0,
-            -(player.z + 0.5)
-        );
+    const MOVEMENT_ANIMATION_DURATION_MS = 120;
+    let movementAnimation = null;
+
+    function syncWorldPosition({ preserveTranslation = false } = {}) {
+        if (!preserveTranslation) {
+            world.position.set(
+                -(player.x + 0.5),
+                0,
+                -(player.z + 0.5)
+            );
+        }
 
         camera.rotation.order = "YXZ";
 
         camera.rotation.y =
             -player.direction * Math.PI / 2;
+    }
+
+    function updateMovementAnimation(timestamp) {
+        if (!movementAnimation) return;
+
+        if (movementAnimation.startedAt === null) {
+            movementAnimation.startedAt = timestamp;
+        }
+
+        const elapsed = Math.max(0, timestamp - movementAnimation.startedAt);
+        const progress = Math.min(1, elapsed / MOVEMENT_ANIMATION_DURATION_MS);
+        const eased = progress * progress * (3 - 2 * progress);
+
+        world.position.x =
+            movementAnimation.fromX +
+            (movementAnimation.toX - movementAnimation.fromX) * eased;
+        world.position.z =
+            movementAnimation.fromZ +
+            (movementAnimation.toZ - movementAnimation.fromZ) * eased;
+
+        if (progress >= 1) {
+            world.position.set(
+                movementAnimation.toX,
+                0,
+                movementAnimation.toZ
+            );
+            movementAnimation = null;
+        }
     }
 
     syncWorldPosition();
@@ -1124,6 +1157,7 @@ export function createWorldInstance(options = {}) {
             throw new RangeError("[XANADU] Player destination is not an available floor tile.");
         }
 
+        movementAnimation = null;
         Object.assign(player, {
             x: position.x,
             z: position.z,
@@ -1134,6 +1168,7 @@ export function createWorldInstance(options = {}) {
     }
 
     function resetPlayerPosition() {
+        movementAnimation = null;
         Object.assign(player, initialPlayerPosition);
         syncWorldPosition();
         return Object.freeze({ ...player });
@@ -1312,7 +1347,7 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     function moveForward(distance) {
-        if (movementLocked) {
+        if (movementLocked || movementAnimation) {
             return false;
         }
 
@@ -1342,10 +1377,20 @@ export function createWorldInstance(options = {}) {
             return false;
         }
 
+        const fromX = world.position.x;
+        const fromZ = world.position.z;
+
         player.x = nextX;
         player.z = nextZ;
 
-        syncWorldPosition();
+        syncWorldPosition({ preserveTranslation: true });
+        movementAnimation = {
+            fromX,
+            fromZ,
+            toX: -(player.x + 0.5),
+            toZ: -(player.z + 0.5),
+            startedAt: null
+        };
 
         recordSuccessfulStep();
 
@@ -1353,7 +1398,7 @@ export function createWorldInstance(options = {}) {
     }
 
     function turn(amount) {
-        if (movementLocked) {
+        if (movementLocked || movementAnimation) {
             return false;
         }
 
@@ -1384,7 +1429,7 @@ export function createWorldInstance(options = {}) {
             event.preventDefault();
         }
 
-        if (movementLocked) {
+        if (movementLocked || movementAnimation) {
             return;
         }
 
@@ -1440,8 +1485,12 @@ export function createWorldInstance(options = {}) {
     let animationFrame = 0;
     let running = true;
 
-    function render() {
+    function render(timestamp) {
         if (!running) return;
+
+        updateMovementAnimation(
+            Number.isFinite(timestamp) ? timestamp : performance.now()
+        );
 
         renderer.render(scene, camera);
 
@@ -1590,6 +1639,10 @@ export function createWorldInstance(options = {}) {
 
         setMovementLocked,
         isMovementLocked,
+
+        isMovementAnimating() {
+            return movementAnimation !== null;
+        },
 
         getFloorCount() {
             return worldFloorSet.size;

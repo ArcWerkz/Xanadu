@@ -4,7 +4,7 @@
 
 There is no standalone Movement Input Authority in this directory. The directory currently contains only its placeholder file.
 
-Keyboard movement and turning are currently handled by `WORLD_INSTANCE.js`, which owns the World Instance's input listeners and forwards valid movement through its own world/movement operations. `MOVEMENT.js` under Spatial provides validated one-tile movement and cardinal turning, but deliberately does not install keyboard listeners.
+Keyboard movement and turning are currently handled by `WORLD_INSTANCE.js`, which owns the World Instance's input listeners and forwards valid movement through its own world/movement operations. After an accepted tile step, the Player's logical position and gameplay step resolve immediately; only the rendered World translation is interpolated over 120 ms. Directional input is ignored until that interpolation finishes. Turning remains immediate while stationary, and direct position handoffs/reset snap to the authoritative tile. `MOVEMENT.js` under Spatial provides validated one-tile movement and cardinal turning, but deliberately does not install keyboard listeners.
 
 ## Authority boundary
 
