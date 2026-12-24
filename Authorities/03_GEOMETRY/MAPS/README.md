@@ -112,10 +112,12 @@ The Designer imports and exports these manifests and sidecars, provides floor la
 - **Stairs:** the Designer's generated pair is authoritative. An UP marker on floor index *i* links to its DN counterpart on floor *i+1*; a DN marker links to its UP counterpart on floor *i-1*. The Player must step onto the marker while facing its authored direction.
 - **Area Transition:** stepping onto any cell along the authored line while facing its authored direction activates the assigned destination. Unassigned Area Transition lines remain inert. A destination transition ID places the Player at that marker facing into the destination map; without one, the destination's authored Player start or normal fallback is used.
 - **World replacement:** CORE locks movement, clears old map-bound Yōma instances and manifestation records, replaces the World Instance, rebinds Spatial / Geometry / Rendering / Yōma Instance, reconstructs map-authored content, and reapplies world materials. The camera remains the Player's spatial representation; no separate Player scene object or browser reload is involved.
+- **In-world markers:** UP stairs render as blue steps, DN stairs as green steps, and Area Transition lines as blue floor markers. These are intentionally simple functional indicators, not final art assets.
 - Gameplay State and session encounter counters are retained. If replacement/rebinding fails, CORE attempts to reconstruct the previous map and restore the previous Player position.
-- Map-local Yōma and manifestation progress is not persisted between visits; authored map content is recreated when revisiting. In-world stair and Area Transition artwork remains a presentation task; the functional triggers use the authored mapdata coordinates and facing.
+- Map-local Yōma, manifestation progress, and room key-drop assignments are not persisted between visits; authored map content is recreated when revisiting.
+- If one side of a generated stair pair is absent from a manifest, Geometry creates the missing counterpart at load time. Invalid UP/DN placement at the dungeon's outermost floors is rejected.
 
-CORE's map ledger still selects individual BMP maps at startup. Dungeon manifests are loaded lazily when a stair or destination requires them.
+CORE resolves the selected BMP's manifest membership at startup and loads that full bundle when present. Other destination manifests are loaded on demand.
 
 
 ## Dungeon floor Designer workflow (2026-12-23)
@@ -145,5 +147,5 @@ Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata 
 
 Legacy .objects.json sidecars now accept an optional transitions array. Older sidecars remain valid and are interpreted as containing no transitions. Both manifest variants can describe single-floor or multi-floor maps.
 
-CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. CORE's map ledger also records discovered .dungeon manifest IDs in its dungeons collection. The current startup map selection still resolves an individual BMP. CORE lazily loads the matching dungeon manifest when a transition requires floor-level travel.
-Transition records may include an optional final generatedFrom field. This identifies an automatically generated stair counterpart and is preserved by both JSON and mapdata exports. Ten-field mapdata transition records remain accepted for compatibility.
+CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. CORE's map ledger also records discovered .dungeon manifest IDs in its dungeons collection. Startup selection still chooses an individual BMP. If that map is listed in a .dungeon manifest, CORE loads the manifest and its complete floor bundle during startup; other destination manifests are loaded on demand.
+Transition records may include an optional final generatedFrom field. This identifies an automatically generated stair counterpart and is preserved by both JSON and mapdata exports. Ten-field mapdata transition records remain accepted for compatibility. When a manifest is loaded, Geometry validates stair placement and synthesizes a missing paired marker if necessary.
