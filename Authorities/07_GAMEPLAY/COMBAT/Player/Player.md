@@ -187,7 +187,7 @@ The following Spellbook Spells have explicit design effects. Runtime connection 
 
 Entice and Enthrall are both Low Chance (20%) and remain active until their specific affected enemy dies. They do not use a fixed turn timer. Their target's death ends the effect.
 
-**Spellbook Spell runtime status:** Player Spell execution is connected for Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew through CORE's Player Spell action route. Doggo-exclusive Subsume is connected through the Yōma Skill Execution Authority. Safeguard is registered as Doggo-exclusive access but has no execution handler. Quickstep, Shadewalk, Falcon, Samsara, Subjugation, Instigate, and Inspire remain unavailable; several still lack defined effects. READ acquisition is connected, but it does not make an unavailable Spell executable. Spellbook Condition effects are connected. READ activates the acquired Condition immediately; Form 13 Transfer moves an already acquired Condition and its remaining duration into Doggo's single slot, active only while Doggo is present.
+**Spellbook Spell runtime status:** Player Spell execution is connected for Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew through CORE's Player Spell action route. Doggo-exclusive Subsume is connected through the Yōma Skill Execution Authority. Safeguard is registered as Doggo-exclusive access but has no execution handler. Quickstep, Shadewalk, Falcon, Samsara, Subjugation, Instigate, and Inspire remain unavailable; several still lack defined effects. READ acquisition is connected, but it does not make an unavailable Spell executable. Spellbook Condition effects are connected. Confused waits dormant until the next combat encounter and lasts the first 2 combat turns. Temperance lasts 4 successful movement steps and ends when the first encounter begins while active. Doggo's Form 13 Transfer has been redesigned as a Spellbook drag/drop equip slot in his Discipline tab; the new interface and replacement-confirmation flow remain unimplemented.
 
 ## Spellbook Conditions
 
@@ -197,11 +197,11 @@ The canonical Spellbook Condition assignments and effects are:
 |---|---|---|
 | Burned | Romance | During exploration, the Player takes 1 damage per movement step for 3 steps; in combat, 1 damage per turn for 3 turns. |
 | Befuddled | Melancholy | The Player cannot use Player Class Abilities for 2 turns during combat. |
-| Confused | Melancholy | Medium Chance (40%) to accidentally target a living friendly Yōma when attacking. |
+| Confused | Melancholy | During combat only, Medium Chance (40%) to accidentally target a living friendly Yōma when attacking; activates at the next combat encounter and lasts its first 2 turns. |
 | Stalwart | Old Tale | The Player receives 1 less damage for 3 turns in battle. |
 | Frenzied | Devotional | Doubles damage dealt and damage received for 3 turns in battle. |
 | Dissonance | Book of Poems | Companion Yōma feel compelled to attack the Player. Low Chance (20%): on a Companion turn, a Yōma Companion may strike the Player for 1 damage. The effect lasts 2 turns. |
-| Temperance | Modern Meditation | Restores 1 MP per movement step and doubles the chance of a random encounter on each successful movement step. |
+| Temperance | Modern Meditation | Restores 1 MP per successful movement step and doubles random-encounter chance per step for 4 steps; ends immediately when an encounter begins while active. |
 | Curse Word | The Irreverent Scholar | Draws aggro to the caster and halves incoming damage for 2 turns. |
 | Silenced | Writhing Tome | Prevents the Player from using Spells and Discipline Skills for 2 turns. |
 
@@ -221,7 +221,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Seal** — Connected through the legacy Purification command route. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty. Select a target with `purification.seal.<participantId>`.
 - **Call / Dismiss** — Shared Player ability. Call is available when a Charm is in inventory, requires an empty Companion slot, and consumes exactly 3 MP with no Talisman cost.
 - **Doggo BARGAIN** — Onmyōji-only. Revives Doggo from 0 HP by consuming 50% of current Player HP, 1 Talisman, and 1 MP; Doggo returns at 50% maximum HP and full MP.
-- **Spellbook READ / Onmyōji Transfer** — READ activates Conditions and tracks their specified durations. Form 13 Transfer moves only an already acquired Condition from the Player collection into Doggo's slot, preserving its remaining duration; the passive is active only while Doggo is present.
+- **Spellbook READ / Doggo Transfer** — READ activates acquired Conditions on the Player according to their timing rules. Form 13 Transfer is a separate capability in Doggo's Discipline tab: drag a physical Spellbook into the dedicated equip slot to equip its Condition aura. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the previously equipped Spellbook. The slot, drag/drop, and confirmation UI remain to be implemented.
 
 **Connected Player-level and base-class effects**
 - **Guard** — Available independently of class as a standalone Player ability. Consumes the Player action; caps incoming damage at 1 per hit for the following enemy turn, then expires at round end.
@@ -264,9 +264,9 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - READ acquisition does not itself make a Spell executable.
 
 **Spellbook Condition runtime status**
-- READ immediately activates the acquired Condition on the Player and records it in the acquired Condition collection. Its defined movement-step or combat-turn duration advances in the corresponding context; expiry removes it from the collection so READ can acquire it again.
-- Burned applies 1 damage per exploration step for 3 steps and 1 damage per combat turn for 3 turns. Befuddled blocks Player Class Abilities for 2 turns. Confused has a Medium Chance (40%) to redirect a Player attack to a living friendly Yōma. Stalwart reduces incoming damage by 1 for 3 turns. Frenzied doubles outgoing and incoming damage for 3 turns. Dissonance gives each Yōma Companion a 20% chance on its Companion turn to strike the Player for 1 damage; it lasts 2 turns. Temperance restores 1 MP per movement step and doubles random-encounter threshold progress for each step. Curse Word forces ordinary enemy targeting onto the Player and halves incoming damage for 2 turns. Silenced blocks Spells and Discipline Skills for 2 turns.
-- Form 13 Transfer moves an already acquired Condition out of the Player collection and into Doggo's single slot. The effect's current duration is preserved; the equipped passive is active only while Doggo is present. A later Transfer replaces the slot occupant.
+- READ activates the acquired Condition on the Player and records it in the acquired Condition collection. Defined movement-step or combat-turn duration advances in its corresponding context; expiry removes the Condition so READ can acquire it again. Confused remains dormant until the next combat encounter, then lasts the first 2 combat turns. Temperance restores 1 MP and doubles random-encounter chance on each of 4 movement steps; it expires after step 4 or immediately when an encounter begins while active.
+- Burned applies 1 damage per exploration step for 3 steps and 1 damage per combat turn for 3 turns. Befuddled blocks Player Class Abilities for 2 turns. Confused has a Medium Chance (40%) to redirect a Player attack to a living friendly Yōma during the first 2 turns of the next combat encounter. Stalwart reduces incoming damage by 1 for 3 turns. Frenzied doubles outgoing and incoming damage for 3 turns. Dissonance gives each Yōma Companion a 20% chance on its Companion turn to strike the Player for 1 damage; it lasts 2 turns. Temperance restores 1 MP and doubles random-encounter chance on each of 4 movement steps; the first encounter ends it. Curse Word forces ordinary enemy targeting onto the Player and halves incoming damage for 2 turns. Silenced blocks Spells and Discipline Skills for 2 turns.
+- Form 13 Transfer is designed as a drag-and-drop Spellbook equip slot in Doggo's Discipline tab. The equipped Spellbook supplies its Condition aura while Doggo is present. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the previously equipped Spellbook. This replaces the former acquired-Condition move. The UI and equip transaction are not yet implemented.
 
 ## Player stats and level progression
 
