@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.4.2";
+const AUTHORITY_VERSION = "1.5.0";
 
 const state = {
     status: "uninitialized",
@@ -170,6 +170,50 @@ function start() {
 
     console.info("[XANADU] Geometry Authority started.");
 
+    return getSystems();
+}
+
+function rebindWorld(world) {
+    if (state.status !== "started") {
+        throw new Error("[XANADU] Geometry world rebinding requires a started Geometry Authority.");
+    }
+    if (!world || !world.scene || typeof world.scene.add !== "function") {
+        throw new TypeError("[XANADU] Geometry received an invalid replacement World Instance.");
+    }
+
+    let nextArchitecture = null;
+    let nextMaterialAuthority = null;
+    let nextMaterialBlobs = null;
+
+    try {
+        nextArchitecture = ARCHITECTURE.create(world.scene, {
+            includeFloors: false
+        });
+        nextMaterialBlobs = createMaterialResources();
+        nextMaterialAuthority = MATERIAL_AUTHORITY.create();
+        nextMaterialAuthority.initialize({
+            world,
+            materialBlobs: nextMaterialBlobs
+        });
+        nextMaterialAuthority.start();
+    } catch (error) {
+        nextMaterialAuthority?.shutdown();
+        nextArchitecture?.shutdown();
+        throw error;
+    }
+
+    const previousArchitecture = state.architecture;
+    const previousMaterialAuthority = state.materialAuthority;
+
+    state.world = world;
+    state.architecture = nextArchitecture;
+    state.materialBlobs = nextMaterialBlobs;
+    state.materialAuthority = nextMaterialAuthority;
+
+    previousMaterialAuthority?.shutdown();
+    previousArchitecture?.shutdown();
+
+    console.info("[XANADU] Geometry systems rebound to replacement World Instance.");
     return getSystems();
 }
 
@@ -371,6 +415,7 @@ const GEOMETRY_AUTHORITY = Object.freeze({
     version: AUTHORITY_VERSION,
     initialize,
     start,
+    rebindWorld,
     buildPlan,
     build,
     loadMap,
