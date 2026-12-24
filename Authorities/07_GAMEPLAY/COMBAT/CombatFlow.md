@@ -118,7 +118,7 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - Human form begins at 0 Hound HP and exposes only Guard and Eat. Its portrait is a small girl's head silhouette filled according to the recovering HP gauge. Eat is human-form only; it has a 65% success chance against any living enemy, deals 1 damage on success, and leeches up to 3 Hound HP and 1 Hound MP without consuming the target.
 - Revert appears on Hound's turn at 50% maximum HP and remains a player choice. Reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.
 - Roar and Swipe use the Yōma Ability Ledger's costs/effects; Roar can suppress the next enemy action, while Swipe deals 1 damage to all enemies.
-- Hunter's Hunt discipline contains Bodyguard, Assault, and Poach. These are Hunter actions and spend Hunter MP: Bodyguard costs 2 MP, Assault costs 1 MP, and Poach costs 1 MP. Poach independently rolls 40% for a Hide and 20% for a Spellbook; if neither reward is obtained, Hunter skips the next Player turn. A Hide sells to the Merchant for 10 Gold.
+- Hunter's Hunt discipline contains Bodyguard, Assault, and Poach. These are Hunter actions and spend Hunter MP: Bodyguard costs 2 MP, Assault costs 1 MP, and Poach costs 1 MP. Poach independently rolls 40% for a Hide and 20% for a Spellbook. If either reward roll succeeds, Poach instantly kills the target except Bosses and Stalkers. If neither reward is obtained, the target survives and Hunter skips the next Player turn. A Hide sells to the Merchant for 10 Gold.
 
 ## Companion phase
 
