@@ -1272,7 +1272,7 @@ async function executePlayerClassAbility(action) {
         if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, mp: player.mp - 3 } });
         const effects = [];
         let standardReward = false;
-        if (Math.random() < (Number(getSkillRules("confused")?.effect?.chance) || 0)) {
+        if (Math.random() < 0.40) {
             const recordedSkills = Array.isArray(target.abilities) && target.abilities.length > 0
                 ? target.abilities
                 : definition.skills;
@@ -2029,7 +2029,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
     if (source?.id === "player" && target.side === "enemy" &&
         sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "confused") &&
-        Math.random() < 0.40) {
+        Math.random() < (Number(getSkillRules("confused")?.effect?.chance) || 0)) {
         const friendlyYoma = BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
             participant.id !== "player" && participant.vitals?.hp > 0 &&
             (participant.metadata?.yomaOrigin === true || participant.category === "unit" || participant.category === "companion") &&
