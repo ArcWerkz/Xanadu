@@ -4,7 +4,7 @@
 - Added an explicit `unlockDoor(doorId, keyType)` World Instance / World Authority operation. Movement attempts no longer auto-open doors, even when the Player carries a matching key.
 - Gameplay State exposes its canonical key resolver for exact selected-item validation, including legacy Inventory records identified by exact item name. Wrong keys do not open doors or get consumed; matching keys remain reusable.
 - Added the key prompt, key-only Inventory view, and **USE KEY** actions to Interface Authority. Updated CORE, World, Gameplay State, Player, Combat, Combat Flow, Interface dossiers, and this changelog.
-- Runtime versions: CORE_ENTRY 1.9.8; WORLD_AUTHORITY 1.9.4; WORLD_INSTANCE 1.6.3; GAME_STATE_AUTHORITY 1.5.2; INTERFACE_AUTHORITY 1.25.21.
+- Runtime versions: CORE_ENTRY 1.9.8; WORLD_AUTHORITY 1.9.4; WORLD_INSTANCE 1.6.3; GAME_STATE_AUTHORITY 1.5.2; INTERFACE_AUTHORITY 1.25.22. The key-only Inventory view also classifies legacy keys by canonical key name when category/type metadata is incomplete.
 - Source-level syntax and interaction-path checks only; no browser or in-game visual/movement test has been performed.
 
 ## 2026-12-24 — Dog's Discipline tab and Spellbook Transfer interface
