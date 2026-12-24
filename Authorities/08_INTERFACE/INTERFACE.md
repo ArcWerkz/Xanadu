@@ -42,7 +42,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 - The former standalone Fuse Tarots sidebar entry now routes to Dog's Discipline for compatibility; fusion behavior and layout are unchanged. The Inventory Spellbook context menu no longer exposes a separate Transfer command; the Dog's Discipline drop slot is the sole interface entry point.
 - Inspecting a closed locked door displays its existing description in a Yes/No prompt. Yes opens Inventory restricted to KEY items, each with a **USE KEY** action; No is handled by CORE and turns the Player away from the door. The Interface does not validate key compatibility or unlock doors itself. A successful matching-key unlock consumes and destroys the selected key; wrong keys remain in Inventory.
 - Article text is escaped before insertion into the Help article pane.
-- Interface Authority version: **1.25.26**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
+- Interface Authority version: **1.25.27**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
 
 ## Verification
 

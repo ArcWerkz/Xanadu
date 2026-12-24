@@ -8,7 +8,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.26";
+const AUTHORITY_VERSION = "1.25.27";
 
 const state = {
     status: "uninitialized",
@@ -3737,8 +3737,8 @@ function renderDosaMysticArts(panel) {
     if (state.data.doggo?.hibernating === true) purificationActions.push(["AWAKEN", "purification.awaken"]);
     for (const [label, command] of purificationActions) {
         const doggo = state.data.doggo || {};
-        const enabled = command !== "purification.awaken" || Number(doggo.hp) >= Number(doggo.maxHp) * 0.4;
-        const button = makeCommand(label, command, enabled);
+        const disabled = command === "purification.awaken" && Number(doggo.hp) < Number(doggo.maxHp) * 0.4;
+        const button = makeCommand(label, command, disabled);
         button.classList.add("xan-mystic-node");
         purificationNodes.appendChild(button);
     }
@@ -3834,7 +3834,7 @@ function renderDoggo(panel) {
         commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "doggo." + skillId));
     }
     commands.appendChild(makeCommand("GUARD", "doggo.guard"));
-    commands.appendChild(makeCommand("BRACE", "doggo.brace", Number(doggo.hp) > 0 && doggo.hibernating !== true));
+    commands.appendChild(makeCommand("BRACE", "doggo.brace", Number(doggo.hp) <= 0 || doggo.hibernating === true));
     section.appendChild(commands);
     panel.appendChild(section);
 
@@ -3981,7 +3981,7 @@ function renderPurification(panel) {
     commands.appendChild(makeCommand("SEAL", "purification.seal"));
     commands.appendChild(makeCommand("OSMOSE", "purification.osmose"));
     commands.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
-    if (state.data.doggo?.hibernating === true) commands.appendChild(makeCommand("AWAKEN", "purification.awaken", Number(state.data.doggo.hp) >= Number(state.data.doggo.maxHp) * 0.4));
+    if (state.data.doggo?.hibernating === true) commands.appendChild(makeCommand("AWAKEN", "purification.awaken", Number(state.data.doggo.hp) < Number(state.data.doggo.maxHp) * 0.4));
     section.appendChild(element("p", "xan-help-text", "CALL: select a Charm in Inventory to summon its Yōma."));
 
     section.appendChild(commands);
