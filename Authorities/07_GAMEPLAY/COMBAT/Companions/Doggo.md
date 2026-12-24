@@ -55,7 +55,7 @@ Unlocks the **INFUSE INTO DOG** Inventory action for Onmyōji runs. When Doggo i
 
 ### The Keenest Herald — Doggo Form 13
 
-At Form 13, unlocks the **Transfer** capability and a Spellbook equip slot in Doggo's Discipline tab for Onmyōji runs while Doggo is present. Drag a physical Spellbook from Inventory into this slot to equip its Condition as Doggo's aura; READ acquisition is not required. The equipped Spellbook is held by the slot and is no longer in Inventory. If the slot is occupied, dropping another Spellbook prompts a Yes/No replacement confirmation. Yes destroys the previously equipped Spellbook and replaces it; No leaves the current equipment and incoming Spellbook unchanged. The aura is active while Doggo is present. The existing Fuse Tarots capability and its current layout/behavior remain unchanged; Transfer adds a separate Spellbook slot.
+At Form 13, unlocks the **Transfer** capability and a Spellbook equip slot in Doggo's Discipline tab for Onmyōji runs while Doggo is present. Drag a physical Spellbook from Inventory into this slot to equip one of its Conditions as Doggo's aura; READ acquisition is not required. A Spellbook with multiple Conditions opens a choice prompt listing each Condition. Melancholy therefore offers **Befuddled** or **Confused**, and the player equips exactly one. The equipped Spellbook leaves Inventory and is held by the slot. If the slot is occupied, the player receives a Yes/No replacement prompt. Yes destroys the previously equipped Spellbook and equips the incoming one; No leaves the current equipment and incoming Spellbook unchanged. The aura contributes while Doggo is present and follows the selected Condition's defined activation and duration rules. The existing Fuse Tarots capability and its current layout/behavior remain unchanged; Transfer adds a separate Spellbook slot.
 
 ### Shares Burden of Life — Form 15
 
@@ -70,7 +70,7 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 - **Bite — Form 3:** Connected. After the Player deals positive direct damage to a living enemy, a living Doggo at Form 3 or higher follows with 1 damage. Companion damage and damage-over-time do not trigger Bite.
 - **Pester — Form 5:** Connected. When Doggo uses Pester, it grants two additional action opportunities on his next Companion turn. Below Form 5, the action does not grant the bonus.
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
-- **Transfer — Form 13:** Design updated. Doggo's Discipline tab gains a dedicated Spellbook equip slot. Dragging a Spellbook into an empty slot equips its Condition aura; replacing an occupied slot requires Yes/No confirmation, and confirming destroys the previously equipped Spellbook. The former direct acquired-Condition transfer flow is superseded; the Discipline-tab drag/drop and confirmation UI remain to be implemented.
+- **Transfer — Form 13:** Connected through Gameplay State and CORE command logic. A physical Spellbook can be equipped without READ acquisition. Multi-Condition books return explicit Condition choices; Melancholy offers Befuddled or Confused. Replacing an occupied slot requires an explicit Yes/No response; Yes consumes the incoming Spellbook and destroys the old equipped book, while No preserves both. The Discipline tab, visual choice prompt, drag/drop surface, and replacement dialog remain to be implemented.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Doggo-exclusive access but has no execution handler and remains unavailable.
@@ -138,7 +138,7 @@ Doggo's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma s
 
 ## Spellbook Conditions and Transfer
 
-The Keenest Herald grants the Transfer capability and one Spellbook equip slot in Doggo's Discipline tab. Transfer is drag-and-drop: place a physical Spellbook in the slot to equip its Condition as a constant aura while Doggo is present. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the old Spellbook. Fuse Tarots remains in its existing layout and behavior as a separate capability in this tab. The Discipline tab, slot, drag/drop, and confirmation flow are design requirements; their interface implementation is outstanding. The Melancholy Spellbook lists both Befuddled and Confused; whether equipping it activates both Conditions or selects one remains unspecified.
+The Keenest Herald grants the Transfer capability and one Spellbook equip slot in Doggo's Discipline tab. Transfer equips a physical Spellbook without READ acquisition. If a book lists multiple Conditions, the player chooses exactly one; Melancholy presents Befuddled and Confused as the two options. Replacing an occupied slot requires Yes/No confirmation; Yes destroys the old equipped Spellbook and equips the incoming one, while No changes neither item. The selection and confirmation states are connected in Gameplay State and CORE command logic; the visual Discipline tab, drag/drop surface, and dialogs remain outstanding. Fuse Tarots retains its existing layout and behavior as a separate capability in this tab.
 
 Condition effects currently recorded in the Skill Ledger:
 
@@ -148,11 +148,11 @@ Condition effects currently recorded in the Skill Ledger:
 - **Stalwart:** The Player receives 1 less damage for 3 turns in battle.
 - **Frenzied:** Doubles damage dealt and damage received for 3 turns in battle.
 - **Dissonance:** Companion Yōma feel compelled to attack the Player. Low Chance (20%): on a Companion turn, a Yōma Companion may strike the Player for 1 damage. The effect lasts 2 turns.
-- **Temperance:** Restores 1 MP and applies a 2× random-encounter step multiplier for 4 successful movement steps. It ends immediately when an encounter begins while active.
+- **Temperance:** Restores 1 MP and advances the randomized encounter movement threshold twice as fast for 4 successful movement steps. It ends immediately when an encounter begins while active.
 - **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
 - **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
-These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Doggo's Transfer slot is a separate Spellbook-equipment path; its final duration/retrigger interaction with timed Conditions remains to be specified.
+These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Doggo's Transfer slot is a separate Spellbook-equipment path. An equipped Condition uses its defined activation and duration behavior; the equipped Spellbook remains associated with the slot while Doggo is present.
 
 ## Spellbook progression
 
