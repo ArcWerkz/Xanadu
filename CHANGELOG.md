@@ -1,3 +1,11 @@
+## 2026-12-23 — Synchronize World Map minimap with active floor
+
+- Corrected the minimap source: it now reads the active map from World Authority instead of the startup `worldMap` runtime asset, which remains unchanged when a stair or area transition replaces the active world.
+- Expanded minimap redraw identity to include map ID, dungeon ID, floor index, map dimensions, tile/edge counts, and Player position/direction. The canvas therefore redraws when the active floor changes even if the Player arrives at the same coordinates.
+- Applies to both UP/DN stair travel and Area Transitions because both use the shared active-world replacement path.
+- Updated the Player dossier. Interface Authority 1.25.13 → 1.25.14.
+- Source-level verification only; no browser visual/interaction or in-game transition test was run.
+
 ## 2026-12-23 — Separate Hunter Hunt actions from Hound forms
 
 - Moved Bodyguard, Assault, and Poach into the Hunter's Hunt discipline. They now appear in the HUNT discipline tab, execute as Hunter actions, and spend Hunter MP; they are no longer part of Hound's Companion turn.
