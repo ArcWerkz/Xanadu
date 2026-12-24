@@ -579,9 +579,11 @@ document.getElementById("export").addEventListener("click",()=>{
     const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};})};
     downloadText(objectsName,JSON.stringify(placementData,null,2),"application/json");
     downloadText(mapdataName,floorMapData(floor),"text/plain");
-    manifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+mapdataName);\n    legacyManifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+objectsName);
+    manifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+mapdataName);
+    legacyManifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+objectsName);
   });
   downloadText(mapBaseName+".dungeon",manifest.join("\n")+"\n","text/plain");
+  downloadText(mapBaseName+"-legacy.dungeon",legacyManifest.join("\n")+"\n","text/plain");
   document.getElementById("status").textContent="Exported "+floorLayers.length+" floor(s), legacy JSON sidecars, mapdata sidecars, and dungeon manifest.";
 });
 floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions})];populateFloorSelect();
