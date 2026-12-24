@@ -203,3 +203,12 @@ The Player, Yōma, and Charm Yōma dossiers define intended gameplay behavior. C
 Map-authored Boss and Stalker room markers register Yōma manifestations at their authored tile positions. Random encounters and map manifestations can receive one queued room key as enemy metadata. Core awards the assigned key on normal enemy defeat; deliberate corpse creation that forfeits normal combat loot suppresses the key drop as well.
 
 Gameplay State owns key inventory. World Instance constructs blocking doors from consecutive red edge markers and asks World Authority to verify the corresponding carried key before allowing passage. Single, double, and triple door widths require Rusty, Silver, and Boss Keys respectively. The key check recognizes each carried key by its canonical key type or its exact item name, preserving compatibility with existing Inventory records. Matching keys remain in Inventory after opening a door.
+
+## Player stat effects and level-up growth
+
+- **WIT** governs Spell damage.
+- **SOUL** governs Discipline damage.
+- **HUMANITY** governs Companion damage.
+- **MIGHT** governs Class Ability damage.
+
+All four stats begin at 1. Each Player level randomly increases one stat by 1–3. Each level also randomly increases maximum HP by either 1 or 3 and maximum MP by either 1 or 2; both resources are fully restored to their new maximums on level-up. The XP threshold is Player Level + (Dog Form × the lowest primary stat). Gameplay State owns the progression transaction; see the Player dossier for the full rule.
