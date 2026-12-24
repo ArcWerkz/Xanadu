@@ -918,11 +918,26 @@ export function createWorldInstance(options = {}) {
                     : best;
             }, null);
 
-    const initialPlayerPosition = Object.freeze({
-        x: startTile.x,
-        z: startTile.z,
-        direction: authoredStart?.direction ?? START_POSITION.direction
-    });
+    const requestedPlayerPosition = options.playerPosition || null;
+    if (requestedPlayerPosition !== null && (
+        !Number.isInteger(requestedPlayerPosition.x) ||
+        !Number.isInteger(requestedPlayerPosition.z) ||
+        !Number.isInteger(requestedPlayerPosition.direction) ||
+        requestedPlayerPosition.direction < 0 ||
+        requestedPlayerPosition.direction > 3 ||
+        !worldFloorSet.has(tileKey(requestedPlayerPosition.x, requestedPlayerPosition.z)) ||
+        occupiedTiles.has(tileKey(requestedPlayerPosition.x, requestedPlayerPosition.z))
+    )) {
+        throw new TypeError("[XANADU] World Instance received an invalid Player handoff position.");
+    }
+
+    const initialPlayerPosition = Object.freeze(requestedPlayerPosition
+        ? { ...requestedPlayerPosition }
+        : {
+            x: startTile.x,
+            z: startTile.z,
+            direction: authoredStart?.direction ?? START_POSITION.direction
+        });
     const player = { ...initialPlayerPosition };
 
     function syncWorldPosition() {
@@ -940,10 +955,30 @@ export function createWorldInstance(options = {}) {
 
     syncWorldPosition();
 
-    function resetPlayerPosition() {
-        Object.assign(player, initialPlayerPosition);
+    function setPlayerPosition(position) {
+        if (!position || !Number.isInteger(position.x) ||
+            !Number.isInteger(position.z) ||
+            !Number.isInteger(position.direction) ||
+            position.direction < 0 || position.direction > 3) {
+            throw new TypeError("[XANADU] Player position requires integer coordinates and cardinal facing.");
+        }
+
+        const key = tileKey(position.x, position.z);
+        if (!worldFloorSet.has(key) || occupiedTiles.has(key)) {
+            throw new RangeError("[XANADU] Player destination is not an available floor tile.");
+        }
+
+        Object.assign(player, {
+            x: position.x,
+            z: position.z,
+            direction: position.direction
+        });
         syncWorldPosition();
         return Object.freeze({ ...player });
+    }
+
+    function resetPlayerPosition() {
+        return setPlayerPosition(initialPlayerPosition);
     }
 
     /* -----------------------------------------------------
@@ -1382,6 +1417,7 @@ export function createWorldInstance(options = {}) {
         },
 
         resetPlayerPosition,
+        setPlayerPosition,
 
         registerInspectableTarget,
         updateInspectableTarget,
@@ -1406,8 +1442,13 @@ export function createWorldInstance(options = {}) {
                 width: mapData.width,
                 height: mapData.height,
                 floorCount: worldFloorSet.size,
-                edgeMarkerCount: mapData.edges.length
+                edgeMarkerCount: mapData.edges.length,
+                transitionCount: (mapData.transitions || []).length
             }) : null;
+        },
+
+        getTransitions() {
+            return Object.freeze([...(mapData?.transitions || [])]);
         },
 
         getMaterialTargets,
