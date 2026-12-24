@@ -72,7 +72,7 @@ Brace costs 0 MP, has a 2-turn cooldown, and remains active for 1 turn. If Doggo
 
 ### Hibernation
 
-Hibernation preserves Doggo's current Form and its passive abilities. While hibernating, Doggo cannot perform active attacks. He regenerates 1 HP on each Doggo turn until reaching 50% of maximum HP. Reaching 50% does not automatically end Hibernation; Doggo remains hibernating until Awaken is used. Hibernation is only entered through Brace intercepting fatal damage and never begins at 0 HP.
+Hibernation preserves Doggo's current Form and its passive abilities. Passive turn effects continue to resolve while active actions are suppressed. While hibernating, Doggo cannot perform active attacks. He regenerates 1 HP on each Doggo turn until reaching 50% of maximum HP. Reaching 50% does not automatically end Hibernation; Doggo remains hibernating until Awaken is used. Hibernation is only entered through Brace intercepting fatal damage and never begins at 0 HP.
 
 ### Awaken — Onmyōji Purification
 

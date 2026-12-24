@@ -2305,7 +2305,8 @@ async function continueCompanionTurn() {
                 turn.index += 1;
                 continue;
             }
-            if (current.id === "doggo" && GAME_STATE_AUTHORITY.getDoggoState().hibernating === true) {
+            const hibernatingDoggo = current.id === "doggo" && GAME_STATE_AUTHORITY.getDoggoState().hibernating === true;
+            if (hibernatingDoggo) {
                 const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
                 const recoveredHp = Math.min(Math.ceil(doggoState.maxHp * 0.5), doggoState.hp + 1);
                 if (recoveredHp > doggoState.hp) {
@@ -2314,7 +2315,6 @@ async function continueCompanionTurn() {
                     if (latestDoggo) BATTLE_AUTHORITY.updateParticipant("doggo", { vitals: { ...latestDoggo.vitals, hp: recoveredHp } });
                     logCombat("Doggo remains in Hibernation and recovers 1 HP (" + recoveredHp + "/" + doggoState.maxHp + ").");
                 } else logCombat("Doggo remains in Hibernation. Awaken is required to return to combat.");
-                turn.index += 1; continue;
             }
             const playerConditions = BATTLE_AUTHORITY.getParticipant("player")?.conditions || [];
             const dissonance = playerConditions.find(condition =>
@@ -2355,8 +2355,9 @@ async function continueCompanionTurn() {
                     if (Math.random() < 0.2) {
                         const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
                         const restoredMp = Math.min(1, doggoState.maxMp - doggoState.mp);
+                        const hpLimit = doggoState.hibernating ? Math.ceil(doggoState.maxHp * 0.5) : doggoState.maxHp;
                         const restoredHp = Math.random() < 0.2
-                            ? Math.min(1, doggoState.maxHp - doggoState.hp)
+                            ? Math.min(1, hpLimit - doggoState.hp)
                             : 0;
                         if (restoredMp > 0 || restoredHp > 0) {
                             GAME_STATE_AUTHORITY.updateDoggo({
@@ -2372,6 +2373,12 @@ async function continueCompanionTurn() {
                         continue;
                     }
 
+                    if (hibernatingDoggo) {
+                        logCombat("Doggo remains in Hibernation and cannot perform active actions.");
+                        expireDoggoTurnEffects();
+                        turn.index += 1;
+                        continue;
+                    }
                     turn.doggoActionsRemaining = 1 + doggoBonusActions;
                     doggoBonusActions = 0;
                     turn.awaitingDoggo = true;
