@@ -20,8 +20,8 @@ A defeat displays a red skull and **YOU DIED** with **Retry** and **Return to Ma
 
 Talk encounters reuse Battle Authority participant/lifecycle records and Turn Authority's Player phase, but are explicitly marked encounterType: "talk".
 
-1. Inspecting a registered Talker starts a Talk encounter and locks exploration movement through the existing battle/world integration. Inspecting again during the encounter repeats the Talker's requested offering and current mood.
-2. Turn Authority enters the Player phase and delivers the Talker's current offering. The demand is stored on the map Talker record and does not reroll when the encounter is refused or the Old Hag relocates.
+1. Inspecting a registered Talker starts a Talk encounter and locks exploration movement through the existing battle/world integration. Inspecting again during the encounter repeats the exact stored offering and current mood. A specific Spellbook demand is repeated by its canonical display name and retains its `spellbookId` in encounter data.
+2. Turn Authority enters the Player phase and delivers the Talker's current offering. The demand is stored on the map Talker record and does not reroll when the encounter is refused or the Old Hag relocates. Interface encounter data carries the exact demand label, demand type, canonical Spellbook ID when applicable, and current mood label.
 3. The Player's active-turn command menu replaces ordinary combat abilities with the contextual Player Abilities **Give**, **Refuse**, and **Attack**. The Player turn is supplied to the Interface during Talk encounters so this menu remains visible.
 4. **Give** opens the inventory. The selected entry is checked against the canonical ledger and the Talker's exact demand. A matching item consumes one unit and ends the encounter satisfied; a mismatch consumes nothing.
 5. **Refuse** ends negatively. The Old Hag relocates to a different room on the same floor; Nurikabe remains at its marked wall edge.
@@ -30,7 +30,7 @@ Talk encounters reuse Battle Authority participant/lifecycle records and Turn Au
 
 Nurikabe's marked edge remains a movement blocker until its exact requested item is accepted. On satisfaction, the Nurikabe model and its inspect targets are removed and the marked edges become traversable. Old Hag placement and relocation use actual wall, pillar, and chest geometry bounds; initial authored placement may be on valid floor terrain, while post-refusal relocation is restricted to a different brown room region.
 
-During ordinary combat, Inspect reports the party's and enemies' current visible condition in non-numerical, player-facing language. It does not consume the Player action.
+During ordinary combat, Inspect reassesses current Battle participant data and reports the Player, all active party members, and every enemy by current injury severity and recognizable active effects. It uses plain player-facing language without numbers, internal status names, or technical design terminology. It does not consume the Player action.
 
 ## Player action lifecycle
 
