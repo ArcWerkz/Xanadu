@@ -21,4 +21,7 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 
 ## Runtime status
 
-These spell effects are design-defined. Their inclusion here does not by itself mean their combat execution is connected.
+- **Entice** — Connected through the Player Spell action route; uses a 20% success roll and remains bound to the affected enemy until it dies.
+- **Embolden** — Connected; grants all living friendly Companions +1 damage during their next turn.
+- **Burned** — Catalogue and acquisition are connected; its exploration/combat damage-over-time effect does not have a passive Condition runtime handler.
+
