@@ -151,7 +151,7 @@ Doggo's Form 1 Scratch Fleas passive has a 20% chance to waste Doggo's entire Co
 ### Charm Yōma field invocation and Cursed Pot
 - A Charm with a profile-defined outside-combat effect exposes **INVOKE** in its Inventory action list. Invocation consumes one durability use immediately; merely carrying the Charm does not activate the effect. Charms without an outside-combat effect expose no Invoke action.
 - Spectre's Invoke reduces random-encounter threshold progress to 25% for six successful movement steps. The six-step counter advances on successful movement only; the encounter modifier composes multiplicatively with other movement-condition modifiers.
-- Cursed Pot attempts to collect 100 Gold from the Player at each of its first two combat-turn resolutions. If the full cost cannot be paid, its curse triggers against a random living targetable battle participant other than itself, dealing half that target's current HP rounded up. It departs after two resolutions.
+- Cursed Pot attempts to collect 1,000 Gold from the Player at each of its first two combat-turn resolutions. Its curse triggers once immediately if a payment cannot be made, or when the second-turn limit is reached even if the second payment succeeds. The curse targets a random living targetable battle participant other than itself and deals half that target's current HP rounded up. Cursed Pot departs after two resolutions.
 
 ### Doggo and Subsume
 Subsume is Doggo-exclusive:
