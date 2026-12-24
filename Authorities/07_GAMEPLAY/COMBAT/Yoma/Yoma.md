@@ -173,6 +173,14 @@ A Yōma deliberately turned into a corpse by an ability forfeits all normal comb
 
 Ability-generated rewards such as burial sand and Tarot conversion are separate from normal combat loot.
 
+## Runtime encounter selection and manifestation
+
+- Ordinary random encounters use a separate pool: Kappa, Yūrei, Oni, Undead Pikeman, Wisp Colony, and Worm Swarm. Stalkers, Bosses, and Talkers are excluded from this pool.
+- The random encounter authority selects a movement-step threshold between **6 and 18**. Only successful exploration movement steps advance the counter; turning and blocked movement do not count. The threshold is selected again after an encounter counter reset.
+- Map manifestations use a separate pool: Tsuchigumo, Tracker, Jorōgumo, Tengu, and Emperor's Armory. Contact is checked horizontally within a **0.75 world-unit** radius.
+- Boss and Stalker map markers register manifestations; they do not add those Yōma to the ordinary random encounter pool. Boss randomized Spell/Condition slots are rolled when the manifestation encounter is created, with unique entries selected without replacement.
+- Talkers remain a separate noncombat map encounter role and are not selected by either combat encounter pool.
+
 ## Authored room spawns and key loot
 
 - **Boss Marker** registers a map-positioned Yōma encounter selected from the existing Boss manifestation roster.
