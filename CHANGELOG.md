@@ -1,3 +1,11 @@
+## 2026-12-23 — Lower-left Player and Companion slots
+
+- Anchored the three party slots to the lower-left edge of the interface.
+- Reserved a fixed right-side clearance for the Discipline sidebar; opening and collapsing the sidebar no longer shifts the party slots.
+- Removed the obsolete left-offset layout workaround and its state-dependent styling. Player and Companion slot dimensions and order are unchanged.
+- Updated the Player dossier. Interface Authority version 1.25.11 → 1.25.12.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
 ## 2026-12-23 — World Map status ticker
 
 - Moved the Player status strip into the World Map panel as a compact ticker along the lower edge.
