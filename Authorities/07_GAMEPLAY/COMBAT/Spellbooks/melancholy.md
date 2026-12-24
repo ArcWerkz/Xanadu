@@ -14,7 +14,7 @@
 ## Conditions
 
 - **Befuddled** — The Player cannot use Player Class Abilities for 2 turns during combat.
-- **Confused** — During combat only, the Player has a Medium Chance (40%) of accidentally targeting a living friendly Yōma. If acquired in the field, it waits until the next combat encounter and lasts for its first 2 turns.
+- **Confused** — During combat only, the Player has a Medium Chance (40%) of accidentally targeting a living friendly Yōma. If acquired outside combat, it waits until the next combat encounter; if acquired during combat, it activates immediately. It lasts 2 combat turns once active.
 
 ## Catalogue boundary
 
@@ -24,5 +24,5 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 
 - **Enthrall** — Connected through the Player Spell action route; uses a 20% success roll and remains bound to the affected enemy until it dies.
 - **Quickstep** — Effect remains unspecified and unavailable.
-- **Befuddled** — Connected; blocks Player Class Abilities for 2 combat turns. **Confused** — Connected; dormant after field acquisition, activates at the next combat encounter, and redirects attacks with Medium Chance (40%) for the first 2 combat turns.
+- **Befuddled** — Connected; blocks Player Class Abilities for 2 combat turns. **Confused** — Connected; dormant after field acquisition, activates at the next combat encounter, and redirects attacks with Medium Chance (40%) for 2 combat turns; READ during combat activates it immediately.
 
