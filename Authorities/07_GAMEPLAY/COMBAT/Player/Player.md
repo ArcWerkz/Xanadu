@@ -281,7 +281,7 @@ The Player's four level-up stats are:
 | HUMANITY | Companion damage |
 | MIGHT | Class Ability damage |
 
-These stats identify their associated damage categories; they do not add a universal automatic bonus to every hit. Damage scaling applies only where an individual ability defines it.
+Each stat inherently contributes to damage in its own category. For a damage instance in that category, the stat contribution is additive: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. The relevant stat does not affect damage outside its assigned category.
 
 XP required for the next Player level is:
 
@@ -342,12 +342,14 @@ Player Position is authored separately from room placements and includes a cardi
 
 All Player classes use the same four primary stats. Each begins at **1**.
 
-- **WIT — Spell damage:** Governs damage dealt by Player Spells. It does not automatically increase every Spell; an individual Spell must use WIT scaling in its own definition.
-- **SOUL — Discipline damage:** Governs damage dealt by Discipline abilities where their definitions call for SOUL scaling.
-- **HUMANITY — Companion damage:** Governs damage dealt by Player Companions where their ability definitions call for HUMANITY scaling.
-- **MIGHT — Class Ability damage:** Governs damage dealt by Player Class Abilities where their definitions call for MIGHT scaling.
+- **WIT — Spell damage:** Adds WIT × 0.10 to the base damage of Player Spells.
+- **SOUL — Discipline damage:** Adds SOUL × 0.10 to the base damage of Discipline abilities.
+- **HUMANITY — Companion damage:** Adds HUMANITY × 0.10 to the base damage of Companion attacks and abilities.
+- **MIGHT — Class Ability damage:** Adds MIGHT × 0.10 to the base damage of Player Class Abilities.
 
-These are damage-scaling categories, not universal flat damage bonuses. A stat only affects an ability when that ability's rules explicitly apply the corresponding scaling. A stat increase therefore does not add damage to unrelated attacks or effects.
+**Damage formula:** `Final Damage = Base Damage + (Relevant Stat × 0.10)`. This is additive, not a multiplier of base damage. Only the stat assigned to that damage category contributes; unrelated stats do not. A stat value of 1 adds 0.1 damage, a value of 10 adds 1 damage, and a value of 20 adds 2 damage.
+
+**Runtime status:** The current damage resolvers accept base damage and apply existing conditions/modifiers, but the audited CORE and Skill Execution damage paths do not yet apply this primary-stat contribution. The formula above is the authoritative gameplay rule; runtime integration remains outstanding.
 
 On each level-up, the Player receives all of the following:
 - One randomly selected primary stat increases by **1–3**.
