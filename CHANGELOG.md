@@ -1,3 +1,9 @@
+## 2026-12-23 — Reduce initial Event Log height
+
+- Reduced the Event Log's initial open height by 40px on desktop and narrow layouts, preserving its minimum size, drag behavior, and user resizing.
+- Updated the Player dossier. Interface Authority version 1.25.12 → 1.25.13.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
 ## 2026-12-23 — Lower-left Player and Companion slots
 
 - Anchored the three party slots to the lower-left edge of the interface.
