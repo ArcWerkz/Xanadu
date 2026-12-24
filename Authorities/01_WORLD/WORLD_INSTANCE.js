@@ -999,8 +999,10 @@ export function createWorldInstance(options = {}) {
                     for(const sign of [-1,1]){const post=new THREE.Mesh(new THREE.BoxGeometry(0.045,railHeight,0.045),material);post.position.set(facing.x*offset+side.x*railOffset,height+railHeight/2,facing.z*offset+side.z*railOffset);post.castShadow=true;post.receiveShadow=true;group.add(post);}
                 }
                 // Sloped banisters connect the low and high ends on both sides.
-                const lowPoint=new THREE.Vector3(facing.x*0.45+side.x*railOffset,stepRise+railHeight,facing.z*0.45+side.z*railOffset);
-                const highPoint=new THREE.Vector3(-facing.x*0.45+side.x*railOffset,stepCount*stepRise+railHeight,-facing.z*0.45+side.z*railOffset);
+                const nearStepHeight=transition.kind==="up"?stepRise:stepCount*stepRise;
+                const farStepHeight=transition.kind==="up"?stepCount*stepRise:stepRise;
+                const lowPoint=new THREE.Vector3(facing.x*0.45+side.x*railOffset,nearStepHeight+railHeight,facing.z*0.45+side.z*railOffset);
+                const highPoint=new THREE.Vector3(-facing.x*0.45+side.x*railOffset,farStepHeight+railHeight,-facing.z*0.45+side.z*railOffset);
                 for(const sign of [-1,1]){const start=lowPoint.clone().addScaledVector(side,sign===1?0:-2*railOffset),end=highPoint.clone().addScaledVector(side,sign===1?0:-2*railOffset),direction=end.clone().sub(start);const rail=new THREE.Mesh(new THREE.CylinderGeometry(0.025,0.025,direction.length(),8),material);rail.position.copy(start).add(end).multiplyScalar(0.5);rail.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),direction.normalize());rail.castShadow=true;rail.receiveShadow=true;group.add(rail);}
                 group.name="STAIR_"+transition.kind.toUpperCase()+"_"+transition.id;
                 group.userData={xanaduType:"staircase",transitionId:transition.id,transitionKind:transition.kind,tileX:transition.x,tileZ:transition.z,footprint:1,stairWidth,stepCount,stepRun,stepRise,railingCount:2,passable:true};
