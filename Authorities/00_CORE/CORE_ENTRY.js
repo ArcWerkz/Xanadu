@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.9
+   Version: 1.9.10
 
    Responsibilities:
    - Register all runtime authorities.
@@ -766,26 +766,6 @@ function resolveCharmDurabilityForBattle() {
     }
 }
 
-function recoverPersistentCompanionsAfterVictory() {
-    const doggoParticipant = BATTLE_AUTHORITY.getParticipant("doggo");
-    if (doggoParticipant && Number(doggoParticipant.vitals?.hp) <= 0) {
-        const doggo = GAME_STATE_AUTHORITY.getDoggoState();
-        if (doggo.present === true && Number(doggo.hp) <= 0) {
-            GAME_STATE_AUTHORITY.updateDoggo({ hp: 1 });
-            logCombat("Doggo survived the victory and recovered at 1 HP.");
-        }
-    }
-
-    const houndParticipant = BATTLE_AUTHORITY.getParticipant("hound");
-    if (houndParticipant && Number(houndParticipant.vitals?.hp) <= 0) {
-        const player = GAME_STATE_AUTHORITY.getPlayerState();
-        if (player.hound && Number(player.hound.hp) <= 0) {
-            updateHound({ hp: 1, humanForm: true });
-            logCombat("Hound survived the victory and recovered at 1 HP in human form.");
-        }
-    }
-}
-
 function finishBattleIfResolved() {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
     const player = BATTLE_AUTHORITY.getParticipant("player");
@@ -799,7 +779,6 @@ function finishBattleIfResolved() {
     }
     if (getLivingEnemies().length === 0) {
         cleanupTemporarySubstitute();
-        recoverPersistentCompanionsAfterVictory();
         resolveCharmDurabilityForBattle();
         storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "All hostile Yōma defeated." });
