@@ -2,7 +2,7 @@
 
 ### Doggo turn and recovery flow
 
-Brace is resolved on Doggo's Companion turn and remains active through the following Enemy phase. Fatal damage during that window sets Doggo to 1 HP and enters persistent Hibernation. Hibernating Doggo skips active actions and recovers 1 HP on each scheduled Doggo turn up to 50%; Awaken returns him to combat at 40% HP or more. Full-HP Awaken resolves Hidden Potential. Fatal damage without Brace defeats him normally; victory does not restore him.
+Brace is resolved on Doggo's Companion turn and remains active through the following Enemy phase. Fatal damage during that window sets Doggo to 1 HP and enters persistent Hibernation, including damage resolved by the shared Skill Execution Authority. Hibernating Doggo skips active actions and recovers 1 HP on each scheduled Doggo turn up to 50%; Awaken returns him to combat at 40% HP or more. Full-HP Awaken resolves Hidden Potential. Fatal damage without Brace defeats him normally; victory does not restore him.
 
 
 ## Battle lifecycle and phase order

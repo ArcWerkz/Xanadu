@@ -580,19 +580,24 @@ export function createSkillExecutionAuthority(
             multiplier * (ironhide?.incomingDamageMultiplier ?? 1) *
             (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
             (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
-        const appliedDamage = guard
+        let appliedDamage = guard
             ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
             : mitigatedDamage;
-        const remainingHP = Math.max(
-            0,
-            currentHP - appliedDamage
-        );
+        let remainingHP = Math.max(0, currentHP - appliedDamage);
+        let enteredDoggoHibernation = false;
+        if (target.id === "doggo" && remainingHP <= 0 && targetConditions.some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0)) {
+            remainingHP = 1;
+            appliedDamage = Math.max(0, currentHP - 1);
+            enteredDoggoHibernation = true;
+        }
+        const actorUpdates = { hp: remainingHP };
+        if (target.id === "doggo" && (enteredDoggoHibernation || remainingHP <= 0)) actorUpdates.hibernating = enteredDoggoHibernation;
 
         if (PERSISTENT_ACTORS.has(target.id)) {
             updateActorVitals(
                 target.id,
                 target,
-                { hp: remainingHP }
+                actorUpdates
             );
         } else {
             battleAuthority.updateParticipant(target.id, {
@@ -602,6 +607,16 @@ export function createSkillExecutionAuthority(
                 }
             });
         }
+        if (target.id === "doggo" && (enteredDoggoHibernation || remainingHP <= 0)) {
+            const latestDoggo = battleAuthority.getParticipant("doggo");
+            if (latestDoggo) battleAuthority.updateParticipant("doggo", {
+                conditions: [
+                    ...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
+                    ...(enteredDoggoHibernation ? [{ type: "doggo_hibernating", sourceId: "doggo" }] : [])
+                ]
+            });
+        }
+
         if (typeof dependencies.onDamage === "function" && appliedDamage > 0) {
             dependencies.onDamage({
                 targetId: target.id,
