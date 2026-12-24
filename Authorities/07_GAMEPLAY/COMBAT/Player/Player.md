@@ -1,5 +1,10 @@
 # PLAYER DOSSIER
 
+### Doggo recovery and Awaken
+
+Doggo's Hibernation state is persistent gameplay state. Brace can intercept fatal damage for one turn, leaving Doggo at 1 HP. Awaken is part of Onmyōji Purification and requires 40% maximum HP; at full HP it forces the Hidden Potential Roar, enemy stun, and Player stun. Doggo's defeat is not reversed by battle victory, and BARGAIN is removed.
+
+
 ## Player
 The Player is the human-controlled combatant. The current class determines the class ability loadout. Player Class Abilities appear in the Player's active-turn command menu. All disciplines belonging to the selected class are available together in the sidebar. Character Select selects only the Player class; it does not store or request an active discipline. Class Companions such as Hunter's Hound are presented separately from discipline choices. Player-level abilities remain distinct from class abilities and class Disciplines.
 

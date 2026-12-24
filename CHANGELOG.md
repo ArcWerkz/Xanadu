@@ -1,3 +1,10 @@
+## 2026-12-24 — Doggo Brace, Hibernation, and Awaken runtime integration
+
+- Implemented Doggo Brace as a free Companion stance with a two-turn cooldown and one-turn protection window. Fatal damage during the active window leaves Doggo at 1 HP and records persistent Hibernation.
+- Hibernation preserves Doggo's Form and passives, prevents active attacks, and restores 1 HP per Doggo turn up to 50% maximum HP without automatically waking him. Onmyōji Purification Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unavoidable Roar for 2 damage plus the Player's missing HP to each living enemy, stuns enemies for two turns, and stuns the Player for one turn.
+- Fatal damage without Brace defeats Doggo at 0 HP. Removed the BARGAIN command, interface control, Help entry, and Skill Ledger rule. No automatic post-victory recovery was added; the planned map recovery room remains future work.
+- Updated Doggo, Combat, CombatFlow, and Player dossiers alongside the runtime and Help reference. Source-level checks passed; browser and in-game testing were not performed.
+
 ## 2026-12-24 — Doggo Brace, Hibernation, and Awaken rules
 
 - Updated the Doggo dossier with Brace (0 MP, 2-turn cooldown, 1-turn duration), fatal-damage interception at 1 HP, Hibernation behavior, and the Onmyōji Purification Awaken ability with its full-HP Hidden Potential effect.

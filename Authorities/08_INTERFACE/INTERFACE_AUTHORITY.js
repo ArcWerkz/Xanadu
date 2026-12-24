@@ -8,7 +8,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.24";
+const AUTHORITY_VERSION = "1.25.25";
 
 const state = {
     status: "uninitialized",
@@ -1466,29 +1466,7 @@ function createStyles() {
             opacity: .42;
         }
 
-        .xan-party-bargain {
-            position: absolute;
-            z-index: 3;
-            top: 50%;
-            left: 50%;
-            min-width: 112px;
-            min-height: 30px;
-            padding: 6px 12px;
-            transform: translate(-50%, -50%);
-            color: #f0dfbd;
-            background: rgba(20, 16, 12, .96);
-            border: 1px solid var(--xan-accent);
-            box-shadow: 0 2px 10px rgba(0, 0, 0, .72);
-            cursor: pointer;
-            font: 10px monospace;
-            font-weight: 700;
-            letter-spacing: 2px;
-        }
-
-        .xan-party-bargain:hover {
-            background: rgba(65, 48, 26, .98);
-            border-color: #f0dfbd;
-        }
+        
 
         .xan-party-empty {
             margin: auto 0;
@@ -3101,11 +3079,6 @@ function renderVitals() {
         status.appendChild(values);
         card.appendChild(status);
 
-        if (participant.id === "doggo" && Number.isFinite(dogHp) && dogHp <= 0) {
-            const bargain = makeCommand("BARGAIN", "doggo.bargain");
-            bargain.classList.add("xan-party-bargain");
-            card.appendChild(bargain);
-        }
     }
 
     state.root.querySelector(".xan-call-picker")?.remove();
@@ -3200,6 +3173,7 @@ function renderTurnMenu() {
             }
         } else {
             addOption("GUARD", "ability.guard");
+            if (String(state.data.player?.class || "").toLowerCase() === "onmyoji" && state.data.doggo?.hibernating === true) addOption("AWAKEN", "purification.awaken");
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             for (const skillId of classAbilities) {
@@ -3793,7 +3767,7 @@ function renderAbilities(panel) {
     const disciplines = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
     const legacyCommands = {
         embalm:"occult.embalm", create_tarot:"occult.createTarot",
-        seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog"
+        seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog", awaken:"purification.awaken"
     };
     for (const [disciplineId, skillIds] of Object.entries(disciplines)) {
         const section = makeSection("DISCIPLINE // " + disciplineId.replace(/_/g," ").toUpperCase());
@@ -3853,7 +3827,7 @@ function renderDoggo(panel) {
         commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "doggo." + skillId));
     }
     commands.appendChild(makeCommand("GUARD", "doggo.guard"));
-    commands.appendChild(makeCommand("BARGAIN", "doggo.bargain", Number(doggo.hp) > 0));
+    commands.appendChild(makeCommand("BRACE", "doggo.brace"));
     section.appendChild(commands);
     panel.appendChild(section);
 
@@ -4837,7 +4811,7 @@ const HELP_LIBRARY = Object.freeze([
 { id:"BEGIN_RUN", title:"Beginning a Run", intro:"A run begins after the Player class and starting map have been selected.", sections:[{title:"STARTING",paragraphs:["Confirm the selected map and use Start Game to enter the world with the chosen Player class. The selected character is passed into the gameplay session.","A full return to the Main Menu after defeat resets the session; it does not resume the previous run."]}]}
 ]},
 { id:"PLAYER", label:"PLAYER", topics:[
-{ id:"PLAYER_ABILITIES", title:"General Player Abilities", intro:"These abilities are shared by every Player class and are distinct from class abilities, discipline skills, and learned Spellbook Spells.", sections:[{title:"INSPECT / TALK",paragraphs:["Inspect is always available and does not consume a combat action. During combat it describes the Player, active party, and enemies in plain language, including their condition and recognizable active effects.","During Talk encounters it repeats the target's exact requested items and current mood without changing or rerolling the demand."]},{title:"GUARD",paragraphs:["Guard consumes the Player's action. Incoming damage is capped at 1 per hit during the following Enemy turn. Guard expires at round end."]},{title:"CALL / DISMISS",paragraphs:["When a Charm is in Inventory, Call summons its stored Yōma into an empty Companion slot for exactly 3 MP. It does not consume Talismans or additional MP. Dismiss is the paired command. Doggo's BARGAIN is separate."]}]},
+{ id:"PLAYER_ABILITIES", title:"General Player Abilities", intro:"These abilities are shared by every Player class and are distinct from class abilities, discipline skills, and learned Spellbook Spells.", sections:[{title:"INSPECT / TALK",paragraphs:["Inspect is always available and does not consume a combat action. During combat it describes the Player, active party, and enemies in plain language, including their condition and recognizable active effects.","During Talk encounters it repeats the target's exact requested items and current mood without changing or rerolling the demand."]},{title:"GUARD",paragraphs:["Guard consumes the Player's action. Incoming damage is capped at 1 per hit during the following Enemy turn. Guard expires at round end."]},{title:"CALL / DISMISS",paragraphs:["When a Charm is in Inventory, Call summons its stored Yōma into an empty Companion slot for exactly 3 MP. It does not consume Talismans or additional MP. Dismiss is the paired command. Doggo's recovery follows his own Companion rules."]}]},
 { id:"PLAYER_STATS", title:"Player Stats", intro:"All four primary stats begin at 1. Each inherently adds to damage in its assigned category through an additive stat contribution.", sections:[{title:"PRIMARY STATS",bullets:["WIT — Spell damage: adds WIT × 0.10 to Player Spell base damage.","SOUL — Discipline damage: adds SOUL × 0.10 to Discipline ability base damage.","HUMANITY — Companion damage: adds HUMANITY × 0.10 to Companion attack and ability base damage.","MIGHT — Class Ability damage: adds MIGHT × 0.10 to Player Class Ability base damage."]},{title:"HOW SCALING WORKS",paragraphs:["Final Damage = Base Damage + (Relevant Stat × 0.10). This contribution is additive, not a multiplier of base damage. A relevant stat of 1 adds 0.1 damage; 10 adds 1; 20 adds 2. Only the stat assigned to that damage category contributes."]}]},
 { id:"LEVEL_UP", title:"Level Up and Experience", intro:"Every Player level applies the same growth transaction to every class.", sections:[{title:"GROWTH PER LEVEL",bullets:["One randomly selected primary stat increases by 1–3.","Maximum HP independently increases by either 1 or 3.","Maximum MP independently increases by either 1 or 2.","After the increases are applied, current HP and MP are both restored to their new maximums."]},{title:"EXPERIENCE THRESHOLD",paragraphs:["XP required for the next level is Player Level + (Doggo Form × the lowest of the Player's four primary stats). If one XP award grants multiple levels, the complete growth transaction is applied once per level."]}]},
 { id:"CLASSES_DISCIPLINES", title:"Classes and Disciplines", intro:"A Player class defines a combat identity and grants access to its class abilities and discipline catalogue.", sections:[{title:"CLASS ABILITIES",paragraphs:["Class Abilities belong to the selected class. MIGHT governs their damage when an individual ability specifies that scaling."]},{title:"DISCIPLINES",paragraphs:["Disciplines group specialized skills within a class. All disciplines belonging to the selected class are available together in the Discipline sidebar. SOUL governs Discipline damage where a skill specifies that scaling."]},{title:"SPELLBOOK SPELLS",paragraphs:["Learned Spellbook Spells are separate Player actions, not class abilities or discipline skills. WIT governs Spell damage where a Spell specifies that scaling."]}]}
@@ -4851,8 +4825,8 @@ const HELP_LIBRARY = Object.freeze([
 { id:"COMPANIONS", label:"COMPANIONS", topics:[
 { id:"PARTY_SLOTS", title:"The Companion Party", intro:"The party interface reserves two Companion positions alongside the Player.", sections:[{title:"PARTY POSITIONS",paragraphs:["The Player slot is followed by Companion slot 1 and Companion slot 2. All three positions remain visible whether occupied or vacant. Class, Discipline, and Companion data fill these positions without changing their order."]},{title:"COMMANDS",paragraphs:["The active actor's slot is highlighted and its command menu appears beside that slot. Each Companion acts during the Companion phase according to its own turn and available abilities."]}]},
 { id:"CALL_DISMISS", title:"Calling and Dismissing Yōma", intro:"A physical Yōma Charm stores a Yōma that can be summoned into the party.", sections:[{title:"CALL",paragraphs:["Call is available when a Charm is in Inventory and a Companion slot is vacant. Select CALL on the desired vacant slot and choose a Charm. The summon costs exactly 3 Player MP and consumes no Talisman."]},{title:"DURABILITY",paragraphs:["A physical Charm loses one durability use per battle in which it is summoned, regardless of repeated summons during that same battle. Master Charms are permanent; finite Charms are removed when their remaining durability reaches zero after battle."]}]},
-{ id:"DOGGO", title:"Doggo", intro:"Doggo is the Onmyōji's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Doggo's turn exposes his innate Gnash and Swipe plus acquired Yōma skills and learned Spellbook skills. His available actions depend on the skills he has acquired."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Tarot Skills section contains Fuse Tarots and Transfer. Fuse Tarots fuses two different regular Tarots into one Lucky Tarot, retaining the existing fusion layout. Transfer equips a physical Spellbook Condition at Form 13; before Form 13 it remains visibly locked. Multi-Condition books require choosing one Condition, and replacing an equipped book requires Yes/No confirmation."]},{title:"BARGAIN",paragraphs:["BARGAIN is available when Doggo has 0 HP. It is an out-of-combat revival command with its own resource costs; it is separate from Player Call / Dismiss. On a successful battle victory, a defeated persistent Doggo returns at 1 HP unless a separate explicit destruction rule applies."]}]},
-{ id:"HOUND", title:"Hunter's Hound", intro:"Hound is Hunter's class Companion, a werebeast with wolf and human forms.", sections:[{title:"WOLF FORM",paragraphs:["Wolf form offers Guard, Roar, and Swipe. Wolf form cannot regenerate HP normally."]},{title:"HUMAN FORM",paragraphs:["At 0 HP Hound changes to human form. Human form offers Guard and Eat; Revert becomes available once Hound reaches 50% of maximum HP. Eat is human-form only and can restore Hound HP by leeching from a living enemy."]},{title:"HUNT IS HUNTER'S DISCIPLINE",paragraphs:["Bodyguard, Assault, and Poach belong to Hunter's Hunt discipline, not Hound's Companion skill set. On a successful battle victory, a defeated persistent Hound returns at 1 HP in human form."]}]},
+{ id:"DOGGO", title:"Doggo", intro:"Doggo is the Onmyōji's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Doggo's turn exposes Gnash, Swipe, Brace, Guard, acquired Yōma skills, and learned Spellbook skills. Brace costs no MP, has a two-turn cooldown, and protects Doggo from fatal damage for one turn; fatal damage during Brace leaves him at 1 HP and enters Hibernation."]},{title:"HIBERNATION AND AWAKEN",paragraphs:["Hibernation preserves Doggo's current Form and its passive abilities. Doggo cannot use active attacks while hibernating and recovers 1 HP on each Doggo turn until reaching 50% maximum HP; he does not wake automatically. Awaken belongs to Onmyōji Purification and requires at least 40% maximum HP. At full HP, Awaken forces an unblockable, unavoidable Roar dealing 2 damage plus the Player's missing HP to every living enemy, stuns enemies for two turns, and stuns the Player for one turn, whether or not Doggo learned Roar."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Doggo at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Tarot Skills section contains Fuse Tarots and Transfer. Fuse Tarots fuses two different regular Tarots into one Lucky Tarot, retaining the existing fusion layout. Transfer equips a physical Spellbook Condition at Form 13; before Form 13 it remains visibly locked. Multi-Condition books require choosing one Condition, and replacing an equipped book requires Yes/No confirmation."]}]},
+ { id:"HOUND", title:"Hunter's Hound", intro:"Hound is Hunter's class Companion, a werebeast with wolf and human forms.", sections:[{title:"WOLF FORM",paragraphs:["Wolf form offers Guard, Roar, and Swipe. Wolf form cannot regenerate HP normally."]},{title:"HUMAN FORM",paragraphs:["At 0 HP Hound changes to human form. Human form offers Guard and Eat; Revert becomes available once Hound reaches 50% of maximum HP. Eat is human-form only and can restore Hound HP by leeching from a living enemy."]},{title:"HUNT IS HUNTER'S DISCIPLINE",paragraphs:["Bodyguard, Assault, and Poach belong to Hunter's Hunt discipline, not Hound's Companion skill set. On a successful battle victory, a defeated persistent Hound returns at 1 HP in human form."]}]},
 { id:"CHARM_YOMA", title:"Summoned Charm Yōma", intro:"A summoned Charm Yōma is a temporary battle participant created from a physical Charm.", sections:[{title:"SUMMONED PARTY MEMBER",paragraphs:["A summoned Yōma occupies a Companion slot and acts according to its established profile and runtime behavior. Its presence does not make it a permanent Companion record."]},{title:"CHARM AND SUMMON ARE DISTINCT",paragraphs:["The physical Charm remains in Inventory while its Yōma is summoned. Battle cleanup removes the temporary participant; Charm durability is resolved at battle completion. Charm Yōma are temporary summons and do not use persistent Companion recovery."]}]}
 ]},
 { id:"EXPLORATION", label:"EXPLORATION", topics:[

@@ -1,5 +1,10 @@
 # Combat Flow
 
+### Doggo turn and recovery flow
+
+Brace is resolved on Doggo's Companion turn and remains active through the following Enemy phase. Fatal damage during that window sets Doggo to 1 HP and enters persistent Hibernation. Hibernating Doggo skips active actions and recovers 1 HP on each scheduled Doggo turn up to 50%; Awaken returns him to combat at 40% HP or more. Full-HP Awaken resolves Hidden Potential. Fatal damage without Brace defeats him normally; victory does not restore him.
+
+
 ## Battle lifecycle and phase order
 
 `BATTLE_AUTHORITY` owns the active encounter and temporary participant records. `TURN_AUTHORITY` owns action order and phase transitions. Persistent Player, Doggo, and Hunter Hound resources remain under `GAME_STATE_AUTHORITY`. Hunter Hound is also mirrored as a fixed-slot Companion participant during Hunter battles; its battle HP/MP synchronize back to the persistent Hound record.

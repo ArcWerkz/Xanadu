@@ -103,6 +103,7 @@ const INITIAL_STATE = {
         gp: 0,
         form: 0,
         present: true,
+        hibernating: false,
         abilities: [],
         spellbookConditionSlot: null,
         acquiredSkills: [],
@@ -296,6 +297,7 @@ function validateDoggo(doggo) {
             "[XANADU] Doggo presence must be boolean."
         );
     }
+    if (doggo.hibernating !== undefined && typeof doggo.hibernating !== "boolean") throw new TypeError("[XANADU] Doggo hibernating state must be boolean.");
 }
 
 function validateState(next) {

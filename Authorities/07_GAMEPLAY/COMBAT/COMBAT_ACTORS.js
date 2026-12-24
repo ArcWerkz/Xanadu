@@ -49,7 +49,7 @@ export const PLAYER_CLASS_ABILITIES = Object.freeze({
 export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
     onmyoji: Object.freeze({
         occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
-        purification: Object.freeze(["seal", "osmose", "transmog"])
+        purification: Object.freeze(["seal", "osmose", "transmog", "awaken"])
     }),
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),

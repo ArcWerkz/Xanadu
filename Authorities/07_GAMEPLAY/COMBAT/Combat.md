@@ -1,5 +1,10 @@
 # Combat Authority and Rules
 
+### Doggo combat integration
+
+Doggo's Brace, Hibernation, and Awaken rules are connected to combat runtime. Hibernation persists across encounters, skips Doggo's active turn while recovering 1 HP up to 50%, and does not auto-wake. Awaken is an Onmyōji Purification action; its full-HP Hidden Potential effect resolves the forced Roar and stun durations. Doggo is not restored after victory.
+
+
 ## Purpose and authority
 
 This document defines the shared combat model and authority boundaries. The Player dossier is the canonical detailed catalogue for Player class abilities, discipline abilities, and Spellbook Spells. The Yōma dossier defines hostile Yōma and Hunter's Hound. The Charm Yōma dossier defines stored/summoned friendly Yōma.

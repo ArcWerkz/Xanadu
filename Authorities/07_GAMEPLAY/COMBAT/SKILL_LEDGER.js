@@ -1155,26 +1155,9 @@ const DEFINITIONS = {
     }
   },
 
-  bargain: {
-    id: "bargain",
-    name: "Bargain",
-    classification: "companion_command",
-    owner: { type: "companion", id: "doggo" },
-    cost: {
-      playerHpPercent: 50,
-      talismans: 1,
-      mp: 1
-    },
-    condition: {
-      doggoHP: 0
-    },
-    target: "doggo",
-    effect: {
-      type: "revive_companion",
-      hpPercent: 50,
-      mp: "full"
-    }
-  },
+
+  brace: { id: "brace", name: "Brace", classification: "companion_ability", owner: { type: "companion", id: "doggo" }, cost: { mp: 0 }, cooldownTurns: 2, target: "self", effect: { type: "fatal_damage_interception", remainingHP: 1, entersHibernation: true, durationTurns: 1 } },
+  awaken: { id: "awaken", name: "Awaken", classification: "discipline_ability", owner: { type: "discipline", classId: "onmyoji", id: "purification" }, target: "doggo", condition: { doggoHibernating: true, doggoHPPercentAtLeast: 40 }, effect: { type: "end_hibernation", atFullHP: { forcedAbility: "roar", learnedSkillRequired: false, unblockable: true, cannotMiss: true, damage: { base: 2, addPlayerMissingHP: true }, enemyStunTurns: 2, playerStunTurns: 1 } } },
 
   regenerate: {
     id: "regenerate",

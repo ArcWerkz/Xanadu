@@ -23,7 +23,8 @@ const DOGGO_AUTONOMOUS_ACTIONS = Object.freeze([
 ]);
 
 const DOGGO_INNATE_ABILITIES = Object.freeze([
-    "guard"
+    "guard",
+    "brace"
 ]);
 
 function createDoggoCombatAuthority(dependencies = {}) {
