@@ -562,7 +562,6 @@ function replaceWorld(mapData, playerPosition = null) {
         const next = createWorldInstance({
             canvas: state.canvas,
             onStep: recordSuccessfulStep,
-            onDoorAttempt: state.onDoorAttempt,
             mapData,
             playerPosition: destinationPosition
         });
