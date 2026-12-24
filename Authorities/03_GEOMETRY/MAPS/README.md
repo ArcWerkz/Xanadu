@@ -177,3 +177,10 @@ Transition records may include an optional final generatedFrom field. This ident
 - `dungeon-test1.dungeon` is the separate two-floor bundle. Its floor IDs and referenced BMP/JSON sidecars use the `dungeon-test1-floor-1` and `dungeon-test1-floor-2` names.
 - Dungeon manifest IDs are unique (`dungeon-test` and `dungeon-test1`) so their exported filenames do not collide.
 - Floor 3's BMP filename is zero-padded to match its existing `.mapdata` and `.objects.json` sidecars.
+
+
+## First-name-driven dungeon packaging (2026-12-23)
+
+Name the dungeon once in the Designer's **First map name** field. For a single-floor map, that basename is used directly. For a multi-floor set, the first map name establishes the dungeon ID and floor naming pattern; the editor generates the complete ordered sequence for every BMP, `.objects.json`, `.mapdata`, and both dungeon manifests.
+
+If the entered name ends in a floor suffix such as `-floor-001` or `_floor_1`, its separator, digit width, and starting number are continued for subsequent floors. If no floor suffix is supplied, the standard `-floor-001`, `-floor-002`, … pattern is used. The parser checks that every manifest entry follows the first floor's sequence and that each bitmap and sidecar basename matches its map ID. Designers do not rename individual floors or sidecars.

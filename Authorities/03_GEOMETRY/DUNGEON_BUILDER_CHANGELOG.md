@@ -1,5 +1,13 @@
 # Dungeon Builder Changelog
 
+## 2026-12-23 — First-name-driven dungeon packaging
+
+- Added a single **First map name** field to the Designer. The entered basename establishes the dungeon ID and generated floor naming convention.
+- Multi-floor export derives every BMP, `.objects.json`, `.mapdata`, and manifest floor reference from that first name. A supplied trailing `-floor-N` or `_floor_N` suffix determines the separator, digit width, and starting number; otherwise the Designer uses `-floor-001` onward.
+- Single-floor exports retain the entered basename. Manifest import and the runtime Dungeon Builder parser reject inconsistent floor sequences or bitmap/sidecar basenames that do not match the manifest map IDs.
+- Existing mixed `.mapdata` / legacy JSON sidecar support remains intact.
+- Source-level syntax and parser checks performed; no browser visual or in-game test was run.
+
 ## 2026-12-23 — Existing dungeon test bundle filenames
 
 - Corrected `dungeon-test.dungeon` to reference the existing three-floor `dungeon-test-floor-001` through `dungeon-test-floor-003` BMP and `.mapdata` files.

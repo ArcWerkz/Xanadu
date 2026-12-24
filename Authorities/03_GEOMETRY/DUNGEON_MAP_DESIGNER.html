@@ -85,8 +85,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #
     </section>
     <section class="panelBlock">
       <h2>Export map</h2>
-      
-      
+      <label data-tip="Name the first map once. The editor derives the dungeon ID and every floor's BMP and sidecar filenames from this name. A trailing floor number sets the numbering style and starting number.">First map name<input id="dungeonName" value="dungeon-map" placeholder="dungeon-name"></label>
     </section>
     
   </aside>
@@ -193,7 +192,7 @@ function restore(){
   const previousWidth=width,previousHeight=height;
   const s=history.pop();
   if(!s)return;
-  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;dungeonBaseName=s.dungeonBaseName||mapBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;transitions=s.transitions||new Map();floorLayers=s.floorLayers||floorLayers;activeFloorIndex=s.activeFloorIndex||0;document.getElementById("width").value=width;document.getElementById("height").value=height;document.getElementById("floorCount").value=floorLayers.length||1;populateFloorSelect();render();
+  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;dungeonBaseName=s.dungeonBaseName||mapBaseName;document.getElementById("dungeonName").value=dungeonBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;transitions=s.transitions||new Map();floorLayers=s.floorLayers||floorLayers;activeFloorIndex=s.activeFloorIndex||0;document.getElementById("width").value=width;document.getElementById("height").value=height;document.getElementById("floorCount").value=floorLayers.length||1;populateFloorSelect();render();
   if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
@@ -261,7 +260,28 @@ function cloneFloor(f){return {width:f.width,height:f.height,mapBaseName:f.mapBa
 function syncActiveFloor(){if(floorLayers.length)floorLayers[activeFloorIndex]=cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions});}
 function populateFloorSelect(){const el=document.getElementById("floorSelect");if(!el)return;el.innerHTML="";floorLayers.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent="Floor "+(i+1)+(i===0?" · Top":i===floorLayers.length-1?" · Bottom":"");el.appendChild(o);});el.value=String(activeFloorIndex);}
 function loadFloor(i,skipSave=false){selectedPlacementKey=null;selectDrag=null;if(!skipSave)syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);placements=new Map(f.placements);startPosition=f.startPosition?{...f.startPosition}:null;transitions=cloneTransitions(f.transitions);document.getElementById("width").value=width;document.getElementById("height").value=height;populateFloorSelect();render();fitView();}
-function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:mapBaseName+"-floor-"+(floorLayers.length+1),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;for(let fi=0;fi<floorLayers.length;fi++)for(const [id,t] of floorLayers[fi].transitions){if((t.kind==="up"&&fi===floorLayers.length-1)||(t.kind==="down"&&fi===0))floorLayers[fi].transitions.delete(id);}const nextIndex=Math.min(activeFloorIndex,n-1);loadFloor(nextIndex,true);document.getElementById("floorCount").value=n;}
+function getDungeonNaming(raw){
+  const value=String(raw||"").trim().replace(/\.bmp$/i,"");
+  if(!/^[A-Za-z0-9_-]+$/.test(value))throw new Error("The first map name must use only letters, numbers, underscores, and hyphens.");
+  const match=value.match(/^(.*?)([-_]floor[-_]?)([0-9]+)$/i);
+  if(match&&match[1])return {id:match[1],firstName:value,marker:match[2],width:match[3].length,start:Number(match[3])};
+  return {id:value,firstName:value,marker:"-floor-",width:3,start:1};
+}
+function getFloorMapId(naming,index,count){
+  return count===1?naming.firstName:naming.id+naming.marker+String(naming.start+index).padStart(naming.width,"0");
+}
+function validateFloorNaming(id,floors){
+  if(floors.length===1){if(floors[0].mapId!==id)throw new Error("A single-floor map ID must match the dungeon ID.");return;}
+  const suffix=floors[0].mapId.startsWith(id)?floors[0].mapId.slice(id.length):"";
+  const match=suffix.match(/^([-_]floor[-_]?)([0-9]+)$/i);
+  if(!match)throw new Error("The first floor filename must establish a shared dungeon-floor-number naming pattern.");
+  const marker=match[1],width=match[2].length,start=Number(match[2]);
+  floors.forEach((floor,index)=>{
+    const expected=id+marker+String(start+index).padStart(width,"0");
+    if(floor.mapId!==expected)throw new Error("Floor "+(index+1)+" must be named "+expected+" to match the first floor's naming convention.");
+  });
+}
+function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();const naming=getDungeonNaming(dungeonBaseName||mapBaseName);while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:getFloorMapId(naming,floorLayers.length,n),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;for(let fi=0;fi<floorLayers.length;fi++)for(const [id,t] of floorLayers[fi].transitions){if((t.kind==="up"&&fi===floorLayers.length-1)||(t.kind==="down"&&fi===0))floorLayers[fi].transitions.delete(id);}const nextIndex=Math.min(activeFloorIndex,n-1);loadFloor(nextIndex,true);document.getElementById("floorCount").value=n;}
 function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){const ex=t.x2*CELL+CELL/2,ey=t.z2*CELL+CELL/2;ctx.strokeStyle="#168fe5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();for(const [x,y,n,color] of [[cx,cy,"1","#75c5ff"],[ex,ey,"2","#ffffff"]]){ctx.fillStyle=color;ctx.strokeStyle="#07131d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#07131d";ctx.font="bold 9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,x,y);}}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);ctx.lineWidth=4;ctx.strokeStyle=t.kind==="up"?"#168fe5":"#26a65b";ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(9,-7);ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();ctx.strokeStyle=t.kind==="up"?"#26a65b":"#168fe5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-5,8);ctx.lineTo(5,8);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
 
 function findTransition(id){for(let i=0;i<floorLayers.length;i++){const t=floorLayers[i].transitions.get(id);if(t)return {floor:i,transition:t};}return null;}
@@ -487,6 +507,7 @@ document.getElementById("clear").addEventListener("click",()=>{
   snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;const removed=[...transitions.values()];for(const t of removed){if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [id,other] of floor.transitions)if(other.generatedFrom===t.id)floor.transitions.delete(id);}}transitions.clear();render();
 });
 document.getElementById("undo").addEventListener("click",restore);
+document.getElementById("dungeonName").addEventListener("input",e=>{dungeonBaseName=e.target.value.trim();});
 document.getElementById("applyFloors").addEventListener("click",()=>setFloorCount(Number(document.getElementById("floorCount").value)));document.getElementById("floorSelect").addEventListener("change",e=>loadFloor(Number(e.target.value)));
 document.getElementById("transitionFacing").addEventListener("change",()=>{
   const found=findTransition(selectedTransitionId);if(!found)return;
@@ -522,6 +543,7 @@ function parseLocalDungeonManifest(text){
   for(const line of lines){if(line.startsWith("floor=")){const p=line.slice(6).split("|");if(p.length!==4)throw new Error("Invalid floor manifest entry.");const index=Number(p[0]),mapId=p[1],bitmap=p[2],sidecar=p[3];if(!Number.isInteger(index)||index<0||!/^[A-Za-z0-9_-]+$/.test(mapId)||bitmap!==mapId+".bmp"||![mapId+".objects.json",mapId+".mapdata"].includes(sidecar))throw new Error("Invalid floor manifest reference.");floors.push({index,mapId,bitmap,sidecar});}else{const p=line.indexOf("=");if(p<1)throw new Error("Invalid manifest field.");const k=line.slice(0,p),v=line.slice(p+1);if(k==="id"&&!id)id=v;else if(k==="floorCount"&&count===null)count=Number(v);else throw new Error("Unknown or duplicate manifest field: "+k);}}
   if(!id||!/^[A-Za-z0-9_-]+$/.test(id)||!Number.isInteger(count)||count<1||count>32||floors.length!==count)throw new Error("Manifest requires a valid ID and 1–32 complete floor entries.");
   floors.sort((a,b)=>a.index-b.index);if(floors.some((f,i)=>f.index!==i)||new Set(floors.map(f=>f.mapId)).size!==floors.length)throw new Error("Floor entries must be unique and ordered from 0 through floorCount - 1.");
+  validateFloorNaming(id,floors);
   return {id,floors};
 }
 async function decodeManifestFloor(entry,bmpFile,sidecarFile){
@@ -535,7 +557,7 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
   const sidecarFiles=[...document.getElementById("loadObjects").files];
   const dungeonFile=document.getElementById("loadDungeon").files[0];
   if(dungeonFile){
-    try{const manifest=parseLocalDungeonManifest(await dungeonFile.text());const nextFloors=[];for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}snapshot();floorLayers=nextFloors;activeFloorIndex=0;mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("status").textContent="Loaded dungeon "+manifest.id+" · "+floorLayers.length+" floor(s)";return;}catch(error){alert("Could not load dungeon: "+(error&&error.message?error.message:String(error)));return;}
+    try{const manifest=parseLocalDungeonManifest(await dungeonFile.text());const nextFloors=[];for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}snapshot();floorLayers=nextFloors;activeFloorIndex=0;mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("dungeonName").value=manifest.id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("status").textContent="Loaded dungeon "+manifest.id+" · "+floorLayers.length+" floor(s)";return;}catch(error){alert("Could not load dungeon: "+(error&&error.message?error.message:String(error)));return;}
   }
   const bmpFile=bmpFiles[0],objectsFile=sidecarFiles[0];
   if(!bmpFile){alert("Choose a BMP map file or dungeon manifest first.");return;}
@@ -555,7 +577,7 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
     snapshot();
     width=decoded.width;height=decoded.height;cells=decoded.cells;
     edges=decoded.edges;placements=nextPlacements;startPosition=nextStart;transitions=nextTransitions;
-    mapBaseName=baseName;
+    mapBaseName=baseName;dungeonBaseName=baseName;document.getElementById("dungeonName").value=baseName;
     document.getElementById("width").value=width;
     document.getElementById("height").value=height;syncActiveFloor();render();document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching sidecar restored":" · no sidecar selected");fitView();
   }catch(error){
@@ -669,10 +691,13 @@ function floorMapData(floor){
 }
 document.getElementById("export").addEventListener("click",()=>{
   syncActiveFloor();
-  const exportId=dungeonBaseName||mapBaseName;
+  let naming;
+  try{naming=getDungeonNaming(document.getElementById("dungeonName").value);}catch(error){alert(error.message);return;}
+  const exportId=floorLayers.length===1?naming.firstName:naming.id;
+  dungeonBaseName=exportId;
   const manifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length],legacyManifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length];
   floorLayers.forEach((floor,index)=>{
-    const id=floorLayers.length===1?exportId:exportId+"-floor-"+(index+1);
+    const id=getFloorMapId(naming,index,floorLayers.length);
     const bmpName=id+".bmp",objectsName=id+".objects.json",mapdataName=id+".mapdata";
     const bmpUrl=URL.createObjectURL(encodeFloorBmp(floor));const bmpLink=document.createElement("a");bmpLink.href=bmpUrl;bmpLink.download=bmpName;bmpLink.click();setTimeout(()=>URL.revokeObjectURL(bmpUrl),1000);
     const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};}),transitions:[...floor.transitions.values()]};

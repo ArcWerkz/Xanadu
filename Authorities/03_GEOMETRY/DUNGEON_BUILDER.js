@@ -360,6 +360,21 @@ function parseMapBitmap(buffer) {
  * A transition destination is optional. Area transitions may be one-way.
  * Stairs pair by floor adjacency and identical coordinates, not by destination IDs.
  */
+function validateFloorNaming(id, floors) {
+    if (floors.length === 1) {
+        if (floors[0].mapId !== id) throw new Error("[XANADU] A single-floor map ID must match the dungeon ID.");
+        return;
+    }
+    const suffix = floors[0].mapId.startsWith(id) ? floors[0].mapId.slice(id.length) : "";
+    const match = suffix.match(/^([-_]floor[-_]?)([0-9]+)$/i);
+    if (!match) throw new Error("[XANADU] The first floor filename must establish a shared dungeon-floor-number naming pattern.");
+    const marker = match[1], width = match[2].length, start = Number(match[2]);
+    floors.forEach((floor, index) => {
+        const expected = id + marker + String(start + index).padStart(width, "0");
+        if (floor.mapId !== expected) throw new Error("[XANADU] Floor " + (index + 1) + " must be named " + expected + " to match the first floor's naming convention.");
+    });
+}
+
 function parseDungeonManifestText(text) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Dungeon manifest must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
@@ -396,6 +411,7 @@ function parseDungeonManifestText(text) {
         throw new Error("[XANADU] Dungeon floor entries must cover every index from 0 through floorCount - 1 exactly once.");
     }
     if (new Set(floors.map(floor => floor.mapId)).size !== floors.length) throw new Error("[XANADU] Dungeon floor map IDs must be unique.");
+    validateFloorNaming(id, floors);
     return Object.freeze({ format: "XANADU_DUNGEON_V1", id, floorCount, floors: Object.freeze(floors) });
 }
 

@@ -1,3 +1,10 @@
+## 2026-12-23 — First-name-driven dungeon packaging
+
+- Added one first-map name control to the Dungeon Map Designer. It establishes the dungeon ID and naming convention for the complete floor set.
+- Generated BMP, legacy JSON sidecar, mapdata sidecar, and manifest filenames now share a deterministic floor sequence. Existing trailing floor suffixes preserve their separator, numeric width, and starting number; otherwise the standard three-digit sequence is used.
+- Designer manifest import and runtime Dungeon Builder parsing validate the sequence and matching sidecar/bitmap basenames, rejecting inconsistent packages before loading.
+- Updated the MAPS README and Dungeon Builder changelog. Source-level checks only; no browser or in-game test was run.
+
 ## 2026-12-23 — Dungeon MAPS filename alignment
 
 - Updated both dungeon manifests to reference the BMP and sidecar filenames that exist in `Authorities/03_GEOMETRY/MAPS/`.
