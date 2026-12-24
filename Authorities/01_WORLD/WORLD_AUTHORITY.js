@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.8.0
+   Version: 1.9.0
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.8.0";
+const AUTHORITY_VERSION = "1.9.0";
 
 const state = {
     status: "uninitialized",
@@ -39,6 +39,7 @@ const state = {
     canvas: null,
     mapData: null,
     onDoorAttempt: null,
+    stepHandler: null,
 
     battle: null,
     randomEncounter: null,
@@ -259,6 +260,16 @@ function recordSuccessfulStep(playerState) {
         );
     } else {
         state.gameplay.incrementSession("steps", 1);
+    }
+
+    if (typeof state.stepHandler === "function") {
+        try {
+            if (state.stepHandler(Object.freeze({ ...playerState })) === true) {
+                return;
+            }
+        } catch (error) {
+            console.error("[XANADU] Player step handler failed.", error);
+        }
     }
 
     /*
@@ -510,6 +521,14 @@ function getMapData() {
     return state.mapData;
 }
 
+function setStepHandler(handler) {
+    if (handler !== null && typeof handler !== "function") {
+        throw new TypeError("[XANADU] Step handler must be a function or null.");
+    }
+    state.stepHandler = handler;
+    return Boolean(state.stepHandler);
+}
+
 function replaceWorld(mapData, playerPosition = null) {
     if (state.status !== "started") {
         throw new Error("[XANADU] World replacement requires a started World Authority.");
@@ -740,6 +759,7 @@ function shutdown() {
     state.canvas = null;
     state.mapData = null;
     state.onDoorAttempt = null;
+    state.stepHandler = null;
 
     state.battle = null;
     state.randomEncounter = null;
@@ -772,6 +792,7 @@ export const WORLD_AUTHORITY = Object.freeze({
 
     getWorld,
     getMapData,
+    setStepHandler,
     replaceWorld,
     getWorldRoot,
     getPlayerState,
