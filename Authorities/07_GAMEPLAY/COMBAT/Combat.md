@@ -81,7 +81,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 
 ### Mercenary
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
-- **Grenade:** 2 MP; 3-turn cooldown. Medium Chance to hit all enemies with shrapnel for 2 damage; Low Chance to inflict 1 damage per turn for the following 2 turns. Runtime execution is not yet established.
+- **Grenade:** 2 MP; 3-turn cooldown. Medium Chance to hit all enemies with shrapnel for 2 damage; Low Chance to inflict 1 damage per turn for the following 2 turns. Connected: one 40% hit roll against all living enemies; each hit enemy independently has a 20% chance to receive 1 damage per turn for 2 turns.
 - **Combat Stim — Adrenaline:** 0 cost; 2-turn cooldown; one friendly target gains +1 damage for 1 turn.
 - **Combat Stim — Panacea:** No activation cost; Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target.
 - **Combat Stim — Ironhide:** 2 MP; halves damage received by one friendly target for 2 turns.
