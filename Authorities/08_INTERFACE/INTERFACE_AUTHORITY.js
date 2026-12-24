@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.13";
+const AUTHORITY_VERSION = "1.25.14";
 
 const state = {
     status: "uninitialized",
@@ -2532,14 +2532,30 @@ function createInterface(mount) {
 
 function drawMinimap() {
     const canvas = state.root?.querySelector('[data-role="minimap-canvas"]');
-    const map = window.XANADU_RUNTIME?.getAsset?.("worldMap");
     const world = window.XANADU_RUNTIME?.getAuthority?.("world");
-    if (!canvas || !map || !Array.isArray(map.tiles) || !world ||
+    if (!canvas || !world ||
+        typeof world.getMapData !== "function" ||
         typeof world.getPlayerState !== "function") return;
+
+    // The World Authority owns the active map. The startup runtime asset is
+    // intentionally not used here because transitions replace the active map.
+    const map = world.getMapData();
+    if (!map || !Array.isArray(map.tiles) || map.tiles.length === 0) return;
 
     const player = world.getPlayerState();
     if (!player || !Number.isFinite(player.x) || !Number.isFinite(player.z)) return;
-    const positionKey = `${player.x},${player.z},${player.direction}`;
+    const positionKey = [
+        map.id || "",
+        map.dungeonId || "",
+        Number.isInteger(map.floorIndex) ? map.floorIndex : "",
+        map.width || "",
+        map.height || "",
+        map.tiles.length,
+        Array.isArray(map.edges) ? map.edges.length : 0,
+        player.x,
+        player.z,
+        player.direction
+    ].join(":");
     if (state.minimapLastPosition === positionKey &&
         canvas.width === Math.max(1, Math.round(canvas.clientWidth * (window.devicePixelRatio || 1))) &&
         canvas.height === Math.max(1, Math.round(canvas.clientHeight * (window.devicePixelRatio || 1)))) return;
