@@ -93,3 +93,10 @@ Gameplay State owns Player progression. Each gained level:
 - Restores current HP and MP to the new maximums.
 
 Multiple levels gained from one XP award apply the complete transaction once per level. The XP threshold remains Player Level + (Dog Form × the lowest current primary stat). The award result reports each primary-stat increase and each level's HP/MP gains.
+
+
+## Player primary stats and level-up transaction
+
+The four shared Player primary stats begin at 1: **WIT** governs Spell damage, **SOUL** governs Discipline damage, **HUMANITY** governs Companion damage, and **MIGHT** governs Class Ability damage. These are category-specific scaling inputs, not universal flat damage bonuses; each ability applies its corresponding stat only when its own definition specifies that scaling.
+
+Each level-up performs one progression transaction: randomly increase one primary stat by 1–3; independently increase maximum HP by either 1 or 3 and maximum MP by either 1 or 2; then restore current HP and MP to the new maxima. The existing XP threshold formula remains Player Level + (Dog Form × the lowest primary stat). This transaction is shared by all Player classes.
