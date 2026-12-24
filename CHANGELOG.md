@@ -804,3 +804,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added ordered-floor stair pairing rules using top-to-bottom floor indices: UP creates DN below; DN creates UP above. Invalid top/bottom placements are rejected.
 - This pass is limited to map data parsing and validation. It does not implement Designer floor-layer controls, transition registry UI, runtime map switching, Player instancing, or session logic.
 - Updated the Dungeon Builder changelog and MAPS README. Source-level checks only; no browser or in-game tests were run.
+
+
+### Dungeon Map Designer — floor layers, transition authoring, and sidecar integration
+
+- Added 1–32 independent floor layers with floor selection, per-floor terrain/edge/object/start-position data, multi-file .dungeon manifest import, and per-floor export.
+- Added blue Area Transition line placement using two selected endpoints, cross-floor transition registry selection, destination map/floor/transition assignment, and one-way or reciprocal-link authoring.
+- Added UP/DN stair tools with blue/green reversed step and indicator geometry. Stair placement creates the adjacent-floor counterpart; repositioning and deletion maintain the generated pair.
+- Export now includes each floor's BMP, legacy .objects.json, plain-text .mapdata, and both mapdata and legacy-JSON dungeon manifests.
+- Extended .objects.json backward-compatibly with an optional transitions array. Dungeon Builder validates these records and includes parsed transition metadata in map plans.
+- CORE and Geometry now load .mapdata preferentially, fall back to .objects.json, and expose transition metadata in the map asset. No Player instancing, runtime floor/map replacement, or session lifecycle changes were made.
+- Updated Dungeon Builder changelog and MAPS README. Designer, Builder, manifest, and sidecar parser syntax/round-trip tests passed; no browser visual or in-game tests were run.
