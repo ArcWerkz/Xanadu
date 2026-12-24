@@ -17,11 +17,11 @@
 
 ## Catalogue boundary
 
-This pager reproduces the canonical Spellbook catalogue assignment and records the defined effects of its contents. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained.
+This pager reproduces the canonical Spellbook catalogue assignment and records the defined effects of its contents. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. A Condition result activates immediately on the Player while remaining recorded as acquired; expiry removes it from the acquired collection so it can be acquired again. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained.
 
 ## Runtime status
 
 - **Entice** — Connected through the Player Spell action route; uses a 20% success roll and remains bound to the affected enemy until it dies.
 - **Embolden** — Connected; grants all living friendly Companions +1 damage during their next turn.
-- **Burned** — Catalogue and acquisition are connected; its exploration/combat damage-over-time effect does not have a passive Condition runtime handler.
+- **Burned** — Connected; deals 1 Player damage per successful exploration step for 3 steps and 1 damage at round end for 3 combat turns.
 
