@@ -168,14 +168,14 @@ let history = [];
 const keyCell = (x,y)=>y*width+x;
 const edgeKey = (x,y,side)=>x+","+y+","+side;
 function snapshot(){
-  history.push({cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),startPosition:startPosition?{...startPosition}:null});
+  history.push({width,height,mapBaseName,cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),startPosition:startPosition?{...startPosition}:null});
   if(history.length>80)history.shift();
   document.getElementById("undo").disabled=false;
 }
 function restore(){
   const s=history.pop();
   if(!s)return;
-  cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;render();
+  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;document.getElementById("width").value=width;document.getElementById("height").value=height;render();
   document.getElementById("undo").disabled=!history.length;
 }
 function makePalette(target,items,kind){
