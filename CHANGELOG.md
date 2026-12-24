@@ -3,7 +3,7 @@
 - Implemented the additive rule **Final Damage = Base Damage + (Relevant Stat × 0.10)** in CORE and Skill Execution Authority.
 - Player Class Ability damage uses MIGHT; Player Discipline Ability damage uses SOUL; Companion-origin attacks and skills use HUMANITY. Player Spell damage is assigned to WIT, but none of the currently connected Player Spellbook Spells deals direct damage, so that category has no live damage-producing route yet.
 - Applied the contribution once per damage instance before existing outgoing modifiers. Preserved the category through target redirection and Wild Instinct splash; multi-hit and area attacks resolve the bonus independently per hit. Supported damage-over-time effects use their originating category: Burn/Grenade Burn use MIGHT; Phosphorous Burn, Embalm, and 12 Chambers Judgement use SOUL.
-- Corrected Companion attribution for Cursed Pot and Cursed Mirror damage so their attacks also receive HUMANITY. Enemy and environmental damage remain unaffected.
+- Corrected Companion attribution for Cursed Pot and Cursed Mirror damage so their attacks also receive HUMANITY; reflected Companion skill damage is attributed to the Companion that owns the Reflex effect. Enemy and environmental damage remain unaffected.
 - Runtime versions: CORE_ENTRY 1.9.7; SKILL_EXECUTION_AUTHORITY 1.1.2. Updated the Player, Combat, CORE, and this changelog. The prior documentation-only entry recorded the implementation gap; this pass closes that gap for the currently implemented damage routes.
 - Source-level verification only; no browser or in-game damage test or deployment performed.
 
