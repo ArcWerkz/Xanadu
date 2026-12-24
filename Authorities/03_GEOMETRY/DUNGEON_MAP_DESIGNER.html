@@ -74,9 +74,16 @@ button:disabled{opacity:.4;cursor:not-allowed}
 <button class="action" id="undo">Undo</button>
 </section>
 <section>
+<h2>Load local map</h2>
+<label>Map image (.bmp)<input id="loadBmp" type="file" accept=".bmp,image/bmp"></label>
+<label>Matching placements (.objects.json)<input id="loadObjects" type="file" accept=".json,application/json"></label>
+<button class="action" id="loadMap">Load selected files</button>
+<p class="note">Choose a BMP and, when available, its matching .objects.json sidecar. The sidecar is optional; without it, the map loads with no object placements or Player Position. Both files must share the same map ID.</p>
+</section>
+<section>
 <h2>Export</h2>
-<button class="action primary" id="export">Export uncompressed BMP</button>
-<p class="note">24-bit uncompressed BMP uses exact palette colors. Each logical cell is encoded at its center pixel; each shared edge has its own pixel. Save the exported BMP in Authorities/03_GEOMETRY/MAPS using its map ID as the filename.</p>
+<button class="action primary" id="export">Export BMP + JSON sidecar</button>
+<p class="note">Exports a fresh matching pair using the loaded map's filename, or dungeon-map when starting from a blank map. The JSON is regenerated from the current editor state. Save both files together in Authorities/03_GEOMETRY/MAPS.</p>
 </section>
 </aside>
 <div id="workspace">
@@ -147,6 +154,7 @@ const CELL = 24;
 const canvas = document.getElementById("map");
 const ctx = canvas.getContext("2d");
 let width = 32, height = 24;
+let mapBaseName = "dungeon-map";
 let cells = new Array(width*height).fill("black");
 let edges = new Map();
 let placements = new Map();
@@ -358,6 +366,112 @@ document.getElementById("clear").addEventListener("click",()=>{
   snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;render();
 });
 document.getElementById("undo").addEventListener("click",restore);
+document.getElementById("loadMap").addEventListener("click",async()=>{
+  const bmpFile=document.getElementById("loadBmp").files[0];
+  const objectsFile=document.getElementById("loadObjects").files[0];
+  if(!bmpFile){alert("Choose a BMP map file first.");return;}
+  const baseName=bmpFile.name.replace(/\\.bmp$/i,"");
+  if(!/^[A-Za-z0-9_-]+$/.test(baseName)){alert("The BMP filename must use only letters, numbers, underscores, and hyphens.");return;}
+  if(objectsFile&&objectsFile.name!==baseName+".objects.json"){
+    alert("The JSON sidecar must be named exactly "+baseName+".objects.json to match the selected BMP.");
+    return;
+  }
+  try{
+    const decoded=decodeLocalBitmap(await bmpFile.arrayBuffer());
+    let nextPlacements=new Map(),nextStart=null;
+    if(objectsFile){
+      const data=JSON.parse(await objectsFile.text());
+      const restored=validateLocalSidecar(data,decoded.width,decoded.height,decoded.cells);
+      nextPlacements=restored.placements;nextStart=restored.startPosition;
+    }
+    snapshot();
+    width=decoded.width;height=decoded.height;cells=decoded.cells;
+    edges=decoded.edges;placements=nextPlacements;startPosition=nextStart;
+    mapBaseName=baseName;
+    document.getElementById("width").value=width;
+    document.getElementById("height").value=height;
+    render();
+    document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching JSON restored":" · no JSON sidecar selected");
+  }catch(error){
+    alert("Could not load map: "+(error&&error.message?error.message:String(error)));
+  }
+});
+
+function decodeLocalBitmap(buffer){
+  const bytes=new Uint8Array(buffer),view=new DataView(buffer);
+  if(bytes.length<54||view.getUint16(0,true)!==0x4D42)throw new Error("File is not a valid Windows BMP.");
+  const offset=view.getUint32(10,true),dibSize=view.getUint32(14,true);
+  const pixelWidth=view.getInt32(18,true),signedHeight=view.getInt32(22,true);
+  if(dibSize<40||14+dibSize>bytes.length)throw new Error("Unsupported BMP header.");
+  if(pixelWidth<9||Math.abs(signedHeight)<9||pixelWidth%2!==1||Math.abs(signedHeight)%2!==1)throw new Error("BMP dimensions must be odd and at least 9 × 9 pixels.");
+  if(view.getUint16(26,true)!==1||view.getUint16(28,true)!==24||view.getUint32(30,true)!==0)throw new Error("Map must be uncompressed 24-bit BMP (BI_RGB).");
+  const pixelHeight=Math.abs(signedHeight),stride=Math.floor((pixelWidth*3+3)/4)*4;
+  if(offset<14+dibSize||offset+stride*pixelHeight>bytes.length)throw new Error("BMP pixel data is incomplete.");
+  const rgbAt=(x,y)=>{
+    const sourceY=signedHeight>0?pixelHeight-1-y:y;
+    const i=offset+sourceY*stride+x*3;
+    return bytes[i+2]+","+bytes[i+1]+","+bytes[i];
+  };
+  const terrainByColor={"0,0,0":"black","128,128,128":"corridor","128,80,45":"room","216,198,160":"startRoom","0,0,255":"water"};
+  const edgeByColor={"0,0,0":null,"0,255,0":"unlocked","255,0,0":"locked","255,255,0":"yoma"};
+  const w=(pixelWidth-1)/2,h=(pixelHeight-1)/2,nextCells=new Array(w*h),nextEdges=new Map();
+  for(let z=0;z<h;z++)for(let x=0;x<w;x++){
+    const color=rgbAt(2*x+1,2*z+1),terrain=terrainByColor[color];
+    if(!terrain)throw new Error("Unknown terrain color at map cell "+x+","+z+".");
+    nextCells[z*w+x]=terrain;
+  }
+  const readEdge=(x,z,side,px,py)=>{
+    const color=rgbAt(px,py);
+    if(!Object.prototype.hasOwnProperty.call(edgeByColor,color))throw new Error("Unknown edge color at map edge "+x+","+z+".");
+    const type=edgeByColor[color];
+    if(type)nextEdges.set(edgeKey(x,z,side),type);
+  };
+  for(let x=0;x<w;x++)readEdge(x,0,"N",2*x+1,0);
+  for(let z=0;z<h;z++)for(let x=0;x<w;x++){
+    readEdge(x,z,"E",2*x+2,2*z+1);
+    readEdge(x,z,"S",2*x+1,2*z+2);
+  }
+  for(let z=0;z<=h;z++)for(let x=0;x<=w;x++){
+    if(rgbAt(2*x,2*z)!=="0,0,0")throw new Error("Reserved BMP corner pixels must remain black.");
+  }
+  return {width:w,height:h,cells:nextCells,edges:nextEdges};
+}
+
+function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
+  if(!data||data.format!=="XANADU_DUNGEON_OBJECTS_V1"||data.width!==mapWidth||data.height!==mapHeight||!Array.isArray(data.placements))throw new Error("JSON sidecar format or dimensions do not match the BMP.");
+  const types=new Set(["torch","chest","pillar","oldHag","bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"]);
+  const placements=new Map(),seen=new Set();
+  const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"]);
+  const centerTypes=new Set(["chest","oldHag",...roomTypes]);
+  const edgeDirections=new Set(["N","E","S","W","north","east","south","west"]);
+  const cornerDirections=new Set(["NW","NE","SW","SE"]);
+  for(let i=0;i<data.placements.length;i++){
+    const item=data.placements[i];
+    if(!item||!Number.isInteger(item.x)||!Number.isInteger(item.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!types.has(item.type))throw new Error("Invalid object placement at entry "+i+".");
+    if(!["center","edge","corner"].includes(item.slot))throw new Error("Invalid placement slot at entry "+i+".");
+    const direction=item.direction||"";
+    if(centerTypes.has(item.type)){
+      if(item.slot!=="center"||direction)throw new Error("Room markers, chests, and Old Hag placements must be centered.");
+    }else if(item.type==="torch"){
+      if(item.slot!=="edge"||!edgeDirections.has(direction))throw new Error("Torch placements must use a valid edge.");
+    }else if(item.type==="pillar"){
+      if(!((item.slot==="edge"&&edgeDirections.has(direction))||(item.slot==="corner"&&cornerDirections.has(direction))))throw new Error("Pillar placements must use a valid edge or corner.");
+    }
+    if(roomTypes.has(item.type)&&!["room","startRoom"].includes(mapCells[item.z*mapWidth+item.x]))throw new Error("Room markers must be placed on room terrain.");
+    const key=[item.x,item.z,item.slot,direction,item.type].join(",");
+    if(seen.has(key))throw new Error("JSON sidecar contains a duplicate placement.");
+    seen.add(key);placements.set(key,item.type);
+  }
+  let startPosition=null;
+  if(data.startPosition!=null){
+    const p=data.startPosition;
+    if(!p||!Number.isInteger(p.x)||!Number.isInteger(p.z)||p.x<0||p.z<0||p.x>=mapWidth||p.z>=mapHeight||!Number.isInteger(p.direction??0)||(p.direction??0)<0||(p.direction??0)>3)throw new Error("Player Position is invalid or outside the map.");
+    if(mapCells[p.z*mapWidth+p.x]!=="startRoom")throw new Error("Player Position must be on beige start-room terrain.");
+    startPosition={x:p.x,z:p.z,direction:p.direction??0};
+  }
+  return {placements,startPosition};
+}
+
 document.getElementById("export").addEventListener("click",()=>{
   const bmpWidth=2*width+1,bmpHeight=2*height+1;
   const rowStride=Math.floor((bmpWidth*3+3)/4)*4;
@@ -394,12 +508,13 @@ document.getElementById("export").addEventListener("click",()=>{
   }
   const blob=new Blob([buffer],{type:"image/bmp"});
   const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");a.href=url;a.download="dungeon-map.bmp";a.click();
+  const a=document.createElement("a");a.href=url;a.download=mapBaseName+".bmp";a.click();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
   const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width,height,startPosition:startPosition?{...startPosition}:null,placements:[...placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};})};
   const jsonBlob=new Blob([JSON.stringify(placementData,null,2)],{type:"application/json"});
-  const jsonUrl=URL.createObjectURL(jsonBlob);const jsonLink=document.createElement("a");jsonLink.href=jsonUrl;jsonLink.download="dungeon-map.objects.json";jsonLink.click();
+  const jsonUrl=URL.createObjectURL(jsonBlob);const jsonLink=document.createElement("a");jsonLink.href=jsonUrl;jsonLink.download=mapBaseName+".objects.json";jsonLink.click();
   setTimeout(()=>URL.revokeObjectURL(jsonUrl),1000);
+  document.getElementById("status").textContent="Exported "+mapBaseName+".bmp and "+mapBaseName+".objects.json";
 });
 render();
 document.getElementById("undo").disabled=true;
