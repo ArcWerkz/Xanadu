@@ -41,7 +41,7 @@ Spellbook READ:
 - Selects one available outcome at random.
 - Consumes the physical Spellbook only when a valid outcome exists; if no outcomes remain, it rejects the action and retains the book.
 
-Onmyōji Transfer is available only to the Onmyōji with Doggo present and at Form 13 or later. It selects one Condition listed by the chosen physical Spellbook, replaces Doggo's single persistent Condition slot, and retains the book. The slot and battle marker are connected; Condition-specific passive execution remains outstanding.
+A Condition result activates immediately on the Player while remaining recorded in the acquired Condition collection. Its defined movement-step and combat-turn counters advance in their respective contexts; expiry removes it from the collection so it can be acquired again. Onmyōji Transfer is available only to the Onmyōji with Doggo present and at Form 13 or later. It selects only an already acquired Condition listed by the chosen physical Spellbook, removes it from the Player collection, and moves its active state and remaining duration into Doggo's single persistent Condition slot while retaining the physical book. A later Transfer replaces the slot occupant. The equipped passive is active only while Doggo is present.
 
 Doggo Spellbook learning records acquired skills in persistent Doggo state and exposes them through the existing commanded-skill access path. Skill execution remains subject to the Combat/Skill Execution authorities.
 
