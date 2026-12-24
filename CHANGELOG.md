@@ -1,3 +1,13 @@
+## 2026-12-24 — Charm Invoke, Spectre encounter protection, and Cursed Pot payment
+
+- Added a profile-driven **INVOKE** action to physical Charm Inventory entries only when the summoned Yōma defines an outside-combat effect. Invocation consumes one durability use immediately through Gameplay State; carrying a Charm alone does not activate its field effect. Master Charms retain unlimited durability.
+- Replaced Spectre's stationary cloak placeholder with Inventory Invoke: random-encounter threshold progress is reduced to 25% for six successful movement steps. World Authority applies the active encounter-step modifier multiplicatively with existing movement-condition modifiers.
+- Implemented Cursed Pot's 100-Gold cost at each of its first two combat-turn resolutions. If the full cost cannot be paid, its random-target curse triggers; otherwise the payment is collected without triggering the curse. Cursed Pot departs after two resolutions.
+- Removed the Charm Yōma **ACT** label/ability. END TURN resolves the profile action, while GUARD remains selectable; passive traits remain continuously active without manual activation.
+- Updated Charm Yōma, Combat, Combat Flow, Gameplay State, World, Interface, and CORE dossiers.
+- Runtime versions: CORE_ENTRY 1.9.12; GAME_STATE_AUTHORITY 1.5.3; WORLD_AUTHORITY 1.10.0; CHARM_YOMA_PROFILE 3.1.2; INTERFACE_AUTHORITY 1.25.24.
+- Source-level checks are pending; no browser or in-game test has been performed.
+
 ## 2026-12-24 — Charm Yōma combat action and passive integration
 
 - Connected Raven's registered skills to the Companion action: it uses Needle Rain against multiple living enemies and Snipe when one remains, with a basic-attack fallback if Snipe cannot be paid. These actions run through Skill Execution and receive the existing HUMANITY, Mark, and Sad Flute modifiers.
