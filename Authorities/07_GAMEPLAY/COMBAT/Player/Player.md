@@ -331,7 +331,7 @@ The Player can carry three dungeon key types in Inventory:
 - **Silver Key** — opens a double (two-segment) locked door.
 - **Boss Key** — opens a triple (three-segment) locked door.
 
-A matching carried key opens its door when the Player attempts to pass through it. The key remains in Inventory and can open other doors of the same class. The compact HUD footer displays the current carried-key count beside Level, Gold, and the current location.
+Inspecting a closed locked door presents its description and asks whether to use a key. **Yes** opens Inventory filtered to dungeon keys; selecting the matching key opens that door. A wrong key does not open the door and is not consumed. **No** automatically turns the Player 180 degrees to face away from the door. Doors never unlock automatically from a movement attempt. Matching keys remain in Inventory and can open any number of doors of the same class. The compact HUD footer displays the current carried-key count beside Level, Gold, and the current location.
 
 Room-placed key markers assign one matching key to one Yōma that spawns in that room. A defeated key-bearing Yōma drops its assigned key. Each placed key creates one independent key-bearing Yōma assignment; room key assignments are restored when a fresh session is started.
 
