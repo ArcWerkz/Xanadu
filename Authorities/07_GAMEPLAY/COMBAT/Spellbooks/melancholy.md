@@ -14,7 +14,7 @@
 ## Conditions
 
 - **Befuddled** — The Player cannot use Player Class Abilities for 2 turns during combat.
-- **Confused** — When attacking, the Player can accidentally target a friendly Yōma. The chance is Medium Chance (40%).
+- **Confused** — When attacking, the Player has a Medium Chance (40%) of accidentally targeting a living friendly Yōma.
 
 ## Catalogue boundary
 
