@@ -1,3 +1,8 @@
+## 2026-12-23 — Rename Hunter discipline tab to Hunt
+
+- Renamed Hunter's discipline tab and discipline heading from POACH to HUNT. The discipline still contains Bodyguard, Poach, and Assault; Poach remains the name of one skill.
+- Hound remains a separate sidebar tab with its active form, vitals, and form risk.
+
 ## 2026-12-23 — Hunter discipline and Hound form-risk display
 
 - Corrected Hunter's sidebar tab label to POACH and confirmed its discipline contains Bodyguard, Poach, and Assault; Hound remains a separate tab.
