@@ -103,7 +103,7 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 - Embalm, Create Tarot, Fuse Tarot, Seal, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
 - Learned Spellbook Spells are separate Player Spell actions.
 - **Dog BARGAIN** is a Dog companion command, not a Dosa ability. **NEW BARGAIN** is distinct from Call / Dismiss.
-- MIGHT governs Class Ability damage; SOUL governs Mystic Art damage where applicable. Apply scaling only where an effect calls for damage scaling.
+- MIGHT governs the Dosa's Class Ability damage; SOUL governs damage from Occultism and Purification Discipline Abilities.
 - Shared Player rules and stat progression are documented in [Player.md](./Player.md). Charm rarity, crafting, and durability are documented in [CharmYomas.md](../Companions/Charms/CharmYomas.md). The Skill Ledger supplies structured skill definitions.
 
 Unspecified resolution details remain unspecified; this dossier does not infer additional costs, durations, probabilities, or turn behavior.
@@ -112,12 +112,12 @@ Unspecified resolution details remain unspecified; this dossier does not infer a
 
 All Player classes use the same four primary stats. Each begins at **1**.
 
-- **WIT — Spell damage:** Governs damage dealt by Player Spells. It does not automatically increase every Spell; an individual Spell must use WIT scaling in its own definition.
-- **SOUL — Discipline damage:** Governs damage dealt by Discipline abilities where their definitions call for SOUL scaling.
-- **HUMANITY — Companion damage:** Governs damage dealt by Player Companions where their ability definitions call for HUMANITY scaling.
-- **MIGHT — Class Ability damage:** Governs damage dealt by Player Class Abilities where their definitions call for MIGHT scaling.
+- **WIT — Player Spell damage.**
+- **SOUL — Player Discipline Ability damage.**
+- **HUMANITY — Companion attacks and abilities.**
+- **MIGHT — Player Class Ability damage.**
 
-These are damage-scaling categories, not universal flat damage bonuses. A stat only affects an ability when that ability's rules explicitly apply the corresponding scaling. A stat increase therefore does not add damage to unrelated attacks or effects.
+Each stat inherently contributes to damage in its assigned category using the additive formula: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. This is not a multiplier of base damage. Only the matching stat contributes; unrelated damage categories receive no contribution. The bonus is applied once per damage instance before existing outgoing modifiers.
 
 On each level-up, the Player receives all of the following:
 - One randomly selected primary stat increases by **1–3**.
