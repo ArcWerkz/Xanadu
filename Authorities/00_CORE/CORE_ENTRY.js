@@ -4190,7 +4190,7 @@ function transitionMatchesPlayer(transition, player) {
     const distanceSquared =
         (player.x - nearestX) ** 2 +
         (player.z - nearestZ) ** 2;
-    return distanceSquared <= 0.5625;
+    return distanceSquared <= 0.25;
 }
 
 async function resolveTransitionDestination(transition, currentMap) {
