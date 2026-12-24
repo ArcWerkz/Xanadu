@@ -77,7 +77,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #
     <section class="panelBlock">
       <h2>Dungeon floors</h2><div id="floorControls"><label>Floor count<input id="floorCount" type="number" min="1" max="32" value="1"></label><button class="action" id="applyFloors">SET</button><select id="floorSelect"><option value="0">Floor 1 · Top</option></select></div><p class="note">Each floor is an independent map layer. Floor 1 is the top floor.</p><h2>Transition registry</h2><div id="transitionList" style="max-height:130px;overflow:auto;background:#15181b;border:1px solid #42474e">No transitions placed.</div><label>Destination map<input id="destMap" placeholder="map-id"></label><label>Destination floor<input id="destFloor" type="number" min="1" placeholder="1"></label><label>Destination transition<input id="destTransition" placeholder="transition-id"></label><div class="panelActions"><button class="action" id="assignDestination">ASSIGN</button><button class="action" id="clearDestination">CLEAR LINK</button></div><h2>Import map</h2>
       <label>Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp"></label>
-      <label>Placements · JSON sidecar<input id="loadObjects" type="file" accept=".json,application/json"></label>
+      <label>Placements · JSON or mapdata sidecar<input id="loadObjects" type="file" accept=".json,.mapdata,application/json,text/plain"></label>
       <button class="action" id="loadMap">LOAD SELECTED FILES</button>
       <p class="note">Select a matching .bmp and optional .objects.json file. Without a sidecar, authored objects and Player Position start empty.</p>
     </section>
@@ -241,8 +241,8 @@ function cloneTransitions(src){return new Map([...src].map(([id,t])=>[id,{...t,d
 function cloneFloor(f){return {width:f.width,height:f.height,mapBaseName:f.mapBaseName,cells:f.cells.slice(),edges:new Map(f.edges),placements:new Map(f.placements),startPosition:f.startPosition?{...f.startPosition}:null,transitions:cloneTransitions(f.transitions)};}
 function syncActiveFloor(){if(floorLayers.length)floorLayers[activeFloorIndex]=cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions});}
 function populateFloorSelect(){const el=document.getElementById("floorSelect");if(!el)return;el.innerHTML="";floorLayers.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent="Floor "+(i+1)+(i===0?" · Top":i===floorLayers.length-1?" · Bottom":"");el.appendChild(o);});el.value=String(activeFloorIndex);}
-function loadFloor(i){syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);placements=new Map(f.placements);startPosition=f.startPosition?{...f.startPosition}:null;transitions=cloneTransitions(f.transitions);document.getElementById("width").value=width;document.getElementById("height").value=height;populateFloorSelect();render();fitView();}
-function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:mapBaseName+"-floor-"+(floorLayers.length+1),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;const nextIndex=Math.min(activeFloorIndex,n-1);loadFloor(nextIndex);document.getElementById("floorCount").value=n;}
+function loadFloor(i,skipSave=false){if(!skipSave)syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);placements=new Map(f.placements);startPosition=f.startPosition?{...f.startPosition}:null;transitions=cloneTransitions(f.transitions);document.getElementById("width").value=width;document.getElementById("height").value=height;populateFloorSelect();render();fitView();}
+function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:mapBaseName+"-floor-"+(floorLayers.length+1),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;const nextIndex=Math.min(activeFloorIndex,n-1);loadFloor(nextIndex,true);document.getElementById("floorCount").value=n;}
 function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){ctx.strokeStyle="#168fe5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(t.x2*CELL+CELL/2,t.z2*CELL+CELL/2);ctx.stroke();}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);ctx.lineWidth=4;ctx.strokeStyle=t.kind==="up"?"#168fe5":"#26a65b";ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(9,-7);ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();ctx.strokeStyle=t.kind==="up"?"#26a65b":"#168fe5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-5,8);ctx.lineTo(5,8);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
 \n
 function findTransition(id){for(let i=0;i<floorLayers.length;i++){const t=floorLayers[i].transitions.get(id);if(t)return {floor:i,transition:t};}return null;}
@@ -425,7 +425,24 @@ document.getElementById("clear").addEventListener("click",()=>{
   snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;render();
 });
 document.getElementById("undo").addEventListener("click",restore);\ndocument.getElementById("applyFloors").addEventListener("click",()=>setFloorCount(Number(document.getElementById("floorCount").value)));document.getElementById("floorSelect").addEventListener("change",e=>loadFloor(Number(e.target.value)));\ndocument.getElementById("assignDestination").addEventListener("click",()=>{const found=findTransition(selectedTransitionId);if(!found){alert("Select a transition first.");return;}const mapId=document.getElementById("destMap").value.trim(),floorText=document.getElementById("destFloor").value.trim(),transitionId=document.getElementById("destTransition").value.trim();if(!mapId&&!floorText&&!transitionId){alert("Enter a destination.");return;}const floor=floorText===""?null:Number(floorText)-1;if(floor!==null&&(!Number.isInteger(floor)||floor<0)){alert("Destination floor must be positive.");return;}snapshot();found.transition.destination={mapId:mapId||null,floor,transitionId:transitionId||null};render();});document.getElementById("clearDestination").addEventListener("click",()=>{const found=findTransition(selectedTransitionId);if(!found)return;snapshot();found.transition.destination=null;render();});
-document.getElementById("loadMap").addEventListener("click",async()=>{
+
+function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
+  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
+  if(lines.shift()!=="XANADU_MAPDATA_V1")throw new Error("Unsupported mapdata header.");
+  let w=null,h=null,start=null;const placements=[],transitions=[];
+  for(const line of lines){const i=line.indexOf("=");if(i<1)throw new Error("Invalid mapdata record.");const key=line.slice(0,i),v=line.slice(i+1),p=v.split("|");
+    if(key==="width")w=Number(v);else if(key==="height")h=Number(v);
+    else if(key==="start"){if(p.length!==3||start)throw new Error("Invalid or duplicate Player start.");start={x:Number(p[0]),z:Number(p[1]),direction:Number(p[2])};}
+    else if(key==="placement"){if(p.length!==5)throw new Error("Invalid placement record.");placements.push({x:Number(p[0]),z:Number(p[1]),slot:p[2],direction:p[3]||null,type:p[4]});}
+    else if(key==="transition"){if(p.length!==10)throw new Error("Invalid transition record.");const [id,kind,x,z,facing,x2,z2,destMap,destFloor,destId]=p;transitions.push({id,kind,x:Number(x),z:Number(z),facing,x2:x2===""?null:Number(x2),z2:z2===""?null:Number(z2),destination:destMap||destFloor!==""||destId?{mapId:destMap||null,floor:destFloor===""?null:Number(destFloor),transitionId:destId||null}:null});}
+    else throw new Error("Unknown mapdata record: "+key);
+  }
+  if(w!==mapWidth||h!==mapHeight)throw new Error("Mapdata dimensions do not match the BMP.");
+  const restored=validateLocalSidecar({format:"XANADU_DUNGEON_OBJECTS_V1",width:w,height:h,placements,startPosition:start},w,h,mapCells);
+  const ids=new Set();for(const t of transitions){if(!/^[A-Za-z0-9_-]+$/.test(t.id)||ids.has(t.id)||!["area","up","down"].includes(t.kind)||!["north","east","south","west"].includes(t.facing)||!Number.isInteger(t.x)||!Number.isInteger(t.z)||t.x<0||t.z<0||t.x>=w||t.z>=h)throw new Error("Invalid transition record.");ids.add(t.id);if(t.kind==="area"&&(!Number.isInteger(t.x2)||!Number.isInteger(t.z2)||t.x2<0||t.z2<0||t.x2>=w||t.z2>=h||(t.x===t.x2&&t.z===t.z2)))throw new Error("Area Transition endpoints are invalid.");if(t.kind!=="area"&&(t.x2!==null||t.z2!==null))throw new Error("Stairs cannot have line endpoints.");}
+  return {...restored,transitions:new Map(transitions.map(t=>[t.id,t]))};
+}
+\ndocument.getElementById("loadMap").addEventListener("click",async()=>{
   const bmpFile=document.getElementById("loadBmp").files[0];
   const objectsFile=document.getElementById("loadObjects").files[0];
   if(!bmpFile){alert("Choose a BMP map file first.");return;}
@@ -445,12 +462,12 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
     }
     snapshot();
     width=decoded.width;height=decoded.height;cells=decoded.cells;
-    edges=decoded.edges;placements=nextPlacements;startPosition=nextStart;
+    edges=decoded.edges;placements=nextPlacements;startPosition=nextStart;transitions=nextTransitions;
     mapBaseName=baseName;
     document.getElementById("width").value=width;
     document.getElementById("height").value=height;
     render();
-    document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching JSON restored":" · no JSON sidecar selected");fitView();
+    document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching sidecar restored":" · no sidecar selected");fitView();
   }catch(error){
     alert("Could not load map: "+(error&&error.message?error.message:String(error)));
   }
