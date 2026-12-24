@@ -217,3 +217,12 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Geometry manifest loading was exercised with a mocked two-floor manifest, including declared sidecar formats and automatic generation of a missing stair counterpart.
 - CORE world replacement was exercised for success and rollback after material application failure. World Authority replacement was exercised for success, restoration after destination construction failure, and failed-restoration status.
 - World Instance transition marker construction was exercised with mocked Three.js primitives. No browser visual or in-game test was run.
+
+
+## 2026-12-23 — Map Designer contextual tooltips
+
+- Refined the Dungeon Map Designer's panel spacing and tool sizing.
+- Replaced static instructional paragraphs with contextual guidance on the relevant controls.
+- Added hover- and keyboard-focus tooltips for terrain, edge markings, room markers, objects, transitions, toolbar actions, viewport controls, document dimensions, floor management, transition destinations, and map import/export.
+- Tooltips dismiss when the pointer leaves the control or keyboard focus moves away. No map format, validation, authoring, or runtime behavior changed.
+- Source-level checks only; no browser visual or interaction test was run.
