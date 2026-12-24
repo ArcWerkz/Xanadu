@@ -21,4 +21,7 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 
 ## Runtime status
 
-These spell effects are design-defined. Their inclusion here does not by itself mean their combat execution is connected.
+- **Vigilance** — Connected; each incoming hit independently has a 50% dodge chance for 1 turn.
+- **Inspired** — Connected; grants +1 MP per turn and +1 damage for 2 turns.
+- **Stalwart** — Catalogue and acquisition are connected; its damage-reduction effect does not have a passive Condition runtime handler.
+
