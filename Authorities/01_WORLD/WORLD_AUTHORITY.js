@@ -542,7 +542,8 @@ function replaceWorld(mapData, playerPosition = null) {
     const previousMap = state.mapData;
     const previousPosition = state.instance.getPlayerState();
     const previousLock = state.movementLocked;
-    const destinationPosition = playerPosition || previousPosition;
+    const destinationPosition = playerPosition ||
+        (mapData.id === previousMap?.id ? previousPosition : null);
 
     state.instance.setMovementLocked(true);
     state.instance.shutdown();
