@@ -179,3 +179,8 @@ Ability-generated rewards such as burial sand and Tarot conversion are separate 
 - **Rusty Key**, **Silver Key**, and **Boss Key** markers are placed inside room terrain. Each marker queues one key for one Yōma that spawns in that room, whether through a room manifestation or a random encounter that occurs while the Player is in that room.
 - A key-bearing Yōma drops its assigned key when defeated. Deliberate corpse creation that forfeits normal combat loot also forfeits the key.
 - Multiple key markers in one room assign keys to successive Yōma spawns; one Yōma can carry no more than one key.
+
+
+## World replacement lifecycle
+
+Yōma Instance Authority owns the attachment point for instantiated Yōma models. When CORE replaces the active World Instance, it must clear the existing instances and rebind the authority to the new World root before recreating map-authored Yōma. `rebindWorldRoot(worldRoot)` performs that cleanup and attachment-point update. Shared model templates remain owned by Yōma Generator; this operation does not dispose template resources.
