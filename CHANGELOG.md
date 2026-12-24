@@ -1,3 +1,11 @@
+## 2026-12-23 — Companion victory recovery and Seal HP safeguard
+
+- On successful battle victory, a defeated persistent Companion (Doggo or Hunter's Hound) recovers at exactly 1 HP. This occurs after the battle is resolved as a victory and does not revive Companions during the encounter or after a party defeat.
+- Summoned Charm Yōma are excluded; their survival and destruction continue to follow Charm rarity/durability rules. Explicit Companion destruction rules are also not overridden.
+- Seal now requires at least 3 Player HP before casting. Below 3 HP, the command is rejected before MP is consumed, cooldown is started, or a success/miss roll occurs. At 3 HP or above, the existing all-current-MP cost, 40% success chance, 3-turn cooldown, target exclusions, and 1-HP miss penalty remain unchanged.
+- Updated CORE Entry to 1.9.5 and Skill Ledger to 1.0.9. Updated Combat Flow, Combat, Player, Doggo, CORE, and this changelog.
+- Source-level verification only; no full repository build, browser/in-game test, or deployment.
+
 ## 2026-12-23 — Spellbook Condition timing and Doggo Discipline integration
 
 - Confused remains dormant after field READ acquisition and activates at the start of the next non-Talk combat encounter for its first 2 turns. READ during an active combat encounter activates it immediately; Talk encounters do not activate it.
