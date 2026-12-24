@@ -972,3 +972,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated the MAPS README and Dungeon Builder changelog. Embedded JavaScript syntax validation passed; no browser interaction/visual or in-game testing was run.
 
 - Kept the Toolbox independently scrollable so all tool groups remain accessible when the added selection controls exceed the viewport height.
+
+### Player Room placement as startup fallback
+
+- Corrected World Instance startup fallback to use the authored beige Player Room terrain placement, selecting the available tile nearest the center of that room's footprint rather than the center of the overall map.
+- An explicit authored Player Position remains the first priority. The existing fixed coordinate and nearest-walkable fallback remain available only when no Player Room terrain exists.
+- No Player Room object is spawned or instantiated; the existing map placement is only used to resolve the Player's starting tile.
+- Updated the Player and MAPS documentation. World Instance version: 1.6.2.
+- Source-level verification only; no browser or in-game test was run.
