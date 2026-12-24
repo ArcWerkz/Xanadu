@@ -900,6 +900,94 @@ export function createWorldInstance(options = {}) {
     }
 
     /* -----------------------------------------------------
+       AUTHORED TRANSITION MARKERS
+       ----------------------------------------------------- */
+
+    const transitionMaterials = [];
+    const transitionRecords = mapData?.transitions || [];
+    if (transitionRecords.length) {
+        const upMaterial = new THREE.MeshStandardMaterial({
+            color: 0x168fe5,
+            emissive: 0x062b4a,
+            emissiveIntensity: 0.45,
+            roughness: 0.58
+        });
+        const downMaterial = new THREE.MeshStandardMaterial({
+            color: 0x26a65b,
+            emissive: 0x07351b,
+            emissiveIntensity: 0.4,
+            roughness: 0.58
+        });
+        const areaMaterial = new THREE.MeshBasicMaterial({
+            color: 0x168fe5,
+            transparent: true,
+            opacity: 0.82
+        });
+        transitionMaterials.push(upMaterial, downMaterial, areaMaterial);
+
+        const facingVectors = {
+            north: { x: 0, z: -1 },
+            east: { x: 1, z: 0 },
+            south: { x: 0, z: 1 },
+            west: { x: -1, z: 0 }
+        };
+
+        for (const transition of transitionRecords) {
+            if (transition.kind === "up" || transition.kind === "down") {
+                const facing = facingVectors[transition.facing];
+                if (!facing) continue;
+                const material = transition.kind === "up" ? upMaterial : downMaterial;
+                const acrossX = facing.x === 0;
+                const group = new THREE.Group();
+
+                for (let step = 0; step < 3; step++) {
+                    const height = (transition.kind === "up" ? step + 1 : 3 - step) * 0.075;
+                    const geometry = new THREE.BoxGeometry(
+                        acrossX ? 0.68 : 0.22,
+                        height,
+                        acrossX ? 0.22 : 0.68
+                    );
+                    const mesh = new THREE.Mesh(geometry, material);
+                    const offset = (step - 1) * 0.22;
+                    mesh.position.set(
+                        facing.x * offset,
+                        height / 2 + 0.015,
+                        facing.z * offset
+                    );
+                    mesh.castShadow = true;
+                    mesh.receiveShadow = true;
+                    group.add(mesh);
+                }
+
+                group.position.set(
+                    transition.x + 0.5,
+                    0,
+                    transition.z + 0.5
+                );
+                world.add(group);
+            } else if (transition.kind === "area") {
+                const dx = transition.x2 - transition.x;
+                const dz = transition.z2 - transition.z;
+                const length = Math.hypot(dx, dz);
+                if (!Number.isFinite(length) || length <= 0) continue;
+
+                const line = new THREE.Mesh(
+                    new THREE.BoxGeometry(length, 0.035, 0.075),
+                    areaMaterial
+                );
+                line.position.set(
+                    (transition.x + transition.x2) / 2 + 0.5,
+                    0.035,
+                    (transition.z + transition.z2) / 2 + 0.5
+                );
+                line.rotation.y = -Math.atan2(dz, dx);
+                line.receiveShadow = true;
+                world.add(line);
+            }
+        }
+    }
+
+    /* -----------------------------------------------------
        PLAYER STATE
        ----------------------------------------------------- */
 
@@ -1485,6 +1573,10 @@ export function createWorldInstance(options = {}) {
             }
 
             for (const material of doorMaterials) material.dispose();
+
+            for (const material of transitionMaterials) {
+                material.dispose();
+            }
 
             renderer.dispose();
 
