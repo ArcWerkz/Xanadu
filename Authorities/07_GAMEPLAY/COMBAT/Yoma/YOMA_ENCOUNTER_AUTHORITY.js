@@ -24,7 +24,7 @@ import {
 } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_ENCOUNTER";
-const AUTHORITY_VERSION = "1.1.1";
+const AUTHORITY_VERSION = "1.2.0";
 
 /*
  * Ordinary random encounter pool.
@@ -296,8 +296,8 @@ export function createYomaEncounterAuthority(options = {}) {
             };
         }
 
-        if (!isValidInteger(stepMultiplier) || stepMultiplier < 1) {
-            throw new RangeError("Movement step multiplier must be a positive integer.");
+        if (typeof stepMultiplier !== "number" || !Number.isFinite(stepMultiplier) || stepMultiplier <= 0) {
+            throw new RangeError("Movement step multiplier must be a positive finite number.");
         }
         movementSteps += stepMultiplier;
 
