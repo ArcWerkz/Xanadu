@@ -214,3 +214,10 @@ Gameplay State owns key inventory. World Instance constructs blocking doors from
 These stats identify their associated damage categories; they do not add a universal automatic bonus to every hit. Damage scaling applies only where an individual ability defines it.
 
 All four stats begin at 1. Each Player level randomly increases one stat by 1–3. Each level also randomly increases maximum HP by either 1 or 3 and maximum MP by either 1 or 2; both resources are fully restored to their new maximums on level-up. The XP threshold is Player Level + (Dog Form × the lowest primary stat). Gameplay State owns the progression transaction; see the Player dossier for the full rule.
+
+
+## Shared Player stats and progression
+
+Player damage scaling is divided into four primary-stat categories: **WIT** for Spells, **SOUL** for Disciplines, **HUMANITY** for Companions, and **MIGHT** for Class Abilities. All begin at 1. These are not automatic flat bonuses; individual ability definitions determine whether and how the relevant stat scales their damage.
+
+Each Player level-up randomly increases one primary stat by 1–3, independently increases maximum HP by either 1 or 3 and maximum MP by either 1 or 2, then fully restores current HP and MP to their new maximums. The existing XP threshold formula remains Player Level + (Dog Form × the lowest primary stat). All classes use the same progression transaction.
