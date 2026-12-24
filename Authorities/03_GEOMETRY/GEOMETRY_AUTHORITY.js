@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.4.0";
+const AUTHORITY_VERSION = "1.4.1";
 
 const state = {
     status: "uninitialized",
@@ -228,21 +228,24 @@ async function loadMap(mapId) {
     const objectUrl = new URL(`./MAPS/${mapId}.objects.json`, import.meta.url);
     const objectResponse = await fetch(objectUrl);
     let placements = Object.freeze([]);
+    let startPosition = null;
     if (objectResponse.ok) {
         const objectData = await objectResponse.json();
-        placements = state.builder.parseMapObjectData(
+        const parsedObjects = state.builder.parseMapObjectData(
             objectData,
             mapData.width,
             mapData.height,
             mapData.tiles
         );
+        placements = parsedObjects.placements;
+        startPosition = parsedObjects.startPosition;
     } else if (objectResponse.status !== 404) {
         throw new Error(`[XANADU] Map object data for "${mapId}" could not be loaded (HTTP ${objectResponse.status}).`);
     }
     return Object.freeze({
         ...mapData,
         placements,
-        startPosition: placements.startPosition,
+        startPosition,
         id: mapId,
         source: mapUrl.href,
         objectSource: objectResponse.ok ? objectUrl.href : null
