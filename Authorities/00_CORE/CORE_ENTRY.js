@@ -4230,7 +4230,7 @@ async function resolveTransitionDestination(transition, currentMap) {
         throw new Error("This Area Transition has no assigned destination.");
     }
 
-    const destinationFloor = destinationFloor ?? null;
+    const destinationFloor = destination.floor ?? null;
     let bundle = null;
     let destinationMap = null;
     let floorIndex = null;
@@ -4258,7 +4258,7 @@ async function resolveTransitionDestination(transition, currentMap) {
         if (!bundle) {
             throw new Error("A destination floor was supplied, but the current map is not in a dungeon manifest.");
         }
-        floorIndex = destination.floor;
+        floorIndex = destinationFloor;
         destinationMap = bundle.floors[floorIndex] || null;
     } else if (destination.transitionId) {
         destinationMap = currentMap;
