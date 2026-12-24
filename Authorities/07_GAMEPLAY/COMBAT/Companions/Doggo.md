@@ -59,7 +59,19 @@ At Form 13, unlocks the **Transfer** capability and a Spellbook equip slot in Do
 
 ### Shares Burden of Life — Form 15
 
-When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned at 0 HP. The Player can restore him through BARGAIN, paying the normal BARGAIN costs. This is a one-time explicit destruction rule; no post-victory Companion recovery is applied.
+When Onmyōji would otherwise suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned at 0 HP. This is a one-time explicit destruction rule. Doggo remains defeated; there is no immediate or post-victory restoration. Recovery is reserved for the future map-based special recovery room, whose mechanics remain undesigned.
+
+### Brace — Doggo stance
+
+Brace costs 0 MP, has a 2-turn cooldown, and remains active for 1 turn. If Doggo receives fatal damage while Brace is active, the fatal hit is intercepted: Doggo remains at 1 HP and enters Hibernation. If Brace is not active when fatal damage occurs, Doggo is defeated at 0 HP. Merely reaching 1 HP through nonfatal damage does not trigger Hibernation.
+
+### Hibernation
+
+Hibernation preserves Doggo's current Form and its passive abilities. While hibernating, Doggo cannot perform active attacks. He regenerates 1 HP on each Doggo turn until reaching 50% of maximum HP. Reaching 50% does not automatically end Hibernation; Doggo remains hibernating until Awaken is used. Hibernation is only entered through Brace intercepting fatal damage and never begins at 0 HP.
+
+### Awaken — Onmyōji Purification
+
+Awaken is an Onmyōji Purification discipline ability. It requires Doggo to have at least 40% of maximum HP and forces him out of Hibernation. At 40% HP or above but below maximum HP, Doggo wakes normally. At exactly maximum HP, Awaken instead triggers **Hidden Potential**, regardless of whether Doggo has learned Roar: Doggo forcibly uses Roar; the effect cannot be blocked and cannot miss; it deals damage equal to **2 + the Player's missing HP** to every living enemy; and it stuns all enemies for 2 turns while stunning the Player for 1 turn. Doggo at 0 HP is defeated and cannot use Awaken.
 
 ### Scratch Fleas
 
@@ -72,12 +84,13 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
 - **Transfer — Form 13:** Connected through Gameplay State, CORE command logic, and the Dog's Discipline interface. The slot is visibly locked before Form 13. At Form 13, a physical Spellbook can be dragged into the slot without READ acquisition. Multi-Condition books present explicit Condition choices; Melancholy offers Befuddled or Confused. Replacing an occupied slot requires Yes/No confirmation; Yes consumes the incoming Spellbook and destroys the old equipped book, while No preserves both.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
+- **Brace / Hibernation / Awaken:** Design-defined but not implemented. Current CORE, Gameplay State, Doggo Combat, Turn, and Skill Execution runtime do not implement Brace activation/cooldown, fatal-damage interception, Hibernation restrictions/regeneration, Awaken, or Hidden Potential.
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Doggo-exclusive access but has no execution handler and remains unavailable.
 
 ## Defeat and Tarot feeding
 
-Doggo cannot gain HP after reaching 0 HP during the encounter. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. Doggo remains defeated at 0 HP after battle; victory does not restore him. This is separate from Hibernation, which can only be entered when Brace intercepts fatal damage. BARGAIN remains the dedicated out-of-combat revival after defeat or destruction.
+Doggo cannot gain HP after reaching 0 HP during the encounter. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. Fatal damage without active Brace defeats Doggo at 0 HP. Hibernation is a separate protected state entered only when Brace intercepts fatal damage, leaving Doggo at 1 HP. A defeated Doggo remains at 0 HP after battle; victory does not restore him. No revival action is defined. A future special recovery room on the world map is the intended recovery path, but its mechanics are not yet designed or implemented.
 
 ## Tarot feeding and Infuse
 
@@ -96,13 +109,6 @@ When Doggo is an active party participant, the shared combat Inspect report incl
 - Guard is available to Doggo during his active Companion slot and is not a Yōma skill.
 - Selecting Guard consumes Doggo's action for that slot; it is never selected autonomously.
 - During the following enemy turn, incoming damage to Doggo is capped at 1 per hit. Guard expires at round end.
-
-## BARGAIN — Doggo resurrection
-
-- Replaces Doggo's former CALL command and is available only while Doggo has 0 HP.
-- The Player pays 50% of current HP, 1 Talisman, and 1 MP.
-- Doggo returns at 50% of maximum HP and full MP.
-- Doggo's GP, current form, and maximum HP are preserved.
 
 ## MP
 
@@ -124,7 +130,7 @@ Doggo's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma s
 | Snipe | 1 HP and 1 MP; shared validation prevents HP falling below 1 |
 | Needle Rain | 2 MP |
 | Enshade | Cost unspecified |
-| Regenerate | Triggered by fatal damage; no activation cost |
+| Brace | 0 MP; 2-turn cooldown; 1-turn duration |
 
 ### Subsume — Writhing Tome (Doggo-exclusive)
 
