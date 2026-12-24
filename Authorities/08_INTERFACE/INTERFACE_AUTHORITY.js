@@ -5296,13 +5296,10 @@ function initialize(context = {}) {
                 type: "resize",
                 handler: productContextLayoutHandler
             },
-            {
-                target: state.root.querySelector("[data-minimap-drag]"),
-                type: "pointerdown",
-                handler: minimapDragStart
-            },
+            { target: state.root, type: "pointerdown", handler: minimapDragStart },
             { target: document, type: "pointermove", handler: minimapDragMove },
             { target: document, type: "pointerup", handler: minimapDragEnd },
+            { target: document, type: "pointercancel", handler: minimapDragEnd },
             { target: state.root, type: "pointerdown", handler: eventLogDragStart },
             { target: document, type: "pointermove", handler: eventLogDragMove },
             { target: document, type: "pointerup", handler: eventLogDragEnd },
