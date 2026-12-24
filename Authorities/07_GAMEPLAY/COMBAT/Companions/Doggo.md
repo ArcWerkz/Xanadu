@@ -59,7 +59,7 @@ At Form 13, unlocks the **Transfer** capability and a Spellbook equip slot in Do
 
 ### Shares Burden of Life — Form 15
 
-When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned at 0 HP. The Player can restore him through BARGAIN, paying the normal BARGAIN costs. This is a one-time explicit destruction rule and is not overridden by the ordinary post-victory 1 HP Companion recovery.
+When Onmyōji would suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned at 0 HP. The Player can restore him through BARGAIN, paying the normal BARGAIN costs. This is a one-time explicit destruction rule; no post-victory Companion recovery is applied.
 
 ### Scratch Fleas
 
@@ -77,7 +77,7 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 
 ## Defeat and Tarot feeding
 
-Doggo cannot gain HP after reaching 0 HP during the encounter. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. If the party wins the battle, Doggo recovers at exactly 1 HP after victory. This recovery does not apply after a party defeat or an explicit destruction rule. BARGAIN remains the dedicated out-of-combat revival after defeat or destruction.
+Doggo cannot gain HP after reaching 0 HP during the encounter. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. Doggo remains defeated at 0 HP after battle; victory does not restore him. This is separate from Hibernation, which can only be entered when Brace intercepts fatal damage. BARGAIN remains the dedicated out-of-combat revival after defeat or destruction.
 
 ## Tarot feeding and Infuse
 
