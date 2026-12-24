@@ -17,7 +17,7 @@
  */
 
 const MODULE_ID = "charm-yoma-profile";
-const MODULE_VERSION = "3.1.1";
+const MODULE_VERSION = "3.1.2";
 
 export const CHARM_SLOT_COST = 1;
 export const CHARM_YOMA_CATEGORY = "unit";
