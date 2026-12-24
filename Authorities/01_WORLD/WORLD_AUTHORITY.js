@@ -865,6 +865,7 @@ export {
     getWorld,
     getMapData,
     setStepHandler,
+    setEncounterStepModifier,
     replaceWorld,
     getWorldRoot,
     getPlayerState,
