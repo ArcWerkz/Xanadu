@@ -11,7 +11,7 @@ import { getSkill } from "../SKILL_POOL.js";
 import { getSkillRules } from "../SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "PLAYER_ACTION_VALIDATOR";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 const ONMYOJI_CLASS_ID = "onmyoji";
 
