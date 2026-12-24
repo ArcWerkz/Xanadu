@@ -120,6 +120,10 @@ let talkerMapData = null;
 const talkerRecords = new Map();
 let activeTalkerEncounter = null;
 let roomKeyLootProvider = null;
+let activeDungeonBundle = null;
+let activeDungeonFloorIndex = null;
+let transitionInProgress = false;
+const dungeonBundleCache = new Map();
 
 function createRoomKeyLootProvider(mapData) {
     const roomCells = new Map();
@@ -4062,6 +4066,309 @@ function activateMapContent(mapData) {
             spans: nurikabeRuns.map(run => run.length)
         });
     }
+}
+
+
+function clearMapContent(mapId) {
+    YOMA_INSTANCE_AUTHORITY.clearYomaInstances();
+    if (typeof mapId === "string" && mapId) {
+        const prefix = "map-" + mapId + "-";
+        for (const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
+            includeInactive: true,
+            includeTriggered: true
+        })) {
+            if (manifestation.id.startsWith(prefix)) {
+                YOMA_MANIFESTATION_AUTHORITY.removeManifestation(manifestation.id);
+            }
+        }
+    }
+    talkerRecords.clear();
+    activeTalkerEncounter = null;
+    INTERFACE_AUTHORITY.setTalkEncounter(null);
+}
+
+async function loadDungeonBundle(dungeonId) {
+    if (dungeonBundleCache.has(dungeonId)) {
+        return dungeonBundleCache.get(dungeonId);
+    }
+    const bundle = await GEOMETRY_AUTHORITY.loadDungeon(dungeonId);
+    dungeonBundleCache.set(dungeonId, bundle);
+    return bundle;
+}
+
+async function findDungeonBundleForMap(mapId) {
+    if (activeDungeonBundle?.floors.some(floor => floor.id === mapId)) {
+        return activeDungeonBundle;
+    }
+    const ledger = window.XANADU_RUNTIME?.getAsset?.("mapLedger");
+    const dungeonIds = Array.isArray(ledger?.dungeons) ? ledger.dungeons : [];
+    const matches = [];
+    for (const dungeonId of dungeonIds) {
+        try {
+            const bundle = await loadDungeonBundle(dungeonId);
+            if (bundle.floors.some(floor => floor.id === mapId)) {
+                matches.push(bundle);
+            }
+        } catch (error) {
+            console.warn("[XANADU] Dungeon manifest could not be considered for map lookup.", {
+                dungeonId,
+                error: error.message
+            });
+        }
+    }
+    if (matches.length > 1) {
+        throw new Error("[XANADU] Map belongs to more than one dungeon manifest; transition destination is ambiguous.");
+    }
+    return matches[0] || null;
+}
+
+const CARDINAL_INDEX = Object.freeze({
+    north: 0,
+    east: 1,
+    south: 2,
+    west: 3
+});
+const OPPOSITE_CARDINAL = Object.freeze({
+    north: "south",
+    east: "west",
+    south: "north",
+    west: "east"
+});
+
+function transitionMatchesPlayer(transition, player) {
+    if (!transition || !player ||
+        player.direction !== CARDINAL_INDEX[transition.facing]) {
+        return false;
+    }
+    if (transition.kind === "up" || transition.kind === "down") {
+        return player.x === transition.x && player.z === transition.z;
+    }
+    if (transition.kind !== "area") return false;
+
+    const dx = transition.x2 - transition.x;
+    const dz = transition.z2 - transition.z;
+    const px = player.x - transition.x;
+    const pz = player.z - transition.z;
+    const cross = px * dz - pz * dx;
+    const dot = px * dx + pz * dz;
+    const lengthSquared = dx * dx + dz * dz;
+    return Math.abs(cross) < 0.0001 && dot >= 0 && dot <= lengthSquared;
+}
+
+async function resolveTransitionDestination(transition, currentMap) {
+    if (transition.kind === "up" || transition.kind === "down") {
+        const bundle = await findDungeonBundleForMap(currentMap.id);
+        if (!bundle) {
+            throw new Error("These stairs are not part of a loaded dungeon manifest.");
+        }
+        const currentIndex = bundle.floors.findIndex(floor => floor.id === currentMap.id);
+        const destinationIndex = currentIndex + (transition.kind === "up" ? 1 : -1);
+        const destinationMap = bundle.floors[destinationIndex];
+        if (!destinationMap) {
+            throw new Error("The stair transition points beyond the dungeon's floor range.");
+        }
+        const counterpartKind = transition.kind === "up" ? "down" : "up";
+        const candidates = destinationMap.transitions.filter(candidate =>
+            candidate.kind === counterpartKind &&
+            candidate.x === transition.x &&
+            candidate.z === transition.z
+        );
+        const paired = candidates.find(candidate =>
+            candidate.generatedFrom === transition.id ||
+            transition.generatedFrom === candidate.id
+        ) || (candidates.length === 1 ? candidates[0] : null);
+        if (!paired) {
+            throw new Error("The matching stair on the destination floor is missing or ambiguous.");
+        }
+        return {
+            mapData: destinationMap,
+            playerPosition: {
+                x: paired.x,
+                z: paired.z,
+                direction: CARDINAL_INDEX[paired.facing]
+            },
+            dungeonBundle: bundle,
+            floorIndex: destinationIndex
+        };
+    }
+
+    const destination = transition.destination;
+    if (!destination) {
+        throw new Error("This Area Transition has no assigned destination.");
+    }
+
+    let bundle = null;
+    let destinationMap = null;
+    let floorIndex = null;
+    const ledger = window.XANADU_RUNTIME?.getAsset?.("mapLedger");
+    const dungeonIds = Array.isArray(ledger?.dungeons) ? ledger.dungeons : [];
+
+    if (destination.mapId && dungeonIds.includes(destination.mapId)) {
+        bundle = await loadDungeonBundle(destination.mapId);
+        floorIndex = destination.floor ?? 0;
+        destinationMap = bundle.floors[floorIndex] || null;
+    } else if (destination.mapId) {
+        bundle = await findDungeonBundleForMap(destination.mapId);
+        if (bundle) {
+            floorIndex = destination.floor ??
+                bundle.floors.findIndex(floor => floor.id === destination.mapId);
+            destinationMap = bundle.floors[floorIndex] || null;
+        } else {
+            if (destination.floor !== null) {
+                throw new Error("A destination floor was supplied, but the destination map is not in a dungeon manifest.");
+            }
+            destinationMap = await GEOMETRY_AUTHORITY.loadMap(destination.mapId);
+        }
+    } else if (destination.floor !== null) {
+        bundle = await findDungeonBundleForMap(currentMap.id);
+        if (!bundle) {
+            throw new Error("A destination floor was supplied, but the current map is not in a dungeon manifest.");
+        }
+        floorIndex = destination.floor;
+        destinationMap = bundle.floors[floorIndex] || null;
+    } else if (destination.transitionId) {
+        destinationMap = currentMap;
+        bundle = activeDungeonBundle;
+        floorIndex = bundle?.floors.findIndex(floor => floor.id === currentMap.id) ?? null;
+    }
+
+    if (!destinationMap) {
+        throw new Error("The Area Transition destination could not be resolved.");
+    }
+
+    let playerPosition = destinationMap.startPosition
+        ? { ...destinationMap.startPosition }
+        : null;
+    if (destination.transitionId) {
+        const arrival = destinationMap.transitions.find(item =>
+            item.id === destination.transitionId
+        );
+        if (!arrival) {
+            throw new Error("The destination transition ID does not exist on the selected destination floor.");
+        }
+        playerPosition = {
+            x: arrival.x,
+            z: arrival.z,
+            direction: CARDINAL_INDEX[OPPOSITE_CARDINAL[arrival.facing]]
+        };
+    }
+
+    return {
+        mapData: destinationMap,
+        playerPosition,
+        dungeonBundle: bundle,
+        floorIndex
+    };
+}
+
+async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null, floorIndex = null) {
+    const battleState = BATTLE_AUTHORITY.getState();
+    if (battleState.phase !== "idle" && battleState.phase !== "ended") {
+        throw new Error("The active battle must finish before changing maps.");
+    }
+    if (activeTalkerEncounter) {
+        throw new Error("The active Talk encounter must finish before changing maps.");
+    }
+
+    const previousMap = WORLD_AUTHORITY.getMapData();
+    const previousPosition = WORLD_AUTHORITY.getPlayerState();
+    const previousDungeonBundle = activeDungeonBundle;
+    const previousFloorIndex = activeDungeonFloorIndex;
+    if (!previousMap) throw new Error("The current World map data is unavailable.");
+
+    WORLD_AUTHORITY.setMovementLocked(true);
+    clearMapContent(previousMap.id);
+
+    try {
+        WORLD_AUTHORITY.replaceWorld(mapData, playerPosition);
+        const world = WORLD_AUTHORITY.getWorld();
+        SPATIAL_AUTHORITY.rebindWorld(world);
+        GEOMETRY_AUTHORITY.rebindWorld(world);
+        RENDERING_AUTHORITY.rebindWorld();
+        YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(world.getWorldRoot());
+        activateMapContent(mapData);
+        await RENDERING_AUTHORITY.applyWorldMaterials();
+
+        activeDungeonBundle = dungeonBundle;
+        activeDungeonFloorIndex = floorIndex;
+        WORLD_AUTHORITY.setMovementLocked(false);
+
+        console.info("[XANADU] Active world transition completed.", {
+            from: previousMap.id,
+            to: mapData.id,
+            dungeonId: dungeonBundle?.manifest.id || null,
+            floorIndex,
+            player: WORLD_AUTHORITY.getPlayerState()
+        });
+        return true;
+    } catch (error) {
+        try {
+            clearMapContent(mapData?.id);
+            WORLD_AUTHORITY.replaceWorld(previousMap, previousPosition);
+            const restoredWorld = WORLD_AUTHORITY.getWorld();
+            SPATIAL_AUTHORITY.rebindWorld(restoredWorld);
+            GEOMETRY_AUTHORITY.rebindWorld(restoredWorld);
+            RENDERING_AUTHORITY.rebindWorld();
+            YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(restoredWorld.getWorldRoot());
+            activateMapContent(previousMap);
+            await RENDERING_AUTHORITY.applyWorldMaterials();
+            activeDungeonBundle = previousDungeonBundle;
+            activeDungeonFloorIndex = previousFloorIndex;
+            WORLD_AUTHORITY.setMovementLocked(false);
+        } catch (restoreError) {
+            WORLD_AUTHORITY.setMovementLocked(true);
+            throw new AggregateError(
+                [error, restoreError],
+                "[XANADU] World transition failed and the previous world could not be fully restored."
+            );
+        }
+        throw error;
+    }
+}
+
+function handlePlayerStep(playerState) {
+    if (transitionInProgress) return true;
+    const mapData = WORLD_AUTHORITY.getMapData();
+    const transitions = Array.isArray(mapData?.transitions) ? mapData.transitions : [];
+    const matches = transitions.filter(transition =>
+        transitionMatchesPlayer(transition, playerState)
+    );
+    if (matches.length === 0) return false;
+    if (matches.length > 1) {
+        console.warn("[XANADU] Multiple authored transitions occupy the Player's current position; no transition was selected.", {
+            mapId: mapData.id,
+            transitionIds: matches.map(item => item.id)
+        });
+        return false;
+    }
+
+    const transition = matches[0];
+    transitionInProgress = true;
+    WORLD_AUTHORITY.setMovementLocked(true);
+    void (async () => {
+        try {
+            const destination = await resolveTransitionDestination(transition, mapData);
+            await replaceActiveWorld(
+                destination.mapData,
+                destination.playerPosition,
+                destination.dungeonBundle,
+                destination.floorIndex
+            );
+            GAME_STATE_AUTHORITY.addLog(
+                transition.kind === "up" ? "You descend to the connected floor." :
+                transition.kind === "down" ? "You ascend to the connected floor." :
+                "You pass through the Area Transition.",
+                "interaction"
+            );
+        } catch (error) {
+            WORLD_AUTHORITY.setMovementLocked(false);
+            GAME_STATE_AUTHORITY.addLog("The transition could not be completed: " + error.message, "system");
+            console.error("[XANADU] Player transition failed.", error);
+        } finally {
+            transitionInProgress = false;
+        }
+    })();
+    return true;
 }
 
 async function startXanadu() {
