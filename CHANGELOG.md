@@ -1,3 +1,13 @@
+## 2026-12-23 — Repository dossier audit (non-UI/UX scope)
+
+- Audited the repository's non-UI/UX authority, gameplay, companion, Yōma, Spellbook, and creature-generation documentation against current source/runtime ownership.
+- Created missing runtime/status dossiers for CORE, World, Spatial, Geometry, Rendering, Movement Input, Gameplay State, Asset, and Validation. The reserved Movement Input, Asset, and Validation directories currently have no standalone executable authority; their dossiers record the actual distributed ownership and explicitly mark those systems as not implemented.
+- Updated Combat and Player runtime coverage, the Charm Yōma and Doggo dossiers, the Yōma encounter dossier, and all nine individual Spellbook pages.
+- Brought dossiers forward to implemented code for the seven connected Player Spellbook Spells, Doggo Subsume, canonical Charm Yōma profiles and their connected runtime effects, and random-encounter/manifestation thresholds and pools.
+- Recorded code-ahead gaps and source discrepancies rather than inventing implementation: Doggo Scratch Fleas and Form 15 Shares Burden of Life remain design-only; Spellbook Condition passives remain unimplemented; Safeguard and several Player Spells remain unavailable; accessory six-offer/rareness/sale/pricing/inscription rules remain ahead of the current flat-price Common shop; Cursed Pot Gold cost, Spectre's outside-combat cloak, and Cursed Mirror double-kill Gold remain unimplemented.
+- Recorded source metadata mismatches: World Authority comment header 1.9.1 vs exported version 1.9.0; Gameplay State header 1.3.7 vs exported version 1.3.8; Skill Pool header 1.3.2 vs exported version 1.3.0. Cursed Pot profile trigger metadata says combat-turn while CORE currently resolves it at round end.
+- UI/UX files and presentation changes were excluded. No runtime code was changed. Documentation/source inspection only; no browser, in-game, or automated runtime tests were run. No deployment.
+
 ## 2026-12-23
 
 ### Hunter Poach — successful hit instantly kills eligible targets
