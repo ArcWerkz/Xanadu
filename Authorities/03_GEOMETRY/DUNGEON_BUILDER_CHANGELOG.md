@@ -159,3 +159,13 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Updated map-canvas rendering so placed Boss and Stalker markers display matching skull shapes at their room-cell positions. Other room markers and all placement data remain unchanged.
 - The skulls are presentation-only; marker types, coordinates, spawn registration, and sidecar compatibility are unchanged.
 - Source-level verification only; no browser visual test was performed.
+## 2026-12-23 — Dungeon and transition data contracts
+
+- Advanced Dungeon Builder to 1.5.0 with plain-text parsers for `.dungeon` manifests and per-floor `.mapdata` sidecars.
+- A dungeon manifest declares its ID, explicit floor count, and ordered floor entries. Each floor may reference the legacy `.objects.json` sidecar or the transition-capable `.mapdata` sidecar; the terrain remains the corresponding BMP.
+- Mapdata records preserve the existing placement and Player start-position data while adding uniquely identified Area Transition, UP Stairs, and DN Stairs records.
+- Area Transition records carry their line endpoints, facing, and optional destination map/floor/transition. Destinations are optional, so one-way links are valid; reciprocal travel is authored by assigning each transition to the other.
+- Added ordered-floor stair validation. UP Stairs generate a DN counterpart on the floor below; DN Stairs generate an UP counterpart on the floor above. A stair cannot be authored where its required adjacent floor does not exist.
+- The floor index convention is top-to-bottom: index 0 is the top floor and the final index is the bottom floor.
+- These are map-data/parser functions only. Designer controls, runtime map replacement, Player instancing, and session lifecycle are not part of this pass.
+- Source-level parser checks performed; no browser or in-game tests were run.
