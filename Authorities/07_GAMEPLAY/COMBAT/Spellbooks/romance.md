@@ -17,7 +17,7 @@
 
 ## Catalogue boundary
 
-This pager reproduces the canonical Spellbook catalogue assignment and records the defined effects of its contents. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. A Condition result activates immediately on the Player while remaining recorded as acquired; expiry removes it from the acquired collection so it can be acquired again. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained.
+This pager reproduces the canonical Spellbook catalogue assignment and records the defined effects of its contents. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. A Condition result activates immediately on the Player while remaining recorded as acquired; expiry removes it from the acquired collection so it can be acquired again. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained. Doggo's Form 13 Transfer is a separate Discipline-tab equip slot: drag a physical Spellbook into it to equip its Condition aura while Doggo is present. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the previously equipped Spellbook. The new interface/equip workflow remains pending implementation.
 
 ## Runtime status
 
