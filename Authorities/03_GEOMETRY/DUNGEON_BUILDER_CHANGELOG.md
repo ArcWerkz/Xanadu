@@ -88,7 +88,8 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 - **Load a local map** in Dungeon Map Designer by selecting its `.bmp` file and, when present, the matching `<map-id>.objects.json` sidecar, then clicking **Load selected files**. The BMP and sidecar filenames must share the same map ID.
 - The BMP restores terrain and edge markings. A matching sidecar restores object placements, room markers, keys, and Player Position/facing. The sidecar is optional; loading without one clears those authored placements and start metadata.
-- The editor validates the BMP format, dimensions, palette, sidecar format, map dimensions, placement coordinates, room-marker terrain, and Player Position before replacing the current map. Invalid input leaves the current editor map unchanged.
+- The editor validates the BMP format, dimensions, palette, sidecar format, map dimensions, placement coordinates, room-marker terrain, and Player Position before replacing the current map.
+- Corrected BMP extension stripping so valid filenames such as `test-002.bmp` resolve to the map ID `test-002` before validation. Invalid input leaves the current editor map unchanged.
 - **Export BMP + JSON sidecar** creates a fresh matching pair using the loaded map ID: `<map-id>.bmp` and `<map-id>.objects.json`. The JSON is regenerated from the current editor state, not copied from the imported sidecar. For a new blank map, the default ID is `dungeon-map`.
 - Export downloads both files locally. It does not upload to GitHub or overwrite repository files. Undo snapshots also preserve map dimensions and the loaded map ID, so undoing a local map load restores the previous map and export filename. Add or replace both files in `Authorities/03_GEOMETRY/MAPS/` yourself when ready to publish the edited map.
 
