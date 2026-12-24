@@ -1,3 +1,10 @@
+## 2026-12-23 — Discipline sidebar cleanup and Hunter Hound status
+
+- Removed explanatory paragraph copy from the class Discipline sidebar, including Dosa's Mystic Arts panel, and tightened command-button and icon layout to prevent overlap.
+- Moved Hunter's wolf and human Hound silhouettes into the Hound discipline display with their form-specific skill sets. Added a Hunter-only HOUND STATUS sidebar tab for current form and vitals.
+- Returned Hound's party entry to the standard Companion slot presentation, including its normal HP bar and HP/MP vitals. Updated the Hunter and Player dossiers.
+- Interface Authority version: 1.25.7. Source-level checks only; no browser visual or interaction test was run.
+
 ## 2026-12-23 — Dungeon key matching and triple-door mapping
 
 - Made Gameplay State resolve carried keys by canonical key type or exact key item name, so existing Inventory records without the newer `keyType` field still match. The HUD key count uses the same recognition.
