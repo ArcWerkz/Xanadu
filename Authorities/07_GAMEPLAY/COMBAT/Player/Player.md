@@ -285,7 +285,7 @@ XP required for the next Player level is:
 
 `Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT)`
 
-On level-up, one of the four stats is selected randomly and increased by +1 to +3. The Player does not choose the stat or increment. Runtime XP awards now accumulate toward this formula, carry excess XP forward, process every earned level, and display current XP against the next threshold.
+On level-up, one of the four stats is selected randomly and increased by +1 to +3. The Player does not choose the stat or increment. Each level also increases maximum HP by either +1 or +3 and maximum MP by either +1 or +2; these two gains are independently selected. Current HP and MP are then restored to their new maximums. If one XP award grants multiple levels, the complete stat/resource transaction and full restoration occur once per level. Runtime XP awards accumulate toward the formula above, carry excess XP forward, process every earned level, and display current XP against the next threshold.
 
 ## Accessory equipment
 
