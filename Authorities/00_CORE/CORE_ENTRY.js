@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.3
+   Version: 1.9.4
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4058,6 +4058,12 @@ function connectBattleSystems(runtime) {
                         : condition
                 ).filter(condition => condition.id !== "temperance");
                 GAME_STATE_AUTHORITY.replaceCollection("conditions", conditions);
+                const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+                if (doggoState.spellbookConditionSlot?.pendingCombatActivation) {
+                    GAME_STATE_AUTHORITY.updateDoggo({
+                        spellbookConditionSlot: { ...doggoState.spellbookConditionSlot, active: true, pendingCombatActivation: false }
+                    });
+                }
 
                 const player = battle.getParticipant("player");
                 if (player) {
@@ -5270,7 +5276,7 @@ console.info(
             }
 
             const readSpellbookMatch = command.match(/^inventory\.readSpellbook\.(\d+)$/);
-            const transferSpellbookMatch = command.match(/^inventory\.transferSpellbook\.(\d+)$/);
+            const transferSpellbookMatch = command.match(/^inventory\.transferSpellbook\.(\d+)(?:\.([a-z_]+))?(?:\.(yes|no))?$/);
             if (readSpellbookMatch || transferSpellbookMatch) {
                 try {
                     const inBattle = BATTLE_AUTHORITY.getStatus().active;
@@ -5329,50 +5335,53 @@ console.info(
                             }
                         }
                     } else {
-                        const result = GAME_STATE_AUTHORITY.transferSpellbookCondition(Number(transferSpellbookMatch[1]));
+                        const confirmation = transferSpellbookMatch[3] === "yes" ? true :
+                            transferSpellbookMatch[3] === "no" ? false : undefined;
+                        const result = GAME_STATE_AUTHORITY.equipDoggoSpellbook(Number(transferSpellbookMatch[1]), transferSpellbookMatch[2] || null, confirmation);
+                        if (result.requiresConditionSelection) {
+                            const choices = result.options.map(option => option.name + " (inventory.transferSpellbook." + transferSpellbookMatch[1] + "." + option.id + ")").join(" / ");
+                            GAME_STATE_AUTHORITY.addLog("Choose one Condition from " + result.spellbookName + ": " + choices + ".", "system");
+                            return;
+                        }
+                        if (result.requiresReplacementConfirmation) {
+                            GAME_STATE_AUTHORITY.addLog("Replace " + result.replaced.name + " with " + result.conditionName + "? Yes: inventory.transferSpellbook." +
+                                transferSpellbookMatch[1] + "." + result.conditionId + ".yes. No: inventory.transferSpellbook." +
+                                transferSpellbookMatch[1] + "." + result.conditionId + ".no.", "system");
+                            return;
+                        }
+                        if (result.cancelled) {
+                            GAME_STATE_AUTHORITY.addLog("Transfer cancelled. The equipped Spellbook and Inventory are unchanged.", "system");
+                            return;
+                        }
+                        if (inBattle && result.conditionId === "confused" && BATTLE_AUTHORITY.getState()?.metadata?.encounterType !== "talk") {
+                            const slot = GAME_STATE_AUTHORITY.getDoggoState().spellbookConditionSlot;
+                            GAME_STATE_AUTHORITY.updateDoggo({ spellbookConditionSlot: { ...slot, active: true, pendingCombatActivation: false } });
+                        }
                         if (inBattle) {
                             const activeConditions = GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
-                                type: "spellbook_condition",
-                                conditionId: condition.id,
-                                conditionName: condition.name,
-                                spellbookId: condition.spellbookId,
-                                source: condition.source,
+                                type: "spellbook_condition", conditionId: condition.id, conditionName: condition.name,
+                                spellbookId: condition.spellbookId, source: condition.source,
                                 sourceId: condition.source === "doggo" ? "doggo" : "player",
                                 ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
                                 ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
                             }));
                             const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
                             if (playerParticipant) BATTLE_AUTHORITY.updateParticipant("player", {
-                                conditions: [
-                                    ...(playerParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"),
-                                    ...activeConditions
-                                ]
+                                conditions: [...(playerParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"), ...activeConditions]
                             });
                             const doggoParticipant = BATTLE_AUTHORITY.getParticipant("doggo");
-                            if (doggoParticipant) {
-                                const slot = GAME_STATE_AUTHORITY.getDoggoState().spellbookConditionSlot;
-                                BATTLE_AUTHORITY.updateParticipant("doggo", {
-                                    conditions: [
-                                        ...(doggoParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"),
-                                        {
-                                            type: "spellbook_condition",
-                                            conditionId: slot.id,
-                                            conditionName: slot.name,
-                                            spellbookId: slot.spellbookId,
-                                            source: "doggo",
-                                            sourceId: "doggo",
-                                            ...(Number.isInteger(slot.remainingTurns) ? { remainingTurns: slot.remainingTurns } : {}),
-                                            ...(Number.isInteger(slot.remainingSteps) ? { remainingSteps: slot.remainingSteps } : {})
-                                        }
-                                    ]
-                                });
-                            }
+                            const slot = GAME_STATE_AUTHORITY.getDoggoState().spellbookConditionSlot;
+                            if (doggoParticipant && slot) BATTLE_AUTHORITY.updateParticipant("doggo", {
+                                conditions: [...(doggoParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"), {
+                                    type: "spellbook_condition", conditionId: slot.id, conditionName: slot.name,
+                                    spellbookId: slot.spellbookId, source: "doggo", sourceId: "doggo",
+                                    ...(Number.isInteger(slot.remainingTurns) ? { remainingTurns: slot.remainingTurns } : {}),
+                                    ...(Number.isInteger(slot.remainingSteps) ? { remainingSteps: slot.remainingSteps } : {})
+                                }]
+                            });
                         }
-                        GAME_STATE_AUTHORITY.addLog(
-                            `Transferred ${result.conditionName} to the Doggo Spellbook Condition slot.` +
-                            (result.replaced ? ` Replaced ${result.replaced.name}.` : ""),
-                            "system"
-                        );
+                        GAME_STATE_AUTHORITY.addLog("Equipped " + result.spellbookName + ": " + result.conditionName +
+                            " is now Doggo's Condition aura." + (result.replaced ? " The previous equipped Spellbook was destroyed." : ""), "system");
                     }
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
