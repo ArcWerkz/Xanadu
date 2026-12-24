@@ -4,13 +4,13 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.9.0**. The source comment header currently says 1.9.1; the exported `AUTHORITY_VERSION` is 1.9.0. World Instance reports version **1.6.2**.
+World Authority reports runtime version **1.9.3**. The source comment header and exported `AUTHORITY_VERSION` are synchronized. World Instance reports version **1.6.2**.
 
 ## World Instance
 
 `WORLD_INSTANCE.js` owns the Three.js scene, camera, renderer, render loop, world geometry, world-space UV coordinates, material-target registration, exploration movement lock, and the underlying keyboard movement/turn handling.
 
-A successful movement step records one Gameplay session step and invokes the configured step callback. Blocked movement and turning do not record a step. Movement and turning are blocked while a battle is active.
+A successful movement step records one Gameplay session step, resolves active Spellbook movement effects, and invokes the configured step callback before random-encounter and manifestation checks. Temperance applies its doubled random-encounter chance on each of its 4 active steps; it is consumed when an encounter begins. Blocked movement and turning do not record a step. Movement and turning are blocked while a battle is active.
 
 World Instance exposes controlled access to the world root and material targets. Other authorities may attach their own objects through the world-root contract; they do not take ownership of the World Instance.
 
