@@ -6,7 +6,7 @@
 - Replaced the previous Form 13 direct acquired-Condition Transfer design in the Doggo, Player, Combat, Combat Flow, Gameplay State, CORE, and Spellbook dossiers. Transfer is now a Doggo Discipline capability with a dedicated Spellbook drag/drop equip slot. Replacing an equipped Spellbook requires Yes/No confirmation; confirming destroys the previously equipped Spellbook. Fuse Tarots keeps its existing layout and behavior as a separate capability in Doggo's Discipline tab.
 - The Doggo Discipline tab, Transfer equip slot, drag/drop interaction, and replacement-confirmation workflow are design requirements only; the UI and new equip transaction are not yet implemented. The previous direct acquired-Condition transfer runtime path remains pending replacement.
 - Updated all eight Spellbook dossiers that list Conditions. Melancholy documents Confused's combat-only two-turn activation; Modern Meditation documents Temperance's four-step/first-encounter expiry.
-- Source-level JavaScript syntax checks and targeted behavior checks remain to be completed. No browser or in-game test was run. No deployment.
+- JavaScript syntax parsing passed for Skill Ledger, Gameplay State, CORE Entry, and World Authority. Targeted Gameplay State checks passed: Confused remains dormant until activation, expires after 2 combat turns, and Temperance restores MP / doubles encounter chance for exactly 4 steps before expiring. Battle-start/encounter event wiring received source-level review only; no browser or in-game test was run. No deployment.
 
 ## 2026-12-23 — Spellbook Condition runtime integration
 
