@@ -456,7 +456,7 @@ document.getElementById("erase").addEventListener("click",()=>{
   updateStatus();
 });
 document.getElementById("clear").addEventListener("click",()=>{
-  snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;const removed=new Set(transitions.keys());transitions.clear();for(const floor of floorLayers)for(const [id,t] of floor.transitions)if(t.generatedFrom&&removed.has(t.generatedFrom))floor.transitions.delete(id);render();
+  snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;const removed=[...transitions.values()];for(const t of removed){if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [id,other] of floor.transitions)if(other.generatedFrom===t.id)floor.transitions.delete(id);}}transitions.clear();render();
 });
 document.getElementById("undo").addEventListener("click",restore);
 document.getElementById("applyFloors").addEventListener("click",()=>setFloorCount(Number(document.getElementById("floorCount").value)));document.getElementById("floorSelect").addEventListener("change",e=>loadFloor(Number(e.target.value)));
@@ -634,7 +634,7 @@ function floorMapData(floor){
 document.getElementById("export").addEventListener("click",()=>{
   syncActiveFloor();
   const exportId=dungeonBaseName||mapBaseName;
-  const manifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length],legacyManifest=["XANADU_DUNGEON_V1","id="+exportId+"-legacy","floorCount="+floorLayers.length];
+  const manifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length],legacyManifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length];
   floorLayers.forEach((floor,index)=>{
     const id=floorLayers.length===1?exportId:exportId+"-floor-"+(index+1);
     const bmpName=id+".bmp",objectsName=id+".objects.json",mapdataName=id+".mapdata";
