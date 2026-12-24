@@ -356,3 +356,10 @@ On each level-up, the Player receives all of the following:
 - Current HP and current MP are both restored to their respective new maximums.
 
 The HP and MP gains are independent of the primary-stat increase. The existing XP threshold remains **Player Level + (Dog Form × the lowest primary stat)**. These rules apply to every Player class.
+
+
+## Main Menu Help reference
+
+The Main Menu Help is organized as a Civilopedia-style reference library: category tabs identify major subjects, a topic index lists entries within the selected category, and an article pane explains the selected rule or system. The six categories are **Getting Started**, **Player**, **Combat**, **Companions**, **Exploration**, and **Items & Equipment**.
+
+Player reference entries cover Character Select, shared Player Abilities, the four primary stats and their damage categories, level-up and XP progression, and the distinction between class abilities, disciplines, and learned Spellbook Spells. The Help articles summarize current gameplay rules; this dossier remains the detailed Player rules authority.
