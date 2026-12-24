@@ -1,3 +1,12 @@
+## 2026-12-24 — Correct Player primary-stat damage scaling rule
+
+- Corrected the primary-stat rule: each stat inherently contributes to damage in its assigned category using an additive calculation: **Final Damage = Base Damage + (Relevant Stat × 0.10)**.
+- WIT contributes to Player Spell damage; SOUL to Discipline ability damage; HUMANITY to Companion attacks/abilities; MIGHT to Player Class Ability damage. Other categories do not receive that stat contribution.
+- Confirmed the arithmetic: stat 1 adds 0.1 damage; stat 10 adds 1; stat 20 adds 2. This is not a multiplier of base damage.
+- Updated the Player dossier, Combat dossier, Main Menu Help → Player Stats, Interface Authority dossier, and this changelog. Interface Authority version: 1.25.19.
+- Runtime audit found the current CORE and Skill Execution damage resolvers accept base damage and apply other modifiers but do not yet add the primary-stat contribution. No combat runtime code was changed in this documentation correction; runtime integration remains outstanding and must be implemented separately.
+- Source inspection only; no in-game damage test or deployment performed.
+
 ## 2026-12-23 — Character Select, Player stats, and level-up dossier reconciliation
 
 - Reconciled the repository dossiers with the Character Select and Help changes: shared Player Abilities belong in Help → Abilities; the four-stat profile is displayed in the Character Select class header beneath PLAYER CLASS//01; Help → Player Stats documents each stat and its damage category.
