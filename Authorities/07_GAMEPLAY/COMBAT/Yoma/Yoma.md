@@ -134,7 +134,7 @@ A large werebeast and technically a Yōma, distinct from Dog and ordinary Charm 
 ### Relationship and role
 - A Hunter-controlled Companion with its own HP and MP, occupying one of the fixed Companion slots during Hunter battles.
 - Completely under Hunter's control and trusts its master.
-- Hound takes a player-commanded Companion turn in slot order; it does not act autonomously. Wolf form exposes the full Hound skill set.
+- Hound takes a player-commanded Companion turn in slot order; it does not act autonomously. Wolf form offers Guard, Roar, and Swipe; human form offers Guard and Eat, with Revert available at 50% HP. Eat is human-form only.
 - Silently scouts and stalks, clears obstacles, and goads targets into Hunter's sights.
 - Hunter indicates the target for Assault.
 - Persistent Hound vitals remain stored under Player state and are synchronized with the Battle participant.
@@ -151,18 +151,15 @@ A large werebeast and technically a Yōma, distinct from Dog and ordinary Charm 
 | Form | Wolf / human child |
 
 ### Forms
-- **Wolf form:** A wolf-head silhouette is filled red in proportion to Hound's HP. Its full skill set is available on Hound's commanded Companion turn.
-- **Human form:** Entered automatically when Hound's HP reaches 0. The portrait changes to a small girl's head silhouette, with the same HP gauge filling the silhouette as Hound recovers. Human Hound cannot attack and can only Guard and Eat.
+- **Wolf form:** A wolf-head silhouette is filled red in proportion to Hound's HP. Hound's commanded turn offers Guard, Roar, and Swipe. Eat is unavailable because wolf form cannot regenerate HP.
+- **Human form:** Entered automatically when Hound's HP reaches 0. The portrait changes to a small girl's head silhouette, with the same HP gauge filling the silhouette as Hound recovers. Human Hound cannot attack and can only Guard and Eat. Eat is exclusive to this form.
 - **Revert:** Once the human-form gauge reaches 50% of maximum HP, Revert appears on Hound's turn. The Hunter chooses when to revert; the threshold does not force the change. If the gauge is full before Revert is selected, Hound gains +2 damage and +1 HP regeneration for 2 Hound turns.
 
 ### Skills
-- **Eat** — High Chance (65%) against any living enemy. On success, deals 1 damage and leeches up to 3 HP and 1 MP to Hound. The enemy is not consumed and remains eligible for normal combat loot.
-- **Bodyguard** — Costs 2 MP from Hound's own MP pool. Takes the next blow intended for Hunter.
-- **Assault** — Costs 1 MP from Hound's own MP pool. Attacks Hunter's indicated target for 2 damage; deals +1 damage when Mark is active on that target.
-- **Roar / Swipe** — Hound Yōma skills; consult the Yōma Ability Ledger for their definitions.
-- **Poach** — Costs 1 MP and resolves instantly. Medium Chance to harvest an enemy Hide; Low Chance to also harvest a Spellbook. Each Hide sells for 10 Gold. Failure forfeits Hunter's next turn.
+- **Eat** — Human-form only. High Chance (65%) against any living enemy. On success, deals 1 damage and leeches up to 3 HP and 1 MP to Hound. The enemy is not consumed and remains eligible for normal combat loot.
+- **Roar / Swipe** — Wolf-form Hound Yōma skills; consult the Yōma Ability Ledger for their definitions.
 
-Hound's 8 MP baseline supplies the costs of Bodyguard and Assault; do not charge those costs to Hunter.
+Hound's MP pool is separate from Hunter's. Bodyguard, Assault, and Poach are not Hound skills; they belong to the Hunter's Hunt discipline and spend Hunter MP.
 
 ## Distinction from Doggo
 
