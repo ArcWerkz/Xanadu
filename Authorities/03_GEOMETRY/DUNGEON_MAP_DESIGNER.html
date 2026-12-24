@@ -207,10 +207,10 @@ function makePalette(target,items,kind){
     b.dataset.tip=TOOL_TIPS[id]||label;
     b.innerHTML='<span class="swatch" style="background:'+COLORS[id]+'"></span><span>'+label+'</span>';
     b.addEventListener("click",()=>{
-      transitionPending=null;active=id;mode=kind;
+      const hadPending=!!transitionPending;transitionPending=null;active=id;mode=kind;
       document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
       b.classList.add("active");
-      updateStatus();
+      updateStatus();if(hadPending)render();
     });
     if((kind==="terrain"&&id==="corridor")||(kind==="edge"&&id==="unlocked"))b.classList.add("active");
     root.appendChild(b);
@@ -220,10 +220,10 @@ makePalette("terrainPalette",TERRAIN,"terrain");
 makePalette("edgePalette",EDGES,"edge");
 function activateTool(button,id,kind){
   button.addEventListener("click",()=>{
-    if(kind!=="transition"||id!=="areaTransition")transitionPending=null;
+    const hadPending=!!transitionPending;if(kind!=="transition"||id!=="areaTransition")transitionPending=null;
     active=id;mode=kind;
     document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
-    button.classList.add("active");updateStatus();
+    button.classList.add("active");updateStatus();if(hadPending&&transitionPending===null)render();
   });
 }
 function skullIcon(color){
@@ -474,13 +474,12 @@ document.getElementById("toggleTools").addEventListener("click",()=>{document.bo
 document.getElementById("toggleProperties").addEventListener("click",()=>{document.body.classList.toggle("hideProperties");requestAnimationFrame(fitView);});
 window.addEventListener("keydown",event=>{
   if(event.code==="Space"&& !["INPUT","TEXTAREA","BUTTON","SELECT"].includes(document.activeElement?.tagName)){spaceDown=true;event.preventDefault();}
-  if(event.key.toLowerCase()==="r"&&mode==="select"&&selectedPlacementKey&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){rotateSelectedPlacement();return;}
   if(event.key.toLowerCase()==="r"&&startPosition&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){
     snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
   }
 });
 document.getElementById("erase").addEventListener("click",()=>{
-  active="erase";mode="edge";
+  transitionPending=null;active="erase";mode="edge";
   document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
   updateStatus();
 });
