@@ -6,7 +6,7 @@ The Dosa class dossier contains its class abilities and Mystic Arts disciplines.
 
 These are shared Player capabilities, not Onmyōji class abilities:
 
-- **Inspect / Talk** — General Player interaction ability.
+- **Inspect / Talk** — General Player interaction ability shared by every class. During combat, Inspect reassesses the Player, active party, and every enemy in plain language without numerical values or technical status names. During Talk, it repeats the exact requested offering—including a named Spellbook when applicable—and the Talker's current mood.
 - **Guard** — General Player combat ability.
 - **Call / Dismiss** — Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dismiss is the paired Player ability.
 
