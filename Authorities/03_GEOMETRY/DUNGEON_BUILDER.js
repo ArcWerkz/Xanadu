@@ -206,11 +206,10 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         }
         startPosition = Object.freeze({ x: marker.x, z: marker.z, direction: marker.direction ?? 0 });
     }
-    Object.defineProperty(placements, "startPosition", {
-        value: startPosition,
-        enumerable: false
+    return Object.freeze({
+        placements: Object.freeze(placements),
+        startPosition
     });
-    return Object.freeze(placements);
 }
 
 function parseMapBitmap(buffer) {
