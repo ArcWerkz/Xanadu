@@ -21,4 +21,7 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 
 ## Runtime status
 
-These spell effects are design-defined. Their inclusion here does not by itself mean their combat execution is connected.
+- **Restore** — Connected; costs 2 MP and restores up to 4 Player HP.
+- **Renew** — Connected; consumes one living friendly Charm Yōma and restores 30% of the Player's maximum HP. Doggo and class-based Companions are rejected.
+- **Frenzied** — Catalogue and acquisition are connected; its damage-dealt/damage-received modifier does not have a passive Condition runtime handler.
+
