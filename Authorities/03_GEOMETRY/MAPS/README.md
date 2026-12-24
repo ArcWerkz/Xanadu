@@ -12,6 +12,13 @@ Place authored, uncompressed 24-bit BMP maps in this directory.
 - **Start Game** launches with `?map=<mapId>&class=<classId>&start=1`. Core validates the confirmed map against the session ledger, decodes the selected BMP and optional object sidecar, and builds the actual world from that map. The selected class is applied to Gameplay State before runtime startup; `start=1` bypasses the menu on the launched session.
 - Returning to the Main Menu clears the launch parameters so a later fresh session does not silently reuse the previous map or character.
 
+## Local editing and paired export
+
+- Open `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html` in a browser. Under **Load local map**, choose the map's `.bmp` and its matching `<map-id>.objects.json` file, then click **Load selected files**.
+- The sidecar is optional. If omitted, terrain and edge markings load from the BMP and object placements/Player Position start empty.
+- After editing, click **Export BMP + JSON sidecar**. The Designer regenerates and downloads `<map-id>.bmp` and `<map-id>.objects.json` using the loaded map ID. Both files should be kept together.
+- Export is local-only; it does not upload, commit, or overwrite files in the repository. Replace/add the matching pair in this folder when ready to publish.
+
 ## BMP requirements
 
 - Windows BMP, 24-bit BI_RGB, uncompressed.
