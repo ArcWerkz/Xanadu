@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.8";
+const AUTHORITY_VERSION = "1.25.9";
 
 const state = {
     status: "uninitialized",
@@ -46,6 +46,8 @@ const state = {
     minimapOpacity: 0.88,
     minimapLastPosition: null,
     minimapDrag: null,
+    eventLogDrag: null,
+    eventLogSuppressClick: false,
     talkEncounter: null,
     deathScreenVisible: false
 };
@@ -1270,16 +1272,54 @@ function createStyles() {
             left: 12px;
             right: auto;
             bottom: auto;
-            width: min(310px, calc(100% - 350px));
+            width: 310px;
             height: min(42vh, 360px);
-            min-height: 180px;
+            min-width: 220px;
+            min-height: 140px;
+            max-width: calc(100% - 14px);
+            max-height: calc(100% - 62px);
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            resize: both;
             background: rgba(12, 12, 11, 0.90);
             border: 1px solid rgba(73, 66, 56, 0.8);
+            box-shadow: 0 8px 24px rgba(0,0,0,.28);
             pointer-events: auto;
             z-index: 9;
+        }
+
+        .xan-log[hidden],
+        .xan-log-glyph[hidden] {
+            display: none !important;
+        }
+
+        .xan-log-glyph {
+            position: absolute;
+            top: 258px;
+            left: 12px;
+            width: 38px;
+            height: 38px;
+            padding: 0;
+            display: grid;
+            place-items: center;
+            color: var(--xan-accent);
+            background: rgba(12, 12, 11, .96);
+            border: 1px solid rgba(194, 154, 84, .82);
+            box-shadow: 0 4px 14px rgba(0,0,0,.45);
+            cursor: grab;
+            font: 22px/1 monospace;
+            touch-action: none;
+            pointer-events: auto;
+            z-index: 10;
+        }
+
+        .xan-log-glyph:active { cursor: grabbing; }
+        .xan-log-glyph:hover,
+        .xan-log-glyph:focus-visible {
+            color: #f0dfbd;
+            border-color: var(--xan-accent);
+            outline: none;
         }
 
         .xan-party-strip {
@@ -1695,12 +1735,41 @@ function createStyles() {
 
         .xan-log-heading {
             flex: 0 0 auto;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
             margin: 0;
-            padding: 7px 10px;
+            padding: 4px 7px 4px 10px;
             color: var(--xan-accent);
+            background: rgba(22, 20, 17, .96);
             font-size: 10px;
             letter-spacing: 2px;
             border-bottom: 1px solid var(--xan-border);
+            cursor: move;
+            touch-action: none;
+            user-select: none;
+        }
+
+        .xan-log-toggle {
+            flex: 0 0 auto;
+            width: 22px;
+            height: 20px;
+            padding: 0;
+            color: var(--xan-muted);
+            background: transparent;
+            border: 1px solid var(--xan-border);
+            cursor: pointer;
+            font: 14px/1 monospace;
+            letter-spacing: 0;
+        }
+
+        .xan-log-toggle:hover,
+        .xan-log-toggle:focus-visible {
+            color: var(--xan-accent);
+            border-color: var(--xan-accent);
+            outline: none;
         }
 
         .xan-log-entries {
@@ -1836,8 +1905,16 @@ function createStyles() {
                 right: auto;
                 bottom: auto;
                 width: min(310px, calc(100% - 14px));
-                height: 82px;
-                min-height: 82px;
+                height: min(42vh, 360px);
+                min-width: 190px;
+                min-height: 140px;
+                max-width: calc(100% - 14px);
+                max-height: calc(100% - 62px);
+            }
+
+            .xan-log-glyph {
+                top: 258px;
+                left: 7px;
             }
 
             .xan-turn-menu { width: 174px; max-height: calc(100% - 150px); }
@@ -2418,10 +2495,14 @@ function createInterface(mount) {
             <div data-role="turn-menu-options"></div>
         </section>
 
-        <section class="xan-log">
-            <h2 class="xan-log-heading">EVENT LOG</h2>
+        <section class="xan-log" data-role="event-log">
+            <header class="xan-log-heading" data-log-drag>
+                <span>EVENT LOG</span>
+                <button class="xan-log-toggle" type="button" data-log-toggle="minimize" aria-label="Minimize event log" title="Minimize event log">−</button>
+            </header>
             <div class="xan-log-entries" data-role="log" aria-live="polite"></div>
         </section>
+        <button class="xan-log-glyph" type="button" data-log-drag data-log-toggle="restore" aria-label="Restore event log" title="Restore event log" hidden>▤</button>
 
         <footer class="xan-footer">
             <span data-role="footer-level">LEVEL 1</span>
@@ -2555,6 +2636,77 @@ function moveMinimapDrag(event) {
 
 function endMinimapDrag() {
     state.minimapDrag = null;
+}
+
+function beginEventLogDrag(event) {
+    if (event.button !== 0) return;
+    const target = event.target instanceof Element ? event.target : null;
+    if (!target || target.closest("[data-log-toggle]")) return;
+    const dragHandle = target.closest("[data-log-drag]");
+    if (!dragHandle || !state.root?.contains(dragHandle)) return;
+    const panel = dragHandle.closest(".xan-log, .xan-log-glyph");
+    if (!panel) return;
+    const panelRect = panel.getBoundingClientRect();
+    const rootRect = state.root.getBoundingClientRect();
+    state.eventLogDrag = {
+        panel,
+        pointerX: event.clientX,
+        pointerY: event.clientY,
+        left: panelRect.left - rootRect.left,
+        top: panelRect.top - rootRect.top,
+        moved: false
+    };
+    event.preventDefault();
+}
+
+function moveEventLogDrag(event) {
+    const drag = state.eventLogDrag;
+    if (!drag) return;
+    const panel = drag.panel;
+    if (!panel?.isConnected) {
+        state.eventLogDrag = null;
+        return;
+    }
+    const dx = event.clientX - drag.pointerX;
+    const dy = event.clientY - drag.pointerY;
+    if (Math.abs(dx) > 3 || Math.abs(dy) > 3) drag.moved = true;
+    const rootRect = state.root.getBoundingClientRect();
+    const maxLeft = Math.max(0, rootRect.width - panel.offsetWidth);
+    const maxTop = Math.max(48, rootRect.height - panel.offsetHeight);
+    const left = Math.min(maxLeft, Math.max(0, drag.left + dx));
+    const top = Math.min(maxTop, Math.max(48, drag.top + dy));
+    panel.style.left = `${left}px`;
+    panel.style.top = `${top}px`;
+    if (drag.moved && panel.classList.contains("xan-log-glyph")) {
+        state.eventLogSuppressClick = true;
+    }
+}
+
+function endEventLogDrag() {
+    const drag = state.eventLogDrag;
+    state.eventLogDrag = null;
+    if (drag?.moved) {
+        window.setTimeout(() => {
+            state.eventLogSuppressClick = false;
+        }, 0);
+    }
+}
+
+function toggleEventLog(mode) {
+    const panel = state.root?.querySelector('[data-role="event-log"]');
+    const glyph = state.root?.querySelector(".xan-log-glyph");
+    if (!panel || !glyph) return;
+    const rootRect = state.root.getBoundingClientRect();
+    if (mode === "minimize") {
+        const rect = panel.getBoundingClientRect();
+        glyph.style.left = `${Math.max(0, rect.left - rootRect.left)}px`;
+        glyph.style.top = `${Math.max(48, rect.top - rootRect.top)}px`;
+        panel.hidden = true;
+        glyph.hidden = false;
+    } else if (mode === "restore") {
+        panel.hidden = false;
+        glyph.hidden = true;
+    }
 }
 
 function mountWorldCanvas(canvas) {
@@ -4612,6 +4764,16 @@ function handleProductContextDocumentClick(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const logToggle = target.closest("[data-log-toggle]");
+    if (logToggle && state.root.contains(logToggle)) {
+        if (state.eventLogSuppressClick) {
+            state.eventLogSuppressClick = false;
+            event.preventDefault();
+            return;
+        }
+        toggleEventLog(logToggle.dataset.logToggle);
+        return;
+    }
     const returnMenuConfirmation = target.closest("[data-death-confirm-action]");
     if (returnMenuConfirmation && state.root.contains(returnMenuConfirmation)) {
         const confirmation = state.root.querySelector('[data-role="return-menu-confirm"]');
@@ -5104,6 +5266,13 @@ function initialize(context = {}) {
         state.root.querySelector("[data-minimap-drag]")?.addEventListener("pointerdown", minimapDragStart);
         document.addEventListener("pointermove", minimapDragMove);
         document.addEventListener("pointerup", minimapDragEnd);
+        const eventLogDragStart = event => beginEventLogDrag(event);
+        const eventLogDragMove = event => moveEventLogDrag(event);
+        const eventLogDragEnd = () => endEventLogDrag();
+        state.root.addEventListener("pointerdown", eventLogDragStart);
+        document.addEventListener("pointermove", eventLogDragMove);
+        document.addEventListener("pointerup", eventLogDragEnd);
+        document.addEventListener("pointercancel", eventLogDragEnd);
         window.addEventListener("resize", drawMinimap);
 
         state.listeners.push(
@@ -5148,6 +5317,10 @@ function initialize(context = {}) {
             },
             { target: document, type: "pointermove", handler: minimapDragMove },
             { target: document, type: "pointerup", handler: minimapDragEnd },
+            { target: state.root, type: "pointerdown", handler: eventLogDragStart },
+            { target: document, type: "pointermove", handler: eventLogDragMove },
+            { target: document, type: "pointerup", handler: eventLogDragEnd },
+            { target: document, type: "pointercancel", handler: eventLogDragEnd },
             { target: window, type: "resize", handler: drawMinimap },
             { target: window, type: "resize", handler: turnMenuLayoutHandler }
         );
@@ -5246,6 +5419,8 @@ function shutdown() {
     if (state.minimapFrame) cancelAnimationFrame(state.minimapFrame);
     state.minimapFrame = 0;
     state.minimapDrag = null;
+    state.eventLogDrag = null;
+    state.eventLogSuppressClick = false;
     state.minimapLastPosition = null;
 
     for (const listener of state.listeners) {
