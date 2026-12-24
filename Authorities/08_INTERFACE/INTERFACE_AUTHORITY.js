@@ -1885,10 +1885,12 @@ function createStyles() {
                 right: 7px;
                 width: auto;
                 bottom: calc(44% + 8px);
-            #xanadu-interface.discipline-expanded .xan-party-strip { left:7px; }
                 height: 98px;
                 gap: 4px;
             }
+
+            #xanadu-interface.discipline-expanded .xan-party-strip { left:7px; }
+            .xan-sidebar.is-collapsed { left:auto; right:0; width:34px; max-width:34px; height:44%; }
 
             .xan-party-card { padding: 5px; }
             .xan-party-name { font-size: 10px; }
