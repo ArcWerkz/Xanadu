@@ -2057,7 +2057,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
     if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
-    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
     if (source?.id === "player") {
         outgoingDamage += sourceConditions
             .filter(condition => condition.type === "chamber_devil" || condition.type === "chamber_fool_bonus")
@@ -2070,6 +2069,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant => participant.metadata?.profileId === "sad_flute");
     if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
     if (source && source.side === "party" && source.id !== "player" && target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) outgoingDamage += 1;
+    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
     if (target.id === "player") {
         const substitute = targetConditions.find(condition => condition.type === "substitute_active");
         const protector = substitute && BATTLE_AUTHORITY.getParticipant(substitute.participantId);
