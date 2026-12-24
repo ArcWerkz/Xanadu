@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — HUNTER
 
-A marksman whose Mark coordinates damage from Charm Yōma and companions, supported by the Hound Companion and the Poach discipline.
+A marksman whose Mark coordinates damage from Charm Yōma and companions, supported by the Hound Companion and the Hunt discipline.
 
 ## Player abilities
 
@@ -28,9 +28,9 @@ Both are Hunter class abilities.
 
 ## Subclass disciplines
 
-### Poach discipline
+### Hunt discipline
 
-The Hunter's **Poach** discipline consists of **Bodyguard**, **Poach**, and **Assault**. These are Hunter actions, separate from Hound's form-dependent Companion abilities.
+The Hunter's **Hunt** discipline consists of **Bodyguard**, **Poach**, and **Assault**. These are Hunter actions, separate from Hound's form-dependent Companion abilities.
 
 #### Bodyguard
 - **Cost:** 2 MP.
@@ -80,17 +80,17 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 - **Mark** — Connected; marks one living enemy until it dies or another enemy is marked, has a 2-turn cooldown, and grants +1 damage to Charm Yōma and Companions attacking that target.
 - **Eat** — Connected; has a 65% success chance against any living enemy. On success it deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP; the target is not consumed.
 - **Hound forms** — Connected; reaching 0 HP changes Hound to human form. Human form exposes only Guard and Eat; Revert appears on Hound's turn at 50% HP. Reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.
-- **Bodyguard** — Hunter Poach discipline action; costs 2 MP and intercepts the next blow intended for Hunter, transferring the damage to Hound.
-- **Assault** — Hunter Poach discipline action; costs 1 MP and deals 2 damage to the selected enemy, or 3 damage while Mark is active on that target.
+- **Bodyguard** — Hunter Hunt discipline action; costs 2 MP and intercepts the next blow intended for Hunter, transferring the damage to Hound.
+- **Assault** — Hunter Hunt discipline action; costs 1 MP and deals 2 damage to the selected enemy, or 3 damage while Mark is active on that target.
 - **Roar** — Connected; costs 1 Hound HP and has a 20% chance to stagger all living enemies, causing them to lose their next action.
 - **Swipe** — Connected; costs 1 Hound HP and deals 1 damage to all living enemies.
-- **Poach** — Hunter Poach discipline action; costs 1 MP and resolves instantly against a selected living enemy. The Hide roll (40%) and Spellbook roll (20%) are independent and can both succeed. Hide is added to Inventory and sells for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
+- **Poach** — Hunter Hunt discipline action; costs 1 MP and resolves instantly against a selected living enemy. The Hide roll (40%) and Spellbook roll (20%) are independent and can both succeed. Hide is added to Inventory and sells for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
 - Mark and Shoot are Hunter class abilities.
-- Bodyguard, Poach, and Assault belong to the Hunter's Poach discipline.
+- Bodyguard, Poach, and Assault belong to the Hunter's Hunt discipline.
 - Eat, Roar, Swipe, Guard, and Revert are Hound's form-dependent Companion abilities.
-- Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Hunter's POACH discipline tab lists Bodyguard, Poach, and Assault. The HOUND tab shows only Hound's active form silhouette, HP/MP vitals, and the active form's risk; it does not list Hound's skills. Hound's form-dependent abilities appear only in its combat turn menu; human form exposes Guard and Eat, plus Revert once the 50% HP threshold is reached.
+- Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Hunter's HUNT discipline tab lists Bodyguard, Poach, and Assault. The HOUND tab shows only Hound's active form silhouette, HP/MP vitals, and the active form's risk; it does not list Hound's skills. Hound's form-dependent abilities appear only in its combat turn menu; human form exposes Guard and Eat, plus Revert once the 50% HP threshold is reached.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment. Consult the Yōma Ability Ledger for Roar and Swipe.
