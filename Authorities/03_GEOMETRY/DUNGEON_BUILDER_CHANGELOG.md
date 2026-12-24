@@ -167,7 +167,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Area Transition records carry their line endpoints, facing, and optional destination map/floor/transition. Destinations are optional, so one-way links are valid; reciprocal travel is authored by assigning each transition to the other.
 - Added ordered-floor stair validation. UP Stairs generate a DN counterpart on the floor below; DN Stairs generate an UP counterpart on the floor above. A stair cannot be authored where its required adjacent floor does not exist.
 - The floor index convention is top-to-bottom: index 0 is the top floor and the final index is the bottom floor.
-- These are map-data/parser functions only. Designer controls, runtime map replacement, Player instancing, and session lifecycle are not part of this pass.
+- This entry records the initial parser-only stage; the Designer controls, manifest import/export, registry, and sidecar integration were added in the subsequent implementation entry below. Runtime map replacement, Player instancing, and session lifecycle remain deferred.
 - Source-level parser checks performed; no browser or in-game tests were run.
 
 ## 2026-12-23 — Dungeon floor Designer and transition integration
@@ -182,3 +182,4 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Extended legacy JSON sidecars with an optional transitions array. Existing sidecars without that property remain valid. Dungeon Builder now validates those transition records and exposes parsed transitions in the generated map plan.
 - CORE and Geometry now prefer .mapdata when present, otherwise load .objects.json; both publish transition metadata with the map asset. This is data loading only: no runtime floor switching, Player instancing, or session/world replacement was implemented.
 - Source syntax and parser round-trip tests passed. No browser visual or in-game tests were run.
+- Extended both mapdata and legacy JSON transition records with an optional generatedFrom reference so generated stair counterparts remain paired after export/import.
