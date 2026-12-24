@@ -1327,6 +1327,8 @@ function createStyles() {
             pointer-events: none;
         }
 
+        #xanadu-interface.discipline-expanded .xan-party-strip { left:12px; }
+
         .xan-inspect-button {
             position: absolute;
             left: 0;
@@ -1883,6 +1885,7 @@ function createStyles() {
                 right: 7px;
                 width: auto;
                 bottom: calc(44% + 8px);
+            #xanadu-interface.discipline-expanded .xan-party-strip { left:7px; }
                 height: 98px;
                 gap: 4px;
             }
