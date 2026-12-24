@@ -1,6 +1,6 @@
 ## 2026-12-24 — Tile-sized staircases and continuous Stairs Tool stamping
 
-- Resized runtime UP/DN staircases to a one-tile cubic footprint with three graduated steps and banisters on both sides. Existing colors and passable transition behavior are retained.
+- Resized runtime UP/DN staircases to a 1×1×1 tile volume. Three graduated treads each occupy one-third of the tile run; both models have banisters on both sides. Existing blue UP / green DN colors and passable transition behavior are retained.
 - Updated the Designer preview. One stamp creates one tile segment; dragging or clicking an orthogonally adjacent tile extends the run, with a generated counterpart for each segment on the adjacent floor. Non-adjacent stamps begin separate runs.
 - World Instance version: 1.6.5. Source-level checks only; browser visual and in-game traversal testing remain outstanding.
 

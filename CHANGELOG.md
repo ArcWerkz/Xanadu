@@ -1,6 +1,6 @@
 ## 2026-12-24 — Tile-sized staircases and continuous Stairs Tool stamping
 
-- Resized runtime UP/DN staircases to fill a single 1×1×1 tile volume, retaining three graduated steps and adding matching-color banisters on both sides. Existing UP/DN colors and transition pairing/activation are unchanged; stair geometry remains passable.
+- Resized runtime UP/DN staircases to fit a single 1×1×1 tile volume. Three graduated treads each occupy one-third of the tile run, and both models have matching-color banisters on both sides. UP remains blue and DN remains green; transition pairing/activation is unchanged and the stair geometry remains passable.
 - Updated the Dungeon Map Designer stair preview and Stairs Tool: one stamp creates one tile segment; dragging across tiles or clicking an orthogonally adjacent tile extends the run. Each segment receives its own generated counterpart on the adjacent floor; non-adjacent stamps start separate runs.
 - World Instance version: **1.6.5**. Source-level syntax and structural checks only; browser visual and in-game traversal testing remain outstanding.
 

@@ -990,7 +990,7 @@ export function createWorldInstance(options = {}) {
                 if (!facing) continue;
                 const material = transition.kind === "up" ? upMaterial : downMaterial;
                 const acrossX = facing.x === 0, group = new THREE.Group();
-                const stepCount = 3, stepRun = 0.3, stepRise = 0.25, stairWidth = 0.86, railOffset = 0.39, railHeight = 0.2;
+                const stepCount = 3, stepRun = 1 / stepCount, stepRise = 0.25, stairWidth = 0.86, railOffset = 0.39, railHeight = 0.2;
                 const side = new THREE.Vector3(-facing.z, 0, facing.x);
                 for (let step = 0; step < stepCount; step++) {
                     const height = (transition.kind === "up" ? step + 1 : stepCount - step) * stepRise;
