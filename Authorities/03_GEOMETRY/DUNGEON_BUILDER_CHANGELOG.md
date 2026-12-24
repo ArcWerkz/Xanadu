@@ -151,3 +151,11 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Added the authored starting position to CORE's world-map startup diagnostic so the loaded coordinates and facing can be checked against the sidecar.
 - Preserved the sidecar format: `direction` remains 0 North, 1 East, 2 South, 3 West. World Instance uses that authored direction for the initial camera facing and restores it on a fresh-session reset.
 - Source-level verification only; browser and in-game spawn/facing tests were not performed.
+
+
+### Boss and Stalker skull marker icons
+
+- Replaced the plain color swatches for Boss Marker and Stalker Spawn Marker in the Dungeon Map Designer toolbox with skull glyphs, retaining their distinct red and violet identities.
+- Updated map-canvas rendering so placed Boss and Stalker markers display matching skull shapes at their room-cell positions. Other room markers and all placement data remain unchanged.
+- The skulls are presentation-only; marker types, coordinates, spawn registration, and sidecar compatibility are unchanged.
+- Source-level verification only; no browser visual test was performed.
