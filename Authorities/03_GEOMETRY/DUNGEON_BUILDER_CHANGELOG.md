@@ -202,3 +202,9 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - World Instance renders simple stair-step and Area Transition line markers from the authored records. These are functional indicators rather than final art assets.
 - This is runtime integration; the Dungeon Builder's BMP, JSON, mapdata, and manifest formats remain unchanged.
 - Map-local manifestation/Yōma progress and room key-drop assignments are recreated on revisit rather than persisted.
+
+
+### Transition-facing authoring and presentation
+
+- The Designer's Transition facing selector now edits the selected Area Transition's facing, applies that facing to newly placed Area Transitions, and updates both ends of a generated stair pair together.
+- World Instance renders UP/DN stair-step markers and Area Transition line markers. Trigger facing is taken from the same authored record, keeping the editor and runtime contract aligned.
