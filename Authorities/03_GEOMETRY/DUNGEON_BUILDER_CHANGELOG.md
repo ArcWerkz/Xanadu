@@ -183,3 +183,12 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - CORE and Geometry now prefer .mapdata when present, otherwise load .objects.json; both publish transition metadata with the map asset. This is data loading only: no runtime floor switching, Player instancing, or session/world replacement was implemented.
 - Source syntax and parser round-trip tests passed. No browser visual or in-game tests were run.
 - Extended both mapdata and legacy JSON transition records with an optional generatedFrom reference so generated stair counterparts remain paired after export/import.
+
+
+### Version 1.6.0 — Runtime dungeon manifest loading
+
+- Added `GEOMETRY_AUTHORITY.loadDungeon(dungeonId)` to fetch and parse a `.dungeon` manifest, then load all referenced floor maps in manifest order.
+- Manifest floor entries now control sidecar selection: `.mapdata` and legacy `.objects.json` are loaded explicitly as authored instead of allowing the standalone map loader's automatic preference to override the manifest.
+- Each loaded floor carries its dungeon ID, floor index, and total floor count alongside the existing map data and transition records.
+- `loadMap(mapId)` remains backward-compatible and uses automatic sidecar selection unless a manifest supplies a format.
+- Geometry Authority version advanced to 1.6.0. Runtime world switching and transition activation are not part of this parser/loader step.
