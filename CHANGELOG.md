@@ -4,7 +4,7 @@
 - Its curse now triggers once immediately when a 1,000-Gold payment cannot be made, or when the second-turn limit is reached even if the second payment succeeds. It still departs after the second resolution.
 - Updated CORE runtime, Charm Yōma profile metadata, and the CORE / Combat / Combat Flow / Charm Yōma dossiers.
 - Runtime versions: CORE_ENTRY 1.9.13; CHARM_YOMA_PROFILE 3.1.3.
-- Source-level verification pending.
+- Source verification passed: the modified Cursed Pot runtime block and Charm Yōma profile parse successfully; static checks confirm the 1,000-Gold payment, immediate unpaid trigger, second-turn fallback trigger, one-time curse guard, and departure after two resolutions. No browser or in-game combat test was performed.
 
 ## 2026-12-24 — Charm Invoke, Spectre encounter protection, and Cursed Pot payment
 
