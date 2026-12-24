@@ -27,7 +27,7 @@ Player startup placement is resolved by World Instance: an authored Player Posit
 
 ## Gameplay and encounter orchestration
 
-CORE connects battle lifecycle to Turn Authority and the combat execution systems. It coordinates Player actions, Companion actions, enemy turns, round effects, battle completion, defeat/retry handling, rewards, enemy defeat bookkeeping, Charm durability resolution, and temporary combat participant cleanup. Detailed combat rules and authority boundaries are recorded in `../07_GAMEPLAY/COMBAT/Combat.md` and `CombatFlow.md`.
+CORE connects battle lifecycle to Turn Authority and the combat execution systems. It coordinates Player actions, Companion actions, enemy turns, round effects, Spellbook Condition effects, battle completion, defeat/retry handling, rewards, enemy defeat bookkeeping, Charm durability resolution, and temporary combat participant cleanup. Spellbook Conditions are materialized on the Player battle participant from Gameplay State; Doggo's equipped Condition contributes only while Doggo is present. Detailed combat rules and authority boundaries are recorded in `../07_GAMEPLAY/COMBAT/Combat.md` and `CombatFlow.md`.
 
 CORE also coordinates map-authored Talkers in a dedicated noncombat Talk mode. Talkers use the Battle and Turn lifecycle but do not receive ordinary combat profiles or execute enemy/Companion turns. Talker-specific interaction rules remain in the Yōma and Player dossiers.
 
