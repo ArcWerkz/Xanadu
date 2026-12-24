@@ -1,3 +1,10 @@
+## 2026-12-23 — Document settings sidebar
+
+- Moved only the map Width, Height, and Apply controls from the Properties strip into a collapsible sidebar over the map viewport.
+- Added a DOCUMENT toggle in the status/zoom bar; the sidebar closes with its close control or Escape and does not change the map workspace layout.
+- Kept Floors and Transitions in the existing horizontal Properties strip. Map data, editing behavior, validation, undo, and import/export contracts are unchanged.
+- Updated the MAPS README. Source-level markup/CSS/JavaScript checks only; no browser visual or interaction test was run.
+
 # Dungeon Builder Changelog
 
 ## 2026-12-23 — Responsive workspace without horizontal scrolling
