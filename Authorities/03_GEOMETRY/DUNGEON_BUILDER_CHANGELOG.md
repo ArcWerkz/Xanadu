@@ -124,3 +124,12 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - The map must be deployed at the same repository path before the hosted game can fetch it.
 - Normal game startup loads the requested `map` ID from the catalogue, or selects a catalogue entry at random when no map parameter is supplied. The selected BMP and matching sidecar are loaded before world startup. The explicit `GEOMETRY_AUTHORITY.loadMap()` and `buildMap()` examples above remain available when a caller needs to load or build a map independently after Geometry Authority initialization.
 - A successful Geometry decode/build returns placement descriptors and generated door runs. CORE registers Boss/Stalker manifestations and room key-loot assignments; World Instance builds blocking red-edge doors. Wall-Yōma runs create Nurikabe instances.
+
+### Designer docked workspace UI
+
+- Rebuilt the standalone Dungeon Map Designer as a desktop-first, docked workspace inspired by professional graphics and CAD applications.
+- Added a compact application header with grouped editing actions, a persistent left Toolbox for terrain, edge, room-marker, and object tools, a central map viewport, and a right Properties dock for dimensions and local file import/export.
+- Kept the existing palette data, canvas painting, snapping, marker placement, undo history, BMP decoder, JSON sidecar validation, and paired export behavior unchanged.
+- Replaced the map's independent scroll area with a fitted, centered viewport. The canvas scales down to the available workspace while retaining its pixelated rendering and coordinate mapping.
+- Kept the full desktop workspace within the browser viewport to avoid routine page and canvas scrolling. Narrow layouts fall back to a responsive arrangement.
+- Source-level verification: embedded script parses; all required control IDs remain present and unique. Browser visual and interaction testing was not performed.
