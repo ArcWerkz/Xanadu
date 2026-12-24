@@ -247,7 +247,8 @@ function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save(
 
 function findTransition(id){for(let i=0;i<floorLayers.length;i++){const t=floorLayers[i].transitions.get(id);if(t)return {floor:i,transition:t};}return null;}
 function renderTransitionRegistry(){const list=document.getElementById("transitionList");if(!list)return;list.innerHTML="";const items=floorLayers.flatMap((f,i)=>[...f.transitions.values()].map(t=>({...t,floorIndex:i})));if(!items.length){list.textContent="No transitions placed.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="transitionItem"+(t.id===selectedTransitionId?" selected":"");b.textContent=t.id+" · "+t.kind.toUpperCase()+" · floor "+(t.floorIndex+1)+(t.destination?" → "+(t.destination.mapId||"map"):" · unassigned");b.addEventListener("click",()=>{selectedTransitionId=t.id;if(t.floorIndex!==activeFloorIndex)loadFloor(t.floorIndex);document.getElementById("destMap").value=t.destination?.mapId||"";document.getElementById("destFloor").value=t.destination?.floor==null?"":t.destination.floor+1;document.getElementById("destTransition").value=t.destination?.transitionId||"";render();});list.appendChild(b);}}
-\nfunction updateStatus(){
+
+function updateStatus(){
   document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":"object: ")+active;
 }
 function render(){
@@ -295,6 +296,7 @@ function render(){
     else if(slot==="corner"){const cx=px+(side.includes("E")?CELL:0),cy=py+(side.includes("S")?CELL:0);ctx.fillRect(cx-3,cy-3,6,6);ctx.strokeRect(cx-3,cy-3,6,6);}
     else {ctx.beginPath();if(side==="N"||side==="S"){const yy=py+(side==="N"?2:CELL-2);ctx.moveTo(px+CELL/2-5,yy);ctx.lineTo(px+CELL/2+5,yy);}else{const xx=px+(side==="W"?2:CELL-2);ctx.moveTo(xx,py+CELL/2-5);ctx.lineTo(xx,py+CELL/2+5);}ctx.stroke();}
   }
+  renderTransitionRegistry();
   updateStatus();
   syncCanvasView();
 }
@@ -451,26 +453,23 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
   if(!bmpFile){alert("Choose a BMP map file first.");return;}
   const baseName=bmpFile.name.replace(/\.bmp$/i,"");
   if(!/^[A-Za-z0-9_-]+$/.test(baseName)){alert("The BMP filename must use only letters, numbers, underscores, and hyphens.");return;}
-  if(objectsFile&&objectsFile.name!==baseName+".objects.json"){
-    alert("The JSON sidecar must be named exactly "+baseName+".objects.json to match the selected BMP.");
-    return;
+  if(objectsFile&&![baseName+".objects.json",baseName+".mapdata"].includes(objectsFile.name)){
+    alert("Sidecar must match the BMP as .objects.json or .mapdata.");return;
   }
   try{
     const decoded=decodeLocalBitmap(await bmpFile.arrayBuffer());
-    let nextPlacements=new Map(),nextStart=null;
+    let nextPlacements=new Map(),nextStart=null,nextTransitions=new Map();
     if(objectsFile){
-      const data=JSON.parse(await objectsFile.text());
-      const restored=validateLocalSidecar(data,decoded.width,decoded.height,decoded.cells);
-      nextPlacements=restored.placements;nextStart=restored.startPosition;
+      const raw=await objectsFile.text();
+      const restored=objectsFile.name.endsWith(".mapdata")?parseLocalMapData(raw,decoded.width,decoded.height,decoded.cells):validateLocalSidecar(JSON.parse(raw),decoded.width,decoded.height,decoded.cells);
+      nextPlacements=restored.placements;nextStart=restored.startPosition;nextTransitions=restored.transitions||new Map();
     }
     snapshot();
     width=decoded.width;height=decoded.height;cells=decoded.cells;
     edges=decoded.edges;placements=nextPlacements;startPosition=nextStart;transitions=nextTransitions;
     mapBaseName=baseName;
     document.getElementById("width").value=width;
-    document.getElementById("height").value=height;
-    render();
-    document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching sidecar restored":" · no sidecar selected");fitView();
+    document.getElementById("height").value=height;syncActiveFloor();render();document.getElementById("status").textContent="Loaded +baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching sidecar restored":" · no sidecar selected");fitView();
   }catch(error){
     alert("Could not load map: "+(error&&error.message?error.message:String(error)));
   }
@@ -585,6 +584,7 @@ document.getElementById("export").addEventListener("click",()=>{
   downloadText(mapBaseName+".dungeon",manifest.join("\n")+"\n","text/plain");
   document.getElementById("status").textContent="Exported "+floorLayers.length+" floor(s), legacy JSON sidecars, mapdata sidecars, and dungeon manifest.";
 });
+floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions})];populateFloorSelect();
 render();
 requestAnimationFrame(fitView);
 document.getElementById("undo").disabled=true;
