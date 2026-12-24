@@ -4331,7 +4331,8 @@ function handlePlayerStep(playerState) {
     const mapData = WORLD_AUTHORITY.getMapData();
     const transitions = Array.isArray(mapData?.transitions) ? mapData.transitions : [];
     const matches = transitions.filter(transition =>
-        transitionMatchesPlayer(transition, playerState)
+        transitionMatchesPlayer(transition, playerState) &&
+        (transition.kind !== "area" || Boolean(transition.destination))
     );
     if (matches.length === 0) return false;
     if (matches.length > 1) {
@@ -4429,7 +4430,6 @@ async function startXanadu() {
         }
 
         const startingMap = await registerStartingWorldMap(runtime, requestedMapId);
-        roomKeyLootProvider = createRoomKeyLootProvider(startingMap);
 
 
         /* =================================================
