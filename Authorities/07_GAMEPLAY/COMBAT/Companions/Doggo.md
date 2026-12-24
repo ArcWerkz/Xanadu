@@ -144,11 +144,11 @@ Condition effects currently recorded in the Skill Ledger:
 
 - **Burned:** During exploration, the Player takes 1 damage per movement step for 3 steps; in combat, 1 damage per turn for 3 turns.
 - **Befuddled:** The Player cannot use Player Class Abilities for 2 turns during combat.
-- **Confused:** Medium Chance (40%) for a Player attack to accidentally target a living friendly Yōma.
+- **Confused:** During combat only, Medium Chance (40%) for a Player attack to accidentally target a living friendly Yōma. If acquired in the field, it waits until the next combat encounter; if acquired during combat, it activates immediately. It lasts 2 combat turns once active.
 - **Stalwart:** The Player receives 1 less damage for 3 turns in battle.
 - **Frenzied:** Doubles damage dealt and damage received for 3 turns in battle.
 - **Dissonance:** Companion Yōma feel compelled to attack the Player. Low Chance (20%): on a Companion turn, a Yōma Companion may strike the Player for 1 damage. The effect lasts 2 turns.
-- **Temperance:** Restores 1 MP per movement step and doubles random-encounter threshold progress for each step.
+- **Temperance:** Restores 1 MP and applies a 2× random-encounter step multiplier for 4 successful movement steps. It ends immediately when an encounter begins while active.
 - **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
 - **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
