@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.10";
+const AUTHORITY_VERSION = "1.25.11";
 
 const state = {
     status: "uninitialized",
@@ -1819,18 +1819,26 @@ function createStyles() {
         }
 
         .xan-footer {
-            position: absolute;
-            left: 12px;
-            bottom: 170px;
+            position: relative;
+            flex: 0 0 25px;
+            min-height: 25px;
             display: flex;
-            gap: 16px;
-            padding: 5px 9px;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 4px 7px;
             color: var(--xan-muted);
-            background: rgba(12, 12, 11, 0.75);
+            background: rgba(8, 8, 7, .96);
+            border-top: 1px solid var(--xan-border);
             font-family: monospace;
-            font-size: 10px;
+            font-size: 9px;
+            letter-spacing: .6px;
+            white-space: nowrap;
             pointer-events: none;
         }
+
+        .xan-footer span { flex: 0 0 auto; }
+        .xan-footer [data-role="footer-location"] { color: var(--xan-accent); margin-left: auto; }
 
         @media (max-width: 760px) {
             .xan-header { min-height: 42px; gap: 8px; padding: 5px 8px; }
@@ -1919,7 +1927,6 @@ function createStyles() {
             .xan-mystic-node { min-height: 58px; font-size: 7px; }
             .xan-mystic-wheel { gap: 52px; }
 
-            .xan-footer { display: none; }
         }
 
         /* MAIN MENU */
@@ -2464,6 +2471,12 @@ function createInterface(mount) {
             <div class="xan-minimap-canvas-wrap">
                 <canvas class="xan-minimap-canvas" data-role="minimap-canvas" aria-label="Map showing terrain and player position"></canvas>
             </div>
+            <footer class="xan-footer" aria-label="Player status ticker">
+                <span data-role="footer-level">LEVEL 1</span>
+                <span data-role="footer-keys">KEYS 0</span>
+                <span data-role="footer-gold">GOLD 0</span>
+                <span data-role="footer-location">TOWER</span>
+            </footer>
         </section>
         <button class="xan-minimap-glyph" type="button" data-minimap-drag data-minimap-toggle="restore" aria-label="Restore world map" title="Restore world map" hidden>▦</button>
 
@@ -2505,12 +2518,6 @@ function createInterface(mount) {
         </section>
         <button class="xan-log-glyph" type="button" data-log-drag data-log-toggle="restore" aria-label="Restore event log" title="Restore event log" hidden>▤</button>
 
-        <footer class="xan-footer">
-            <span data-role="footer-level">LEVEL 1</span>
-            <span data-role="footer-keys">KEYS 0</span>
-            <span data-role="footer-gold">GOLD 0</span>
-            <span data-role="footer-location">TOWER</span>
-        </footer>
     `;
 
     mount.appendChild(root);
