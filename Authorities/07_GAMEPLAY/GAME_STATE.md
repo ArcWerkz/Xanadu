@@ -51,7 +51,7 @@ At Gameplay State startup, each canonical Spellbook receives a session-fixed ran
 
 Buying a Charm validates the offer and available Tarot category/quantity, consumes the required Tarots, and adds one physical Charm item with its rarity and remaining summoned-battle count.
 
-A Charm is marked against the current encounter when summoned. Repeated summons of the same physical Charm in one encounter do not add additional uses. At battle completion, each marked Charm loses one durability use; a finite Charm at zero is removed. Master Charms have no finite durability.
+A Charm is marked against the current encounter when summoned. Repeated summons of the same physical Charm in one encounter do not add additional uses. At battle completion, each marked Charm loses one durability use; a finite Charm at zero is removed. Master Charms have no finite durability. For a profile with an outside-combat effect, Inventory Invoke consumes one durability use immediately through the same physical Charm durability counter; finite Charms are removed when that use exhausts them. Invoke is not available for profiles without an outside-combat effect.
 
 ## Accessories and equipment
 
