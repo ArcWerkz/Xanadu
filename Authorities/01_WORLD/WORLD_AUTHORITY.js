@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.7.0
+   Version: 1.8.0
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,13 +29,16 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.7.0";
+const AUTHORITY_VERSION = "1.8.0";
 
 const state = {
     status: "uninitialized",
     instance: null,
     error: null,
     gameplay: null,
+    canvas: null,
+    mapData: null,
+    onDoorAttempt: null,
 
     battle: null,
     randomEncounter: null,
@@ -386,11 +389,14 @@ function initialize(context = {}) {
         }
 
         state.gameplay = gameplay;
+        state.canvas = canvas;
+        state.mapData = mapData;
+        state.onDoorAttempt = ({ keyType }) => gameplay.hasKey(keyType);
 
         const instance = createWorldInstance({
             canvas,
             onStep: recordSuccessfulStep,
-            onDoorAttempt: ({ keyType }) => gameplay.hasKey(keyType),
+            onDoorAttempt: state.onDoorAttempt,
             mapData
         });
 
@@ -398,6 +404,8 @@ function initialize(context = {}) {
             "getWorldRoot",
             "getPlayerState",
             "resetPlayerPosition",
+            "setPlayerPosition",
+            "getTransitions",
             "moveForward",
             "turn",
             "isWalkable",
@@ -493,6 +501,76 @@ function start() {
 
 function getWorld() {
     return state.instance;
+}
+
+function getMapData() {
+    return state.mapData;
+}
+
+function replaceWorld(mapData, playerPosition = null) {
+    if (state.status !== "started") {
+        throw new Error("[XANADU] World replacement requires a started World Authority.");
+    }
+    if (!mapData || mapData.format !== "XANADU_DUNGEON_MAP_V1" ||
+        typeof mapData.id !== "string" || !Array.isArray(mapData.tiles) ||
+        mapData.tiles.length === 0 || !Array.isArray(mapData.edges)) {
+        throw new TypeError("[XANADU] World replacement requires a validated dungeon map asset.");
+    }
+
+    const previousMap = state.mapData;
+    const previousPosition = state.instance.getPlayerState();
+    const previousLock = state.movementLocked;
+    const destinationPosition = playerPosition || previousPosition;
+
+    state.instance.setMovementLocked(true);
+    state.instance.shutdown();
+    state.instance = null;
+
+    try {
+        const next = createWorldInstance({
+            canvas: state.canvas,
+            onStep: recordSuccessfulStep,
+            onDoorAttempt: state.onDoorAttempt,
+            mapData,
+            playerPosition: destinationPosition
+        });
+        state.instance = next;
+        state.mapData = mapData;
+        state.instance.setMovementLocked(previousLock);
+        state.movementLocked = previousLock;
+
+        console.info("[XANADU] World Instance replaced.", {
+            previousMap: previousMap?.id || null,
+            currentMap: mapData.id,
+            player: next.getPlayerState()
+        });
+        return Object.freeze({
+            map: next.getMapInfo(),
+            player: next.getPlayerState()
+        });
+    } catch (error) {
+        try {
+            state.instance = createWorldInstance({
+                canvas: state.canvas,
+                onStep: recordSuccessfulStep,
+                onDoorAttempt: state.onDoorAttempt,
+                mapData: previousMap,
+                playerPosition: previousPosition
+            });
+            state.mapData = previousMap;
+            state.instance.setMovementLocked(previousLock);
+            state.movementLocked = previousLock;
+        } catch (restoreError) {
+            state.status = "failed";
+            state.error = restoreError;
+            state.instance = null;
+            throw new AggregateError(
+                [error, restoreError],
+                "[XANADU] World replacement failed and the previous world could not be restored."
+            );
+        }
+        throw error;
+    }
 }
 
 function getWorldRoot() {
@@ -656,6 +734,9 @@ function shutdown() {
     }
 
     state.gameplay = null;
+    state.canvas = null;
+    state.mapData = null;
+    state.onDoorAttempt = null;
 
     state.battle = null;
     state.randomEncounter = null;
@@ -687,6 +768,8 @@ export const WORLD_AUTHORITY = Object.freeze({
     start,
 
     getWorld,
+    getMapData,
+    replaceWorld,
     getWorldRoot,
     getPlayerState,
     getWorldStatus,
