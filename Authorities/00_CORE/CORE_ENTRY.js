@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.1
+   Version: 1.9.2
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1035,14 +1035,28 @@ async function executeHunterHuntSkill(action) {
                 logCombat("Hunter also poached the Spellbook " + book.name + ".");
             }
         }
-        if (!poachSuccess) {
+        let targetDefeated = false;
+        if (poachSuccess) {
+            const definition = getYomaDefinition(target.metadata?.yomaId);
+            const category = String(definition?.combatCategory || target.metadata?.combatCategory || "").toLowerCase();
+            if (category !== "boss" && category !== "stalker") {
+                BATTLE_AUTHORITY.updateParticipant(targetId, {
+                    vitals: { ...target.vitals, hp: 0 }
+                });
+                recordEnemyDefeat(targetId);
+                targetDefeated = true;
+                logCombat("Poach instantly killed " + target.name + ".");
+            } else {
+                logCombat("Poach succeeded against " + target.name + ", but Bosses and Stalkers cannot be killed by Poach.");
+            }
+        } else {
             hunterPoachSkipNextPlayerTurn = true;
             logCombat("Hunter failed to Poach. The next Player turn will be forfeited.");
         }
         return {
             outcome: poachSuccess ? "success" : "failed",
             turnConsumed: true,
-            effects: [{ type: "poach", hideFound, spellbookFound }],
+            effects: [{ type: "poach", hideFound, spellbookFound, targetDefeated }],
             resourceChanges: [{ resource: "mp", amount: -1 }]
         };
     }
