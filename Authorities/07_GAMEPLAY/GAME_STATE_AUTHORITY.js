@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.3.9
+   Version: 1.4.0
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.3.9";
+const AUTHORITY_VERSION = "1.4.0";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -985,9 +985,12 @@ function readSpellbook(inventoryIndex) {
     } else {
         const rules = getSkillRules(outcome.id);
         const effect = rules?.effect || {};
+        const pendingCombatActivation = effect.activation === "combat_start";
         next.conditions.push({
             id: outcome.id, name: outcome.name, source: "spellbook",
-            spellbookId: book.id, spellbookName: book.name, active: true,
+            spellbookId: book.id, spellbookName: book.name,
+            active: !pendingCombatActivation,
+            ...(pendingCombatActivation ? { pendingCombatActivation: true } : {}),
             ...(Number.isInteger(effect.durationTurns) ? { remainingTurns: effect.durationTurns } : {}),
             ...(Number.isInteger(effect.combat?.durationTurns) ? { remainingTurns: effect.combat.durationTurns } : {}),
             ...(Number.isInteger(effect.exploration?.durationSteps) ? { remainingSteps: effect.exploration.durationSteps } : {})
@@ -1045,18 +1048,27 @@ function resolveSpellbookMovementStep() {
             condition.remainingSteps -= 1;
             if (damage > 0) effects.push({ type: "damage", conditionId: "burned", amount: damage });
         }
-        if (condition.id === "temperance") {
+        if (condition.id === "temperance" && Number(condition.remainingSteps) > 0) {
             const mpPerStep = Math.max(0, Number(rules.mpPerStep) || 0);
             const maxMp = next.player.maxMp + getEquippedAccessoryBonuses(next.equipment).maxMp;
             const before = next.player.mp;
             next.player.mp = Math.min(maxMp, next.player.mp + mpPerStep);
             if (next.player.mp > before) effects.push({ type: "mp", conditionId: "temperance", amount: next.player.mp - before });
             encounterMultiplier = Math.max(1, Number(rules.encounterChanceMultiplierPerStep) || 1);
+            condition.remainingSteps -= 1;
         }
-        if (condition.id === "burned" && Number(condition.remainingSteps) <= 0 && Number(condition.remainingTurns) <= 0) {
-            if (owner === "player") next.conditions = next.conditions.filter(entry => entry !== condition);
-            else next.doggo.spellbookConditionSlot = null;
-            effects.push({ type: "expired", conditionId: "burned" });
+        const hasStepDuration = Number.isInteger(condition.remainingSteps);
+        const hasTurnDuration = Number.isInteger(condition.remainingTurns);
+        const stepExpired = hasStepDuration && condition.remainingSteps <= 0;
+        const turnExpired = hasTurnDuration && condition.remainingTurns <= 0;
+        const expired = (hasStepDuration || hasTurnDuration) &&
+            (!hasStepDuration || stepExpired) && (!hasTurnDuration || turnExpired);
+        if (expired && owner === "player") {
+            next.conditions = next.conditions.filter(entry => entry !== condition);
+            effects.push({ type: "expired", conditionId: condition.id });
+        } else if (expired && owner === "doggo") {
+            next.doggo.spellbookConditionSlot = null;
+            effects.push({ type: "expired", conditionId: condition.id });
         }
     };
     for (const condition of next.conditions || []) resolveRecord(condition, "player");
