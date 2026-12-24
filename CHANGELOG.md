@@ -6,7 +6,7 @@
 - An occupied Transfer slot pauses for explicit Yes/No confirmation. Yes consumes the incoming physical Spellbook and destroys/replaces the old equipped Spellbook; No preserves both. The transaction and CORE command protocol are connected. The visual Doggo Discipline tab, drag/drop interaction, and choice/replacement dialogs remain unimplemented.
 - Runtime versions: Gameplay State 1.5.0; CORE Entry 1.9.4; Skill Ledger 1.0.8. World Authority remains 1.9.3; its existing encounter multiplier already advances threshold progress by the supplied multiplier.
 - Updated Doggo, Player, Combat, Combat Flow, Gameplay State, CORE, World, and all eight Spellbook dossiers that contain Conditions. Fuse Tarots retains its existing layout and behavior as a separate Doggo Discipline capability.
-- Source-level review only. No browser or in-game UI test was run; no deployment.
+- Targeted transaction harness passed for Melancholy's two choices, one-Condition equip, Confused's pending combat activation, No cancellation, and Yes replacement/consumption. Extracted transaction and CORE command branches passed Node syntax checks. No full repository build, browser or in-game UI test was run; no deployment.
 
 ## 2026-12-23 — Spellbook Condition runtime integration
 
