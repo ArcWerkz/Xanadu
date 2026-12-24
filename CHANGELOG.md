@@ -868,3 +868,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added `YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(worldRoot)` for map/world replacement.
 - The method validates the replacement root, removes all currently tracked Yōma instances from their parents, and updates the authority's root reference. Yōma Generator's shared model templates remain untouched.
 - Yōma Instance Authority version advanced to 1.1.0. Updated the Yōma and Player dossiers and MAPS README. CORE map-content reconstruction is still outstanding; source-level checks only, no browser or in-game test was run.
+
+
+### Runtime dungeon manifest loading
+
+- Added `GEOMETRY_AUTHORITY.loadDungeon(dungeonId)` to parse a `.dungeon` manifest and load all referenced floor maps in top-to-bottom order.
+- Manifest-declared sidecar formats are honored per floor (`.mapdata` or legacy `.objects.json`); standalone `loadMap` retains automatic sidecar preference.
+- Loaded floor records carry `dungeonId`, `floorIndex`, and `floorCount`, preserving existing terrain, placements, authored starts, and transition metadata.
+- Geometry Authority version advanced to 1.6.0. Updated the Dungeon Builder changelog, MAPS README, and Player dossier. CORE has not yet been wired to this loader; no active runtime transitions are claimed. Source-level checks only; no browser or in-game test was run.
