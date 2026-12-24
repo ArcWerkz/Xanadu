@@ -40,7 +40,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.3.7";
+const AUTHORITY_VERSION = "1.3.8";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -425,20 +425,26 @@ const KEY_DEFINITIONS = Object.freeze({
     boss: Object.freeze({ name: "Boss Key", doorClass: "grand" })
 });
 
+function getInventoryKeyType(item) {
+    if (!isPlainObject(item)) return null;
+    const declaredType = String(item.keyType || "").toLowerCase().replace(/[^a-z]/g, "");
+    const itemName = String(item.name || "").toLowerCase().replace(/[^a-z]/g, "");
+    for (const [keyType, definition] of Object.entries(KEY_DEFINITIONS)) {
+        const normalizedName = definition.name.toLowerCase().replace(/[^a-z]/g, "");
+        if (declaredType === keyType || declaredType === keyType + "key" || itemName === normalizedName) {
+            return keyType;
+        }
+    }
+    return null;
+}
+
 function getKeyCount() {
-    return data.inventory.filter(item =>
-        isPlainObject(item) &&
-        String(item.category || item.type || item.itemType || "").toUpperCase() === "KEY"
-    ).length;
+    return data.inventory.filter(item => getInventoryKeyType(item) !== null).length;
 }
 
 function hasKey(keyType) {
     if (!Object.prototype.hasOwnProperty.call(KEY_DEFINITIONS, keyType)) return false;
-    return data.inventory.some(item =>
-        isPlainObject(item) &&
-        String(item.category || item.type || item.itemType || "").toUpperCase() === "KEY" &&
-        item.keyType === keyType
-    );
+    return data.inventory.some(item => getInventoryKeyType(item) === keyType);
 }
 
 function addKeyToInventory(keyType) {
