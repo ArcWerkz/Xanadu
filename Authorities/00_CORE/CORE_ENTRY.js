@@ -2280,6 +2280,7 @@ async function continueCompanionTurn() {
                 const damage = applyCombatDamage("player", dissonanceDamage, current.id);
                 logCombat(current.name + " was overcome by Dissonance and struck the Player for " + damage.damage + " damage.");
                 if (current.id === "doggo") expireDoggoTurnEffects();
+                if (current.id === "hound") expireHoundFrenzyTurn();
                 turn.index += 1;
                 continue;
             }
