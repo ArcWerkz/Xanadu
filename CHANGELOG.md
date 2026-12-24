@@ -785,3 +785,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Preserved the sidecar schema and direction convention (0 North, 1 East, 2 South, 3 West), along with World Instance startup and fresh-session reset behavior.
 - Updated Geometry Authority to version 1.4.1 and synchronized the Dungeon Builder changelog and MAPS README.
 - Source-level verification only; no browser or in-game test was run.
+
+
+### Dungeon Map Designer — Boss and Stalker skull markers
+
+- Replaced Boss Marker and Stalker Spawn Marker color swatches with skull glyphs in the Toolbox and on the map canvas.
+- Retained red Boss and violet Stalker distinction, existing marker data, sidecar format, and runtime spawn behavior.
+- Source-level verification only; no browser visual test was run.
