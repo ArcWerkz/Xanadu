@@ -1,3 +1,12 @@
+## 2026-12-23 — Spellbook Condition runtime integration
+
+- READ now activates a Condition immediately on the Player while retaining it in the acquired Condition collection. Defined movement-step and combat-turn durations advance in their corresponding contexts; expiry removes the Condition from the collection so it can be READ again.
+- Form 13 Transfer now moves only an already acquired Condition from the selected Spellbook into Doggo's single slot, removes it from the Player collection, preserves its remaining duration, retains the physical Spellbook, and replaces the previous slot occupant. The equipped passive contributes only while Doggo is present.
+- Connected all nine Condition effects: Burned exploration/combat damage; Befuddled Class Ability restriction; Confused Medium Chance (40%) friendly-Yōma misdirection; Stalwart incoming damage reduction; Frenzied outgoing/incoming damage doubling; Dissonance's 20% Yōma Companion attack; Temperance MP restoration and doubled random-encounter threshold progress per movement step; Curse Word aggro and damage reduction; Silenced Spell/Discipline Skill restriction.
+- Wired movement effects through World Authority, condition durations and action restrictions through Gameplay State / Player Action Validator, and combat damage, targeting, and Companion-turn effects through CORE and Skill Execution.
+- Updated CORE, World, Gameplay State, Combat, Combat Flow, Player, Doggo, Yōma, Charm Yōma, and all nine Spellbook dossiers. Runtime versions were advanced for the touched authorities.
+- JavaScript syntax parsing passed for all eight modified runtime modules. No automated behavioral suite, browser test, or in-game test was run. No deployment.
+
 ## 2026-12-23 — Repository dossier audit (non-UI/UX scope)
 
 - Audited the repository's non-UI/UX authority, gameplay, companion, Yōma, Spellbook, and creature-generation documentation against current source/runtime ownership.
