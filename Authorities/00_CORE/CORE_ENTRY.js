@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.7
+   Version: 1.9.8
 
    Responsibilities:
    - Register all runtime authorities.
@@ -123,6 +123,7 @@ const SEAL_SUCCESS_CHANCE = 0.40;
 let talkerMapData = null;
 const talkerRecords = new Map();
 let activeTalkerEncounter = null;
+let pendingDoorUnlock = null;
 let roomKeyLootProvider = null;
 let activeDungeonBundle = null;
 let activeDungeonFloorIndex = null;
@@ -5013,6 +5014,52 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
+            if (command === "door.confirmUseKey") {
+                if (!pendingDoorUnlock) return;
+                INTERFACE_AUTHORITY.setDoorPrompt(null);
+                INTERFACE_AUTHORITY.openDoorKeyInventory();
+                return;
+            }
+            if (command === "door.decline") {
+                const pending = pendingDoorUnlock;
+                pendingDoorUnlock = null;
+                INTERFACE_AUTHORITY.setDoorPrompt(null);
+                if (pending) {
+                    WORLD_AUTHORITY.turn(2);
+                    GAME_STATE_AUTHORITY.addLog("You turn away from the locked door.", "interaction");
+                }
+                return;
+            }
+            if (command === "door.cancelKeySelection") {
+                pendingDoorUnlock = null;
+                INTERFACE_AUTHORITY.closeDoorKeyInventory();
+                return;
+            }
+            const doorKeySelection = /^door\\.useKey\\.(\\d+)$/.exec(command);
+            if (doorKeySelection) {
+                try {
+                    if (!pendingDoorUnlock) throw new Error("There is no locked door awaiting a key.");
+                    const inventoryIndex = Number(doorKeySelection[1]);
+                    const item = GAME_STATE_AUTHORITY.getInventory()[inventoryIndex];
+                    const keyType = GAME_STATE_AUTHORITY.getInventoryKeyType(item);
+                    if (!keyType) throw new Error("That item is not a recognized dungeon key.");
+                    if (keyType !== pendingDoorUnlock.requiredKey) {
+                        const requiredName = { rusty: "Rusty Key", silver: "Silver Key", boss: "Boss Key" }[pendingDoorUnlock.requiredKey] || "matching key";
+                        GAME_STATE_AUTHORITY.addLog("That key does not fit this door. It requires a " + requiredName + ".", "interaction");
+                        return;
+                    }
+                    if (!WORLD_AUTHORITY.unlockDoor(pendingDoorUnlock.doorId, keyType)) {
+                        throw new Error("The door could not be unlocked with that key.");
+                    }
+                    const openedClass = pendingDoorUnlock.doorClass;
+                    pendingDoorUnlock = null;
+                    INTERFACE_AUTHORITY.closeDoorKeyInventory();
+                    GAME_STATE_AUTHORITY.addLog("The matching key turns. The " + openedClass + " door opens; the key remains in your Inventory.", "interaction");
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
             if (command === "session.returnToMenu") {
                 try {
                     const battleState = BATTLE_AUTHORITY.getState();
@@ -5020,6 +5067,9 @@ console.info(
                         throw new Error("The current battle must finish before starting a fresh session.");
                     }
                     BATTLE_AUTHORITY.resetBattle();
+                    pendingDoorUnlock = null;
+                    INTERFACE_AUTHORITY.setDoorPrompt(null);
+                    INTERFACE_AUTHORITY.closeDoorKeyInventory();
                     GAME_STATE_AUTHORITY.resetSession();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
@@ -5260,6 +5310,27 @@ console.info(
                     }
                     if (!inspection.success) {
                         GAME_STATE_AUTHORITY.addLog(inspection.reason || "There is nothing to inspect.", "exploration");
+                        return;
+                    }
+                    if (inspection.target.type === "locked_door") {
+                        if (inspection.result?.opened === true) {
+                            GAME_STATE_AUTHORITY.addLog(inspection.result.message || "The door stands open.", "interaction");
+                            return;
+                        }
+                        pendingDoorUnlock = {
+                            doorId: inspection.result?.doorId,
+                            requiredKey: inspection.result?.keyType,
+                            doorClass: inspection.result?.doorClass
+                        };
+                        if (!pendingDoorUnlock.doorId || !pendingDoorUnlock.requiredKey) {
+                            pendingDoorUnlock = null;
+                            throw new Error("The inspected door is missing its key requirement.");
+                        }
+                        GAME_STATE_AUTHORITY.addLog(inspection.result?.message || "A locked door blocks the way.", "interaction");
+                        INTERFACE_AUTHORITY.setDoorPrompt({
+                            message: inspection.result?.message || "A locked door blocks the way.",
+                            question: "Would you like to use a key?"
+                        });
                         return;
                     }
                     if (inspection.target.type !== "loot_chest") {
