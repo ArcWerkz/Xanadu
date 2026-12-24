@@ -147,6 +147,10 @@ The Player dossier and individual Spellbook pages are canonical for the Spellboo
 - Spellbook Conditions acquired by READ or equipped through Doggo's Form 13 Transfer slot require their own passive-condition runtime; storing a Condition does not activate its effect.
 - Silenced prevents Player Spells and discipline Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
+## Source metadata notes
+
+The Skill Pool source comment header currently identifies version 1.3.2, while its exported `MODULE_VERSION` is 1.3.0. The runtime module value is the effective reported version; the header discrepancy is recorded for a future code-maintenance pass and was not changed during this dossier audit.
+
 ## Talker encounters
 
 Talkers use the existing Battle and Turn Authorities as a dedicated noncombat encounter mode. A Talk encounter has a Player phase and a Talker offering; it does not enter Companion, Enemy, or round-effect phases. Talkers have no combat profile, assigned combat skills, damage, or targetable combat behavior.
