@@ -208,3 +208,12 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 - The Designer's Transition facing selector now edits the selected Area Transition's facing, applies that facing to newly placed Area Transitions, and updates both ends of a generated stair pair together.
 - World Instance renders UP/DN stair-step markers and Area Transition line markers. Trigger facing is taken from the same authored record, keeping the editor and runtime contract aligned.
+
+
+### Final transition verification
+
+- The Designer embedded JavaScript parses with the updated facing selector and pair synchronization handler.
+- Runtime transition tests cover cardinal stair facing, orthogonal and diagonal Area Transition line proximity/facing, generated stair pairing, and destination arrival orientation.
+- Geometry manifest loading was exercised with a mocked two-floor manifest, including declared sidecar formats and automatic generation of a missing stair counterpart.
+- CORE world replacement was exercised for success and rollback after material application failure. World Authority replacement was exercised for success, restoration after destination construction failure, and failed-restoration status.
+- World Instance transition marker construction was exercised with mocked Three.js primitives. No browser visual or in-game test was run.
