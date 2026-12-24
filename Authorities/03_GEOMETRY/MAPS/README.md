@@ -31,6 +31,7 @@ Place authored, uncompressed 24-bit BMP maps in this directory.
 The companion `.objects.json` sidecar stores room placements independently of BMP terrain and edge pixels.
 
 - **Player Position** is stored in `startPosition` with a cardinal `direction`: 0 north, 1 east, 2 south, 3 west. It must be on beige start-room terrain.
+- If `startPosition` is omitted, runtime uses the beige `startRoom` terrain as the Player Room fallback and starts on the cell nearest the map center, facing north. The legacy fixed start coordinate and nearest-walkable-cell fallback are used only when no Player Room terrain exists. An explicit Player Position always takes precedence.
 - **Boss Marker** and **Stalker Spawn Marker** are tile-centered placements on brown room or beige start-room terrain. They register a map-positioned Boss or Stalker Yōma encounter.
 - **Rusty Key**, **Silver Key**, and **Boss Key** are tile-centered room or start-room placements. Each marker assigns one corresponding key to one Yōma that spawns in that room; the defeated carrier drops the key.
 - Red locked-door edge runs are interpreted as doors. One consecutive edge is a single door (Rusty Key), two are a double door (Silver Key), and three or more are a grand door (Boss Key). Green edges remain open passages; yellow edges remain Nurikabe walls.
