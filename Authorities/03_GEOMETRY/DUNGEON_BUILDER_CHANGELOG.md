@@ -90,7 +90,7 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - The BMP restores terrain and edge markings. A matching sidecar restores object placements, room markers, keys, and Player Position/facing. The sidecar is optional; loading without one clears those authored placements and start metadata.
 - The editor validates the BMP format, dimensions, palette, sidecar format, map dimensions, placement coordinates, room-marker terrain, and Player Position before replacing the current map. Invalid input leaves the current editor map unchanged.
 - **Export BMP + JSON sidecar** creates a fresh matching pair using the loaded map ID: `<map-id>.bmp` and `<map-id>.objects.json`. The JSON is regenerated from the current editor state, not copied from the imported sidecar. For a new blank map, the default ID is `dungeon-map`.
-- Export downloads both files locally. It does not upload to GitHub or overwrite repository files. Add or replace both files in `Authorities/03_GEOMETRY/MAPS/` yourself when ready to publish the edited map.
+- Export downloads both files locally. It does not upload to GitHub or overwrite repository files. Undo snapshots also preserve map dimensions and the loaded map ID, so undoing a local map load restores the previous map and export filename. Add or replace both files in `Authorities/03_GEOMETRY/MAPS/` yourself when ready to publish the edited map.
 
 ## USER NOTES
 
