@@ -329,6 +329,36 @@ function pointerCell(event){
 }
 function applyAt(event){
   const p=pointerCell(event);
+  if(mode==="transition"){
+    if(event.type==="pointermove")return;
+    if(active==="moveTransition"){
+      const found=findTransition(selectedTransitionId);
+      if(!found){document.getElementById("status").textContent="Select a transition in the registry first.";return;}
+      const t=found.transition,dx=p.x-t.x,dz=p.y-t.z;t.x=p.x;t.z=p.y;
+      if(t.kind==="area"){t.x2+=dx;t.z2+=dz;}
+      if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin){origin.transition.x=p.x;origin.transition.z=p.y;}}
+      else{for(const floor of floorLayers)for(const other of floor.transitions.values())if(other.generatedFrom===t.id){other.x=p.x;other.z=p.y;}}
+      if(found.floor===activeFloorIndex)transitions=cloneTransitions(floorLayers[activeFloorIndex].transitions);
+      render();return;
+    }
+    if(active==="areaTransition"){
+      if(!transitionPending){transitionPending={x:p.x,z:p.y};document.getElementById("status").textContent="Area Transition: select the second endpoint.";return;}
+      if(transitionPending.x===p.x&&transitionPending.z===p.y)return;
+      const id="area-"+(transitionSerial++);
+      transitions.set(id,{id,kind:"area",x:transitionPending.x,z:transitionPending.z,x2:p.x,z2:p.y,facing:"north",destination:null});
+      transitionPending=null;selectedTransitionId=id;render();return;
+    }
+    const kind=active==="upStairs"?"up":"down";
+    if((kind==="up"&&activeFloorIndex===floorLayers.length-1)||(kind==="down"&&activeFloorIndex===0)){
+      document.getElementById("status").textContent=kind==="up"?"UP Stairs require a floor below.":"DN Stairs require a floor above.";return;
+    }
+    const id=kind+"-"+(transitionSerial++);
+    const facing=document.getElementById("transitionFacing").value;
+    transitions.set(id,{id,kind,x:p.x,z:p.y,facing,destination:null});
+    const target=floorLayers[activeFloorIndex+(kind==="up"?1:-1)],otherKind=kind==="up"?"down":"up",otherId=otherKind+"-"+(transitionSerial++);
+    target.transitions.set(otherId,{id:otherId,kind:otherKind,x:p.x,z:p.y,facing,destination:null,generatedFrom:id});
+    selectedTransitionId=id;render();return;
+  }
   if(mode==="terrain"){
     const i=keyCell(p.x,p.y);
     const next=active==="erase"?"black":active;
