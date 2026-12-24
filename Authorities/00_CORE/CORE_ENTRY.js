@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.16
+   Version: 1.8.17
 
    Responsibilities:
    - Register all runtime authorities.
@@ -328,14 +328,17 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     );
     const objectResponse = await fetch(objectUrl);
     let placements = Object.freeze([]);
+    let startPosition = null;
 
     if (objectResponse.ok) {
-        placements = parseMapObjectData(
+        const objectData = parseMapObjectData(
             await objectResponse.json(),
             decoded.width,
             decoded.height,
             decoded.tiles
         );
+        placements = objectData.placements;
+        startPosition = objectData.startPosition;
     } else if (objectResponse.status !== 404) {
         throw new Error(
             '[XANADU] Map object data for "' + mapId +
@@ -346,7 +349,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     const mapAsset = Object.freeze({
         ...decoded,
         placements,
-        startPosition: placements.startPosition,
+        startPosition,
         id: mapId,
         source: mapUrl.href,
         objectSource: objectResponse.ok ? objectUrl.href : null
@@ -368,6 +371,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         floors: mapAsset.tiles.length,
         edgeMarkers: mapAsset.edges.length,
         objectPlacements: mapAsset.placements.length,
+        startPosition: mapAsset.startPosition,
         objectSource: mapAsset.objectSource
     });
 
