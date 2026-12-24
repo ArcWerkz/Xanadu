@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.0
+   Version: 1.9.1
 
    Responsibilities:
    - Register all runtime authorities.
@@ -537,7 +537,7 @@ function updateHound(patch) {
     if (participant) {
         const abilities = nextHound.humanForm
             ? ["guard", "eat"]
-            : ["guard", "eat", "bodyguard", "assault", "roar", "swipe", "poach"];
+            : ["guard", "roar", "swipe"];
         const conditions = nextHound.humanForm
             ? (participant.conditions || []).filter(condition => condition.type !== "hound_wolf_frenzy")
             : participant.conditions || [];
@@ -2224,7 +2224,7 @@ async function continueCompanionTurn() {
                 const latest = BATTLE_AUTHORITY.getParticipant("hound") || current;
                 const skills = houndState.humanForm
                     ? ["guard", "eat", ...(houndState.hp >= Math.ceil(houndState.maxHp * 0.5) ? ["revert"] : [])]
-                    : ["guard", "eat", "bodyguard", "assault", "roar", "swipe", "poach"];
+                    : ["guard", "roar", "swipe"];
                 turn.awaitingCompanion = true;
                 INTERFACE_AUTHORITY.setCombatTurn({
                     phase: "doggo",
