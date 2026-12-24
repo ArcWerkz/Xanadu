@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.9.0
+   Version: 1.9.1
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -378,10 +378,11 @@ function initialize(context = {}) {
 
         if (
             !gameplay ||
-            typeof gameplay.incrementSession !== "function"
+            typeof gameplay.incrementSession !== "function" ||
+            typeof gameplay.hasKey !== "function"
         ) {
             throw new Error(
-                "[XANADU] Gameplay Authority is unavailable or does not expose incrementSession()."
+                "[XANADU] Gameplay Authority is unavailable or does not expose incrementSession() and hasKey()."
             );
         }
 
@@ -402,7 +403,7 @@ function initialize(context = {}) {
         state.gameplay = gameplay;
         state.canvas = canvas;
         state.mapData = mapData;
-        state.onDoorAttempt = ({ keyType }) => gameplay.hasKey(keyType);
+        state.onDoorAttempt = ({ keyType }) => gameplay.hasKey(keyType) === true;
 
         const instance = createWorldInstance({
             canvas,
