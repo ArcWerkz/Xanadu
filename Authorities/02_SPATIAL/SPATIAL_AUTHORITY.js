@@ -347,6 +347,7 @@ export {
     start,
 
     getWorld,
+    rebindWorld,
     getGrid,
     getCollision,
     getMovement,
