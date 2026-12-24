@@ -195,6 +195,12 @@ The relevant primary-stat contribution is added to base damage before outgoing m
 
 Condition durations are owned by combat turn/round processing. Target-bound conditions such as Entice and Enthrall end when their affected enemy dies, not through a fixed duration counter.
 
+
+
+## Charm Yōma action and field-effect rules
+
+Summoned Charm Yōma do not have an ACT ability. Their profile-defined action resolves when the Player selects END TURN; inherent Guard remains a selectable alternative. Passive traits remain active continuously while the Yōma is present, unless the profile explicitly defines another trigger. Outside combat, a Charm profile may expose Inventory INVOKE; it consumes one durability use immediately and activates only that profile's defined field effect. Cursed Pot collects 100 Gold per combat-turn resolution and triggers its random-target curse when the full cost cannot be paid. Spectre's Inventory Invoke applies quarter encounter-threshold progress for six successful movement steps.
+
 ## Documentation and implementation boundary
 
 The Player, Yōma, and Charm Yōma dossiers define intended gameplay behavior. Combat and Combat Flow define authority responsibilities and sequencing. The Skill Pool and Skill Ledger are catalogues, not executors. If a defined ability lacks complete parameters or a runtime handler, keep it unavailable rather than inventing behavior. Update the relevant dossier and changelog before changing implementation.
