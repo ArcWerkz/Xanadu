@@ -463,6 +463,7 @@ const CHARM_YOMA_AUTHORITY =
 const abilityCooldowns = new Map();
 const recordedEnemyDefeats = new Set();
 let doggoBonusActions = 0;
+let spectreProtectionStepsRemaining = 0;
 let hunterPoachSkipNextPlayerTurn = false;
 
 function logCombat(message) {
@@ -3109,18 +3110,26 @@ async function resolveRoundEffects() {
         if (charm.metadata?.profileId === "cursed_pot") {
             const turns = Number(charm.metadata.roundEndCount) || 0;
             if (turns < 2) {
-                const targets = BATTLE_AUTHORITY.getParticipants().filter(participant =>
-                    participant.id !== charm.id &&
-                    Number.isFinite(participant.vitals?.hp) &&
-                    participant.vitals.hp > 0 &&
-                    participant.vitals.targetable !== false &&
-                    participant.metadata?.targetable !== false
-                );
-                if (targets.length) {
-                    const target = targets[Math.floor(Math.random() * targets.length)];
-                    const damage = Math.ceil(target.vitals.hp * 0.5);
-                    const applied = applyCombatDamage(target.id, damage, charm.id);
-                    logCombat(`Cursed Pot struck ${target.name} for ${applied.damage} damage.`);
+                const player = GAME_STATE_AUTHORITY.getPlayerState();
+                if (Number(player.gold) >= 100) {
+                    GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold - 100 });
+                    logCombat("Cursed Pot collected 100 Gold for this combat turn.");
+                } else {
+                    const targets = BATTLE_AUTHORITY.getParticipants().filter(participant =>
+                        participant.id !== charm.id &&
+                        Number.isFinite(participant.vitals?.hp) &&
+                        participant.vitals.hp > 0 &&
+                        participant.vitals.targetable !== false &&
+                        participant.metadata?.targetable !== false
+                    );
+                    if (targets.length) {
+                        const target = targets[Math.floor(Math.random() * targets.length)];
+                        const damage = Math.ceil(target.vitals.hp * 0.5);
+                        const applied = applyCombatDamage(target.id, damage, charm.id);
+                        logCombat("Cursed Pot could not collect its 100 Gold and cursed " + target.name + " for " + applied.damage + " damage.");
+                    } else {
+                        logCombat("Cursed Pot could not collect its 100 Gold; its curse found no valid target.");
+                    }
                 }
                 BATTLE_AUTHORITY.updateParticipant(charm.id, {
                     metadata: { ...charm.metadata, roundEndCount: turns + 1 }
@@ -5012,6 +5021,14 @@ console.info(
 
         connectBattleSystems(runtime);
         WORLD_AUTHORITY.setStepHandler(handlePlayerStep);
+        WORLD_AUTHORITY.setEncounterStepModifier(() => {
+            if (spectreProtectionStepsRemaining <= 0) return 1;
+            spectreProtectionStepsRemaining = Math.max(0, spectreProtectionStepsRemaining - 1);
+            if (spectreProtectionStepsRemaining === 0) {
+                GAME_STATE_AUTHORITY.addLog("Spectre’s encounter protection has faded.", "exploration");
+            }
+            return 0.25;
+        });
 
         /* =================================================
            DOGGO TAROT FEED COMMAND
@@ -5093,6 +5110,7 @@ console.info(
                     hunterPoachSkipNextPlayerTurn = false;
                     gamblerCylinderState = null;
                     companionTurnState = null;
+                    spectreProtectionStepsRemaining = 0;
                     activeTalkerEncounter = null;
                     console.info("[XANADU] Fresh gameplay session prepared at the map's authored starting position.", {
                         player: GAME_STATE_AUTHORITY.getPlayerState(),
@@ -5244,6 +5262,39 @@ console.info(
 
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
+            const invokeCharmMatch = /^inventory\\.invokeCharm\\.(\\d+)$/.exec(command);
+            if (invokeCharmMatch) {
+                try {
+                    if (BATTLE_AUTHORITY.getStatus().active) throw new Error("Charm Invoke is only available outside combat.");
+                    if (activeTalkerEncounter) throw new Error("Charm Invoke is unavailable during a Talk encounter.");
+                    const inventoryIndex = Number(invokeCharmMatch[1]);
+                    const item = GAME_STATE_AUTHORITY.getInventory()[inventoryIndex];
+                    if (!item || String(item.category || item.type || item.itemType || "").toUpperCase() !== "CHARM") {
+                        throw new Error("Selected inventory item is not a Charm.");
+                    }
+                    const namedCharm = Object.values(CHARM_PROFILES).find(profile =>
+                        profile.name.toLowerCase() === String(item.name || "").toLowerCase()
+                    );
+                    const charmId = item.charmId || item.charm || item.id || namedCharm?.id;
+                    const charm = getCharmProfile(charmId) || namedCharm;
+                    if (!charm?.outsideCombat?.active) throw new Error("This Charm has no outside-combat effect to Invoke.");
+                    const use = GAME_STATE_AUTHORITY.consumeCharmUse(inventoryIndex);
+                    if (charm.id === "spectre") {
+                        spectreProtectionStepsRemaining = Number(charm.outsideCombat.durationSteps) || 6;
+                        GAME_STATE_AUTHORITY.addLog(
+                            "Spectre was Invoked. Random encounter progress is reduced to one quarter for the next " +
+                            spectreProtectionStepsRemaining + " successful movement steps.",
+                            "exploration"
+                        );
+                    } else {
+                        GAME_STATE_AUTHORITY.addLog(charm.name + " was Invoked.", "exploration");
+                    }
+                    if (use.broken) GAME_STATE_AUTHORITY.addLog((item.name || "Charm") + " has exhausted its durability and broken.", "resource");
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
             const charmMatch = /^inventory\.callCharm\.(\d+)(?::([12]))?$/.exec(command);
             if (charmMatch) {
                 try {
