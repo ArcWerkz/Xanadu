@@ -457,6 +457,7 @@ export {
     start,
     loadAndApplyMaterial,
     applyWorldMaterials,
+    rebindWorld,
     getSystems,
     getScene,
     getCamera,
