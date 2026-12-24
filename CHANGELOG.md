@@ -1,5 +1,16 @@
 ## 2026-12-23
 
+### Xanadu IDE Surfacer — workspace formatting and contextual tooltips
+
+- Refined the browser editor's spacing, typography, contrast, toolbar, repository tree, and responsive layout while preserving its existing file browsing, editing, token handling, and direct-to-main commit behavior.
+- Removed persistent explanatory copy from the connection panel and workspace welcome area; retained concise state and workspace labels.
+- Added contextual tooltips for GitHub connection controls, repository navigation, file and folder entries, file creation, save, and repository/branch context.
+- Tooltips appear while a control is hovered or keyboard-focused and disappear when the pointer leaves or focus moves away. Added accessible labels and live status announcements.
+- Updated the Service README with the new tooltip interaction.
+- Source-level verification only; no browser visual, pointer, keyboard, or GitHub integration test was run.
+
+## 2026-12-23
+
 ### Dungeon Map Designer — local map editing and paired export
 
 - Added local BMP loading to the existing Dungeon Map Designer, with optional matching `.objects.json` sidecar loading. The map and sidecar must share the same map ID.
