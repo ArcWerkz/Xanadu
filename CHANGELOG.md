@@ -1,3 +1,9 @@
+## 2026-12-24 — Remove Lucky Tarot from Nurikabe demands
+
+- Removed `lucky_tarot` from Nurikabe's randomized demand pool. Its remaining demands are a randomly selected specific Spellbook, a regular Tarot, or a Yōma Charm.
+- Old Hag demand options and Lucky Tarot functionality for fusion, feeding, and other systems are unchanged.
+- Updated CORE_ENTRY, Combat Flow, Combat, and this changelog. Source-level verification only; no in-game Talk encounter test performed.
+
 ## 2026-12-24 — Dungeon keys are single-use
 
 - Corrected the locked-door success transaction: after World Authority confirms that the selected matching key opened the inspected door, CORE removes that exact Inventory item through Gameplay State's `removeCollectionItem` operation.

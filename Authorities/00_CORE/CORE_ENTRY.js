@@ -3409,7 +3409,7 @@ function getBattlePartyParticipants() {
 function getTalkerDemand(talkerId) {
     const options = talkerId === "yamauba"
         ? ["tarot", "lucky_tarot", "gold"]
-        : ["spellbook", "tarot", "lucky_tarot", "charm"];
+        : ["spellbook", "tarot", "charm"];
     let type = options[Math.floor(Math.random() * options.length)];
     if (type === "spellbook") {
         const books = getAllSpellbooks();
