@@ -489,6 +489,7 @@ export {
     buildPlan,
     build,
     loadMap,
+    loadDungeon,
     buildMap,
     getSystems,
     getBuilder,
