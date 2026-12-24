@@ -108,3 +108,33 @@ Each transition record contains an ID, kind, origin position, facing, optional s
 Stair counterparts are determined by adjacent floor and identical coordinates, not by manually linking destination IDs: UP Stairs on a floor produce DN Stairs at the same position on the floor below; DN Stairs produce UP Stairs on the floor above. A top-floor DN stair or bottom-floor UP stair is invalid.
 
 The current implementation adds the manifest/mapdata parsers and stair-pair validation to Dungeon Builder. The visual floor editor, transition registry and destination-assignment controls, runtime floor/map switching, Player instancing, and session lifecycle remain subsequent work. The parsers do not by themselves activate runtime transitions.
+
+
+## Dungeon floor Designer workflow (2026-12-23)
+
+The Dungeon Map Designer supports 1–32 independent floor layers. Set the floor count, select the floor to edit, and author terrain, placements, and transitions on that layer. Floor index 0 is the top floor; the last index is the bottom floor.
+
+### Import
+
+- **Single floor:** select its BMP and its matching .objects.json or .mapdata sidecar.
+- **Multi-floor dungeon:** select the .dungeon manifest, then select all BMPs and all sidecars referenced by that manifest in the multi-file pickers. The filenames must match the manifest exactly.
+- Legacy JSON sidecars and plain-text mapdata sidecars may be mixed within one manifest.
+
+### Transition authoring
+
+- **Area Transition:** select the blue Area Transition tool, click the first endpoint, then click the second endpoint. It is a blue line and may be left unassigned or linked one-way.
+- **UP Stairs:** select UP Stairs and place it on any floor except the bottom floor. It creates DN Stairs at the same cell on the floor below.
+- **DN Stairs:** select DN Stairs and place it on any floor except the top floor. It creates UP Stairs at the same cell on the floor above.
+- The stair pair uses two step lines and a shorter directional indicator. UP uses blue steps and a green indicator; DN reverses those colors. The facing selector controls the indicator's contact direction.
+- The transition registry lists transitions from all floors. Select a row to switch to its floor and select its marker. Assign destination map, floor, and transition ID for a link; configure the reverse transition separately when a reciprocal link is wanted.
+- Move Selected Transition repositions a selected Area Transition line or stair pair. Delete removes the selected transition and its generated stair counterpart.
+
+### Export
+
+Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata sidecar. It also downloads two manifests:
+- The dungeon-ID .dungeon manifest references each floor's .mapdata sidecar.
+- The dungeon-ID-legacy .dungeon manifest references each floor's .objects.json sidecar.
+
+Legacy .objects.json sidecars now accept an optional transitions array. Older sidecars remain valid and are interpreted as containing no transitions. Both manifest variants can describe single-floor or multi-floor maps.
+
+CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. Runtime floor/map switching, Player instancing, and session lifecycle are intentionally deferred to the next implementation pass.
