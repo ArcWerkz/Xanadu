@@ -4230,6 +4230,7 @@ async function resolveTransitionDestination(transition, currentMap) {
         throw new Error("This Area Transition has no assigned destination.");
     }
 
+    const destinationFloor = destinationFloor ?? null;
     let bundle = null;
     let destinationMap = null;
     let floorIndex = null;
@@ -4238,21 +4239,21 @@ async function resolveTransitionDestination(transition, currentMap) {
 
     if (destination.mapId && dungeonIds.includes(destination.mapId)) {
         bundle = await loadDungeonBundle(destination.mapId);
-        floorIndex = destination.floor ?? 0;
+        floorIndex = destinationFloor ?? 0;
         destinationMap = bundle.floors[floorIndex] || null;
     } else if (destination.mapId) {
         bundle = await findDungeonBundleForMap(destination.mapId);
         if (bundle) {
-            floorIndex = destination.floor ??
+            floorIndex = destinationFloor ??
                 bundle.floors.findIndex(floor => floor.id === destination.mapId);
             destinationMap = bundle.floors[floorIndex] || null;
         } else {
-            if (destination.floor !== null) {
+            if (destinationFloor !== null) {
                 throw new Error("A destination floor was supplied, but the destination map is not in a dungeon manifest.");
             }
             destinationMap = await GEOMETRY_AUTHORITY.loadMap(destination.mapId);
         }
-    } else if (destination.floor !== null) {
+    } else if (destinationFloor !== null) {
         bundle = await findDungeonBundleForMap(currentMap.id);
         if (!bundle) {
             throw new Error("A destination floor was supplied, but the current map is not in a dungeon manifest.");
