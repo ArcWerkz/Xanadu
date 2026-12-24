@@ -35,12 +35,12 @@ The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlle
 **Hound baseline:** 12 HP, 8 MP, 0 GP. Hound levels like a human Player and takes on human STATs. Hound does not evolve.
 
 #### Two forms
-- **Wolf form:** The wolf-head silhouette is filled red in proportion to Hound's HP. The full Hound skill set is available on Hound's commanded Companion turn.
-- **Human form:** Reached automatically when Hound's HP reaches 0. The portrait changes to a small girl's head silhouette; the same HP gauge fills the silhouette as Hound recovers. Human-form Hound cannot attack and has only Guard and Eat available.
+- **Wolf form:** The wolf-head silhouette appears in the Hunter Disciplines sidebar and fills red in proportion to Hound's HP. The full Hound skill set is available on Hound's commanded Companion turn.
+- **Human form:** Reached automatically when Hound's HP reaches 0. The same sidebar displays a small girl's head silhouette, with the HP gauge filling it as Hound recovers. Human-form Hound cannot attack and has only Guard and Eat available.
 - **Revert:** Once the human-form HP gauge reaches at least 50% of Hound's maximum HP, Revert appears as an option on Hound's Companion turn. Revert is player-selected; reaching 50% does not force the transformation. The Hunter may continue using Eat until the gauge is full.
 - **Full-gauge reward:** Reverting only after the human-form gauge reaches 100% grants Hound +2 damage and +1 HP regeneration for 2 Hound turns. Reverting between 50% and below 100% restores wolf form and its skill set without this bonus.
 
-Hound is the Hunter's Companion and second set of skills. Its HP/MP are represented in the party HUD and synchronized with persistent Player state. Although Hound is technically a Yōma, it does not learn new Yōma skills like Dog. Hound has its own skill dynamic tied to its human-style leveling and STAT progression.
+Hound is the Hunter's Companion and second set of skills. Its standard Companion slot displays its name and HP/MP vitals; the wolf and human silhouettes are kept in the Disciplines sidebar. The separate Hound Status tab displays its current form and vitals. These values are synchronized with persistent Player state. Although Hound is technically a Yōma, it does not learn new Yōma skills like Dog. Hound has its own skill dynamic tied to its human-style leveling and STAT progression.
 
 #### Eat
 - **Success chance:** High (65%).
@@ -86,6 +86,6 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
 - Mark and Shoot are Hunter class abilities.
 - Eat, Bodyguard, Assault, Roar, Swipe, Poach, and Revert belong to the Hound discipline.
-- Hound occupies a fixed Companion slot, displays its own HP/MP and wolf/human silhouette gauge, and takes a Hunter-commanded Companion turn. Wolf form exposes the full Hound discipline; human form exposes only Guard, Eat, and Revert once the 50% gauge threshold is reached.
+- Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Disciplines sidebar displays both form silhouettes and their available skills; the Hound Status tab displays its current form and vitals. Wolf form exposes the full Hound discipline; human form exposes only Guard, Eat, and Revert once the 50% HP threshold is reached.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment. Consult the Yōma Ability Ledger for Roar and Swipe.
