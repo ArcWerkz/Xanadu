@@ -818,3 +818,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added optional generatedFrom references to transition sidecars so automatic stair counterparts remain paired through mapdata and legacy JSON export/import.
 
 - CORE's map ledger now discovers and records .dungeon manifest IDs while retaining the existing BMP map-selection contract; multi-floor runtime loading remains deferred with session/world replacement.
+
+
+### Player camera handoff foundation
+
+- Kept the existing first-person camera as the Player's spatial representation; no separate Player scene object was introduced.
+- World Instance now accepts an optional validated Player position when constructed, allowing a future replacement world to receive the existing position or a transition destination.
+- Added a validated position setter for integer map coordinates and cardinal facing. Destinations must be unoccupied walkable floor cells.
+- Exposed the map's authored transition records through the World Instance API and added a transition count to map diagnostics.
+- Updated the Player dossier and MAPS README to distinguish this handoff foundation from the still-unimplemented coordinated world replacement and active travel.
+- Source-level checks only; no browser or in-game test was run.
