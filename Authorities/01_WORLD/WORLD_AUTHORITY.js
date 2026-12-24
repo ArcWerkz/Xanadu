@@ -831,6 +831,7 @@ export {
 
     getWorld,
     getMapData,
+    setStepHandler,
     replaceWorld,
     getWorldRoot,
     getPlayerState,
