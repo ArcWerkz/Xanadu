@@ -85,6 +85,7 @@ Talkers are not ordinary combat enemies. Their combat category, size, combat sta
 ### Yamauba / Old Hag
 - Authored manually in the map sidecar and initially allowed on any valid floor tile, provided the model's occupied bounds do not intersect wall, pillar, or chest geometry.
 - Remains stationary during an encounter.
+- Her encounter menu includes **Shop** as a fourth Player action alongside Give, Refuse, and Attack. Shop opens her five-slot accessory storefront; returning restores her encounter options without ending the encounter.
 - Randomly requests one **Tarot**, **Lucky Tarot**, or **Gold**.
 - Accepting the exact requested offering consumes one item/unit and produces ominous, antagonizing commentary about the tower.
 - Refusal, or returning from the inventory without the requested item, ends negatively: she vanishes and relocates to a different valid room on the same floor. Her original demand is preserved.
