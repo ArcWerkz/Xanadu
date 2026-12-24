@@ -30,7 +30,7 @@ Both are Hunter class abilities.
 
 ### Poach discipline
 
-The Hunter's discipline consists of **Bodyguard**, **Poach**, and **Assault**. These are Hunter actions, separate from Hound's form-dependent Companion abilities.
+The Hunter's **Poach** discipline consists of **Bodyguard**, **Poach**, and **Assault**. These are Hunter actions, separate from Hound's form-dependent Companion abilities.
 
 #### Bodyguard
 - **Cost:** 2 MP.
@@ -55,8 +55,8 @@ The Hound is a large werebeast and technically a Yōma. It is a Hunter-controlle
 **Hound baseline:** 12 HP, 8 MP, 0 GP. Hound levels like a human Player and takes on human STATs. Hound does not evolve.
 
 #### Two forms
-- **Wolf form:** The Hound Status tab displays only the active wolf-head silhouette, filled red in proportion to Hound's HP. Wolf-form abilities appear only on Hound's commanded Companion turn.
-- **Human form:** Reached automatically when Hound's HP reaches 0. The Hound Status tab switches to the human silhouette, with the HP gauge filling it as Hound recovers. Human-form Hound cannot attack and has only Guard and Eat available.
+- **Wolf form:** The Hound tab displays only the active wolf-head silhouette, filled red in proportion to Hound's HP, and indicates the form risk: Hound form cannot regenerate HP normally. Wolf-form abilities appear only on Hound's commanded Companion turn.
+- **Human form:** Reached automatically when Hound's HP reaches 0. The Hound tab switches to the human silhouette, with the HP gauge filling it as Hound recovers, and indicates the risk of death. Human-form Hound cannot attack and has only Guard and Eat available.
 - **Revert:** Once the human-form HP gauge reaches at least 50% of Hound's maximum HP, Revert appears as an option on Hound's Companion turn. Revert is player-selected; reaching 50% does not force the transformation. The Hunter may continue using Eat until the gauge is full.
 - **Full-gauge reward:** Reverting only after the human-form gauge reaches 100% grants Hound +2 damage and +1 HP regeneration for 2 Hound turns. Reverting between 50% and below 100% restores wolf form and its skill set without this bonus.
 
@@ -91,6 +91,6 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 - Mark and Shoot are Hunter class abilities.
 - Bodyguard, Poach, and Assault belong to the Hunter's Poach discipline.
 - Eat, Roar, Swipe, Guard, and Revert are Hound's form-dependent Companion abilities.
-- Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Hunter's POACH discipline tab lists Bodyguard, Poach, and Assault. HOUND STATUS shows only Hound's active form silhouette and HP/MP vitals. Hound's form-dependent abilities appear only in its combat turn menu; human form exposes Guard and Eat, plus Revert once the 50% HP threshold is reached.
+- Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Hunter's POACH discipline tab lists Bodyguard, Poach, and Assault. The HOUND tab shows only Hound's active form silhouette, HP/MP vitals, and the active form's risk; it does not list Hound's skills. Hound's form-dependent abilities appear only in its combat turn menu; human form exposes Guard and Eat, plus Revert once the 50% HP threshold is reached.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment. Consult the Yōma Ability Ledger for Roar and Swipe.
