@@ -59,7 +59,7 @@ The standalone Designer uses a docked, desktop-first workspace:
 
 ## Authored Player start position at runtime
 
-- The matching `.objects.json` sidecar carries `startPosition: { x, z, direction }`. CORE parses this as an explicit field alongside the object-placement list and registers it on the loaded `worldMap` asset.
+- The matching `.objects.json` sidecar carries `startPosition: { x, z, direction }`. CORE and Geometry Authority parse this as an explicit field alongside the object-placement list and retain it on the loaded map data.
 - World Instance starts the Player on the authored beige start-room cell and applies the authored cardinal facing: 0 North, 1 East, 2 South, 3 West. Fresh-session reset returns to the same authored cell and facing.
 - CORE's map-load diagnostic includes the parsed `startPosition`; check this value when verifying a newly published map pair.
 - A BMP without its matching sidecar has no authored Player Position and uses the existing fallback spawn.
