@@ -853,3 +853,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The operation prepares a new Architecture instance and Material Authority against the replacement world's scene before releasing the previous Geometry resources. The Dungeon Builder is retained because its parsing/planning functions are not bound to a particular world scene.
 - Geometry Authority version advanced to 1.5.0. The new method is exposed through both the authority object and named module exports.
 - Updated Player and MAPS documentation. Rendering rebinding and CORE orchestration remain outstanding. Source-level checks only; no browser or in-game test was run.
+
+
+### Rendering world rebinding
+
+- Added `RENDERING_AUTHORITY.rebindWorld()` for an already-started Rendering Authority.
+- The method reads the current Geometry systems, validates the replacement world's scene/camera/renderer and Material Authority, then refreshes Rendering's references and resets the material-application report to pending.
+- Rendering Authority version advanced to 1.2.0. Rendering continues to borrow ownership from World and Geometry; it does not dispose or construct those resources.
+- Updated Player and MAPS documentation. CORE orchestration and map-content rebinding remain outstanding. Source-level checks only; no browser or in-game test was run.
