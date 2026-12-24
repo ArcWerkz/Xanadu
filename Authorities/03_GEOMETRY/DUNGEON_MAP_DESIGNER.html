@@ -272,7 +272,8 @@ function render(){
     if(side==="E"){ctx.moveTo(px+CELL,py+2);ctx.lineTo(px+CELL,py+CELL-2);}
     ctx.stroke();
   }
-  for(const t of transitions.values())drawTransition(t);\n  if(startPosition){
+  for(const t of transitions.values())drawTransition(t);
+  if(startPosition){
     const cx=(startPosition.x+.5)*CELL,cy=(startPosition.z+.5)*CELL;
     const radius=CELL*.34;
     ctx.save();ctx.translate(cx,cy);ctx.rotate((startPosition.direction||0)*Math.PI/2);
@@ -424,7 +425,9 @@ document.getElementById("erase").addEventListener("click",()=>{
 document.getElementById("clear").addEventListener("click",()=>{
   snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;render();
 });
-document.getElementById("undo").addEventListener("click",restore);\ndocument.getElementById("applyFloors").addEventListener("click",()=>setFloorCount(Number(document.getElementById("floorCount").value)));document.getElementById("floorSelect").addEventListener("change",e=>loadFloor(Number(e.target.value)));\ndocument.getElementById("assignDestination").addEventListener("click",()=>{const found=findTransition(selectedTransitionId);if(!found){alert("Select a transition first.");return;}const mapId=document.getElementById("destMap").value.trim(),floorText=document.getElementById("destFloor").value.trim(),transitionId=document.getElementById("destTransition").value.trim();if(!mapId&&!floorText&&!transitionId){alert("Enter a destination.");return;}const floor=floorText===""?null:Number(floorText)-1;if(floor!==null&&(!Number.isInteger(floor)||floor<0)){alert("Destination floor must be positive.");return;}snapshot();found.transition.destination={mapId:mapId||null,floor,transitionId:transitionId||null};render();});document.getElementById("clearDestination").addEventListener("click",()=>{const found=findTransition(selectedTransitionId);if(!found)return;snapshot();found.transition.destination=null;render();});
+document.getElementById("undo").addEventListener("click",restore);
+document.getElementById("applyFloors").addEventListener("click",()=>setFloorCount(Number(document.getElementById("floorCount").value)));document.getElementById("floorSelect").addEventListener("change",e=>loadFloor(Number(e.target.value)));
+document.getElementById("assignDestination").addEventListener("click",()=>{const found=findTransition(selectedTransitionId);if(!found){alert("Select a transition first.");return;}const mapId=document.getElementById("destMap").value.trim(),floorText=document.getElementById("destFloor").value.trim(),transitionId=document.getElementById("destTransition").value.trim();if(!mapId&&!floorText&&!transitionId){alert("Enter a destination.");return;}const floor=floorText===""?null:Number(floorText)-1;if(floor!==null&&(!Number.isInteger(floor)||floor<0)){alert("Destination floor must be positive.");return;}snapshot();found.transition.destination={mapId:mapId||null,floor,transitionId:transitionId||null};render();});document.getElementById("clearDestination").addEventListener("click",()=>{const found=findTransition(selectedTransitionId);if(!found)return;snapshot();found.transition.destination=null;render();});
 
 function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
