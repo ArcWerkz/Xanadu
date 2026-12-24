@@ -55,7 +55,7 @@ Unlocks the **INFUSE INTO DOG** Inventory action for Onmyōji runs. When Doggo i
 
 ### The Keenest Herald — Doggo Form 13
 
-Unlocks the **Transfer** capability and a Spellbook equip slot in Doggo's Discipline tab. Drag a physical Spellbook from Inventory into this slot to equip its Condition as Doggo's aura; READ acquisition is not required. The equipped Spellbook is held by the slot and is no longer in Inventory. If the slot is occupied, dropping another Spellbook prompts a Yes/No replacement confirmation. Yes destroys the previously equipped Spellbook and replaces it; No leaves the current equipment and incoming Spellbook unchanged. The aura is active while Doggo is present. The existing Fuse Tarots capability and its current layout/behavior remain unchanged; Transfer adds a separate Spellbook slot.
+At Form 13, unlocks the **Transfer** capability and a Spellbook equip slot in Doggo's Discipline tab for Onmyōji runs while Doggo is present. Drag a physical Spellbook from Inventory into this slot to equip its Condition as Doggo's aura; READ acquisition is not required. The equipped Spellbook is held by the slot and is no longer in Inventory. If the slot is occupied, dropping another Spellbook prompts a Yes/No replacement confirmation. Yes destroys the previously equipped Spellbook and replaces it; No leaves the current equipment and incoming Spellbook unchanged. The aura is active while Doggo is present. The existing Fuse Tarots capability and its current layout/behavior remain unchanged; Transfer adds a separate Spellbook slot.
 
 ### Shares Burden of Life — Form 15
 
