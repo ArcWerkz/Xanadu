@@ -61,4 +61,19 @@ Additional skills may be learned into Homunculus Arts or Body Horror for a class
 
 ## Shared Player stats and progression
 
-This class uses the shared Player progression rules: WIT governs Spell damage, SOUL Discipline damage, HUMANITY Companion damage, and MIGHT Class Ability damage. All four begin at 1. Each level randomly increases one primary stat by 1–3, maximum HP by either 1 or 3, and maximum MP by either 1 or 2; HP and MP are restored to their new maximums after each level-up. The Player's XP threshold is Player Level + (Dog Form × the lowest primary stat). These rules are class-independent; see [Player.md](./Player.md).
+All Player classes use the same four primary stats. Each begins at **1**.
+
+- **WIT — Spell damage:** Governs damage dealt by Player Spells. It does not automatically increase every Spell; an individual Spell must use WIT scaling in its own definition.
+- **SOUL — Discipline damage:** Governs damage dealt by Discipline abilities where their definitions call for SOUL scaling.
+- **HUMANITY — Companion damage:** Governs damage dealt by Player Companions where their ability definitions call for HUMANITY scaling.
+- **MIGHT — Class Ability damage:** Governs damage dealt by Player Class Abilities where their definitions call for MIGHT scaling.
+
+These are damage-scaling categories, not universal flat damage bonuses. A stat only affects an ability when that ability's rules explicitly apply the corresponding scaling. A stat increase therefore does not add damage to unrelated attacks or effects.
+
+On each level-up, the Player receives all of the following:
+- One randomly selected primary stat increases by **1–3**.
+- Maximum HP increases by either **1 or 3**.
+- Maximum MP independently increases by either **1 or 2**.
+- Current HP and current MP are both restored to their respective new maximums.
+
+The HP and MP gains are independent of the primary-stat increase. The existing XP threshold remains **Player Level + (Dog Form × the lowest primary stat)**. These rules apply to every Player class.
