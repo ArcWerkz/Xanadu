@@ -10,7 +10,7 @@ These are shared Player capabilities, not Onmyōji class abilities:
 - **Guard** — General Player combat ability.
 - **Call / Dismiss** — Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dismiss is the paired Player ability.
 
-Call / Dismiss is distinct from Doggo's **BARGAIN**.
+Call / Dismiss is independent of Doggo's Brace, Hibernation, and Awaken recovery mechanics.
 
 ## Class abilities
 
@@ -30,11 +30,12 @@ Call / Dismiss is distinct from Doggo's **BARGAIN**.
 - **Seal** — Consumes all current MP to attempt to instantly kill one eligible enemy. Medium Chance (40%); 3-turn cooldown. Bosses and Swarms are excluded; Stalkers remain eligible. A failed attempt costs the Player 1 HP.
 - **Osmose** — Exchanges 1 HP for 1 MP.
 - **Transmog** — Converts one Spellbook into one Talisman. Costs 1 MP.
+- **Awaken** — Ends Doggo's Hibernation when he has at least 40% maximum HP. At full HP, it forces an unblockable, unavoidable Roar for 2 damage plus the Player's missing HP to every living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn, whether or not Doggo learned Roar.
 
 ## Runtime boundary
 
 Burn and Shield are class abilities under Player → Abilities, attributed to Onmyōji. Occultism and Purification are both disciplines within the Dosa class loadout. Both are available whenever Dosa is selected; there is no separate discipline selection. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
 
-Doggo's **BARGAIN** is a separate Doggo companion command, documented in the Doggo dossier. It is not a Player class or discipline ability. **Call / Dismiss** are shared Player abilities and are available independently of class.
+Doggo's **Brace** is a Companion stance. Hibernation preserves his Form and passives after Brace intercepts fatal damage; Awaken is part of Onmyōji Purification. **Call / Dismiss** remain shared Player abilities and are independent of Doggo recovery.
 
 Where an exact resolution detail is not defined in this dossier or the Skill Ledger, the runtime must not invent one.

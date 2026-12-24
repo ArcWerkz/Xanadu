@@ -2,7 +2,7 @@
 
 ### Runtime implementation
 
-Brace, persistent Hibernation, and Purification Awaken are implemented in the prototype. Brace is free, has a two-turn cooldown, and protects for one turn; Hibernation preserves Form and passives, blocks active attacks, and restores 1 HP per Doggo turn up to 50% without waking automatically. Awaken requires 40% HP; at full HP it forces the unblockable Roar effect. Fatal damage without Brace leaves Doggo defeated at 0 HP. BARGAIN and automatic victory recovery are removed.
+Brace, persistent Hibernation, and Purification Awaken are implemented in the prototype. Brace is free, has a two-turn cooldown, and protects for one turn; Hibernation preserves Form and passives, blocks active attacks, and restores 1 HP per Doggo turn up to 50% without waking automatically. Awaken requires 40% HP; at full HP it forces the unblockable Roar effect. Fatal damage without Brace leaves Doggo defeated at 0 HP. No revival command or automatic victory recovery exists.
 
 
 Doggo is the Player's bound Yōma companion. His Form and GP persist while he is absent. Doggo progression is expressed through Forms; no separate Doggo level progression is defined here.

@@ -2,7 +2,7 @@
 
 ### Doggo recovery and Awaken
 
-Doggo's Hibernation state is persistent gameplay state. Brace can intercept fatal damage for one turn, leaving Doggo at 1 HP. Awaken is part of Onmyōji Purification and requires 40% maximum HP; at full HP it forces the Hidden Potential Roar, enemy stun, and Player stun. Doggo's defeat is not reversed by battle victory, and BARGAIN is removed.
+Doggo's Hibernation state is persistent gameplay state. Brace can intercept fatal damage for one turn, leaving Doggo at 1 HP. Awaken is part of Onmyōji Purification and requires 40% maximum HP; at full HP it forces the Hidden Potential Roar, enemy stun, and Player stun. Doggo's defeat is not reversed by battle victory; no revival command or automatic victory recovery exists.
 
 
 ## Player
@@ -226,7 +226,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Fuse Tarots** — Connected through the Dosa-only capability in Doggo's Discipline tab, outside battle. Selecting it opens the existing **FUSE TAROTS** interface with its current layout and behavior unchanged; regular Tarot cards remain draggable from Inventory into two distinct fusion slots. The menu previews both possible Lucky Tarot skills at 50/50 odds; **FUSE** submits the two inventory indexes to Core, which validates and consumes both regular Tarots and creates one Lucky Tarot containing the randomly selected input skill. It is not a Mystic Arts wheel command or an item-card index-selection workflow.
 - **Seal** — Connected through the legacy Purification command route. Requires at least 3 Player HP before casting; below that threshold it is rejected without consuming MP or starting cooldown. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty. Select a target with `purification.seal.<participantId>`.
 - **Call / Dismiss** — Shared Player ability. Call is available when a Charm is in inventory, requires an empty Companion slot, and consumes exactly 3 MP with no Talisman cost.
-- **Doggo Brace / Hibernation / Awaken** — Design-defined; not yet connected in runtime. Brace intercepts fatal damage while active, Hibernation preserves Form/passives and regenerates Doggo to 50% maximum HP, and Awaken is the Onmyōji Purification ability that wakes him. Full-HP Awaken triggers Hidden Potential as detailed in the Doggo dossier.
+- **Doggo Brace / Hibernation / Awaken** — Implemented in CORE and Skill Execution Authority. Brace intercepts fatal damage while active, Hibernation preserves Form/passives and regenerates Doggo to 50% maximum HP, and Awaken is the Onmyōji Purification ability that wakes him. Full-HP Awaken triggers Hidden Potential as detailed in the Doggo dossier.
 - **Spellbook READ / Doggo Transfer** — READ activates acquired Conditions on the Player according to their timing rules. Form 13 Transfer is a separate capability in Doggo's Discipline tab: drag a physical Spellbook into the dedicated equip slot to equip one of its Conditions without READ acquisition. Multi-Condition books require an explicit choice; Melancholy offers Befuddled or Confused. Replacing an occupied slot requires Yes/No confirmation; Yes destroys the previous equipped Spellbook and equips the incoming one, while No preserves both. Gameplay State and CORE command logic are connected; the visual slot, drag/drop, and dialogs remain to be implemented.
 
 **Connected Player-level and base-class effects**

@@ -10,7 +10,7 @@ These are shared Player capabilities, independent of class:
 - **Guard** — General Player ability.
 - **Call / Dismiss** — General Player ability, available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs 3 MP. Dismiss is the paired Player ability. Call does not consume Talismans or drain MP beyond its 3 MP cost. Charm durability is decremented once per battle in which that Charm is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
 
-Call / Dismiss is not a class ability or subclass discipline skill. It is distinct from **NEW BARGAIN**.
+Call / Dismiss is not a class ability or subclass discipline skill. It remains independent of Doggo's Companion recovery mechanics.
 
 ## Class abilities
 

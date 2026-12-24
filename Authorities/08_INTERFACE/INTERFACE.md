@@ -23,6 +23,12 @@ The six categories are:
 
 The reference is available from the Main Menu before a run. Category and topic navigation replace the article in place. The Help screen uses a dedicated expanded menu-panel layout rather than the narrow default Main Menu panel. Category tabs remain in a horizontal strip across the top (with horizontal scrolling when needed); the selected category's entries stay in a vertically scrollable left sidebar; the selected article occupies the independently scrollable main pane. The Help panel and its navigation controls explicitly retain pointer interaction. The two-column sidebar/article structure is retained on narrow screens with compact sizing.
 
+## Doggo recovery controls
+
+- Doggo's Discipline panel exposes **BRACE** as a commanded Companion action. The button is unavailable while Doggo is defeated or Hibernating.
+- **AWAKEN** appears in the Onmyōji Purification controls only while Doggo is Hibernating; it is enabled when Doggo has at least 40% maximum HP. During combat it is also exposed in the active Player turn menu.
+- Doggo's status panel identifies Hibernation. The Help article explains Brace, Hibernation, Awaken, Hidden Potential, and the absence of automatic victory recovery.
+
 ## Content and authority rules
 
 - Help articles explain established player-facing behavior; they do not create or modify gameplay rules.
@@ -36,7 +42,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 - The former standalone Fuse Tarots sidebar entry now routes to Dog's Discipline for compatibility; fusion behavior and layout are unchanged. The Inventory Spellbook context menu no longer exposes a separate Transfer command; the Dog's Discipline drop slot is the sole interface entry point.
 - Inspecting a closed locked door displays its existing description in a Yes/No prompt. Yes opens Inventory restricted to KEY items, each with a **USE KEY** action; No is handled by CORE and turns the Player away from the door. The Interface does not validate key compatibility or unlock doors itself. A successful matching-key unlock consumes and destroys the selected key; wrong keys remain in Inventory.
 - Article text is escaped before insertion into the Help article pane.
-- Interface Authority version: **1.25.23**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
+- Interface Authority version: **1.25.26**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
 
 ## Verification
 
