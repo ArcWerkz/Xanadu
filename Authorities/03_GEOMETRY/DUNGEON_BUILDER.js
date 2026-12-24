@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.4.0";
+const DUNGEON_BUILDER_VERSION = "1.5.0";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -286,6 +286,174 @@ function parseMapBitmap(buffer) {
     });
 }
 
+/*
+ * Plain-text dungeon contracts:
+ * .dungeon:
+ *   XANADU_DUNGEON_V1
+ *   id=<dungeon-id>
+ *   floorCount=<count>
+ *   floor=<index>|<map-id>|<map-id>.bmp|<map-id>.objects.json
+ *   floor=<index>|<map-id>|<map-id>.bmp|<map-id>.mapdata
+ *
+ * .mapdata:
+ *   XANADU_MAPDATA_V1
+ *   width=<cells>
+ *   height=<cells>
+ *   start=<x>|<z>|<direction-0-3>
+ *   placement=<x>|<z>|<slot>|<direction-or-empty>|<type>
+ *   transition=<id>|<area|up|down>|<x>|<z>|<facing>|<x2>|<z2>|<destination-map>|<destination-floor>|<destination-transition>
+ *
+ * A transition destination is optional. Area transitions may be one-way.
+ * Stairs pair by floor adjacency and identical coordinates, not by destination IDs.
+ */
+function parseDungeonManifestText(text) {
+    if (typeof text !== "string") throw new TypeError("[XANADU] Dungeon manifest must be plain text.");
+    const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
+    if (lines.shift() !== "XANADU_DUNGEON_V1") throw new TypeError("[XANADU] Unsupported dungeon manifest header.");
+    const fields = new Map();
+    const floors = [];
+    for (const line of lines) {
+        if (line.startsWith("floor=")) {
+            const parts = line.slice(6).split("|");
+            if (parts.length !== 4) throw new Error("[XANADU] Each floor entry requires index, map ID, BMP, and sidecar filename.");
+            const [indexText, mapId, bitmap, sidecar] = parts;
+            const index = Number(indexText);
+            if (!Number.isInteger(index) || index < 0 || !/^[A-Za-z0-9_-]+$/.test(mapId) ||
+                bitmap !== mapId + ".bmp" ||
+                ![mapId + ".objects.json", mapId + ".mapdata"].includes(sidecar)) {
+                throw new Error("[XANADU] Invalid dungeon floor entry: " + line);
+            }
+            floors.push(Object.freeze({ index, mapId, bitmap, sidecar, sidecarFormat: sidecar.endsWith(".mapdata") ? "mapdata" : "objects" }));
+            continue;
+        }
+        const split = line.indexOf("=");
+        if (split < 1) throw new Error("[XANADU] Invalid dungeon manifest field: " + line);
+        const key = line.slice(0, split).trim();
+        if (!["id", "floorCount"].includes(key) || fields.has(key)) throw new Error("[XANADU] Unknown or duplicate dungeon manifest field: " + key);
+        fields.set(key, line.slice(split + 1).trim());
+    }
+    const id = fields.get("id");
+    const floorCount = Number(fields.get("floorCount"));
+    if (!id || !/^[A-Za-z0-9_-]+$/.test(id) || !Number.isInteger(floorCount) || floorCount < 1 || floorCount > 256) {
+        throw new Error("[XANADU] Dungeon manifest requires a valid id and floorCount from 1 to 256.");
+    }
+    floors.sort((a, b) => a.index - b.index);
+    if (floors.length !== floorCount || floors.some((floor, index) => floor.index !== index)) {
+        throw new Error("[XANADU] Dungeon floor entries must cover every index from 0 through floorCount - 1 exactly once.");
+    }
+    if (new Set(floors.map(floor => floor.mapId)).size !== floors.length) throw new Error("[XANADU] Dungeon floor map IDs must be unique.");
+    return Object.freeze({ format: "XANADU_DUNGEON_V1", id, floorCount, floors: Object.freeze(floors) });
+}
+
+function parseMapDataText(text, mapTiles = null) {
+    if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
+    const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
+    if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
+    const values = new Map(), placements = [], transitions = [];
+    let startPosition = null;
+    for (const line of lines) {
+        const split = line.indexOf("=");
+        if (split < 1) throw new Error("[XANADU] Invalid mapdata record: " + line);
+        const key = line.slice(0, split).trim();
+        const value = line.slice(split + 1).trim();
+        if (key === "placement") {
+            const parts = value.split("|");
+            if (parts.length !== 5) throw new Error("[XANADU] Placement record requires x|z|slot|direction|type.");
+            const [x, z, slot, direction, type] = parts;
+            placements.push({ x: Number(x), z: Number(z), slot, direction: direction || null, type });
+        } else if (key === "start") {
+            if (startPosition) throw new Error("[XANADU] Mapdata may contain only one Player start record.");
+            const parts = value.split("|");
+            if (parts.length !== 3) throw new Error("[XANADU] Start record requires x|z|direction.");
+            startPosition = { x: Number(parts[0]), z: Number(parts[1]), direction: Number(parts[2]) };
+        } else if (key === "transition") {
+            const parts = value.split("|");
+            if (parts.length !== 10) throw new Error("[XANADU] Transition record requires id|kind|x|z|facing|x2|z2|destination-map|destination-floor|destination-transition.");
+            const [id, kind, x, z, facing, x2, z2, destinationMap, destinationFloor, destinationTransition] = parts;
+            transitions.push({
+                id, kind, x: Number(x), z: Number(z), facing,
+                x2: x2 === "" ? null : Number(x2),
+                z2: z2 === "" ? null : Number(z2),
+                destination: destinationMap === "" && destinationFloor === "" && destinationTransition === ""
+                    ? null
+                    : { mapId: destinationMap || null, floor: destinationFloor === "" ? null : Number(destinationFloor), transitionId: destinationTransition || null }
+            });
+        } else if (["width", "height"].includes(key)) {
+            if (values.has(key)) throw new Error("[XANADU] Duplicate mapdata field: " + key);
+            values.set(key, Number(value));
+        } else {
+            throw new Error("[XANADU] Unknown mapdata record: " + key);
+        }
+    }
+    const width = values.get("width"), height = values.get("height");
+    if (!Number.isInteger(width) || !Number.isInteger(height) || width < 4 || height < 4 || width > 256 || height > 256) {
+        throw new Error("[XANADU] Mapdata requires width and height from 4 to 256.");
+    }
+    const legacy = parseMapObjectData({
+        format: "XANADU_DUNGEON_OBJECTS_V1", width, height,
+        placements, startPosition
+    }, width, height, mapTiles);
+    const ids = new Set();
+    const validKinds = new Set(["area", "up", "down"]);
+    const validDirections = new Set(["north", "east", "south", "west"]);
+    for (const transition of transitions) {
+        if (!/^[A-Za-z0-9_-]+$/.test(transition.id) || ids.has(transition.id) ||
+            !validKinds.has(transition.kind) || !Number.isInteger(transition.x) || !Number.isInteger(transition.z) ||
+            transition.x < 0 || transition.z < 0 || transition.x >= width || transition.z >= height ||
+            !validDirections.has(transition.facing)) {
+            throw new Error("[XANADU] Invalid or duplicate transition identity, kind, position, or facing.");
+        }
+        ids.add(transition.id);
+        if (transition.kind === "area") {
+            if (!Number.isInteger(transition.x2) || !Number.isInteger(transition.z2) ||
+                transition.x2 < 0 || transition.z2 < 0 || transition.x2 >= width || transition.z2 >= height ||
+                (transition.x === transition.x2 && transition.z === transition.z2)) {
+                throw new Error("[XANADU] Area Transition requires two distinct in-bounds line endpoints.");
+            }
+        } else if (transition.x2 !== null || transition.z2 !== null) {
+            throw new Error("[XANADU] Stair transitions do not use line endpoints.");
+        }
+        if (transition.destination) {
+            const destination = transition.destination;
+            if (destination.mapId && !/^[A-Za-z0-9_-]+$/.test(destination.mapId)) throw new Error("[XANADU] Invalid destination map ID.");
+            if (destination.floor !== null && (!Number.isInteger(destination.floor) || destination.floor < 0)) throw new Error("[XANADU] Destination floor must be a non-negative integer.");
+            if (destination.transitionId && !/^[A-Za-z0-9_-]+$/.test(destination.transitionId)) throw new Error("[XANADU] Invalid destination transition ID.");
+            if (!destination.mapId && destination.floor === null && !destination.transitionId) throw new Error("[XANADU] Destination assignment is empty.");
+        }
+        Object.freeze(transition.destination);
+        Object.freeze(transition);
+    }
+    return Object.freeze({
+        format: "XANADU_MAPDATA_V1", width, height,
+        placements: legacy.placements, startPosition: legacy.startPosition,
+        transitions: Object.freeze(transitions)
+    });
+}
+
+function validateDungeonFloorTransitions(floors) {
+    if (!Array.isArray(floors) || floors.length < 1) throw new TypeError("[XANADU] Dungeon transition validation requires ordered floors.");
+    const byFloor = floors.map((floor, index) => {
+        if (!floor || floor.index !== index || !Array.isArray(floor.transitions)) throw new Error("[XANADU] Dungeon floors must provide ordered transition arrays.");
+        return floor;
+    });
+    const generated = [];
+    for (let index = 0; index < byFloor.length; index++) {
+        for (const transition of byFloor[index].transitions) {
+            if (transition.kind === "up" && index === 0) throw new Error("[XANADU] UP Stairs cannot be placed on the bottom floor.");
+            if (transition.kind === "down" && index === byFloor.length - 1) throw new Error("[XANADU] DN Stairs cannot be placed on the top floor.");
+            if (transition.kind === "up") {
+                const counterpart = byFloor[index - 1].transitions.find(item => item.kind === "down" && item.x === transition.x && item.z === transition.z);
+                if (!counterpart) generated.push(Object.freeze({ floor: index - 1, kind: "down", x: transition.x, z: transition.z, facing: transition.facing, generatedFrom: transition.id }));
+            } else if (transition.kind === "down") {
+                const counterpart = byFloor[index + 1].transitions.find(item => item.kind === "up" && item.x === transition.x && item.z === transition.z);
+                if (!counterpart) generated.push(Object.freeze({ floor: index + 1, kind: "up", x: transition.x, z: transition.z, facing: transition.facing, generatedFrom: transition.id }));
+            }
+        }
+    }
+    return Object.freeze({ valid: true, generatedCounterparts: Object.freeze(generated) });
+}
+
+
 function buildDoorRuns(edges = []) {
     const groups = new Map();
     for (const edge of edges) {
@@ -528,6 +696,9 @@ function createDungeonBuilder(options = {}) {
         parseMapImageData,
         parseMapBitmap,
         parseMapObjectData,
+        parseMapDataText,
+        parseDungeonManifestText,
+        validateDungeonFloorTransitions,
         buildDoorRuns,
         getLastPlan,
         getStatus,
@@ -541,6 +712,9 @@ const DUNGEON_BUILDER = Object.freeze({
     parseMapImageData,
     parseMapBitmap,
     parseMapObjectData,
+    parseMapDataText,
+    parseDungeonManifestText,
+    validateDungeonFloorTransitions,
     buildDoorRuns
 });
 
@@ -551,6 +725,9 @@ export {
     parseMapImageData,
     parseMapBitmap,
     parseMapObjectData,
+    parseMapDataText,
+    parseDungeonManifestText,
+    validateDungeonFloorTransitions,
     buildDoorRuns,
     DUNGEON_BUILDER
 };
