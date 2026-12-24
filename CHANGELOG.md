@@ -1,3 +1,11 @@
+## 2026-12-23 — World Map status ticker
+
+- Moved the Player status strip into the World Map panel as a compact ticker along the lower edge.
+- The ticker displays Level, carried Key count, Gold, and the current location label (TOWER), using the existing live Level/Key/Gold values.
+- Removed the separate screen-level footer and retained the ticker on narrow layouts.
+- Updated the Player dossier. Interface Authority version 1.25.10 → 1.25.11.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
 ## 2026-12-23 — Collapsible World Map and Discipline sidebar
 
 - Added minimization for the World Map: its open panel remains draggable and resizable, and can now collapse into a draggable glyph that restores the previous panel position and dimensions.
