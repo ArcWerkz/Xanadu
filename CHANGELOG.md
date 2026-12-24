@@ -1,5 +1,17 @@
 ## 2026-12-23
 
+### Dungeon Map Designer — local map editing and paired export
+
+- Added local BMP loading to the existing Dungeon Map Designer, with optional matching `.objects.json` sidecar loading. The map and sidecar must share the same map ID.
+- BMP import restores terrain and edge markings. Sidecar import restores object placements, room markers, key markers, and Player Position/facing. The sidecar remains optional for BMP-only maps.
+- Added input validation for BMP encoding, dimensions, exact palette colors, reserved pixels, sidecar format/dimensions, placement types/slots/directions, room terrain, and Player Position. The current editor state is replaced only after all selected files validate.
+- Export now regenerates a fresh JSON sidecar from current editor state and downloads a matching `<map-id>.bmp` / `<map-id>.objects.json` pair. New maps retain the `dungeon-map` default ID.
+- Local export does not upload or overwrite repository files. Both files are intended to be added/replaced together in `Authorities/03_GEOMETRY/MAPS/` when the user chooses to publish.
+- Designer-only change; no runtime authority or map format version changed.
+- Source-level verification only; no browser file-picker/download test or in-game map-load test was run.
+
+## 2026-12-23
+
 ### Documentation audit — map startup integration
 
 - Corrected the Dungeon Builder changelog's outdated startup guidance. Core now loads the requested catalogue map, or randomly selects one when no map is specified, and registers its decoded BMP and matching sidecar before world startup.
