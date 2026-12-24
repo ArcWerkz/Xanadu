@@ -1,3 +1,14 @@
+## 2026-12-23
+
+### Hunter Poach — successful hit instantly kills eligible targets
+
+- Updated Hunter's Poach execution: when either the 40% Hide roll or independent 20% Spellbook roll succeeds, the selected target is immediately defeated.
+- Bosses and Stalkers are exempt from Poach's instant-kill effect; successful reward rolls still resolve normally against them.
+- If neither reward roll succeeds, the target survives and the existing Hunter next-turn forfeiture remains.
+- Normal enemy defeat handling is invoked for eligible kills, preserving key, Gold, experience, kill-count, session, and Doggo subsume processing.
+- Updated the Hunter, Player, Combat, and Combat Flow dossiers. CORE_ENTRY version: 1.9.2.
+- Source-level verification only; no browser or in-game combat test was run.
+
 ## 2026-12-23 — Synchronize World Map minimap with active floor
 
 - Corrected the minimap source: it now reads the active map from World Authority instead of the startup `worldMap` runtime asset, which remains unchanged when a stair or area transition replaces the active world.
