@@ -58,7 +58,7 @@ These probabilities determine success of a named skill effect. They do not rando
 | HUMANITY | Companion damage |
 | MIGHT | Class Ability damage |
 
-The Player starts with all four stats at 1. Each damage instance receives an additive contribution from the stat assigned to its category: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. This is not a percentage multiplier of base damage; for example, a relevant stat of 10 adds 1 damage. Do not substitute one category's stat for another. The current CORE and Skill Execution damage paths do not yet apply this stat contribution; runtime integration remains outstanding. Player level progression and XP formula are recorded in the Player dossier.
+The Player starts with all four stats at 1. Each damage instance receives an additive contribution from the stat assigned to its category: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. This is not a percentage multiplier of base damage; for example, a relevant stat of 10 adds 1 damage. Do not substitute one category's stat for another. CORE applies the contribution to implemented Player Class Ability and Discipline Ability damage; CORE and Skill Execution apply HUMANITY to Companion-origin attacks and skills. The contribution is added to base damage before existing outgoing modifiers and is resolved once per hit, including supported multi-hit, area, redirected, and damage-over-time instances. No currently connected Player Spellbook Spell deals direct damage, so WIT has no live damage-producing Spell route yet. Player level progression and XP formula are recorded in the Player dossier.
 
 ## Player class and discipline catalogue
 
@@ -190,7 +190,7 @@ Damage resolution must preserve each effect's stated scope:
 4. Resolve the final damage to current battle vitals.
 5. Synchronize persistent resources where the actor has persistent HP.
 
-Per-hit effects (such as Guard's cap and Vigilance's dodge) are resolved independently for each hit. Do not collapse multi-hit attacks into a single aggregate hit.
+The relevant primary-stat contribution is added to base damage before outgoing modifiers and is applied once per damage instance. Per-hit effects (such as Guard's cap and Vigilance's dodge) are resolved independently for each hit. Do not collapse multi-hit attacks into a single aggregate hit. CORE carries the category through redirects and Wild Instinct splash; supported damage-over-time ticks use the originating ability category.
 
 Condition durations are owned by combat turn/round processing. Target-bound conditions such as Entice and Enthrall end when their affected enemy dies, not through a fixed duration counter.
 
@@ -211,7 +211,7 @@ Gameplay State owns key inventory. World Instance constructs blocking doors from
 - **HUMANITY** governs Companion damage.
 - **MIGHT** governs Class Ability damage.
 
-These stats identify their associated damage categories; they do not add a universal automatic bonus to every hit. Damage scaling applies only where an individual ability defines it.
+Each stat inherently contributes to damage in its assigned category using the additive formula above. No stat contributes to unrelated damage categories; enemy and environmental damage do not receive Player stat bonuses.
 
 All four stats begin at 1. Each Player level randomly increases one stat by 1–3. Each level also randomly increases maximum HP by either 1 or 3 and maximum MP by either 1 or 2; both resources are fully restored to their new maximums on level-up. The XP threshold is Player Level + (Dog Form × the lowest primary stat). Gameplay State owns the progression transaction; see the Player dossier for the full rule.
 
