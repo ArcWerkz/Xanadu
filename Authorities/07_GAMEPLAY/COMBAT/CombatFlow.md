@@ -21,7 +21,7 @@ A defeat displays a red skull and **YOU DIED** with **Retry** and **Return to Ma
 1. Inspecting a closed locked door on either side returns the same door identity, class, required key type, and existing descriptive text.
 2. CORE stores the pending door and presents the Yes/No prompt asking whether to use a key.
 3. **Yes** opens Inventory filtered to dungeon keys. Selecting a key submits its Inventory index; Gameplay State resolves the selected item's canonical key type, including legacy records identified by exact item name.
-4. A matching key unlocks the pending door through World Authority. The key is not consumed and can be reused. A wrong key leaves the door closed, remains in Inventory, and allows another selection.
+4. A matching key unlocks the pending door through World Authority. Only after that unlock succeeds does CORE remove and destroy the selected key from Inventory. Every key is single-use. A wrong key leaves the door closed, remains in Inventory, and allows another selection.
 5. **No** clears the pending door and turns the Player 180 degrees away from it. Canceling key selection clears the pending transaction without unlocking.
 6. A movement attempt never checks for or consumes a key and cannot open a locked door.
 
