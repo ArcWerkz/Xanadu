@@ -931,3 +931,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - JavaScript syntax parsing passed for CORE_ENTRY, WORLD_AUTHORITY, WORLD_INSTANCE, SPATIAL_AUTHORITY, GEOMETRY_AUTHORITY, RENDERING_AUTHORITY, and YOMA_INSTANCE_AUTHORITY; the Dungeon Map Designer's embedded script also parsed.
 - Mocked runtime checks passed for dungeon manifest ordering and sidecar selection, mapdata generatedFrom parsing, automatic stair counterpart generation, stair and Area Transition activation/destination resolution, CORE replacement/rollback, World Authority replacement/rollback/fatal restoration, and World Instance transition marker construction.
 - No browser rendering, device, or in-game tests were run. The implementation is committed to main but still requires browser/gameplay validation.
+
+
+### Dungeon Map Designer — two-point transitions and object selection
+
+- Area Transition authoring now explicitly guides the user through Location 1 (start tile) followed by Location 2 (destination tile). Both endpoints are stored together and shown with numbered markers.
+- Added a Select Objects tool that manipulates placements and room markers without selecting floor tiles: click to select, drag to move, right-click to delete, and double-click to rotate directional torches/pillars clockwise by 90 degrees.
+- Room marker/key movement preserves room-terrain restrictions. Undo captures object moves, rotations, and deletions.
+- Updated the MAPS README and Dungeon Builder changelog. Embedded JavaScript syntax validation passed; no browser interaction/visual or in-game testing was run.
