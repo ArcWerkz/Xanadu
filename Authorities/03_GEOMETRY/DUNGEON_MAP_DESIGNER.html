@@ -148,6 +148,7 @@ const ROOM_MARKERS = [
 ];
 const CELL = 24;
 const canvas = document.getElementById("map");
+const scroll = document.getElementById("scroll");
 const ctx = canvas.getContext("2d");
 let width = 32, height = 24;
 let mapBaseName = "dungeon-map";
@@ -361,7 +362,7 @@ document.getElementById("resize").addEventListener("click",()=>{
   const nextPlacements=new Map();
   for(const [k,v] of placements){const [x,y]=k.split(",");if(Number(x)<w&&Number(y)<h)nextPlacements.set(k,v);}
   if(startPosition&&(startPosition.x>=w||startPosition.z>=h))startPosition=null;
-  width=w;height=h;cells=next;edges=nextEdges;placements=nextPlacements;render();
+  width=w;height=h;cells=next;edges=nextEdges;placements=nextPlacements;render();fitView();
 });
 document.getElementById("eraseObject").addEventListener("click",()=>{active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 document.getElementById("eraseStart").addEventListener("click",()=>{snapshot();startPosition=null;render();});
@@ -379,6 +380,7 @@ document.getElementById("fitView").addEventListener("click",fitView);
 document.getElementById("toggleTools").addEventListener("click",()=>{document.body.classList.toggle("hideTools");requestAnimationFrame(fitView);});
 document.getElementById("toggleProperties").addEventListener("click",()=>{document.body.classList.toggle("hideProperties");requestAnimationFrame(fitView);});
 window.addEventListener("keydown",event=>{
+  if(event.code==="Space"&& !["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){spaceDown=true;event.preventDefault();}
   if(event.key.toLowerCase()==="r"&&startPosition&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){
     snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
   }
@@ -417,7 +419,7 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
     document.getElementById("width").value=width;
     document.getElementById("height").value=height;
     render();
-    document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching JSON restored":" · no JSON sidecar selected");
+    document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching JSON restored":" · no JSON sidecar selected");fitView();
   }catch(error){
     alert("Could not load map: "+(error&&error.message?error.message:String(error)));
   }
