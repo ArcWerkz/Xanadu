@@ -119,3 +119,8 @@ The token is held only in the active page's memory. It is not sent to the genera
 - Create new text files in a selected repository directory.
 
 This first version is a lightweight repository editor, not a full local IDE or terminal. It does not execute code, install packages, or deploy the service. Deployment remains a separate operation.
+
+
+### Editor guidance
+
+The IDE keeps secondary instructions contextual: hover a control or move keyboard focus to it to reveal its tooltip. The tooltip closes when the pointer leaves the control or focus moves elsewhere. Repository entries identify their full path on hover/focus; connection, file creation, and save controls explain their action without leaving permanent instructional copy in the workspace.
