@@ -183,7 +183,7 @@ The following Spellbook Spells have explicit design effects. Runtime connection 
 | Safeguard | Loyal Companion | Doggo-exclusive; effect not yet specified in this design record. |
 | Instigate | The Irreverent Scholar | Effect not yet specified in this design record. |
 | Inspire | The Irreverent Scholar | Effect not yet specified in this design record. |
-| Subsume | Writhing Tome | Doggo-exclusive; effect not yet specified in this design record. |
+| Subsume | Writhing Tome | Doggo-exclusive Yōma skill. Latches onto one eligible enemy for 2 Enemy-phase turns; the target takes 1 damage during each of its Enemy-phase turns and loses that action. Doggo cannot act or be targeted while latched. If the target dies, Doggo returns to maximum HP and gains double damage for his next Companion turn; if the latch expires, both become available again. Activation cost remains unspecified. |
 
 Entice and Enthrall are both Low Chance (20%) and remain active until their specific affected enemy dies. They do not use a fixed turn timer. Their target's death ends the effect.
 
