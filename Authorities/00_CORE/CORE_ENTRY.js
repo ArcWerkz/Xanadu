@@ -2133,7 +2133,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (targetStance?.stance === "guard") stanceAdjustedDamage = Math.max(0, stanceAdjustedDamage - 1);
     if (targetStance?.stance === "killer") stanceAdjustedDamage += 2;
     const afterSpectre = spectreActive ? Math.max(0, stanceAdjustedDamage - 1) : stanceAdjustedDamage;
-    const spellbookStalwart = targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "stalwart");
+    const spellbookStalwart = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "stalwart");
     const stalwartReduction = spellbookStalwart ? Math.max(0, Number(getSkillRules("stalwart")?.effect?.amount) || 0) : 0;
     const spellbookFrenzied = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied");
     const spellbookCurseWord = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word");
