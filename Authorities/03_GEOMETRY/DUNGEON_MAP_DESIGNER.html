@@ -16,12 +16,12 @@ h1{font-size:12px;font-weight:650;letter-spacing:.1em;margin:0}.topActions{margi
 button.action{height:28px;padding:0 9px;border:1px solid #454a51;border-radius:3px;background:linear-gradient(#34383e,#2a2e33);cursor:pointer;font-size:11px}
 button.action:hover:not(:disabled){background:#41474f;border-color:#66717d}button.action.primary{background:#c7cdd3;color:#171a1d;border-color:#e1e5e9;font-weight:700}button:disabled{opacity:.38;cursor:not-allowed}
 main{display:grid;grid-template-columns:224px minmax(0,1fr) 248px;min-height:0;flex:1}
-aside{min-width:0;background:var(--panel);display:flex;flex-direction:column;gap:10px;padding:11px}
+aside{min-width:0;background:var(--panel);display:flex;flex-direction:column;gap:9px;padding:12px}
 #toolDock{border-right:1px solid #101215;overflow:hidden}#inspector{border-left:1px solid #101215;overflow:hidden;background:var(--panel2)}
 .dockHeading{height:18px;display:flex;align-items:center;justify-content:space-between;color:#c2c8cf;font-size:10px;font-weight:700;letter-spacing:.14em;border-bottom:1px solid var(--line);padding-bottom:6px}
 section{display:flex;flex-direction:column;gap:6px;min-height:0}h2{font-size:9px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin:0}
 .palette{display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.tool{height:29px;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;padding:3px 5px;border:1px solid #3b4047;border-radius:2px;background:#2a2e33;color:#dce0e4;cursor:pointer;font-size:10px;line-height:1.1;overflow:hidden}
+.tool{height:30px;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;padding:3px 5px;border:1px solid #3b4047;border-radius:2px;background:#2a2e33;color:#dce0e4;cursor:pointer;font-size:10px;line-height:1.1;overflow:hidden}
 .tool span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tool:hover{background:#363c43}.tool.active{outline:1px solid #d8e0e8;border-color:#aeb8c3;background:#414a54;color:#fff}
 .swatch{width:13px;height:13px;border:1px solid #ffffff55;flex:none}
 .markerSkull{width:20px;height:20px;flex:0 0 20px;display:block}
@@ -35,7 +35,9 @@ input[type=file]{height:30px;padding:4px;font-size:9px}.dimensions{display:grid;
 #scroll{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;background-color:#111315;background-image:linear-gradient(45deg,#1a1d20 25%,transparent 25%),linear-gradient(-45deg,#1a1d20 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1d20 75%),linear-gradient(-45deg,transparent 75%,#1a1d20 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0;touch-action:none;cursor:grab}
 #map{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;max-width:none;max-height:none;width:auto;height:auto;transform-origin:top left;box-shadow:0 5px 22px #000a;border:1px solid #747b83}
 .panelBlock{padding:0 0 9px;border-bottom:1px solid #373c42}.panelBlock:last-child{border-bottom:0}.panelActions{display:flex;gap:5px}.panelActions .action{flex:1}
-.note{font-size:9px;line-height:1.35;color:#929ba5;margin:0}#loadMap{width:100%}#exportHint{margin-top:1px}
+.note{font-size:9px;line-height:1.35;color:#929ba5;margin:0}#loadMap{width:100%}
+#contextTooltip{position:fixed;z-index:10000;max-width:min(300px,calc(100vw - 24px));padding:7px 10px;border:1px solid #65717e;border-radius:4px;background:#11161c;color:#eef2f5;box-shadow:0 5px 18px #0009;font-size:10px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .1s ease}#contextTooltip.visible{opacity:1}
+[data-tip]{cursor:help}
 .viewControls{display:flex;align-items:center;gap:5px}.viewControls .action{height:23px;min-width:27px;padding:0 7px;font-size:10px}#zoomLevel{min-width:40px;text-align:center;font-size:10px;color:#cbd1d7}
 body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #toolDock{display:none}body.hideProperties main{grid-template-columns:224px minmax(0,1fr) 0}body.hideProperties #inspector{display:none}body.hideTools.hideProperties main{grid-template-columns:0 minmax(0,1fr) 0}
 @media(max-width:1000px){main{grid-template-columns:195px minmax(0,1fr) 218px}.topActions{gap:3px}button.action{padding:0 6px}}
@@ -47,10 +49,10 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #
 <header id="appHeader">
   <div class="brand"><span class="brandMark" aria-hidden="true"></span><h1>XANADU / DUNGEON MAP DESIGNER</h1></div>
   <div class="topActions">
-    <div class="actionGroup"><button class="action" id="toggleTools" title="Show or hide Toolbox">TOOLS</button><button class="action" id="toggleProperties" title="Show or hide Properties">PROPERTIES</button></div>
-    <div class="actionGroup"><button class="action" id="undo" title="Undo last edit">UNDO</button><button class="action" id="erase" title="Erase terrain or edge marking">ERASER</button><button class="action" id="eraseObject" title="Erase object at tile">ERASE OBJECT</button></div>
-    <div class="actionGroup"><button class="action" id="rotateStart" title="Rotate Player Position clockwise">ROTATE START</button><button class="action" id="eraseStart" title="Remove Player Position">CLEAR START</button><button class="action" id="clear" title="Clear all map content">CLEAR MAP</button></div>
-    <button class="action primary" id="export">EXPORT MAP</button>
+    <div class="actionGroup"><button class="action" id="toggleTools" data-tip="Show or hide the left Toolbox. The map viewport resizes to use the available space.">TOOLS</button><button class="action" id="toggleProperties" data-tip="Show or hide the right Properties dock. The map viewport resizes to use the available space.">PROPERTIES</button></div>
+    <div class="actionGroup"><button class="action" id="undo" data-tip="Undo the most recent map edit, placement, transition change, or document operation.">UNDO</button><button class="action" id="erase" data-tip="Erase terrain or edge markings from the map.">ERASER</button><button class="action" id="eraseObject" data-tip="Remove object or room-marker placements from the selected tile.">ERASE OBJECT</button></div>
+    <div class="actionGroup"><button class="action" id="rotateStart" data-tip="Rotate the authored Player Position clockwise. Shortcut: R.">ROTATE START</button><button class="action" id="eraseStart" data-tip="Remove the authored Player Position from this floor.">CLEAR START</button><button class="action" id="clear" data-tip="Clear all terrain, edge markings, placements, Player Position, and transitions from this dungeon.">CLEAR MAP</button></div>
+    <button class="action primary" id="export" data-tip="Download the current map as a matching BMP and placement sidecar. Export does not publish files to the repository.">EXPORT MAP</button>
   </div>
 </header>
 <main>
@@ -60,33 +62,33 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #
     <section><h2>Edge markings</h2><div class="palette" id="edgePalette"></div></section>
     <section><h2>Room markers</h2><div class="palette" id="markerPalette"></div></section>
     <section><h2>Objects</h2><div class="palette" id="objectPalette"></div></section><section><h2>Transitions</h2><div class="palette" id="transitionPalette"></div></section>
-    <p class="note">Select a tool, then paint directly on the map. Markers belong to room cells; edge tools snap to tile boundaries.</p>
+    
   </aside>
   <div id="workspace">
-    <div id="optionsBar"><span id="status">32 × 24 cells · terrain tool selected</span><div class="viewControls"><button class="action" id="zoomOut" title="Zoom out">−</button><span id="zoomLevel">100%</span><button class="action" id="zoomIn" title="Zoom in">+</button><button class="action" id="zoom100">100%</button><button class="action" id="fitView">FIT</button></div></div>
+    <div id="optionsBar"><span id="status">32 × 24 cells · terrain tool selected</span><div class="viewControls"><button class="action" id="zoomOut" data-tip="Zoom out around the center of the map viewport.">−</button><span id="zoomLevel" data-tip="Current map zoom level.">100%</span><button class="action" id="zoomIn" data-tip="Zoom in around the center of the map viewport.">+</button><button class="action" id="zoom100" data-tip="Set the map to actual pixel scale (100%).">100%</button><button class="action" id="fitView" data-tip="Fit the complete map inside the available viewport.">FIT</button></div></div>
     <div id="scroll"><canvas id="map" aria-label="Dungeon map pixel editor"></canvas></div>
   </div>
   <aside id="inspector" aria-label="Document properties">
     <div class="dockHeading"><span>PROPERTIES</span><span>02</span></div>
     <section class="panelBlock">
       <h2>Document size</h2>
-      <div class="dimensions"><label>Width<input id="width" type="number" min="4" max="256" value="32"></label><label>Height<input id="height" type="number" min="4" max="256" value="24"></label></div>
-      <button class="action" id="resize">APPLY DIMENSIONS</button>
-      <p class="note">Logical map dimensions in cells. Range: 4–256.</p>
+      <div class="dimensions"><label data-tip="Map width measured in logical cells. Allowed range: 4–256.">Width<input id="width" type="number" min="4" max="256" value="32"></label><label data-tip="Map height measured in logical cells. Allowed range: 4–256.">Height<input id="height" type="number" min="4" max="256" value="24"></label></div>
+      <button class="action" id="resize" data-tip="Apply the new width and height. Existing content is retained where it fits; content outside the new bounds is removed.">APPLY DIMENSIONS</button>
+      
     </section>
     <section class="panelBlock">
-      <h2>Dungeon floors</h2><div id="floorControls"><label>Floor count<input id="floorCount" type="number" min="1" max="32" value="1"></label><button class="action" id="applyFloors">SET</button><select id="floorSelect"><option value="0">Floor 1 · Top</option></select></div><p class="note">Each floor is an independent map layer. Floor 1 is the top floor.</p><h2>Transition registry</h2><label>Transition facing<select id="transitionFacing"><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option></select></label><div id="transitionList" style="max-height:130px;overflow:auto;background:#15181b;border:1px solid #42474e">No transitions placed.</div><label>Destination map<input id="destMap" placeholder="map-id"></label><label>Destination floor<input id="destFloor" type="number" min="1" placeholder="1"></label><label>Destination transition<input id="destTransition" placeholder="transition-id"></label><div class="panelActions"><button class="action" id="assignDestination">ASSIGN</button><button class="action" id="clearDestination">CLEAR LINK</button><button class="action" id="deleteTransition">DELETE</button></div><h2>Import map</h2>
-      <label>Dungeon manifest · optional<input id="loadDungeon" type="file" accept=".dungeon,text/plain"></label><label>Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp" multiple></label>
-      <label>Placements · JSON or mapdata sidecar<input id="loadObjects" type="file" accept=".json,.mapdata,application/json,text/plain"></label>
-      <button class="action" id="loadMap">LOAD SELECTED FILES</button>
-      <p class="note">Select a matching .bmp and optional .objects.json file. Without a sidecar, authored objects and Player Position start empty.</p>
+      <h2>Dungeon floors</h2><div id="floorControls"><label data-tip="Number of independent floors in this dungeon. Allowed range: 1–32.">Floor count<input id="floorCount" type="number" min="1" max="32" value="1"></label><button class="action" id="applyFloors" data-tip="Create or remove floors to match the selected floor count. Existing retained floors keep their contents.">SET</button><select id="floorSelect" data-tip="Switch the active floor. Floor 1 is the top; the last floor is the bottom."><option value="0">Floor 1 · Top</option></select></div><h2>Transition registry</h2><label data-tip="The direction a Player faces when entering this transition. Stair counterparts share their facing.">Transition facing<select id="transitionFacing"><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option></select></label><div id="transitionList" data-tip="Select a transition to edit its destination and facing. Stair pairs are linked across adjacent floors." style="max-height:130px;overflow:auto;background:#15181b;border:1px solid #42474e">No transitions placed.</div><label data-tip="Map ID to load when this transition is used. Leave blank to target the current dungeon.">Destination map<input id="destMap" placeholder="map-id"></label><label data-tip="Destination floor number, starting at 1. Leave blank when not specifying a floor.">Destination floor<input id="destFloor" type="number" min="1" placeholder="1"></label><label data-tip="Optional ID of a specific arrival transition on the destination map or floor.">Destination transition<input id="destTransition" placeholder="transition-id"></label><div class="panelActions"><button class="action" id="assignDestination" data-tip="Assign the entered destination to the selected transition.">ASSIGN</button><button class="action" id="clearDestination" data-tip="Remove the destination assignment from the selected transition.">CLEAR LINK</button><button class="action" id="deleteTransition" data-tip="Delete the selected transition. Generated stair counterparts are removed with their source.">DELETE</button></div><h2>Import map</h2>
+      <label data-tip="Optional .dungeon manifest describing a multi-floor dungeon and its map files.">Dungeon manifest · optional<input id="loadDungeon" type="file" accept=".dungeon,text/plain"></label><label data-tip="Select the terrain image. For a multi-floor import, select the matching BMP files together.">Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp" multiple></label>
+      <label data-tip="Optional placement sidecar (.objects.json or .mapdata) matching the selected BMP map.">Placements · JSON or mapdata sidecar<input id="loadObjects" type="file" accept=".json,.mapdata,application/json,text/plain"></label>
+      <button class="action" id="loadMap" data-tip="Validate and load the selected dungeon manifest, BMP map(s), and optional placement sidecar(s). The current editor state changes only after validation succeeds.">LOAD SELECTED FILES</button>
+      
     </section>
     <section class="panelBlock">
       <h2>Export map</h2>
-      <p class="note">Exports a matching BMP and JSON sidecar using the loaded map ID, or <b>dungeon-map</b> for a new map.</p>
-      <p class="note" id="exportHint">Both files are downloaded locally. Add them to the MAPS folder when ready to publish.</p>
+      
+      
     </section>
-    <section><h2>Placement guide</h2><p class="note">Torches attach to edges. Pillars snap to edges or corners. Chests and Old Hag placements use tile centers. Room markers and keys require room terrain.</p></section>
+    
   </aside>
 </main>
 <script>
@@ -153,6 +155,15 @@ const CELL = 24;
 const canvas = document.getElementById("map");
 const scroll = document.getElementById("scroll");
 const ctx = canvas.getContext("2d");
+const tooltip=document.createElement("div");tooltip.id="contextTooltip";tooltip.setAttribute("role","tooltip");tooltip.hidden=true;document.body.appendChild(tooltip);
+let tooltipOwner=null;
+function showContextTooltip(owner){const message=owner?.dataset?.tip;if(!message)return;tooltipOwner=owner;tooltip.textContent=message;tooltip.hidden=false;tooltip.classList.add("visible");owner.setAttribute("aria-describedby","contextTooltip");const r=owner.getBoundingClientRect(),w=Math.min(300,window.innerWidth-24),left=Math.max(12,Math.min(r.left,window.innerWidth-w-12)),above=r.bottom+72>window.innerHeight,top=above?Math.max(8,r.top-7):r.bottom+7;tooltip.style.left=left+"px";tooltip.style.top=top+"px";tooltip.style.transform=above?"translateY(-100%)":"none";}
+function hideContextTooltip(owner){if(owner&&tooltipOwner!==owner)return;if(tooltipOwner)tooltipOwner.removeAttribute("aria-describedby");tooltipOwner=null;tooltip.classList.remove("visible");tooltip.hidden=true;}
+document.addEventListener("pointerover",e=>{const owner=e.target.closest?.("[data-tip]");if(owner&&!owner.contains(e.relatedTarget))showContextTooltip(owner)});
+document.addEventListener("pointerout",e=>{const owner=e.target.closest?.("[data-tip]");if(owner&&!owner.contains(e.relatedTarget))hideContextTooltip(owner)});
+document.addEventListener("focusin",e=>{const owner=e.target.closest?.("[data-tip]");if(owner)showContextTooltip(owner)});
+document.addEventListener("focusout",e=>{const owner=e.target.closest?.("[data-tip]");if(owner&&!owner.contains(e.relatedTarget))hideContextTooltip(owner)});
+window.addEventListener("scroll",()=>hideContextTooltip(),true);window.addEventListener("resize",()=>hideContextTooltip());
 let width = 32, height = 24;
 let mapBaseName = "dungeon-map";
 let dungeonBaseName = "dungeon-map";
@@ -184,12 +195,14 @@ function restore(){
   if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
+const TOOL_TIPS={black:"Paint the map boundary or an impassable black cell.",corridor:"Paint walkable grey corridor terrain.",room:"Paint brown room terrain. Room markers and keys can be placed on room cells.",startRoom:"Paint beige start-room terrain. Player Position must be placed on this terrain.",water:"Paint blue water terrain.",unlocked:"Mark an open green door edge.",locked:"Mark a red locked-door edge. Door width determines its required key.",yoma:"Mark a yellow wall Yōma edge.",torch:"Place a torch on the nearest tile edge.",chest:"Place a chest at the center of a tile.",pillar:"Place a pillar on the nearest tile edge or corner.",oldHag:"Place an Old Hag at the center of a tile.",playerStart:"Set the Player Position on a beige start-room tile.",bossMarker:"Place a Boss encounter marker on brown room or beige start-room terrain.",stalkerSpawnMarker:"Place a Stalker spawn marker on brown room or beige start-room terrain.",rustyKey:"Place a Rusty Key loot marker in a room. A Yōma in that room carries the key.",silverKey:"Place a Silver Key loot marker in a room. A Yōma in that room carries the key.",bossKey:"Place a Boss Key loot marker in a room. A Yōma in that room carries the key.",areaTransition:"Draw an Area Transition by selecting its first endpoint, then its second endpoint.",upStairs:"Place UP Stairs. A matching DN stair is generated on the floor below.",downStairs:"Place DN Stairs. A matching UP stair is generated on the floor above.",moveTransition:"Move the transition selected in the Transition Registry."};
 function makePalette(target,items,kind){
   const root=document.getElementById(target);
   for(const [id,label] of items){
     const b=document.createElement("button");
     b.className="tool";
     b.type="button";
+    b.dataset.tip=TOOL_TIPS[id]||label;
     b.innerHTML='<span class="swatch" style="background:'+COLORS[id]+'"></span><span>'+label+'</span>';
     b.addEventListener("click",()=>{
       active=id;mode=kind;
@@ -215,11 +228,11 @@ function skullIcon(color){
 }
 function makeMarkerPalette(){
   const root=document.getElementById("markerPalette");
-  const player=document.createElement("button");player.className="tool";player.type="button";
+  const player=document.createElement("button");player.className="tool";player.type="button";player.dataset.tip=TOOL_TIPS.playerStart;
   player.innerHTML='<span class="swatch" style="background:#fff1c7;clip-path:polygon(50% 0,100% 100%,50% 72%,0 100%)"></span><span>White · Player Position</span>';
   activateTool(player,"playerStart","marker");root.appendChild(player);
   for(const [id,color,label] of ROOM_MARKERS){
-    const b=document.createElement("button");b.className="tool";b.type="button";
+    const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip=TOOL_TIPS[id]||label;
     const icon=(id==="bossMarker"||id==="stalkerSpawnMarker")?skullIcon(color):'<span class="swatch" style="background:'+color+'"></span>';
     b.innerHTML=icon+'<span>'+label+'</span>';
     activateTool(b,id,"marker");root.appendChild(b);
@@ -229,13 +242,13 @@ makeMarkerPalette();
 function makeObjectPalette(){
   const root=document.getElementById("objectPalette");
   for(const [id,color,label] of OBJECTS.filter(o=>["torch","chest","pillar","oldHag"].includes(o[0]))){
-    const b=document.createElement("button");b.className="tool";b.type="button";
+    const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip=TOOL_TIPS[id]||label;
     b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';
     activateTool(b,id,"object");root.appendChild(b);
   }
 }
 makeObjectPalette();
-function makeTransitionPalette(){const root=document.getElementById("transitionPalette");for(const [id,color,label] of TRANSITION_TOOLS){const b=document.createElement("button");b.className="tool";b.type="button";b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';activateTool(b,id,"transition");root.appendChild(b);}}
+function makeTransitionPalette(){const root=document.getElementById("transitionPalette");for(const [id,color,label] of TRANSITION_TOOLS){const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip=TOOL_TIPS[id]||label;b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';activateTool(b,id,"transition");root.appendChild(b);}}
 makeTransitionPalette();
 
 function cloneTransitions(src){return new Map([...src].map(([id,t])=>[id,{...t,destination:t.destination?{...t.destination}:null}]));}
@@ -247,7 +260,7 @@ function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count
 function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){ctx.strokeStyle="#168fe5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(t.x2*CELL+CELL/2,t.z2*CELL+CELL/2);ctx.stroke();}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);ctx.lineWidth=4;ctx.strokeStyle=t.kind==="up"?"#168fe5":"#26a65b";ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(9,-7);ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();ctx.strokeStyle=t.kind==="up"?"#26a65b":"#168fe5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-5,8);ctx.lineTo(5,8);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
 
 function findTransition(id){for(let i=0;i<floorLayers.length;i++){const t=floorLayers[i].transitions.get(id);if(t)return {floor:i,transition:t};}return null;}
-function renderTransitionRegistry(){syncActiveFloor();const list=document.getElementById("transitionList");if(!list)return;list.innerHTML="";const items=floorLayers.flatMap((f,i)=>[...f.transitions.values()].map(t=>({...t,floorIndex:i})));if(!items.length){list.textContent="No transitions placed.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="transitionItem"+(t.id===selectedTransitionId?" selected":"");b.textContent=t.id+" · "+t.kind.toUpperCase()+" · floor "+(t.floorIndex+1)+(t.destination?" → "+(t.destination.mapId||"map"):" · unassigned");b.addEventListener("click",()=>{selectedTransitionId=t.id;if(t.floorIndex!==activeFloorIndex)loadFloor(t.floorIndex);document.getElementById("destMap").value=t.destination?.mapId||"";document.getElementById("destFloor").value=t.destination?.floor==null?"":t.destination.floor+1;document.getElementById("destTransition").value=t.destination?.transitionId||"";document.getElementById("transitionFacing").value=t.facing||"north";render();});list.appendChild(b);}}
+function renderTransitionRegistry(){syncActiveFloor();const list=document.getElementById("transitionList");if(!list)return;list.innerHTML="";const items=floorLayers.flatMap((f,i)=>[...f.transitions.values()].map(t=>({...t,floorIndex:i})));if(!items.length){list.textContent="No transitions placed.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="transitionItem"+(t.id===selectedTransitionId?" selected":"");b.textContent=t.id+" · "+t.kind.toUpperCase()+" · floor "+(t.floorIndex+1)+(t.destination?" → "+(t.destination.mapId||"map"):" · unassigned");b.dataset.tip=(t.kind==="area"?"Area Transition line":t.kind==="up"?"UP Stair":"DN Stair")+" · floor "+(t.floorIndex+1)+" · facing "+(t.facing||"north")+(t.destination?" · destination assigned":" · destination unassigned")+". Select to edit.";b.addEventListener("click",()=>{selectedTransitionId=t.id;if(t.floorIndex!==activeFloorIndex)loadFloor(t.floorIndex);document.getElementById("destMap").value=t.destination?.mapId||"";document.getElementById("destFloor").value=t.destination?.floor==null?"":t.destination.floor+1;document.getElementById("destTransition").value=t.destination?.transitionId||"";document.getElementById("transitionFacing").value=t.facing||"north";render();});list.appendChild(b);}}
 
 function updateStatus(){
   document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":"object: ")+active;
