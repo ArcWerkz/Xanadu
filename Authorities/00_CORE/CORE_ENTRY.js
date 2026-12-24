@@ -5269,22 +5269,63 @@ console.info(
                                 `Read ${result.spellbookName}: acquired the ${result.outcome.name} Condition. The Spellbook was consumed.`,
                                 "system"
                             );
+                            if (inBattle) {
+                                const participant = BATTLE_AUTHORITY.getParticipant("player");
+                                if (participant) {
+                                    const conditions = GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
+                                        type: "spellbook_condition",
+                                        conditionId: condition.id,
+                                        conditionName: condition.name,
+                                        spellbookId: condition.spellbookId,
+                                        source: condition.source,
+                                        sourceId: condition.source === "doggo" ? "doggo" : "player",
+                                        ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
+                                        ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
+                                    }));
+                                    BATTLE_AUTHORITY.updateParticipant("player", {
+                                        conditions: [
+                                            ...(participant.conditions || []).filter(condition => condition.type !== "spellbook_condition"),
+                                            ...conditions
+                                        ]
+                                    });
+                                }
+                            }
                         }
                     } else {
                         const result = GAME_STATE_AUTHORITY.transferSpellbookCondition(Number(transferSpellbookMatch[1]));
                         if (inBattle) {
-                            const participant = BATTLE_AUTHORITY.getParticipant("doggo");
-                            if (participant) {
+                            const activeConditions = GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
+                                type: "spellbook_condition",
+                                conditionId: condition.id,
+                                conditionName: condition.name,
+                                spellbookId: condition.spellbookId,
+                                source: condition.source,
+                                sourceId: condition.source === "doggo" ? "doggo" : "player",
+                                ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
+                                ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
+                            }));
+                            const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
+                            if (playerParticipant) BATTLE_AUTHORITY.updateParticipant("player", {
+                                conditions: [
+                                    ...(playerParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"),
+                                    ...activeConditions
+                                ]
+                            });
+                            const doggoParticipant = BATTLE_AUTHORITY.getParticipant("doggo");
+                            if (doggoParticipant) {
+                                const slot = GAME_STATE_AUTHORITY.getDoggoState().spellbookConditionSlot;
                                 BATTLE_AUTHORITY.updateParticipant("doggo", {
                                     conditions: [
-                                        ...(participant.conditions || []).filter(condition => condition.type !== "spellbook_condition"),
+                                        ...(doggoParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"),
                                         {
                                             type: "spellbook_condition",
-                                            conditionId: result.conditionId,
-                                            conditionName: result.conditionName,
-                                            spellbookId: result.spellbookId,
+                                            conditionId: slot.id,
+                                            conditionName: slot.name,
+                                            spellbookId: slot.spellbookId,
+                                            source: "doggo",
                                             sourceId: "doggo",
-                                            permanent: true
+                                            ...(Number.isInteger(slot.remainingTurns) ? { remainingTurns: slot.remainingTurns } : {}),
+                                            ...(Number.isInteger(slot.remainingSteps) ? { remainingSteps: slot.remainingSteps } : {})
                                         }
                                     ]
                                 });
