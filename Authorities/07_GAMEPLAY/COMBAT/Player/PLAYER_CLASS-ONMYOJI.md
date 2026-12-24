@@ -107,3 +107,7 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 - Shared Player rules and stat progression are documented in [Player.md](./Player.md). Charm rarity, crafting, and durability are documented in [CharmYomas.md](../Companions/Charms/CharmYomas.md). The Skill Ledger supplies structured skill definitions.
 
 Unspecified resolution details remain unspecified; this dossier does not infer additional costs, durations, probabilities, or turn behavior.
+
+## Shared Player stats and progression
+
+This class uses the shared Player progression rules: WIT governs Spell damage, SOUL Discipline damage, HUMANITY Companion damage, and MIGHT Class Ability damage. All four begin at 1. Each level randomly increases one primary stat by 1–3, maximum HP by either 1 or 3, and maximum MP by either 1 or 2; HP and MP are restored to their new maximums after each level-up. The Player's XP threshold is Player Level + (Dog Form × the lowest primary stat). These rules are class-independent; see [Player.md](./Player.md).
