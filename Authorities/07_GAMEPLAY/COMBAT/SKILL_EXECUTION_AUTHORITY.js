@@ -822,7 +822,7 @@ export function createSkillExecutionAuthority(
             if (reflex) {
                 const actor = battleAuthority.getParticipant(actorId);
                 if (actor && actor.vitals.hp > 0) {
-                    const counter = applyDamage(actor, rules.effect.damagePerSuccessfulHit);
+                    const counter = applyDamage(actor, rules.effect.damagePerSuccessfulHit, target.id);
                     hits.push({ ...counter, reflected: true });
                 }
                 continue;
