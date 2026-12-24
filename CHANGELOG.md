@@ -776,3 +776,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Fit View is applied at startup, viewport resize, dock changes, local map import, dimension changes, and undo across different map dimensions.
 - Updated the Dungeon Builder changelog and MAPS README with the navigation and dock controls.
 - Source-level verification completed; browser gesture and visual testing was not performed.
+
+
+### Authored dungeon Player start-position handoff
+
+- Replaced the Dungeon Builder parser's hidden, non-enumerable `startPosition` property on the placements array with an explicit parsed object containing `placements` and `startPosition`.
+- Updated CORE and Geometry Authority map loading to transfer authored start coordinates and cardinal facing as explicit map data; CORE startup diagnostics now report the parsed Player start position.
+- Preserved the sidecar schema and direction convention (0 North, 1 East, 2 South, 3 West), along with World Instance startup and fresh-session reset behavior.
+- Updated Geometry Authority to version 1.4.1 and synchronized the Dungeon Builder changelog and MAPS README.
+- Source-level verification only; no browser or in-game test was run.
