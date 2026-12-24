@@ -154,7 +154,8 @@ const canvas = document.getElementById("map");
 const scroll = document.getElementById("scroll");
 const ctx = canvas.getContext("2d");
 let width = 32, height = 24;
-let mapBaseName = "dungeon-map";\nlet dungeonBaseName = "dungeon-map";
+let mapBaseName = "dungeon-map";
+let dungeonBaseName = "dungeon-map";
 let cells = new Array(width*height).fill("black");
 let edges = new Map();
 let placements = new Map();
@@ -632,7 +633,8 @@ function floorMapData(floor){
 }
 document.getElementById("export").addEventListener("click",()=>{
   syncActiveFloor();
-  const exportId=dungeonBaseName||mapBaseName;\n  const manifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length],legacyManifest=["XANADU_DUNGEON_V1","id="+exportId+"-legacy","floorCount="+floorLayers.length];
+  const exportId=dungeonBaseName||mapBaseName;
+  const manifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length],legacyManifest=["XANADU_DUNGEON_V1","id="+exportId+"-legacy","floorCount="+floorLayers.length];
   floorLayers.forEach((floor,index)=>{
     const id=floorLayers.length===1?exportId:exportId+"-floor-"+(index+1);
     const bmpName=id+".bmp",objectsName=id+".objects.json",mapdataName=id+".mapdata";
@@ -643,8 +645,8 @@ document.getElementById("export").addEventListener("click",()=>{
     manifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+mapdataName);
     legacyManifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+objectsName);
   });
-  downloadText(mapBaseName+".dungeon",manifest.join("\n")+"\n","text/plain");
-  downloadText(mapBaseName+"-legacy.dungeon",legacyManifest.join("\n")+"\n","text/plain");
+  downloadText(exportId+".dungeon",manifest.join("\n")+"\n","text/plain");
+  downloadText(exportId+"-legacy.dungeon",legacyManifest.join("\n")+"\n","text/plain");
   document.getElementById("status").textContent="Exported "+floorLayers.length+" floor(s), legacy JSON sidecars, mapdata sidecars, and dungeon manifest.";
 });
 floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions})];populateFloorSelect();
