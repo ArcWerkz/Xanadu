@@ -459,7 +459,7 @@ const CHARM_YOMA_AUTHORITY =
 const abilityCooldowns = new Map();
 const recordedEnemyDefeats = new Set();
 let doggoBonusActions = 0;
-let houndPoachSkipNextPlayerTurn = false;
+let hunterPoachSkipNextPlayerTurn = false;
 
 function logCombat(message) {
     GAME_STATE_AUTHORITY.addLog(message, "combat");
@@ -1036,7 +1036,7 @@ async function executeHunterHuntSkill(action) {
             }
         }
         if (!poachSuccess) {
-            houndPoachSkipNextPlayerTurn = true;
+            hunterPoachSkipNextPlayerTurn = true;
             logCombat("Hunter failed to Poach. The next Player turn will be forfeited.");
         }
         return {
@@ -3046,9 +3046,9 @@ function handleTurnPhaseChange(phase) {
     const stagger = (player?.conditions || []).find(condition =>
         condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
     );
-    if (houndPoachSkipNextPlayerTurn) {
-        houndPoachSkipNextPlayerTurn = false;
-        logCombat("Hunter forfeited the Player turn after Hound failed to Poach.");
+    if (hunterPoachSkipNextPlayerTurn) {
+        hunterPoachSkipNextPlayerTurn = false;
+        logCombat("Hunter forfeited the Player turn after failing to Poach.");
         TURN_AUTHORITY.completeAction("player");
         return;
     }
@@ -3956,7 +3956,7 @@ function connectBattleSystems(runtime) {
             if (!isTalkEncounter) {
                 recordedEnemyDefeats.clear();
                 abilityCooldowns.clear();
-                houndPoachSkipNextPlayerTurn = false;
+                hunterPoachSkipNextPlayerTurn = false;
             }
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             if (!isTalkEncounter) {
@@ -3966,7 +3966,7 @@ function connectBattleSystems(runtime) {
             if (snapshot.metadata?.encounterType !== "talk") {
                 CHARM_YOMA_AUTHORITY.clearRegistrations();
                 abilityCooldowns.clear();
-                houndPoachSkipNextPlayerTurn = false;
+                hunterPoachSkipNextPlayerTurn = false;
             }
             loggedEncounterId = null;
         }
@@ -4876,7 +4876,7 @@ console.info(
                     recordedEnemyDefeats.clear();
                     abilityCooldowns.clear();
                     doggoBonusActions = 0;
-                    houndPoachSkipNextPlayerTurn = false;
+                    hunterPoachSkipNextPlayerTurn = false;
                     gamblerCylinderState = null;
                     companionTurnState = null;
                     activeTalkerEncounter = null;
@@ -4894,7 +4894,7 @@ console.info(
                 try {
                     const restarted = BATTLE_AUTHORITY.retryBattle();
                     recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
-                    houndPoachSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
+                    hunterPoachSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
                     const p = restarted.participants.find(x => x.id === "player");
                     if (p) GAME_STATE_AUTHORITY.updatePlayer({hp:p.vitals.hp,maxHp:p.vitals.maxHp,mp:p.vitals.mp,maxMp:p.vitals.maxMp});
                     const d = restarted.participants.find(x => x.id === "doggo");
@@ -5584,7 +5584,7 @@ console.info(
                 await executeActiveCompanionGuard();
                 return;
             }
-            const houndActionMatch = /^hound\.(guard|eat|bodyguard|assault|roar|swipe|poach|revert)$/.exec(command);
+            const houndActionMatch = /^hound\.(guard|eat|roar|swipe|revert)$/.exec(command);
             if (houndActionMatch) {
                 await executeHoundTurnAction(houndActionMatch[1]);
                 return;
