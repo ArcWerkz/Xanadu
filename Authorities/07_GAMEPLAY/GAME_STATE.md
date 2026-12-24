@@ -100,3 +100,8 @@ Multiple levels gained from one XP award apply the complete transaction once per
 The four shared Player primary stats begin at 1: **WIT** governs Spell damage, **SOUL** governs Discipline damage, **HUMANITY** governs Companion damage, and **MIGHT** governs Class Ability damage. These are category-specific scaling inputs, not universal flat damage bonuses; each ability applies its corresponding stat only when its own definition specifies that scaling.
 
 Each level-up performs one progression transaction: randomly increase one primary stat by 1–3; independently increase maximum HP by either 1 or 3 and maximum MP by either 1 or 2; then restore current HP and MP to the new maxima. The existing XP threshold formula remains Player Level + (Dog Form × the lowest primary stat). This transaction is shared by all Player classes.
+
+
+## Main Menu Help — progression and item reference
+
+The Main Menu Help library presents Player progression and physical item rules as browsable reference articles. Player articles explain the shared primary stats, the per-level random stat/maximum HP/maximum MP increases, full HP/MP restoration, and the existing XP threshold formula. Items & Equipment articles summarize Spellbook READ and Condition acquisition, Charm crafting and durability, Tarot creation/fusion, and Inventory/Equipment movement. This presentation does not change Gameplay State ownership or transaction behavior.
