@@ -319,9 +319,9 @@ Unspecified costs, durations, probabilities, damage bases, and resolution detail
 
 The Player can carry three dungeon key types in Inventory:
 
-- **Rusty Key** — opens a single locked door.
-- **Silver Key** — opens a double locked door.
-- **Boss Key** — opens a grand locked door.
+- **Rusty Key** — opens a single (one-segment) locked door.
+- **Silver Key** — opens a double (two-segment) locked door.
+- **Boss Key** — opens a triple (three-segment) locked door.
 
 A matching carried key opens its door when the Player attempts to pass through it. The key remains in Inventory and can open other doors of the same class. The compact HUD footer displays the current carried-key count beside Level, Gold, and the current location.
 
