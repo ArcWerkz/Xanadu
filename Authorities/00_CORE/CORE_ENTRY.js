@@ -3312,8 +3312,10 @@ function getBattlePartyParticipants() {
                     conditionId: doggo.spellbookConditionSlot.id,
                     conditionName: doggo.spellbookConditionSlot.name,
                     spellbookId: doggo.spellbookConditionSlot.spellbookId,
+                    source: "doggo",
                     sourceId: "doggo",
-                    permanent: true
+                    ...(Number.isInteger(doggo.spellbookConditionSlot.remainingTurns) ? { remainingTurns: doggo.spellbookConditionSlot.remainingTurns } : {}),
+                    ...(Number.isInteger(doggo.spellbookConditionSlot.remainingSteps) ? { remainingSteps: doggo.spellbookConditionSlot.remainingSteps } : {})
                 }]
                 : [],
 
