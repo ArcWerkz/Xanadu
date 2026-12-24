@@ -3888,6 +3888,182 @@ function connectBattleSystems(runtime) {
    RUNTIME STARTUP
    ========================================================= */
 
+function activateMapContent(mapData) {
+    if (!mapData || typeof mapData.id !== "string") {
+        throw new TypeError("[XANADU] Map content activation requires decoded map data.");
+    }
+
+    roomKeyLootProvider = createRoomKeyLootProvider(mapData);
+    INTERFACE_AUTHORITY.setTalkEncounter(null);
+    talkerMapData = mapData;
+    talkerRecords.clear();
+    activeTalkerEncounter = null;
+    const oldHagPlacements = mapData.placements
+        .filter(placement => placement.type === "oldHag");
+
+    oldHagPlacements.forEach((placement, index) => {
+        const tile = mapData.tiles.find(entry =>
+            entry.x === placement.x && entry.z === placement.z
+        );
+        const terrain = String(tile?.terrain || "").toLowerCase();
+        if (!tile || !["room", "corridor", "startroom"].includes(terrain)) {
+            console.warn("[XANADU] Old Hag placement rejected: marker is not on valid floor terrain.", placement);
+            return;
+        }
+
+        const instanceId = "map-" + mapData.id + "-old-hag-" + (index + 1);
+        const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance("yamauba", {
+            instanceId,
+            position: { x: placement.x + 0.5, y: 0, z: placement.z + 0.5 }
+        });
+
+        if (!WORLD_AUTHORITY.isPlacementClear(model)) {
+            YOMA_INSTANCE_AUTHORITY.removeYomaInstance(instanceId);
+            console.warn("[XANADU] Old Hag placement rejected: occupied wall, pillar, or chest geometry.", placement);
+            return;
+        }
+
+        const record = {
+            id: instanceId,
+            talkerId: "yamauba",
+            model,
+            demand: getTalkerDemand("yamauba"),
+            position: { x: placement.x, z: placement.z },
+            inspectTargetId: "talker-inspect-" + instanceId,
+            inspectTargetIds: [],
+            edges: []
+        };
+        talkerRecords.set(instanceId, record);
+        WORLD_AUTHORITY.registerInspectableTarget({
+            id: record.inspectTargetId,
+            type: "talker",
+            x: placement.x,
+            z: placement.z,
+            inspect: () => ({ talkerId: instanceId })
+        });
+    });
+
+    if (oldHagPlacements.length > 0) {
+        console.info("[XANADU] Validated map Old Hag instances placed.", {
+            mapId: mapData.id,
+            count: [...talkerRecords.values()].filter(record => record.talkerId === "yamauba").length
+        });
+    }
+
+    const spawnMarkers = mapData.placements.filter(placement =>
+        placement.type === "bossMarker" || placement.type === "stalkerSpawnMarker"
+    );
+    const manifestationPool = new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
+    spawnMarkers.forEach((placement, index) => {
+        const category = placement.type === "bossMarker" ? "Boss" : "Stalker";
+        const candidates = getYomaByCategory(category).filter(yoma => manifestationPool.has(yoma.id));
+        if (!candidates.length) {
+            console.warn("[XANADU] No eligible " + category + " Yōma for map spawn marker.", placement);
+            return;
+        }
+        const yoma = candidates[Math.floor(Math.random() * candidates.length)];
+        YOMA_MANIFESTATION_AUTHORITY.registerManifestation({
+            id: "map-" + mapData.id + "-" + placement.type + "-" + (index + 1),
+            yomaId: yoma.id,
+            position: { x: placement.x + 0.5, z: placement.z + 0.5 },
+            metadata: { mapMarkerType: placement.type }
+        });
+    });
+    if (spawnMarkers.length) {
+        console.info("[XANADU] Authored Boss and Stalker room spawn markers registered.", {
+            mapId: mapData.id,
+            count: spawnMarkers.length
+        });
+    }
+
+    const nurikabeRuns = buildNurikabeRuns(mapData.edges);
+    nurikabeRuns.forEach((run, index) => {
+        const length = run.length;
+        const position = run.axis === "horizontal"
+            ? { x: run.start + length / 2, y: 0, z: run.fixed }
+            : { x: run.fixed, y: 0, z: run.start + length / 2 };
+        const rotationY = run.axis === "horizontal"
+            ? (run.direction === "north" ? 0 : Math.PI)
+            : (run.direction === "west" ? Math.PI / 2 : -Math.PI / 2);
+        const instanceId = "map-" + mapData.id + "-nurikabe-" + (index + 1);
+        const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance("nurikabe", {
+            instanceId,
+            position,
+            rotation: { x: 0, y: rotationY, z: 0 },
+            scale: { x: length / 1.65, y: 1, z: 1 }
+        });
+
+        const edges = [];
+        const inspectTargetIds = [];
+        for (let offset = 0; offset < length; offset++) {
+            let edge;
+            let targetX;
+            let targetZ;
+            if (run.axis === "vertical") {
+                const x = run.direction === "east" ? run.fixed - 1 : run.fixed;
+                const z = run.start + offset;
+                edge = { x, z, direction: run.direction };
+                targetX = run.direction === "east" ? x + 1 : x - 1;
+                targetZ = z;
+            } else {
+                const x = run.start + offset;
+                const z = run.direction === "south" ? run.fixed - 1 : run.fixed;
+                edge = { x, z, direction: run.direction };
+                targetX = x;
+                targetZ = run.direction === "south" ? z + 1 : z - 1;
+            }
+            edges.push(edge);
+            WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, true);
+            const targetId = "talker-inspect-" + instanceId + "-" + offset;
+            const reverseDirection = {
+                north: "south",
+                east: "west",
+                south: "north",
+                west: "east"
+            }[run.direction];
+            const forwardTargetId = targetId + "-forward";
+            const reverseTargetId = targetId + "-reverse";
+            inspectTargetIds.push(forwardTargetId, reverseTargetId);
+            WORLD_AUTHORITY.registerInspectableTarget({
+                id: forwardTargetId,
+                type: "talker",
+                x: targetX,
+                z: targetZ,
+                direction: run.direction,
+                inspect: () => ({ talkerId: instanceId })
+            });
+            WORLD_AUTHORITY.registerInspectableTarget({
+                id: reverseTargetId,
+                type: "talker",
+                x: edge.x,
+                z: edge.z,
+                direction: reverseDirection,
+                inspect: () => ({ talkerId: instanceId })
+            });
+        }
+
+        talkerRecords.set(instanceId, {
+            id: instanceId,
+            talkerId: "nurikabe",
+            model,
+            demand: getTalkerDemand("nurikabe"),
+            position: { x: Math.floor(position.x), z: Math.floor(position.z) },
+            inspectTargetId: null,
+            inspectTargetIds,
+            edges
+        });
+    });
+
+    if (nurikabeRuns.length > 0) {
+        console.info("[XANADU] Map Nurikabe wall runs instantiated and movement-blocking.", {
+            mapId: mapData.id,
+            runs: nurikabeRuns.length,
+            totalMarkedEdges: nurikabeRuns.reduce((sum, run) => sum + run.length, 0),
+            spans: nurikabeRuns.map(run => run.length)
+        });
+    }
+}
+
 async function startXanadu() {
     const runtime =
         window.XANADU_RUNTIME;
@@ -4214,174 +4390,7 @@ console.info(
             "[XANADU] Runtime startup completed."
         );
 
-        talkerMapData = startingMap;
-        talkerRecords.clear();
-        activeTalkerEncounter = null;
-        const oldHagPlacements = startingMap.placements
-            .filter(placement => placement.type === "oldHag");
-
-        oldHagPlacements.forEach((placement, index) => {
-            const tile = startingMap.tiles.find(entry =>
-                entry.x === placement.x && entry.z === placement.z
-            );
-            const terrain = String(tile?.terrain || "").toLowerCase();
-            if (!tile || !["room", "corridor", "startroom"].includes(terrain)) {
-                console.warn("[XANADU] Old Hag placement rejected: marker is not on valid floor terrain.", placement);
-                return;
-            }
-
-            const instanceId = "map-" + startingMap.id + "-old-hag-" + (index + 1);
-            const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance("yamauba", {
-                instanceId,
-                position: { x: placement.x + 0.5, y: 0, z: placement.z + 0.5 }
-            });
-
-            if (!WORLD_AUTHORITY.isPlacementClear(model)) {
-                YOMA_INSTANCE_AUTHORITY.removeYomaInstance(instanceId);
-                console.warn("[XANADU] Old Hag placement rejected: occupied wall, pillar, or chest geometry.", placement);
-                return;
-            }
-
-            const record = {
-                id: instanceId,
-                talkerId: "yamauba",
-                model,
-                demand: getTalkerDemand("yamauba"),
-                position: { x: placement.x, z: placement.z },
-                inspectTargetId: "talker-inspect-" + instanceId,
-                inspectTargetIds: [],
-                edges: []
-            };
-            talkerRecords.set(instanceId, record);
-            WORLD_AUTHORITY.registerInspectableTarget({
-                id: record.inspectTargetId,
-                type: "talker",
-                x: placement.x,
-                z: placement.z,
-                inspect: () => ({ talkerId: instanceId })
-            });
-        });
-
-        if (oldHagPlacements.length > 0) {
-            console.info("[XANADU] Validated map Old Hag instances placed.", {
-                mapId: startingMap.id,
-                count: [...talkerRecords.values()].filter(record => record.talkerId === "yamauba").length
-            });
-        }
-
-        const spawnMarkers = startingMap.placements.filter(placement =>
-            placement.type === "bossMarker" || placement.type === "stalkerSpawnMarker"
-        );
-        const manifestationPool = new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
-        spawnMarkers.forEach((placement, index) => {
-            const category = placement.type === "bossMarker" ? "Boss" : "Stalker";
-            const candidates = getYomaByCategory(category).filter(yoma => manifestationPool.has(yoma.id));
-            if (!candidates.length) {
-                console.warn("[XANADU] No eligible " + category + " Yōma for map spawn marker.", placement);
-                return;
-            }
-            const yoma = candidates[Math.floor(Math.random() * candidates.length)];
-            YOMA_MANIFESTATION_AUTHORITY.registerManifestation({
-                id: "map-" + startingMap.id + "-" + placement.type + "-" + (index + 1),
-                yomaId: yoma.id,
-                position: { x: placement.x + 0.5, z: placement.z + 0.5 },
-                metadata: { mapMarkerType: placement.type }
-            });
-        });
-        if (spawnMarkers.length) {
-            console.info("[XANADU] Authored Boss and Stalker room spawn markers registered.", {
-                mapId: startingMap.id,
-                count: spawnMarkers.length
-            });
-        }
-
-        const nurikabeRuns = buildNurikabeRuns(startingMap.edges);
-        nurikabeRuns.forEach((run, index) => {
-            const length = run.length;
-            const position = run.axis === "horizontal"
-                ? { x: run.start + length / 2, y: 0, z: run.fixed }
-                : { x: run.fixed, y: 0, z: run.start + length / 2 };
-            const rotationY = run.axis === "horizontal"
-                ? (run.direction === "north" ? 0 : Math.PI)
-                : (run.direction === "west" ? Math.PI / 2 : -Math.PI / 2);
-            const instanceId = "map-" + startingMap.id + "-nurikabe-" + (index + 1);
-            const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance("nurikabe", {
-                instanceId,
-                position,
-                rotation: { x: 0, y: rotationY, z: 0 },
-                scale: { x: length / 1.65, y: 1, z: 1 }
-            });
-
-            const edges = [];
-            const inspectTargetIds = [];
-            for (let offset = 0; offset < length; offset++) {
-                let edge;
-                let targetX;
-                let targetZ;
-                if (run.axis === "vertical") {
-                    const x = run.direction === "east" ? run.fixed - 1 : run.fixed;
-                    const z = run.start + offset;
-                    edge = { x, z, direction: run.direction };
-                    targetX = run.direction === "east" ? x + 1 : x - 1;
-                    targetZ = z;
-                } else {
-                    const x = run.start + offset;
-                    const z = run.direction === "south" ? run.fixed - 1 : run.fixed;
-                    edge = { x, z, direction: run.direction };
-                    targetX = x;
-                    targetZ = run.direction === "south" ? z + 1 : z - 1;
-                }
-                edges.push(edge);
-                WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, true);
-                const targetId = "talker-inspect-" + instanceId + "-" + offset;
-                const reverseDirection = {
-                    north: "south",
-                    east: "west",
-                    south: "north",
-                    west: "east"
-                }[run.direction];
-                const forwardTargetId = targetId + "-forward";
-                const reverseTargetId = targetId + "-reverse";
-                inspectTargetIds.push(forwardTargetId, reverseTargetId);
-                WORLD_AUTHORITY.registerInspectableTarget({
-                    id: forwardTargetId,
-                    type: "talker",
-                    x: targetX,
-                    z: targetZ,
-                    direction: run.direction,
-                    inspect: () => ({ talkerId: instanceId })
-                });
-                WORLD_AUTHORITY.registerInspectableTarget({
-                    id: reverseTargetId,
-                    type: "talker",
-                    x: edge.x,
-                    z: edge.z,
-                    direction: reverseDirection,
-                    inspect: () => ({ talkerId: instanceId })
-                });
-            }
-
-            talkerRecords.set(instanceId, {
-                id: instanceId,
-                talkerId: "nurikabe",
-                model,
-                demand: getTalkerDemand("nurikabe"),
-                position: { x: Math.floor(position.x), z: Math.floor(position.z) },
-                inspectTargetId: null,
-                inspectTargetIds,
-                edges
-            });
-        });
-
-        if (nurikabeRuns.length > 0) {
-            console.info("[XANADU] Map Nurikabe wall runs instantiated and movement-blocking.", {
-                mapId: startingMap.id,
-                runs: nurikabeRuns.length,
-                totalMarkedEdges: nurikabeRuns.reduce((sum, run) => sum + run.length, 0),
-                spans: nurikabeRuns.map(run => run.length)
-            });
-        }
-
+        activateMapContent(startingMap);
 
         /* =================================================
            APPLY WORLD MATERIALS
