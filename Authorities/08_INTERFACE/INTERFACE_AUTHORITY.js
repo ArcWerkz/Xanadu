@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.17";
+const AUTHORITY_VERSION = "1.25.18";
 
 const state = {
     status: "uninitialized",
@@ -2118,6 +2118,27 @@ function createStyles() {
             .xan-map-preview-stage { min-height:170px; }
         }
 
+        .xan-menu-panel.is-help {
+            position: absolute;
+            top: 42px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(1180px, calc(100vw - 36px));
+            max-height: calc(100vh - 58px);
+            padding: 20px;
+            overflow-y: auto;
+            overflow-x: hidden;
+            scrollbar-width: thin;
+            scrollbar-color: #625440 rgba(0,0,0,.2);
+            pointer-events: auto;
+        }
+        .xan-menu-panel.is-help > .xan-menu-kicker,
+        .xan-menu-panel.is-help > .xan-menu-title,
+        .xan-menu-panel.is-help > .xan-menu-subtitle,
+        .xan-menu-panel.is-help > .xan-menu-map-label { display:none; }
+        .xan-menu-panel.is-help [data-role="menu-content"] { width:100%; min-width:0; pointer-events:auto; }
+        .xan-menu-panel.is-help .xan-menu-copy { min-height:0; margin:0 0 12px; }
+        .xan-menu-panel.is-help .xan-menu-button { width:100%; }
         .xan-menu-panel.is-character-select {
             position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
             width: min(1180px, calc(100vw - 36px)); max-height: calc(100vh - 72px);
@@ -2141,8 +2162,17 @@ function createStyles() {
         .xan-class-stat-profile .xan-class-stat { min-width:0; padding:6px 5px; }
         .xan-class-stat-profile .xan-class-stat strong { font-size:11px; }
         .xan-class-stat-profile .xan-class-stat span { font-size:8px; }
-        .xan-help-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 12px; padding:8px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
-        .xan-help-library { display:grid; grid-template-columns:minmax(150px,.34fr) minmax(0,1fr); gap:10px; min-height:310px; max-height:min(58vh,620px); }
+        .xan-help-tabs { display:flex; flex-wrap:nowrap; gap:7px; margin:0 0 12px; padding:8px; overflow-x:auto; overscroll-behavior-x:contain; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); scrollbar-width:thin; }
+        .xan-help-tab { flex:0 0 auto; white-space:nowrap; }
+        .xan-help-library { display:grid; grid-template-columns:minmax(205px,260px) minmax(0,1fr); gap:12px; width:100%; min-width:0; min-height:380px; height:min(58vh,620px); max-height:620px; }
+        .xan-help-index,.xan-help-article { min-width:0; min-height:0; }
+        .xan-help-index { display:flex; flex-direction:column; align-items:stretch; }
+        .xan-help-index-label { flex:0 0 auto; }
+        .xan-help-topic { flex:0 0 auto; }
+        .xan-help-article { width:100%; }
+        .xan-menu-panel.is-help .xan-help-tabs,
+        .xan-menu-panel.is-help .xan-help-library,
+        .xan-menu-panel.is-help .xan-menu-button { pointer-events:auto; }
         .xan-help-index { min-width:0; overflow:auto; padding:9px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
         .xan-help-index-label { margin:0 0 8px; color:#c29a54; font:10px monospace; letter-spacing:1.4px; }
         .xan-help-topic { display:block; width:100%; margin:0 0 5px; padding:8px 9px; text-align:left; color:#bdb19c; background:rgba(22,21,18,.78); border:1px solid rgba(112,99,76,.35); cursor:pointer; font:10px/1.35 monospace; }
@@ -2159,11 +2189,15 @@ function createStyles() {
         .xan-help-article-section ul { margin:5px 0 0; padding-left:18px; }
         .xan-help-article-section li { margin:3px 0; }
         @media (max-width:680px) {
-            .xan-help-library { grid-template-columns:1fr; max-height:none; }
-            .xan-help-index { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
-            .xan-help-index-label { grid-column:1/-1; }
-            .xan-help-topic { margin:0; min-height:36px; }
-            .xan-help-article { max-height:42vh; }
+            .xan-menu-panel.is-help { top:10px; width:calc(100vw - 20px); max-height:calc(100vh - 20px); padding:12px; }
+            .xan-help-library { grid-template-columns:minmax(112px,.38fr) minmax(0,1fr); gap:7px; min-height:0; height:58vh; max-height:620px; }
+            .xan-help-index { display:flex; gap:4px; padding:6px; }
+            .xan-help-index-label { margin-bottom:5px; font-size:8px; letter-spacing:.8px; }
+            .xan-help-topic { margin:0; min-height:34px; padding:6px; font-size:8px; overflow-wrap:anywhere; }
+            .xan-help-article { max-height:none; padding:10px; }
+            .xan-help-article h3 { font-size:17px; }
+            .xan-help-article-intro { font-size:11px; }
+            .xan-help-article-section p,.xan-help-article-section li { font-size:9px; }
         }
         .xan-help-tab { min-height:36px; padding:8px 12px; color:#bdb19c; background:rgba(22,21,18,.88); border:1px solid rgba(160,128,76,.5); cursor:pointer; font:10px monospace; letter-spacing:1px; }
         .xan-help-tab[aria-selected="true"] { color:#e4bd78; border-color:#d2ad68; background:rgba(58,45,27,.58); }
@@ -4729,6 +4763,7 @@ function renderMenuScreen(screen) {
     const menuPanel = state.root?.querySelector(".xan-menu-panel");
     menuPanel?.classList.toggle("is-character-select", screen === "CHARACTER");
     menuPanel?.classList.toggle("is-map-select", screen === "MAP");
+    menuPanel?.classList.toggle("is-help", screen === "HELP");
 
     if (screen === "CHARACTER") {
         content.innerHTML = renderCharacterSelect();
