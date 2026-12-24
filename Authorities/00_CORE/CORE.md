@@ -56,3 +56,10 @@ This dossier records the implemented runtime architecture. It does not prescribe
 ## Player progression and Help presentation
 
 Gameplay State owns Player level progression, primary stats, maximum HP/MP growth, and level-up restoration. Interface Authority presents the shared Player abilities and stat/progression reference under Main Menu → Help, and displays the four starting primary stats in the Character Select class header. See the Gameplay State and Player dossiers for the authoritative rules.
+
+
+## Player stats and level-up behavior
+
+CORE presents the shared Player stat profile and routes level-up feedback. The four primary stats begin at 1: WIT (Spell damage), SOUL (Discipline damage), HUMANITY (Companion damage), and MIGHT (Class Ability damage). These categories do not grant universal flat damage; an ability receives stat scaling only when its own definition specifies it.
+
+Gameplay State owns the level-up transaction. Each level randomly increases one primary stat by 1–3, independently adds either 1 or 3 maximum HP and either 1 or 2 maximum MP, then restores current HP and MP to their new maxima. CORE reports the HP/MP gains and restoration in the combat log. The existing XP threshold formula is unchanged.
