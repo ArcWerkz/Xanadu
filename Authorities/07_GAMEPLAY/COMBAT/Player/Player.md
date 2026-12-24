@@ -281,7 +281,7 @@ The Player's four level-up stats are:
 | HUMANITY | Companion damage |
 | MIGHT | Class Ability damage |
 
-Each stat inherently contributes to damage in its own category. For a damage instance in that category, the stat contribution is additive: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. The relevant stat does not affect damage outside its assigned category.
+Each stat inherently contributes to damage in its own category. For a damage instance in that category, the stat contribution is additive: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. The relevant stat does not affect damage outside its assigned category. CORE adds the contribution once to the base damage before existing outgoing modifiers; each hit in a multi-hit or area action is resolved independently. Supported damage-over-time effects retain the originating category and receive the contribution once per tick. Companion-origin attacks and skills receive HUMANITY in CORE or Skill Execution Authority.
 
 XP required for the next Player level is:
 
@@ -349,7 +349,7 @@ All Player classes use the same four primary stats. Each begins at **1**.
 
 **Damage formula:** `Final Damage = Base Damage + (Relevant Stat × 0.10)`. This is additive, not a multiplier of base damage. Only the stat assigned to that damage category contributes; unrelated stats do not. A stat value of 1 adds 0.1 damage, a value of 10 adds 1 damage, and a value of 20 adds 2 damage.
 
-**Runtime status:** The current damage resolvers accept base damage and apply existing conditions/modifiers, but the audited CORE and Skill Execution damage paths do not yet apply this primary-stat contribution. The formula above is the authoritative gameplay rule; runtime integration remains outstanding.
+**Runtime status:** Additive scaling is active in CORE and Skill Execution Authority for implemented Player Class Ability, Discipline Ability, and Companion damage routes. WIT remains wired as the defined Player Spell category, but none of the currently connected Player Spellbook Spells deals direct damage, so no live Spell damage route currently exercises it.
 
 On each level-up, the Player receives all of the following:
 - One randomly selected primary stat increases by **1–3**.
