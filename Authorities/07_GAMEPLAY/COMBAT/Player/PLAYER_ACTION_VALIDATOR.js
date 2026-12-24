@@ -26,6 +26,7 @@ function createPlayerActionValidator(dependencies = {}) {
         onmyojiAuthority: null,
         classAuthority: null,
         combatAuthority: null,
+        gameStateAuthority: dependencies.gameStateAuthority || null,
         validateAbility: null,
         validateItem: null,
         validateOther: null,
@@ -223,6 +224,20 @@ function createPlayerActionValidator(dependencies = {}) {
         }
 
         try {
+            const activeConditions = typeof state.gameStateAuthority?.getActiveSpellbookConditions === "function"
+                ? state.gameStateAuthority.getActiveSpellbookConditions()
+                : [];
+            const conditionIds = new Set(activeConditions.map(condition => condition.id));
+            if (conditionIds.has("befuddled") &&
+                action.actionType === ACTION_TYPES.ABILITY &&
+                action.source?.type === SOURCE_TYPES.CLASS) {
+                return reject("Befuddled prevents Player Class Abilities for its remaining duration.");
+            }
+            if (conditionIds.has("silenced") &&
+                action.actionType === ACTION_TYPES.SKILL &&
+                [SOURCE_TYPES.PLAYER, SOURCE_TYPES.CLASS].includes(action.source?.type)) {
+                return reject("Silenced prevents Spells and discipline Skills for its remaining duration.");
+            }
             switch (action.actionType) {
                 case ACTION_TYPES.SKILL:
                     return validateSkill(action);
@@ -395,6 +410,7 @@ function createPlayerActionValidator(dependencies = {}) {
         state.onmyojiAuthority = null;
         state.classAuthority = null;
         state.combatAuthority = null;
+        state.gameStateAuthority = null;
 
         state.validateAbility = null;
         state.validateItem = null;
