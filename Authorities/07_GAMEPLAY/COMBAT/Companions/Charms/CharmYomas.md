@@ -120,3 +120,8 @@ Hound's control model must not be generalized to ordinary Charm Yōma.
 ## Corpse and loot rule
 
 When an ability deliberately creates a corpse from a Yōma, that target forfeits all normal combat loot it would otherwise drop. Ability-specific effects and rewards remain separate.
+
+
+## Spellbook Condition interaction
+
+While the Player has Dissonance, a summoned Charm Yōma has a 20% chance on its Companion turn to strike the Player for 1 damage. Dissonance lasts 2 turns and does not replace the Charm Yōma's normal action when it does not trigger.
