@@ -147,7 +147,7 @@ Condition effects currently recorded in the Skill Ledger:
 - **Confused:** Medium Chance (40%) for a Player attack to accidentally target a living friendly Yōma.
 - **Stalwart:** The Player receives 1 less damage for 3 turns in battle.
 - **Frenzied:** Doubles damage dealt and damage received for 3 turns in battle.
-- **Dissonance:** Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns.
+- **Dissonance:** Companion Yōma feel compelled to attack the Player. Low Chance (20%): on a Companion turn, a Yōma Companion may strike the Player for 1 damage. The effect lasts 2 turns.
 - **Temperance:** Restores 1 MP per movement step and doubles random-encounter threshold progress for each step.
 - **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
 - **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
