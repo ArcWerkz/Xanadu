@@ -1,5 +1,14 @@
 # Dungeon Builder Changelog
 
+## 2026-12-23 — Map Designer horizontal properties and workspace footer
+
+- Moved map dimensions, floor controls, and transition editing into one horizontal Properties strip directly beneath the map status and zoom bar.
+- Moved Dungeon manifest, BMP, and sidecar selection plus the First map name and Export Map action into horizontal Import Map / Export Map footer groups inside the workspace.
+- Added multi-file selection for placement sidecars so a manifest import can select all referenced per-floor sidecars in one operation.
+- Kept the first-map naming rule authoritative: its suffix establishes the floor separator, zero-padding width, and starting number; subsequent BMP, JSON, mapdata, and manifest names are generated and validated from that convention.
+- Preserved the BMP, `.objects.json`, `.mapdata`, and `.dungeon` formats, map content, placement data, transition behavior, and runtime parser contracts.
+- Updated the MAPS README and Dungeon Builder changelog. Source-level verification only; no browser visual or interaction test was run.
+
 ## 2026-12-23 — First-name-driven dungeon packaging
 
 - Added a single **First map name** field to the Designer. The entered basename establishes the dungeon ID and generated floor naming convention.
