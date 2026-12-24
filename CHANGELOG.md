@@ -1,3 +1,11 @@
+## 2026-12-24 — Remove automatic post-combat Companion recovery
+
+- Removed the victory-time recovery transaction for persistent Companions from CORE_ENTRY. Doggo and Hunter's Hound no longer return at 1 HP after a successful battle.
+- A persistent Companion defeated at 0 HP remains defeated after combat. Hunter's Hound's existing human-form Eat behavior while at 0 HP during an encounter is unchanged. Doggo's separate Brace/Hibernation and BARGAIN rules are not altered by this change.
+- Updated Combat, Combat Flow, Doggo, and Interface Help so the documented rules match the runtime.
+- Recorded the intended replacement as future work: a special recovery room placed on the world map. Its identity, placement, access, and recovery behavior remain undesigned and unimplemented.
+- Source-level consistency checks only; no in-game battle or map-room test performed.
+
 ## 2026-12-24 — Remove Lucky Tarot from Nurikabe demands
 
 - Removed `lucky_tarot` from Nurikabe's randomized demand pool. Its remaining demands are a randomly selected specific Spellbook, a regular Tarot, or a Yōma Charm.
