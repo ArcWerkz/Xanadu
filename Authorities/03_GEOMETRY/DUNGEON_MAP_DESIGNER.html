@@ -469,7 +469,7 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
     edges=decoded.edges;placements=nextPlacements;startPosition=nextStart;transitions=nextTransitions;
     mapBaseName=baseName;
     document.getElementById("width").value=width;
-    document.getElementById("height").value=height;syncActiveFloor();render();document.getElementById("status").textContent="Loaded +baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching sidecar restored":" · no sidecar selected");fitView();
+    document.getElementById("height").value=height;syncActiveFloor();render();document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching sidecar restored":" · no sidecar selected");fitView();
   }catch(error){
     alert("Could not load map: "+(error&&error.message?error.message:String(error)));
   }
