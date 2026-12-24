@@ -137,14 +137,21 @@ The Companion phase processes assigned friendly Companion actors in slot order. 
 
 The Player has a standalone Guard ability, separate from class abilities and Yōma skills. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn, expiring at round end.
 
-Doggo and Hunter's Hound actions are player-directed. A summoned Charm Yōma presents its profile-defined automatic action for the Player to resolve with ACT, or the Player may select its inherent Guard; passive-only profiles can end their slot without an attack. Every summoned friendly Charm Yōma has Guard as an inherent Companion ability, not a Yōma skill:
+Doggo and Hunter's Hound actions are player-directed. A summoned Charm Yōma resolves its profile-defined automatic action when the Player selects END TURN; there is no ACT ability. The Player may instead select its inherent Guard. Passive profile effects remain active without manual activation. Every summoned friendly Charm Yōma has Guard as an inherent Companion ability, not a Yōma skill:
 - Guard is selectable only during the acting Companion's own turn and is never selected autonomously.
 - Selecting Guard consumes that Companion's current slot/action.
 - Incoming damage to the guarding Companion is capped at 1 per hit during the following enemy turn.
 - Guard expires at round end.
-- Charm Yōma Guard is an actionable turn command. ACT resolves the profile action: Raven uses Needle Rain against multiple living enemies or Snipe against one; Inugami uses Gnash or conditional Devour. Other Charm Yōma use their passive effects and can end their slot without an attack.
+- Charm Yōma Guard is an actionable turn command. END TURN resolves the profile action: Raven uses Needle Rain against multiple living enemies or Snipe against one; Inugami uses Gnash or conditional Devour. Other Charm Yōma maintain their passive effects and end their slot without an attack.
 
 Doggo's Form 1 Scratch Fleas passive has a 20% chance to waste Doggo's entire Companion turn grooming, consuming the whole Doggo slot including Pester bonus actions. When triggered, it restores 1 MP (capped at 5) and independently rolls a 20% chance to restore 1 HP (capped at Doggo's maximum HP). The HP roll is independent of the MP restoration; its overall chance per Doggo turn is 4%.
+
+
+
+### Charm Yōma field invocation and Cursed Pot
+- A Charm with a profile-defined outside-combat effect exposes **INVOKE** in its Inventory action list. Invocation consumes one durability use immediately; merely carrying the Charm does not activate the effect. Charms without an outside-combat effect expose no Invoke action.
+- Spectre's Invoke reduces random-encounter threshold progress to 25% for six successful movement steps. The six-step counter advances on successful movement only; the encounter modifier composes multiplicatively with other movement-condition modifiers.
+- Cursed Pot attempts to collect 100 Gold from the Player at each of its first two combat-turn resolutions. If the full cost cannot be paid, its curse triggers against a random living targetable battle participant other than itself, dealing half that target's current HP rounded up. It departs after two resolutions.
 
 ### Doggo and Subsume
 Subsume is Doggo-exclusive:
