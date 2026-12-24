@@ -1,0 +1,85 @@
+# GAME STATE AUTHORITY DOSSIER
+
+## Scope and ownership
+
+Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Doggo, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
+
+The exported runtime version is **1.3.8**. The source comment header currently says 1.3.7; the exported `AUTHORITY_VERSION` is 1.3.8.
+
+Gameplay State does not own world position or movement, rendering/interface presentation, battle participant state, turn order, or the effects of combat skills. Temporary encounter participants belong to Battle Authority; CORE and the combat authorities coordinate changes to persistent resources.
+
+## Initial persistent state
+
+The initial state currently defines:
+
+- Player: Dosa / Onmyōji, 10/10 HP, 5/5 MP, Level 1, 0 XP, 0 Gold, and WIT/SOUL/HUMANITY/MIGHT each at 1.
+- Doggo: 8/8 HP, 5/5 MP, 0 GP, Form 0, present, with no acquired Spellbook skills or equipped Condition.
+- Hunter's Hound: 12/12 HP, 8/8 MP, 0 GP, wolf form.
+- Empty Inventory, Equipment, learned-ability collection, and Condition collection.
+- Session counters for movement steps, enemies killed, skills used, spells learned/cast, and chests opened.
+
+All state reads return cloned data. Updates are validated, committed as a new state revision, and broadcast to subscribed authorities.
+
+## Player progression
+
+Player XP awards accumulate in persistent state. The next-level threshold is:
+
+`Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT)`
+
+Awards can process multiple earned levels in one transaction, carry excess XP forward, and increase one randomly selected Player stat by a random 1–3 points per level. The detailed Player progression contract remains in `COMBAT/Player/Player.md`.
+
+Doggo GP is capped by the current form's progression table; awards that reach a cap advance Doggo's form and resolve GP progression through the Gameplay State authority.
+
+## Inventory and Spellbooks
+
+Gameplay State stores physical inventory records. It provides canonical key recognition by declared key type or normalized exact key name; the carried key count and `hasKey()` use the same resolver.
+
+Spellbook READ:
+- Validates the selected inventory item and canonical Spellbook ID.
+- Builds the available outcomes from unlearned Player-eligible Spells and unacquired Conditions.
+- Excludes Doggo-exclusive Spells from Player learning.
+- Selects one available outcome at random.
+- Consumes the physical Spellbook only when a valid outcome exists; if no outcomes remain, it rejects the action and retains the book.
+
+Onmyōji Transfer is available only to the Onmyōji with Doggo present and at Form 13 or later. It selects one Condition listed by the chosen physical Spellbook, replaces Doggo's single persistent Condition slot, and retains the book. The slot and battle marker are connected; Condition-specific passive execution remains outstanding.
+
+Doggo Spellbook learning records acquired skills in persistent Doggo state and exposes them through the existing commanded-skill access path. Skill execution remains subject to the Combat/Skill Execution authorities.
+
+## Charm acquisition and durability
+
+At Gameplay State startup, each canonical Spellbook receives a session-fixed random rarity and Gold price. Each canonical Yōma Charm offer receives a session-fixed random rarity, Tarot type/crafting cost, and durability value. Session reset reinitializes these merchant offer values.
+
+Buying a Charm validates the offer and available Tarot category/quantity, consumes the required Tarots, and adds one physical Charm item with its rarity and remaining summoned-battle count.
+
+A Charm is marked against the current encounter when summoned. Repeated summons of the same physical Charm in one encounter do not add additional uses. At battle completion, each marked Charm loses one durability use; a finite Charm at zero is removed. Master Charms have no finite durability.
+
+## Accessories and equipment
+
+Gameplay State currently supports the legacy Old Hag accessory purchase route:
+
+- Purchase costs a flat **500 Gold**.
+- The created item is Common rarity with a randomly selected Player STAT bonus.
+- The STAT bonus is the slot base bonus plus the current Common rarity bonus.
+- Brooch grants +1 MAX HP.
+- Amulet randomly grants +1 MAX HP or +1 MAX MP.
+- Equipment supports two Ring positions and one position for each other defined accessory slot.
+- Equipping moves the item from Inventory to Equipment; unequipping returns it to Inventory. Equipped STAT and vitality bonuses are calculated from current equipment.
+
+The six-offer Old Hag stock composition, sale labels/discounts, slot-and-rarity price formula, rarity generation, and inscription generation/effects described in `COMBAT/Player/Accessories.md` are not implemented by the current purchase path. The dossier there remains the design authority for those outstanding rules.
+
+## Session and lifecycle operations
+
+Gameplay State exposes validated state/player/Doggo updates, inventory collection operations, merchant purchase operations, accessory equip/unequip, session counter updates, log writes, subscriptions, and reset operations.
+
+A full session reset restores the initial gameplay data and then rerolls session-fixed Spellbook and Charm merchant offer values. Ordinary map transitions do not reset Gameplay State or session counters.
+
+## Authority boundaries
+
+- Persistent resources and records: Gameplay State.
+- Temporary battle participants and encounter snapshots: Battle Authority.
+- Turn sequencing: Turn Authority.
+- Skill identity and declarative rules: Skill Pool and Skill Ledger.
+- Skill execution and battle effects: CORE/combat execution authorities.
+- World position, map state, and movement: World Authority/World Instance.
+
+This dossier records current implemented state ownership and transactions. It does not imply that every catalogued item, Condition, or skill has a connected effect handler.
