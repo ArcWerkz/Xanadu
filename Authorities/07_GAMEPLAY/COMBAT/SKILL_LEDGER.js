@@ -1334,8 +1334,8 @@ const DEFINITIONS = {
 
   confused: {
     id: "confused", name: "Confused", classification: "condition", target: "player",
-    description: "Medium Chance (40%): when attacking, the Player can accidentally target a living friendly Yōma.",
-    effect: { type: "friendly_yoma_target_misdirection", chance: 0.40 }
+    description: "During combat only, Medium Chance (40%): when attacking, the Player can accidentally target a living friendly Yōma. Activates at the start of the next combat encounter and lasts for its first 2 turns.",
+    effect: { type: "friendly_yoma_target_misdirection", chance: 0.40, durationTurns: 2, activation: "combat_start" }
   },
 
   stalwart: {
@@ -1352,8 +1352,8 @@ const DEFINITIONS = {
 
   temperance: {
     id: "temperance", name: "Temperance", classification: "condition", target: "player",
-    description: "Restores 1 MP per movement step and doubles the chance of a random encounter on each successful movement step.",
-    effect: { type: "condition", mpPerStep: 1, attractsEnemies: true, encounterChanceMultiplierPerStep: 2 }
+    description: "Restores 1 MP per successful movement step and doubles the chance of a random encounter per step. Lasts for 4 steps and ends immediately when an encounter begins while active.",
+    effect: { type: "condition", mpPerStep: 1, exploration: { durationSteps: 4 }, attractsEnemies: true, encounterChanceMultiplierPerStep: 2, endsOnEncounter: true }
   },
 
   curse_word: {
