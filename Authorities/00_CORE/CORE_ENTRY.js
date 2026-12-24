@@ -971,7 +971,7 @@ async function executeHunterHuntSkill(action) {
     }
 
     if (skillId === "bodyguard") {
-        if (hound.hp <= 0) throw new Error("Hound is unable to protect Hunter while in human form.");
+        if (hound.hp <= 0) throw new Error("Hound cannot intercept damage while at 0 HP.");
         if ((participant.conditions || []).some(condition => condition.type === "hound_bodyguard")) {
             throw new Error("Hound is already guarding Hunter.");
         }
@@ -990,7 +990,6 @@ async function executeHunterHuntSkill(action) {
     }
 
     if (skillId === "assault") {
-        if (hound.hp <= 0) throw new Error("Hound is unable to support Assault while in human form.");
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
@@ -1009,7 +1008,6 @@ async function executeHunterHuntSkill(action) {
     }
 
     if (skillId === "poach") {
-        if (hound.hp <= 0) throw new Error("Hound is unable to support Poach while in human form.");
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
@@ -1076,9 +1074,6 @@ async function executePlayerAbility(action) {
 async function executePlayerClassAbility(action) {
     const classId = String(action?.source?.id || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
-    if (["bodyguard", "assault", "poach"].includes(skillId)) {
-        return executeHunterHuntSkill(action);
-    }
     if (["eat", "roar", "swipe"].includes(skillId)) {
         throw new Error("Hound form abilities are available during Hound's Companion turn.");
     }
@@ -1086,6 +1081,9 @@ async function executePlayerClassAbility(action) {
     if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
         logCombat("The Fool sealed the Player's abilities. The attempted action was lost.");
         return { outcome: "failed", turnConsumed: true, effects: [{ type: "abilities_sealed" }], resourceChanges: [] };
+    }
+    if (["bodyguard", "assault", "poach"].includes(skillId)) {
+        return executeHunterHuntSkill(action);
     }
 
     if (skillId === "shoot") {
@@ -3265,7 +3263,7 @@ function getBattlePartyParticipants() {
             },
             abilities: houndHumanForm
                 ? ["guard", "eat"]
-                : ["guard", "eat", "bodyguard", "assault", "roar", "swipe", "poach"],
+                : ["guard", "roar", "swipe"],
             conditions: [],
             metadata: {
                 actorType: "companion",
