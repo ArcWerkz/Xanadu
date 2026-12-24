@@ -638,6 +638,7 @@ export {
 
     removeYomaInstance,
     clearYomaInstances,
+    rebindWorldRoot,
 
     getStatus,
     shutdown
