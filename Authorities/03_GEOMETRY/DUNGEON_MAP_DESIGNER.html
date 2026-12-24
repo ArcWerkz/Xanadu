@@ -204,6 +204,9 @@ function activateTool(button,id,kind){
     button.classList.add("active");updateStatus();
   });
 }
+function skullIcon(color){
+  return '<svg class="markerSkull" viewBox="0 0 24 24" aria-hidden="true"><path fill="'+color+'" stroke="#17120f" stroke-width="1.5" stroke-linejoin="round" d="M12 2.5c-5.1 0-8.8 3.8-8.8 8.5 0 3.1 1.5 5.2 3.7 6.5v3.1h3v-2h4.2v2h3v-3.1c2.2-1.3 3.7-3.4 3.7-6.5 0-4.7-3.7-8.5-8.8-8.5Z"/><path fill="#17120f" d="M8.1 9.2a2 2 0 1 0 0 4 2 2 0 0 0 0-4Zm7.8 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10.4 16l1.6-2 1.6 2v2h-3.2Z"/></svg>';
+}
 function makeMarkerPalette(){
   const root=document.getElementById("markerPalette");
   const player=document.createElement("button");player.className="tool";player.type="button";
@@ -211,7 +214,8 @@ function makeMarkerPalette(){
   activateTool(player,"playerStart","marker");root.appendChild(player);
   for(const [id,color,label] of ROOM_MARKERS){
     const b=document.createElement("button");b.className="tool";b.type="button";
-    b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';
+    const icon=(id==="bossMarker"||id==="stalkerSpawnMarker")?skullIcon(color):'<span class="swatch" style="background:'+color+'"></span>';
+    b.innerHTML=icon+'<span>'+label+'</span>';
     activateTool(b,id,"marker");root.appendChild(b);
   }
 }
@@ -262,7 +266,13 @@ function render(){
   for(const [k,type] of placements){
     const [x,y,slot,side]=k.split(",");const px=Number(x)*CELL,py=Number(y)*CELL;
     ctx.fillStyle=OBJECTS.find(o=>o[0]===type)?.[1]||"#fff";ctx.strokeStyle="#111";ctx.lineWidth=1;
-    if(slot==="center"){ctx.beginPath();ctx.arc(px+CELL/2,py+CELL/2,5,0,Math.PI*2);ctx.fill();ctx.stroke();}
+    if(slot==="center"&&(type==="bossMarker"||type==="stalkerSpawnMarker")){
+      const cx=px+CELL/2,cy=py+CELL/2,scale=.72;
+      ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
+      ctx.fillStyle=type==="bossMarker"?"#d83a3a":"#a84fce";ctx.strokeStyle="#17120f";ctx.lineWidth=1.5;
+      ctx.beginPath();ctx.moveTo(0,-10);ctx.bezierCurveTo(-8,-10,-11,-5,-11,1);ctx.bezierCurveTo(-11,5,-8,8,-5,10);ctx.lineTo(-5,13);ctx.lineTo(-2,13);ctx.lineTo(-2,11);ctx.lineTo(2,11);ctx.lineTo(2,13);ctx.lineTo(5,13);ctx.lineTo(5,10);ctx.bezierCurveTo(8,8,11,5,11,1);ctx.bezierCurveTo(11,-5,8,-10,0,-10);ctx.closePath();ctx.fill();ctx.stroke();
+      ctx.fillStyle="#17120f";ctx.beginPath();ctx.arc(-4,1,2.2,0,Math.PI*2);ctx.arc(4,1,2.2,0,Math.PI*2);ctx.fill();ctx.fillRect(-2,7,4,2);ctx.restore();
+    }else if(slot==="center"){ctx.beginPath();ctx.arc(px+CELL/2,py+CELL/2,5,0,Math.PI*2);ctx.fill();ctx.stroke();}
     else if(slot==="corner"){const cx=px+(side.includes("E")?CELL:0),cy=py+(side.includes("S")?CELL:0);ctx.fillRect(cx-3,cy-3,6,6);ctx.strokeRect(cx-3,cy-3,6,6);}
     else {ctx.beginPath();if(side==="N"||side==="S"){const yy=py+(side==="N"?2:CELL-2);ctx.moveTo(px+CELL/2-5,yy);ctx.lineTo(px+CELL/2+5,yy);}else{const xx=px+(side==="W"?2:CELL-2);ctx.moveTo(xx,py+CELL/2-5);ctx.lineTo(xx,py+CELL/2+5);}ctx.stroke();}
   }
