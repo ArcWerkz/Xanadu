@@ -142,7 +142,7 @@ Abilities with incomplete rules remain registered but unavailable. See the Playe
 
 The Player dossier and individual Spellbook pages are canonical for the Spellbook catalogue. Important execution distinctions:
 - Learned Player Spells use Spell action routing, not Class Ability routing.
-- Doggo-exclusive Safeguard and Subsume are not Player-cast Spells.
+- Doggo-exclusive Safeguard and Subsume are not Player-cast Spells. Subsume is connected through Doggo's Yōma skill execution; Safeguard remains registered but has no execution handler.
 - READ acquisition does not imply a Spell execution handler exists.
 - Spellbook Conditions acquired by READ or equipped through Doggo's Form 13 Transfer slot require their own passive-condition runtime; storing a Condition does not activate its effect.
 - Silenced prevents Player Spells and discipline Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
