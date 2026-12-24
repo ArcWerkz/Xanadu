@@ -35,7 +35,7 @@ Room key markers are assigned to Yōma spawned in their room. Normal enemy defea
 
 ## Locked door interaction
 
-CORE coordinates the Player-facing locked-door transaction. Inspecting a closed door stores that door's identity and required key, then asks the Interface to present the configured Yes/No prompt. Yes opens Inventory filtered to carried dungeon keys. CORE validates the selected item with Gameplay State's canonical key resolver and asks World Authority to unlock the identified door only when the key matches. Wrong keys are retained and do not open the door; matching keys are reusable. No clears the pending interaction and turns the Player 180 degrees away from the door. Movement attempts never unlock doors automatically.
+CORE coordinates the Player-facing locked-door transaction. Inspecting a closed door stores that door's identity and required key, then asks the Interface to present the configured Yes/No prompt. Yes opens Inventory filtered to carried dungeon keys. CORE validates the selected item with Gameplay State's canonical key resolver and asks World Authority to unlock the identified door only when the key matches. After World Authority confirms the door opened, CORE removes that exact key Inventory record. Every key is single-use and destroyed on successful use. Wrong keys are retained and do not open the door. No clears the pending interaction and turns the Player 180 degrees away from the door. Movement attempts never unlock doors automatically.
 
 ## Authority boundaries
 
