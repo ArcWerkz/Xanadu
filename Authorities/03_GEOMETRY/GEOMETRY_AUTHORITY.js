@@ -434,6 +434,7 @@ export {
     AUTHORITY_VERSION,
     initialize,
     start,
+    rebindWorld,
     buildPlan,
     build,
     loadMap,
