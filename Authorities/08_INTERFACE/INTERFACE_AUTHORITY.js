@@ -3420,6 +3420,11 @@ function createInventoryCard(item) {
         card.dataset.fusionSourceIndex = String(item.inventoryIndex);
         if (state.fuseTarotSlots.includes(item.inventoryIndex)) card.classList.add("is-fusion-source");
     }
+    if (item.category === "SPELLBOOK" && state.data.player?.class === "onmyoji" &&
+        state.data.doggo?.present === true && Number(state.data.doggo?.form) >= 13) {
+        card.draggable = true;
+        card.dataset.transferSourceIndex = String(item.inventoryIndex);
+    }
     const art = element("div",
         "xan-product-art" + (item.category === "CHARM" ? " charm" : "")
     );
@@ -4375,7 +4380,8 @@ function renderPanelContent(panel, panelName) {
             panelName === "EQUIPMENT" ? "EQUIPMENT" :
             panelName === "SESSION" ? "SESSION STATUS" :
             panelName === "ABILITIES" ? (state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINES") :
-            panelName === "HOUND" ? "HOUND" : panelName
+            panelName === "HOUND" ? "HOUND" :
+            panelName === "DOGGO" ? "DOG'S DISCIPLINE" : panelName
     ));
 
     switch (panelName) {
@@ -5259,14 +5265,32 @@ function handleClick(event) {
 }
 
 function handleFusionDragStart(event) {
-    const card = event.target instanceof Element ? event.target.closest("[data-fusion-source-index]") : null;
+    const target = event.target instanceof Element ? event.target : null;
+    const transferCard = target?.closest("[data-transfer-source-index]");
+    if (transferCard && state.root.contains(transferCard) && state.data.player?.class === "onmyoji" &&
+        state.data.doggo?.present === true && Number(state.data.doggo?.form) >= 13) {
+        event.dataTransfer?.setData("application/x-xanadu-spellbook", transferCard.dataset.transferSourceIndex);
+        event.dataTransfer?.setData("text/plain", transferCard.dataset.transferSourceIndex);
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
+        return;
+    }
+    const card = target?.closest("[data-fusion-source-index]");
     if (!card || !state.root.contains(card) || isFusionBattleActive() || state.data.player?.class !== "onmyoji") return;
     event.dataTransfer?.setData("text/plain", card.dataset.fusionSourceIndex);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
 }
 
 function handleFusionDragOver(event) {
-    const slot = event.target instanceof Element ? event.target.closest("[data-fuse-slot]") : null;
+    const target = event.target instanceof Element ? event.target : null;
+    const transferSlot = target?.closest("[data-transfer-slot]");
+    if (transferSlot && state.root.contains(transferSlot) && state.data.player?.class === "onmyoji" &&
+        state.data.doggo?.present === true && Number(state.data.doggo?.form) >= 13) {
+        event.preventDefault();
+        if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
+        transferSlot.classList.add("is-over");
+        return;
+    }
+    const slot = target?.closest("[data-fuse-slot]");
     if (!slot || !state.root.contains(slot)) return;
     event.preventDefault();
     if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
@@ -5274,7 +5298,17 @@ function handleFusionDragOver(event) {
 }
 
 function handleFusionDrop(event) {
-    const slot = event.target instanceof Element ? event.target.closest("[data-fuse-slot]") : null;
+    const target = event.target instanceof Element ? event.target : null;
+    const transferSlot = target?.closest("[data-transfer-slot]");
+    if (transferSlot && state.root.contains(transferSlot)) {
+        event.preventDefault();
+        transferSlot.classList.remove("is-over");
+        const index = Number(event.dataTransfer?.getData("application/x-xanadu-spellbook") ||
+            event.dataTransfer?.getData("text/plain"));
+        if (Number.isInteger(index)) beginDoggoTransfer(index);
+        return;
+    }
+    const slot = target?.closest("[data-fuse-slot]");
     if (!slot || !state.root.contains(slot)) return;
     event.preventDefault();
     slot.classList.remove("is-over");
