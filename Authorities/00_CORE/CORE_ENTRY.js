@@ -289,8 +289,13 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         throw new Error("[XANADU] No BMP maps were found in the MAPS folder.");
     }
 
+    const dungeonIds = [...new Set([...fileNames]
+        .map(name => name.match(/^([A-Za-z0-9_-]+)\\.dungeon$/)?.[1])
+        .filter(Boolean))].sort((a, b) => a.localeCompare(b));
+
     const mapLedger = Object.freeze({
         source: listingUrl,
+        dungeons: Object.freeze(dungeonIds),
         discoveredAt: new Date().toISOString(),
         entries: Object.freeze(entries),
         maps: Object.freeze(entries.map(entry => entry.id))
