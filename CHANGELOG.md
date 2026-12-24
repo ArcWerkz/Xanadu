@@ -1,3 +1,11 @@
+## 2026-12-23 — Collapsible World Map and Discipline sidebar
+
+- Added minimization for the World Map: its open panel remains draggable and resizable, and can now collapse into a draggable glyph that restores the previous panel position and dimensions.
+- Made the Discipline sidebar horizontally collapsible to a narrow right-edge tab.
+- Preserved the Player and Companion slot dimensions. With the Discipline sidebar collapsed, the three slots shift right together, leaving reserved space to their left; opening the sidebar shifts them left without changing their individual sizes or layout.
+- Updated the Player dossier. Interface Authority version 1.25.9 → 1.25.10.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
 ## 2026-12-23 — Movable, resizable, minimizable Event Log
 
 - Updated Interface Authority Event Log presentation. The open panel can be dragged by its title bar and resized from its native resize handle; its position and dimensions remain intact when minimized and restored.
