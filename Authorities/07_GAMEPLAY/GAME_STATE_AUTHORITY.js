@@ -932,9 +932,10 @@ function readSpellbook(inventoryIndex) {
     const knownSkills = new Set((data.abilities || []).map(entry =>
         typeof entry === "string" ? entry : entry?.id
     ).filter(Boolean));
-    const knownConditions = new Set((data.conditions || []).map(entry =>
-        typeof entry === "string" ? entry : entry?.id || entry?.conditionId || entry?.type
-    ).filter(Boolean));
+    const knownConditions = new Set([
+        ...(data.conditions || []),
+        ...(data.doggo?.spellbookConditionSlot ? [data.doggo.spellbookConditionSlot] : [])
+    ].map(entry => typeof entry === "string" ? entry : entry?.id || entry?.conditionId || entry?.type).filter(Boolean));
 
     const exclusive = new Set(book.exclusiveSpells || []);
     const outcomes = [];
