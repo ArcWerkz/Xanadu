@@ -876,3 +876,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Manifest-declared sidecar formats are honored per floor (`.mapdata` or legacy `.objects.json`); standalone `loadMap` retains automatic sidecar preference.
 - Loaded floor records carry `dungeonId`, `floorIndex`, and `floorCount`, preserving existing terrain, placements, authored starts, and transition metadata.
 - Geometry Authority version advanced to 1.6.0. Updated the Dungeon Builder changelog, MAPS README, and Player dossier. CORE has not yet been wired to this loader; no active runtime transitions are claimed. Source-level checks only; no browser or in-game test was run.
+
+
+### World Authority Player-step callback
+
+- Added `WORLD_AUTHORITY.setStepHandler(handler)` and invoked the registered handler after successful movement/session-step recording but before random encounter and manifestation checks.
+- A handler returning `true` claims the step and suppresses ordinary encounter checks for that movement. Handler errors are logged and do not interrupt the movement pipeline.
+- World Authority version advanced to 1.9.0. CORE has not yet registered a transition handler; this is the event seam for the next runtime step.
+- Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
