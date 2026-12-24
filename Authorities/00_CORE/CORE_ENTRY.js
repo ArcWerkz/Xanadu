@@ -4182,10 +4182,15 @@ function transitionMatchesPlayer(transition, player) {
     const dz = transition.z2 - transition.z;
     const px = player.x - transition.x;
     const pz = player.z - transition.z;
-    const cross = px * dz - pz * dx;
     const dot = px * dx + pz * dz;
     const lengthSquared = dx * dx + dz * dz;
-    return Math.abs(cross) < 0.0001 && dot >= 0 && dot <= lengthSquared;
+    const projection = Math.max(0, Math.min(1, dot / lengthSquared));
+    const nearestX = transition.x + dx * projection;
+    const nearestZ = transition.z + dz * projection;
+    const distanceSquared =
+        (player.x - nearestX) ** 2 +
+        (player.z - nearestZ) ** 2;
+    return distanceSquared <= 0.5625;
 }
 
 async function resolveTransitionDestination(transition, currentMap) {
