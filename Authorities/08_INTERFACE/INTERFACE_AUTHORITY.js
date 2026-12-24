@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.16";
+const AUTHORITY_VERSION = "1.25.17";
 
 const state = {
     status: "uninitialized",
@@ -42,7 +42,8 @@ const state = {
     menuMapId: null,
     menuSelectedMapId: null,
     menuConfirmedMapId: null,
-    helpTab: "ABILITIES",
+    helpCategory: "GETTING_STARTED",
+    helpTopic: "WELCOME",
     minimapFrame: 0,
     minimapOpacity: 0.88,
     minimapLastPosition: null,
@@ -2140,7 +2141,30 @@ function createStyles() {
         .xan-class-stat-profile .xan-class-stat { min-width:0; padding:6px 5px; }
         .xan-class-stat-profile .xan-class-stat strong { font-size:11px; }
         .xan-class-stat-profile .xan-class-stat span { font-size:8px; }
-        .xan-help-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; padding:8px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
+        .xan-help-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 12px; padding:8px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
+        .xan-help-library { display:grid; grid-template-columns:minmax(150px,.34fr) minmax(0,1fr); gap:10px; min-height:310px; max-height:min(58vh,620px); }
+        .xan-help-index { min-width:0; overflow:auto; padding:9px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
+        .xan-help-index-label { margin:0 0 8px; color:#c29a54; font:10px monospace; letter-spacing:1.4px; }
+        .xan-help-topic { display:block; width:100%; margin:0 0 5px; padding:8px 9px; text-align:left; color:#bdb19c; background:rgba(22,21,18,.78); border:1px solid rgba(112,99,76,.35); cursor:pointer; font:10px/1.35 monospace; }
+        .xan-help-topic:hover,.xan-help-topic[aria-current="page"] { color:#e4bd78; border-color:#b38b4e; background:rgba(58,45,27,.58); }
+        .xan-help-article { min-width:0; overflow:auto; padding:16px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
+        .xan-help-article-kicker { margin:0 0 7px; color:#b59a6b; font:9px monospace; letter-spacing:1.7px; }
+        .xan-help-article h3 { margin:0 0 10px; color:#e4bd78; font:normal 21px Georgia,serif; }
+        .xan-help-article-intro { margin:0 0 15px; color:#ded6c5; font:12px/1.65 Georgia,serif; }
+        .xan-help-article-section { margin:0 0 13px; padding:0 0 11px; border-bottom:1px solid rgba(112,99,76,.3); }
+        .xan-help-article-section:last-child { margin:0; padding:0; border:0; }
+        .xan-help-article-section h4 { margin:0 0 6px; color:#c29a54; font:10px monospace; letter-spacing:1.3px; }
+        .xan-help-article-section p,.xan-help-article-section li { color:#bdb19c; font:11px/1.65 monospace; }
+        .xan-help-article-section p { margin:4px 0; }
+        .xan-help-article-section ul { margin:5px 0 0; padding-left:18px; }
+        .xan-help-article-section li { margin:3px 0; }
+        @media (max-width:680px) {
+            .xan-help-library { grid-template-columns:1fr; max-height:none; }
+            .xan-help-index { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; }
+            .xan-help-index-label { grid-column:1/-1; }
+            .xan-help-topic { margin:0; min-height:36px; }
+            .xan-help-article { max-height:42vh; }
+        }
         .xan-help-tab { min-height:36px; padding:8px 12px; color:#bdb19c; background:rgba(22,21,18,.88); border:1px solid rgba(160,128,76,.5); cursor:pointer; font:10px monospace; letter-spacing:1px; }
         .xan-help-tab[aria-selected="true"] { color:#e4bd78; border-color:#d2ad68; background:rgba(58,45,27,.58); }
         .xan-help-section { padding:14px; background:rgba(8,8,7,.72); border:1px solid rgba(112,99,76,.42); }
@@ -4639,45 +4663,64 @@ function startSelectedGame() {
     window.location.assign(launchUrl.toString());
 }
 
-function renderHelpPage() {
-    const tab = state.helpTab === "STATS" ? "STATS" : "ABILITIES";
-    const abilityContent = `
-        <section class="xan-help-section" aria-labelledby="xan-help-abilities-title">
-            <h3 id="xan-help-abilities-title">GENERAL PLAYER ABILITIES</h3>
-            <div class="xan-help-entry"><strong>Inspect / Talk</strong><p>Inspect is always available and does not consume a combat action. During combat it describes the Player, active party, and enemies in plain language, including their current condition and recognizable active effects. During Talk encounters it repeats the target's exact requested items and current mood.</p></div>
-            <div class="xan-help-entry"><strong>Guard</strong><p>A shared defensive ability available to every Player class. Guard consumes the Player's action and caps incoming damage at 1 per hit during the following Enemy turn. It expires at the end of the round.</p></div>
-            <div class="xan-help-entry"><strong>Call / Dismiss</strong><p>When a Charm is in the Player's inventory, Call summons its stored Yōma into an empty Companion slot for 3 MP. It does not consume Talismans or additional MP. Dismiss is the paired command. Dog's BARGAIN is a separate Companion ability.</p></div>
-            <div class="xan-help-entry"><strong>Companion Guard</strong><p>Dog, Hound, and summoned friendly Charm Yōma have Guard inherently. A Companion can use it only during that Companion's own turn.</p></div>
-        </section>`;
-    const statsContent = `
-        <section class="xan-help-section" aria-labelledby="xan-help-stats-title">
-            <h3 id="xan-help-stats-title">PLAYER STATS</h3>
-            <p class="xan-help-text">All four primary stats begin at 1. Each stat identifies a different source of damage; one randomly selected stat increases by 1–3 whenever the Player gains a level. A stat does not add a universal automatic damage bonus to every hit: damage scaling applies only where an individual ability defines it.</p>
-            <div class="xan-help-stat-grid">
-                <div class="xan-help-entry"><strong>WIT</strong><p>Governs Spell damage. Spells are the Player's learned Spellbook actions.</p></div>
-                <div class="xan-help-entry"><strong>SOUL</strong><p>Governs Discipline damage. Discipline skills are the specialized abilities within the selected class's disciplines.</p></div>
-                <div class="xan-help-entry"><strong>HUMANITY</strong><p>Governs Companion damage. This affects damage dealt by the Player's active Companions.</p></div>
-                <div class="xan-help-entry"><strong>MIGHT</strong><p>Governs Class Ability damage. Class Abilities are the selected class's defining combat actions.</p></div>
-            </div>
-            <div class="xan-help-progression">
-                <h3>LEVEL-UP GROWTH</h3>
-                <p><strong>Maximum HP:</strong> increases by either +1 or +3 each level.</p>
-                <p><strong>Maximum MP:</strong> increases by either +1 or +2 each level.</p>
-                <p><strong>Recovery:</strong> every level-up restores the Player to full HP and full MP after the new maximums are applied.</p>
-                <p><strong>Primary stat:</strong> one of WIT, SOUL, HUMANITY, or MIGHT is selected at random and increases by +1 to +3. The Player does not choose the stat or amount.</p>
-                <p><strong>Experience:</strong> XP required for the next level = Player Level + (Dog Form × the lowest of the Player's four primary stats).</p>
-            </div>
-        </section>`;
-    return `
-        <section class="xan-menu-copy"><h2>HELP</h2><p>Reference the shared Player abilities and the rules governing Player stats and progression.</p></section>
-        <nav class="xan-help-tabs" aria-label="Help sections">
-            <button class="xan-help-tab" type="button" data-help-tab="ABILITIES" aria-selected="${tab === "ABILITIES"}">PLAYER ABILITIES</button>
-            <button class="xan-help-tab" type="button" data-help-tab="STATS" aria-selected="${tab === "STATS"}">PLAYER STATS</button>
-        </nav>
-        ${tab === "ABILITIES" ? abilityContent : statsContent}
-        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
-}
+const HELP_LIBRARY = Object.freeze([
+{ id:"GETTING_STARTED", label:"GETTING STARTED", topics:[
+{ id:"WELCOME", title:"Welcome to Xanadu", intro:"A reference library for the rules and systems encountered while exploring Xanadu.", sections:[{title:"HOW TO USE THIS LIBRARY",paragraphs:["Categories group related game systems. Select an entry in the left index to read a focused explanation of its purpose and rules.","This is a reference, not a tutorial sequence. You can return to it from the Main Menu before beginning a run."]},{title:"WHERE TO BEGIN",bullets:["Choose a Player class in Character Select.","Review Player Stats and Level Up to understand progression.","Read Combat and Companions before entering dangerous encounters."]}]},
+{ id:"CHARACTER_SELECT", title:"Character Select", intro:"Character Select determines which Player class enters the run.", sections:[{title:"CHOOSING A CLASS",paragraphs:["Select a class to view its identity, class abilities, and starting stat profile. The four primary stats appear beside the class heading beneath PLAYER CLASS//01.","The selected class determines its class abilities, disciplines, and any class-specific Companion. All disciplines belonging to the class are available together; Character Select does not ask you to choose one discipline."]}]},
+{ id:"BEGIN_RUN", title:"Beginning a Run", intro:"A run begins after the Player class and starting map have been selected.", sections:[{title:"STARTING",paragraphs:["Confirm the selected map and use Start Game to enter the world with the chosen Player class. The selected character is passed into the gameplay session.","A full return to the Main Menu after defeat resets the session; it does not resume the previous run."]}]}
+]},
+{ id:"PLAYER", label:"PLAYER", topics:[
+{ id:"PLAYER_ABILITIES", title:"General Player Abilities", intro:"These abilities are shared by every Player class and are distinct from class abilities, discipline skills, and learned Spellbook Spells.", sections:[{title:"INSPECT / TALK",paragraphs:["Inspect is always available and does not consume a combat action. During combat it describes the Player, active party, and enemies in plain language, including their condition and recognizable active effects.","During Talk encounters it repeats the target's exact requested items and current mood without changing or rerolling the demand."]},{title:"GUARD",paragraphs:["Guard consumes the Player's action. Incoming damage is capped at 1 per hit during the following Enemy turn. Guard expires at round end."]},{title:"CALL / DISMISS",paragraphs:["When a Charm is in Inventory, Call summons its stored Yōma into an empty Companion slot for exactly 3 MP. It does not consume Talismans or additional MP. Dismiss is the paired command. Doggo's BARGAIN is separate."]}]},
+{ id:"PLAYER_STATS", title:"Player Stats", intro:"All four primary stats begin at 1. Each represents a different damage category; stat scaling applies only when an individual ability definition calls for it.", sections:[{title:"PRIMARY STATS",bullets:["WIT — Spell damage, where a Player Spell defines WIT scaling.","SOUL — Discipline damage, where a Discipline skill defines SOUL scaling.","HUMANITY — Companion damage, where a Companion ability defines HUMANITY scaling.","MIGHT — Class Ability damage, where a class ability defines MIGHT scaling."]},{title:"HOW SCALING WORKS",paragraphs:["A stat is not a universal flat damage bonus. It does not automatically increase every attack or effect. Each ability's own rule determines whether its category stat contributes to damage."]}]},
+{ id:"LEVEL_UP", title:"Level Up and Experience", intro:"Every Player level applies the same growth transaction to every class.", sections:[{title:"GROWTH PER LEVEL",bullets:["One randomly selected primary stat increases by 1–3.","Maximum HP independently increases by either 1 or 3.","Maximum MP independently increases by either 1 or 2.","After the increases are applied, current HP and MP are both restored to their new maximums."]},{title:"EXPERIENCE THRESHOLD",paragraphs:["XP required for the next level is Player Level + (Doggo Form × the lowest of the Player's four primary stats). If one XP award grants multiple levels, the complete growth transaction is applied once per level."]}]},
+{ id:"CLASSES_DISCIPLINES", title:"Classes and Disciplines", intro:"A Player class defines a combat identity and grants access to its class abilities and discipline catalogue.", sections:[{title:"CLASS ABILITIES",paragraphs:["Class Abilities belong to the selected class. MIGHT governs their damage when an individual ability specifies that scaling."]},{title:"DISCIPLINES",paragraphs:["Disciplines group specialized skills within a class. All disciplines belonging to the selected class are available together in the Discipline sidebar. SOUL governs Discipline damage where a skill specifies that scaling."]},{title:"SPELLBOOK SPELLS",paragraphs:["Learned Spellbook Spells are separate Player actions, not class abilities or discipline skills. WIT governs Spell damage where a Spell specifies that scaling."]}]}
+]},
+{ id:"COMBAT", label:"COMBAT", topics:[
+{ id:"TURN_ORDER", title:"Turn Order", intro:"Combat proceeds through a repeating sequence of Player, Companion, and Enemy actions.", sections:[{title:"ROUND SEQUENCE",bullets:["Player phase.","Companion phase.","Enemy phase.","Round-end effects.","The next Player phase begins."]},{title:"ACTIONS AND EFFECTS",paragraphs:["An ability's action cost, resource cost, target, chance, duration, and effect are determined by that ability's own rules. An ability is usable only when its eligibility and execution rules permit it."]}]},
+{ id:"ACTION_TYPES", title:"Combat Action Types", intro:"Combat distinguishes actions by who owns them and which rule set governs their effects.", sections:[{title:"PLAYER ACTIONS",bullets:["Class Ability — belongs to the current Player class.","Discipline Ability — belongs to a discipline of the current Player class.","Spellbook Spell — a learned Player Spell.","Item or other action — available only when an explicit action rule supports it."]},{title:"COMPANION AND ENEMY ACTIONS",paragraphs:["Yōma and Companions use their own skill catalogues and execution rules. A catalogue entry alone does not mean a skill is executable in every situation."]}]},
+{ id:"INSPECT_GUARD", title:"Inspect and Guard", intro:"Inspect provides a free plain-language assessment; Guard is a defensive action.", sections:[{title:"INSPECT",paragraphs:["Inspect does not consume an action. It reports the Player, active party members, and enemies as fallen, near defeat, badly wounded, wounded, in good condition, or still standing, and identifies recognizable active effects. It does not expose numerical values or internal status terminology."]},{title:"GUARD",paragraphs:["Player Guard consumes the Player's action and caps incoming damage at 1 per hit during the following Enemy turn. Companion Guard is inherent to Doggo, Hound, and summoned friendly Charm Yōma and can be selected only on that Companion's own turn."]}]},
+{ id:"DEFEAT_RETRY", title:"Defeat and Retry", intro:"A Player defeat ends the battle and presents the defeat screen.", sections:[{title:"RETRY",paragraphs:["Retry restores the encounter's original opening participant state, including opening vitals and battle conditions, then starts again at round 1 in the Player phase."]},{title:"RETURN TO MAIN MENU",paragraphs:["Return to Main Menu asks for Yes or No confirmation. No leaves the defeated session unchanged. Yes resets the gameplay session, including Player identity and class, progression, resources, Inventory, Equipment, Conditions, and session counters."]},{title:"DEFEATED PARTICIPANTS",paragraphs:["A participant at 0 HP cannot be revived during the encounter, except Hunter's Hound can recover in human form by using Eat. On a successful victory, defeated persistent Doggo and Hunter's Hound recover at 1 HP. Summoned Charm Yōma and explicitly destroyed Companions follow separate rules."]}]}
+]},
+{ id:"COMPANIONS", label:"COMPANIONS", topics:[
+{ id:"PARTY_SLOTS", title:"The Companion Party", intro:"The party interface reserves two Companion positions alongside the Player.", sections:[{title:"PARTY POSITIONS",paragraphs:["The Player slot is followed by Companion slot 1 and Companion slot 2. All three positions remain visible whether occupied or vacant. Class, Discipline, and Companion data fill these positions without changing their order."]},{title:"COMMANDS",paragraphs:["The active actor's slot is highlighted and its command menu appears beside that slot. Each Companion acts during the Companion phase according to its own turn and available abilities."]}]},
+{ id:"CALL_DISMISS", title:"Calling and Dismissing Yōma", intro:"A physical Yōma Charm stores a Yōma that can be summoned into the party.", sections:[{title:"CALL",paragraphs:["Call is available when a Charm is in Inventory and a Companion slot is vacant. Select CALL on the desired vacant slot and choose a Charm. The summon costs exactly 3 Player MP and consumes no Talisman."]},{title:"DURABILITY",paragraphs:["A physical Charm loses one durability use per battle in which it is summoned, regardless of repeated summons during that same battle. Master Charms are permanent; finite Charms are removed when their remaining durability reaches zero after battle."]}]},
+{ id:"DOGGO", title:"Doggo", intro:"Doggo is the Onmyōji's persistent Companion and has his own progression and commanded actions.", sections:[{title:"COMPANION TURN",paragraphs:["Doggo's turn exposes his innate Gnash and Swipe plus acquired Yōma skills and learned Spellbook skills. His available actions depend on the skills he has acquired."]},{title:"BARGAIN",paragraphs:["BARGAIN is available when Doggo has 0 HP. It is an out-of-combat revival command with its own resource costs; it is separate from Player Call / Dismiss. On a successful battle victory, a defeated persistent Doggo returns at 1 HP unless a separate explicit destruction rule applies."]}]},
+{ id:"HOUND", title:"Hunter's Hound", intro:"Hound is Hunter's class Companion, a werebeast with wolf and human forms.", sections:[{title:"WOLF FORM",paragraphs:["Wolf form offers Guard, Roar, and Swipe. Wolf form cannot regenerate HP normally."]},{title:"HUMAN FORM",paragraphs:["At 0 HP Hound changes to human form. Human form offers Guard and Eat; Revert becomes available once Hound reaches 50% of maximum HP. Eat is human-form only and can restore Hound HP by leeching from a living enemy."]},{title:"HUNT IS HUNTER'S DISCIPLINE",paragraphs:["Bodyguard, Assault, and Poach belong to Hunter's Hunt discipline, not Hound's Companion skill set. On a successful battle victory, a defeated persistent Hound returns at 1 HP in human form."]}]},
+{ id:"CHARM_YOMA", title:"Summoned Charm Yōma", intro:"A summoned Charm Yōma is a temporary battle participant created from a physical Charm.", sections:[{title:"SUMMONED PARTY MEMBER",paragraphs:["A summoned Yōma occupies a Companion slot and acts according to its established profile and runtime behavior. Its presence does not make it a permanent Companion record."]},{title:"CHARM AND SUMMON ARE DISTINCT",paragraphs:["The physical Charm remains in Inventory while its Yōma is summoned. Battle cleanup removes the temporary participant; Charm durability is resolved at battle completion. Charm Yōma do not receive Doggo or Hound's post-victory 1 HP recovery."]}]}
+]},
+{ id:"EXPLORATION", label:"EXPLORATION", topics:[
+{ id:"MOVEMENT_ENCOUNTERS", title:"Movement and Encounters", intro:"Exploration movement advances the world and contributes to encounter checks.", sections:[{title:"MOVEMENT STEPS",paragraphs:["Successful movement steps are recorded by the world system. Blocked movement and turning do not count as a successful movement step. Movement and turning are blocked while a battle is active."]},{title:"RANDOM ENCOUNTERS",paragraphs:["Successful steps feed the encounter system's randomized movement threshold. Active exploration Conditions may modify movement-step effects or encounter progress. Temperance restores 1 MP per successful step and advances the randomized encounter threshold twice as fast for four steps."]}]},
+{ id:"WORLD_MAP", title:"World Maps and Transitions", intro:"The active map defines the terrain and authored connections available during a run.", sections:[{title:"MAP DISPLAY",paragraphs:["The World Map panel shows the active map and updates when the world changes. Its status ticker displays Player Level, carried Key count, Gold, and the current location label."]},{title:"STAIRS AND AREA TRANSITIONS",paragraphs:["Authored UP/DN stairs and Area Transitions can connect maps or floors. Activating a valid transition replaces the active world and places the Player at the destination. Ordinary map transitions do not reset Player progression, Inventory, Equipment, or session encounter counters."]},{title:"MAP-LOCAL STATE",paragraphs:["Map-authored Yōma and inspect targets are recreated when a map is loaded. Map-local manifestation progress and room key-drop assignments are not independently saved between visits."]}]},
+{ id:"TALK_ENCOUNTERS", title:"Talk Encounters", intro:"Talk encounters are noncombat interactions with registered Talkers.", sections:[{title:"INSPECT AND DEMANDS",paragraphs:["Inspect starts a Talk encounter and repeats the Talker's exact stored offering and current mood. A requested Spellbook is identified by its specific name. The demand does not reroll when inspected again."]},{title:"PLAYER CHOICES",bullets:["Give — opens Inventory; only the exact requested offering resolves the encounter.","Refuse — ends the interaction negatively.","Attack — ends neutrally with the Talker's response; no attack, skill, or combat effect executes.","Shop — available for the Old Hag and opens her accessory storefront."]}]}
+]},
+{ id:"ITEMS", label:"ITEMS & EQUIPMENT", topics:[
+{ id:"SPELLBOOKS", title:"Spellbooks", intro:"Spellbooks are physical inventory items that can teach a Player Spell or activate a Condition.", sections:[{title:"READ",paragraphs:["READ checks the selected Spellbook for an available Player-eligible Spell or unacquired Condition, then randomly selects one valid outcome. Doggo-exclusive Spells are not taught to the Player. The physical book is consumed only when a valid outcome exists; if no outcomes remain, the book is retained."]},{title:"CONDITIONS",paragraphs:["A Condition result activates on the Player and is recorded as acquired. Its defined movement-step or combat-turn duration advances in the appropriate context. Conditions expire according to their own rules and may then be acquired again."]}]},
+{ id:"CHARMS", title:"Yōma Charms", intro:"A Charm is a physical item that stores a Yōma for summoning.", sections:[{title:"ACQUISITION",paragraphs:["Charms are acquired from the General Merchant using the Tarot category and quantity required by the offer. Each merchant offer receives a session-fixed rarity and crafting cost."]},{title:"RARITY AND DURABILITY",bullets:["Apprentice — 2 regular Tarots; 3 summoned battles.","Novice — 5 regular Tarots; 7 summoned battles.","Herald — 3 Lucky Tarots; 10 summoned battles.","Master — 5 Lucky Tarots; no finite durability."]},{title:"BATTLE USE",paragraphs:["Summoning marks the physical Charm for the current encounter. Repeated use of the same Charm in one battle does not spend additional durability. A finite Charm loses one use when that battle completes."]}]},
+{ id:"TAROTS", title:"Tarots and Lucky Tarots", intro:"Tarots are crafting materials and can preserve abilities recorded from defeated Yōma.", sections:[{title:"CREATE TAROT",paragraphs:["Onmyōji can convert a Burial Mound into a Tarot containing one randomly selected recorded Spell or Yōma ability belonging to the fallen enemy. A Burial Mound's recorded source and abilities are shown in Inventory."]},{title:"FUSE TAROTS",paragraphs:["Dosa can fuse two different regular Tarots outside battle into one Lucky Tarot. The preview shows both stored skills at equal 50/50 odds; fusion consumes both input Tarots. Lucky Tarots cannot be used as fusion inputs."]},{title:"OTHER USES",paragraphs:["Tarots and Lucky Tarots are also used to craft physical Yōma Charms according to each merchant offer's rarity and crafting cost."]}]},
+{ id:"INVENTORY_EQUIPMENT", title:"Inventory and Equipment", intro:"Inventory stores physical items; Equipment stores items currently assigned to Player equipment slots.", sections:[{title:"INVENTORY",paragraphs:["Physical Spellbooks, Charms, Tarots, keys, and other acquired items are recorded as inventory entries. Item-specific actions operate on the selected item."]},{title:"EQUIPMENT",paragraphs:["Equipping moves an item from Inventory into a compatible Equipment slot. Unequipping returns it to Inventory. Equipped STAT and vitality bonuses are calculated from current equipment. The current accessory system supports two Ring positions and one position for each other defined accessory slot."]}]}
+]}
+]);
 
+function escapeHelpText(value) {
+    return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+function renderHelpArticle(category, topic) {
+    const sections = (topic.sections || []).map(section => {
+        const paragraphs = (section.paragraphs || []).map(p => `<p>${escapeHelpText(p)}</p>`).join("");
+        const bullets = (section.bullets || []).map(item => `<li>${escapeHelpText(item)}</li>`).join("");
+        return `<section class="xan-help-article-section"><h4>${escapeHelpText(section.title)}</h4>${paragraphs}${bullets ? `<ul>${bullets}</ul>` : ""}</section>`;
+    }).join("");
+    return `<article class="xan-help-article" aria-labelledby="xan-help-article-title"><p class="xan-help-article-kicker">${escapeHelpText(category.label)} // REFERENCE</p><h3 id="xan-help-article-title">${escapeHelpText(topic.title)}</h3><p class="xan-help-article-intro">${escapeHelpText(topic.intro)}</p>${sections}</article>`;
+}
+function renderHelpPage() {
+    const category = HELP_LIBRARY.find(item => item.id === state.helpCategory) || HELP_LIBRARY[0];
+    const topic = category.topics.find(item => item.id === state.helpTopic) || category.topics[0];
+    state.helpCategory = category.id;
+    state.helpTopic = topic.id;
+    const tabs = HELP_LIBRARY.map(item => `<button class="xan-help-tab" type="button" data-help-category="${item.id}" aria-selected="${item.id === category.id}">${item.label}</button>`).join("");
+    const entries = category.topics.map(item => `<button class="xan-help-topic" type="button" data-help-topic="${item.id}" aria-current="${item.id === topic.id ? "page" : "false"}">${escapeHelpText(item.title)}</button>`).join("");
+    return `<section class="xan-menu-copy"><h2>HELP // FIELD REFERENCE</h2><p>Browse the field guide by subject. Choose a category, then select an entry to read its rules and systems.</p></section><nav class="xan-help-tabs" aria-label="Help categories">${tabs}</nav><div class="xan-help-library"><nav class="xan-help-index" aria-label="Reference entries"><p class="xan-help-index-label">${category.label} // ENTRIES</p>${entries}</nav>${renderHelpArticle(category, topic)}</div><button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
+}
 function renderMenuScreen(screen) {
     const content = state.root?.querySelector('[data-role="menu-content"]');
     if (!content) return;
@@ -4914,10 +4957,16 @@ function handleClick(event) {
         return;
     }
 
-    const helpTabButton = target.closest("[data-help-tab]");
-    if (helpTabButton && state.root.contains(helpTabButton)) {
-        state.helpTab = helpTabButton.dataset.helpTab === "STATS" ? "STATS" : "ABILITIES";
-        renderMenuScreen("HELP");
+    const helpCategoryButton = target.closest("[data-help-category]");
+    if (helpCategoryButton && state.root.contains(helpCategoryButton)) {
+        const category = HELP_LIBRARY.find(item => item.id === helpCategoryButton.dataset.helpCategory);
+        if (category) { state.helpCategory = category.id; state.helpTopic = category.topics[0]?.id || "WELCOME"; renderMenuScreen("HELP"); }
+        return;
+    }
+    const helpTopicButton = target.closest("[data-help-topic]");
+    if (helpTopicButton && state.root.contains(helpTopicButton)) {
+        const category = HELP_LIBRARY.find(item => item.id === state.helpCategory) || HELP_LIBRARY[0];
+        if (category.topics.some(item => item.id === helpTopicButton.dataset.helpTopic)) { state.helpTopic = helpTopicButton.dataset.helpTopic; renderMenuScreen("HELP"); }
         return;
     }
 
