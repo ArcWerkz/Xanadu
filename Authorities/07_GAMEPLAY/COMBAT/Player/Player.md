@@ -97,7 +97,7 @@ Hound baseline: 12 HP, 8 MP, 0 GP; cannot evolve; levels like a human Player and
 The Hunter's **Hunt** discipline is separate from Hound's Companion skill set:
 - **Bodyguard** — Costs 2 Hunter MP. Takes the next blow intended for Hunter; damage is transferred to Hound.
 - **Assault** — Costs 1 Hunter MP. Attacks Hunter's indicated target for 2 damage; +1 damage while Mark is active on that target.
-- **Poach** — Costs 1 Hunter MP and resolves instantly. A 40% Hide roll and independent 20% Spellbook roll can each succeed. Hide is stored in Inventory and sold to the Merchant for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
+- **Poach** — Costs 1 Hunter MP and resolves instantly. A 40% Hide roll and independent 20% Spellbook roll can each succeed. If either roll succeeds, Poach instantly kills the target unless it is a Boss or Stalker. Hide is stored in Inventory and sold to the Merchant for 10 Gold. If neither reward is obtained, the target survives and Hunter forfeits the next Player turn.
 
 ## Brawler
 A stance-based close-combatant.
@@ -245,7 +245,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Hunter / Hound — Roar / Swipe:** Wolf-form Hound skills. Roar uses the Yōma Ability Ledger's 20% stagger chance and skips affected enemies' next action; Swipe costs 1 Hound HP and deals 1 damage to all enemies.
 - **Hunter / Hunt — Bodyguard:** Costs 2 Hunter MP; intercepts the next blow intended for Hunter and transfers its damage to Hound.
 - **Hunter / Hunt — Assault:** Costs 1 Hunter MP; deals 2 damage to the selected/default enemy, or 3 while Mark is active.
-- **Hunter / Hunt — Poach:** Costs 1 Hunter MP. 40% chance to harvest a Hide; an independent 20% chance to also harvest a Spellbook. If neither reward is obtained, Hunter forfeits the next Player turn. Hide is stored in Inventory and can be sold to the Merchant for 10 Gold.
+- **Hunter / Hunt — Poach:** Costs 1 Hunter MP. 40% chance to harvest a Hide; an independent 20% chance to also harvest a Spellbook. If either reward roll succeeds, Poach instantly kills the target except Bosses and Stalkers. If neither reward is obtained, the target survives and Hunter forfeits the next Player turn. Hide is stored in Inventory and can be sold to the Merchant for 10 Gold.
 - **Brawler / Berserk — Wild Instinct:** Costs 4 MP; hits affect all enemies for 2 turns; Brawler takes 1 HP damage at the end of the casting action.
 - **Brawler / Pugilist — Stinger:** Costs 2 MP; fires four jabs, each independently selecting a random living enemy with a 20% hit chance. Each landed jab deals 2 damage and pierces resistance.
 - **Brawler / Pugilist — Roundhouse:** Costs 2 MP and 1 HP; deals 2 damage to all living enemies.
