@@ -63,3 +63,8 @@ World Authority provides a stable inspection target registry and delegates each 
 - Encounter rules and Yōma roster: `../07_GAMEPLAY/COMBAT/Yoma/Yoma.md`
 
 This dossier describes current source behavior; it does not add map persistence or new transition semantics.
+
+
+## Main Menu Help — Exploration reference
+
+The Main Menu Help library includes an Exploration category with separate articles for Movement and Encounters, World Maps and Transitions, and Talk Encounters. These articles summarize successful movement-step recording, encounter-threshold behavior, map transitions, map-local persistence limits, and Talker interactions. They are explanatory references only; World Authority retains ownership of movement, maps, inspection, and encounter integration.
