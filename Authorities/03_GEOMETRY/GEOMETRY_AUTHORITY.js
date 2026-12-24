@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.4.1";
+const AUTHORITY_VERSION = "1.4.2";
 
 const state = {
     status: "uninitialized",
@@ -225,30 +225,42 @@ async function loadMap(mapId) {
     }
 
     const mapData = state.builder.parseMapBitmap(await response.arrayBuffer());
+    const mapdataUrl = new URL(`./MAPS/${mapId}.mapdata`, import.meta.url);
+    const mapdataResponse = await fetch(mapdataUrl);
     const objectUrl = new URL(`./MAPS/${mapId}.objects.json`, import.meta.url);
-    const objectResponse = await fetch(objectUrl);
+    const objectResponse = mapdataResponse.ok ? null : await fetch(objectUrl);
     let placements = Object.freeze([]);
     let startPosition = null;
-    if (objectResponse.ok) {
-        const objectData = await objectResponse.json();
-        const parsedObjects = state.builder.parseMapObjectData(
-            objectData,
+    let transitions = Object.freeze([]);
+    if (mapdataResponse.ok) {
+        const parsed = state.builder.parseMapDataText(await mapdataResponse.text(), mapData.tiles);
+        placements = parsed.placements;
+        startPosition = parsed.startPosition;
+        transitions = parsed.transitions;
+    } else if (mapdataResponse.status !== 404) {
+        throw new Error(`[XANADU] Map data for "${mapId}" could not be loaded (HTTP ${mapdataResponse.status}).`);
+    } else if (objectResponse?.ok) {
+        const objectData = state.builder.parseMapObjectData(
+            await objectResponse.json(),
             mapData.width,
             mapData.height,
             mapData.tiles
         );
-        placements = parsedObjects.placements;
-        startPosition = parsedObjects.startPosition;
-    } else if (objectResponse.status !== 404) {
+        placements = objectData.placements;
+        startPosition = objectData.startPosition;
+        transitions = objectData.transitions || Object.freeze([]);
+    } else if (objectResponse && objectResponse.status !== 404) {
         throw new Error(`[XANADU] Map object data for "${mapId}" could not be loaded (HTTP ${objectResponse.status}).`);
     }
     return Object.freeze({
         ...mapData,
         placements,
         startPosition,
+        transitions,
         id: mapId,
         source: mapUrl.href,
-        objectSource: objectResponse.ok ? objectUrl.href : null
+        objectSource: objectResponse?.ok ? objectUrl.href : null,
+        mapdataSource: mapdataResponse.ok ? mapdataUrl.href : null
     });
 }
 
