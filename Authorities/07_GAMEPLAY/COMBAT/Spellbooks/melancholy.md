@@ -22,4 +22,7 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 
 ## Runtime status
 
-These spell effects are design-defined. Their inclusion here does not by itself mean their combat execution is connected.
+- **Enthrall** — Connected through the Player Spell action route; uses a 20% success roll and remains bound to the affected enemy until it dies.
+- **Quickstep** — Effect remains unspecified and unavailable.
+- **Befuddled / Confused** — Catalogue and acquisition are connected; Condition effects are not connected to a passive runtime handler.
+
