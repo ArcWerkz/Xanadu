@@ -61,7 +61,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #
     <section><h2>Terrain</h2><div class="palette" id="terrainPalette"></div></section>
     <section><h2>Edge markings</h2><div class="palette" id="edgePalette"></div></section>
     <section><h2>Room markers</h2><div class="palette" id="markerPalette"></div></section>
-    <section><h2>Objects</h2><div class="palette" id="objectPalette"></div></section><section><h2>Transitions</h2><div class="palette" id="transitionPalette"></div></section>
+    <section><h2>Selection</h2><div class="palette" id="selectionPalette"></div></section><section><h2>Objects</h2><div class="palette" id="objectPalette"></div></section><section><h2>Transitions</h2><div class="palette" id="transitionPalette"></div></section>
     
   </aside>
   <div id="workspace">
@@ -172,6 +172,7 @@ let edges = new Map();
 let placements = new Map();
 let startPosition = null;
 let transitions=new Map(),selectedTransitionId=null,transitionPending=null,floorLayers=[],activeFloorIndex=0,transitionSerial=1;
+let selectedPlacementKey=null,selectDrag=null;
 let active = "corridor";
 let mode = "terrain";
 let painting = false;
@@ -188,6 +189,7 @@ function snapshot(){
   document.getElementById("undo").disabled=false;
 }
 function restore(){
+  selectedPlacementKey=null;selectDrag=null;
   const previousWidth=width,previousHeight=height;
   const s=history.pop();
   if(!s)return;
@@ -195,7 +197,7 @@ function restore(){
   if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
-const TOOL_TIPS={black:"Paint the map boundary or an impassable black cell.",corridor:"Paint walkable grey corridor terrain.",room:"Paint brown room terrain. Room markers and keys can be placed on room cells.",startRoom:"Paint beige start-room terrain. Player Position must be placed on this terrain.",water:"Paint blue water terrain.",unlocked:"Mark an open green door edge.",locked:"Mark a red locked-door edge. Door width determines its required key.",yoma:"Mark a yellow wall Yōma edge.",torch:"Place a torch on the nearest tile edge.",chest:"Place a chest at the center of a tile.",pillar:"Place a pillar on the nearest tile edge or corner.",oldHag:"Place an Old Hag at the center of a tile.",playerStart:"Set the Player Position on a beige start-room tile.",bossMarker:"Place a Boss encounter marker on brown room or beige start-room terrain.",stalkerSpawnMarker:"Place a Stalker spawn marker on brown room or beige start-room terrain.",rustyKey:"Place a Rusty Key loot marker in a room. A Yōma in that room carries the key.",silverKey:"Place a Silver Key loot marker in a room. A Yōma in that room carries the key.",bossKey:"Place a Boss Key loot marker in a room. A Yōma in that room carries the key.",areaTransition:"Draw an Area Transition by selecting its first endpoint, then its second endpoint.",upStairs:"Place UP Stairs. A matching DN stair is generated on the floor below.",downStairs:"Place DN Stairs. A matching UP stair is generated on the floor above.",moveTransition:"Move the transition selected in the Transition Registry."};
+const TOOL_TIPS={black:"Paint the map boundary or an impassable black cell.",corridor:"Paint walkable grey corridor terrain.",room:"Paint brown room terrain. Room markers and keys can be placed on room cells.",startRoom:"Paint beige start-room terrain. Player Position must be placed on this terrain.",water:"Paint blue water terrain.",unlocked:"Mark an open green door edge.",locked:"Mark a red locked-door edge. Door width determines its required key.",yoma:"Mark a yellow wall Yōma edge.",torch:"Place a torch on the nearest tile edge.",chest:"Place a chest at the center of a tile.",pillar:"Place a pillar on the nearest tile edge or corner.",oldHag:"Place an Old Hag at the center of a tile.",playerStart:"Set the Player Position on a beige start-room tile.",bossMarker:"Place a Boss encounter marker on brown room or beige start-room terrain.",stalkerSpawnMarker:"Place a Stalker spawn marker on brown room or beige start-room terrain.",rustyKey:"Place a Rusty Key loot marker in a room. A Yōma in that room carries the key.",silverKey:"Place a Silver Key loot marker in a room. A Yōma in that room carries the key.",bossKey:"Place a Boss Key loot marker in a room. A Yōma in that room carries the key.",areaTransition:"Click the starting tile (Location 1), then click the destination tile (Location 2). Both locations are saved as the two ends of this Area Transition.",upStairs:"Place UP Stairs. A matching DN stair is generated on the floor below.",downStairs:"Place DN Stairs. A matching UP stair is generated on the floor above.",moveTransition:"Move the transition selected in the Transition Registry."};
 function makePalette(target,items,kind){
   const root=document.getElementById(target);
   for(const [id,label] of items){
@@ -205,7 +207,7 @@ function makePalette(target,items,kind){
     b.dataset.tip=TOOL_TIPS[id]||label;
     b.innerHTML='<span class="swatch" style="background:'+COLORS[id]+'"></span><span>'+label+'</span>';
     b.addEventListener("click",()=>{
-      active=id;mode=kind;
+      transitionPending=null;active=id;mode=kind;
       document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
       b.classList.add("active");
       updateStatus();
@@ -218,6 +220,7 @@ makePalette("terrainPalette",TERRAIN,"terrain");
 makePalette("edgePalette",EDGES,"edge");
 function activateTool(button,id,kind){
   button.addEventListener("click",()=>{
+    if(kind!=="transition"||id!=="areaTransition")transitionPending=null;
     active=id;mode=kind;
     document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
     button.classList.add("active");updateStatus();
@@ -239,6 +242,8 @@ function makeMarkerPalette(){
   }
 }
 makeMarkerPalette();
+function makeSelectionPalette(){const root=document.getElementById("selectionPalette");const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip="Select placed objects and room markers without selecting or changing floor tiles. Click to select; drag to move; right-click to delete; double-click to rotate torches and pillars clockwise by 90 degrees.";b.innerHTML='<span class="swatch" style="background:#d8dce0;border-color:#fff"></span><span>Select objects</span>';activateTool(b,"select","select");root.appendChild(b);}
+makeSelectionPalette();
 function makeObjectPalette(){
   const root=document.getElementById("objectPalette");
   for(const [id,color,label] of OBJECTS.filter(o=>["torch","chest","pillar","oldHag"].includes(o[0]))){
@@ -255,15 +260,15 @@ function cloneTransitions(src){return new Map([...src].map(([id,t])=>[id,{...t,d
 function cloneFloor(f){return {width:f.width,height:f.height,mapBaseName:f.mapBaseName,cells:f.cells.slice(),edges:new Map(f.edges),placements:new Map(f.placements),startPosition:f.startPosition?{...f.startPosition}:null,transitions:cloneTransitions(f.transitions)};}
 function syncActiveFloor(){if(floorLayers.length)floorLayers[activeFloorIndex]=cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions});}
 function populateFloorSelect(){const el=document.getElementById("floorSelect");if(!el)return;el.innerHTML="";floorLayers.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent="Floor "+(i+1)+(i===0?" · Top":i===floorLayers.length-1?" · Bottom":"");el.appendChild(o);});el.value=String(activeFloorIndex);}
-function loadFloor(i,skipSave=false){if(!skipSave)syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);placements=new Map(f.placements);startPosition=f.startPosition?{...f.startPosition}:null;transitions=cloneTransitions(f.transitions);document.getElementById("width").value=width;document.getElementById("height").value=height;populateFloorSelect();render();fitView();}
+function loadFloor(i,skipSave=false){selectedPlacementKey=null;selectDrag=null;if(!skipSave)syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);placements=new Map(f.placements);startPosition=f.startPosition?{...f.startPosition}:null;transitions=cloneTransitions(f.transitions);document.getElementById("width").value=width;document.getElementById("height").value=height;populateFloorSelect();render();fitView();}
 function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:mapBaseName+"-floor-"+(floorLayers.length+1),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;for(let fi=0;fi<floorLayers.length;fi++)for(const [id,t] of floorLayers[fi].transitions){if((t.kind==="up"&&fi===floorLayers.length-1)||(t.kind==="down"&&fi===0))floorLayers[fi].transitions.delete(id);}const nextIndex=Math.min(activeFloorIndex,n-1);loadFloor(nextIndex,true);document.getElementById("floorCount").value=n;}
-function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){ctx.strokeStyle="#168fe5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(t.x2*CELL+CELL/2,t.z2*CELL+CELL/2);ctx.stroke();}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);ctx.lineWidth=4;ctx.strokeStyle=t.kind==="up"?"#168fe5":"#26a65b";ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(9,-7);ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();ctx.strokeStyle=t.kind==="up"?"#26a65b":"#168fe5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-5,8);ctx.lineTo(5,8);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
+function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){const ex=t.x2*CELL+CELL/2,ey=t.z2*CELL+CELL/2;ctx.strokeStyle="#168fe5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(ex,ey);ctx.stroke();for(const [x,y,n,color] of [[cx,cy,"1","#75c5ff"],[ex,ey,"2","#ffffff"]]){ctx.fillStyle=color;ctx.strokeStyle="#07131d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#07131d";ctx.font="bold 9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,x,y);}}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);ctx.lineWidth=4;ctx.strokeStyle=t.kind==="up"?"#168fe5":"#26a65b";ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(9,-7);ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();ctx.strokeStyle=t.kind==="up"?"#26a65b":"#168fe5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-5,8);ctx.lineTo(5,8);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
 
 function findTransition(id){for(let i=0;i<floorLayers.length;i++){const t=floorLayers[i].transitions.get(id);if(t)return {floor:i,transition:t};}return null;}
 function renderTransitionRegistry(){syncActiveFloor();const list=document.getElementById("transitionList");if(!list)return;list.innerHTML="";const items=floorLayers.flatMap((f,i)=>[...f.transitions.values()].map(t=>({...t,floorIndex:i})));if(!items.length){list.textContent="No transitions placed.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="transitionItem"+(t.id===selectedTransitionId?" selected":"");b.textContent=t.id+" · "+t.kind.toUpperCase()+" · floor "+(t.floorIndex+1)+(t.destination?" → "+(t.destination.mapId||"map"):" · unassigned");b.dataset.tip=(t.kind==="area"?"Area Transition line":t.kind==="up"?"UP Stair":"DN Stair")+" · floor "+(t.floorIndex+1)+" · facing "+(t.facing||"north")+(t.destination?" · destination assigned":" · destination unassigned")+". Select to edit.";b.addEventListener("click",()=>{selectedTransitionId=t.id;if(t.floorIndex!==activeFloorIndex)loadFloor(t.floorIndex);document.getElementById("destMap").value=t.destination?.mapId||"";document.getElementById("destFloor").value=t.destination?.floor==null?"":t.destination.floor+1;document.getElementById("destTransition").value=t.destination?.transitionId||"";document.getElementById("transitionFacing").value=t.facing||"north";render();});list.appendChild(b);}}
 
 function updateStatus(){
-  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":"object: ")+active;
+  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":mode==="transition"?"transition: ":mode==="select"?"select objects":"object: ")+(mode==="select"?"":active);
 }
 function render(){
   canvas.width=width*CELL+1;canvas.height=height*CELL+1;
@@ -288,6 +293,7 @@ function render(){
     ctx.stroke();
   }
   for(const t of transitions.values())drawTransition(t);
+  if(transitionPending){const x=(transitionPending.x+.5)*CELL,y=(transitionPending.z+.5)*CELL;ctx.save();ctx.fillStyle="#75c5ff";ctx.strokeStyle="#07131d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,7,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#07131d";ctx.font="bold 9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("1",x,y);ctx.restore();}
   if(startPosition){
     const cx=(startPosition.x+.5)*CELL,cy=(startPosition.z+.5)*CELL;
     const radius=CELL*.34;
@@ -309,6 +315,7 @@ function render(){
     }else if(slot==="center"){ctx.beginPath();ctx.arc(px+CELL/2,py+CELL/2,5,0,Math.PI*2);ctx.fill();ctx.stroke();}
     else if(slot==="corner"){const cx=px+(side.includes("E")?CELL:0),cy=py+(side.includes("S")?CELL:0);ctx.fillRect(cx-3,cy-3,6,6);ctx.strokeRect(cx-3,cy-3,6,6);}
     else {ctx.beginPath();if(side==="N"||side==="S"){const yy=py+(side==="N"?2:CELL-2);ctx.moveTo(px+CELL/2-5,yy);ctx.lineTo(px+CELL/2+5,yy);}else{const xx=px+(side==="W"?2:CELL-2);ctx.moveTo(xx,py+CELL/2-5);ctx.lineTo(xx,py+CELL/2+5);}ctx.stroke();}
+    if(k===selectedPlacementKey){ctx.save();ctx.strokeStyle="#ffffff";ctx.lineWidth=2;ctx.setLineDash([3,2]);ctx.strokeRect(px+2,py+2,CELL-4,CELL-4);ctx.restore();}
   }
   renderTransitionRegistry();
   updateStatus();
@@ -341,6 +348,9 @@ function pointerCell(event){
   const corners=[["NW",Math.hypot(lx,ly)],["NE",Math.hypot(CELL-lx,ly)],["SW",Math.hypot(lx,CELL-ly)],["SE",Math.hypot(CELL-lx,CELL-ly)]].sort((a,b)=>a[1]-b[1]);
   return {x,y,side:distances[0][0],edgeDistance:distances[0][1],corner:corners[0][0],cornerDistance:corners[0][1]};
 }
+function placementAt(event){const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height,px=(event.clientX-r.left)*sx,py=(event.clientY-r.top)*sy;for(const [key] of [...placements.entries()].reverse()){const [xs,zs,slot,side]=key.split(","),x=Number(xs),z=Number(zs),left=x*CELL,top=z*CELL,cx=left+CELL/2,cy=top+CELL/2;let hit=false;if(slot==="center")hit=Math.hypot(px-cx,py-cy)<=10;else if(slot==="corner"){const tx=left+(side.includes("E")?CELL:0),ty=top+(side.includes("S")?CELL:0);hit=Math.hypot(px-tx,py-ty)<=7;}else if(slot==="edge"){if(side==="N"||side==="S"){const ey=top+(side==="N"?2:CELL-2);hit=Math.abs(py-ey)<=6&&Math.abs(px-cx)<=8;}else{const ex=left+(side==="W"?2:CELL-2);hit=Math.abs(px-ex)<=6&&Math.abs(py-cy)<=8;}}if(hit)return key;}return null;}
+function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;const value=placements.get(oldKey);placements.delete(oldKey);placements.set(nextKey,value);selectDrag.key=nextKey;selectedPlacementKey=nextKey;render();}
+function rotateSelectedPlacement(){if(!selectedPlacementKey||!placements.has(selectedPlacementKey))return;const [x,z,slot,side,type]=selectedPlacementKey.split(",");let nextSide=side;if(type==="torch"||type==="pillar"){const edge={N:"E",E:"S",S:"W",W:"N"},corner={NW:"NE",NE:"SE",SE:"SW",SW:"NW"};nextSide=slot==="corner"?corner[side]:edge[side];if(!nextSide)return;}else{document.getElementById("status").textContent="Centered objects and room markers have no directional orientation.";return;}snapshot();const nextKey=[x,z,slot,nextSide,type].join(",");const value=placements.get(selectedPlacementKey);placements.delete(selectedPlacementKey);placements.set(nextKey,value);selectedPlacementKey=nextKey;render();}
 function applyAt(event){
   const p=pointerCell(event);
   if(mode==="transition"){
@@ -356,11 +366,11 @@ function applyAt(event){
       render();return;
     }
     if(active==="areaTransition"){
-      if(!transitionPending){transitionPending={x:p.x,z:p.y};document.getElementById("status").textContent="Area Transition: select the second endpoint.";return;}
+      if(!transitionPending){transitionPending={x:p.x,z:p.y};document.getElementById("status").textContent="Location 1 saved. Click the destination tile for Location 2.";render();return;}
       if(transitionPending.x===p.x&&transitionPending.z===p.y)return;
       const id="area-"+(transitionSerial++);
       transitions.set(id,{id,kind:"area",x:transitionPending.x,z:transitionPending.z,x2:p.x,z2:p.y,facing:document.getElementById("transitionFacing").value,destination:null});
-      transitionPending=null;selectedTransitionId=id;render();return;
+      transitionPending=null;selectedTransitionId=id;document.getElementById("status").textContent="Area Transition saved · Location 1 and Location 2 recorded.";render();return;
     }
     const kind=active==="upStairs"?"up":"down";
     if((kind==="up"&&activeFloorIndex===floorLayers.length-1)||(kind==="down"&&activeFloorIndex===0)){
@@ -373,6 +383,7 @@ function applyAt(event){
     target.transitions.set(otherId,{id:otherId,kind:otherKind,x:p.x,z:p.y,facing,destination:null,generatedFrom:id});
     selectedTransitionId=id;render();return;
   }
+  if(mode==="select")return;
   if(mode==="terrain"){
     const i=keyCell(p.x,p.y);
     const next=active==="erase"?"black":active;
@@ -416,11 +427,15 @@ function applyAt(event){
 }
 canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
-  if(e.button!==0)return;e.preventDefault();snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
+  if(mode==="select"&&e.button===2){e.preventDefault();if(selectedPlacementKey&&placements.has(selectedPlacementKey)){snapshot();placements.delete(selectedPlacementKey);selectedPlacementKey=null;render();}return;}
+  if(e.button!==0)return;e.preventDefault();
+  if(mode==="select"){selectedPlacementKey=placementAt(e);selectDrag=selectedPlacementKey?{pointerId:e.pointerId,key:selectedPlacementKey,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:null;render();canvas.setPointerCapture(e.pointerId);return;}
+  snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
 });
-canvas.addEventListener("pointermove",e=>{if(!painting||panning)return;applyAt(e);});
-canvas.addEventListener("pointerup",()=>{painting=false;});
-canvas.addEventListener("pointercancel",()=>{painting=false;panning=false;panPointerId=null;scroll.style.cursor="grab";});
+canvas.addEventListener("pointermove",e=>{if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
+canvas.addEventListener("pointerup",()=>{painting=false;selectDrag=null;});
+canvas.addEventListener("pointercancel",()=>{painting=false;selectDrag=null;panning=false;panPointerId=null;scroll.style.cursor="grab";});
+canvas.addEventListener("dblclick",e=>{if(mode!=="select")return;const hit=placementAt(e);if(!hit)return;selectedPlacementKey=hit;rotateSelectedPlacement();});
 scroll.addEventListener("pointerdown",e=>{if(panning||!(e.button===1||(e.button===0&&spaceDown)))return;e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);});
 scroll.addEventListener("pointermove",e=>{if(!panning||e.pointerId!==panPointerId)return;viewX+=e.clientX-panLast.x;viewY+=e.clientY-panLast.y;panLast={x:e.clientX,y:e.clientY};syncCanvasView();});
 scroll.addEventListener("pointerup",e=>{if(!panning||e.pointerId!==panPointerId)return;panning=false;panPointerId=null;panLast=null;scroll.style.cursor="grab";});
@@ -442,7 +457,7 @@ document.getElementById("resize").addEventListener("click",()=>{
   if(startPosition&&(startPosition.x>=w||startPosition.z>=h))startPosition=null;
   width=w;height=h;cells=next;edges=nextEdges;placements=nextPlacements;for(const [id,t] of [...transitions])if(t.x>=w||t.z>=h||(t.kind==="area"&&(t.x2>=w||t.z2>=h))){transitions.delete(id);if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [otherId,other] of floor.transitions)if(other.generatedFrom===id)floor.transitions.delete(otherId);}}render();fitView();
 });
-document.getElementById("eraseObject").addEventListener("click",()=>{active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
+document.getElementById("eraseObject").addEventListener("click",()=>{selectedPlacementKey=null;active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 document.getElementById("eraseStart").addEventListener("click",()=>{snapshot();startPosition=null;render();});
 document.getElementById("rotateStart").addEventListener("click",()=>{
   if(!startPosition){document.getElementById("status").textContent="Place Player Position before rotating it.";return;}
@@ -459,6 +474,7 @@ document.getElementById("toggleTools").addEventListener("click",()=>{document.bo
 document.getElementById("toggleProperties").addEventListener("click",()=>{document.body.classList.toggle("hideProperties");requestAnimationFrame(fitView);});
 window.addEventListener("keydown",event=>{
   if(event.code==="Space"&& !["INPUT","TEXTAREA","BUTTON","SELECT"].includes(document.activeElement?.tagName)){spaceDown=true;event.preventDefault();}
+  if(event.key.toLowerCase()==="r"&&mode==="select"&&selectedPlacementKey&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){rotateSelectedPlacement();return;}
   if(event.key.toLowerCase()==="r"&&startPosition&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){
     snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
   }
