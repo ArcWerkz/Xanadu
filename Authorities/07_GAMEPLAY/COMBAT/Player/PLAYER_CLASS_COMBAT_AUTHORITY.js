@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.2.1";
 
 const CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
@@ -27,7 +27,8 @@ const DISCIPLINE_ABILITIES = Object.freeze({
         bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
     }),
     hunter: Object.freeze({
-        hound: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
+        hound: Object.freeze(["eat", "roar", "swipe"]),
+        hunt: Object.freeze(["bodyguard", "poach", "assault"])
     }),
     brawler: Object.freeze({
         berserk: Object.freeze(["wild_instinct"]),
@@ -45,7 +46,8 @@ const DISCIPLINE_ABILITIES = Object.freeze({
 
 const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
     hunter: Object.freeze({
-        hound: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach"])
+        hound: Object.freeze(["eat", "roar", "swipe"]),
+        hunt: Object.freeze(["bodyguard", "poach", "assault"])
     }),
     gambler: Object.freeze({
         miser: Object.freeze(["haggle", "extort"]),
@@ -166,6 +168,10 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
         const disciplineSkillId = typeof action.actionId === "string"
             ? action.actionId.trim().toLowerCase()
             : "";
+        const houndState = gameStateAuthority?.getPlayerState?.()?.hound;
+        if (disciplineSkillId === "eat" && houndState?.humanForm !== true) {
+            return createValidationResult(false, "Hound can use Eat only in human form.");
+        }
         const disciplineEntry = Object.entries(DISCIPLINE_ABILITIES[activeClassId] || {})
             .find(([, skills]) => skills.includes(disciplineSkillId));
         if (!disciplineEntry) {
