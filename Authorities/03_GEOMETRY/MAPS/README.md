@@ -14,9 +14,9 @@ Place authored, uncompressed 24-bit BMP maps in this directory.
 
 ## Local editing and paired export
 
-- Open `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html` in a browser. Under **Load local map**, choose the map's `.bmp` and its matching `<map-id>.objects.json` file, then click **Load selected files**.
+- Open `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html` in a browser. In the right-side **Properties** dock under **Import map**, choose the map's `.bmp` and its matching `<map-id>.objects.json` file, then click **Load selected files**.
 - The sidecar is optional. If omitted, terrain and edge markings load from the BMP and object placements/Player Position start empty.
-- After editing, click **Export BMP + JSON sidecar**. The Designer regenerates and downloads `<map-id>.bmp` and `<map-id>.objects.json` using the loaded map ID. Both files should be kept together.
+- After editing, click **EXPORT MAP** in the top action bar. The Designer regenerates and downloads `<map-id>.bmp` and `<map-id>.objects.json` using the loaded map ID. Both files should be kept together.
 - Export is local-only; it does not upload, commit, or overwrite files in the repository. Replace/add the matching pair in this folder when ready to publish.
 
 ## BMP requirements
@@ -35,3 +35,15 @@ The companion `.objects.json` sidecar stores room placements independently of BM
 - **Rusty Key**, **Silver Key**, and **Boss Key** are tile-centered room or start-room placements. Each marker assigns one corresponding key to one Yōma that spawns in that room; the defeated carrier drops the key.
 - Red locked-door edge runs are interpreted as doors. One consecutive edge is a single door (Rusty Key), two are a double door (Silver Key), and three or more are a grand door (Boss Key). Green edges remain open passages; yellow edges remain Nurikabe walls.
 - Keys are retained after opening a matching door. A door opens on the first successful passage attempt by a Player carrying its matching key.
+
+
+## Designer workspace layout
+
+The standalone Designer uses a docked, desktop-first workspace:
+
+- The top application bar contains Undo, Eraser, object erase, Player Position rotation/removal, Clear Map, and Export Map actions.
+- The left **Toolbox** keeps Terrain, Edge Markings, Room Markers, and Objects available beside the map.
+- The central viewport displays the map against a neutral checkerboard work surface. The canvas fits the available viewport while preserving pixelated rendering and direct painting coordinates.
+- The right **Properties** dock contains map dimensions and local BMP/JSON import information.
+- The desktop layout is sized to the browser window so routine editing does not require page or canvas scrolling. Narrow screens use a responsive fallback layout.
+- The workspace redesign changes presentation only; the BMP format, exact palette, placement data, validation, undo behavior, and paired export contract remain unchanged.
