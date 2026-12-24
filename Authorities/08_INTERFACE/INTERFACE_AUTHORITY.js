@@ -3568,38 +3568,18 @@ function renderAbilities(panel) {
         seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog"
     };
     for (const [disciplineId, skillIds] of Object.entries(disciplines)) {
-        const section = makeSection((currentClass === "hunter" && disciplineId === "hound" ? "COMPANION // " : "DISCIPLINE // ") + disciplineId.replace(/_/g," ").toUpperCase());
+        const section = makeSection("DISCIPLINE // " + disciplineId.replace(/_/g," ").toUpperCase());
         if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
             const discipline = element("div","xan-gambler-discipline");
             discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS","ability.twelve_chambers"));
             const outcomes = element("div","xan-gambler-outcomes");
             for (const name of ["DEVIL","EMPRESS","TOWER","JUDGEMENT","HIEROPHANT","FOOL"]) outcomes.appendChild(element("div","xan-gambler-outcome",name));
             discipline.appendChild(outcomes); section.appendChild(discipline);
-        } else if (currentClass === "hunter" && disciplineId === "hound") {
-            const hound = state.data.player?.hound || {};
-            const hp = Math.max(0, Number(hound.hp) || 0);
-            const maxHp = Math.max(1, Number(hound.maxHp) || 12);
-            const forms = element("div", "xan-hound-discipline-forms");
-            const formDefinitions = [
-                { human: false, title: "WOLF FORM", skills: ["EAT", "BODYGUARD", "ASSAULT", "ROAR", "SWIPE", "POACH"] },
-                { human: true, title: "HUMAN FORM", skills: ["GUARD", "EAT", "REVERT // 50% HP"] }
-            ];
-            for (const form of formDefinitions) {
-                const card = element("div", "xan-hound-form-card" + (Boolean(hound.humanForm) === form.human ? " is-current" : ""));
-                card.appendChild(createHoundPortrait(form.human, hp, maxHp));
-                card.appendChild(element("div", "xan-hound-form-title", form.title));
-                const skillList = element("div", "xan-hound-skill-list");
-                for (const skill of form.skills) skillList.appendChild(element("span", "xan-hound-skill", skill));
-                card.appendChild(skillList);
-                forms.appendChild(card);
-            }
-            section.appendChild(forms);
         } else {
             const commands = element("div","xan-command-grid");
             let count = 0;
             for (const skillId of skillIds) {
                 if (skillId === "homunculus_arts") continue;
-                if (currentClass === "hunter" && disciplineId === "hound") continue;
                 commands.appendChild(makeCommand(skillId.replace(/_/g," ").toUpperCase(),legacyCommands[skillId] || "ability."+skillId));
                 count++;
             }
@@ -3626,8 +3606,6 @@ function renderHoundStatus(panel) {
     const stats = element("div", "xan-stats-grid");
     stats.appendChild(makeStat("HP", String(hp) + "/" + String(maxHp)));
     stats.appendChild(makeStat("MP", String(Number(hound.mp) || 0) + "/" + String(Number(hound.maxMp) || 8)));
-    if (hound.level !== undefined) stats.appendChild(makeStat("LEVEL", hound.level));
-    if (humanForm) stats.appendChild(makeStat("REVERT", hp >= maxHp * 0.5 ? "AVAILABLE" : "50% HP REQUIRED"));
     section.appendChild(stats);
     panel.appendChild(section);
 }
