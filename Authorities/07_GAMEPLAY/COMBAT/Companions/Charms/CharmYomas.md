@@ -31,16 +31,15 @@ The profile data is defined in `CHARM_YOMA_PROFILE.js`. The current runtime conn
 | Prodigy Child | At round end, restores 1 MP to the Player when Player MP is below maximum. |
 | Sad Flute | While summoned, doubles outgoing damage from friendly Companions. |
 | Inugami | Takes an automatic Companion action. Uses Gnash normally; selects Devour when its current enemy target is at 30% HP or less. |
-| Cursed Pot | At each of its first two combat-turn resolutions, attempts to collect 100 Gold from the Player. If the cost cannot be paid in full, it curses a random living targetable battle participant other than itself for damage equal to half that target's current HP, rounded up. It departs after two combat-turn resolutions. |
+| Cursed Pot | At each of its first two combat-turn resolutions, attempts to collect 1,000 Gold from the Player. Its curse triggers once immediately when a payment cannot be made, or when the second-turn limit is reached even if that payment succeeds. It curses a random living targetable battle participant other than itself for damage equal to half that target's current HP, rounded up. It departs after two combat-turn resolutions. |
 | Granny | When hit by an enemy, retaliates against all living enemies for 2 damage each. |
 | Spectre | While summoned in combat, reduces incoming damage to all combatants by 1. Outside combat, Inventory **Invoke** reduces random-encounter threshold progress to one quarter for the next six successful movement steps. Carrying Spectre alone has no field effect. |
 | Cursed Mirror | Enemies preferentially target it; Player XP from enemy defeats is halved while it is alive; enemy Gold rewards are doubled while it is alive; when it is defeated, it deals damage equal to half the attacker's current HP to the attacker. |
 
-The following profile effects are not implemented by the current runtime:
-- Cursed Pot's per-combat-turn Gold cost. Its amount is still TBD in the profile.
+The following profile effect is not implemented by the current runtime:
 - Spectre's outside-combat stationary-party cloak. The meaning and gameplay consequence of `cloak` remain unspecified.
 
-The Cursed Pot damage trigger and departure counter are recorded as round-end effects, matching CORE's two round-end resolutions. Its separate per-combat-turn Gold cost remains unimplemented because the amount is TBD.
+Cursed Pot's Gold payment, one-time curse trigger, and two-resolution departure are handled by CORE at combat-turn resolution.
 
 ## Merchant acquisition, rarity, and durability
 
@@ -113,7 +112,7 @@ Hound's control model must not be generalized to ordinary Charm Yōma.
 
 - Visual appearance and personality for the individual summoned Yōma.
 - Sizes and any future skills for Prodigy Child, Sad Flute, Cursed Pot, and Spectre.
-- Cursed Pot's per-combat-turn Gold cost amount.
+- Spectre's outside-combat stationary-party cloak behavior.
 - Whether additional progression or stat growth will be assigned to Charm Yōma.
 - Any inventory capacity rule beyond the current one-Companion-slot cost per summoned Charm.
 
