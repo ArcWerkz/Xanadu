@@ -1,3 +1,11 @@
+## 2026-12-24 — Doggo Brace, Hibernation, and Awaken rules
+
+- Updated the Doggo dossier with Brace (0 MP, 2-turn cooldown, 1-turn duration), fatal-damage interception at 1 HP, Hibernation behavior, and the Onmyōji Purification Awaken ability with its full-HP Hidden Potential effect.
+- Clarified the distinction between Brace-protected Hibernation and actual defeat at 0 HP. Hibernation preserves Doggo's Form and passives, prevents active attacks, and regenerates 1 HP per Doggo turn to 50% maximum HP without automatically waking him. Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unmissable Roar, deals 2 + the Player's missing HP to each living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn.
+- Removed the obsolete Doggo resurrection design from the Doggo and Player dossiers. Doggo remains defeated at 0 HP; victory does not restore him. The future map-based special recovery room remains undesigned.
+- Synchronized the Combat and Combat Flow dossiers with the same defeat, Hibernation, and Awaken rules.
+- Runtime audit: Brace, Hibernation, and Awaken are not implemented in the current CORE, Gameplay State, Doggo Combat, Turn, or Skill Execution authorities. The legacy resurrection command remains in runtime and requires a separate implementation/removal pass. No runtime code or UI was changed in this documentation pass. No gameplay tests were run.
+
 ## 2026-12-24 — Cursed Pot cost and curse timing revision
 
 - Increased Cursed Pot's combat-turn payment from 100 to 1,000 Gold for each of its first two turn resolutions.
