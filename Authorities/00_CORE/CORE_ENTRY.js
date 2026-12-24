@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.12
+   Version: 1.9.13
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3109,12 +3109,24 @@ async function resolveRoundEffects() {
 
         if (charm.metadata?.profileId === "cursed_pot") {
             const turns = Number(charm.metadata.roundEndCount) || 0;
+            const curseAlreadyTriggered = charm.metadata.curseTriggered === true;
             if (turns < 2) {
                 const player = GAME_STATE_AUTHORITY.getPlayerState();
-                if (Number(player.gold) >= 100) {
-                    GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold - 100 });
-                    logCombat("Cursed Pot collected 100 Gold for this combat turn.");
+                const paymentSucceeded = Number(player.gold) >= 1000;
+
+                if (paymentSucceeded) {
+                    GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold - 1000 });
+                    logCombat("Cursed Pot collected 1,000 Gold for this combat turn.");
                 } else {
+                    logCombat("Cursed Pot could not collect its 1,000 Gold.");
+                }
+
+                const nextTurnCount = turns + 1;
+                const shouldTriggerCurse =
+                    !curseAlreadyTriggered &&
+                    (!paymentSucceeded || nextTurnCount >= 2);
+
+                if (shouldTriggerCurse) {
                     const targets = BATTLE_AUTHORITY.getParticipants().filter(participant =>
                         participant.id !== charm.id &&
                         Number.isFinite(participant.vitals?.hp) &&
@@ -3126,15 +3138,21 @@ async function resolveRoundEffects() {
                         const target = targets[Math.floor(Math.random() * targets.length)];
                         const damage = Math.ceil(target.vitals.hp * 0.5);
                         const applied = applyCombatDamage(target.id, damage, charm.id);
-                        logCombat("Cursed Pot could not collect its 100 Gold and cursed " + target.name + " for " + applied.damage + " damage.");
+                        logCombat("Cursed Pot's curse struck " + target.name + " for " + applied.damage + " damage.");
                     } else {
-                        logCombat("Cursed Pot could not collect its 100 Gold; its curse found no valid target.");
+                        logCombat("Cursed Pot's curse found no valid target.");
                     }
                 }
+
                 BATTLE_AUTHORITY.updateParticipant(charm.id, {
-                    metadata: { ...charm.metadata, roundEndCount: turns + 1 }
+                    metadata: {
+                        ...charm.metadata,
+                        roundEndCount: nextTurnCount,
+                        curseTriggered: curseAlreadyTriggered || shouldTriggerCurse
+                    }
                 });
-                if (turns + 1 >= 2) {
+
+                if (nextTurnCount >= 2) {
                     CHARM_YOMA_AUTHORITY.removeSummonedYoma(charm.id);
                     logCombat("Cursed Pot departed after 2 combat turns.");
                 }
