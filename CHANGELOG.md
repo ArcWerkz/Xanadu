@@ -1,3 +1,9 @@
+## 2026-12-23 — Dungeon Map Designer document settings sidebar
+
+- Moved only Width, Height, and Apply into a collapsible Document sidebar over the map viewport. The DOCUMENT toggle opens/closes it; the close control and Escape dismiss it.
+- Kept Floors and Transitions in the existing horizontal Properties strip. All map data and editor behavior remain unchanged.
+- Updated the MAPS README and Dungeon Builder changelog. Source-level checks only; no browser visual or interaction test was run.
+
 ## 2026-12-23 — Player Room startup fallback
 
 - World Instance now uses the authored beige Player Room (`startRoom`) terrain when a map has no explicit Player Position marker.
