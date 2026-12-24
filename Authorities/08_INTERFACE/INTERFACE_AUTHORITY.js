@@ -3845,7 +3845,7 @@ function submitDoggoTransfer(confirmation) {
     const item = getInventoryItems().find(entry =>
         entry.inventoryIndex === pending.inventoryIndex && entry.category === "SPELLBOOK");
     if (!item || state.data.player?.class !== "onmyoji" ||
-        Number(state.data.doggo?.form) < 13 || state.data.doggo?.present !== true) {
+        !(Number(state.data.doggo?.form) >= 13) || state.data.doggo?.present !== true) {
         state.pendingDoggoTransfer = null;
         renderPanel();
         return;
@@ -3864,7 +3864,7 @@ function submitDoggoTransfer(confirmation) {
 
 function beginDoggoTransfer(inventoryIndex) {
     const doggo = state.data.doggo || {};
-    if (state.data.player?.class !== "onmyoji" || doggo.present !== true || Number(doggo.form) < 13) return;
+    if (state.data.player?.class !== "onmyoji" || doggo.present !== true || !(Number(doggo.form) >= 13)) return;
     const item = getInventoryItems().find(entry =>
         entry.inventoryIndex === inventoryIndex && entry.category === "SPELLBOOK");
     const book = item ? getSpellbook(item.spellbookId) : null;
