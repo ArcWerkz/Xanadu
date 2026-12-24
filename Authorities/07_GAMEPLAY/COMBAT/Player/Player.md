@@ -281,6 +281,8 @@ The Player's four level-up stats are:
 | HUMANITY | Companion damage |
 | MIGHT | Class Ability damage |
 
+These stats identify their associated damage categories; they do not add a universal automatic bonus to every hit. Damage scaling applies only where an individual ability defines it.
+
 XP required for the next Player level is:
 
 `Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT)`
