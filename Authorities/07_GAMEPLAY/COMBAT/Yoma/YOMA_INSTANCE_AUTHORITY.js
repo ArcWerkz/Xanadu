@@ -5,7 +5,7 @@
    XANADU
    YŌMA INSTANCE AUTHORITY
 
-   Version: 1.0.0
+   Version: 1.1.0
 
    Responsibilities:
    - Obtain generated Yōma model templates.
@@ -34,7 +34,7 @@ import {
 } from "./YOMA_GENERATOR.js";
 
 const AUTHORITY_ID = "YOMA_INSTANCE";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 const state = {
     status: "uninitialized",
@@ -535,6 +535,18 @@ function clearYomaInstances() {
     return instanceIds.length;
 }
 
+function rebindWorldRoot(worldRoot) {
+    requireReady();
+    const nextRoot = validateObject3D(worldRoot, "Replacement world root");
+    const removedInstances = clearYomaInstances();
+    state.worldRoot = nextRoot;
+
+    console.info("[XANADU] Yōma Instance Authority rebound to replacement world root.", {
+        removedInstances
+    });
+    return getStatus();
+}
+
 /* =========================================================
    STATUS
    ========================================================= */
@@ -606,6 +618,7 @@ export const YOMA_INSTANCE_AUTHORITY = Object.freeze({
 
     removeYomaInstance,
     clearYomaInstances,
+    rebindWorldRoot,
 
     getStatus,
     shutdown
