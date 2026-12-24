@@ -1,0 +1,65 @@
+# WORLD Runtime Dossier
+
+## Scope and ownership
+
+World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
+
+World Authority reports runtime version **1.9.0**. The source comment header currently says 1.9.1; the exported `AUTHORITY_VERSION` is 1.9.0. World Instance reports version **1.6.2**.
+
+## World Instance
+
+`WORLD_INSTANCE.js` owns the Three.js scene, camera, renderer, render loop, world geometry, world-space UV coordinates, material-target registration, exploration movement lock, and the underlying keyboard movement/turn handling.
+
+A successful movement step records one Gameplay session step and invokes the configured step callback. Blocked movement and turning do not record a step. Movement and turning are blocked while a battle is active.
+
+World Instance exposes controlled access to the world root and material targets. Other authorities may attach their own objects through the world-root contract; they do not take ownership of the World Instance.
+
+## World Authority responsibilities
+
+World Authority:
+
+- Initializes, starts, shuts down, and replaces the active World Instance.
+- Exposes active map data through `getMapData()`.
+- Exposes Player/world state and movement, turning, and walkability operations.
+- Connects successful movement to Gameplay session records and encounter checks.
+- Connects Battle Authority state to the exploration movement lock.
+- Coordinates random encounter and map manifestation checks through their dedicated authorities.
+- Registers, updates, removes, and inspects world inspectable targets.
+- Exposes Yōma-edge blocking, placement-clearance checks, floor count, and material-target information.
+- Exposes the current world root for controlled attachment by other authorities.
+
+World Authority does not select battle participants, construct party participants, generate Yōma models, or own battle lifecycle.
+
+## Player start placement
+
+At fresh startup, an explicit authored Player Position takes priority. If absent, World Instance uses existing beige `startRoom` terrain and selects the available tile nearest the center of that room footprint, facing north. It does not spawn or instantiate a Player Room object. Only if no start-room terrain exists does it use the legacy fixed coordinate and nearest-walkable fallback.
+
+Session reset returns the Player to the resolved initial position and facing.
+
+## Active world replacement
+
+`replaceWorld(mapData, playerPosition)` replaces the active map/world while retaining World Authority as the stable access point. CORE coordinates the broader transition transaction: movement lock, old map-bound content cleanup, world replacement, dependent authority rebinding, destination placement, and registration of destination map content.
+
+Map-local manifestation progress and room key-drop queues are not persisted independently across leaving and revisiting a map; authored content is recreated when that map is loaded again. Gameplay State and session counters are not reset by ordinary map replacement.
+
+The World Map minimap consumes the active map data exposed by World Authority, not the startup map asset. Its synchronization is part of the separate interface implementation and is intentionally not detailed here.
+
+## Encounter integration
+
+Successful movement steps feed the random Yōma encounter authority and check active map manifestations. Random encounter selection, manifestation selection, battle participant construction, enemy model generation, and combat resolution remain owned by their respective systems.
+
+World Authority locks exploration movement during battle and unlocks it when the battle lifecycle ends. It does not own enemy AI or combat turns.
+
+## Inspection and placement
+
+World Authority provides a stable inspection target registry and delegates each target's inspection description. It also exposes checks for object placement clearance and Yōma wall-edge blockers. Talker and map-object records are coordinated by CORE and the relevant gameplay/geometry authorities.
+
+## Source boundaries
+
+- World Authority: `WORLD_AUTHORITY.js`
+- World implementation: `WORLD_INSTANCE.js`
+- Map parsing/plans: `../03_GEOMETRY/GEOMETRY.md`
+- Movement services: `../02_SPATIAL/SPATIAL.md`
+- Encounter rules and Yōma roster: `../07_GAMEPLAY/COMBAT/Yoma/Yoma.md`
+
+This dossier describes current source behavior; it does not add map persistence or new transition semantics.
