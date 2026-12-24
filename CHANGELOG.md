@@ -1167,3 +1167,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Narrow layouts use vertical page scrolling only; the map viewport remains constrained and the Toolbox keeps its independent vertical scroll.
 - Updated the MAPS README and Dungeon Builder changelog. Map data and import/export behavior are unchanged.
 - Source-level CSS and markup checks only; no browser visual or interaction test was run.
+
+## 2026-12-23 — Civilopedia-style Main Menu Help reference
+
+- Rebuilt Main Menu → Help as a browsable reference library inspired by the Civilization VI Civilopedia's information architecture: major category tabs, a topic index for the selected category, and a dedicated article pane.
+- Added six subject categories: Getting Started, Player, Combat, Companions, Exploration, and Items & Equipment, with focused articles covering Character Select, shared Player abilities, stats and level progression, class/discipline distinctions, turn order and action types, Inspect/Guard, defeat/retry, party Companions, Doggo, Hunter's Hound, summoned Charm Yōma, movement and encounters, world transitions, Talk encounters, Spellbooks, Charms, Tarots, Inventory, and Equipment.
+- Kept the content grounded in current runtime rules and existing gameplay dossiers; Help is explanatory and does not become gameplay authority.
+- Added responsive category/index/article layout, article text escaping, and category/topic navigation. Interface Authority version: 1.25.17.
+- Updated the Interface, CORE, Player, Combat, Gameplay State, and World dossiers to document the Help structure and authority boundaries.
+- JavaScript syntax validation passed after removing module-only import/export syntax for the parser check. No browser visual/interaction test or in-game test was performed; no deployment was performed.
+
