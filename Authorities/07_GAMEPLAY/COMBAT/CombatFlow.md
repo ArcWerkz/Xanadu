@@ -166,6 +166,24 @@ The AI must not choose Companion Guard as an action. Probability tiers govern sk
 
 Entice and Enthrall are target-bound until death; do not apply an invented fixed duration.
 
+## Spellbook Conditions
+
+READ immediately activates the acquired Condition on the Player while retaining it in Gameplay State's acquired Condition collection. Conditions with a defined duration decrement in their specified context; expiry removes the Condition from the collection, making it eligible for a later READ. Burned tracks its 3 exploration steps and 3 combat turns independently. Conditions without a stated duration (Confused and Temperance) remain active until transferred or replaced.
+
+Form 13 Transfer moves an already acquired Condition from the Player collection into Doggo's single equipped slot; it does not generate or teach a Condition. The remaining duration is preserved, a later transfer replaces the previous occupant, and the passive is active only while Doggo is present.
+
+- **Burned:** 1 damage per successful exploration step for 3 steps and 1 damage at round end for 3 combat turns.
+- **Befuddled:** rejects Player Class Ability actions for 2 turns.
+- **Confused:** Medium Chance (40%) to redirect a Player attack to a living friendly Yōma.
+- **Stalwart:** reduces incoming Player damage by 1 for 3 turns.
+- **Frenzied:** doubles Player outgoing and incoming damage for 3 turns.
+- **Dissonance:** each Yōma Companion has a 20% chance on its Companion turn to strike the Player for 1 damage; lasts 2 turns.
+- **Temperance:** restores 1 Player MP per successful movement step and doubles random-encounter threshold progress on that step.
+- **Curse Word:** directs ordinary enemy targeting to the Player and halves incoming damage for 2 turns.
+- **Silenced:** rejects Spell and Discipline Skill actions for 2 turns.
+
+Doggo's equipped Condition uses the same effect handlers and remaining duration as a Player-acquired Condition, but contributes only while Doggo is present.
+
 ## Round-end and duration handling
 
 Round-end effects are processed by the turn/round authority. Each effect must use its own specified timing:
@@ -183,7 +201,7 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 - Mark: 2-turn cooldown; active mark duration remains unspecified.
 - Entice/Enthrall: persist until target death.
 - Subsume: duration decrements on the affected enemy's Enemy-phase turns, not at generic round end.
-- Other effects must follow their individual Player, Yōma, or Charm Yōma rule; do not assign a default duration.
+- Spellbook Conditions follow the dedicated rules above. Other effects must follow their individual Player, Yōma, or Charm Yōma rule; do not assign a default duration.
 
 ## Combat invariants
 
