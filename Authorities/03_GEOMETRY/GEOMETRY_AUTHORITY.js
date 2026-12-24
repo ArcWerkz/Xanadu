@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.5.0";
+const AUTHORITY_VERSION = "1.6.0";
 
 const state = {
     status: "uninitialized",
@@ -254,7 +254,7 @@ function build(floorTiles, options = {}) {
 }
 
 
-async function loadMap(mapId) {
+async function loadMap(mapId, options = {}) {
     if (typeof mapId !== "string" || !/^[A-Za-z0-9_-]+$/.test(mapId)) {
         throw new TypeError("[XANADU] Map ID may contain only letters, numbers, underscores, and hyphens.");
     }
@@ -269,10 +269,22 @@ async function loadMap(mapId) {
     }
 
     const mapData = state.builder.parseMapBitmap(await response.arrayBuffer());
+    const sidecarFormat = options.sidecarFormat || "auto";
+    if (!["auto", "mapdata", "objects"].includes(sidecarFormat)) {
+        throw new TypeError("[XANADU] Map sidecar format must be auto, mapdata, or objects.");
+    }
     const mapdataUrl = new URL(`./MAPS/${mapId}.mapdata`, import.meta.url);
-    const mapdataResponse = await fetch(mapdataUrl);
+    const mapdataResponse = sidecarFormat === "objects"
+        ? { ok: false, status: 404 }
+        : await fetch(mapdataUrl);
     const objectUrl = new URL(`./MAPS/${mapId}.objects.json`, import.meta.url);
     const objectResponse = mapdataResponse.ok ? null : await fetch(objectUrl);
+    if (sidecarFormat === "mapdata" && !mapdataResponse.ok) {
+        throw new Error(`[XANADU] Manifest requires mapdata sidecar for "${mapId}", but it could not be loaded (HTTP ${mapdataResponse.status}).`);
+    }
+    if (sidecarFormat === "objects" && !objectResponse.ok) {
+        throw new Error(`[XANADU] Manifest requires JSON sidecar for "${mapId}", but it could not be loaded (HTTP ${objectResponse.status}).`);
+    }
     let placements = Object.freeze([]);
     let startPosition = null;
     let transitions = Object.freeze([]);
@@ -305,6 +317,44 @@ async function loadMap(mapId) {
         source: mapUrl.href,
         objectSource: objectResponse?.ok ? objectUrl.href : null,
         mapdataSource: mapdataResponse.ok ? mapdataUrl.href : null
+    });
+}
+
+async function loadDungeon(dungeonId) {
+    if (typeof dungeonId !== "string" || !/^[A-Za-z0-9_-]+$/.test(dungeonId)) {
+        throw new TypeError("[XANADU] Dungeon ID may contain only letters, numbers, underscores, and hyphens.");
+    }
+    if (!state.builder) {
+        throw new Error("[XANADU] Geometry Builder is unavailable.");
+    }
+
+    const manifestUrl = new URL(`./MAPS/${dungeonId}.dungeon`, import.meta.url);
+    const response = await fetch(manifestUrl);
+    if (!response.ok) {
+        throw new Error(`[XANADU] Dungeon "${dungeonId}" could not be loaded (HTTP ${response.status}).`);
+    }
+
+    const manifest = state.builder.parseDungeonManifestText(await response.text());
+    if (manifest.id !== dungeonId) {
+        throw new Error("[XANADU] Dungeon manifest ID does not match its filename.");
+    }
+
+    const floors = await Promise.all(manifest.floors.map(async floor => {
+        const map = await loadMap(floor.mapId, {
+            sidecarFormat: floor.sidecarFormat
+        });
+        return Object.freeze({
+            ...map,
+            dungeonId: manifest.id,
+            floorIndex: floor.index,
+            floorCount: manifest.floorCount
+        });
+    }));
+
+    return Object.freeze({
+        manifest,
+        floors: Object.freeze(floors),
+        source: manifestUrl.href
     });
 }
 
@@ -419,6 +469,7 @@ const GEOMETRY_AUTHORITY = Object.freeze({
     buildPlan,
     build,
     loadMap,
+    loadDungeon,
     buildMap,
     getSystems,
     getBuilder,
