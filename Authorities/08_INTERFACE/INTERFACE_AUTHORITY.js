@@ -3214,7 +3214,7 @@ function renderTurnMenu() {
             typeof skill === "string" && skill.trim()
         ))];
         if (turn.kind === "automatic") {
-            addOption("END TURN", "companion.act");
+            addOption("END TURN", "companion.end_turn");
         }
         if (uniqueSkills.length === 0) {
             addOption(turn.kind === "doggo" ? "NO AVAILABLE SKILLS" : "AUTOMATIC ACTION", "", true);
