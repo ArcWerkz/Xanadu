@@ -48,7 +48,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "SPATIAL";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.1.0";
 
 /* =========================================================
    AUTHORITY STATE
@@ -198,6 +198,42 @@ function getWorld() {
     return state.world;
 }
 
+function rebindWorld(world) {
+    if (state.status !== "started") {
+        throw new Error("[XANADU] Spatial world rebinding requires a started Spatial Authority.");
+    }
+    if (!world || typeof world.isWalkable !== "function" ||
+        typeof world.getPlayerState !== "function" ||
+        typeof world.moveForward !== "function" ||
+        typeof world.turn !== "function") {
+        throw new TypeError("[XANADU] Spatial received an invalid replacement World Instance.");
+    }
+
+    let nextGrid = null;
+    let nextCollision = null;
+    let nextMovement = null;
+
+    try {
+        nextGrid = createGrid(world);
+        nextCollision = createCollision(nextGrid);
+        nextMovement = createMovement(world, nextGrid, nextCollision);
+    } catch (error) {
+        nextMovement?.shutdown();
+        nextCollision?.shutdown();
+        nextGrid?.shutdown();
+        throw error;
+    }
+
+    shutdownSystems();
+    state.world = world;
+    state.grid = nextGrid;
+    state.collision = nextCollision;
+    state.movement = nextMovement;
+
+    console.info("[XANADU] Spatial systems rebound to replacement World Instance.");
+    return getSystems();
+}
+
 function getGrid() {
     return state.grid;
 }
@@ -296,6 +332,7 @@ export const SPATIAL_AUTHORITY = Object.freeze({
     start,
 
     getWorld,
+    rebindWorld,
     getGrid,
     getCollision,
     getMovement,
