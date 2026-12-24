@@ -1334,7 +1334,7 @@ const DEFINITIONS = {
 
   confused: {
     id: "confused", name: "Confused", classification: "condition", target: "player",
-    description: "During combat only, Medium Chance (40%): when attacking, the Player can accidentally target a living friendly Yōma. Activates at the start of the next combat encounter and lasts for its first 2 turns.",
+    description: "During combat only, Medium Chance (40%): when attacking, the Player can accidentally target a living friendly Yōma. If acquired outside combat, it activates at the start of the next combat encounter; if acquired during combat, it activates immediately. It lasts for 2 combat turns.",
     effect: { type: "friendly_yoma_target_misdirection", chance: 0.40, durationTurns: 2, activation: "combat_start" }
   },
 
