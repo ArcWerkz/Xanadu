@@ -5262,7 +5262,7 @@ console.info(
 
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
-            const invokeCharmMatch = /^inventory\\.invokeCharm\\.(\\d+)$/.exec(command);
+            const invokeCharmMatch = /^inventory\.invokeCharm\.(\d+)$/.exec(command);
             if (invokeCharmMatch) {
                 try {
                     if (BATTLE_AUTHORITY.getStatus().active) throw new Error("Charm Invoke is only available outside combat.");
@@ -5931,7 +5931,7 @@ console.info(
                 await executeHoundTurnAction(houndActionMatch[1]);
                 return;
             }
-            if (command === "companion.act") {
+            if (command === "companion.end_turn") {
                 await resolveActiveCompanionAction();
                 return;
             }
