@@ -2022,9 +2022,23 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
     }
 
-    const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
     const source = sourceActorId ? BATTLE_AUTHORITY.getParticipant(sourceActorId) : null;
     const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
+    if (source?.id === "player" && target.side === "enemy" &&
+        sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "confused") &&
+        Math.random() < 0.40) {
+        const friendlyYoma = BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
+            participant.id !== "player" && participant.vitals?.hp > 0 &&
+            (participant.metadata?.yomaOrigin === true || participant.category === "unit" || participant.category === "companion") &&
+            participant.vitals?.targetable !== false && participant.metadata?.targetable !== false
+        );
+        if (friendlyYoma.length > 0) {
+            target = friendlyYoma[Math.floor(Math.random() * friendlyYoma.length)];
+            targetId = target.id;
+            logCombat("Confused caused the Player's attack to strike " + target.name + " instead.");
+        }
+    }
+    const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
     const empress = target.id === "player" && source?.side === "enemy" &&
         targetConditions.some(condition => condition.type === "chamber_empress" && Number(condition.remainingTurns) > 0);
     if (empress) {
@@ -2040,6 +2054,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
     if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
+    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= 2;
     if (source?.id === "player") {
         outgoingDamage += sourceConditions
             .filter(condition => condition.type === "chamber_devil" || condition.type === "chamber_fool_bonus")
@@ -2115,12 +2130,18 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (targetStance?.stance === "guard") stanceAdjustedDamage = Math.max(0, stanceAdjustedDamage - 1);
     if (targetStance?.stance === "killer") stanceAdjustedDamage += 2;
     const afterSpectre = spectreActive ? Math.max(0, stanceAdjustedDamage - 1) : stanceAdjustedDamage;
+    const spellbookStalwart = targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "stalwart");
+    const spellbookFrenzied = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied");
+    const spellbookCurseWord = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word");
     const afterFlatReduction = Math.max(0, afterSpectre -
         (Number(shield?.incomingDamageReduction) || 0) -
-        (Number(chamberTower?.incomingDamageReduction) || 0));
+        (Number(chamberTower?.incomingDamageReduction) || 0) -
+        (spellbookStalwart ? 1 : 0));
     const mitigatedDamage = afterFlatReduction *
         (shield?.incomingDamageMultiplier ?? 1) *
-        (ironhide?.incomingDamageMultiplier ?? 1);
+        (ironhide?.incomingDamageMultiplier ?? 1) *
+        (spellbookFrenzied ? 2 : 1) *
+        (spellbookCurseWord ? 0.5 : 1);
     const damage = pierceResistance && target.side === "enemy"
         ? Math.max(0, outgoingDamage)
         : guard
@@ -2238,6 +2259,17 @@ async function continueCompanionTurn() {
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
             const houndHumanForm = current?.id === "hound" && getHoundState().humanForm;
             if (!current || (current.vitals?.hp <= 0 && !houndHumanForm) || current.metadata?.substituteOnly || (current.conditions || []).some(condition => condition.type === "body_horror_pending")) {
+                turn.index += 1;
+                continue;
+            }
+            const playerConditions = BATTLE_AUTHORITY.getParticipant("player")?.conditions || [];
+            const dissonance = playerConditions.find(condition =>
+                condition.type === "spellbook_condition" && condition.conditionId === "dissonance" && Number(condition.remainingTurns) > 0
+            );
+            if (dissonance && (current.metadata?.yomaOrigin === true || current.category === "unit") && Math.random() < 0.20) {
+                const damage = applyCombatDamage("player", 1, current.id);
+                logCombat(current.name + " was overcome by Dissonance and struck the Player for " + damage.damage + " damage.");
+                if (current.id === "doggo") expireDoggoTurnEffects();
                 turn.index += 1;
                 continue;
             }
@@ -2563,6 +2595,8 @@ function getPartyThreat(participant) {
 }
 
 function selectEnemyTarget(enemy, party) {
+    const player = party.find(participant => participant.id === "player");
+    if ((player?.conditions || []).some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word" && Number(condition.remainingTurns) > 0)) return player;
     const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
     if (mirror) return mirror;
 
@@ -2845,6 +2879,20 @@ async function resolveRoundEffects() {
         if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
         let conditions = [...participant.conditions];
         for (const condition of participant.conditions) {
+            if (condition.type === "spellbook_condition" && participant.id === "player" && Number(condition.remainingTurns) > 0) {
+                if (condition.conditionId === "burned") {
+                    const damage = applyCombatDamage("player", 1);
+                    logCombat("Burned dealt " + damage.damage + " damage to the Player.");
+                }
+                const advanced = GAME_STATE_AUTHORITY.advanceSpellbookConditionTurn(condition.conditionId, condition.source || "player");
+                conditions = conditions.filter(item => item !== condition);
+                if (advanced.condition) conditions.push({
+                    ...condition,
+                    remainingTurns: advanced.condition.remainingTurns,
+                    ...(Number.isInteger(advanced.condition.remainingSteps) ? { remainingSteps: advanced.condition.remainingSteps } : {})
+                });
+                else logCombat(condition.conditionName + " expired.");
+            }
             if (condition.type === "roar_stagger" || condition.type === "reflex") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
@@ -3152,6 +3200,7 @@ const PLAYER_ACTION_PIPELINE =
         onmyojiAuthority: ONMYOJI_COMBAT_AUTHORITY,
         classAuthority: PLAYER_CLASS_COMBAT_AUTHORITY,
         combatAuthority: COMBAT_AUTHORITY,
+        gameStateAuthority: GAME_STATE_AUTHORITY,
         onmyojiHandlers: {
             burn: executeBurn,
             shield: executeShield
@@ -3211,7 +3260,16 @@ function getBattlePartyParticipants() {
             },
 
             abilities: [],
-            conditions: [],
+            conditions: GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
+                type: "spellbook_condition",
+                conditionId: condition.id,
+                conditionName: condition.name,
+                spellbookId: condition.spellbookId,
+                source: condition.source,
+                sourceId: condition.source === "doggo" ? "doggo" : "player",
+                ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
+                ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
+            })),
 
             metadata: {
                 actorType: "player"
