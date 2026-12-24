@@ -149,3 +149,11 @@ Legacy .objects.json sidecars now accept an optional transitions array. Older si
 
 CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. CORE's map ledger also records discovered .dungeon manifest IDs in its dungeons collection. Startup selection still chooses an individual BMP. If that map is listed in a .dungeon manifest, CORE loads the manifest and its complete floor bundle during startup; other destination manifests are loaded on demand.
 Transition records may include an optional final generatedFrom field. This identifies an automatically generated stair counterpart and is preserved by both JSON and mapdata exports. Ten-field mapdata transition records remain accepted for compatibility. When a manifest is loaded, Geometry validates stair placement and synthesizes a missing paired marker if necessary.
+
+
+### Contextual Map Designer guidance
+
+- The Toolbox, toolbar, viewport controls, document dimensions, floor controls, transition registry, destination fields, and import/export actions expose concise tooltips on hover or keyboard focus.
+- Tooltips close when the pointer leaves the focused control or keyboard focus moves elsewhere. Tool descriptions distinguish terrain, edge markings, room markers, objects, and transition behavior.
+- Persistent placement, dimension, floor, import, and export instruction paragraphs were removed from the workspace; the corresponding guidance is now attached to the relevant controls.
+- This is a presentation-only update. Map data, BMP encoding, sidecar formats, validation, editing behavior, undo, transition pairing, and export behavior are unchanged.
