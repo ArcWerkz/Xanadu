@@ -262,11 +262,24 @@ function recordSuccessfulStep(playerState) {
         state.gameplay.incrementSession("steps", 1);
     }
 
+    let encounterMultiplier = 1;
+    if (typeof state.gameplay?.resolveSpellbookMovementStep === "function") {
+        try {
+            const conditionStep = state.gameplay.resolveSpellbookMovementStep();
+            encounterMultiplier = conditionStep?.encounterMultiplier || 1;
+            for (const effect of conditionStep?.effects || []) {
+                if (effect.type === "damage") state.gameplay.addLog("Burned dealt 1 damage during movement.", "combat");
+                if (effect.type === "mp") state.gameplay.addLog("Temperance restored 1 MP.", "system");
+                if (effect.type === "expired") state.gameplay.addLog("Burned wore off.", "system");
+            }
+        } catch (error) {
+            console.error("[XANADU] Spellbook Condition movement effect failed.", error);
+        }
+    }
+
     if (typeof state.stepHandler === "function") {
         try {
-            if (state.stepHandler(Object.freeze({ ...playerState })) === true) {
-                return;
-            }
+            if (state.stepHandler(Object.freeze({ ...playerState })) === true) return;
         } catch (error) {
             console.error("[XANADU] Player step handler failed.", error);
         }
@@ -298,7 +311,7 @@ function recordSuccessfulStep(playerState) {
      */
 
     try {
-        state.randomEncounter.recordMovementStep();
+        state.randomEncounter.recordMovementStep(encounterMultiplier);
 
     } catch (error) {
         console.error(
