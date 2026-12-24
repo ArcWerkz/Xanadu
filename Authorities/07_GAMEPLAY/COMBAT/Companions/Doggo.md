@@ -174,7 +174,7 @@ Eligible skills are the spells assigned in the Spellbook catalogue, excluding ev
 | The Irreverent Scholar | Instigate, Inspire | Curse Word |
 | Writhing Tome | Subsume *(Doggo-exclusive)* | Silenced |
 
-Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. TRANSFER is available from Form 13 for books with Conditions; it equips one of the book's Conditions in Doggo's slot and retains the book.
+Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. TRANSFER is available from Form 13 for books with Conditions; it selects only an already acquired Condition from that book, removes it from the Player collection, moves its remaining duration into Doggo's slot, and retains the physical book. A later Transfer replaces the previous slot occupant.
 
 ## Open implementation details
 
