@@ -758,3 +758,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Preserved the existing map data model, BMP and sidecar formats, painting/placement logic, validation, undo, and paired export.
 - Updated the Dungeon Builder changelog and MAPS README with the new layout and operating locations.
 - Source-level verification completed: embedded script parses, required control IDs are present and unique, and the canvas is constrained to the workspace viewport. Browser visual/interaction testing was not performed.
+
+### Dungeon Map Designer — canvas navigation and collapsible docks
+
+- Added mouse-wheel zoom centered on the pointer, toolbar zoom controls, 100% view, and Fit View.
+- Added middle-mouse and Space + left-mouse panning, including when starting from empty viewport space. The pan modifier prevents painting during navigation.
+- Added independent TOOLS and PROPERTIES dock collapse/restore controls, allowing the central map workspace to expand.
+- Kept map painting, edge snapping, room-marker placement, object placement, and the BMP/JSON data contract unchanged. Pointer-to-map coordinates account for canvas zoom and pan.
+- Fit View is applied at startup, viewport resize, dock changes, local map import, dimension changes, and undo across different map dimensions.
+- Updated the Dungeon Builder changelog and MAPS README with the navigation and dock controls.
+- Source-level verification completed; browser gesture and visual testing was not performed.
