@@ -55,7 +55,7 @@ export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
         bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
     }),
-    hunter: Object.freeze({ hound: Object.freeze(["eat", "bodyguard", "assault", "roar", "swipe", "poach", "revert"]) }),
+    hunter: Object.freeze({ poach: Object.freeze(["bodyguard", "poach", "assault"]) }),
     brawler: Object.freeze({
         berserk: Object.freeze(["wild_instinct"]),
         pugilist: Object.freeze(["stinger", "roundhouse", "blitz"])
