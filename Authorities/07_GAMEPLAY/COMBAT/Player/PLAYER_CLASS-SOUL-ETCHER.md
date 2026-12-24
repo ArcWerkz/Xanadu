@@ -58,3 +58,7 @@ Additional skills may be learned into Homunculus Arts or Body Horror for a class
 - Homunculus Arts and Body Horror skills belong to their respective subclass disciplines.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment; see the Charm Yōma dossier for Charm behavior and durability.
+
+## Shared Player stats and progression
+
+This class uses the shared Player progression rules: WIT governs Spell damage, SOUL Discipline damage, HUMANITY Companion damage, and MIGHT Class Ability damage. All four begin at 1. Each level randomly increases one primary stat by 1–3, maximum HP by either 1 or 3, and maximum MP by either 1 or 2; HP and MP are restored to their new maximums after each level-up. The Player's XP threshold is Player Level + (Dog Form × the lowest primary stat). These rules are class-independent; see [Player.md](./Player.md).
