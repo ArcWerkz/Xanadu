@@ -4051,6 +4051,33 @@ function connectBattleSystems(runtime) {
                 recordedEnemyDefeats.clear();
                 abilityCooldowns.clear();
                 hunterPoachSkipNextPlayerTurn = false;
+
+                const conditions = GAME_STATE_AUTHORITY.getConditions().map(condition =>
+                    condition.pendingCombatActivation
+                        ? { ...condition, active: true, pendingCombatActivation: false }
+                        : condition
+                ).filter(condition => condition.id !== "temperance");
+                GAME_STATE_AUTHORITY.replaceCollection("conditions", conditions);
+
+                const player = battle.getParticipant("player");
+                if (player) {
+                    const spellbookConditions = GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
+                        type: "spellbook_condition",
+                        conditionId: condition.id,
+                        conditionName: condition.name,
+                        spellbookId: condition.spellbookId,
+                        source: condition.source,
+                        sourceId: condition.source === "doggo" ? "doggo" : "player",
+                        ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
+                        ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
+                    }));
+                    battle.updateParticipant("player", {
+                        conditions: [
+                            ...(player.conditions || []).filter(condition => condition.type !== "spellbook_condition"),
+                            ...spellbookConditions
+                        ]
+                    });
+                }
             }
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             if (!isTalkEncounter) {
