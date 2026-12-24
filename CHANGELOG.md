@@ -1,3 +1,10 @@
+## 2026-12-23 — Dungeon MAPS filename alignment
+
+- Updated both dungeon manifests to reference the BMP and sidecar filenames that exist in `Authorities/03_GEOMETRY/MAPS/`.
+- Gave the two manifests distinct IDs (`dungeon-test` and `dungeon-test1`) to avoid export-name collisions.
+- Renamed the third Dungeon Test BMP to match its existing zero-padded `.mapdata` and `.objects.json` sidecars.
+- Updated the MAPS README and Dungeon Builder changelog. Map data content was not modified; browser import testing was not performed.
+
 ## 2026-12-23
 
 ### Dungeon Map Designer — formatting and contextual tooltips

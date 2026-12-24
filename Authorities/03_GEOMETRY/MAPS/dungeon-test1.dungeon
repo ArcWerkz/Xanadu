@@ -1,5 +1,5 @@
 XANADU_DUNGEON_V1
-id=dungeon-map
+id=dungeon-test1
 floorCount=2
-floor=0|dungeon-map-floor-1|dungeon-map-floor-1.bmp|dungeon-map-floor-1.mapdata
-floor=1|dungeon-map-floor-2|dungeon-map-floor-2.bmp|dungeon-map-floor-2.mapdata
+floor=0|dungeon-test1-floor-1|dungeon-test1-floor-1.bmp|dungeon-test1-floor-1.objects.json
+floor=1|dungeon-test1-floor-2|dungeon-test1-floor-2.bmp|dungeon-test1-floor-2.objects.json

@@ -1,5 +1,13 @@
 # Dungeon Builder Changelog
 
+## 2026-12-23 — Existing dungeon test bundle filenames
+
+- Corrected `dungeon-test.dungeon` to reference the existing three-floor `dungeon-test-floor-001` through `dungeon-test-floor-003` BMP and `.mapdata` files.
+- Corrected `dungeon-test1.dungeon` to reference its existing two-floor `dungeon-test1-floor-1` and `dungeon-test1-floor-2` BMP and `.objects.json` files.
+- Assigned distinct manifest IDs (`dungeon-test` and `dungeon-test1`) to prevent exported dungeon filename collisions.
+- Renamed the third Dungeon Test BMP to `dungeon-test-floor-003.bmp` so its basename matches both existing sidecars.
+- No map pixels, placements, transitions, or floor content were changed. Source/tree consistency checks only; no browser import or visual test was performed.
+
 Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 
 ## 2026-12-23

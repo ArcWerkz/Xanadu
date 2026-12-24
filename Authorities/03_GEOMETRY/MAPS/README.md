@@ -169,3 +169,11 @@ Transition records may include an optional final generatedFrom field. This ident
 - The selected placement is outlined on the map. The ordinary terrain, edge, marker, and object tools continue to paint/place as before.
 
 - The left Toolbox scrolls independently when its tool groups exceed the available window height, keeping all editing tools accessible.
+
+
+## Existing dungeon test bundles (2026-12-23)
+
+- `dungeon-test.dungeon` is the three-floor bundle. Its floor IDs and referenced BMP/mapdata sidecars use the `dungeon-test-floor-001` through `dungeon-test-floor-003` names.
+- `dungeon-test1.dungeon` is the separate two-floor bundle. Its floor IDs and referenced BMP/JSON sidecars use the `dungeon-test1-floor-1` and `dungeon-test1-floor-2` names.
+- Dungeon manifest IDs are unique (`dungeon-test` and `dungeon-test1`) so their exported filenames do not collide.
+- Floor 3's BMP filename is zero-padded to match its existing `.mapdata` and `.objects.json` sidecars.
