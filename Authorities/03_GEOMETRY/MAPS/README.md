@@ -47,3 +47,11 @@ The standalone Designer uses a docked, desktop-first workspace:
 - The right **Properties** dock contains map dimensions and local BMP/JSON import information.
 - The desktop layout is sized to the browser window so routine editing does not require page or canvas scrolling. Narrow screens use a responsive fallback layout.
 - The workspace redesign changes presentation only; the BMP format, exact palette, placement data, validation, undo behavior, and paired export contract remain unchanged.
+
+### Canvas navigation and dock controls
+
+- Use the mouse wheel over the map viewport to zoom toward the pointer.
+- Use **+ / −** to zoom around the viewport center, **100%** for actual pixel scale, and **FIT** to fit the full map in the available viewport.
+- Pan with the middle mouse button, or hold **Space** and drag with the left mouse button. A pan gesture does not paint the map.
+- Use **TOOLS** and **PROPERTIES** in the top bar to collapse or restore the left and right docks independently.
+- Painting, edge snapping, and object placement remain available at any zoom level.
