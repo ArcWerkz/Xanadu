@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.6.1
+   Version: 1.6.2
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -994,14 +994,30 @@ export function createWorldInstance(options = {}) {
     const centerX = mapData ? (mapData.width - 1) / 2 : START_POSITION.x;
     const centerZ = mapData ? (mapData.height - 1) / 2 : START_POSITION.z;
     const authoredStart = mapData?.startPosition || null;
-    const playerRoomTile = worldTiles
-        .filter(tile => tile.terrain === "startRoom")
-        .reduce((best, tile) => {
-            const distance = (tile.x - centerX) ** 2 + (tile.z - centerZ) ** 2;
+    const playerRoomTiles = worldTiles.filter(tile => tile.terrain === "startRoom");
+    const playerRoomBounds = playerRoomTiles.length
+        ? {
+            minX: Math.min(...playerRoomTiles.map(tile => tile.x)),
+            maxX: Math.max(...playerRoomTiles.map(tile => tile.x)),
+            minZ: Math.min(...playerRoomTiles.map(tile => tile.z)),
+            maxZ: Math.max(...playerRoomTiles.map(tile => tile.z))
+        }
+        : null;
+    const playerRoomCenter = playerRoomBounds
+        ? {
+            x: (playerRoomBounds.minX + playerRoomBounds.maxX) / 2,
+            z: (playerRoomBounds.minZ + playerRoomBounds.maxZ) / 2
+        }
+        : null;
+    const playerRoomTile = playerRoomCenter
+        ? playerRoomTiles.reduce((best, tile) => {
+            const distance = (tile.x - playerRoomCenter.x) ** 2 +
+                (tile.z - playerRoomCenter.z) ** 2;
             return !best || distance < best.distance
                 ? { x: tile.x, z: tile.z, distance }
                 : best;
-        }, null);
+        }, null)
+        : null;
     const startTile = authoredStart &&
         worldFloorSet.has(tileKey(authoredStart.x, authoredStart.z))
         ? { x: authoredStart.x, z: authoredStart.z }
