@@ -1037,7 +1037,7 @@ function equipDoggoSpellbook(inventoryIndex, conditionId = null, confirmReplacem
     const replaced = cloneData(data.doggo.spellbookConditionSlot || null);
     if (replaced && confirmReplacement === undefined) return Object.freeze({ requiresReplacementConfirmation: true, conditionId, conditionName: option.name, spellbookId: book.id, spellbookName: book.name, replaced });
     if (confirmReplacement !== undefined && typeof confirmReplacement !== "boolean") throw new TypeError("[XANADU] Replacement confirmation must be Yes or No.");
-    if (replaced && confirmReplacement === false) return Object.freeze({ cancelled: true, conditionId, replaced, slot: replaced, state: getState() });
+    if (confirmReplacement === false) return Object.freeze({ cancelled: true, conditionId, replaced, slot: replaced, state: getState() });
 
     const rules = getSkillRules(conditionId)?.effect || {};
     const pendingCombatActivation = rules.activation === "combat_start";
