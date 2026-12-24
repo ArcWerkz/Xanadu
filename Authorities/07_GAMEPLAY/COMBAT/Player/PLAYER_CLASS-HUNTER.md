@@ -40,8 +40,9 @@ The Hunter's **Hunt** discipline consists of **Bodyguard**, **Poach**, and **Ass
 - **Cost:** 1 Hunter MP.
 - **Resolution:** Instant.
 - **Success chance:** Medium Chance to harvest an enemy Hide; Low Chance to also harvest a Spellbook.
-- **Reward:** Each Hide can be sold to the Merchant for 10 Gold.
-- **Failure:** Forfeits the Hunter's next turn if neither reward is obtained.
+- **Reward:** Each Hide can be sold to the Merchant for 10 Gold. The independent Hide and Spellbook rolls can both succeed.
+- **Hit:** When either reward roll succeeds, Poach instantly kills the target, except Bosses and Stalkers.
+- **Failure:** If neither reward is obtained, Poach does not kill the target and forfeits the Hunter's next turn.
 
 #### Assault
 - **Cost:** 1 Hunter MP.
@@ -84,7 +85,7 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 - **Assault** — Hunter Hunt discipline action; costs 1 MP and deals 2 damage to the selected enemy, or 3 damage while Mark is active on that target.
 - **Roar** — Connected; costs 1 Hound HP and has a 20% chance to stagger all living enemies, causing them to lose their next action.
 - **Swipe** — Connected; costs 1 Hound HP and deals 1 damage to all living enemies.
-- **Poach** — Hunter Hunt discipline action; costs 1 MP and resolves instantly against a selected living enemy. The Hide roll (40%) and Spellbook roll (20%) are independent and can both succeed. Hide is added to Inventory and sells for 10 Gold. If neither reward is obtained, Hunter forfeits the next Player turn.
+- **Poach** — Hunter Hunt discipline action; costs 1 MP and resolves instantly against a selected living enemy. The Hide roll (40%) and Spellbook roll (20%) are independent and can both succeed. If either roll succeeds, Poach instantly kills the target unless it is a Boss or Stalker. Hide is added to Inventory and sells for 10 Gold. If neither reward is obtained, the target survives and Hunter forfeits the next Player turn.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
