@@ -1,3 +1,11 @@
+## 2026-12-23 — Inspect behavior and combat dossier synchronization
+
+- Synchronized the shared Inspect contract across Combat, Combat Flow, Player, Yōma, Doggo, and Charm Yōma dossiers.
+- Ordinary combat Inspect reports the Player, all active party members, and every enemy using readable injury descriptions and recognizable active effects. It exposes no numbers or internal/technical status terminology and consumes no action.
+- Talk Inspect repeats the Talker's exact stored offering and current mood without rerolling or changing the encounter. Specific Spellbook demands retain their exact name and canonical identity.
+- Clarified that Hound, Doggo, and summoned Charm Yōma are included in the shared party condition report. Corrected the Player dossier's Talk menu description to include the Old Hag-only Shop action.
+- Documentation-only synchronization; runtime behavior and authority versions were unchanged. No browser or in-game test was run.
+
 ## 2026-12-23 — Rename Hunter discipline tab to Hunt
 
 - Renamed Hunter's discipline tab and discipline heading from POACH to HUNT. The discipline still contains Bodyguard, Poach, and Assault; Poach remains the name of one skill.
