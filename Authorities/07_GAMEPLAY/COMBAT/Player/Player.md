@@ -8,7 +8,7 @@ The browser's first-person camera remains the Player's spatial representation; n
 
 When an authored transition is activated, CORE locks movement, resolves the destination, replaces the active World Instance on the existing canvas, and rebinds Spatial, Geometry, Rendering, and Yōma Instance Authority to the new world. Map-authored Yōma and inspect targets are recreated, world materials are reapplied, and the camera is placed at the destination transition or authored Player start. The browser application does not reload, and CORE does not reset Gameplay State or session encounter counters.
 
-The replacement operation can restore the previous map and Player position if destination construction or rebinding fails. Map-local runtime state is not yet saved independently: leaving and revisiting a map recreates its authored Yōma, manifestations, and room key-drop assignments. UP/DN stairs and Area Transition lines are rendered as simple in-world markers; their appearance is deliberately lightweight and can be refined separately.
+The replacement operation can restore the previous map and Player position if destination construction or rebinding fails. Map-local runtime state is not yet saved independently: leaving and revisiting a map recreates its authored Yōma, manifestations, and room key-drop assignments. UP/DN stairs and Area Transition lines are rendered as simple in-world markers; their appearance is deliberately lightweight and can be refined separately. The Designer's Transition facing selector controls the trigger direction for Area Transitions and keeps generated stair pairs aligned.
 
 ### Player abilities
 These capabilities are shared by every Player class and are not class abilities.
