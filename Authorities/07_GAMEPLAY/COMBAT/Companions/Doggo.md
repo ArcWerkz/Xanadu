@@ -77,6 +77,10 @@ Doggo cannot gain HP after reaching 0 HP. **Feed Dog** remains visible but is gr
 - Both actions operate on the selected Inventory item. Infuse requires an Onmyōji run, Doggo present and above 0 HP, and the Infuse ability in Doggo's ability list. The state authority validates the Tarot category, skill eligibility, and selection before consuming it.
 - GP awards from feeding are processed against the current form's cap. An award that reaches the cap evolves Doggo once and does not carry overflow into the next form.
 
+## Inspect coverage
+
+When Doggo is an active party participant, the shared combat Inspect report includes his current condition and recognizable active effects. It describes his state in plain player-facing language without numerical values, internal status names, or technical design terminology. Inspect does not consume an action.
+
 ## Inherent Companion ability: Guard
 
 - Guard is available to Doggo during his active Companion slot and is not a Yōma skill.
