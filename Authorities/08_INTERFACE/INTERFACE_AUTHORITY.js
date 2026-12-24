@@ -1327,68 +1327,6 @@ function createStyles() {
             filter: drop-shadow(0 2px 5px rgba(0, 0, 0, .5));
         }
 
-        .xan-hound-form-label {
-            margin: 0 0 2px;
-            color: var(--xan-muted);
-            text-align: center;
-            font: 8px monospace;
-            letter-spacing: 1.5px;
-        }
-
-        .xan-hound-discipline-forms {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px;
-        }
-
-        .xan-hound-form-card {
-            min-width: 0;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 7px;
-            padding: 9px 7px;
-            background: rgba(8,8,7,.62);
-            border: 1px solid var(--xan-border);
-        }
-
-        .xan-hound-form-card.is-current {
-            border-color: var(--xan-accent);
-            box-shadow: inset 0 0 0 1px rgba(194,154,84,.2);
-        }
-
-        .xan-hound-form-card .xan-hound-portrait {
-            width: 64px;
-            height: 64px;
-            margin: 0;
-        }
-
-        .xan-hound-form-title {
-            color: var(--xan-accent);
-            font: 9px monospace;
-            letter-spacing: 1.2px;
-            text-align: center;
-        }
-
-        .xan-hound-skill-list {
-            width: 100%;
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            gap: 4px;
-        }
-
-        .xan-hound-skill {
-            max-width: 100%;
-            padding: 4px 5px;
-            color: var(--xan-text);
-            background: rgba(36,32,25,.72);
-            border: 1px solid rgba(112,99,76,.38);
-            font: 8px/1.25 monospace;
-            text-align: center;
-            overflow-wrap: anywhere;
-        }
-
         .xan-hound-status-header {
             display: flex;
             align-items: center;
