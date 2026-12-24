@@ -15,7 +15,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.11**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.12**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
@@ -32,6 +32,10 @@ CORE connects battle lifecycle to Turn Authority and the combat execution system
 CORE also coordinates map-authored Talkers in a dedicated noncombat Talk mode. Talkers use the Battle and Turn lifecycle but do not receive ordinary combat profiles or execute enemy/Companion turns. Talker-specific interaction rules remain in the Yōma and Player dossiers.
 
 Room key markers are assigned to Yōma spawned in their room. Normal enemy defeat processing awards applicable keys, Gold, XP, kill/session counts, and other established rewards. Deliberate corpse-creating effects follow their documented loot restrictions.
+
+## Charm Yōma field-effect coordination
+
+CORE validates Inventory Invoke against the selected physical Charm's summoned Yōma profile and delegates immediate durability consumption to Gameplay State. Spectre's active six-step field effect supplies a 0.25 encounter-progress multiplier to World Authority on each successful movement step. CORE also resolves Cursed Pot's 100-Gold combat-turn payment and triggers its profile curse only when the full cost cannot be paid. Charm Yōma profile actions resolve through END TURN; ACT is not a player command.
 
 ## Locked door interaction
 
