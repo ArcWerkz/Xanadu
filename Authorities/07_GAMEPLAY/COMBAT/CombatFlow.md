@@ -168,17 +168,17 @@ Entice and Enthrall are target-bound until death; do not apply an invented fixed
 
 ## Spellbook Conditions
 
-READ immediately activates the acquired Condition on the Player while retaining it in Gameplay State's acquired Condition collection. Conditions with a defined duration decrement in their specified context; expiry removes the Condition from the collection, making it eligible for a later READ. Burned tracks its 3 exploration steps and 3 combat turns independently. Conditions without a stated duration (Confused and Temperance) remain active until transferred or replaced.
+READ activates the acquired Condition on the Player while retaining it in Gameplay State's acquired Condition collection. Defined durations decrement in their specified context; expiry removes the Condition so it can be acquired again. Burned tracks its 3 exploration steps and 3 combat turns independently. Confused remains dormant after field acquisition, activates at the start of the next non-Talk combat encounter, and lasts its first 2 combat turns. Temperance restores 1 MP and doubles random-encounter chance on each of 4 successful movement steps; it expires after the fourth step or immediately when an encounter begins while active.
 
-Form 13 Transfer moves an already acquired Condition from the Player collection into Doggo's single equipped slot; it does not generate or teach a Condition. The remaining duration is preserved, a later transfer replaces the previous occupant, and the passive is active only while Doggo is present. When READ or Transfer is used during the Player's battle turn, CORE refreshes the live Player and Doggo participant markers immediately so the effect is active in the current battle.
+Form 13 Transfer is a separate capability in Doggo's Discipline tab. Drag a physical Spellbook from Inventory into the dedicated equip slot to equip its Condition as a constant aura while Doggo is present; prior READ acquisition is not required. Dropping a Spellbook into an occupied slot requires a Yes/No confirmation. Yes destroys the previously equipped Spellbook and equips the new one; No preserves both the existing equipment and incoming inventory item. Fuse Tarots remains unchanged in its existing layout and behavior as a separate capability in Doggo's Discipline tab. The Discipline tab, drag/drop slot, and confirmation workflow are design requirements; their UI/runtime equip transaction is outstanding.
 
 - **Burned:** 1 damage per successful exploration step for 3 steps and 1 damage at round end for 3 combat turns.
 - **Befuddled:** rejects Player Class Ability actions for 2 turns.
-- **Confused:** Medium Chance (40%) to redirect a Player attack to a living friendly Yōma.
+- **Confused:** Medium Chance (40%) to redirect a Player attack to a living friendly Yōma during the first 2 turns of the next combat encounter; a field acquisition waits dormant until combat begins.
 - **Stalwart:** reduces incoming Player damage by 1 for 3 turns.
 - **Frenzied:** doubles Player outgoing and incoming damage for 3 turns.
 - **Dissonance:** each Yōma Companion has a 20% chance on its Companion turn to strike the Player for 1 damage; lasts 2 turns.
-- **Temperance:** restores 1 Player MP per successful movement step and doubles random-encounter threshold progress on that step.
+- **Temperance:** restores 1 Player MP and doubles random-encounter chance on each of 4 successful movement steps; the first encounter ends the effect immediately.
 - **Curse Word:** directs ordinary enemy targeting to the Player and halves incoming damage for 2 turns.
 - **Silenced:** rejects Spell and Discipline Skill actions for 2 turns.
 
