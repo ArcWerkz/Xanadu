@@ -55,3 +55,11 @@ The standalone Designer uses a docked, desktop-first workspace:
 - Pan with the middle mouse button, or hold **Space** and drag with the left mouse button. A pan gesture does not paint the map.
 - Use **TOOLS** and **PROPERTIES** in the top bar to collapse or restore the left and right docks independently.
 - Painting, edge snapping, and object placement remain available at any zoom level.
+
+
+## Authored Player start position at runtime
+
+- The matching `.objects.json` sidecar carries `startPosition: { x, z, direction }`. CORE parses this as an explicit field alongside the object-placement list and registers it on the loaded `worldMap` asset.
+- World Instance starts the Player on the authored beige start-room cell and applies the authored cardinal facing: 0 North, 1 East, 2 South, 3 West. Fresh-session reset returns to the same authored cell and facing.
+- CORE's map-load diagnostic includes the parsed `startPosition`; check this value when verifying a newly published map pair.
+- A BMP without its matching sidecar has no authored Player Position and uses the existing fallback spawn.
