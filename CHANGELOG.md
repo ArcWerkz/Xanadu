@@ -1,3 +1,11 @@
+## 2026-12-23 — Character Select, Player stats, and level-up dossier reconciliation
+
+- Reconciled the repository dossiers with the Character Select and Help changes: shared Player Abilities belong in Help → Abilities; the four-stat profile is displayed in the Character Select class header beneath PLAYER CLASS//01; Help → Player Stats documents each stat and its damage category.
+- Updated the Player dossier and all six Player class dossiers with the shared stat definitions: WIT (Spell damage), SOUL (Discipline damage), HUMANITY (Companion damage), and MIGHT (Class Ability damage). Stat scaling applies only where an individual ability definition specifies it; stats are not universal flat damage bonuses.
+- Updated Gameplay State, Combat, and CORE dossiers with the authoritative level-up transaction: one random primary stat gains 1–3; maximum HP independently gains either 1 or 3; maximum MP independently gains either 1 or 2; current HP and MP refill to their new maxima. The existing XP threshold formula remains unchanged.
+- Confirmed the runtime authorities already contain this behavior: INTERFACE_AUTHORITY 1.25.16, GAME_STATE_AUTHORITY 1.5.1, and CORE_ENTRY 1.9.6. This reconciliation updates documentation only; no gameplay code was changed.
+- Documentation verification performed against the current main branch. No browser/in-game visual test or deployment performed.
+
 ## 2026-12-23 — Character Select, Help reference, and Player level-up growth
 
 - Moved the shared Player Ability explanations out of the Character Select lower-right panel into Main Menu → Help → Player Abilities.
