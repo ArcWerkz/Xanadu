@@ -2,12 +2,12 @@
 "use strict";
 
 import { PLAYER_CLASS_ABILITIES, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
-import { getDoggoGpCap, getPlayerExperienceToNextLevel } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+import { getDoggoGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.21";
+const AUTHORITY_VERSION = "1.25.22";
 
 const state = {
     status: "uninitialized",
@@ -3405,8 +3405,9 @@ function getInventoryItems() {
                 description: "", quantity: 1, details: []
             };
             if (!item || typeof item !== "object") return null;
-            const category = String(item.category || item.type || item.itemType || "OTHER")
-                .trim().toUpperCase();
+            const category = getInventoryKeyType(item)
+                ? "KEY"
+                : String(item.category || item.type || item.itemType || "OTHER").trim().toUpperCase();
             return {
                 ...item,
                 id: item.id || "inventory-" + index,
