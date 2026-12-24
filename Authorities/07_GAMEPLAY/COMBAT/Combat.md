@@ -25,7 +25,7 @@ A catalogue entry is not evidence of runtime execution. An action is available o
 
 ## Defeat, healing, and retry
 
-A combat participant whose HP reaches 0 is defeated and cannot regain HP during that encounter. The exception is Hunter's Hound: at 0 HP it changes to human form, where Eat can restore Hound HP; Eat is unavailable in wolf form because wolf form cannot regenerate HP. The no-revival rule otherwise applies to the Player, Doggo, summoned Charm Yōma, and hostile Yōma. Doggo cannot be fed while defeated; BARGAIN remains an out-of-combat revival only.
+A combat participant whose HP reaches 0 is defeated and cannot regain HP during that encounter. The exception is Hunter's Hound: at 0 HP it changes to human form, where Eat can restore Hound HP; Eat is unavailable in wolf form because wolf form cannot regenerate HP. The no-revival rule otherwise applies to the Player, Doggo, summoned Charm Yōma, and hostile Yōma. A defeated persistent Companion remains defeated after battle; victory does not restore Doggo or Hunter's Hound. Doggo cannot be fed while defeated; BARGAIN remains an out-of-combat revival only.
 
 When the Player's battle ends in defeat, the interface displays a red skull and **YOU DIED**, with **Retry** and **Return to Main Menu**. Retry restores the encounter's original opening participant snapshot, including the Player's starting vitals and battle conditions, and returns to round 1 in the Player phase. **Return to Main Menu** opens a **Yes / No** confirmation. No leaves the defeated session unchanged. Yes resets the complete gameplay session to its initial state, including Player identity/class selection, progression, resources, inventory, equipment, conditions, and session counters; it also resets battle-local state, encounter counters, and triggered map manifestations, and restores the authored starting world position and facing. The interface calls `window.refresh()` when the host provides it, otherwise it reloads the page, returning to the Main Menu rather than resuming the same run.
 
@@ -66,7 +66,7 @@ The canonical full descriptions and all unresolved parameters are in `Player/Pla
 
 During ordinary combat, **Inspect** reads the live encounter and describes the Player, every active party member, and every enemy. It conveys condition as fallen, near defeat, badly wounded, wounded, in good condition, or still standing; Hound in human form is identified as unable to fight normally. It then adds recognizable active effects in plain player-facing language. The report exposes no numerical values, internal status names, or technical design terminology and never consumes an action. During a Talk encounter, Inspect repeats the Talker's exact stored offering and current mood. A requested Spellbook is identified by its specific name. Inspect does not reroll the demand or change the encounter.
 
-The Player has a standalone **Guard** ability, available independently of class. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. Shared Player interactions are **Inspect / Talk** and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Doggo's BARGAIN remains separate.
+The Player has a standalone **Guard** ability, available independently of class. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. Shared Player interactions are **Inspect / Talk** and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Doggo's BARGAIN remains separate. Defeated persistent Companions do not recover after combat.
 
 ### Onmyōji
 - **Burn:** 1 MP; 2-turn cooldown. Deals 1 damage, then 1 damage per turn for 2 turns.
@@ -144,7 +144,7 @@ The Player dossier and individual Spellbook pages are canonical for the Spellboo
 - Learned Player Spells use Spell action routing, not Class Ability routing.
 - Doggo-exclusive Safeguard and Subsume are not Player-cast Spells. Subsume is connected through Doggo's Yōma skill execution; Safeguard remains registered but has no execution handler.
 - READ acquisition does not imply a Spell execution handler exists.
-- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Doggo's Form 13 Transfer equips a physical Spellbook without READ acquisition. Multi-Condition books require an explicit choice (Melancholy offers Befuddled or Confused); an occupied slot requires Yes/No confirmation, with Yes destroying the old equipped Spellbook and No preserving both. Gameplay State and CORE command logic are connected; the visual equip and confirmation UI remains outstanding. On successful battle victory, defeated persistent Doggo and Hunter Hound recover at 1 HP; summoned Charm Yōma and explicitly destroyed Companions are excluded.
+- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Doggo's Form 13 Transfer equips a physical Spellbook without READ acquisition. Multi-Condition books require an explicit choice (Melancholy offers Befuddled or Confused); an occupied slot requires Yes/No confirmation, with Yes destroying the old equipped Spellbook and No preserving both. Gameplay State and CORE command logic are connected; the visual equip and confirmation UI remains outstanding. Defeated persistent Companions remain at 0 HP after battle; victory does not revive Doggo or Hunter's Hound. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules.
 - Silenced prevents Player Spells and discipline Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
 ## Source metadata notes
@@ -227,3 +227,7 @@ Each Player level-up randomly increases one primary stat by 1–3, independently
 ## Main Menu Help — Combat reference
 
 The Civilopedia-style Help library includes a Combat category with separate entries for Turn Order, Combat Action Types, Inspect and Guard, and Defeat and Retry. These entries are player-facing summaries of the established combat rules in this dossier and CombatFlow.md. They do not create new action types, effects, or eligibility.
+
+## Future Companion recovery — planned
+
+A future recovery method will use a special room placed on the world map. This is a planned map-based solution only; its room identity, placement, access conditions, and recovery effect have not yet been designed or implemented. Until that system is specified, defeated persistent Companions remain defeated after combat.
