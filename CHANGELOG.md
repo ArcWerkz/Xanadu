@@ -747,3 +747,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated the MAPS README and Dungeon Builder changelog to document automatic discovery, optional sidecars, and explicit map confirmation.
 - Runtime versions: CORE_ENTRY 1.8.15; INTERFACE_AUTHORITY 1.25.5.
 - Source-level verification only; no browser, hosted GitHub API/CORS, map-preview, or in-game test was run.
+
+## 2026-12-23
+
+### Dungeon Map Designer — docked desktop workspace
+
+- Redesigned the standalone Dungeon Map Designer around a professional graphics/CAD-style workspace: compact application/action bar, persistent left Toolbox, central fitted map viewport, and right Properties dock.
+- Moved editing actions into the top bar and grouped dimensions plus local BMP/JSON import into the Properties dock. Terrain, edge, room-marker, and object palettes remain visible beside the canvas.
+- Removed routine page/canvas scrolling on desktop. The map now scales to fit the available viewport while retaining pixelated rendering and accurate pointer-to-cell mapping.
+- Preserved the existing map data model, BMP and sidecar formats, painting/placement logic, validation, undo, and paired export.
+- Updated the Dungeon Builder changelog and MAPS README with the new layout and operating locations.
+- Source-level verification completed: embedded script parses, required control IDs are present and unique, and the canvas is constrained to the workspace viewport. Browser visual/interaction testing was not performed.
