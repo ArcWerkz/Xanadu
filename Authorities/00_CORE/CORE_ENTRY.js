@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.6
+   Version: 1.9.7
 
    Responsibilities:
    - Register all runtime authorities.
@@ -513,7 +513,7 @@ function applyGamblerActionTicks(applyDevil, applyJudgement) {
     if (applyJudgement) {
         for (const enemy of getLivingEnemies()) {
             if (!(enemy.conditions || []).some(condition => condition.type === "chamber_judgement" && Number(condition.remainingTurns) > 0)) continue;
-            const result = applyCombatDamage(enemy.id, 1, null, true);
+            const result = applyCombatDamage(enemy.id, 1, null, true, false, "soul");
             logCombat("Judgement dealt " + result.damage + " damage to " + enemy.name + " for the Player's action.");
         }
     }
@@ -851,7 +851,7 @@ async function executeBurn(action) {
     if (playerParticipant) BATTLE_AUTHORITY.updateParticipant("player", {
         vitals: { ...playerParticipant.vitals, mp: playerState.mp - 1 }
     });
-    const damageResult = applyCombatDamage(targetId, 1, "player");
+    const damageResult = applyCombatDamage(targetId, 1, "player", false, false, "might");
     const damage = damageResult.damage;
     const remainingHP = damageResult.remainingHP;
     const conditions = Array.isArray(target.conditions) ? [...target.conditions] : [];
@@ -1024,7 +1024,7 @@ async function executeHunterHuntSkill(action) {
         }
         spendHunterMp(1);
         const marked = (target.conditions || []).some(condition => condition.type === "mark");
-        const damage = applyCombatDamage(target.id, marked ? 3 : 2, "player");
+        const damage = applyCombatDamage(target.id, marked ? 3 : 2, "player", false, false, "soul");
         logCombat("Hunter used Assault on " + target.name + ": " + damage.damage + " damage.");
         return {
             outcome: "success",
@@ -1146,7 +1146,7 @@ async function executePlayerClassAbility(action) {
         if (wager?.result === "heads") amount += 1;
         if (wager?.result === "tails") amount = 0;
 
-        const damage = applyCombatDamage(targetId, amount, "player");
+        const damage = applyCombatDamage(targetId, amount, "player", false, false, "might");
         const phosphorous = (player?.conditions || []).find(condition => condition.type === "phosphorous_ready");
         if (phosphorous) {
             const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
@@ -1202,7 +1202,7 @@ async function executePlayerClassAbility(action) {
         const effects = [];
         if (hit) {
             for (const enemy of enemies) {
-                const damage = applyCombatDamage(enemy.id, 2, "player", true);
+                const damage = applyCombatDamage(enemy.id, 2, "player", true, false, "might");
                 effects.push({ type: "shrapnel", targetId: enemy.id, amount: damage.damage });
                 if (BATTLE_AUTHORITY.getParticipant(enemy.id)?.vitals?.hp > 0 && Math.random() < 0.20) {
                     const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
@@ -1400,7 +1400,7 @@ async function executePlayerClassAbility(action) {
         for (const enemy of getLivingEnemies()) {
             const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
             if (!current || current.vitals?.hp <= 0) continue;
-            const result = applyCombatDamage(enemy.id, current.vitals.hp * 0.5, null, true);
+            const result = applyCombatDamage(enemy.id, current.vitals.hp * 0.5, null, true, false, "soul");
             effects.push({ type: "chamber_explosion", targetId: enemy.id, amount: result.damage });
         }
 
@@ -1427,7 +1427,7 @@ async function executePlayerClassAbility(action) {
             for (const enemy of getLivingEnemies()) {
                 const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
                 if (!latest) continue;
-                const immediate = applyCombatDamage(enemy.id, 1, null, true);
+                const immediate = applyCombatDamage(enemy.id, 1, null, true, false, "soul");
                 const afterHit = BATTLE_AUTHORITY.getParticipant(enemy.id);
                 if (afterHit?.vitals?.hp > 0) BATTLE_AUTHORITY.updateParticipant(enemy.id, {
                     conditions: [...(afterHit.conditions || []).filter(condition => condition.type !== "chamber_judgement"),
@@ -1590,7 +1590,7 @@ async function executePlayerClassAbility(action) {
         const doubled = Math.random() < 0.20;
         const hits = [];
         for (const enemy of enemies) {
-            const damage = applyCombatDamage(enemy.id, doubled ? 2 : 1, "player", true);
+            const damage = applyCombatDamage(enemy.id, doubled ? 2 : 1, "player", true, false, "soul");
             hits.push({ targetId: enemy.id, amount: damage.damage });
         }
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -1621,7 +1621,7 @@ async function executePlayerClassAbility(action) {
         for (let index = 0; index < 3; index += 1) {
             const latest = BATTLE_AUTHORITY.getParticipant(targetId);
             if (!latest || latest.vitals?.hp <= 0) break;
-            const hit = applyCombatDamage(targetId, 1, "player");
+            const hit = applyCombatDamage(targetId, 1, "player", false, false, "soul");
             hits.push(hit.damage);
         }
         const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
@@ -1685,11 +1685,11 @@ async function executePlayerClassAbility(action) {
         const player = BATTLE_AUTHORITY.getParticipant("player");
         const combo = (player?.conditions || []).find(condition => condition.type === "crystalize_combo");
         const hitCount = (Number(combo?.hitCount) || 0) + 1;
-        const firstHit = applyCombatDamage(targetId, 1, "player");
+        const firstHit = applyCombatDamage(targetId, 1, "player", false, false, "might");
         const effects = [{ type: "damage", targetId, amount: firstHit.damage }];
         if (hitCount >= 3) {
             for (const enemy of getLivingEnemies()) {
-                const explosion = applyCombatDamage(enemy.id, 2, "player", true);
+                const explosion = applyCombatDamage(enemy.id, 2, "player", true, false, "might");
                 effects.push({ type: "explosion", targetId: enemy.id, amount: explosion.damage });
             }
             logCombat("Crystalize third consecutive hit triggered 2 damage to all enemies.");
@@ -1763,7 +1763,7 @@ async function executePlayerClassAbility(action) {
             if (targets.length === 0) break;
             const target = targets[Math.floor(Math.random() * targets.length)];
             if (Math.random() < 0.20) {
-                const result = applyCombatDamage(target.id, 2, "player", false, true);
+                const result = applyCombatDamage(target.id, 2, "player", false, true, "soul");
                 effects.push({ type: "stinger_hit", jab: jab + 1, targetId: target.id, damage: result.damage, baseDamage: 1, hitBonus: 1, resistancePierced: true });
             } else {
                 effects.push({ type: "stinger_miss", jab: jab + 1, targetId: target.id, damage: 0 });
@@ -1857,7 +1857,7 @@ async function executePlayerClassAbility(action) {
         });
         const hits = [];
         for (const enemy of getLivingEnemies()) {
-            const result = applyCombatDamage(enemy.id, 2, "player", true);
+            const result = applyCombatDamage(enemy.id, 2, "player", true, false, "soul");
             hits.push({ targetId: enemy.id, damage: result.damage });
         }
         logCombat("Brawler used Roundhouse: 2 damage to all enemies.");
@@ -2043,7 +2043,13 @@ function applyDoggoBite(targetId) {
     return bite.damage;
 }
 
-function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false, pierceResistance = false) {
+function getPlayerDamageStatBonus(statKey) {
+    const stats = GAME_STATE_AUTHORITY.getPlayerState()?.stats;
+    const stat = Number(stats?.[statKey]);
+    return Number.isFinite(stat) ? stat * 0.10 : 0;
+}
+
+function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false, pierceResistance = false, damageStat = null) {
     let target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
@@ -2074,9 +2080,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             participant.metadata?.targetable !== false
         );
         if (!alternate) return { damage: 0, remainingHP: target.vitals.hp, ignored: true };
-        return applyCombatDamage(alternate.id, baseAmount, sourceActorId, suppressWildInstinct, pierceResistance);
+        return applyCombatDamage(alternate.id, baseAmount, sourceActorId, suppressWildInstinct, pierceResistance, damageStat);
     }
-    let outgoingDamage = baseAmount;
+    const resolvedDamageStat = damageStat || (source?.side === "party" && source.id !== "player" ? "humanity" : null);
+    let outgoingDamage = baseAmount + (resolvedDamageStat ? getPlayerDamageStatBonus(resolvedDamageStat) : 0);
     const sourceStance = sourceConditions.find(condition => condition.type === "brawler_stance");
     if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
     if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
@@ -2098,7 +2105,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         const substitute = targetConditions.find(condition => condition.type === "substitute_active");
         const protector = substitute && BATTLE_AUTHORITY.getParticipant(substitute.participantId);
         if (protector && protector.vitals?.hp > 0) {
-            const redirected = applyCombatDamage(protector.id, baseAmount, sourceActorId);
+            const redirected = applyCombatDamage(protector.id, baseAmount, sourceActorId, suppressWildInstinct, pierceResistance, damageStat);
             const latestProtector = BATTLE_AUTHORITY.getParticipant(protector.id);
             if (!latestProtector || latestProtector.vitals?.hp <= 0) {
                 BATTLE_AUTHORITY.updateParticipant("player", {
@@ -2216,7 +2223,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (wildInstinct && target.side === "enemy" && !suppressWildInstinct) {
         for (const enemy of getLivingEnemies()) {
             if (enemy.id === targetId) continue;
-            const result = applyCombatDamage(enemy.id, baseAmount, sourceActorId, true);
+            const result = applyCombatDamage(enemy.id, baseAmount, sourceActorId, true, pierceResistance, damageStat);
             splash.push({ targetId: enemy.id, damage: result.damage });
         }
     }
@@ -2870,7 +2877,7 @@ async function runEnemyTurn(payload) {
             ) {
                 const attacker = BATTLE_AUTHORITY.getParticipant(current.id);
                 if (attacker && attacker.vitals.hp > 0) {
-                    const shatter = applyCombatDamage(current.id, attacker.vitals.hp * 0.5);
+                    const shatter = applyCombatDamage(current.id, attacker.vitals.hp * 0.5, partyMember.id);
                     logCombat(`Cursed Mirror shattered: ${shatter.damage} damage to ${current.name}.`);
                 }
             }
@@ -2879,7 +2886,7 @@ async function runEnemyTurn(payload) {
         if (target?.id === "player" && (brawler?.conditions || []).some(condition => condition.type === "brawler_counter")) {
             const attacker = BATTLE_AUTHORITY.getParticipant(current.id);
             if (attacker && attacker.vitals?.hp > 0) {
-                const retaliation = applyCombatDamage(current.id, 1, null);
+                const retaliation = applyCombatDamage(current.id, 1, null, false, false, "might");
                 logCombat("Brawler countered " + current.name + " for " + retaliation.damage + " damage.");
             }
         }
@@ -3011,7 +3018,7 @@ async function resolveRoundEffects() {
             if (condition.type === "burial_sand" && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
                 if (current && current.vitals?.hp > 0) {
-                    const damageResult = applyCombatDamage(participant.id, 1);
+                    const damageResult = applyCombatDamage(participant.id, 1, null, false, false, "soul");
                     logCombat("Embalm dealt " + damageResult.damage + " damage to " + participant.name + ".");
                     if (damageResult.remainingHP <= 0) logCombat(participant.name + " was defeated by Embalm.");
                 }
@@ -3019,7 +3026,8 @@ async function resolveRoundEffects() {
             if (["burn", "phosphorous_burn", "grenade_burn"].includes(condition.type) && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
                 if (!current || current.vitals.hp <= 0) continue;
-                const damageResult = applyCombatDamage(participant.id, condition.damagePerTurn || 1);
+                const damageStat = condition.type === "phosphorous_burn" ? "soul" : "might";
+                const damageResult = applyCombatDamage(participant.id, condition.damagePerTurn || 1, null, false, false, damageStat);
                 const hp = damageResult.remainingHP;
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1 && hp > 0) {
@@ -3106,7 +3114,7 @@ async function resolveRoundEffects() {
                 if (targets.length) {
                     const target = targets[Math.floor(Math.random() * targets.length)];
                     const damage = Math.ceil(target.vitals.hp * 0.5);
-                    const applied = applyCombatDamage(target.id, damage);
+                    const applied = applyCombatDamage(target.id, damage, charm.id);
                     logCombat(`Cursed Pot struck ${target.name} for ${applied.damage} damage.`);
                 }
                 BATTLE_AUTHORITY.updateParticipant(charm.id, {
