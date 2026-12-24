@@ -107,7 +107,7 @@ Each transition record contains an ID, kind, origin position, facing, optional s
 
 Stair counterparts are determined by adjacent floor and identical coordinates, not by manually linking destination IDs: UP Stairs on a floor produce DN Stairs at the same position on the floor below; DN Stairs produce UP Stairs on the floor above. A top-floor DN stair or bottom-floor UP stair is invalid.
 
-The current implementation adds the manifest/mapdata parsers and stair-pair validation to Dungeon Builder. The visual floor editor, transition registry and destination-assignment controls, runtime floor/map switching, Player instancing, and session lifecycle remain subsequent work. The parsers do not by themselves activate runtime transitions.
+The Designer now imports and exports these manifests and sidecars, provides floor layers and a transition registry, and preserves generated stair-pair references. CORE and Geometry load the transition metadata into the map asset and map plan. Runtime floor/map switching, Player instancing, and session lifecycle remain deferred; metadata loading does not itself activate transitions.
 
 
 ## Dungeon floor Designer workflow (2026-12-23)
@@ -138,3 +138,4 @@ Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata 
 Legacy .objects.json sidecars now accept an optional transitions array. Older sidecars remain valid and are interpreted as containing no transitions. Both manifest variants can describe single-floor or multi-floor maps.
 
 CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. Runtime floor/map switching, Player instancing, and session lifecycle are intentionally deferred to the next implementation pass.
+Transition records may include an optional final generatedFrom field. This identifies an automatically generated stair counterpart and is preserved by both JSON and mapdata exports. Ten-field mapdata transition records remain accepted for compatibility.
