@@ -226,3 +226,13 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Added hover- and keyboard-focus tooltips for terrain, edge markings, room markers, objects, transitions, toolbar actions, viewport controls, document dimensions, floor management, transition destinations, and map import/export.
 - Tooltips dismiss when the pointer leaves the control or keyboard focus moves away. No map format, validation, authoring, or runtime behavior changed.
 - Source-level checks only; no browser visual or interaction test was run.
+
+
+### Dungeon Map Designer — two-point transitions and object selection
+
+- Clarified Area Transition authoring as a two-location workflow: click Location 1 (the starting tile), then Location 2 (the destination tile). Both endpoint coordinates are retained in the same Area Transition record and displayed with numbered endpoint markers.
+- Added a dedicated Select Objects tool. It selects existing placements and room markers without selecting or editing floor terrain.
+- Selection supports click-to-select, drag-to-move, right-click-to-delete, and double-click clockwise 90-degree rotation for directional torch and pillar placements.
+- Room markers and keys remain constrained to room/start-room terrain when moved. Undo records object movement, rotation, and deletion.
+- The current placement format has no directional orientation for centered objects and room markers; their double-click does not rotate them.
+- Source-level verification only; browser interaction and visual testing were not performed.
