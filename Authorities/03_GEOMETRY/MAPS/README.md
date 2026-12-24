@@ -167,3 +167,5 @@ Transition records may include an optional final generatedFrom field. This ident
 - Right-click while an item is selected to delete it. Undo restores the deletion or move.
 - Double-click a selected torch or pillar to rotate its edge/corner orientation clockwise by 90 degrees. Centered objects and room markers have no directional orientation in the current placement format.
 - The selected placement is outlined on the map. The ordinary terrain, edge, marker, and object tools continue to paint/place as before.
+
+- The left Toolbox scrolls independently when its tool groups exceed the available window height, keeping all editing tools accessible.
