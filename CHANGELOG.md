@@ -1,3 +1,9 @@
+## 2026-12-23 — Unified collapsible Dungeon Map Designer settings sidebar
+
+- Consolidated DOCUMENT, FLOORS, and TRANSITIONS into one horizontally collapsible sidebar, with each section independently collapsible in a vertical stack.
+- Removed the separate Properties strip while preserving all existing controls, IDs, handlers, and map editing behavior. Import/Export remains in the workspace footer.
+- Updated the MAPS README and Dungeon Builder changelog. Source-level checks only; no browser visual or interaction test was run.
+
 ## 2026-12-23 — Dungeon Map Designer document settings sidebar
 
 - Moved only Width, Height, and Apply into a collapsible Document sidebar over the map viewport. The DOCUMENT toggle opens/closes it; the close control and Escape dismiss it.
