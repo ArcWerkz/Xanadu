@@ -181,6 +181,10 @@ Ability-generated rewards such as burial sand and Tarot conversion are separate 
 - Boss and Stalker map markers register manifestations; they do not add those Yōma to the ordinary random encounter pool. Boss randomized Spell/Condition slots are rolled when the manifestation encounter is created, with unique entries selected without replacement.
 - Talkers remain a separate noncombat map encounter role and are not selected by either combat encounter pool.
 
+## Spellbook Condition interaction
+
+While Dissonance is active, each friendly Yōma Companion (including Doggo and summoned Charm Yōma) has a 20% chance on its Companion turn to strike the Player for 1 damage. The effect lasts 2 turns. A triggered Dissonance attack consumes that Companion's action; an untriggered roll leaves its normal action available.
+
 ## Authored room spawns and key loot
 
 - **Boss Marker** registers a map-positioned Yōma encounter selected from the existing Boss manifestation roster.
