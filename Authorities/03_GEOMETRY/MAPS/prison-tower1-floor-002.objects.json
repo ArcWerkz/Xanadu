@@ -1,0 +1,997 @@
+{
+  "format": "XANADU_DUNGEON_OBJECTS_V1",
+  "width": 32,
+  "height": 24,
+  "startPosition": {
+    "x": 5,
+    "z": 9,
+    "direction": 0
+  },
+  "placements": [
+    {
+      "x": 18,
+      "z": 10,
+      "slot": "center",
+      "direction": null,
+      "type": "stalkerSpawnMarker"
+    },
+    {
+      "x": 16,
+      "z": 9,
+      "slot": "center",
+      "direction": null,
+      "type": "silverKey"
+    },
+    {
+      "x": 19,
+      "z": 16,
+      "slot": "center",
+      "direction": null,
+      "type": "oldHag"
+    },
+    {
+      "x": 11,
+      "z": 4,
+      "slot": "center",
+      "direction": null,
+      "type": "stalkerSpawnMarker"
+    },
+    {
+      "x": 10,
+      "z": 3,
+      "slot": "center",
+      "direction": null,
+      "type": "stalkerSpawnMarker"
+    },
+    {
+      "x": 12,
+      "z": 3,
+      "slot": "center",
+      "direction": null,
+      "type": "bossKey"
+    },
+    {
+      "x": 22,
+      "z": 2,
+      "slot": "center",
+      "direction": null,
+      "type": "rustyKey"
+    },
+    {
+      "x": 29,
+      "z": 3,
+      "slot": "center",
+      "direction": null,
+      "type": "bossMarker"
+    },
+    {
+      "x": 28,
+      "z": 3,
+      "slot": "center",
+      "direction": null,
+      "type": "rustyKey"
+    },
+    {
+      "x": 30,
+      "z": 4,
+      "slot": "center",
+      "direction": null,
+      "type": "bossKey"
+    },
+    {
+      "x": 10,
+      "z": 14,
+      "slot": "center",
+      "direction": null,
+      "type": "bossMarker"
+    },
+    {
+      "x": 10,
+      "z": 19,
+      "slot": "center",
+      "direction": null,
+      "type": "rustyKey"
+    },
+    {
+      "x": 26,
+      "z": 23,
+      "slot": "center",
+      "direction": null,
+      "type": "stalkerSpawnMarker"
+    },
+    {
+      "x": 19,
+      "z": 8,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 16,
+      "z": 12,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 24,
+      "z": 2,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 26,
+      "z": 12,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 26,
+      "z": 10,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 25,
+      "z": 16,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 24,
+      "z": 20,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 17,
+      "z": 21,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 14,
+      "z": 22,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 1,
+      "z": 19,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 3,
+      "z": 23,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 8,
+      "z": 15,
+      "slot": "center",
+      "direction": null,
+      "type": "chest"
+    },
+    {
+      "x": 3,
+      "z": 5,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 4,
+      "z": 7,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 9,
+      "z": 3,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 3,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 5,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 9,
+      "z": 5,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 15,
+      "z": 7,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 15,
+      "z": 12,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 20,
+      "z": 12,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 20,
+      "z": 8,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 22,
+      "z": 6,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 22,
+      "z": 2,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 25,
+      "z": 2,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 25,
+      "z": 6,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 26,
+      "z": 5,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 27,
+      "z": 2,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 30,
+      "z": 5,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 29,
+      "z": 9,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 29,
+      "z": 12,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 24,
+      "z": 13,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 24,
+      "z": 9,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 26,
+      "z": 15,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 23,
+      "z": 15,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 26,
+      "z": 20,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 23,
+      "z": 20,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 18,
+      "z": 20,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 17,
+      "z": 23,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 23,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 21,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 7,
+      "z": 20,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 7,
+      "z": 17,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 8,
+      "z": 12,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 12,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 13,
+      "z": 15,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 15,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 11,
+      "z": 18,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 4,
+      "z": 17,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 4,
+      "z": 23,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 0,
+      "z": 18,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 15,
+      "z": 10,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 15,
+      "z": 11,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 21,
+      "z": 4,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 25,
+      "z": 3,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 29,
+      "z": 5,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 31,
+      "z": 4,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 26,
+      "z": 13,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 23,
+      "z": 11,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 22,
+      "z": 18,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 23,
+      "z": 18,
+      "slot": "corner",
+      "direction": "SW",
+      "type": "pillar"
+    },
+    {
+      "x": 24,
+      "z": 15,
+      "slot": "corner",
+      "direction": "SE",
+      "type": "pillar"
+    },
+    {
+      "x": 25,
+      "z": 21,
+      "slot": "corner",
+      "direction": "NW",
+      "type": "pillar"
+    },
+    {
+      "x": 12,
+      "z": 22,
+      "slot": "corner",
+      "direction": "NE",
+      "type": "pillar"
+    },
+    {
+      "x": 4,
+      "z": 10,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 6,
+      "z": 10,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 4,
+      "z": 6,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 8,
+      "z": 6,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 9,
+      "z": 8,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 12,
+      "z": 8,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 11,
+      "z": 6,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 10,
+      "z": 6,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 11,
+      "z": 3,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 9,
+      "z": 4,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 12,
+      "z": 5,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 16,
+      "z": 8,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 20,
+      "z": 10,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 16,
+      "z": 12,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 15,
+      "z": 6,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 18,
+      "z": 7,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 22,
+      "z": 11,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 22,
+      "z": 7,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 23,
+      "z": 2,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 27,
+      "z": 3,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 30,
+      "z": 5,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 28,
+      "z": 7,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 29,
+      "z": 9,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 29,
+      "z": 12,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 24,
+      "z": 10,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 24,
+      "z": 16,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 25,
+      "z": 20,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 28,
+      "z": 20,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 30,
+      "z": 17,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 28,
+      "z": 17,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 26,
+      "z": 22,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 25,
+      "z": 23,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 29,
+      "z": 23,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 21,
+      "z": 23,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 17,
+      "z": 23,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 13,
+      "z": 22,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 16,
+      "z": 21,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 20,
+      "z": 17,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 18,
+      "z": 14,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 16,
+      "z": 15,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 14,
+      "z": 16,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 13,
+      "z": 13,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 9,
+      "z": 13,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 11,
+      "z": 18,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 8,
+      "z": 16,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 5,
+      "z": 18,
+      "slot": "edge",
+      "direction": "W",
+      "type": "torch"
+    },
+    {
+      "x": 4,
+      "z": 18,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    },
+    {
+      "x": 0,
+      "z": 18,
+      "slot": "edge",
+      "direction": "N",
+      "type": "torch"
+    },
+    {
+      "x": 2,
+      "z": 23,
+      "slot": "edge",
+      "direction": "S",
+      "type": "torch"
+    },
+    {
+      "x": 4,
+      "z": 21,
+      "slot": "edge",
+      "direction": "E",
+      "type": "torch"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "down-13",
+      "kind": "down",
+      "x": 0,
+      "z": 23,
+      "facing": "north",
+      "destination": null,
+      "generatedFrom": "up-12"
+    },
+    {
+      "id": "down-15",
+      "kind": "down",
+      "x": 0,
+      "z": 22,
+      "facing": "north",
+      "destination": null,
+      "generatedFrom": "up-14"
+    },
+    {
+      "id": "area-16",
+      "kind": "area",
+      "x": 10,
+      "z": 4,
+      "x2": 3,
+      "z2": 19,
+      "facing": "north",
+      "destination": null
+    },
+    {
+      "id": "area-17",
+      "kind": "area",
+      "x": 9,
+      "z": 17,
+      "x2": 23,
+      "z2": 18,
+      "facing": "north",
+      "destination": null
+    },
+    {
+      "id": "down-18",
+      "kind": "down",
+      "x": 29,
+      "z": 10,
+      "facing": "south",
+      "destination": null
+    },
+    {
+      "id": "down-20",
+      "kind": "down",
+      "x": 29,
+      "z": 11,
+      "facing": "south",
+      "destination": null
+    },
+    {
+      "id": "down-28",
+      "kind": "down",
+      "x": 30,
+      "z": 2,
+      "facing": "east",
+      "destination": null
+    },
+    {
+      "id": "down-30",
+      "kind": "down",
+      "x": 29,
+      "z": 2,
+      "facing": "east",
+      "destination": null
+    },
+    {
+      "id": "down-34",
+      "kind": "down",
+      "x": 15,
+      "z": 19,
+      "facing": "east",
+      "destination": null
+    },
+    {
+      "id": "down-36",
+      "kind": "down",
+      "x": 14,
+      "z": 19,
+      "facing": "east",
+      "destination": null
+    },
+    {
+      "id": "down-38",
+      "kind": "down",
+      "x": 13,
+      "z": 19,
+      "facing": "east",
+      "destination": null
+    }
+  ]
+}

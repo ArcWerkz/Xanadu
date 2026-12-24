@@ -1,0 +1,6 @@
+XANADU_DUNGEON_V1
+id=prison-tower1
+floorCount=3
+floor=0|prison-tower1-floor-001|prison-tower1-floor-001.bmp|prison-tower1-floor-001.mapdata
+floor=1|prison-tower1-floor-002|prison-tower1-floor-002.bmp|prison-tower1-floor-002.mapdata
+floor=2|prison-tower1-floor-003|prison-tower1-floor-003.bmp|prison-tower1-floor-003.mapdata
