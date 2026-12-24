@@ -2,7 +2,7 @@
 
 - Made Gameplay State resolve carried keys by canonical key type or exact key item name, so existing Inventory records without the newer `keyType` field still match. The HUD key count uses the same recognition.
 - Made World Authority require the Gameplay `hasKey()` contract at initialization and explicitly accept only a successful matching-key result. Door widths remain mapped as one = Rusty, two = Silver, three = Boss.
-- Updated the Player and Combat dossiers to state the single / double / triple mapping and key persistence.
+- Updated the Player and Combat dossiers to state the single / double / triple mapping and key persistence. Updated the MAPS README to distinguish the triple/grand Boss Key class.
 - Source-level checks only; no browser or in-game movement test was run.
 
 ## 2026-12-23 — Old Hag shop encounter action
