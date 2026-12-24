@@ -837,3 +837,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added the World Instance position/transition methods to World Authority's required interface and exposed the replacement operation through its authority API. World Authority version: 1.8.0.
 - This operation is not yet called by CORE. Spatial, Geometry, Rendering, and map-content rebinding must be completed before it is safe to invoke during play.
 - Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
+
+
+### Spatial world rebinding
+
+- Added `SPATIAL_AUTHORITY.rebindWorld(world)` for use after World Authority replaces its World Instance.
+- The operation validates the new World Instance, constructs a matching Grid, Collision, and Movement chain, and only then shuts down and replaces the previous Spatial systems. If construction fails, the current Spatial systems remain intact.
+- Spatial Authority version advanced to 1.1.0. Existing movement and collision contracts are unchanged; no second Player position or floor map was introduced.
+- Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
