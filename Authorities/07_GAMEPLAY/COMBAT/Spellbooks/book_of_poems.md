@@ -8,7 +8,7 @@
 
 ## Condition
 
-- **Dissonance** — Companion Yōma suddenly feel compelled to attack the Player. Low chance (20%): a Yōma Companion has a 20% chance on its Companion turn to strike the Player for 1 damage; the effect lasts 2 turns.
+- **Dissonance** — Companion Yōma feel compelled to attack the Player. Low Chance (20%): on a Companion turn, a Yōma Companion may strike the Player for 1 damage. The effect lasts 2 turns.
 
 ## Runtime status
 
