@@ -41,6 +41,10 @@ HP = Size Base HP + Category HP Modifier
 Damage = Size Base Damage + Category Damage Modifier
 ```
 
+## Random encounter movement progress
+
+The random encounter authority accumulates movement-threshold progress on each successful exploration step. The progress multiplier may be fractional and combines multiplicatively with active movement effects. For example, Spectre's Inventory Invoke applies 0.25 progress for each of the next six successful movement steps. Turning and blocked movement do not consume those steps; an encounter suspends further movement until battle ends.
+
 ## Enemy roster
 
 The following values are derived from the size baselines and category modifiers.
