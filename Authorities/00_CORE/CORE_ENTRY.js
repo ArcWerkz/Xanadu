@@ -530,7 +530,7 @@ function getHoundState() {
 function updateHound(patch) {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     const nextHound = { ...player.hound, ...patch };
-    if (Number(player.hound.hp) <= 0 && Number(nextHound.hp) > 0) nextHound.hp = 0;
+    if (Number(player.hound.hp) <= 0 && Number(nextHound.hp) > 0 && player.hound.humanForm !== true) nextHound.hp = 0;
     nextHound.humanForm = Number(nextHound.hp) <= 0 ? true : nextHound.humanForm === true;
     GAME_STATE_AUTHORITY.updatePlayer({ hound: nextHound });
     const participant = BATTLE_AUTHORITY.getParticipant("hound");
@@ -874,117 +874,182 @@ async function executeShield() {
 async function executeHoundDisciplineSkill(action) {
     const classId = String(GAME_STATE_AUTHORITY.getPlayerState().class || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
-    if (["eat", "bodyguard", "assault", "roar", "swipe", "poach"].includes(skillId)) {
-        if (classId !== "hunter") throw new Error("Hound disciplines are only available to the Hunter.");
-        let hound = getHoundState();
-        const targetId = getActionTargetId(action);
-        const target = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
-
-        if (skillId === "eat") {
-            if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Eat requires a living enemy target.");
-            const success = Math.random() < 0.65;
-            if (success) {
-                const damage = applyCombatDamage(target.id, 1, "hound");
-                const hpRestored = Math.min(3, hound.maxHp - hound.hp);
-                const mpRestored = Math.min(1, hound.maxMp - hound.mp);
-                updateHound({ hp: hound.hp + hpRestored, mp: hound.mp + mpRestored });
-                logCombat("Hound used Eat on " + target.name + ": " + damage.damage + " damage; +" + hpRestored + " HP and +" + mpRestored + " MP.");
-                return {
-                    outcome: "success",
-                    turnConsumed: true,
-                    effects: [{ type: "damage_and_leech", targetId, damage: damage.damage, hpRestored, mpRestored }],
-                    resourceChanges: [{ resource: "hound_hp", amount: hpRestored }, { resource: "hound_mp", amount: mpRestored }]
-                };
-            }
-            logCombat("Hound attempted to Eat " + target.name + ", but the high-chance roll failed.");
-            return { outcome: "failed", turnConsumed: true, effects: [], resourceChanges: [] };
-        }
-
-        if (skillId === "bodyguard") {
-            if (hound.hp <= 0) throw new Error("Hound is knocked out and cannot Bodyguard.");
-            if (hound.mp < 2) throw new Error("Bodyguard requires 2 Hound MP.");
-            const player = BATTLE_AUTHORITY.getParticipant("player");
-            if ((player?.conditions || []).some(condition => condition.type === "hound_bodyguard")) throw new Error("Hound is already guarding Hunter.");
-            updateHound({ mp: hound.mp - 2 });
-            BATTLE_AUTHORITY.updateParticipant("player", { conditions: [...(player.conditions || []), { type: "hound_bodyguard", sourceId: "hound" }] });
-            logCombat("Hound used Bodyguard and will take the next blow intended for Hunter.");
-            return { outcome: "success", turnConsumed: true, effects: [{ type: "damage_interception", targetId: "player", protectorId: "hound", nextHit: true }], resourceChanges: [{ resource: "hound_mp", amount: -2 }] };
-        }
-
-        if (skillId === "assault") {
-            if (hound.hp <= 0) throw new Error("Hound is knocked out and cannot Assault.");
-            if (hound.mp < 1) throw new Error("Assault requires 1 Hound MP.");
-            if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Assault requires a living enemy target.");
-            updateHound({ mp: hound.mp - 1 });
-            const frenzy = (BATTLE_AUTHORITY.getParticipant("hound")?.conditions || [])
-                .find(condition => condition.type === "hound_wolf_frenzy");
-            const frenzyBonus = Number(frenzy?.damageBonus) || 0;
-            const damage = applyCombatDamage(target.id, 2 + frenzyBonus, "hound");
-            logCombat("Hound used Assault on " + target.name + ": " + damage.damage + " damage.");
-            return { outcome: "success", turnConsumed: true, effects: [{ type: "damage", targetId, amount: damage.damage }], resourceChanges: [{ resource: "hound_mp", amount: -1 }] };
-        }
-
-        if (skillId === "roar") {
-            if (hound.hp <= 1) throw new Error("Roar requires at least 2 Hound HP.");
-            updateHound({ hp: hound.hp - 1 });
-            const success = Math.random() < 0.20;
-            if (success) {
-                for (const enemy of getLivingEnemies()) {
-                    const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
-                    BATTLE_AUTHORITY.updateParticipant(enemy.id, { conditions: [...(latest.conditions || []).filter(condition => condition.type !== "roar_stagger"), { type: "roar_stagger", sourceId: "hound", remainingTurns: 1 }] });
-                }
-            }
-            logCombat(success ? "Hound used Roar. All enemies lost their next action." : "Hound used Roar, but the 20% chance failed.");
-            return { outcome: success ? "success" : "failed", turnConsumed: true, effects: success ? [{ type: "stagger", targets: getLivingEnemies().map(enemy => enemy.id), durationTurns: 1 }] : [], resourceChanges: [{ resource: "hound_hp", amount: -1 }] };
-        }
-
-        if (skillId === "swipe") {
-            if (hound.hp <= 1) throw new Error("Swipe requires at least 2 Hound HP.");
-            updateHound({ hp: hound.hp - 1 });
-            const hits = [];
-            for (const enemy of getLivingEnemies()) {
-                const result = applyCombatDamage(enemy.id, 1, "hound", true);
-                hits.push({ type: "damage", targetId: enemy.id, amount: result.damage });
-            }
-            logCombat("Hound used Swipe against all enemies.");
-            return { outcome: "success", turnConsumed: true, effects: hits, resourceChanges: [{ resource: "hound_hp", amount: -1 }] };
-        }
-
-        if (skillId === "poach") {
-            if (hound.hp <= 0) throw new Error("Hound is knocked out and cannot Poach.");
-            if (hound.mp < 1) throw new Error("Poach requires 1 Hound MP.");
-            if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Poach requires a living enemy target.");
-            updateHound({ mp: hound.mp - 1 });
-            const hideFound = Math.random() < 0.40;
-            const spellbookFound = Math.random() < 0.20;
-            const poachSuccess = hideFound || spellbookFound;
-            if (hideFound) {
-                const inventory = GAME_STATE_AUTHORITY.getInventory();
-                const hide = inventory.find(item => String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "HIDE");
-                if (hide) hide.quantity = (Number(hide.quantity) || 1) + 1;
-                else inventory.push({ category: "HIDE", type: "HIDE", itemType: "HIDE", name: "Hide", quantity: 1, sellValue: 10 });
-                GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                logCombat("Hound harvested a Hide. Each Hide can be sold to the Merchant for 10 Gold.");
-            }
-            if (spellbookFound) {
-                const books = getAllSpellbooks();
-                if (books.length > 0) {
-                    const book = books[Math.floor(Math.random() * books.length)];
-                    const inventory = GAME_STATE_AUTHORITY.getInventory();
-                    inventory.push({ category: "SPELLBOOK", type: "SPELLBOOK", itemType: "SPELLBOOK", name: book.name, spellbookId: book.id, quantity: 1 });
-                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                    logCombat("Hound also poached the Spellbook " + book.name + ".");
-                }
-            }
-            if (!poachSuccess) {
-                houndPoachSkipNextPlayerTurn = true;
-                logCombat("Hound failed to Poach. Hunter will forfeit the next Player turn.");
-            }
-            return { outcome: poachSuccess ? "success" : "failed", turnConsumed: true, effects: [{ type: "poach", hideFound, spellbookFound }], resourceChanges: [{ resource: "hound_mp", amount: -1 }] };
-        }
+    if (classId !== "hunter") throw new Error("Hound abilities are only available to the Hunter.");
+    if (!["eat", "roar", "swipe"].includes(skillId)) {
+        throw new Error("This action does not belong to Hound.");
     }
 
+    const hound = getHoundState();
+    if (skillId === "eat" && !hound.humanForm) {
+        throw new Error("Eat is available only in human form.");
+    }
+    if (["roar", "swipe"].includes(skillId) && hound.humanForm) {
+        throw new Error("Roar and Swipe are available only in wolf form.");
+    }
 
+    const targetId = getActionTargetId(action);
+    const target = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
+
+    if (skillId === "eat") {
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
+            throw new Error("Eat requires a living enemy target.");
+        }
+        const success = Math.random() < 0.65;
+        if (success) {
+            const damage = applyCombatDamage(target.id, 1, "hound");
+            const hpRestored = Math.min(3, hound.maxHp - hound.hp);
+            const mpRestored = Math.min(1, hound.maxMp - hound.mp);
+            updateHound({ hp: hound.hp + hpRestored, mp: hound.mp + mpRestored });
+            logCombat("Hound used Eat on " + target.name + ": " + damage.damage + " damage; +" + hpRestored + " HP and +" + mpRestored + " MP.");
+            return {
+                outcome: "success",
+                turnConsumed: true,
+                effects: [{ type: "damage_and_leech", targetId, damage: damage.damage, hpRestored, mpRestored }],
+                resourceChanges: [{ resource: "hound_hp", amount: hpRestored }, { resource: "hound_mp", amount: mpRestored }]
+            };
+        }
+        logCombat("Hound attempted to Eat " + target.name + ", but the high-chance roll failed.");
+        return { outcome: "failed", turnConsumed: true, effects: [], resourceChanges: [] };
+    }
+
+    if (skillId === "roar") {
+        if (hound.hp <= 1) throw new Error("Roar requires at least 2 Hound HP.");
+        updateHound({ hp: hound.hp - 1 });
+        const success = Math.random() < 0.20;
+        if (success) {
+            for (const enemy of getLivingEnemies()) {
+                const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
+                BATTLE_AUTHORITY.updateParticipant(enemy.id, {
+                    conditions: [...(latest.conditions || []).filter(condition => condition.type !== "roar_stagger"),
+                        { type: "roar_stagger", sourceId: "hound", remainingTurns: 1 }]
+                });
+            }
+        }
+        logCombat(success ? "Hound used Roar. All enemies lost their next action." : "Hound used Roar, but the 20% chance failed.");
+        return {
+            outcome: success ? "success" : "failed",
+            turnConsumed: true,
+            effects: success ? [{ type: "stagger", targets: getLivingEnemies().map(enemy => enemy.id), durationTurns: 1 }] : [],
+            resourceChanges: [{ resource: "hound_hp", amount: -1 }]
+        };
+    }
+
+    if (skillId === "swipe") {
+        if (hound.hp <= 1) throw new Error("Swipe requires at least 2 Hound HP.");
+        updateHound({ hp: hound.hp - 1 });
+        const hits = [];
+        for (const enemy of getLivingEnemies()) {
+            const result = applyCombatDamage(enemy.id, 1, "hound", true);
+            hits.push({ type: "damage", targetId: enemy.id, amount: result.damage });
+        }
+        logCombat("Hound used Swipe against all enemies.");
+        return { outcome: "success", turnConsumed: true, effects: hits, resourceChanges: [{ resource: "hound_hp", amount: -1 }] };
+    }
+}
+
+async function executeHunterHuntSkill(action) {
+    const classId = String(action?.source?.id || "").toLowerCase();
+    const skillId = String(action?.actionId || "").toLowerCase();
+    if (classId !== "hunter") throw new Error("Hunt discipline actions are only available to the Hunter.");
+
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    const participant = BATTLE_AUTHORITY.getParticipant("player");
+    const hound = getHoundState();
+    if (!participant || participant.vitals?.hp <= 0) throw new Error("Hunter cannot use Hunt while defeated.");
+
+    function spendHunterMp(cost) {
+        if (player.mp < cost) throw new Error(skillId.toUpperCase() + " requires " + cost + " Hunter MP.");
+        const nextMp = player.mp - cost;
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: nextMp });
+        const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (latestPlayer) {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                vitals: { ...latestPlayer.vitals, mp: nextMp }
+            });
+        }
+        return nextMp;
+    }
+
+    if (skillId === "bodyguard") {
+        if (hound.hp <= 0) throw new Error("Hound is unable to protect Hunter while in human form.");
+        if ((participant.conditions || []).some(condition => condition.type === "hound_bodyguard")) {
+            throw new Error("Hound is already guarding Hunter.");
+        }
+        spendHunterMp(2);
+        const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: [...(latestPlayer?.conditions || []), { type: "hound_bodyguard", sourceId: "hunter" }]
+        });
+        logCombat("Hunter used Bodyguard. Hound will take the next blow intended for Hunter.");
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [{ type: "damage_interception", targetId: "player", protectorId: "hound", nextHit: true }],
+            resourceChanges: [{ resource: "mp", amount: -2 }]
+        };
+    }
+
+    if (skillId === "assault") {
+        if (hound.hp <= 0) throw new Error("Hound is unable to support Assault while in human form.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
+            throw new Error("Assault requires a living enemy target.");
+        }
+        spendHunterMp(1);
+        const marked = (target.conditions || []).some(condition => condition.type === "mark");
+        const damage = applyCombatDamage(target.id, marked ? 3 : 2, "player");
+        logCombat("Hunter used Assault on " + target.name + ": " + damage.damage + " damage.");
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [{ type: "damage", targetId, amount: damage.damage }],
+            resourceChanges: [{ resource: "mp", amount: -1 }]
+        };
+    }
+
+    if (skillId === "poach") {
+        if (hound.hp <= 0) throw new Error("Hound is unable to support Poach while in human form.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
+            throw new Error("Poach requires a living enemy target.");
+        }
+        spendHunterMp(1);
+        const hideFound = Math.random() < 0.40;
+        const spellbookFound = Math.random() < 0.20;
+        const poachSuccess = hideFound || spellbookFound;
+        if (hideFound) {
+            const inventory = GAME_STATE_AUTHORITY.getInventory();
+            const hide = inventory.find(item => String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "HIDE");
+            if (hide) hide.quantity = (Number(hide.quantity) || 1) + 1;
+            else inventory.push({ category: "HIDE", type: "HIDE", itemType: "HIDE", name: "Hide", quantity: 1, sellValue: 10 });
+            GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+            logCombat("Hunter harvested a Hide. Each Hide can be sold to the Merchant for 10 Gold.");
+        }
+        if (spellbookFound) {
+            const books = getAllSpellbooks();
+            if (books.length > 0) {
+                const book = books[Math.floor(Math.random() * books.length)];
+                const inventory = GAME_STATE_AUTHORITY.getInventory();
+                inventory.push({ category: "SPELLBOOK", type: "SPELLBOOK", itemType: "SPELLBOOK", name: book.name, spellbookId: book.id, quantity: 1 });
+                GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                logCombat("Hunter also poached the Spellbook " + book.name + ".");
+            }
+        }
+        if (!poachSuccess) {
+            houndPoachSkipNextPlayerTurn = true;
+            logCombat("Hunter failed to Poach. The next Player turn will be forfeited.");
+        }
+        return {
+            outcome: poachSuccess ? "success" : "failed",
+            turnConsumed: true,
+            effects: [{ type: "poach", hideFound, spellbookFound }],
+            resourceChanges: [{ resource: "mp", amount: -1 }]
+        };
+    }
+
+    throw new Error("Unknown Hunt discipline action.");
 }
 
 async function executePlayerAbility(action) {
@@ -1011,8 +1076,11 @@ async function executePlayerAbility(action) {
 async function executePlayerClassAbility(action) {
     const classId = String(action?.source?.id || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
-    if (["eat", "bodyguard", "assault", "roar", "swipe", "poach"].includes(skillId)) {
-        throw new Error("Hound discipline actions are available during Hound's Companion turn.");
+    if (["bodyguard", "assault", "poach"].includes(skillId)) {
+        return executeHunterHuntSkill(action);
+    }
+    if (["eat", "roar", "swipe"].includes(skillId)) {
+        throw new Error("Hound form abilities are available during Hound's Companion turn.");
     }
     const activePlayer = BATTLE_AUTHORITY.getParticipant("player");
     if ((activePlayer?.conditions || []).some(condition => condition.type === "chamber_fool_seal" && Number(condition.remainingTurns) > 0)) {
@@ -2341,7 +2409,7 @@ async function executeHoundTurnAction(skillId) {
     const hound = getHoundState();
     const allowed = hound.humanForm
         ? ["guard", "eat", "revert"]
-        : ["guard", "eat", "bodyguard", "assault", "roar", "swipe", "poach"];
+        : ["guard", "roar", "swipe"];
     if (!allowed.includes(skillId)) {
         logCombat("Hound cannot use " + skillId.toUpperCase() + " in its current form.");
         return false;
