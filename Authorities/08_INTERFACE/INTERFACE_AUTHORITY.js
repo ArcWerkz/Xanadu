@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.22";
+const AUTHORITY_VERSION = "1.25.23";
 
 const state = {
     status: "uninitialized",
@@ -3212,6 +3212,10 @@ function renderTurnMenu() {
         const uniqueSkills = [...new Set(skills.filter(skill =>
             typeof skill === "string" && skill.trim()
         ))];
+        if (turn.kind === "automatic") {
+            const hasProfileAction = uniqueSkills.some(skillId => skillId !== "guard");
+            addOption(hasProfileAction ? "ACT" : "END TURN", "companion.act");
+        }
         if (uniqueSkills.length === 0) {
             addOption(turn.kind === "doggo" ? "NO AVAILABLE SKILLS" : "AUTOMATIC ACTION", "", true);
         } else {
