@@ -25,7 +25,7 @@ A catalogue entry is not evidence of runtime execution. An action is available o
 
 ## Defeat, healing, and retry
 
-A combat participant whose HP reaches 0 is defeated and cannot regain HP during that encounter. Later healing, regeneration, feeding, or other HP updates cannot revive that participant. This applies to the Player, Doggo, Hound, summoned Charm Yōma, and hostile Yōma. Doggo cannot be fed while defeated; BARGAIN remains an out-of-combat revival only.
+A combat participant whose HP reaches 0 is defeated and cannot regain HP during that encounter. The exception is Hunter's Hound: at 0 HP it changes to human form, where Eat can restore Hound HP; Eat is unavailable in wolf form because wolf form cannot regenerate HP. The no-revival rule otherwise applies to the Player, Doggo, summoned Charm Yōma, and hostile Yōma. Doggo cannot be fed while defeated; BARGAIN remains an out-of-combat revival only.
 
 When the Player's battle ends in defeat, the interface displays a red skull and **YOU DIED**, with **Retry** and **Return to Main Menu**. Retry restores the encounter's original opening participant snapshot, including the Player's starting vitals and battle conditions, and returns to round 1 in the Player phase. **Return to Main Menu** opens a **Yes / No** confirmation. No leaves the defeated session unchanged. Yes resets the complete gameplay session to its initial state, including Player identity/class selection, progression, resources, inventory, equipment, conditions, and session counters; it also resets battle-local state, encounter counters, and triggered map manifestations, and restores the authored starting world position and facing. The interface calls `window.refresh()` when the host provides it, otherwise it reloads the page, returning to the Main Menu rather than resuming the same run.
 
@@ -123,7 +123,7 @@ The Player runtime connects the following class-specific actions:
 - Player: Call / Dismiss remain shared Charm inventory actions.
 - Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is handled through the Dosa-only sidebar fusion menu, with two regular Tarot drag-and-drop inputs.
 - Mercenary: Shoot, Grenade; Combat Stim (Adrenaline, Panacea, Ironhide); Bullet (Phosphorous, Salpeter, Diamond Rain).
-- Hunter: Shoot, Mark; Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach, Revert).
+- Hunter: Shoot and Mark; Hunt discipline (Bodyguard, Assault, Poach); Hound Companion abilities (Guard, Eat, Roar, Swipe, Revert), with Eat limited to human form.
 - Brawler: Guard Stance, Killer Stance; Berserk (Wild Instinct); Pugilist (Stinger, Roundhouse, Blitz).
 - Gambler: Bluff, Shoot, Coin Toss; Miser (Haggle, Extort); 12 Chambers.
 - Soul Etcher: Crystalize, Substitute; Homunculus Arts and Body Horror.
