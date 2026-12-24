@@ -5,7 +5,7 @@ import { PLAYER_CLASS_ABILITIES, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEP
 import { getDoggoGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
-import { getCharmProfile } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
+import { getCharmProfile, getSummonedYoma } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
 const AUTHORITY_VERSION = "1.25.23";
@@ -3518,7 +3518,8 @@ function createInventoryCard(item) {
                 "inventory.callCharm." + item.inventoryIndex
             ));
             const charmLookupId = item.charmId || item.charm || item.id || item.name;
-            const charmProfile = getCharmProfile(charmLookupId);
+            const charmDefinition = getCharmProfile(charmLookupId);
+            const charmProfile = charmDefinition ? getSummonedYoma(charmDefinition.id) : null;
             if (charmProfile?.outsideCombat?.active && !isFusionBattleActive()) {
                 body.appendChild(makeCommand("INVOKE", "inventory.invokeCharm." + item.inventoryIndex));
             }
