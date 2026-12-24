@@ -1,5 +1,13 @@
 # Dungeon Builder Changelog
 
+## 2026-12-23 — Responsive workspace without horizontal scrolling
+
+- Reworked the Properties strip into a responsive grid; document, floor, and transition controls wrap within their available width.
+- Reworked the Import Map / Export Map footer into responsive groups with wrapping labels and controls. Removed horizontal overflow scrolling from both workspace bands.
+- Narrow layouts allow vertical page scrolling while suppressing horizontal page overflow; the map viewport remains constrained and the Toolbox retains its independent vertical scroll.
+- Updated the MAPS README. Map data, editing behavior, import/export formats, and runtime contracts are unchanged.
+- Source-level CSS and markup checks only; no browser visual or interaction test was run.
+
 ## 2026-12-23 — Map Designer horizontal properties and workspace footer
 
 - Moved map dimensions, floor controls, and transition editing into one horizontal Properties strip directly beneath the map status and zoom bar.
