@@ -1,3 +1,11 @@
+## 2026-12-23 — Player Room startup fallback
+
+- World Instance now uses the authored beige Player Room (`startRoom`) terrain when a map has no explicit Player Position marker.
+- The fallback selects the Player Room cell nearest the map center and faces north. An explicit authored `startPosition` remains authoritative; the existing fixed start coordinate and nearest-walkable-cell fallback remain as later fallbacks only when no Player Room exists.
+- Fresh-session reset continues to return to the resolved initial position. Transition-arrival and explicit Player handoff positions are unchanged.
+- Incremented World Instance to version 1.6.1. Updated the Player dossier and MAPS README.
+- Source-level checks only; no browser or in-game test was run.
+
 ## 2026-12-23 — Map Designer horizontal properties and workspace footer
 
 - Moved map dimensions, floor controls, and transition editing into one horizontal Properties strip directly beneath the map status and zoom bar.
