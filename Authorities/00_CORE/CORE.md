@@ -35,7 +35,7 @@ Room key markers are assigned to Yōma spawned in their room. Normal enemy defea
 
 ## Charm Yōma field-effect coordination
 
-CORE validates Inventory Invoke against the selected physical Charm's summoned Yōma profile and delegates immediate durability consumption to Gameplay State. Spectre's active six-step field effect supplies a 0.25 encounter-progress multiplier to World Authority on each successful movement step. CORE also resolves Cursed Pot's 100-Gold combat-turn payment and triggers its profile curse only when the full cost cannot be paid. Charm Yōma profile actions resolve through END TURN; ACT is not a player command.
+CORE validates Inventory Invoke against the selected physical Charm's summoned Yōma profile and delegates immediate durability consumption to Gameplay State. Spectre's active six-step field effect supplies a 0.25 encounter-progress multiplier to World Authority on each successful movement step. CORE resolves Cursed Pot's 1,000-Gold payment at each of its first two combat-turn resolutions. Its curse triggers once immediately when a payment cannot be made, or when the second-turn limit is reached, even if that payment succeeds. Charm Yōma profile actions resolve through END TURN; ACT is not a player command.
 
 ## Locked door interaction
 
