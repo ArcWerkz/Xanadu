@@ -344,6 +344,7 @@ canvas.addEventListener("pointerdown",e=>{
 canvas.addEventListener("pointermove",e=>{if(!painting||panning)return;applyAt(e);});
 canvas.addEventListener("pointerup",()=>{painting=false;});
 canvas.addEventListener("pointercancel",()=>{painting=false;panning=false;panPointerId=null;scroll.style.cursor="grab";});
+scroll.addEventListener("pointerdown",e=>{if(panning||!(e.button===1||(e.button===0&&spaceDown)))return;e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);});
 scroll.addEventListener("pointermove",e=>{if(!panning||e.pointerId!==panPointerId)return;viewX+=e.clientX-panLast.x;viewY+=e.clientY-panLast.y;panLast={x:e.clientX,y:e.clientY};syncCanvasView();});
 scroll.addEventListener("pointerup",e=>{if(!panning||e.pointerId!==panPointerId)return;panning=false;panPointerId=null;panLast=null;scroll.style.cursor="grab";});
 scroll.addEventListener("pointercancel",()=>{panning=false;panPointerId=null;scroll.style.cursor="grab";});
@@ -545,6 +546,7 @@ document.getElementById("export").addEventListener("click",()=>{
   document.getElementById("status").textContent="Exported "+mapBaseName+".bmp and "+mapBaseName+".objects.json";
 });
 render();
+requestAnimationFrame(fitView);
 document.getElementById("undo").disabled=true;
 </script>
 </body>
