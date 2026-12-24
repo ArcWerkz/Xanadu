@@ -25,6 +25,7 @@ section{display:flex;flex-direction:column;gap:6px;min-height:0}h2{font-size:9px
 .tool span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tool:hover{background:#363c43}.tool.active{outline:1px solid #d8e0e8;border-color:#aeb8c3;background:#414a54;color:#fff}
 .swatch{width:13px;height:13px;border:1px solid #ffffff55;flex:none}
 .markerSkull{width:20px;height:20px;flex:0 0 20px;display:block}
+#floorControls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}#floorControls input{width:54px}#floorSelect{flex:1;min-width:90px;height:27px;background:#15181b;color:var(--text);border:1px solid #42474e}#transitionList{max-height:150px;overflow:auto;background:#15181b;border:1px solid #42474e}.transitionItem{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #30353a;background:transparent;color:#dce0e4;padding:6px;font-size:10px;cursor:pointer}.transitionItem.selected{background:#39434d;color:#fff}.transitionFields{display:grid;grid-template-columns:1fr 1fr;gap:5px}
 label{color:#aeb5bd;font-size:10px;display:flex;flex-direction:column;gap:4px;min-width:0}
 input{width:100%;min-width:0;height:27px;background:#15181b;color:var(--text);border:1px solid #42474e;padding:4px 6px;border-radius:2px;font-size:11px}
 input[type=file]{height:30px;padding:4px;font-size:9px}.dimensions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -58,7 +59,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #
     <section><h2>Terrain</h2><div class="palette" id="terrainPalette"></div></section>
     <section><h2>Edge markings</h2><div class="palette" id="edgePalette"></div></section>
     <section><h2>Room markers</h2><div class="palette" id="markerPalette"></div></section>
-    <section><h2>Objects</h2><div class="palette" id="objectPalette"></div></section>
+    <section><h2>Objects</h2><div class="palette" id="objectPalette"></div></section><section><h2>Transitions</h2><div class="palette" id="transitionPalette"></div></section>
     <p class="note">Select a tool, then paint directly on the map. Markers belong to room cells; edge tools snap to tile boundaries.</p>
   </aside>
   <div id="workspace">
@@ -74,7 +75,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #
       <p class="note">Logical map dimensions in cells. Range: 4–256.</p>
     </section>
     <section class="panelBlock">
-      <h2>Import map</h2>
+      <h2>Dungeon floors</h2><div id="floorControls"><label>Floor count<input id="floorCount" type="number" min="1" max="32" value="1"></label><button class="action" id="applyFloors">SET</button><select id="floorSelect"><option value="0">Floor 1 · Top</option></select></div><p class="note">Each floor is an independent map layer. Floor 1 is the top floor.</p><h2>Import map</h2>
       <label>Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp"></label>
       <label>Placements · JSON sidecar<input id="loadObjects" type="file" accept=".json,application/json"></label>
       <button class="action" id="loadMap">LOAD SELECTED FILES</button>
@@ -140,6 +141,7 @@ const OBJECTS = [
   ["silverKey","#c5cbd2","Silver · Silver Key (room)"],
   ["bossKey","#e1b82e","Gold · Boss Key (room)"]
 ];
+const TRANSITION_TOOLS=[["areaTransition","#168fe5","Blue · Area Transition"],["upStairs","#26a65b","UP Stairs"],["downStairs","#168fe5","DN Stairs"]];
 const ROOM_MARKERS = [
   ["bossMarker","#d83a3a","Boss Marker"],
   ["stalkerSpawnMarker","#a84fce","Stalker Spawn Marker"],
@@ -157,6 +159,7 @@ let cells = new Array(width*height).fill("black");
 let edges = new Map();
 let placements = new Map();
 let startPosition = null;
+let transitions=new Map(),selectedTransitionId=null,transitionPending=null,floorLayers=[],activeFloorIndex=0,transitionSerial=1;
 let active = "corridor";
 let mode = "terrain";
 let painting = false;
@@ -167,7 +170,8 @@ let viewZoom = 1, viewX = 0, viewY = 0, spaceDown = false, panning = false, panP
 const keyCell = (x,y)=>y*width+x;
 const edgeKey = (x,y,side)=>x+","+y+","+side;
 function snapshot(){
-  history.push({width,height,mapBaseName,cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),startPosition:startPosition?{...startPosition}:null});
+  syncActiveFloor();
+  history.push({width,height,mapBaseName,cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),startPosition:startPosition?{...startPosition}:null,transitions:cloneTransitions(transitions),floorLayers:floorLayers.map(cloneFloor),activeFloorIndex});
   if(history.length>80)history.shift();
   document.getElementById("undo").disabled=false;
 }
@@ -175,7 +179,7 @@ function restore(){
   const previousWidth=width,previousHeight=height;
   const s=history.pop();
   if(!s)return;
-  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;document.getElementById("width").value=width;document.getElementById("height").value=height;render();
+  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;transitions=s.transitions||new Map();floorLayers=s.floorLayers||floorLayers;activeFloorIndex=s.activeFloorIndex||0;document.getElementById("width").value=width;document.getElementById("height").value=height;document.getElementById("floorCount").value=floorLayers.length||1;populateFloorSelect();render();
   if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
@@ -230,7 +234,17 @@ function makeObjectPalette(){
   }
 }
 makeObjectPalette();
-function updateStatus(){
+function makeTransitionPalette(){const root=document.getElementById("transitionPalette");for(const [id,color,label] of TRANSITION_TOOLS){const b=document.createElement("button");b.className="tool";b.type="button";b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';activateTool(b,id,"transition");root.appendChild(b);}}
+makeTransitionPalette();
+
+function cloneTransitions(src){return new Map([...src].map(([id,t])=>[id,{...t,destination:t.destination?{...t.destination}:null}]));}
+function cloneFloor(f){return {width:f.width,height:f.height,mapBaseName:f.mapBaseName,cells:f.cells.slice(),edges:new Map(f.edges),placements:new Map(f.placements),startPosition:f.startPosition?{...f.startPosition}:null,transitions:cloneTransitions(f.transitions)};}
+function syncActiveFloor(){if(floorLayers.length)floorLayers[activeFloorIndex]=cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions});}
+function populateFloorSelect(){const el=document.getElementById("floorSelect");if(!el)return;el.innerHTML="";floorLayers.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent="Floor "+(i+1)+(i===0?" · Top":i===floorLayers.length-1?" · Bottom":"");el.appendChild(o);});el.value=String(activeFloorIndex);}
+function loadFloor(i){syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);placements=new Map(f.placements);startPosition=f.startPosition?{...f.startPosition}:null;transitions=cloneTransitions(f.transitions);document.getElementById("width").value=width;document.getElementById("height").value=height;populateFloorSelect();render();fitView();}
+function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:mapBaseName+"-floor-"+(floorLayers.length+1),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;activeFloorIndex=Math.min(activeFloorIndex,n-1);loadFloor(activeFloorIndex);document.getElementById("floorCount").value=n;}
+function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){ctx.strokeStyle="#168fe5";ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(t.x2*CELL+CELL/2,t.z2*CELL+CELL/2);ctx.stroke();}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);ctx.lineWidth=4;ctx.strokeStyle=t.kind==="up"?"#168fe5":"#26a65b";ctx.beginPath();ctx.moveTo(-9,-7);ctx.lineTo(9,-7);ctx.moveTo(-9,0);ctx.lineTo(9,0);ctx.stroke();ctx.strokeStyle=t.kind==="up"?"#26a65b":"#168fe5";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-5,8);ctx.lineTo(5,8);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
+\nfunction updateStatus(){
   document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":"object: ")+active;
 }
 function render(){
@@ -255,7 +269,7 @@ function render(){
     if(side==="E"){ctx.moveTo(px+CELL,py+2);ctx.lineTo(px+CELL,py+CELL-2);}
     ctx.stroke();
   }
-  if(startPosition){
+  for(const t of transitions.values())drawTransition(t);\n  if(startPosition){
     const cx=(startPosition.x+.5)*CELL,cy=(startPosition.z+.5)*CELL;
     const radius=CELL*.34;
     ctx.save();ctx.translate(cx,cy);ctx.rotate((startPosition.direction||0)*Math.PI/2);
@@ -407,7 +421,7 @@ document.getElementById("erase").addEventListener("click",()=>{
 document.getElementById("clear").addEventListener("click",()=>{
   snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;render();
 });
-document.getElementById("undo").addEventListener("click",restore);
+document.getElementById("undo").addEventListener("click",restore);\ndocument.getElementById("applyFloors").addEventListener("click",()=>setFloorCount(Number(document.getElementById("floorCount").value)));document.getElementById("floorSelect").addEventListener("change",e=>loadFloor(Number(e.target.value)));
 document.getElementById("loadMap").addEventListener("click",async()=>{
   const bmpFile=document.getElementById("loadBmp").files[0];
   const objectsFile=document.getElementById("loadObjects").files[0];
