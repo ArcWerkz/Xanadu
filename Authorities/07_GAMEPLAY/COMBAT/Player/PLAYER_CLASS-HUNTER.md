@@ -95,3 +95,7 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 - Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Hunter's HUNT discipline tab lists Bodyguard, Poach, and Assault. The HOUND tab shows only Hound's active form silhouette, HP/MP vitals, and the active form's risk; it does not list Hound's skills. Hound's form-dependent abilities appear only in its combat turn menu; human form exposes Guard and Eat, plus Revert once the 50% HP threshold is reached.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment. Consult the Yōma Ability Ledger for Roar and Swipe.
+
+## Shared Player stats and progression
+
+This class uses the shared Player progression rules: WIT governs Spell damage, SOUL Discipline damage, HUMANITY Companion damage, and MIGHT Class Ability damage. All four begin at 1. Each level randomly increases one primary stat by 1–3, maximum HP by either 1 or 3, and maximum MP by either 1 or 2; HP and MP are restored to their new maximums after each level-up. The Player's XP threshold is Player Level + (Dog Form × the lowest primary stat). These rules are class-independent; see [Player.md](./Player.md).
