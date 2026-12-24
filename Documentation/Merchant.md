@@ -170,8 +170,8 @@ Hunter's Hound can harvest Hide through Poach. Each Hide is stored as an Invento
 
 The Old Hag is identified in Core as talker ID `yamauba`.
 
-1. The active talk encounter presents the Old Hag's interaction options.
-2. The `talk.shop` command is accepted only when the active talker is `yamauba` and it is the Player's turn.
+1. The Old Hag's active-turn encounter menu presents **Give**, **Refuse**, **Attack**, and **Shop**. Shop is exclusive to `yamauba`; Nurikabe has no shop action.
+2. Selecting **Shop** emits `talk.shop`, which Core accepts only when the active talker is `yamauba` and it is the Player's turn.
 3. Core sets the interface talk-encounter state with `shopMode: true` and selects the **MERCHANT** panel.
 4. `renderMerchant()` detects the active `yamauba` shop encounter and calls `renderOldHagShop()` instead of rendering the general catalogue.
 5. **RETURN TO TALK** emits `talk.shopBack`, which returns the interface to the Old Hag's talk options.
