@@ -525,7 +525,6 @@ export function createSkillExecutionAuthority(
             }
         }
         let outgoingDamage = amount;
-        if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
         for (const condition of sourceConditions) {
             if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
                 outgoingDamage += Number(condition.damageBonus) || 0;
@@ -536,6 +535,7 @@ export function createSkillExecutionAuthority(
             target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) {
             outgoingDamage += 1;
         }
+        if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
         const shield = targetConditions.find(condition =>
             condition.type === "shield" && Number(condition.remainingTurns) > 0
         );
