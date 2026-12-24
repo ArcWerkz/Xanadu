@@ -4,7 +4,7 @@
 
 Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Doggo, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
 
-The exported runtime version is **1.5.2**.
+The exported runtime version is **1.5.3**.
 
 Gameplay State does not own world position or movement, rendering/interface presentation, battle participant state, turn order, or the effects of combat skills. Temporary encounter participants belong to Battle Authority; CORE and the combat authorities coordinate changes to persistent resources.
 
