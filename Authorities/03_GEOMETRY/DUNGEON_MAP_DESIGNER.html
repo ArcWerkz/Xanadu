@@ -171,9 +171,11 @@ function snapshot(){
   document.getElementById("undo").disabled=false;
 }
 function restore(){
+  const previousWidth=width,previousHeight=height;
   const s=history.pop();
   if(!s)return;
   width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;document.getElementById("width").value=width;document.getElementById("height").value=height;render();
+  if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
 function makePalette(target,items,kind){
@@ -381,7 +383,7 @@ document.getElementById("fitView").addEventListener("click",fitView);
 document.getElementById("toggleTools").addEventListener("click",()=>{document.body.classList.toggle("hideTools");requestAnimationFrame(fitView);});
 document.getElementById("toggleProperties").addEventListener("click",()=>{document.body.classList.toggle("hideProperties");requestAnimationFrame(fitView);});
 window.addEventListener("keydown",event=>{
-  if(event.code==="Space"&& !["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){spaceDown=true;event.preventDefault();}
+  if(event.code==="Space"&& !["INPUT","TEXTAREA","BUTTON","SELECT"].includes(document.activeElement?.tagName)){spaceDown=true;event.preventDefault();}
   if(event.key.toLowerCase()==="r"&&startPosition&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){
     snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
   }
