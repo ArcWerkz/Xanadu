@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "RENDERING";
-const AUTHORITY_VERSION = "1.1.2";
+const AUTHORITY_VERSION = "1.2.0";
 
 const MATERIAL_GROUPS = Object.freeze([
     Object.freeze({
@@ -325,6 +325,43 @@ function assertStarted() {
     }
 }
 
+function rebindWorld() {
+    if (state.status !== "started") {
+        throw new Error("[XANADU] Rendering world rebinding requires a started Rendering Authority.");
+    }
+    if (!state.geometry || typeof state.geometry.getSystems !== "function") {
+        throw new Error("[XANADU] Rendering cannot resolve the active Geometry systems.");
+    }
+
+    const geometrySystems = state.geometry.getSystems();
+    const world = geometrySystems.world;
+    const materialAuthority = geometrySystems.materialAuthority;
+
+    if (!world || !world.scene || !world.camera || !world.renderer ||
+        !materialAuthority ||
+        typeof world.getMaterialTargets !== "function" ||
+        typeof materialAuthority.loadMaterial !== "function" ||
+        typeof materialAuthority.applyMaterial !== "function") {
+        throw new TypeError("[XANADU] Replacement Geometry systems do not expose a complete renderable world.");
+    }
+
+    state.world = world;
+    state.scene = world.scene;
+    state.camera = world.camera;
+    state.renderer = world.renderer;
+    state.materialAuthority = materialAuthority;
+    state.materialApplication = Object.freeze({
+        status: "pending",
+        groups: Object.freeze({}),
+        totalMeshes: 0,
+        appliedMeshes: 0,
+        error: null
+    });
+
+    console.info("[XANADU] Rendering references rebound to replacement World Instance.");
+    return getSystems();
+}
+
 function getSystems() {
     return Object.freeze({
         geometry: state.geometry,
@@ -401,6 +438,7 @@ const RENDERING_AUTHORITY = Object.freeze({
     start,
     loadAndApplyMaterial,
     applyWorldMaterials,
+    rebindWorld,
     getSystems,
     getScene,
     getCamera,
