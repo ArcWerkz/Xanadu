@@ -80,6 +80,8 @@ Shield is a dedicated Emperor's Armory ability. Its effect is an exact clone of 
 
 Talkers are not ordinary combat enemies. Their combat category, size, combat stats, and combat skills remain unspecified; do not create a combat profile for them.
 
+- During a Talk encounter, Inspect repeats the exact demand stored on that Talker's map record and reports its current mood. Old Hag's mood is described as **impatient and expectant**; Nurikabe's as **wary and insistent**. A Nurikabe demand names one specific Spellbook from the canonical Spellbook ledger; its identity remains tied to that Spellbook's canonical ID. Inspect does not reroll or alter the demand.
+
 ### Yamauba / Old Hag
 - Authored manually in the map sidecar and initially allowed on any valid floor tile, provided the model's occupied bounds do not intersect wall, pillar, or chest geometry.
 - Remains stationary during an encounter.
