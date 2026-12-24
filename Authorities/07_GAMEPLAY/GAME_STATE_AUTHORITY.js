@@ -1038,17 +1038,20 @@ function resolveSpellbookMovementStep() {
     let encounterMultiplier = 1;
     const resolveRecord = (condition, owner) => {
         if (!condition || condition.active === false) return;
+        const rules = getSkillRules(condition.id)?.effect || {};
         if (condition.id === "burned" && Number(condition.remainingSteps) > 0) {
-            next.player.hp = Math.max(0, next.player.hp - 1);
+            const damage = Math.max(0, Number(rules.exploration?.damagePerStep) || 0);
+            next.player.hp = Math.max(0, next.player.hp - damage);
             condition.remainingSteps -= 1;
-            effects.push({ type: "damage", conditionId: "burned", amount: 1 });
+            if (damage > 0) effects.push({ type: "damage", conditionId: "burned", amount: damage });
         }
         if (condition.id === "temperance") {
+            const mpPerStep = Math.max(0, Number(rules.mpPerStep) || 0);
             const maxMp = next.player.maxMp + getEquippedAccessoryBonuses(next.equipment).maxMp;
             const before = next.player.mp;
-            next.player.mp = Math.min(maxMp, next.player.mp + 1);
-            if (next.player.mp > before) effects.push({ type: "mp", conditionId: "temperance", amount: 1 });
-            encounterMultiplier = 2;
+            next.player.mp = Math.min(maxMp, next.player.mp + mpPerStep);
+            if (next.player.mp > before) effects.push({ type: "mp", conditionId: "temperance", amount: next.player.mp - before });
+            encounterMultiplier = Math.max(1, Number(rules.encounterChanceMultiplierPerStep) || 1);
         }
         if (condition.id === "burned" && Number(condition.remainingSteps) <= 0 && Number(condition.remainingTurns) <= 0) {
             if (owner === "player") next.conditions = next.conditions.filter(entry => entry !== condition);
