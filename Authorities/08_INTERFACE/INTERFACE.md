@@ -21,7 +21,7 @@ The six categories are:
 - **Exploration** — Movement and Encounters, World Maps and Transitions, Talk Encounters.
 - **Items & Equipment** — Spellbooks, Yōma Charms, Tarots and Lucky Tarots, Inventory and Equipment.
 
-The reference is available from the Main Menu before a run. Category and topic navigation replace the article in place. On narrow screens, the topic index moves above the article pane.
+The reference is available from the Main Menu before a run. Category and topic navigation replace the article in place. The Help screen uses a dedicated expanded menu-panel layout rather than the narrow default Main Menu panel. Category tabs remain in a horizontal strip across the top (with horizontal scrolling when needed); the selected category's entries stay in a vertically scrollable left sidebar; the selected article occupies the independently scrollable main pane. The Help panel and its navigation controls explicitly retain pointer interaction. The two-column sidebar/article structure is retained on narrow screens with compact sizing.
 
 ## Content and authority rules
 
@@ -30,8 +30,8 @@ The reference is available from the Main Menu before a run. Category and topic n
 - Shared Player Abilities and Player Stats remain in Help rather than the Character Select lower-right information area.
 - Character Select retains the four starting stats inline with the class name and class title, beneath PLAYER CLASS//01.
 - Article text is escaped before insertion into the Help article pane.
-- Interface Authority version: **1.25.17**.
+- Interface Authority version: **1.25.18**.
 
 ## Verification
 
-Source-level JavaScript syntax validation passed with module import/export syntax removed for the parser check. Browser visual/interaction testing and in-game testing have not been performed.
+Source-level JavaScript syntax validation and layout/navigation selector checks passed. Browser visual/interaction testing and in-game testing have not been performed.
