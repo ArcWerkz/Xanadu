@@ -551,7 +551,7 @@ export function createSkillExecutionAuthority(
         const chamberTower = targetConditions.find(condition =>
             condition.type === "chamber_tower" && Number(condition.remainingTurns) > 0
         );
-        const spellbookStalwart = targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "stalwart");
+        const spellbookStalwart = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "stalwart");
         const spellbookFrenzied = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied");
         const spellbookCurseWord = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word");
         const flatReduction = (Number(shield?.incomingDamageReduction) || 0) +
