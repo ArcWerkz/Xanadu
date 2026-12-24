@@ -4104,7 +4104,7 @@ function renderPanel() {
         button.classList.toggle("active", button.dataset.panel === state.activePanel);
         if (button.dataset.panel === "ABILITIES") {
             button.textContent = state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" :
-                state.data.player?.class === "hunter" ? "POACH" : "DISCIPLINES";
+                state.data.player?.class === "hunter" ? "HUNT" : "DISCIPLINES";
         }
     }
 }
@@ -4219,7 +4219,7 @@ function renderCharacterSelect() {
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."]
             ],
             disciplines: [
-                { id: "poach", name: "Poach", description: "Hunter discipline // interception, harvesting, and focused attacks.", abilities: [
+                { id: "hunt", name: "Hunt", description: "Hunter discipline // interception, harvesting, and focused attacks.", abilities: [
                     ["Bodyguard", "Costs 2 MP. Takes the next blow intended for Hunter; damage is transferred to Hound."],
                     ["Poach", "Costs 1 MP. Independently rolls for Hide (40%) and Spellbook (20%); either or both may succeed. If neither succeeds, Hunter forfeits the next Player turn."],
                     ["Assault", "Costs 1 MP. Deals 2 damage to the selected enemy, or 3 damage while Mark is active."]
