@@ -467,9 +467,23 @@ export function createSkillExecutionAuthority(
     }
 
     function applyDamage(target, amount, sourceActorId = null) {
+        const source = sourceActorId ? battleAuthority.getParticipant(sourceActorId) : null;
+        const sourceConditions = Array.isArray(source?.conditions) ? source.conditions : [];
+        if (source?.id === "player" && target.side === "enemy" &&
+            sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "confused") &&
+            Math.random() < 0.40) {
+            const friendlyYoma = battleAuthority.getParticipants("party").filter(participant =>
+                participant.id !== "player" && participant.vitals?.hp > 0 &&
+                (participant.metadata?.yomaOrigin === true || participant.category === "unit" || participant.category === "companion") &&
+                participant.vitals?.targetable !== false && participant.metadata?.targetable !== false
+            );
+            if (friendlyYoma.length > 0) {
+                target = friendlyYoma[Math.floor(Math.random() * friendlyYoma.length)];
+                console.info("[XANADU] Confused redirected a Player attack to a friendly Yōma.", target.id);
+            }
+        }
         const currentHP = target.vitals.hp;
         const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
-        const source = sourceActorId ? battleAuthority.getParticipant(sourceActorId) : null;
         const empress = target.id === "player" && source?.side === "enemy" &&
             targetConditions.some(condition => condition.type === "chamber_empress" && Number(condition.remainingTurns) > 0);
         if (empress) {
@@ -511,7 +525,8 @@ export function createSkillExecutionAuthority(
             }
         }
         let outgoingDamage = amount;
-        for (const condition of source?.conditions || []) {
+        if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= 2;
+        for (const condition of sourceConditions) {
             if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline") {
                 outgoingDamage += Number(condition.damageBonus) || 0;
             }
@@ -536,8 +551,12 @@ export function createSkillExecutionAuthority(
         const chamberTower = targetConditions.find(condition =>
             condition.type === "chamber_tower" && Number(condition.remainingTurns) > 0
         );
+        const spellbookStalwart = targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "stalwart");
+        const spellbookFrenzied = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied");
+        const spellbookCurseWord = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word");
         const flatReduction = (Number(shield?.incomingDamageReduction) || 0) +
-            (Number(chamberTower?.incomingDamageReduction) || 0);
+            (Number(chamberTower?.incomingDamageReduction) || 0) +
+            (spellbookStalwart ? 1 : 0);
         const spectreActive = battleAuthority.getParticipants("party").some(participant =>
             participant.metadata?.profileId === "spectre"
         );
@@ -545,7 +564,9 @@ export function createSkillExecutionAuthority(
             ? Math.max(0, outgoingDamage - 1)
             : outgoingDamage;
         const mitigatedDamage = Math.max(0, damageAfterSpectre - flatReduction) *
-            multiplier * (ironhide?.incomingDamageMultiplier ?? 1);
+            multiplier * (ironhide?.incomingDamageMultiplier ?? 1) *
+            (spellbookFrenzied ? 2 : 1) *
+            (spellbookCurseWord ? 0.5 : 1);
         const appliedDamage = guard
             ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
             : mitigatedDamage;
