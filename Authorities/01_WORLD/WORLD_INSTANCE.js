@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.6.2
+   Version: 1.6.3
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -351,6 +351,7 @@ export function createWorldInstance(options = {}) {
             .map(edge => tileKey(edge.x, edge.z) + "," + edge.direction)
     );
     const doorRecords = new Map();
+    const doorById = new Map();
     const doorMaterials = [];
     const placementObstacles = [];
     const activeRooms = mapData ? [] : ROOMS;
@@ -680,7 +681,8 @@ export function createWorldInstance(options = {}) {
                 world.add(mesh);
                 placementObstacles.push(mesh);
 
-                const door = { mesh, width, doorClass, keyType, opened: false };
+                const door = { id: mesh.name, mesh, width, doorClass, keyType, opened: false };
+                doorById.set(door.id, door);
                 const direction = group.direction;
                 const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
                 const delta = { north: [0,-1], east: [1,0], south: [0,1], west: [-1,0] }[direction];
@@ -706,7 +708,7 @@ export function createWorldInstance(options = {}) {
                         id: mesh.name + "-inspect-forward-" + start,
                         type: "locked_door",
                         x: x + delta[0], z: z + delta[1], direction,
-                        inspect: () => ({ message: inspectMessage(), doorClass, opened: door.opened })
+                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, opened: door.opened })
                     });
                     registerInspectableTarget({
                         id: mesh.name + "-inspect-reverse-" + start,
@@ -1185,7 +1187,7 @@ export function createWorldInstance(options = {}) {
         return true;
     }
 
-    function isBlockedByDoor(nextX, nextZ, attemptOpen = false) {
+    function isBlockedByDoor(nextX, nextZ) {
         const deltaX = nextX - player.x;
         const deltaZ = nextZ - player.z;
         if ((deltaX !== 0 && deltaZ !== 0) || (deltaX === 0 && deltaZ === 0)) return false;
@@ -1197,19 +1199,7 @@ export function createWorldInstance(options = {}) {
             const currentZ = Math.floor(player.z + dz * step);
             const door = doorRecords.get(tileKey(currentX,currentZ) + "," + direction);
             if (!door || door.opened) continue;
-            if (!attemptOpen) return true;
-            let opened = false;
-            try {
-                opened = typeof options.onDoorAttempt === "function" &&
-                    options.onDoorAttempt({ keyType: door.keyType, doorClass: door.doorClass, width: door.width }) === true;
-            } catch (error) {
-                console.warn("[XANADU] Locked door key check failed.", error);
-            }
-            if (!opened) return true;
-            door.opened = true;
-            door.mesh.visible = false;
-            const obstacleIndex = placementObstacles.indexOf(door.mesh);
-            if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
+            return true;
         }
         return false;
     }
@@ -1306,7 +1296,7 @@ export function createWorldInstance(options = {}) {
         const nextX = player.x + vector.x * distance;
         const nextZ = player.z + vector.z * distance;
 
-        if (isBlockedByDoor(nextX, nextZ, true)) return false;
+        if (isBlockedByDoor(nextX, nextZ)) return false;
 
         if (!isWalkable(nextX, nextZ)) {
             return false;
@@ -1537,6 +1527,17 @@ export function createWorldInstance(options = {}) {
 
         registerInspectableTarget,
         updateInspectableTarget,
+        unlockDoor(doorId, keyType) {
+            if (typeof doorId !== "string" || typeof keyType !== "string") return false;
+            const door = doorById.get(doorId);
+            if (!door || door.opened || door.keyType !== keyType) return false;
+            door.opened = true;
+            door.mesh.visible = false;
+            const obstacleIndex = placementObstacles.indexOf(door.mesh);
+            if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
+            return true;
+        },
+
         removeInspectableTarget,
         setYomaEdgeBlocked,
         isPlacementClear,
