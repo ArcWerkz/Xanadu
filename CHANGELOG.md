@@ -1,3 +1,13 @@
+## 2026-12-23 — Spellbook Condition timing and Doggo Discipline design correction
+
+- Confused now remains dormant after field READ acquisition. At the start of the next non-Talk combat encounter, CORE activates it on the Player for the first 2 combat turns; its Medium Chance (40%) friendly-Yōma misdirection remains combat-only.
+- Temperance now restores 1 MP and doubles random-encounter chance on each of 4 successful movement steps. It expires after the fourth step or immediately when any encounter begins while it is active.
+- Updated the Skill Ledger, Gameplay State acquisition timing, CORE battle-start activation/encounter cleanup, and World movement-effect logging. Runtime versions: Gameplay State 1.4.0; CORE Entry and World Authority 1.9.3.
+- Replaced the previous Form 13 direct acquired-Condition Transfer design in the Doggo, Player, Combat, Combat Flow, Gameplay State, CORE, and Spellbook dossiers. Transfer is now a Doggo Discipline capability with a dedicated Spellbook drag/drop equip slot. Replacing an equipped Spellbook requires Yes/No confirmation; confirming destroys the previously equipped Spellbook. Fuse Tarots keeps its existing layout and behavior as a separate capability in Doggo's Discipline tab.
+- The Doggo Discipline tab, Transfer equip slot, drag/drop interaction, and replacement-confirmation workflow are design requirements only; the UI and new equip transaction are not yet implemented. The previous direct acquired-Condition transfer runtime path remains pending replacement.
+- Updated all eight Spellbook dossiers that list Conditions. Melancholy documents Confused's combat-only two-turn activation; Modern Meditation documents Temperance's four-step/first-encounter expiry.
+- Source-level JavaScript syntax checks and targeted behavior checks remain to be completed. No browser or in-game test was run. No deployment.
+
 ## 2026-12-23 — Spellbook Condition runtime integration
 
 - READ now activates a Condition immediately on the Player while retaining it in the acquired Condition collection. Defined movement-step and combat-turn durations advance in their corresponding contexts; expiry removes the Condition from the collection so it can be READ again. During battle, CORE refreshes the live Player and Doggo participant markers immediately after READ or Transfer.
