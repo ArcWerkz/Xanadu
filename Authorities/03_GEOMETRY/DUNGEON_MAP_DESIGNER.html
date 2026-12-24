@@ -76,7 +76,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #
     </section>
     <section class="panelBlock">
       <h2>Dungeon floors</h2><div id="floorControls"><label>Floor count<input id="floorCount" type="number" min="1" max="32" value="1"></label><button class="action" id="applyFloors">SET</button><select id="floorSelect"><option value="0">Floor 1 · Top</option></select></div><p class="note">Each floor is an independent map layer. Floor 1 is the top floor.</p><h2>Transition registry</h2><label>Stair facing<select id="transitionFacing"><option value="north">North</option><option value="east">East</option><option value="south">South</option><option value="west">West</option></select></label><div id="transitionList" style="max-height:130px;overflow:auto;background:#15181b;border:1px solid #42474e">No transitions placed.</div><label>Destination map<input id="destMap" placeholder="map-id"></label><label>Destination floor<input id="destFloor" type="number" min="1" placeholder="1"></label><label>Destination transition<input id="destTransition" placeholder="transition-id"></label><div class="panelActions"><button class="action" id="assignDestination">ASSIGN</button><button class="action" id="clearDestination">CLEAR LINK</button><button class="action" id="deleteTransition">DELETE</button></div><h2>Import map</h2>
-      <label>Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp"></label>
+      <label>Dungeon manifest · optional<input id="loadDungeon" type="file" accept=".dungeon,text/plain"></label><label>Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp" multiple></label>
       <label>Placements · JSON or mapdata sidecar<input id="loadObjects" type="file" accept=".json,.mapdata,application/json,text/plain"></label>
       <button class="action" id="loadMap">LOAD SELECTED FILES</button>
       <p class="note">Select a matching .bmp and optional .objects.json file. Without a sidecar, authored objects and Player Position start empty.</p>
@@ -477,10 +477,31 @@ function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
   const ids=new Set();for(const t of transitions){if(!/^[A-Za-z0-9_-]+$/.test(t.id)||ids.has(t.id)||!["area","up","down"].includes(t.kind)||!["north","east","south","west"].includes(t.facing)||!Number.isInteger(t.x)||!Number.isInteger(t.z)||t.x<0||t.z<0||t.x>=w||t.z>=h)throw new Error("Invalid transition record.");ids.add(t.id);if(t.kind==="area"&&(!Number.isInteger(t.x2)||!Number.isInteger(t.z2)||t.x2<0||t.z2<0||t.x2>=w||t.z2>=h||(t.x===t.x2&&t.z===t.z2)))throw new Error("Area Transition endpoints are invalid.");if(t.kind!=="area"&&(t.x2!==null||t.z2!==null))throw new Error("Stairs cannot have line endpoints.");}
   return {...restored,transitions:new Map(transitions.map(t=>[t.id,t]))};
 }
+
+function parseLocalDungeonManifest(text){
+  const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
+  if(lines.shift()!=="XANADU_DUNGEON_V1")throw new Error("Unsupported dungeon manifest header.");
+  let id=null,count=null;const floors=[];
+  for(const line of lines){if(line.startsWith("floor=")){const p=line.slice(6).split("|");if(p.length!==4)throw new Error("Invalid floor manifest entry.");const index=Number(p[0]),mapId=p[1],bitmap=p[2],sidecar=p[3];if(!Number.isInteger(index)||index<0||!/^[A-Za-z0-9_-]+$/.test(mapId)||bitmap!==mapId+".bmp"||![mapId+".objects.json",mapId+".mapdata"].includes(sidecar))throw new Error("Invalid floor manifest reference.");floors.push({index,mapId,bitmap,sidecar});}else{const p=line.indexOf("=");if(p<1)throw new Error("Invalid manifest field.");const k=line.slice(0,p),v=line.slice(p+1);if(k==="id"&&!id)id=v;else if(k==="floorCount"&&count===null)count=Number(v);else throw new Error("Unknown or duplicate manifest field: "+k);}}
+  if(!id||!/^[A-Za-z0-9_-]+$/.test(id)||!Number.isInteger(count)||count<1||count>32||floors.length!==count)throw new Error("Manifest requires a valid ID and 1–32 complete floor entries.");
+  floors.sort((a,b)=>a.index-b.index);if(floors.some((f,i)=>f.index!==i)||new Set(floors.map(f=>f.mapId)).size!==floors.length)throw new Error("Floor entries must be unique and ordered from 0 through floorCount - 1.");
+  return {id,floors};
+}
+async function decodeManifestFloor(entry,bmpFile,sidecarFile){
+  const decoded=decodeLocalBitmap(await bmpFile.arrayBuffer());let restored={placements:new Map(),startPosition:null,transitions:new Map()};
+  if(sidecarFile){const raw=await sidecarFile.text();restored=sidecarFile.name.endsWith(".mapdata")?parseLocalMapData(raw,decoded.width,decoded.height,decoded.cells):validateLocalSidecar(JSON.parse(raw),decoded.width,decoded.height,decoded.cells);}
+  return {width:decoded.width,height:decoded.height,mapBaseName:entry.mapId,cells:decoded.cells,edges:decoded.edges,placements:restored.placements,startPosition:restored.startPosition,transitions:restored.transitions||new Map()};
+}
+
 document.getElementById("loadMap").addEventListener("click",async()=>{
-  const bmpFile=document.getElementById("loadBmp").files[0];
-  const objectsFile=document.getElementById("loadObjects").files[0];
-  if(!bmpFile){alert("Choose a BMP map file first.");return;}
+  const bmpFiles=[...document.getElementById("loadBmp").files];
+  const sidecarFiles=[...document.getElementById("loadObjects").files];
+  const dungeonFile=document.getElementById("loadDungeon").files[0];
+  if(dungeonFile){
+    try{const manifest=parseLocalDungeonManifest(await dungeonFile.text());const nextFloors=[];for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}snapshot();floorLayers=nextFloors;activeFloorIndex=0;mapBaseName=manifest.id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);document.getElementById("status").textContent="Loaded dungeon "+manifest.id+" · "+floorLayers.length+" floor(s)";return;}catch(error){alert("Could not load dungeon: "+(error&&error.message?error.message:String(error)));return;}
+  }
+  const bmpFile=bmpFiles[0],objectsFile=sidecarFiles[0];
+  if(!bmpFile){alert("Choose a BMP map file or dungeon manifest first.");return;}
   const baseName=bmpFile.name.replace(/\.bmp$/i,"");
   if(!/^[A-Za-z0-9_-]+$/.test(baseName)){alert("The BMP filename must use only letters, numbers, underscores, and hyphens.");return;}
   if(objectsFile&&![baseName+".objects.json",baseName+".mapdata"].includes(objectsFile.name)){
