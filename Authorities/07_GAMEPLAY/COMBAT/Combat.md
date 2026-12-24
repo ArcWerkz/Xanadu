@@ -175,6 +175,12 @@ Talker identities, demands, and world placement belong to the map Talker integra
 - Charm Yōma are stored in Charms and become friendly Companions when summoned.
 - Guard is available both as a standalone Player ability and as an inherent Companion ability for Doggo, Hunter's Hound, and every friendly summoned Charm Yōma. The Player selects Guard during the Player turn; a Companion selects its inherent Guard during its own turn. It is never autonomously chosen.
 
+## Spellbook Condition effects
+
+READ activates the acquired Condition immediately on the Player while retaining it in the acquired collection. Defined movement-step and combat-turn counters decrement in their own contexts; expiry removes the Condition so a later READ can acquire it again. Confused uses Medium Chance (40%). Temperance doubles random-encounter threshold progress on each successful movement step while restoring 1 MP. Befuddled and Silenced are enforced during Player action validation. Stalwart, Frenzied, and Curse Word are applied in both the CORE and Skill Execution damage paths. Dissonance resolves on Yōma Companion turns.
+
+Form 13 Transfer moves an already acquired Condition and its remaining duration into Doggo's single slot. It removes the Condition from the Player collection, retains the physical Spellbook, replaces the previous slot occupant on a later transfer, and activates the passive only while Doggo is present.
+
 ## Damage and condition resolution
 
 Damage resolution must preserve each effect's stated scope:
