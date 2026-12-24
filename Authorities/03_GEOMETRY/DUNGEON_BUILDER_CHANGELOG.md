@@ -236,3 +236,5 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Room markers and keys remain constrained to room/start-room terrain when moved. Undo records object movement, rotation, and deletion.
 - The current placement format has no directional orientation for centered objects and room markers; their double-click does not rotate them.
 - Source-level verification only; browser interaction and visual testing were not performed.
+
+- The Toolbox uses its own vertical scrolling when needed so the added Select Objects control remains reachable in shorter browser windows.
