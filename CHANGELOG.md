@@ -816,3 +816,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - CORE and Geometry now load .mapdata preferentially, fall back to .objects.json, and expose transition metadata in the map asset. No Player instancing, runtime floor/map replacement, or session lifecycle changes were made.
 - Updated Dungeon Builder changelog and MAPS README. Designer, Builder, manifest, and sidecar parser syntax/round-trip tests passed; no browser visual or in-game tests were run.
 - Added optional generatedFrom references to transition sidecars so automatic stair counterparts remain paired through mapdata and legacy JSON export/import.
+
+- CORE's map ledger now discovers and records .dungeon manifest IDs while retaining the existing BMP map-selection contract; multi-floor runtime loading remains deferred with session/world replacement.
