@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.8
+   Version: 1.9.9
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5052,9 +5052,10 @@ console.info(
                         throw new Error("The door could not be unlocked with that key.");
                     }
                     const openedClass = pendingDoorUnlock.doorClass;
+                    GAME_STATE_AUTHORITY.removeCollectionItem("inventory", inventoryIndex);
                     pendingDoorUnlock = null;
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
-                    GAME_STATE_AUTHORITY.addLog("The matching key turns. The " + openedClass + " door opens; the key remains in your Inventory.", "interaction");
+                    GAME_STATE_AUTHORITY.addLog("The matching key turns. The " + openedClass + " door opens, and the key is destroyed.", "interaction");
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
                 }
