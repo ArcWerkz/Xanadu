@@ -421,15 +421,16 @@ function parseMapDataText(text, mapTiles = null) {
             startPosition = { x: Number(parts[0]), z: Number(parts[1]), direction: Number(parts[2]) };
         } else if (key === "transition") {
             const parts = value.split("|");
-            if (parts.length !== 10) throw new Error("[XANADU] Transition record requires id|kind|x|z|facing|x2|z2|destination-map|destination-floor|destination-transition.");
-            const [id, kind, x, z, facing, x2, z2, destinationMap, destinationFloor, destinationTransition] = parts;
+            if (parts.length !== 10 && parts.length !== 11) throw new Error("[XANADU] Transition record requires ten fields plus optional generated-from ID.");
+            const [id, kind, x, z, facing, x2, z2, destinationMap, destinationFloor, destinationTransition, generatedFrom] = parts;
             transitions.push({
                 id, kind, x: Number(x), z: Number(z), facing,
                 x2: x2 === "" ? null : Number(x2),
                 z2: z2 === "" ? null : Number(z2),
                 destination: destinationMap === "" && destinationFloor === "" && destinationTransition === ""
                     ? null
-                    : { mapId: destinationMap || null, floor: destinationFloor === "" ? null : Number(destinationFloor), transitionId: destinationTransition || null }
+                    : { mapId: destinationMap || null, floor: destinationFloor === "" ? null : Number(destinationFloor), transitionId: destinationTransition || null },
+                generatedFrom: generatedFrom || null
             });
         } else if (["width", "height"].includes(key)) {
             if (values.has(key)) throw new Error("[XANADU] Duplicate mapdata field: " + key);
@@ -466,6 +467,7 @@ function parseMapDataText(text, mapTiles = null) {
         } else if (transition.x2 !== null || transition.z2 !== null) {
             throw new Error("[XANADU] Stair transitions do not use line endpoints.");
         }
+        if (transition.generatedFrom && !/^[A-Za-z0-9_-]+$/.test(transition.generatedFrom)) throw new Error("[XANADU] Invalid generated stair counterpart reference.");
         if (transition.destination) {
             const destination = transition.destination;
             if (destination.mapId && !/^[A-Za-z0-9_-]+$/.test(destination.mapId)) throw new Error("[XANADU] Invalid destination map ID.");
