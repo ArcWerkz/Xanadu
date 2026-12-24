@@ -5277,17 +5277,18 @@ console.info(
                     );
                     const charmId = item.charmId || item.charm || item.id || namedCharm?.id;
                     const charm = getCharmProfile(charmId) || namedCharm;
-                    if (!charm?.outsideCombat?.active) throw new Error("This Charm has no outside-combat effect to Invoke.");
+                    const summonedProfile = charm ? getSummonedYoma(charm.id) : null;
+                    if (!summonedProfile?.outsideCombat?.active) throw new Error("This Charm has no outside-combat effect to Invoke.");
                     const use = GAME_STATE_AUTHORITY.consumeCharmUse(inventoryIndex);
-                    if (charm.id === "spectre") {
-                        spectreProtectionStepsRemaining = Number(charm.outsideCombat.durationSteps) || 6;
+                    if (summonedProfile.id === "spectre") {
+                        spectreProtectionStepsRemaining = Number(summonedProfile.outsideCombat.durationSteps) || 6;
                         GAME_STATE_AUTHORITY.addLog(
                             "Spectre was Invoked. Random encounter progress is reduced to one quarter for the next " +
                             spectreProtectionStepsRemaining + " successful movement steps.",
                             "exploration"
                         );
                     } else {
-                        GAME_STATE_AUTHORITY.addLog(charm.name + " was Invoked.", "exploration");
+                        GAME_STATE_AUTHORITY.addLog(summonedProfile.name + " was Invoked.", "exploration");
                     }
                     if (use.broken) GAME_STATE_AUTHORITY.addLog((item.name || "Charm") + " has exhausted its durability and broken.", "resource");
                 } catch (error) {
