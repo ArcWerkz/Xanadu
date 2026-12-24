@@ -63,3 +63,8 @@ Gameplay State owns Player level progression, primary stats, maximum HP/MP growt
 CORE presents the shared Player stat profile and routes level-up feedback. The four primary stats begin at 1: WIT (Spell damage), SOUL (Discipline damage), HUMANITY (Companion damage), and MIGHT (Class Ability damage). These categories do not grant universal flat damage; an ability receives stat scaling only when its own definition specifies it.
 
 Gameplay State owns the level-up transaction. Each level randomly increases one primary stat by 1–3, independently adds either 1 or 3 maximum HP and either 1 or 2 maximum MP, then restores current HP and MP to their new maxima. CORE reports the HP/MP gains and restoration in the combat log. The existing XP threshold formula is unchanged.
+
+
+## Main Menu Help reference architecture
+
+Interface Authority presents Help as a browsable in-game reference modeled on the information architecture of Civilization VI's Civilopedia: major subject categories across the top, a category-specific topic index, and a focused article pane. Xanadu's categories are Getting Started, Player, Combat, Companions, Exploration, and Items & Equipment. Article content explains existing gameplay behavior and points to the relevant gameplay dossiers for authoritative detail; the Help library does not own or alter gameplay rules. Interface Authority version **1.25.17** contains this presentation and its category/topic navigation.
