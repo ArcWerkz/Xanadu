@@ -696,7 +696,8 @@ function createDungeonBuilder(options = {}) {
         plan.mapId = mapData.id || null;
         plan.mapWidth = mapData.width;
         plan.mapHeight = mapData.height;
-        plan.placementCount = plan.placements.length;\n        plan.transitions = Array.isArray(mapData.transitions) ? mapData.transitions : [];
+        plan.placementCount = plan.placements.length;
+        plan.transitions = Array.isArray(mapData.transitions) ? mapData.transitions : [];
 
         // Door runs are generated from consecutive red edge markers.
         // Yellow wall Yōma runs and room-sidecar markers are consumed by CORE.
