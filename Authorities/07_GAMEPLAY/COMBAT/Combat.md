@@ -202,7 +202,7 @@ The Player, Yōma, and Charm Yōma dossiers define intended gameplay behavior. C
 
 Map-authored Boss and Stalker room markers register Yōma manifestations at their authored tile positions. Random encounters and map manifestations can receive one queued room key as enemy metadata. Core awards the assigned key on normal enemy defeat; deliberate corpse creation that forfeits normal combat loot suppresses the key drop as well.
 
-Gameplay State owns key inventory. World Instance constructs blocking doors from consecutive red edge markers and asks World Authority to verify the corresponding carried key before allowing passage. Single, double, and triple door widths require Rusty, Silver, and Boss Keys respectively. The key check recognizes each carried key by its canonical key type or its exact item name, preserving compatibility with existing Inventory records. Matching keys remain in Inventory after opening a door.
+Gameplay State owns key inventory and exposes canonical key recognition by declared type or exact normalized item name. World Instance constructs blocking doors from consecutive red edge markers and registers Inspect targets on both sides. Inspecting a closed door presents its description and a Yes/No prompt. Yes opens Inventory in key-only selection mode; CORE validates the selected key and calls World Authority to unlock that specific door. Single, double, and triple door widths require Rusty, Silver, and Boss Keys respectively. A wrong key leaves the door closed and remains in Inventory. No turns the Player 180 degrees away from the door. Movement attempts do not unlock doors. Matching keys are reusable and remain in Inventory.
 
 ## Player stat effects and level-up growth
 
