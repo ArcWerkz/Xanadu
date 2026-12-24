@@ -17,7 +17,7 @@ button.action{height:28px;padding:0 9px;border:1px solid #454a51;border-radius:3
 button.action:hover:not(:disabled){background:#41474f;border-color:#66717d}button.action.primary{background:#c7cdd3;color:#171a1d;border-color:#e1e5e9;font-weight:700}button:disabled{opacity:.38;cursor:not-allowed}
 main{display:grid;grid-template-columns:224px minmax(0,1fr) 248px;min-height:0;flex:1}
 aside{min-width:0;background:var(--panel);display:flex;flex-direction:column;gap:9px;padding:12px}
-#toolDock{border-right:1px solid #101215;overflow:hidden}#inspector{border-left:1px solid #101215;overflow:hidden;background:var(--panel2)}
+#toolDock{border-right:1px solid #101215;overflow-x:hidden;overflow-y:auto}#inspector{border-left:1px solid #101215;overflow:hidden;background:var(--panel2)}
 .dockHeading{height:18px;display:flex;align-items:center;justify-content:space-between;color:#c2c8cf;font-size:10px;font-weight:700;letter-spacing:.14em;border-bottom:1px solid var(--line);padding-bottom:6px}
 section{display:flex;flex-direction:column;gap:6px;min-height:0}h2{font-size:9px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin:0}
 .palette{display:grid;grid-template-columns:1fr 1fr;gap:4px}
