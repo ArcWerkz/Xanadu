@@ -33,8 +33,8 @@ When the Player's battle ends in defeat, the interface displays a red skull and 
 
 | Category | Source | Distinction |
 |---|---|---|
-| Class Ability | Current Player class | Uses class ability rules and MIGHT scaling where applicable. |
-| Discipline Ability | Selected Player class's discipline catalogue | Uses discipline rules and SOUL scaling where applicable. |
+| Class Ability | Current Player class | Uses class ability rules; MIGHT inherently contributes to its damage. |
+| Discipline Ability | Selected Player class's discipline catalogue | Uses discipline rules; SOUL inherently contributes to its damage. |
 | Spellbook Spell | Player | Learned Spellbook skill; WIT governs Spell damage. |
 | Yōma Skill | Acting Yōma | Uses that Yōma's own skill catalogue and execution rules. |
 | Item / Other | Item or action-specific | Must have an explicit execution route. |
