@@ -55,7 +55,7 @@ Unlocks the **INFUSE INTO DOG** Inventory action for Onmyōji runs. When Doggo i
 
 ### The Keenest Herald — Doggo Form 13
 
-Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. TRANSFER appears when interacting with a Spellbook that lists Conditions. It selects one listed Condition (randomly when a book lists more than one), stores it in Doggo's single persistent `spellbookConditionSlot`, and retains the physical book. Transferring another Condition replaces the slot contents. The equipped Condition is attached to Doggo's battle participant only while Doggo is present. The slot and battle marker are connected; Condition-specific passive effect execution is not yet connected.
+Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. TRANSFER is available only when the Player has already acquired a Condition from the selected Spellbook. It randomly selects among that book's acquired Conditions, removes the selected Condition from the Player's acquired collection, and moves its active state and remaining duration into Doggo's single persistent `spellbookConditionSlot`; the physical book is retained. Transferring another Condition replaces the current slot occupant. The equipped passive is active only while Doggo is present.
 
 ### Shares Burden of Life — Form 15
 
@@ -70,7 +70,7 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 - **Bite — Form 3:** Connected. After the Player deals positive direct damage to a living enemy, a living Doggo at Form 3 or higher follows with 1 damage. Companion damage and damage-over-time do not trigger Bite.
 - **Pester — Form 5:** Connected. When Doggo uses Pester, it grants two additional action opportunities on his next Companion turn. Below Form 5, the action does not grant the bonus.
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
-- **Onmyōji Transfer — Form 13:** Connected; selects one listed Condition, replaces Doggo's persistent Condition slot, and retains the physical Spellbook. Passive execution of the equipped Condition is not connected.
+- **Onmyōji Transfer — Form 13:** Connected; selects an already acquired Condition from the selected Spellbook, removes it from the Player's acquired collection, moves its active state/duration into Doggo's single slot, replaces the previous occupant, and retains the physical Spellbook. The passive is active only while Doggo is present.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Doggo-exclusive access but has no execution handler and remains unavailable.
@@ -144,15 +144,15 @@ Condition effects currently recorded in the Skill Ledger:
 
 - **Burned:** During exploration, the Player takes 1 damage per movement step for 3 steps; in combat, 1 damage per turn for 3 turns.
 - **Befuddled:** The Player cannot use Player Class Abilities for 2 turns during combat.
-- **Confused:** The Player can accidentally target a friendly Yōma when attacking.
+- **Confused:** Medium Chance (40%) for a Player attack to accidentally target a living friendly Yōma.
 - **Stalwart:** The Player receives 1 less damage for 3 turns in battle.
 - **Frenzied:** Doubles damage dealt and damage received for 3 turns in battle.
 - **Dissonance:** Companion Yōma feel compelled to attack the Player. Low chance (20%): a Yōma Companion attack on the Player deals 1 damage for 2 turns.
-- **Temperance:** Restores 1 MP per movement step and attracts enemies to the Player.
+- **Temperance:** Restores 1 MP per movement step and doubles random-encounter threshold progress for each step.
 - **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
 - **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
-These are the canonical Spellbook Condition descriptions. Condition-specific passive execution for Doggo's equipped slot remains outstanding.
+These are the canonical Spellbook Condition descriptions. READ activates each acquired Condition immediately on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Transfer moves an already acquired Condition and its remaining duration into Doggo's slot. Its passive is active only while Doggo is present.
 
 ## Spellbook progression
 
@@ -178,6 +178,4 @@ Physical Spellbook records can be added to Player inventory through `addSpellboo
 
 ## Open implementation details
 
-- Which turn counter governs the 1 MP restoration every 2 turns.
-- Condition-specific passive execution for Doggo's equipped Spellbook Condition slot.
 - Names and evolved combat stats for forms not yet specified.
