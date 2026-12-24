@@ -17,11 +17,11 @@
 
 ## Catalogue boundary
 
-This pager reproduces the canonical Spellbook catalogue assignment and records the defined effects of its contents. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained.
+This pager reproduces the canonical Spellbook catalogue assignment and records the defined effects of its contents. READ uniformly selects one available result from the book: one unlearned Player-eligible Spell or one unacquired Condition. A single Read grants one result, not both, and consumes the physical Spellbook. A Condition result activates immediately on the Player while remaining recorded as acquired; expiry removes it from the acquired collection so it can be acquired again. Doggo-exclusive Spells are not Player-eligible. If no eligible result remains, Read is rejected and the book is retained.
 
 ## Runtime status
 
 - **Restore** — Connected; costs 2 MP and restores up to 4 Player HP.
 - **Renew** — Connected; consumes one living friendly Charm Yōma and restores 30% of the Player's maximum HP. Doggo and class-based Companions are rejected.
-- **Frenzied** — Catalogue and acquisition are connected; its damage-dealt/damage-received modifier does not have a passive Condition runtime handler.
+- **Frenzied** — Connected; doubles Player outgoing and incoming damage for 3 combat turns.
 
