@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.8.17
+   Version: 1.8.18
 
    Responsibilities:
    - Register all runtime authorities.
@@ -77,7 +77,8 @@ import GEOMETRY_AUTHORITY
 
 import {
     parseMapBitmap,
-    parseMapObjectData
+    parseMapObjectData,
+    parseMapDataText
 } from "../03_GEOMETRY/DUNGEON_BUILDER.js";
 
 import RENDERING_AUTHORITY
@@ -277,7 +278,11 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         objects: fileNames.has(id + ".objects.json")
             ? new URL("../03_GEOMETRY/MAPS/" + id + ".objects.json", import.meta.url).href
             : null,
-        hasObjectData: fileNames.has(id + ".objects.json")
+        mapdata: fileNames.has(id + ".mapdata")
+            ? new URL("../03_GEOMETRY/MAPS/" + id + ".mapdata", import.meta.url).href
+            : null,
+        hasObjectData: fileNames.has(id + ".objects.json"),
+        hasMapData: fileNames.has(id + ".mapdata")
     }));
 
     if (entries.length === 0) {
@@ -322,37 +327,38 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         );
     }
 
-    const objectUrl = new URL(
-        "../03_GEOMETRY/MAPS/" + mapId + ".objects.json",
-        import.meta.url
-    );
-    const objectResponse = await fetch(objectUrl);
+    const mapdataUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".mapdata", import.meta.url);
+    const mapdataResponse = await fetch(mapdataUrl);
+    const objectUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".objects.json", import.meta.url);
+    const objectResponse = mapdataResponse.ok ? null : await fetch(objectUrl);
     let placements = Object.freeze([]);
     let startPosition = null;
-
-    if (objectResponse.ok) {
-        const objectData = parseMapObjectData(
-            await objectResponse.json(),
-            decoded.width,
-            decoded.height,
-            decoded.tiles
-        );
+    let transitions = Object.freeze([]);
+    if (mapdataResponse.ok) {
+        const parsed = parseMapDataText(await mapdataResponse.text(), decoded.tiles);
+        placements = parsed.placements;
+        startPosition = parsed.startPosition;
+        transitions = parsed.transitions;
+    } else if (mapdataResponse.status !== 404) {
+        throw new Error('[XANADU] Map data for "' + mapId + '" could not be loaded (HTTP ' + mapdataResponse.status + ").");
+    } else if (objectResponse?.ok) {
+        const objectData = parseMapObjectData(await objectResponse.json(), decoded.width, decoded.height, decoded.tiles);
         placements = objectData.placements;
         startPosition = objectData.startPosition;
-    } else if (objectResponse.status !== 404) {
-        throw new Error(
-            '[XANADU] Map object data for "' + mapId +
-            '" could not be loaded (HTTP ' + objectResponse.status + ")."
-        );
+        transitions = objectData.transitions || Object.freeze([]);
+    } else if (objectResponse && objectResponse.status !== 404) {
+        throw new Error('[XANADU] Map object data for "' + mapId + '" could not be loaded (HTTP ' + objectResponse.status + ").");
     }
 
     const mapAsset = Object.freeze({
         ...decoded,
         placements,
         startPosition,
+        transitions,
         id: mapId,
         source: mapUrl.href,
-        objectSource: objectResponse.ok ? objectUrl.href : null
+        objectSource: objectResponse?.ok ? objectUrl.href : null,
+        mapdataSource: mapdataResponse.ok ? mapdataUrl.href : null
     });
 
     runtime.registerAsset("worldMap", mapAsset);
@@ -372,7 +378,9 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         edgeMarkers: mapAsset.edges.length,
         objectPlacements: mapAsset.placements.length,
         startPosition: mapAsset.startPosition,
-        objectSource: mapAsset.objectSource
+        objectSource: mapAsset.objectSource,
+        mapdataSource: mapAsset.mapdataSource,
+        transitions: mapAsset.transitions.length
     });
 
     return mapAsset;
