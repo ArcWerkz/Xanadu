@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.15";
+const AUTHORITY_VERSION = "1.25.16";
 
 const state = {
     status: "uninitialized",
@@ -4652,7 +4652,7 @@ function renderHelpPage() {
     const statsContent = `
         <section class="xan-help-section" aria-labelledby="xan-help-stats-title">
             <h3 id="xan-help-stats-title">PLAYER STATS</h3>
-            <p class="xan-help-text">All four primary stats begin at 1. Each stat strengthens a different source of damage; one randomly selected stat increases by 1–3 whenever the Player gains a level.</p>
+            <p class="xan-help-text">All four primary stats begin at 1. Each stat identifies a different source of damage; one randomly selected stat increases by 1–3 whenever the Player gains a level. A stat does not add a universal automatic damage bonus to every hit: damage scaling applies only where an individual ability defines it.</p>
             <div class="xan-help-stat-grid">
                 <div class="xan-help-entry"><strong>WIT</strong><p>Governs Spell damage. Spells are the Player's learned Spellbook actions.</p></div>
                 <div class="xan-help-entry"><strong>SOUL</strong><p>Governs Discipline damage. Discipline skills are the specialized abilities within the selected class's disciplines.</p></div>
