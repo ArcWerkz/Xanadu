@@ -4378,7 +4378,10 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
 
 function handlePlayerStep(playerState) {
     if (transitionInProgress) return true;
-    const mapData = WORLD_AUTHORITY.getMapData();
+    const worldMapData = WORLD_AUTHORITY.getMapData();
+    const mapData = activeDungeonBundle?.floors.find(floor =>
+        floor.id === worldMapData?.id
+    ) || worldMapData;
     const transitions = Array.isArray(mapData?.transitions) ? mapData.transitions : [];
     const matches = transitions.filter(transition =>
         transitionMatchesPlayer(transition, playerState) &&
