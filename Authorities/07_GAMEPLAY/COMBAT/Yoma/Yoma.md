@@ -80,7 +80,7 @@ Shield is a dedicated Emperor's Armory ability. Its effect is an exact clone of 
 
 Talkers are not ordinary combat enemies. Their combat category, size, combat stats, and combat skills remain unspecified; do not create a combat profile for them.
 
-- During a Talk encounter, Inspect repeats the exact demand stored on that Talker's map record and reports its current mood. Old Hag's mood is described as **impatient and expectant**; Nurikabe's as **wary and insistent**. A Nurikabe demand names one specific Spellbook from the canonical Spellbook ledger; its identity remains tied to that Spellbook's canonical ID. Inspect does not reroll or alter the demand.
+- During a Talk encounter, Inspect repeats the exact offering stored on that Talker's map record and reports its current mood. Old Hag's mood is **impatient and expectant**; Nurikabe's is **wary and insistent**. A Nurikabe demand names one specific Spellbook from the canonical Spellbook ledger; its display name and canonical Spellbook ID remain tied to that demand. Inspect does not reroll the offering, alter the demand or mood, or change the encounter.
 
 ### Yamauba / Old Hag
 - Authored manually in the map sidecar and initially allowed on any valid floor tile, provided the model's occupied bounds do not intersect wall, pillar, or chest geometry.
@@ -127,6 +127,9 @@ Skill definitions and effects remain in the shared Skill Ledger. The roster reco
 ## Hunter's Hound
 
 A large werebeast and technically a Yōma, distinct from Dog and ordinary Charm Yōma.
+
+### Inspect coverage
+- While Hound is an active party participant, the shared combat Inspect report includes Hound's current condition and recognizable active effects. It uses plain player-facing language without numerical values or internal status names. Human form is described as unable to fight normally.
 
 ### Relationship and role
 - A Hunter-controlled Companion with its own HP and MP, occupying one of the fixed Companion slots during Hunter battles.
