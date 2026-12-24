@@ -164,7 +164,7 @@ An ability that deliberately creates a corpse forfeits all normal combat loot th
 
 ## Spellbook Spells
 
-The following Spellbook Spells have explicit design effects. These entries define intended behavior; they are not a claim that the runtime execution handlers are connected.
+The following Spellbook Spells have explicit design effects. Runtime connection is listed separately below; catalogue registration alone does not imply execution.
 
 | Spell | Spellbook | Canonical effect |
 |---|---|---|
@@ -187,7 +187,7 @@ The following Spellbook Spells have explicit design effects. These entries defin
 
 Entice and Enthrall are both Low Chance (20%) and remain active until their specific affected enemy dies. They do not use a fixed turn timer. Their target's death ends the effect.
 
-**Spellbook Spell runtime status:** Spellbook READ acquisition and catalogue registration are connected. General Player Spellbook Spell execution is not yet connected to the combat action pipeline. The effects above are documented design rules, not evidence of runtime implementation.
+**Spellbook Spell runtime status:** Player Spell execution is connected for Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew through CORE's Player Spell action route. Doggo-exclusive Subsume is connected through the Yōma Skill Execution Authority. Safeguard is registered as Doggo-exclusive access but has no execution handler. Quickstep, Shadewalk, Falcon, Samsara, Subjugation, Instigate, and Inspire remain unavailable; several still lack defined effects. READ acquisition is connected, but it does not make an unavailable Spell executable. Spellbook Condition acquisition and Doggo's Form 13 Transfer slot are connected; passive Condition execution remains incomplete.
 
 ## Spellbook Conditions
 
