@@ -183,7 +183,7 @@ Ability-generated rewards such as burial sand and Tarot conversion are separate 
 
 ## Spellbook Condition interaction
 
-While Dissonance is active, each friendly Yōma Companion (including Doggo and summoned Charm Yōma) has a 20% chance on its Companion turn to strike the Player for 1 damage. The effect lasts 2 turns. A triggered Dissonance attack consumes that Companion's action; an untriggered roll leaves its normal action available.
+While Dissonance is active, each friendly Yōma Companion (including Doggo, Hunter's Hound, and summoned Charm Yōma) has a 20% chance on its Companion turn to strike the Player for 1 damage. The effect lasts 2 turns. A triggered Dissonance attack consumes that Companion's action; an untriggered roll leaves its normal action available.
 
 ## Authored room spawns and key loot
 
