@@ -21,6 +21,10 @@ A Charm stores a Yōma for later use. Charm Yōma are distinct from hostile enem
 - Master Charms do not lose durability.
 - Crafting a Charm consumes Tarots or Lucky Tarots only; it does not cost Gold. This crafting cost is separate from the in-battle cost of Call.
 
+## Inspect coverage
+
+A summoned Charm Yōma appears in the shared combat Inspect report while it is an active party participant. Inspect describes its current condition and recognizable active effects in plain player-facing language, without numerical values, internal status names, or technical design terminology. Inspect does not consume an action.
+
 ## Established interactions
 
 ### Inherent Companion ability — Guard
