@@ -30,10 +30,12 @@ input[type=file]{height:30px;padding:4px;font-size:9px}.dimensions{display:grid;
 #workspace{min-width:0;min-height:0;display:flex;flex-direction:column;background:#181a1d;padding:0}
 #optionsBar{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#292d32;border-bottom:1px solid #111316}
 #status{font-size:11px;color:#e0e4e8}#viewLabel{font-size:9px;letter-spacing:.13em;color:#929ba5}
-#scroll{flex:1;min-width:0;min-height:0;overflow:hidden;background-color:#111315;background-image:linear-gradient(45deg,#1a1d20 25%,transparent 25%),linear-gradient(-45deg,#1a1d20 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1d20 75%),linear-gradient(-45deg,transparent 75%,#1a1d20 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0;display:flex;align-items:center;justify-content:center;padding:14px}
-#map{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 5px 22px #000a;border:1px solid #747b83}
+#scroll{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;background-color:#111315;background-image:linear-gradient(45deg,#1a1d20 25%,transparent 25%),linear-gradient(-45deg,#1a1d20 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1d20 75%),linear-gradient(-45deg,transparent 75%,#1a1d20 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0;touch-action:none;cursor:grab}
+#map{position:absolute;left:0;top:0;display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;max-width:none;max-height:none;width:auto;height:auto;transform-origin:top left;box-shadow:0 5px 22px #000a;border:1px solid #747b83}
 .panelBlock{padding:0 0 9px;border-bottom:1px solid #373c42}.panelBlock:last-child{border-bottom:0}.panelActions{display:flex;gap:5px}.panelActions .action{flex:1}
 .note{font-size:9px;line-height:1.35;color:#929ba5;margin:0}#loadMap{width:100%}#exportHint{margin-top:1px}
+.viewControls{display:flex;align-items:center;gap:5px}.viewControls .action{height:23px;min-width:27px;padding:0 7px;font-size:10px}#zoomLevel{min-width:40px;text-align:center;font-size:10px;color:#cbd1d7}
+body.hideTools main{grid-template-columns:0 minmax(0,1fr) 248px}body.hideTools #toolDock{display:none}body.hideProperties main{grid-template-columns:224px minmax(0,1fr) 0}body.hideProperties #inspector{display:none}body.hideTools.hideProperties main{grid-template-columns:0 minmax(0,1fr) 0}
 @media(max-width:1000px){main{grid-template-columns:195px minmax(0,1fr) 218px}.topActions{gap:3px}button.action{padding:0 6px}}
 @media(max-width:900px){#appHeader{height:auto;min-height:46px;flex-wrap:wrap;padding:8px}.topActions{margin-left:0;flex-wrap:wrap}}
 @media(max-width:760px){html,body{height:auto;min-height:100%;overflow:auto}#appHeader{height:auto;min-height:46px;flex-wrap:wrap;padding:8px}.topActions{flex-wrap:wrap}main{grid-template-columns:180px minmax(0,1fr)}#inspector{grid-column:1/-1;border-left:0;border-top:1px solid #101215;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#workspace{min-height:65vh}#scroll{min-height:55vh}.tool{font-size:9px}}
@@ -43,6 +45,7 @@ input[type=file]{height:30px;padding:4px;font-size:9px}.dimensions{display:grid;
 <header id="appHeader">
   <div class="brand"><span class="brandMark" aria-hidden="true"></span><h1>XANADU / DUNGEON MAP DESIGNER</h1></div>
   <div class="topActions">
+    <div class="actionGroup"><button class="action" id="toggleTools" title="Show or hide Toolbox">TOOLS</button><button class="action" id="toggleProperties" title="Show or hide Properties">PROPERTIES</button></div>
     <div class="actionGroup"><button class="action" id="undo" title="Undo last edit">UNDO</button><button class="action" id="erase" title="Erase terrain or edge marking">ERASER</button><button class="action" id="eraseObject" title="Erase object at tile">ERASE OBJECT</button></div>
     <div class="actionGroup"><button class="action" id="rotateStart" title="Rotate Player Position clockwise">ROTATE START</button><button class="action" id="eraseStart" title="Remove Player Position">CLEAR START</button><button class="action" id="clear" title="Clear all map content">CLEAR MAP</button></div>
     <button class="action primary" id="export">EXPORT MAP</button>
@@ -58,7 +61,7 @@ input[type=file]{height:30px;padding:4px;font-size:9px}.dimensions{display:grid;
     <p class="note">Select a tool, then paint directly on the map. Markers belong to room cells; edge tools snap to tile boundaries.</p>
   </aside>
   <div id="workspace">
-    <div id="optionsBar"><span id="status">32 × 24 cells · terrain tool selected</span><span id="viewLabel">MAP VIEW / PIXEL EDITOR</span></div>
+    <div id="optionsBar"><span id="status">32 × 24 cells · terrain tool selected</span><div class="viewControls"><button class="action" id="zoomOut" title="Zoom out">−</button><span id="zoomLevel">100%</span><button class="action" id="zoomIn" title="Zoom in">+</button><button class="action" id="zoom100">100%</button><button class="action" id="fitView">FIT</button></div></div>
     <div id="scroll"><canvas id="map" aria-label="Dungeon map pixel editor"></canvas></div>
   </div>
   <aside id="inspector" aria-label="Document properties">
@@ -157,6 +160,7 @@ let mode = "terrain";
 let painting = false;
 let lastAction = null;
 let history = [];
+let viewZoom = 1, viewX = 0, viewY = 0, spaceDown = false, panning = false, panPointerId = null, panLast = null;
 
 const keyCell = (x,y)=>y*width+x;
 const edgeKey = (x,y,side)=>x+","+y+","+side;
@@ -260,7 +264,24 @@ function render(){
     else {ctx.beginPath();if(side==="N"||side==="S"){const yy=py+(side==="N"?2:CELL-2);ctx.moveTo(px+CELL/2-5,yy);ctx.lineTo(px+CELL/2+5,yy);}else{const xx=px+(side==="W"?2:CELL-2);ctx.moveTo(xx,py+CELL/2-5);ctx.lineTo(xx,py+CELL/2+5);}ctx.stroke();}
   }
   updateStatus();
+  syncCanvasView();
 }
+function syncCanvasView(){
+  canvas.style.width=canvas.width+"px";canvas.style.height=canvas.height+"px";
+  canvas.style.left=viewX+"px";canvas.style.top=viewY+"px";canvas.style.transform="scale("+viewZoom+")";
+  const label=document.getElementById("zoomLevel");if(label)label.textContent=Math.round(viewZoom*100)+"%";
+}
+function fitView(){
+  const pad=28,availableW=Math.max(80,scroll.clientWidth-pad),availableH=Math.max(80,scroll.clientHeight-pad);
+  viewZoom=Math.max(.1,Math.min(1,availableW/canvas.width,availableH/canvas.height));
+  viewX=(scroll.clientWidth-canvas.width*viewZoom)/2;viewY=(scroll.clientHeight-canvas.height*viewZoom)/2;syncCanvasView();
+}
+function zoomAt(nextZoom,clientX,clientY){
+  const rect=scroll.getBoundingClientRect(),anchorX=clientX-rect.left,anchorY=clientY-rect.top;
+  const worldX=(anchorX-viewX)/viewZoom,worldY=(anchorY-viewY)/viewZoom;
+  viewZoom=Math.max(.1,Math.min(8,nextZoom));viewX=anchorX-worldX*viewZoom;viewY=anchorY-worldY*viewZoom;syncCanvasView();
+}
+function zoomCenter(nextZoom){const r=scroll.getBoundingClientRect();zoomAt(nextZoom,r.left+r.width/2,r.top+r.height/2);}
 function pointerCell(event){
   const r=canvas.getBoundingClientRect();
   const scaleX=canvas.width/r.width,scaleY=canvas.height/r.height;
@@ -316,14 +337,17 @@ function applyAt(event){
   }
 }
 canvas.addEventListener("pointerdown",e=>{
-  e.preventDefault();snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
+  if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
+  if(e.button!==0)return;e.preventDefault();snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
 });
-canvas.addEventListener("pointermove",e=>{
-  if(!painting)return;
-  applyAt(e);
-});
+canvas.addEventListener("pointermove",e=>{if(!painting||panning)return;applyAt(e);});
 canvas.addEventListener("pointerup",()=>{painting=false;});
-canvas.addEventListener("pointercancel",()=>{painting=false;});
+canvas.addEventListener("pointercancel",()=>{painting=false;panning=false;panPointerId=null;scroll.style.cursor="grab";});
+scroll.addEventListener("pointermove",e=>{if(!panning||e.pointerId!==panPointerId)return;viewX+=e.clientX-panLast.x;viewY+=e.clientY-panLast.y;panLast={x:e.clientX,y:e.clientY};syncCanvasView();});
+scroll.addEventListener("pointerup",e=>{if(!panning||e.pointerId!==panPointerId)return;panning=false;panPointerId=null;panLast=null;scroll.style.cursor="grab";});
+scroll.addEventListener("pointercancel",()=>{panning=false;panPointerId=null;scroll.style.cursor="grab";});
+scroll.addEventListener("wheel",e=>{e.preventDefault();zoomAt(viewZoom*(e.deltaY<0?1.12:1/1.12),e.clientX,e.clientY);},{passive:false});
+scroll.addEventListener("contextmenu",e=>e.preventDefault());
 
 document.getElementById("resize").addEventListener("click",()=>{
   const w=Number(document.getElementById("width").value);
@@ -345,6 +369,15 @@ document.getElementById("rotateStart").addEventListener("click",()=>{
   if(!startPosition){document.getElementById("status").textContent="Place Player Position before rotating it.";return;}
   snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
 });
+window.addEventListener("keyup",event=>{if(event.code==="Space"){spaceDown=false;if(!panning)scroll.style.cursor="grab";}});
+window.addEventListener("blur",()=>{spaceDown=false;panning=false;painting=false;scroll.style.cursor="grab";});
+window.addEventListener("resize",()=>fitView());
+document.getElementById("zoomIn").addEventListener("click",()=>zoomCenter(viewZoom*1.2));
+document.getElementById("zoomOut").addEventListener("click",()=>zoomCenter(viewZoom/1.2));
+document.getElementById("zoom100").addEventListener("click",()=>zoomCenter(1));
+document.getElementById("fitView").addEventListener("click",fitView);
+document.getElementById("toggleTools").addEventListener("click",()=>{document.body.classList.toggle("hideTools");requestAnimationFrame(fitView);});
+document.getElementById("toggleProperties").addEventListener("click",()=>{document.body.classList.toggle("hideProperties");requestAnimationFrame(fitView);});
 window.addEventListener("keydown",event=>{
   if(event.key.toLowerCase()==="r"&&startPosition&&!["INPUT","TEXTAREA"].includes(document.activeElement?.tagName)){
     snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
