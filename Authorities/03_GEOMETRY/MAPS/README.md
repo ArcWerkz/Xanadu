@@ -14,9 +14,9 @@ Place authored, uncompressed 24-bit BMP maps in this directory.
 
 ## Local editing and paired export
 
-- Open `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html` in a browser. In the right-side **Properties** dock under **Import map**, choose the map's `.bmp` and its matching `<map-id>.objects.json` file, then click **Load selected files**.
+- Open `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html` in a browser. Use the **Import Map** footer to select a `.dungeon` manifest and all of its referenced BMP and sidecar files, or select one BMP and its matching sidecar for a standalone map. Then click **Load Selected Files**.
 - The sidecar is optional. If omitted, terrain and edge markings load from the BMP and object placements/Player Position start empty.
-- After editing, click **EXPORT MAP** in the top action bar. The Designer regenerates and downloads `<map-id>.bmp` and `<map-id>.objects.json` using the loaded map ID. Both files should be kept together.
+- After editing, enter only the **First map name** in the **Export Map** footer and click **EXPORT MAP**. That first basename establishes the dungeon ID and floor naming convention; every later floor BMP, `.objects.json`, `.mapdata`, and manifest reference is generated automatically. A trailing `-floor-N` or `_floor_N` preserves its separator, digit width, and starting number; otherwise multi-floor names use `-floor-001`, `-floor-002`, and so on. Keep each generated floor BMP with its matching sidecars and the `.dungeon` manifest.
 - Export is local-only; it does not upload, commit, or overwrite files in the repository. Replace/add the matching pair in this folder when ready to publish.
 
 ## BMP requirements
@@ -39,12 +39,12 @@ The companion `.objects.json` sidecar stores room placements independently of BM
 
 ## Designer workspace layout
 
-The standalone Designer uses a docked, desktop-first workspace:
+The standalone Designer uses a compact, desktop-first workspace:
 
 - The top application bar contains Undo, Eraser, object erase, Player Position rotation/removal, Clear Map, and Export Map actions.
 - The left **Toolbox** keeps Terrain, Edge Markings, Room Markers, and Objects available beside the map.
 - The central viewport displays the map against a neutral checkerboard work surface. The canvas fits the available viewport while preserving pixelated rendering and direct painting coordinates.
-- The right **Properties** dock contains map dimensions and local BMP/JSON import information.
+- A horizontal **Properties** strip sits directly beneath the status/zoom bar and contains map dimensions, floor selection/count, and transition editing controls. The **Import Map** and **Export Map** controls are grouped horizontally in the workspace footer.
 - The desktop layout is sized to the browser window so routine editing does not require page or canvas scrolling. Narrow screens use a responsive fallback layout.
 - The workspace redesign changes presentation only; the BMP format, exact palette, placement data, validation, undo behavior, and paired export contract remain unchanged.
 
@@ -53,7 +53,7 @@ The standalone Designer uses a docked, desktop-first workspace:
 - Use the mouse wheel over the map viewport to zoom toward the pointer.
 - Use **+ / −** to zoom around the viewport center, **100%** for actual pixel scale, and **FIT** to fit the full map in the available viewport.
 - Pan with the middle mouse button, or hold **Space** and drag with the left mouse button. A pan gesture does not paint the map.
-- Use **TOOLS** and **PROPERTIES** in the top bar to collapse or restore the left and right docks independently.
+- Use **TOOLS** and **PROPERTIES** in the top bar to collapse or restore the Toolbox and horizontal Properties strip independently.
 - Painting, edge snapping, and object placement remain available at any zoom level.
 
 
