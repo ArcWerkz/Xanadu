@@ -4423,17 +4423,19 @@ function renderPanel() {
     if (!state.root || !state.data) return;
     if (state.data.player?.class !== "onmyoji") {
         state.fuseTarotSlots = [null, null];
-        if (state.activePanel === "FUSE TAROTS") state.activePanel = "ABILITIES";
+        state.pendingDoggoTransfer = null;
+        if (["DOGGO", "FUSE TAROTS"].includes(state.activePanel)) state.activePanel = "ABILITIES";
     }
-    const fusionNav = state.root.querySelector('[data-panel="FUSE TAROTS"]');
-    if (state.data.player?.class === "onmyoji" && !fusionNav) {
-        const nav = state.root.querySelector('[data-role="navigation"]');
-        if (nav) { const button = element("button", "", "FUSE TAROTS"); button.type = "button"; button.dataset.panel = "FUSE TAROTS"; nav.appendChild(button); }
-    } else if (state.data.player?.class !== "onmyoji") { fusionNav?.remove(); }
+    if (state.activePanel === "FUSE TAROTS") state.activePanel = "DOGGO";
     if (state.data.player?.class !== "onmyoji" &&
         ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
         state.activePanel = "ABILITIES";
     }
+    const doggoNav = state.root.querySelector('[data-panel="DOGGO"]');
+    if (state.data.player?.class === "onmyoji" && !doggoNav) {
+        const nav = state.root.querySelector('[data-role="navigation"]');
+        if (nav) { const button = element("button", "", "DOG'S DISCIPLINE"); button.type = "button"; button.dataset.panel = "DOGGO"; nav.appendChild(button); }
+    } else if (state.data.player?.class !== "onmyoji") { doggoNav?.remove(); }
     if (state.data.player?.class !== "hunter" && state.activePanel === "HOUND") {
         state.activePanel = "ABILITIES";
     }
@@ -4451,6 +4453,8 @@ function renderPanel() {
         if (button.dataset.panel === "ABILITIES") {
             button.textContent = state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" :
                 state.data.player?.class === "hunter" ? "HUNT" : "DISCIPLINES";
+        } else if (button.dataset.panel === "DOGGO") {
+            button.textContent = "DOG'S DISCIPLINE";
         }
     }
 }
@@ -5151,11 +5155,12 @@ function handleClick(event) {
     const panelButton = target.closest("[data-panel]");
     if (panelButton && state.root.contains(panelButton)) {
         const requestedPanel = panelButton.dataset.panel;
+        const nextPanel = requestedPanel === "FUSE TAROTS" ? "DOGGO" : requestedPanel;
         if (state.data.player?.class !== "onmyoji" &&
             ["DOGGO", "OCCULT", "PURIFICATION", "FUSE TAROTS"].includes(requestedPanel)) return;
         if (requestedPanel === "HOUND" && state.data.player?.class !== "hunter") return;
         if (requestedPanel === "FUSE TAROTS" && isFusionBattleActive()) return;
-        state.activePanel = requestedPanel;
+        state.activePanel = nextPanel;
         state.activeService = null;
         renderPanel();
         return;
