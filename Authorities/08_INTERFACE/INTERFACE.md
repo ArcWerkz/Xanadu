@@ -39,4 +39,4 @@ The reference is available from the Main Menu before a run. Category and topic n
 
 ## Verification
 
-Source-level JavaScript syntax validation, sidebar navigation checks, Form 13 gating, Spellbook drag/drop routing, Condition selection, and Yes/No replacement routing passed. Browser visual/interaction testing and in-game testing have not been performed.
+Source-level JavaScript syntax validation and interaction-path checks passed for the Onmyōji tabs, Form 13 Spellbook Transfer, and locked-door prompt/key selection flow. The locked-door checks cover both-side door metadata, KEY-only Inventory, matching-key validation, reusable keys, explicit door opening, wrong-key rejection, and No turning the Player away. Browser visual/interaction testing and in-game testing have not been performed.
