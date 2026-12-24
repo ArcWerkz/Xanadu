@@ -898,3 +898,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Map-local Yōma, manifestation progress, and room key-drop assignments are not persisted across visits; authored content is recreated on re-entry.
 - Updated Player and Yōma dossiers, MAPS README, and Dungeon Builder changelog. Source checks: JavaScript syntax parsing for CORE, World Authority, World Instance, Spatial, Geometry, Rendering, and Yōma Instance; transition matching checks for stair facing and Area Transition line/facing; manifest parser checks for ordered floors and declared sidecar formats. No browser visual or in-game tests were run.
 
+
+- Updated Dungeon Map Designer transition-facing controls: Area Transitions can author their trigger facing, and generated stair pairs remain synchronized when facing is edited.
+- World Instance renders lightweight UP/DN stair-step and Area Transition line indicators; the Player remains camera-based and the markers do not block movement.
+- A transition arrival does not replace the map's authored reset position; session reset returns to the destination map's authored Player start.
