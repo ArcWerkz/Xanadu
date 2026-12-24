@@ -151,7 +151,8 @@ The Player dossier and individual Spellbook pages are canonical for the Spellboo
 
 Talkers use the existing Battle and Turn Authorities as a dedicated noncombat encounter mode. A Talk encounter has a Player phase and a Talker offering; it does not enter Companion, Enemy, or round-effect phases. Talkers have no combat profile, assigned combat skills, damage, or targetable combat behavior.
 
-- During a Talk encounter, the Player's active-turn command menu replaces ordinary combat abilities with the contextual Player Abilities **Give**, **Refuse**, and **Attack**. Companion turns remain suppressed.
+- During a Talk encounter, the Player's active-turn command menu replaces ordinary combat abilities with the contextual Player Abilities **Give**, **Refuse**, and **Attack**. During an Old Hag encounter, **Shop** is added as a fourth action. Companion turns remain suppressed.
+- **Shop** is available only when the active Talker is the Old Hag. It opens her accessory storefront without ending the encounter; returning from the shop restores the Old Hag's Talk options. Nurikabe does not receive a Shop action.
 - **Attack** ends the encounter neutrally and produces the Talker's response to an attempted attack or skill; no attack/skill executes and no cost, damage, condition, or other combat effect is applied.
 - **Give** opens the Player inventory. The selected item is checked against the canonical skill, Spellbook, or Charm ledger before consumption. Only the exact requested item is consumed.
 - **Inspect** repeats the Talker's exact stored offering and current mood without changing the encounter. A specific Spellbook demand is identified by name; the canonical Spellbook ID remains attached to the demand data.
