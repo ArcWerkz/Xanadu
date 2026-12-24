@@ -2,7 +2,7 @@
 
 ## Overview
 
-A physical Charm stores one canonical friendly Yōma. Each Charm summons exactly one Yōma and occupies one Companion slot. All summoned Charm Yōma use Unit combat classification. Hunter's Hound is a separate Hunter-controlled Companion and is not part of the Charm catalogue.
+A physical Charm stores one canonical friendly Yōma. Each Charm summons exactly one Yōma and occupies one Companion slot. All summoned Charm Yōma use Unit combat classification. Hunter's Hound is a separate Hunter-controlled Companion and is not part of the Charm catalogue. During its Companion slot, the Player can select Guard or resolve the Yōma's profile action; passive-only profiles can end their slot without an attack.
 
 Every summoned Charm Yōma has an inherent, player-selectable **Guard** ability. Guard is not part of its profile skill list or the shared Skill Pool.
 
@@ -27,21 +27,20 @@ The profile data is defined in `CHARM_YOMA_PROFILE.js`. The current runtime conn
 
 | Summoned Yōma | Implemented behavior |
 |---|---|
-| Raven | During its Companion action, deals 1 damage to one randomly selected living enemy. The current CORE handler resolves this as a random hit; it does not dispatch the profile's Needle Rain/Snipe entries through the ordinary enemy skill-selection route. |
+| Raven | During its Companion action, uses Needle Rain when at least two living enemies remain; otherwise it uses Snipe against one randomly selected living enemy. If Snipe is unavailable because Raven cannot pay its HP cost, it falls back to a basic attack. Both skills execute through Skill Execution, including HUMANITY, Mark, and Sad Flute modifiers. |
 | Prodigy Child | At round end, restores 1 MP to the Player when Player MP is below maximum. |
 | Sad Flute | While summoned, doubles outgoing damage from friendly Companions. |
 | Inugami | Takes an automatic Companion action. Uses Gnash normally; selects Devour when its current enemy target is at 30% HP or less. |
 | Cursed Pot | At round end, selects a random living targetable battle participant other than itself and deals damage equal to half that target's current HP, rounded up. It departs after two such round-end resolutions. |
 | Granny | When hit by an enemy, retaliates against all living enemies for 2 damage each. |
 | Spectre | While summoned in combat, reduces incoming damage to all combatants by 1. |
-| Cursed Mirror | Enemies preferentially target it; Player XP from enemy defeats is halved while it is alive; when it is defeated, it deals damage equal to half the attacker's current HP to the attacker. |
+| Cursed Mirror | Enemies preferentially target it; Player XP from enemy defeats is halved while it is alive; enemy Gold rewards are doubled while it is alive; when it is defeated, it deals damage equal to half the attacker's current HP to the attacker. |
 
 The following profile effects are not implemented by the current runtime:
 - Cursed Pot's per-combat-turn Gold cost. Its amount is still TBD in the profile.
-- Spectre's outside-combat stationary-party cloak.
-- Cursed Mirror's listed double-kill Gold multiplier.
+- Spectre's outside-combat stationary-party cloak. The meaning and gameplay consequence of `cloak` remain unspecified.
 
-The Cursed Pot profile metadata labels its trigger as `combat_turn`, while CORE currently resolves its two attacks during round-end processing. The dossier records the actual runtime timing; the profile metadata remains a source-level mismatch.
+The Cursed Pot damage trigger and departure counter are recorded as round-end effects, matching CORE's two round-end resolutions. Its separate per-combat-turn Gold cost remains unimplemented because the amount is TBD.
 
 ## Merchant acquisition, rarity, and durability
 
@@ -60,8 +59,9 @@ A summoned Yōma is a battle participant, not a permanent party member. Battle c
 
 ## Established interactions
 
-### Inherent Companion ability — Guard
+### Companion turn and inherent ability — Guard
 - Every summoned friendly Charm Yōma has Guard inherently.
+- Select **ACT** to resolve its profile-defined automatic action, or **END TURN** for a passive-only profile. Raven chooses Needle Rain against multiple living enemies and Snipe when one enemy remains; Inugami uses Gnash and chooses Devour against a target at 30% HP or less.
 - Guard is selectable only during that Yōma's own active Companion slot and consumes that slot's action.
 - During the following Enemy turn, incoming damage to that Yōma is capped at 1 per hit. Guard expires at round end.
 - Guard is not an autonomous action.
