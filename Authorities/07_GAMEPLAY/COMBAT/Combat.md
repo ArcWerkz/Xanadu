@@ -144,7 +144,7 @@ The Player dossier and individual Spellbook pages are canonical for the Spellboo
 - Learned Player Spells use Spell action routing, not Class Ability routing.
 - Doggo-exclusive Safeguard and Subsume are not Player-cast Spells. Subsume is connected through Doggo's Yōma skill execution; Safeguard remains registered but has no execution handler.
 - READ acquisition does not imply a Spell execution handler exists.
-- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Doggo's Form 13 Transfer is being redesigned as a Spellbook drag/drop aura slot in the Discipline tab; the new equip and confirmation interface remains outstanding.
+- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Doggo's Form 13 Transfer equips a physical Spellbook without READ acquisition. Multi-Condition books require an explicit choice (Melancholy offers Befuddled or Confused); an occupied slot requires Yes/No confirmation, with Yes destroying the old equipped Spellbook and No preserving both. Gameplay State and CORE command logic are connected; the visual equip and confirmation UI remains outstanding.
 - Silenced prevents Player Spells and discipline Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
 ## Source metadata notes
@@ -177,9 +177,9 @@ Talker identities, demands, and world placement belong to the map Talker integra
 
 ## Spellbook Condition effects
 
-READ activates the acquired Condition on the Player while retaining it in the acquired collection. Defined movement-step and combat-turn counters decrement in their own contexts; expiry removes the Condition so a later READ can acquire it again. Confused remains dormant after field acquisition, activates at the start of the next non-Talk combat encounter, and lasts 2 combat turns; READ during combat activates it immediately for its 2-turn duration. Temperance restores 1 MP and doubles random-encounter chance per movement step for 4 steps; the first encounter ends it immediately. Befuddled and Silenced are enforced during Player action validation. Stalwart, Frenzied, and Curse Word are applied in both the CORE and Skill Execution damage paths. Dissonance resolves on Yōma Companion turns.
+READ activates the acquired Condition on the Player while retaining it in the acquired collection. Defined movement-step and combat-turn counters decrement in their own contexts; expiry removes the Condition so a later READ can acquire it again. Confused remains dormant after field acquisition, activates at the start of the next non-Talk combat encounter, and lasts 2 combat turns; READ during combat activates it immediately for its 2-turn duration. Temperance restores 1 MP and advances the randomized encounter movement threshold twice as fast per successful movement step for 4 steps; the first encounter ends it immediately. Befuddled and Silenced are enforced during Player action validation. Stalwart, Frenzied, and Curse Word are applied in both the CORE and Skill Execution damage paths. Dissonance resolves on Yōma Companion turns.
 
-Form 13 Transfer is designed as a drag-and-drop Spellbook equip slot in Doggo's Discipline tab. The equipped Spellbook supplies its Condition aura while Doggo is present. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the previously equipped Spellbook. This supersedes the former acquired-Condition move; the new UI/equip transaction is not yet implemented.
+Form 13 Transfer equips a physical Spellbook in Doggo's Discipline slot without READ acquisition. If the book lists multiple Conditions, the player chooses one; Melancholy presents Befuddled or Confused. An occupied slot requires Yes/No confirmation. Yes destroys the old equipped Spellbook and equips the incoming one; No preserves both. The transaction and command-level choice/confirmation states are connected; visual drag/drop and dialog UI remain outstanding.
 
 ## Damage and condition resolution
 
