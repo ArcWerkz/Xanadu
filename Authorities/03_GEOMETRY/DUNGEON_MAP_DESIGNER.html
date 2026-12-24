@@ -5,91 +5,85 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Xanadu — Dungeon Map Designer</title>
 <style>
-:root{color-scheme:dark;--bg:#101113;--panel:#1b1d20;--line:#34373c;--text:#e9e7e2;--muted:#a5a39d}
+:root{color-scheme:dark;--bg:#17191c;--panel:#24272b;--panel2:#1d2024;--line:#3a3e44;--text:#e7e9ec;--muted:#9da4ad}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:14px Arial,Helvetica,sans-serif}
-header{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:16px}
-h1{font-size:17px;font-weight:600;letter-spacing:.08em;margin:0}
-main{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 58px)}
-aside{padding:16px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;gap:18px}
-section{display:flex;flex-direction:column;gap:9px}
-h2{font-size:11px;color:var(--muted);letter-spacing:.12em;text-transform:uppercase;margin:0}
-.palette{display:grid;grid-template-columns:1fr 1fr;gap:7px}
-.tool{display:flex;align-items:center;gap:8px;text-align:left;padding:9px 8px;border:1px solid var(--line);border-radius:4px;background:#24272b;color:var(--text);cursor:pointer;min-height:39px}
-.tool.active{outline:2px solid #d5d1c8;border-color:transparent;background:#30343a}
-.swatch{width:17px;height:17px;border:1px solid #ffffff38;flex:none}
-label{color:var(--muted);font-size:12px;display:flex;flex-direction:column;gap:5px}
-input{width:100%;background:#111315;color:var(--text);border:1px solid var(--line);padding:8px;border-radius:3px}
-.dimensions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-button.action{padding:10px;border:1px solid var(--line);border-radius:4px;background:#30343a;color:var(--text);cursor:pointer}
-button.action.primary{background:#d8d4ca;color:#171819;border-color:#d8d4ca;font-weight:700}
-button:disabled{opacity:.4;cursor:not-allowed}
-.note{font-size:11px;line-height:1.5;color:var(--muted)}
-#workspace{min-width:0;display:flex;flex-direction:column;padding:16px;gap:12px}
-#toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-#status{font-size:12px;color:var(--muted)}
-#scroll{flex:1;min-height:300px;overflow:auto;background:#0a0b0c;border:1px solid var(--line);padding:20px;display:flex;align-items:flex-start;justify-content:flex-start}
-#map{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair}
-@media(max-width:760px){main{grid-template-columns:1fr}aside{border-right:0;border-bottom:1px solid var(--line)}#workspace{min-height:55vh}.palette{grid-template-columns:repeat(2,minmax(0,1fr))}}
+html,body{width:100%;height:100%;margin:0;overflow:hidden}
+body{background:var(--bg);color:var(--text);font:12px "Segoe UI",Arial,Helvetica,sans-serif;display:flex;flex-direction:column}
+button,input{font:inherit}button{color:inherit}
+#appHeader{height:46px;flex:none;background:#202328;border-bottom:1px solid #111316;display:flex;align-items:center;gap:18px;padding:0 12px;box-shadow:0 1px 0 #353a40}
+.brand{display:flex;align-items:center;gap:9px;white-space:nowrap}.brandMark{width:22px;height:22px;border:1px solid #858d96;background:linear-gradient(135deg,#d8dce0 0 24%,#555d66 24% 48%,#24282d 48%);box-shadow:inset 0 0 0 3px #25292e}
+h1{font-size:12px;font-weight:650;letter-spacing:.1em;margin:0}.menuStrip{display:flex;align-items:center;gap:14px;color:#c1c6cc;font-size:11px}.menuStrip span{cursor:default}
+.topActions{margin-left:auto;display:flex;align-items:center;gap:5px;white-space:nowrap}.actionGroup{display:flex;align-items:center;gap:4px;padding-right:8px;margin-right:3px;border-right:1px solid var(--line)}
+button.action{height:28px;padding:0 9px;border:1px solid #454a51;border-radius:3px;background:linear-gradient(#34383e,#2a2e33);cursor:pointer;font-size:11px}
+button.action:hover:not(:disabled){background:#41474f;border-color:#66717d}button.action.primary{background:#c7cdd3;color:#171a1d;border-color:#e1e5e9;font-weight:700}button:disabled{opacity:.38;cursor:not-allowed}
+main{display:grid;grid-template-columns:224px minmax(0,1fr) 248px;min-height:0;flex:1}
+aside{min-width:0;background:var(--panel);display:flex;flex-direction:column;gap:10px;padding:11px}
+#toolDock{border-right:1px solid #101215;overflow:hidden}#inspector{border-left:1px solid #101215;overflow:hidden;background:var(--panel2)}
+.dockHeading{height:18px;display:flex;align-items:center;justify-content:space-between;color:#c2c8cf;font-size:10px;font-weight:700;letter-spacing:.14em;border-bottom:1px solid var(--line);padding-bottom:6px}
+section{display:flex;flex-direction:column;gap:6px;min-height:0}h2{font-size:9px;color:var(--muted);letter-spacing:.13em;text-transform:uppercase;margin:0}
+.palette{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.tool{height:29px;min-width:0;display:flex;align-items:center;gap:6px;text-align:left;padding:3px 5px;border:1px solid #3b4047;border-radius:2px;background:#2a2e33;color:#dce0e4;cursor:pointer;font-size:10px;line-height:1.1;overflow:hidden}
+.tool span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tool:hover{background:#363c43}.tool.active{outline:1px solid #d8e0e8;border-color:#aeb8c3;background:#414a54;color:#fff}
+.swatch{width:13px;height:13px;border:1px solid #ffffff55;flex:none}
+label{color:#aeb5bd;font-size:10px;display:flex;flex-direction:column;gap:4px;min-width:0}
+input{width:100%;min-width:0;height:27px;background:#15181b;color:var(--text);border:1px solid #42474e;padding:4px 6px;border-radius:2px;font-size:11px}
+input[type=file]{height:30px;padding:4px;font-size:9px}.dimensions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#workspace{min-width:0;min-height:0;display:flex;flex-direction:column;background:#181a1d;padding:0}
+#optionsBar{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#292d32;border-bottom:1px solid #111316}
+#status{font-size:11px;color:#e0e4e8}#viewLabel{font-size:9px;letter-spacing:.13em;color:#929ba5}
+#scroll{flex:1;min-width:0;min-height:0;overflow:hidden;background-color:#111315;background-image:linear-gradient(45deg,#1a1d20 25%,transparent 25%),linear-gradient(-45deg,#1a1d20 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1d20 75%),linear-gradient(-45deg,transparent 75%,#1a1d20 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0;display:flex;align-items:center;justify-content:center;padding:14px}
+#map{display:block;image-rendering:pixelated;touch-action:none;cursor:crosshair;max-width:100%;max-height:100%;width:auto;height:auto;box-shadow:0 5px 22px #000a;border:1px solid #747b83}
+.panelBlock{padding:0 0 9px;border-bottom:1px solid #373c42}.panelBlock:last-child{border-bottom:0}.panelActions{display:flex;gap:5px}.panelActions .action{flex:1}
+.note{font-size:9px;line-height:1.35;color:#929ba5;margin:0}#loadMap{width:100%}#exportHint{margin-top:1px}
+@media(max-width:1000px){main{grid-template-columns:195px minmax(0,1fr) 218px}.menuStrip{gap:8px}.topActions{gap:3px}button.action{padding:0 6px}}
+@media(max-width:760px){html,body{height:auto;min-height:100%;overflow:auto}#appHeader{height:auto;min-height:46px;flex-wrap:wrap;padding:8px}.menuStrip{display:none}.topActions{flex-wrap:wrap}main{grid-template-columns:180px minmax(0,1fr)}#inspector{grid-column:1/-1;border-left:0;border-top:1px solid #101215;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start}#workspace{min-height:65vh}#scroll{min-height:55vh}.tool{font-size:9px}}
 </style>
 </head>
 <body>
-<header><h1>XANADU / DUNGEON MAP DESIGNER</h1><span class="note">Standalone layout authoring</span></header>
+<header id="appHeader">
+  <div class="brand"><span class="brandMark" aria-hidden="true"></span><h1>XANADU / DUNGEON MAP DESIGNER</h1></div>
+  <nav class="menuStrip" aria-label="Application menu"><span>FILE</span><span>EDIT</span><span>VIEW</span><span>WINDOW</span><span>HELP</span></nav>
+  <div class="topActions">
+    <div class="actionGroup"><button class="action" id="undo" title="Undo last edit">UNDO</button><button class="action" id="erase" title="Erase terrain or edge marking">ERASER</button><button class="action" id="eraseObject" title="Erase object at tile">ERASE OBJECT</button></div>
+    <div class="actionGroup"><button class="action" id="rotateStart" title="Rotate Player Position clockwise">ROTATE START</button><button class="action" id="eraseStart" title="Remove Player Position">CLEAR START</button><button class="action" id="clear" title="Clear all map content">CLEAR MAP</button></div>
+    <button class="action primary" id="export">EXPORT MAP</button>
+  </div>
+</header>
 <main>
-<aside>
-<section>
-<h2>Terrain paint</h2>
-<div class="palette" id="terrainPalette"></div>
-</section>
-<section>
-<h2>Room markers</h2>
-<div class="palette" id="markerPalette"></div>
-<p class="note">Place Player Position with a chosen facing, Boss Markers, Stalker Spawn Markers, and key markers on room cells. Each marker records its room location.</p>
-</section>
-<section>
-<h2>Edge markings</h2>
-<div class="palette" id="edgePalette"></div>
-<p class="note">Edge markings are placed between cells or along the map boundary. They do not replace terrain.</p>
-</section>
-<section>
-<h2>Object placement</h2>
-<div class="palette" id="objectPalette"></div>
-<p class="note">Objects are stored independently from terrain and edge markings. Pillars snap to edges or corners; torches attach to edges and may share an edge with a pillar.</p>
-</section>
-<section>
-<h2>Map dimensions</h2>
-<div class="dimensions">
-<label>Width (cells)<input id="width" type="number" min="4" max="256" value="32"></label>
-<label>Height (cells)<input id="height" type="number" min="4" max="256" value="24"></label>
-</div>
-<button class="action" id="resize">Apply dimensions</button>
-</section>
-<section>
-<h2>Editing</h2>
-<button class="action" id="erase">Eraser / clear edge</button>
-<button class="action" id="eraseObject">Erase object at tile</button>
-<button class="action" id="eraseStart">Erase Player Position</button>
-<button class="action" id="rotateStart">Rotate Player Position</button>
-<button class="action" id="clear">Clear map to black</button>
-<button class="action" id="undo">Undo</button>
-</section>
-<section>
-<h2>Load local map</h2>
-<label>Map image (.bmp)<input id="loadBmp" type="file" accept=".bmp,image/bmp"></label>
-<label>Matching placements (.objects.json)<input id="loadObjects" type="file" accept=".json,application/json"></label>
-<button class="action" id="loadMap">Load selected files</button>
-<p class="note">Choose a BMP and, when available, its matching .objects.json sidecar. The sidecar is optional; without it, the map loads with no object placements or Player Position. Both files must share the same map ID.</p>
-</section>
-<section>
-<h2>Export</h2>
-<button class="action primary" id="export">Export BMP + JSON sidecar</button>
-<p class="note">Exports a fresh matching pair using the loaded map's filename, or dungeon-map when starting from a blank map. The JSON is regenerated from the current editor state. Save both files together in Authorities/03_GEOMETRY/MAPS.</p>
-</section>
-</aside>
-<div id="workspace">
-<div id="toolbar"><span id="status">32 × 24 cells · terrain tool selected</span><span class="note">Paint cells or mark their edges</span></div>
-<div id="scroll"><canvas id="map" aria-label="Dungeon map pixel editor"></canvas></div>
-</div>
+  <aside id="toolDock" aria-label="Tool palette">
+    <div class="dockHeading"><span>TOOLBOX</span><span>01</span></div>
+    <section><h2>Terrain</h2><div class="palette" id="terrainPalette"></div></section>
+    <section><h2>Edge markings</h2><div class="palette" id="edgePalette"></div></section>
+    <section><h2>Room markers</h2><div class="palette" id="markerPalette"></div></section>
+    <section><h2>Objects</h2><div class="palette" id="objectPalette"></div></section>
+    <p class="note">Select a tool, then paint directly on the map. Markers belong to room cells; edge tools snap to tile boundaries.</p>
+  </aside>
+  <div id="workspace">
+    <div id="optionsBar"><span id="status">32 × 24 cells · terrain tool selected</span><span id="viewLabel">MAP VIEW / PIXEL EDITOR</span></div>
+    <div id="scroll"><canvas id="map" aria-label="Dungeon map pixel editor"></canvas></div>
+  </div>
+  <aside id="inspector" aria-label="Document properties">
+    <div class="dockHeading"><span>PROPERTIES</span><span>02</span></div>
+    <section class="panelBlock">
+      <h2>Document size</h2>
+      <div class="dimensions"><label>Width<input id="width" type="number" min="4" max="256" value="32"></label><label>Height<input id="height" type="number" min="4" max="256" value="24"></label></div>
+      <button class="action" id="resize">APPLY DIMENSIONS</button>
+      <p class="note">Logical map dimensions in cells. Range: 4–256.</p>
+    </section>
+    <section class="panelBlock">
+      <h2>Import map</h2>
+      <label>Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp"></label>
+      <label>Placements · JSON sidecar<input id="loadObjects" type="file" accept=".json,application/json"></label>
+      <button class="action" id="loadMap">LOAD SELECTED FILES</button>
+      <p class="note">Select a matching .bmp and optional .objects.json file. Without a sidecar, authored objects and Player Position start empty.</p>
+    </section>
+    <section class="panelBlock">
+      <h2>Export map</h2>
+      <p class="note">Exports a matching BMP and JSON sidecar using the loaded map ID, or <b>dungeon-map</b> for a new map.</p>
+      <p class="note" id="exportHint">Both files are downloaded locally. Add them to the MAPS folder when ready to publish.</p>
+    </section>
+    <section><h2>Placement guide</h2><p class="note">Torches attach to edges. Pillars snap to edges or corners. Chests and Old Hag placements use tile centers. Room markers and keys require room terrain.</p></section>
+  </aside>
 </main>
 <script>
 "use strict";
