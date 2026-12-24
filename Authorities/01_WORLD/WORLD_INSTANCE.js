@@ -948,7 +948,7 @@ export function createWorldInstance(options = {}) {
                         acrossX ? 0.22 : 0.68
                     );
                     const mesh = new THREE.Mesh(geometry, material);
-                    const offset = (step - 1) * 0.22;
+                    const offset = (1 - step) * 0.22;
                     mesh.position.set(
                         facing.x * offset,
                         height / 2 + 0.015,
