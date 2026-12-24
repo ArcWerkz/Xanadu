@@ -1,3 +1,9 @@
+## 2026-12-23 — Hunter Poach discipline and Hound status correction
+
+- Corrected Hunter's discipline catalogue: POACH contains Bodyguard, Poach, and Assault; these are no longer classified as Hound discipline skills.
+- Replaced the two-form Hound sidebar display with a HOUND STATUS view showing only Hound's active form silhouette and HP/MP vitals. Removed Hound skill listings from the sidebar; form-dependent abilities remain on Hound's commanded combat turn.
+- Updated Hunter and Player dossiers to reflect the separation between Hunter discipline actions and Hound's form-dependent Companion abilities.
+
 ## 2026-12-23 — Discipline sidebar cleanup and Hunter Hound status
 
 - Removed explanatory paragraph copy from the class Discipline sidebar, including Dosa's Mystic Arts panel, and tightened command-button and icon layout to prevent overlap.
