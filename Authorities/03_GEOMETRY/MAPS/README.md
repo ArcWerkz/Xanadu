@@ -34,7 +34,7 @@ The companion `.objects.json` sidecar stores room placements independently of BM
 - If `startPosition` is omitted, runtime uses the existing beige `startRoom` terrain placement as the Player Room fallback and starts on the available tile nearest the center of that room's footprint, facing north. No Player Room object is spawned or instantiated. The legacy fixed start coordinate and nearest-walkable-cell fallback are used only when no Player Room terrain exists. An explicit Player Position always takes precedence.
 - **Boss Marker** and **Stalker Spawn Marker** are tile-centered placements on brown room or beige start-room terrain. They register a map-positioned Boss or Stalker Yōma encounter.
 - **Rusty Key**, **Silver Key**, and **Boss Key** are tile-centered room or start-room placements. Each marker assigns one corresponding key to one Yōma that spawns in that room; the defeated carrier drops the key.
-- Red locked-door edge runs are interpreted as doors. One consecutive edge is a single door (Rusty Key), two are a double door (Silver Key), and three or more are a grand door (Boss Key). Green edges remain open passages; yellow edges remain Nurikabe walls.
+- Red locked-door edge runs are interpreted as doors. One consecutive edge is a single door (Rusty Key), two are a double door (Silver Key), and three or more form the triple/grand class (Boss Key). Green edges remain open passages; yellow edges remain Nurikabe walls.
 - Keys are retained after opening a matching door. A door opens on the first successful passage attempt by a Player carrying its matching key.
 
 
