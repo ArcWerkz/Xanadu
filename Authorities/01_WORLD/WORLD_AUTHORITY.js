@@ -485,7 +485,6 @@ function initialize(context = {}) {
         state.gameplay = null;
         state.canvas = null;
         state.mapData = null;
-        state.onDoorAttempt = null;
 
         throw error;
     }
