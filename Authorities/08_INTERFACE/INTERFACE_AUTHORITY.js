@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.20";
+const AUTHORITY_VERSION = "1.25.21";
 
 const state = {
     status: "uninitialized",
@@ -54,6 +54,8 @@ const state = {
     eventLogDrag: null,
     eventLogSuppressClick: false,
     talkEncounter: null,
+    doorPrompt: null,
+    doorKeyInventoryMode: false,
     deathScreenVisible: false
 };
 
@@ -860,6 +862,14 @@ function createStyles() {
         .xan-transfer-slot strong { color:var(--xan-accent); font:13px Georgia,serif; letter-spacing:.3px; }
         .xan-transfer-prompt { margin:10px 0; padding:10px; background:rgba(28,25,20,.8); border:1px solid var(--xan-border); color:var(--xan-muted); font:10px/1.5 monospace; }
         .xan-transfer-prompt-title { margin-bottom:7px; color:var(--xan-accent); letter-spacing:1px; }
+        .xan-door-prompt { position:absolute; inset:0; z-index:1600; display:grid; place-items:center; padding:18px; background:rgba(0,0,0,.72); pointer-events:auto; }
+        .xan-door-prompt-card { width:min(420px,100%); padding:18px; background:rgba(18,17,15,.98); border:1px solid var(--xan-accent); box-shadow:0 16px 48px rgba(0,0,0,.72); }
+        .xan-door-prompt-kicker { margin-bottom:10px; color:var(--xan-accent); font:10px monospace; letter-spacing:2px; }
+        .xan-door-prompt-message { color:var(--xan-text); font:14px/1.5 Georgia,serif; }
+        .xan-door-prompt-question { margin-top:14px; color:var(--xan-muted); font:11px monospace; }
+        .xan-door-prompt-actions { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:16px; }
+        .xan-door-prompt-actions button { min-height:38px; border:1px solid var(--xan-border); background:#29251e; color:var(--xan-text); cursor:pointer; font:11px monospace; letter-spacing:1px; }
+        .xan-door-prompt-actions button:first-child { border-color:var(--xan-accent); color:var(--xan-accent); }
         .xan-product[draggable="true"] { cursor:grab; }
         .xan-product.is-fusion-source { border-color:var(--xan-accent); }
 
@@ -3477,7 +3487,9 @@ function createInventoryCard(item) {
         card.appendChild(quantity);
     }
 
-    if (state.talkEncounter?.inventoryMode) {
+    if (state.doorKeyInventoryMode && item.category === "KEY") {
+        body.appendChild(makeCommand("USE KEY", "door.useKey." + item.inventoryIndex));
+    } else if (state.talkEncounter?.inventoryMode) {
         body.appendChild(makeCommand("GIVE ITEM", "talk.giveItem." + item.inventoryIndex));
     } else {
         if (item.category === "ACCESSORY") {
@@ -3551,7 +3563,9 @@ function renderBag(panel) {
     banner.appendChild(element("div", "xan-shop-subtitle",
         state.talkEncounter?.inventoryMode
             ? "Requested: " + state.talkEncounter.demandLabel + ". Select the exact requested item."
-            : "Items currently carried by the Player."));
+            : state.doorKeyInventoryMode
+                ? "Select the key that fits this locked door. Keys are reusable."
+                : "Items currently carried by the Player."));
     shop.appendChild(banner);
 
     if (state.talkEncounter?.inventoryMode) {
@@ -3574,10 +3588,11 @@ function renderBag(panel) {
     state.fuseTarotSlots = state.fuseTarotSlots.map(index =>
         index !== null && items.some(item => item.inventoryIndex === index && item.category === "TAROT") ? index : null
     );
-    const categories = ["ALL", ...new Set(items.map(item => item.category).filter(category =>
+    const categories = state.doorKeyInventoryMode ? ["KEY"] : ["ALL", ...new Set(items.map(item => item.category).filter(category =>
         Boolean(category) && !["GOLD", "CURRENCY"].includes(String(category).toUpperCase())
     ))];
-    if (!categories.includes(state.inventoryCategory)) state.inventoryCategory = "ALL";
+    if (state.doorKeyInventoryMode) state.inventoryCategory = "KEY";
+    else if (!categories.includes(state.inventoryCategory)) state.inventoryCategory = "ALL";
 
     const categoryBar = element("div", "xan-shop-categories");
     for (const category of categories) {
@@ -3590,7 +3605,8 @@ function renderBag(panel) {
         addCategoryIcon(button, category, state.data.inventoryCategoryIcons?.[category] || "");
         categoryBar.appendChild(button);
     }
-    shop.appendChild(categoryBar);
+    if (!state.doorKeyInventoryMode) shop.appendChild(categoryBar);
+    else shop.appendChild(makeCommand("CANCEL KEY SELECTION", "door.cancelKeySelection"));
 
     const sort = element("select", "xan-inventory-sort");
     sort.setAttribute("aria-label", "Sort inventory");
@@ -5010,6 +5026,11 @@ function handleProductContextDocumentClick(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const doorAction = target.closest("[data-door-action]");
+    if (doorAction && state.root.contains(doorAction)) {
+        emitCommand(doorAction.dataset.doorAction === "YES" ? "door.confirmUseKey" : "door.decline");
+        return;
+    }
     const mapToggle=target.closest("[data-minimap-toggle]");
     if(mapToggle&&state.root.contains(mapToggle)){if(state.minimapSuppressClick){state.minimapSuppressClick=false;event.preventDefault();return;}toggleMinimap(mapToggle.dataset.minimapToggle);return;}
     const sidebarToggle=target.closest("[data-sidebar-toggle]");if(sidebarToggle&&state.root.contains(sidebarToggle)){toggleDisciplineSidebar();return;}
@@ -5146,6 +5167,10 @@ function handleClick(event) {
 
     const serviceClose = target.closest("[data-service-close]");
     if (serviceClose && state.root.contains(serviceClose)) {
+        if (state.doorKeyInventoryMode) {
+            state.doorKeyInventoryMode = false;
+            emitCommand("door.cancelKeySelection");
+        }
         state.activeService = null;
         renderPanel();
         return;
@@ -5426,6 +5451,30 @@ function setTalkEncounter(encounter = null) {
     return state.talkEncounter ? { ...state.talkEncounter } : null;
 }
 
+function setDoorPrompt(prompt = null) {
+    state.doorPrompt = prompt && typeof prompt === "object" ? { ...prompt } : null;
+    if (state.root) renderDoorPrompt();
+    return state.doorPrompt ? { ...state.doorPrompt } : null;
+}
+
+function openDoorKeyInventory() {
+    state.doorKeyInventoryMode = true;
+    state.inventoryCategory = "KEY";
+    state.inventorySearch = "";
+    state.selectedSpellbookIndex = null;
+    state.spellbookReadView = false;
+    state.activeService = "BAG";
+    if (state.root) renderPanel();
+    return true;
+}
+
+function closeDoorKeyInventory() {
+    state.doorKeyInventoryMode = false;
+    state.activeService = null;
+    if (state.root) renderPanel();
+    return true;
+}
+
 function setPanel(panel) {
     const requested = String(panel).toUpperCase();
     const normalized = requested === "FUSE TAROTS" ? "DOGGO" : requested;
@@ -5470,12 +5519,43 @@ function onCommand(callback) {
    RENDER
    ========================================================= */
 
+function renderDoorPrompt() {
+    if (!state.root) return;
+    const existing = state.root.querySelector("[data-role=\"door-prompt\"]");
+    if (!state.doorPrompt) {
+        existing?.remove();
+        return;
+    }
+    const overlay = existing || element("section", "xan-door-prompt");
+    overlay.dataset.role = "door-prompt";
+    overlay.setAttribute("role", "alertdialog");
+    overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", "Locked door");
+    clear(overlay);
+    const card = element("div", "xan-door-prompt-card");
+    card.appendChild(element("div", "xan-door-prompt-kicker", "LOCKED DOOR"));
+    card.appendChild(element("div", "xan-door-prompt-message", state.doorPrompt.message || "A locked door blocks the way."));
+    card.appendChild(element("div", "xan-door-prompt-question", state.doorPrompt.question || "Use a key?"));
+    const actions = element("div", "xan-door-prompt-actions");
+    const yes = element("button", "", "YES");
+    yes.type = "button";
+    yes.dataset.doorAction = "YES";
+    const no = element("button", "", "NO");
+    no.type = "button";
+    no.dataset.doorAction = "NO";
+    actions.append(yes, no);
+    card.appendChild(actions);
+    overlay.appendChild(card);
+    if (!existing) state.root.appendChild(overlay);
+}
+
 function render() {
     if (!state.root || !state.data) return;
     renderVitals();
     renderPanel();
     renderLog();
     renderTurnMenu();
+    renderDoorPrompt();
     const deathScreen = state.root.querySelector('[data-role="death-screen"]');
     if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
 }
@@ -5813,6 +5893,9 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     setPanel,
     getPanel,
     setTalkEncounter,
+    setDoorPrompt,
+    openDoorKeyInventory,
+    closeDoorKeyInventory,
     setCombatTurn,
 
     mountWorldCanvas,
