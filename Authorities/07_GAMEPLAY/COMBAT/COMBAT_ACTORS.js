@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.2.3";
+const MODULE_VERSION = "1.2.4";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -55,7 +55,7 @@ export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
         bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
     }),
-    hunter: Object.freeze({ poach: Object.freeze(["bodyguard", "poach", "assault"]) }),
+    hunter: Object.freeze({ hunt: Object.freeze(["bodyguard", "poach", "assault"]) }),
     brawler: Object.freeze({
         berserk: Object.freeze(["wild_instinct"]),
         pugilist: Object.freeze(["stinger", "roundhouse", "blitz"])
