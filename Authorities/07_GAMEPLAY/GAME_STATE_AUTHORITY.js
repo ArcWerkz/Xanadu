@@ -1424,6 +1424,30 @@ function markCharmSummoned(inventoryIndex, encounterId) {
     return Object.freeze({ tracked: true, item: cloneData(item), state: getState() });
 }
 
+function consumeCharmUse(inventoryIndex) {
+    if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) {
+        throw new RangeError("[XANADU] Charm inventory selection is invalid.");
+    }
+    const next = cloneData(data);
+    const item = next.inventory[inventoryIndex];
+    const category = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
+    if (!isPlainObject(item) || category !== "CHARM") {
+        throw new TypeError("[XANADU] Selected inventory item is not a Yōma Charm.");
+    }
+    if (!Object.prototype.hasOwnProperty.call(item, "battlesRemaining")) {
+        item.battlesSummoned = (Number(item.battlesSummoned) || 0) + 1;
+        commit(next);
+        return Object.freeze({ consumed: true, broken: false, item: null, state: getState() });
+    }
+    item.battlesSummoned = (Number(item.battlesSummoned) || 0) + 1;
+    item.battlesRemaining = Math.max(0, Number(item.battlesRemaining) - 1);
+    const broken = item.battlesRemaining === 0;
+    const consumedItem = cloneData(item);
+    if (broken) next.inventory.splice(inventoryIndex, 1);
+    commit(next);
+    return Object.freeze({ consumed: true, broken, item: consumedItem, state: getState() });
+}
+
 function resolveCharmBattleUses(encounterId) {
     if (encounterId === undefined || encounterId === null) {
         return Object.freeze({ resolved: 0, broken: [], state: getState() });
@@ -1793,6 +1817,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     buyMerchantSpellbook,
     buyMerchantCharm,
     markCharmSummoned,
+    consumeCharmUse,
     resolveCharmBattleUses,
     buyAccessory,
     equipAccessory,
