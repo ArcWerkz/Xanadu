@@ -183,4 +183,6 @@ Ability-generated rewards such as burial sand and Tarot conversion are separate 
 
 ## World replacement lifecycle
 
-Yōma Instance Authority owns the attachment point for instantiated Yōma models. When CORE replaces the active World Instance, it must clear the existing instances and rebind the authority to the new World root before recreating map-authored Yōma. `rebindWorldRoot(worldRoot)` performs that cleanup and attachment-point update. Shared model templates remain owned by Yōma Generator; this operation does not dispose template resources.
+Yōma Instance Authority owns the attachment point for instantiated Yōma models. CORE now clears map-bound Yōma instances before disposing the old World Instance, then rebinds the authority to the replacement World root before recreating map-authored Yōma. `rebindWorldRoot(worldRoot)` performs the cleanup and attachment-point update. Shared model templates remain owned by Yōma Generator and are not disposed during a world change.
+
+Map-authored Old Hag and Nurikabe instances are recreated for the destination map. Boss and Stalker manifestations are re-registered from that map's markers. Per-map manifestation progress is not yet persisted when leaving and revisiting a map.
