@@ -55,7 +55,7 @@ Unlocks the **INFUSE INTO DOG** Inventory action for Onmyōji runs. When Doggo i
 
 ### The Keenest Herald — Doggo Form 13
 
-Unlocks Onmyōji Transfer and grants one equipment slot for a Spellbook Condition. TRANSFER is available only when the Player has already acquired a Condition from the selected Spellbook. It randomly selects among that book's acquired Conditions, removes the selected Condition from the Player's acquired collection, and moves its active state and remaining duration into Doggo's single persistent `spellbookConditionSlot`; the physical book is retained. Transferring another Condition replaces the current slot occupant. The equipped passive is active only while Doggo is present.
+Unlocks the **Transfer** capability and a Spellbook equip slot in Doggo's Discipline tab. Drag a physical Spellbook from Inventory into this slot to equip its Condition as Doggo's aura; READ acquisition is not required. The equipped Spellbook is held by the slot and is no longer in Inventory. If the slot is occupied, dropping another Spellbook prompts a Yes/No replacement confirmation. Yes destroys the previously equipped Spellbook and replaces it; No leaves the current equipment and incoming Spellbook unchanged. The aura is active while Doggo is present. The existing Fuse Tarots capability and its current layout/behavior remain unchanged; Transfer adds a separate Spellbook slot.
 
 ### Shares Burden of Life — Form 15
 
@@ -70,7 +70,7 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 - **Bite — Form 3:** Connected. After the Player deals positive direct damage to a living enemy, a living Doggo at Form 3 or higher follows with 1 damage. Companion damage and damage-over-time do not trigger Bite.
 - **Pester — Form 5:** Connected. When Doggo uses Pester, it grants two additional action opportunities on his next Companion turn. Below Form 5, the action does not grant the bonus.
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
-- **Onmyōji Transfer — Form 13:** Connected; selects an already acquired Condition from the selected Spellbook, removes it from the Player's acquired collection, moves its active state/duration into Doggo's single slot, replaces the previous occupant, and retains the physical Spellbook. The passive is active only while Doggo is present.
+- **Transfer — Form 13:** Design updated. Doggo's Discipline tab gains a dedicated Spellbook equip slot. Dragging a Spellbook into an empty slot equips its Condition aura; replacing an occupied slot requires Yes/No confirmation, and confirming destroys the previously equipped Spellbook. The former direct acquired-Condition transfer flow is superseded; the Discipline-tab drag/drop and confirmation UI remain to be implemented.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Doggo-exclusive access but has no execution handler and remains unavailable.
@@ -138,7 +138,7 @@ Doggo's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma s
 
 ## Spellbook Conditions and Transfer
 
-The Keenest Herald grants one permanently equipped Spellbook Condition slot. Transfer places one Condition from a Spellbook onto Doggo; transferring another Condition replaces the currently equipped one. The Condition's combat passive is active only while Doggo is present.
+The Keenest Herald grants the Transfer capability and one Spellbook equip slot in Doggo's Discipline tab. Transfer is drag-and-drop: place a physical Spellbook in the slot to equip its Condition as a constant aura while Doggo is present. Replacing an occupied slot requires Yes/No confirmation; confirming destroys the old Spellbook. Fuse Tarots remains in its existing layout and behavior as a separate capability in this tab. The Discipline tab, slot, drag/drop, and confirmation flow are design requirements; their interface implementation is outstanding.
 
 Condition effects currently recorded in the Skill Ledger:
 
@@ -152,7 +152,7 @@ Condition effects currently recorded in the Skill Ledger:
 - **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
 - **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
-These are the canonical Spellbook Condition descriptions. READ activates each acquired Condition immediately on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Transfer moves an already acquired Condition and its remaining duration into Doggo's slot. Its passive is active only while Doggo is present.
+These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Doggo's Transfer slot is a separate Spellbook-equipment path; its final duration/retrigger interaction with timed Conditions remains to be specified.
 
 ## Spellbook progression
 
@@ -174,7 +174,7 @@ Eligible skills are the spells assigned in the Spellbook catalogue, excluding ev
 | The Irreverent Scholar | Instigate, Inspire | Curse Word |
 | Writhing Tome | Subsume *(Doggo-exclusive)* | Silenced |
 
-Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. TRANSFER is available from Form 13 for books with Conditions; it selects only an already acquired Condition from that book, removes it from the Player collection, moves its remaining duration into Doggo's slot, and retains the physical book. A later Transfer replaces the previous slot occupant.
+Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. Form 13 Transfer is a separate equip operation: drag a physical Spellbook with a Condition into Doggo's Discipline slot. Replacing an occupied slot requires confirmation and destroys the old Spellbook on Yes. The UI/equip workflow is not yet implemented in runtime.
 
 ## Open implementation details
 
