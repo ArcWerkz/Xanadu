@@ -4311,9 +4311,11 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
     if (!previousMap) throw new Error("The current World map data is unavailable.");
 
     WORLD_AUTHORITY.setMovementLocked(true);
-    clearMapContent(previousMap.id);
+    let replacementAttempted = false;
 
     try {
+        clearMapContent(previousMap.id);
+        replacementAttempted = true;
         WORLD_AUTHORITY.replaceWorld(mapData, playerPosition);
         const world = WORLD_AUTHORITY.getWorld();
         SPATIAL_AUTHORITY.rebindWorld(world);
@@ -4336,6 +4338,20 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
         });
         return true;
     } catch (error) {
+        if (!replacementAttempted) {
+            try {
+                clearMapContent(previousMap.id);
+                activateMapContent(previousMap);
+                WORLD_AUTHORITY.setMovementLocked(false);
+            } catch (restoreContentError) {
+                WORLD_AUTHORITY.setMovementLocked(true);
+                throw new AggregateError(
+                    [error, restoreContentError],
+                    "[XANADU] Map content cleanup failed and the previous map content could not be restored."
+                );
+            }
+            throw error;
+        }
         try {
             clearMapContent(mapData?.id);
             WORLD_AUTHORITY.replaceWorld(previousMap, previousPosition);
