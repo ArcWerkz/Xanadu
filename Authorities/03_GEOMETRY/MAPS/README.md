@@ -137,5 +137,5 @@ Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata 
 
 Legacy .objects.json sidecars now accept an optional transitions array. Older sidecars remain valid and are interpreted as containing no transitions. Both manifest variants can describe single-floor or multi-floor maps.
 
-CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. Runtime floor/map switching, Player instancing, and session lifecycle are intentionally deferred to the next implementation pass.
+CORE and Geometry load transition metadata from .mapdata when available, otherwise from the legacy JSON sidecar. CORE's map ledger also records discovered .dungeon manifest IDs in its dungeons collection. The current startup map selection still resolves an individual BMP; loading a manifest as a multi-floor runtime world, runtime floor/map switching, Player instancing, and session lifecycle are intentionally deferred to the next implementation pass.
 Transition records may include an optional final generatedFrom field. This identifies an automatically generated stair counterpart and is preserved by both JSON and mapdata exports. Ten-field mapdata transition records remain accepted for compatibility.
