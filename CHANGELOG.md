@@ -178,6 +178,14 @@
 - Updated Core Entry to 1.8.8 and synchronized the Player, Combat, and Combat Flow dossiers. Source-level verification only; no browser or in-game test was run.
 
 
+### Inspect encounter-data contract and dossier synchronization
+
+- Combat Inspect is documented as a live reassessment of the Player, active party, and every enemy, describing current injury severity and recognizable active effects without numerical values, internal status names, or technical design terminology. It remains informational and does not consume the Player action.
+- Talk Inspect repeats the exact stored demand and current mood. Specific Spellbook demands retain and expose both their exact display name and canonical Spellbook ID.
+- Core Entry now includes the current Talker mood label and canonical demand ID in the structured Interface encounter state, alongside the existing demand label/type and availability flag. Existing demand generation, validation, and encounter outcomes are unchanged.
+- Synchronized the Player, Combat, Combat Flow, Yōma, and Onmyōji dossiers.
+- Core Entry version: 1.8.16. Source-level verification only; no browser or in-game test was run.
+
 ### Talk encounter contextual Player Abilities
 
 - Moved Refuse and Give into the Player's active-turn command menu as contextual Player Abilities during Talk encounters. The Talk menu replaces ordinary combat abilities while the encounter is active.
