@@ -16,6 +16,15 @@ If the Player is defeated, the battle ends in defeat. If no living hostile Yōma
 
 A defeat displays a red skull and **YOU DIED** with **Retry** and **Return to Main Menu**. Retry reconstructs the encounter from its original opening participant snapshot, restores the Player and party to their opening battle vitals and conditions, and starts at round 1 in the Player phase; it does not continue from the fallen state. **Return to Main Menu** first presents an explicit **Yes / No** confirmation. No dismisses the confirmation and leaves the defeated session untouched. Yes resets the complete gameplay session to its initial state, including Player identity and class selection, clears encounter-local state, rearms map manifestations, and restores the authored starting position and facing. The interface then calls `window.refresh()` when supplied by the host, or performs a page reload as the equivalent full runtime refresh. The player is returned to the Main Menu and must begin a new run rather than continuing with the previous character.
 
+## Locked door interaction
+
+1. Inspecting a closed locked door on either side returns the same door identity, class, required key type, and existing descriptive text.
+2. CORE stores the pending door and presents the Yes/No prompt asking whether to use a key.
+3. **Yes** opens Inventory filtered to dungeon keys. Selecting a key submits its Inventory index; Gameplay State resolves the selected item's canonical key type, including legacy records identified by exact item name.
+4. A matching key unlocks the pending door through World Authority. The key is not consumed and can be reused. A wrong key leaves the door closed, remains in Inventory, and allows another selection.
+5. **No** clears the pending door and turns the Player 180 degrees away from it. Canceling key selection clears the pending transaction without unlocking.
+6. A movement attempt never checks for or consumes a key and cannot open a locked door.
+
 ## Talker encounter lifecycle
 
 Talk encounters reuse Battle Authority participant/lifecycle records and Turn Authority's Player phase, but are explicitly marked encounterType: "talk".
