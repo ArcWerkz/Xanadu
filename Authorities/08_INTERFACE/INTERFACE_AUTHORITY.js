@@ -7,7 +7,7 @@ import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.14";
+const AUTHORITY_VERSION = "1.25.15";
 
 const state = {
     status: "uninitialized",
@@ -42,6 +42,7 @@ const state = {
     menuMapId: null,
     menuSelectedMapId: null,
     menuConfirmedMapId: null,
+    helpTab: "ABILITIES",
     minimapFrame: 0,
     minimapOpacity: 0.88,
     minimapLastPosition: null,
@@ -2131,6 +2132,34 @@ function createStyles() {
         .xan-character-select-heading p { margin:0; color:#bdb19c; font:10px/1.5 monospace; }
         .xan-class-selector { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; margin-bottom:12px; padding:9px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
         .xan-class-selector .xan-class-select { min-height:42px; margin:0; font-size:10px; }
+        .xan-class-card-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 18px; }
+        .xan-class-card-head > .xan-class-index { grid-column:1/-1; }
+        .xan-class-heading-copy { min-width:0; }
+        .xan-class-heading-copy h3 { margin:5px 0 4px; }
+        .xan-class-stat-profile { display:grid; grid-template-columns:repeat(4,minmax(58px,1fr)); gap:5px; align-self:center; }
+        .xan-class-stat-profile .xan-class-stat { min-width:0; padding:6px 5px; }
+        .xan-class-stat-profile .xan-class-stat strong { font-size:11px; }
+        .xan-class-stat-profile .xan-class-stat span { font-size:8px; }
+        .xan-help-tabs { display:flex; flex-wrap:wrap; gap:7px; margin:0 0 14px; padding:8px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
+        .xan-help-tab { min-height:36px; padding:8px 12px; color:#bdb19c; background:rgba(22,21,18,.88); border:1px solid rgba(160,128,76,.5); cursor:pointer; font:10px monospace; letter-spacing:1px; }
+        .xan-help-tab[aria-selected="true"] { color:#e4bd78; border-color:#d2ad68; background:rgba(58,45,27,.58); }
+        .xan-help-section { padding:14px; background:rgba(8,8,7,.72); border:1px solid rgba(112,99,76,.42); }
+        .xan-help-section h3 { margin:0 0 10px; color:#c29a54; font:11px monospace; letter-spacing:1.5px; }
+        .xan-help-entry { margin:0 0 11px; padding-left:9px; border-left:1px solid rgba(160,128,76,.48); }
+        .xan-help-entry:last-child { margin-bottom:0; }
+        .xan-help-entry strong { color:#e0d4bd; font:12px Georgia,serif; }
+        .xan-help-entry p { margin:4px 0 0; color:#bdb19c; font:11px/1.55 monospace; }
+        .xan-help-stat-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+        .xan-help-stat-grid .xan-help-entry { padding:9px; margin:0; background:rgba(36,32,25,.42); }
+        .xan-help-progression { margin-top:12px; padding-top:10px; border-top:1px solid rgba(112,99,76,.35); }
+        .xan-help-progression p { margin:6px 0 0; color:#bdb19c; font:11px/1.55 monospace; }
+        @media (max-width:680px) {
+            .xan-class-card-head { grid-template-columns:minmax(0,1fr); }
+            .xan-class-card-head > .xan-class-index { grid-column:auto; }
+            .xan-class-stat-profile { grid-template-columns:repeat(4,minmax(0,1fr)); }
+            .xan-help-stat-grid { grid-template-columns:1fr; }
+        }
+
         .xan-class-detail-card { min-height:390px; padding:18px; background:linear-gradient(145deg,rgba(24,22,18,.98),rgba(8,8,7,.97)); border:1px solid rgba(194,154,84,.72); box-shadow:inset 0 0 34px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.4); }
         .xan-class-detail-layout { display:grid; grid-template-columns:minmax(220px,.85fr) minmax(0,1.6fr); gap:18px; }
         .xan-class-disciplines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:10px; }
@@ -4488,8 +4517,16 @@ function renderCharacterSelect() {
         </nav>
         <article class="xan-class-card xan-class-detail-card is-selected">
             <header class="xan-class-card-head">
-                <span class="xan-class-index">PLAYER CLASS // ${String(classes.findIndex(item => item.id === selectedClass.id)+1).padStart(2,"0")}</span>
-                <h3>${selectedClass.name}</h3><p class="xan-class-role">${selectedClass.role}</p>
+                <span class="xan-class-index">PLAYER CLASS//${String(classes.findIndex(item => item.id === selectedClass.id)+1).padStart(2,"0")}</span>
+                <div class="xan-class-heading-copy">
+                    <h3>${selectedClass.name}</h3><p class="xan-class-role">${selectedClass.role}</p>
+                </div>
+                <div class="xan-class-stat-profile" aria-label="Player starting stats">
+                    <div class="xan-class-stat"><strong>WIT 01</strong><span>Spell damage</span></div>
+                    <div class="xan-class-stat"><strong>SOUL 01</strong><span>Discipline damage</span></div>
+                    <div class="xan-class-stat"><strong>HUMANITY 01</strong><span>Companion damage</span></div>
+                    <div class="xan-class-stat"><strong>MIGHT 01</strong><span>Class Ability damage</span></div>
+                </div>
             </header>
             <div class="xan-class-detail-layout">
                 <section class="xan-class-overview">
@@ -4504,24 +4541,6 @@ function renderCharacterSelect() {
                 </section>
             </div>
         </article>
-        <section class="xan-class-framework compact" aria-label="Shared Player combat framework">
-            <div><h3>PLAYER ABILITY & COMPANION ABILITIES</h3>
-                <p><strong>Inspect / Talk:</strong> General Player interaction ability, independent of class.</p>
-                <p><strong>Guard:</strong> A standalone Player ability available to every class. It consumes the Player's action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end.</p>
-                <p><strong>Call / Dismiss:</strong> Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dog BARGAIN is separate.</p>
-                <p><strong>Companion Guard:</strong> Dog, Hound, and every summoned friendly Charm Yōma also have Guard inherently, selectable only during their own Companion turn.</p>
-            </div>
-            <div><h3>PLAYER STAT PROFILE // STARTING VALUES</h3>
-                <div class="xan-class-stat-grid">
-                    <div class="xan-class-stat"><strong>WIT 01</strong><span>Spell damage</span></div>
-                    <div class="xan-class-stat"><strong>SOUL 01</strong><span>Discipline damage</span></div>
-                    <div class="xan-class-stat"><strong>HUMANITY 01</strong><span>Companion damage</span></div>
-                    <div class="xan-class-stat"><strong>MIGHT 01</strong><span>Class Ability damage</span></div>
-                </div>
-                <p>All four stats begin at 1. On level-up, one stat is randomly increased by +1 to +3; the Player does not choose the stat or increment.</p>
-                <p>Next-level XP = Player Level + (Dog Form × lowest of WIT, SOUL, HUMANITY, and MIGHT).</p>
-            </div>
-        </section>
         <button class="xan-menu-button" type="button" data-menu-action="MAP"><span>CONTINUE TO MAP SELECT // ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
         <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
 
@@ -4620,6 +4639,45 @@ function startSelectedGame() {
     window.location.assign(launchUrl.toString());
 }
 
+function renderHelpPage() {
+    const tab = state.helpTab === "STATS" ? "STATS" : "ABILITIES";
+    const abilityContent = `
+        <section class="xan-help-section" aria-labelledby="xan-help-abilities-title">
+            <h3 id="xan-help-abilities-title">GENERAL PLAYER ABILITIES</h3>
+            <div class="xan-help-entry"><strong>Inspect / Talk</strong><p>Inspect is always available and does not consume a combat action. During combat it describes the Player, active party, and enemies in plain language, including their current condition and recognizable active effects. During Talk encounters it repeats the target's exact requested items and current mood.</p></div>
+            <div class="xan-help-entry"><strong>Guard</strong><p>A shared defensive ability available to every Player class. Guard consumes the Player's action and caps incoming damage at 1 per hit during the following Enemy turn. It expires at the end of the round.</p></div>
+            <div class="xan-help-entry"><strong>Call / Dismiss</strong><p>When a Charm is in the Player's inventory, Call summons its stored Yōma into an empty Companion slot for 3 MP. It does not consume Talismans or additional MP. Dismiss is the paired command. Dog's BARGAIN is a separate Companion ability.</p></div>
+            <div class="xan-help-entry"><strong>Companion Guard</strong><p>Dog, Hound, and summoned friendly Charm Yōma have Guard inherently. A Companion can use it only during that Companion's own turn.</p></div>
+        </section>`;
+    const statsContent = `
+        <section class="xan-help-section" aria-labelledby="xan-help-stats-title">
+            <h3 id="xan-help-stats-title">PLAYER STATS</h3>
+            <p class="xan-help-text">All four primary stats begin at 1. Each stat strengthens a different source of damage; one randomly selected stat increases by 1–3 whenever the Player gains a level.</p>
+            <div class="xan-help-stat-grid">
+                <div class="xan-help-entry"><strong>WIT</strong><p>Governs Spell damage. Spells are the Player's learned Spellbook actions.</p></div>
+                <div class="xan-help-entry"><strong>SOUL</strong><p>Governs Discipline damage. Discipline skills are the specialized abilities within the selected class's disciplines.</p></div>
+                <div class="xan-help-entry"><strong>HUMANITY</strong><p>Governs Companion damage. This affects damage dealt by the Player's active Companions.</p></div>
+                <div class="xan-help-entry"><strong>MIGHT</strong><p>Governs Class Ability damage. Class Abilities are the selected class's defining combat actions.</p></div>
+            </div>
+            <div class="xan-help-progression">
+                <h3>LEVEL-UP GROWTH</h3>
+                <p><strong>Maximum HP:</strong> increases by either +1 or +3 each level.</p>
+                <p><strong>Maximum MP:</strong> increases by either +1 or +2 each level.</p>
+                <p><strong>Recovery:</strong> every level-up restores the Player to full HP and full MP after the new maximums are applied.</p>
+                <p><strong>Primary stat:</strong> one of WIT, SOUL, HUMANITY, or MIGHT is selected at random and increases by +1 to +3. The Player does not choose the stat or amount.</p>
+                <p><strong>Experience:</strong> XP required for the next level = Player Level + (Dog Form × the lowest of the Player's four primary stats).</p>
+            </div>
+        </section>`;
+    return `
+        <section class="xan-menu-copy"><h2>HELP</h2><p>Reference the shared Player abilities and the rules governing Player stats and progression.</p></section>
+        <nav class="xan-help-tabs" aria-label="Help sections">
+            <button class="xan-help-tab" type="button" data-help-tab="ABILITIES" aria-selected="${tab === "ABILITIES"}">PLAYER ABILITIES</button>
+            <button class="xan-help-tab" type="button" data-help-tab="STATS" aria-selected="${tab === "STATS"}">PLAYER STATS</button>
+        </nav>
+        ${tab === "ABILITIES" ? abilityContent : statsContent}
+        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
+}
+
 function renderMenuScreen(screen) {
     const content = state.root?.querySelector('[data-role="menu-content"]');
     if (!content) return;
@@ -4639,12 +4697,12 @@ function renderMenuScreen(screen) {
         return;
     }
 
+    if (screen === "HELP") {
+        content.innerHTML = renderHelpPage();
+        return;
+    }
+
     const pages = {
-        HELP: {
-            title: "HELP",
-            body: "Explore the world, investigate its ruins, and use the available controls to move and interact. Further controls guidance will be added as the gameplay systems are finalized.",
-            back: true
-        },
         ABOUT: {
             title: "ABOUT XANADU",
             body: "Xanadu is a first-person fantasy exploration game. Its world is assembled from authored maps and connected gameplay systems.",
@@ -4853,6 +4911,13 @@ function handleClick(event) {
         });
         state.data = state.gameplay.getState();
         renderMenuScreen("CHARACTER");
+        return;
+    }
+
+    const helpTabButton = target.closest("[data-help-tab]");
+    if (helpTabButton && state.root.contains(helpTabButton)) {
+        state.helpTab = helpTabButton.dataset.helpTab === "STATS" ? "STATS" : "ABILITIES";
+        renderMenuScreen("HELP");
         return;
     }
 
