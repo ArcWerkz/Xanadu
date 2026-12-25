@@ -12,7 +12,8 @@
 
 ## Runtime status
 
-- **Samsara / Subjugation** — Registered in the canonical catalogue but have no defined effects or connected execution handlers; unavailable.
+- **Samsara** — The Skill Ledger records an all-MP attack scaled to target maximum HP, but the scaling formula is undefined; unavailable.
+- **Subjugation** — The Skill Ledger records a 3-MP conversion attempt against an enemy at or below 30% HP, but its success chance is undefined; unavailable.
 - **Temperance** — Connected; restores 1 MP and advances the randomized encounter movement threshold twice as fast for 4 successful steps, ending immediately when an encounter begins while active.
 
 ## Catalogue boundary

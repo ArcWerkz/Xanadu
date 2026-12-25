@@ -2918,3 +2918,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Expanded the combat discrepancy register with the Onmyōji-specific executor dependency in the shared Player Action Pipeline and the remaining Mercenary registry/handler drift.
 
 - Completed the cross-dossier correction for Brace in Player.md and CombatFlow.md and updated the Player Spellbook summary for Quickstep. Dissonance scope is now aligned between the Yōma and Charm Yōma dossiers with the current CORE Companion-turn predicate; it is no longer listed as an unresolved documentation conflict.
+
+- Refined Spellbook dossiers and the Player spell reference against Skill Ledger data: Quickstep, Instigate, Shadewalk, Falcon, Samsara, and Subjugation have recorded effects or partial parameters despite lacking an executable Player Spell route or complete rules. Inspire remains effect-undefined. The dossiers now distinguish recorded effect data from runtime availability.

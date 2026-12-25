@@ -184,18 +184,18 @@ The following Spellbook Spells have explicit design effects. Runtime connection 
 | Entice | Romance | **Low Chance (20%).** Causes the targeted enemy to attack members of its own party, or itself when no other targets are present. Target-bound: persists until the affected enemy dies; no fixed turn duration. |
 | Embolden | Romance | All friendly Companions deal +1 damage during their next turn. |
 | Enthrall | Melancholy | **Low Chance (20%).** Causes the targeted enemy to attack its allies. If no other targets are alive, the affected enemy kills itself. Target-bound: persists until the affected enemy dies; no fixed turn duration. |
-| Quickstep | Melancholy | The Skill Ledger records a 4-tile forward warp that does not increment the movement-step counter; no Player Spell execution route is registered, so it remains unavailable. |
+| Quickstep | Melancholy | Skill Ledger records a 4-tile forward warp without incrementing the movement-step counter; no Player Spell execution route is registered, so it remains unavailable. |
 | Vigilance | Old Tale | For 1 turn, each incoming hit independently has a 50% chance to be dodged. Roll separately for every incoming hit. |
 | Inspired | Old Tale | For 2 turns, restores 1 MP per turn and grants +1 damage. Both effects share the same 2-turn duration. |
 | Restore | Devotional | Costs 2 MP and restores 4 HP to the Player. |
 | Renew | Devotional | Consumes one eligible friendly Yōma to restore 30% of the Player's maximum HP. Doggo and other class-based Companions are ineligible targets. |
-| Shadewalk | Book of Poems | Effect not yet specified in this design record. |
-| Falcon | Book of Poems | Effect not yet specified in this design record. |
-| Samsara | Modern Meditation | Effect not yet specified in this design record. |
-| Subjugation | Modern Meditation | Effect not yet specified in this design record. |
+| Shadewalk | Book of Poems | Ledger records encounter suppression, but duration is undefined; unavailable. |
+| Falcon | Book of Poems | Ledger records 2 damage plus an additional cast on the second turn; no Player Spell route is registered. |
+| Samsara | Modern Meditation | Ledger records an all-MP attack scaled to target maximum HP, but the scaling formula is undefined; unavailable. |
+| Subjugation | Modern Meditation | Ledger records a 3-MP conversion attempt against a target at or below 30% HP, but success chance is undefined; unavailable. |
 | Safeguard | Loyal Companion | Doggo-exclusive; effect not yet specified in this design record. |
-| Instigate | The Irreverent Scholar | Effect not yet specified in this design record. |
-| Inspire | The Irreverent Scholar | Effect not yet specified in this design record. |
+| Instigate | The Irreverent Scholar | Ledger records a Doggo-targeted effect: outgoing damage ×2 for 1 turn and incoming damage ×2 for 2 turns; no Player Spell route is registered. |
+| Inspire | The Irreverent Scholar | Effect undefined in the Skill Ledger; unavailable. |
 | Subsume | Writhing Tome | Doggo-exclusive Yōma skill. Latches onto one eligible enemy for 2 Enemy-phase turns; the target takes 1 damage during each of its Enemy-phase turns and loses that action. Doggo cannot act or be targeted while latched. If the target dies, Doggo returns to maximum HP and gains double damage for his next Companion turn; if the latch expires, both become available again. Activation cost remains unspecified. |
 
 Entice and Enthrall are both Low Chance (20%) and remain active until their specific affected enemy dies. They do not use a fixed turn timer. Their target's death ends the effect.

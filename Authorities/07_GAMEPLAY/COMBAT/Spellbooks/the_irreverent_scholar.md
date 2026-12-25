@@ -10,9 +10,15 @@
 
 - **Curse Word** — Draws aggro to the caster and halves incoming damage for 2 turns.
 
+## Spells
+
+- **Instigate** — The Skill Ledger records a Doggo-targeted effect that doubles outgoing damage for 1 turn and incoming damage for 2 turns. It is not included in the Player Action Validator's executable Spell set; unavailable through the Player Spell route.
+- **Inspire** — Its effect remains undefined in the Skill Ledger and it is unavailable.
+
 ## Runtime status
 
-- **Instigate / Inspire** — Registered in the canonical catalogue but have no defined effects or connected execution handlers; unavailable.
+- **Instigate** — Effect data exists in the Skill Ledger, but no Player Spell execution route is registered.
+- **Inspire** — Effect undefined; unavailable.
 - **Curse Word** — Connected; directs ordinary enemy targeting to the Player and halves incoming damage for 2 combat turns.
 
 ## Catalogue boundary

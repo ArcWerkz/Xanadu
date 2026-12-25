@@ -12,7 +12,8 @@
 
 ## Runtime status
 
-- **Shadewalk / Falcon** — Registered in the canonical catalogue but have no defined effects or connected execution handlers; unavailable.
+- **Shadewalk** — The Skill Ledger records encounter suppression, but its duration is undefined; unavailable.
+- **Falcon** — The Skill Ledger records 2 damage plus one additional cast on the second turn. It is not included in the Player Action Validator's executable Spell set; unavailable through the Player Spell route.
 - **Dissonance** — Connected. Each Yōma Companion has a 20% chance on its Companion turn to strike the Player for 1 damage; the effect lasts 2 turns.
 
 ## Catalogue boundary
