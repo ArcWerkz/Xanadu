@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.11
+ * Version: 1.0.12
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.11";
+const VERSION = "1.0.12";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -78,7 +78,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
       }),
       pugilist: Object.freeze({
         name: "Pugilist",
-        abilities: Object.freeze(["stinger", "roundhouse", "blitz"])
+        abilities: Object.freeze(["stinger"])
       })
     })
   }),
@@ -735,37 +735,6 @@ const DEFINITIONS = {
       additionalDamagePerSuccessfulHit: 1,
       totalDamagePerSuccessfulHit: 2,
       resistanceTreatment: "pierce"
-    }
-  },
-
-  roundhouse: {
-    id: "roundhouse",
-    name: "Roundhouse",
-    classification: "discipline_ability",
-    owner: { type: "discipline", classId: "brawler", id: "pugilist" },
-    cost: { mp: 2, hp: 1 },
-    target: "all_enemies",
-    effect: {
-      type: "damage",
-      amount: 2,
-      flavor: "precise_head_severing_swing"
-    }
-  },
-
-  blitz: {
-    id: "blitz",
-    name: "Blitz",
-    classification: "discipline_ability",
-    owner: { type: "discipline", classId: "brawler", id: "pugilist" },
-    cost: { mp: 3 },
-    target: "single_enemy",
-    effect: {
-      type: "multi_hit",
-      hitEvents: 3,
-      damagePerHit: 1,
-      preventsTargetActionAfterHit: true,
-      preventionDurationTurns: 1,
-      actionPrevention: "next_enemy_phase_action"
     }
   },
 
