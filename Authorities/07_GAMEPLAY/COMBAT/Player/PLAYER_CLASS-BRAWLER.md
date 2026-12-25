@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — BRAWLER
 
-A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer controls/status. Stinger, Roundhouse, and Blitz are Pugilism combat actions; Athletics is a separate combat action. Neither receives a Discipline sidebar tab.
+A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer controls/status. Pummel, Stinger, Roundhouse, and Blitz are Pugilism combat actions; Athletics is a separate combat action. Neither receives a Discipline sidebar tab.
 
 ## Stance Discipline interface
 
@@ -59,7 +59,14 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 ## Pugilism
 
-Pugilism is the skill grouping for Brawler combat actions, not a separate Discipline sidebar tab. Its actions are available regardless of whether the Brawler is in Neutral, Guard, or Killer stance.
+Pugilism is the skill grouping for Brawler combat actions, not a separate Discipline sidebar tab. Its actions are available regardless of whether the Brawler is in Neutral, Guard, or Killer stance, subject to Pummel's stance-specific resource costs.
+
+#### Pummel
+- **Cost:** 0 base cost. In Neutral stance, costs 1 MP; in Guard stance, consumes 1 Counter gauge charge; in Killer stance, costs no MP or Counter charge.
+- **Damage:** One random integer damage roll per cast, from 0–3. A 0 result is a miss; a 1–3 result is a hit.
+- **On hit:** Low Chance (20%) to grant one additional Player action. A successful hit while in Killer stance returns the Brawler to Neutral.
+- **On miss:** The Brawler takes 1 recoil damage. The stance does not change.
+- Pummel replaces the shared Guard command in the Brawler's Player Combat action menu. It does not replace Grit, the Guard Stance control.
 
 #### Stinger
 - **Cost:** 1 MP.
@@ -89,7 +96,7 @@ Additional skills may be learned into the Pugilism skill grouping for a class or
 - **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.42; static source verification only, no in-game combat test performed.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
 - **Stance Discipline interface** — Implemented in Interface Authority 1.26.29; the three-stage gauge is rendered as live segmented progress in one Stance Discipline view. The current stance is displayed directly; Grit activates Guard and Grin activates Killer. Neutral is the default state. No clickable Neutral / Killer / Guard status selectors remain. Stance-specific details are contextual. Brawler Combat actions are not duplicated in the general Abilities panel. Visual/browser verification remains outstanding.
-- **Pugilism combat actions** — Stinger, Roundhouse, and Blitz remain registered in the Pugilism skill group but are presented in the Player Combat action menu, not a Pugilism sidebar tab. CORE_ENTRY 1.9.45 retains their effects. Static source verification only; no in-game combat test performed.
+- **Pugilism combat actions** — Pummel is routed through the Brawler-only Player action command and replaces Guard in the Brawler Combat menu; its per-cast 0–3 damage roll, stance-dependent cost, miss recoil, Killer-to-Neutral hit transition, and 20% bonus-action chance are implemented. Stinger, Roundhouse, and Blitz remain registered in the Pugilism skill group but are presented in the Player Combat action menu, not a Pugilism sidebar tab. CORE_ENTRY 1.9.45 retains their effects. Static source verification only; no in-game combat test performed.
 - **Athletics** — Registered separately from Pugilism and implemented as a Neutral-only activated combat action in CORE_ENTRY 1.9.45: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It does not change stance and is no longer initialized automatically.
 - **Wild Instinct** — Removed from the active Brawler class and runtime. Its former design is preserved in `WIP_PLAYER_CLASSES.md` as a non-executable WIP concept.
 
