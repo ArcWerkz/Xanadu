@@ -1,3 +1,11 @@
+## 2026-12-24 — Shared Player Discipline construction
+
+- Standardized the Player process: Character Select selects the class; the class catalogue supplies its class abilities and named Disciplines; each Discipline is presented as its own peer tab in the fixed Discipline sidebar.
+- Used Dosa as the proof of concept: Mystic Arts and Dog's Discipline remain separate tabs, with Occultism/Purification composed within Mystic Arts. Hunter's Hound status remains a separate Companion panel.
+- Updated Interface Authority to generate peer Discipline tabs from the shared class catalogue. Mercenary has separate Combat Stim and Bullet Arts tabs, including the existing rifle silhouette and four ammunition receptacles within Bullet Arts. Brawler, Gambler, and Soul Etcher follow the same one-tab-per-Discipline construction.
+- Updated the Player and Interface dossiers. Interface Authority version: 1.26.11.
+- Source-level inspection only; browser visual/interaction and live gameplay testing were not performed.
+
 ## 2026-12-24 — Standardize the Player Discipline process
 
 - Corrected the Player process to use one invariant class construction: Character Select selects the class, the class catalogue supplies its Disciplines, and each Discipline receives its own peer tab in the fixed sidebar.

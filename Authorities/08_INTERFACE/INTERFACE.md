@@ -83,3 +83,10 @@ Source-level markup/CSS checks completed. Browser rendering and responsive visua
 ## Player Discipline construction
 
 The Player Discipline sidebar follows one class-independent construction process. Character Select selects the class; the selected class's Discipline catalogue determines the named tabs. Each Discipline is a peer tab in the same fixed sidebar. Dosa is the proof of concept: **MYSTIC ARTS** and **DOG'S DISCIPLINE** are separate tabs, while the Occultism/Purification wheel remains the designed content within Mystic Arts. Mercenary's **COMBAT STIM** and **BULLET ARTS** are likewise separate Disciplines, not sections grouped under one tab. Hunter's Hound status remains a Companion panel rather than a Player Discipline. Class differences change the number, names, and content of tabs, not the construction or placement of the Player interface.
+
+
+## Player Discipline tabs — Interface Authority 1.26.11
+
+The Discipline sidebar uses one class-independent construction process. It reads the selected class's `PLAYER_DISCIPLINE_ABILITIES` catalogue and presents each named Discipline as a peer navigation tab. The first Discipline uses the existing primary tab position; additional Disciplines are generated as peer tabs. Dosa remains the reference implementation: **MYSTIC ARTS** is one designed panel containing its Occultism/Purification wheel, while **DOG'S DISCIPLINE** is a separate tab. Hunter's **HOUND STATUS** remains a separate Companion panel, not a Discipline. Mercenary exposes **COMBAT STIM** and **BULLET ARTS** as separate tabs; Bullet Arts carries the existing rifle silhouette and four live receptacles in its Discipline panel as well as its combat-menu presentation. Brawler, Gambler, and Soul Etcher each receive separate tabs for their catalogue Disciplines. Class-specific content changes; the Player construction and fixed sidebar placement do not.
+
+Source-level inspection completed for catalogue-to-tab routing and class fallback. Browser visual/interaction and live gameplay testing were not performed.
