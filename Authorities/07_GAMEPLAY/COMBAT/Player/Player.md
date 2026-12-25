@@ -394,7 +394,7 @@ The Eye is a free-floating control at its existing HUD position, without a circu
 
 ### Mercenary Bullet Arts presentation
 
-The Mercenary combat menu presents the four-round abstract supply as four recessed cartridge wells with seated gold rounds, beneath a side-profile sniper-rifle vector graphic. The rifle retains the red/blue last-fired elemental state. The graphics are generated inline by Interface Authority and do not create inventory items or alter the gameplay authority boundary.
+The Bullet Arts Discipline tab and Mercenary combat menu present the four-round abstract supply as four recessed cartridge wells with seated gold rounds, beneath a side-profile sniper-rifle vector graphic. The rifle retains the red/blue last-fired elemental state. The graphics are generated inline by Interface Authority and do not create inventory items or alter the gameplay authority boundary.
 
 
 ## Repository source audit — 2026-12-24
