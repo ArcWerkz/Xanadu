@@ -2299,7 +2299,7 @@ async function executePlayerClassAbility(action) {
             turnsActive: 0
         });
         BATTLE_AUTHORITY.updateParticipant("player", { conditions });
-        logCombat("Brawler entered " + (stance === "guard" ? "Guard Stance (Grit)" : "Killer Stance (Grin)") + ".");
+        logCombat("Brawler entered " + (stance === "guard" ? "Guard Stance (Grit)" : "Killer Stance (Grin)") + ". Athletics requires Neutral stance.");
         return { outcome: "success", turnConsumed: true, effects: [{ type: "stance", stance }], resourceChanges: [] };
     }
 
