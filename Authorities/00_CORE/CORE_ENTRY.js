@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.40
+   Version: 1.9.41
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4056,7 +4056,6 @@ function handleTurnPhaseChange(phase) {
     } else {
         INTERFACE_AUTHORITY.setCombatTurn(null);
     }
-    if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
     const playerClass = String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase();
     const brawlerAtTurnStart = BATTLE_AUTHORITY.getParticipant("player");
     if (playerClass === "brawler" && brawlerAtTurnStart &&
@@ -4068,6 +4067,7 @@ function handleTurnPhaseChange(phase) {
                 { type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round - 1, counterReady: true }]
         });
     }
+    if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
     resolveAccessoryPlayerTurn(phase);
     const player = BATTLE_AUTHORITY.getParticipant("player");
     const stagger = (player?.conditions || []).find(condition =>
