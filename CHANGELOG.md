@@ -1,8 +1,8 @@
 ## 2026-12-24 — Dog's Discipline and Occultism redesign; Brace / Hibernate correction
 
-- Rebuilt the Dog's Discipline panel to contain only Brace and a live Hibernation countdown. The countdown reports remaining combat turns or successful world movement steps until 50% MAX HP.
-- Moved Fuse Tarots out of Dog's Discipline and into Mystic Arts → Occultism as a third button beside Embalm and Create Tarot. It opens a compact two-slot interface in the Occultism panel, preserving the existing 50/50 fusion transaction. The old standalone Fuse Tarots route now redirects to Occultism.
-- Removed the Fuse Tarots and Form 13 Transfer UI from Dog's Discipline. The existing Form 13 Transfer Gameplay State/CORE transaction is retained but currently has no player-facing entry point.
+- Rebuilt Dog's Discipline to present Brace, the Form 13 Transfer interface, and a live Hibernation recovery display. While hibernating, it shows Dog's current HP, a wolf-silhouette portrait filled with bright purple, and remaining combat turns or successful world movement steps until 50% MAX HP.
+- Moved Fuse Tarots out of Dog's Discipline and into Mystic Arts → Occultism as a third round-style button beside Embalm and Create Tarot. It opens a compact two-slot interface in the Occultism half of the Mystic Arts wheel, preserving the existing 50/50 fusion transaction.
+- Removed only Fuse Tarots from Dog's Discipline. Restored and retained the Form 13 Transfer interface in Dog's Discipline; its existing Gameplay State/CORE transaction remains unchanged.
 - Brace now costs 1 Doggo MP, has a two-turn cooldown and two-turn duration, and redirects all enemy aggro without reducing incoming damage. While active, it has a 40% Medium Chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves immediately before Hibernate.
 - Hibernate begins when Dog reaches 0 HP. In combat, Dog recovers 25% MAX HP per Doggo turn and revives at 50% MAX HP with an immediate free Swipe. Outside combat, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 - Updated CORE, Skill Execution, Doggo Combat, Skill Ledger, Interface, Doggo, Combat, Combat Flow, Player, Gameplay State, and CORE dossiers.
