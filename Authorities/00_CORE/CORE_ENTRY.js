@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.49
+   Version: 1.9.50
 
    Responsibilities:
    - Register all runtime authorities.
@@ -139,6 +139,8 @@ let lastStalkerRoomId = null;
 let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
 let stalkerEncounterNumber = 0;
+let brawlerAthleticsCounterEncounterId = null;
+let brawlerAthleticsCounterTriggers = 0;
 
 function createRoomKeyLootProvider(mapData) {
     const roomCells = new Map();
@@ -2241,17 +2243,38 @@ async function executePlayerClassAbility(action) {
         if (classId !== "brawler") throw new Error("Athletics is only available to the Brawler.");
         const player = BATTLE_AUTHORITY.getParticipant("player");
         if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Athletics.");
+        const stance = (player.conditions || []).find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+        if (stance !== "neutral") {
+            logCombat("Athletics requires Neutral stance.");
+            throw new Error("Athletics requires Neutral stance.");
+        }
+        if ((player.conditions || []).some(condition => condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0)) {
+            throw new Error("Athletics is already active.");
+        }
         const conditions = (player.conditions || []).filter(condition => condition.type !== "brawler_athletics");
         conditions.push({
             type: "brawler_athletics",
             sourceId: "player",
             remainingTurns: 2,
-            createdRound: TURN_AUTHORITY.getState().round,
-            counterReady: true
+            createdRound: TURN_AUTHORITY.getState().round
         });
         BATTLE_AUTHORITY.updateParticipant("player", { conditions });
-        logCombat("Brawler used Athletics: Low Chance (20%) to evade incoming damage for 2 turns; a landed enemy hit triggers a full Stage 3 Counter.");
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "athletics", durationTurns: 2, evadeChance: 0.20, counterDamage: 6 }], resourceChanges: [] };
+        logCombat("Brawler used Athletics in Neutral stance: 20% evade chance for 2 turns; the first non-evaded enemy hit triggers Stage 1 Counter (2 damage), and the second Counter trigger in this battle deals 6 damage.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "athletics", durationTurns: 2, evadeChance: 0.20, firstCounterDamage: 2, secondCounterDamage: 6 }], resourceChanges: [] };
+    }
+
+    if (skillId === "release") {
+        if (classId !== "brawler") throw new Error("Release is only available to the Brawler.");
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Release.");
+        const currentStance = (player.conditions || []).find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+        if (currentStance === "neutral") throw new Error("Release is unavailable in Neutral stance.");
+        const clearedConditionCount = (player.conditions || []).length;
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: [{ type: "brawler_stance", sourceId: "player", stance: "neutral", cumulativeDamage: 0, turnsActive: 0 }]
+        });
+        logCombat("Brawler used Release: returned to Neutral and cleared all " + clearedConditionCount + " ongoing conditions.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "release", stance: "neutral", clearedConditions: clearedConditionCount }], resourceChanges: [] };
     }
 
     if (skillId === "guard_stance" || skillId === "killer_stance") {
@@ -2929,7 +2952,18 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         }
     }
     if (target.id === "player" && (guardCounterRelease || athleticsCounterRelease)) {
-        releaseBrawlerCounter(guardCounterRelease ? brawlerCounterStage : 3, source?.id, guardCounterRelease ? (outgoingDamage >= 5 ? "excessive_force" : "guard") : "athletics");
+        if (guardCounterRelease) {
+            releaseBrawlerCounter(brawlerCounterStage, source?.id, outgoingDamage >= 5 ? "excessive_force" : "guard");
+        } else {
+            const encounterId = String(BATTLE_AUTHORITY.getState()?.encounterId || "active-battle");
+            if (encounterId !== brawlerAthleticsCounterEncounterId) {
+                brawlerAthleticsCounterEncounterId = encounterId;
+                brawlerAthleticsCounterTriggers = 0;
+            }
+            brawlerAthleticsCounterTriggers += 1;
+            const counterStage = brawlerAthleticsCounterTriggers === 1 ? 1 : 3;
+            releaseBrawlerCounter(counterStage, source?.id, "athletics");
+        }
     }
     if (hp <= 0 && target.side === "enemy") {
         if (source?.side === "party" && source.id !== "player") markAccessoryCompanionKill();
