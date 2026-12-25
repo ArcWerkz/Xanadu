@@ -1,3 +1,10 @@
+## 2026-12-25 — Options service-tray dropdown correction
+
+- Moved the dropdown trigger to the existing **OPTIONS** service-tray button. Pressing that button now exposes the five entries directly beneath it; the Options panel no longer contains a second dropdown button or nested entry list.
+- Selecting an entry closes the tray dropdown and opens its content in the service pane. Return to Main Menu and Reset Run retain their Yes/No confirmations; Audio and Visual remain TBD; Controls retains the technical reference.
+- Replaced the previous purple-gradient styling with the existing interface's dark panel, muted text, gold accent, border, and hover treatment.
+- Updated Interface Authority to 1.26.9 and synchronized the Interface dossier. Source-level syntax and interaction checks only; browser visual/interaction and in-game testing were not performed.
+
 ## 2026-12-24 — Options dropdown and tab submenus
 
 - Replaced the flat Options action grid with a dropdown containing the five defined entries: Return to Main Menu, Audio: TBD, Visual: TBD, Controls, and Reset Run.

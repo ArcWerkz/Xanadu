@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.8";
+const AUTHORITY_VERSION = "1.26.9";
 
 const state = {
     status: "uninitialized",
@@ -809,51 +809,39 @@ function createStyles() {
             gap: 6px;
         }
 
-        .xan-options-dropdown {
-            position: relative;
-            display: grid;
-            gap: 6px;
-        }
-
-        .xan-options-dropdown-toggle,
-        .xan-options-dropdown-entry {
-            width: 100%;
-            min-height: 38px;
-            padding: 9px 12px;
-            border: 1px solid rgba(190,166,126,.7);
-            color: #eee5d6;
-            background: linear-gradient(180deg, #302b35, #1b1820);
-            font: 11px monospace;
-            letter-spacing: 1px;
-            text-align: left;
-            cursor: pointer;
-        }
-
-        .xan-options-dropdown-toggle {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-weight: 700;
-        }
-
+        .xan-options-tray-item { position:relative; display:inline-flex; }
         .xan-options-dropdown-list {
-            display: grid;
-            gap: 3px;
-            padding: 5px;
-            border: 1px solid rgba(190,166,126,.45);
-            background: rgba(12,10,14,.96);
+            position:absolute;
+            top:calc(100% + 5px);
+            right:0;
+            z-index:80;
+            width:228px;
+            display:grid;
+            gap:3px;
+            padding:5px;
+            background:rgba(16,16,15,.98);
+            border:1px solid var(--xan-accent);
+            box-shadow:0 8px 22px rgba(0,0,0,.62);
         }
-
+        .xan-options-dropdown-list[hidden] { display:none; }
         .xan-options-dropdown-entry {
-            min-height: 34px;
-            border-color: rgba(190,166,126,.28);
-            background: rgba(48,42,54,.72);
+            width:100%;
+            min-height:32px;
+            padding:7px 9px;
+            color:var(--xan-muted);
+            background:rgba(34,32,28,.94);
+            border:1px solid var(--xan-border);
+            cursor:pointer;
+            font:9px monospace;
+            letter-spacing:1px;
+            text-align:left;
         }
-
-        .xan-options-dropdown-entry.is-selected {
-            color: #fff;
-            border-color: #c9a96e;
-            background: linear-gradient(90deg, #57436b, #30263b);
+        .xan-options-dropdown-entry:hover,
+        .xan-options-dropdown-entry:focus-visible {
+            color:var(--xan-accent);
+            border-color:var(--xan-accent);
+            background:#29251e;
+            outline:none;
         }
 
         .xan-command-grid > .xan-command {
@@ -2596,7 +2584,18 @@ function createInterface(mount) {
         <header class="xan-header">
             <h1 class="xan-title">XANADU</h1>
             <nav class="xan-service-tray" aria-label="Service tray">
-                ${SERVICE_PANELS.map(panel => `
+                ${SERVICE_PANELS.map(panel => panel === "OPTIONS" ? `
+                    <span class="xan-options-tray-item">
+                        <button class="xan-service-button" type="button" data-service="OPTIONS" aria-expanded="false" aria-haspopup="true">OPTIONS</button>
+                        <span class="xan-options-dropdown-list" data-options-dropdown hidden>
+                            <button class="xan-options-dropdown-entry" type="button" data-options-entry="MENU">RETURN TO MAIN MENU</button>
+                            <button class="xan-options-dropdown-entry" type="button" data-options-entry="AUDIO">AUDIO: TBD</button>
+                            <button class="xan-options-dropdown-entry" type="button" data-options-entry="VISUAL">VISUAL: TBD</button>
+                            <button class="xan-options-dropdown-entry" type="button" data-options-entry="CONTROLS">CONTROLS</button>
+                            <button class="xan-options-dropdown-entry" type="button" data-options-entry="RESET">RESET RUN</button>
+                        </span>
+                    </span>
+                ` : `
                     <button class="xan-service-button" type="button" data-service="${panel}" aria-expanded="false">
                         ${SERVICE_PANEL_LABELS[panel]}
                     </button>
@@ -4500,34 +4499,10 @@ function renderFuseTarots(panel, compact = false) {
 }
 
 function renderOptions(panel) {
-    const section = makeSection("GAME OPTIONS");
-    section.appendChild(element("p", "xan-help-text", "Select an option to open its submenu."));
-    const dropdown = element("div", "xan-options-dropdown");
-    const toggle = element("button", "xan-options-dropdown-toggle", state.optionsDropdownOpen ? "OPTIONS MENU  ▴" : "OPTIONS MENU  ▾");
-    toggle.type = "button";
-    toggle.dataset.optionsDropdownToggle = "true";
-    dropdown.appendChild(toggle);
-    if (state.optionsDropdownOpen) {
-        const entries = element("div", "xan-options-dropdown-list");
-        const options = [
-            ["MENU", "RETURN TO MAIN MENU"],
-            ["AUDIO", "AUDIO: TBD"],
-            ["VISUAL", "VISUAL: TBD"],
-            ["CONTROLS", "CONTROLS"],
-            ["RESET", "RESET RUN"]
-        ];
-        for (const [id, label] of options) {
-            const entry = element("button", "xan-options-dropdown-entry" + (state.optionsSubmenu === id ? " is-selected" : ""), label);
-            entry.type = "button";
-            entry.dataset.optionsEntry = id;
-            entries.appendChild(entry);
-        }
-        dropdown.appendChild(entries);
+    if (!state.optionsSubmenu) {
+        panel.appendChild(element("p", "xan-help-text", "Select an option from the Options menu."));
+        return;
     }
-    section.appendChild(dropdown);
-    panel.appendChild(section);
-
-    if (!state.optionsSubmenu) return;
     const submenu = makeSection(
         state.optionsSubmenu === "MENU" ? "RETURN TO MAIN MENU" :
         state.optionsSubmenu === "AUDIO" ? "AUDIO" :
@@ -4565,7 +4540,6 @@ function renderOptions(panel) {
     }
     panel.appendChild(submenu);
 }
-
 function renderPanelContent(panel, panelName) {
     clear(panel);
     panel.appendChild(element(
@@ -4621,6 +4595,8 @@ function renderServicePane() {
 }
 
 function renderPanel() {
+    const optionsDropdown = state.root?.querySelector("[data-options-dropdown]");
+    if (optionsDropdown) optionsDropdown.hidden = !state.optionsDropdownOpen;
     if (!state.root || !state.data) return;
     if (state.data.player?.class !== "onmyoji") {
         state.fuseTarotSlots = [null, null];
@@ -5280,16 +5256,11 @@ function handleClick(event) {
         }
         return;
     }
-    const optionsToggle = target.closest("[data-options-dropdown-toggle]");
-    if (optionsToggle && state.root.contains(optionsToggle)) {
-        state.optionsDropdownOpen = !state.optionsDropdownOpen;
-        renderPanel();
-        return;
-    }
     const optionsEntry = target.closest("[data-options-entry]");
     if (optionsEntry && state.root.contains(optionsEntry)) {
         state.optionsSubmenu = optionsEntry.dataset.optionsEntry;
         state.optionsDropdownOpen = false;
+        state.activeService = "OPTIONS";
         renderPanel();
         return;
     }
@@ -5437,6 +5408,16 @@ function handleClick(event) {
             }
             return;
         }
+        if (requested === "OPTIONS") {
+            state.optionsDropdownOpen = !state.optionsDropdownOpen;
+            if (state.optionsDropdownOpen) {
+                state.activeService = null;
+                state.optionsSubmenu = null;
+            }
+            renderPanel();
+            return;
+        }
+        state.optionsDropdownOpen = false;
         state.activeService = state.activeService === requested ? null : requested;
         renderPanel();
         return;
