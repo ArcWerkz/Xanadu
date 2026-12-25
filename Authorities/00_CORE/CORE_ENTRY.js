@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.38
+   Version: 1.9.39
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2175,20 +2175,23 @@ async function executePlayerClassAbility(action) {
         if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot change stance.");
         const previous = (player.conditions || []).find(condition => condition.type === "brawler_stance");
         if (previous?.stance === stance) throw new Error("That Brawler stance is already active.");
-        const conditions = (player.conditions || []).filter(condition => !["brawler_stance", "brawler_first_hit_double", "brawler_counter"].includes(condition.type));
-        const gauge = Number(previous?.gauge) || 0;
-        if (previous?.stance === "guard" && gauge >= 5 && stance === "killer") {
-            conditions.push({ type: "brawler_first_hit_double", sourceId: "player" });
-            logCombat("Guard Stance gauge consumed: the first hit in Killer Stance will deal double damage.");
-        }
-        if (previous?.stance === "killer" && gauge >= 10 && stance === "guard") {
-            conditions.push({ type: "brawler_counter", sourceId: "player" });
-            logCombat("Killer Stance gauge consumed: attackers take 1 damage whenever they act directly against Brawler.");
-        }
-        conditions.push({ type: "brawler_stance", sourceId: "player", stance, gauge: 0 });
+        const conditions = (player.conditions || []).filter(condition =>
+            !["brawler_stance", "brawler_athletics", "brawler_first_hit_double", "brawler_counter"].includes(condition.type)
+        );
+        const cooldown = (player.conditions || []).find(condition =>
+            condition.type === "brawler_guard_cooldown" && Number(condition.remainingTurns) > 0
+        );
+        if (stance === "guard" && cooldown) throw new Error("Guard is recovering for " + cooldown.remainingTurns + " more turn(s).");
+        conditions.push({
+            type: "brawler_stance",
+            sourceId: "player",
+            stance,
+            cumulativeDamage: 0,
+            turnsActive: 0
+        });
         BATTLE_AUTHORITY.updateParticipant("player", { conditions });
-        logCombat("Brawler entered " + (stance === "guard" ? "Guard Stance" : "Killer Stance") + ".");
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "stance", stance, previousGauge: gauge }], resourceChanges: [] };
+        logCombat("Brawler entered " + (stance === "guard" ? "Guard Stance (Grit)" : "Killer Stance (Grin)") + ".");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "stance", stance }], resourceChanges: [] };
     }
 
     if (skillId === "wild_instinct") {
@@ -2592,7 +2595,27 @@ function getPlayerDamageStatBonus(statKey) {
     return Number.isFinite(stat) ? stat * 0.10 : 0;
 }
 
-function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false, pierceResistance = false, damageStat = null) {
+function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player) return { damage: 0 };
+    const damage = Math.max(1, Math.min(3, Number(stage) || 1)) * 2;
+    const conditions = (player.conditions || []).filter(condition =>
+        !["brawler_stance", "brawler_athletics", "brawler_first_hit_double", "brawler_counter"].includes(condition.type)
+    );
+    conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
+    conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, counterReady: true });
+    if (reason === "guard") conditions.push({ type: "brawler_guard_cooldown", sourceId: "player", remainingTurns: 2 });
+    BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+    let result = { damage: 0 };
+    const attacker = attackerId ? BATTLE_AUTHORITY.getParticipant(attackerId) : null;
+    if (attacker && attacker.side === "enemy" && attacker.vitals?.hp > 0) {
+        result = applyCombatDamage(attacker.id, damage, "player", false, false, false, true);
+    }
+    logCombat("Brawler released " + (reason === "excessive_force" ? "Stage 1 Counter" : "Stage " + Math.max(1, Math.min(3, Number(stage) || 1)) + " Counter") + " for " + damage + " damage.");
+    return result;
+}
+
+function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false, pierceResistance = false, damageStat = null, ignoreBrawlerOutgoing = false) {
     let target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
@@ -2645,8 +2668,13 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         playerInscription.madly * 2 + playerInscription.dream - playerInscription.remembrance);
     if (companionInscription) outgoingDamage += companionInscription.remembrance + companionInscription.dream * 2;
     const sourceStance = sourceConditions.find(condition => condition.type === "brawler_stance");
-    if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
-    if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
+    if (!ignoreBrawlerOutgoing && source?.id === "player" && sourceStance?.stance === "guard") {
+        outgoingDamage = Math.max(0, outgoingDamage - (1 + Math.max(0, Number(sourceStance.turnsActive) || 0)));
+    }
+    if (source?.id === "player" && sourceStance?.stance === "killer") {
+        const kills = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState()?.kills) || 0);
+        outgoingDamage *= 1 + kills * 0.01;
+    }
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
     if (source?.id === "player") {
         outgoingDamage += sourceConditions
@@ -2721,9 +2749,23 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         condition.type === "guard" && condition.remainingTurns > 0
     );
     const targetStance = target.id === "player" ? targetConditions.find(condition => condition.type === "brawler_stance") : null;
+    const guardStanceActive = targetStance?.stance === "guard";
+    const killerStanceActive = targetStance?.stance === "killer";
+    const athletics = target.id === "player" ? targetConditions.find(condition =>
+        condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0
+    ) : null;
     let stanceAdjustedDamage = outgoingDamage;
-    if (targetStance?.stance === "guard") stanceAdjustedDamage = Math.max(0, stanceAdjustedDamage - 1);
-    if (targetStance?.stance === "killer") stanceAdjustedDamage += 2;
+    if (killerStanceActive) stanceAdjustedDamage += 2;
+    if (athletics && source?.side === "enemy" && Math.random() < 0.20) {
+        logCombat("Brawler's Athletics completely evaded the incoming attack.");
+        return { damage: 0, remainingHP: target.vitals.hp, dodged: true };
+    }
+    const brawlerCounterStage = guardStanceActive
+        ? (outgoingDamage >= 5 ? 1 : Math.min(3, Math.floor((Number(targetStance.cumulativeDamage) || 0) + Math.max(0, outgoingDamage))))
+        : 0;
+    const guardCounterRelease = guardStanceActive && (outgoingDamage >= 5 || brawlerCounterStage >= 3);
+    const athleticsCounterRelease = Boolean(athletics && source?.side === "enemy");
+    const killerMpRedirect = killerStanceActive && stanceAdjustedDamage >= 5 && source?.side === "enemy";
     const afterSpectre = spectreActive ? Math.max(0, stanceAdjustedDamage - 1) : stanceAdjustedDamage;
     const spellbookStalwart = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "stalwart");
     const stalwartReduction = spellbookStalwart ? Math.max(0, Number(getSkillRules("stalwart")?.effect?.amount) || 0) : 0;
@@ -2740,8 +2782,12 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
         (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
     const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
-    let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage) : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
+    let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage)
+        : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
+        : guardStanceActive ? Math.min(1, mitigatedDamage)
+        : killerMpRedirect ? 0 : mitigatedDamage;
     let hp = Math.max(0, target.vitals.hp - damage);
+    if (killerMpRedirect) hp = target.vitals.hp;
     let enteredDoggoHibernation = target.id === "doggo" && hp <= 0;
     if (enteredDoggoHibernation && brace) {
         const survivalChance = Number(getSkillRules("brace")?.effect?.fatalSurvivalChance) || 0.4;
@@ -2758,6 +2804,23 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
                 logCombat("Brace failed to prevent the fatal blow. Dog countered with Swipe before Hibernate: " + counterDamage + " damage.");
             }
         }
+    }
+    if (target.id === "player" && killerMpRedirect) {
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        const mp = Math.max(0, Number(playerState.mp) - stanceAdjustedDamage);
+        GAME_STATE_AUTHORITY.updatePlayer({ mp });
+        const latest = BATTLE_AUTHORITY.getParticipant("player");
+        const conditions = (latest?.conditions || []).filter(condition =>
+            !["brawler_stance", "brawler_athletics"].includes(condition.type)
+        );
+        conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
+        conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, counterReady: true });
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...latest.vitals, hp, mp },
+            conditions
+        });
+        logCombat("Killer's excessive hit redirected " + stanceAdjustedDamage + " damage to MP; Brawler returned to Neutral.");
+        return { damage: 0, mpDamage: stanceAdjustedDamage, remainingHP: hp, redirected: true };
     }
     if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
     else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({
@@ -2788,12 +2851,22 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (stanceIndex >= 0) conditions[stanceIndex] = { ...conditions[stanceIndex], gauge: (Number(conditions[stanceIndex].gauge) || 0) + damage };
         if (latestSource) BATTLE_AUTHORITY.updateParticipant("player", { conditions });
     }
-    if (damage > 0 && target.id === "player" && targetStance?.stance === "guard") {
+    if (target.id === "player" && guardStanceActive) {
         const latestTarget = BATTLE_AUTHORITY.getParticipant("player");
-        const conditions = [...(latestTarget?.conditions || [])];
-        const stanceIndex = conditions.findIndex(condition => condition.type === "brawler_stance");
-        if (stanceIndex >= 0) conditions[stanceIndex] = { ...conditions[stanceIndex], gauge: (Number(conditions[stanceIndex].gauge) || 0) + damage };
-        if (latestTarget) BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+        if (latestTarget) {
+            const conditions = [...(latestTarget.conditions || [])];
+            const stanceIndex = conditions.findIndex(condition => condition.type === "brawler_stance" && condition.stance === "guard");
+            if (stanceIndex >= 0 && !guardCounterRelease) {
+                conditions[stanceIndex] = {
+                    ...conditions[stanceIndex],
+                    cumulativeDamage: (Number(targetStance.cumulativeDamage) || 0) + Math.max(0, outgoingDamage)
+                };
+                BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+            }
+        }
+    }
+    if (target.id === "player" && (guardCounterRelease || athleticsCounterRelease)) {
+        releaseBrawlerCounter(guardCounterRelease ? brawlerCounterStage : 3, source?.id, guardCounterRelease && outgoingDamage >= 5 ? "excessive_force" : "guard");
     }
     if (damage > 0 && source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double") && target.side === "enemy") {
         const latestSource = BATTLE_AUTHORITY.getParticipant("player");
@@ -3584,14 +3657,7 @@ async function runEnemyTurn(payload) {
                 }
             }
         }
-        const brawler = BATTLE_AUTHORITY.getParticipant("player");
-        if (target?.id === "player" && (brawler?.conditions || []).some(condition => condition.type === "brawler_counter")) {
-            const attacker = BATTLE_AUTHORITY.getParticipant(current.id);
-            if (attacker && attacker.vitals?.hp > 0) {
-                const retaliation = applyCombatDamage(current.id, 1, null, false, false, "might");
-                logCombat("Brawler countered " + current.name + " for " + retaliation.damage + " damage.");
-            }
-        }
+
         flushPendingEnemyRewards();
         if (finishBattleIfResolved()) return;
     }
@@ -3838,6 +3904,39 @@ async function resolveRoundEffects() {
         const current = BATTLE_AUTHORITY.getParticipant(participant.id);
         if (current && JSON.stringify(current.conditions) !== JSON.stringify(conditions)) {
             BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
+        }
+    }
+
+    const brawler = BATTLE_AUTHORITY.getParticipant("player");
+    if (brawler && brawler.vitals?.hp > 0) {
+        let conditions = [...(brawler.conditions || [])];
+        const stanceIndex = conditions.findIndex(condition => condition.type === "brawler_stance");
+        if (stanceIndex >= 0 && conditions[stanceIndex].stance === "guard") {
+            const stance = conditions[stanceIndex];
+            const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+            const hp = Math.max(0, Number(playerState.hp) - 1);
+            GAME_STATE_AUTHORITY.updatePlayer({ hp });
+            conditions[stanceIndex] = { ...stance, turnsActive: (Number(stance.turnsActive) || 0) + 1 };
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                vitals: { ...brawler.vitals, hp },
+                conditions: hp > 0 ? conditions : conditions.filter(condition => condition.type !== "brawler_stance")
+            });
+            logCombat("Guard maintenance cost 1 HP; outgoing damage penalty is now " + (1 + (Number(stance.turnsActive) || 0) + 1) + ".");
+            if (hp <= 0) logCombat("Brawler could not maintain Guard and was defeated.");
+        } else {
+            const next = conditions.map(condition => {
+                if (condition.type === "brawler_guard_cooldown" && Number(condition.remainingTurns) > 0) {
+                    return { ...condition, remainingTurns: Number(condition.remainingTurns) - 1 };
+                }
+                if (condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0) {
+                    return { ...condition, remainingTurns: Number(condition.remainingTurns) - 1 };
+                }
+                return condition;
+            }).filter(condition => !(
+                ["brawler_guard_cooldown", "brawler_athletics"].includes(condition.type) &&
+                Number(condition.remainingTurns) <= 0
+            ));
+            BATTLE_AUTHORITY.updateParticipant("player", { conditions: next });
         }
     }
 
