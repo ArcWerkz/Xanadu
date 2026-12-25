@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.51
+   Version: 1.9.52
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2872,9 +2872,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
         (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
     const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
-    let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage)
+    let damage = guardStanceActive
+        ? (mitigatedDamage > 0 ? (mitigatedDamage <= 3 ? 1 : mitigatedDamage - 3) : 0)
+        : pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage)
         : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
-        : guardStanceActive ? Math.min(1, mitigatedDamage)
         : killerMpRedirect ? 0 : mitigatedDamage;
     let hp = Math.max(0, target.vitals.hp - damage);
     if (killerMpRedirect) hp = target.vitals.hp;
@@ -2940,12 +2941,14 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             const conditions = [...(latestTarget.conditions || [])];
             const stanceIndex = conditions.findIndex(condition => condition.type === "brawler_stance" && condition.stance === "guard");
             if (stanceIndex >= 0) {
+                const previousGauge = Math.max(0, Number(conditions[stanceIndex].cumulativeDamage) || 0);
+                const nextGauge = Math.min(3, previousGauge + 1);
                 conditions[stanceIndex] = {
                     ...conditions[stanceIndex],
-                    cumulativeDamage: Math.min(3, (Number(targetStance.cumulativeDamage) || 0) + 1)
+                    cumulativeDamage: nextGauge
                 };
                 BATTLE_AUTHORITY.updateParticipant("player", { conditions });
-                if (conditions[stanceIndex].cumulativeDamage >= 3) logCombat("Brawler's Guard Counter gauge is full. Use Release during the Player turn to trigger the full Counter.");
+                if (previousGauge < 3 && nextGauge >= 3) logCombat("Brawler's Guard Counter gauge is full. Use Release during the Player turn to trigger the full Counter.");
             }
         }
     }
