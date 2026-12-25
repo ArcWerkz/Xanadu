@@ -94,7 +94,7 @@ Additional skills may be learned into the Pugilism skill grouping for a class or
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities. Guard (the Player ability) is distinct from Brawler's Guard Stance.
 - Grit and Grin are Brawler stance-toggle commands.
 - Neutral, Guard, and Killer are stance states presented in the single Brawler Stance Discipline view.
-- Stinger belongs to Pugilism and appears in the Player Combat action menu; Pummel and Athletics are also Player Combat actions. Pummel uses the Player-ability route; Athletics uses the class-discipline route. Stinger is available regardless of stance; Athletics requires Neutral stance. Roundhouse and Blitz are retired. Pugilism does not receive a separate sidebar tab. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
+- Stinger belongs to Pugilism and appears in the Player Combat action menu; Pummel and Athletics are also Player Combat actions. Pummel uses the Player-ability route; Athletics uses the class-discipline route. Pummel, Stinger, and Athletics are all available regardless of stance; stance modifies or interacts with their effects but never gates availability. Roundhouse and Blitz are retired. Pugilism does not receive a separate sidebar tab. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 
