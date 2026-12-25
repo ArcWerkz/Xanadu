@@ -1,5 +1,12 @@
 ## 2026-12-24
 
+### Repair Stalker follow-up Player-turn handoff
+- Fixed the encounter-completion ordering in Turn Authority. The completed encounter's phase state is cleared before Battle Authority publishes battle completion, so an immediate Stalker follow-up can initialize its own Player phase without a later reset erasing it.
+- Turn Authority now reports the handoff as a successful phase transition when a chained encounter is already active. The Player action guard remains unchanged.
+- TURN_AUTHORITY updated to 1.3.3. Updated CORE, Combat, Combat Flow, and root changelog. Static source checks only; no in-game test was performed.
+
+## 2026-12-24
+
 ### Correct Combat Stim ammunition requirements
 - Normal Adrenaline does not require or consume Bullet Arts ammunition: it retains one Player turn of preparation, costs 0 MP, grants +1 Class Ability damage for 1 Player turn, and has a 2-turn cooldown.
 - Red-rifle Adrenaline remains instant and overrides cooldown; only red-rifle casts spend one Bullet Arts round and stack +1 Class Ability damage per cast up to 4×. The red-rifle effect ends immediately when the magazine reaches zero.

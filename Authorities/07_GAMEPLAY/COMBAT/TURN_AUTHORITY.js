@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.2";
+const AUTHORITY_VERSION = "1.3.3";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -275,14 +275,25 @@ function createTurnAuthority(dependencies = {}) {
         const enemies = getLivingEnemies();
 
         if (enemies.length === 0) {
-            if (typeof state.battle.finishBattle === "function") {
-                state.battle.finishBattle({
-                    outcome: "victory",
-                    reason: "All hostile Yōma defeated."
-                });
+            if (typeof state.battle.finishBattle !== "function") {
+                resetTurnState();
+                return false;
             }
+
+            // Clear the completed encounter before publishing its end.
+            // A synchronous battle-ended listener may immediately start a
+            // Stalker follow-up; that new battle must own the fresh turn state.
             resetTurnState();
-            return false;
+
+            state.battle.finishBattle({
+                outcome: "victory",
+                reason: "All hostile Yōma defeated."
+            });
+
+            // A chained encounter is already active if the battle-ended
+            // listener started one. Treat that handoff as a successful phase
+            // transition instead of reporting a failed Player action.
+            return isBattleActive();
         }
 
         const enemyIds = enemies.map(enemy => enemy.id);

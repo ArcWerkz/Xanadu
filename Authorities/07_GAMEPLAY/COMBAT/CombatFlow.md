@@ -11,7 +11,7 @@ Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a 2-turn co
 
 ## Map-authored Stalker follow-up
 
-After a non-Talk battle ends, CORE checks whether the battle occurred in a room containing a Stalker marker. If so, it independently rolls Low Chance (20%) to begin a Stalker battle immediately. The follow-up does not recursively trigger another follow-up. This post-battle roll does not consume or reset the separate 11-successful-step room ambush condition.
+After a non-Talk battle ends, CORE checks whether the battle occurred in a room containing a Stalker marker. If so, it independently rolls Low Chance (20%) to begin a Stalker battle immediately. The follow-up does not recursively trigger another follow-up. This post-battle roll does not consume or reset the separate 11-successful-step room ambush condition. On victory, Turn Authority clears the completed encounter's phase state before Battle Authority publishes the end event; if the Stalker follow-up starts immediately, it begins with a fresh Player phase and the completed turn cannot erase that phase.
 
 ## Battle lifecycle and phase order
 
