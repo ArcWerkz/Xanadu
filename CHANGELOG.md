@@ -1,3 +1,9 @@
+## 2026-12-24 — Standardize the Player Discipline process
+
+- Corrected the Player process to use one invariant class construction: Character Select selects the class, the class catalogue supplies its Disciplines, and each Discipline receives its own peer tab in the fixed sidebar.
+- Recorded Dosa as the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed within the Mystic Arts design. Hunter's Hound status is a Companion panel, not a Player Discipline.
+- Applied the same construction rule to Mercenary, Brawler, Gambler, and Soul Etcher. Class differences determine tab count, labels, and content—not a different Player process.
+
 ## 2026-12-24 — Mercenary Bullet Arts visual refinement
 
 - Replaced the approximate CSS rifle and bullet shapes with inline SVG vector graphics: a side-profile sniper rifle with stock, receiver, scope, grip, barrel, and detail lines, plus four individual cartridge glyphs seated in recessed receptacles.

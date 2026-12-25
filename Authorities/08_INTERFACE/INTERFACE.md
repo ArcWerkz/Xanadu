@@ -78,3 +78,8 @@ The **OPTIONS** service-tray button is itself the dropdown control. Pressing it 
 The combat menu's Bullet Arts panel now uses inline vector graphics rather than CSS pseudo-element approximations. The rifle is a recognizable side-profile sniper silhouette with a stock, receiver, scope, grip, barrel, and supporting detail. Its neutral metal finish changes to red after Fire Shot or blue after Ice Shot and retains the last-fired state. Four individual recessed receptacles use separate cartridge-shaped SVG glyphs; loaded cartridges are rendered in illuminated brass/gold, while empty wells remain dark and outlined. The graphic is presentation-only: the four-slot fill is still read from encounter-local Bullet Arts state, and firing continues to consume one shared abstract bullet. The inline SVGs require no external image files or additional gameplay authority.
 
 Source-level markup/CSS checks completed. Browser rendering and responsive visual inspection have not yet been performed.
+
+
+## Player Discipline construction
+
+The Player Discipline sidebar follows one class-independent construction process. Character Select selects the class; the selected class's Discipline catalogue determines the named tabs. Each Discipline is a peer tab in the same fixed sidebar. Dosa is the proof of concept: **MYSTIC ARTS** and **DOG'S DISCIPLINE** are separate tabs, while the Occultism/Purification wheel remains the designed content within Mystic Arts. Mercenary's **COMBAT STIM** and **BULLET ARTS** are likewise separate Disciplines, not sections grouped under one tab. Hunter's Hound status remains a Companion panel rather than a Player Discipline. Class differences change the number, names, and content of tabs, not the construction or placement of the Player interface.
