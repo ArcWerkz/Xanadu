@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — BRAWLER
 
-A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer controls/status. Stinger, Roundhouse, Blitz, and Athletics are combat-menu actions; Pugilism is their skill grouping, not a separate sidebar tab.
+A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer controls/status. Stinger, Roundhouse, and Blitz are Pugilism combat actions; Athletics is a separate combat action. Neither receives a Discipline sidebar tab.
 
 ## Stance Discipline interface
 
@@ -94,8 +94,8 @@ Additional skills may be learned into the Pugilism skill grouping for a class or
 - **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.42; static source verification only, no in-game combat test performed.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
 - **Stance status tabs and Counter gauge** — Implemented in Interface Authority 1.26.27; the three-stage gauge is rendered as live segmented progress as the dedicated Stance Discipline tab. The Counter gauge and 2 / 4 / 6 stages remain visible across Neutral, Killer, and Guard status tabs; stance-specific details remain contextual. Visual/browser verification remains outstanding.
-- **Pugilism combat actions** — Stinger, Roundhouse, Blitz, and Athletics remain registered in the Brawler's Pugilism combat-action group but are presented in the Player Combat action menu, not a Pugilism sidebar tab. CORE_ENTRY 1.9.45 retains their effects. Static source verification only; no in-game combat test performed.
-- **Athletics** — Implemented as a Neutral-only activated combat action in CORE_ENTRY 1.9.45: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It does not change stance and is no longer initialized automatically.
+- **Pugilism combat actions** — Stinger, Roundhouse, and Blitz remain registered in the Pugilism skill group but are presented in the Player Combat action menu, not a Pugilism sidebar tab. CORE_ENTRY 1.9.45 retains their effects. Static source verification only; no in-game combat test performed.
+- **Athletics** — Registered separately from Pugilism and implemented as a Neutral-only activated combat action in CORE_ENTRY 1.9.45: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It does not change stance and is no longer initialized automatically.
 - **Wild Instinct** — Removed from the active Brawler class and runtime. Its former design is preserved in `WIP_PLAYER_CLASSES.md` as a non-executable WIP concept.
 
 ## Class boundaries and source references
@@ -103,7 +103,7 @@ Additional skills may be learned into the Pugilism skill grouping for a class or
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities. Guard (the Player ability) is distinct from Brawler's Guard Stance.
 - Grit and Grin are Brawler stance-toggle commands.
 - Neutral, Guard, and Killer are status tabs in the Brawler Discipline.
-- Stinger, Roundhouse, and Blitz belong to Pugilism and appear in the Player Combat action menu; Athletics is also a Player Combat action. All four are available regardless of stance. Pugilism does not receive a separate sidebar tab. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
+- Stinger, Roundhouse, and Blitz belong to Pugilism and appear in the Player Combat action menu; Athletics is also a Player Combat action. Stinger, Roundhouse, and Blitz are available regardless of stance; Athletics requires Neutral stance. Pugilism does not receive a separate sidebar tab. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 
