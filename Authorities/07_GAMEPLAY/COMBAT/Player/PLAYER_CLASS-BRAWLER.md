@@ -93,7 +93,7 @@ Additional skills may be learned into Berserk or Pugilist for a class or individ
 
 - **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.42; static source verification only, no in-game combat test performed.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
-- **Stance status tabs and glyphs** — Implemented in Interface Authority 1.26.22 as a dedicated Stance discipline display with live stance, gauge, penalty, maintenance, cooldown, Athletics, and Kills-derived status. Visual/browser verification remains outstanding.
+- **Stance status tabs and glyphs** — Implemented in Interface Authority 1.26.23 as a dedicated Stance discipline display with live stance, gauge, penalty, maintenance, cooldown, Athletics, and Kills-derived status. Visual/browser verification remains outstanding.
 - **Wild Instinct, Stinger, Roundhouse, and Blitz** — Existing connected behavior retained; see current runtime implementation and combat authority.
 
 ## Class boundaries and source references
