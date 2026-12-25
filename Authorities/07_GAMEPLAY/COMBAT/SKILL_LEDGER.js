@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.9";
+const VERSION = "1.0.10";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -554,6 +554,25 @@ const DEFINITIONS = {
       amount: 1,
       sources: ["charm_yoma", "companions"],
       duration: "until_target_defeated_or_replaced"
+    }
+  },
+
+  poach: {
+    id: "poach",
+    name: "Poach",
+    classification: "class_ability",
+    owner: { type: "class", id: "hunter" },
+    cost: { mp: 1 },
+    target: "single_enemy",
+    effect: {
+      type: "instant_kill",
+      successChanceTier: "medium",
+      excludedCombatCategories: ["boss", "stalker"],
+      failedAttempt: { forfeitNextPlayerTurn: true },
+      rewards: {
+        hide: { successChanceTier: "medium", collectionCapacity: 9 },
+        tarot: { successChanceTier: "low", independentRoll: true }
+      }
     }
   },
 

@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.16";
+const AUTHORITY_VERSION = "1.26.17";
 
 const state = {
     status: "uninitialized",
@@ -884,6 +884,58 @@ function createStyles() {
             display: grid;
             grid-template-columns: repeat(2, minmax(0, 1fr));
             gap: 6px;
+        }
+
+        .xan-hunt-collection-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 7px;
+            width: min(100%, 330px);
+            margin: 8px auto 10px;
+        }
+
+        .xan-hunt-hide-slot {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 1 / 1;
+            min-width: 0;
+            border: 1px solid var(--xan-border);
+            background: rgba(18, 16, 13, .88);
+        }
+
+        .xan-hunt-hide-slot.is-filled {
+            border-color: rgba(190, 166, 126, .72);
+            background: linear-gradient(145deg, #30291f, #171512);
+        }
+
+        .xan-hunt-hide-slot.is-empty { opacity: .45; }
+
+        .xan-hunt-hide-glyph {
+            color: var(--xan-accent);
+            font: 700 30px/1 serif;
+            text-shadow: 0 1px 5px rgba(0, 0, 0, .7);
+        }
+
+        .xan-hunt-collection-legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin: 4px 0 8px;
+        }
+
+        .xan-hunt-collection-key {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            color: var(--xan-muted);
+            font: 9px monospace;
+        }
+
+        .xan-hunt-collection-key b {
+            color: var(--xan-accent);
+            font-size: 14px;
         }
 
         .xan-options-tabs {
@@ -3332,12 +3384,12 @@ function renderTurnMenu() {
         turn.kind === "hound" ? "HOUND COMMANDS" :
         participantName.toUpperCase() + " // AUTOMATIC ACTION";
 
-    function addOption(label, command, readOnly = false) {
+    function addOption(label, command, readOnly = false, disabled = false) {
         if (readOnly) {
             options.appendChild(element("div", "xan-turn-option is-readonly", label));
             return;
         }
-        const button = makeCommand(label, command);
+        const button = makeCommand(label, command, disabled);
         button.classList.add("xan-turn-option");
         options.appendChild(button);
     }
@@ -3359,13 +3411,24 @@ function renderTurnMenu() {
                     .find(condition => condition.type === "mercenary_bullet_arts")
                 : null;
             const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
+            const hunterHideCount = classId === "hunter"
+                ? getInventoryItems().filter(item => item.category === "HIDE")
+                    .reduce((count, item) => count + Math.max(1, Math.floor(Number(item.quantity) || 1)), 0)
+                : 0;
             const streakElement = ["fire", "ice"].includes(bulletArts?.streakElement) ? bulletArts.streakElement : "neutral";
             const streakCount = Math.max(0, Math.min(4, Number(bulletArts?.streakCount) || 0));
             for (const skillId of classAbilities) {
                 if (skillId === "substitute") continue;
                 if (classId === "mercenary" && skillId === "grenade") continue;
                 if (classId === "mercenary" && skillId === "shoot" && bulletCount > 0) continue;
-                addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+                const poachUnavailable = classId === "hunter" && skillId === "poach" && hunterHideCount >= 9;
+                addOption(
+                    skillId.replace(/_/g, " ").toUpperCase() +
+                        (poachUnavailable ? " // COLLECTION FULL" : ""),
+                    "ability." + skillId,
+                    false,
+                    poachUnavailable
+                );
             }
             // Mercenary Discipline content is rendered only in its sidebar tabs.
             // Elemental shots and the loaded grenade enter Combat only when their state permits.
@@ -4042,6 +4105,56 @@ function renderDisciplineGroup(panel, disciplineId) {
             section.appendChild(element("div", "xan-bullet-counter", "CRAFT BULLET LOCKOUT // " + Math.max(0, Number(craftLockout.remainingTurns) || 0) + " PLAYER TURNS"));
         }
         section.appendChild(commands);
+    } else if (currentClass === "hunter" && disciplineId === "hunt") {
+        const commands = element("div", "xan-command-grid");
+        for (const skillId of skillIds) {
+            commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId));
+        }
+        section.appendChild(commands);
+
+        const hides = getInventoryItems().filter(item => item.category === "HIDE");
+        const hideCount = hides.reduce(
+            (count, item) => count + Math.max(1, Math.floor(Number(item.quantity) || 1)), 0
+        );
+        const collection = makeSection("COLLECTION // " + hideCount + " / 9");
+        const hideSlots = hides.flatMap(item => Array.from(
+            { length: Math.max(1, Math.floor(Number(item.quantity) || 1)) },
+            () => item
+        )).slice(0, 9);
+        const glyphs = {
+            Small: "·",
+            Medium: "◆",
+            Large: "⬟",
+            "X-Large": "⬢"
+        };
+        const grid = element("div", "xan-hunt-collection-grid");
+        for (let index = 0; index < 9; index += 1) {
+            const hide = hideSlots[index] || null;
+            const size = ["Small", "Medium", "Large", "X-Large"].find(value =>
+                value.toLowerCase() === String(hide?.size || "").toLowerCase()
+            ) || (hide ? "Medium" : "");
+            const cell = element("div", "xan-hunt-hide-slot" + (hide ? " is-filled" : " is-empty"));
+            cell.setAttribute("role", "img");
+            cell.setAttribute("aria-label", hide ? size + " Hide" : "Empty Hide Collection slot");
+            cell.title = hide ? size + " Hide" : "Empty slot";
+            cell.appendChild(element("span", "xan-hunt-hide-glyph", hide ? glyphs[size] : "·"));
+            grid.appendChild(cell);
+        }
+        collection.appendChild(grid);
+        const legend = element("div", "xan-hunt-collection-legend");
+        for (const [size, glyph] of Object.entries(glyphs)) {
+            const entry = element("span", "xan-hunt-collection-key");
+            entry.appendChild(element("b", "", glyph));
+            entry.appendChild(element("small", "", size));
+            legend.appendChild(entry);
+        }
+        collection.appendChild(legend);
+        collection.appendChild(element(
+            "p",
+            "xan-help-text",
+            "Each Hide sells for 10 Gold at the Merchant. A full 9/9 Collection blocks Poach until a Hide is sold."
+        ));
+        section.appendChild(collection);
     } else {
         const commands = element("div", "xan-command-grid");
         for (const skillId of skillIds) {
@@ -4960,12 +5073,12 @@ function renderCharacterSelect() {
             description: "A precision fighter who marks prey for increased Companion damage and is accompanied by a loyal werebeast Hound with its own HP and MP.",
             abilities: [
                 ["Mark", "0 cost; 2-turn cooldown. Marks one enemy so Charm Yōma and Companions deal +1 damage to it. Active duration is unspecified."],
-                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."]
+                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
+                ["Poach", "Costs 1 MP. Medium Chance (40%) to instantly kill a target other than a Boss or Stalker. On a kill, Medium Chance (40%) to collect a size-marked Hide and Low Chance (20%) to also collect a Tarot. A failed attempt forfeits the next Player turn. Collection capacity: 9 Hides."]
             ],
             disciplines: [
-                { id: "hunt", name: "Hunt", description: "Hunter discipline // interception, harvesting, and focused attacks.", abilities: [
+                { id: "hunt", name: "Hunt", description: "Hunter discipline // interception and focused attacks.", abilities: [
                     ["Bodyguard", "Costs 2 MP. Takes the next blow intended for Hunter; damage is transferred to Hound."],
-                    ["Poach", "Costs 1 MP. Independently rolls for Hide (40%) and Spellbook (20%); either or both may succeed. If neither succeeds, Hunter forfeits the next Player turn."],
                     ["Assault", "Costs 1 MP. Deals 2 damage to the selected enemy, or 3 damage while Mark is active."]
                 ]},
                 { id: "hound", name: "Hound", description: "Hunter's controlled Companion. Its active form and form risk are shown in the Hound sidebar tab; its form-dependent combat abilities appear only on its commanded turn.", abilities: [] }

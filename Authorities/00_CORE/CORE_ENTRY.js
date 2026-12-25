@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.29
+   Version: 1.9.30
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1121,6 +1121,111 @@ async function executeHoundDisciplineSkill(action) {
     }
 }
 
+function getHunterHideCount(inventory = GAME_STATE_AUTHORITY.getInventory()) {
+    return (Array.isArray(inventory) ? inventory : []).reduce((count, item) => {
+        const category = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
+        if (category !== "HIDE") return count;
+        return count + Math.max(1, Math.floor(Number(item.quantity) || 1));
+    }, 0);
+}
+
+async function executeHunterPoach(action) {
+    const classId = String(action?.source?.id || "").toLowerCase();
+    if (classId !== "hunter") throw new Error("Poach is only available to the Hunter.");
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    const participant = BATTLE_AUTHORITY.getParticipant("player");
+    if (!participant || participant.vitals?.hp <= 0) throw new Error("Hunter cannot Poach while defeated.");
+    const targetId = getActionTargetId(action);
+    const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+    if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
+        throw new Error("Poach requires a living enemy target.");
+    }
+    const inventory = GAME_STATE_AUTHORITY.getInventory();
+    if (getHunterHideCount(inventory) >= 9) {
+        throw new Error("Hunter's Hide Collection is full (9/9). Sell a Hide to the Merchant before using Poach again.");
+    }
+    if (player.mp < 1) throw new Error("Poach requires 1 Hunter MP.");
+
+    const nextMp = player.mp - 1;
+    GAME_STATE_AUTHORITY.updatePlayer({ mp: nextMp });
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        vitals: { ...participant.vitals, mp: nextMp }
+    });
+
+    const definition = getYomaDefinition(target.metadata?.yomaId);
+    const combatCategory = String(definition?.combatCategory || target.metadata?.combatCategory || "").toLowerCase();
+    const immuneTarget = combatCategory === "boss" || combatCategory === "stalker";
+    const killSuccess = !immuneTarget && Math.random() < 0.40;
+
+    if (!killSuccess) {
+        hunterPoachSkipNextPlayerTurn = true;
+        logCombat(immuneTarget
+            ? "Poach cannot instantly kill Bosses or Stalkers. Hunter failed to Poach; the next Player turn will be forfeited."
+            : "Hunter failed to Poach " + target.name + ". The next Player turn will be forfeited.");
+        return {
+            outcome: "failed",
+            turnConsumed: true,
+            effects: [{ type: "poach", targetId, killSuccess: false, immuneTarget, hideFound: false, tarotFound: false }],
+            resourceChanges: [{ resource: "mp", amount: -1 }]
+        };
+    }
+
+    BATTLE_AUTHORITY.updateParticipant(targetId, {
+        vitals: { ...target.vitals, hp: 0 }
+    });
+    logCombat("Poach instantly killed " + target.name + ".");
+    recordEnemyDefeat(targetId);
+
+    const rawSize = definition?.size || target.metadata?.yomaSize || target.metadata?.size;
+    const normalizedSize = ["Small", "Medium", "Large", "X-Large"].find(size =>
+        size.toLowerCase() === String(rawSize || "").toLowerCase()
+    ) || "Medium";
+    const hideFound = Math.random() < 0.40;
+    if (hideFound) {
+        inventory.push({
+            category: "HIDE",
+            type: "HIDE",
+            itemType: "HIDE",
+            name: "Hide",
+            quantity: 1,
+            size: normalizedSize,
+            sourceYomaId: target.metadata?.yomaId || target.id,
+            sourceYomaName: target.name,
+            sellValue: 10
+        });
+        GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+        logCombat("Hunter collected a " + normalizedSize + " Hide. Each Hide sells to the Merchant for 10 Gold.");
+    }
+
+    const tarotSkills = (Array.isArray(target.abilities) ? target.abilities : [])
+        .map(entry => typeof entry === "string" ? entry : entry?.id)
+        .filter(entry => typeof entry === "string" && entry.trim());
+    const fallbackSkills = Array.isArray(definition?.skills) ? definition.skills : [];
+    const availableSkills = tarotSkills.length ? tarotSkills : fallbackSkills;
+    let tarotFound = false;
+    if (availableSkills.length > 0 && Math.random() < 0.20) {
+        const skill = availableSkills[Math.floor(Math.random() * availableSkills.length)];
+        GAME_STATE_AUTHORITY.addCollectionItem("inventory", {
+            category: "TAROT",
+            type: "TAROT",
+            itemType: "TAROT",
+            name: "Tarot",
+            skill,
+            sourceYomaId: target.metadata?.yomaId || target.id,
+            sourceYomaName: target.name
+        });
+        tarotFound = true;
+        logCombat("Hunter also poached a Tarot from " + target.name + " carrying " + skill + ".");
+    }
+
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects: [{ type: "poach", targetId, killSuccess: true, immuneTarget: false, hideFound, tarotFound, targetDefeated: true, hideSize: normalizedSize }],
+        resourceChanges: [{ resource: "mp", amount: -1 }]
+    };
+}
+
 async function executeHunterHuntSkill(action) {
     const classId = String(action?.source?.id || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
@@ -1177,60 +1282,6 @@ async function executeHunterHuntSkill(action) {
             outcome: "success",
             turnConsumed: true,
             effects: [{ type: "damage", targetId, amount: damage.damage }],
-            resourceChanges: [{ resource: "mp", amount: -1 }]
-        };
-    }
-
-    if (skillId === "poach") {
-        const targetId = getActionTargetId(action);
-        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
-        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
-            throw new Error("Poach requires a living enemy target.");
-        }
-        spendHunterMp(1);
-        const hideFound = Math.random() < 0.40;
-        const spellbookFound = Math.random() < 0.20;
-        const poachSuccess = hideFound || spellbookFound;
-        if (hideFound) {
-            const inventory = GAME_STATE_AUTHORITY.getInventory();
-            const hide = inventory.find(item => String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "HIDE");
-            if (hide) hide.quantity = (Number(hide.quantity) || 1) + 1;
-            else inventory.push({ category: "HIDE", type: "HIDE", itemType: "HIDE", name: "Hide", quantity: 1, sellValue: 10 });
-            GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-            logCombat("Hunter harvested a Hide. Each Hide can be sold to the Merchant for 10 Gold.");
-        }
-        if (spellbookFound) {
-            const books = getAllSpellbooks();
-            if (books.length > 0) {
-                const book = books[Math.floor(Math.random() * books.length)];
-                const inventory = GAME_STATE_AUTHORITY.getInventory();
-                inventory.push({ category: "SPELLBOOK", type: "SPELLBOOK", itemType: "SPELLBOOK", name: book.name, spellbookId: book.id, quantity: 1 });
-                GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                logCombat("Hunter also poached the Spellbook " + book.name + ".");
-            }
-        }
-        let targetDefeated = false;
-        if (poachSuccess) {
-            const definition = getYomaDefinition(target.metadata?.yomaId);
-            const category = String(definition?.combatCategory || target.metadata?.combatCategory || "").toLowerCase();
-            if (category !== "boss" && category !== "stalker") {
-                BATTLE_AUTHORITY.updateParticipant(targetId, {
-                    vitals: { ...target.vitals, hp: 0 }
-                });
-                recordEnemyDefeat(targetId);
-                targetDefeated = true;
-                logCombat("Poach instantly killed " + target.name + ".");
-            } else {
-                logCombat("Poach succeeded against " + target.name + ", but Bosses and Stalkers cannot be killed by Poach.");
-            }
-        } else {
-            hunterPoachSkipNextPlayerTurn = true;
-            logCombat("Hunter failed to Poach. The next Player turn will be forfeited.");
-        }
-        return {
-            outcome: poachSuccess ? "success" : "failed",
-            turnConsumed: true,
-            effects: [{ type: "poach", hideFound, spellbookFound, targetDefeated }],
             resourceChanges: [{ resource: "mp", amount: -1 }]
         };
     }
@@ -1311,9 +1362,8 @@ async function executePlayerClassAbility(action) {
         logCombat("The Fool sealed the Player's abilities. The attempted action was lost.");
         return { outcome: "failed", turnConsumed: true, effects: [{ type: "abilities_sealed" }], resourceChanges: [] };
     }
-    if (["bodyguard", "assault", "poach"].includes(skillId)) {
-        return executeHunterHuntSkill(action);
-    }
+    if (skillId === "poach") return executeHunterPoach(action);
+    if (["bodyguard", "assault"].includes(skillId)) return executeHunterHuntSkill(action);
 
     if (skillId === "craft_bullet") {
         if (classId !== "mercenary") throw new Error("Craft Bullet is only available to the Mercenary.");
