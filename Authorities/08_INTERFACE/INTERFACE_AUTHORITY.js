@@ -3442,7 +3442,9 @@ function renderTurnMenu() {
             else addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
-            const brawlerStance = (brawlerParticipant?.conditions || []).find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+            const brawlerConditions = brawlerParticipant?.conditions || [];
+            const brawlerStance = brawlerConditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+            const brawlerAthleticsActive = brawlerConditions.some(condition => condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0);
             const brawlerActions = classId === "brawler"
                 ? [...(PLAYER_DISCIPLINE_ABILITIES.brawler?.pugilism || []).filter(skillId => skillId === "stinger"), "athletics"]
                 : [];
@@ -3472,7 +3474,7 @@ function renderTurnMenu() {
                 );
             }
             for (const skillId of brawlerActions) {
-                const stanceLocked = skillId === "athletics" && brawlerStance !== "neutral";
+                const stanceLocked = skillId === "athletics" && (brawlerStance !== "neutral" || brawlerAthleticsActive);
                 addOption(
                     skillId.replace(/_/g, " ").toUpperCase(),
                     "ability." + skillId,
