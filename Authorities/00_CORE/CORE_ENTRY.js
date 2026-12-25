@@ -3577,7 +3577,7 @@ async function runEnemyTurn(payload) {
         const before = new Map(party.map(participant => [participant.id, participant.vitals.hp]));
 
         if (!skillId) {
-            const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1);
+            const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
             logCombat(`${current.name} attacked ${target.name}: ${damage.damage} damage.`);
             if (damage.remainingHP <= 0) logCombat(`${target.name} was defeated.`);
         } else {
@@ -3631,7 +3631,7 @@ async function runEnemyTurn(payload) {
                     logCombat(`${current.name} used ${skillId}: ${damage} damage.`);
                 }
             } else {
-                const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1);
+                const damage = applyCombatDamage(target.id, Number(current.vitals?.damage) || 1, current.id);
                 logCombat(`${current.name} used a basic attack: ${damage.damage} damage (${skillId} unavailable).`);
             }
         }
