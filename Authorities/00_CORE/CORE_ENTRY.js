@@ -2655,7 +2655,7 @@ function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
     const damage = Math.max(1, Math.min(3, Number(stage) || 1)) * 2;
     const existingAthletics = (player.conditions || []).find(condition => condition.type === "brawler_athletics");
     const conditions = (player.conditions || []).filter(condition =>
-        !["brawler_stance", "brawler_athletics"].includes(condition.type)
+        !["brawler_stance", "brawler_athletics", "brawler_malice"].includes(condition.type)
     );
     conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
     conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
@@ -3963,7 +3963,7 @@ async function resolveRoundEffects() {
             }
             BATTLE_AUTHORITY.updateParticipant("player", {
                 vitals: { ...brawler.vitals, hp },
-                conditions: hp > 0 ? conditions : conditions.filter(condition => condition.type !== "brawler_stance")
+                conditions: hp > 0 ? conditions : conditions.filter(condition => !["brawler_stance", "brawler_malice"].includes(condition.type))
             });
             logCombat("Guard maintenance cost 1 HP; outgoing damage penalty is now " + (1 + (Number(stance.turnsActive) || 0) + 1) + ".");
             if (hp <= 0) logCombat("Brawler could not maintain Guard and was defeated.");
