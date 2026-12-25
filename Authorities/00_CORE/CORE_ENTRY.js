@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.46
+   Version: 1.9.47
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1332,6 +1332,8 @@ async function executePlayerAbility(action) {
             );
             BATTLE_AUTHORITY.updateParticipant("player", { conditions });
         }
+        const malice = stance === "guard" ? (player.conditions || []).find(condition => condition.type === "brawler_malice") : null;
+        const maliceStacks = Math.max(0, Number(malice?.stacks) || 0);
         const rolledDamage = Math.floor(Math.random() * 4);
         if (rolledDamage === 0) {
             const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -1348,7 +1350,38 @@ async function executePlayerAbility(action) {
                 resourceChanges: [...resourceChange, { resource: "hp", amount: -Math.min(1, Number(gamePlayer.hp) || 0) }]
             };
         }
-        const hit = applyCombatDamage(targetId, rolledDamage, "player", false, false, "soul");
+        const hit = applyCombatDamage(targetId, rolledDamage + (stance === "guard" ? maliceStacks : 0), "player", false, false, "soul");
+        let pummelStanceEffect = null;
+        if (stance === "neutral" && hit.damage > 0 && Math.random() < MEDIUM_CHANCE) {
+            const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
+            if (latestTarget && latestTarget.vitals?.hp > 0) {
+                const previous = (latestTarget.conditions || []).find(condition => condition.type === "brawler_concussed");
+                const stacks = Math.min(3, Math.max(0, Number(previous?.stacks) || 0) + 1);
+                const conditions = (latestTarget.conditions || []).filter(condition => condition.type !== "brawler_concussed");
+                if (stacks < 3) conditions.push({ type: "brawler_concussed", sourceId: "player", stacks });
+                BATTLE_AUTHORITY.updateParticipant(targetId, { conditions });
+                pummelStanceEffect = { type: "concussed", stacks, ended: stacks >= 3 };
+                logCombat(stacks >= 3 ? target.name + " reached the third Concussed stack; the effect ended and its counter reset." : target.name + " was Concussed (" + stacks + "/3).");
+            }
+        } else if (stance === "guard" && hit.damage > 0) {
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (latestPlayer) {
+                const conditions = (latestPlayer.conditions || []).filter(condition => condition.type !== "brawler_malice");
+                conditions.push({ type: "brawler_malice", sourceId: "player", stacks: maliceStacks });
+                BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+                pummelStanceEffect = { type: "malice", stacks: maliceStacks };
+            }
+        } else if (stance === "killer" && hit.damage > 0 && Math.random() < LOW_CHANCE) {
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (latestPlayer) {
+                BATTLE_AUTHORITY.updateParticipant("player", {
+                    conditions: [...(latestPlayer.conditions || []).filter(condition => condition.type !== "brawler_controlled_breathing"),
+                        { type: "brawler_controlled_breathing", sourceId: "player" }]
+                });
+                pummelStanceEffect = { type: "controlled_breathing", chance: LOW_CHANCE };
+                logCombat("Controlled Breathing prepared: the next Skill costs 0 MP; a missed hit also clears its cooldown.");
+            }
+        }
         let bonusActionGranted = false;
         if (stance === "killer") {
             const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -1365,7 +1398,7 @@ async function executePlayerAbility(action) {
             (bonusActionGranted ? "A bonus Player action was granted." : "No bonus action."));
         return {
             outcome: "success", turnConsumed: true,
-            effects: [{ type: "pummel_hit", targetId, rolledDamage, damage: hit.damage, bonusActionChance: LOW_CHANCE, bonusActionGranted, stanceChanged: stance === "killer" }],
+            effects: [{ type: "pummel_hit", targetId, rolledDamage, damage: hit.damage, bonusActionChance: LOW_CHANCE, bonusActionGranted, stanceChanged: stance === "killer" }, ...(pummelStanceEffect ? [pummelStanceEffect] : [])],
             resourceChanges: resourceChange
         };
     }
@@ -2133,46 +2166,6 @@ async function executePlayerClassAbility(action) {
         };
     }
 
-    if (skillId === "blitz") {
-        if (classId !== "brawler") throw new Error("Blitz is only available to the Brawler's Pugilism discipline.");
-        const targetId = getActionTargetId(action);
-        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
-        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Blitz requires a living enemy target.");
-        const player = GAME_STATE_AUTHORITY.getPlayerState();
-        if (player.mp < 2) throw new Error("Blitz requires 2 MP.");
-        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
-        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
-            vitals: { ...currentPlayer.vitals, mp: player.mp - 2 }
-        });
-        const hits = [];
-        for (let index = 0; index < 3; index += 1) {
-            const latest = BATTLE_AUTHORITY.getParticipant(targetId);
-            if (!latest || latest.vitals?.hp <= 0) break;
-            if (Math.random() < 0.40) {
-                const hit = applyCombatDamage(targetId, 1, "player", false, false, "soul");
-                hits.push({ hit: index + 1, landed: true, amount: hit.damage });
-            } else {
-                hits.push({ hit: index + 1, landed: false, amount: 0 });
-            }
-        }
-        const landed = hits.filter(hit => hit.landed).length;
-        const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
-        if (landed > 0 && latestTarget && latestTarget.vitals?.hp > 0) {
-            BATTLE_AUTHORITY.updateParticipant(targetId, {
-                conditions: [...(latestTarget.conditions || []).filter(condition => condition.type !== "blitz_stagger"),
-                    { type: "blitz_stagger", sourceId: "player", remainingTurns: 1 }]
-            });
-        }
-        logCombat("Brawler used Blitz: " + landed + " of 3 strikes landed for " + hits.reduce((sum, hit) => sum + hit.amount, 0) + " damage." +
-            (landed > 0 ? " The target forfeits its next action." : ""));
-        return {
-            outcome: landed > 0 ? "success" : "failed", turnConsumed: true,
-            effects: hits.map(hit => ({ type: hit.landed ? "hit" : "miss", targetId, hit: hit.hit, amount: hit.amount, hitChance: 0.40 })),
-            resourceChanges: [{ resource: "mp", amount: -2 }]
-        };
-    }
-
     if (skillId === "substitute") {
         if (classId !== "soul_etcher") throw new Error("Substitute is only available to the Soul Etcher.");
         const requestedCharmId = action?.parameters?.charmId;
@@ -2271,7 +2264,7 @@ async function executePlayerClassAbility(action) {
         const previous = (player.conditions || []).find(condition => condition.type === "brawler_stance");
         if (previous?.stance === stance) throw new Error("That Brawler stance is already active.");
         const conditions = (player.conditions || []).filter(condition =>
-            !["brawler_stance", "brawler_athletics"].includes(condition.type)
+            !["brawler_stance", "brawler_athletics", "brawler_malice"].includes(condition.type)
         );
         const cooldown = (player.conditions || []).find(condition =>
             condition.type === "brawler_guard_cooldown" && Number(condition.remainingTurns) > 0
@@ -2389,34 +2382,6 @@ async function executePlayerClassAbility(action) {
         });
         logCombat("Soul Etcher used Body Horror on " + target.name + ": restored 4 HP and 2 MP. The target will become a corpse after 2 turns.");
         return { outcome: "success", turnConsumed: true, effects: [{ type: "subsumption", targetId, durationTurns: 2, hpRestored: hp - player.hp, mpRestored: mp - player.mp }], resourceChanges: [{ resource: "hp", amount: hp - player.hp }, { resource: "mp", amount: mp - player.mp }] };
-    }
-
-    if (skillId === "roundhouse") {
-        if (classId !== "brawler") throw new Error("Roundhouse is only available to the Brawler's Pugilist discipline.");
-        const player = GAME_STATE_AUTHORITY.getPlayerState();
-        if (player.mp < 2 || player.hp <= 1) throw new Error("Roundhouse requires 2 MP and at least 2 HP.");
-        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2, hp: player.hp - 1 });
-        const battlePlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (battlePlayer) BATTLE_AUTHORITY.updateParticipant("player", {
-            vitals: { ...battlePlayer.vitals, hp: player.hp - 1, mp: player.mp - 2 }
-        });
-        const hits = [];
-        for (const enemy of getLivingEnemies()) {
-            if (Math.random() >= MEDIUM_CHANCE) {
-                hits.push({ targetId: enemy.id, damage: 0, hit: false });
-                continue;
-            }
-            const result = applyCombatDamage(enemy.id, 2, "player", true, false, "soul");
-            hits.push({ targetId: enemy.id, damage: result.damage, hit: true });
-        }
-        const landed = hits.filter(hit => hit.hit).length;
-        logCombat("Brawler used Roundhouse: " + landed + " of " + hits.length + " enemies hit.");
-        return {
-            outcome: "success",
-            turnConsumed: true,
-            effects: hits.map(hit => ({ type: "damage", ...hit })),
-            resourceChanges: [{ resource: "mp", amount: -2 }, { resource: "hp", amount: -1 }]
-        };
     }
 
     if (skillId === "salpeter") {
@@ -2746,6 +2711,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
     const resolvedDamageStat = damageStat === false ? null : damageStat || (source?.side === "party" && source.id !== "player" ? "humanity" : null);
     let outgoingDamage = baseAmount + (resolvedDamageStat ? getPlayerDamageStatBonus(resolvedDamageStat) : 0);
+    if (source?.side === "enemy") {
+        const concussed = sourceConditions.find(condition => condition.type === "brawler_concussed");
+        outgoingDamage = Math.max(0, outgoingDamage - Math.max(0, Number(concussed?.stacks) || 0));
+    }
     const playerInscription = source?.id === "player" ? {
         madly: getActiveAccessoryInscriptionCount("player", "Madly"),
         remembrance: getActiveAccessoryInscriptionCount("companion", "Remembrance"),
@@ -2945,6 +2914,19 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
                     cumulativeDamage: (Number(targetStance.cumulativeDamage) || 0) + Math.max(0, outgoingDamage)
                 };
                 BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+            }
+        }
+    }
+    if (target.id === "player" && guardStanceActive && source?.side === "enemy" && damage > 0) {
+        const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        const malice = (latestPlayer?.conditions || []).find(condition => condition.type === "brawler_malice");
+        if (malice && Math.random() < LOW_CHANCE) {
+            const retaliationRoll = Math.floor(Math.random() * 4);
+            if (retaliationRoll > 0 && source.vitals?.hp > 0) {
+                const retaliation = applyCombatDamage(source.id, retaliationRoll + Math.max(0, Number(malice.stacks) || 0), "player", false, false, "soul");
+                logCombat("Malice retaliated with Pummel for " + retaliation.damage + " damage.");
+            } else {
+                logCombat("Malice's retaliatory Pummel missed.");
             }
         }
     }
@@ -3980,6 +3962,16 @@ async function resolveRoundEffects() {
             const hp = Math.max(0, Number(playerState.hp) - 1);
             GAME_STATE_AUTHORITY.updatePlayer({ hp });
             conditions[stanceIndex] = { ...stance, turnsActive: (Number(stance.turnsActive) || 0) + 1 };
+            const maliceIndex = conditions.findIndex(condition => condition.type === "brawler_malice");
+            if (maliceIndex >= 0) {
+                const stacks = Math.min(3, Math.max(0, Number(conditions[maliceIndex].stacks) || 0) + 1);
+                if (stacks >= 3) {
+                    conditions.splice(maliceIndex, 1);
+                    logCombat("Malice reached its third stack; the effect ended and its counter reset.");
+                } else {
+                    conditions[maliceIndex] = { ...conditions[maliceIndex], stacks };
+                }
+            }
             BATTLE_AUTHORITY.updateParticipant("player", {
                 vitals: { ...brawler.vitals, hp },
                 conditions: hp > 0 ? conditions : conditions.filter(condition => condition.type !== "brawler_stance")
@@ -4212,12 +4204,38 @@ async function executePlayerActionWithFoolBonus(handler, action) {
         const before = BATTLE_AUTHORITY.getParticipant("player");
         const playerStateBefore = GAME_STATE_AUTHORITY.getPlayerState();
         const accessoryMpDiscount = getActiveAccessoryInscriptionCount("companion", "Hope");
+        const controlledPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        const controlledBreathing = [executePlayerClassAbility, executePlayerSpell].includes(handler) &&
+            (controlledPlayer?.conditions || []).some(condition => condition.type === "brawler_controlled_breathing");
+        const controlledMpBefore = GAME_STATE_AUTHORITY.getPlayerState();
+        if (controlledBreathing) {
+            GAME_STATE_AUTHORITY.updatePlayer({ mp: 999 });
+            if (controlledPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                vitals: { ...controlledPlayer.vitals, mp: 999 }
+            });
+        }
         const hadFoolBonus = (before?.conditions || []).some(condition => condition.type === "chamber_fool_bonus");
         const hadDevil = (before?.conditions || []).some(condition => condition.type === "chamber_devil" && Number(condition.remainingTurns) > 0);
         const hadJudgement = BATTLE_AUTHORITY.getParticipants("enemy").some(enemy =>
             (enemy.conditions || []).some(condition => condition.type === "chamber_judgement" && Number(condition.remainingTurns) > 0)
         );
         const result = await handler(action);
+        if (controlledBreathing && result?.turnConsumed) {
+            const missedHit = (result?.effects || []).some(effect =>
+                String(effect?.type || "").toLowerCase().includes("miss") ||
+                effect?.landed === false || effect?.hit === false
+            ) || result?.outcome === "missed";
+            GAME_STATE_AUTHORITY.updatePlayer({ mp: controlledMpBefore.mp });
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                vitals: { ...latestPlayer.vitals, mp: controlledMpBefore.mp },
+                conditions: (latestPlayer.conditions || []).filter(condition => condition.type !== "brawler_controlled_breathing")
+            });
+            if (missedHit) {
+                abilityCooldowns.delete(String(action?.actionId || "").toLowerCase());
+                logCombat("Controlled Breathing cleared the Skill cooldown after a missed hit.");
+            }
+        }
         if (accessoryMpDiscount > 0) {
             const afterCost = GAME_STATE_AUTHORITY.getPlayerState();
             const spent = Math.max(0, playerStateBefore.mp - afterCost.mp);
