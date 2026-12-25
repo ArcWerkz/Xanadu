@@ -274,3 +274,8 @@ The intended replacement for automatic post-combat recovery is a special recover
 ## Exploration Eye during combat
 
 The exploration Eye and its cardinal-letter readout are unavailable throughout active battle phases. The Eye provides no combat targeting or hostile tracking. Battle lifecycle and combat action flow are unchanged.
+
+
+### Mercenary Bullet Arts interface refresh
+
+During the Player phase, Interface Authority draws a vector sniper-rifle side profile and four cartridge wells from the Player participant's encounter-local Bullet Arts condition. Loaded rounds appear as gold cartridges; spent/empty wells remain dark. The rifle retains the most recently fired Fire (red) or Ice (blue) state. This rendering does not change the action lifecycle or ammunition rules.

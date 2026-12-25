@@ -254,3 +254,8 @@ A future recovery method will use a special room placed on the world map. This i
 ## Exploration Eye restriction
 
 The Eye is an exploration-only HUD control. It is hidden and cannot be grabbed during an active battle phase, including Talk encounters. The World battle movement lock also rejects Eye look input and initiates return-to-rest if combat begins while the Eye is held. Its cardinal-letter readout is orientation only. No combat targeting, enemy radar, or enemy marker behavior is attached to the Eye.
+
+
+## Mercenary Bullet Arts presentation contract
+
+The combat menu's rifle and four cartridge receptacles are Interface Authority vector presentation only. CORE and combat gameplay continue to own/resolve the encounter-local Bullet Arts count and elemental shot effects; no ammunition item or inventory transaction is created by the graphic.

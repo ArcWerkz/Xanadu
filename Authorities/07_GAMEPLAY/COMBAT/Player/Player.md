@@ -390,3 +390,8 @@ The Eye's center ray observes registered objects within three tiles and respects
 
 ### Exploration Eye (implemented control)
 The Eye is a free-floating control at its existing HUD position, without a circular Compass background or graduated bearing dial. A single cardinal letter (N, E, S, or W) appears directly beneath it and tracks camera heading. Dragging the Eye retains limited free-look (±30° horizontally and ±45° vertically); release returns it to its resting screen position and restores Player-forward view over 260 ms. Player grid position and movement facing never change. Movement and turning are unavailable while the Eye is held/returning. The live tooltip is hidden unless a registered inspectable object is under the center of view within three tiles, respects line of sight, and disappears when no target is under view. Current targets are torches, loot chests, and locked doors. Tooltip observations do not enter the Event Log. The Eye is hidden during active Combat/Talk encounters and remains separate from Inspect.
+
+
+### Mercenary Bullet Arts presentation
+
+The Mercenary combat menu presents the four-round abstract supply as four recessed cartridge wells with seated gold rounds, beneath a side-profile sniper-rifle vector graphic. The rifle retains the red/blue last-fired elemental state. The graphics are generated inline by Interface Authority and do not create inventory items or alter the gameplay authority boundary.

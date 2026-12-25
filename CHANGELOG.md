@@ -1,3 +1,11 @@
+## 2026-12-24 — Mercenary Bullet Arts visual refinement
+
+- Replaced the approximate CSS rifle and bullet shapes with inline SVG vector graphics: a side-profile sniper rifle with stock, receiver, scope, grip, barrel, and detail lines, plus four individual cartridge glyphs seated in recessed receptacles.
+- Loaded rounds render in illuminated brass/gold; empty wells remain dark. The rifle retains its neutral, red Fire Shot, or blue Ice Shot presentation according to the last elemental shot fired.
+- Kept the graphics presentation-only and data-driven from the existing encounter-local Bullet Arts count; no image asset, ammunition inventory item, or gameplay authority was added.
+- Updated the Interface Authority and Mercenary, Player, Combat, Combat Flow, and CORE dossiers. Interface Authority version: 1.26.10.
+- Source-level markup/CSS checks only. Browser rendering/responsive visual inspection and live gameplay testing were not performed.
+
 ## 2026-12-24 — Mercenary Bullet Arts and Combat Stim
 
 - Replaced the previous Mercenary Combat Stim and Bullet discipline loadouts with Adrenaline / Sedative and Craft Bullet / Fire Shot / Ice Shot.

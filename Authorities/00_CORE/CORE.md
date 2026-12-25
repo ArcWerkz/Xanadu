@@ -94,3 +94,8 @@ CORE registers Interface Authority with an explicit dependency on World Authorit
 The **OPTIONS** service-tray button is the dropdown trigger; its five entries are exposed directly beneath the button. The Interface routes **Return to Main Menu** through `session.returnToMenu` and **Reset Run** through `session.resetRun`. Audio and Visual remain TBD placeholders; Controls is a read-only reference to the existing World Instance input mapping.
 
 CORE handles both gameplay commands. Each first clears active Battle Authority state, then resets Gameplay State, World Authority position/session counters, encounter counters, map manifestations, Charm registrations, pending door interaction, and battle-local ability/companion state. **Reset Run** remains in the active instance and returns the Player to that instance's authored starting position/facing without a browser refresh or Main Menu transition. **Return to Main Menu** performs the same fresh-session cleanup, then the Interface refreshes/reloads the application into the Main Menu. Both routes are available during an active battle or Talk encounter; neither action is executed until the Player confirms Yes. CORE also clears the active Talk encounter and its Interface presentation as part of the reset. No leaves the current run unchanged.
+
+
+## Mercenary Bullet Arts interface boundary
+
+The Mercenary combat interface displays a vector sniper-rifle silhouette and four cartridge receptacles. The filled state is presentation derived from the active Player battle participant; CORE/combat authorities retain ownership of ammunition count and shot resolution. The interface does not create ammunition inventory items.

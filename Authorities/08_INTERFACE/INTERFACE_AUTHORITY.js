@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.9";
+const AUTHORITY_VERSION = "1.26.10";
 
 const state = {
     status: "uninitialized",
@@ -260,6 +260,64 @@ function element(tag, className, text) {
     }
 
     return node;
+}
+
+function makeMercenaryRifleGraphic(lastElement) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 280 68");
+    svg.setAttribute("class", "xan-bullet-rifle-svg");
+    svg.setAttribute("aria-hidden", "true");
+    const paths = [
+        ["M12 28 L35 28 L47 21 L184 21 L184 26 L225 26 L225 31 L184 31 L184 36 L51 36 L42 31 L12 31 Z", "currentColor"],
+        ["M28 28 L28 16 L41 16 L47 21 L47 36 L38 42 L27 42 L27 31 L12 31 L12 28 Z", "currentColor"],
+        ["M91 21 L94 11 L145 11 L151 21 Z", "currentColor"],
+        ["M105 8 L105 5 L139 5 L139 8 Z", "currentColor"],
+        ["M119 36 L139 36 L136 47 L130 47 L130 57 L121 57 L121 47 L115 47 Z", "currentColor"],
+        ["M169 36 L180 36 L178 48 L172 48 Z", "currentColor"],
+        ["M183 26 L246 26 L246 31 L183 31 Z", "currentColor"],
+        ["M246 26 L266 27 L266 30 L246 31 Z", "currentColor"]
+    ];
+    for (const [d, fill] of paths) {
+        const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        path.setAttribute("d", d);
+        path.setAttribute("fill", fill);
+        svg.appendChild(path);
+    }
+    const detail = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    detail.setAttribute("class", "rifle-detail");
+    detail.setAttribute("d", "M19 30 H37 L45 25 H179 M98 18 H143 M124 40 V53 M174 39 L175 45 M226 28 H259");
+    svg.appendChild(detail);
+    const wrap = element("div", "xan-bullet-rifle is-" + lastElement, "");
+    wrap.setAttribute("role", "img");
+    wrap.setAttribute("aria-label", "Sniper rifle silhouette; " + lastElement + " elemental state");
+    wrap.appendChild(svg);
+    return wrap;
+}
+
+function makeMercenaryBulletGraphic(filled) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 18 30");
+    svg.setAttribute("aria-hidden", "true");
+    const casing = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    casing.setAttribute("d", "M5 28 L5 10 Q5 7 9 2 Q13 7 13 10 L13 28 Z");
+    casing.setAttribute("fill", filled ? "currentColor" : "#090909");
+    casing.setAttribute("stroke", "currentColor");
+    casing.setAttribute("stroke-width", "1.35");
+    svg.appendChild(casing);
+    const base = document.createElementNS("http://www.w3.org/2000/svg", "path");
+    base.setAttribute("d", "M4 25 H14 M6 28 H12");
+    base.setAttribute("fill", "none");
+    base.setAttribute("stroke", filled ? "#6f5425" : "#302c25");
+    base.setAttribute("stroke-width", "1.1");
+    svg.appendChild(base);
+    if (filled) {
+        const highlight = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        highlight.setAttribute("d", "M7 10 Q9 5 11 10 L11 22 L7 22 Z");
+        highlight.setAttribute("fill", "#f5d98e");
+        highlight.setAttribute("opacity", ".72");
+        svg.appendChild(highlight);
+    }
+    return svg;
 }
 
 function clear(node) {
@@ -1671,17 +1729,17 @@ function createStyles() {
             outline: none;
         }
 
-        .xan-bullet-arts-display { margin:2px 0 7px; padding:8px; background:rgba(5,5,5,.92); border:1px solid var(--xan-border); }
-        .xan-bullet-rifle { position:relative; width:100%; height:27px; margin:2px auto 9px; color:#a99b7d; }
-        .xan-bullet-rifle::before { content:""; position:absolute; left:8%; right:8%; top:9px; height:5px; background:currentColor; box-shadow:-7px 3px 0 -1px currentColor, 13px 4px 0 -2px currentColor; }
-        .xan-bullet-rifle::after { content:""; position:absolute; left:24%; top:12px; width:6px; height:11px; background:currentColor; transform:skew(-18deg); box-shadow:20px -3px 0 -1px currentColor; }
-        .xan-bullet-rifle.is-fire { color:#c54b3d; }
-        .xan-bullet-rifle.is-ice { color:#579bc7; }
-        .xan-bullet-slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
-        .xan-bullet-slot { display:grid; place-items:center; min-height:24px; background:#050505; border:1px inset #39342d; }
-        .xan-bullet-slot::before { content:""; width:7px; height:15px; border-radius:50% 50% 2px 2px; background:#080808; border:1px solid #514a3e; }
-        .xan-bullet-slot.is-filled::before { background:#d7b45f; border-color:#e7c879; box-shadow:0 0 5px rgba(215,180,95,.3); }
-        .xan-bullet-counter { margin-top:6px; color:var(--xan-muted); font:8px monospace; letter-spacing:1px; text-align:center; }
+        .xan-bullet-arts-display { margin:2px 0 7px; padding:9px 10px 8px; background:linear-gradient(180deg,rgba(17,16,14,.98),rgba(4,4,4,.98)); border:1px solid #625642; box-shadow:inset 0 0 0 1px rgba(210,184,125,.08),0 3px 9px rgba(0,0,0,.35); }
+        .xan-bullet-rifle { display:block; width:100%; height:49px; margin:0 auto 5px; color:#b7aa8c; filter:drop-shadow(0 1px 1px rgba(0,0,0,.9)); }
+        .xan-bullet-rifle.is-fire { color:#d15b4d; filter:drop-shadow(0 0 4px rgba(190,55,42,.32)); }
+        .xan-bullet-rifle.is-ice { color:#70b6df; filter:drop-shadow(0 0 4px rgba(60,150,210,.32)); }
+        .xan-bullet-rifle-svg { display:block; width:100%; height:100%; overflow:visible; }
+        .xan-bullet-rifle-svg .rifle-detail { fill:none; stroke:#080808; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; opacity:.8; }
+        .xan-bullet-slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:6px; }
+        .xan-bullet-slot { display:grid; place-items:center; min-height:33px; padding:3px 0; background:linear-gradient(180deg,#11100e,#030303); border:1px solid #554b3b; border-top-color:#81745d; box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(220,190,130,.08); }
+        .xan-bullet-slot svg { display:block; width:15px; height:25px; color:#625b4e; }
+        .xan-bullet-slot.is-filled svg { color:#e1bd69; filter:drop-shadow(0 0 3px rgba(224,185,90,.28)); }
+        .xan-bullet-counter { margin-top:7px; color:var(--xan-muted); font:8px monospace; letter-spacing:1.2px; text-align:center; }
 
         .xan-turn-option.is-readonly {
             color: #b8ae9c;
@@ -3293,14 +3351,14 @@ function renderTurnMenu() {
             if (classId === "mercenary") {
                 const lastElement = ["fire", "ice"].includes(bulletArts?.lastElement) ? bulletArts.lastElement : "neutral";
                 const display = element("section", "xan-bullet-arts-display");
-                const rifle = element("div", "xan-bullet-rifle is-" + lastElement, "");
-                rifle.setAttribute("role", "img");
-                rifle.setAttribute("aria-label", "Sniper rifle silhouette; " + lastElement + " elemental state");
-                display.appendChild(rifle);
+                display.appendChild(makeMercenaryRifleGraphic(lastElement));
                 const slots = element("div", "xan-bullet-slots");
                 for (let index = 0; index < 4; index += 1) {
-                    const slot = element("span", "xan-bullet-slot" + (index < bulletCount ? " is-filled" : ""), "");
-                    slot.setAttribute("aria-label", index < bulletCount ? "Crafted bullet" : "Empty bullet receptacle");
+                    const filled = index < bulletCount;
+                    const slot = element("span", "xan-bullet-slot" + (filled ? " is-filled" : ""), "");
+                    slot.setAttribute("role", "img");
+                    slot.setAttribute("aria-label", filled ? "Crafted bullet seated in receptacle" : "Empty bullet receptacle");
+                    slot.appendChild(makeMercenaryBulletGraphic(filled));
                     slots.appendChild(slot);
                 }
                 display.appendChild(slots);
