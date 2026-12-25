@@ -14,7 +14,7 @@ The Player is the human-controlled combatant. The current class determines the c
 
 ### Brawler combat actions and Stance Discipline
 
-Brawler's Stinger, Roundhouse, Blitz, and Athletics appear in the Player Combat action menu. Stinger, Roundhouse, and Blitz are grouped as Pugilism skills; Athletics is a separate combat action. Neither group creates a Discipline sidebar tab. The Brawler has one Discipline tab: Stance. That tab owns the Neutral, Guard, and Killer status views, the Grit / Grin stance controls, and the live three-stage Guard Counter gauge (2 / 4 / 6 damage). Athletics is an activated Neutral-only action; the Stance tab reports its remaining duration but does not activate it.
+Brawler's Stinger, Roundhouse, Blitz, and Athletics appear in the Player Combat action menu. Stinger, Roundhouse, and Blitz are grouped as Pugilism skills; Athletics is a separate combat action. Neither group creates a Discipline sidebar tab. The Brawler has one Discipline tab: Stance. That tab shows the current Neutral, Guard, or Killer stance in one view, with Grit as the Guard Stance control, Grin as the Killer Stance control, and the live three-stage Guard Counter gauge (2 / 4 / 6 damage). Neutral is the default state; there are no separate clickable stance-status selectors. Athletics is an activated Neutral-only action; the Stance tab reports its remaining duration but does not activate it.
 
 ### Runtime representation
 The browser's first-person camera remains the Player's spatial representation; no separate Player scene object is created. Gameplay identity, condition, inventory, and progression remain owned by Gameplay State.
