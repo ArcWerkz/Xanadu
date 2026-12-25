@@ -3428,8 +3428,9 @@ function renderTurnMenu() {
                 addOption("SHOP", "talk.shop");
             }
         } else {
-            addOption("GUARD", "ability.guard");
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
+            if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
+            else addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             const brawlerParticipant = classId === "brawler"
                 ? state.combatParticipants.find(participant => participant.id === "player")
