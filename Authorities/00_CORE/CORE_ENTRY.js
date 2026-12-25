@@ -3539,17 +3539,6 @@ async function runEnemyTurn(payload) {
             continue;
         }
 
-        const blitzStagger = (current.conditions || []).find(condition =>
-            condition.type === "blitz_stagger" && Number(condition.remainingTurns) > 0
-        );
-        if (blitzStagger) {
-            BATTLE_AUTHORITY.updateParticipant(current.id, {
-                conditions: (current.conditions || []).filter(condition => condition.type !== "blitz_stagger")
-            });
-            logCombat(current.name + " lost its action to Blitz.");
-            continue;
-        }
-
         const subsumed = (current.conditions || []).find(condition => condition.type === "subsume_latched");
         if (subsumed) {
             const damage = applyCombatDamage(current.id, 1, "doggo");
@@ -4795,7 +4784,6 @@ function getCombatConditionPhrases(participant) {
                 break;
             case "stagger":
             case "roar_stagger":
-            case "blitz_stagger":
                 phrases.add("staggered and struggling to act");
                 break;
             case "shield":
@@ -6697,7 +6685,7 @@ console.info(
                 const requestedTargetId = ["substitute", "homunculus_arts"].includes(actionId) ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline"];
                 const needsEnemyTarget = [
-                    "burn", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "bluff", "crystalize", "blitz", "eat", "extort", "assault", "poach", "homunculus_arts", "body_horror"
+                    "burn", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "bluff", "crystalize", "eat", "extort", "assault", "poach", "homunculus_arts", "body_horror"
                 ].includes(actionId);
                 const weakenedEnemy = getLivingEnemies().find(enemy => {
                     const maxHp = Number(enemy.vitals?.maxHp) || 0;
