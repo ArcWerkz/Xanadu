@@ -63,7 +63,7 @@ Pugilism is the skill grouping for Brawler combat actions, not a separate Discip
 
 #### Pummel
 - **Cost:** 0 base cost. In Neutral stance, costs 1 MP; in Guard stance, consumes 1 Counter gauge charge; in Killer stance, costs no MP or Counter charge.
-- **Damage:** One random integer damage roll per cast, from 0–3. A 0 result is a miss; a 1–3 result is a hit.
+- **Damage:** One random integer damage roll per cast, from 0–3. A 0 result is a miss; a 1–3 result is a hit. Pummel's rolled damage also inherits the active stance's outgoing damage modifier: Neutral has none, Guard applies its escalating outgoing damage penalty, and Killer applies its kill-count damage bonus before returning to Neutral.
 - **On hit:** Low Chance (20%) to grant one additional Player action. A successful hit while in Killer stance returns the Brawler to Neutral.
 - **On miss:** The Brawler takes 1 recoil damage. The stance does not change.
 - Pummel replaces the shared Guard command in the Brawler's Player Combat action menu. It does not replace Grit, the Guard Stance control.
