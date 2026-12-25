@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.5";
+const AUTHORITY_VERSION = "1.5.6";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1497,30 +1497,44 @@ function rollAccessoryInscription() {
     const suffix = definition.suffixes[Math.floor(Math.random() * definition.suffixes.length)];
     return { inscriptionFamily: family, inscriptionPrefix: prefix, inscriptionSuffix: suffix, inscription: prefix + " " + suffix };
 }
-function buyAccessory(slot) {
-    const rule = ACCESSORY_SLOT_RULES[slot];
-    if (!rule) throw new Error("[XANADU] Unknown accessory slot.");
-    if (data.player.gold < 500) throw new Error("Old Hag accessories cost 500 Gold.");
-    const statKeys = ["wit", "soul", "humanity", "might"];
-    const stat = statKeys[Math.floor(Math.random() * statKeys.length)];
+const ACCESSORY_RARITY_BONUSES = Object.freeze({ Common: 1, Rare: 2, Brilliant: 3, Prismatic: 4, Ancestral: 5 });
+function createAccessoryItem(slot, rarity, idPrefix = "accessory") {
+    const rule = ACCESSORY_SLOT_RULES[slot], rarityBonus = ACCESSORY_RARITY_BONUSES[rarity];
+    if (!rule || !Number.isInteger(rarityBonus)) throw new Error("[XANADU] Accessory slot or rarity is invalid.");
+    const statKeys = ["wit", "soul", "humanity", "might"], stat = statKeys[Math.floor(Math.random() * statKeys.length)];
     const names = { head_face: "Gold Mask", ring: "Gold Ring", earring: "Gold Earring", brooch: "Gold Brooch", amulet: "Gold Amulet" };
+    const statBonus = rule.baseStatBonus + rarityBonus;
     const item = {
-        id: "accessory-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
-        category: "ACCESSORY", type: "ACCESSORY", name: names[slot], slot,
-        rarity: "COMMON", rarityBonus: rule.rarityBonus, stat,
-        ...rollAccessoryInscription(),
-        statBonus: rule.baseStatBonus + rule.rarityBonus,
-        maxHpBonus: slot === "brooch" ? 1 : 0, maxMpBonus: 0,
+        id: idPrefix + "-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+        category: "ACCESSORY", type: "ACCESSORY", name: names[slot], slot, rarity, rarityBonus, stat,
+        ...rollAccessoryInscription(), statBonus, maxHpBonus: slot === "brooch" ? 1 : 0, maxMpBonus: 0,
         description: rule.label + " accessory. Its rolled bonuses apply only while equipped.",
-        details: [stat.toUpperCase() + " +" + (rule.baseStatBonus + rule.rarityBonus)]
+        details: [stat.toUpperCase() + " +" + statBonus]
     };
     if (slot === "brooch") item.details.push("MAX HP +1");
     if (slot === "amulet") {
         if (Math.random() < 0.5) { item.maxMpBonus = 1; item.details.push("MAX MP +1"); }
         else { item.maxHpBonus = 1; item.details.push("MAX HP +1"); }
     }
+    return item;
+}
+function buyAccessory(slot) {
+    if (!ACCESSORY_SLOT_RULES[slot]) throw new Error("[XANADU] Unknown accessory slot.");
+    if (data.player.gold < 500) throw new Error("Old Hag accessories cost 500 Gold.");
+    const item = createAccessoryItem(slot, "Common");
     const next = cloneData(data);
     next.player.gold -= 500;
+    next.inventory.push(item);
+    commit(next);
+    return Object.freeze({ item: cloneData(item), state: getState() });
+}
+
+function addChestAccessory(slot = "random", rarity = "random") {
+    const slots = Object.keys(ACCESSORY_SLOT_RULES), rarities = Object.keys(ACCESSORY_RARITY_BONUSES);
+    const resolvedSlot = slot === "random" ? slots[Math.floor(Math.random() * slots.length)] : slot;
+    const resolvedRarity = rarity === "random" ? rarities[Math.floor(Math.random() * rarities.length)] : rarity;
+    const item = createAccessoryItem(resolvedSlot, resolvedRarity, "chest-accessory");
+    const next = cloneData(data);
     next.inventory.push(item);
     commit(next);
     return Object.freeze({ item: cloneData(item), state: getState() });
@@ -1837,6 +1851,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     consumeCharmUse,
     resolveCharmBattleUses,
     buyAccessory,
+    addChestAccessory,
     equipAccessory,
     unequipAccessory,
 

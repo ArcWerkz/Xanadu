@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.36
+   Version: 1.9.37
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6332,11 +6332,21 @@ console.info(
                         }
                     }
 
+                    let accessoryItem = null;
+                    if (Math.random() < 0.20) {
+                        const result = GAME_STATE_AUTHORITY.addChestAccessory(
+                            inspection.result.accessoryType || "random",
+                            inspection.result.accessoryRarity || "random"
+                        );
+                        accessoryItem = result.item;
+                    }
                     GAME_STATE_AUTHORITY.incrementSession("chestsOpened", 1);
+                    const lootSummary = ["+" + gold + " Gold",
+                        spellbookName ? spellbookName + " Spellbook" : null,
+                        accessoryItem ? accessoryItem.rarity + " " + accessoryItem.name : null
+                    ].filter(Boolean);
                     GAME_STATE_AUTHORITY.addLog(
-                        spellbookName
-                            ? "Opened chest in " + inspection.result.roomId + ": +" + gold + " Gold and " + spellbookName + " Spellbook."
-                            : "Opened chest in " + inspection.result.roomId + ": +" + gold + " Gold.",
+                        "Opened chest in " + inspection.result.roomId + ": " + lootSummary.join(" and ") + ".",
                         "exploration"
                     );
                 } catch (error) {
