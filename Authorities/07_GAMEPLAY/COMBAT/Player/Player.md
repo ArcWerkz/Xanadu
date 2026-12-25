@@ -114,10 +114,11 @@ The Hunter's **Hunt** discipline is separate from Hound's Companion skill set:
 **Poach** is a Hunter Player Combat action, not a Hunt Discipline ability. It costs 1 Hunter MP and has a Medium Chance (40%) to instantly kill a target other than a Boss or Stalker. Failure forfeits the next Player turn. After a kill, it has an independent Medium Chance (40%) to collect a Hide and a Low Chance (20%) to also collect a Tarot. Hides are individual items with the source Yōma's physical size, displayed as size-specific glyphs in a 3×3 Hunt Collection. At 9/9, Poach is unavailable until a Hide is sold to the Merchant for 10 Gold.
 
 ## Brawler
-A stance-based close-combatant.
-- **Guard Stance** — Takes 1 less damage from all sources and deals 1 less damage. Accumulates a 5-point gauge from damage taken.
-- **Killer Stance** — Takes 2 more damage and deals 2 more damage. Accumulates a 10-point gauge from damage dealt.
-- **Stance switching:** Switching consumes the points accumulated in the stance being left. Consuming Guard points makes the first hit in Killer Stance deal double damage. Consuming Killer points causes the Brawler to deal 1 damage to an attacker whenever that attacker takes an action directly against the Brawler, hit or miss.
+A stance-based close-combatant whose Stance Discipline presents Neutral, Guard, and Killer as peer status tabs. Neutral is the default. **Grit** activates Guard; **Grin** activates Killer. Returning to Neutral clears negative stance penalties.
+
+- **Neutral** — No stance damage bonus or penalty. Athletics has a Low Chance (20%) to completely evade damage for 2 turns. If an enemy attack hits while Athletics is active, Brawler automatically releases a full Stage 3 Counter (6 damage) during that Enemy turn.
+- **Guard** — All incoming damage is capped at 1 HP per hit. Guard costs 1 HP per turn to maintain. Outgoing attacks deal 1 less damage, with the penalty increasing by another 1 each turn Guard remains active; Counter damage is exempt. Raw incoming damage accumulates across hits toward three Counter stages: Stage 1 = 2 damage, Stage 2 = 4 damage, Stage 3 = 6 damage. Three cumulative raw damage automatically releases Stage 3. A single hit of 5+ raw damage independently releases Stage 1 immediately for 2 damage, regardless of accumulated gauge. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown.
+- **Killer** — Takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral.
 
 **Berserk**
 - **Wild Instinct** — Costs 4 MP. For 2 turns, hits affect all enemies, including the main target. Brawler takes 1 HP damage at the end of the turn in which Wild Instinct is cast.
@@ -246,7 +247,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Mark** — Hunter only. Marks one enemy for 2 turns; Charm Yōma and Companions deal +1 damage to it. Cooldown: 2 turns.
 - **Shot Correction** — Hunter only; temporary while Mark is active. Queues a shot at the marked enemy that fires at the start of Hound's next turn, before Hound acts. It receives Mark's +1 Companion bonus and adds +1 damage beyond Shoot's normal base damage and MIGHT; Shoot itself is unchanged.
 - **Conditional Grenade** — Mercenary only. Two matching consecutive elemental shots load it. Incendiary deals 3 immediate damage plus 1 per turn for 2 turns; Stasis deals 4 immediate damage plus 1 MP drain per turn for 3 turns. Four matching shots double grenade damage. Launch is free, affects all living enemies, clears all rounds, and locks Craft Bullet for the next 2 Player turns.
-- **Guard Stance / Killer Stance** — Brawler only. Stance modifiers, gauge accumulation, stance-switch consumption, first-hit double damage, and direct-attacker counter are connected.
+- **Brawler Neutral / Guard / Killer** — Connected in CORE_ENTRY 1.9.42. Guard's per-hit cap, cumulative 2/4/6 Counter stages, independent 5+ raw-hit Stage 1 release, HP maintenance, stacking outgoing penalty, Neutral reset, and 2-turn cooldown are resolved in the shared damage/turn pipeline. Killer's incoming modifier, Kills-derived outgoing bonus, and 5+ damage-to-MP redirection are connected. Neutral Athletics and its automatic full Counter are connected.
 - **Crystalize** — Soul Etcher only. Each use deals 1 damage; after a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
 - **Substitute** — Soul Etcher only. Select a targetable Charm Yōma from Inventory using its Charm ID. It takes incoming damage in the Player's place for 2 turns, then is removed from battle; the Charm item is not consumed.
 
