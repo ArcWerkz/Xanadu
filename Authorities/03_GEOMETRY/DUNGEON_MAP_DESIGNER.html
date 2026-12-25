@@ -122,6 +122,7 @@ const OBJECTS = [
   ["oldHag","#9b59d0","Purple · Old Hag (center)"],
   ["bossMarker","#d83a3a","Red · Boss Marker (room)"],
   ["stalkerSpawnMarker","#a84fce","Violet · Stalker Spawn (room)"],
+  ["stalkerMimicChestMarker","#c17bd1","Lilac · Stalker Mimic Chest (room)"],
   ["rustyKey","#b56c35","Copper · Rusty Key (room)"],
   ["silverKey","#c5cbd2","Silver · Silver Key (room)"],
   ["bossKey","#e1b82e","Gold · Boss Key (room)"]
@@ -130,6 +131,7 @@ const TRANSITION_TOOLS=[["areaTransition","#168fe5","Blue · Area Transition"],[
 const ROOM_MARKERS = [
   ["bossMarker","#d83a3a","Boss Marker"],
   ["stalkerSpawnMarker","#a84fce","Stalker Spawn Marker"],
+  ["stalkerMimicChestMarker","#c17bd1","Stalker (Mimic Chest)"],
   ["rustyKey","#b56c35","Rusty Key"],
   ["silverKey","#c5cbd2","Silver Key"],
   ["bossKey","#e1b82e","Boss Key"]
@@ -615,9 +617,9 @@ function decodeLocalBitmap(buffer){
 
 function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   if(!data||data.format!=="XANADU_DUNGEON_OBJECTS_V1"||data.width!==mapWidth||data.height!==mapHeight||!Array.isArray(data.placements))throw new Error("JSON sidecar format or dimensions do not match the BMP.");
-  const types=new Set(["torch","chest","pillar","oldHag","bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"]);
+  const types=new Set(["torch","chest","pillar","oldHag","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   const placements=new Map(),seen=new Set();
-  const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"]);
+  const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   const centerTypes=new Set(["chest","oldHag",...roomTypes]);
   const edgeDirections=new Set(["N","E","S","W","north","east","south","west"]);
   const cornerDirections=new Set(["NW","NE","SW","SE"]);

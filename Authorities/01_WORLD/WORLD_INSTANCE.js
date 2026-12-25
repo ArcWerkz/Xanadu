@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.0
+   Version: 1.7.1
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -824,6 +824,17 @@ export function createWorldInstance(options = {}) {
         });
         occupiedTiles.add(tileKey(x, z));
         chestPositions.push(Object.freeze({ chestId: id, x, z }));
+        return chest;
+    }
+
+    function addMimicChest(x, z, id) {
+        const chest = addChest(x, z, id);
+        removeInspectableTarget("loot_chest_" + id);
+        removeObservationTarget("loot_chest_" + id);
+        chest.userData.xanaduMimicChest = true;
+        chest.rotation.y = 0.035;
+        chest.scale.set(1.02, 1, 0.98);
+        return chest;
     }
 
     if (mapData) {
@@ -1671,6 +1682,12 @@ export function createWorldInstance(options = {}) {
 
         registerInspectableTarget,
         updateInspectableTarget,
+        createMimicChest(x, z, id) {
+            if (!Number.isInteger(x) || !Number.isInteger(z) || typeof id !== "string" || !id.trim()) {
+                throw new TypeError("[XANADU] Mimic chest requires integer tile coordinates and an ID.");
+            }
+            return addMimicChest(x, z, id);
+        },
         unlockDoor(doorId, keyType) {
             if (typeof doorId !== "string" || typeof keyType !== "string") return false;
             const door = doorById.get(doorId);

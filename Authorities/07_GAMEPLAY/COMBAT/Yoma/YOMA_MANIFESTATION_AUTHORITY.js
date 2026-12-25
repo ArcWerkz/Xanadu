@@ -2,7 +2,7 @@
 /*
  * XANADU — YŌMA MANIFESTATION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js
- * Version: 1.1.0
+ * Version: 1.2.0
  *
  * Responsibilities:
  * - Register stronger Yōma at dungeon map locations.
@@ -32,7 +32,7 @@ import {
 } from "../SPELLBOOK_CATALOGUE.js";
 
 const AUTHORITY_ID = "YOMA_MANIFESTATION";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 /*
  * Stronger map encounters.
@@ -478,7 +478,8 @@ export function createYomaManifestationAuthority() {
                 randomSkillAssignments,
                 encounterType: "manifestation",
                 manifestationId: record.id,
-                ...enemyMetadata
+                ...enemyMetadata,
+                ...(record.metadata || {})
             }
         };
 
@@ -489,7 +490,8 @@ export function createYomaManifestationAuthority() {
                 encounterType: "yoma-manifestation",
                 manifestationId: record.id,
                 yomaId: record.yomaId,
-                mapPosition: clone(record.position)
+                mapPosition: clone(record.position),
+                ...(record.metadata || {})
             },
             participants: [
                 ...partyParticipants,
@@ -570,6 +572,27 @@ export function createYomaManifestationAuthority() {
 
             throw error;
         }
+    }
+
+    function beginManifestationEncounter(input) {
+        requireStarted();
+        if (!input || typeof input !== "object") throw new TypeError("Direct manifestation encounter data must be an object.");
+        if (battleAuthority?.getStatus?.().active) return { triggered: false, reason: "battle-active" };
+        const definition = validateYoma(input.yomaId);
+        const record = {
+            id: typeof input.id === "string" && input.id.trim() ? input.id.trim() : "direct-manifestation-" + (nextManifestationNumber++),
+            yomaId: input.yomaId,
+            name: definition.name,
+            category: definition.category,
+            size: definition.size,
+            position: normalizePosition(input.position),
+            metadata: input.metadata && typeof input.metadata === "object" ? clone(input.metadata) : {}
+        };
+        const battle = beginManifestationBattle(record);
+        lastTriggeredManifestation = { id: record.id, yomaId: record.yomaId, name: record.name };
+        lastError = null;
+        notify("manifestation-direct-encounter");
+        return { triggered: true, reason: "manifestation-direct-encounter", manifestation: clone(record), battle };
     }
 
     function setEnemyMetadataProvider(provider) {
@@ -688,6 +711,7 @@ export function createYomaManifestationAuthority() {
         rearmManifestation,
 
         checkPlayerContact,
+        beginManifestationEncounter,
         setPartyProvider,
         setEnemyMetadataProvider,
 

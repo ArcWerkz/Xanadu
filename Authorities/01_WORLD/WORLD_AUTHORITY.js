@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.11.0
+   Version: 1.12.0
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.11.0";
+const AUTHORITY_VERSION = "1.12.0";
 
 const state = {
     status: "uninitialized",
@@ -714,6 +714,10 @@ function isPlacementClear(object) {
     return requireWorld().isPlacementClear(object);
 }
 
+function createMimicChest(x, z, id) {
+    return requireWorld().createMimicChest(x, z, id);
+}
+
 /* =========================================================
    ENCOUNTER INTEGRATION STATUS
    ========================================================= */
@@ -847,6 +851,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     unlockDoor,
     setYomaEdgeBlocked,
     isPlacementClear,
+    createMimicChest,
 
     setMovementLocked,
     isMovementLocked,

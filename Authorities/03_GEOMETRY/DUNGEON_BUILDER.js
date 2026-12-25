@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.0";
+const DUNGEON_BUILDER_VERSION = "1.5.1";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -149,7 +149,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         throw new TypeError("[XANADU] Dungeon object sidecar has an invalid format or map size.");
     }
 
-    const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "bossMarker", "stalkerSpawnMarker", "rustyKey", "silverKey", "bossKey"]);
+    const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
@@ -166,7 +166,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
                 north: "north", east: "east", south: "south", west: "west"
             })[item.direction] || item.direction
             : item.direction;
-        const centerType = ["chest", "oldHag", "bossMarker", "stalkerSpawnMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
+        const centerType = ["chest", "oldHag", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "torch"
@@ -176,7 +176,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         if (!validSlot) {
             throw new TypeError(`[XANADU] Invalid slot for ${item.type} placement at index ${index}.`);
         }
-        if (["bossMarker", "stalkerSpawnMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
+        if (["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
             const roomTile = Array.isArray(mapTiles) && mapTiles.some(tile =>
                 tile.x === item.x && tile.z === item.z && ["room", "startRoom"].includes(tile.terrain)
             );
