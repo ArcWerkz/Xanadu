@@ -2,7 +2,7 @@
 
 ### Doggo Discipline and recovery flow
 
-Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a two-turn cooldown, lasts two turns, draws enemy attacks to Dog, and halves incoming damage. A fatal hit has a 75% chance to leave him at 1 HP. Any effect that leaves Dog below 2 HP but above 0 triggers Hibernate. He skips two complete Doggo turns without attacking or healing, then automatically awakens and uses Swipe without paying Swipe's normal HP cost. A fatal hit that defeats him leaves him at 0 HP; victory does not restore him.
+Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a two-turn cooldown, lasts one turn, draws enemy attacks to Dog, and halves incoming damage. A fatal hit while Brace is active triggers a Swipe counter before Hibernate. If Dog survives until Brace expires, he regains half the damage received during Brace, rounded down. Fatal damage always enters Hibernate at 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP revives him and triggers an immediate free Swipe. If battle ends first, he recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives.
 
 
 ## Map-authored Stalker follow-up
@@ -21,7 +21,7 @@ The normal round sequence is:
 4. Round-end effects.
 5. Next Player phase.
 
-If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory. Once a participant reaches 0 HP, it cannot be revived during the encounter. Hunter's Hound is the exception: at 0 HP it enters human form, where Eat can restore Hound HP; Eat is unavailable in wolf form because wolf form cannot regenerate HP. Doggo's Brace redirects enemy attacks and halves incoming damage for two turns; a fatal hit has a 75% chance to leave him at 1 HP. Any surviving Doggo below 2 HP enters Hibernate, skips two Doggo turns, then automatically uses Swipe. A failed fatal-survival roll defeats him at 0 HP. Victory does not revive a defeated persistent Companion: Doggo and Hunter's Hound remain at 0 HP after battle. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules. Doggo cannot be fed while defeated. No revival action is defined; a future map-based recovery room remains planned and undesigned.
+If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory. Once a participant reaches 0 HP, it cannot be revived during the encounter unless a specific Companion recovery rule applies. Hunter's Hound at 0 HP enters human form, where Eat can restore Hound HP. Doggo's Brace redirects enemy attacks and halves incoming damage for one turn. If a hit would reduce Doggo to 0 HP while Brace is active, he counters with Swipe before entering Hibernate. Fatal damage always enters Hibernate at 0 HP. During combat, he recovers 25% MAX HP per Doggo turn and immediately revives with a free Swipe at 50% MAX HP. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP. If he survives Brace expiration, he heals half the damage received during Brace, rounded down. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules. Doggo cannot be fed while at 0 HP.
 
 A defeat displays a red skull and **YOU DIED** with **Retry** and **Return to Main Menu**. Retry reconstructs the encounter from its original opening participant snapshot, restores the Player and party to their opening battle vitals and conditions, and starts at round 1 in the Player phase; it does not continue from the fallen state. **Return to Main Menu** first presents an explicit **Yes / No** confirmation. No dismisses the confirmation and leaves the defeated session untouched. Yes resets the complete gameplay session to its initial state, including Player identity and class selection, clears encounter-local state, rearms map manifestations, and restores the authored starting position and facing. The interface then calls `window.refresh()` when supplied by the host, or performs a page reload as the equivalent full runtime refresh. The player is returned to the Main Menu and must begin a new run rather than continuing with the previous character.
 
@@ -174,9 +174,9 @@ Doggo's other skill costs, bonus actions, and progression remain defined in the 
 
 ### Dog's Discipline: Brace and Hibernate
 
-Brace is a 0-MP Discipline skill available only in Dog's Discipline tab. It has a 2-turn cooldown and a 2-turn duration. While active, enemy attacks are redirected to Dog and incoming damage is halved. A fatal hit has a 75% chance to leave him at 1 HP.
+Brace is a 0-MP Discipline skill available only in Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. While active, enemy attacks are redirected to Dog and incoming damage is halved. If a hit would reduce Dog to 0 HP, he counters with Swipe before entering Hibernate. If he survives Brace expiration, he heals half the damage received during Brace, rounded down.
 
-Hibernate is automatic. Any surviving Doggo whose HP falls below 2 enters a two-turn stupor. He cannot attack during those two complete Doggo turns and does not heal. After the second skipped turn, he awakens and automatically uses Swipe without paying its normal HP cost. If he reaches 0 HP, he is defeated; no Hibernate state is entered.
+Hibernate is automatic and begins whenever Doggo takes fatal damage or reaches 0 HP. During combat, he cannot attack and recovers 25% MAX HP per Doggo turn. At 50% MAX HP he immediately revives and uses Swipe without its normal HP cost. If battle ends before revival, he recovers 1 HP per successful world movement step and revives at 50% MAX HP.
 
 The former manual Onmyōji Purification Awaken / Hidden Potential recovery route is retired.
 

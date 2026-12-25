@@ -1,3 +1,14 @@
+## 2026-12-24 — Doggo fatal Hibernate, Brace counter, and recovery
+
+- Fatal damage or reaching 0 HP now always enters Hibernate; the obsolete 75% Brace survival roll and below-2-HP trigger are removed.
+- Brace remains a free Dog's Discipline ability with a two-turn cooldown and one-turn duration. It redirects enemy attacks and halves incoming damage. A fatal hit during Brace triggers Swipe before Hibernate. If Dog survives Brace expiration, he heals half the damage received during that Brace, rounded down.
+- During combat Hibernate restores 25% of MAX HP per Doggo turn. Dog cannot attack while hibernating; reaching 50% MAX HP immediately revives him and triggers a free Swipe.
+- If combat ends before revival, Dog recovers 1 HP per successful world movement step. Reaching 50% MAX HP revives him outside combat without an automatic attack.
+- Battle and Turn Authorities retain a zero-HP hibernating Doggo as a recoverable Companion, including when a new encounter begins before his recovery is complete.
+- Updated CORE, Skill Execution, Battle, Turn, Doggo, Combat, Combat Flow, Player, and Gameplay State/CORE dossiers.
+- Runtime versions: CORE_ENTRY 1.9.20; BATTLE_AUTHORITY 1.1.1; TURN_AUTHORITY 1.3.2; SKILL_EXECUTION_AUTHORITY 1.1.7.
+- Static source assertions passed; browser and in-game gameplay tests have not been performed.
+
 ## 2026-12-24 — Area Transition portal contact behavior
 
 - Area Transitions now behave as paired portals. A successful movement step onto either authored endpoint tile transports the Player to the opposite endpoint, regardless of approach direction; same-map pairs need no separate destination assignment.

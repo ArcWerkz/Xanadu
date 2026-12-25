@@ -2,7 +2,7 @@
 
 ### Runtime implementation
 
-Brace and automatic Hibernate are implemented as Dog's Discipline skills and appear only in the Dog's Discipline tab, not in the combat skill menu. Brace costs 0 MP, has a two-turn cooldown and two-turn duration, draws enemy attacks to Dog, halves all incoming damage, and grants a 75% chance to survive a fatal blow at 1 HP. Whenever Dog's HP falls below 2 but remains above 0, he enters Hibernate: he skips two complete Doggo turns, then awakens and automatically uses Swipe. The automatic Swipe does not charge its normal HP cost. A fatal blow that defeats Dog outside a successful Brace survival roll leaves him at 0 HP. The former manual Awaken / Hidden Potential recovery loop is retired. No revival command or automatic victory recovery exists.
+Brace and automatic Hibernate are implemented as Dog's Discipline abilities and appear only in the Dog's Discipline tab, not in the combat skill menu. Brace costs 0 MP, has a two-turn cooldown, and lasts one turn. It draws enemy attacks to Dog and halves incoming damage. If a hit would reduce Dog to 0 HP while Brace is active, he counters with Swipe before entering Hibernate. Hibernate triggers whenever Dog takes fatal damage or reaches 0 HP. During combat, he cannot attack and recovers 25% of MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he remains hibernating and recovers 1 HP per successful world movement step until he reaches 50% MAX HP, when he revives. When Brace expires while Dog survives, he regains half the damage received during that Brace, rounded down. The former manual Awaken / Hidden Potential recovery loop is retired.
 
 
 Doggo is the Player's bound Yōma companion. His Form and GP persist while he is absent. Doggo progression is expressed through Forms; no separate Doggo level progression is defined here.
@@ -68,11 +68,11 @@ When Onmyōji would otherwise suffer fatal damage, Doggo intervenes and forfeits
 
 ### Brace — Dog's Discipline
 
-Brace costs 0 MP, has a 2-turn cooldown, and remains active for 2 turns. While active, it draws enemy attacks to Dog and halves all incoming damage. If an incoming hit would be fatal, Dog has a 75% chance to survive at 1 HP. Reaching less than 2 HP while still alive immediately triggers Hibernate, whether or not Brace caused the threshold crossing.
+Brace costs 0 MP, has a 2-turn cooldown, and remains active for 1 turn. While active, it draws enemy attacks to Dog and halves all incoming damage. If an incoming hit would reduce Dog to 0 HP, he immediately counters with Swipe before entering Hibernate. If Dog survives until Brace expires, he regains half the damage received during that Brace, rounded down.
 
 ### Hibernate — Dog's Discipline
 
-Hibernate is automatic, not a commanded combat action. Whenever Dog's HP falls below 2 but remains above 0—including when he pays an HP skill cost—he enters a stupor and cannot attack for two complete Doggo turns. At the end of those two skipped turns, he awakens and automatically uses Swipe. The automatic Swipe does not charge Swipe's normal HP cost. Hibernate does not restore HP. If Dog reaches 0 HP, he is defeated and does not enter Hibernate.
+Hibernate is automatic, not a commanded combat action. Fatal damage or reaching 0 HP immediately enters Hibernate. During combat, Dog cannot attack and recovers 25% of MAX HP per Doggo turn. On reaching 50% MAX HP, he immediately revives and automatically uses Swipe without paying Swipe's normal HP cost. If battle ends before he revives, he recovers 1 HP per successful world movement step and revives upon reaching 50% MAX HP.
 
 ### Retired recovery mechanic
 
@@ -89,14 +89,14 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
 - **Transfer — Form 13:** Connected through Gameplay State, CORE command logic, and the Dog's Discipline interface. The slot is visibly locked before Form 13. At Form 13, a physical Spellbook can be dragged into the slot without READ acquisition. Multi-Condition books present explicit Condition choices; Melancholy offers Befuddled or Confused. Replacing an occupied slot requires Yes/No confirmation; Yes consumes the incoming Spellbook and destroys the old equipped book, while No preserves both.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
-- **Brace / Hibernate:** Connected. Brace is a two-turn Discipline stance with enemy-attack redirection, 50% incoming-damage reduction, and a 75% fatal-survival chance. Hibernate triggers below 2 HP, skips two Doggo turns without healing, then automatically awakens with Swipe. Both appear only in Dog's Discipline tab; neither is in the combat skill menu.
+- **Brace / Hibernate:** Connected. Brace is a one-turn Discipline stance with a two-turn cooldown, enemy-attack redirection, 50% incoming-damage reduction, a fatal-hit Swipe counter, and half-damage healing on expiry if Dog survives. Fatal damage enters Hibernate. During combat, Dog recovers 25% MAX HP per Doggo turn and revives at 50% MAX HP with an immediate free Swipe; outside combat, he recovers 1 HP per successful world step and revives at 50% MAX HP. Both appear only in Dog's Discipline tab; neither is in the combat skill menu.
 - **Purification Awaken / Hidden Potential:** Retired as Doggo's recovery path; the automatic Hibernate cycle replaces it.
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Doggo-exclusive access but has no execution handler and remains unavailable.
 
 ## Defeat and Tarot feeding
 
-Doggo cannot gain HP after reaching 0 HP during the encounter. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. Fatal damage defeats Dog at 0 HP unless Brace's 75% fatal-survival roll succeeds. Hibernate is entered whenever Dog remains above 0 HP but falls below 2, whether from a normal hit or a successful Brace survival roll. A defeated Doggo remains at 0 HP after battle; victory does not restore him. No revival action is defined. A future special recovery room on the world map is the intended recovery path, but its mechanics are not yet designed or implemented.
+**Feed Dog** remains unavailable while Doggo is at 0 HP; the Gameplay State handler rejects feeding while defeated. Subsume does not restore a defeated Doggo. Fatal damage always enters Hibernate at 0 HP, with no survival roll. If battle ends before he reaches 50% MAX HP, Doggo remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
 
 ## Tarot feeding and Infuse
 

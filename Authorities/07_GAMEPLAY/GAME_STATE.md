@@ -28,7 +28,7 @@ Player XP awards accumulate in persistent state. The next-level threshold is:
 
 Awards can process multiple earned levels in one transaction, carry excess XP forward, and increase one randomly selected Player stat by a random 1–3 points per level. The detailed Player progression contract remains in `COMBAT/Player/Player.md`.
 
-Doggo GP is capped by the current form's progression table; awards that reach a cap advance Doggo's form and resolve GP progression through the Gameplay State authority.
+Doggo GP is capped by the current form's progression table; awards that reach a cap advance Doggo's form and resolve GP progression through the Gameplay State authority. Doggo's persistent state also records whether he is hibernating and his remaining combat recovery turns. CORE updates his persistent HP during recovery: 25% MAX HP per Doggo turn in combat, or 1 HP per successful world movement step after battle. He revives when he reaches 50% MAX HP.
 
 ## Inventory and Spellbooks
 
