@@ -1,3 +1,14 @@
+## 2026-12-24
+
+### Mercenary Combat actions and Discipline presentation separation
+
+- Restricted the Mercenary Player Combat action menu to its baseline Shoot, Grenade, and shared Guard actions. When at least one Bullet has been crafted, Fire Shot and Ice Shot become conditional Combat actions and replace normal Shoot; at zero ammunition, normal Shoot returns.
+- Removed Adrenaline, Sedative, Craft Bullet, and all Bullet Arts rifle/receptacle graphics from the Player Combat action menu.
+- Kept Adrenaline and Sedative exclusively in the Combat Stim Discipline tab.
+- Restricted the Bullet Arts Discipline tab to the rifle silhouette, four bullet receptacles/current bullet state, and Craft Bullet. Fire Shot and Ice Shot are no longer displayed as Discipline-tab commands.
+- Updated Mercenary, Player, Combat, CORE, and Interface dossiers to state the same presentation and availability contract.
+- Interface Authority version advanced to 1.26.12. Source-level checks only; no browser visual, interaction, or in-game combat test was performed.
+
 ## 2026-12-24 — Repository-wide Player and combat dossier audit
 
 - Standardized the Player Discipline construction across all six class dossiers: each class-catalogued Discipline is a peer tab in the fixed sidebar. Dosa remains the proof of concept; Mystic Arts and Dog's Discipline are separate tabs, while Occultism/Purification remain within Mystic Arts.

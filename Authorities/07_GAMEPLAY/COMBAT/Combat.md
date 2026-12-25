@@ -1,6 +1,6 @@
 ## Mercenary Bullet Arts and Combat Stim
 
-Mercenary's Bullet Arts is an abstract, encounter-local ammunition state with a maximum of four rounds. Craft Bullet consumes the Player turn, crafts one round with a 40% chance to craft two, and is unavailable at capacity. With one or more rounds, the combat menu offers Fire Shot and Ice Shot in place of normal Shoot; each consumes one round. Fire Shot deals 2 damage and has a 65% chance to apply 1 Burn damage per turn for 2 turns. Ice Shot deals 1 damage and has a 40% chance to Freeze for 2 turns, causing the target to lose its actions. The rifle display remains red or blue according to the last elemental shot fired. Combat Stim contains Adrenaline (+1 damage to all Class Ability actions for the following Player turn; 0 MP; 2-turn cooldown) and Sedative (40% chance to instantly subdue and convert one eligible target into a Tarot; miss forfeits the next Player turn; Bosses and Stalkers excluded).
+Mercenary's only baseline Player Combat actions are Shoot, Grenade, and shared Guard. Fire Shot and Ice Shot become available as Combat actions only after at least one Bullet has been crafted; each consumes one round. While rounds remain, they replace normal Shoot. At zero rounds, normal Shoot returns. Craft Bullet consumes the Player turn, crafts one round with a 40% chance to craft two, and is unavailable at capacity. Fire Shot deals 2 damage and has a 65% chance to apply 1 Burn damage per turn for 2 turns. Ice Shot deals 1 damage and has a 40% chance to Freeze for 2 turns, causing the target to lose its actions. Combat Stim contains Adrenaline (+1 damage to all Class Ability actions for the following Player turn; 0 MP; 2-turn cooldown) and Sedative (40% chance to instantly subdue and convert one eligible target into a Tarot; miss forfeits the next Player turn; Bosses and Stalkers excluded); both appear only in the Combat Stim Discipline tab. Bullet Arts contains only its rifle/bullet presentation and Craft Bullet command in its Discipline tab; the rifle and receptacle graphics never appear in Player Combat actions.
 
 # Combat Authority and Rules
 
@@ -92,14 +92,14 @@ The Player has a standalone **Guard** ability, available independently of class.
 
 
 ### Mercenary
-- **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss. Normal Shoot is hidden while Bullet Arts rounds remain.
+- **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss. Normal Shoot is hidden while Bullet Arts rounds remain. It is one of the three baseline Mercenary Combat actions, alongside Grenade and shared Guard.
 - **Grenade:** 2 MP; 3-turn cooldown; one 40% hit roll against all living enemies for 2 damage; each hit enemy independently has a 20% chance to receive 1 damage per turn for 2 turns.
 - **Combat Stim — Adrenaline:** 0 MP; 2-turn cooldown; all Class Ability skills deal +1 damage for the following Player turn.
 - **Combat Stim — Sedative:** 0 MP; 40% chance to instantly subdue one eligible target and convert it into a Tarot. A miss forfeits the next Player turn. Bosses and Stalkers are excluded.
 - **Bullet Arts — Craft Bullet:** Sacrifices the Player turn; crafts 1 abstract round with a 40% chance to craft 2; maximum capacity 4; hidden at capacity.
 - **Bullet Arts — Ruby / Fire Shot:** 1 Bullet; 2 damage; 65% chance to inflict 1 Burn damage per turn for 2 turns.
 - **Bullet Arts — Sapphire / Ice Shot:** 1 Bullet; 1 damage; 40% chance to Freeze the target for 2 turns, causing it to lose its actions.
-- Fire Shot and Ice Shot are both offered while at least one round remains and replace normal Shoot. Each consumes one shared round. At zero rounds, normal Shoot returns. The rifle display retains red/blue color based on the last elemental shot fired.
+- Fire Shot and Ice Shot are Combat actions only while at least one round remains; each consumes one shared round and replaces normal Shoot. They are not displayed as commands in the Bullet Arts Discipline tab. At zero rounds, normal Shoot returns. The rifle display retains red/blue color based on the last elemental shot fired and is shown only in the Bullet Arts Discipline tab.
 
 ### Hunter
 - **Mark:** 0 cost; 2-turn cooldown; marked enemies take +1 damage from Charm Yōma and companions. Mark duration is unspecified.
@@ -134,7 +134,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 The Player runtime connects the following class-specific actions:
 - Player: Call / Dismiss remain shared Charm inventory actions.
 - Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is a Dosa-only Occultism button beside Embalm and Create Tarot; selecting it opens a compact two-slot fusion interface outside battle.
-- Mercenary: Shoot, Grenade; Combat Stim (Adrenaline, Sedative); Bullet Arts (Craft Bullet, Fire Shot, Ice Shot).
+- Mercenary: baseline Combat actions are Shoot, Grenade, and shared Guard; Fire Shot and Ice Shot appear as conditional Combat actions only while crafted ammunition remains. Combat Stim (Adrenaline, Sedative) is Discipline-tab only. Bullet Arts tab contains the rifle/bullet graphics and Craft Bullet only.
 - Hunter: Shoot and Mark; Hunt discipline (Bodyguard, Assault, Poach); Hound Companion abilities (Guard, Eat, Roar, Swipe, Revert), with Eat limited to human form.
 - Brawler: Guard Stance, Killer Stance; Berserk (Wild Instinct); Pugilist (Stinger, Roundhouse, Blitz).
 - Gambler: Bluff, Shoot, Coin Toss; Miser (Haggle, Extort); 12 Chambers.
@@ -258,7 +258,7 @@ The Eye is an exploration-only HUD control. It is hidden and cannot be grabbed d
 
 ## Mercenary Bullet Arts presentation contract
 
-The Bullet Arts Discipline tab and combat menu's rifle and four cartridge receptacles are Interface Authority vector presentation only. CORE and combat gameplay continue to own/resolve the encounter-local Bullet Arts count and elemental shot effects; no ammunition item or inventory transaction is created by the graphic.
+The Bullet Arts Discipline tab's rifle and four cartridge receptacles are Interface Authority vector presentation only. They are not rendered in the Player Combat action menu. CORE and combat gameplay continue to own/resolve the encounter-local Bullet Arts count and elemental shot effects; no ammunition item or inventory transaction is created by the graphic.
 
 
 ## Source-to-dossier audit — 2026-12-24

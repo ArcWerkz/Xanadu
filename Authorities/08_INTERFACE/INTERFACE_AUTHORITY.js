@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.11";
+const AUTHORITY_VERSION = "1.26.12";
 
 const state = {
     status: "uninitialized",
@@ -3366,32 +3366,11 @@ function renderTurnMenu() {
                 if (classId === "mercenary" && skillId === "shoot" && bulletCount > 0) continue;
                 addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
             }
-            const disciplineGroups = PLAYER_DISCIPLINE_ABILITIES[classId] || {};
-            const disciplineSkills = [...new Set(Object.values(disciplineGroups).flat())];
-            if (classId === "mercenary") {
-                const lastElement = ["fire", "ice"].includes(bulletArts?.lastElement) ? bulletArts.lastElement : "neutral";
-                const display = element("section", "xan-bullet-arts-display");
-                display.appendChild(makeMercenaryRifleGraphic(lastElement));
-                const slots = element("div", "xan-bullet-slots");
-                for (let index = 0; index < 4; index += 1) {
-                    const filled = index < bulletCount;
-                    const slot = element("span", "xan-bullet-slot" + (filled ? " is-filled" : ""), "");
-                    slot.setAttribute("role", "img");
-                    slot.setAttribute("aria-label", filled ? "Crafted bullet seated in receptacle" : "Empty bullet receptacle");
-                    slot.appendChild(makeMercenaryBulletGraphic(filled));
-                    slots.appendChild(slot);
-                }
-                display.appendChild(slots);
-                const counter = element("div", "xan-bullet-counter", "BULLET ARTS // " + bulletCount + " / 4");
-                display.appendChild(counter);
-                options.appendChild(display);
-                addOption("ADRENALINE", "ability.adrenaline");
-                addOption("SEDATIVE", "ability.sedative");
-                if (bulletCount < 4) addOption("CRAFT BULLET", "ability.craft_bullet");
-                if (bulletCount > 0) {
-                    addOption("FIRE SHOT", "ability.fire_shot");
-                    addOption("ICE SHOT", "ability.ice_shot");
-                }
+            // Mercenary Discipline content is rendered only in its sidebar tabs.
+            // Elemental shots enter the Combat action list only while ammunition exists.
+            if (classId === "mercenary" && bulletCount > 0) {
+                addOption("FIRE SHOT", "ability.fire_shot");
+                addOption("ICE SHOT", "ability.ice_shot");
             }
         }
     } else {
@@ -4018,9 +3997,10 @@ function renderDisciplineGroup(panel, disciplineId) {
         display.appendChild(element("div", "xan-bullet-counter", "BULLET ARTS // " + bulletCount + " / 4"));
         section.appendChild(display);
         const commands = element("div", "xan-command-grid");
-        for (const skillId of skillIds) {
+        // Fire Shot and Ice Shot are conditional Combat actions, not Discipline-tab commands.
+        for (const skillId of skillIds.filter(id => id === "craft_bullet")) {
             commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId,
-                skillId === "craft_bullet" && bulletCount >= 4));
+                bulletCount >= 4));
         }
         section.appendChild(commands);
     } else {

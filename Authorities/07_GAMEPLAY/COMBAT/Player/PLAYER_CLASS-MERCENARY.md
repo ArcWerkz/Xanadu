@@ -68,17 +68,17 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 
 ## Bullet Arts display and combat availability
 
-- The combat menu displays a sniper-rifle silhouette and four recessed bullet receptacles.
+- The Bullet Arts Discipline tab displays a sniper-rifle silhouette and four recessed bullet receptacles. Player Combat actions never display the rifle or receptacle graphics.
 - Each crafted bullet fills one receptacle with a gold bullet glyph.
 - Consuming either elemental shot removes one filled glyph.
-- Fire Shot and Ice Shot are both available whenever at least one bullet remains.
-- At zero bullets, both elemental shots disappear and normal Shoot returns.
+- Fire Shot and Ice Shot become available as Combat actions only after at least one bullet has been crafted; they are not commands in the Bullet Arts Discipline tab.
+- While bullets remain, both elemental shots appear in Player Combat actions and normal Shoot is hidden. At zero bullets, both elemental shots disappear and normal Shoot returns.
 - The rifle silhouette is neutral until an elemental shot is fired. It then remains red after the most recent Fire Shot or blue after the most recent Ice Shot, even if the ammunition count reaches zero.
 - The rifle color records the last elemental shot fired; it does not select or reserve the next shot.
 
 ## Runtime status
 
-- **Shoot / Fire Shot / Ice Shot** — Integrated with the Player combat action pipeline. Elemental shots consume shared Bullet Arts capacity; normal Shoot is unavailable while bullets remain.
+- **Shoot / Fire Shot / Ice Shot** — Integrated with the Player combat action pipeline. Mercenary's baseline Combat actions are Shoot, Grenade, and shared Guard; Fire Shot and Ice Shot are conditionally added only while crafted ammunition remains. Elemental shots consume shared Bullet Arts capacity; normal Shoot is unavailable while bullets remain.
 - **Craft Bullet** — Integrated; sacrifices a turn, has a 40% chance to craft 2, and caps at 4.
 - **Adrenaline** — Integrated; costs 0 MP, has a 2-turn cooldown, and adds +1 damage to Class Ability actions for the following Player turn.
 - **Sedative** — Integrated; 40% success, excludes Bosses and Stalkers, creates a Tarot on success, and forfeits the next Player turn on a miss.
@@ -88,8 +88,8 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
 - Shoot and Grenade are Mercenary class abilities.
-- Adrenaline and Sedative belong to Combat Stim.
-- Craft Bullet, Fire Shot, and Ice Shot belong to Bullet Arts.
+- Adrenaline and Sedative belong to Combat Stim and appear only in that Discipline tab, never in Player Combat actions.
+- The Bullet Arts Discipline tab contains only its rifle/bullet graphics and Craft Bullet. Fire Shot and Ice Shot are conditional Player Combat actions, not Bullet Arts tab commands.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 
@@ -115,7 +115,7 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 
 ## Bullet Arts visual presentation
 
-The Interface Authority renders the Bullet Arts panel with inline vector artwork: a side-profile sniper rifle (stock, receiver, scope, grip, barrel and detail lines) above four recessed cartridge receptacles. Loaded receptacles show seated gold/brass bullet glyphs; empty receptacles remain dark. The rifle is neutral before the first elemental shot, then retains a red Fire Shot or blue Ice Shot finish according to the most recently fired element, including when the supply is empty. These are display graphics only; encounter-local Bullet Arts state remains authoritative. No external image asset or inventory item is created.
+The Interface Authority renders the Bullet Arts Discipline tab with inline vector artwork: a side-profile sniper rifle (stock, receiver, scope, grip, barrel and detail lines) above four recessed cartridge receptacles. Loaded receptacles show seated gold/brass bullet glyphs; empty receptacles remain dark. The rifle is neutral before the first elemental shot, then retains a red Fire Shot or blue Ice Shot finish according to the most recently fired element, including when the supply is empty. These are display graphics only; encounter-local Bullet Arts state remains authoritative. No external image asset or inventory item is created.
 
 ## Shared Player Discipline interface construction
 

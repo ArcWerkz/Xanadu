@@ -1,6 +1,6 @@
 ## Mercenary runtime integration
 
-CORE_ENTRY owns encounter-local Bullet Arts state on the active Player combat participant, routes Craft Bullet / Fire Shot / Ice Shot / Adrenaline / Sedative through the existing Player action pipeline, resolves Burn and Freeze effects, and schedules Sedative's missed-turn penalty. Interface Authority renders the four-round rifle/receptacle display and dynamically gates Shoot, elemental shots, and Craft Bullet. CORE_ENTRY version: 1.9.23; Interface Authority version: 1.26.9; Combat Actors version: 1.2.5; Player Class Combat Authority version: 1.2.2.
+CORE_ENTRY owns encounter-local Bullet Arts state on the active Player combat participant, routes Craft Bullet / Fire Shot / Ice Shot / Adrenaline / Sedative through the existing Player action pipeline, resolves Burn and Freeze effects, and schedules Sedative's missed-turn penalty. Interface Authority renders the four-round rifle/receptacle display only in the Bullet Arts Discipline tab, keeps Craft Bullet in that tab, and dynamically gates the Player Combat actions: baseline Shoot/Grenade/Guard, with Fire Shot and Ice Shot replacing Shoot only while crafted ammunition remains. Combat Stim commands are confined to their Discipline tab. CORE_ENTRY version: 1.9.23; Interface Authority version: 1.26.9; Combat Actors version: 1.2.5; Player Class Combat Authority version: 1.2.2.
 
 # CORE Runtime Dossier
 
@@ -98,4 +98,4 @@ CORE handles both gameplay commands. Each first clears active Battle Authority s
 
 ## Mercenary Bullet Arts interface boundary
 
-The Mercenary Bullet Arts presentation displays a vector sniper-rifle silhouette and four cartridge receptacles in the Bullet Arts Discipline tab and during the relevant combat-turn presentation. Filled state is derived from the active Player battle participant; CORE/combat authorities retain ownership of ammunition count and shot resolution. The interface does not create ammunition inventory items.
+The Mercenary Bullet Arts presentation displays a vector sniper-rifle silhouette and four cartridge receptacles only in the Bullet Arts Discipline tab; no rifle or receptacle graphics appear in Player Combat actions. Filled state is derived from the active Player battle participant; CORE/combat authorities retain ownership of ammunition count and shot resolution. The interface does not create ammunition inventory items.
