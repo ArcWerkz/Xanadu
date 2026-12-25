@@ -17,8 +17,8 @@ Each tab displays live, pertinent state for that stance, including active effect
 ### Neutral — Fist
 
 - Default stance; no incoming or outgoing damage bonuses or penalties.
-- **Athletics:** Low Chance to completely evade damage for 2 turns.
-- If an incoming attack hits while Athletics is active, the Player automatically performs a full Counter during the Enemy turn.
+- **Athletics:** Low Chance (20%) to completely evade damage for 2 turns while Neutral is active.
+- If an incoming enemy attack is not evaded while Athletics is active, the Player automatically performs a full Stage 3 Counter (6 damage) during that Enemy turn.
 - Neutral is the refresher stance: entering Neutral clears negative stance penalties.
 - The Neutral tab displays Athletics availability/duration and its Counter trigger state.
 
@@ -28,9 +28,9 @@ Each tab displays live, pertinent state for that stance, including active effect
 - Incoming damage from ordinary sources is capped at 1 HP per hit.
 - All attacks deal 1 less damage. This penalty increases by a further 1 each turn Guard remains active. Counter damage is exempt from this outgoing penalty.
 - Guard costs 1 HP per turn to maintain.
-- Incoming damage accumulates toward a **3 cumulative-damage Counter threshold**. Each point of accumulated damage charges one Counter stage: Stage 1 deals 2 damage, Stage 2 deals 4 damage, and Stage 3 deals 6 damage. Reaching 3 cumulative damage fully charges and automatically releases the Stage 3 Counter.
-- A single incoming hit of **5 or more raw damage** is excessive force. It immediately releases Counter at **Stage 1 (2 damage)**, regardless of current gauge progress; it does not create a separate Counter type.
-- The 3 cumulative-damage gauge and 5-damage single-hit threshold are independent. The gauge accumulates damage across events; excessive force evaluates one incoming hit before Guard's 1-HP-per-hit cap.
+- Incoming raw damage accumulates toward a **3 cumulative-damage Counter threshold**. Each accumulated damage point charges one stage: Stage 1 deals 2 damage, Stage 2 deals 4 damage, and Stage 3 deals 6 damage. Reaching 3 cumulative damage fully charges and automatically releases Stage 3.
+- A single incoming hit of **5 or more raw damage** immediately releases Counter at **Stage 1 (2 damage)**, regardless of current gauge progress. Excessive force is a Stage 1 trigger, not a separate Counter type.
+- The cumulative gauge and 5-damage single-hit threshold are independent. The gauge accumulates raw damage across events; excessive force evaluates one incoming hit before Guard's 1-HP-per-hit cap.
 - Counter release ends Guard, returns the Player to Neutral, and starts Guard's 2-turn cooldown.
 - The Guard tab displays cumulative Counter buildup/progress, the excessive-force threshold, current outgoing penalty stack, maintenance cost, and cooldown.
 
@@ -38,8 +38,8 @@ Each tab displays live, pertinent state for that stance, including active effect
 
 - **Grin** activates Killer Stance.
 - The Player takes 2 additional damage from all sources.
-- Damage dealt increases by 0.01 per enemy recorded in the Status **Kills** tracker.
-- When the Player takes a hit of 5 or more damage, that damage is redirected to MP and the Player returns to Neutral.
+- Damage dealt is multiplied by **1 + (Kills × 0.01)**, using the enemy count in the Status **Kills** tracker (a 1% increase per recorded kill).
+- When a single hit reaches 5 or more damage after Killer's incoming penalty, the damage is redirected to MP instead of HP and the Player returns to Neutral.
 - The Killer tab displays the incoming damage penalty, current Kills-derived damage bonus, and the 5-damage redirection threshold.
 
 ## Stance transitions
@@ -91,9 +91,9 @@ Additional skills may be learned into Berserk or Pugilist for a class or individ
 
 ## Runtime status
 
-- **Neutral / Guard / Killer stance system** — Design documented; gameplay integration pending.
-- **Counter gauge** — Three stages: 2 / 4 / 6 damage; 3 cumulative incoming damage fully charges Stage 3. A single 5+ raw-damage hit releases Stage 1 for 2 damage.
-- **Stance status tabs and glyphs** — Design documented; Interface integration pending.
+- **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.39; static source verification only, no in-game combat test performed.
+- **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
+- **Stance status tabs and glyphs** — Implemented in Interface Authority 1.26.21 as a dedicated Stance discipline display with live stance, gauge, penalty, maintenance, cooldown, Athletics, and Kills-derived status. Visual/browser verification remains outstanding.
 - **Wild Instinct, Stinger, Roundhouse, and Blitz** — Existing connected behavior retained; see current runtime implementation and combat authority.
 
 ## Class boundaries and source references
