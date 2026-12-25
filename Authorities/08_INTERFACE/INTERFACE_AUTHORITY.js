@@ -3278,16 +3278,19 @@ function renderTurnMenu() {
             addOption("GUARD", "ability.guard");
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
+            const bulletArts = classId === "mercenary"
+                ? (state.combatParticipants.find(participant => participant.id === "player")?.conditions || [])
+                    .find(condition => condition.type === "mercenary_bullet_arts")
+                : null;
+            const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
             for (const skillId of classAbilities) {
                 if (skillId === "substitute") continue;
+                if (classId === "mercenary" && skillId === "shoot" && bulletCount > 0) continue;
                 addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
             }
             const disciplineGroups = PLAYER_DISCIPLINE_ABILITIES[classId] || {};
             const disciplineSkills = [...new Set(Object.values(disciplineGroups).flat())];
             if (classId === "mercenary") {
-                const bulletArts = (state.combatParticipants.find(participant => participant.id === "player")?.conditions || [])
-                    .find(condition => condition.type === "mercenary_bullet_arts");
-                const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
                 const lastElement = ["fire", "ice"].includes(bulletArts?.lastElement) ? bulletArts.lastElement : "neutral";
                 const display = element("section", "xan-bullet-arts-display");
                 const rifle = element("div", "xan-bullet-rifle is-" + lastElement, "");

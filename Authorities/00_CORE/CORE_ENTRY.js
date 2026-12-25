@@ -1353,6 +1353,9 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "shoot") {
+        if (classId === "mercenary" && getMercenaryBulletArtsState().count > 0) {
+            throw new Error("Choose Fire Shot or Ice Shot while Bullet Arts ammunition remains.");
+        }
         if (!["mercenary", "hunter", "gambler"].includes(classId)) {
             throw new Error("Shoot is not available to this class.");
         }
@@ -1732,7 +1735,7 @@ async function executePlayerClassAbility(action) {
         if (!target || target.vitals?.hp <= 0) throw new Error("Adrenaline requires a living Mercenary.");
         BATTLE_AUTHORITY.updateParticipant("player", {
             conditions: [...(target.conditions || []).filter(condition => condition.type !== "adrenaline"),
-                { type: "adrenaline", sourceId: "player", damageBonus: 1, remainingTurns: 1, classAbilitiesOnly: true }]
+                { type: "adrenaline", sourceId: "player", damageBonus: 1, remainingTurns: 2, classAbilitiesOnly: true }]
         });
         abilityCooldowns.set("adrenaline", round + 2);
         logCombat("Mercenary used Adrenaline: all Class Ability skills deal +1 damage for 1 turn.");
@@ -3344,6 +3347,11 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
             }
+            if (condition.type === "adrenaline" && participant.id === "player") {
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                else logCombat("Adrenaline expired.");
+            }
             if (condition.type === "wild_instinct" && participant.id === "player") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
@@ -4165,6 +4173,9 @@ function getCombatConditionPhrases(participant) {
             case "damage_over_time":
             case "poison":
                 phrases.add("suffering from a lingering injury");
+                break;
+            case "mercenary_freeze":
+                phrases.add("frozen and unable to act");
                 break;
             case "stagger":
             case "roar_stagger":
