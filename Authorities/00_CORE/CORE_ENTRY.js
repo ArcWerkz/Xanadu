@@ -841,6 +841,8 @@ function flushPendingEnemyRewards() {
             GAME_STATE_AUTHORITY.addLog(message, "combat");
             messageCount += 1;
         }
+    }
+    for (const transaction of transactions) {
         completeDoggoSubsume(transaction.enemyId);
     }
     return messageCount;
