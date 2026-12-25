@@ -279,3 +279,10 @@ The exploration Eye and its cardinal-letter readout are unavailable throughout a
 ### Mercenary Bullet Arts interface refresh
 
 During the Player phase, Interface Authority draws a vector sniper-rifle side profile and four cartridge wells from the Player participant's encounter-local Bullet Arts condition. Loaded rounds appear as gold cartridges; spent/empty wells remain dark. The rifle retains the most recently fired Fire (red) or Ice (blue) state. This rendering does not change the action lifecycle or ammunition rules.
+
+
+## Player Discipline construction and route audit — 2026-12-24
+
+All Player classes use the same interface construction: Character Select selects the class, and each class-catalogued Player Discipline receives its own peer tab in the fixed sidebar. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs, with Occultism/Purification composed within Mystic Arts. Hunter's Hound status is a Companion panel; Hunt is the Player Discipline. Runtime route ownership remains separate from presentation: `COMBAT_ACTORS.js` supplies the interface-facing class/Discipline catalogue, while `PLAYER_CLASS_COMBAT_AUTHORITY.js` validates class and Discipline ownership and executable action availability.
+
+The current source audit also flags unresolved catalogue drift: Hunter Hound is included as a `hound` Discipline group in Player Class Combat Authority despite being a Companion panel in the Player design; retired Mercenary skill definitions remain in the shared Skill Ledger/Pool; and Quickstep has a ledger effect but no executable Player Spell route. See the Player and Combat dossiers for the complete discrepancy register.

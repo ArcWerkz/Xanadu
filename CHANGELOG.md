@@ -1,3 +1,11 @@
+## 2026-12-24 — Repository-wide Player and combat dossier audit
+
+- Standardized the Player Discipline construction across all six class dossiers: each class-catalogued Discipline is a peer tab in the fixed sidebar. Dosa remains the proof of concept; Mystic Arts and Dog's Discipline are separate tabs, while Occultism/Purification remain within Mystic Arts.
+- Refreshed all eight Spellbook dossiers to remove obsolete statements that the Dog's Discipline Transfer interface was pending. Transfer presentation is available and remains separate from READ acquisition.
+- Updated Melancholy's Quickstep record: its 4-tile forward-warp effect exists in the Skill Ledger, but no Player Spell execution route is registered, so it remains unavailable.
+- Added an explicit source-to-dossier discrepancy register covering retired Mercenary skill registrations, Quickstep execution coverage, Hunter Hound's inconsistent discipline/Companion classification, and Dissonance target scope.
+- No gameplay behavior was changed during this documentation audit. Runtime discrepancies remain open for design confirmation and coordinated implementation.
+
 ## 2026-12-24 — Shared Player Discipline construction
 
 - Standardized the Player process: Character Select selects the class; the class catalogue supplies its class abilities and named Disciplines; each Discipline is presented as its own peer tab in the fixed Discipline sidebar.

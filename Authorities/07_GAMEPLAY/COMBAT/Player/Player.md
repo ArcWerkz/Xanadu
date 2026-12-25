@@ -395,3 +395,14 @@ The Eye is a free-floating control at its existing HUD position, without a circu
 ### Mercenary Bullet Arts presentation
 
 The Mercenary combat menu presents the four-round abstract supply as four recessed cartridge wells with seated gold rounds, beneath a side-profile sniper-rifle vector graphic. The rifle retains the red/blue last-fired elemental state. The graphics are generated inline by Interface Authority and do not create inventory items or alter the gameplay authority boundary.
+
+
+## Repository source audit — 2026-12-24
+
+The class catalogue in `COMBAT_ACTORS.js` is the interface-facing source for Player Discipline tabs. `PLAYER_CLASS_COMBAT_AUTHORITY.js` separately declares skill ownership and executable action lists; those two catalogues must remain synchronized. The current implementation generates peer tabs from the former. Dosa remains the proof of concept, with Mystic Arts and Dog's Discipline as separate tabs.
+
+The audit found unresolved source/dossier discrepancies; these are intentionally recorded rather than silently treated as approved design changes:
+- Mercenary's retired Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain definitions remain registered in `SKILL_LEDGER.js` and/or `SKILL_POOL.js`, although current Player class/discipline catalogues expose Adrenaline, Sedative, Craft Bullet, Fire Shot, and Ice Shot.
+- Quickstep has a defined 4-tile forward-warp entry in the Skill Ledger and Spellbook catalogue, but is absent from the Player Action Validator's executable Spell set; it remains unavailable at runtime.
+- Hunter's Hound actions are represented as a `hound` discipline group in `PLAYER_CLASS_COMBAT_AUTHORITY.js`, while the Player interface catalogue and Hunter dossier treat Hound as a Companion panel, separate from the Hunt Discipline.
+- Dissonance scope is inconsistent across the source/dossiers: the Skill Ledger targets `companion_yoma`; the Yōma dossier includes friendly Yōma Companions broadly; the Charm Yōma dossier describes only summoned Charm Yōma. Confirm intended scope before changing the effect.

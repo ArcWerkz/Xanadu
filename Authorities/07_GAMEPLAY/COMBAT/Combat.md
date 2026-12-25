@@ -259,3 +259,16 @@ The Eye is an exploration-only HUD control. It is hidden and cannot be grabbed d
 ## Mercenary Bullet Arts presentation contract
 
 The combat menu's rifle and four cartridge receptacles are Interface Authority vector presentation only. CORE and combat gameplay continue to own/resolve the encounter-local Bullet Arts count and elemental shot effects; no ammunition item or inventory transaction is created by the graphic.
+
+
+## Source-to-dossier audit — 2026-12-24
+
+The current Player class/Discipline ownership catalogues are in `COMBAT_ACTORS.js` and `PLAYER_CLASS_COMBAT_AUTHORITY.js`; executable class and Discipline action sets are declared separately in the latter. A registered catalogue entry is not proof of an executable runtime route. The Player Action Validator additionally gates Player Spell actions through its explicit executable Spell set and the Skill Ledger.
+
+Open discrepancies identified in this audit:
+- **Retired Mercenary skills remain registered:** Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain persist in the shared Skill Ledger/Pool, although they are absent from the current Mercenary class and Discipline catalogues and are superseded by Combat Stim/Bullet Arts.
+- **Quickstep:** the Skill Ledger defines a 4-tile forward warp, but the Player Action Validator does not include `quick_step` in its executable Spell set. The spell is therefore not executable despite having a recorded effect.
+- **Hunter Hound ownership:** Hound actions appear as a `hound` Discipline group in Player Class Combat Authority, while the Player interface catalogue exposes Hunt as Hunter's Discipline and Hound as a separate Companion panel.
+- **Dissonance scope:** Skill Ledger says `companion_yoma`; Yōma and Charm Yōma dossiers describe different affected populations. The intended target population remains unresolved.
+
+These are audit findings, not new gameplay rules. Resolve the design/source authority first, then update the relevant runtime and dossiers together.
