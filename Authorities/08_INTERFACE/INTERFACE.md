@@ -37,6 +37,10 @@ The reference is available from the Main Menu before a run. Category and topic n
 - Hibernation status includes Dog's current HP, a wolf-silhouette portrait filled with bright purple, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
 - Mystic Arts → Occultism presents **EMBALM**, **CREATE TAROT**, and **FUSE TAROTS** as peer buttons. Fuse Tarots opens a compact two-slot fusion interface in the Occultism panel.
 
+## Hunter Combat actions and Hunt Collection
+
+Hunter's Player Combat menu includes Mark, Shoot, and Poach as normal class actions. Shot Correction appears only while Mark is active and Hound is available; selecting it queues a shot that fires automatically at the start of Hound's next turn. The shot receives Mark's +1 Companion damage bonus and adds +1 damage; normal Shoot is unchanged.
+
 ## Hunter Hunt Collection
 
 Hunter's HUNT Discipline tab contains Bodyguard and Assault, followed by a fixed 3×3 Collection grid. Each occupied slot displays a glyph keyed only to the Hide's source Yōma physical size (Small, Medium, Large, or X-Large); empty slots remain visible. Poach is not rendered in the Discipline tab: it is a Hunter Player Combat action. The Combat action is disabled when all nine Collection slots are occupied. Each Hide is sold individually through the existing Merchant Hide sale action; selling one frees a slot.

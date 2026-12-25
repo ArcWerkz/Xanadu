@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.3
+   Version: 1.3.4
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.0";
+const MODULE_VERSION = "1.3.4";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -144,6 +144,7 @@ const SKILL_DEFINITIONS = [
     { id: "diamond_rain", name: "Diamond Rain", category: "discipline" },
 
     { id: "mark", name: "Mark", category: "class" },
+    { id: "shot_correction", name: "Shot Correction", category: "class" },
     { id: "bodyguard", name: "Bodyguard", category: "discipline" },
     { id: "assault", name: "Assault", category: "discipline" },
     { id: "poach", name: "Poach", category: "class" },

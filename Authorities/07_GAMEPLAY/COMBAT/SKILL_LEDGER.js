@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.10";
+const VERSION = "1.0.11";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -56,7 +56,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   }),
   hunter: Object.freeze({
     name: "Hunter",
-    abilities: Object.freeze(["mark", "shoot", "poach"]),
+    abilities: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     disciplines: Object.freeze({
       hound: Object.freeze({
         name: "Hound",
@@ -554,6 +554,22 @@ const DEFINITIONS = {
       amount: 1,
       sources: ["charm_yoma", "companions"],
       duration: "until_target_defeated_or_replaced"
+    }
+  },
+
+  shot_correction: {
+    id: "shot_correction",
+    name: "Shot Correction",
+    classification: "class_ability",
+    owner: { type: "class", id: "hunter" },
+    cost: { mp: 0 },
+    target: "single_marked_enemy",
+    activation: { requires: "mark_active", availableWhileMarkActive: true },
+    effect: {
+      type: "delayed_shot",
+      resolves: "start_of_hound_turn",
+      damageBonus: 1,
+      receivesCompanionMarkBonus: true
     }
   },
 

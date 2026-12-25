@@ -93,7 +93,8 @@ A precision shooter who manages abstract elemental ammunition and uses combat st
 
 ## Hunter
 A marksman whose Mark coordinates damage from Charm Yōma and companions.
-- **Mark** — 0 cost; 2-turn cooldown. Marks one enemy; Charm Yōma and companions deal +1 damage to it.
+- **Mark** — 0 cost; 2-turn cooldown and 2-turn duration. Marks one enemy; Charm Yōma and companions deal +1 damage to it.
+- **Shot Correction** — Temporary 0-cost class ability while Mark is active. Concentrates and queues a shot at the marked enemy; it fires at the start of Hound's next turn, before Hound acts. The shot receives Mark's +1 Companion bonus and adds +1 damage per hit, in addition to Shoot's normal base damage and MIGHT. It does not change Shoot.
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
 
 **Companion: Hound**

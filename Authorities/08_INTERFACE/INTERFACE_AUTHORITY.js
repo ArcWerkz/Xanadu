@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.18";
+const AUTHORITY_VERSION = "1.26.19";
 
 const state = {
     status: "uninitialized",
@@ -3419,6 +3419,7 @@ function renderTurnMenu() {
             const streakCount = Math.max(0, Math.min(4, Number(bulletArts?.streakCount) || 0));
             for (const skillId of classAbilities) {
                 if (skillId === "substitute") continue;
+                if (skillId === "shot_correction" && !turn.skills.includes("shot_correction")) continue;
                 if (classId === "mercenary" && skillId === "grenade") continue;
                 if (classId === "mercenary" && skillId === "shoot" && bulletCount > 0) continue;
                 const poachUnavailable = classId === "hunter" && skillId === "poach" && hunterHideCount >= 9;

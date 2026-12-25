@@ -34,13 +34,13 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.2.6";
+const MODULE_VERSION = "1.2.7";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
     mercenary: Object.freeze(["shoot", "grenade"]),
-    hunter: Object.freeze(["mark", "shoot", "poach"]),
+    hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze(["guard_stance", "killer_stance"]),
     gambler: Object.freeze(["bluff", "shoot", "coin_toss"]),
     soul_etcher: Object.freeze(["crystalize", "substitute"])

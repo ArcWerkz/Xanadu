@@ -1,5 +1,11 @@
 ## 2026-12-24
 
+### Hunter Mark and Shot Correction
+- Mark now applies for 2 turns while retaining its 2-turn cooldown and +1 damage bonus for Charm Yōma and Companions.
+- Added Shot Correction as a temporary Hunter class ability available only while Mark is active. The Hunter selects the marked target and spends the Player action concentrating; the shot fires automatically at the start of Hound's next turn, before Hound acts.
+- Shot Correction resolves as Shoot's 1 base damage plus MIGHT, Mark's +1 Companion damage bonus, and Shot Correction's additional +1 damage. Normal Shoot remains unchanged. The queued shot is discarded if its target is no longer alive and marked when Hound's turn begins.
+- Updated CORE_ENTRY to 1.9.31, Interface Authority to 1.26.19, COMBAT_ACTORS to 1.2.7, Player Class Combat Authority to 1.2.4, Skill Ledger to 1.0.11, and Skill Pool to 1.3.4. Updated CORE, Hunter, Combat, Combat Flow, Player, Interface dossiers. Static source checks only; no browser visual or in-game combat testing was performed.
+
 ### Rework Hunter Poach and Hunt Collection
 - Moved Poach from the Hunt Discipline into Hunter's Player Combat actions; Hunt now contains only Bodyguard and Assault.
 - Poach retains its 1 MP cost. It now has a Medium Chance (40%) to instantly kill a target other than a Boss or Stalker; a failed attempt retains the existing next-Player-turn forfeiture penalty.

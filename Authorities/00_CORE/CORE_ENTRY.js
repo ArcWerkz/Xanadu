@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.30
+   Version: 1.9.31
 
    Responsibilities:
    - Register all runtime authorities.
@@ -600,6 +600,7 @@ const recordedEnemyDefeats = new Set();
 let doggoBonusActions = 0;
 let spectreProtectionStepsRemaining = 0;
 let hunterPoachSkipNextPlayerTurn = false;
+let hunterShotCorrection = null;
 let mercenarySedativeSkipNextPlayerTurn = false;
 let resolvingPlayerClassAbility = false;
 
@@ -1351,6 +1352,32 @@ function getMercenarySedativeTarget() {
     }) || null;
 }
 
+function canUseHunterShotCorrection() {
+    if (String(GAME_STATE_AUTHORITY.getPlayerState().class || "").toLowerCase() !== "hunter" || hunterShotCorrection) return false;
+    const markedTarget = getLivingEnemies().find(enemy =>
+        (enemy.conditions || []).some(condition => condition.type === "mark" && Number(condition.remainingTurns) > 0)
+    );
+    const hound = BATTLE_AUTHORITY.getParticipant("hound");
+    return !!markedTarget && !!hound && (Number(hound.vitals?.hp) > 0 || getHoundState().humanForm === true);
+}
+
+async function resolveHunterShotCorrectionAtHoundTurn() {
+    const queued = hunterShotCorrection;
+    if (!queued) return false;
+    hunterShotCorrection = null;
+    const target = BATTLE_AUTHORITY.getParticipant(queued.targetId);
+    const mark = (target?.conditions || []).find(condition => condition.type === "mark" && Number(condition.remainingTurns) > 0);
+    if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || !mark) {
+        logCombat("Shot Correction could not fire: its marked target is no longer available.");
+        return false;
+    }
+    // Base Shoot (1) + Mark's Companion bonus (1) + Shot Correction bonus (1).
+    const result = applyCombatDamage(target.id, 3, "player", false, false, "might");
+    logCombat("Hunter's Shot Correction fired at the start of Hound's turn: " + result.damage + " damage to " + target.name + ".");
+    flushPendingEnemyRewards();
+    return true;
+}
+
 async function executePlayerClassAbility(action) {
     const classId = String(action?.source?.id || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
@@ -1363,6 +1390,23 @@ async function executePlayerClassAbility(action) {
         return { outcome: "failed", turnConsumed: true, effects: [{ type: "abilities_sealed" }], resourceChanges: [] };
     }
     if (skillId === "poach") return executeHunterPoach(action);
+    if (skillId === "shot_correction") {
+        if (classId !== "hunter") throw new Error("Shot Correction is only available to the Hunter.");
+        if (hunterShotCorrection) throw new Error("Shot Correction is already waiting for Hound's turn.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        const mark = (target?.conditions || []).find(condition => condition.type === "mark" && Number(condition.remainingTurns) > 0);
+        const hound = BATTLE_AUTHORITY.getParticipant("hound");
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || !mark) {
+            throw new Error("Shot Correction requires a living enemy currently affected by Mark.");
+        }
+        if (!hound || (Number(hound.vitals?.hp) <= 0 && getHoundState().humanForm !== true)) {
+            throw new Error("Shot Correction requires Hound to be present for the delayed shot.");
+        }
+        hunterShotCorrection = { targetId };
+        logCombat("Hunter concentrated on " + target.name + ". Shot Correction will fire at the start of Hound's turn.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "shot_correction_queued", targetId, trigger: "hound_turn_start", damageBonus: 1, companionBonus: 1 }], resourceChanges: [] };
+    }
     if (["bodyguard", "assault"].includes(skillId)) return executeHunterHuntSkill(action);
 
     if (skillId === "craft_bullet") {
@@ -1610,9 +1654,9 @@ async function executePlayerClassAbility(action) {
             if (conditions.length !== (enemy.conditions || []).length) BATTLE_AUTHORITY.updateParticipant(enemy.id, { conditions });
         }
         const markedTarget = BATTLE_AUTHORITY.getParticipant(targetId);
-        BATTLE_AUTHORITY.updateParticipant(targetId, { conditions: [...(markedTarget?.conditions || []), { type: "mark", sourceId: "player", persistentUntilDeath: true }] });
+        BATTLE_AUTHORITY.updateParticipant(targetId, { conditions: [...(markedTarget?.conditions || []), { type: "mark", sourceId: "player", remainingTurns: 2 }] });
         abilityCooldowns.set("mark", round + 2);
-        logCombat("Hunter marked " + target.name + ". Charm Yoma and companions deal +1 damage to the target.");
+        logCombat("Hunter marked " + target.name + " for 2 turns. Charm Yoma and companions deal +1 damage to the target.");
         return { outcome: "success", turnConsumed: true, effects: [{ type: "mark", targetId, companionDamageBonus: 1 }], resourceChanges: [] };
     }
 
@@ -2757,6 +2801,13 @@ async function continueCompanionTurn() {
                 turn.index += 1;
                 continue;
             }
+            if (current.id === "hound" && hunterShotCorrection) {
+                await resolveHunterShotCorrectionAtHoundTurn();
+                if (finishBattleIfResolved()) {
+                    companionTurnState = null;
+                    return;
+                }
+            }
             if (hibernatingDoggo && !turn.awaitingDoggo) {
                 const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
                 const maxHp = Math.max(1, Number(doggoState.maxHp) || 1);
@@ -3500,6 +3551,14 @@ async function resolveRoundEffects() {
                     }
                 }
             }
+            if (condition.type === "mark" && participant.side === "enemy") {
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1) {
+                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                } else {
+                    logCombat("Mark expired on " + participant.name + ".");
+                }
+            }
             if (condition.type === "roar_stagger" || condition.type === "reflex") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
@@ -3789,7 +3848,8 @@ function handleTurnPhaseChange(phase) {
             phase: "player",
             actorId: "player",
             kind: "player",
-            participant: BATTLE_AUTHORITY.getParticipant("player")
+            participant: BATTLE_AUTHORITY.getParticipant("player"),
+            skills: canUseHunterShotCorrection() ? ["shot_correction"] : []
         });
     } else {
         INTERFACE_AUTHORITY.setCombatTurn(null);
@@ -4748,7 +4808,7 @@ function connectBattleSystems(runtime) {
             if (!isTalkEncounter) {
                 flushPendingEnemyRewards(); recordedEnemyDefeats.clear();
                 abilityCooldowns.clear();
-                hunterPoachSkipNextPlayerTurn = false;
+                hunterPoachSkipNextPlayerTurn = false; hunterShotCorrection = null;
                 mercenarySedativeSkipNextPlayerTurn = false;
 
                 const conditions = GAME_STATE_AUTHORITY.getConditions().map(condition =>
@@ -4795,7 +4855,7 @@ function connectBattleSystems(runtime) {
             if (!isTalkEncounter) {
                 CHARM_YOMA_AUTHORITY.clearRegistrations();
                 abilityCooldowns.clear();
-                hunterPoachSkipNextPlayerTurn = false;
+                hunterPoachSkipNextPlayerTurn = false; hunterShotCorrection = null;
                 mercenarySedativeSkipNextPlayerTurn = false;
             }
             loggedEncounterId = null;
@@ -5798,7 +5858,7 @@ console.info(
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
                     CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions=0;
-                    hunterPoachSkipNextPlayerTurn=false; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
+                    hunterPoachSkipNextPlayerTurn=false; hunterShotCorrection=null; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
                 } catch(error){GAME_STATE_AUTHORITY.addLog("Run reset failed: "+error.message,"system");console.error("[XANADU] Run reset failed.",error);}
@@ -5827,7 +5887,7 @@ console.info(
                     recordedEnemyDefeats.clear();
                     abilityCooldowns.clear();
                     doggoBonusActions = 0;
-                    hunterPoachSkipNextPlayerTurn = false;
+                    hunterPoachSkipNextPlayerTurn = false; hunterShotCorrection = null;
                     mercenarySedativeSkipNextPlayerTurn = false;
                     gamblerCylinderState = null;
                     companionTurnState = null;
@@ -5848,7 +5908,7 @@ console.info(
                     flushPendingEnemyRewards();
                     const restarted = BATTLE_AUTHORITY.retryBattle();
                     recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
-                    hunterPoachSkipNextPlayerTurn = false; mercenarySedativeSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
+                    hunterPoachSkipNextPlayerTurn = false; hunterShotCorrection = null; mercenarySedativeSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
                     const p = restarted.participants.find(x => x.id === "player");
                     if (p) GAME_STATE_AUTHORITY.updatePlayer({hp:p.vitals.hp,maxHp:p.vitals.maxHp,mp:p.vitals.mp,maxMp:p.vitals.maxMp});
                     const d = restarted.participants.find(x => x.id === "doggo");

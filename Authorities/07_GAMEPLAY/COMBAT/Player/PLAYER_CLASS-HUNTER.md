@@ -17,14 +17,21 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 ### Mark
 - **Cost:** 0.
 - **Cooldown:** 2 turns.
+- **Duration:** 2 turns.
 - **Target:** One enemy.
 - **Effect:** Charm Yōma and companions deal +1 damage to the marked enemy.
+
+### Shot Correction
+- **Availability:** Temporary Hunter class ability; appears only while Mark is active and Hound is available to take its Companion turn.
+- **Cost:** 0.
+- **Target:** The currently marked enemy.
+- **Effect:** Hunter concentrates and queues one shot. It fires automatically at the start of Hound's next turn, before Hound acts. The shot uses Shoot's normal base damage and MIGHT contribution, receives Mark's +1 Companion damage bonus, and adds +1 Shot Correction damage. Normal Shoot is unchanged.
 
 ### Shoot
 - **Cost:** 0.
 - **Effect:** Deals 1 damage; cannot be blocked and never misses.
 
-Mark, Shoot, and Poach are Hunter class abilities.
+Mark, Shot Correction, Shoot, and Poach are Hunter class abilities. Shot Correction is conditionally available only while Mark remains active.
 
 ## Subclass disciplines
 
