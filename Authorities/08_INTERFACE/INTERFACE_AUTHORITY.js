@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.5";
+const AUTHORITY_VERSION = "1.26.6";
 
 const state = {
     status: "uninitialized",
@@ -2938,14 +2938,14 @@ function connectBattle(context) {
 
 let houndPortraitSequence = 0;
 
-function createHoundPortrait(humanForm, hp, maxHp, className = "xan-hound-portrait") {
+function createHoundPortrait(humanForm, hp, maxHp, className = "xan-hound-portrait", fillColor = "#b94343", formLabel = "Hound") {
     const namespace = "http://www.w3.org/2000/svg";
     const svg = document.createElementNS(namespace, "svg");
     svg.setAttribute("class", className);
     svg.setAttribute("data-hound-form", humanForm ? "human" : "wolf");
     svg.setAttribute("viewBox", "0 0 100 100");
     svg.setAttribute("role", "img");
-    svg.setAttribute("aria-label", (humanForm ? "Human" : "Wolf") + " form Hound health");
+    svg.setAttribute("aria-label", (humanForm ? "Human" : "Wolf") + " form " + formLabel + " health");
     const defs = document.createElementNS(namespace, "defs");
     const clip = document.createElementNS(namespace, "clipPath");
     const clipId = "xan-hound-silhouette-clip-" + (++houndPortraitSequence);
@@ -2967,7 +2967,7 @@ function createHoundPortrait(humanForm, hp, maxHp, className = "xan-hound-portra
     fill.setAttribute("y", String(100 * (1 - ratio)));
     fill.setAttribute("width", "100");
     fill.setAttribute("height", String(100 * ratio));
-    fill.setAttribute("fill", "#b94343");
+    fill.setAttribute("fill", fillColor);
     fill.setAttribute("clip-path", "url(#" + clipId + ")");
     svg.appendChild(fill);
     return svg;
@@ -3791,7 +3791,15 @@ function renderDosaMysticArts(panel) {
         button.classList.add("xan-mystic-node");
         occultNodes.appendChild(button);
     }
+    const fuseTarots = makeCommand(state.fuseTarotsOpen ? "CLOSE FUSE TAROTS" : "FUSE TAROTS", "occult.fuseTarots");
+    fuseTarots.classList.add("xan-mystic-node");
+    occultNodes.appendChild(fuseTarots);
     occult.appendChild(occultNodes);
+    if (state.fuseTarotsOpen) {
+        const fusion = element("section", "xan-fusion-inline");
+        renderFuseTarots(fusion, true);
+        occult.appendChild(fusion);
+    }
 
     wheel.appendChild(purification);
     wheel.appendChild(occult);
@@ -3880,16 +3888,25 @@ function renderDoggo(panel) {
             ? Math.ceil(Math.max(0, revivalHp - currentHp) / recoveryPerTurn)
             : Math.max(0, revivalHp - currentHp);
         const status = makeSection("HIBERNATION");
+        const header = element("div", "xan-hound-status-header");
+        header.appendChild(createHoundPortrait(false, currentHp, maxHp, "xan-hound-portrait xan-hibernate-portrait", "#c12cff", "Hibernate"));
+        const copy = element("div", "xan-hound-status-copy");
+        copy.appendChild(element("strong", "", "STUPOR"));
+        copy.appendChild(element("span", "", "HP // " + currentHp + " / " + maxHp));
+        copy.appendChild(element("span", "xan-hound-form-risk", "REVIVAL // " + Math.ceil(revivalHp / maxHp * 100) + "% MAX HP"));
+        header.appendChild(copy);
+        status.appendChild(header);
         status.appendChild(element("div", "xan-empty",
             battleActive
-                ? "STUPOR // " + remaining + " COMBAT TURNS UNTIL REVIVAL"
-                : "STUPOR // " + remaining + " WORLD STEPS UNTIL REVIVAL"));
+                ? "HIBERNATING // " + remaining + " COMBAT TURNS UNTIL REVIVAL"
+                : "HIBERNATING // " + remaining + " WORLD STEPS UNTIL REVIVAL"));
         status.appendChild(element("p", "xan-help-text",
             battleActive
                 ? "Dog recovers 25% of maximum HP on each Doggo turn. At 50% HP he immediately awakens and uses Swipe."
                 : "Dog recovers 1 HP per successful world movement step. At 50% HP he revives without an automatic action."));
         panel.appendChild(status);
     }
+    renderDoggoTransfer(panel);
 }
 
 function submitDoggoTransfer(confirmation) {
