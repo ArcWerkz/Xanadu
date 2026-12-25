@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.6";
+const AUTHORITY_VERSION = "1.26.7";
 
 const state = {
     status: "uninitialized",
@@ -4533,7 +4533,10 @@ function renderPanel() {
         state.pendingDoggoTransfer = null;
         if (["DOGGO", "FUSE TAROTS"].includes(state.activePanel)) state.activePanel = "ABILITIES";
     }
-    if (state.activePanel === "FUSE TAROTS") state.activePanel = "OCCULT";
+    if (state.activePanel === "FUSE TAROTS") {
+        state.activePanel = "ABILITIES";
+        state.fuseTarotsOpen = true;
+    }
     if (state.data.player?.class !== "onmyoji" &&
         ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
         state.activePanel = "ABILITIES";
@@ -5326,7 +5329,8 @@ function handleClick(event) {
     const panelButton = target.closest("[data-panel]");
     if (panelButton && state.root.contains(panelButton)) {
         const requestedPanel = panelButton.dataset.panel;
-        const nextPanel = requestedPanel === "FUSE TAROTS" ? "DOGGO" : requestedPanel;
+        const nextPanel = requestedPanel === "FUSE TAROTS" ? "ABILITIES" : requestedPanel;
+        if (requestedPanel === "FUSE TAROTS") state.fuseTarotsOpen = true;
         if (state.data.player?.class !== "onmyoji" &&
             ["DOGGO", "OCCULT", "PURIFICATION", "FUSE TAROTS"].includes(requestedPanel)) return;
         if (requestedPanel === "HOUND" && state.data.player?.class !== "hunter") return;
@@ -5630,7 +5634,8 @@ function closeDoorKeyInventory() {
 
 function setPanel(panel) {
     const requested = String(panel).toUpperCase();
-    const normalized = requested === "FUSE TAROTS" ? "DOGGO" : requested;
+    const normalized = requested === "FUSE TAROTS" ? "ABILITIES" : requested;
+    if (requested === "FUSE TAROTS") state.fuseTarotsOpen = true;
     if (!ALL_PANELS.includes(requested)) {
         throw new Error(`[XANADU] Unknown interface panel: ${panel}`);
     }
