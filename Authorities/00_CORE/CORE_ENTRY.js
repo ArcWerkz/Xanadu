@@ -4469,11 +4469,6 @@ function activateMapContent(mapData) {
             instanceId,
             position: { x: placement.x + 0.5, y: 0, z: placement.z + 0.5 }
         });
-        if (!WORLD_AUTHORITY.isPlacementClear(model)) {
-            YOMA_INSTANCE_AUTHORITY.removeYomaInstance(instanceId);
-            console.warn("[XANADU] Boss model placement intersects authored world geometry.", placement);
-            return;
-        }
         YOMA_MANIFESTATION_AUTHORITY.registerManifestation({
             id: instanceId, yomaId: yoma.id,
             position: { x: placement.x + 0.5, z: placement.z + 0.5 },
