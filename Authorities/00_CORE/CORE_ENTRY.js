@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.53
+   Version: 1.9.54
 
    Responsibilities:
    - Register all runtime authorities.
@@ -139,8 +139,6 @@ let lastStalkerRoomId = null;
 let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
 let stalkerEncounterNumber = 0;
-let brawlerAthleticsCounterEncounterId = null;
-let brawlerAthleticsCounterTriggers = 0;
 
 function createRoomKeyLootProvider(mapData) {
     const roomCells = new Map();
@@ -2259,8 +2257,8 @@ async function executePlayerClassAbility(action) {
             createdRound: TURN_AUTHORITY.getState().round
         });
         BATTLE_AUTHORITY.updateParticipant("player", { conditions });
-        logCombat("Brawler used Athletics in Neutral stance: 20% evade chance for 2 turns; the first non-evaded enemy hit triggers Stage 1 Counter (2 damage), and the second Counter trigger in this battle deals 6 damage.");
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "athletics", durationTurns: 2, evadeChance: 0.20, firstCounterDamage: 2, secondCounterDamage: 6 }], resourceChanges: [] };
+        logCombat("Brawler used Athletics in Neutral stance: 20% evade chance for 2 turns. The second non-evaded enemy hit during this activation triggers Counter: Stage 1 (2 damage), with a Medium Chance (40%) to become Stage 2 (4 damage).");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "athletics", durationTurns: 2, evadeChance: 0.20, counterTriggerHit: 2, counterStage: 1, counterDamage: 2, stage2Chance: MEDIUM_CHANCE, stage2Damage: 4 }], resourceChanges: [] };
     }
 
     if (skillId === "release") {
@@ -2972,15 +2970,27 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         }
     }
     if (target.id === "player" && athleticsCounterRelease) {
-        {
-            const encounterId = String(BATTLE_AUTHORITY.getState()?.encounterId || "active-battle");
-            if (encounterId !== brawlerAthleticsCounterEncounterId) {
-                brawlerAthleticsCounterEncounterId = encounterId;
-                brawlerAthleticsCounterTriggers = 0;
+        const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        const activeAthletics = (latestPlayer?.conditions || []).find(condition =>
+            condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0
+        );
+        if (activeAthletics && !activeAthletics.counterTriggered) {
+            const hitsReceived = Math.max(0, Number(activeAthletics.hitsReceived) || 0) + 1;
+            const updatedAthletics = {
+                ...activeAthletics,
+                hitsReceived,
+                counterTriggered: hitsReceived >= 2
+            };
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: (latestPlayer.conditions || []).map(condition =>
+                    condition === activeAthletics ? updatedAthletics : condition
+                )
+            });
+            if (hitsReceived === 2) {
+                const counterStage = Math.random() < MEDIUM_CHANCE ? 2 : 1;
+                logCombat("Athletics' second hit triggered Stage " + counterStage + " Counter (" + (counterStage * 2) + " damage). The 2-turn Athletics duration continues.");
+                releaseBrawlerCounter(counterStage, source?.id, "athletics");
             }
-            brawlerAthleticsCounterTriggers += 1;
-            const counterStage = brawlerAthleticsCounterTriggers === 1 ? 1 : 3;
-            releaseBrawlerCounter(counterStage, source?.id, "athletics");
         }
     }
     if (hp <= 0 && target.side === "enemy") {
