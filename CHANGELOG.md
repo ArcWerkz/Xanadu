@@ -1,3 +1,11 @@
+## 2026-12-25 — Brawler Guard damage gate and Counter progression
+
+- Corrected Guard Stance's incoming-damage rule in the shared combat damage resolver: every positive incoming hit from any source is gated by 3 damage. Hits of 3 or less apply 1 damage; hits above 3 apply total damage minus 3.
+- Counter gauge progression is tied to each damaging hit that gets through the gate, adding exactly +1 stage regardless of source or hit amount, up to 3/3. Gauge fill still does not auto-release Counter; manual Release at 3/3 during the Player turn triggers the full 6-damage Counter.
+- Updated the Stance Discipline display to describe the 3-point gate and +1 Counter stage behavior.
+- CORE_ENTRY advanced to 1.9.52; Interface Authority advanced to 1.26.35. Updated CORE, Combat, Brawler, Player, Combat Flow, Interface, and this changelog.
+- Static source and syntax verification only; no live in-game combat or browser visual test was performed.
+
 ## 2026-12-25 — Guard Counter gauge and manual Release
 
 - Changed Guard Counter gauge progression: each damaging hit received while Guard is active adds exactly one stage, up to 3/3, regardless of raw damage amount. Guard's 1-HP-per-hit cap remains in place.
