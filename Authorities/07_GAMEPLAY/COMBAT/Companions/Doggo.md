@@ -60,7 +60,7 @@ Unlocks the **INFUSE INTO DOG** Inventory action for Onmyōji runs. When Doggo i
 
 ### The Keenest Herald — Doggo Form 13
 
-At Form 13, unlocks the **Transfer** capability for Onmyōji runs while Doggo is present. Its former Spellbook equip slot has been removed from Dog's Discipline; the Gameplay State/CORE transaction remains but has no current player-facing entry point. Drag a physical Spellbook from Inventory into this slot to equip one of its Conditions as Doggo's aura; READ acquisition is not required. A Spellbook with multiple Conditions opens a choice prompt listing each Condition. Melancholy therefore offers **Befuddled** or **Confused**, and the player equips exactly one. The equipped Spellbook leaves Inventory and is held by the slot. If the slot is occupied, the player receives a Yes/No replacement prompt. Yes destroys the previously equipped Spellbook and equips the incoming one; No leaves the current equipment and incoming Spellbook unchanged. The aura contributes while Doggo is present and follows the selected Condition's defined activation and duration rules. The existing Fuse Tarots capability and its current layout/behavior remain unchanged; Transfer adds a separate Spellbook slot.
+At Form 13, the **Transfer** transaction remains defined for Onmyōji runs while Doggo is present. It can equip a physical Spellbook without READ acquisition, allows a choice among multiple Conditions (Melancholy offers **Befuddled** or **Confused**), and requires Yes/No confirmation before replacing an occupied slot. Yes destroys the previously equipped Spellbook and equips the incoming one; No preserves both. The Gameplay State/CORE transaction remains, but its former Dog's Discipline slot has been removed and there is currently no player-facing Transfer entry point. Fuse Tarots is separate and is now accessed from Mystic Arts → Occultism.
 
 ### Shares Burden of Life — Form 15
 
@@ -149,7 +149,7 @@ Doggo's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma s
 
 ## Spellbook Conditions and Transfer
 
-The Keenest Herald grants the Transfer capability and one Spellbook equip slot in Doggo's Discipline tab. Transfer equips a physical Spellbook without READ acquisition. If a book lists multiple Conditions, the player chooses exactly one; Melancholy presents Befuddled and Confused as the two options. Replacing an occupied slot requires Yes/No confirmation; Yes destroys the old equipped Spellbook and equips the incoming one, while No changes neither item. The Dog's Discipline tab is now surfaced beside Dosa's Mystic Arts. Its Tarot Skills section contains the existing Fuse Tarots interface and the Transfer Spellbook slot. Transfer is visibly locked until Form 13; at Form 13, drag a physical Spellbook into the slot. Multi-Condition books present a choice, and replacing an occupied slot presents Yes/No confirmation. Yes consumes the incoming book and destroys the previous equipped book; No preserves both. Fuse Tarots retains its existing layout and behavior within this tab.
+The Form 13 Transfer transaction remains in Gameplay State/CORE, with physical Spellbook equip, Condition choice, and Yes/No replacement rules retained. Its former equip slot has been removed from Dog's Discipline and no player-facing entry point is currently exposed. Dog's Discipline now contains only Brace and the live Hibernation recovery countdown. Fuse Tarots has moved to Mystic Arts → Occultism, where it opens a compact two-slot fusion interface.
 
 Condition effects currently recorded in the Skill Ledger:
 
