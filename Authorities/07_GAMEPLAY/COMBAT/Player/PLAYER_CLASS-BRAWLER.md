@@ -75,7 +75,7 @@ Pugilism is a separate Brawler Discipline. Its actions are available regardless 
 
 #### Roundhouse
 - **Cost:** 2 MP and 1 HP.
-- **Effect:** Deals 2 damage to all enemies with a precise, head-severing swing.
+- **Effect:** Each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll.
 - **Status:** Existing behavior retained.
 
 #### Blitz
