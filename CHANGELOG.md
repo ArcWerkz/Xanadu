@@ -1,3 +1,4 @@
+- Removed the active-battle restriction from Return to Main Menu; the session reset now clears an in-progress battle before returning to the menu.
 ## 2026-12-24 — Options controls reference completion
 - Added the concrete keyboard and Eye control mapping to the Movement Input dossier and linked it to the in-game Options → Controls reference.
 - Made the Controls entry scroll directly to its reference section in the Options pane.

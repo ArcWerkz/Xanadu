@@ -5414,10 +5414,6 @@ console.info(
             }
             if (command === "session.returnToMenu") {
                 try {
-                    const battleState = BATTLE_AUTHORITY.getState();
-                    if (battleState.phase !== "idle" && battleState.phase !== "ended") {
-                        throw new Error("The current battle must finish before starting a fresh session.");
-                    }
                     BATTLE_AUTHORITY.resetBattle();
                     pendingDoorUnlock = null;
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
