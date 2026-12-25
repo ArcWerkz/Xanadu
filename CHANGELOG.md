@@ -2928,3 +2928,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated Interface, Doggo, Combat Flow, and Player presentation text to consistently distinguish ordinary Hibernate entry at 0 HP from the approved Brace-triggered Hibernate at 1 HP. Clarified that Adrenaline activates on the Mercenary rather than targeting a friendly Companion.
 
 - Updated the Interface dossier's top-level Mercenary presentation description and Doggo recovery controls to match the separate Bullet Arts Discipline tab and approved Brace design.
+
+- Added the remaining Player architecture discrepancy: Dosa's Occultism/Purification groups remain separate in the combat catalogues but are combined by an Onmyōji-specific interface branch into one Mystic Arts tab. The displayed Dosa design is retained; catalogue normalization remains an open source-structure issue.
