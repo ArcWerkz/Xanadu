@@ -1,3 +1,11 @@
+## 2026-12-25 — Brawler runtime and dossier alignment audit
+
+- Re-traced the live Brawler action path from Interface Authority command construction through CORE command routing, Player Action Validator, Player Class Combat Authority, Player Action Pipeline, and the registered CORE executors.
+- Verified Pummel is dispatched as a Player-sourced ability, explicitly accepted by the Player ability validator only for Brawler, and executed by the registered Player ability handler. Stinger and Athletics are class-sourced discipline abilities accepted by the Brawler executable-discipline registry and executed by the shared class-ability handler.
+- Verified Athletics' two-turn condition, per-hit 20% evade roll, non-evaded enemy-hit Counter release, Neutral-only guard, and turn-duration decrement against CORE_ENTRY. Verified Pummel's Neutral Concussed damage reduction, Guard Malice stack/retaliation flow, Killer Controlled Breathing MP restoration and missed-hit cooldown clearing against the shared damage and action-execution paths.
+- Reconciled the Brawler and master Player runtime dossiers with CORE_ENTRY 1.9.48 and documented the concrete validation/execution routes in CombatFlow. CORE, Combat, CombatFlow, Brawler, Player, and Interface dossiers were audited; unrelated class, Companion, Yōma, and Spellbook dossiers contain no Brawler mechanics requiring edits. The WIP dossier retains only the explicitly retired Berserk concept.
+- No gameplay code was changed in this audit. Static source-path and documentation comparison only; no in-game combat or browser visual test was performed.
+
 ## 2026-12-25 — Brawler Pummel runtime dispatch correction
 
 - Corrected the CORE action-command source classification so Brawler Pummel is submitted as a Player-sourced ability. This routes it through the Player Action Validator's ordinary ability check and into the existing Pummel executor in CORE_ENTRY; it no longer enters the class-skill route, where the Brawler class registry does not list Pummel.
