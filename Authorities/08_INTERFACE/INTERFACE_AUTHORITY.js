@@ -3438,7 +3438,7 @@ function renderTurnMenu() {
             const brawlerStance = (brawlerParticipant?.conditions || [])
                 .find(condition => condition.type === "brawler_stance")?.stance || "neutral";
             const brawlerActions = classId === "brawler"
-                ? [...(PLAYER_DISCIPLINE_ABILITIES.brawler?.pugilism || []), "athletics"]
+                ? [...(PLAYER_DISCIPLINE_ABILITIES.brawler?.pugilism || []).filter(skillId => skillId === "stinger"), "athletics"]
                 : [];
             const bulletArts = classId === "mercenary"
                 ? (state.combatParticipants.find(participant => participant.id === "player")?.conditions || [])
