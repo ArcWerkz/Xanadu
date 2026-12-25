@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.20";
+const AUTHORITY_VERSION = "1.26.21";
 
 const state = {
     status: "uninitialized",
@@ -74,6 +74,13 @@ function getPlayerDisciplineTabs(classId) {
     if (!entries.length) return [];
     if (String(classId).toLowerCase() === "onmyoji") {
         return [{ panel: "ABILITIES", label: "MYSTIC ARTS", groups: entries.map(([id]) => id) }];
+    }
+    if (String(classId).toLowerCase() === "brawler") {
+        return entries.map(([id], index) => ({
+            panel: index === 0 ? "ABILITIES" : DISCIPLINE_PANEL_PREFIX + id.toUpperCase(),
+            label: id === "stance" ? "STANCE" : id.replace(/_/g, " ").toUpperCase(),
+            groups: [id]
+        }));
     }
     return entries.map(([id], index) => ({
         panel: index === 0 ? "ABILITIES" : DISCIPLINE_PANEL_PREFIX + id.toUpperCase(),
@@ -4069,8 +4076,44 @@ function renderDisciplineGroup(panel, disciplineId) {
         embalm: "occult.embalm", create_tarot: "occult.createTarot",
         seal: "purification.seal", osmose: "purification.osmose", transmog: "purification.transmog"
     };
-    const section = makeSection("DISCIPLINE // " + disciplineId.replace(/_/g, " ").toUpperCase());
-    if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
+    const section = makeSection("DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
+    if (currentClass === "brawler" && disciplineId === "stance") {
+        const participant = state.combatParticipants.find(entry => entry.id === "player");
+        const conditions = participant?.conditions || [];
+        const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+        const guard = conditions.find(condition => condition.type === "brawler_stance" && condition.stance === "guard");
+        const athletics = conditions.find(condition => condition.type === "brawler_athletics");
+        const cooldown = conditions.find(condition => condition.type === "brawler_guard_cooldown");
+        const statuses = element("div", "xan-brawler-stance-tabs");
+        for (const [id, glyph, label] of [["neutral", "✊", "NEUTRAL"], ["killer", "🗡", "KILLER"], ["guard", "🛡", "GUARD"]]) {
+            const card = element("section", "xan-brawler-stance-tab" + (stance === id ? " is-active" : ""));
+            card.appendChild(element("div", "xan-brawler-stance-glyph", glyph));
+            card.appendChild(element("strong", "", label));
+            card.appendChild(element("span", "", stance === id ? "ACTIVE" : "INACTIVE"));
+            statuses.appendChild(card);
+        }
+        section.appendChild(statuses);
+        const kills = Math.max(0, Number(state.data?.player?.kills) || 0);
+        if (stance === "guard") {
+            section.appendChild(element("div", "xan-bullet-counter", "COUNTER GAUGE // " + Math.min(3, Number(guard?.cumulativeDamage) || 0) + " / 3"));
+            section.appendChild(element("div", "xan-bullet-counter", "COUNTER STAGES // 2 / 4 / 6 DAMAGE"));
+            section.appendChild(element("div", "xan-bullet-counter", "EXCESSIVE FORCE // SINGLE HIT 5+ → STAGE 1 / 2 DAMAGE"));
+            section.appendChild(element("div", "xan-bullet-counter", "OUTGOING PENALTY // −" + (1 + Math.max(0, Number(guard?.turnsActive) || 0)) + " DAMAGE"));
+            section.appendChild(element("div", "xan-bullet-counter", "MAINTENANCE // 1 HP / TURN"));
+            if (cooldown) section.appendChild(element("div", "xan-bullet-counter", "GUARD COOLDOWN // " + cooldown.remainingTurns + " TURNS"));
+        } else if (stance === "killer") {
+            section.appendChild(element("div", "xan-bullet-counter", "INCOMING DAMAGE // +2"));
+            section.appendChild(element("div", "xan-bullet-counter", "DAMAGE BONUS // +" + (kills * 0.01 * 100).toFixed(0) + "% // KILLS " + kills));
+            section.appendChild(element("div", "xan-bullet-counter", "MP REDIRECTION // SINGLE HIT 5+"));
+        } else {
+            section.appendChild(element("div", "xan-bullet-counter", "ATHLETICS // LOW CHANCE EVADE // " + (athletics?.remainingTurns || 0) + " TURNS"));
+            section.appendChild(element("div", "xan-bullet-counter", "HIT WHILE ATHLETICS ACTIVE // FULL COUNTER 6 DAMAGE"));
+        }
+        const commands = element("div", "xan-command-grid");
+        commands.appendChild(makeCommand("GRIT", "ability.guard_stance", Boolean(cooldown && Number(cooldown.remainingTurns) > 0)));
+        commands.appendChild(makeCommand("GRIN", "ability.killer_stance"));
+        section.appendChild(commands);
+    } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
         const discipline = element("div", "xan-gambler-discipline");
         discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
         const outcomes = element("div", "xan-gambler-outcomes");
