@@ -6,7 +6,7 @@ Mercenary's Bullet Arts is an abstract, encounter-local ammunition state with a 
 
 ### Doggo combat integration
 
-Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Hibernate begins when Dog reaches 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
+Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Hibernate normally begins when Dog reaches 0 HP; during Brace's active turn, the approved design triggers Hibernate at 1 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 
 
 ## Purpose and authority
@@ -258,7 +258,7 @@ The Eye is an exploration-only HUD control. It is hidden and cannot be grabbed d
 
 ## Mercenary Bullet Arts presentation contract
 
-The combat menu's rifle and four cartridge receptacles are Interface Authority vector presentation only. CORE and combat gameplay continue to own/resolve the encounter-local Bullet Arts count and elemental shot effects; no ammunition item or inventory transaction is created by the graphic.
+The Bullet Arts Discipline tab and combat menu's rifle and four cartridge receptacles are Interface Authority vector presentation only. CORE and combat gameplay continue to own/resolve the encounter-local Bullet Arts count and elemental shot effects; no ammunition item or inventory transaction is created by the graphic.
 
 
 ## Source-to-dossier audit — 2026-12-24

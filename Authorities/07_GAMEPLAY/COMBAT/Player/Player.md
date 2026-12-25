@@ -70,7 +70,7 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 
 
 ## Doggo defeat and recovery
-- Fatal damage enters Hibernate at 0 HP. If Brace is active and its 40% fatal-survival check fails, Dog uses Swipe immediately before hibernating.
+- Design rule: fatal damage during Brace's 1-turn active window triggers Hibernate at 1 HP. Runtime still uses the superseded 40% survival roll and Swipe-on-failure sequence; see the source discrepancy below.
 - During combat, Dog recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. After battle, he recovers 1 HP per successful world movement step until reaching 50% MAX HP and reviving.
 - Dog's Discipline presents Brace, the live Hibernation recovery countdown, and the Form 13 Transfer interface. Hibernate itself is automatic, not a selectable combat skill. Hibernate itself is automatic, not a selectable combat skill.
 - Doggo revives automatically at 50% MAX HP: during combat, he restores 25% MAX HP per Doggo turn and immediately uses a free Swipe; after battle, he restores 1 HP per successful world movement step until he reaches the same threshold.

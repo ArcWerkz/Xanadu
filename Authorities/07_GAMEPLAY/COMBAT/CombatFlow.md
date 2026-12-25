@@ -180,7 +180,7 @@ Doggo's other skill costs, bonus actions, and progression remain defined in the 
 
 ### Dog's Discipline: Brace and Hibernate
 
-Brace is a 0-MP stance available only in Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. Fatal damage during its active turn triggers Hibernate at 1 HP. While active, all enemy aggro is redirected to Dog; incoming damage is not reduced. Brace has a Medium Chance (40%) to let Dog survive a fatal hit at 1 HP. If the check fails and Hibernate begins, Dog immediately uses Swipe before entering Stupor.
+Brace is a 0-MP stance available only in Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. Fatal damage during its active turn triggers Hibernate at 1 HP. While active, all enemy aggro is redirected to Dog; incoming damage is not reduced. The current design does not use a 40% survival roll or failure-triggered Swipe; fatal damage during Brace's active turn triggers Hibernate at 1 HP. Runtime still uses the superseded sequence.
 
 Hibernate is automatic and begins when Doggo reaches 0 HP. During combat, he cannot attack and recovers 25% MAX HP per Doggo turn. At 50% MAX HP he immediately revives and uses Swipe without its normal HP cost. If battle ends before revival, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 

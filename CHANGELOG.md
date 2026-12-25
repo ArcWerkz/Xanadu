@@ -2922,3 +2922,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Refined Spellbook dossiers and the Player spell reference against Skill Ledger data: Quickstep, Instigate, Shadewalk, Falcon, Samsara, and Subjugation have recorded effects or partial parameters despite lacking an executable Player Spell route or complete rules. Inspire remains effect-undefined. The dossiers now distinguish recorded effect data from runtime availability.
 
 - Updated the Mercenary class and Player presentation contracts to state that the rifle and four cartridge receptacles appear in the Bullet Arts Discipline tab as well as the combat menu.
+
+- Removed remaining stale Brace statements from the Player, Doggo, Combat, and Combat Flow dossiers. All now distinguish the approved 0-MP/1-turn/hibernate-at-1-HP design from the still-unmodified runtime's 1-MP/2-turn/40%-roll behavior.
