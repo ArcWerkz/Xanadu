@@ -1827,6 +1827,10 @@ function createStyles() {
         .xan-bullet-slot svg { display:block; width:15px; height:25px; color:#625b4e; }
         .xan-bullet-slot.is-filled svg { color:#e1bd69; filter:drop-shadow(0 0 3px rgba(224,185,90,.28)); }
         .xan-bullet-counter { margin-top:7px; color:var(--xan-muted); font:8px monospace; letter-spacing:1.2px; text-align:center; }
+        .xan-brawler-stance-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0; }
+        .xan-brawler-stance-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:76px; padding:7px 3px; border:1px solid var(--xan-border); background:rgba(12,11,10,.72); color:var(--xan-muted); text-align:center; }
+        .xan-brawler-stance-tab.is-active { border-color:var(--xan-accent); background:linear-gradient(180deg,rgba(74,61,43,.48),rgba(12,11,10,.9)); color:var(--xan-text); }
+        .xan-brawler-stance-glyph { font-size:22px; line-height:1; }
 
         .xan-turn-option.is-readonly {
             color: #b8ae9c;
@@ -4108,6 +4112,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         } else {
             section.appendChild(element("div", "xan-bullet-counter", "ATHLETICS // LOW CHANCE EVADE // " + (athletics?.remainingTurns || 0) + " TURNS"));
             section.appendChild(element("div", "xan-bullet-counter", "HIT WHILE ATHLETICS ACTIVE // FULL COUNTER 6 DAMAGE"));
+            if (cooldown) section.appendChild(element("div", "xan-bullet-counter", "GUARD COOLDOWN // " + cooldown.remainingTurns + " TURNS"));
         }
         const commands = element("div", "xan-command-grid");
         commands.appendChild(makeCommand("GRIT", "ability.guard_stance", Boolean(cooldown && Number(cooldown.remainingTurns) > 0)));
