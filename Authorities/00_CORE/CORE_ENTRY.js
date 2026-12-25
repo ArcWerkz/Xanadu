@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.52
+   Version: 1.9.53
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2948,7 +2948,13 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
                     cumulativeDamage: nextGauge
                 };
                 BATTLE_AUTHORITY.updateParticipant("player", { conditions });
-                if (previousGauge < 3 && nextGauge >= 3) logCombat("Brawler's Guard Counter gauge is full. Use Release during the Player turn to trigger the full Counter.");
+                if (previousGauge < 3 && nextGauge >= 3) {
+                    const counterTarget = source?.side === "enemy" && source.vitals?.hp > 0
+                        ? source.id
+                        : getLivingEnemies()[0]?.id || null;
+                    releaseBrawlerCounter(3, counterTarget, "guard");
+                    logCombat("Brawler's Guard Counter reached full charge: automatic Stage 3 Counter triggered, and Brawler returned to Neutral.");
+                }
             }
         }
     }
