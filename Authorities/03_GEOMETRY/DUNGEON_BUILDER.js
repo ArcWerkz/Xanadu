@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.1";
+const DUNGEON_BUILDER_VERSION = "1.5.2";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -176,6 +176,14 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         if (!validSlot) {
             throw new TypeError(`[XANADU] Invalid slot for ${item.type} placement at index ${index}.`);
         }
+        const accessoryTypes = new Set(["random", "head_face", "ring", "earring", "brooch", "amulet"]);
+        const accessoryRarities = new Set(["random", "Common", "Rare", "Brilliant", "Prismatic", "Ancestral"]);
+        if (item.type === "chest") {
+            if (item.accessoryType != null && !accessoryTypes.has(item.accessoryType)) throw new TypeError("[XANADU] Chest accessory type is invalid.");
+            if (item.accessoryRarity != null && !accessoryRarities.has(item.accessoryRarity)) throw new TypeError("[XANADU] Chest accessory rarity is invalid.");
+        } else if (item.accessoryType != null || item.accessoryRarity != null) {
+            throw new TypeError("[XANADU] Accessory loot settings are valid only on chest placements.");
+        }
         if (["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
             const roomTile = Array.isArray(mapTiles) && mapTiles.some(tile =>
                 tile.x === item.x && tile.z === item.z && ["room", "startRoom"].includes(tile.terrain)
@@ -188,7 +196,8 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         if (seen.has(key)) throw new Error("[XANADU] Duplicate dungeon object placement.");
         seen.add(key);
         return Object.freeze({
-            x:item.x,z:item.z,slot:item.slot,direction:normalizedDirection || null,type:item.type
+            x:item.x,z:item.z,slot:item.slot,direction:normalizedDirection || null,type:item.type,
+            ...(item.type === "chest" ? { accessoryType: item.accessoryType || "random", accessoryRarity: item.accessoryRarity || "random" } : {})
         });
     });
     let startPosition = null;
@@ -354,7 +363,7 @@ function parseMapBitmap(buffer) {
  *   width=<cells>
  *   height=<cells>
  *   start=<x>|<z>|<direction-0-3>
- *   placement=<x>|<z>|<slot>|<direction-or-empty>|<type>
+ *   placement=<x>|<z>|<slot>|<direction-or-empty>|<type>[|<accessory-type>|<accessory-rarity>]
  *   transition=<id>|<area|up|down>|<x>|<z>|<facing>|<x2>|<z2>|<destination-map>|<destination-floor>|<destination-transition>
  *
  * A transition destination is optional. Area transitions may be one-way.
@@ -428,9 +437,9 @@ function parseMapDataText(text, mapTiles = null) {
         const value = line.slice(split + 1).trim();
         if (key === "placement") {
             const parts = value.split("|");
-            if (parts.length !== 5) throw new Error("[XANADU] Placement record requires x|z|slot|direction|type.");
-            const [x, z, slot, direction, type] = parts;
-            placements.push({ x: Number(x), z: Number(z), slot, direction: direction || null, type });
+            if (parts.length !== 5 && parts.length !== 7) throw new Error("[XANADU] Placement record requires x|z|slot|direction|type and optional accessory type and rarity.");
+            const [x, z, slot, direction, type, accessoryType, accessoryRarity] = parts;
+            placements.push({ x: Number(x), z: Number(z), slot, direction: direction || null, type, ...(parts.length === 7 ? { accessoryType, accessoryRarity } : {}) });
         } else if (key === "start") {
             if (startPosition) throw new Error("[XANADU] Mapdata may contain only one Player start record.");
             const parts = value.split("|");
@@ -707,7 +716,9 @@ function createDungeonBuilder(options = {}) {
                 z: placement.z,
                 slot: placement.slot,
                 direction: placement.direction || null,
-                objectType: placement.type
+                objectType: placement.type,
+                accessoryType: placement.accessoryType || "random",
+                accessoryRarity: placement.accessoryRarity || "random"
             }))
             : [];
         plan.placements = [...edgePlacements, ...objectPlacements];
