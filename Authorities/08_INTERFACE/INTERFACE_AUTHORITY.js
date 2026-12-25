@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.17";
+const AUTHORITY_VERSION = "1.26.18";
 
 const state = {
     status: "uninitialized",
@@ -4122,7 +4122,7 @@ function renderDisciplineGroup(panel, disciplineId) {
             () => item
         )).slice(0, 9);
         const glyphs = {
-            Small: "·",
+            Small: "○",
             Medium: "◆",
             Large: "⬟",
             "X-Large": "⬢"
@@ -4137,7 +4137,7 @@ function renderDisciplineGroup(panel, disciplineId) {
             cell.setAttribute("role", "img");
             cell.setAttribute("aria-label", hide ? size + " Hide" : "Empty Hide Collection slot");
             cell.title = hide ? size + " Hide" : "Empty slot";
-            cell.appendChild(element("span", "xan-hunt-hide-glyph", hide ? glyphs[size] : "·"));
+            cell.appendChild(element("span", "xan-hunt-hide-glyph", hide ? glyphs[size] : "—"));
             grid.appendChild(cell);
         }
         collection.appendChild(grid);
