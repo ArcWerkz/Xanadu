@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.30";
+const AUTHORITY_VERSION = "1.26.31";
 
 const state = {
     status: "uninitialized",
@@ -5265,11 +5265,10 @@ function renderCharacterSelect() {
         {
             id: "brawler", name: "Brawler",
             role: "Close-combatant // stance fighter",
-            description: "A melee specialist whose Neutral, Guard, and Killer stances are controlled through the Stance Discipline tab. Stinger, Roundhouse, Blitz, and Athletics are Player Combat actions.",
+            description: "A melee specialist whose Neutral, Guard, and Killer stances are controlled through the Stance Discipline tab. Pummel, Stinger, and Athletics are the only Player Combat actions.",
             abilities: [
+                ["Pummel", "One 0–3 damage roll per cast; a zero roll misses and causes 1 recoil damage. Costs 1 MP in Neutral, 1 Counter charge in Guard, and no resource in Killer. On hit: 20% chance for an additional Player action. Neutral: 40% chance to apply Concussed, reducing enemy outgoing damage by 1 per stack until the third stack ends and resets it. Guard: establishes Malice, gaining +1 Pummel damage per Guard turn and a 20% chance to retaliate with Pummel when struck; ends on its third stack or when Guard is left. Killer: 20% chance to prepare Controlled Breathing, making the next Skill cost 0 MP and clearing its cooldown if any hit misses."],
                 ["Stinger", "1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance."],
-                ["Roundhouse", "2 MP and 1 HP. Each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll."],
-                ["Blitz", "2 MP. Strikes one selected enemy up to three times for 1 damage per hit, with a Medium Chance (40%) to hit each time. If at least one hit lands, the enemy forfeits its next turn."],
                 ["Athletics", "Neutral-only. Consumes the Player action and lasts 2 turns. Each incoming enemy hit has a Low Chance (20%) to be completely evaded; if a hit is not evaded, a full 6-damage Counter immediately strikes during the enemy turn."]
             ],
             disciplines: [
