@@ -64,7 +64,8 @@ const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
     }),
     brawler: Object.freeze({
         stance: Object.freeze(["guard_stance", "killer_stance"]),
-        pugilism: Object.freeze(["stinger", "athletics"])
+        pugilism: Object.freeze(["stinger"]),
+        athletics: Object.freeze(["athletics"])
     })
 });
 
