@@ -232,7 +232,7 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 - Shield: 1-turn healing and 2-turn incoming damage reduction.
 - Guard: expires at round end after its following enemy-turn protection.
 - Adrenaline: +1 friendly-target damage for 1 turn; ability cooldown is 2 turns.
-- Adrenaline: normally requires one Player turn to prepare; each completed cast consumes one Bullet Arts round and grants +1 damage while rounds remain. Red rifle makes it instant-cast, overrides cooldown, and stacks +1 per cast up to 4×. The effect ends at zero bullets; 2-turn cooldown.
+- Adrenaline: normally costs 0 MP and takes one Player turn to prepare; its subsequent cast requires no Bullet Arts ammunition and grants +1 Class Ability damage for 1 Player turn. It has a 2-turn cooldown. Red rifle makes it instant-cast, overrides cooldown, spends one round per cast, and stacks +1 damage per cast up to 4× while rounds remain. Only the red-rifle effect ends at zero bullets.
 - Embolden: +1 damage for friendly Companions during their next turn.
 - Inspired: +1 MP per turn and +1 damage for the same 2 turns.
 - Coin Toss: Heads/Tails result lasts 2 turns.
