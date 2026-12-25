@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.55
+   Version: 1.9.56
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2314,7 +2314,7 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "stinger") {
-        if (classId !== "brawler") throw new Error("Stinger is only available to the Brawler's Pugilism discipline.");
+        if (classId !== "brawler") throw new Error("Stinger is only available to the Brawler.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         if (player.mp < 1) throw new Error("Stinger requires 1 MP.");
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
