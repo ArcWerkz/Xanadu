@@ -3799,35 +3799,38 @@ const PLAYER_CLASS_COMBAT_AUTHORITY =
     });
 
 async function executePlayerActionWithFoolBonus(handler, action) {
-    const before = BATTLE_AUTHORITY.getParticipant("player");
-    const playerStateBefore = GAME_STATE_AUTHORITY.getPlayerState();
-    const hadFoolBonus = (before?.conditions || []).some(condition => condition.type === "chamber_fool_bonus");
-    const hadDevil = (before?.conditions || []).some(condition => condition.type === "chamber_devil" && Number(condition.remainingTurns) > 0);
-    const hadJudgement = BATTLE_AUTHORITY.getParticipants("enemy").some(enemy =>
-        (enemy.conditions || []).some(condition => condition.type === "chamber_judgement" && Number(condition.remainingTurns) > 0)
-    );
-    const result = await handler(action);
-    const wasSealed = (result?.effects || []).some(effect => effect.type === "abilities_sealed");
-    let battleEnded = false;
-    if (result?.turnConsumed) {
-        const playerStateAfter = GAME_STATE_AUTHORITY.getPlayerState();
-        recordPlayerRegeneration(playerStateBefore.hp, playerStateAfter.hp);
-        if (playerStateBefore.mp > 0 && playerStateAfter.mp <= 0) loadSharpshooterRound("fool");
-        if (handler === executePlayerSpell) loadSharpshooterRound("hierophant");
-        const missed = result?.outcome === "missed" ||
-            (result?.effects || []).some(effect => effect.type === "stinger_miss") ||
-            (action?.actionId === "grenade" && result?.outcome === "failed");
-        if (missed) loadSharpshooterRound("empress");
-        battleEnded = applyGamblerActionTicks(hadDevil, hadJudgement);
+    try {
+        const before = BATTLE_AUTHORITY.getParticipant("player");
+        const playerStateBefore = GAME_STATE_AUTHORITY.getPlayerState();
+        const hadFoolBonus = (before?.conditions || []).some(condition => condition.type === "chamber_fool_bonus");
+        const hadDevil = (before?.conditions || []).some(condition => condition.type === "chamber_devil" && Number(condition.remainingTurns) > 0);
+        const hadJudgement = BATTLE_AUTHORITY.getParticipants("enemy").some(enemy =>
+            (enemy.conditions || []).some(condition => condition.type === "chamber_judgement" && Number(condition.remainingTurns) > 0)
+        );
+        const result = await handler(action);
+        const wasSealed = (result?.effects || []).some(effect => effect.type === "abilities_sealed");
+        let battleEnded = false;
+        if (result?.turnConsumed) {
+            const playerStateAfter = GAME_STATE_AUTHORITY.getPlayerState();
+            recordPlayerRegeneration(playerStateBefore.hp, playerStateAfter.hp);
+            if (playerStateBefore.mp > 0 && playerStateAfter.mp <= 0) loadSharpshooterRound("fool");
+            if (handler === executePlayerSpell) loadSharpshooterRound("hierophant");
+            const missed = result?.outcome === "missed" ||
+                (result?.effects || []).some(effect => effect.type === "stinger_miss") ||
+                (action?.actionId === "grenade" && result?.outcome === "failed");
+            if (missed) loadSharpshooterRound("empress");
+            battleEnded = applyGamblerActionTicks(hadDevil, hadJudgement);
+        }
+        if (hadFoolBonus && !wasSealed) {
+            const player = BATTLE_AUTHORITY.getParticipant("player");
+            if (player) BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
+            });
+        }
+        return battleEnded ? { ...result, turnConsumed: false } : result;
+    } finally {
+        flushPendingEnemyRewards();
     }
-    if (hadFoolBonus && !wasSealed) {
-        const player = BATTLE_AUTHORITY.getParticipant("player");
-        if (player) BATTLE_AUTHORITY.updateParticipant("player", {
-            conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
-        });
-    }
-    flushPendingEnemyRewards();
-    return battleEnded ? { ...result, turnConsumed: false } : result;
 }
 
 const PLAYER_ACTION_PIPELINE =
@@ -5716,6 +5719,7 @@ console.info(
             }
             if (command === "session.resetRun") {
                 try {
+                    flushPendingEnemyRewards();
                     BATTLE_AUTHORITY.resetBattle();
                     pendingDoorUnlock = null;
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
@@ -5724,7 +5728,7 @@ console.info(
                     GAME_STATE_AUTHORITY.resetSession(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
-                    CHARM_YOMA_AUTHORITY.clearRegistrations(); flushPendingEnemyRewards(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions=0;
+                    CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions=0;
                     hunterPoachSkipNextPlayerTurn=false; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
@@ -5733,6 +5737,7 @@ console.info(
             }
             if (command === "session.returnToMenu") {
                 try {
+                    flushPendingEnemyRewards();
                     BATTLE_AUTHORITY.resetBattle();
                     pendingDoorUnlock = null;
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
@@ -5750,7 +5755,7 @@ console.info(
                         YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);
                     }
                     CHARM_YOMA_AUTHORITY.clearRegistrations();
-                    flushPendingEnemyRewards(); recordedEnemyDefeats.clear();
+                    recordedEnemyDefeats.clear();
                     abilityCooldowns.clear();
                     doggoBonusActions = 0;
                     hunterPoachSkipNextPlayerTurn = false;
@@ -5771,8 +5776,9 @@ console.info(
             }
             if (command === "battle.retry") {
                 try {
+                    flushPendingEnemyRewards();
                     const restarted = BATTLE_AUTHORITY.retryBattle();
-                    flushPendingEnemyRewards(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
+                    recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
                     hunterPoachSkipNextPlayerTurn = false; mercenarySedativeSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
                     const p = restarted.participants.find(x => x.id === "player");
                     if (p) GAME_STATE_AUTHORITY.updatePlayer({hp:p.vitals.hp,maxHp:p.vitals.maxHp,mp:p.vitals.mp,maxMp:p.vitals.maxMp});
