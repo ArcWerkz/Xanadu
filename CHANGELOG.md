@@ -7,7 +7,7 @@
 - Hibernate begins when Dog reaches 0 HP. In combat, Dog recovers 25% MAX HP per Doggo turn and revives at 50% MAX HP with an immediate free Swipe. Outside combat, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 - Updated CORE, Skill Execution, Doggo Combat, Skill Ledger, Interface, Doggo, Combat, Combat Flow, Player, Gameplay State, and CORE dossiers.
 - Runtime versions: CORE_ENTRY 1.9.21; DOGGO_COMBAT_AUTHORITY 1.2.1; SKILL_EXECUTION_AUTHORITY 1.1.8; INTERFACE_AUTHORITY 1.26.5.
-- Source-level checks pending; browser and in-game gameplay testing have not been performed.
+- Source-level JavaScript syntax checks and static interaction-path assertions passed; browser and in-game gameplay testing have not been performed.
 
 - Removed the active-battle restriction from Return to Main Menu; the session reset now clears an in-progress battle before returning to the menu.
 ## 2026-12-24 — Options controls reference completion

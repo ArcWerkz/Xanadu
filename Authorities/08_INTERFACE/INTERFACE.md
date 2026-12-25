@@ -50,7 +50,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 
 ## Verification
 
-Source-level JavaScript syntax and interaction-path checks are pending for the revised Dog's Discipline panel, Occultism Fuse Tarots button, and locked-door prompt/key selection flow. The locked-door checks cover both-side door metadata, KEY-only Inventory, matching-key validation, reusable keys, explicit door opening, wrong-key rejection, and No turning the Player away. Browser visual/interaction testing and in-game testing have not been performed.
+Source-level JavaScript syntax checks and static interaction-path assertions passed for the revised Dog's Discipline panel, Occultism Fuse Tarots button, and existing locked-door prompt/key selection flow. The locked-door checks cover both-side door metadata, KEY-only Inventory, matching-key validation, reusable keys, explicit door opening, wrong-key rejection, and No turning the Player away. Browser visual/interaction testing and in-game gameplay testing have not been performed.
 
 
 ## Exploration Eye HUD — Interface Authority 1.26.2
