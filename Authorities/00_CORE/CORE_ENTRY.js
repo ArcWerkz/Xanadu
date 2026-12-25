@@ -1352,7 +1352,7 @@ async function executePlayerAbility(action) {
         }
         const hit = applyCombatDamage(targetId, rolledDamage + (stance === "guard" ? maliceStacks : 0), "player", false, false, "soul");
         let pummelStanceEffect = null;
-        if (stance === "neutral" && hit.damage > 0 && Math.random() < MEDIUM_CHANCE) {
+        if (stance === "neutral" && rolledDamage > 0 && Math.random() < MEDIUM_CHANCE) {
             const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
             if (latestTarget && latestTarget.vitals?.hp > 0) {
                 const previous = (latestTarget.conditions || []).find(condition => condition.type === "brawler_concussed");
@@ -1363,7 +1363,7 @@ async function executePlayerAbility(action) {
                 pummelStanceEffect = { type: "concussed", stacks, ended: stacks >= 3 };
                 logCombat(stacks >= 3 ? target.name + " reached the third Concussed stack; the effect ended and its counter reset." : target.name + " was Concussed (" + stacks + "/3).");
             }
-        } else if (stance === "guard" && hit.damage > 0) {
+        } else if (stance === "guard" && rolledDamage > 0) {
             const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
             if (latestPlayer) {
                 const conditions = (latestPlayer.conditions || []).filter(condition => condition.type !== "brawler_malice");
@@ -1371,7 +1371,7 @@ async function executePlayerAbility(action) {
                 BATTLE_AUTHORITY.updateParticipant("player", { conditions });
                 pummelStanceEffect = { type: "malice", stacks: maliceStacks };
             }
-        } else if (stance === "killer" && hit.damage > 0 && Math.random() < LOW_CHANCE) {
+        } else if (stance === "killer" && rolledDamage > 0 && Math.random() < LOW_CHANCE) {
             const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
             if (latestPlayer) {
                 BATTLE_AUTHORITY.updateParticipant("player", {
