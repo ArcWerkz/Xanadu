@@ -1,13 +1,13 @@
 # PLAYER CLASS DOSSIER — BRAWLER
 
-A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer controls/status. Pummel, Stinger, Roundhouse, and Blitz are Pugilism combat actions; Athletics is a separate combat action. Neither receives a Discipline sidebar tab.
+A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer controls/status. Pummel, Stinger, and Athletics are the only Brawler Player Combat actions. Roundhouse and Blitz are retired. Neither receives a Discipline sidebar tab.
 
 ## Stance Discipline interface
 
 The Brawler Discipline is a single stance-control and status display, not a set of selectable stance-status tabs. Neutral is the default state; Grit and Grin are the only stance controls.
 
 
-The tab displays the current stance, live Counter gauge, and the relevant stance effects and thresholds. **Grit** activates Guard; **Grin** activates Killer. There are no clickable Neutral / Guard / Killer status selectors.
+The tab displays the current stance, active/inactive stance glyphs, live Counter gauge, and current effects. Dagger (Killer), Shield (Guard), and Fist (Neutral) are always visible; the active stance glyph is white and inactive glyphs are grey. Beneath the stance indicator, current beneficial effects appear in a left column and harmful effects in a right column. **Grit** activates Guard; **Grin** activates Killer. There are no clickable Neutral / Guard / Killer status selectors.
 
 ### Neutral — Fist
 
@@ -16,7 +16,7 @@ The tab displays the current stance, live Counter gauge, and the relevant stance
 - If an enemy hit is not evaded while Athletics is active, the Brawler immediately releases a full Stage 3 Counter (6 damage) during that Enemy turn. The existing Athletics duration continues after the Counter; it is not automatically reactivated or refreshed.
 - Athletics is not active automatically at battle start or after another Counter.
 - Neutral is the refresher stance: entering Neutral clears negative stance penalties.
-- When Neutral is active, the Stance tab displays Athletics remaining duration and the full-Counter trigger state.
+- When Neutral is active, the Stance tab displays Athletics remaining duration and the full-Counter trigger state. A successful Neutral Pummel has a Medium Chance (40%) to apply Concussed to its target, reducing that enemy's outgoing damage by 1 per stack. Concussed stacks to three; reaching the third stack ends the effect and resets its counter.
 
 ### Guard — Shield
 
@@ -28,7 +28,7 @@ The tab displays the current stance, live Counter gauge, and the relevant stance
 - A single incoming hit of **5 or more raw damage** immediately releases Counter at **Stage 1 (2 damage)**, regardless of current gauge progress. Excessive force is a Stage 1 trigger, not a separate Counter type.
 - The cumulative gauge and 5-damage single-hit threshold are independent. The gauge accumulates raw damage across events; excessive force evaluates one incoming hit before Guard's 1-HP-per-hit cap.
 - Counter release ends Guard, returns the Player to Neutral, and starts Guard's 2-turn cooldown.
-- The Stance Discipline always displays the Counter gauge and 2 / 4 / 6 damage stages. When Guard is active, it also displays cumulative buildup, the independent excessive-force threshold, current outgoing penalty stack, maintenance cost, and cooldown.
+- The Stance Discipline always displays the Counter gauge and 2 / 4 / 6 damage stages. When Guard is active, it also displays cumulative buildup, the independent excessive-force threshold, current outgoing penalty stack, maintenance cost, cooldown, and Malice. A successful Guard Pummel establishes Malice; its damage bonus increases by 1 each turn Guard remains active. While Malice is active, being struck has a Low Chance (20%) to trigger a retaliatory Pummel. Malice ends and resets on its third stack or when Guard is left.
 
 ### Killer — Dagger
 
@@ -36,7 +36,7 @@ The tab displays the current stance, live Counter gauge, and the relevant stance
 - The Player takes 2 additional damage from all sources.
 - Damage dealt receives an additive **+0.01 per enemy** recorded in the Status **Kills** tracker.
 - When a single hit reaches 5 or more damage after Killer's incoming penalty, the damage is redirected to MP instead of HP and the Player returns to Neutral.
-- When Killer is active, the Stance tab displays the incoming damage penalty, current Kills-derived damage bonus, and the 5-damage redirection threshold.
+- When Killer is active, the Stance tab displays the incoming damage penalty, current Kills-derived damage bonus, and the 5-damage redirection threshold. A successful Killer Pummel has a Low Chance (20%) to prepare Controlled Breathing: the next Skill costs 0 MP, and if any of that Skill's hits miss, its cooldown is reduced to 0 turns.
 
 ## Stance transitions
 
@@ -76,27 +76,16 @@ Pugilism is the skill grouping for Brawler combat actions, not a separate Discip
 - **Double damage:** Each successful hit has a Medium Chance (40%) to deal double its current jab damage.
 - **Resistance:** Stinger pierces enemy resistance.
 
-#### Roundhouse
-- **Cost:** 2 MP and 1 HP.
-- **Effect:** Each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll.
-- **Status:** Existing behavior retained.
-
-#### Blitz
-- **Cost:** 2 MP.
-- **Sequence:** Strikes one selected enemy up to three times for 1 base damage per hit.
-- **Hit chance:** Medium (40%) for each strike.
-- **Effect:** If at least one strike lands, the target forfeits its next Enemy-phase action.
-
 ## Additional Pugilism actions
 
 Additional skills may be learned into the Pugilism skill grouping for a class or individual Player. They remain Player Combat actions; Pugilism does not create another sidebar tab.
 
 ## Runtime status
 
-- **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.42; static source verification only, no in-game combat test performed.
+- **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.47; static source verification only, no in-game combat test performed.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
-- **Stance Discipline interface** — Implemented in Interface Authority 1.26.30; the three-stage gauge is rendered as live segmented progress in one Stance Discipline view. The current stance is displayed directly; Grit activates Guard and Grin activates Killer. Neutral is the default state. No clickable Neutral / Killer / Guard status selectors remain. Stance-specific details are contextual. Brawler Combat actions are not duplicated in the general Abilities panel. Visual/browser verification remains outstanding.
-- **Pugilism combat actions** — Pummel is routed through the Brawler-only Player action command and replaces Guard in the Brawler Combat menu; its per-cast 0–3 damage roll, stance-dependent cost, miss recoil, Killer-to-Neutral hit transition, and 20% bonus-action chance are implemented. Stinger, Roundhouse, and Blitz remain registered in the Pugilism skill group but are presented in the Player Combat action menu, not a Pugilism sidebar tab. CORE_ENTRY 1.9.46 retains their effects. Static source verification only; no in-game combat test performed.
+- **Stance Discipline interface** — Implemented in Interface Authority 1.26.31; the three-stage gauge is rendered as live segmented progress in one Stance Discipline view. The current stance is displayed directly; Grit activates Guard and Grin activates Killer. Neutral is the default state. No clickable Neutral / Killer / Guard status selectors remain. Stance-specific details are contextual. Brawler Combat actions are not duplicated in the general Abilities panel. Visual/browser verification remains outstanding.
+- **Pugilism combat actions** — Pummel is routed through the Brawler-only Player action command and replaces Guard in the Brawler Combat menu; its per-cast 0–3 damage roll, stance-dependent cost, miss recoil, Killer-to-Neutral hit transition, and 20% bonus-action chance are implemented. Neutral Pummel applies Medium-Chance Concussed stacks; Guard Pummel starts Malice and its retaliation; Killer Pummel can prepare Controlled Breathing. Stinger is the only remaining Pugilism skill; Roundhouse and Blitz have been removed from the active Brawler catalogue and CORE executor. The Player Combat action list is Pummel, Stinger, Athletics. Static source verification only; no in-game combat test performed.
 - **Athletics** — Registered separately from Pugilism and implemented as a Neutral-only activated combat action in CORE_ENTRY 1.9.46: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It does not change stance and is no longer initialized automatically.
 - **Wild Instinct** — Removed from the active Brawler class and runtime. Its former design is preserved in `WIP_PLAYER_CLASSES.md` as a non-executable WIP concept.
 
@@ -105,7 +94,7 @@ Additional skills may be learned into the Pugilism skill grouping for a class or
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities. Guard (the Player ability) is distinct from Brawler's Guard Stance.
 - Grit and Grin are Brawler stance-toggle commands.
 - Neutral, Guard, and Killer are stance states presented in the single Brawler Stance Discipline view.
-- Stinger, Roundhouse, and Blitz belong to Pugilism and appear in the Player Combat action menu; Athletics is also a Player Combat action. Stinger, Roundhouse, and Blitz are available regardless of stance; Athletics requires Neutral stance. Pugilism does not receive a separate sidebar tab. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
+- Stinger belongs to Pugilism and appears in the Player Combat action menu; Pummel and Athletics are also Player Combat actions. Stinger is available regardless of stance; Athletics requires Neutral stance. Roundhouse and Blitz are retired. Pugilism does not receive a separate sidebar tab. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 
