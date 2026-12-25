@@ -4,7 +4,7 @@ CORE_ENTRY resolves an independent 20% accessory reward roll when a loot chest i
 
 ## Accessory inscription runtime
 
-CORE_ENTRY resolves equipped accessory inscriptions during damage calculation and turn transitions. It applies Player and Companion outgoing-damage modifiers across both direct combat damage and Skill Execution Authority, Player incoming-damage reduction, Player-turn regeneration, Companion-turn regeneration, and the Hope MP-cost discount. The suffix conditions are evaluated against current Player HP, Companion presence/HP, combat round, and the immediately preceding Companion kill. CORE_ENTRY version: **1.9.37**.
+CORE_ENTRY resolves equipped accessory inscriptions during damage calculation and turn transitions. It applies Player and Companion outgoing-damage modifiers across both direct combat damage and Skill Execution Authority, Player incoming-damage reduction, Player-turn regeneration, Companion-turn regeneration, and the Hope MP-cost discount. The suffix conditions are evaluated against current Player HP, Companion presence/HP, combat round, and the immediately preceding Companion kill. CORE_ENTRY version: **1.9.42**.
 
 ## Mercenary runtime integration
 
