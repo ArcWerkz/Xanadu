@@ -1,11 +1,11 @@
 ## 2026-12-25 — Brawler Pummel stance effects and action-list revision
 
-- Retired Roundhouse and Blitz from the active Brawler combat executor, Player Class Combat Authority catalogues, and Combat Actors discipline data. The Brawler Player Combat action list is now exactly Pummel, Stinger, and Athletics; Pummel replaces the Brawler's shared Guard action while other classes retain Guard.
+- Retired Roundhouse and Blitz from the active Brawler combat executor, Player Class Combat Authority catalogues, Combat Actors discipline data, canonical Skill Pool, and Skill Ledger. The Brawler Player Combat action list is now exactly Pummel, Stinger, and Athletics; Pummel replaces the Brawler's shared Guard action while other classes retain Guard.
 - Neutral Pummel: a successful hit has a Medium Chance (40%) to apply Concussed to the target, reducing that enemy's outgoing damage by 1 per stack. The effect ends and its counter resets on the third stack.
 - Guard Pummel: a successful hit establishes Malice. Its damage bonus gains 1 per turn while Guard is active; while Malice is active, being struck has a Low Chance (20%) to trigger a retaliatory Pummel. Malice ends and resets on its third stack or when Guard is left.
 - Killer Pummel: a successful hit has a Low Chance (20%) to prepare Controlled Breathing. The next Player Skill costs 0 MP; if any of its hits miss, that Skill's cooldown is cleared.
 - Updated the Stance Discipline with persistent Dagger (Killer), Shield (Guard), and Fist (Neutral) glyphs. The active glyph is white and inactive glyphs are grey. Current positive effects appear in the left column and negative effects in the right column beneath the stance indicator.
-- CORE_ENTRY version: 1.9.47; Player Class Combat Authority: 1.2.8; Combat Actors: 1.3.1; Interface Authority: 1.26.31. Updated the CORE, Brawler, Player, Combat, Combat Flow, and Interface dossiers.
+- CORE_ENTRY version: 1.9.47; Player Class Combat Authority: 1.2.8; Combat Actors: 1.3.1; Skill Pool: 1.3.6; Skill Ledger: 1.0.12; Interface Authority: 1.26.31. Updated the CORE, Brawler, Player, Combat, Combat Flow, and Interface dossiers.
 - Static source and documentation checks only; no browser visual, in-game combat, or gameplay testing was performed.
 
 ## 2026-12-25
