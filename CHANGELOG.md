@@ -1,5 +1,12 @@
 ## 2026-12-25
 
+### Brawler action presentation cleanup
+
+- Removed the duplicate Stinger, Roundhouse, Blitz, and Athletics command rendering from the general Abilities panel. All four remain available from the Player Combat action menu only.
+- Kept the Stance Discipline as the sole Brawler Discipline tab, with Neutral / Killer / Guard status views, Grit / Grin controls, and the live three-stage Counter gauge visible across all stance views. Updated the gauge's accessible label to identify it as the Brawler Counter gauge.
+- Clarified the Brawler Abilities panel heading so it no longer incorrectly inherits the Stance tab label. Interface Authority version: 1.26.28.
+- Static source review only; no browser visual or in-game combat test was performed.
+
 ### Brawler action-menu and Counter-gauge source alignment
 
 - Aligned the active skill catalogues with the Brawler interface contract: Stance now contains only Guard Stance and Killer Stance controls; Pugilism groups Stinger, Roundhouse, and Blitz as combat actions; Athletics is registered and displayed separately.
