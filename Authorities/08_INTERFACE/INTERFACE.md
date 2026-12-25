@@ -60,3 +60,8 @@ The Eye is presented as a free-floating control at its existing screen position,
 The Eye retains its existing pointer-drag free-look, ±30° horizontal and ±45° vertical limits, spring return, camera recentering, movement lock, three-tile observation ray, line-of-sight behavior, and Combat/Talk unavailability. Its observation tooltip is hidden by default and appears only while the Eye's center ray is over a registered inspectable object. It disappears immediately when no inspectable target is under the Eye. Current registered targets remain authored torches, loot chests, and locked doors.
 
 The tooltip is view-based, not mouse-cursor-based. It updates from the live target description and does not write to the Event Log or Gameplay State. Existing forward Inspect and the World Map minimap remain separate and unchanged. The Eye remains an orientation/inspection instrument only; no objective, quest, destination, or enemy-tracking markers are provided.
+
+
+## Options panel — Interface Authority 1.26.4
+
+The in-game Options service panel provides separate **Return to Main Menu** and **Reset Run** actions, each protected by a Yes/No confirmation. Return to Main Menu resets the session and returns to the menu. Reset Run restores the current instance to its authored beginning and resets all run data without routing through the Main Menu. The Controls reference lists current keyboard movement/turning and Eye free-look inputs, including movement locks. Audio and Visual are visible but disabled as TBD entries until implemented.

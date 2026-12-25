@@ -5398,6 +5398,20 @@ console.info(
                 }
                 return;
             }
+            if (command === "session.resetRun") {
+                try {
+                    BATTLE_AUTHORITY.resetBattle();
+                    pendingDoorUnlock=null; INTERFACE_AUTHORITY.setDoorPrompt(null); INTERFACE_AUTHORITY.closeDoorKeyInventory();
+                    GAME_STATE_AUTHORITY.resetSession(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
+                    WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
+                    for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
+                    CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions=0;
+                    hunterPoachSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
+                    GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
+                    console.info("[XANADU] Run reset to the current instance starting position.");
+                } catch(error){GAME_STATE_AUTHORITY.addLog("Run reset failed: "+error.message,"system");console.error("[XANADU] Run reset failed.",error);}
+                return;
+            }
             if (command === "session.returnToMenu") {
                 try {
                     const battleState = BATTLE_AUTHORITY.getState();

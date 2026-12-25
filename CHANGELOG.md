@@ -1,3 +1,10 @@
+## 2026-12-24 — Options panel and run reset
+- Added the in-game Options service panel with separately confirmed Return to Main Menu and Reset Run actions.
+- Reset Run resets battle, gameplay, world position/state, encounter counters, manifestations, Charm registrations, and battle-local state to the current instance beginning without returning to the Main Menu.
+- Added the technical Controls reference using current World Instance mappings and documented movement locks.
+- Audio and Visual remain visible as disabled TBD entries; no unsupported settings were invented.
+- Interface Authority version: 1.26.4. Source syntax and interaction checks pending.
+
 ## 2026-12-24 — Doggo fatal Hibernate, Brace counter, and recovery
 
 - Fatal damage or reaching 0 HP now always enters Hibernate; the obsolete 75% Brace survival roll and below-2-HP trigger are removed.
