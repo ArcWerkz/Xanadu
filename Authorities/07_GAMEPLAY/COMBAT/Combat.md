@@ -92,14 +92,14 @@ The Player has a standalone **Guard** ability, available independently of class.
 
 
 ### Mercenary
-- **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss.
-- **Grenade:** 2 MP; 3-turn cooldown. Medium Chance to hit all enemies with shrapnel for 2 damage; Low Chance to inflict 1 damage per turn for the following 2 turns. Connected: one 40% hit roll against all living enemies; each hit enemy independently has a 20% chance to receive 1 damage per turn for 2 turns.
-- **Combat Stim — Adrenaline:** 0 cost; 2-turn cooldown; one friendly target gains +1 damage for 1 turn.
-- **Combat Stim — Panacea:** No activation cost; Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target.
-- **Combat Stim — Ironhide:** 2 MP; halves damage received by one friendly target for 2 turns.
-- **Bullet — Phosphorous:** 1 MP; adds fire damage to the next Shoot and causes the target to take 1 damage per turn for 3 turns.
-- **Bullet — Salpeter:** 2 MP; kills a Unit-class Yōma in one shot.
-- **Bullet — Diamond Rain:** 4 MP; 1 damage to all enemies, with Low Chance (20%) to deal double damage.
+- **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss. Normal Shoot is hidden while Bullet Arts rounds remain.
+- **Grenade:** 2 MP; 3-turn cooldown; one 40% hit roll against all living enemies for 2 damage; each hit enemy independently has a 20% chance to receive 1 damage per turn for 2 turns.
+- **Combat Stim — Adrenaline:** 0 MP; 2-turn cooldown; all Class Ability skills deal +1 damage for the following Player turn.
+- **Combat Stim — Sedative:** 0 MP; 40% chance to instantly subdue one eligible target and convert it into a Tarot. A miss forfeits the next Player turn. Bosses and Stalkers are excluded.
+- **Bullet Arts — Craft Bullet:** Sacrifices the Player turn; crafts 1 abstract round with a 40% chance to craft 2; maximum capacity 4; hidden at capacity.
+- **Bullet Arts — Ruby / Fire Shot:** 1 Bullet; 2 damage; 65% chance to inflict 1 Burn damage per turn for 2 turns.
+- **Bullet Arts — Sapphire / Ice Shot:** 1 Bullet; 1 damage; 40% chance to Freeze the target for 2 turns, causing it to lose its actions.
+- Fire Shot and Ice Shot are both offered while at least one round remains and replace normal Shoot. Each consumes one shared round. At zero rounds, normal Shoot returns. The rifle display retains red/blue color based on the last elemental shot fired.
 
 ### Hunter
 - **Mark:** 0 cost; 2-turn cooldown; marked enemies take +1 damage from Charm Yōma and companions. Mark duration is unspecified.

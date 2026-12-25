@@ -76,19 +76,20 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 - Doggo revives automatically at 50% MAX HP: during combat, he restores 25% MAX HP per Doggo turn and immediately uses a free Swipe; after battle, he restores 1 HP per successful world movement step until he reaches the same threshold.
 
 ## Mercenary
-A direct-fire combatant with Combat Stim and Bullet disciplines.
-- **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
+A precision shooter who manages abstract elemental ammunition and uses combat stimulants.
+
+- **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and never misses. Normal Shoot returns when Bullet Arts ammunition is empty.
 - **Grenade** — Costs 2 MP; 3-turn cooldown. Medium Chance to hit all enemies with shrapnel for 2 damage; Low Chance to inflict 1 damage per turn for the following 2 turns.
 
 **Combat Stim**
-- **Adrenaline** — Costs 0; 2-turn cooldown. Increases one friendly target's damage by 1 for 1 turn.
-- **Panacea** — No activation cost. Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target.
-- **Ironhide** — Costs 2 MP; reduces damage to one friendly target by half for 2 turns.
+- **Adrenaline** — Costs 0 MP; 2-turn cooldown. All Class Ability skills deal +1 damage for the following Player turn.
+- **Sedative** — Costs 0 MP; Medium Chance (40%) to instantly subdue one eligible enemy and convert it into a Tarot. A miss forfeits the next Player turn. Bosses and Stalkers cannot be targeted.
 
-**Bullet**
-- **Phosphorous** — Costs 1 MP. Adds fire damage to the next Shoot; the target then takes 1 damage per turn for 3 turns.
-- **Salpeter** — Cost: 2 MP. Kills a Unit-class Yōma in one shot.
-- **Diamond Rain** — Costs 4 MP. Deals 1 damage to all enemies, with Low Chance (20%) to deal double damage. Flavor: lime and crystal blessed by mountain druids.
+**Bullet Arts**
+- **Craft Bullet** — Sacrifices the Player turn; crafts 1 abstract bullet with a Medium Chance (40%) to craft 2. Maximum capacity is 4; Craft Bullet is hidden at capacity.
+- **Ruby // Fire Shot** — Costs 1 bullet; deals 2 damage and has a High Chance (65%) to inflict 1 Burn damage per turn for 2 turns.
+- **Sapphire // Ice Shot** — Costs 1 bullet; deals 1 damage and has a Medium Chance (40%) to Freeze the target for 2 turns.
+- Fire Shot and Ice Shot are both available while at least one bullet remains; they share the same four-round supply and replace normal Shoot until it is empty. The combat display shows a sniper-rifle silhouette and four gold-fillable receptacles. The rifle remains red after Fire Shot or blue after Ice Shot, reflecting the last elemental shot fired.
 
 ## Hunter
 A marksman whose Mark coordinates damage from Charm Yōma and companions.
