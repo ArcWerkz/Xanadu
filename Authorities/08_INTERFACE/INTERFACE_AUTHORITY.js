@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.10";
+const AUTHORITY_VERSION = "1.26.11";
 
 const state = {
     status: "uninitialized",
@@ -68,6 +68,26 @@ const state = {
 };
 
 const PANELS = ["ABILITIES", "DOGGO", "HOUND", "OCCULT", "PURIFICATION"];
+const DISCIPLINE_PANEL_PREFIX = "DISCIPLINE_";
+function getPlayerDisciplineTabs(classId) {
+    const groups = PLAYER_DISCIPLINE_ABILITIES[String(classId || "").toLowerCase()] || {};
+    const entries = Object.entries(groups);
+    if (!entries.length) return [];
+    if (String(classId).toLowerCase() === "onmyoji") {
+        return [{ panel: "ABILITIES", label: "MYSTIC ARTS", groups: entries.map(([id]) => id) }];
+    }
+    return entries.map(([id], index) => ({
+        panel: index === 0 ? "ABILITIES" : DISCIPLINE_PANEL_PREFIX + id.toUpperCase(),
+        label: id.replace(/_/g, " ").toUpperCase(),
+        groups: [id]
+    }));
+}
+function getDisciplineTab(panelName) {
+    return getPlayerDisciplineTabs(state.data?.player?.class).find(tab => tab.panel === panelName) || null;
+}
+function isPlayerDisciplinePanel(panelName) {
+    return Boolean(getDisciplineTab(panelName));
+}
 const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
 const LEGACY_SERVICE_PANELS = ["SESSION"];
 const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS];
@@ -2711,7 +2731,7 @@ function createInterface(mount) {
             <button class="xan-sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-label="Open discipline panel">DISCIPLINE ›</button>
             <nav class="xan-nav" data-role="navigation">
                 <button type="button" data-panel="ABILITIES">
-                    ${state.data?.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINE"}
+                    ${getPlayerDisciplineTabs(state.data?.player?.class)[0]?.label || "DISCIPLINES"}
                 </button>
                 ${state.data?.player?.class === "onmyoji" ? '<button type="button" data-panel="DOGGO">DOG\'S DISCIPLINE</button>' : ""}
                 ${state.data?.player?.class === "hunter" ? '<button type="button" data-panel="HOUND">HOUND STATUS</button>' : ""}
@@ -3961,38 +3981,71 @@ function renderDosaMysticArts(panel) {
     renderKnownSpells(panel);
 }
 
+function renderDisciplineGroup(panel, disciplineId) {
+    const currentClass = String(state.data.player?.class || "onmyoji").toLowerCase();
+    const skillIds = PLAYER_DISCIPLINE_ABILITIES[currentClass]?.[disciplineId] || [];
+    const legacyCommands = {
+        embalm: "occult.embalm", create_tarot: "occult.createTarot",
+        seal: "purification.seal", osmose: "purification.osmose", transmog: "purification.transmog"
+    };
+    const section = makeSection("DISCIPLINE // " + disciplineId.replace(/_/g, " ").toUpperCase());
+    if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
+        const discipline = element("div", "xan-gambler-discipline");
+        discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
+        const outcomes = element("div", "xan-gambler-outcomes");
+        for (const name of ["DEVIL", "EMPRESS", "TOWER", "JUDGEMENT", "HIEROPHANT", "FOOL"]) {
+            outcomes.appendChild(element("div", "xan-gambler-outcome", name));
+        }
+        discipline.appendChild(outcomes);
+        section.appendChild(discipline);
+    } else if (currentClass === "mercenary" && disciplineId === "bullet_arts") {
+        const participant = state.combatParticipants.find(entry => entry.id === "player");
+        const bulletArts = (participant?.conditions || []).find(condition => condition.type === "mercenary_bullet_arts");
+        const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
+        const lastElement = ["fire", "ice"].includes(bulletArts?.lastElement) ? bulletArts.lastElement : "neutral";
+        const display = element("section", "xan-bullet-arts-display");
+        display.appendChild(makeMercenaryRifleGraphic(lastElement));
+        const slots = element("div", "xan-bullet-slots");
+        for (let index = 0; index < 4; index += 1) {
+            const filled = index < bulletCount;
+            const slot = element("span", "xan-bullet-slot" + (filled ? " is-filled" : ""), "");
+            slot.setAttribute("role", "img");
+            slot.setAttribute("aria-label", filled ? "Crafted bullet seated in receptacle" : "Empty bullet receptacle");
+            slot.appendChild(makeMercenaryBulletGraphic(filled));
+            slots.appendChild(slot);
+        }
+        display.appendChild(slots);
+        display.appendChild(element("div", "xan-bullet-counter", "BULLET ARTS // " + bulletCount + " / 4"));
+        section.appendChild(display);
+        const commands = element("div", "xan-command-grid");
+        for (const skillId of skillIds) {
+            commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId,
+                skillId === "craft_bullet" && bulletCount >= 4));
+        }
+        section.appendChild(commands);
+    } else {
+        const commands = element("div", "xan-command-grid");
+        for (const skillId of skillIds) {
+            if (skillId === "homunculus_arts") continue;
+            commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), legacyCommands[skillId] || "ability." + skillId));
+        }
+        section.appendChild(commands);
+    }
+    panel.appendChild(section);
+}
 function renderAbilities(panel) {
     const currentClass = String(state.data.player?.class || "onmyoji").toLowerCase();
     if (currentClass === "onmyoji") {
         renderDosaMysticArts(panel);
         return;
     }
-    const disciplines = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
-    const legacyCommands = {
-        embalm:"occult.embalm", create_tarot:"occult.createTarot",
-        seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog"
-    };
-    for (const [disciplineId, skillIds] of Object.entries(disciplines)) {
-        const section = makeSection("DISCIPLINE // " + disciplineId.replace(/_/g," ").toUpperCase());
-        if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
-            const discipline = element("div","xan-gambler-discipline");
-            discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS","ability.twelve_chambers"));
-            const outcomes = element("div","xan-gambler-outcomes");
-            for (const name of ["DEVIL","EMPRESS","TOWER","JUDGEMENT","HIEROPHANT","FOOL"]) outcomes.appendChild(element("div","xan-gambler-outcome",name));
-            discipline.appendChild(outcomes); section.appendChild(discipline);
-        } else {
-            const commands = element("div","xan-command-grid");
-            let count = 0;
-            for (const skillId of skillIds) {
-                if (skillId === "homunculus_arts") continue;
-                commands.appendChild(makeCommand(skillId.replace(/_/g," ").toUpperCase(),legacyCommands[skillId] || "ability."+skillId));
-                count++;
-            }
-            if (count) section.appendChild(commands);
-        }
-        panel.appendChild(section);
-    }
+    const firstTab = getPlayerDisciplineTabs(currentClass)[0];
+    if (firstTab) renderDisciplineGroup(panel, firstTab.groups[0]);
     renderKnownSpells(panel);
+}
+function renderDisciplineTab(panel, panelName) {
+    const tab = getDisciplineTab(panelName);
+    if (tab) for (const disciplineId of tab.groups) renderDisciplineGroup(panel, disciplineId);
 }
 
 function renderHoundStatus(panel) {
@@ -4695,6 +4748,7 @@ function renderPanelContent(panel, panelName) {
         case "SESSION": renderSession(panel); break;
         case "OPTIONS": renderOptions(panel); break;
         default:
+            if (isPlayerDisciplinePanel(panelName)) { renderDisciplineTab(panel, panelName); break; }
             panel.appendChild(element("div", "xan-service-placeholder",
                 "OPTIONS // CONFIGURATION PANEL NOT YET AVAILABLE"));
             break;
@@ -4725,45 +4779,50 @@ function renderServicePane() {
 
 function renderPanel() {
     if (!state.root || !state.data) return;
-    if (state.data.player?.class !== "onmyoji") {
+    const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
+    if (classId !== "onmyoji") {
         state.fuseTarotSlots = [null, null];
         state.fuseTarotsOpen = false;
         state.pendingDoggoTransfer = null;
-        if (["DOGGO", "FUSE TAROTS"].includes(state.activePanel)) state.activePanel = "ABILITIES";
     }
     if (state.activePanel === "FUSE TAROTS") {
         state.activePanel = "ABILITIES";
         state.fuseTarotsOpen = true;
     }
-    if (state.data.player?.class !== "onmyoji" &&
-        ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
-        state.activePanel = "ABILITIES";
+    const tabs = getPlayerDisciplineTabs(classId);
+    const allowed = new Set([...tabs.map(tab => tab.panel),
+        ...(classId === "onmyoji" ? ["DOGGO"] : []),
+        ...(classId === "hunter" ? ["HOUND"] : [])]);
+    if (!allowed.has(state.activePanel)) state.activePanel = tabs[0]?.panel || "ABILITIES";
+    const nav = state.root.querySelector('[data-role="navigation"]');
+    if (nav) {
+        nav.querySelectorAll("[data-discipline-tab]").forEach(button => button.remove());
+        for (const tab of tabs.slice(1)) {
+            const button = element("button", "", tab.label);
+            button.type = "button";
+            button.dataset.panel = tab.panel;
+            button.dataset.disciplineTab = "true";
+            nav.appendChild(button);
+        }
+        let doggo = nav.querySelector('[data-panel="DOGGO"]');
+        if (classId === "onmyoji" && !doggo) {
+            doggo = element("button", "", "DOG'S DISCIPLINE");
+            doggo.type = "button"; doggo.dataset.panel = "DOGGO"; nav.appendChild(doggo);
+        } else if (classId !== "onmyoji") doggo?.remove();
+        let hound = nav.querySelector('[data-panel="HOUND"]');
+        if (classId === "hunter" && !hound) {
+            hound = element("button", "", "HOUND STATUS");
+            hound.type = "button"; hound.dataset.panel = "HOUND"; nav.appendChild(hound);
+        } else if (classId !== "hunter") hound?.remove();
     }
-    const doggoNav = state.root.querySelector('[data-panel="DOGGO"]');
-    if (state.data.player?.class === "onmyoji" && !doggoNav) {
-        const nav = state.root.querySelector('[data-role="navigation"]');
-        if (nav) { const button = element("button", "", "DOG'S DISCIPLINE"); button.type = "button"; button.dataset.panel = "DOGGO"; nav.appendChild(button); }
-    } else if (state.data.player?.class !== "onmyoji") { doggoNav?.remove(); }
-    if (state.data.player?.class !== "hunter" && state.activePanel === "HOUND") {
-        state.activePanel = "ABILITIES";
-    }
-    const houndNav = state.root.querySelector('[data-panel="HOUND"]');
-    if (state.data.player?.class === "hunter" && !houndNav) {
-        const nav = state.root.querySelector('[data-role="navigation"]');
-        if (nav) { const button = element("button", "", "HOUND STATUS"); button.type = "button"; button.dataset.panel = "HOUND"; nav.appendChild(button); }
-    } else if (state.data.player?.class !== "hunter") { houndNav?.remove(); }
     closeProductContext();
     const panel = state.root.querySelector('[data-role="panel"]');
     renderPanelContent(panel, state.activePanel);
     renderServicePane();
     for (const button of state.root.querySelectorAll("[data-panel]")) {
         button.classList.toggle("active", button.dataset.panel === state.activePanel);
-        if (button.dataset.panel === "ABILITIES") {
-            button.textContent = state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" :
-                state.data.player?.class === "hunter" ? "HUNT" : "DISCIPLINES";
-        } else if (button.dataset.panel === "DOGGO") {
-            button.textContent = "DOG'S DISCIPLINE";
-        }
+        if (button.dataset.panel === "ABILITIES") button.textContent = tabs[0]?.label || "DISCIPLINES";
+        if (button.dataset.panel === "DOGGO") button.textContent = "DOG'S DISCIPLINE";
     }
 }
 
@@ -5560,6 +5619,7 @@ function handleClick(event) {
         const requestedPanel = panelButton.dataset.panel;
         const nextPanel = requestedPanel === "FUSE TAROTS" ? "ABILITIES" : requestedPanel;
         if (requestedPanel === "FUSE TAROTS") state.fuseTarotsOpen = true;
+        if (requestedPanel.startsWith(DISCIPLINE_PANEL_PREFIX) && !isPlayerDisciplinePanel(requestedPanel)) return;
         if (state.data.player?.class !== "onmyoji" &&
             ["DOGGO", "OCCULT", "PURIFICATION", "FUSE TAROTS"].includes(requestedPanel)) return;
         if (requestedPanel === "HOUND" && state.data.player?.class !== "hunter") return;
@@ -5865,7 +5925,7 @@ function setPanel(panel) {
     const requested = String(panel).toUpperCase();
     const normalized = requested === "FUSE TAROTS" ? "ABILITIES" : requested;
     if (requested === "FUSE TAROTS") state.fuseTarotsOpen = true;
-    if (!ALL_PANELS.includes(requested)) {
+    if (!ALL_PANELS.includes(requested) && !isPlayerDisciplinePanel(requested)) {
         throw new Error(`[XANADU] Unknown interface panel: ${panel}`);
     }
 
