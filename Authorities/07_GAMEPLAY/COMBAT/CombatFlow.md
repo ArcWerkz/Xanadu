@@ -6,7 +6,7 @@ Mercenary combat actions include Adrenaline and Sedative from Combat Stim, plus 
 
 ### Doggo Discipline and recovery flow
 
-Brace is selected only from Dog's Discipline tab. It costs 1 MP, has a two-turn cooldown, lasts two turns, and draws all enemy aggro to Dog without reducing incoming damage. It has a Medium Chance (40%) to let Dog survive a fatal hit at 1 HP. If the check fails and Hibernate begins, Dog immediately uses Swipe before entering Stupor. Hibernate begins at 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP revives him and triggers an immediate free Swipe. If battle ends first, he recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives without an automatic action.
+Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a 2-turn cooldown, lasts 1 turn, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP revives him and triggers an immediate free Swipe. If battle ends first, he recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives without an automatic action.
 
 
 ## Map-authored Stalker follow-up

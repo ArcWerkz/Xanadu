@@ -2916,3 +2916,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Corrected Doggo, Combat, and Combat Flow dossiers to the approved Brace design (0 MP, 2-turn cooldown, 1-turn active stance; fatal damage during the active turn triggers Hibernate at 1 HP). Corrected Cursed Pot's design payment to 100 Gold per combat-turn resolution. Runtime still implements the superseded values; these are explicitly recorded as discrepancies, not presented as completed gameplay changes.
 - Expanded the combat discrepancy register with the Onmyōji-specific executor dependency in the shared Player Action Pipeline and the remaining Mercenary registry/handler drift.
+
+- Completed the cross-dossier correction for Brace in Player.md and CombatFlow.md and updated the Player Spellbook summary for Quickstep. Dissonance scope is now aligned between the Yōma and Charm Yōma dossiers with the current CORE Companion-turn predicate; it is no longer listed as an unresolved documentation conflict.

@@ -269,7 +269,7 @@ Open discrepancies identified in this audit:
 - **Retired Mercenary skills remain registered:** Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain persist in the shared Skill Ledger/Pool, although they are absent from the current Mercenary class and Discipline catalogues and are superseded by Combat Stim/Bullet Arts.
 - **Quickstep:** the Skill Ledger defines a 4-tile forward warp, but the Player Action Validator does not include `quick_step` in its executable Spell set. The spell is therefore not executable despite having a recorded effect.
 - **Hunter Hound ownership:** Hound actions appear as a `hound` Discipline group in Player Class Combat Authority, while the Player interface catalogue exposes Hunt as Hunter's Discipline and Hound as a separate Companion panel.
-- **Dissonance scope:** Skill Ledger says `companion_yoma`; Yōma and Charm Yōma dossiers describe different affected populations. The intended target population remains unresolved.
+- **Dissonance scope:** aligned in the current dossiers as friendly Yōma Companions broadly. CORE's Companion-turn predicate covers Yōma-origin party participants, Unit-category party participants, and Hunter's Hound; the Skill Ledger target is `companion_yoma`.
 
 These are audit findings, not new gameplay rules. Resolve the design/source authority first, then update the relevant runtime and dossiers together.
 
