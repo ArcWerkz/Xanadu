@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.1
+   Version: 1.7.2
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1037,24 +1037,6 @@ export function createWorldInstance(options = {}) {
                 group.name="STAIR_"+transition.kind.toUpperCase()+"_"+transition.id;
                 group.userData={xanaduType:"staircase",transitionId:transition.id,transitionKind:transition.kind,tileX:transition.x,tileZ:transition.z,footprint:1,stairWidth,stepCount,stepRun,stepRise,railingCount:2,passable:true};
                 group.position.set(transition.x+0.5,0,transition.z+0.5);world.add(group);
-            } else if (transition.kind === "area") {
-                const dx = transition.x2 - transition.x;
-                const dz = transition.z2 - transition.z;
-                const length = Math.hypot(dx, dz);
-                if (!Number.isFinite(length) || length <= 0) continue;
-
-                const line = new THREE.Mesh(
-                    new THREE.BoxGeometry(length, 0.035, 0.075),
-                    areaMaterial
-                );
-                line.position.set(
-                    (transition.x + transition.x2) / 2 + 0.5,
-                    0.035,
-                    (transition.z + transition.z2) / 2 + 0.5
-                );
-                line.rotation.y = -Math.atan2(dz, dx);
-                line.receiveShadow = true;
-                world.add(line);
             }
         }
     }

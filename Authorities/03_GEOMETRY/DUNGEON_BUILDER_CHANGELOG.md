@@ -1,3 +1,10 @@
+## 2026-12-24 — Area Transition portal contact behavior
+
+- Reworked Area Transitions as paired portal tiles: either endpoint activates on tile contact from any direction and transports the Player to the opposite endpoint. No facing check or destination assignment is required for a same-map pair.
+- Same-map portal travel now performs a direct Player position handoff without rebuilding the World, preserving map-local encounter/manifestation state. Explicit cross-map destination assignments remain supported; stairs retain their facing-sensitive behavior.
+- Updated the Designer to show two distinct endpoint markers instead of a connecting line, and revised the tool help, registry description, and MAPS documentation.
+- World Authority version: 1.13.0; World Instance version: 1.7.2. Browser and in-game portal traversal tests remain outstanding.
+
 ## 2026-12-24 — Stalker Mimic Chest room marker
 
 - Added a distinct **Stalker (Mimic Chest)** room-marker choice alongside the invisible **Stalker Spawn Marker**. Both remain centered room/start-room placements and are preserved by JSON and mapdata parsing/export.

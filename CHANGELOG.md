@@ -1,3 +1,11 @@
+## 2026-12-24 — Area Transition portal contact behavior
+
+- Area Transitions now behave as paired portals. A successful movement step onto either authored endpoint tile transports the Player to the opposite endpoint, regardless of approach direction; same-map pairs need no separate destination assignment.
+- Same-map portal travel uses a direct Player position handoff, preserving the current World and map-local state. Explicit cross-map destination assignments remain supported, while UP/DN stairs retain their existing facing-sensitive activation.
+- Removed the misleading connecting line from the runtime world and Designer preview; both portal endpoints remain visible as separate tile markers.
+- Updated CORE, World, Dungeon Map Designer, MAPS README, and Dungeon Builder changelog. Runtime versions: CORE_ENTRY 1.9.19; WORLD_AUTHORITY 1.13.0; WORLD_INSTANCE 1.7.2.
+- Source-level contract checks only; browser visual and in-game portal traversal tests remain outstanding.
+
 ## 2026-12-24 — Physical Bosses and condition-driven Stalker ambushes
 
 - Boss markers now instantiate a generated physical Boss Yōma model in the authored room and register a contact-triggered battle. The map model remains in exploration while the normal battle presentation supplies the combat participant.

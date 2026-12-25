@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.12.0";
+const AUTHORITY_VERSION = "1.13.0";
 
 const state = {
     status: "uninitialized",
@@ -632,6 +632,10 @@ function getPlayerState() {
     return requireWorld().getPlayerState();
 }
 
+function setPlayerPosition(position) {
+    return requireWorld().setPlayerPosition(position);
+}
+
 function getWorldStatus() {
     return getStatus();
 }
@@ -838,6 +842,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     replaceWorld,
     getWorldRoot,
     getPlayerState,
+    setPlayerPosition,
     getWorldStatus,
 
     moveForward,
@@ -881,6 +886,7 @@ export {
     replaceWorld,
     getWorldRoot,
     getPlayerState,
+    setPlayerPosition,
     getWorldStatus,
 
     moveForward,

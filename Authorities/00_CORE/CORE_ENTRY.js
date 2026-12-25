@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.18
+   Version: 1.9.19
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4639,31 +4639,20 @@ const OPPOSITE_CARDINAL = Object.freeze({
 });
 
 function transitionMatchesPlayer(transition, player) {
-    if (!transition || !player ||
-        player.direction !== CARDINAL_INDEX[transition.facing]) {
-        return false;
+    if (!transition || !player) return false;
+    if (transition.kind === "area") {
+        // Area transitions are paired portal tiles, not a line or facing gate.
+        return (player.x === transition.x && player.z === transition.z) ||
+            (player.x === transition.x2 && player.z === transition.z2);
     }
     if (transition.kind === "up" || transition.kind === "down") {
-        return player.x === transition.x && player.z === transition.z;
+        return player.direction === CARDINAL_INDEX[transition.facing] &&
+            player.x === transition.x && player.z === transition.z;
     }
-    if (transition.kind !== "area") return false;
-
-    const dx = transition.x2 - transition.x;
-    const dz = transition.z2 - transition.z;
-    const px = player.x - transition.x;
-    const pz = player.z - transition.z;
-    const dot = px * dx + pz * dz;
-    const lengthSquared = dx * dx + dz * dz;
-    const projection = Math.max(0, Math.min(1, dot / lengthSquared));
-    const nearestX = transition.x + dx * projection;
-    const nearestZ = transition.z + dz * projection;
-    const distanceSquared =
-        (player.x - nearestX) ** 2 +
-        (player.z - nearestZ) ** 2;
-    return distanceSquared <= 0.25;
+    return false;
 }
 
-async function resolveTransitionDestination(transition, currentMap) {
+async function resolveTransitionDestination(transition, currentMap, currentPlayer) {
     if (transition.kind === "up" || transition.kind === "down") {
         const bundle = await findDungeonBundleForMap(currentMap.id);
         if (!bundle) {
@@ -4701,6 +4690,19 @@ async function resolveTransitionDestination(transition, currentMap) {
     }
 
     const destination = transition.destination;
+    if (transition.kind === "area" && !destination) {
+        const atFirstPoint = currentPlayer.x === transition.x && currentPlayer.z === transition.z;
+        return {
+            mapData: currentMap,
+            playerPosition: {
+                x: atFirstPoint ? transition.x2 : transition.x,
+                z: atFirstPoint ? transition.z2 : transition.z,
+                direction: currentPlayer.direction
+            },
+            dungeonBundle: activeDungeonBundle,
+            floorIndex: activeDungeonFloorIndex
+        };
+    }
     if (!destination) {
         throw new Error("This Area Transition has no assigned destination.");
     }
@@ -4853,7 +4855,6 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
 
 function handlePlayerStep(playerState) {
     if (transitionInProgress) return true;
-    if (processStalkerRoomStep(playerState)) return true;
     const worldMapData = WORLD_AUTHORITY.getMapData();
     const mapData = activeDungeonBundle?.floors.find(floor =>
         floor.id === worldMapData?.id
@@ -4863,7 +4864,7 @@ function handlePlayerStep(playerState) {
         transitionMatchesPlayer(transition, playerState) &&
         (transition.kind !== "area" || Boolean(transition.destination))
     );
-    if (matches.length === 0) return false;
+    if (matches.length === 0) return processStalkerRoomStep(playerState);
     if (matches.length > 1) {
         console.warn("[XANADU] Multiple authored transitions occupy the Player's current position; no transition was selected.", {
             mapId: mapData.id,
@@ -4877,13 +4878,18 @@ function handlePlayerStep(playerState) {
     WORLD_AUTHORITY.setMovementLocked(true);
     void (async () => {
         try {
-            const destination = await resolveTransitionDestination(transition, mapData);
-            await replaceActiveWorld(
-                destination.mapData,
-                destination.playerPosition,
-                destination.dungeonBundle,
-                destination.floorIndex
-            );
+            const destination = await resolveTransitionDestination(transition, mapData, playerState);
+            if (destination.mapData.id === mapData.id) {
+                WORLD_AUTHORITY.setPlayerPosition(destination.playerPosition);
+                WORLD_AUTHORITY.setMovementLocked(false);
+            } else {
+                await replaceActiveWorld(
+                    destination.mapData,
+                    destination.playerPosition,
+                    destination.dungeonBundle,
+                    destination.floorIndex
+                );
+            }
             GAME_STATE_AUTHORITY.addLog(
                 transition.kind === "up" ? "You descend to the connected floor." :
                 transition.kind === "down" ? "You ascend to the connected floor." :

@@ -15,13 +15,13 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.18**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.19**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
 At startup, CORE discovers map assets in `Authorities/03_GEOMETRY/MAPS`, selects the requested map or a random available map, and loads its BMP plus any applicable sidecar or dungeon manifest. It validates manifest identity and floor membership, parses map geometry and authored data through Dungeon Builder, and registers the loaded map as a runtime asset.
 
-For multi-floor dungeons, CORE resolves the active floor and destination transition. Stairs and Area Transitions use a shared active-world replacement path. That path locks exploration movement, clears map-bound Yōma instances and manifestation records, replaces the active world, rebinds Spatial, Geometry, Rendering, and Yōma Instance Authority, restores destination placement/facing, and registers the new map's authored content. Gameplay State and session encounter counters are not reset by ordinary map transitions.
+For multi-floor dungeons, CORE resolves the active floor and destination transition. Stairs and cross-map Area Transitions use the shared active-world replacement path. A same-map Area Transition is a paired portal: contact with either authored endpoint tile, from any direction, immediately moves the Player to the opposite endpoint while preserving facing and the existing World/map state. It does not require a separate destination assignment. Cross-map Area Transitions retain their optional destination map/floor/arrival-transition assignment. Stair activation retains its authored facing requirement. Gameplay State and session encounter counters are not reset by ordinary map transitions.
 
 Player startup placement is resolved by World Instance: an authored Player Position takes precedence; otherwise the existing beige start-room terrain is used as a fallback; the legacy fixed coordinate and nearest-walkable fallback are last resorts. CORE does not spawn a Player Room object.
 

@@ -14,7 +14,7 @@ Place authored, uncompressed 24-bit BMP maps in this directory.
 
 ## Map-selection preview
 
-The Main Menu map selector uses the shared `DUNGEON_BUILDER` parsing functions to decode each selected BMP and its matching `.mapdata` or `.objects.json` sidecar, honoring the sidecar format declared by any matching `.dungeon` manifest. The preview renders one logical cell per tile, including terrain, edge markings, object placements, authored Player start position, and transition points/lines. This represents decoded map data rather than the raw 2W+1 by 2H+1 BMP pixel grid. BMP palette, sidecar validation, and game-start behavior are unchanged.
+The Main Menu map selector uses the shared `DUNGEON_BUILDER` parsing functions to decode each selected BMP and its matching `.mapdata` or `.objects.json` sidecar, honoring the sidecar format declared by any matching `.dungeon` manifest. The preview renders one logical cell per tile, including terrain, edge markings, object placements, authored Player start position, and transition endpoint markers. This represents decoded map data rather than the raw 2W+1 by 2H+1 BMP pixel grid. BMP palette, sidecar validation, and game-start behavior are unchanged.
 
 ## Local editing and paired export
 
@@ -124,7 +124,7 @@ Stair counterparts are determined by adjacent floor and identical coordinates, n
 The Designer imports and exports these manifests and sidecars, provides floor layers and a transition registry, and preserves generated stair-pair references. Runtime transition behavior is now connected:
 
 - **Stairs:** the Designer's generated pair is authoritative. An UP marker on floor index *i* links to its DN counterpart on floor *i+1*; a DN marker links to its UP counterpart on floor *i-1*. The Player must step onto the marker while facing its authored direction.
-- **Area Transition:** entering the marked line area (including diagonal spans) while facing its authored direction activates the assigned destination. The Transition facing selector sets the facing for Area Transition lines and updates generated stair pairs together. Unassigned Area Transition lines remain inert. A destination transition ID places the Player at that marker facing into the destination map; without one, the destination's authored Player start or normal fallback is used.
+- **Area Transition:** each record stores two portal endpoint tiles. Contact with either endpoint transports the Player directly to the other endpoint, regardless of approach direction; a destination assignment can instead route to another map/floor/arrival transition. No facing or separate interaction is required for Area Portal activation. Stair transitions retain their facing requirement. A destination transition ID places the Player at that marker facing into the destination map; without one, the destination's authored Player start or normal fallback is used.
 - **World replacement:** CORE locks movement, clears old map-bound Yōma instances and manifestation records, replaces the World Instance, rebinds Spatial / Geometry / Rendering / Yōma Instance, reconstructs map-authored content, and reapplies world materials. The camera remains the Player's spatial representation; no separate Player scene object or browser reload is involved.
 - **In-world markers:** UP stairs render as blue steps, DN stairs as green steps, and Area Transition lines as blue floor markers. These are intentionally simple functional indicators, not final art assets.
 - Gameplay State and session encounter counters are retained. If replacement/rebinding fails, CORE attempts to reconstruct the previous map and restore the previous Player position.
@@ -146,7 +146,7 @@ The Dungeon Map Designer supports 1–32 independent floor layers. Set the floor
 
 ### Transition authoring
 
-- **Area Transition:** select the blue Area Transition tool, click the first endpoint, then click the second endpoint. It is a blue line and may be left unassigned or linked one-way.
+- **Area Portal Pair:** select the blue Area Portal Pair tool, click the first portal tile, then click the second. Both tiles are contact triggers and transport the Player to the paired point. A destination assignment may be added when the portal should lead to another map/floor.
 - **UP Stairs:** select UP Stairs and place it on any floor except the bottom floor. It creates DN Stairs at the same cell on the floor below.
 - **DN Stairs:** select DN Stairs and place it on any floor except the top floor. It creates UP Stairs at the same cell on the floor above.
 - The stair pair uses two step lines and a shorter directional indicator. UP uses blue steps and a green indicator; DN reverses those colors. The facing selector controls the indicator's contact direction.
