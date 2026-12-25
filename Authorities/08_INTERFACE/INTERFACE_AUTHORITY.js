@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.33";
+const AUTHORITY_VERSION = "1.26.34";
 
 const state = {
     status: "uninitialized",
@@ -4193,7 +4193,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         section.appendChild(counterGauge);
         section.appendChild(element("div", "xan-bullet-counter", "COUNTER STAGES // 2 / 4 / 6 DAMAGE"));
         if (stance === "guard") {
-            section.appendChild(element("div", "xan-bullet-counter", "EXCESSIVE FORCE // SINGLE HIT 5+ → STAGE 1 / 2 DAMAGE"));
+            section.appendChild(element("div", "xan-bullet-counter", counterProgress >= 3 ? "FULL GAUGE // USE RELEASE DURING YOUR TURN // FULL COUNTER // 6 DAMAGE" : "TAKE DAMAGE // +1 COUNTER STAGE"));
             section.appendChild(element("div", "xan-bullet-counter", "OUTGOING PENALTY // −" + (1 + Math.max(0, Number(guard?.turnsActive) || 0)) + " DAMAGE"));
             section.appendChild(element("div", "xan-bullet-counter", "MAINTENANCE // 1 HP / TURN"));
             if (cooldown) section.appendChild(element("div", "xan-bullet-counter", "GUARD COOLDOWN // " + cooldown.remainingTurns + " TURNS"));
