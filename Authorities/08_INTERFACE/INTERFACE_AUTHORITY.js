@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.14";
+const AUTHORITY_VERSION = "1.26.15";
 
 const state = {
     status: "uninitialized",
@@ -2582,6 +2582,10 @@ function createStyles() {
             font: 9px/1.5 monospace;
         }
 
+        .xan-combat-stim-skull { display:block; margin:0 auto 10px; text-align:center; font:700 clamp(38px,7vw,58px)/1 Georgia,serif; transition:color .12s ease, text-shadow .12s ease; }
+        .xan-combat-stim-skull.is-fire { color:#ed1828; text-shadow:0 0 12px rgba(237,24,40,.62); }
+        .xan-combat-stim-skull.is-ice { color:#4ca8f2; text-shadow:0 0 12px rgba(76,168,242,.62); }
+        .xan-combat-stim-skull.is-neutral { color:#9c927f; text-shadow:none; }
         .xan-death-screen { position:absolute; z-index:1000; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:20px; padding:24px; background:rgba(5,3,3,.97); text-align:center; pointer-events:auto; }
         .xan-death-skull { width:clamp(150px,24vw,250px); height:auto; filter:drop-shadow(0 0 18px rgba(180,0,12,.55)); }
         .xan-death-title { margin:0; color:#e00016; font:900 clamp(38px,8vw,76px)/1 Georgia,serif; letter-spacing:.12em; text-shadow:0 0 22px rgba(220,0,18,.45); }
@@ -3998,6 +4002,10 @@ function renderDisciplineGroup(panel, disciplineId) {
             : lastElement === "ice"
                 ? "RIFLE // BLUE — SEDATIVE SPENDS 1 BULLET / NO MISSED-TURN PENALTY"
                 : "RIFLE // NEUTRAL";
+        const skull = element("div", "xan-combat-stim-skull is-" + lastElement, "☠");
+        skull.setAttribute("role", "img");
+        skull.setAttribute("aria-label", lastElement === "fire" ? "Red skull; red rifle" : lastElement === "ice" ? "Blue skull; blue rifle" : "Neutral skull; neutral rifle");
+        section.appendChild(skull);
         section.appendChild(element("div", "xan-bullet-counter", status));
         section.appendChild(element("div", "xan-bullet-counter", "SEDATIVE SUCCESS // " + sedativeChance + " // AMMO " + bulletCount + " / 4"));
         const commands = element("div", "xan-command-grid");

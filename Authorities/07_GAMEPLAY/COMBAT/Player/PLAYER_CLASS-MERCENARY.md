@@ -31,6 +31,8 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 ### Combat Stim
 
+- **Discipline indicator:** The Combat Stim tab displays a skull glyph that follows the retained rifle color: red for Fire/red rifle and blue for Ice/blue rifle. It is neutral gray before either elemental shot has been fired.
+
 #### Adrenaline
 - **Cost:** 0 MP.
 - **Preparation:** Normally consumes one Player turn to prepare. Adrenaline becomes available to cast on the next Player turn; the cast itself consumes one Bullet Arts round.

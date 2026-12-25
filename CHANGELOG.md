@@ -1,5 +1,11 @@
 ## 2026-12-24
 
+### Mercenary Combat Stim rifle-color skull glyph
+- Added a skull glyph to the Combat Stim Discipline tab.
+- The glyph follows the rifle’s retained elemental state: red when the rifle is red (Fire), blue when the rifle is blue (Ice), and neutral gray before an elemental shot has been fired.
+- The glyph is presentation-only; it reads the existing Bullet Arts rifle state and does not change combat behavior.
+- Interface Authority version: 1.26.15. Updated the Interface and Mercenary dossiers. Source-level checks only; no browser visual or in-game test was performed.
+
 ### Mercenary Adrenaline ammunition and red-rifle stacking
 - Clarified the existing 0 MP cost and 2-turn cooldown: normal use prepares for one Player turn before casting; red-rifle instant casting and cooldown override remain unchanged.
 
