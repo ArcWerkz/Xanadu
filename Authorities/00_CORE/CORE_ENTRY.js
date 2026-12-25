@@ -2846,6 +2846,7 @@ async function continueCompanionTurn() {
         companionTurnState = null;
         if (BATTLE_AUTHORITY.getState().phase === "active") await complete();
     } finally {
+        flushPendingEnemyRewards();
         if (companionTurnState === turn) turn.processing = false;
     }
 }
@@ -3169,6 +3170,7 @@ function selectEnemySkill(enemy, assigned, party = []) {
 }
 
 async function runEnemyTurn(payload) {
+    try {
     for (const enemy of payload.participants) {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
@@ -3384,9 +3386,14 @@ async function runEnemyTurn(payload) {
     }
     flushPendingEnemyRewards();
     if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
+
+    } finally {
+        flushPendingEnemyRewards();
+    }
 }
 
 async function resolveRoundEffects() {
+    try {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return;
 
     // Split copies remain active for exactly two round-end resolutions.
@@ -3707,6 +3714,10 @@ async function resolveRoundEffects() {
     }
     flushPendingEnemyRewards();
     finishBattleIfResolved();
+
+    } finally {
+        flushPendingEnemyRewards();
+    }
 }
 
 function handleTurnPhaseChange(phase) {
