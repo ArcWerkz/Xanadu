@@ -1,6 +1,6 @@
 ## Chest accessory rewards
 
-CORE_ENTRY resolves an independent 20% accessory reward roll when a loot chest is opened. If a chest has either accessory property explicitly configured, the reward is guaranteed and any `random` property is resolved by Gameplay State. If both properties are `random`, the reward uses a 20% chance. Chest accessory rewards are added to Inventory with their rarity-based STAT bonus, random STAT, inscription, and slot-specific vitality bonuses. Existing Gold and Spellbook rolls are preserved. CORE_ENTRY version: **1.9.38**.
+CORE_ENTRY resolves an independent 20% accessory reward roll when a loot chest is opened. If a chest has either accessory property explicitly configured, the reward is guaranteed and any `random` property is resolved by Gameplay State. If both properties are `random`, the reward uses a 20% chance. Chest accessory rewards are added to Inventory with their rarity-based STAT bonus, random STAT, inscription, and slot-specific vitality bonuses. Existing Gold and Spellbook rolls are preserved. CORE_ENTRY version: **1.9.42**.
 
 ## Accessory inscription runtime
 
@@ -27,7 +27,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.37**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.42**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
@@ -46,6 +46,10 @@ CORE also coordinates map-authored Talkers in a dedicated noncombat Talk mode. T
 Room key markers are assigned to Yōma spawned in their room. Normal enemy defeat processing applies key, Gold, XP, progression, and kill/session rewards exactly once, while deferring their Event Log messages until the killing action has finished its narration. The defeat/consumption message and the action's killshot summary therefore precede key, Gold, XP, and level-up messages. Companion Subsume follow-up narration remains after the reward messages. Deliberate corpse-creating effects follow their documented loot restrictions.
 
 Map-authored Boss markers create a physical generated Yōma model in the room and register a contact-triggered battle; the map model remains in exploration while combat uses the normal battle participant presentation. Stalker markers are condition-driven and do not create a Stalker model in exploration. Eleven successful movement steps inside the marked room arm a warning; the next successful step triggers the Stalker regardless of direction or room exit. The optional Stalker (Mimic Chest) marker adds a non-interactive chest model and an uncanny Event Log hint on first room entry. After a non-Talk battle resolves in a room with a Stalker marker, CORE independently rolls Low Chance (20%) for an immediate Stalker follow-up. Follow-up battles do not recursively roll another follow-up. Turn Authority clears the completed encounter's phase state before Battle Authority publishes completion, allowing the follow-up to begin with a fresh Player phase.
+
+## Brawler combat integration
+
+CORE_ENTRY owns the Brawler's Neutral, Guard, and Killer stance effects in the shared combat damage and turn-resolution paths. Neutral Athletics can completely evade an enemy hit and automatically release a full Stage 3 Counter when an attack lands. Guard caps each incoming hit at 1 HP, accumulates raw incoming damage across hits into Counter stages (2 / 4 / 6 damage), and independently releases Stage 1 (2 damage) when one raw hit reaches 5+. Guard maintenance costs 1 HP per turn; its outgoing attack penalty increases by 1 per active turn, while Counter damage is exempt. Counter release returns the Brawler to Neutral and applies a 2-turn Guard cooldown. Killer adds 2 incoming damage, adds 0.01 outgoing damage per recorded enemy kill, and redirects a single hit reaching 5+ damage after its incoming modifier to MP before returning to Neutral. Grit and Grin are the Guard and Killer activation commands. CORE_ENTRY version: **1.9.42**.
 
 ## Charm Yōma field-effect coordination
 
