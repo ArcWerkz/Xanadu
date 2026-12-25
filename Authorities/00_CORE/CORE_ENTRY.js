@@ -2676,7 +2676,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
     if (source?.id === "player" && sourceStance?.stance === "killer") {
         const kills = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState()?.kills) || 0);
-        outgoingDamage *= 1 + kills * 0.01;
+        outgoingDamage += kills * 0.01;
     }
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
     if (source?.id === "player") {
