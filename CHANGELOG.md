@@ -6,7 +6,7 @@
 - Added Athletics as a Neutral-only Brawler Player Combat action. Selecting it consumes the Player action without changing stance and grants a 2-turn effect: each incoming enemy hit has a Low Chance (20%) to be completely evaded; if an enemy hit is not evaded, the Brawler immediately releases a full Stage 3 Counter for 6 damage. The action is disabled outside Neutral stance.
 - Removed automatic Athletics initialization at battle start and after Guard Counter / Killer redirection. An Athletics-triggered Counter preserves only the remaining duration of the explicitly activated effect; it does not refresh it.
 - Made the Stance Discipline the sole Brawler sidebar tab. It owns Neutral / Guard / Killer status and Grit / Grin controls; the live Counter gauge and 2 / 4 / 6 damage stages are visible regardless of which stance status tab is selected. Pugilism is a skill grouping, not a separate Discipline tab.
-- Updated CORE_ENTRY to 1.9.45, Player Class Combat Authority to 1.2.6, Combat Actors to 1.2.9, and Interface Authority to 1.26.26. Updated Brawler, Player, Combat, Combat Flow, CORE, and Interface dossiers.
+- Updated the Brawler Character Select card to list Stinger, Roundhouse, Blitz, and Athletics as Combat actions and Stance as its sole Discipline. Updated CORE_ENTRY to 1.9.45, Player Class Combat Authority to 1.2.6, Combat Actors to 1.2.9, and Interface Authority to 1.26.26. Updated Brawler, Player, Combat, Combat Flow, CORE, and Interface dossiers.
 - Static source and documentation checks only; no browser visual or in-game combat test was performed.
 
 ### Brawler Roundhouse accuracy
