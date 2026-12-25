@@ -117,12 +117,13 @@ The Player has a standalone **Guard** ability, available independently of class.
 
 ### Brawler
 - **Stance discipline:** Neutral, Guard, and Killer are peer status tabs. Neutral is the default; Grit activates Guard and Grin activates Killer. Returning to Neutral clears negative stance penalties.
-- **Neutral:** No stance damage bonus or penalty. Athletics has a Low Chance (20%) to completely evade incoming damage for 2 turns. If an enemy attack hits while Athletics is active, Brawler automatically releases a full Stage 3 Counter (6 damage) during that Enemy turn.
+- **Neutral:** No stance damage bonus or penalty. Athletics is an activated Player Combat action that consumes the Player action and lasts 2 turns. Each incoming enemy hit has a Low Chance (20%) to be completely evaded; if an enemy hit is not evaded, Brawler immediately releases a full Stage 3 Counter (6 damage). Athletics is not automatically active at battle start or after another Counter.
 - **Guard:** Incoming damage from all sources is capped at 1 HP per hit. Guard costs 1 HP per turn to maintain. Outgoing attacks deal 1 less damage, with the penalty increasing by another 1 for each turn Guard remains active; Counter damage is exempt. Raw incoming damage accumulates across hits: Stage 1 deals 2 damage, Stage 2 deals 4, and Stage 3 deals 6. Three cumulative raw damage automatically releases Stage 3. A single hit of 5+ raw damage independently releases Stage 1 immediately for 2 damage, regardless of gauge progress. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown.
 - **Killer:** Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral.
 - **Pugilism — Stinger:** Costs 1 MP; fires four rapid jabs at random living enemies. Each jab has a 20% hit chance and a 40% chance to deal double damage when it lands. Base damage starts at 1 and increases by 1 after each successful hit; resistance is pierced.
 - **Pugilism — Roundhouse:** 2 MP and 1 HP; each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll.
 - **Pugilism — Blitz:** 2 MP; makes up to three 1-base-damage strikes against one selected enemy, each with a 40% hit chance. Any landed hit causes the target to forfeit its next Enemy-phase action.
+- **Action presentation:** Stinger, Roundhouse, Blitz, and Athletics are Player Combat menu actions. Pugilism is their skill grouping, not a separate Discipline tab. The Stance Discipline tab alone presents Neutral, Guard, Killer, Grit/Grin controls, and the live Counter gauge (0–3 progress; stages deal 2 / 4 / 6 damage).
 
 ### Gambler
 - **Bluff:** Low Chance (20%) to convince an enemy to leave; failure draws enemy aggro.
@@ -145,7 +146,7 @@ The Player runtime connects the following class-specific actions:
 - Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is a Dosa-only Occultism button beside Embalm and Create Tarot; selecting it opens a compact two-slot fusion interface outside battle.
 - Mercenary: baseline Combat actions are Shoot and shared Guard. Fire Shot and Ice Shot appear only while ammunition remains; the matching conditional Grenade appears after two consecutive successful shots of the same element and is fully charged after four. Grenade launch clears the magazine and locks Craft Bullet for 2 Player turns. Combat Stim (Adrenaline, Sedative) is Discipline-tab only. Bullet Arts tab contains the rifle/bullet graphics and Craft Bullet only.
 - Hunter: Shoot, Mark, conditional Shot Correction, and Poach; Hunt discipline (Bodyguard, Assault); Hound Companion abilities (Guard, Eat, Roar, Swipe, Revert), with Eat limited to human form.
-- Brawler: Guard Stance, Killer Stance; Pugilism (Stinger, Roundhouse, Blitz), available regardless of stance.
+- Brawler: Stinger, Roundhouse, Blitz, and Athletics are Player Combat actions. The Stance Discipline tab owns Neutral / Guard / Killer status and Grit / Grin controls; Pugilism is not a separate tab.
 - Gambler: Bluff, Shoot, Coin Toss; Miser (Haggle, Extort); 12 Chambers.
 - Soul Etcher: Crystalize, Substitute; Homunculus Arts and Body Horror.
 - Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
