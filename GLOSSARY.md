@@ -1,0 +1,163 @@
+# Xanadu Terminology Glossary & Linkback Index
+
+**Status:** Living project reference  
+**Authority:** Terminology, naming, and cross-document navigation  
+**Maintenance rule:** Update this file whenever a term is introduced, renamed, reclassified, or materially changes meaning. Update the relevant canonical dossier and implementation in the same change. Do not let this glossary silently override runtime behavior or a more specific approved design decision.
+
+This file is the shared vocabulary for Xanadu. It covers combat terminology, general gameplay verbs, Player terminology, and links back to the files that own each subject.
+
+## Non-negotiable distinctions
+
+### Guard and Guard Stance are different systems
+
+| Term | Meaning | Where it belongs |
+|---|---|---|
+| **Guard** / **shared Guard action** | The general Player Combat action available independently of Player class. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. | Shared Player combat action. |
+| **Guard Stance** / **Brawler Guard Stance** | A Brawler stance state activated by **Grit**. It uses the Brawler's 3-point incoming-damage gate, Counter gauge, upkeep, and stance-specific outgoing damage penalty. | Brawler's Stance Discipline. |
+| **Grit** | The Brawler Discipline command that activates Guard Stance. | Brawler Stance Discipline. |
+| **Counter** | A Brawler combat response. Its behavior depends on the system that generated it; do not assume every Counter is the Guard Stance gauge Counter. | Brawler combat mechanics. |
+
+**Never use “Guard” as shorthand for Guard Stance when the distinction matters.** Use “shared Guard action” for the general Player action and “Guard Stance” for the Brawler stance. “Grit” names the command that enters Guard Stance; it is not the shared Guard action.
+
+The Brawler's Pummel replaces the shared Guard action in the Brawler Combat action menu. It does **not** replace Grit or the Guard Stance control. These are separate routes and controls.
+
+The shared Guard action's 1-damage cap must not be used to describe, explain, or implement the Brawler Guard Stance damage gate. Conversely, the Brawler's 3-point damage gate must not be attributed to the shared Guard action.
+
+## Combat terms
+
+| Term | Canonical meaning / usage |
+|---|---|
+| **Combat** | The encounter system and its rules as a whole. |
+| **Combat action** | An action command exposed for use during combat. A Player Combat action is not automatically a Discipline Ability. |
+| **Player Combat action** | A combat command available to the Player in the combat action interface. It may be shared or class-specific and may use different validation/execution routes. |
+| **Player Action Command** | A catalogue classification for a Player-sourced command handled by the Player action pipeline. It is not interchangeable with Class Ability or Discipline Ability. |
+| **Class Ability** | An ability owned by the Player's current class and validated/executed through the class ability route. |
+| **Discipline** | A named Player class discipline presented as its own discipline tab/view. A combat-action grouping is not a Discipline. |
+| **Discipline Ability** | An ability registered to a specific Discipline and resolved under Discipline rules. |
+| **Combat-action grouping** | A catalogue/UI grouping for related combat actions. It does not create a Discipline tab or change an action's execution category. |
+| **Spellbook Spell / Spell** | A learned Player Spellbook skill. It remains separate from Class Abilities and Discipline Abilities. |
+| **Skill** | A general catalogue/runtime term. When precision matters, state the actual category: Class Ability, Discipline Ability, Spellbook Spell, Player Action Command, Combat Action, Yōma Skill, or item action. |
+| **Action source** | The authority/identity that submits an action (for example, Player-sourced or class-sourced). Source determines validation and routing; it is not necessarily the same as the catalogue owner. |
+| **Owner** | The class, Discipline, actor, or system to which a catalogue entry belongs. |
+| **Actor** | The combat participant taking an action or receiving an effect. |
+| **Target** | The participant or object an action/effect resolves against. |
+| **Player turn / Player action** | The Player's place in the combat sequence and the action opportunity consumed by a command. State whether a rule consumes the action, grants a bonus action, or is free. |
+| **Enemy turn / Enemy phase** | The Enemy portion of the combat sequence. Do not use “round” when a rule applies only to the Enemy phase. |
+| **Round** | The full combat cycle. A turn/phase and a round are not interchangeable. |
+| **Condition** | A runtime state/effect attached to a participant, often with a duration, stack count, or trigger rule. |
+| **Counter gauge** | The Brawler Guard Stance's three-stage gauge. Each qualifying damaging hit adds one stage; a full gauge automatically releases the Stage 3 Counter under the current implementation. This is distinct from Athletics' per-hit Counter triggers. |
+| **Athletics Counter** | The separate Counter response attached to Athletics: first and second non-evaded enemy hits each trigger their own Counter during one activation; the second has a 40% chance to become Stage 2. It is not Guard gauge progression. |
+| **Malice** | The Brawler Guard Pummel condition: its stack count increases with active Guard Stance turns, adds damage to subsequent Pummel attacks, and can retaliate when the Brawler is struck. |
+| **Concussed** | The Neutral Pummel condition that reduces the affected enemy's outgoing damage by 1 per stack, up to the defined reset point. |
+| **Controlled Breathing** | The Killer Pummel condition that makes the next Skill cost 0 MP and clears that Skill's cooldown if any of its hits miss. |
+| **Stance** | A Brawler state (Neutral, Guard, or Killer) that modifies available actions/effects. A stance is not itself a combat action. |
+| **Neutral** | The Brawler's home/default stance. Athletics requires Neutral. |
+| **Guard Stance** | The Brawler stance entered by Grit. Use the full term to distinguish it from shared Guard. |
+| **Killer Stance** | The Brawler stance entered by Grin. |
+| **Grit / Release / Grin** | The three Brawler Stance Discipline commands: enter Guard Stance, return to Neutral, and enter Killer Stance. |
+| **Pugilism** | The Brawler combat-action grouping. It is not a Discipline. |
+| **Pummel** | A Brawler Player Action Command available in all stances, with stance-dependent costs and effects. |
+| **Stinger** | A Brawler class-sourced Combat Action in the Pugilism grouping. |
+| **Athletics** | A Brawler class-sourced Player Combat action requiring Neutral; it is not a Discipline Ability. |
+
+## General gameplay verbs
+
+Use these verbs consistently in design, dossiers, interface text, and code comments. If a verb has a specific gameplay meaning, do not substitute a near-synonym that obscures the event.
+
+| Verb | Meaning / preferred use |
+|---|---|
+| **activate** | Deliberately enter or enable a state/effect through an action or explicit system command. Example: Grit activates Guard Stance. |
+| **apply** | Attach a condition, modifier, or effect to a target. Example: apply Concussed. |
+| **consume** | Spend a resource, charge, item, or action opportunity. State exactly what is consumed. |
+| **validate** | Check whether an action is structurally valid and eligible before execution. |
+| **register** | Add an action, ability, actor, or rule to an authoritative catalogue/registry. Registration alone does not make it executable. |
+| **route** | Dispatch a validated action to its appropriate handler/executor. |
+| **execute** | Run the registered handler that performs an action's gameplay effects. |
+| **resolve** | Complete the processing of an action, hit, damage instance, or effect, including applicable modifiers and outcomes. |
+| **trigger** | Cause a conditional event to occur when its specified condition is met. Use for event-driven effects, not for a player deliberately selecting an action. |
+| **deal** | Inflict damage from an actor/source to a target. |
+| **take / receive** | Describe damage applied to a participant. Distinguish raw/incoming damage from final applied damage when mitigation exists. |
+| **mitigate** | Reduce incoming damage before final damage is applied. Name the rule and calculation. |
+| **cap** | Set an upper limit on a value. Example: shared Guard caps damage at 1 per hit. Do not use “cap” for a subtractive damage gate. |
+| **gate** | Apply a threshold rule to an incoming value. For Brawler Guard Stance, hits at or below 3 become 1; hits above 3 have 3 subtracted. |
+| **redirect** | Change the destination/resource that receives an effect. Example: Killer's threshold can redirect damage from HP to MP. |
+| **evade** | Avoid an incoming hit entirely. Do not use for damage reduction. |
+| **block** | Prevent an attack/effect according to a defined blocking rule. Do not use as a synonym for evade or mitigate. |
+| **retaliate** | Perform a response against an attacker after a qualifying incoming event. |
+| **stack** | Increase the count/intensity of a stackable condition. State its maximum and reset/removal rule. |
+| **reset** | Return a counter, stack sequence, or state to its defined starting value. State whether the condition itself remains. |
+| **refresh** | Reapply or renew an existing effect's duration/state. Do not use when an effect merely continues with its remaining duration. |
+| **preserve** | Keep a state/value unchanged through another event. Name what is preserved. |
+| **clear** | Remove the specified condition(s) or state. State the scope; “clear all ongoing Player conditions” is broader than “remove Brawler stance.” |
+| **remove** | Delete a specific condition, entry, or effect from active state. |
+| **expire** | End naturally when a duration reaches its terminal point. Distinguish from manual clearing or forced removal. |
+| **consume the Player action** | Spend the Player's current action opportunity. This is not the same as spending MP or another resource. |
+| **grant a bonus action** | Give the Player an additional action opportunity under the relevant turn rules. |
+| **cost / spend** | Deduct a named resource such as MP, HP, Gold, or a charge. Always name the resource and amount. |
+| **available** | An action is currently eligible to be selected. Availability alone does not prove the action's executor works. |
+| **disabled / unavailable** | The action cannot currently be selected or executed; state the actual restriction. |
+| **defeat** | A participant reaches the encounter's defeat state under the applicable recovery rules. |
+| **revive** | Restore a defeated participant to an active state under a specific recovery rule. |
+
+## Player terminology
+
+| Term | Canonical meaning / usage |
+|---|---|
+| **Player** | The human-controlled protagonist and persistent Player record. Use “Player” as the proper gameplay role, not as a synonym for every combat actor. |
+| **Player class** | The selected class that determines class-specific abilities and Discipline access. |
+| **Player ability** | Broad umbrella only. When discussing implementation or eligibility, specify its actual category and source. |
+| **Shared Player ability** | A Player capability available independently of class, such as Inspect / Talk, shared Guard, and Call / Dismiss. |
+| **Player Combat action** | A command presented for combat use. It may be shared or class-specific. |
+| **Player Action Command** | A specific action-source/catalogue category. Do not assume every Player Combat action uses this route. |
+| **Class-sourced action** | An action submitted under the current Player class identity and validated by the class combat authority. |
+| **Player-sourced action** | An action submitted under the Player identity and validated through the Player action route. |
+| **Player action menu** | The interface area listing currently available Player Combat actions. It is distinct from the Discipline tab/view. |
+| **Discipline tab/view** | The interface view for one Player Discipline. Do not place combat-action groupings here merely because their actions are class-specific. |
+| **ABILITIES panel** | The general interface panel. Its contents do not redefine the underlying action category. |
+| **Companion** | A party actor that participates alongside the Player. A Companion is not the Player and does not use Player action terminology unless explicitly controlled through a Player command. |
+| **Yōma** | The game's creature/actor term. Specify hostile Yōma, summoned Charm Yōma, or Companion Yōma where the distinction matters. |
+| **Hound** | The Hunter's werebeast Companion. Keep distinct from Doggo. |
+| **Doggo / Dog** | The separate dog Companion and its associated Discipline/recovery systems. |
+
+## Action and execution vocabulary
+
+A complete action path should be described in this order:
+
+1. **Registration** — the action exists in the relevant catalogue/registry.
+2. **Availability / eligibility** — current class, Discipline, state, target, resource, and other requirements are checked.
+3. **Validation** — the submitted action's type, source, ownership, and target are accepted.
+4. **Routing** — the Player action pipeline dispatches the action to the correct route.
+5. **Execution** — the registered executor performs the gameplay operation.
+6. **Resolution** — costs, hit/miss, damage, conditions, triggers, and state changes are applied.
+7. **Turn completion** — the action's turn-consumption or bonus-action behavior is committed.
+
+Do not describe a feature as implemented merely because it is visible in the interface, registered in a catalogue, or documented. Trace the complete path and verify the gameplay effects.
+
+## Linkback index — canonical files and authority
+
+These links point to the files that own the detailed rules or implementation. This glossary summarizes terminology; it does not replace those sources.
+
+| Subject | Canonical reference | Use it for |
+|---|---|---|
+| Shared combat rules, action categories, shared Guard, stat scaling, authority boundaries | [Combat dossier](Authorities/07_GAMEPLAY/COMBAT/Combat.md) | Shared combat model and category distinctions. |
+| Combat phase order and lifecycle | [Combat Flow dossier](Authorities/07_GAMEPLAY/COMBAT/CombatFlow.md) | Player / Companion / Enemy sequencing, turn completion, and effect timing. |
+| Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
+| Brawler stance, Pummel, Stinger, Athletics, Counter, Malice | [Brawler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-BRAWLER.md) | Canonical Brawler design and implementation status. |
+| Retired and proposed Player class material | [Player WIP dossier](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Non-active concepts; not runtime authority. |
+| CORE runtime behavior | [CORE dossier](Authorities/00_CORE/CORE.md) | Runtime authority and gameplay effects implemented in CORE. |
+| Interface construction and presentation | [Interface dossier](Authorities/08_INTERFACE/INTERFACE.md) | UI structure and presentation contract. |
+| Player class action validation and class routing | [Player Class Combat Authority](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS_COMBAT_AUTHORITY.js) | Class eligibility and class-sourced action validation. |
+| Player combat actor catalogue | [Combat Actors](Authorities/07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js) | Player action and Discipline registries. |
+| Skill classification and declared rules | [Skill Ledger](Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js) | Skill ownership, classification, costs, targets, and declared effects. |
+| Interface implementation | [Interface Authority](Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js) | Actual Player/Discipline/Combat menu rendering and UI command wiring. |
+| Repository change history | [CHANGELOG](CHANGELOG.md) | Chronological record of implementation and documentation changes. |
+
+## Maintenance and change-control rules
+
+- Add a glossary entry when a new gameplay term, action category, state, or overloaded verb is introduced.
+- When a term changes meaning, update this file and every affected canonical dossier, interface label, and implementation reference in the same change.
+- Preserve explicit distinctions even when UI labels are abbreviated. If an abbreviation becomes ambiguous, expand it in documentation or UI.
+- Never infer an action's category from where it appears in a menu. Use its registered classification, source, validator, route, and executor.
+- Never infer runtime behavior from a dossier alone. Verify the current source path and effects before marking behavior implemented.
+- Keep the Linkback Index current when files are added, moved, renamed, or become the canonical owner of a subject.
+- Historical changelog entries remain historical; do not silently rewrite them to make old decisions appear current. Add a new entry describing corrections.
