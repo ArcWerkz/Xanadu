@@ -3441,9 +3441,6 @@ function renderTurnMenu() {
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
             else addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
-            const brawlerParticipant = classId === "brawler"
-                ? state.combatParticipants.find(participant => participant.id === "player")
-                : null;
             const brawlerActions = classId === "brawler"
                 ? [...(PLAYER_DISCIPLINE_ABILITIES.brawler?.pugilism || []).filter(skillId => skillId === "stinger"), "athletics"]
                 : [];
@@ -5264,13 +5261,13 @@ function renderCharacterSelect() {
             role: "Close-combatant // stance fighter",
             description: "A melee specialist whose Neutral, Guard, and Killer stances are controlled through the Stance Discipline tab. Pummel, Stinger, and Athletics are the only Player Combat actions.",
             abilities: [
-                ["Pummel", "One 0–3 damage roll per cast; a zero roll misses and causes 1 recoil damage. Costs 1 MP in Neutral, 1 Counter charge in Guard, and no resource in Killer. On hit: 20% chance for an additional Player action. Neutral: 40% chance to apply Concussed, reducing enemy outgoing damage by 1 per stack until the third stack ends and resets it. Guard: establishes Malice, gaining +1 Pummel damage per Guard turn and a 20% chance to retaliate with Pummel when struck; ends on its third stack or when Guard is left. Killer: 20% chance to prepare Controlled Breathing, making the next Skill cost 0 MP and clearing its cooldown if any hit misses."],
+                ["Pummel", "One 0–3 damage roll per cast; a zero roll misses and causes 1 recoil damage. Costs 1 MP in Neutral, 1 Counter charge in Guard, and no resource in Killer. On hit: 20% chance for an additional Player action. Neutral: 40% chance to apply Concussed, reducing enemy outgoing damage by 1 per stack for the rest of battle; the third stack ends the effect and resets its counter. Guard: establishes Malice, gaining +1 Pummel damage per Guard turn and a 20% chance to retaliate with Pummel when struck; ends on its third stack or when Guard is left. Killer: 20% chance to prepare Controlled Breathing, making the next Skill cost 0 MP and clearing its cooldown if any hit misses."],
                 ["Stinger", "1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance."],
                 ["Athletics", "Available in every stance. Consumes the Player action and lasts 2 turns. Each incoming enemy hit has a Low Chance (20%) to be completely evaded; if a hit is not evaded, a full 6-damage Counter immediately strikes during the enemy turn."]
             ],
             disciplines: [
                 { id: "stance", name: "Stance", description: "Controls the Brawler's Neutral, Guard, and Killer stances. The live Counter gauge is displayed across all three status views.", abilities: [
-                    ["Neutral", "Default stance; no incoming or outgoing damage bonus or penalty. Athletics can be activated from Neutral."],
+                    ["Neutral", "Default stance; no incoming or outgoing damage bonus or penalty. Athletics can be activated from any stance."],
                     ["Guard // Grit", "Incoming damage is capped at 1 HP per hit. Guard costs 1 HP each turn and its outgoing damage penalty increases by 1 per turn. Raw incoming damage accumulates toward Counter stages: Stage 1 deals 2, Stage 2 deals 4, and Stage 3 deals 6 damage. Three cumulative raw damage releases Stage 3. A single hit of 5+ raw damage immediately releases Stage 1 for 2 damage. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown."],
                     ["Killer // Grin", "Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral."]
                 ]}
