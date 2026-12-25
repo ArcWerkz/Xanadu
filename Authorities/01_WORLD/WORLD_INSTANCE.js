@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.6.6
+   Version: 1.7.0
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -625,6 +625,20 @@ export function createWorldInstance(options = {}) {
 
     const chestPositions = [];
     const inspectableTargets = new Map();
+    const observationTargets = new Map();
+    const observationTargetById = new Map();
+
+    function registerObservationTarget({ id, type, object, x, z, label, describe }) {
+        if (typeof id !== "string" || !id.trim() || !(object instanceof THREE.Object3D) || !Number.isInteger(x) || !Number.isInteger(z) || typeof label !== "string" || typeof describe !== "function") throw new TypeError("[XANADU] Observation targets require an ID, Object3D, grid position, label, and description provider.");
+        if (observationTargets.has(object) || observationTargetById.has(id)) throw new Error("[XANADU] Duplicate observation target: " + id);
+        object.userData.xanaduObservationId = id;
+        const record = { id, type, object, x, z, label, describe };
+        observationTargets.set(object, record); observationTargetById.set(id, object); return id;
+    }
+    function removeObservationTarget(id) {
+        const object = observationTargetById.get(id); if (!object) return false;
+        observationTargetById.delete(id); return observationTargets.delete(object);
+    }
 
     function registerInspectableTarget({ id, type = "event", x, z, direction = null, inspect }) {
         if (typeof id !== "string" || !id.trim() || !Number.isInteger(x) ||
@@ -683,6 +697,7 @@ export function createWorldInstance(options = {}) {
 
                 const door = { id: mesh.name, mesh, width, doorClass, keyType, opened: false };
                 doorById.set(door.id, door);
+                registerObservationTarget({ id: door.id, type: "locked_door", object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: "Locked door", describe: () => door.opened ? "The doorway stands open." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
                 const direction = group.direction;
                 const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
                 const delta = { north: [0,-1], east: [1,0], south: [0,1], west: [-1,0] }[direction];
@@ -794,6 +809,7 @@ export function createWorldInstance(options = {}) {
         placementObstacles.push(chest);
 
         let opened = false;
+        registerObservationTarget({ id: "loot_chest_" + id, type: "loot_chest", object: chest, x, z, label: "Chest", describe: () => opened ? "The chest stands open. Its contents have been disturbed." : "A wooden chest sits here, its lid closed." });
         registerInspectableTarget({
             id: "loot_chest_" + id,
             type: "loot_chest",
@@ -881,6 +897,7 @@ export function createWorldInstance(options = {}) {
         }
 
         world.add(group);
+        registerObservationTarget({ id: "torch_" + x + "_" + z + "_" + side, type: "torch", object: group, x, z, label: "Torch", describe: () => "A wall-mounted torch burns here, casting an uneven light across the stone." });
     }
 
     if (mapData) {
@@ -1097,7 +1114,38 @@ export function createWorldInstance(options = {}) {
     };
 
     const MOVEMENT_ANIMATION_DURATION_MS = 120;
-    let movementAnimation = null;
+    const EYE_RETURN_DURATION_MS = 260;
+    const EYE_MAX_YAW_DEGREES = 30, EYE_MAX_PITCH_DEGREES = 45;
+    let movementAnimation = null, eyeLookYaw = 0, eyeLookPitch = 0, eyeLookEngaged = false, eyeReturnAnimation = null;
+    const eyeRaycaster = new THREE.Raycaster();
+    function applyCameraLook() { camera.rotation.order = "YXZ"; camera.rotation.y = -player.direction * Math.PI / 2 - eyeLookYaw * Math.PI / 180; camera.rotation.x = eyeLookPitch * Math.PI / 180; }
+    function beginEyeLook() { if (movementLocked || movementAnimation || eyeReturnAnimation) return false; eyeLookEngaged = true; return true; }
+    function setEyeLookOffset(yawDegrees, pitchDegrees) {
+        if (!eyeLookEngaged || movementLocked || !Number.isFinite(yawDegrees) || !Number.isFinite(pitchDegrees)) return false;
+        eyeLookYaw = Math.max(-EYE_MAX_YAW_DEGREES, Math.min(EYE_MAX_YAW_DEGREES, yawDegrees)); eyeLookPitch = Math.max(-EYE_MAX_PITCH_DEGREES, Math.min(EYE_MAX_PITCH_DEGREES, pitchDegrees)); eyeReturnAnimation = null; applyCameraLook(); return getEyeLookState();
+    }
+    function releaseEyeLook() { if (!eyeLookEngaged) return false; eyeReturnAnimation = { fromYaw: eyeLookYaw, fromPitch: eyeLookPitch, startedAt: null }; return true; }
+    function updateEyeReturn(timestamp) {
+        if (!eyeReturnAnimation) return; if (eyeReturnAnimation.startedAt === null) eyeReturnAnimation.startedAt = timestamp;
+        const progress = Math.min(1, Math.max(0, timestamp - eyeReturnAnimation.startedAt) / EYE_RETURN_DURATION_MS), eased = 1 - Math.pow(1 - progress, 3);
+        eyeLookYaw = eyeReturnAnimation.fromYaw * (1 - eased); eyeLookPitch = eyeReturnAnimation.fromPitch * (1 - eased); applyCameraLook();
+        if (progress >= 1) { eyeLookYaw = 0; eyeLookPitch = 0; eyeReturnAnimation = null; eyeLookEngaged = false; applyCameraLook(); }
+    }
+    function getEyeLookState() { return Object.freeze({ engaged: eyeLookEngaged, yaw: eyeLookYaw, pitch: eyeLookPitch, headingDegrees: ((player.direction * 90 + eyeLookYaw) % 360 + 360) % 360, maxYaw: EYE_MAX_YAW_DEGREES, maxPitch: EYE_MAX_PITCH_DEGREES }); }
+    function getEyeObservation() {
+        if (movementLocked) return Object.freeze({ available: false, message: "The Eye is unavailable during Combat." });
+        scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); eyeRaycaster.setFromCamera(new THREE.Vector2(0, 0), camera); eyeRaycaster.near = 0; eyeRaycaster.far = 3;
+        const hits = eyeRaycaster.intersectObjects(scene.children, true);
+        for (const hit of hits) {
+            let object = hit.object, hidden = false;
+            while (object && !observationTargets.has(object)) { if (!object.visible) hidden = true; object = object.parent; }
+            if (!object) return Object.freeze({ available: true, found: false, message: "Nothing distinct catches the Eye." });
+            if (hidden || !object.visible) continue;
+            const target = observationTargets.get(object);
+            return Object.freeze({ available: true, found: true, id: target.id, type: target.type, label: target.label, message: String(target.describe()), distance: hit.distance });
+        }
+        return Object.freeze({ available: true, found: false, message: "Nothing distinct catches the Eye." });
+    }
 
     function syncWorldPosition({ preserveTranslation = false } = {}) {
         if (!preserveTranslation) {
@@ -1108,10 +1156,7 @@ export function createWorldInstance(options = {}) {
             );
         }
 
-        camera.rotation.order = "YXZ";
-
-        camera.rotation.y =
-            -player.direction * Math.PI / 2;
+        applyCameraLook();
     }
 
     function updateMovementAnimation(timestamp) {
@@ -1158,6 +1203,7 @@ export function createWorldInstance(options = {}) {
         }
 
         movementAnimation = null;
+        eyeLookYaw = 0; eyeLookPitch = 0; eyeLookEngaged = false; eyeReturnAnimation = null;
         Object.assign(player, {
             x: position.x,
             z: position.z,
@@ -1169,6 +1215,7 @@ export function createWorldInstance(options = {}) {
 
     function resetPlayerPosition() {
         movementAnimation = null;
+        eyeLookYaw = 0; eyeLookPitch = 0; eyeLookEngaged = false; eyeReturnAnimation = null;
         Object.assign(player, initialPlayerPosition);
         syncWorldPosition();
         return Object.freeze({ ...player });
@@ -1188,6 +1235,7 @@ export function createWorldInstance(options = {}) {
         }
 
         movementLocked = locked;
+        if (movementLocked && eyeLookEngaged) releaseEyeLook();
 
         return movementLocked;
     }
@@ -1347,7 +1395,7 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     function moveForward(distance) {
-        if (movementLocked || movementAnimation) {
+        if (movementLocked || movementAnimation || eyeLookEngaged) {
             return false;
         }
 
@@ -1398,7 +1446,7 @@ export function createWorldInstance(options = {}) {
     }
 
     function turn(amount) {
-        if (movementLocked || movementAnimation) {
+        if (movementLocked || movementAnimation || eyeLookEngaged) {
             return false;
         }
 
@@ -1488,10 +1536,8 @@ export function createWorldInstance(options = {}) {
     function render(timestamp) {
         if (!running) return;
 
-        updateMovementAnimation(
-            Number.isFinite(timestamp) ? timestamp : performance.now()
-        );
-
+        const frameTime = Number.isFinite(timestamp) ? timestamp : performance.now();
+        updateMovementAnimation(frameTime); updateEyeReturn(frameTime);
         renderer.render(scene, camera);
 
         animationFrame = requestAnimationFrame(render);
@@ -1615,6 +1661,13 @@ export function createWorldInstance(options = {}) {
 
         resetPlayerPosition,
         setPlayerPosition,
+        beginEyeLook,
+        registerObservationTarget,
+        removeObservationTarget,
+        setEyeLookOffset,
+        releaseEyeLook,
+        getEyeLookState,
+        getEyeObservation,
 
         registerInspectableTarget,
         updateInspectableTarget,

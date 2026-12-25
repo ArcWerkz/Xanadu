@@ -36,3 +36,8 @@ When CORE replaces the active World, Rendering Authority rebinds to the new Worl
 - World scene ownership: `../01_WORLD/WORLD.md`
 
 This dossier excludes interface rendering, HUD layout, panels, and other UI/UX presentation.
+
+
+## Exploration camera look
+
+World Instance remains the owner of the camera and render loop. The Compass/Eye adds a bounded camera look offset (±30° horizontal, ±45° vertical) and a 260 ms ease back to Player-forward when released. Rendering Authority consumes the World camera as supplied; it does not own or calculate Eye look.

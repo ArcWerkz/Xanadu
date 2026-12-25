@@ -1,3 +1,13 @@
+## 2026-12-24 — Compass and Eye exploration instrument implementation
+
+- Added a circular HUD Compass beneath the top Service tray with 72 graduated tick marks, cardinal/ordinal labels, and a continuously updated numeric camera bearing.
+- Added the central draggable Eye socket. Dragging changes camera yaw within ±30° and pitch within ±45° without changing Player position, grid facing, movement steps, or encounter progress. Releasing returns the Eye to center and eases the camera back to Player-forward over 260 ms.
+- World Instance owns a read-only center-screen observation raycast limited to three world units/tiles, respecting visible line-of-sight blockers, and a registry for Object3D targets. Authored torches, loot chests, and locked doors provide live descriptions; Interface updates the Eye tooltip without writing to the Event Log or Gameplay State. World Authority exposes registration/removal for future world-object authorities.
+- Movement and turning are rejected while the Eye is held or returning. Position handoff/reset clears look offsets. Battle movement locking releases the Eye; Interface hides the Compass throughout active battle phases, including Talk encounters.
+- CORE declares World Authority as an Interface dependency. Existing Inspect behavior, World Map minimap, movement step accounting, and encounter logic remain unchanged. No objective/quest/destination markers or automatic enemy radar/tracking were added.
+- Updated World, Interface, CORE, Spatial, Rendering, Movement Input, Player, Combat, Combat Flow, Gameplay State, and Service Panel dossiers.
+- Source syntax/static contract checks passed. Browser visual, pointer interaction, camera orientation, raycast-range, occlusion, and in-game combat-transition tests remain outstanding.
+
 ## 2026-12-24 — Compass and Eye navigation design boundary
 
 - Audited the current World, Interface, Player, and CORE integration paths before the Compass/Eye design proceeds. The prototype currently has no HUD Compass, Eye control, objective-marker system, destination guidance, or enemy-radar/tracking implementation to remove or modify.

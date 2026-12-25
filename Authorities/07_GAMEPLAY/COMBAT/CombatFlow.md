@@ -261,3 +261,8 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 ## Future Companion recovery — planned
 
 The intended replacement for automatic post-combat recovery is a special recovery room placed on the world map. This is a future design direction, not an implemented feature. The room's placement, access, identity, and recovery rules remain to be designed. Until then, a defeated persistent Companion stays defeated after battle.
+
+
+## Compass/Eye during combat
+
+The exploration Compass/Eye is unavailable throughout active battle phases. It provides no combat targeting or hostile tracking. Battle lifecycle and combat action flow are unchanged.

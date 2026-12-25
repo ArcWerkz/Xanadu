@@ -58,3 +58,14 @@ Grabbing the Eye pulls it out of its socket and enables constrained free-look. T
 The Eye's live observation tooltip describes the object currently under its view when that object is within three tiles. It updates as the view moves between observable objects and does not write observations to the Event Log. The Eye is unavailable during Combat. It is a separate exploration instrument, not a replacement for the existing Inspect command or the existing World Map minimap.
 
 The Compass is not an objective-navigation HUD. Xanadu has no objective, quest, or destination markers and no automatic enemy radar/tracking. Skyrim is used only as a reference for compass orientation and spatial presentation; objective guidance and hostile-tracking conventions are explicitly excluded. The policy for any other location/discovery markers remains unspecified and must not be inferred from Skyrim. This is a design record only; no Compass/Eye UI or runtime behavior is currently implemented.
+
+
+## Compass and Eye runtime — Interface Authority 1.26.0
+
+The HUD displays a circular graduated Compass beneath the top Service tray. Its band carries 72 degree graduations, stronger cardinal marks, and eight cardinal/ordinal labels. The dial rotates against a fixed top bearing to show camera heading, including the Eye's temporary look offset; the numeric bearing updates continuously.
+
+The Eye occupies the center socket. Pointer-dragging pulls it out and changes camera yaw within ±30 degrees and pitch within ±45 degrees. Releasing or cancelling the pointer returns the Eye to the socket with a spring-like UI transition while World Instance eases the camera back to Player-forward over 260 ms. Movement and turning remain locked until that return completes.
+
+A live tooltip below the Compass displays the first registered object intersected by the camera's center ray within three tiles, respecting line of sight. It currently observes torches, loot chests, and locked doors. Tooltip updates are local UI text only and do not append to the Event Log. The Compass/Eye is hidden whenever a battle phase is active (including Talk encounters) and while the Main Menu is displayed. Interface Authority requires World Authority and does not own camera or object-observation logic.
+
+The Compass provides orientation only: no objective, quest, destination, or automatic enemy markers/radar. The World Map minimap remains separate. Existing Inspect remains unchanged.

@@ -105,3 +105,8 @@ Each level-up performs one progression transaction: randomly increase one primar
 ## Main Menu Help — progression and item reference
 
 The Main Menu Help library presents Player progression and physical item rules as browsable reference articles. Player articles explain the shared primary stats, the per-level random stat/maximum HP/maximum MP increases, full HP/MP restoration, and the existing XP threshold formula. Items & Equipment articles summarize Spellbook READ and Condition acquisition, Charm crafting and durability, Tarot creation/fusion, and Inventory/Equipment movement. This presentation does not change Gameplay State ownership or transaction behavior.
+
+
+## Compass/Eye observation data
+
+Eye observations are read-only descriptions supplied by registered World objects and displayed in the Interface tooltip. They do not mutate Gameplay State, add Event Log entries, create discovery flags, or reveal objectives. Current World registrations describe torches, loot chests, and locked doors; object state is read dynamically from each target's description provider.

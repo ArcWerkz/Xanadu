@@ -90,3 +90,12 @@ Grabbing the Eye pulls it out of the socket and permits limited free-look withou
 The Eye observes only objects within three tiles. The object currently under its view supplies a continuously updated Eye tooltip; these observations do not append to the Event Log. The Eye is unavailable during Combat. This view-based observation is distinct from the existing World Inspect operation, which searches registered inspectable targets directly ahead of the Player (up to two tiles) and retains its existing interaction behavior.
 
 Xanadu deliberately excludes objective, quest, and destination markers and automatic enemy tracking/radar. Skyrim is a reference for compass orientation and spatial presentation only; its objective-guidance and hostile-tracking conventions are not adopted. No additional location/discovery marker behavior is implied by this reference. No runtime behavior is changed by this design record.
+
+
+## Compass and Eye runtime — World Instance 1.7.0 / World Authority 1.11.0
+
+World Instance retains ownership of the first-person camera and exposes constrained exploration look to Interface Authority. Horizontal offset is limited to ±30 degrees and vertical offset to ±45 degrees. The offset changes camera orientation only; Player grid coordinates and cardinal movement facing are unchanged. Movement and turning are rejected while the Eye is held and during its 260 ms return animation. Release eases both offsets to zero, restoring Player-forward view. Position handoff/reset clears Eye offsets.
+
+World Instance owns a center-screen observation raycast and observation-target registry. The ray is limited to three world units (three tiles), and the first visible world surface blocks observations behind it. Current registrations cover authored torches, loot chests, and locked doors. Each target supplies a live description callback so changes such as an opened chest are reflected without writing to Gameplay State or the Event Log. Other authorities can register/unregister their own Object3D targets through World Authority's observation API. Only registered objects are described; proximity alone does not reveal an object.
+
+Battle movement locking releases and disables Eye look. Existing forward Inspect registration and behavior are unchanged. No objective/quest/destination markers or automatic enemy tracking are provided.

@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.10.0";
+const AUTHORITY_VERSION = "1.11.0";
 
 const state = {
     status: "uninitialized",
@@ -435,6 +435,7 @@ function initialize(context = {}) {
         const requiredMethods = [
             "getWorldRoot",
             "getPlayerState",
+            "beginEyeLook", "registerObservationTarget", "removeObservationTarget", "setEyeLookOffset", "releaseEyeLook", "getEyeLookState", "getEyeObservation",
             "resetPlayerPosition",
             "setPlayerPosition",
             "getTransitions",
@@ -692,9 +693,14 @@ function removeInspectableTarget(id) {
     return requireWorld().removeInspectableTarget(id);
 }
 
-function inspect() {
-    return requireWorld().inspect();
-}
+function inspect() { return requireWorld().inspect(); }
+function beginEyeLook() { if (state.movementLocked) return false; return requireWorld().beginEyeLook(); }
+function registerObservationTarget(target) { return requireWorld().registerObservationTarget(target); }
+function removeObservationTarget(id) { return requireWorld().removeObservationTarget(id); }
+function setEyeLookOffset(yawDegrees, pitchDegrees) { if (state.movementLocked) return false; return requireWorld().setEyeLookOffset(yawDegrees, pitchDegrees); }
+function releaseEyeLook() { return state.instance?.releaseEyeLook() || false; }
+function getEyeLookState() { return requireWorld().getEyeLookState(); }
+function getEyeObservation() { if (state.movementLocked) return Object.freeze({ available: false, message: "The Eye is unavailable during Combat." }); return requireWorld().getEyeObservation(); }
 
 function unlockDoor(doorId, keyType) {
     return requireWorld().unlockDoor(doorId, keyType);
@@ -837,6 +843,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     updateInspectableTarget,
     removeInspectableTarget,
     inspect,
+    beginEyeLook, registerObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
     unlockDoor,
     setYomaEdgeBlocked,
     isPlacementClear,
@@ -878,6 +885,7 @@ export {
     updateInspectableTarget,
     removeInspectableTarget,
     inspect,
+    beginEyeLook, registerObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
     setYomaEdgeBlocked,
     isPlacementClear,
 

@@ -8,7 +8,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.25.27";
+const AUTHORITY_VERSION = "1.26.0";
 
 const state = {
     status: "uninitialized",
@@ -17,6 +17,8 @@ const state = {
     root: null,
     style: null,
     worldCanvas: null,
+    world: null,
+    eyeDrag: null,
     gameplay: null,
     unsubscribeGameplay: null,
     battle: null,
@@ -471,6 +473,18 @@ function createStyles() {
             font-family: monospace;
             font-size: 10px;
         }
+
+        .xan-compass { position:absolute; top:54px; left:50%; width:196px; display:flex; flex-direction:column; align-items:center; gap:2px; transform:translateX(-50%); z-index:8; pointer-events:none; filter:drop-shadow(0 4px 9px rgba(0,0,0,.72)); }
+        .xan-compass-dial { width:196px; height:196px; overflow:visible; transition:transform 80ms linear; }
+        .xan-compass-ring { fill:rgba(9,9,8,.84); stroke:rgba(194,154,84,.82); stroke-width:1.5; } .xan-compass-inner { fill:none; stroke:rgba(194,154,84,.34); stroke-width:1; }
+        .xan-compass-ticks { stroke:rgba(218,194,151,.72); stroke-width:1.2; } .xan-compass-ticks .major { stroke:#d4b77f; stroke-width:2.2; }
+        .xan-compass-label { fill:#c8b58f; font:8px monospace; text-anchor:middle; dominant-baseline:middle; } .xan-compass-label.cardinal { fill:#f0d6a0; font-size:10px; font-weight:bold; }
+        .xan-eye-control { position:absolute; left:50%; top:50%; width:48px; height:48px; display:grid; place-items:center; padding:0; color:#e2c58f; background:radial-gradient(circle,rgba(52,43,29,.98),rgba(12,12,11,.98) 72%); border:2px solid #b9965c; border-radius:50%; box-shadow:inset 0 0 0 3px rgba(0,0,0,.7),0 0 12px rgba(0,0,0,.9); transform:translate(calc(-50% + var(--eye-x,0px)),calc(-50% + var(--eye-y,0px))); transition:transform 420ms cubic-bezier(.18,1.45,.42,1),border-color 120ms ease,box-shadow 120ms ease; pointer-events:auto; cursor:grab; touch-action:none; z-index:2; }
+        .xan-eye-control svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+        .xan-eye-control:hover,.xan-eye-control.is-dragging { color:#fff0c9; border-color:#f0d6a0; box-shadow:inset 0 0 0 3px rgba(0,0,0,.7),0 0 17px rgba(210,170,100,.5); } .xan-eye-control.is-dragging { cursor:grabbing; transition:none; }
+        .xan-eye-tooltip { max-width:260px; min-height:25px; padding:5px 9px; color:#dfd0b2; background:rgba(8,8,7,.92); border:1px solid rgba(194,154,84,.48); font:10px/1.35 monospace; text-align:center; }
+        .xan-compass-bearing { position:relative; color:#e5d1aa; font:9px monospace; letter-spacing:1px; pointer-events:none; }
+        .xan-compass[hidden] { display:none!important; } #xanadu-interface.xan-menu-active > .xan-compass { display:none; }
 
         .xan-minimap {
             position: absolute;
@@ -2543,6 +2557,18 @@ function createInterface(mount) {
             <span class="xan-version">INTERFACE ${AUTHORITY_VERSION}</span>
         </header>
 
+        <section class="xan-compass" data-role="compass" aria-label="Directional compass and observation Eye">
+            <svg class="xan-compass-dial" data-role="compass-dial" viewBox="0 0 220 220" aria-hidden="true">
+                <circle class="xan-compass-ring" cx="110" cy="110" r="99"/><circle class="xan-compass-inner" cx="110" cy="110" r="82"/>
+                <g class="xan-compass-ticks"><line class="major" x1="110.00" y1="28.00" x2="110.00" y2="13.00"/><line class="" x1="117.93" y1="19.35" x2="118.45" y2="13.37"/><line class="" x1="125.80" y1="20.38" x2="126.84" y2="14.47"/><line class="" x1="132.52" y1="25.96" x2="135.11" y2="16.31"/><line class="" x1="141.12" y1="24.49" x2="143.18" y2="18.85"/><line class="" x1="148.46" y1="27.53" x2="150.99" y2="22.09"/><line class="" x1="153.50" y1="34.66" x2="158.50" y2="26.00"/><line class="" x1="162.20" y1="35.46" x2="165.64" y2="30.54"/><line class="" x1="168.49" y1="40.29" x2="172.35" y2="35.69"/><line class="major" x1="167.98" y1="52.02" x2="178.59" y2="41.41"/><line class="" x1="179.71" y1="51.51" x2="184.31" y2="47.65"/><line class="" x1="184.54" y1="57.80" x2="189.46" y2="54.36"/><line class="" x1="185.34" y1="66.50" x2="194.00" y2="61.50"/><line class="" x1="192.47" y1="71.54" x2="197.91" y2="69.01"/><line class="" x1="195.51" y1="78.88" x2="201.15" y2="76.82"/><line class="" x1="194.04" y1="87.48" x2="203.69" y2="84.89"/><line class="" x1="199.62" y1="94.20" x2="205.53" y2="93.16"/><line class="" x1="200.65" y1="102.07" x2="206.63" y2="101.55"/><line class="major" x1="192.00" y1="110.00" x2="207.00" y2="110.00"/><line class="" x1="200.65" y1="117.93" x2="206.63" y2="118.45"/><line class="" x1="199.62" y1="125.80" x2="205.53" y2="126.84"/><line class="" x1="194.04" y1="132.52" x2="203.69" y2="135.11"/><line class="" x1="195.51" y1="141.12" x2="201.15" y2="143.18"/><line class="" x1="192.47" y1="148.46" x2="197.91" y2="150.99"/><line class="" x1="185.34" y1="153.50" x2="194.00" y2="158.50"/><line class="" x1="184.54" y1="162.20" x2="189.46" y2="165.64"/><line class="" x1="179.71" y1="168.49" x2="184.31" y2="172.35"/><line class="major" x1="167.98" y1="167.98" x2="178.59" y2="178.59"/><line class="" x1="168.49" y1="179.71" x2="172.35" y2="184.31"/><line class="" x1="162.20" y1="184.54" x2="165.64" y2="189.46"/><line class="" x1="153.50" y1="185.34" x2="158.50" y2="194.00"/><line class="" x1="148.46" y1="192.47" x2="150.99" y2="197.91"/><line class="" x1="141.12" y1="195.51" x2="143.18" y2="201.15"/><line class="" x1="132.52" y1="194.04" x2="135.11" y2="203.69"/><line class="" x1="125.80" y1="199.62" x2="126.84" y2="205.53"/><line class="" x1="117.93" y1="200.65" x2="118.45" y2="206.63"/><line class="major" x1="110.00" y1="192.00" x2="110.00" y2="207.00"/><line class="" x1="102.07" y1="200.65" x2="101.55" y2="206.63"/><line class="" x1="94.20" y1="199.62" x2="93.16" y2="205.53"/><line class="" x1="87.48" y1="194.04" x2="84.89" y2="203.69"/><line class="" x1="78.88" y1="195.51" x2="76.82" y2="201.15"/><line class="" x1="71.54" y1="192.47" x2="69.01" y2="197.91"/><line class="" x1="66.50" y1="185.34" x2="61.50" y2="194.00"/><line class="" x1="57.80" y1="184.54" x2="54.36" y2="189.46"/><line class="" x1="51.51" y1="179.71" x2="47.65" y2="184.31"/><line class="major" x1="52.02" y1="167.98" x2="41.41" y2="178.59"/><line class="" x1="40.29" y1="168.49" x2="35.69" y2="172.35"/><line class="" x1="35.46" y1="162.20" x2="30.54" y2="165.64"/><line class="" x1="34.66" y1="153.50" x2="26.00" y2="158.50"/><line class="" x1="27.53" y1="148.46" x2="22.09" y2="150.99"/><line class="" x1="24.49" y1="141.12" x2="18.85" y2="143.18"/><line class="" x1="25.96" y1="132.52" x2="16.31" y2="135.11"/><line class="" x1="20.38" y1="125.80" x2="14.47" y2="126.84"/><line class="" x1="19.35" y1="117.93" x2="13.37" y2="118.45"/><line class="major" x1="28.00" y1="110.00" x2="13.00" y2="110.00"/><line class="" x1="19.35" y1="102.07" x2="13.37" y2="101.55"/><line class="" x1="20.38" y1="94.20" x2="14.47" y2="93.16"/><line class="" x1="25.96" y1="87.48" x2="16.31" y2="84.89"/><line class="" x1="24.49" y1="78.88" x2="18.85" y2="76.82"/><line class="" x1="27.53" y1="71.54" x2="22.09" y2="69.01"/><line class="" x1="34.66" y1="66.50" x2="26.00" y2="61.50"/><line class="" x1="35.46" y1="57.80" x2="30.54" y2="54.36"/><line class="" x1="40.29" y1="51.51" x2="35.69" y2="47.65"/><line class="major" x1="52.02" y1="52.02" x2="41.41" y2="41.41"/><line class="" x1="51.51" y1="40.29" x2="47.65" y2="35.69"/><line class="" x1="57.80" y1="35.46" x2="54.36" y2="30.54"/><line class="" x1="66.50" y1="34.66" x2="61.50" y2="26.00"/><line class="" x1="71.54" y1="27.53" x2="69.01" y2="22.09"/><line class="" x1="78.88" y1="24.49" x2="76.82" y2="18.85"/><line class="" x1="87.48" y1="25.96" x2="84.89" y2="16.31"/><line class="" x1="94.20" y1="20.38" x2="93.16" y2="14.47"/><line class="" x1="102.07" y1="19.35" x2="101.55" y2="13.37"/></g>
+                <g><text class="xan-compass-label cardinal" x="110" y="30">N</text><text class="xan-compass-label" x="166" y="54">NE</text><text class="xan-compass-label cardinal" x="190" y="113">E</text><text class="xan-compass-label" x="166" y="169">SE</text><text class="xan-compass-label cardinal" x="110" y="193">S</text><text class="xan-compass-label" x="54" y="169">SW</text><text class="xan-compass-label cardinal" x="30" y="113">W</text><text class="xan-compass-label" x="54" y="54">NW</text></g>
+                <path d="M110 7 L105 18 L115 18 Z" fill="#e2c58f"/>
+            </svg>
+            <span class="xan-compass-bearing" data-role="compass-bearing">000° N</span>
+            <button class="xan-eye-control" type="button" data-eye-control aria-label="Grab Eye for free-look" title="Grab Eye for free-look"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16s4.5-8 13-8 13 8 13 8-4.5 8-13 8S3 16 3 16Z"/><circle cx="16" cy="16" r="4.5"/><circle cx="16" cy="16" r="1.5" fill="currentColor" stroke="none"/></svg></button>
+            <div class="xan-eye-tooltip" data-role="eye-tooltip" aria-live="off">Nothing distinct catches the Eye.</div>
+        </section>
+
         <section class="xan-service-pane" data-role="service-pane" aria-label="Service display" hidden>
             <div class="xan-service-pane-heading">
                 <span data-role="service-title">SERVICE</span>
@@ -2619,7 +2645,7 @@ function createInterface(mount) {
 
 function drawMinimap() {
     const canvas = state.root?.querySelector('[data-role="minimap-canvas"]');
-    const world = window.XANADU_RUNTIME?.getAuthority?.("world");
+    const world = state.world || window.XANADU_RUNTIME?.getAuthority?.("world");
     if (!canvas || !world ||
         typeof world.getMapData !== "function" ||
         typeof world.getPlayerState !== "function") return;
@@ -2715,9 +2741,24 @@ function drawMinimap() {
 
 function runMinimapFrame() {
     if (!state.root) return;
-    if (!state.menuActive) drawMinimap();
+    if (!state.menuActive) { drawMinimap(); updateCompassFrame(); }
     state.minimapFrame = requestAnimationFrame(runMinimapFrame);
 }
+
+function isBattleActive() { const phase=state.battle?.getState?.()?.phase; return Boolean(phase && phase!=="idle" && phase!=="ended"); }
+function updateCompassFrame() {
+    const compass=state.root?.querySelector('[data-role="compass"]'); if(!compass||!state.world)return;
+    const unavailable=state.menuActive||isBattleActive(); compass.hidden=unavailable; if(unavailable){if(state.eyeDrag)endEyeDrag();return;}
+    const look=state.world.getEyeLookState?.(); if(look){const dial=compass.querySelector('[data-role="compass-dial"]'),bearing=compass.querySelector('[data-role="compass-bearing"]');if(dial)dial.style.transform=`rotate(${-look.headingDegrees}deg)`;if(bearing){const degree=Math.round(look.headingDegrees).toString().padStart(3,"0"),cardinal=["N","NE","E","SE","S","SW","W","NW"][Math.round(look.headingDegrees/45)%8];bearing.textContent=degree+"° "+cardinal;}}
+    const observation=state.world.getEyeObservation?.(),tooltip=compass.querySelector('[data-role="eye-tooltip"]');if(tooltip)tooltip.textContent=observation?.message||"Nothing distinct catches the Eye.";
+}
+function beginEyeDrag(event) {
+    if(event.button!==0||isBattleActive()||state.menuActive||!state.world)return;
+    const button=event.target instanceof Element?event.target.closest("[data-eye-control]"):null;if(!button||!state.root?.contains(button)||!state.world.beginEyeLook?.())return;
+    state.eyeDrag={pointerId:event.pointerId,button,startX:event.clientX,startY:event.clientY};button.classList.add("is-dragging");button.style.setProperty("--eye-x","0px");button.style.setProperty("--eye-y","0px");button.setPointerCapture?.(event.pointerId);event.preventDefault();event.stopPropagation();
+}
+function moveEyeDrag(event) {const drag=state.eyeDrag;if(!drag||event.pointerId!==drag.pointerId)return;const dx=Math.max(-42,Math.min(42,event.clientX-drag.startX)),dy=Math.max(-42,Math.min(42,event.clientY-drag.startY));drag.button.style.setProperty("--eye-x",dx+"px");drag.button.style.setProperty("--eye-y",dy+"px");state.world.setEyeLookOffset(dx/42*30,-dy/42*45);event.preventDefault();}
+function endEyeDrag(event=null) {const drag=state.eyeDrag;if(!drag||(event&&event.pointerId!==undefined&&event.pointerId!==drag.pointerId))return;state.eyeDrag=null;drag.button.classList.remove("is-dragging");drag.button.style.setProperty("--eye-x","0px");drag.button.style.setProperty("--eye-y","0px");state.world?.releaseEyeLook?.();}
 
 function beginMinimapDrag(event) {
     if(event.button!==0||event.target.closest("input,[data-minimap-toggle]"))return;
@@ -2823,6 +2864,12 @@ function restoreWorldCanvas() {
 /* =========================================================
    GAMEPLAY STATE CONNECTION
    ========================================================= */
+
+function connectWorld(context) {
+    const world=context.getAuthority?.("world")||context.runtime?.getAuthority?.("world")||window.XANADU_RUNTIME?.getAuthority?.("world")||null;
+    if(!world||typeof world.beginEyeLook!=="function"||typeof world.registerObservationTarget!=="function"||typeof world.removeObservationTarget!=="function"||typeof world.setEyeLookOffset!=="function"||typeof world.releaseEyeLook!=="function"||typeof world.getEyeLookState!=="function"||typeof world.getEyeObservation!=="function")throw new Error("[XANADU] World Authority does not expose the Compass/Eye interface.");
+    state.world=world;return true;
+}
 
 function connectGameplay(context) {
     const gameplay =
@@ -5585,6 +5632,7 @@ function initialize(context = {}) {
     }
 
     try {
+        connectWorld(context);
         connectGameplay(context);
         connectBattle(context);
 
@@ -5657,6 +5705,8 @@ function initialize(context = {}) {
         const minimapDragStart = event => beginMinimapDrag(event);
         const minimapDragMove = event => moveMinimapDrag(event);
         const minimapDragEnd = () => endMinimapDrag();
+        const eyeDragStart=event=>beginEyeDrag(event),eyeDragMove=event=>moveEyeDrag(event),eyeDragEnd=event=>endEyeDrag(event);
+        state.root.addEventListener("pointerdown",eyeDragStart);document.addEventListener("pointermove",eyeDragMove);document.addEventListener("pointerup",eyeDragEnd);document.addEventListener("pointercancel",eyeDragEnd);
         state.root.addEventListener("pointerdown", minimapDragStart);
         document.addEventListener("pointermove", minimapDragMove);
         document.addEventListener("pointerup", minimapDragEnd);
@@ -5705,6 +5755,10 @@ function initialize(context = {}) {
                 type: "resize",
                 handler: productContextLayoutHandler
             },
+            { target: state.root, type: "pointerdown", handler: eyeDragStart },
+            { target: document, type: "pointermove", handler: eyeDragMove },
+            { target: document, type: "pointerup", handler: eyeDragEnd },
+            { target: document, type: "pointercancel", handler: eyeDragEnd },
             { target: state.root, type: "pointerdown", handler: minimapDragStart },
             { target: document, type: "pointermove", handler: minimapDragMove },
             { target: document, type: "pointerup", handler: minimapDragEnd },
@@ -5737,6 +5791,7 @@ function initialize(context = {}) {
 
         state.unsubscribeGameplay = null;
         state.gameplay = null;
+        state.world = null;
 
         state.status = "failed";
         state.error = error;
@@ -5838,6 +5893,7 @@ function shutdown() {
     state.gameplay = null;
     state.unsubscribeBattle = null;
     state.battle = null;
+    state.world = null; state.eyeDrag = null;
     state.combatParticipants = [];
     state.activeCombatTurn = null;
 

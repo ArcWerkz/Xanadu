@@ -13,3 +13,8 @@ Keyboard movement and turning are currently handled by `WORLD_INSTANCE.js`, whic
 - World Authority exposes the stable movement API and connects successful steps to Gameplay session and encounter systems.
 
 A separate input authority is not implemented. Do not treat the directory placeholder as evidence that a standalone input subsystem exists.
+
+
+## Eye free-look input boundary
+
+The central Eye control receives pointer drag in Interface Authority. While held, keyboard movement/turn requests are rejected by World Instance; Eye movement does not count as a step or turn. On release, the Eye springs back to its socket and the camera recenters over 260 ms; movement/turning becomes available when the return finishes. Active battle movement locking also releases the Eye.

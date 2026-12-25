@@ -242,3 +242,8 @@ The Civilopedia-style Help library includes a Combat category with separate entr
 ## Future Companion recovery — planned
 
 A future recovery method will use a special room placed on the world map. This is a planned map-based solution only; its room identity, placement, access conditions, and recovery effect have not yet been designed or implemented. Until that system is specified, defeated persistent Companions remain defeated after combat.
+
+
+## Exploration Compass/Eye restriction
+
+The Compass/Eye is an exploration-only HUD instrument. It is hidden and cannot be grabbed during an active battle phase, including Talk encounters. The World battle movement lock also rejects Eye look input and initiates return-to-center if combat begins while the Eye is held. No combat targeting, enemy radar, or enemy marker behavior is attached to the Compass.

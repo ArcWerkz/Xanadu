@@ -239,3 +239,8 @@ The dossier was prepared against the live `main` source:
 | `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `55442357ccda6c39fff878d9b7f3999a039c1a60` |
 
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.
+
+
+## Compass and Eye
+
+The exploration Compass is positioned beneath the top Service tray, separate from expandable Service panes and the World Map minimap. Its band shows cardinal/ordinal bearings and degree graduations. The Eye rests in its center socket and can be dragged for constrained free-look; its live object observation appears in a tooltip beneath the instrument. The Compass/Eye is hidden during active Combat and does not display objectives, destinations, or automatic enemy markers.

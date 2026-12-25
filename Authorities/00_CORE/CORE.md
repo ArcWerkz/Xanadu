@@ -76,3 +76,8 @@ Gameplay State owns the level-up transaction. Each level randomly increases one 
 ## Main Menu Help reference architecture
 
 Interface Authority presents Help as a browsable in-game reference modeled on the information architecture of Civilization VI's Civilopedia: major subject categories across the top, a category-specific topic index, and a focused article pane. Xanadu's categories are Getting Started, Player, Combat, Companions, Exploration, and Items & Equipment. Article content explains existing gameplay behavior and points to the relevant gameplay dossiers for authoritative detail; the Help library does not own or alter gameplay rules. Interface Authority version **1.25.22** contains this presentation and its category/topic navigation.
+
+
+## Compass/Eye authority integration
+
+CORE registers Interface Authority with an explicit dependency on World Authority. Interface obtains the stable World Authority API for Eye input and live observation queries. World Instance owns camera yaw/pitch and object raycasting; Interface owns Compass/Eye presentation and pointer gesture. The Eye does not create movement steps or modify Player position/facing. The World battle movement lock releases and disables Eye look during active combat. CORE_ENTRY version: 1.9.14.

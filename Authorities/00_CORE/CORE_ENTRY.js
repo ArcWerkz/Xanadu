@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.13
+   Version: 1.9.14
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5064,6 +5064,7 @@ console.info(
             INTERFACE_AUTHORITY,
             {
                 requires: [
+                    "world",
                     "rendering",
                     "gameplay",
                     "combat"
