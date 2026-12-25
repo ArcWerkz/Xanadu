@@ -19,7 +19,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.21**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.25**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 

@@ -1,5 +1,13 @@
 ## 2026-12-24
 
+### Mercenary runtime dossier audit
+
+- Re-audited the non-UI/UX gameplay and CORE dossiers affected by the Mercenary Combat Stim / Bullet Arts runtime changes: CORE, Combat, Combat Flow, Player, and Mercenary.
+- Confirmed the Adrenaline preparation/red-rifle override, Sedative ammunition tiers, blue-rifle bullet consumption and miss-penalty suppression, and existing Combat Stim / Bullet Arts discipline boundaries are consistently documented.
+- Corrected CORE's current CORE Entry version reference from 1.9.21 to 1.9.25. Historical feature-version references were retained as historical records.
+- UI/UX dossiers were excluded from this audit. No gameplay code changed; documentation consistency only.
+
+
 ### Mercenary Combat Stim and rifle-state interactions
 
 - Adrenaline normally consumes one Player turn to prepare and becomes available to activate on the next Player turn. It then grants +1 damage to Class Ability actions for the following Player turn and starts its two-turn cooldown.
