@@ -2913,3 +2913,6 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Updated the Charm Yōma dossier to reflect the current Mercenary Combat Stim pair (Adrenaline/Sedative) and marked retired Panacea/Ironhide as legacy registry residue. Updated CORE's Bullet Arts presentation boundary to include the Discipline tab as well as combat-turn presentation.
 - Recorded the unresolved Dissonance target-scope conflict between the Skill Ledger, Yōma dossier, and Charm Yōma dossier without inventing a resolution.
+
+- Corrected Doggo, Combat, and Combat Flow dossiers to the approved Brace design (0 MP, 2-turn cooldown, 1-turn active stance; fatal damage during the active turn triggers Hibernate at 1 HP). Corrected Cursed Pot's design payment to 100 Gold per combat-turn resolution. Runtime still implements the superseded values; these are explicitly recorded as discrepancies, not presented as completed gameplay changes.
+- Expanded the combat discrepancy register with the Onmyōji-specific executor dependency in the shared Player Action Pipeline and the remaining Mercenary registry/handler drift.

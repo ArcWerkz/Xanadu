@@ -6,7 +6,7 @@ Mercenary's Bullet Arts is an abstract, encounter-local ammunition state with a 
 
 ### Doggo combat integration
 
-Brace costs 1 MP, has a two-turn cooldown and two-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. While active, it has a Medium Chance (40%) to let Dog survive a fatal hit at 1 HP. If the check fails and Hibernate begins, Dog immediately uses Swipe before entering Stupor. Hibernate begins when Dog reaches 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
+Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Hibernate begins when Dog reaches 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 
 
 ## Purpose and authority
@@ -34,7 +34,7 @@ A catalogue entry is not evidence of runtime execution. An action is available o
 
 ## Defeat, healing, and retry
 
-A combat participant whose HP reaches 0 is defeated unless a specific Companion recovery rule applies. Hunter's Hound at 0 HP changes to human form, where Eat can restore Hound HP. Brace costs 1 MP, has a two-turn cooldown and two-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. While active, it has a Medium Chance (40%) to let Dog survive a fatal hit at 1 HP. If the check fails and Hibernate begins, Dog immediately uses Swipe before entering Stupor. Hibernate begins when Dog reaches 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action. Doggo cannot be fed while at 0 HP. Summoned Charm Yōma and hostile Yōma retain their normal defeat rules.
+A combat participant whose HP reaches 0 is defeated unless a specific Companion recovery rule applies. Hunter's Hound at 0 HP changes to human form, where Eat can restore Hound HP. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Hibernate begins when Dog reaches 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action. Doggo cannot be fed while at 0 HP. Summoned Charm Yōma and hostile Yōma retain their normal defeat rules.
 
 When the Player's battle ends in defeat, the interface displays a red skull and **YOU DIED**, with **Retry** and **Return to Main Menu**. Retry restores the encounter's original opening participant snapshot, including the Player's starting vitals and battle conditions, and returns to round 1 in the Player phase. **Return to Main Menu** opens a **Yes / No** confirmation. No leaves the defeated session unchanged. Yes resets the complete gameplay session to its initial state, including Player identity/class selection, progression, resources, inventory, equipment, conditions, and session counters; it also resets battle-local state, encounter counters, and triggered map manifestations, and restores the authored starting world position and facing. The interface calls `window.refresh()` when the host provides it, otherwise it reloads the page, returning to the Main Menu rather than resuming the same run.
 
@@ -211,7 +211,7 @@ Condition durations are owned by combat turn/round processing. Target-bound cond
 
 ## Charm Yōma action and field-effect rules
 
-Summoned Charm Yōma do not have an ACT ability. Their profile-defined action resolves when the Player selects END TURN; inherent Guard remains a selectable alternative. Passive traits remain active continuously while the Yōma is present, unless the profile explicitly defines another trigger. Outside combat, a Charm profile may expose Inventory INVOKE; it consumes one durability use immediately and activates only that profile's defined field effect. Cursed Pot attempts to collect 1,000 Gold per combat-turn resolution for up to two turns. Its random-target curse triggers once when a payment cannot be made or when the second-turn limit is reached, even if that payment succeeds. Spectre's Inventory Invoke applies quarter encounter-threshold progress for six successful movement steps.
+Summoned Charm Yōma do not have an ACT ability. Their profile-defined action resolves when the Player selects END TURN; inherent Guard remains a selectable alternative. Passive traits remain active continuously while the Yōma is present, unless the profile explicitly defines another trigger. Outside combat, a Charm profile may expose Inventory INVOKE; it consumes one durability use immediately and activates only that profile's defined field effect. Cursed Pot attempts to collect 100 Gold per combat-turn resolution for up to two turns. Its random-target curse triggers once when a payment cannot be made or when the second-turn limit is reached, even if that payment succeeds. Spectre's Inventory Invoke applies quarter encounter-threshold progress for six successful movement steps.
 
 ## Documentation and implementation boundary
 
@@ -272,3 +272,12 @@ Open discrepancies identified in this audit:
 - **Dissonance scope:** Skill Ledger says `companion_yoma`; Yōma and Charm Yōma dossiers describe different affected populations. The intended target population remains unresolved.
 
 These are audit findings, not new gameplay rules. Resolve the design/source authority first, then update the relevant runtime and dossiers together.
+
+
+## Additional source discrepancies — 2026-12-24
+
+- **Brace:** dossier design is 0 MP / 2-turn cooldown / 1-turn duration, with fatal damage during the active turn triggering Hibernate at 1 HP. `SKILL_LEDGER.js` and `CORE_ENTRY.js` still specify 1 MP / 2 turns / 40% survival, with Swipe on failed survival.
+- **Cursed Pot:** dossier design is 100 Gold per combat-turn resolution. `CORE_ENTRY.js` still charges 1,000 Gold per resolution. The two-resolution/one-time-curse lifecycle remains otherwise documented.
+- **Mercenary registry drift:** current runtime handles Craft Bullet, Fire Shot, Ice Shot, and Sedative in `CORE_ENTRY.js` and lists them as executable in Player Class Combat Authority, but the Skill Ledger/Skill Pool still retain retired Mercenary definitions and do not provide corresponding current definitions for all four actions.
+- **Legacy handler residue:** `CORE_ENTRY.js` still contains branches for retired Mercenary actions. Current class validation no longer lists those actions, so they are legacy code paths rather than current class abilities.
+- **Player action pipeline:** `PLAYER_ACTION_PIPELINE.js` still requires and initializes the Onmyōji executor for every class in addition to the shared class authority. The Player design describes one common class process; this executor dependency remains an Onmyōji-specific architectural exception.

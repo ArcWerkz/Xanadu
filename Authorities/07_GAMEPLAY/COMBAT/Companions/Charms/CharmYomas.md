@@ -31,7 +31,7 @@ The profile data is defined in `CHARM_YOMA_PROFILE.js`. The current runtime conn
 | Prodigy Child | At round end, restores 1 MP to the Player when Player MP is below maximum. |
 | Sad Flute | While summoned, doubles outgoing damage from friendly Companions. |
 | Inugami | Takes an automatic Companion action. Uses Gnash normally; selects Devour when its current enemy target is at 30% HP or less. |
-| Cursed Pot | At each of its first two combat-turn resolutions, attempts to collect 1,000 Gold from the Player. Its curse triggers once immediately when a payment cannot be made, or when the second-turn limit is reached even if that payment succeeds. It curses a random living targetable battle participant other than itself for damage equal to half that target's current HP, rounded up. It departs after two combat-turn resolutions. |
+| Cursed Pot | At each of its first two combat-turn resolutions, attempts to collect 100 Gold from the Player. Its curse triggers once immediately when a payment cannot be made, or when the second-turn limit is reached even if that payment succeeds. It curses a random living targetable battle participant other than itself for damage equal to half that target's current HP, rounded up. It departs after two combat-turn resolutions. |
 | Granny | When hit by an enemy, retaliates against all living enemies for 2 damage each. |
 | Spectre | While summoned in combat, reduces incoming damage to all combatants by 1. Outside combat, Inventory **Invoke** reduces random-encounter threshold progress to one quarter for the next six successful movement steps. Carrying Spectre alone has no field effect. |
 | Cursed Mirror | Enemies preferentially target it; Player XP from enemy defeats is halved while it is alive; enemy Gold rewards are doubled while it is alive; when it is defeated, it deals damage equal to half the attacker's current HP to the attacker. |
@@ -123,9 +123,14 @@ When an ability deliberately creates a corpse from a Yōma, that target forfeits
 
 ## Spellbook Condition interaction
 
-While the Player has Dissonance, a summoned Charm Yōma has a 20% chance on its Companion turn to strike the Player for 1 damage. Dissonance lasts 2 turns and does not replace the Charm Yōma's normal action when it does not trigger.
+While Dissonance is active, friendly Yōma Companions can have a 20% chance on their Companion turn to strike the Player for 1 damage. The Yōma dossier records Doggo, Hunter's Hound, and summoned Charm Yōma in scope; the Skill Ledger target is `companion_yoma`. A triggered attack consumes that Companion's action; an untriggered roll leaves its normal action available. Dissonance lasts 2 turns.
 
 
 ## Source audit note — Dissonance scope
 
 The current Skill Ledger assigns Dissonance to `companion_yoma`. This dossier's earlier description limited the effect to summoned Charm Yōma, while the Yōma dossier describes all friendly Yōma Companions, including Doggo and Hunter's Hound. These statements are not reconciled; intended target scope requires confirmation before runtime or design changes.
+
+
+## Source discrepancies — Cursed Pot and Dissonance
+
+The current design specifies a **100 Gold** payment per Cursed Pot combat-turn resolution (for its existing two-resolution lifecycle). `CORE_ENTRY.js` still deducts **1,000 Gold** per resolution. Runtime has not yet been reconciled with this dossier. Dissonance scope is described in the Yōma dossier as friendly Yōma Companions broadly and is supported by CORE's Companion-turn check; the Skill Ledger labels its target `companion_yoma`. Confirm the exact intended category boundary if the runtime predicate is changed.
