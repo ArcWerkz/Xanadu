@@ -29,8 +29,8 @@ The reference is available from the Main Menu before a run. Category and topic n
 
 ## Doggo recovery controls
 
-- Dog's Discipline contains only **BRACE** and, while Dog is hibernating, a live countdown to revival. Brace costs 1 MP, has a two-turn cooldown and duration, redirects all enemy aggro, and has a 40% chance to survive a fatal hit at 1 HP. If that check fails, Swipe resolves before Hibernate.
-- Hibernation status reports remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
+- Dog's Discipline presents **BRACE**, the Form 13 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 1 MP, has a two-turn cooldown and duration, redirects all enemy aggro, and has a 40% chance to survive a fatal hit at 1 HP. If that check fails, Swipe resolves before Hibernate.
+- Hibernation status includes Dog's current HP, a wolf-silhouette portrait filled with bright purple, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
 - Mystic Arts → Occultism presents **EMBALM**, **CREATE TAROT**, and **FUSE TAROTS** as peer buttons. Fuse Tarots opens a compact two-slot fusion interface in the Occultism panel.
 
 ## Content and authority rules
@@ -43,7 +43,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 - Character Select retains the four starting stats inline with the class name and class title, beneath PLAYER CLASS//01.
 - During a summoned Charm Yōma's Companion slot, **END TURN** resolves its profile-defined automatic action; there is no **ACT** ability. **GUARD** remains a selectable alternative and consumes that Yōma's slot. Passive traits remain active without manual activation. Inventory exposes **INVOKE** only for Charms whose summoned Yōma profile defines an outside-combat effect; Invoke consumes one durability use.
 - During an Onmyōji run, the sidebar exposes separate **MYSTIC ARTS** and **DOG'S DISCIPLINE** tabs. Dog's Discipline contains only Brace and the live Hibernation countdown. Fuse Tarots is a third button in Mystic Arts → Occultism, alongside Embalm and Create Tarot; selecting it expands a compact two-slot interface in the same panel.
-- The former standalone Fuse Tarots panel route now redirects to Occultism. The Form 13 Spellbook Transfer slot is no longer rendered in Dog's Discipline; its underlying Gameplay State/CORE transaction remains but currently has no player-facing entry point.
+- The former standalone Fuse Tarots panel route now redirects to Occultism. The Form 13 Spellbook Transfer interface remains in Dog's Discipline, including Condition selection and Yes/No replacement. Only Fuse Tarots was moved out of Dog's tab.
 - Inspecting a closed locked door displays its existing description in a Yes/No prompt. Yes opens Inventory restricted to KEY items, each with a **USE KEY** action; No is handled by CORE and turns the Player away from the door. The Interface does not validate key compatibility or unlock doors itself. A successful matching-key unlock consumes and destroys the selected key; wrong keys remain in Inventory.
 - Article text is escaped before insertion into the Help article pane.
 - Interface Authority version: **1.25.27**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
