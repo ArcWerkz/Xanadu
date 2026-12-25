@@ -831,6 +831,8 @@ export function createWorldInstance(options = {}) {
         const chest = addChest(x, z, id);
         removeInspectableTarget("loot_chest_" + id);
         removeObservationTarget("loot_chest_" + id);
+        const chestRecordIndex = chestPositions.findIndex(record => record.chestId === id);
+        if (chestRecordIndex >= 0) chestPositions.splice(chestRecordIndex, 1);
         chest.userData.xanaduMimicChest = true;
         chest.rotation.y = 0.035;
         chest.scale.set(1.02, 1, 0.98);

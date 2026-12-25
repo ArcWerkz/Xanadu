@@ -4298,7 +4298,8 @@ function connectBattleSystems(runtime) {
         if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
             loggedEncounterId = snapshot.encounterId;
             const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
-            activeBattleRoomId = getMapRoomId(WORLD_AUTHORITY.getPlayerState());
+            const sourceMarker = activeStalkerMarkers.find(marker => marker.id === snapshot.metadata?.sourceMarkerId);
+            activeBattleRoomId = sourceMarker?.roomId || getMapRoomId(WORLD_AUTHORITY.getPlayerState());
             activeBattleIsStalkerFollowUp = snapshot.metadata?.stalkerFollowUp === true;
             if (!isTalkEncounter) {
                 recordedEnemyDefeats.clear();
