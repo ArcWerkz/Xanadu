@@ -1,3 +1,11 @@
+## 2026-12-25 — Athletics second-hit Counter refinement
+
+- Athletics retains its existing 2-turn duration and 20% per-incoming-enemy-hit evade chance.
+- The first non-evaded enemy hit during an Athletics activation is counted but does not trigger Counter. The second non-evaded enemy hit during that same activation triggers Stage 1 Counter (2 damage), with a Medium Chance (40%) to upgrade to Stage 2 Counter (4 damage).
+- Counter release leaves the Athletics condition active for its existing remaining duration. Only one Counter triggers per activation; the hit count and trigger flag reset when Athletics is activated again.
+- CORE_ENTRY advanced to 1.9.54. Updated CORE, Combat, Brawler, Player, and this changelog to match the runtime behavior.
+- Static source-path verification only; no live in-game combat test was performed.
+
 ## 2026-12-25 — Automatic Brawler Guard Counter
 
 - Corrected the full-gauge behavior: when the third damaging hit that passes Guard's gate fills the Counter gauge to 3/3, the full 6-damage Counter triggers immediately. It targets the incoming enemy source, or the default living enemy when the source is not an enemy.
