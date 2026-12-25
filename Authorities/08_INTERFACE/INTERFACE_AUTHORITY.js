@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.26";
+const AUTHORITY_VERSION = "1.26.27";
 
 const state = {
     status: "uninitialized",
@@ -1825,6 +1825,11 @@ function createStyles() {
         .xan-bullet-slot { display:grid; place-items:center; min-height:33px; padding:3px 0; background:linear-gradient(180deg,#11100e,#030303); border:1px solid #554b3b; border-top-color:#81745d; box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(220,190,130,.08); }
         .xan-bullet-slot svg { display:block; width:15px; height:25px; color:#625b4e; }
         .xan-bullet-slot.is-filled svg { color:#e1bd69; filter:drop-shadow(0 0 3px rgba(224,185,90,.28)); }
+        .xan-brawler-counter-gauge { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0 12px; }
+        .xan-brawler-counter-segment { min-height:44px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:6px 3px; border:1px solid var(--xan-border); background:rgba(8,8,7,.7); color:var(--xan-muted); font:9px monospace; letter-spacing:.5px; }
+        .xan-brawler-counter-segment strong { color:var(--xan-text); font:11px monospace; }
+        .xan-brawler-counter-segment.is-charged { border-color:var(--xan-accent); background:rgba(112,82,38,.32); color:var(--xan-accent); }
+        .xan-brawler-counter-segment.is-charged strong { color:var(--xan-accent); }
         .xan-bullet-counter { margin-top:7px; color:var(--xan-muted); font:8px monospace; letter-spacing:1.2px; text-align:center; }
         .xan-brawler-stance-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0; }
         .xan-brawler-stance-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:76px; padding:7px 3px; border:1px solid var(--xan-border); background:rgba(12,11,10,.72); color:var(--xan-muted); text-align:center; }
@@ -4096,8 +4101,21 @@ function renderDisciplineGroup(panel, disciplineId) {
         embalm: "occult.embalm", create_tarot: "occult.createTarot",
         seal: "purification.seal", osmose: "purification.osmose", transmog: "purification.transmog"
     };
-    const section = makeSection("DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
-    if (currentClass === "brawler" && disciplineId === "stance") {
+    const section = makeSection(currentClass === "brawler" && disciplineId === "pugilism" ? "COMBAT ACTIONS // PUGILISM" : "DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
+    if (currentClass === "brawler" && disciplineId === "pugilism") {
+        const participant = state.combatParticipants.find(entry => entry.id === "player");
+        const conditions = participant?.conditions || [];
+        const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+        const athletics = conditions.find(condition => condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0);
+        const commands = element("div", "xan-command-grid");
+        for (const skillId of skillIds) {
+            const disabled = skillId === "athletics" && (stance !== "neutral" || Boolean(athletics));
+            commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId, disabled));
+        }
+        section.appendChild(commands);
+        if (athletics) section.appendChild(element("div", "xan-bullet-counter",
+            "ATHLETICS ACTIVE // " + athletics.remainingTurns + " TURNS // LOW CHANCE EVADE / FULL COUNTER ON HIT"));
+    } else if (currentClass === "brawler" && disciplineId === "stance") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
         const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
@@ -4118,8 +4136,21 @@ function renderDisciplineGroup(panel, disciplineId) {
             statuses.appendChild(card);
         }
         section.appendChild(statuses);
-        const counterProgress = Math.min(3, Number(guard?.cumulativeDamage) || 0);
+        const counterProgress = Math.min(3, Math.max(0, Number(guard?.cumulativeDamage) || 0));
         section.appendChild(element("div", "xan-bullet-counter", "COUNTER GAUGE // " + counterProgress + " / 3"));
+        const counterGauge = element("div", "xan-brawler-counter-gauge");
+        counterGauge.setAttribute("role", "meter");
+        counterGauge.setAttribute("aria-label", "Guard Counter gauge");
+        counterGauge.setAttribute("aria-valuemin", "0");
+        counterGauge.setAttribute("aria-valuemax", "3");
+        counterGauge.setAttribute("aria-valuenow", String(counterProgress));
+        for (let stage = 1; stage <= 3; stage += 1) {
+            const segment = element("div", "xan-brawler-counter-segment" + (counterProgress >= stage ? " is-charged" : ""));
+            segment.appendChild(element("span", "", "STAGE " + stage));
+            segment.appendChild(element("strong", "", String(stage * 2) + " DMG"));
+            counterGauge.appendChild(segment);
+        }
+        section.appendChild(counterGauge);
         section.appendChild(element("div", "xan-bullet-counter", "COUNTER STAGES // 2 / 4 / 6 DAMAGE"));
         const kills = Math.max(0, Number(state.data?.player?.kills) || 0);
         if (selectedStanceTab === "guard") {
@@ -4273,6 +4304,11 @@ function renderAbilities(panel) {
     const currentClass = String(state.data.player?.class || "onmyoji").toLowerCase();
     if (currentClass === "onmyoji") {
         renderDosaMysticArts(panel);
+        return;
+    }
+    if (currentClass === "brawler") {
+        renderDisciplineGroup(panel, "pugilism");
+        renderKnownSpells(panel);
         return;
     }
     const firstTab = getPlayerDisciplineTabs(currentClass)[0];
