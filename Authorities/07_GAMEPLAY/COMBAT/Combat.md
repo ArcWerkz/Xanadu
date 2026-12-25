@@ -121,7 +121,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 - **Guard:** Incoming damage from all sources is capped at 1 HP per hit. Guard costs 1 HP per turn to maintain. Outgoing attacks deal 1 less damage, with the penalty increasing by another 1 for each turn Guard remains active; Counter damage is exempt. Raw incoming damage accumulates across hits: Stage 1 deals 2 damage, Stage 2 deals 4, and Stage 3 deals 6. Three cumulative raw damage automatically releases Stage 3. A single hit of 5+ raw damage independently releases Stage 1 immediately for 2 damage, regardless of gauge progress. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown.
 - **Killer:** Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral.
 - **Pugilism — Stinger:** Costs 1 MP; fires four rapid jabs at random living enemies. Each jab has a 20% hit chance and a 40% chance to deal double damage when it lands. Base damage starts at 1 and increases by 1 after each successful hit; resistance is pierced.
-- **Pugilism — Roundhouse:** 2 MP and 1 HP; deals 2 damage to all enemies.
+- **Pugilism — Roundhouse:** 2 MP and 1 HP; each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll.
 - **Pugilism — Blitz:** 2 MP; makes up to three 1-base-damage strikes against one selected enemy, each with a 40% hit chance. Any landed hit causes the target to forfeit its next Enemy-phase action.
 
 ### Gambler
