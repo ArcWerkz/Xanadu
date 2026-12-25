@@ -1,3 +1,9 @@
+## 2026-12-25 — Brawler Stinger validation terminology
+
+- Corrected the CORE Stinger executor's class-validation error message: Stinger is identified as a Brawler Combat action, not as belonging to a Pugilism Discipline. Pugilism remains a combat-action grouping.
+- No Stinger eligibility, cost, hit, damage, resistance, or action-routing behavior changed. The existing Malice stack progression was rechecked in Guard turn maintenance and remains one stack per active Guard turn, ending on the third stack.
+- CORE_ENTRY advanced to 1.9.56. Updated the Brawler runtime dossier. Static source verification only; no in-game combat test was performed.
+
 ## 2026-12-25 — Root terminology glossary and linkback index
 
 - Added `GLOSSARY.md` as the living terminology reference for combat terms, general gameplay verbs, Player terminology, and canonical documentation/source linkbacks.
