@@ -2176,7 +2176,7 @@ async function executePlayerClassAbility(action) {
         const previous = (player.conditions || []).find(condition => condition.type === "brawler_stance");
         if (previous?.stance === stance) throw new Error("That Brawler stance is already active.");
         const conditions = (player.conditions || []).filter(condition =>
-            !["brawler_stance", "brawler_athletics", "brawler_first_hit_double", "brawler_counter"].includes(condition.type)
+            !["brawler_stance", "brawler_athletics"].includes(condition.type)
         );
         const cooldown = (player.conditions || []).find(condition =>
             condition.type === "brawler_guard_cooldown" && Number(condition.remainingTurns) > 0
@@ -2678,7 +2678,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         const kills = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState()?.kills) || 0);
         outgoingDamage += kills * 0.01;
     }
-    if (source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double")) outgoingDamage *= 2;
     if (source?.id === "player") {
         outgoingDamage += sourceConditions
             .filter(condition => condition.type === "chamber_devil" || condition.type === "chamber_fool_bonus")
@@ -2848,13 +2847,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
     if (damage > 0 && target.side === "party" && target.id !== "player") loadSharpshooterRound("devil");
     if (damage >= 3 && target.id === "player") loadSharpshooterRound("judgement");
-    if (damage > 0 && source?.id === "player" && sourceStance?.stance === "killer") {
-        const latestSource = BATTLE_AUTHORITY.getParticipant("player");
-        const conditions = [...(latestSource?.conditions || [])];
-        const stanceIndex = conditions.findIndex(condition => condition.type === "brawler_stance");
-        if (stanceIndex >= 0) conditions[stanceIndex] = { ...conditions[stanceIndex], gauge: (Number(conditions[stanceIndex].gauge) || 0) + damage };
-        if (latestSource) BATTLE_AUTHORITY.updateParticipant("player", { conditions });
-    }
     if (target.id === "player" && guardStanceActive) {
         const latestTarget = BATTLE_AUTHORITY.getParticipant("player");
         if (latestTarget) {
@@ -2871,12 +2863,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
     if (target.id === "player" && (guardCounterRelease || athleticsCounterRelease)) {
         releaseBrawlerCounter(guardCounterRelease ? brawlerCounterStage : 3, source?.id, guardCounterRelease ? (outgoingDamage >= 5 ? "excessive_force" : "guard") : "athletics");
-    }
-    if (damage > 0 && source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double") && target.side === "enemy") {
-        const latestSource = BATTLE_AUTHORITY.getParticipant("player");
-        if (latestSource) BATTLE_AUTHORITY.updateParticipant("player", {
-            conditions: (latestSource.conditions || []).filter(condition => condition.type !== "brawler_first_hit_double")
-        });
     }
     if (hp <= 0 && target.side === "enemy") {
         if (source?.side === "party" && source.id !== "player") markAccessoryCompanionKill();
