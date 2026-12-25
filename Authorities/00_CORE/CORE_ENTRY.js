@@ -2603,8 +2603,9 @@ function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
         !["brawler_stance", "brawler_athletics", "brawler_first_hit_double", "brawler_counter"].includes(condition.type)
     );
     conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
-    conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, counterReady: true });
-    if (reason === "guard") conditions.push({ type: "brawler_guard_cooldown", sourceId: "player", remainingTurns: 2 });
+    conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
+    conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round, counterReady: true });
+    if (reason === "guard" || reason === "excessive_force") conditions.push({ type: "brawler_guard_cooldown", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round });
     BATTLE_AUTHORITY.updateParticipant("player", { conditions });
     let result = { damage: 0 };
     const attacker = attackerId ? BATTLE_AUTHORITY.getParticipant(attackerId) : null;
@@ -2814,7 +2815,8 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             !["brawler_stance", "brawler_athletics"].includes(condition.type)
         );
         conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
-        conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, counterReady: true });
+        conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
+        conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round, counterReady: true });
         BATTLE_AUTHORITY.updateParticipant("player", {
             vitals: { ...latest.vitals, hp, mp },
             conditions
@@ -2866,7 +2868,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         }
     }
     if (target.id === "player" && (guardCounterRelease || athleticsCounterRelease)) {
-        releaseBrawlerCounter(guardCounterRelease ? brawlerCounterStage : 3, source?.id, guardCounterRelease && outgoingDamage >= 5 ? "excessive_force" : "guard");
+        releaseBrawlerCounter(guardCounterRelease ? brawlerCounterStage : 3, source?.id, guardCounterRelease ? (outgoingDamage >= 5 ? "excessive_force" : "guard") : "athletics");
     }
     if (damage > 0 && source?.id === "player" && sourceConditions.some(condition => condition.type === "brawler_first_hit_double") && target.side === "enemy") {
         const latestSource = BATTLE_AUTHORITY.getParticipant("player");
@@ -3924,11 +3926,10 @@ async function resolveRoundEffects() {
             logCombat("Guard maintenance cost 1 HP; outgoing damage penalty is now " + (1 + (Number(stance.turnsActive) || 0) + 1) + ".");
             if (hp <= 0) logCombat("Brawler could not maintain Guard and was defeated.");
         } else {
+            const currentRound = TURN_AUTHORITY.getState().round;
             const next = conditions.map(condition => {
-                if (condition.type === "brawler_guard_cooldown" && Number(condition.remainingTurns) > 0) {
-                    return { ...condition, remainingTurns: Number(condition.remainingTurns) - 1 };
-                }
-                if (condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0) {
+                if (["brawler_guard_cooldown", "brawler_athletics"].includes(condition.type) &&
+                    Number(condition.remainingTurns) > 0 && currentRound > Number(condition.createdRound ?? -1)) {
                     return { ...condition, remainingTurns: Number(condition.remainingTurns) - 1 };
                 }
                 return condition;
@@ -4068,6 +4069,17 @@ function handleTurnPhaseChange(phase) {
         INTERFACE_AUTHORITY.setCombatTurn(null);
     }
     if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
+    const playerClass = String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase();
+    const brawlerAtTurnStart = BATTLE_AUTHORITY.getParticipant("player");
+    if (playerClass === "brawler" && brawlerAtTurnStart &&
+        !(brawlerAtTurnStart.conditions || []).some(condition => condition.type === "brawler_neutral_initialized")) {
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: [...(brawlerAtTurnStart.conditions || []),
+                { type: "brawler_stance", sourceId: "player", stance: "neutral" },
+                { type: "brawler_neutral_initialized", sourceId: "player" },
+                { type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round, counterReady: true }]
+        });
+    }
     resolveAccessoryPlayerTurn(phase);
     const player = BATTLE_AUTHORITY.getParticipant("player");
     const stagger = (player?.conditions || []).find(condition =>
