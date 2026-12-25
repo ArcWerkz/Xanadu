@@ -12,6 +12,20 @@ This dossier holds Player-class abilities and discipline concepts removed from a
 - **Former self-cost timing:** 1 HP was paid at the end of the casting turn.
 - **Status:** Removed from the active Brawler class catalogue, Combat Actors loadout, Interface Character Select discipline data, and CORE combat executor. Preserved here as a WIP Player-class concept; no current class owns or exposes it.
 
+## Brawler — retired Pugilism concepts
+
+### Roundhouse
+- **Former grouping:** Pugilism.
+- **Former cost:** 2 MP and 1 HP.
+- **Former effect:** Deal 2 damage to every living enemy.
+- **Status:** Retired from the active Brawler combat-action catalogue and runtime. Preserved as a non-executable design record.
+
+### Blitz
+- **Former grouping:** Pugilism.
+- **Former cost:** 2 MP.
+- **Former effect:** Make up to three strikes against one selected enemy. Each strike has a 40% hit chance and deals 1 base damage. Any landed strike causes the living target to forfeit its next Enemy-phase action.
+- **Status:** Retired from the active Brawler combat-action catalogue and runtime. Preserved as a non-executable design record.
+
 ## Status boundary
 
 - This dossier is a design reserve, not a runtime catalogue.
