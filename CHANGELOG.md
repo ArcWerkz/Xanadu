@@ -1,3 +1,11 @@
+## 2026-12-24 — Exploration Eye dossier synchronization
+
+- Synchronized the CORE, World, Spatial, Rendering, Movement Input, Combat, Combat Flow, Player, Gameplay State, Interface, and Service Panel dossiers with the current Eye HUD.
+- Removed obsolete planned/implemented Compass descriptions: the Eye is free-floating, with no circular background, graduated band, degree marks, ordinal labels, or numeric bearing display. A single N/E/S/W cardinal letter appears directly beneath it.
+- Recorded the contextual tooltip contract consistently: hidden by default, shown only while a registered inspectable target is under the Eye's center ray, and hidden again when no target is in view.
+- Clarified that camera heading/readout is separate from Player movement facing; existing free-look limits, spring return, observation range/line-of-sight, movement lock, Combat/Talk unavailability, and Inspect/minimap separation remain unchanged.
+- Documentation-only synchronization; runtime implementation remains Interface Authority 1.26.2.
+
 ## 2026-12-24 — Free-floating Eye HUD and contextual observation tooltip
 
 - Removed the circular Compass background, graduated dial, tick marks, ordinal labels, and degree bearing display. The Eye remains free-floating at its existing screen position with its existing drag/free-look and spring-return behavior unchanged.

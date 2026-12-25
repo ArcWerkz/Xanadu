@@ -17,4 +17,4 @@ A separate input authority is not implemented. Do not treat the directory placeh
 
 ## Eye free-look input boundary
 
-The central Eye control receives pointer drag in Interface Authority. While held, keyboard movement/turn requests are rejected by World Instance; Eye movement does not count as a step or turn. On release, the Eye springs back to its socket and the camera recenters over 260 ms; movement/turning becomes available when the return finishes. Active battle movement locking also releases the Eye.
+The free-floating Eye control receives pointer drag in Interface Authority at its existing HUD position. While held, keyboard movement/turn requests are rejected by World Instance; Eye movement does not count as a step or turn. On release, the Eye springs back to its resting screen position and the camera recenters over 260 ms; movement/turning becomes available when the return finishes. Active battle movement locking also releases the Eye. The cardinal letter beneath the Eye is read-only and does not accept input.

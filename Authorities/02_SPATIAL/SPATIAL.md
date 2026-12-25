@@ -45,6 +45,6 @@ Spatial does not construct the World Instance, generate geometry, maintain indep
 This dossier records the current one-tile spatial services; it does not introduce a new movement controller or input authority.
 
 
-## Compass/Eye movement boundary
+## Exploration Eye movement boundary
 
-The Eye's constrained free-look is camera orientation only and does not alter Grid, Collision, Movement, Player coordinates, or successful-step accounting. World Instance rejects movement and turning while the Eye is held or returning to center. Spatial Authority remains unchanged and receives no Eye-specific movement operation.
+The Eye's constrained free-look is camera orientation only and does not alter Grid, Collision, Movement, Player coordinates, or successful-step accounting. World Instance rejects movement and turning while the Eye is held or returning to center. Spatial Authority remains unchanged and receives no Eye-specific movement operation. The cardinal letter beneath the Eye is a camera-heading readout, not a movement-facing indicator; the removed Compass dial has no Spatial Authority dependency.

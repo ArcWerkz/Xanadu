@@ -241,6 +241,6 @@ The dossier was prepared against the live `main` source:
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.
 
 
-## Compass and Eye
+## Exploration Eye
 
-The exploration Compass is positioned beneath the top Service tray, separate from expandable Service panes and the World Map minimap. Its band shows cardinal/ordinal bearings and degree graduations. The Eye rests in its center socket and can be dragged for constrained free-look; its live object observation appears in a tooltip beneath the instrument. The Compass/Eye is hidden during active Combat and does not display objectives, destinations, or automatic enemy markers.
+The free-floating Eye remains at its existing HUD position beneath the top Service tray, separate from expandable Service panes and the World Map minimap. The circular Compass background, graduated band, degree marks, ordinal labels, and numeric bearing display have been removed. A single cardinal letter (N, E, S, or W) appears directly beneath the Eye and follows camera heading. The Eye can be dragged for constrained free-look and springs back to its resting screen position on release. Its object-observation tooltip is hidden unless a registered inspectable target is currently under the Eye's center view; it appears with that target's live description and disappears when no target is in view. The Eye is hidden during active Combat/Talk encounters and does not display objectives, destinations, or automatic enemy markers.

@@ -79,17 +79,15 @@ This dossier describes current source behavior; it does not add map persistence 
 The Main Menu Help library includes an Exploration category with separate articles for Movement and Encounters, World Maps and Transitions, and Talk Encounters. These articles summarize successful movement-step recording, encounter-threshold behavior, map transitions, map-local persistence limits, and Talker interactions. They are explanatory references only; World Authority retains ownership of movement, maps, inspection, and encounter integration.
 
 
-## Compass and Eye — navigation design boundary
+## Exploration Eye HUD and observation — current design
 
-The HUD Compass and its central Eye are approved design direction, not implemented runtime features. The current prototype has no HUD Compass, Eye control, objective-marker system, destination guidance, or enemy-radar/tracking system. The existing World Map minimap is a separate map display. The purple cylinders at authored stairs and Area Transitions are in-world diagnostic transition markers, not navigation or objective markers.
+The HUD presents the Eye as a free-floating control at its existing screen position. The former circular Compass background, graduated band, degree marks, ordinal labels, and numeric bearing display are removed. A single cardinal letter (N, E, S, or W) appears directly beneath the Eye and follows camera heading independently of Player movement facing.
 
-The current HUD presents the Eye as a free-floating control. A single cardinal letter (N, E, S, or W) appears directly beneath it and follows camera heading, independently of Player movement facing. The former circular Compass dial, graduated band, degree marks, and ordinal labels are not part of the current design.
+Dragging the Eye provides constrained free-look without moving or turning the Player: horizontal offset is limited to ±30 degrees and vertical offset to ±45 degrees. Releasing returns the Eye to its resting screen position while the camera recenters on Player-forward over 260 ms. Movement and turning remain unavailable while the Eye is held or returning.
 
-Grabbing the Eye pulls it out of the socket and permits limited free-look without moving or turning the Player. The current proposed limits are 45 degrees up/down and 30 degrees left/right; these values remain provisional. Releasing the Eye returns it to the center socket with a spring-like motion and recenters the camera on the Player's forward view.
+The Eye observes registered objects within three tiles through a center-screen raycast that respects line of sight. Its tooltip is hidden unless a registered inspectable target is currently under the Eye; it displays that target's live description and disappears when no target is under view. Current registrations cover authored torches, loot chests, and locked doors. These observations do not append to the Event Log. The Eye and its cardinal readout are unavailable during active Combat/Talk encounters. This view-based observation is distinct from the existing World Inspect operation, which searches registered inspectable targets directly ahead of the Player (up to two tiles) and retains its existing interaction behavior.
 
-The Eye observes only objects within three tiles. The object currently under its view supplies a continuously updated Eye tooltip only while a registered inspectable target is in view; the tooltip is otherwise hidden. These observations do not append to the Event Log. The Eye is unavailable during Combat. This view-based observation is distinct from the existing World Inspect operation, which searches registered inspectable targets directly ahead of the Player (up to two tiles) and retains its existing interaction behavior.
-
-Xanadu deliberately excludes objective, quest, and destination markers and automatic enemy tracking/radar. Skyrim is a reference for compass orientation and spatial presentation only; its objective-guidance and hostile-tracking conventions are not adopted. No additional location/discovery marker behavior is implied by this reference. No runtime behavior is changed by this design record.
+Xanadu deliberately excludes objective, quest, and destination markers and automatic enemy tracking/radar. The existing World Map minimap remains separate. The purple cylinders at authored stairs and Area Transitions are in-world diagnostic transition markers, not navigation or objective markers.
 
 
 ## Exploration Eye runtime — World Instance 1.7.0 / World Authority 1.11.0

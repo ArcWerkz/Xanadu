@@ -40,4 +40,4 @@ This dossier excludes interface rendering, HUD layout, panels, and other UI/UX p
 
 ## Exploration camera look
 
-World Instance remains the owner of the camera and render loop. The Compass/Eye adds a bounded camera look offset (±30° horizontal, ±45° vertical) and a 260 ms ease back to Player-forward when released. Rendering Authority consumes the World camera as supplied; it does not own or calculate Eye look.
+World Instance remains the owner of the camera and render loop. The free-floating Eye adds a bounded camera look offset (±30° horizontal, ±45° vertical) and a 260 ms ease back to Player-forward when released. Interface presents only the Eye and a single cardinal letter directly beneath it; the circular Compass background, graduations, ordinal labels, and numeric bearing have been removed. Rendering Authority consumes the World camera as supplied; it does not own or calculate Eye look.
