@@ -5185,7 +5185,7 @@ function renderCharacterSelect() {
             disciplines: [
                 { id: "pugilism", name: "Pugilism", description: "Stance-independent close-combat techniques available to the Brawler in Neutral, Guard, or Killer.", abilities: [
                     ["Stinger", "1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance."],
-                    ["Roundhouse", "2 MP and 1 HP. Deals 2 damage to all enemies."],
+                    ["Roundhouse", "2 MP and 1 HP. Each enemy is independently hit for 2 damage on a Medium Chance (40%) roll."],
                     ["Blitz", "2 MP. Strikes one selected enemy up to three times for 1 damage per hit, with a Medium Chance (40%) to hit each time. If at least one hit lands, the enemy forfeits its next turn."]
                 ]}
             ]
