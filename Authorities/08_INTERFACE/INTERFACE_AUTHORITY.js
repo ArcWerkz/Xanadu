@@ -4106,7 +4106,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         embalm: "occult.embalm", create_tarot: "occult.createTarot",
         seal: "purification.seal", osmose: "purification.osmose", transmog: "purification.transmog"
     };
-    const section = makeSection(currentClass === "brawler" && disciplineId === "pugilism" ? "COMBAT ACTIONS // PUGILISM" : currentClass === "brawler" && disciplineId === "athletics" ? "COMBAT ACTION // ATHLETICS" : "DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
+    const section = makeSection("DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
     if (currentClass === "brawler" && disciplineId === "stance") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
