@@ -232,7 +232,7 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 - Shield: 1-turn healing and 2-turn incoming damage reduction.
 - Guard: expires at round end after its following enemy-turn protection.
 - Adrenaline: +1 friendly-target damage for 1 turn; ability cooldown is 2 turns.
-- Ironhide: half damage for 2 turns.
+- Adrenaline: +1 damage to all Mercenary Class Ability skills for the following Player turn; 2-turn cooldown.
 - Embolden: +1 damage for friendly Companions during their next turn.
 - Inspired: +1 MP per turn and +1 damage for the same 2 turns.
 - Coin Toss: Heads/Tails result lasts 2 turns.

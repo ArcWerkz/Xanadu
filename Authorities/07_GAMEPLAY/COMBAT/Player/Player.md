@@ -166,7 +166,8 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 - **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Dog's Discipline exposes the Brace command and live Hibernation countdown; Hibernate itself is automatic, not a selectable combat-turn skill.
 - **Hunter's Hound** is a Hunter-controlled Companion occupying one fixed Companion slot and displaying its own HP/MP. Its baseline is 12 HP, 8 MP, and 0 GP, and it shares the Player's human-level/STAT progression without evolving. Hound acts on its commanded Companion turn: wolf form offers Guard, Roar, and Swipe; human form offers Guard and Eat, with Revert available at 50% HP. Eat is human-form only and restores up to 3 Hound HP and 1 Hound MP on a High Chance success. Bodyguard, Assault, and Poach are Hunter's Hunt discipline actions, not Hound skills; their MP costs are paid from Hunter's MP pool.
 - **12 Chambers** uses two six-round Army Action revolvers. Gambler's empty right-handed cylinder rotates clockwise once and locks a random chamber/glyph validator. His dead wife's empty left-handed ghost cylinder passively loads each triggered glyph into a randomly selected vacant chamber; glyphs are not tied to chamber numbers, repeated triggers can load duplicate glyphs into additional vacant chambers, and occupied chambers are never overwritten. It then spins counterclockwise three revolutions and stops on a random chamber (possibly empty). Matching glyphs trigger the effect and half-current-HP explosion. All six chamber outcomes are defined. Hierophant restores MP equal to current HP without consuming HP; any overflow beyond previous maximum MP increases maximum MP by that amount, and it grants one immediate additional Player action.
-- **Panacea** has no activation cost and Medium Chance (40%). **Phosphorous** deals 1 damage per turn for 3 turns after the next Shoot.
+- **Mercenary Adrenaline** grants +1 damage to all Class Ability skills for the following Player turn (0 MP; 2-turn cooldown). **Sedative** has a 40% chance to subdue and convert an eligible enemy into a Tarot; a miss forfeits the next Player turn. Bosses and Stalkers are excluded.
+- **Bullet Arts** holds up to 4 abstract rounds. Craft Bullet sacrifices a turn and has a 40% chance to craft 2. Fire Shot (2 damage; 65% Burn chance for 2 turns) and Ice Shot (1 damage; 40% Freeze chance for 2 turns) both consume 1 round and replace normal Shoot until the supply is empty.
 - **Crystalize** deals 2 damage to all enemies on its third-hit sequence. **Substitute** inflicts 1 HP and 1 MP damage on Soul Etcher if the summoned Charm is killed before its 2-turn duration ends.
 - **Body Horror** restores 4 HP and 2 MP; its target becomes a corpse after 2 turns.
 - Unspecified mechanics remain unspecified; do not infer missing base damage, timing, or unrecorded chamber outcomes.
@@ -248,11 +249,11 @@ The Player action pipeline validates and executes Player abilities, base Class A
 
 **Connected Discipline Abilities**
 - **Mercenary / Combat Stim — Adrenaline:** 0 cost; 2-turn cooldown; defaults to Player if no friendly target is specified; +1 damage for 1 turn.
-- **Mercenary / Combat Stim — Panacea:** No cost; 40% chance to remove all damage-per-turn effects from one friendly target; defaults to Player.
-- **Mercenary / Combat Stim — Ironhide:** Costs 2 MP; defaults to Player if no friendly target is specified; receives half damage for 2 turns.
-- **Mercenary / Bullet — Phosphorous:** Costs 1 MP; primes the next Shoot to apply 1 fire damage per turn for 3 turns.
-- **Mercenary / Bullet — Salpeter:** Costs 2 MP; instantly kills a living Unit-class enemy Yōma.
-- **Mercenary / Bullet — Diamond Rain:** Costs 4 MP; deals 1 damage to all living enemies, with Low Chance (20%) to deal double damage. Current runtime applies one double-damage roll to the cast.
+- **Mercenary / Combat Stim — Adrenaline:** Costs 0 MP; 2-turn cooldown; grants +1 damage to all Class Ability skills for the following Player turn.
+- **Mercenary / Combat Stim — Sedative:** Costs 0 MP; 40% chance to instantly subdue and convert an eligible enemy into a Tarot. A miss forfeits the next Player turn; Bosses and Stalkers are excluded.
+- **Mercenary / Bullet Arts — Craft Bullet:** Sacrifices the Player turn; crafts 1 abstract round with a 40% chance to craft 2; maximum capacity 4; hidden at capacity.
+- **Mercenary / Bullet Arts — Fire Shot:** Costs 1 round; deals 2 damage and has a 65% chance to inflict 1 Burn damage per turn for 2 turns.
+- **Mercenary / Bullet Arts — Ice Shot:** Costs 1 round; deals 1 damage and has a 40% chance to Freeze for 2 turns. Both elemental shots replace normal Shoot while rounds remain.
 - **Hunter / Hound — Eat:** Human-form only. High Chance (65%) against any living enemy. On success, deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP; the enemy is not consumed and remains eligible for normal combat loot.
 - **Hunter / Hound — Roar / Swipe:** Wolf-form Hound skills. Roar uses the Yōma Ability Ledger's 20% stagger chance and skips affected enemies' next action; Swipe costs 1 Hound HP and deals 1 damage to all enemies.
 - **Hunter / Hunt — Bodyguard:** Costs 2 Hunter MP; intercepts the next blow intended for Hunter and transfers its damage to Hound.

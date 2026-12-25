@@ -134,7 +134,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 The Player runtime connects the following class-specific actions:
 - Player: Call / Dismiss remain shared Charm inventory actions.
 - Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is a Dosa-only Occultism button beside Embalm and Create Tarot; selecting it opens a compact two-slot fusion interface outside battle.
-- Mercenary: Shoot, Grenade; Combat Stim (Adrenaline, Panacea, Ironhide); Bullet (Phosphorous, Salpeter, Diamond Rain).
+- Mercenary: Shoot, Grenade; Combat Stim (Adrenaline, Sedative); Bullet Arts (Craft Bullet, Fire Shot, Ice Shot).
 - Hunter: Shoot and Mark; Hunt discipline (Bodyguard, Assault, Poach); Hound Companion abilities (Guard, Eat, Roar, Swipe, Revert), with Eat limited to human form.
 - Brawler: Guard Stance, Killer Stance; Berserk (Wild Instinct); Pugilist (Stinger, Roundhouse, Blitz).
 - Gambler: Bluff, Shoot, Coin Toss; Miser (Haggle, Extort); 12 Chambers.
