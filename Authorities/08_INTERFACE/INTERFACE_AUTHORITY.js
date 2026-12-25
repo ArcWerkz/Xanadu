@@ -4107,7 +4107,7 @@ function renderDisciplineGroup(panel, disciplineId) {
             if (cooldown) section.appendChild(element("div", "xan-bullet-counter", "GUARD COOLDOWN // " + cooldown.remainingTurns + " TURNS"));
         } else if (stance === "killer") {
             section.appendChild(element("div", "xan-bullet-counter", "INCOMING DAMAGE // +2"));
-            section.appendChild(element("div", "xan-bullet-counter", "DAMAGE BONUS // +" + (kills * 0.01 * 100).toFixed(0) + "% // KILLS " + kills));
+            section.appendChild(element("div", "xan-bullet-counter", "DAMAGE BONUS // +" + (kills * 0.01).toFixed(2) + " // KILLS " + kills));
             section.appendChild(element("div", "xan-bullet-counter", "MP REDIRECTION // SINGLE HIT 5+"));
         } else {
             section.appendChild(element("div", "xan-bullet-counter", "ATHLETICS // LOW CHANCE EVADE // " + (athletics?.remainingTurns || 0) + " TURNS"));
