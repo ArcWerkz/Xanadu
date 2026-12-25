@@ -47,7 +47,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Target:** One eligible enemy.
 - **Effect on success:** Instantly subdues and defeats the target, converting it into a Tarot in the Player's inventory.
 - **Effect on miss:** The next Player turn is forfeited, except while the rifle is blue.
-- **Blue-rifle interaction:** Sedative is usable at any ammunition count. While the rifle is blue (Ice), it has no missed-turn penalty and consumes 1 Bullet Arts round on every use, whether it succeeds or fails.
+- **Blue-rifle interaction:** Sedative is usable at any ammunition count. While the rifle is blue (Ice), it has no missed-turn penalty and consumes 1 available Bullet Arts round per use, whether it succeeds or fails; it remains usable when no round is available.
 - **Restrictions:** Bosses and Stalkers cannot be targeted.
 
 ### Bullet Arts
@@ -82,7 +82,7 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 - While bullets remain, both elemental shots appear in Player Combat actions and normal Shoot is hidden. At zero bullets, both elemental shots disappear and normal Shoot returns.
 - The rifle silhouette is neutral until an elemental shot is fired. It then remains red after the most recent Fire Shot or blue after the most recent Ice Shot, even if the ammunition count reaches zero.
 - The rifle color records the last elemental shot fired; it does not select or reserve the next shot.
-- Red (Fire) grants Adrenaline instant cast and lets it override its cooldown. Blue (Ice) removes Sedative's missed-turn penalty and makes each Sedative attempt consume 1 remaining bullet.
+- Red (Fire) grants Adrenaline instant cast and lets it override its cooldown. Blue (Ice) removes Sedative's missed-turn penalty and makes each Sedative attempt consume 1 available bullet.
 
 ## Runtime status
 
