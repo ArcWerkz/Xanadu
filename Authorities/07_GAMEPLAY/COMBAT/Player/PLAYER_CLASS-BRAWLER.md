@@ -88,3 +88,7 @@ On each level-up, the Player receives all of the following:
 - Current HP and current MP are both restored to their respective new maximums.
 
 The HP and MP gains are independent of the primary-stat increase. The existing XP threshold remains **Player Level + (Dog Form × the lowest primary stat)**. These rules apply to every Player class.
+
+## Shared Player Discipline interface construction
+
+This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The number and contents of tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../../08_INTERFACE/INTERFACE.md) for the shared contract.

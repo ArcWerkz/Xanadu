@@ -116,3 +116,7 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 ## Bullet Arts visual presentation
 
 The Interface Authority renders the Bullet Arts panel with inline vector artwork: a side-profile sniper rifle (stock, receiver, scope, grip, barrel and detail lines) above four recessed cartridge receptacles. Loaded receptacles show seated gold/brass bullet glyphs; empty receptacles remain dark. The rifle is neutral before the first elemental shot, then retains a red Fire Shot or blue Ice Shot finish according to the most recently fired element, including when the supply is empty. These are display graphics only; encounter-local Bullet Arts state remains authoritative. No external image asset or inventory item is created.
+
+## Shared Player Discipline interface construction
+
+This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The number and contents of tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../../08_INTERFACE/INTERFACE.md) for the shared contract.
