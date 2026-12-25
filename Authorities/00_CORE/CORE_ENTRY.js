@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.42
+   Version: 1.9.43
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2064,36 +2064,42 @@ async function executePlayerClassAbility(action) {
     }
 
     if (skillId === "blitz") {
-        if (classId !== "brawler") throw new Error("Blitz is only available to the Brawler's Pugilist discipline.");
+        if (classId !== "brawler") throw new Error("Blitz is only available to the Brawler's Pugilism discipline.");
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Blitz requires a living enemy target.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
-        if (player.mp < 3) throw new Error("Blitz requires 3 MP.");
-        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 3 });
+        if (player.mp < 2) throw new Error("Blitz requires 2 MP.");
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
-            vitals: { ...currentPlayer.vitals, mp: player.mp - 3 }
+            vitals: { ...currentPlayer.vitals, mp: player.mp - 2 }
         });
         const hits = [];
         for (let index = 0; index < 3; index += 1) {
             const latest = BATTLE_AUTHORITY.getParticipant(targetId);
             if (!latest || latest.vitals?.hp <= 0) break;
-            const hit = applyCombatDamage(targetId, 1, "player", false, false, "soul");
-            hits.push(hit.damage);
+            if (Math.random() < 0.40) {
+                const hit = applyCombatDamage(targetId, 1, "player", false, false, "soul");
+                hits.push({ hit: index + 1, landed: true, amount: hit.damage });
+            } else {
+                hits.push({ hit: index + 1, landed: false, amount: 0 });
+            }
         }
+        const landed = hits.filter(hit => hit.landed).length;
         const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
-        if (latestTarget && latestTarget.vitals?.hp > 0) {
+        if (landed > 0 && latestTarget && latestTarget.vitals?.hp > 0) {
             BATTLE_AUTHORITY.updateParticipant(targetId, {
                 conditions: [...(latestTarget.conditions || []).filter(condition => condition.type !== "blitz_stagger"),
                     { type: "blitz_stagger", sourceId: "player", remainingTurns: 1 }]
             });
         }
-        logCombat("Brawler used Blitz: " + hits.length + " jabs for " + hits.reduce((sum, amount) => sum + amount, 0) + " damage.");
+        logCombat("Brawler used Blitz: " + landed + " of 3 strikes landed for " + hits.reduce((sum, hit) => sum + hit.amount, 0) + " damage." +
+            (landed > 0 ? " The target forfeits its next action." : ""));
         return {
-            outcome: "success", turnConsumed: true,
-            effects: hits.map((amount, index) => ({ type: "hit", targetId, hit: index + 1, amount })),
-            resourceChanges: [{ resource: "mp", amount: -3 }]
+            outcome: landed > 0 ? "success" : "failed", turnConsumed: true,
+            effects: hits.map(hit => ({ type: hit.landed ? "hit" : "miss", targetId, hit: hit.hit, amount: hit.amount, hitChance: 0.40 })),
+            resourceChanges: [{ resource: "mp", amount: -2 }]
         };
     }
 
@@ -2194,45 +2200,34 @@ async function executePlayerClassAbility(action) {
         return { outcome: "success", turnConsumed: true, effects: [{ type: "stance", stance }], resourceChanges: [] };
     }
 
-    if (skillId === "wild_instinct") {
-        if (classId !== "brawler") throw new Error("Wild Instinct is only available to the Brawler Berserk discipline.");
-        const player = GAME_STATE_AUTHORITY.getPlayerState();
-        if (player.mp < 4) throw new Error("Wild Instinct requires 4 MP.");
-        if (player.hp < 1) throw new Error("Wild Instinct requires a living Player.");
-        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 4, hp: player.hp - 1 });
-        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
-            vitals: { ...currentPlayer.vitals, mp: player.mp - 4, hp: player.hp - 1 },
-            conditions: [...(currentPlayer.conditions || []).filter(condition => condition.type !== "wild_instinct"),
-                { type: "wild_instinct", sourceId: "player", remainingTurns: 2 }]
-        });
-        logCombat("Brawler activated Wild Instinct: attacks strike all enemies for 2 turns; 1 HP was paid at the end of the casting action.");
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "area_attack_modifier", durationTurns: 2 }], resourceChanges: [{ resource: "mp", amount: -4 }, { resource: "hp", amount: -1 }] };
-    }
-
     if (skillId === "stinger") {
-        if (classId !== "brawler") throw new Error("Stinger is only available to the Brawler's Pugilist discipline.");
+        if (classId !== "brawler") throw new Error("Stinger is only available to the Brawler's Pugilism discipline.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
-        if (player.mp < 2) throw new Error("Stinger requires 2 MP.");
+        if (player.mp < 1) throw new Error("Stinger requires 1 MP.");
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         if (!currentPlayer || currentPlayer.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Stinger.");
-        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
-        BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, mp: player.mp - 2 } });
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 1 });
+        BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, mp: player.mp - 1 } });
         const effects = [];
+        let nextBaseDamage = 1;
         for (let jab = 0; jab < 4; jab += 1) {
             const targets = getLivingEnemies();
             if (targets.length === 0) break;
             const target = targets[Math.floor(Math.random() * targets.length)];
             if (Math.random() < 0.20) {
-                const result = applyCombatDamage(target.id, 2, "player", false, true, "soul");
-                effects.push({ type: "stinger_hit", jab: jab + 1, targetId: target.id, damage: result.damage, baseDamage: 1, hitBonus: 1, resistancePierced: true });
+                const doubled = Math.random() < 0.40;
+                const baseDamage = nextBaseDamage;
+                const attackDamage = doubled ? baseDamage * 2 : baseDamage;
+                const result = applyCombatDamage(target.id, attackDamage, "player", false, true, "soul");
+                effects.push({ type: "stinger_hit", jab: jab + 1, targetId: target.id, damage: result.damage, baseDamage, doubled, doubleChance: 0.40, resistancePierced: true });
+                nextBaseDamage += 1;
             } else {
-                effects.push({ type: "stinger_miss", jab: jab + 1, targetId: target.id, damage: 0 });
+                effects.push({ type: "stinger_miss", jab: jab + 1, targetId: target.id, damage: 0, hitChance: 0.20 });
             }
         }
         const landed = effects.filter(effect => effect.type === "stinger_hit").length;
-        logCombat("Brawler used Stinger: " + landed + " of 4 jabs landed for 2 damage each, piercing resistance.");
-        return { outcome: landed > 0 ? "success" : "failed", turnConsumed: true, effects, resourceChanges: [{ resource: "mp", amount: -2 }] };
+        logCombat("Brawler used Stinger: " + landed + " of 4 rapid jabs landed; each successful jab increases the base damage of later jabs, with a Medium Chance to deal double damage.");
+        return { outcome: landed > 0 ? "success" : "failed", turnConsumed: true, effects, resourceChanges: [{ resource: "mp", amount: -1 }] };
     }
 
     if (skillId === "homunculus_arts") {
