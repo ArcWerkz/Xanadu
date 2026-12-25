@@ -2269,9 +2269,12 @@ async function executePlayerClassAbility(action) {
         if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Release.");
         const currentStance = (player.conditions || []).find(condition => condition.type === "brawler_stance")?.stance || "neutral";
         if (currentStance === "neutral") throw new Error("Release is unavailable in Neutral stance.");
-        const clearedConditionCount = (player.conditions || []).filter(condition => condition.type !== "brawler_stance").length;
+        const clearedConditionCount = (player.conditions || []).filter(condition => !["brawler_stance", "brawler_neutral_initialized"].includes(condition.type)).length;
         BATTLE_AUTHORITY.updateParticipant("player", {
-            conditions: [{ type: "brawler_stance", sourceId: "player", stance: "neutral", cumulativeDamage: 0, turnsActive: 0 }]
+            conditions: [
+                { type: "brawler_stance", sourceId: "player", stance: "neutral", cumulativeDamage: 0, turnsActive: 0 },
+                { type: "brawler_neutral_initialized", sourceId: "player" }
+            ]
         });
         logCombat("Brawler used Release: returned to Neutral and cleared all " + clearedConditionCount + " ongoing conditions.");
         return { outcome: "success", turnConsumed: true, effects: [{ type: "release", stance: "neutral", clearedConditions: clearedConditionCount }], resourceChanges: [] };
