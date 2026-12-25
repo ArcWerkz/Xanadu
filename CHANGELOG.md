@@ -1,10 +1,17 @@
 ## 2026-12-25
 
+### Reconcile Brawler dossiers and runtime references
+- Re-audited Brawler behavior against CORE_ENTRY 1.9.42 and Interface Authority 1.26.23.
+- Synchronized the Brawler sections in `Authorities/07_GAMEPLAY/COMBAT/Combat.md`, `CombatFlow.md`, and `Player/Player.md`; refreshed the CORE runtime dossier and the Brawler class dossier.
+- Removed stale 5-point/10-point stance gauges, stance-switch consumption, first-hit doubling, and direct-attacker retaliation descriptions from the gameplay dossiers. Current documentation records Neutral Athletics, Grit/Grin activation, Guard's 1-HP per-hit cap and maintenance, cumulative 2/4/6 Counter stages, independent 5+ raw-hit Stage 1 trigger, Guard cooldown, and Killer's Kills-derived damage / MP redirection.
+- Updated the current Interface Authority reference to 1.26.23. Character Select source and Brawler Discipline status presentation are documented separately; this documentation pass does not claim browser or in-game visual verification.
+- Static repository comparison only; no gameplay source changed during this documentation pass.
+
 ### Implement Brawler stance and Counter system
 - Replaced the legacy stance gauges and retaliation effects with Neutral, Guard, and Killer runtime behavior. Grit activates Guard; Grin activates Killer. Guard caps each incoming hit at 1 HP, accumulates raw incoming damage toward its three Counter stages (2 / 4 / 6), charges 1 HP per turn, and increases its outgoing damage penalty by 1 per active turn. Counter release returns the Brawler to Neutral and starts a 2-turn Guard cooldown.
 - A single incoming hit of 5+ raw damage releases Guard Counter immediately at Stage 1 for 2 damage. Neutral Athletics has a 20% complete-evade chance for 2 turns; a non-evaded enemy hit triggers a full 6-damage Counter. Killer takes +2 damage, adds 0.01 outgoing damage per recorded kill, and redirects a 5+ damage hit to MP before returning to Neutral.
 - Added the Brawler Stance discipline/status display with selectable Neutral, Killer, and Guard glyph tabs and live gauge, penalty, maintenance, cooldown, Athletics, and Kills information. Renamed the stance command labels to Grit and Grin.
-- Updated CORE_ENTRY to 1.9.42, COMBAT_ACTORS to 1.2.8, Skill Pool to 1.3.5, and Interface Authority to 1.26.22. Enemy basic attacks now identify their source so Counter can retaliate; Neutral Athletics is initialized before the first combat phase, its two-turn duration is counted correctly, and its own Counter does not refresh it. Static source review only; no browser visual or in-game combat testing was performed.
+- Updated CORE_ENTRY to 1.9.42, COMBAT_ACTORS to 1.2.8, Skill Pool to 1.3.5, and Interface Authority to 1.26.23. Enemy basic attacks now identify their source so Counter can retaliate; Neutral Athletics is initialized before the first combat phase, its two-turn duration is counted correctly, and its own Counter does not refresh it. Static source review only; no browser visual or in-game combat testing was performed.
 
 ## 2026-12-25
 
