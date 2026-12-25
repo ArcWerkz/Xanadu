@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.2.6";
+const AUTHORITY_VERSION = "1.2.7";
 
 const CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
@@ -31,8 +31,8 @@ const DISCIPLINE_ABILITIES = Object.freeze({
         hunt: Object.freeze(["bodyguard", "assault"])
     }),
     brawler: Object.freeze({
-        stance: Object.freeze(["guard_stance", "killer_stance", "athletics"]),
-        pugilism: Object.freeze(["stinger", "roundhouse", "blitz"])
+        stance: Object.freeze(["guard_stance", "killer_stance"]),
+        pugilism: Object.freeze(["stinger", "roundhouse", "blitz", "athletics"])
     }),
     gambler: Object.freeze({
         miser: Object.freeze(["haggle", "extort"]),
@@ -62,8 +62,8 @@ const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
         bullet_arts: Object.freeze(["craft_bullet", "fire_shot", "ice_shot"])
     }),
     brawler: Object.freeze({
-        stance: Object.freeze(["guard_stance", "killer_stance", "athletics"]),
-        pugilism: Object.freeze(["stinger", "roundhouse", "blitz"])
+        stance: Object.freeze(["guard_stance", "killer_stance"]),
+        pugilism: Object.freeze(["stinger", "roundhouse", "blitz", "athletics"])
     })
 });
 
