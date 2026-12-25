@@ -117,7 +117,7 @@ transition=upper-exit|area|2|4|east|2|12|overworld|0|town-entry
 transition=upper-stairs|down|10|8|south|||||
 ```
 
-Each transition record contains an ID, kind, origin position, facing, optional second endpoint, and optional destination map/floor/transition ID. Area transitions use two distinct in-bounds endpoints and may remain unassigned or one-way. A reciprocal connection is optional and is represented by assigning the destination transition to point back to the origin transition.
+Each transition record contains an ID, kind, first endpoint, optional stair facing, optional second endpoint, and optional destination map/floor/transition ID. An Area Portal Pair stores two distinct in-bounds tiles; both are contact triggers and are bidirectionally linked by default. An explicit destination assignment routes contact to another map/floor/arrival transition instead of the local paired endpoint.
 
 Stair counterparts are determined by adjacent floor and identical coordinates, not by manually linking destination IDs: UP Stairs on a floor produce DN Stairs at the same position on the floor below; DN Stairs produce UP Stairs on the floor above. A top-floor DN stair or bottom-floor UP stair is invalid.
 
@@ -126,7 +126,7 @@ The Designer imports and exports these manifests and sidecars, provides floor la
 - **Stairs:** the Designer's generated pair is authoritative. An UP marker on floor index *i* links to its DN counterpart on floor *i+1*; a DN marker links to its UP counterpart on floor *i-1*. The Player must step onto the marker while facing its authored direction.
 - **Area Transition:** each record stores two portal endpoint tiles. Contact with either endpoint transports the Player directly to the other endpoint, regardless of approach direction; a destination assignment can instead route to another map/floor/arrival transition. No facing or separate interaction is required for Area Portal activation. Stair transitions retain their facing requirement. A destination transition ID places the Player at that marker facing into the destination map; without one, the destination's authored Player start or normal fallback is used.
 - **World replacement:** CORE locks movement, clears old map-bound Yōma instances and manifestation records, replaces the World Instance, rebinds Spatial / Geometry / Rendering / Yōma Instance, reconstructs map-authored content, and reapplies world materials. The camera remains the Player's spatial representation; no separate Player scene object or browser reload is involved.
-- **In-world markers:** UP stairs render as blue steps, DN stairs as green steps, and Area Transition lines as blue floor markers. These are intentionally simple functional indicators, not final art assets.
+- **In-world markers:** UP stairs render as blue steps, DN stairs as green steps, and each Area Portal Pair renders two separate purple endpoint cylinders. There is no connecting line. These are intentionally simple functional indicators, not final art assets.
 - Gameplay State and session encounter counters are retained. If replacement/rebinding fails, CORE attempts to reconstruct the previous map and restore the previous Player position.
 - Map-local Yōma, manifestation progress, and room key-drop assignments are not persisted between visits; authored map content is recreated when revisiting.
 - If one side of a generated stair pair is absent from a manifest, Geometry creates the missing counterpart at load time. Invalid UP/DN placement at the dungeon's outermost floors is rejected.
@@ -151,7 +151,7 @@ The Dungeon Map Designer supports 1–32 independent floor layers. Set the floor
 - **DN Stairs:** select DN Stairs and place it on any floor except the top floor. It creates UP Stairs at the same cell on the floor above.
 - The stair pair uses two step lines and a shorter directional indicator. UP uses blue steps and a green indicator; DN reverses those colors. The facing selector controls the indicator's contact direction.
 - The transition registry lists transitions from all floors. Select a row to switch to its floor and select its marker. Assign destination map, floor, and transition ID for a link; configure the reverse transition separately when a reciprocal link is wanted.
-- Move Selected Transition repositions a selected Area Transition line or stair pair. Delete removes the selected transition and its generated stair counterpart.
+- Move Selected Transition repositions both endpoints of a selected Area Portal Pair together, or repositions a stair pair. Delete removes the selected transition and its generated stair counterpart.
 
 ### Export
 
