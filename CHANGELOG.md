@@ -2,7 +2,7 @@
 
 ### Brawler action-menu and Counter-gauge source alignment
 
-- Aligned the active skill catalogues with the Brawler interface contract: Stance now contains only Guard Stance and Killer Stance controls; Pugilism groups Stinger, Roundhouse, Blitz, and Athletics as combat actions.
+- Aligned the active skill catalogues with the Brawler interface contract: Stance now contains only Guard Stance and Killer Stance controls; Pugilism groups Stinger, Roundhouse, and Blitz as combat actions; Athletics is registered and displayed separately.
 - The Player Combat action menu now renders the four commands directly. Athletics is disabled unless the Brawler is in Neutral stance and no Athletics effect is already active. No Pugilism Discipline sidebar tab is created.
 - Added a segmented, accessible three-stage Counter gauge to the Stance Discipline tab. Its live progress reflects Guard's accumulated raw incoming damage; the 2 / 4 / 6 damage stages remain visible across Neutral, Killer, and Guard status views.
 - Updated Combat Actors to 1.3.0, Player Class Combat Authority to 1.2.7, and Interface Authority to 1.26.27. Updated the Brawler, Player, and Interface dossiers.
