@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.32
+   Version: 1.9.33
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2885,6 +2885,7 @@ async function continueCompanionTurn() {
                 turn.index += 1;
                 continue;
             }
+            resolveAccessoryCompanionTurn(current);
             if (current.id === "hound" && hunterShotCorrection) {
                 await resolveHunterShotCorrectionAtHoundTurn();
                 if (finishBattleIfResolved()) {

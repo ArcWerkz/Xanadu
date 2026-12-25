@@ -1,5 +1,11 @@
 ## 2026-12-25
 
+### Ensure inscription regeneration reaches every Companion slot
+- Moved the Hope regeneration hook to the shared Companion-turn entry in CORE_ENTRY so manually controlled Doggo and Hound receive the same per-turn effect as autonomous Companion units.
+- Bumped CORE_ENTRY to 1.9.33 and synchronized the CORE dossier. Static source checks only; no in-game combat testing was performed.
+
+## 2026-12-25
+
 ### Implement accessory inscriptions and equipment silhouette
 - Accessory purchases now roll and persist one inscription from the Player or Companion family; legacy accessories receive an inscription when equipped.
 - Connected all 18 inscription combinations to combat: Player regeneration, incoming damage reduction, Player damage, Companion damage, Companion regeneration, Player damage trade-offs, and Hope's MP-cost reduction. All six suffix activation conditions are evaluated at runtime; matching active inscriptions stack.
