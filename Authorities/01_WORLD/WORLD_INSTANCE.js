@@ -951,18 +951,13 @@ export function createWorldInstance(options = {}) {
             emissiveIntensity: 0.4,
             roughness: 0.58
         });
-        const areaMaterial = new THREE.MeshBasicMaterial({
-            color: 0x168fe5,
-            transparent: true,
-            opacity: 0.82
-        });
         const transitionPointMaterial = new THREE.MeshBasicMaterial({
             color: 0x9b59ff,
             transparent: true,
             opacity: 0.38,
             depthWrite: false
         });
-        transitionMaterials.push(upMaterial, downMaterial, areaMaterial, transitionPointMaterial);
+        transitionMaterials.push(upMaterial, downMaterial, transitionPointMaterial);
 
         function addTransitionPointMarker(transition, point, x, z) {
             if (!worldFloorSet.has(tileKey(x, z))) {

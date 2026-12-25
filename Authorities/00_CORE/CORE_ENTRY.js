@@ -4861,8 +4861,7 @@ function handlePlayerStep(playerState) {
     ) || worldMapData;
     const transitions = Array.isArray(mapData?.transitions) ? mapData.transitions : [];
     const matches = transitions.filter(transition =>
-        transitionMatchesPlayer(transition, playerState) &&
-        (transition.kind !== "area" || Boolean(transition.destination))
+        transitionMatchesPlayer(transition, playerState)
     );
     if (matches.length === 0) return processStalkerRoomStep(playerState);
     if (matches.length > 1) {
