@@ -2178,11 +2178,9 @@ async function executePlayerClassAbility(action) {
         if (classId !== "brawler") throw new Error("Athletics is only available to the Brawler.");
         const player = BATTLE_AUTHORITY.getParticipant("player");
         if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Athletics.");
-        const conditions = (player.conditions || []).filter(condition =>
-            !["brawler_stance", "brawler_athletics"].includes(condition.type)
-        );
-        conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
-        conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
+        const stance = (player.conditions || []).find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+        if (stance !== "neutral") throw new Error("Athletics requires Neutral stance.");
+        const conditions = (player.conditions || []).filter(condition => condition.type !== "brawler_athletics");
         conditions.push({
             type: "brawler_athletics",
             sourceId: "player",
