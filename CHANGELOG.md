@@ -1,3 +1,10 @@
+## 2026-12-25 — Root terminology glossary and linkback index
+
+- Added `GLOSSARY.md` as the living terminology reference for combat terms, general gameplay verbs, Player terminology, and canonical documentation/source linkbacks.
+- Explicitly separated the class-independent shared **Guard** Player Combat action from the Brawler's **Guard Stance**, activated by **Grit**. Recorded that Pummel replaces the shared Guard action in the Brawler Combat menu but does not replace Grit or Guard Stance.
+- Established action-path vocabulary (registration, eligibility, validation, routing, execution, resolution, and turn completion) and maintenance rules for future changes.
+- This glossary is a navigation and terminology reference; canonical dossiers and verified runtime source remain authoritative for detailed behavior.
+
 ## 2026-12-25 — Brawler catalogue, validation, and dossier reconciliation
 
 - Reconciled the active Brawler model around one Discipline (Stance: Grit, Release, Grin) and three Player Combat actions (Pummel, Stinger, Athletics). Pugilism is a combat-action grouping, not a Discipline; Athletics is not a Discipline ability.
