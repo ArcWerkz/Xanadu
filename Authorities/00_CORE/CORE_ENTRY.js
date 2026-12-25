@@ -5428,7 +5428,10 @@ console.info(
             if (command === "session.resetRun") {
                 try {
                     BATTLE_AUTHORITY.resetBattle();
-                    pendingDoorUnlock=null; INTERFACE_AUTHORITY.setDoorPrompt(null); INTERFACE_AUTHORITY.closeDoorKeyInventory();
+                    pendingDoorUnlock = null;
+                    INTERFACE_AUTHORITY.setDoorPrompt(null);
+                    INTERFACE_AUTHORITY.closeDoorKeyInventory();
+                    INTERFACE_AUTHORITY.setTalkEncounter(null);
                     GAME_STATE_AUTHORITY.resetSession(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
@@ -5445,6 +5448,7 @@ console.info(
                     pendingDoorUnlock = null;
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
+                    INTERFACE_AUTHORITY.setTalkEncounter(null);
                     GAME_STATE_AUTHORITY.resetSession();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();

@@ -1,3 +1,9 @@
+## 2026-12-25 — Reset Run clears Talk presentation
+
+- Corrected the CORE reset transaction to clear Interface Authority's active Talk encounter as well as CORE's Talk encounter record. Reset Run can now leave a Talk encounter without stale Talk UI remaining over the reset instance; Return to Main Menu uses the same cleanup before its refresh.
+- Synchronized the CORE, Combat, and Combat Flow dossiers with the Talk cleanup.
+- The existing battle, Gameplay State, World, encounter, manifestation, Charm, and battle-local reset behavior remains unchanged.
+
 ## 2026-12-25 — Options dropdown dossier and gameplay lifecycle synchronization
 
 - Synchronized the CORE, Gameplay State, World, Combat, Combat Flow, Player, Movement Input, Interface, and Service Panel dossiers with the direct-entry **OPTIONS** tray dropdown.
