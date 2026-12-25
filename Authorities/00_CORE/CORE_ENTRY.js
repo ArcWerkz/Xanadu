@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.43
+   Version: 1.9.44
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2313,10 +2313,15 @@ async function executePlayerClassAbility(action) {
         });
         const hits = [];
         for (const enemy of getLivingEnemies()) {
+            if (Math.random() >= MEDIUM_CHANCE) {
+                hits.push({ targetId: enemy.id, damage: 0, hit: false });
+                continue;
+            }
             const result = applyCombatDamage(enemy.id, 2, "player", true, false, "soul");
-            hits.push({ targetId: enemy.id, damage: result.damage });
+            hits.push({ targetId: enemy.id, damage: result.damage, hit: true });
         }
-        logCombat("Brawler used Roundhouse: 2 damage to all enemies.");
+        const landed = hits.filter(hit => hit.hit).length;
+        logCombat("Brawler used Roundhouse: " + landed + " of " + hits.length + " enemies hit.");
         return {
             outcome: "success",
             turnConsumed: true,
