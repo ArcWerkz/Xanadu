@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.37
+   Version: 1.9.38
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6333,11 +6333,11 @@ console.info(
                     }
 
                     let accessoryItem = null;
-                    if (Math.random() < 0.20) {
-                        const result = GAME_STATE_AUTHORITY.addChestAccessory(
-                            inspection.result.accessoryType || "random",
-                            inspection.result.accessoryRarity || "random"
-                        );
+                    const accessoryType = inspection.result.accessoryType || "random";
+                    const accessoryRarity = inspection.result.accessoryRarity || "random";
+                    const accessoryConfigured = accessoryType !== "random" || accessoryRarity !== "random";
+                    if (accessoryConfigured || Math.random() < 0.20) {
+                        const result = GAME_STATE_AUTHORITY.addChestAccessory(accessoryType, accessoryRarity);
                         accessoryItem = result.item;
                     }
                     GAME_STATE_AUTHORITY.incrementSession("chestsOpened", 1);

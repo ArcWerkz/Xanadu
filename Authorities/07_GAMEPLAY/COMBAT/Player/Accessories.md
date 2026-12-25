@@ -193,4 +193,4 @@ Equipment positions: 2 Rings, 1 Earring, 1 Head/Face, 1 Brooch, and 1 Amulet. Th
 
 ## Chest loot integration
 
-Opening a chest has an independent 20% chance to award one accessory in addition to guaranteed Gold and the existing 40% Spellbook chance. A map-authored chest may constrain accessory slot and rarity; either can remain random. Chest accessories use the same five rarity bonuses as the dossier, receive a random Player STAT, and generate one inscription. This chest drop path does not change the separate outstanding Old Hag six-offer shop catalogue/pricing work.
+Opening a chest has an independent 20% chance to award one accessory in addition to guaranteed Gold and the existing 40% Spellbook chance. A map-authored chest with either slot or rarity explicitly selected guarantees an accessory; any remaining Random property is rolled. Chests with both properties Random use the 20% accessory drop chance. Chest accessories use the same five rarity bonuses as the dossier, receive a random Player STAT, and generate one inscription. This chest drop path does not change the separate outstanding Old Hag six-offer shop catalogue/pricing work.

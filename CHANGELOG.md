@@ -1,5 +1,11 @@
 ## 2026-12-25
 
+### Guarantee configured chest accessories
+- A map-authored chest with either accessory type or rarity set to a specific value now guarantees one accessory reward; any remaining Random field is rolled. Chests with both fields Random retain the 20% accessory chance. Updated the Map Designer helper text and loot documentation to state this distinction.
+- Bumped CORE_ENTRY to 1.9.38. Static source checks only; no in-game chest testing was performed.
+
+## 2026-12-25
+
 ### Add accessory drops and authored chest loot settings
 - Added an independent 20% accessory drop roll to normal chest openings, preserving guaranteed Gold and the existing 40% Spellbook roll. Chest drops use a configured or random accessory slot and rarity, and receive normal accessory STAT, inscription, slot bonuses, and rarity bonus data.
 - Added Chest Loot properties to the Dungeon Map Designer Properties dock: Random or a specific Head / Face, Ring, Earring, Brooch, or Amulet; Random or Common, Rare, Brilliant, Prismatic, or Ancestral rarity.

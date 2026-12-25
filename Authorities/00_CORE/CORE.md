@@ -1,6 +1,6 @@
 ## Chest accessory rewards
 
-CORE_ENTRY resolves an independent 20% accessory reward roll when a loot chest is opened. It uses the accessory type and rarity returned by the World Instance chest inspection; `random` values are resolved by Gameplay State. Chest accessory rewards are added to Inventory with their rarity-based STAT bonus, random STAT, inscription, and slot-specific vitality bonuses. Existing Gold and Spellbook rolls are preserved. CORE_ENTRY version: **1.9.37**.
+CORE_ENTRY resolves an independent 20% accessory reward roll when a loot chest is opened. If a chest has either accessory property explicitly configured, the reward is guaranteed and any `random` property is resolved by Gameplay State. If both properties are `random`, the reward uses a 20% chance. Chest accessory rewards are added to Inventory with their rarity-based STAT bonus, random STAT, inscription, and slot-specific vitality bonuses. Existing Gold and Spellbook rolls are preserved. CORE_ENTRY version: **1.9.38**.
 
 ## Accessory inscription runtime
 
