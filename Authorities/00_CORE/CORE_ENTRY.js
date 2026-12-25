@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.47
+   Version: 1.9.48
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6723,7 +6723,7 @@ console.info(
                     actorId: "player",
                     actionType: "ability",
                     actionId,
-                    source: actionId === "guard" ? { type: "player", id: "player" } : { type: "class", id: classId },
+                    source: ["guard", "pummel"].includes(actionId) ? { type: "player", id: "player" } : { type: "class", id: classId },
                     targets: targetId ? [targetId] : [],
                     parameters: actionId === "substitute"
                         ? { charmId: requestedValue }
