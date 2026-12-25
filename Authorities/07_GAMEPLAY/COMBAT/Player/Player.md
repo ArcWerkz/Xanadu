@@ -122,7 +122,7 @@ A stance-based close-combatant whose Stance Discipline presents Neutral, Guard, 
 
 **Pugilism** — These actions are available regardless of whether Brawler is in Neutral, Guard, or Killer stance.
 - **Stinger** — Costs 1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance.
-- **Roundhouse** — Costs 2 MP and 1 HP; deals 2 damage to all enemies.
+- **Roundhouse** — Costs 2 MP and 1 HP; each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll.
 - **Blitz** — Costs 2 MP. Strikes one selected enemy up to three times for 1 base damage per hit, with a Medium Chance (40%) to hit each time. If at least one hit lands, the enemy forfeits its next Enemy-phase action.
 
 ## Gambler
@@ -260,7 +260,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Hunter / Hunt — Assault:** Costs 1 Hunter MP; deals 2 damage to the selected/default enemy, or 3 while Mark is active.
 - **Hunter / Combat — Poach:** Costs 1 Hunter MP; Medium Chance (40%) to instantly kill a non-Boss, non-Stalker target. Failure forfeits the next Player turn. After a kill, Medium Chance (40%) to collect a Hide and Low Chance (20%) to also collect a Tarot. Hides carry the source Yōma size and fill one of nine Collection slots; each sells for 10 Gold.
 - **Brawler / Pugilism — Stinger:** Costs 1 MP; fires four rapid jabs at random living enemies. Each has a 20% hit chance and, when landed, a 40% chance to deal double damage. Base damage starts at 1 and increases by 1 after each successful hit; resistance is pierced.
-- **Brawler / Pugilism — Roundhouse:** Costs 2 MP and 1 HP; deals 2 damage to all living enemies.
+- **Brawler / Pugilism — Roundhouse:** Costs 2 MP and 1 HP; each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll.
 - **Brawler / Pugilism — Blitz:** Costs 2 MP; makes up to three 1-base-damage strikes against one enemy, each with a 40% hit chance. Any landed hit causes the target to forfeit its next Enemy-phase action.
 - **Gambler / Miser — Haggle:** Costs 1 HP and 1 Gold; lasts 1 turn, does not consume the Player action, and halves Gambler Class Ability costs. Coin Toss therefore costs 0.5 MP and 2.5 Gold while Haggle is active.
 - **Soul Etcher / Homunculus Arts:** Costs 1 Player HP; executes the selected Tarot's stored Yōma skill through a temporary Yōma actor and destroys the Tarot after use.
