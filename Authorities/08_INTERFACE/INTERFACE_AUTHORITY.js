@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.7";
+const AUTHORITY_VERSION = "1.26.8";
 
 const state = {
     status: "uninitialized",
@@ -60,6 +60,8 @@ const state = {
     eventLogSuppressClick: false,
     talkEncounter: null,
     optionsConfirmation: null,
+    optionsDropdownOpen: false,
+    optionsSubmenu: null,
     doorPrompt: null,
     doorKeyInventoryMode: false,
     deathScreenVisible: false
@@ -4451,24 +4453,70 @@ function renderFuseTarots(panel, compact = false) {
 }
 
 function renderOptions(panel) {
-    const section=makeSection("GAME OPTIONS");
-    section.appendChild(element("p","xan-help-text","Manage the current run. Destructive actions require confirmation."));
-    const actions=element("div","xan-command-grid");
-    actions.appendChild(makeCommand("RETURN TO MAIN MENU","options.returnToMenu"));
-    actions.appendChild(makeCommand("AUDIO // TBD","options.audio",true));
-    actions.appendChild(makeCommand("VISUAL // TBD","options.visual",true));
-    actions.appendChild(makeCommand("CONTROLS","options.controls"));
-    actions.appendChild(makeCommand("RESET RUN","options.resetRun"));
-    section.appendChild(actions); panel.appendChild(section);
-    const controls=makeSection("TECHNICAL CONTROL REFERENCE");
-    controls.dataset.role="controls-reference";
-    const rows=[["W / ↑","Move forward one tile"],["S / ↓","Turn 180°"],["A / ←","Turn left 90°"],["D / →","Turn right 90°"],["Mouse drag on Eye","Free-look camera control"],["Release Eye","Return camera to Player-forward view"]];
-    const list=element("div","xan-list");
-    for(const pair of rows){const row=element("div","xan-list-item");row.appendChild(element("strong","xan-item-name",pair[0]));row.appendChild(element("span","xan-item-description",pair[1]));list.appendChild(row);}
-    controls.appendChild(list);
-    controls.appendChild(element("p","xan-help-text","Movement is tile-based. S turns around rather than moving backward. Turning while stationary is immediate. Movement and turning are locked during movement interpolation, active combat, and while the Eye is held or returning. The Eye changes camera orientation only; it does not change Player position or movement facing."));
-    panel.appendChild(controls);
-    if(state.optionsConfirmation){const prompt=element("section","xan-door-prompt"),card=element("div","xan-door-prompt-card");card.appendChild(element("div","xan-door-prompt-kicker",state.optionsConfirmation==="RESET"?"RESET RUN":"RETURN TO MAIN MENU"));card.appendChild(element("div","xan-door-prompt-message",state.optionsConfirmation==="RESET"?"Reset this instance to its beginning? All run data and progress will be restored to their starting state.":"Leave this run and return to the Main Menu? The current session will be reset."));const buttons=element("div","xan-door-prompt-actions"),yes=element("button","","YES"),no=element("button","","NO");yes.type="button";yes.dataset.optionsConfirm="YES";no.type="button";no.dataset.optionsConfirm="NO";buttons.append(yes,no);card.appendChild(buttons);prompt.appendChild(card);panel.appendChild(prompt);}
+    const section = makeSection("GAME OPTIONS");
+    section.appendChild(element("p", "xan-help-text", "Select an option to open its submenu."));
+    const dropdown = element("div", "xan-options-dropdown");
+    const toggle = element("button", "xan-options-dropdown-toggle", state.optionsDropdownOpen ? "OPTIONS MENU  ▴" : "OPTIONS MENU  ▾");
+    toggle.type = "button";
+    toggle.dataset.optionsDropdownToggle = "true";
+    dropdown.appendChild(toggle);
+    if (state.optionsDropdownOpen) {
+        const entries = element("div", "xan-options-dropdown-list");
+        const options = [
+            ["MENU", "RETURN TO MAIN MENU"],
+            ["AUDIO", "AUDIO: TBD"],
+            ["VISUAL", "VISUAL: TBD"],
+            ["CONTROLS", "CONTROLS"],
+            ["RESET", "RESET RUN"]
+        ];
+        for (const [id, label] of options) {
+            const entry = element("button", "xan-options-dropdown-entry" + (state.optionsSubmenu === id ? " is-selected" : ""), label);
+            entry.type = "button";
+            entry.dataset.optionsEntry = id;
+            entries.appendChild(entry);
+        }
+        dropdown.appendChild(entries);
+    }
+    section.appendChild(dropdown);
+    panel.appendChild(section);
+
+    if (!state.optionsSubmenu) return;
+    const submenu = makeSection(
+        state.optionsSubmenu === "MENU" ? "RETURN TO MAIN MENU" :
+        state.optionsSubmenu === "AUDIO" ? "AUDIO" :
+        state.optionsSubmenu === "VISUAL" ? "VISUAL" :
+        state.optionsSubmenu === "CONTROLS" ? "CONTROLS" : "RESET RUN"
+    );
+    submenu.dataset.role = "options-submenu";
+    if (state.optionsSubmenu === "AUDIO" || state.optionsSubmenu === "VISUAL") {
+        submenu.appendChild(element("p", "xan-help-text", "TBD"));
+    } else if (state.optionsSubmenu === "CONTROLS") {
+        const rows = [["W / ↑", "Move forward one tile"], ["S / ↓", "Turn 180°"], ["A / ←", "Turn left 90°"], ["D / →", "Turn right 90°"], ["Mouse drag on Eye", "Free-look camera control"], ["Release Eye", "Return camera to Player-forward view"]];
+        const list = element("div", "xan-list");
+        for (const pair of rows) {
+            const row = element("div", "xan-list-item");
+            row.appendChild(element("strong", "xan-item-name", pair[0]));
+            row.appendChild(element("span", "xan-item-description", pair[1]));
+            list.appendChild(row);
+        }
+        submenu.appendChild(list);
+        submenu.appendChild(element("p", "xan-help-text", "Movement is tile-based. S turns around rather than moving backward. Turning while stationary is immediate. Movement and turning are locked during movement interpolation, active combat, and while the Eye is held or returning. The Eye changes camera orientation only; it does not change Player position or movement facing."));
+    } else if (state.optionsSubmenu === "MENU" || state.optionsSubmenu === "RESET") {
+        const action = state.optionsSubmenu;
+        submenu.appendChild(element("p", "xan-help-text", action === "RESET"
+            ? "Reset this instance to its beginning? All run data and progress will be restored to their starting state."
+            : "Leave this run and return to the Main Menu? The current session will be reset."));
+        const actions = element("div", "xan-command-grid");
+        const yes = element("button", "", "YES");
+        yes.type = "button";
+        yes.dataset.optionsConfirm = "YES";
+        const no = element("button", "", "NO");
+        no.type = "button";
+        no.dataset.optionsConfirm = "NO";
+        actions.append(yes, no);
+        submenu.appendChild(actions);
+    }
+    panel.appendChild(submenu);
 }
 
 function renderPanelContent(panel, panelName) {
@@ -5162,10 +5210,42 @@ function handleProductContextDocumentClick(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const optionsConfirm=target.closest("[data-options-confirm]");
-    if(optionsConfirm&&state.root.contains(optionsConfirm)){const choice=optionsConfirm.dataset.optionsConfirm,action=state.optionsConfirmation;state.optionsConfirmation=null;if(choice==="YES"&&action==="MENU"){const menuUrl=new URL(window.location.href);["map","class","start"].forEach(parameter=>menuUrl.searchParams.delete(parameter));window.history.replaceState(window.history.state,"",menuUrl.toString());emitCommand("session.returnToMenu");if(typeof window.refresh==="function")window.refresh();else window.location.reload();}else if(choice==="YES"&&action==="RESET"){emitCommand("session.resetRun");state.activeService=null;render();}else renderPanel();return;}
-    const optionsCommand=target.closest("[data-command]");
-    if(optionsCommand&&state.root.contains(optionsCommand)&&optionsCommand.dataset.command.startsWith("options.")){const command=optionsCommand.dataset.command;if(command==="options.returnToMenu")state.optionsConfirmation="MENU";else if(command==="options.resetRun")state.optionsConfirmation="RESET";renderPanel();if(command==="options.controls")state.root.querySelector('[data-role="controls-reference"]')?.scrollIntoView({behavior:"smooth",block:"start"});return;}
+    const optionsConfirm = target.closest("[data-options-confirm]");
+    if (optionsConfirm && state.root.contains(optionsConfirm)) {
+        const choice = optionsConfirm.dataset.optionsConfirm;
+        const action = state.optionsSubmenu;
+        if (choice === "YES" && action === "MENU") {
+            const menuUrl = new URL(window.location.href);
+            ["map", "class", "start"].forEach(parameter => menuUrl.searchParams.delete(parameter));
+            window.history.replaceState(window.history.state, "", menuUrl.toString());
+            emitCommand("session.returnToMenu");
+            if (typeof window.refresh === "function") window.refresh();
+            else window.location.reload();
+        } else if (choice === "YES" && action === "RESET") {
+            emitCommand("session.resetRun");
+            state.activeService = null;
+            state.optionsSubmenu = null;
+            state.optionsDropdownOpen = false;
+            render();
+        } else {
+            state.optionsSubmenu = null;
+            renderPanel();
+        }
+        return;
+    }
+    const optionsToggle = target.closest("[data-options-dropdown-toggle]");
+    if (optionsToggle && state.root.contains(optionsToggle)) {
+        state.optionsDropdownOpen = !state.optionsDropdownOpen;
+        renderPanel();
+        return;
+    }
+    const optionsEntry = target.closest("[data-options-entry]");
+    if (optionsEntry && state.root.contains(optionsEntry)) {
+        state.optionsSubmenu = optionsEntry.dataset.optionsEntry;
+        state.optionsDropdownOpen = false;
+        renderPanel();
+        return;
+    }
     const doorAction = target.closest("[data-door-action]");
     if (doorAction && state.root.contains(doorAction)) {
         emitCommand(doorAction.dataset.doorAction === "YES" ? "door.confirmUseKey" : "door.decline");
