@@ -4077,7 +4077,7 @@ function handleTurnPhaseChange(phase) {
             conditions: [...(brawlerAtTurnStart.conditions || []),
                 { type: "brawler_stance", sourceId: "player", stance: "neutral" },
                 { type: "brawler_neutral_initialized", sourceId: "player" },
-                { type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round, counterReady: true }]
+                { type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round - 1, counterReady: true }]
         });
     }
     resolveAccessoryPlayerTurn(phase);
