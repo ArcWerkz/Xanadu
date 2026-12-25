@@ -4143,6 +4143,7 @@ function renderDisciplineGroup(panel, disciplineId) {
             stanceGlyphs.appendChild(item);
         }
         section.appendChild(stanceGlyphs);
+        const kills = Math.max(0, Number(state.data?.player?.kills) || 0);
         const positiveEffects = [];
         const negativeEffects = [];
         const malice = conditions.find(condition => condition.type === "brawler_malice");
@@ -4189,7 +4190,6 @@ function renderDisciplineGroup(panel, disciplineId) {
         }
         section.appendChild(counterGauge);
         section.appendChild(element("div", "xan-bullet-counter", "COUNTER STAGES // 2 / 4 / 6 DAMAGE"));
-        const kills = Math.max(0, Number(state.data?.player?.kills) || 0);
         if (stance === "guard") {
             section.appendChild(element("div", "xan-bullet-counter", "EXCESSIVE FORCE // SINGLE HIT 5+ → STAGE 1 / 2 DAMAGE"));
             section.appendChild(element("div", "xan-bullet-counter", "OUTGOING PENALTY // −" + (1 + Math.max(0, Number(guard?.turnsActive) || 0)) + " DAMAGE"));
