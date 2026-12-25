@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.2.9";
+const AUTHORITY_VERSION = "1.3.0";
 
 const CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
@@ -16,6 +16,8 @@ const CLASS_ABILITIES = Object.freeze({
     gambler: Object.freeze(["bluff", "shoot", "coin_toss"]),
     soul_etcher: Object.freeze(["crystalize", "substitute"])
 });
+
+const BRAWLER_COMBAT_ACTIONS = Object.freeze(["stinger", "athletics"]);
 
 const DISCIPLINE_ABILITIES = Object.freeze({
     onmyoji: Object.freeze({
@@ -31,9 +33,7 @@ const DISCIPLINE_ABILITIES = Object.freeze({
         hunt: Object.freeze(["bodyguard", "assault"])
     }),
     brawler: Object.freeze({
-        stance: Object.freeze(["guard_stance", "release", "killer_stance"]),
-        pugilism: Object.freeze(["stinger"]),
-        athletics: Object.freeze(["athletics"])
+        stance: Object.freeze(["guard_stance", "release", "killer_stance"])
     }),
     gambler: Object.freeze({
         miser: Object.freeze(["haggle", "extort"]),
@@ -63,9 +63,7 @@ const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
         bullet_arts: Object.freeze(["craft_bullet", "fire_shot", "ice_shot"])
     }),
     brawler: Object.freeze({
-        stance: Object.freeze(["guard_stance", "release", "killer_stance"]),
-        pugilism: Object.freeze(["stinger"]),
-        athletics: Object.freeze(["athletics"])
+        stance: Object.freeze(["guard_stance", "release", "killer_stance"])
     })
 });
 
@@ -154,6 +152,14 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
 
         if (sourceClassId !== activeClassId) {
             return createValidationResult(false, "Action source does not match the Player's current class.");
+        }
+
+        if (activeClassId === "brawler" && BRAWLER_COMBAT_ACTIONS.includes(action.actionId)) {
+            return createValidationResult(true, null, {
+                classId: activeClassId,
+                category: "combat_action",
+                skillId: action.actionId
+            });
         }
 
         if (hasClassSkill(activeClassId, action.actionId)) {
@@ -253,6 +259,7 @@ export {
     AUTHORITY_VERSION,
     CLASS_ABILITIES,
     DISCIPLINE_ABILITIES,
+    BRAWLER_COMBAT_ACTIONS,
     EXECUTABLE_DISCIPLINE_ABILITIES,
     EXECUTABLE_CLASS_ABILITIES,
     createPlayerClassCombatAuthority
