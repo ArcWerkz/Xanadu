@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.27";
+const AUTHORITY_VERSION = "1.26.28";
 
 const state = {
     status: "uninitialized",
@@ -4143,7 +4143,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         section.appendChild(element("div", "xan-bullet-counter", "COUNTER GAUGE // " + counterProgress + " / 3"));
         const counterGauge = element("div", "xan-brawler-counter-gauge");
         counterGauge.setAttribute("role", "meter");
-        counterGauge.setAttribute("aria-label", "Guard Counter gauge");
+        counterGauge.setAttribute("aria-label", "Brawler Counter gauge");
         counterGauge.setAttribute("aria-valuemin", "0");
         counterGauge.setAttribute("aria-valuemax", "3");
         counterGauge.setAttribute("aria-valuenow", String(counterProgress));
@@ -4310,8 +4310,8 @@ function renderAbilities(panel) {
         return;
     }
     if (currentClass === "brawler") {
-        renderDisciplineGroup(panel, "pugilism");
-        renderDisciplineGroup(panel, "athletics");
+        // Brawler combat actions are presented only in the Player Combat action menu.
+        // The Stance Discipline tab owns stance controls and live stance/Counter status.
         renderKnownSpells(panel);
         return;
     }
@@ -5015,7 +5015,7 @@ function renderPanelContent(panel, panelName) {
         panelName === "BAG" ? "INVENTORY" :
             panelName === "EQUIPMENT" ? "EQUIPMENT" :
             panelName === "SESSION" ? "SESSION STATUS" :
-            panelName === "ABILITIES" ? (getPlayerDisciplineTabs(state.data.player?.class)[0]?.label || "DISCIPLINES") :
+            panelName === "ABILITIES" ? (String(state.data.player?.class || "").toLowerCase() === "brawler" ? "PLAYER ABILITIES" : (getPlayerDisciplineTabs(state.data.player?.class)[0]?.label || "DISCIPLINES")) :
             panelName === "HOUND" ? "HOUND" :
             panelName === "DOGGO" ? "DOG'S DISCIPLINE" : (getDisciplineTab(panelName)?.label || panelName)
     ));
