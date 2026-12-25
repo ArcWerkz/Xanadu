@@ -1,3 +1,9 @@
+## 2026-12-24 — Stalker Mimic Chest room marker
+
+- Added a distinct **Stalker (Mimic Chest)** room-marker choice alongside the invisible **Stalker Spawn Marker**. Both remain centered room/start-room placements and are preserved by JSON and mapdata parsing/export.
+- The mimic variant requests a decorative chest model in the authored room; runtime does not treat it as a normal loot chest.
+- Dungeon Builder version: 1.5.1. Static parser/Designer schema review only; browser visual and in-game testing remain outstanding.
+
 ## 2026-12-24 — Tile-sized staircases and continuous Stairs Tool stamping
 
 - Resized runtime UP/DN staircases to a 1×1×1 tile volume. Three graduated treads each occupy one-third of the tile run; both models have banisters on both sides. Existing blue UP / green DN colors and passable transition behavior are retained.

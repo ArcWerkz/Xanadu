@@ -15,7 +15,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.12**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.18**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
@@ -32,6 +32,8 @@ CORE connects battle lifecycle to Turn Authority and the combat execution system
 CORE also coordinates map-authored Talkers in a dedicated noncombat Talk mode. Talkers use the Battle and Turn lifecycle but do not receive ordinary combat profiles or execute enemy/Companion turns. Talker-specific interaction rules remain in the Yōma and Player dossiers.
 
 Room key markers are assigned to Yōma spawned in their room. Normal enemy defeat processing awards applicable keys, Gold, XP, kill/session counts, and other established rewards. Deliberate corpse-creating effects follow their documented loot restrictions.
+
+Map-authored Boss markers create a physical generated Yōma model in the room and register a contact-triggered battle; the map model remains in exploration while combat uses the normal battle participant presentation. Stalker markers are condition-driven and do not create a Stalker model in exploration. Eleven successful movement steps inside the marked room arm a warning; the next successful step triggers the Stalker regardless of direction or room exit. The optional Stalker (Mimic Chest) marker adds a non-interactive chest model and an uncanny Event Log hint on first room entry. After a non-Talk battle resolves in a room with a Stalker marker, CORE independently rolls Low Chance (20%) for an immediate Stalker follow-up. Follow-up battles do not recursively roll another follow-up.
 
 ## Charm Yōma field-effect coordination
 

@@ -50,7 +50,8 @@ Class abilities, discipline abilities, and Spellbook Spells are separate categor
 
 - Low Chance: 20%.
 - Medium Chance: 40%.
-- High Chance: 65%.
+- High Chance: 75%.
+- Inevitable: 100%.
 
 These probabilities determine success of a named skill effect. They do not randomly select which skill an actor uses. A skill's target, probability, and effect are separate parts of its rule.
 

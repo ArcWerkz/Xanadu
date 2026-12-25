@@ -4,7 +4,7 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.10.0**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.6.6**.
+World Authority reports runtime version **1.12.0**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.1**.
 
 ## World Instance
 
@@ -30,7 +30,7 @@ World Authority:
 - Coordinates random encounter and map manifestation checks through their dedicated authorities.
 - Registers, updates, removes, and inspects world inspectable targets.
 - Opens a registered locked door only through the explicit `unlockDoor(doorId, keyType)` operation after CORE validates the selected carried key.
-- Exposes Yōma-edge blocking, placement-clearance checks, floor count, and material-target information.
+- Exposes Yōma-edge blocking, placement-clearance checks, creation of decorative Mimic Chest props, floor count, and material-target information.
 - Exposes the current world root for controlled attachment by other authorities.
 
 World Authority does not select battle participants, construct party participants, generate Yōma models, or own battle lifecycle.
@@ -51,13 +51,13 @@ The World Map minimap consumes the active map data exposed by World Authority, n
 
 ## Encounter integration
 
-Successful movement steps first resolve active exploration Conditions through Gameplay State, then feed the random Yōma encounter authority and check active map manifestations. Temperance restores 1 MP per movement step and advances the randomized encounter movement threshold by 2 for that step. Random encounter selection, manifestation selection, battle participant construction, enemy model generation, and combat resolution remain owned by their respective systems.
+Successful movement steps first resolve active exploration Conditions through Gameplay State and invoke CORE's authored step handler. CORE resolves Stalker room-step conditions before ordinary random encounter and manifestation checks. Eleven successful steps inside a marked room arm a Stalker ambush; the next successful step triggers it. Bosses remain contact-triggered map manifestations with physical map models. Ordinary movement then feeds the random Yōma encounter authority and checks active Boss manifestations. Temperance restores 1 MP per movement step and advances the randomized encounter movement threshold by 2 for that step. Random encounter selection, manifestation selection, battle participant construction, enemy model generation, and combat resolution remain owned by their respective systems.
 
 World Authority locks exploration movement during battle and unlocks it when the battle lifecycle ends. It does not own enemy AI or combat turns.
 
 ## Inspection and placement
 
-World Authority provides a stable inspection target registry and delegates each target's inspection description. It also exposes checks for object placement clearance and Yōma wall-edge blockers. Talker and map-object records are coordinated by CORE and the relevant gameplay/geometry authorities.
+World Authority provides a stable inspection target registry and delegates each target's inspection description. It also exposes checks for object placement clearance and Yōma wall-edge blockers. Talker and map-object records are coordinated by CORE and the relevant gameplay/geometry authorities. World Instance can place a non-interactive Mimic Chest prop through World Authority; it uses the established chest model but is not registered as a loot chest or inspectable target.
 
 ## Locked door interaction
 

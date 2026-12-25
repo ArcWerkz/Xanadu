@@ -41,6 +41,15 @@ HP = Size Base HP + Category HP Modifier
 Damage = Size Base Damage + Category Damage Modifier
 ```
 
+## Map-authored Boss and Stalker encounters
+
+- **Boss Marker:** selects an eligible Boss Yōma and instantiates its generated physical model at the authored room tile. The same marker registers a contact-triggered battle. The map model remains present outside combat; the battle presentation creates the combat participant model through the normal battle pipeline.
+- **Stalker Spawn Marker:** selects an eligible Stalker Yōma but creates no visible Stalker model in exploration. It is a room-condition trigger, not a contact marker. Eleven successful movement steps taken inside its room arm the ambush and write an Event Log warning that something is approaching fast. The next successful movement step starts the battle, regardless of movement direction or whether that step leaves the room. Turning and blocked movement do not count. Progress is room-local and accumulates across visits until the ambush triggers.
+- **Stalker (Mimic Chest) Marker:** uses the same Stalker condition and ambush rules, but also places a chest model in the room. The chest is decorative and is not an ordinary loot chest. On first entering its room, the Event Log hints that its proportions seem subtly wrong without describing it as threatening.
+- After a non-Talk battle resolves in a room containing a Stalker marker, there is a separate **Low Chance (20%)** for an immediate Stalker follow-up battle. This roll is independent of the 11-step ambush. A follow-up battle does not recursively roll another follow-up; the room ambush remains armed/available independently.
+
+The game probability tiers are: **Low 20%, Medium 40%, High 75%, Inevitable 100%**.
+
 ## Random encounter movement progress
 
 The random encounter authority accumulates movement-threshold progress on each successful exploration step. The progress multiplier may be fractional and combines multiplicatively with active movement effects. For example, Spectre's Inventory Invoke applies 0.25 progress for each of the next six successful movement steps. Turning and blocked movement do not consume those steps; an encounter suspends further movement until battle ends.

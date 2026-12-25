@@ -1,3 +1,13 @@
+## 2026-12-24 — Physical Bosses and condition-driven Stalker ambushes
+
+- Boss markers now instantiate a generated physical Boss Yōma model in the authored room and register a contact-triggered battle. The map model remains in exploration while the normal battle presentation supplies the combat participant.
+- Stalker markers no longer register as proximity/contact manifestations. They are invisible room-condition triggers: 11 successful movement steps inside the marked room produce an Event Log warning; the next successful step starts the ambush regardless of direction or room exit. Turning and blocked movement do not count.
+- Added the Stalker (Mimic Chest) marker option. It places a decorative, non-interactive chest model and logs a subtle uncanny hint on first room entry; it does not reveal a threat or create a normal loot chest.
+- After a non-Talk battle resolves in a room containing a Stalker marker, runtime independently rolls Low Chance (20%) for an immediate Stalker follow-up. Follow-up battles do not recursively chain, and the room-step ambush state remains independent.
+- Canonical probability tiers: Low 20%, Medium 40%, High 75%, Inevitable 100%.
+- Updated CORE, World, Yōma, Combat Flow, Geometry, Dungeon Builder, Designer schema, and MAPS documentation. Runtime versions: CORE_ENTRY 1.9.18; WORLD_AUTHORITY 1.12.0; WORLD_INSTANCE 1.7.1; YOMA_MANIFESTATION_AUTHORITY 1.2.0; DUNGEON_BUILDER 1.5.1.
+- Static source/schema review only; browser visual and in-game behavior tests remain outstanding.
+
 ## 2026-12-24 — Dog's Discipline: Brace and Hibernate
 
 - Moved Brace out of Doggo's innate combat abilities and into the dedicated Dog's Discipline tab; added Hibernate there as an automatic Discipline trait. Neither appears in Doggo's combat skill menu.

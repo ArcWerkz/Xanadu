@@ -5,6 +5,10 @@
 Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a two-turn cooldown, lasts two turns, draws enemy attacks to Dog, and halves incoming damage. A fatal hit has a 75% chance to leave him at 1 HP. Any effect that leaves Dog below 2 HP but above 0 triggers Hibernate. He skips two complete Doggo turns without attacking or healing, then automatically awakens and uses Swipe without paying Swipe's normal HP cost. A fatal hit that defeats him leaves him at 0 HP; victory does not restore him.
 
 
+## Map-authored Stalker follow-up
+
+After a non-Talk battle ends, CORE checks whether the battle occurred in a room containing a Stalker marker. If so, it independently rolls Low Chance (20%) to begin a Stalker battle immediately. The follow-up does not recursively trigger another follow-up. This post-battle roll does not consume or reset the separate 11-successful-step room ambush condition.
+
 ## Battle lifecycle and phase order
 
 `BATTLE_AUTHORITY` owns the active encounter and temporary participant records. `TURN_AUTHORITY` owns action order and phase transitions. Persistent Player, Doggo, and Hunter Hound resources remain under `GAME_STATE_AUTHORITY`. Hunter Hound is also mirrored as a fixed-slot Companion participant during Hunter battles; its battle HP/MP synchronize back to the persistent Hound record.
