@@ -12,6 +12,10 @@ Brace is Doggo's stance, available only in Dog's Discipline tab. It costs 0 MP, 
 ## Player
 The Player is the human-controlled combatant. The current class determines the class ability loadout and its Discipline catalogue. Every Player class follows the same construction: Character Select selects the class; the class catalogue supplies its class abilities and one or more named Disciplines; each Discipline is presented as its own peer tab in the fixed Discipline sidebar. The interface does not combine separate Disciplines into one panel or require a class-specific Character Select flow. A class with one Discipline receives one Discipline tab; a class with several receives one tab per Discipline. Dosa is the established proof of concept: Mystic Arts and Dog's Discipline are separate tabs, with Mystic Arts retaining its designed Occultism/Purification composition. Hunter's Hound status is a Companion panel, not a Player Discipline. Player Class Abilities appear in the Player's active-turn command menu. Character Select does not store or request an active Discipline. Player-level abilities remain distinct from class abilities and class Disciplines.
 
+### Brawler combat actions and Stance Discipline
+
+Brawler's Stinger, Roundhouse, Blitz, and Athletics appear in the Player Combat action menu. Pugilism is their skill grouping, not a Discipline sidebar tab. The Brawler has one Discipline tab: Stance. That tab owns the Neutral, Guard, and Killer status views, the Grit / Grin stance controls, and the live three-stage Guard Counter gauge (2 / 4 / 6 damage). Athletics is an activated Neutral-only action; the Stance tab reports its remaining duration but does not activate it.
+
 ### Runtime representation
 The browser's first-person camera remains the Player's spatial representation; no separate Player scene object is created. Gameplay identity, condition, inventory, and progression remain owned by Gameplay State.
 
