@@ -1,3 +1,11 @@
+## 2026-12-25 — Automatic Brawler Guard Counter
+
+- Corrected the full-gauge behavior: when the third damaging hit that passes Guard's gate fills the Counter gauge to 3/3, the full 6-damage Counter triggers immediately. It targets the incoming enemy source, or the default living enemy when the source is not an enemy.
+- The automatic Counter then ends Guard and returns Brawler to Neutral, applying the 2-turn Guard cooldown. It removes Guard stance, Athletics, and Malice; unrelated ongoing conditions remain.
+- Updated the Stance Discipline display and CORE, Combat, Brawler, Player, Combat Flow, and Interface dossiers to reflect automatic release.
+- CORE_ENTRY advanced to 1.9.53; Interface Authority advanced to 1.26.36.
+- Static source and syntax verification only; no live in-game combat or browser visual test was performed.
+
 ## 2026-12-25 — Brawler Guard damage gate and Counter progression
 
 - Corrected Guard Stance's incoming-damage rule in the shared combat damage resolver: every positive incoming hit from any source is gated by 3 damage. Hits of 3 or less apply 1 damage; hits above 3 apply total damage minus 3.
