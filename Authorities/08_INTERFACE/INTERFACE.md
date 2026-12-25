@@ -62,8 +62,8 @@ The Eye retains its existing pointer-drag free-look, ±30° horizontal and ±45�
 The tooltip is view-based, not mouse-cursor-based. It updates from the live target description and does not write to the Event Log or Gameplay State. Existing forward Inspect and the World Map minimap remain separate and unchanged. The Eye remains an orientation/inspection instrument only; no objective, quest, destination, or enemy-tracking markers are provided.
 
 
-## Options panel — Interface Authority 1.26.4
+## Options dropdown — Interface Authority 1.26.8
 
-The in-game Options service panel provides separate **Return to Main Menu** and **Reset Run** actions, each protected by a Yes/No confirmation. Return to Main Menu resets the session and returns to the menu. Reset Run restores the current instance to its authored beginning and resets all run data without routing through the Main Menu. The Controls reference lists current keyboard movement/turning and Eye free-look inputs, including movement locks. Audio and Visual are visible but disabled as TBD entries until implemented.
+The in-game Options service is presented as a dropdown. Opening it reveals five entries: **Return to Main Menu**, **Audio: TBD**, **Visual: TBD**, **Controls**, and **Reset Run**. Selecting an entry closes the dropdown and opens that entry's submenu in the Options pane.
 
-The Options panel Controls entry scrolls to the technical reference within the service pane. Audio and Visual remain disabled TBD placeholders; no settings behavior is implied.
+**Return to Main Menu** and **Reset Run** open Yes/No confirmation submenus. Return to Main Menu resets the session and returns to the menu. Reset Run restores the current instance to its authored beginning and resets all run data without routing through the Main Menu. **Controls** opens the technical keyboard movement/turning and Eye free-look reference, including movement locks. **Audio** and **Visual** open placeholder submenus marked TBD; no settings behavior is implied. Selecting the dropdown again reopens the entry list.
