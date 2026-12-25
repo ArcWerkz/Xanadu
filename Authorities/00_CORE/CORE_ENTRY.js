@@ -3842,7 +3842,13 @@ const PLAYER_ACTION_PIPELINE =
         combatAuthority: COMBAT_AUTHORITY,
         gameStateAuthority: GAME_STATE_AUTHORITY,
         onmyojiHandlers: {
-            burn: executeBurn,
+            burn: async action => {
+                try {
+                    return await executeBurn(action);
+                } finally {
+                    flushPendingEnemyRewards();
+                }
+            },
             shield: executeShield
         },
         validateAbility: action => action?.actionId === "guard" && action?.source?.id === "player"
