@@ -85,7 +85,7 @@ Pugilism is the skill grouping for Brawler combat actions, not a separate Discip
 - **Hit chance:** Medium (40%) for each strike.
 - **Effect:** If at least one strike lands, the target forfeits its next Enemy-phase action.
 
-## Learned discipline skills
+## Additional Pugilism actions
 
 Additional skills may be learned into the Pugilism skill grouping for a class or individual Player. They remain Player Combat actions; Pugilism does not create another sidebar tab.
 
