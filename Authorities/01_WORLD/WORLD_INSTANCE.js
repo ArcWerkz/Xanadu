@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.3
+   Version: 1.7.2
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -759,7 +759,7 @@ export function createWorldInstance(options = {}) {
         return inspectableTargets.delete(id);
     }
 
-    function addChest(x, z, id, lootSettings = {}) {
+    function addChest(x, z, id) {
         if (occupiedTiles.has(tileKey(x, z))) {
             throw new Error(
                 `[XANADU] Loot chest position ${id} is obstructed.`
@@ -819,9 +819,7 @@ export function createWorldInstance(options = {}) {
                 if (opened) return { opened: false, alreadyOpened: true, roomId: id };
                 opened = true;
                 lid.rotation.x = -Math.PI / 2;
-                return { opened: true, alreadyOpened: false, roomId: id,
-                    accessoryType: lootSettings.accessoryType || "random",
-                    accessoryRarity: lootSettings.accessoryRarity || "random" };
+                return { opened: true, alreadyOpened: false, roomId: id };
             }
         });
         occupiedTiles.add(tileKey(x, z));
@@ -844,7 +842,7 @@ export function createWorldInstance(options = {}) {
     if (mapData) {
         for (const placement of mapData.placements || []) {
             if (placement.type === "chest" && placement.slot === "center") {
-                addChest(placement.x, placement.z, `map_${placement.x}_${placement.z}`, placement);
+                addChest(placement.x, placement.z, `map_${placement.x}_${placement.z}`);
             }
         }
     } else {

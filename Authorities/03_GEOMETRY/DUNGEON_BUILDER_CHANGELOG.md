@@ -1,3 +1,10 @@
+## 2026-12-25 — Chest accessory loot settings
+
+- Added optional accessory type and rarity properties to centered Chest objects in the Map Designer Properties dock. The settings are preserved across selection, movement, undo, floor changes, JSON sidecars, and extended `.mapdata` export/import; older sidecars remain compatible.
+- Extended Dungeon Builder validation and decoding to retain chest loot settings, and passed them through World Instance chest inspection.
+- Chest openings now independently have a 20% accessory drop chance in addition to guaranteed Gold and the existing 40% Spellbook roll. A dropped accessory uses the chest's configured type and rarity, or rolls either property randomly. Generated accessories receive a random STAT, inscription, slot bonuses, and rarity bonus data.
+- Dungeon Builder version: 1.5.2; World Instance: 1.7.3; Gameplay State: 1.5.6; CORE_ENTRY: 1.9.37. Static source checks only; browser and in-game chest testing remain outstanding.
+
 ## 2026-12-24 — Repository-wide documentation audit
 
 - The repository-wide Player/combat source-to-dossier audit did not change Dungeon Builder, map authoring, geometry, or transition behavior.

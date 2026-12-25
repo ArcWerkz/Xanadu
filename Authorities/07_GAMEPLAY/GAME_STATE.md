@@ -65,7 +65,7 @@ Gameplay State currently supports the legacy Old Hag accessory purchase route:
 - Equipment supports two Ring positions and one position for each other defined accessory slot.
 - Equipping moves the item from Inventory to Equipment; unequipping returns it to Inventory. Equipped STAT and vitality bonuses are calculated from current equipment.
 
-The six-offer Old Hag stock composition, sale labels/discounts, slot-and-rarity price formula, rarity generation, and inscription generation/effects described in `COMBAT/Player/Accessories.md` are not implemented by the current purchase path. The dossier there remains the design authority for those outstanding rules.
+Chest loot can independently award an accessory. Map-authored chests may constrain the accessory slot and rarity; unspecified values roll randomly. Chest-generated accessories receive the same random STAT and inscription data as other accessories, with the configured rarity bonus applied. The Old Hag six-offer stock composition, sale labels/discounts, and slot-and-rarity pricing remain unimplemented by the current shop purchase path.
 
 ## Session and lifecycle operations
 

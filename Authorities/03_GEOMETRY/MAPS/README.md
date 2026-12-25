@@ -198,3 +198,13 @@ Transition records may include an optional final generatedFrom field. This ident
 Name the dungeon once in the Designer's **First map name** field. For a single-floor map, that basename is used directly. For a multi-floor set, the first map name establishes the dungeon ID and floor naming pattern; the editor generates the complete ordered sequence for every BMP, `.objects.json`, `.mapdata`, and both dungeon manifests.
 
 If the entered name ends in a floor suffix such as `-floor-001` or `_floor_1`, its separator, digit width, and starting number are continued for subsequent floors. If no floor suffix is supplied, the standard `-floor-001`, `-floor-002`, … pattern is used. The parser checks that every manifest entry follows the first floor's sequence and that each bitmap and sidecar basename matches its map ID. Designers do not rename individual floors or sidecars.
+
+## Chest accessory loot settings
+
+The Map Designer Properties dock exposes two fields for a selected Chest: **Accessory type** and **Accessory rarity**. Both default to `Random`. Supported types are `head_face`, `ring`, `earring`, `brooch`, and `amulet`; supported rarities are `Common`, `Rare`, `Brilliant`, `Prismatic`, and `Ancestral`.
+
+The JSON object sidecar stores `accessoryType` and `accessoryRarity` on Chest placement objects. The extended `.mapdata` record accepts seven fields:
+
+`placement=x|z|slot|direction|chest|accessoryType|accessoryRarity`
+
+The original five-field placement record remains valid and defaults both settings to Random. These properties are chest-only; non-Chest placements containing either property are rejected.

@@ -15,7 +15,7 @@ button,input{font:inherit}button{color:inherit}
 h1{font-size:12px;font-weight:650;letter-spacing:.1em;margin:0}.topActions{margin-left:auto;display:flex;align-items:center;gap:5px;white-space:nowrap}.actionGroup{display:flex;align-items:center;gap:4px;padding-right:8px;margin-right:3px;border-right:1px solid var(--line)}
 button.action{height:28px;padding:0 9px;border:1px solid #454a51;border-radius:3px;background:linear-gradient(#34383e,#2a2e33);cursor:pointer;font-size:11px}
 button.action:hover:not(:disabled){background:#41474f;border-color:#66717d}button.action.primary{background:#c7cdd3;color:#171a1d;border-color:#e1e5e9;font-weight:700}button:disabled{opacity:.38;cursor:not-allowed}
-main{display:grid;grid-template-columns:224px minmax(0,1fr) 260px;min-width:0;min-height:0;flex:1}
+main{display:grid;grid-template-columns:224px minmax(0,1fr);min-width:0;min-height:0;flex:1}
 aside{min-width:0;background:var(--panel);display:flex;flex-direction:column;gap:9px;padding:12px}
 #toolDock{border-right:1px solid #101215;overflow-x:hidden;overflow-y:auto}#inspector{min-width:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));align-items:start;gap:8px 10px;padding:8px 10px;background:var(--panel2);border-bottom:1px solid #101215;overflow:visible}.panelBlock{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:7px;padding:0 8px 0 0;border:0;border-right:1px solid #373c42;white-space:normal}.panelBlock:last-child{border-right:0}.panelBlock h2{white-space:nowrap}.panelActions{display:flex;flex-wrap:wrap;gap:4px;min-width:0}.panelActions .action{flex:1 1 auto}.panelBlock label{min-width:0;flex:1 1 76px}.panelBlock input,.panelBlock select{width:100%;max-width:100%}.panelBlock #floorSelect{width:100%;min-width:0}.panelBlock #transitionList{width:100%;max-height:72px;overflow:auto;white-space:normal}.panelBlock #destMap,.panelBlock #destFloor,.panelBlock #destTransition{width:100%;min-width:0}.panelBlock .dimensions{display:flex;flex:1 1 140px;gap:5px;min-width:0}.panelBlock .dimensions label{width:auto;flex:1 1 55px}.panelBlock #resize{height:27px}.panelBlock #floorControls{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}.panelBlock #floorControls label{width:auto;flex:0 1 72px}#workspaceFooter{flex:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));align-items:start;gap:8px;padding:8px 10px;background:#24282d;border-top:1px solid #111316;overflow:visible}.footerGroup{display:flex;flex-wrap:wrap;align-items:end;gap:7px;min-width:0;padding:0 10px 0 0;border-right:1px solid var(--line)}.footerGroup:last-child{border-right:0;padding-right:0}.footerGroup h2{flex:1 0 100%;white-space:nowrap;margin-right:2px}.footerGroup label{flex:1 1 125px;min-width:0;white-space:normal}.footerGroup input[type=file]{width:100%;max-width:100%}.footerGroup .action{flex:0 1 auto;white-space:normal;min-height:28px}
 .dockHeading{height:18px;display:flex;align-items:center;justify-content:space-between;color:#c2c8cf;font-size:10px;font-weight:700;letter-spacing:.14em;border-bottom:1px solid var(--line);padding-bottom:6px}
@@ -30,17 +30,6 @@ label{color:#aeb5bd;font-size:10px;display:flex;flex-direction:column;gap:4px;mi
 input{width:100%;min-width:0;height:27px;background:#15181b;color:var(--text);border:1px solid #42474e;padding:4px 6px;border-radius:2px;font-size:11px}
 input[type=file]{height:30px;padding:4px;font-size:9px}.dimensions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #workspace{min-width:0;min-height:0;display:flex;flex-direction:column;background:#181a1d;padding:0}
-#propertyDock{min-width:0;background:var(--panel);border-left:1px solid #101215;padding:12px;display:flex;flex-direction:column;gap:12px;overflow:auto}
-#propertyDock .dockHeading{height:auto;min-height:18px}
-#propertyDock .propertyGroup{display:flex;flex-direction:column;gap:9px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-#propertyDock .propertyGroup label{width:100%}
-#propertyDock select{width:100%;height:30px;background:#15181b;color:var(--text);border:1px solid #42474e;padding:4px 6px}
-#propertyDock .propertyNote,#propertyDock .propertyEmpty{font-size:10px;line-height:1.45;color:var(--muted)}
-body.hideProperties main{grid-template-columns:224px minmax(0,1fr)}
-body.hideProperties #propertyDock{display:none}
-body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}
-body.hideTools #toolDock{display:none}
-body.hideTools.hideProperties main{grid-template-columns:0 minmax(0,1fr)}
 #optionsBar{height:34px;flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 12px;background:#292d32;border-bottom:1px solid #111316}
 #status{font-size:11px;color:#e0e4e8}#viewLabel{font-size:9px;letter-spacing:.13em;color:#929ba5}
 #documentSidebar{position:absolute;z-index:5;top:0;bottom:0;left:0;width:min(300px,calc(100% - 16px));min-width:0;padding:12px;background:#24272b;border-right:1px solid #101215;box-shadow:8px 0 22px #0009;display:flex;flex-direction:column;gap:10px;overflow-x:hidden;overflow-y:auto;transform:translateX(calc(-100% - 2px));visibility:hidden;pointer-events:none;transition:transform .18s ease,visibility .18s ease}body.documentOpen #documentSidebar{transform:translateX(0);visibility:visible;pointer-events:auto}.documentSidebarHeader{display:flex;align-items:center;justify-content:space-between;padding-bottom:8px;border-bottom:1px solid var(--line);flex:none}.documentSidebarHeader h2{color:#c2c8cf}.documentSidebarHeader .action{height:24px;min-width:26px;padding:0}.sidebarSection{display:flex;flex-direction:column;gap:10px;min-width:0;padding:0 0 10px;border-bottom:1px solid #3a3e44}.sidebarSection summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;color:#c2c8cf;font-size:10px;font-weight:700;letter-spacing:.13em;padding:4px 0}.sidebarSection summary::-webkit-details-marker{display:none}.sidebarSection summary::after{content:"+";color:#9da4ad;font-size:14px}.sidebarSection[open] summary::after{content:"−"}.sidebarControls{display:flex;flex-direction:column;align-items:stretch;gap:9px;min-width:0}.sidebarControls label{width:100%}.sidebarControls .dimensions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.sidebarControls #resize,.sidebarControls #applyFloors{width:100%}.sidebarControls #floorControls{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end}.sidebarControls #floorControls label{width:auto}.sidebarControls #floorSelect{grid-column:1/-1;width:100%;min-width:0}.sidebarControls #transitionList{width:100%;max-height:150px;overflow:auto;white-space:normal}.sidebarControls .transitionFields{grid-template-columns:1fr 1fr}.sidebarControls .panelActions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.sidebarControls .panelActions .action{min-width:0;padding:0 4px}#scroll{position:relative;flex:1;min-width:0;min-height:0;overflow:hidden;background-color:#111315;background-image:linear-gradient(45deg,#1a1d20 25%,transparent 25%),linear-gradient(-45deg,#1a1d20 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#1a1d20 75%),linear-gradient(-45deg,transparent 75%,#1a1d20 75%);background-size:18px 18px;background-position:0 0,0 9px,9px -9px,-9px 0;touch-action:none;cursor:grab}
@@ -50,10 +39,10 @@ body.hideTools.hideProperties main{grid-template-columns:0 minmax(0,1fr)}
 #contextTooltip{position:fixed;z-index:10000;max-width:min(300px,calc(100vw - 24px));padding:7px 10px;border:1px solid #65717e;border-radius:4px;background:#11161c;color:#eef2f5;box-shadow:0 5px 18px #0009;font-size:10px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .1s ease}#contextTooltip.visible{opacity:1}
 [data-tip]:not(button):not(input):not(select){cursor:help}
 .viewControls{display:flex;align-items:center;gap:5px}.viewControls .action{height:23px;min-width:27px;padding:0 7px;font-size:10px}#zoomLevel{min-width:40px;text-align:center;font-size:10px;color:#cbd1d7}
-body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #toolDock{display:none}
-@media(max-width:1000px){main{grid-template-columns:195px minmax(0,1fr) 240px}.topActions{gap:3px}button.action{padding:0 6px}}
+body.hideTools main{grid-template-columns:0 minmax(0,1fr)}body.hideTools #toolDock{display:none}
+@media(max-width:1000px){main{grid-template-columns:195px minmax(0,1fr)}.topActions{gap:3px}button.action{padding:0 6px}}
 @media(max-width:900px){#appHeader{height:auto;min-height:46px;flex-wrap:wrap;padding:8px}.topActions{margin-left:0;flex-wrap:wrap;white-space:normal}}
-@media(max-width:760px){html,body{width:100%;height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}#appHeader{height:auto;min-height:46px;flex-wrap:wrap;gap:8px;padding:8px}.brand{max-width:100%}.brand h1{white-space:normal}.topActions{width:100%;margin-left:0;flex-wrap:wrap;white-space:normal}.actionGroup{flex-wrap:wrap}main{grid-template-columns:132px minmax(0,1fr) 210px;min-width:0}#workspace{min-height:70vh;min-width:0}#scroll{min-height:38vh}#inspector{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));overflow:visible}.panelBlock{border-right:0;border-bottom:1px solid #373c42;padding:0 0 7px}.panelBlock:last-child{border-bottom:0}.panelBlock h2{flex:1 0 100%}.panelActions{flex:1 1 100%}.footerGroup{border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px}.footerGroup:last-child{border-bottom:0;padding-bottom:0}.footerGroup h2{flex-basis:100%}.footerGroup label{flex:1 1 140px}.footerGroup .action{flex:1 1 100%}.tool{font-size:9px}}
+@media(max-width:760px){html,body{width:100%;height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}#appHeader{height:auto;min-height:46px;flex-wrap:wrap;gap:8px;padding:8px}.brand{max-width:100%}.brand h1{white-space:normal}.topActions{width:100%;margin-left:0;flex-wrap:wrap;white-space:normal}.actionGroup{flex-wrap:wrap}main{grid-template-columns:132px minmax(0,1fr);min-width:0}#workspace{min-height:70vh;min-width:0}#scroll{min-height:38vh}#inspector{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));overflow:visible}.panelBlock{border-right:0;border-bottom:1px solid #373c42;padding:0 0 7px}.panelBlock:last-child{border-bottom:0}.panelBlock h2{flex:1 0 100%}.panelActions{flex:1 1 100%}.footerGroup{border-right:0;border-bottom:1px solid var(--line);padding:0 0 8px}.footerGroup:last-child{border-bottom:0;padding-bottom:0}.footerGroup h2{flex-basis:100%}.footerGroup label{flex:1 1 140px}.footerGroup .action{flex:1 1 100%}.tool{font-size:9px}}
 </style>
 </head>
 <body>
@@ -84,34 +73,6 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
       <div class="footerGroup"><h2>EXPORT MAP</h2><label data-tip="Name only the first map. Its suffix establishes the floor sequence; all later BMP and sidecar names are generated automatically.">First map name<input id="dungeonName" value="dungeon-map" placeholder="dungeon-name"></label><button class="action primary" id="export" data-tip="Export all floors with automatically generated matching BMP, JSON, mapdata, and manifest filenames.">EXPORT MAP</button></div>
     </footer>
   </div>
-  <aside id="propertyDock" aria-label="Selected object properties">
-    <div class="dockHeading"><span>OBJECT PROPERTIES</span><span>02</span></div>
-    <section class="propertyGroup">
-      <h2>Chest loot</h2>
-      <div id="propertySelection" class="propertyEmpty">Select a placed chest with the Selection tool to edit its accessory drop.</div>
-      <label>Accessory type
-        <select id="chestAccessoryType" disabled>
-          <option value="random">Random</option>
-          <option value="head_face">Head / Face</option>
-          <option value="ring">Ring</option>
-          <option value="earring">Earring</option>
-          <option value="brooch">Brooch</option>
-          <option value="amulet">Amulet</option>
-        </select>
-      </label>
-      <label>Accessory rarity
-        <select id="chestAccessoryRarity" disabled>
-          <option value="random">Random</option>
-          <option value="Common">Common</option>
-          <option value="Rare">Rare</option>
-          <option value="Brilliant">Brilliant</option>
-          <option value="Prismatic">Prismatic</option>
-          <option value="Ancestral">Ancestral</option>
-        </select>
-      </label>
-      <p class="propertyNote">These settings constrain the accessory when this chest wins its accessory loot roll. Random leaves that property to runtime selection.</p>
-    </section>
-  </aside>
 </main>
 <script>
 "use strict";
@@ -194,7 +155,6 @@ let dungeonBaseName = "dungeon-map";
 let cells = new Array(width*height).fill("black");
 let edges = new Map();
 let placements = new Map();
-let chestSettings = new Map();
 let startPosition = null;
 let transitions=new Map(),selectedTransitionId=null,transitionPending=null,floorLayers=[],activeFloorIndex=0,transitionSerial=1;
 let lastStairStamp=null,stairStrokeLast=null;
@@ -210,7 +170,7 @@ const keyCell = (x,y)=>y*width+x;
 const edgeKey = (x,y,side)=>x+","+y+","+side;
 function snapshot(){
   syncActiveFloor();
-  history.push({width,height,mapBaseName,dungeonBaseName,cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),chestSettings:new Map(chestSettings),startPosition:startPosition?{...startPosition}:null,transitions:cloneTransitions(transitions),floorLayers:floorLayers.map(cloneFloor),activeFloorIndex});
+  history.push({width,height,mapBaseName,dungeonBaseName,cells:cells.slice(),edges:new Map(edges),placements:new Map(placements),startPosition:startPosition?{...startPosition}:null,transitions:cloneTransitions(transitions),floorLayers:floorLayers.map(cloneFloor),activeFloorIndex});
   if(history.length>80)history.shift();
   document.getElementById("undo").disabled=false;
 }
@@ -219,7 +179,7 @@ function restore(){
   const previousWidth=width,previousHeight=height;
   const s=history.pop();
   if(!s)return;
-  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;dungeonBaseName=s.dungeonBaseName||mapBaseName;document.getElementById("dungeonName").value=dungeonBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();chestSettings=s.chestSettings||new Map();startPosition=s.startPosition?{...s.startPosition}:null;transitions=s.transitions||new Map();floorLayers=s.floorLayers||floorLayers;activeFloorIndex=s.activeFloorIndex||0;document.getElementById("width").value=width;document.getElementById("height").value=height;document.getElementById("floorCount").value=floorLayers.length||1;populateFloorSelect();render();
+  width=s.width??width;height=s.height??height;mapBaseName=s.mapBaseName||mapBaseName;dungeonBaseName=s.dungeonBaseName||mapBaseName;document.getElementById("dungeonName").value=dungeonBaseName;cells=s.cells;edges=s.edges;placements=s.placements||new Map();startPosition=s.startPosition?{...s.startPosition}:null;transitions=s.transitions||new Map();floorLayers=s.floorLayers||floorLayers;activeFloorIndex=s.activeFloorIndex||0;document.getElementById("width").value=width;document.getElementById("height").value=height;document.getElementById("floorCount").value=floorLayers.length||1;populateFloorSelect();render();
   if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
@@ -283,10 +243,10 @@ function makeTransitionPalette(){const root=document.getElementById("transitionP
 makeTransitionPalette();
 
 function cloneTransitions(src){return new Map([...src].map(([id,t])=>[id,{...t,destination:t.destination?{...t.destination}:null}]));}
-function cloneFloor(f){return {width:f.width,height:f.height,mapBaseName:f.mapBaseName,cells:f.cells.slice(),edges:new Map(f.edges),placements:new Map(f.placements),chestSettings:new Map(f.chestSettings||[]),startPosition:f.startPosition?{...f.startPosition}:null,transitions:cloneTransitions(f.transitions)};}
-function syncActiveFloor(){if(floorLayers.length)floorLayers[activeFloorIndex]=cloneFloor({width,height,mapBaseName,cells,edges,placements,chestSettings,startPosition,transitions});}
+function cloneFloor(f){return {width:f.width,height:f.height,mapBaseName:f.mapBaseName,cells:f.cells.slice(),edges:new Map(f.edges),placements:new Map(f.placements),startPosition:f.startPosition?{...f.startPosition}:null,transitions:cloneTransitions(f.transitions)};}
+function syncActiveFloor(){if(floorLayers.length)floorLayers[activeFloorIndex]=cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions});}
 function populateFloorSelect(){const el=document.getElementById("floorSelect");if(!el)return;el.innerHTML="";floorLayers.forEach((f,i)=>{const o=document.createElement("option");o.value=i;o.textContent="Floor "+(i+1)+(i===0?" · Top":i===floorLayers.length-1?" · Bottom":"");el.appendChild(o);});el.value=String(activeFloorIndex);}
-function loadFloor(i,skipSave=false){selectedPlacementKey=null;selectDrag=null;if(!skipSave)syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);placements=new Map(f.placements);chestSettings=new Map(f.chestSettings||[]);startPosition=f.startPosition?{...f.startPosition}:null;transitions=cloneTransitions(f.transitions);document.getElementById("width").value=width;document.getElementById("height").value=height;populateFloorSelect();render();fitView();}
+function loadFloor(i,skipSave=false){selectedPlacementKey=null;selectDrag=null;if(!skipSave)syncActiveFloor();if(i<0||i>=floorLayers.length)return;activeFloorIndex=i;const f=floorLayers[i];width=f.width;height=f.height;mapBaseName=f.mapBaseName;cells=f.cells.slice();edges=new Map(f.edges);placements=new Map(f.placements);startPosition=f.startPosition?{...f.startPosition}:null;transitions=cloneTransitions(f.transitions);document.getElementById("width").value=width;document.getElementById("height").value=height;populateFloorSelect();render();fitView();}
 function getDungeonNaming(raw){
   const value=String(raw||"").trim().replace(/\.bmp$/i,"");
   if(!/^[A-Za-z0-9_-]+$/.test(value))throw new Error("The first map name must use only letters, numbers, underscores, and hyphens.");
@@ -308,7 +268,7 @@ function validateFloorNaming(id,floors){
     if(floor.mapId!==expected)throw new Error("Floor "+(index+1)+" must be named "+expected+" to match the first floor's naming convention.");
   });
 }
-function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();const naming=getDungeonNaming(dungeonBaseName||mapBaseName);while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:getFloorMapId(naming,floorLayers.length,n),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),chestSettings:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;for(let fi=0;fi<floorLayers.length;fi++)for(const [id,t] of floorLayers[fi].transitions){if((t.kind==="up"&&fi===floorLayers.length-1)||(t.kind==="down"&&fi===0))floorLayers[fi].transitions.delete(id);}const nextIndex=Math.min(activeFloorIndex,n-1);loadFloor(nextIndex,true);document.getElementById("floorCount").value=n;}
+function setFloorCount(n){if(!Number.isInteger(n)||n<1||n>32){alert("Floor count must be a whole number from 1 to 32.");return;}snapshot();syncActiveFloor();const naming=getDungeonNaming(dungeonBaseName||mapBaseName);while(floorLayers.length<n)floorLayers.push({width,height,mapBaseName:getFloorMapId(naming,floorLayers.length,n),cells:new Array(width*height).fill("black"),edges:new Map(),placements:new Map(),startPosition:null,transitions:new Map()});floorLayers.length=n;for(let fi=0;fi<floorLayers.length;fi++)for(const [id,t] of floorLayers[fi].transitions){if((t.kind==="up"&&fi===floorLayers.length-1)||(t.kind==="down"&&fi===0))floorLayers[fi].transitions.delete(id);}const nextIndex=Math.min(activeFloorIndex,n-1);loadFloor(nextIndex,true);document.getElementById("floorCount").value=n;}
 function drawTransition(t){const cx=t.x*CELL+CELL/2,cy=t.z*CELL+CELL/2;ctx.save();ctx.lineCap="round";if(t.kind==="area"){const ex=t.x2*CELL+CELL/2,ey=t.z2*CELL+CELL/2;for(const [x,y,n,color] of [[cx,cy,"1","#75c5ff"],[ex,ey,"2","#ffffff"]]){ctx.fillStyle=color;ctx.strokeStyle="#07131d";ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y,8,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.fillStyle="#07131d";ctx.font="bold 9px Segoe UI,Arial";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(n,x,y);}}else{ctx.translate(cx,cy);ctx.rotate(({north:-Math.PI/2,east:0,south:Math.PI/2,west:Math.PI})[t.facing]||0);const color=t.kind==="up"?"#168fe5":"#26a65b";ctx.fillStyle=color;ctx.strokeStyle="#101820";ctx.lineWidth=1.2;ctx.fillRect(-10,-10,20,20);ctx.strokeRect(-10,-10,20,20);ctx.strokeStyle="#dce5ec";ctx.lineWidth=1.5;for(let i=0;i<3;i++){const y=-10+i*20/3;ctx.beginPath();ctx.moveTo(-9,y);ctx.lineTo(9,y);ctx.stroke();}ctx.strokeStyle="#f1f4f6";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-9,-9);ctx.lineTo(-9,9);ctx.moveTo(9,-9);ctx.lineTo(9,9);ctx.stroke();}if(t.id===selectedTransitionId){ctx.strokeStyle="#fff";ctx.lineWidth=1.5;ctx.beginPath();ctx.arc(cx,cy,11,0,Math.PI*2);ctx.stroke();}ctx.restore();}
 
 function findTransition(id){for(let i=0;i<floorLayers.length;i++){const t=floorLayers[i].transitions.get(id);if(t)return {floor:i,transition:t};}return null;}
@@ -317,25 +277,6 @@ function renderTransitionRegistry(){syncActiveFloor();const list=document.getEle
 function updateStatus(){
   document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":mode==="transition"?"transition: ":mode==="select"?"select objects":"object: ")+(mode==="select"?"":active);
 }
-function renderObjectProperties(){
-  const label=document.getElementById("propertySelection"),typeSelect=document.getElementById("chestAccessoryType"),raritySelect=document.getElementById("chestAccessoryRarity");
-  if(!label||!typeSelect||!raritySelect)return;
-  const selectedType=selectedPlacementKey&&placements.has(selectedPlacementKey)?placements.get(selectedPlacementKey):null;
-  const isChest=selectedType==="chest";
-  label.textContent=!selectedType?"Select a placed chest with the Selection tool to edit its accessory drop.":isChest?"Selected: Chest":"Selected: "+String(selectedType)+" · no accessory loot properties.";
-  typeSelect.disabled=!isChest;raritySelect.disabled=!isChest;
-  const settings=isChest?(chestSettings.get(selectedPlacementKey)||{accessoryType:"random",accessoryRarity:"random"}):{accessoryType:"random",accessoryRarity:"random"};
-  typeSelect.value=settings.accessoryType||"random";raritySelect.value=settings.accessoryRarity||"random";
-}
-function updateSelectedChestSetting(){
-  if(!selectedPlacementKey||placements.get(selectedPlacementKey)!=="chest")return;
-  snapshot();
-  chestSettings.set(selectedPlacementKey,{accessoryType:document.getElementById("chestAccessoryType").value,accessoryRarity:document.getElementById("chestAccessoryRarity").value});
-  render();
-}
-document.getElementById("chestAccessoryType").addEventListener("change",updateSelectedChestSetting);
-document.getElementById("chestAccessoryRarity").addEventListener("change",updateSelectedChestSetting);
-
 function render(){
   canvas.width=width*CELL+1;canvas.height=height*CELL+1;
   ctx.fillStyle="#000";ctx.fillRect(0,0,canvas.width,canvas.height);
@@ -385,7 +326,6 @@ function render(){
   }
   renderTransitionRegistry();
   updateStatus();
-  renderObjectProperties();
   syncCanvasView();
 }
 function syncCanvasView(){
@@ -416,7 +356,7 @@ function pointerCell(event){
   return {x,y,side:distances[0][0],edgeDistance:distances[0][1],corner:corners[0][0],cornerDistance:corners[0][1]};
 }
 function placementAt(event){const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height,px=(event.clientX-r.left)*sx,py=(event.clientY-r.top)*sy;for(const [key] of [...placements.entries()].reverse()){const [xs,zs,slot,side]=key.split(","),x=Number(xs),z=Number(zs),left=x*CELL,top=z*CELL,cx=left+CELL/2,cy=top+CELL/2;let hit=false;if(slot==="center")hit=Math.hypot(px-cx,py-cy)<=10;else if(slot==="corner"){const tx=left+(side.includes("E")?CELL:0),ty=top+(side.includes("S")?CELL:0);hit=Math.hypot(px-tx,py-ty)<=7;}else if(slot==="edge"){if(side==="N"||side==="S"){const ey=top+(side==="N"?2:CELL-2);hit=Math.abs(py-ey)<=6&&Math.abs(px-cx)<=8;}else{const ex=left+(side==="W"?2:CELL-2);hit=Math.abs(px-ex)<=6&&Math.abs(py-cy)<=8;}}if(hit)return key;}return null;}
-function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);selectDrag.key=nextKey;selectedPlacementKey=nextKey;render();}
+function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;const value=placements.get(oldKey);placements.delete(oldKey);placements.set(nextKey,value);selectDrag.key=nextKey;selectedPlacementKey=nextKey;render();}
 function rotateSelectedPlacement(){if(!selectedPlacementKey||!placements.has(selectedPlacementKey))return;const [x,z,slot,side,type]=selectedPlacementKey.split(",");let nextSide=side;if(type==="torch"||type==="pillar"){const edge={N:"E",E:"S",S:"W",W:"N"},corner={NW:"NE",NE:"SE",SE:"SW",SW:"NW"};nextSide=slot==="corner"?corner[side]:edge[side];if(!nextSide)return;}else{document.getElementById("status").textContent="Centered objects and room markers have no directional orientation.";return;}snapshot();const nextKey=[x,z,slot,nextSide,type].join(",");const value=placements.get(selectedPlacementKey);placements.delete(selectedPlacementKey);placements.set(nextKey,value);selectedPlacementKey=nextKey;render();}
 function addStairTile(x,z,kind,facing){if((kind==="up"&&activeFloorIndex===floorLayers.length-1)||(kind==="down"&&activeFloorIndex===0)){document.getElementById("status").textContent=kind==="up"?"UP Stairs require a floor below.":"DN Stairs require a floor above.";return false;}if([...transitions.values()].some(t=>t.x===x&&t.z===z)){document.getElementById("status").textContent="A transition already occupies this tile.";return false;}const id=kind+"-"+(transitionSerial++);transitions.set(id,{id,kind,x,z,facing,destination:null});const target=floorLayers[activeFloorIndex+(kind==="up"?1:-1)],otherKind=kind==="up"?"down":"up",otherId=otherKind+"-"+(transitionSerial++);target.transitions.set(otherId,{id:otherId,kind:otherKind,x,z,facing,destination:null,generatedFrom:id});selectedTransitionId=id;return true;}
 function stampStairPath(from,to,kind,facing){let x=from.x,z=from.z,changed=false;while(x!==to.x||z!==to.z){if(x!==to.x)x+=Math.sign(to.x-x);else z+=Math.sign(to.z-z);changed=addStairTile(x,z,kind,facing)||changed;}return changed;}
@@ -487,14 +427,14 @@ function applyAt(event){
     }else if(active==="torch"){slot="edge";side=p.side;}
     const k=[p.x,p.y,slot,side,active].join(",");
     if(active==="erase"){
-      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y){placements.delete(key);chestSettings.delete(key);}}
+      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y)placements.delete(key);}
     }else placements.set(k,active);
     render();
   }
 }
 canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
-  if(mode==="select"&&e.button===2){e.preventDefault();if(selectedPlacementKey&&placements.has(selectedPlacementKey)){snapshot();chestSettings.delete(selectedPlacementKey);placements.delete(selectedPlacementKey);selectedPlacementKey=null;render();}return;}
+  if(mode==="select"&&e.button===2){e.preventDefault();if(selectedPlacementKey&&placements.has(selectedPlacementKey)){snapshot();placements.delete(selectedPlacementKey);selectedPlacementKey=null;render();}return;}
   if(e.button!==0)return;e.preventDefault();
   if(mode==="select"){selectedPlacementKey=placementAt(e);selectDrag=selectedPlacementKey?{pointerId:e.pointerId,key:selectedPlacementKey,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:null;render();canvas.setPointerCapture(e.pointerId);return;}
   snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
@@ -519,10 +459,10 @@ document.getElementById("resize").addEventListener("click",()=>{
   for(let y=0;y<Math.min(height,h);y++)for(let x=0;x<Math.min(width,w);x++)next[y*w+x]=cells[y*width+x];
   const nextEdges=new Map();
   for(const [k,v] of edges){const [x,y,s]=k.split(",");if(Number(x)<w&&Number(y)<h)nextEdges.set(k,v);}
-  const nextPlacements=new Map(),nextChestSettings=new Map();
-  for(const [k,v] of placements){const [x,y]=k.split(",");if(Number(x)<w&&Number(y)<h){nextPlacements.set(k,v);if(chestSettings.has(k))nextChestSettings.set(k,chestSettings.get(k));}}
+  const nextPlacements=new Map();
+  for(const [k,v] of placements){const [x,y]=k.split(",");if(Number(x)<w&&Number(y)<h)nextPlacements.set(k,v);}
   if(startPosition&&(startPosition.x>=w||startPosition.z>=h))startPosition=null;
-  width=w;height=h;cells=next;edges=nextEdges;placements=nextPlacements;chestSettings=nextChestSettings;for(const [id,t] of [...transitions])if(t.x>=w||t.z>=h||(t.kind==="area"&&(t.x2>=w||t.z2>=h))){transitions.delete(id);if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [otherId,other] of floor.transitions)if(other.generatedFrom===id)floor.transitions.delete(otherId);}}render();fitView();
+  width=w;height=h;cells=next;edges=nextEdges;placements=nextPlacements;for(const [id,t] of [...transitions])if(t.x>=w||t.z>=h||(t.kind==="area"&&(t.x2>=w||t.z2>=h))){transitions.delete(id);if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [otherId,other] of floor.transitions)if(other.generatedFrom===id)floor.transitions.delete(otherId);}}render();fitView();
 });
 document.getElementById("eraseObject").addEventListener("click",()=>{selectedPlacementKey=null;active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 document.getElementById("eraseStart").addEventListener("click",()=>{snapshot();startPosition=null;render();});
@@ -554,7 +494,7 @@ document.getElementById("erase").addEventListener("click",()=>{
   updateStatus();
 });
 document.getElementById("clear").addEventListener("click",()=>{
-  snapshot();cells.fill("black");edges.clear();placements.clear();chestSettings.clear();selectedPlacementKey=null;startPosition=null;const removed=[...transitions.values()];for(const t of removed){if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [id,other] of floor.transitions)if(other.generatedFrom===t.id)floor.transitions.delete(id);}}transitions.clear();render();
+  snapshot();cells.fill("black");edges.clear();placements.clear();startPosition=null;const removed=[...transitions.values()];for(const t of removed){if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [id,other] of floor.transitions)if(other.generatedFrom===t.id)floor.transitions.delete(id);}}transitions.clear();render();
 });
 document.getElementById("undo").addEventListener("click",restore);
 document.getElementById("dungeonName").addEventListener("input",e=>{dungeonBaseName=e.target.value.trim();});
@@ -576,7 +516,7 @@ function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
   for(const line of lines){const i=line.indexOf("=");if(i<1)throw new Error("Invalid mapdata record.");const key=line.slice(0,i),v=line.slice(i+1),p=v.split("|");
     if(key==="width")w=Number(v);else if(key==="height")h=Number(v);
     else if(key==="start"){if(p.length!==3||start)throw new Error("Invalid or duplicate Player start.");start={x:Number(p[0]),z:Number(p[1]),direction:Number(p[2])};}
-    else if(key==="placement"){if(p.length!==5&&p.length!==7)throw new Error("Invalid placement record.");placements.push({x:Number(p[0]),z:Number(p[1]),slot:p[2],direction:p[3]||null,type:p[4],...(p.length===7?{accessoryType:p[5],accessoryRarity:p[6]}:{})});}
+    else if(key==="placement"){if(p.length!==5)throw new Error("Invalid placement record.");placements.push({x:Number(p[0]),z:Number(p[1]),slot:p[2],direction:p[3]||null,type:p[4]});}
     else if(key==="transition"){if(p.length!==10&&p.length!==11)throw new Error("Invalid transition record.");const [id,kind,x,z,facing,x2,z2,destMap,destFloor,destId,generatedFrom]=p;transitions.push({id,kind,x:Number(x),z:Number(z),facing,x2:x2===""?null:Number(x2),z2:z2===""?null:Number(z2),destination:destMap||destFloor!==""||destId?{mapId:destMap||null,floor:destFloor===""?null:Number(destFloor),transitionId:destId||null}:null,generatedFrom:generatedFrom||null});}
     else throw new Error("Unknown mapdata record: "+key);
   }
@@ -597,9 +537,9 @@ function parseLocalDungeonManifest(text){
   return {id,floors};
 }
 async function decodeManifestFloor(entry,bmpFile,sidecarFile){
-  const decoded=decodeLocalBitmap(await bmpFile.arrayBuffer());let restored={placements:new Map(),chestSettings:new Map(),startPosition:null,transitions:new Map()};
+  const decoded=decodeLocalBitmap(await bmpFile.arrayBuffer());let restored={placements:new Map(),startPosition:null,transitions:new Map()};
   if(sidecarFile){const raw=await sidecarFile.text();restored=sidecarFile.name.endsWith(".mapdata")?parseLocalMapData(raw,decoded.width,decoded.height,decoded.cells):validateLocalSidecar(JSON.parse(raw),decoded.width,decoded.height,decoded.cells);}
-  return {width:decoded.width,height:decoded.height,mapBaseName:entry.mapId,cells:decoded.cells,edges:decoded.edges,placements:restored.placements,chestSettings:restored.chestSettings||new Map(),startPosition:restored.startPosition,transitions:restored.transitions||new Map()};
+  return {width:decoded.width,height:decoded.height,mapBaseName:entry.mapId,cells:decoded.cells,edges:decoded.edges,placements:restored.placements,startPosition:restored.startPosition,transitions:restored.transitions||new Map()};
 }
 
 document.getElementById("loadMap").addEventListener("click",async()=>{
@@ -618,15 +558,15 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
   }
   try{
     const decoded=decodeLocalBitmap(await bmpFile.arrayBuffer());
-    let nextPlacements=new Map(),nextChestSettings=new Map(),nextStart=null,nextTransitions=new Map();
+    let nextPlacements=new Map(),nextStart=null,nextTransitions=new Map();
     if(objectsFile){
       const raw=await objectsFile.text();
       const restored=objectsFile.name.endsWith(".mapdata")?parseLocalMapData(raw,decoded.width,decoded.height,decoded.cells):validateLocalSidecar(JSON.parse(raw),decoded.width,decoded.height,decoded.cells);
-      nextPlacements=restored.placements;nextChestSettings=restored.chestSettings||new Map();nextStart=restored.startPosition;nextTransitions=restored.transitions||new Map();
+      nextPlacements=restored.placements;nextStart=restored.startPosition;nextTransitions=restored.transitions||new Map();
     }
     snapshot();
     width=decoded.width;height=decoded.height;cells=decoded.cells;
-    edges=decoded.edges;placements=nextPlacements;chestSettings=nextChestSettings;startPosition=nextStart;transitions=nextTransitions;
+    edges=decoded.edges;placements=nextPlacements;startPosition=nextStart;transitions=nextTransitions;
     mapBaseName=baseName;dungeonBaseName=baseName;document.getElementById("dungeonName").value=baseName;
     document.getElementById("width").value=width;
     document.getElementById("height").value=height;syncActiveFloor();render();document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching sidecar restored":" · no sidecar selected");fitView();
@@ -678,7 +618,7 @@ function decodeLocalBitmap(buffer){
 function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   if(!data||data.format!=="XANADU_DUNGEON_OBJECTS_V1"||data.width!==mapWidth||data.height!==mapHeight||!Array.isArray(data.placements))throw new Error("JSON sidecar format or dimensions do not match the BMP.");
   const types=new Set(["torch","chest","pillar","oldHag","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
-  const placements=new Map(),chestSettings=new Map(),seen=new Set();
+  const placements=new Map(),seen=new Set();
   const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   const centerTypes=new Set(["chest","oldHag",...roomTypes]);
   const edgeDirections=new Set(["N","E","S","W","north","east","south","west"]);
@@ -696,15 +636,9 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
       if(!((item.slot==="edge"&&edgeDirections.has(direction))||(item.slot==="corner"&&cornerDirections.has(direction))))throw new Error("Pillar placements must use a valid edge or corner.");
     }
     if(roomTypes.has(item.type)&&!["room","startRoom"].includes(mapCells[item.z*mapWidth+item.x]))throw new Error("Room markers must be placed on room terrain.");
-    const accessoryTypes=new Set(["random","head_face","ring","earring","brooch","amulet"]),accessoryRarities=new Set(["random","Common","Rare","Brilliant","Prismatic","Ancestral"]);
-    if(item.type==="chest"){
-      if(item.accessoryType!=null&&!accessoryTypes.has(item.accessoryType))throw new Error("Chest accessory type is invalid.");
-      if(item.accessoryRarity!=null&&!accessoryRarities.has(item.accessoryRarity))throw new Error("Chest accessory rarity is invalid.");
-    }else if(item.accessoryType!=null||item.accessoryRarity!=null)throw new Error("Accessory loot settings are valid only on chest placements.");
     const key=[item.x,item.z,item.slot,direction,item.type].join(",");
     if(seen.has(key))throw new Error("JSON sidecar contains a duplicate placement.");
     seen.add(key);placements.set(key,item.type);
-    if(item.type==="chest"&&(item.accessoryType!=null||item.accessoryRarity!=null))chestSettings.set(key,{accessoryType:item.accessoryType||"random",accessoryRarity:item.accessoryRarity||"random"});
   }
   let startPosition=null;
   if(data.startPosition!=null){
@@ -723,7 +657,7 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
     if(t.kind!=="area"&&(t.x2!=null||t.z2!=null))throw new Error("Stairs cannot have line endpoints.");
     if(t.destination!=null){const d=t.destination;if(!d||(d.mapId!=null&&(typeof d.mapId!=="string"||!/^[A-Za-z0-9_-]+$/.test(d.mapId)))||(d.floor!=null&&(!Number.isInteger(d.floor)||d.floor<0))||(d.transitionId!=null&&(typeof d.transitionId!=="string"||!/^[A-Za-z0-9_-]+$/.test(d.transitionId)))||(!d.mapId&&d.floor==null&&!d.transitionId))throw new Error("Invalid transition destination.");}
   }
-  return {placements,chestSettings,startPosition,transitions:new Map(transitionItems.map(t=>[t.id,t]))};
+  return {placements,startPosition,transitions:new Map(transitionItems.map(t=>[t.id,t]))};
 }
 
 function downloadText(name,text,type){
@@ -741,7 +675,7 @@ function encodeFloorBmp(floor){
 function floorMapData(floor){
   const lines=["XANADU_MAPDATA_V1","width="+floor.width,"height="+floor.height];
   if(floor.startPosition)lines.push("start="+floor.startPosition.x+"|"+floor.startPosition.z+"|"+floor.startPosition.direction);
-  for(const [key,type] of floor.placements){const [x,z,slot,direction]=key.split(",");const settings=floor.chestSettings?.get(key);lines.push("placement="+[x,z,slot,direction,type,...(type==="chest"?[settings?.accessoryType||"random",settings?.accessoryRarity||"random"]:[])].join("|"));}
+  for(const [key,type] of floor.placements){const [x,z,slot,direction]=key.split(",");lines.push("placement="+x+"|"+z+"|"+slot+"|"+direction+"|"+type);}
   for(const t of floor.transitions.values()){const d=t.destination||{};lines.push("transition="+[t.id,t.kind,t.x,t.z,t.facing||"north",t.x2??"",t.z2??"",d.mapId||"",d.floor??"",d.transitionId||"",t.generatedFrom||""].join("|"));}
   return lines.join("\n")+"\n";
 }
@@ -756,7 +690,7 @@ document.getElementById("export").addEventListener("click",()=>{
     const id=getFloorMapId(naming,index,floorLayers.length);
     const bmpName=id+".bmp",objectsName=id+".objects.json",mapdataName=id+".mapdata";
     const bmpUrl=URL.createObjectURL(encodeFloorBmp(floor));const bmpLink=document.createElement("a");bmpLink.href=bmpUrl;bmpLink.download=bmpName;bmpLink.click();setTimeout(()=>URL.revokeObjectURL(bmpUrl),1000);
-    const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");const settings=floor.chestSettings?.get(key);return {x:Number(x),z:Number(z),slot,direction:direction||null,type,...(type==="chest"?{accessoryType:settings?.accessoryType||"random",accessoryRarity:settings?.accessoryRarity||"random"}:{})};}),transitions:[...floor.transitions.values()]};
+    const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");return {x:Number(x),z:Number(z),slot,direction:direction||null,type};}),transitions:[...floor.transitions.values()]};
     downloadText(objectsName,JSON.stringify(placementData,null,2),"application/json");
     downloadText(mapdataName,floorMapData(floor),"text/plain");
     manifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+mapdataName);
@@ -766,7 +700,7 @@ document.getElementById("export").addEventListener("click",()=>{
   downloadText(exportId+"-legacy.dungeon",legacyManifest.join("\n")+"\n","text/plain");
   document.getElementById("status").textContent="Exported "+floorLayers.length+" floor(s), legacy JSON sidecars, mapdata sidecars, and dungeon manifest.";
 });
-floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,placements,chestSettings,startPosition,transitions})];populateFloorSelect();
+floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,placements,startPosition,transitions})];populateFloorSelect();
 render();
 requestAnimationFrame(fitView);
 document.getElementById("undo").disabled=true;

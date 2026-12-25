@@ -717,8 +717,7 @@ function createDungeonBuilder(options = {}) {
                 slot: placement.slot,
                 direction: placement.direction || null,
                 objectType: placement.type,
-                accessoryType: placement.accessoryType || "random",
-                accessoryRarity: placement.accessoryRarity || "random"
+                ...(placement.type === "chest" ? { accessoryType: placement.accessoryType || "random", accessoryRarity: placement.accessoryRarity || "random" } : {})
             }))
             : [];
         plan.placements = [...edgePlacements, ...objectPlacements];

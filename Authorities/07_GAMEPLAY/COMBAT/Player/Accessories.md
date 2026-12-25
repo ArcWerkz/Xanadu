@@ -190,3 +190,7 @@ Equipment positions: 2 Rings, 1 Earring, 1 Head/Face, 1 Brooch, and 1 Amulet. Th
 - For You checks that every Companion is dead or absent; With You is active during combat rounds 1 and 2.
 - For A Time activates for the Player turn immediately following a Companion kill; For Now checks whether a Companion is exactly at 50% HP.
 - The tooltip intentionally exposes the inscription phrase only. It does not expose the prefix effect or suffix condition.
+
+## Chest loot integration
+
+Opening a chest has an independent 20% chance to award one accessory in addition to guaranteed Gold and the existing 40% Spellbook chance. A map-authored chest may constrain accessory slot and rarity; either can remain random. Chest accessories use the same five rarity bonuses as the dossier, receive a random Player STAT, and generate one inscription. This chest drop path does not change the separate outstanding Old Hag six-offer shop catalogue/pricing work.

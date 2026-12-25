@@ -1,5 +1,13 @@
 ## 2026-12-25
 
+### Add accessory drops and authored chest loot settings
+- Added an independent 20% accessory drop roll to normal chest openings, preserving guaranteed Gold and the existing 40% Spellbook roll. Chest drops use a configured or random accessory slot and rarity, and receive normal accessory STAT, inscription, slot bonuses, and rarity bonus data.
+- Added Chest Loot properties to the Dungeon Map Designer Properties dock: Random or a specific Head / Face, Ring, Earring, Brooch, or Amulet; Random or Common, Rare, Brilliant, Prismatic, or Ancestral rarity.
+- Preserved the settings through map selection, movement, undo, resizing, floor switching, JSON sidecars, and extended `.mapdata` records. Old five-field mapdata and sidecars without settings remain compatible. Dungeon Builder validates and preserves chest-only settings; World Instance returns them with the chest-open result.
+- Updated Dungeon Builder to 1.5.2, World Instance to 1.7.3, Gameplay State to 1.5.6, and CORE_ENTRY to 1.9.37. Updated Geometry, Maps, Dungeon Builder, Gameplay State, Accessories, and CORE dossiers. Static source checks only; no browser or in-game chest testing was performed.
+
+## 2026-12-25
+
 ### Apply accessory modifiers to skill-based damage
 - Routed the same active inscription damage and mitigation modifiers through Skill Execution Authority, so class/discipline skills receive the effects in addition to direct attacks. Skill damage now reports its source actor to CORE so Companion kills correctly activate For A Time.
 - Updated Skill Execution Authority to 1.1.9 and CORE_ENTRY to 1.9.36; synchronized the CORE dossier. Static source checks only; no in-game combat testing was performed.

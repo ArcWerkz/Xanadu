@@ -67,3 +67,7 @@ Geometry does not own combat, enemy selection, Yōma generation, Player progress
 - `04_MATERIAL/MATERIAL_RESOURCES.js`
 - `04_MATERIAL/SESSION_CACHE.js`
 - Map data reference: `MAPS/README.md`
+
+## Authored chest accessory loot
+
+Map-authored Chest placements may specify an accessory type (`head_face`, `ring`, `earring`, `brooch`, or `amulet`) and rarity (`Common`, `Rare`, `Brilliant`, `Prismatic`, or `Ancestral`). Either setting may be `random`. The settings are retained in decoded map placements and passed to the World Instance chest interaction. Old sidecars without these optional properties remain valid.
