@@ -4133,8 +4133,8 @@ function renderDisciplineGroup(panel, disciplineId) {
         section.appendChild(element("div", "xan-bullet-counter", "CURRENT STANCE // " + stance.toUpperCase()));
         const stanceGlyphs = element("div", "xan-brawler-stance-glyphs");
         for (const glyph of [
-            { stance: "killer", symbol: "†", label: "Killer stance — Dagger" },
-            { stance: "guard", symbol: "⛨", label: "Guard stance — Shield" },
+            { stance: "killer", symbol: "🗡", label: "Killer stance — Dagger" },
+            { stance: "guard", symbol: "🛡", label: "Guard stance — Shield" },
             { stance: "neutral", symbol: "✊", label: "Neutral stance — Fist" }
         ]) {
             const item = element("div", "xan-brawler-stance-glyph" + (stance === glyph.stance ? " is-active" : ""), glyph.symbol);
@@ -4148,8 +4148,8 @@ function renderDisciplineGroup(panel, disciplineId) {
         const negativeEffects = [];
         const malice = conditions.find(condition => condition.type === "brawler_malice");
         const breathing = conditions.some(condition => condition.type === "brawler_controlled_breathing");
-        if (malice) positiveEffects.push("MALICE // +" + (Number(malice.stacks) || 0) + " DAMAGE / TURN // " + (Number(malice.stacks) || 0) + "/3");
-        if (breathing) positiveEffects.push("CONTROLLED BREATHING // NEXT SKILL 0 MP");
+        if (malice) positiveEffects.push("MALICE // +" + (Number(malice.stacks) || 0) + " PUMMEL DAMAGE / TURN // 20% RETALIATE // " + (Number(malice.stacks) || 0) + "/3");
+        if (breathing) positiveEffects.push("CONTROLLED BREATHING // NEXT SKILL 0 MP // MISSED HIT CLEARS COOLDOWN");
         for (const enemy of state.combatParticipants.filter(entry => entry.side === "enemy")) {
             const concussed = (enemy.conditions || []).find(condition => condition.type === "brawler_concussed");
             if (concussed) positiveEffects.push("CONCUSSED // " + enemy.name + " // -" + concussed.stacks + " ENEMY DAMAGE");
