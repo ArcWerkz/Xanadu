@@ -1,6 +1,6 @@
 ## 2026-12-25
 
-## 2026-12-25 — Brawler Roundhouse accuracy
+### Brawler Roundhouse accuracy
 
 - Changed Roundhouse from guaranteed damage to an independent Medium Chance (40%) hit roll against each living enemy. Each successful hit deals 2 damage; misses deal no damage. The existing 2 MP and 1 HP cost is unchanged.
 - Updated the Character Select ability description and Brawler, Player, Combat, Combat Flow, and CORE dossiers. CORE_ENTRY version: 1.9.44; Interface Authority version: 1.26.25.
