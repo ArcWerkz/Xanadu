@@ -1156,7 +1156,7 @@ const DEFINITIONS = {
   },
 
 
-  brace: { id: "brace", name: "Brace", classification: "companion_ability", owner: { type: "companion", id: "doggo" }, cost: { mp: 0 }, cooldownTurns: 2, target: "self", effect: { type: "fatal_damage_interception", remainingHP: 1, entersHibernation: true, durationTurns: 1 } },
+  brace: { id: "brace", name: "Brace", classification: "companion_ability", owner: { type: "companion", id: "doggo" }, cost: { mp: 1 }, cooldownTurns: 2, target: "self", effect: { type: "aggro_redirect_and_fatal_survival", durationTurns: 2, fatalSurvivalChance: 0.4, survivalHP: 1, failedSurvivalTriggers: "swipe_then_hibernate" } },
   awaken: { id: "awaken", name: "Awaken", classification: "discipline_ability", owner: { type: "discipline", classId: "onmyoji", id: "purification" }, target: "doggo", condition: { doggoHibernating: true, doggoHPPercentAtLeast: 40 }, effect: { type: "end_hibernation", atFullHP: { forcedAbility: "roar", learnedSkillRequired: false, unblockable: true, cannotMiss: true, damage: { base: 2, addPlayerMissingHP: true }, enemyStunTurns: 2, playerStunTurns: 1 } } },
 
   regenerate: {

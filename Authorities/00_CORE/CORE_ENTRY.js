@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.20
+   Version: 1.9.21
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2309,15 +2309,22 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
     const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
     let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage) : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
-    if (brace) damage *= 0.5;
     let hp = Math.max(0, target.vitals.hp - damage);
-    const enteredDoggoHibernation = target.id === "doggo" && hp <= 0;
+    let enteredDoggoHibernation = target.id === "doggo" && hp <= 0;
     if (enteredDoggoHibernation && brace) {
-        const counter = SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId: "swipe", freeHpCost: true });
-        if (counter.success) {
-            recordSkillDefeats(counter.targets);
-            const counterDamage = (counter.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
-            logCombat("Brace countered the fatal blow with Swipe: " + counterDamage + " damage.");
+        const survivalChance = Number(getSkillRules("brace")?.effect?.fatalSurvivalChance) || 0.4;
+        if (Math.random() < survivalChance) {
+            hp = 1;
+            damage = Math.max(0, Number(target.vitals.hp) - 1);
+            enteredDoggoHibernation = false;
+            logCombat("Brace's Medium Chance succeeded: Dog survived the fatal blow at 1 HP.");
+        } else {
+            const counter = SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId: "swipe", freeHpCost: true });
+            if (counter.success) {
+                recordSkillDefeats(counter.targets);
+                const counterDamage = (counter.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
+                logCombat("Brace failed to prevent the fatal blow. Dog countered with Swipe before Hibernate: " + counterDamage + " damage.");
+            }
         }
     }
     if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
@@ -2327,14 +2334,13 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     });
     else if (target.id === "hound") updateHound({ hp });
     if (target.id === "doggo") {
-        const accumulatedBrace = brace ? { ...brace, damageTaken: (Number(brace.damageTaken) || 0) + damage } : null;
         BATTLE_AUTHORITY.updateParticipant("doggo", {
             vitals: { ...target.vitals, hp },
             conditions: [
                 ...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
                 ...(enteredDoggoHibernation
                     ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }]
-                    : accumulatedBrace ? [accumulatedBrace] : [])
+                    : brace ? [brace] : [])
             ]
         });
         if (enteredDoggoHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
@@ -2768,12 +2774,25 @@ async function executeDoggoBrace() {
     const turn = companionTurnState;
     if (!TURN_AUTHORITY.isDoggoTurn() || !turn || !turn.awaitingDoggo || turn.companions[turn.index]?.id !== "doggo") throw new Error("Brace can only be used during Doggo's active Companion turn.");
     const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-    if (!doggo || doggo.vitals?.hp <= 0 || GAME_STATE_AUTHORITY.getDoggoState().hibernating) throw new Error("Doggo cannot use Brace in his current condition.");
+    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+    if (!doggo || doggo.vitals?.hp <= 0 || doggoState.hibernating) throw new Error("Doggo cannot use Brace in his current condition.");
     const round = TURN_AUTHORITY.getState().round;
+    const rules = getSkillRules("brace");
+    const mpCost = Math.max(1, Number(rules?.cost?.mp) || 1);
+    if (Number(doggoState.mp) < mpCost) throw new Error("Doggo does not have enough MP to use Brace.");
     if (round < (abilityCooldowns.get("brace") || 0)) throw new Error("Brace is on cooldown.");
-    BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: [...(doggo.conditions || []).filter(condition => condition.type !== "brace_active"), { type: "brace_active", sourceId: "doggo", remainingTurns: 1, damageTaken: 0 }] });
-    abilityCooldowns.set("brace", round + 2);
-    logCombat("Dog used Brace: enemy attacks are drawn to him and incoming damage is halved for 1 turn. A fatal hit triggers a Swipe counter before Hibernate.");
+    const nextMp = Number(doggoState.mp) - mpCost;
+    const durationTurns = Math.max(1, Number(rules?.effect?.durationTurns) || 2);
+    GAME_STATE_AUTHORITY.updateDoggo({ mp: nextMp });
+    BATTLE_AUTHORITY.updateParticipant("doggo", {
+        vitals: { ...doggo.vitals, mp: nextMp },
+        conditions: [
+            ...(doggo.conditions || []).filter(condition => condition.type !== "brace_active"),
+            { type: "brace_active", sourceId: "doggo", remainingTurns: durationTurns }
+        ]
+    });
+    abilityCooldowns.set("brace", round + Math.max(1, Number(rules?.cooldownTurns) || 2));
+    logCombat("Dog used Brace: 1 MP. Enemy attacks are drawn to him for 2 turns; he has a 40% chance to survive a fatal blow while Brace is active.");
     expireDoggoTurnEffects(); turn.doggoActionsRemaining = 0; turn.awaitingDoggo = false; turn.index += 1;
     await continueCompanionTurn(); return true;
 }
@@ -3143,6 +3162,14 @@ async function resolveRoundEffects() {
         if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
         let conditions = [...participant.conditions];
         for (const condition of participant.conditions) {
+            if (condition.type === "brace_active" && participant.id === "doggo") {
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1) {
+                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                } else {
+                    logCombat("Dog's Brace expired.");
+                }
+            }
             if (condition.type === "spellbook_condition" && participant.id === "player" && Number(condition.remainingTurns) > 0) {
                 if (condition.conditionId === "burned") {
                     const burnedDamage = Math.max(0, Number(getSkillRules("burned")?.effect?.combat?.damagePerTurn) || 0);

@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.4";
+const AUTHORITY_VERSION = "1.26.5";
 
 const state = {
     status: "uninitialized",
@@ -40,6 +40,7 @@ const state = {
     inventorySort: "NAME",
     selectedSpellbookIndex: null,
     fuseTarotSlots: [null, null],
+    fuseTarotsOpen: false,
     pendingDoggoTransfer: null,
     spellbookReadView: false,
     menuActive: true,
@@ -67,7 +68,7 @@ const state = {
 const PANELS = ["ABILITIES", "DOGGO", "HOUND", "OCCULT", "PURIFICATION"];
 const SERVICE_PANELS = ["BAG", "MERCHANT", "STATUS", "EQUIPMENT", "OPTIONS"];
 const LEGACY_SERVICE_PANELS = ["SESSION"];
-const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS, "FUSE TAROTS"];
+const ALL_PANELS = [...PANELS, ...SERVICE_PANELS, ...LEGACY_SERVICE_PANELS];
 const SERVICE_PANEL_LABELS = Object.freeze({
     BAG: "INVENTORY",
     MERCHANT: "MERCHANT",
@@ -3860,32 +3861,35 @@ function renderHoundStatus(panel) {
 
 function renderDoggo(panel) {
     const doggo = state.data.doggo || {};
-    const section = makeSection("DOG COMMANDS");
-    const commands = element("div", "xan-command-grid");
-    const acquiredSkills = Array.isArray(doggo.acquiredSkills) ? doggo.acquiredSkills : [];
-    const spellbookSkills = Array.isArray(doggo.spellbookSkills) ? doggo.spellbookSkills : [];
-    const commandedSkills = [...new Set(["gnash", "swipe", ...acquiredSkills, ...spellbookSkills])];
-    for (const skillId of commandedSkills) commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "doggo." + skillId));
-    commands.appendChild(makeCommand("GUARD", "doggo.guard"));
-    section.appendChild(commands); panel.appendChild(section);
     const discipline = makeSection("DOG'S DISCIPLINE");
-    const braceReady = state.activeCombatTurn?.kind === "doggo" && Number(doggo.hp) > 0 && doggo.hibernating !== true;
+    const braceReady = state.activeCombatTurn?.kind === "doggo" &&
+        Number(doggo.hp) > 0 && doggo.hibernating !== true &&
+        Number(doggo.mp) >= 1;
     discipline.appendChild(makeCommand("BRACE", "doggo.brace", !braceReady));
-    discipline.appendChild(element("p", "xan-help-text", "Brace — 0 MP; 2-turn cooldown and duration. Draws enemy attacks to Dog, halves incoming damage, and gives him a 75% chance to survive a fatal blow."));
-    discipline.appendChild(element("p", "xan-help-text", "Hibernate — automatic. When Dog's HP falls below 2 but remains above 0, he cannot attack for 2 turns, then awakens and uses Swipe automatically."));
+    discipline.appendChild(element("p", "xan-help-text",
+        "Brace — 1 MP; 2-turn cooldown and duration. Draws all enemy aggro to Dog. Medium Chance (40%) to survive a fatal blow while active."));
     panel.appendChild(discipline);
-    const info = makeSection("DOG STATUS");
-    const cap = getDoggoGpCap(doggo.form);
-    info.appendChild(element("div", "xan-empty", cap === null ? "Dog has reached the final form." : "Form " + doggo.form + " · GP " + doggo.gp + "/" + cap));
-    if (doggo.hibernating === true) {
-        const hibernateTurns = Math.max(0, Number(doggo.hibernationTurnsRemaining) || 0);
-        info.appendChild(element("div", "xan-empty", hibernateTurns > 0 ? "HIBERNATING // " + hibernateTurns + " TURNS REMAINING" : "HIBERNATING // SWIPE NEXT DOG TURN"));
-    }
-    panel.appendChild(info);
 
-    panel.appendChild(element("h3", "xan-doggo-discipline-heading", "TAROT SKILLS"));
-    renderFuseTarots(panel);
-    renderDoggoTransfer(panel);
+    if (doggo.hibernating === true) {
+        const maxHp = Math.max(1, Number(doggo.maxHp) || 1);
+        const currentHp = Math.max(0, Number(doggo.hp) || 0);
+        const revivalHp = Math.ceil(maxHp * 0.5);
+        const battleActive = state.battle?.getState?.()?.phase === "active";
+        const recoveryPerTurn = Math.max(1, Math.ceil(maxHp * 0.25));
+        const remaining = battleActive
+            ? Math.ceil(Math.max(0, revivalHp - currentHp) / recoveryPerTurn)
+            : Math.max(0, revivalHp - currentHp);
+        const status = makeSection("HIBERNATION");
+        status.appendChild(element("div", "xan-empty",
+            battleActive
+                ? "STUPOR // " + remaining + " COMBAT TURNS UNTIL REVIVAL"
+                : "STUPOR // " + remaining + " WORLD STEPS UNTIL REVIVAL"));
+        status.appendChild(element("p", "xan-help-text",
+            battleActive
+                ? "Dog recovers 25% of maximum HP on each Doggo turn. At 50% HP he immediately awakens and uses Swipe."
+                : "Dog recovers 1 HP per successful world movement step. At 50% HP he revives without an automatic action."));
+        panel.appendChild(status);
+    }
 }
 
 function submitDoggoTransfer(confirmation) {
@@ -4000,14 +4004,20 @@ function renderDoggoTransfer(panel) {
 }
 
 function renderOccult(panel) {
-    const section = makeSection("OCCULT");
+    const section = makeSection("OCCULTISM");
     const commands = element("div", "xan-command-grid");
-
     commands.appendChild(makeCommand("EMBALM", "occult.embalm"));
     commands.appendChild(makeCommand("CREATE TAROT", "occult.createTarot"));
-    section.appendChild(element("p", "xan-help-text", "Fuse Tarots is managed from its dedicated sidebar menu."));
-
+    commands.appendChild(makeCommand(
+        state.fuseTarotsOpen ? "CLOSE FUSE TAROTS" : "FUSE TAROTS",
+        "occult.fuseTarots"
+    ));
     section.appendChild(commands);
+    if (state.fuseTarotsOpen) {
+        const fusion = element("section", "xan-fusion-inline");
+        renderFuseTarots(fusion, true);
+        section.appendChild(fusion);
+    }
     panel.appendChild(section);
 }
 
@@ -4363,7 +4373,7 @@ function isFusionBattleActive() {
     return state.battle?.getState?.()?.phase === "active";
 }
 
-function renderFuseTarots(panel) {
+function renderFuseTarots(panel, compact = false) {
     if (state.data.player?.class !== "onmyoji") {
         panel.appendChild(element("p", "xan-help-text", "Fuse Tarots is exclusive to Dosa."));
         return;
@@ -4372,9 +4382,13 @@ function renderFuseTarots(panel) {
         panel.appendChild(element("p", "xan-help-text", "Fuse Tarots is available outside battle only."));
         return;
     }
-    const intro = makeSection("TWO REGULAR TAROTS");
-    intro.appendChild(element("p", "xan-help-text", "Drag a regular Tarot from Inventory into each slot. Each Tarot must contain one stored skill."));
-    panel.appendChild(intro);
+    if (compact) {
+        panel.appendChild(element("p", "xan-help-text", "Drag two different regular Tarots from Inventory into the slots. Each Tarot must contain one stored skill."));
+    } else {
+        const intro = makeSection("TWO REGULAR TAROTS");
+        intro.appendChild(element("p", "xan-help-text", "Drag a regular Tarot from Inventory into each slot. Each Tarot must contain one stored skill."));
+        panel.appendChild(intro);
+    }
     const items = getInventoryItems();
     state.fuseTarotSlots = state.fuseTarotSlots.map(index =>
         index !== null && items.some(item => item.inventoryIndex === index && item.category === "TAROT") ? index : null
@@ -4406,11 +4420,17 @@ function renderFuseTarots(panel) {
     actions.appendChild(makeCommand("FUSE", "inventory.fuseTarots.submit", !(first && second && first.inventoryIndex !== second.inventoryIndex && first.skill && second.skill)));
     actions.appendChild(makeCommand("CLEAR SLOTS", "inventory.fuseTarots.clear", state.fuseTarotSlots.every(value => value === null)));
     panel.appendChild(actions);
-    const inventory = makeSection("AVAILABLE TAROTS");
-    const available = items.filter(item => item.category === "TAROT" && typeof item.skill === "string" && item.skill.trim());
-    inventory.appendChild(makeList(available.map(item => ({name:item.name,description:item.skill})), "No regular Tarots with stored skills are available."));
-    inventory.appendChild(element("p", "xan-help-text", "Open Inventory and drag any listed regular Tarot into a slot."));
-    panel.appendChild(inventory);
+    if (!compact) {
+        const inventory = makeSection("AVAILABLE TAROTS");
+        const available = items.filter(item => item.category === "TAROT" && typeof item.skill === "string" && item.skill.trim());
+        inventory.appendChild(makeList(available.map(item => ({name:item.name,description:item.skill})), "No regular Tarots with stored skills are available."));
+        inventory.appendChild(element("p", "xan-help-text", "Open Inventory and drag any listed regular Tarot into a slot."));
+        panel.appendChild(inventory);
+    } else {
+        const close = element("div", "xan-command-grid");
+        close.appendChild(makeCommand("CLOSE FUSE TAROTS", "occult.fuseTarots"));
+        panel.appendChild(close);
+    }
 }
 
 function renderOptions(panel) {
@@ -4456,8 +4476,7 @@ function renderPanelContent(panel, panelName) {
         case "HOUND": renderHoundStatus(panel); break;
         case "OCCULT": renderOccult(panel); break;
         case "PURIFICATION": renderPurification(panel); break;
-        case "FUSE TAROTS": renderFuseTarots(panel); break;
-        case "MERCHANT": renderMerchant(panel); break;
+         case "MERCHANT": renderMerchant(panel); break;
         case "SESSION": renderSession(panel); break;
         case "OPTIONS": renderOptions(panel); break;
         default:
@@ -4493,10 +4512,11 @@ function renderPanel() {
     if (!state.root || !state.data) return;
     if (state.data.player?.class !== "onmyoji") {
         state.fuseTarotSlots = [null, null];
+        state.fuseTarotsOpen = false;
         state.pendingDoggoTransfer = null;
         if (["DOGGO", "FUSE TAROTS"].includes(state.activePanel)) state.activePanel = "ABILITIES";
     }
-    if (state.activePanel === "FUSE TAROTS") state.activePanel = "DOGGO";
+    if (state.activePanel === "FUSE TAROTS") state.activePanel = "OCCULT";
     if (state.data.player?.class !== "onmyoji" &&
         ["DOGGO", "OCCULT", "PURIFICATION"].includes(state.activePanel)) {
         state.activePanel = "ABILITIES";
@@ -4600,7 +4620,7 @@ function renderCharacterSelect() {
                 { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
                     ["Embalm", "Targets an enemy at 30% HP or less; deals 1 damage at each round end until death. Normal loot is forfeited; a Burial Mound remains after battle."],
                     ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy."],
-                    ["Fuse Tarots", "Dosa-exclusive sidebar menu: drag two regular Tarots into separate fusion slots to create one Lucky Tarot, retaining one stored ability at random with equal 50/50 odds."]
+                    ["Fuse Tarots", "Occultism button beside Embalm and Create Tarot; opens a compact two-slot fusion interface outside battle, with equal 50/50 odds."]
                 ]},
                 { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
                     ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm excluded; Stalkers eligible. A miss costs 1 HP."],
@@ -4932,7 +4952,7 @@ const HELP_LIBRARY = Object.freeze([
 { id:"COMPANIONS", label:"COMPANIONS", topics:[
 { id:"PARTY_SLOTS", title:"The Companion Party", intro:"The party interface reserves two Companion positions alongside the Player.", sections:[{title:"PARTY POSITIONS",paragraphs:["The Player slot is followed by Companion slot 1 and Companion slot 2. All three positions remain visible whether occupied or vacant. Class, Discipline, and Companion data fill these positions without changing their order."]},{title:"COMMANDS",paragraphs:["The active actor's slot is highlighted and its command menu appears beside that slot. Each Companion acts during the Companion phase according to its own turn and available abilities."]}]},
 { id:"CALL_DISMISS", title:"Calling and Dismissing Yōma", intro:"A physical Yōma Charm stores a Yōma that can be summoned into the party.", sections:[{title:"CALL",paragraphs:["Call is available when a Charm is in Inventory and a Companion slot is vacant. Select CALL on the desired vacant slot and choose a Charm. The summon costs exactly 3 Player MP and consumes no Talisman."]},{title:"DURABILITY",paragraphs:["A physical Charm loses one durability use per battle in which it is summoned, regardless of repeated summons during that same battle. Master Charms are permanent; finite Charms are removed when their remaining durability reaches zero after battle."]}]},
-{ id:"DOGGO", title:"Doggo", intro:"Doggo is the Onmyōji's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Doggo's combat turn exposes Gnash, Swipe, Guard, acquired Yōma skills, and learned Spellbook skills. Brace is not a combat-turn skill; it appears only in Dog's Discipline tab."]},{title:"DOG'S DISCIPLINE",paragraphs:["Brace costs 0 MP, has a two-turn cooldown and two-turn duration, draws enemy attacks to Dog, halves all incoming damage, and grants a 75% chance to survive a fatal blow. Hibernate is automatic: whenever Dog's HP falls below 2 but remains above 0, he enters a two-turn stupor, cannot attack during those turns, then awakens and uses Swipe automatically."]},{title:"AUTOMATIC HIBERNATE",paragraphs:["The former healing-and-manual-Awaken recovery loop is retired; the two-turn automatic Hibernate cycle replaces it."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Doggo at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Tarot Skills section contains Fuse Tarots and Transfer. Fuse Tarots fuses two different regular Tarots into one Lucky Tarot, retaining the existing fusion layout. Transfer equips a physical Spellbook Condition at Form 13; before Form 13 it remains visibly locked. Multi-Condition books require choosing one Condition, and replacing an equipped book requires Yes/No confirmation."]}]},
+{ id:"DOGGO", title:"Doggo", intro:"Doggo is the Onmyōji's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Doggo's combat turn exposes Gnash, Swipe, Guard, acquired Yōma skills, and learned Spellbook skills. Brace is not a combat-turn skill; it appears only in Dog's Discipline tab."]},{title:"DOG'S DISCIPLINE",paragraphs:["Brace costs 1 MP, has a two-turn cooldown and two-turn duration, and draws all enemy aggro to Dog. While active, it has a Medium Chance (40%) to let Dog survive a fatal blow at 1 HP. If Hibernate begins while Brace is active, Dog uses Swipe immediately before entering Stupor. Hibernate begins when Dog reaches 0 HP. During combat he recovers 25% of maximum HP per Doggo turn and immediately revives at 50% HP with a free Swipe. During world movement he recovers 1 HP per successful step and revives at 50% HP without an automatic action."]},{title:"AUTOMATIC HIBERNATE",paragraphs:["The former healing-and-manual-Awaken recovery loop is retired; the two-turn automatic Hibernate cycle replaces it."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Doggo at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Discipline tab contains only Brace and live Hibernation status. Fuse Tarots is an Occultism button alongside Embalm and Create Tarot; it opens a compact two-slot fusion interface outside battle. Transfer is no longer presented in Dog's Discipline."]}]},
  { id:"HOUND", title:"Hunter's Hound", intro:"Hound is Hunter's class Companion, a werebeast with wolf and human forms.", sections:[{title:"WOLF FORM",paragraphs:["Wolf form offers Guard, Roar, and Swipe. Wolf form cannot regenerate HP normally."]},{title:"HUMAN FORM",paragraphs:["At 0 HP Hound changes to human form. Human form offers Guard and Eat; Revert becomes available once Hound reaches 50% of maximum HP. Eat is human-form only and can restore Hound HP by leeching from a living enemy."]},{title:"HUNT IS HUNTER'S DISCIPLINE",paragraphs:["Bodyguard, Assault, and Poach belong to Hunter's Hunt discipline, not Hound's Companion skill set. On a successful battle victory, a defeated persistent Hound returns at 1 HP in human form."]}]},
 { id:"CHARM_YOMA", title:"Summoned Charm Yōma", intro:"A summoned Charm Yōma is a temporary battle participant created from a physical Charm.", sections:[{title:"SUMMONED PARTY MEMBER",paragraphs:["A summoned Yōma occupies a Companion slot and acts according to its established profile and runtime behavior. Its presence does not make it a permanent Companion record."]},{title:"CHARM AND SUMMON ARE DISTINCT",paragraphs:["The physical Charm remains in Inventory while its Yōma is summoned. Battle cleanup removes the temporary participant; Charm durability is resolved at battle completion. Charm Yōma are temporary summons and do not use persistent Companion recovery."]}]}
 ]},
@@ -5336,6 +5356,11 @@ function handleClick(event) {
             return;
         }
         const command = commandButton.dataset.command || "";
+        if (command === "occult.fuseTarots") {
+            state.fuseTarotsOpen = !state.fuseTarotsOpen;
+            renderPanel();
+            return;
+        }
         if (command === "inventory.fuseTarots.submit") {
             const [first, second] = state.fuseTarotSlots;
             if (first === null || second === null || first === second) return;

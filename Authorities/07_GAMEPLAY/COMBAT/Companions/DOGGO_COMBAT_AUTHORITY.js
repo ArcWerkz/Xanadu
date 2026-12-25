@@ -10,7 +10,7 @@ import {
 } from "../SKILL_POOL.js";
 
 const AUTHORITY_ID = "DOGGO_COMBAT";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.2.1";
 
 const DOGGO_INNATE_SKILLS = Object.freeze([
     "gnash",
@@ -23,7 +23,7 @@ const DOGGO_AUTONOMOUS_ACTIONS = Object.freeze([
 ]);
 
 const DOGGO_INNATE_ABILITIES = Object.freeze(["guard"]);
-const DOGGO_DISCIPLINE_SKILLS = Object.freeze(["brace", "hibernate"]);
+const DOGGO_DISCIPLINE_SKILLS = Object.freeze(["brace"]);
 
 function createDoggoCombatAuthority(dependencies = {}) {
     const state = {

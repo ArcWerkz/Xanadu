@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.1.7
+ * Version: 1.1.8
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -38,7 +38,7 @@ import { getSkill } from "./SKILL_POOL.js";
 import { getSkillRules } from "./SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "SKILL_EXECUTION";
-const AUTHORITY_VERSION = "1.1.3";
+const AUTHORITY_VERSION = "1.1.8";
 
 const EXECUTABLE_SKILLS = new Set([
     "gnash",
@@ -582,13 +582,20 @@ export function createSkillExecutionAuthority(
             (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
         const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
         let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
-        if (brace) appliedDamage *= 0.5;
         let remainingHP = Math.max(0, currentHP - appliedDamage);
-        const enteredDoggoHibernation = target.id === "doggo" && remainingHP <= 0;
+        let enteredDoggoHibernation = target.id === "doggo" && remainingHP <= 0;
         if (enteredDoggoHibernation && brace) {
-            const counter = resolveSwipe("doggo", { freeHpCost: true });
-            if (counter.success && typeof dependencies.onDoggoCounter === "function") {
-                dependencies.onDoggoCounter(counter.targets);
+            const survivalChance = Number(getSkillRules("brace")?.effect?.fatalSurvivalChance) || 0.4;
+            if (Math.random() < survivalChance) {
+                remainingHP = 1;
+                appliedDamage = Math.max(0, currentHP - 1);
+                enteredDoggoHibernation = false;
+                console.info("[XANADU] Brace's Medium Chance succeeded: Dog survived a fatal blow at 1 HP.");
+            } else {
+                const counter = resolveSwipe("doggo", { freeHpCost: true });
+                if (counter.success && typeof dependencies.onDoggoCounter === "function") {
+                    dependencies.onDoggoCounter(counter.targets);
+                }
             }
         }
         const actorUpdates = {
@@ -601,16 +608,13 @@ export function createSkillExecutionAuthority(
             battleAuthority.updateParticipant(target.id, { vitals: { ...target.vitals, hp: remainingHP } });
         }
         if (target.id === "doggo") {
-            const accumulatedBrace = brace
-                ? { ...brace, damageTaken: (Number(brace.damageTaken) || 0) + appliedDamage }
-                : null;
             const latestDoggo = battleAuthority.getParticipant("doggo");
             if (latestDoggo) battleAuthority.updateParticipant("doggo", {
                 conditions: [
                     ...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
                     ...(enteredDoggoHibernation
                         ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }]
-                        : accumulatedBrace ? [accumulatedBrace] : [])
+                        : brace ? [brace] : [])
                 ]
             });
         }
