@@ -4589,8 +4589,11 @@ function renderServicePane() {
 
     for (const button of state.root.querySelectorAll("[data-service]")) {
         const active = button.dataset.service === state.activeService;
-        button.classList.toggle("active", active);
-        button.setAttribute("aria-expanded", String(active));
+        const expanded = button.dataset.service === "OPTIONS"
+            ? active || state.optionsDropdownOpen
+            : active;
+        button.classList.toggle("active", expanded);
+        button.setAttribute("aria-expanded", String(expanded));
     }
 }
 
