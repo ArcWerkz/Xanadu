@@ -1,3 +1,10 @@
+## 2026-12-25
+
+### Define Brawler Counter stages
+- Clarified the Counter gauge as three damage stages: 2 / 4 / 6. Three cumulative incoming damage fully charges and releases Stage 3; a single incoming hit of 5+ raw damage immediately releases Stage 1 for 2 damage.
+- Excessive force is a Stage 1 trigger, not a separate Counter type. It is evaluated independently of cumulative gauge progress and before Guard's per-hit HP cap.
+- Dossier clarification ahead of runtime integration; gameplay implementation status remains pending.
+
 ## 2026-12-25 — Gameplay State accessory dossier audit
 
 - Corrected the Gameplay State dossier's exported authority version from 1.5.3 to the current runtime version, 1.5.7.
