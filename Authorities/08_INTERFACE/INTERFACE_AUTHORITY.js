@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.24";
+const AUTHORITY_VERSION = "1.26.26";
 
 const state = {
     status: "uninitialized",
@@ -77,11 +77,9 @@ function getPlayerDisciplineTabs(classId) {
         return [{ panel: "ABILITIES", label: "MYSTIC ARTS", groups: entries.map(([id]) => id) }];
     }
     if (String(classId).toLowerCase() === "brawler") {
-        return entries.map(([id], index) => ({
-            panel: index === 0 ? "ABILITIES" : DISCIPLINE_PANEL_PREFIX + id.toUpperCase(),
-            label: id === "stance" ? "STANCE" : id.replace(/_/g, " ").toUpperCase(),
-            groups: [id]
-        }));
+        return entries.some(([id]) => id === "stance")
+            ? [{ panel: DISCIPLINE_PANEL_PREFIX + "STANCE", label: "STANCE", groups: ["stance"] }]
+            : [];
     }
     return entries.map(([id], index) => ({
         panel: index === 0 ? "ABILITIES" : DISCIPLINE_PANEL_PREFIX + id.toUpperCase(),
@@ -2807,7 +2805,7 @@ function createInterface(mount) {
         <aside class="xan-sidebar is-collapsed">
             <button class="xan-sidebar-toggle" type="button" data-sidebar-toggle aria-expanded="false" aria-label="Open discipline panel">DISCIPLINE ›</button>
             <nav class="xan-nav" data-role="navigation">
-                <button type="button" data-panel="ABILITIES">
+                <button type="button" data-panel="${getPlayerDisciplineTabs(state.data?.player?.class)[0]?.panel || "ABILITIES"}">
                     ${getPlayerDisciplineTabs(state.data?.player?.class)[0]?.label || "DISCIPLINES"}
                 </button>
                 ${state.data?.player?.class === "onmyoji" ? '<button type="button" data-panel="DOGGO">DOG\'S DISCIPLINE</button>' : ""}
@@ -3433,6 +3431,9 @@ function renderTurnMenu() {
             addOption("GUARD", "ability.guard");
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
+            const brawlerActions = classId === "brawler"
+                ? [...(PLAYER_DISCIPLINE_ABILITIES.brawler?.pugilism || []), "athletics"]
+                : [];
             const bulletArts = classId === "mercenary"
                 ? (state.combatParticipants.find(participant => participant.id === "player")?.conditions || [])
                     .find(condition => condition.type === "mercenary_bullet_arts")
@@ -3457,6 +3458,9 @@ function renderTurnMenu() {
                     false,
                     poachUnavailable
                 );
+            }
+            for (const skillId of brawlerActions) {
+                addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
             }
             // Mercenary Discipline content is rendered only in its sidebar tabs.
             // Elemental shots and the loaded grenade enter Combat only when their state permits.
@@ -4104,10 +4108,11 @@ function renderDisciplineGroup(panel, disciplineId) {
             statuses.appendChild(card);
         }
         section.appendChild(statuses);
+        const counterProgress = Math.min(3, Number(guard?.cumulativeDamage) || 0);
+        section.appendChild(element("div", "xan-bullet-counter", "COUNTER GAUGE // " + counterProgress + " / 3"));
+        section.appendChild(element("div", "xan-bullet-counter", "COUNTER STAGES // 2 / 4 / 6 DAMAGE"));
         const kills = Math.max(0, Number(state.data?.player?.kills) || 0);
         if (selectedStanceTab === "guard") {
-            section.appendChild(element("div", "xan-bullet-counter", "COUNTER GAUGE // " + Math.min(3, Number(guard?.cumulativeDamage) || 0) + " / 3"));
-            section.appendChild(element("div", "xan-bullet-counter", "COUNTER STAGES // 2 / 4 / 6 DAMAGE"));
             section.appendChild(element("div", "xan-bullet-counter", "EXCESSIVE FORCE // SINGLE HIT 5+ → STAGE 1 / 2 DAMAGE"));
             section.appendChild(element("div", "xan-bullet-counter", "OUTGOING PENALTY // −" + (1 + Math.max(0, Number(guard?.turnsActive) || 0)) + " DAMAGE"));
             section.appendChild(element("div", "xan-bullet-counter", "MAINTENANCE // 1 HP / TURN"));
