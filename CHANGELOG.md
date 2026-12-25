@@ -799,6 +799,15 @@
 
 # Changelog
 
+## 2026-12-25 — Brawler Character Select data synchronization
+
+- Replaced Character Select's obsolete Brawler stance descriptions (legacy 5-point/10-point gauges and stance-switch bonuses) with the implemented Neutral, Guard, and Killer rules.
+- Character Select now describes Grit/Grin activation, Neutral Athletics, the three Counter damage stages, the 3-point cumulative threshold, the independent 5+ excessive-force Stage 1 release, Guard maintenance/cooldown, and Killer's damage/MP-redirection rules.
+- Interface Authority version advanced to 1.26.23. This corrects presentation data only; the Brawler combat runtime remains in CORE_ENTRY 1.9.42.
+- Static source checks only; browser Character Select verification and in-game combat testing remain outstanding.
+
+
+
 ## 2026-12-23
 
 ### Combat dossier and runtime synchronization audit
