@@ -77,7 +77,8 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 ## Runtime status
 
 - **Shoot** — Connected as a base-class ability.
-- **Mark** — Connected; marks one living enemy until it dies or another enemy is marked, has a 2-turn cooldown, and grants +1 damage to Charm Yōma and Companions attacking that target.
+- **Mark** — Connected; marks one living enemy for 2 turns, has a 2-turn cooldown, and grants +1 damage to Charm Yōma and Companions attacking that target.
+- **Shot Correction** — Connected; appears only while Mark is active and Hound is available. Queues a shot against the marked target for the start of Hound's next turn; the shot receives Mark's +1 Companion bonus and adds +1 damage beyond Shoot's base damage and MIGHT.
 - **Eat** — Connected; human-form Hound only. Has a 65% success chance against any living enemy. On success it deals 1 damage and leeches up to 3 Hound HP and 1 Hound MP; the target is not consumed.
 - **Hound forms** — Connected; reaching 0 HP changes Hound to human form. Human form exposes only Guard and Eat; Revert appears on Hound's turn at 50% HP. Reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.
 - **Bodyguard** — Hunter Hunt discipline action; costs 2 MP and intercepts the next blow intended for Hunter, transferring the damage to Hound.
@@ -88,7 +89,7 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
-- Mark, Shoot, and Poach are Hunter class abilities / Combat actions.
+- Mark, Shot Correction, Shoot, and Poach are Hunter class abilities / Combat actions. Shot Correction is only available while Mark is active.
 - Bodyguard and Assault belong to the Hunter's Hunt discipline.
 - Eat, Roar, Swipe, Guard, and Revert are Hound's form-dependent Companion abilities.
 - Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Hunter's HUNT discipline tab lists Bodyguard and Assault; Poach appears as a Player Combat action. The HOUND tab shows only Hound's active form silhouette, HP/MP vitals, and the active form's risk; it does not list Hound's skills. Hound's form-dependent abilities appear only in its combat turn menu; human form exposes Guard and Eat, plus Revert once the 50% HP threshold is reached.

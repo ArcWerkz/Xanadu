@@ -3557,6 +3557,10 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
                 } else {
                     logCombat("Mark expired on " + participant.name + ".");
+                    if (hunterShotCorrection?.targetId === participant.id) {
+                        hunterShotCorrection = null;
+                        logCombat("Shot Correction expired with Mark.");
+                    }
                 }
             }
             if (condition.type === "roar_stagger" || condition.type === "reflex") {
