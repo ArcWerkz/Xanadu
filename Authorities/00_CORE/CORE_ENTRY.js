@@ -2269,7 +2269,7 @@ async function executePlayerClassAbility(action) {
         if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Release.");
         const currentStance = (player.conditions || []).find(condition => condition.type === "brawler_stance")?.stance || "neutral";
         if (currentStance === "neutral") throw new Error("Release is unavailable in Neutral stance.");
-        const clearedConditionCount = (player.conditions || []).length;
+        const clearedConditionCount = (player.conditions || []).filter(condition => condition.type !== "brawler_stance").length;
         BATTLE_AUTHORITY.updateParticipant("player", {
             conditions: [{ type: "brawler_stance", sourceId: "player", stance: "neutral", cumulativeDamage: 0, turnsActive: 0 }]
         });
