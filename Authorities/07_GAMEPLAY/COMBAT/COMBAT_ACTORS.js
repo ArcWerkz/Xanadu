@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.2.9
+   Version: 1.3.2
 
    Responsibilities:
    - Define Player and Doggo combat identities.
