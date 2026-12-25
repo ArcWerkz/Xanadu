@@ -1,5 +1,12 @@
 ## 2026-12-25
 
+### Brawler Stance tab controls
+
+- Removed the clickable Neutral / Guard / Killer status-selector cards from the Stance Discipline. Neutral is the default state; Grit is the Guard Stance control and Grin is the Killer Stance control.
+- The single Stance view now reports the current stance, keeps the live Counter gauge and 2 / 4 / 6 stages visible, and shows stance-specific details according to the active stance. Removed the obsolete selector click handling and styling.
+- Updated Brawler and Interface dossiers. Interface Authority version: 1.26.29.
+- Static source verification only; no browser visual or in-game combat test was performed.
+
 ### Brawler action presentation cleanup
 
 - Removed the duplicate Stinger, Roundhouse, Blitz, and Athletics command rendering from the general Abilities panel. All four remain available from the Player Combat action menu only.
