@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.28";
+const AUTHORITY_VERSION = "1.26.29";
 
 const state = {
     status: "uninitialized",
@@ -1831,11 +1831,6 @@ function createStyles() {
         .xan-brawler-counter-segment.is-charged { border-color:var(--xan-accent); background:rgba(112,82,38,.32); color:var(--xan-accent); }
         .xan-brawler-counter-segment.is-charged strong { color:var(--xan-accent); }
         .xan-bullet-counter { margin-top:7px; color:var(--xan-muted); font:8px monospace; letter-spacing:1.2px; text-align:center; }
-        .xan-brawler-stance-tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0; }
-        .xan-brawler-stance-tab { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; min-height:76px; padding:7px 3px; border:1px solid var(--xan-border); background:rgba(12,11,10,.72); color:var(--xan-muted); text-align:center; }
-        .xan-brawler-stance-tab.is-selected { border-color:var(--xan-accent); background:linear-gradient(180deg,rgba(74,61,43,.48),rgba(12,11,10,.9)); color:var(--xan-text); }
-        .xan-brawler-stance-tab.is-current { box-shadow:inset 0 0 0 1px rgba(210,178,116,.45); }
-        .xan-brawler-stance-glyph { font-size:22px; line-height:1; }
 
         .xan-turn-option.is-readonly {
             color: #b8ae9c;
@@ -4125,20 +4120,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         const guard = conditions.find(condition => condition.type === "brawler_stance" && condition.stance === "guard");
         const athletics = conditions.find(condition => condition.type === "brawler_athletics");
         const cooldown = conditions.find(condition => condition.type === "brawler_guard_cooldown");
-        const statuses = element("div", "xan-brawler-stance-tabs");
-        const selectedStanceTab = ["neutral", "killer", "guard"].includes(state.brawlerStatusTab) ? state.brawlerStatusTab : stance;
-        for (const [id, glyph, label] of [["neutral", "✊", "NEUTRAL"], ["killer", "🗡", "KILLER"], ["guard", "🛡", "GUARD"]]) {
-            const card = element("button", "xan-brawler-stance-tab" + (selectedStanceTab === id ? " is-selected" : "") + (stance === id ? " is-current" : ""));
-            card.type = "button";
-            card.dataset.brawlerStatusTab = id;
-            card.setAttribute("role", "tab");
-            card.setAttribute("aria-selected", String(selectedStanceTab === id));
-            card.appendChild(element("div", "xan-brawler-stance-glyph", glyph));
-            card.appendChild(element("strong", "", label));
-            card.appendChild(element("span", "", stance === id ? "ACTIVE" : "INACTIVE"));
-            statuses.appendChild(card);
-        }
-        section.appendChild(statuses);
+        section.appendChild(element("div", "xan-bullet-counter", "CURRENT STANCE // " + stance.toUpperCase()));
         const counterProgress = Math.min(3, Math.max(0, Number(guard?.cumulativeDamage) || 0));
         section.appendChild(element("div", "xan-bullet-counter", "COUNTER GAUGE // " + counterProgress + " / 3"));
         const counterGauge = element("div", "xan-brawler-counter-gauge");
@@ -4156,12 +4138,12 @@ function renderDisciplineGroup(panel, disciplineId) {
         section.appendChild(counterGauge);
         section.appendChild(element("div", "xan-bullet-counter", "COUNTER STAGES // 2 / 4 / 6 DAMAGE"));
         const kills = Math.max(0, Number(state.data?.player?.kills) || 0);
-        if (selectedStanceTab === "guard") {
+        if (stance === "guard") {
             section.appendChild(element("div", "xan-bullet-counter", "EXCESSIVE FORCE // SINGLE HIT 5+ → STAGE 1 / 2 DAMAGE"));
             section.appendChild(element("div", "xan-bullet-counter", "OUTGOING PENALTY // −" + (1 + Math.max(0, Number(guard?.turnsActive) || 0)) + " DAMAGE"));
             section.appendChild(element("div", "xan-bullet-counter", "MAINTENANCE // 1 HP / TURN"));
             if (cooldown) section.appendChild(element("div", "xan-bullet-counter", "GUARD COOLDOWN // " + cooldown.remainingTurns + " TURNS"));
-        } else if (selectedStanceTab === "killer") {
+        } else if (stance === "killer") {
             section.appendChild(element("div", "xan-bullet-counter", "INCOMING DAMAGE // +2"));
             section.appendChild(element("div", "xan-bullet-counter", "DAMAGE BONUS // +" + (kills * 0.01).toFixed(2) + " // KILLS " + kills));
             section.appendChild(element("div", "xan-bullet-counter", "MP REDIRECTION // SINGLE HIT 5+"));
@@ -5702,12 +5684,6 @@ function handleProductContextDocumentClick(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
-    const brawlerStatusTab = target.closest("[data-brawler-status-tab]");
-    if (brawlerStatusTab && state.root.contains(brawlerStatusTab)) {
-        state.brawlerStatusTab = brawlerStatusTab.dataset.brawlerStatusTab;
-        renderPanel();
-        return;
-    }
     const optionsConfirm = target.closest("[data-options-confirm]");
     if (optionsConfirm && state.root.contains(optionsConfirm)) {
         const choice = optionsConfirm.dataset.optionsConfirm;
