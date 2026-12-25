@@ -5191,17 +5191,18 @@ function renderCharacterSelect() {
         {
             id: "brawler", name: "Brawler",
             role: "Close-combatant // stance fighter",
-            description: "A melee specialist who switches between Neutral, Guard, and Killer stances. Grit activates Guard; Grin activates Killer. Neutral is the default stance.",
+            description: "A melee specialist whose Neutral, Guard, and Killer stances are controlled through the Stance Discipline tab. Stinger, Roundhouse, Blitz, and Athletics are Player Combat actions.",
             abilities: [
-                ["Neutral Stance", "No damage bonus or penalty. Athletics grants a Low Chance to completely evade damage for 2 turns; if Brawler is hit while Athletics is active, a full 6-damage Counter automatically strikes during the enemy turn."],
-                ["Guard Stance", "Grit activates Guard. Incoming damage is capped at 1 HP per hit. Guard costs 1 HP each turn and its outgoing damage penalty increases by 1 per turn. Raw incoming damage accumulates toward Counter stages: Stage 1 deals 2, Stage 2 deals 4, and Stage 3 deals 6 damage. Three cumulative raw damage automatically releases Stage 3. A single hit of 5+ raw damage immediately releases Stage 1 for 2 damage, regardless of gauge progress. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown."],
-                ["Killer Stance", "Grin activates Killer. Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral."]
+                ["Stinger", "1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance."],
+                ["Roundhouse", "2 MP and 1 HP. Each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll."],
+                ["Blitz", "2 MP. Strikes one selected enemy up to three times for 1 damage per hit, with a Medium Chance (40%) to hit each time. If at least one hit lands, the enemy forfeits its next turn."],
+                ["Athletics", "Neutral-only. Consumes the Player action and lasts 2 turns. Each incoming enemy hit has a Low Chance (20%) to be completely evaded; if a hit is not evaded, a full 6-damage Counter immediately strikes during the enemy turn."]
             ],
             disciplines: [
-                { id: "pugilism", name: "Pugilism", description: "Stance-independent close-combat techniques available to the Brawler in Neutral, Guard, or Killer.", abilities: [
-                    ["Stinger", "1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance."],
-                    ["Roundhouse", "2 MP and 1 HP. Each enemy is independently hit for 2 damage on a Medium Chance (40%) roll."],
-                    ["Blitz", "2 MP. Strikes one selected enemy up to three times for 1 damage per hit, with a Medium Chance (40%) to hit each time. If at least one hit lands, the enemy forfeits its next turn."]
+                { id: "stance", name: "Stance", description: "Controls the Brawler's Neutral, Guard, and Killer stances. The live Counter gauge is displayed across all three status views.", abilities: [
+                    ["Neutral", "Default stance; no incoming or outgoing damage bonus or penalty. Athletics can be activated from Neutral."],
+                    ["Guard // Grit", "Incoming damage is capped at 1 HP per hit. Guard costs 1 HP each turn and its outgoing damage penalty increases by 1 per turn. Raw incoming damage accumulates toward Counter stages: Stage 1 deals 2, Stage 2 deals 4, and Stage 3 deals 6 damage. Three cumulative raw damage releases Stage 3. A single hit of 5+ raw damage immediately releases Stage 1 for 2 damage. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown."],
+                    ["Killer // Grin", "Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral."]
                 ]}
             ]
         },
@@ -5302,7 +5303,7 @@ function renderCharacterSelect() {
             <div class="xan-class-detail-layout">
                 <section class="xan-class-overview">
                     <p class="xan-class-description">${selectedClass.description}</p>
-                    <h4 class="xan-class-section-title">CLASS ABILITIES</h4>
+                    <h4 class="xan-class-section-title">${selectedClass.id === "brawler" ? "COMBAT ACTIONS" : "CLASS ABILITIES"}</h4>
                     ${selectedClass.abilities.map(abilityMarkup).join("")}
                     ${selectedClass.note ? `<p class="xan-class-shared-note">${selectedClass.note}</p>` : ""}
                 </section>
