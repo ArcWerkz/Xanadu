@@ -87,7 +87,7 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 - **Bite — Form 3:** Connected. After the Player deals positive direct damage to a living enemy, a living Doggo at Form 3 or higher follows with 1 damage. Companion damage and damage-over-time do not trigger Bite.
 - **Pester — Form 5:** Connected. When Doggo uses Pester, it grants two additional action opportunities on his next Companion turn. Below Form 5, the action does not grant the bonus.
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
-- **Transfer — Form 13:** Connected through Gameplay State, CORE command logic, and the Dog's Discipline interface. The slot is visibly locked before Form 13. At Form 13, a physical Spellbook can be dragged into the slot without READ acquisition. Multi-Condition books present explicit Condition choices; Melancholy offers Befuddled or Confused. Replacing an occupied slot requires Yes/No confirmation; Yes consumes the incoming Spellbook and destroys the old equipped book, while No preserves both.
+- **Transfer — Form 13:** The Gameplay State/CORE transaction remains connected, including physical Spellbook equip, Condition selection, and Yes/No replacement. Its former Dog's Discipline slot has been removed and no player-facing entry point is currently exposed.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
 - **Brace / Hibernate:** Connected. Brace costs 1 MP, lasts two turns, has a two-turn cooldown, redirects all enemy aggro, and has a 40% chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves before Hibernate. No damage reduction or Brace-expiry healing applies. Hibernate starts at 0 HP, restores 25% MAX HP per Doggo turn in combat, and revives at 50% MAX HP with an immediate free Swipe. Outside combat, it restores 1 HP per successful world step and revives at 50% MAX HP without an automatic action. The Dog's Discipline tab contains only Brace and a live Hibernation countdown.
 - **Purification Awaken / Hidden Potential:** Retired as Doggo's recovery path; the automatic Hibernate cycle replaces it.
@@ -96,7 +96,7 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 
 ## Defeat and Tarot feeding
 
-**Feed Dog** remains unavailable while Doggo is at 0 HP; the Gameplay State handler rejects feeding while defeated. Subsume does not restore a defeated Doggo. Fatal damage always enters Hibernate at 0 HP, with no survival roll. If battle ends before he reaches 50% MAX HP, Doggo remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
+**Feed Dog** remains unavailable while Doggo is at 0 HP; the Gameplay State handler rejects feeding while defeated. Subsume does not restore a defeated Doggo. Fatal damage ordinarily enters Hibernate at 0 HP. While Brace is active, its 40% Medium Chance may instead leave Dog at 1 HP; if the check fails, Swipe resolves before Hibernate. If battle ends before he reaches 50% MAX HP, Doggo remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP without an automatic action. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
 
 ## Tarot feeding and Infuse
 
@@ -163,7 +163,7 @@ Condition effects currently recorded in the Skill Ledger:
 - **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
 - **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
-These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Doggo's Transfer slot is a separate Spellbook-equipment path. An equipped Condition uses its defined activation and duration behavior; the equipped Spellbook remains associated with the slot while Doggo is present.
+These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Doggo's Form 13 Transfer transaction remains recorded in Gameplay State/CORE, but its former interface slot is removed and no player-facing equip path is currently exposed.
 
 ## Spellbook progression
 
@@ -185,7 +185,7 @@ Eligible skills are the spells assigned in the Spellbook catalogue, excluding ev
 | The Irreverent Scholar | Instigate, Inspire | Curse Word |
 | Writhing Tome | Subsume *(Doggo-exclusive)* | Silenced |
 
-Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. Form 13 Transfer is a separate equip operation: drag a physical Spellbook with a Condition into Doggo's Discipline slot without READ acquisition. If the book lists multiple Conditions, the player chooses one; Melancholy offers Befuddled or Confused. Replacing an occupied slot requires explicit Yes/No confirmation. Yes consumes the incoming Spellbook and destroys the previous equipped book; No preserves both. The Gameplay State transaction and CORE command protocol are connected. The Dog's Discipline tab presents the Transfer slot, Form 13 lock, Condition choices, and replacement confirmation.
+Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. Form 13 Transfer remains a separate Gameplay State/CORE equip transaction: a physical Spellbook with a Condition can be equipped without READ acquisition, with explicit Condition choice and Yes/No replacement. The former Dog's Discipline slot and UI are removed; no player-facing Transfer entry point is currently exposed.
 
 ## Open implementation details
 
