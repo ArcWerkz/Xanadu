@@ -1,3 +1,10 @@
+## 2026-12-25 — Gameplay State accessory dossier audit
+
+- Corrected the Gameplay State dossier's exported authority version from 1.5.3 to the current runtime version, 1.5.7.
+- Documented ownership of accessory inscription data, legacy inscription backfill, the named `addChestAccessory(slot, rarity)` API, and the boundary between persistent item data, CORE/combat effect resolution, and Interface presentation.
+- Rechecked the Accessories, CORE, Interface, Geometry, Dungeon Builder, and Maps dossiers against the current runtime. Existing coverage already describes inscription effects, activation conditions, equipment glyph/layout and hover behavior, and authored chest loot settings; no duplicate dossier was added.
+- Documentation-only change. No gameplay source changed; prior static verification and outstanding browser/in-game testing status remain unchanged.
+
 ## 2026-12-25
 
 ### Export chest accessory reward API by name
