@@ -1,5 +1,12 @@
 ## 2026-12-24
 
+### Put enemy defeat narration before rewards
+- Moved the confirmed defeat and consumption messages to the start of CORE's once-only enemy defeat transaction.
+- Killshot/final defeat narration now appears before key, Gold, XP, and level-up messages. Reward amounts, progression, and once-only bookkeeping are unchanged.
+- CORE_ENTRY updated to 1.9.28. Updated CORE, Combat, Combat Flow, and root changelog. Static source checks only; no in-game test was performed.
+
+## 2026-12-24
+
 ### Repair Stalker follow-up Player-turn handoff
 - Fixed the encounter-completion ordering in Turn Authority. The completed encounter's phase state is cleared before Battle Authority publishes battle completion, so an immediate Stalker follow-up can initialize its own Player phase without a later reset erasing it.
 - Turn Authority now reports the handoff as a successful phase transition when a chained encounter is already active. The Player action guard remains unchanged.

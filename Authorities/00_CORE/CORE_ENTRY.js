@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.27
+   Version: 1.9.28
 
    Responsibilities:
    - Register all runtime authorities.
@@ -829,13 +829,13 @@ function recordEnemyDefeat(participantId) {
     const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
     if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
     recordedEnemyDefeats.add(participantId);
+    logCombat(`${enemy.name} was defeated.`);
     awardEnemyKey(enemy);
     awardEnemyGold(enemy);
     awardEnemyExperience(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
-    logCombat(`${enemy.name} was defeated.`);
     completeDoggoSubsume(participantId);
 }
 
@@ -850,13 +850,13 @@ function recordSkillDefeats(targets = []) {
 function recordConsumedEnemy(enemy, actorName = "Doggo") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
+    logCombat(`${enemy.name} was consumed by ${actorName}.`);
     awardEnemyKey(enemy);
     awardEnemyGold(enemy);
     awardEnemyExperience(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
-    logCombat(`${enemy.name} was consumed by ${actorName}.`);
     completeDoggoSubsume(enemy.id);
 
 }

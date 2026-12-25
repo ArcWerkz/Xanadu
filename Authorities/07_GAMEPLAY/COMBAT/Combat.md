@@ -283,3 +283,8 @@ These are audit findings, not new gameplay rules. Resolve the design/source auth
 - **Player action pipeline:** `PLAYER_ACTION_PIPELINE.js` still requires and initializes the Onmyōji executor for every class in addition to the shared class authority. The Player design describes one common class process; this executor dependency remains an Onmyōji-specific architectural exception.
 
 - **Dosa catalogue normalization:** `COMBAT_ACTORS.js` and `PLAYER_CLASS_COMBAT_AUTHORITY.js` store Occultism and Purification as two separate discipline groups, while Interface Authority special-cases Onmyōji and combines both into one MYSTIC ARTS tab. The visible Dosa layout matches the established design, but the catalogue abstraction is not yet normalized to the same class-independent tab model used by other classes.
+
+
+## Defeat message and reward ordering
+
+When an enemy reaches 0 HP, CORE logs the defeat/killshot confirmation first. Key, Gold, XP, and any resulting level-up notifications follow that message. Enemy consumption uses the same ordering. Defeat bookkeeping and rewards remain once-only.

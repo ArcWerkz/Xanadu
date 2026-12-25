@@ -291,3 +291,8 @@ The current source audit also flags unresolved catalogue drift: Hunter Hound is 
 ## Source discrepancies — 2026-12-24
 
 Current `CORE_ENTRY.js` and `SKILL_LEDGER.js` still use the superseded Brace values (1 MP, 2-turn duration, 40% survival roll, Swipe on failure) and Cursed Pot payment (1,000 Gold per resolution). The dossier now records the approved design values (Brace 0 MP / 1 turn / Hibernate at 1 HP; Cursed Pot 100 Gold per resolution). Runtime correction remains outstanding.
+
+
+## Defeat narration ordering
+
+The confirmed enemy defeat or consumption message is emitted before key, Gold, XP, and level-up reward messages. This keeps the combat log's killshot/final blow ahead of its reward resolution; the existing once-only defeat record remains authoritative.
