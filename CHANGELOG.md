@@ -1,7 +1,7 @@
 ## 2026-12-24 — Area Transition portal contact behavior
 
 - Area Transitions now behave as paired portals. A successful movement step onto either authored endpoint tile transports the Player to the opposite endpoint, regardless of approach direction; same-map pairs need no separate destination assignment.
-- Same-map portal travel uses a direct Player position handoff, preserving the current World and map-local state. Explicit cross-map destination assignments remain supported, while UP/DN stairs retain their existing facing-sensitive activation.
+- Same-map portal travel uses a direct Player position handoff, preserving the current World and map-local state. Explicit cross-map destination assignments remain supported, while UP/DN stairs retain their existing facing-sensitive activation. If a portal endpoint overlaps a stair tile, the portal contact takes priority.
 - Removed the misleading connecting line from the runtime world and Designer preview; both portal endpoints remain visible as separate tile markers.
 - Updated CORE, World, Dungeon Map Designer, MAPS README, and Dungeon Builder changelog. Runtime versions: CORE_ENTRY 1.9.19; WORLD_AUTHORITY 1.13.0; WORLD_INSTANCE 1.7.2.
 - Source-level contract checks only; browser visual and in-game portal traversal tests remain outstanding.

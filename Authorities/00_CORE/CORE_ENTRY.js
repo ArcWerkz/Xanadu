@@ -4864,15 +4864,18 @@ function handlePlayerStep(playerState) {
         transitionMatchesPlayer(transition, playerState)
     );
     if (matches.length === 0) return processStalkerRoomStep(playerState);
-    if (matches.length > 1) {
-        console.warn("[XANADU] Multiple authored transitions occupy the Player's current position; no transition was selected.", {
+    // A portal tile is the explicit contact trigger when it shares a tile with stairs.
+    const portalMatches = matches.filter(transition => transition.kind === "area");
+    const selectedMatches = portalMatches.length ? portalMatches : matches;
+    if (selectedMatches.length > 1) {
+        console.warn("[XANADU] Multiple authored transitions of the same priority occupy the Player's current position; no transition was selected.", {
             mapId: mapData.id,
-            transitionIds: matches.map(item => item.id)
+            transitionIds: selectedMatches.map(item => item.id)
         });
         return false;
     }
 
-    const transition = matches[0];
+    const transition = selectedMatches[0];
     transitionInProgress = true;
     WORLD_AUTHORITY.setMovementLocked(true);
     void (async () => {
