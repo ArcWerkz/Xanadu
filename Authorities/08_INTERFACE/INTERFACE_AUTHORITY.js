@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.21";
+const AUTHORITY_VERSION = "1.26.22";
 
 const state = {
     status: "uninitialized",
@@ -28,7 +28,7 @@ const state = {
     activeCombatTurn: null,
     callSelectionSlot: null,
     activePanel: "ABILITIES",
-    brawlerStatusTab: "neutral",
+    brawlerStatusTab: null,
     activeService: null,
     statusSessionExpanded: false,
     listeners: [],
