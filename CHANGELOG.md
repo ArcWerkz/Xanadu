@@ -1,3 +1,11 @@
+## 2026-12-24 — Free-floating Eye HUD and contextual observation tooltip
+
+- Removed the circular Compass background, graduated dial, tick marks, ordinal labels, and degree bearing display. The Eye remains free-floating at its existing screen position with its existing drag/free-look and spring-return behavior unchanged.
+- Added a single cardinal direction letter (N, E, S, or W) directly beneath the Eye. It follows camera heading, including temporary Eye look, without changing Player movement facing.
+- The observation tooltip is hidden unless the Eye's center ray currently intersects a registered inspectable object; it disappears when no inspectable target is under view. It continues to show the target's live description and does not write to the Event Log or Gameplay State.
+- Preserved the three-tile raycast, line-of-sight, registered target set, movement lock, and Combat/Talk unavailability. Existing Inspect and the World Map minimap are unchanged.
+- Interface Authority version: 1.26.2. Source-level syntax and UI contract checks passed; browser visual/pointer and in-game testing remain outstanding.
+
 ## 2026-12-24 — Decoded logical map-selection previews
 
 - Replaced the Main Menu map selector’s raw BMP image preview with a canvas rendered from `DUNGEON_BUILDER` decoded map data. Terrain and edge markings use the same parser and strict palette validation as runtime map loading.

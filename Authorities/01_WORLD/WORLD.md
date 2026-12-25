@@ -83,16 +83,16 @@ The Main Menu Help library includes an Exploration category with separate articl
 
 The HUD Compass and its central Eye are approved design direction, not implemented runtime features. The current prototype has no HUD Compass, Eye control, objective-marker system, destination guidance, or enemy-radar/tracking system. The existing World Map minimap is a separate map display. The purple cylinders at authored stairs and Area Transitions are in-world diagnostic transition markers, not navigation or objective markers.
 
-The intended Compass is the Eye's nesting place: the Eye rests in a central socket, surrounded by a symmetrical graduated band. The band communicates the cardinal and ordinal directions and includes degree tick marks for finer bearing changes. Compass orientation follows the camera's current look direction; Player movement facing remains a separate state.
+The current HUD presents the Eye as a free-floating control. A single cardinal letter (N, E, S, or W) appears directly beneath it and follows camera heading, independently of Player movement facing. The former circular Compass dial, graduated band, degree marks, and ordinal labels are not part of the current design.
 
 Grabbing the Eye pulls it out of the socket and permits limited free-look without moving or turning the Player. The current proposed limits are 45 degrees up/down and 30 degrees left/right; these values remain provisional. Releasing the Eye returns it to the center socket with a spring-like motion and recenters the camera on the Player's forward view.
 
-The Eye observes only objects within three tiles. The object currently under its view supplies a continuously updated Eye tooltip; these observations do not append to the Event Log. The Eye is unavailable during Combat. This view-based observation is distinct from the existing World Inspect operation, which searches registered inspectable targets directly ahead of the Player (up to two tiles) and retains its existing interaction behavior.
+The Eye observes only objects within three tiles. The object currently under its view supplies a continuously updated Eye tooltip only while a registered inspectable target is in view; the tooltip is otherwise hidden. These observations do not append to the Event Log. The Eye is unavailable during Combat. This view-based observation is distinct from the existing World Inspect operation, which searches registered inspectable targets directly ahead of the Player (up to two tiles) and retains its existing interaction behavior.
 
 Xanadu deliberately excludes objective, quest, and destination markers and automatic enemy tracking/radar. Skyrim is a reference for compass orientation and spatial presentation only; its objective-guidance and hostile-tracking conventions are not adopted. No additional location/discovery marker behavior is implied by this reference. No runtime behavior is changed by this design record.
 
 
-## Compass and Eye runtime — World Instance 1.7.0 / World Authority 1.11.0
+## Exploration Eye runtime — World Instance 1.7.0 / World Authority 1.11.0
 
 World Instance retains ownership of the first-person camera and exposes constrained exploration look to Interface Authority. Horizontal offset is limited to ±30 degrees and vertical offset to ±45 degrees. The offset changes camera orientation only; Player grid coordinates and cardinal movement facing are unchanged. Movement and turning are rejected while the Eye is held and during its 260 ms return animation. Release eases both offsets to zero, restoring Player-forward view. Position handoff/reset clears Eye offsets.
 
