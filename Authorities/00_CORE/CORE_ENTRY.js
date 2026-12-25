@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.44
+   Version: 1.9.45
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2174,6 +2174,27 @@ async function executePlayerClassAbility(action) {
         };
     }
 
+    if (skillId === "athletics") {
+        if (classId !== "brawler") throw new Error("Athletics is only available to the Brawler.");
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Athletics.");
+        const conditions = (player.conditions || []).filter(condition =>
+            !["brawler_stance", "brawler_athletics"].includes(condition.type)
+        );
+        conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
+        conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
+        conditions.push({
+            type: "brawler_athletics",
+            sourceId: "player",
+            remainingTurns: 2,
+            createdRound: TURN_AUTHORITY.getState().round,
+            counterReady: true
+        });
+        BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+        logCombat("Brawler used Athletics: Low Chance (20%) to evade incoming damage for 2 turns; a landed enemy hit triggers a full Stage 3 Counter.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "athletics", durationTurns: 2, evadeChance: 0.20, counterDamage: 6 }], resourceChanges: [] };
+    }
+
     if (skillId === "guard_stance" || skillId === "killer_stance") {
         if (classId !== "brawler") throw new Error("Stances are only available to the Brawler.");
         const stance = skillId === "guard_stance" ? "guard" : "killer";
@@ -2606,7 +2627,6 @@ function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
     conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
     conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
     if (reason === "athletics" && existingAthletics) conditions.push(existingAthletics);
-    else conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round, counterReady: true });
     if (reason === "guard" || reason === "excessive_force") conditions.push({ type: "brawler_guard_cooldown", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round });
     BATTLE_AUTHORITY.updateParticipant("player", { conditions });
     let result = { damage: 0 };
@@ -2817,7 +2837,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         );
         conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
         conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
-        conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round, counterReady: true });
         BATTLE_AUTHORITY.updateParticipant("player", {
             vitals: { ...latest.vitals, hp, mp },
             conditions
@@ -4049,8 +4068,7 @@ function handleTurnPhaseChange(phase) {
         BATTLE_AUTHORITY.updateParticipant("player", {
             conditions: [...(brawlerAtTurnStart.conditions || []),
                 { type: "brawler_stance", sourceId: "player", stance: "neutral" },
-                { type: "brawler_neutral_initialized", sourceId: "player" },
-                { type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round - 1, counterReady: true }]
+                { type: "brawler_neutral_initialized", sourceId: "player" }]
         });
     }
     if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
