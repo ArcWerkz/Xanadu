@@ -2,7 +2,7 @@
 
 ### Dog's Discipline: Brace and Hibernate
 
-Brace is a free Discipline skill in Dog's Discipline tab only. It has a two-turn cooldown and duration, draws enemy attacks to Dog, halves incoming damage, and gives him a 75% chance to survive a fatal hit. Hibernate automatically triggers whenever Dog remains alive but falls below 2 HP: he skips two complete Doggo turns without attacking or healing, then automatically awakens and uses Swipe without its normal HP cost. The former manual Purification Awaken / Hidden Potential recovery route is retired. Dog's defeat is not reversed by battle victory; no revival command or automatic victory recovery exists.
+Brace is a free Discipline skill in Dog's Discipline tab only. It has a two-turn cooldown and duration, draws enemy attacks to Dog, halves incoming damage, and gives him a 75% chance to survive a fatal hit. Hibernate automatically triggers whenever Dog remains alive but falls below 2 HP, including after an HP skill cost: he skips two complete Doggo turns without attacking or healing, then automatically awakens and uses Swipe without its normal HP cost. The former manual Purification Awaken / Hidden Potential recovery route is retired. Dog's defeat is not reversed by battle victory; no revival command or automatic victory recovery exists.
 
 
 ## Player

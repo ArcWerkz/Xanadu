@@ -2,7 +2,7 @@
 
 ### Doggo combat integration
 
-Doggo's Brace and Hibernate rules are connected to combat runtime. Brace lasts two turns, redirects enemy attacks to Dog, halves incoming damage, and has a 75% chance to survive a fatal hit. Any surviving Doggo below 2 HP enters a two-turn stupor; after skipping two Doggo turns, he awakens and automatically uses Swipe without its normal HP cost. The former manual Awaken / Hidden Potential recovery loop is retired. Doggo is not restored after victory.
+Doggo's Brace and Hibernate rules are connected to combat runtime. Brace lasts two turns, redirects enemy attacks to Dog, halves incoming damage, and has a 75% chance to survive a fatal hit. Any surviving Doggo whose HP falls below 2 enters a two-turn stupor; after skipping two Doggo turns, he awakens and automatically uses Swipe without its normal HP cost. The former manual Awaken / Hidden Potential recovery loop is retired. Doggo is not restored after victory.
 
 
 ## Purpose and authority

@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.1.5
+ * Version: 1.1.6
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -436,13 +436,22 @@ export function createSkillExecutionAuthority(
 
         if (cost <= 0) return;
 
-        updateActorVitals(
-            actorId,
-            participant,
-            {
-                hp: vitals.hp - cost
-            }
-        );
+        const remainingHP = vitals.hp - cost;
+        const existingConditions = Array.isArray(participant.conditions) ? participant.conditions : [];
+        const enterHibernate = actorId === "doggo" && remainingHP > 0 && remainingHP < 2 &&
+            !existingConditions.some(condition => condition.type === "doggo_hibernating");
+        updateActorVitals(actorId, participant, {
+            hp: remainingHP,
+            ...(enterHibernate ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
+        });
+        if (enterHibernate) {
+            battleAuthority.updateParticipant(actorId, {
+                conditions: [
+                    ...existingConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
+                    { type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }
+                ]
+            });
+        }
     }
 
     function resolveActorDamage(actorCheck, rules) {

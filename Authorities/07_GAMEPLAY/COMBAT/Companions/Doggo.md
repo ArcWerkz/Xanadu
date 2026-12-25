@@ -72,7 +72,7 @@ Brace costs 0 MP, has a 2-turn cooldown, and remains active for 2 turns. While a
 
 ### Hibernate — Dog's Discipline
 
-Hibernate is automatic, not a commanded combat action. Whenever Dog's HP falls below 2 but remains above 0, he enters a stupor and cannot attack for two complete Doggo turns. At the end of those two skipped turns, he awakens and automatically uses Swipe. The automatic Swipe does not charge Swipe's normal HP cost. Hibernate does not restore HP. If Dog reaches 0 HP, he is defeated and does not enter Hibernate.
+Hibernate is automatic, not a commanded combat action. Whenever Dog's HP falls below 2 but remains above 0—including when he pays an HP skill cost—he enters a stupor and cannot attack for two complete Doggo turns. At the end of those two skipped turns, he awakens and automatically uses Swipe. The automatic Swipe does not charge Swipe's normal HP cost. Hibernate does not restore HP. If Dog reaches 0 HP, he is defeated and does not enter Hibernate.
 
 ### Retired recovery mechanic
 
