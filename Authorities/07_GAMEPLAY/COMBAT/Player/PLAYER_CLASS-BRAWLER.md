@@ -38,7 +38,7 @@ Each tab displays live, pertinent state for that stance, including active effect
 
 - **Grin** activates Killer Stance.
 - The Player takes 2 additional damage from all sources.
-- Damage dealt is multiplied by **1 + (Kills × 0.01)**, using the enemy count in the Status **Kills** tracker (a 1% increase per recorded kill).
+- Damage dealt receives an additive **+0.01 per enemy** recorded in the Status **Kills** tracker.
 - When a single hit reaches 5 or more damage after Killer's incoming penalty, the damage is redirected to MP instead of HP and the Player returns to Neutral.
 - The Killer tab displays the incoming damage penalty, current Kills-derived damage bonus, and the 5-damage redirection threshold.
 
