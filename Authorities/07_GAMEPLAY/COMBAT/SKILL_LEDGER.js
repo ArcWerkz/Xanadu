@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.12
+ * Version: 1.0.13
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.12";
+const VERSION = "1.0.13";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -70,17 +70,14 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   }),
   brawler: Object.freeze({
     name: "Brawler",
-    abilities: Object.freeze(["guard_stance", "killer_stance"]),
+    abilities: Object.freeze([]),
     disciplines: Object.freeze({
-      berserk: Object.freeze({
-        name: "Berserk",
-        abilities: Object.freeze(["wild_instinct"])
-      }),
-      pugilist: Object.freeze({
-        name: "Pugilist",
-        abilities: Object.freeze(["stinger"])
+      stance: Object.freeze({
+        name: "Stance",
+        abilities: Object.freeze(["guard_stance", "release", "killer_stance"])
       })
-    })
+    }),
+    combatActions: Object.freeze(["pummel", "stinger", "athletics"])
   }),
   gambler: Object.freeze({
     name: "Gambler",
@@ -677,64 +674,87 @@ const DEFINITIONS = {
 
   guard_stance: {
     id: "guard_stance",
-    name: "Guard Stance",
-    classification: "class_ability",
-    owner: { type: "class", id: "brawler" },
+    name: "Grit",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "brawler", id: "stance" },
+    effect: { type: "activate_stance", stance: "guard" }
+  },
+
+  release: {
+    id: "release",
+    name: "Release",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "brawler", id: "stance" },
+    condition: { stanceNot: "neutral" },
     effect: {
-      type: "stance",
-      incomingDamageModifier: -1,
-      outgoingDamageModifier: -1,
-      gauge: { source: "damage_taken", threshold: 5 },
-      onSwitch: { type: "first_hit_double_damage_in_killer_stance" }
+      type: "return_to_neutral",
+      clearAllOngoingPlayerConditions: true,
+      preserve: ["brawler_stance", "brawler_neutral_initialized"],
+      restoreVitals: false
     }
   },
 
   killer_stance: {
     id: "killer_stance",
-    name: "Killer Stance",
-    classification: "class_ability",
-    owner: { type: "class", id: "brawler" },
-    effect: {
-      type: "stance",
-      incomingDamageModifier: 2,
-      outgoingDamageModifier: 2,
-      gauge: { source: "damage_dealt", threshold: 10 },
-      onSwitch: { type: "counter_direct_attacker", damage: 1, triggersOn: ["hit", "miss"] }
-    }
+    name: "Grin",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "brawler", id: "stance" },
+    effect: { type: "activate_stance", stance: "killer" }
   },
 
-  wild_instinct: {
-    id: "wild_instinct",
-    name: "Wild Instinct",
-    classification: "discipline_ability",
-    owner: { type: "discipline", classId: "brawler", id: "berserk" },
-    cost: { mp: 4 },
-    target: "all_enemies",
+  pummel: {
+    id: "pummel",
+    name: "Pummel",
+    classification: "player_action_command",
+    owner: { type: "class", id: "brawler" },
+    target: "single_enemy",
+    cost: { neutral: { mp: 1 }, guard: { counterCharge: 1 }, killer: {} },
     effect: {
-      type: "attack_scope_modifier",
-      target: "all_enemies",
-      durationTurns: 2,
-      includesPrimaryTarget: true,
-      selfDamage: { amount: 1, timing: "end_of_casting_turn" }
+      type: "single_random_damage_roll",
+      damageRange: [0, 3],
+      zeroIsMiss: true,
+      missRecoil: { hp: 1 },
+      hitBonusActionChance: 0.2,
+      neutral: { concussedChance: 0.4, enemyOutgoingDamageReductionPerStack: 1, maximumStacks: 3, thirdStackResets: true },
+      guard: { maliceDamagePerActiveGuardTurn: 1, retaliationChanceWhenStruck: 0.2, maximumStacks: 3 },
+      killer: { controlledBreathingChance: 0.2, nextSkillMpCost: 0, missedHitClearsCooldown: true }
     }
   },
 
   stinger: {
     id: "stinger",
     name: "Stinger",
-    classification: "discipline_ability",
-    owner: { type: "discipline", classId: "brawler", id: "pugilist" },
+    classification: "combat_action",
+    owner: { type: "class", id: "brawler" },
     target: "random_enemies",
-    cost: { mp: 2 },
+    cost: { mp: 1 },
     effect: {
       type: "multi_hit",
       hitEvents: 4,
-      targetSelection: "random_enemy_per_jab",
+      targetSelection: "random_living_enemy_per_jab",
       hitChance: 0.2,
       baseDamagePerSuccessfulHit: 1,
       additionalDamagePerSuccessfulHit: 1,
-      totalDamagePerSuccessfulHit: 2,
+      doubleDamageChancePerSuccessfulHit: 0.4,
       resistanceTreatment: "pierce"
+    }
+  },
+
+  athletics: {
+    id: "athletics",
+    name: "Athletics",
+    classification: "combat_action",
+    owner: { type: "class", id: "brawler" },
+    condition: { requiredStance: "neutral", unavailableWhileActive: true },
+    effect: {
+      type: "evade_and_counter",
+      durationTurns: 2,
+      evadeChancePerIncomingEnemyHit: 0.2,
+      counterTriggersOnNonEvadedEnemyHits: [1, 2],
+      firstHit: { stage: 1, damage: 2 },
+      secondHit: { baseStage: 1, baseDamage: 2, stage2Chance: 0.4, stage2Damage: 4 },
+      maximumCounterTriggersPerActivation: 2,
+      counterPreservesRemainingAthleticsDuration: true
     }
   },
 
