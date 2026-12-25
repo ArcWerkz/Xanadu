@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.15";
+const AUTHORITY_VERSION = "1.26.16";
 
 const state = {
     status: "uninitialized",
@@ -60,8 +60,7 @@ const state = {
     eventLogSuppressClick: false,
     talkEncounter: null,
     optionsConfirmation: null,
-    optionsDropdownOpen: false,
-    optionsSubmenu: null,
+    optionsSubmenu: "MENU",
     doorPrompt: null,
     doorKeyInventoryMode: false,
     deathScreenVisible: false
@@ -887,51 +886,46 @@ function createStyles() {
             gap: 6px;
         }
 
-        .xan-options-dropdown {
-            position: relative;
-            display: grid;
-            gap: 6px;
-        }
-
-        .xan-options-dropdown-toggle,
-        .xan-options-dropdown-entry {
-            width: 100%;
-            min-height: 38px;
-            padding: 9px 12px;
-            border: 1px solid rgba(190,166,126,.7);
-            color: #eee5d6;
-            background: linear-gradient(180deg, #302b35, #1b1820);
-            font: 11px monospace;
-            letter-spacing: 1px;
-            text-align: left;
-            cursor: pointer;
-        }
-
-        .xan-options-dropdown-toggle {
+        .xan-options-tabs {
             display: flex;
-            align-items: center;
-            justify-content: space-between;
-            font-weight: 700;
+            flex-wrap: wrap;
+            gap: 5px;
+            margin: 0 0 14px;
+            padding: 0 0 9px;
+            border-bottom: 1px solid var(--xan-border);
         }
 
-        .xan-options-dropdown-list {
-            display: grid;
-            gap: 3px;
-            padding: 5px;
-            border: 1px solid rgba(190,166,126,.45);
-            background: rgba(12,10,14,.96);
-        }
-
-        .xan-options-dropdown-entry {
+        .xan-options-tab {
+            flex: 1 1 118px;
+            min-width: 0;
             min-height: 34px;
-            border-color: rgba(190,166,126,.28);
-            background: rgba(48,42,54,.72);
+            padding: 7px 9px;
+            color: var(--xan-muted);
+            background: #171613;
+            border: 1px solid var(--xan-border);
+            cursor: pointer;
+            font: 9px monospace;
+            letter-spacing: .7px;
+            line-height: 1.25;
         }
 
-        .xan-options-dropdown-entry.is-selected {
-            color: #fff;
-            border-color: #c9a96e;
-            background: linear-gradient(90deg, #57436b, #30263b);
+        .xan-options-tab:hover,
+        .xan-options-tab.is-selected {
+            color: var(--xan-accent);
+            border-color: var(--xan-accent);
+            background: #29251e;
+        }
+
+        .xan-options-content {
+            min-width: 0;
+            padding: 10px;
+            border: 1px solid var(--xan-border);
+            background: rgba(12, 11, 9, .48);
+        }
+
+        @media (max-width: 600px) {
+            .xan-options-tabs { gap: 4px; }
+            .xan-options-tab { flex-basis: 30%; padding: 7px 5px; font-size: 8px; }
         }
 
         .xan-command-grid > .xan-command {
@@ -4681,45 +4675,49 @@ function renderFuseTarots(panel, compact = false) {
 }
 
 function renderOptions(panel) {
-    const section = makeSection("GAME OPTIONS");
-    section.appendChild(element("p", "xan-help-text", "Select an option to open its submenu."));
-    const dropdown = element("div", "xan-options-dropdown");
-    const toggle = element("button", "xan-options-dropdown-toggle", state.optionsDropdownOpen ? "OPTIONS MENU  ▴" : "OPTIONS MENU  ▾");
-    toggle.type = "button";
-    toggle.dataset.optionsDropdownToggle = "true";
-    dropdown.appendChild(toggle);
-    if (state.optionsDropdownOpen) {
-        const entries = element("div", "xan-options-dropdown-list");
-        const options = [
-            ["MENU", "RETURN TO MAIN MENU"],
-            ["AUDIO", "AUDIO: TBD"],
-            ["VISUAL", "VISUAL: TBD"],
-            ["CONTROLS", "CONTROLS"],
-            ["RESET", "RESET RUN"]
-        ];
-        for (const [id, label] of options) {
-            const entry = element("button", "xan-options-dropdown-entry" + (state.optionsSubmenu === id ? " is-selected" : ""), label);
-            entry.type = "button";
-            entry.dataset.optionsEntry = id;
-            entries.appendChild(entry);
-        }
-        dropdown.appendChild(entries);
-    }
-    section.appendChild(dropdown);
-    panel.appendChild(section);
+    const options = [
+        ["MENU", "RETURN TO MAIN MENU"],
+        ["AUDIO", "AUDIO"],
+        ["VISUAL", "VISUAL"],
+        ["CONTROLS", "CONTROLS"],
+        ["RESET", "RESET RUN"]
+    ];
+    const activeTab = options.some(([id]) => id === state.optionsSubmenu)
+        ? state.optionsSubmenu
+        : "MENU";
+    state.optionsSubmenu = activeTab;
 
-    if (!state.optionsSubmenu) return;
-    const submenu = makeSection(
-        state.optionsSubmenu === "MENU" ? "RETURN TO MAIN MENU" :
-        state.optionsSubmenu === "AUDIO" ? "AUDIO" :
-        state.optionsSubmenu === "VISUAL" ? "VISUAL" :
-        state.optionsSubmenu === "CONTROLS" ? "CONTROLS" : "RESET RUN"
-    );
-    submenu.dataset.role = "options-submenu";
-    if (state.optionsSubmenu === "AUDIO" || state.optionsSubmenu === "VISUAL") {
-        submenu.appendChild(element("p", "xan-help-text", "TBD"));
-    } else if (state.optionsSubmenu === "CONTROLS") {
-        const rows = [["W / ↑", "Move forward one tile"], ["S / ↓", "Turn 180°"], ["A / ←", "Turn left 90°"], ["D / →", "Turn right 90°"], ["Mouse drag on Eye", "Free-look camera control"], ["Release Eye", "Return camera to Player-forward view"]];
+    const tabs = element("nav", "xan-options-tabs");
+    tabs.setAttribute("aria-label", "Options categories");
+    for (const [id, label] of options) {
+        const tab = element(
+            "button",
+            "xan-options-tab" + (activeTab === id ? " is-selected" : ""),
+            label
+        );
+        tab.type = "button";
+        tab.dataset.optionsTab = id;
+        tab.setAttribute("aria-pressed", String(activeTab === id));
+        tabs.appendChild(tab);
+    }
+    panel.appendChild(tabs);
+
+    const content = element("section", "xan-options-content");
+    content.dataset.role = "options-content";
+    const title = options.find(([id]) => id === activeTab)?.[1] || "OPTIONS";
+    content.appendChild(element("h3", "xan-section-title", title));
+
+    if (activeTab === "AUDIO" || activeTab === "VISUAL") {
+        content.appendChild(element("p", "xan-help-text", "TBD"));
+    } else if (activeTab === "CONTROLS") {
+        const rows = [
+            ["W / ↑", "Move forward one tile"],
+            ["S / ↓", "Turn 180°"],
+            ["A / ←", "Turn left 90°"],
+            ["D / →", "Turn right 90°"],
+            ["Mouse drag on Eye", "Free-look camera control"],
+            ["Release Eye", "Return camera to Player-forward view"]
+        ];
         const list = element("div", "xan-list");
         for (const pair of rows) {
             const row = element("div", "xan-list-item");
@@ -4727,24 +4725,29 @@ function renderOptions(panel) {
             row.appendChild(element("span", "xan-item-description", pair[1]));
             list.appendChild(row);
         }
-        submenu.appendChild(list);
-        submenu.appendChild(element("p", "xan-help-text", "Movement is tile-based. S turns around rather than moving backward. Turning while stationary is immediate. Movement and turning are locked during movement interpolation, active combat, and while the Eye is held or returning. The Eye changes camera orientation only; it does not change Player position or movement facing."));
-    } else if (state.optionsSubmenu === "MENU" || state.optionsSubmenu === "RESET") {
-        const action = state.optionsSubmenu;
-        submenu.appendChild(element("p", "xan-help-text", action === "RESET"
-            ? "Reset this instance to its beginning? All run data and progress will be restored to their starting state."
-            : "Leave this run and return to the Main Menu? The current session will be reset."));
+        content.appendChild(list);
+        content.appendChild(element(
+            "p",
+            "xan-help-text",
+            "Movement is tile-based. S turns around rather than moving backward. Turning while stationary is immediate. Movement and turning are locked during movement interpolation, active combat, and while the Eye is held or returning. The Eye changes camera orientation only; it does not change Player position or movement facing."
+        ));
+    } else if (activeTab === "MENU" || activeTab === "RESET") {
+        content.appendChild(element(
+            "p",
+            "xan-help-text",
+            activeTab === "RESET"
+                ? "Reset this instance to its beginning? All run data and progress will be restored to their starting state."
+                : "Leave this run and return to the Main Menu? The current session will be reset."
+        ));
         const actions = element("div", "xan-command-grid");
-        const yes = element("button", "", "YES");
-        yes.type = "button";
+        const yes = makeCommand("YES", "");
         yes.dataset.optionsConfirm = "YES";
-        const no = element("button", "", "NO");
-        no.type = "button";
+        const no = makeCommand("NO", "");
         no.dataset.optionsConfirm = "NO";
         actions.append(yes, no);
-        submenu.appendChild(actions);
+        content.appendChild(actions);
     }
-    panel.appendChild(submenu);
+    panel.appendChild(content);
 }
 
 function renderPanelContent(panel, panelName) {
@@ -5457,25 +5460,16 @@ function handleClick(event) {
         } else if (choice === "YES" && action === "RESET") {
             emitCommand("session.resetRun");
             state.activeService = null;
-            state.optionsSubmenu = null;
-            state.optionsDropdownOpen = false;
+            state.optionsSubmenu = "MENU";
             render();
         } else {
-            state.optionsSubmenu = null;
             renderPanel();
         }
         return;
     }
-    const optionsToggle = target.closest("[data-options-dropdown-toggle]");
-    if (optionsToggle && state.root.contains(optionsToggle)) {
-        state.optionsDropdownOpen = !state.optionsDropdownOpen;
-        renderPanel();
-        return;
-    }
-    const optionsEntry = target.closest("[data-options-entry]");
-    if (optionsEntry && state.root.contains(optionsEntry)) {
-        state.optionsSubmenu = optionsEntry.dataset.optionsEntry;
-        state.optionsDropdownOpen = false;
+    const optionsTab = target.closest("[data-options-tab]");
+    if (optionsTab && state.root.contains(optionsTab)) {
+        state.optionsSubmenu = optionsTab.dataset.optionsTab;
         renderPanel();
         return;
     }

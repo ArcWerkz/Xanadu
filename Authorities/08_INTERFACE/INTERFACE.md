@@ -37,6 +37,10 @@ The reference is available from the Main Menu before a run. Category and topic n
 - Hibernation status includes Dog's current HP, a wolf-silhouette portrait filled with bright purple, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
 - Mystic Arts → Occultism presents **EMBALM**, **CREATE TAROT**, and **FUSE TAROTS** as peer buttons. Fuse Tarots opens a compact two-slot fusion interface in the Occultism panel.
 
+## Options service window
+
+The header **OPTIONS** service opens the shared Service Panel window. Its content contains five peer tabs: **Return to Main Menu**, **Audio**, **Visual**, **Controls**, and **Reset Run**. Selecting a tab switches the content shown in the window without closing it. Return to Main Menu and Reset Run each display a Yes / No confirmation and continue to use CORE's existing session lifecycle commands. Audio and Visual remain TBD placeholders. Controls documents W/↑ forward movement, S/↓ 180° turn, A/← left 90° turn, D/→ right 90° turn, and Eye-drag free-look with release returning to Player-forward view.
+
 ## Content and authority rules
 
 - Help articles explain established player-facing behavior; they do not create or modify gameplay rules.
@@ -50,7 +54,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 - The legacy Fuse Tarots route opens Mystic Arts with the fusion interface expanded. The Form 13 Spellbook Transfer interface remains in Dog's Discipline, including Condition selection and Yes/No replacement. Only Fuse Tarots was moved out of Dog's tab.
 - Inspecting a closed locked door displays its existing description in a Yes/No prompt. Yes opens Inventory restricted to KEY items, each with a **USE KEY** action; No is handled by CORE and turns the Player away from the door. The Interface does not validate key compatibility or unlock doors itself. A successful matching-key unlock consumes and destroys the selected key; wrong keys remain in Inventory.
 - Article text is escaped before insertion into the Help article pane.
-- Interface Authority version: **1.26.15**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
+- Interface Authority version: **1.26.16**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
 
 ## Verification
 

@@ -1,5 +1,13 @@
 ## 2026-12-24
 
+### Rework Options as a tabbed Service Panel window
+- Replaced the Options dropdown/submenu with a normal shared Service Panel window. The header OPTIONS button now opens and closes the pane using the same behavior as Inventory, Merchant, Status, and Equipment.
+- Added five peer tabs inside the Options window: Return to Main Menu, Audio, Visual, Controls, and Reset Run. Selecting a tab updates the content area in place without closing the window.
+- Preserved Yes/No confirmations for Return to Main Menu and Reset Run, the existing CORE lifecycle command routes, the Controls reference, and the Audio/Visual TBD placeholders.
+- Interface Authority updated to 1.26.16. Updated the Interface and Service Panel dossiers. Source-level checks only; no browser visual or in-game testing was performed.
+
+## 2026-12-24
+
 ### Defer enemy reward narration until the killing action completes
 - Reworked enemy defeat/consumption reward messaging into queued transactions. CORE still applies Gold, XP, progression, keys, and kill/session counters once at the point of defeat, but reward messages are emitted only after the action's own killshot narration.
 - Applied the flush boundary across Player actions, Companion actions, enemy turns, round-end damage/effects, battle completion, and the direct Seal command. Multi-target actions batch their defeat rewards until the full action narration is complete.

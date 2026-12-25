@@ -12,7 +12,7 @@ The Service Panel is a shared access point for five player-facing services:
 2. **Merchant**
 3. **Status** — includes an expandable Session Status sub-menu
 4. **Equipment**
-5. **Options** — dropdown for run actions and interface references
+5. **Options** — tabbed window for run actions and interface references
 
 The services are presented as a compact tray in the top header, immediately to the right of the **XANADU** title. Selecting a tray button opens one shared display pane beneath the header. The pane changes content according to the selected service; the interface does not open five separate windows.
 
@@ -40,7 +40,7 @@ The tray contains five buttons, in this order:
 | MERCHANT | General Merchant catalogue, or the Old Hag accessory shop during her shop encounter |
 | STATUS | Player / Doggo status, active conditions, equipment summary, and an expandable Session Status sub-menu |
 | EQUIPMENT | Equipped accessory slots and active equipment bonuses |
-| OPTIONS | Dropdown entries: Return to Main Menu, Audio: TBD, Visual: TBD, Controls, Reset Run |
+| OPTIONS | Tabbed window: Return to Main Menu, Audio, Visual, Controls, Reset Run |
 
 The Xanadu title remains at the left of the header. The tray occupies the available header space beside it, and the interface version label remains at the far right on wider screens.
 
@@ -56,7 +56,7 @@ Only one service pane is active at a time.
 - **Select the pane's × control:** Closes the pane.
 - **Select a remaining sidebar panel:** Closes the service pane and switches the sidebar panel. The sidebar contains Abilities, Doggo, Occult, and Purification; Status and Session Status are available only through the header Status service.
 
-The active tray button receives the active visual treatment and exposes its expanded state through `aria-expanded`. Inactive buttons report `aria-expanded="false"`. **OPTIONS is itself the dropdown trigger**: pressing it exposes its five entries directly beneath the tray button, styled with the same charcoal panels, antique-gold accent, restrained borders, and terminal typography used elsewhere. There is no intermediate Options-menu button. Choosing an entry closes the dropdown; the selected content or confirmation then appears in the shared service pane.
+The active tray button receives the active visual treatment and exposes its expanded state through `aria-expanded`. Inactive buttons report `aria-expanded="false"`. **OPTIONS** opens the shared service pane like the other tray buttons. Its five tabs appear inside the window and switch the content area in place; selecting a tab does not close the pane.
 
 The active service is held in Interface state as `activeService`. The panel renderer reads that value and routes the selected service to its existing content renderer. When no service is active, the pane is hidden and its content container is cleared.
 
@@ -160,15 +160,15 @@ The Equipment renderer's **OPEN INVENTORY** control opens the header tray's Inve
 
 ### 5.5 Options
 
-The **OPTIONS** header button is the dropdown control. Pressing it reveals these entries directly beneath the button:
+The **OPTIONS** header button opens the same shared service window used by Inventory, Merchant, Status, and Equipment. Inside that window, five peer tabs switch the content area in place:
 
-- **RETURN TO MAIN MENU** — opens a Yes / No confirmation. Yes resets the complete gameplay session and returns to the Main Menu; No leaves the current run unchanged.
-- **AUDIO: TBD** — opens a placeholder marked TBD. No audio preferences or settings behavior are implied.
-- **VISUAL: TBD** — opens a placeholder marked TBD. No visual preferences or settings behavior are implied.
-- **CONTROLS** — opens the technical keyboard and Eye control reference from the Movement Input dossier.
-- **RESET RUN** — opens a Yes / No confirmation. Yes resets the current run and its battle/world/session state to the current instance's authored starting position without returning to the Main Menu; No leaves the current run unchanged.
+- **RETURN TO MAIN MENU** — displays a Yes / No confirmation. Yes resets the complete gameplay session and returns to the Main Menu; No leaves the current run unchanged.
+- **AUDIO** — placeholder marked **TBD**. No audio preferences or settings behavior are implied.
+- **VISUAL** — placeholder marked **TBD**. No visual preferences or settings behavior are implied.
+- **CONTROLS** — displays the technical keyboard and Eye control reference from the Movement Input dossier.
+- **RESET RUN** — displays a Yes / No confirmation. Yes resets the current run and its battle/world/session state to the current instance's authored starting position without returning to the Main Menu; No leaves the current run unchanged.
 
-Selecting an entry closes the dropdown and opens the selected content in the shared service pane. The dropdown and entries use the existing dark panel, antique-gold accent, restrained border, and terminal-like typography. The two reset actions use the existing CORE command routes; the Interface does not own or duplicate gameplay reset logic.
+Changing tabs replaces only the Options content; it does not close the service window. The selected tab receives the active visual treatment. The tabs and content use the existing dark panel, antique-gold accent, restrained borders, and terminal-like typography. The two reset actions use the existing CORE command routes; the Interface does not own or duplicate gameplay reset logic.
 
 ## 6. Item selection and contextual menus
 
@@ -223,7 +223,7 @@ The service content is delegated to the existing renderers:
 - `renderEquipment()`
 - `renderOptions()` for the selected Options entry and its confirmation/reference content
 
-The Options dropdown is rendered in the header tray. Its entry selection routes into the existing shared service pane; it is not a nested menu inside the pane.
+The Options tabs and their selected content are rendered inside the shared service pane. The header tray contains only the OPTIONS service button.
 
 ## 9. Current boundaries
 
@@ -231,6 +231,7 @@ The Options dropdown is rendered in the header tray. Its entry selection routes 
 - Inventory, Merchant, Old Hag, and Equipment continue to use their existing state and command paths.
 - Session Status is read-only session telemetry.
 - Audio and Visual remain TBD placeholders; no settings behavior or persistence is implemented.
+- Options is a tabbed service window; its five tabs share one content area and retain the selected tab while the window remains open.
 - Return to Main Menu and Reset Run are connected to CORE's existing session lifecycle commands; they are not presentation-only buttons.
 - Reset Run preserves the active map/instance and returns to its authored start. Return to Main Menu resets the session and refreshes/reloads into the Main Menu.
 - Browser appearance and click-through behavior still require runtime verification.
@@ -244,7 +245,7 @@ The dossier was prepared against the live `main` source:
 
 | File | Blob SHA |
 |---|---|
-| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | `55442357ccda6c39fff878d9b7f3999a039c1a60` |
+| `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | Updated in this Options-window pass |
 
 This is a source-level implementation dossier. No browser, visual, or gameplay test was performed while preparing it.
 
