@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.54
+   Version: 1.9.55
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2257,8 +2257,8 @@ async function executePlayerClassAbility(action) {
             createdRound: TURN_AUTHORITY.getState().round
         });
         BATTLE_AUTHORITY.updateParticipant("player", { conditions });
-        logCombat("Brawler used Athletics in Neutral stance: 20% evade chance for 2 turns. The second non-evaded enemy hit during this activation triggers Counter: Stage 1 (2 damage), with a Medium Chance (40%) to become Stage 2 (4 damage).");
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "athletics", durationTurns: 2, evadeChance: 0.20, counterTriggerHit: 2, counterStage: 1, counterDamage: 2, stage2Chance: MEDIUM_CHANCE, stage2Damage: 4 }], resourceChanges: [] };
+        logCombat("Brawler used Athletics in Neutral stance: 20% evade chance for 2 turns. The first two non-evaded enemy hits each trigger Counter; the first is Stage 1 (2 damage), and the second is Stage 1 (2 damage) with a Medium Chance (40%) to become Stage 2 (4 damage).");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "athletics", durationTurns: 2, evadeChance: 0.20, counterTriggerHits: [1, 2], counterStage: 1, counterDamage: 2, secondHitStage2Chance: MEDIUM_CHANCE, stage2Damage: 4 }], resourceChanges: [] };
     }
 
     if (skillId === "release") {
@@ -2974,23 +2974,21 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         const activeAthletics = (latestPlayer?.conditions || []).find(condition =>
             condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0
         );
-        if (activeAthletics && !activeAthletics.counterTriggered) {
-            const hitsReceived = Math.max(0, Number(activeAthletics.hitsReceived) || 0) + 1;
+        const hitsReceived = Math.max(0, Number(activeAthletics?.hitsReceived) || 0);
+        if (activeAthletics && hitsReceived < 2) {
+            const nextHit = hitsReceived + 1;
             const updatedAthletics = {
                 ...activeAthletics,
-                hitsReceived,
-                counterTriggered: hitsReceived >= 2
+                hitsReceived: nextHit
             };
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: (latestPlayer.conditions || []).map(condition =>
                     condition === activeAthletics ? updatedAthletics : condition
                 )
             });
-            if (hitsReceived === 2) {
-                const counterStage = Math.random() < MEDIUM_CHANCE ? 2 : 1;
-                logCombat("Athletics' second hit triggered Stage " + counterStage + " Counter (" + (counterStage * 2) + " damage). The 2-turn Athletics duration continues.");
-                releaseBrawlerCounter(counterStage, source?.id, "athletics");
-            }
+            const counterStage = nextHit === 2 && Math.random() < MEDIUM_CHANCE ? 2 : 1;
+            logCombat("Athletics' " + (nextHit === 1 ? "first" : "second") + " hit triggered Stage " + counterStage + " Counter (" + (counterStage * 2) + " damage). The 2-turn Athletics duration continues.");
+            releaseBrawlerCounter(counterStage, source?.id, "athletics");
         }
     }
     if (hp <= 0 && target.side === "enemy") {
