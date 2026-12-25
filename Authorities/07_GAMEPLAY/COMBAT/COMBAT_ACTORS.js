@@ -57,7 +57,7 @@ export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
     }),
     hunter: Object.freeze({ hunt: Object.freeze(["bodyguard", "assault"]) }),
     brawler: Object.freeze({
-        stance: Object.freeze(["guard_stance", "killer_stance"]),
+        stance: Object.freeze(["guard_stance", "killer_stance", "athletics"]),
         pugilism: Object.freeze(["stinger", "roundhouse", "blitz"])
     }),
     gambler: Object.freeze({
