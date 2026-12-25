@@ -120,10 +120,9 @@ The Player has a standalone **Guard** ability, available independently of class.
 - **Neutral:** No stance damage bonus or penalty. Athletics has a Low Chance (20%) to completely evade incoming damage for 2 turns. If an enemy attack hits while Athletics is active, Brawler automatically releases a full Stage 3 Counter (6 damage) during that Enemy turn.
 - **Guard:** Incoming damage from all sources is capped at 1 HP per hit. Guard costs 1 HP per turn to maintain. Outgoing attacks deal 1 less damage, with the penalty increasing by another 1 for each turn Guard remains active; Counter damage is exempt. Raw incoming damage accumulates across hits: Stage 1 deals 2 damage, Stage 2 deals 4, and Stage 3 deals 6. Three cumulative raw damage automatically releases Stage 3. A single hit of 5+ raw damage independently releases Stage 1 immediately for 2 damage, regardless of gauge progress. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown.
 - **Killer:** Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral.
-- **Berserk — Wild Instinct:** 4 MP; hits affect all enemies for 2 turns, including the primary target. Brawler takes 1 HP damage at the end of the casting turn.
-- **Pugilist — Stinger:** Costs 2 MP; fires four jabs, each independently selecting a random living enemy with a 20% hit chance. Each successful jab deals 2 damage (1 base + 1 hit bonus) and pierces enemy resistance.
-- **Pugilist — Roundhouse:** 2 MP and 1 HP; deals 2 damage to all enemies.
-- **Pugilist — Blitz:** 3 MP; strikes one enemy three times for 1 damage each and prevents its action for 1 turn afterward.
+- **Pugilism — Stinger:** Costs 1 MP; fires four rapid jabs at random living enemies. Each jab has a 20% hit chance and a 40% chance to deal double damage when it lands. Base damage starts at 1 and increases by 1 after each successful hit; resistance is pierced.
+- **Pugilism — Roundhouse:** 2 MP and 1 HP; deals 2 damage to all enemies.
+- **Pugilism — Blitz:** 2 MP; makes up to three 1-base-damage strikes against one selected enemy, each with a 40% hit chance. Any landed hit causes the target to forfeit its next Enemy-phase action.
 
 ### Gambler
 - **Bluff:** Low Chance (20%) to convince an enemy to leave; failure draws enemy aggro.
@@ -146,13 +145,13 @@ The Player runtime connects the following class-specific actions:
 - Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is a Dosa-only Occultism button beside Embalm and Create Tarot; selecting it opens a compact two-slot fusion interface outside battle.
 - Mercenary: baseline Combat actions are Shoot and shared Guard. Fire Shot and Ice Shot appear only while ammunition remains; the matching conditional Grenade appears after two consecutive successful shots of the same element and is fully charged after four. Grenade launch clears the magazine and locks Craft Bullet for 2 Player turns. Combat Stim (Adrenaline, Sedative) is Discipline-tab only. Bullet Arts tab contains the rifle/bullet graphics and Craft Bullet only.
 - Hunter: Shoot, Mark, conditional Shot Correction, and Poach; Hunt discipline (Bodyguard, Assault); Hound Companion abilities (Guard, Eat, Roar, Swipe, Revert), with Eat limited to human form.
-- Brawler: Guard Stance, Killer Stance; Berserk (Wild Instinct); Pugilist (Stinger, Roundhouse, Blitz).
+- Brawler: Guard Stance, Killer Stance; Pugilism (Stinger, Roundhouse, Blitz), available regardless of stance.
 - Gambler: Bluff, Shoot, Coin Toss; Miser (Haggle, Extort); 12 Chambers.
 - Soul Etcher: Crystalize, Substitute; Homunculus Arts and Body Horror.
 - Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
 - Doggo: Subsume through the Yōma Skill Execution Authority, only in Onmyōji runs.
 
-Stinger resolves four independent 20% jabs for 2 damage each and pierces enemy resistance. Extort selects 50/50 between a Tarot imprinted with one of the target's actual combat-assigned abilities and Gold calculated by the shared enemy size/category formula; its Charm roll is independent. 12 Chambers' specified cylinder model uses Gambler's one-revolution clockwise validator cylinder and the Sharpshooter's passively loaded, three-revolution opposite-spinning ghost cylinder. Only a matching final glyph triggers the chamber effect and half-current-HP explosion. All six chamber outcomes are defined. 
+Stinger resolves four independent 20% hit rolls. Its base damage starts at 1 and rises by 1 after each landed jab; each landed jab independently has a 40% double-damage roll and pierces enemy resistance. Extort selects 50/50 between a Tarot imprinted with one of the target's actual combat-assigned abilities and Gold calculated by the shared enemy size/category formula; its Charm roll is independent. 12 Chambers' specified cylinder model uses Gambler's one-revolution clockwise validator cylinder and the Sharpshooter's passively loaded, three-revolution opposite-spinning ghost cylinder. Only a matching final glyph triggers the chamber effect and half-current-HP explosion. All six chamber outcomes are defined. 
 
 Embalm now applies 1 damage at each round end until the target dies. A defeated Embalm target produces a persistent Burial Mound after battle. Create Tarot consumes a Burial Mound. Fuse Tarots is opened from the Occultism button beside Embalm and Create Tarot; the compact **FUSE TAROTS** interface retains the existing two-slot workflow: two regular Tarots are dragged from Inventory into separate slots, both are consumed, and one Lucky Tarot is produced with a random 50/50 choice between the stored skills.
 
