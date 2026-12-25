@@ -3703,6 +3703,7 @@ async function resolveRoundEffects() {
             }
         }
     }
+    flushPendingEnemyRewards();
     finishBattleIfResolved();
 }
 
@@ -4673,7 +4674,7 @@ function connectBattleSystems(runtime) {
             activeBattleRoomId = sourceMarker?.roomId || getMapRoomId(WORLD_AUTHORITY.getPlayerState());
             activeBattleIsStalkerFollowUp = snapshot.metadata?.stalkerFollowUp === true;
             if (!isTalkEncounter) {
-                recordedEnemyDefeats.clear();
+                flushPendingEnemyRewards(); recordedEnemyDefeats.clear();
                 abilityCooldowns.clear();
                 hunterPoachSkipNextPlayerTurn = false;
                 mercenarySedativeSkipNextPlayerTurn = false;
@@ -5723,7 +5724,7 @@ console.info(
                     GAME_STATE_AUTHORITY.resetSession(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
-                    CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions=0;
+                    CHARM_YOMA_AUTHORITY.clearRegistrations(); flushPendingEnemyRewards(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions=0;
                     hunterPoachSkipNextPlayerTurn=false; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
@@ -5749,7 +5750,7 @@ console.info(
                         YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);
                     }
                     CHARM_YOMA_AUTHORITY.clearRegistrations();
-                    recordedEnemyDefeats.clear();
+                    flushPendingEnemyRewards(); recordedEnemyDefeats.clear();
                     abilityCooldowns.clear();
                     doggoBonusActions = 0;
                     hunterPoachSkipNextPlayerTurn = false;
@@ -5771,8 +5772,7 @@ console.info(
             if (command === "battle.retry") {
                 try {
                     const restarted = BATTLE_AUTHORITY.retryBattle();
-                    flushPendingEnemyRewards();
-                    recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
+                    flushPendingEnemyRewards(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
                     hunterPoachSkipNextPlayerTurn = false; mercenarySedativeSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
                     const p = restarted.participants.find(x => x.id === "player");
                     if (p) GAME_STATE_AUTHORITY.updatePlayer({hp:p.vitals.hp,maxHp:p.vitals.maxHp,mp:p.vitals.mp,maxMp:p.vitals.maxMp});
