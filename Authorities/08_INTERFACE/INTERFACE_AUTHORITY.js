@@ -4013,7 +4013,7 @@ function renderDisciplineGroup(panel, disciplineId) {
                 bulletCount >= 4 || Boolean(craftLockout)));
         }
         if (craftLockout) {
-            section.appendChild(element("div", "xan-bullet-counter", "CRAFT BULLET LOCKOUT // " + Math.max(0, Number(craftLockout.remainingTurns) - 1) + " PLAYER TURNS"));
+            section.appendChild(element("div", "xan-bullet-counter", "CRAFT BULLET LOCKOUT // " + Math.max(0, Number(craftLockout.remainingTurns) || 0) + " PLAYER TURNS"));
         }
         section.appendChild(commands);
     } else {
@@ -4905,7 +4905,7 @@ function renderCharacterSelect() {
             description: "A precision shooter who manages a limited supply of abstract elemental rounds and uses combat stimulants to amplify Class Abilities or subdue eligible Yōma.",
             abilities: [
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses. Normal Shoot returns when Bullet Arts ammunition is empty."],
-                ["Grenade", "2 MP; 3-turn cooldown. Medium Chance to hit all enemies for 2 shrapnel damage; Low Chance to inflict 1 damage per turn for the following 2 turns."]
+                ["Conditional Grenade", "Two consecutive successful Fire Shots load an Incendiary Grenade (3 immediate damage plus 1 per turn for 2 turns); two consecutive successful Ice Shots load a Stasis Grenade (4 immediate damage plus 1 MP drain per turn for 3 turns). Four matching shots double grenade damage. Launch is free, clears all remaining rounds, and locks Craft Bullet for the next 2 Player turns."]
             ],
             disciplines: [
                 { id: "combat_stim", name: "Combat Stim", description: "A syringe-based discipline for a short damage surge or high-risk subdual.", abilities: [
