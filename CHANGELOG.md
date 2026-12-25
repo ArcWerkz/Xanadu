@@ -1,3 +1,7 @@
+## 2026-12-24 — Options controls reference completion
+- Added the concrete keyboard and Eye control mapping to the Movement Input dossier and linked it to the in-game Options → Controls reference.
+- Made the Controls entry scroll directly to its reference section in the Options pane.
+
 ## 2026-12-24 — Options panel and run reset
 - Added the in-game Options service panel with separately confirmed Return to Main Menu and Reset Run actions.
 - Reset Run resets battle, gameplay, world position/state, encounter counters, manifestations, Charm registrations, and battle-local state to the current instance beginning without returning to the Main Menu.

@@ -18,3 +18,8 @@ A separate input authority is not implemented. Do not treat the directory placeh
 ## Eye free-look input boundary
 
 The free-floating Eye control receives pointer drag in Interface Authority at its existing HUD position. While held, keyboard movement/turn requests are rejected by World Instance; Eye movement does not count as a step or turn. On release, the Eye springs back to its resting screen position and the camera recenters over 260 ms; movement/turning becomes available when the return finishes. Active battle movement locking also releases the Eye. The cardinal letter beneath the Eye is read-only and does not accept input.
+
+
+## Keyboard and Eye controls
+
+World Instance installs the active keyboard listener. The current mapping is **W / Arrow Up** to move forward one tile, **S / Arrow Down** to turn 180 degrees, **A / Arrow Left** to turn left 90 degrees, and **D / Arrow Right** to turn right 90 degrees. There is no backward-step input. The Eye accepts pointer drag for constrained free-look; releasing it returns the camera to Player-forward view. Keyboard movement and turning are unavailable during movement interpolation, movement lock (including active battle), and while Eye look is engaged or returning. These controls are also listed in the in-game Options → Controls reference.

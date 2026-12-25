@@ -4424,6 +4424,7 @@ function renderOptions(panel) {
     actions.appendChild(makeCommand("RESET RUN","options.resetRun"));
     section.appendChild(actions); panel.appendChild(section);
     const controls=makeSection("TECHNICAL CONTROL REFERENCE");
+    controls.dataset.role="controls-reference";
     const rows=[["W / ↑","Move forward one tile"],["S / ↓","Turn 180°"],["A / ←","Turn left 90°"],["D / →","Turn right 90°"],["Mouse drag on Eye","Free-look camera control"],["Release Eye","Return camera to Player-forward view"]];
     const list=element("div","xan-list");
     for(const pair of rows){const row=element("div","xan-list-item");row.appendChild(element("strong","xan-item-name",pair[0]));row.appendChild(element("span","xan-item-description",pair[1]));list.appendChild(row);}
@@ -5124,7 +5125,7 @@ function handleClick(event) {
     const optionsConfirm=target.closest("[data-options-confirm]");
     if(optionsConfirm&&state.root.contains(optionsConfirm)){const choice=optionsConfirm.dataset.optionsConfirm,action=state.optionsConfirmation;state.optionsConfirmation=null;if(choice==="YES"&&action==="MENU"){const menuUrl=new URL(window.location.href);["map","class","start"].forEach(parameter=>menuUrl.searchParams.delete(parameter));window.history.replaceState(window.history.state,"",menuUrl.toString());emitCommand("session.returnToMenu");if(typeof window.refresh==="function")window.refresh();else window.location.reload();}else if(choice==="YES"&&action==="RESET"){emitCommand("session.resetRun");state.activeService=null;render();}else renderPanel();return;}
     const optionsCommand=target.closest("[data-command]");
-    if(optionsCommand&&state.root.contains(optionsCommand)&&optionsCommand.dataset.command.startsWith("options.")){const command=optionsCommand.dataset.command;if(command==="options.returnToMenu")state.optionsConfirmation="MENU";else if(command==="options.resetRun")state.optionsConfirmation="RESET";renderPanel();return;}
+    if(optionsCommand&&state.root.contains(optionsCommand)&&optionsCommand.dataset.command.startsWith("options.")){const command=optionsCommand.dataset.command;if(command==="options.returnToMenu")state.optionsConfirmation="MENU";else if(command==="options.resetRun")state.optionsConfirmation="RESET";renderPanel();if(command==="options.controls")state.root.querySelector('[data-role="controls-reference"]')?.scrollIntoView({behavior:"smooth",block:"start"});return;}
     const doorAction = target.closest("[data-door-action]");
     if (doorAction && state.root.contains(doorAction)) {
         emitCommand(doorAction.dataset.doorAction === "YES" ? "door.confirmUseKey" : "door.decline");

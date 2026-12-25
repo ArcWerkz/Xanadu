@@ -65,3 +65,5 @@ The tooltip is view-based, not mouse-cursor-based. It updates from the live targ
 ## Options panel — Interface Authority 1.26.4
 
 The in-game Options service panel provides separate **Return to Main Menu** and **Reset Run** actions, each protected by a Yes/No confirmation. Return to Main Menu resets the session and returns to the menu. Reset Run restores the current instance to its authored beginning and resets all run data without routing through the Main Menu. The Controls reference lists current keyboard movement/turning and Eye free-look inputs, including movement locks. Audio and Visual are visible but disabled as TBD entries until implemented.
+
+The Options panel Controls entry scrolls to the technical reference within the service pane. Audio and Visual remain disabled TBD placeholders; no settings behavior is implied.
