@@ -1,3 +1,10 @@
+## 2026-12-24 — Decoded logical map-selection previews
+
+- Replaced the Main Menu map selector’s raw BMP image preview with a canvas rendered from `DUNGEON_BUILDER` decoded map data. Terrain and edge markings use the same parser and strict palette validation as runtime map loading.
+- Loaded the selected map’s manifest-declared `.mapdata` or `.objects.json` sidecar through shared parser functions and overlaid authored object placements, Player start position/facing, and transition markers/lines.
+- Preserved map catalogue discovery, selected-map confirmation, and Start Game launch behavior. Invalid images or sidecars show a preview error rather than a misleading raw image.
+- Interface Authority version: 1.26.1. Source syntax and parser-backed static checks passed; browser visual/interaction and in-game start-flow testing remain outstanding.
+
 ## 2026-12-24 — Compass and Eye exploration instrument implementation
 
 - Added a circular HUD Compass beneath the top Service tray with 72 graduated tick marks, cardinal/ordinal labels, and a continuously updated numeric camera bearing.

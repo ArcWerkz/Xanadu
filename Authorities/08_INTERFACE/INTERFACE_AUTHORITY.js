@@ -2,13 +2,14 @@
 "use strict";
 
 import { PLAYER_CLASS_ABILITIES, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
+import { parseMapBitmap, parseMapDataText, parseMapObjectData, parseDungeonManifestText } from "../03_GEOMETRY/DUNGEON_BUILDER.js";
 import { getDoggoGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.0";
+const AUTHORITY_VERSION = "1.26.1";
 
 const state = {
     status: "uninitialized",
@@ -2118,7 +2119,7 @@ function createStyles() {
         .xan-map-preview-panel { min-width:0; display:flex; flex-direction:column; gap:10px; padding:10px; background:rgba(8,8,7,.82); border:1px solid rgba(194,154,84,.52); }
         .xan-map-preview-title { color:#e0d4bd; font:13px Georgia,serif; letter-spacing:1px; }
         .xan-map-preview-stage { display:flex; align-items:center; justify-content:center; min-height:230px; flex:1; background:#050505; border:1px solid rgba(112,99,76,.42); }
-        .xan-map-select-preview { display:block; width:100%; max-height:390px; aspect-ratio:16/9; object-fit:contain; image-rendering:pixelated; }
+        .xan-map-select-preview { display:block; width:100%; height:auto; max-height:390px; object-fit:contain; image-rendering:pixelated; image-rendering:crisp-edges; }
         .xan-map-preview-empty { color:#bdb19c; font:11px monospace; }
         .xan-map-confirm { display:flex; align-items:center; gap:9px; padding:10px; color:#d8cfbd; background:rgba(35,29,19,.72); border:1px solid rgba(194,154,84,.55); font:11px monospace; cursor:pointer; }
         .xan-map-confirm input { width:17px; height:17px; accent-color:#c29a54; }
@@ -4790,9 +4791,7 @@ function renderMapSelect() {
     }
 
     const selectedEntry = entries.find(entry => entry.id === state.menuSelectedMapId);
-    const previewUrl = selectedEntry
-        ? new URL(`../03_GEOMETRY/MAPS/${selectedEntry.id}.bmp`, import.meta.url).href
-        : null;
+    const previewAvailable = Boolean(selectedEntry);
     const mapRows = entries.map(entry => {
         const selected = entry.id === state.menuSelectedMapId;
         return `
@@ -4821,8 +4820,8 @@ function renderMapSelect() {
                 <section class="xan-map-preview-panel" aria-label="Selected map preview">
                     <strong class="xan-map-preview-title">${selectedEntry ? selectedEntry.id.toUpperCase() : "NO MAP SELECTED"}</strong>
                     <div class="xan-map-preview-stage">
-                        ${previewUrl
-                            ? `<img class="xan-map-select-preview" src="${previewUrl}" alt="${selectedEntry.id} map preview">`
+                        ${previewAvailable
+                            ? `<canvas class="xan-map-select-preview" data-map-preview="${selectedEntry.id}" role="img" aria-label="${selectedEntry.id} decoded map preview"></canvas>`
                             : `<span class="xan-map-preview-empty">Select a map to preview.</span>`}
                     </div>
                     <label class="xan-map-confirm">
@@ -4837,6 +4836,48 @@ function renderMapSelect() {
             <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHANGE CHARACTER</span><span>←</span></button>
             <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>
         </div>`;
+}
+
+
+async function renderSelectedMapPreview(mapId) {
+ const canvas=state.root?.querySelector("canvas[data-map-preview]");if(!canvas||canvas.dataset.mapPreview!==mapId)return;
+ const stage=canvas.parentElement,showError=message=>{if(state.menuScreen==="MAP"&&state.menuSelectedMapId===mapId&&stage?.isConnected)stage.replaceChildren(element("span","xan-map-preview-empty",message));};
+ try{
+  const ledger=window.XANADU_RUNTIME?.getAsset?.("mapLedger")||window.XANADU_RUNTIME?.getAsset?.("mapCatalogue"),entry=ledger?.entries?.find(item=>item.id===mapId);
+  if(!entry)throw new Error("Map is not present in the current map catalogue.");
+  const bmp=await fetch(entry.bmp);if(!bmp.ok)throw new Error("Map image could not be loaded.");
+  const map=parseMapBitmap(await bmp.arrayBuffer());
+  const memberships=[];
+  for(const dungeonId of (ledger.dungeons||[])){
+   const url=new URL("../03_GEOMETRY/MAPS/"+dungeonId+".dungeon",import.meta.url),response=await fetch(url);
+   if(response.status===404)continue;if(!response.ok)throw new Error("Dungeon manifest "+dungeonId+" could not be loaded.");
+   const manifest=parseDungeonManifestText(await response.text()),floor=manifest.floors.find(item=>item.mapId===mapId);
+   if(floor)memberships.push(floor);
+  }
+  if(memberships.length>1)throw new Error("Map belongs to multiple dungeon manifests.");
+  const sidecarFormat=memberships[0]?.sidecarFormat||"auto";
+  let placements=[],startPosition=null,transitions=[];
+  if(sidecarFormat!=="objects"&&entry.hasMapData&&entry.mapdata){
+   const response=await fetch(entry.mapdata);if(!response.ok)throw new Error("Map data sidecar could not be loaded.");
+   const sidecar=parseMapDataText(await response.text(),map.tiles);placements=sidecar.placements;startPosition=sidecar.startPosition;transitions=sidecar.transitions;
+  }else if(sidecarFormat==="mapdata")throw new Error("Manifest requires a mapdata sidecar that is unavailable.");
+  else if(entry.hasObjectData&&entry.objects){
+   const response=await fetch(entry.objects);if(!response.ok)throw new Error("Map object sidecar could not be loaded.");
+   const sidecar=parseMapObjectData(await response.json(),map.width,map.height,map.tiles);placements=sidecar.placements;startPosition=sidecar.startPosition;
+  }else if(sidecarFormat==="objects")throw new Error("Manifest requires an object sidecar that is unavailable.");
+  if(state.menuScreen!=="MAP"||state.menuSelectedMapId!==mapId||!stage?.isConnected||!canvas.isConnected)return;
+  const size=18,pad=8;canvas.width=map.width*size+pad*2;canvas.height=map.height*size+pad*2;const ctx=canvas.getContext("2d");if(!ctx)throw new Error("Map preview canvas is unavailable.");
+  ctx.imageSmoothingEnabled=false;ctx.fillStyle="#080807";ctx.fillRect(0,0,canvas.width,canvas.height);
+  const terrain={corridor:"#808080",room:"#80502d",startRoom:"#d8c6a0",water:"#0000ff"};
+  for(const tile of map.tiles){if(!terrain[tile.terrain])continue;ctx.fillStyle=terrain[tile.terrain];ctx.fillRect(pad+tile.x*size,pad+tile.z*size,size,size);}
+  const edgeColor={unlocked:"#00ff00",locked:"#ff0000",yoma:"#ffff00"};ctx.lineCap="square";
+  for(const edge of map.edges){if(!edgeColor[edge.type])continue;const x=pad+edge.x*size,y=pad+edge.z*size;ctx.strokeStyle=edgeColor[edge.type];ctx.lineWidth=3;ctx.beginPath();if(edge.direction==="north"){ctx.moveTo(x,y);ctx.lineTo(x+size,y);}else if(edge.direction==="south"){ctx.moveTo(x,y+size);ctx.lineTo(x+size,y+size);}else if(edge.direction==="west"){ctx.moveTo(x,y);ctx.lineTo(x,y+size);}else{ctx.moveTo(x+size,y);ctx.lineTo(x+size,y+size);}ctx.stroke();}
+  for(const transition of transitions){const x=pad+(transition.x+.5)*size,y=pad+(transition.z+.5)*size;ctx.fillStyle=transition.kind==="down"?"#68d18a":"#55b9ef";ctx.strokeStyle=ctx.fillStyle;ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();if(transition.kind==="area"&&Number.isInteger(transition.x2)&&Number.isInteger(transition.z2)){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(pad+(transition.x2+.5)*size,pad+(transition.z2+.5)*size);ctx.stroke();}}
+  const colors={torch:"#ffb84d",chest:"#e5c45c",pillar:"#d2d0c8",oldHag:"#bd83d8",bossMarker:"#e45d5d",stalkerSpawnMarker:"#a879d8",rustyKey:"#b87b43",silverKey:"#c8d3df",bossKey:"#e8c65a"};
+  for(const item of placements){if(!colors[item.type])continue;ctx.fillStyle=colors[item.type];ctx.beginPath();ctx.arc(pad+(item.x+.5)*size,pad+(item.z+.5)*size,item.slot==="center"?4:2.5,0,Math.PI*2);ctx.fill();}
+  if(startPosition){const x=pad+(startPosition.x+.5)*size,y=pad+(startPosition.z+.5)*size,angle=[-Math.PI/2,0,Math.PI/2,Math.PI][startPosition.direction]??-Math.PI/2;ctx.save();ctx.translate(x,y);ctx.rotate(angle);ctx.fillStyle="#fff0c9";ctx.strokeStyle="#302719";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,-7);ctx.lineTo(5,5);ctx.lineTo(0,2);ctx.lineTo(-5,5);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+  canvas.setAttribute("aria-label",mapId+" decoded map preview, "+map.width+" by "+map.height+" tiles");
+ }catch(error){console.warn("[XANADU] Map selection preview could not be decoded:",error);showError("MAP PREVIEW UNAVAILABLE // "+(error?.message||"Unknown map error"));}
 }
 
 function startSelectedGame() {
@@ -4936,6 +4977,7 @@ function renderMenuScreen(screen) {
 
     if (screen === "MAP") {
         content.innerHTML = renderMapSelect();
+        if (state.menuSelectedMapId) renderSelectedMapPreview(state.menuSelectedMapId);
         return;
     }
 

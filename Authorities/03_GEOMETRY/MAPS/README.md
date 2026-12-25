@@ -7,10 +7,14 @@ Place authored, uncompressed 24-bit BMP maps in this directory.
 - Runtime request: `GEOMETRY_AUTHORITY.buildMap("crypt_001")`
 - Runtime discovery scans the repository's public MAPS folder at session startup. Every validly named `.bmp` file is registered in a session `mapLedger`; a matching `.objects.json` sidecar is detected automatically and remains optional for BMP-only maps.
 - New maps committed to the MAPS folder appear in the next session without editing `catalogue.json`. The file is retained as a legacy reference and is no longer the runtime discovery source.
-- The main menu's **SELECT MAP // DEBUG** action reads the runtime ledger. A sidebar lists available map IDs; selecting one loads its BMP as the large preview. The separate confirmation checkbox must be checked before **START GAME** is enabled.
+- The main menu's **SELECT MAP // DEBUG** action reads the runtime ledger. A sidebar lists available map IDs; selecting one decodes its BMP through the shared Dungeon Builder parser and renders a logical tile preview. The preview also overlays sidecar placements, Player start position, and authored transitions when present; manifest-declared sidecar formats are honored. It is not a raw BMP image. The separate confirmation checkbox must be checked before **START GAME** is enabled.
 - **Character Select** updates the current Player class before map selection. The map-selection screen displays that selected character and class alongside the available maps.
 - **Start Game** launches with `?map=<mapId>&class=<classId>&start=1`. Core validates the confirmed map against the session ledger, decodes the selected BMP and optional object sidecar, and builds the actual world from that map. The selected class is applied to Gameplay State before runtime startup; `start=1` bypasses the menu on the launched session.
 - Returning to the Main Menu clears the launch parameters so a later fresh session does not silently reuse the previous map or character.
+
+## Map-selection preview
+
+The Main Menu map selector uses the shared `DUNGEON_BUILDER` parsing functions to decode each selected BMP and its matching `.mapdata` or `.objects.json` sidecar, honoring the sidecar format declared by any matching `.dungeon` manifest. The preview renders one logical cell per tile, including terrain, edge markings, object placements, authored Player start position, and transition points/lines. This represents decoded map data rather than the raw 2W+1 by 2H+1 BMP pixel grid. BMP palette, sidecar validation, and game-start behavior are unchanged.
 
 ## Local editing and paired export
 

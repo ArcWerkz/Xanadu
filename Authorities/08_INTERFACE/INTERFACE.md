@@ -4,6 +4,10 @@
 
 Interface Authority owns the browser-facing presentation and interaction layer. It presents gameplay data and routes player commands to the relevant gameplay authorities; it does not own gameplay state, combat rules, progression, world movement, or item transactions.
 
+## Map selection preview
+
+The map selector renders its selected map from the same `DUNGEON_BUILDER` parser functions used by runtime map loading. It decodes BMP terrain and edge markers, then parses the matching `.mapdata` or legacy `.objects.json` sidecar to display authored placements, Player start position, and transitions. Dungeon manifest sidecar declarations are honored. The preview is a logical tile view rather than a scaled raw BMP; strict palette and sidecar validation remain shared with runtime loading. Map confirmation and launch behavior are unchanged. Interface Authority version: **1.26.1**.
+
 ## Main Menu Help reference
 
 The Main Menu Help is a browsable reference library inspired by the information architecture of Civilization VI's Civilopedia. It uses three levels of navigation:
