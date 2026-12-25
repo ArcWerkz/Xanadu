@@ -1,31 +1,65 @@
 # PLAYER CLASS DOSSIER — BRAWLER
 
-A stance-based close-combatant whose class identity is built around managing defensive and offensive stance gauges.
+A stance-based close-combatant whose class identity is built around toggling between Neutral, Guard, and Killer. Each stance is represented by its own status tab in the Discipline sidebar.
 
-## Player abilities
+## Stance Discipline interface
+
+The Brawler Discipline is a stance-status display, not a conventional list of stance abilities. It presents three peer status tabs:
+
+| Stance | Glyph | Activation / role |
+|---|---|---|
+| Neutral | Fist (✊) | Default stance and refresher |
+| Killer | Dagger (🗡) | Activated by Grin |
+| Guard | Shield (🛡) | Activated by Grit |
+
+Each tab displays live, pertinent state for that stance, including active effects, penalties, counters, thresholds, and remaining durations where applicable. Grit and Grin are stance-toggle commands; they are not separate Discipline tabs.
+
+### Neutral — Fist
+
+- Default stance; no incoming or outgoing damage bonuses or penalties.
+- **Athletics:** Low Chance to completely evade damage for 2 turns.
+- If an incoming attack hits while Athletics is active, the Player automatically performs a full Counter during the Enemy turn.
+- Neutral is the refresher stance: entering Neutral clears negative stance penalties.
+- The Neutral tab displays Athletics availability/duration and its Counter trigger state.
+
+### Guard — Shield
+
+- **Grit** activates Guard Stance.
+- Incoming damage from ordinary sources is capped at 1 HP per hit.
+- All attacks deal 1 less damage. This penalty increases by a further 1 each turn Guard remains active. Counter damage is exempt from this outgoing penalty.
+- Guard costs 1 HP per turn to maintain.
+- Incoming damage accumulates toward a **3 cumulative-damage Counter threshold**. Reaching the threshold automatically releases a normal Counter.
+- A single incoming hit of **5 or more damage** is excessive force and independently triggers an emergency Counter, which deals 2 damage.
+- The 3 cumulative-damage threshold and 5-damage single-hit threshold are independent. The former accumulates across damage events; the latter evaluates one incoming hit.
+- Counter release ends Guard, returns the Player to Neutral, and starts Guard's 2-turn cooldown.
+- The Guard tab displays cumulative Counter buildup/progress, the excessive-force threshold, current outgoing penalty stack, maintenance cost, and cooldown.
+
+### Killer — Dagger
+
+- **Grin** activates Killer Stance.
+- The Player takes 2 additional damage from all sources.
+- Damage dealt increases by 0.01 per enemy recorded in the Status **Kills** tracker.
+- When the Player takes a hit of 5 or more damage, that damage is redirected to MP and the Player returns to Neutral.
+- The Killer tab displays the incoming damage penalty, current Kills-derived damage bonus, and the 5-damage redirection threshold.
+
+## Stance transitions
+
+- Neutral is the default stance.
+- Grit activates Guard.
+- Grin activates Killer.
+- Activating the other stance toggles out of the current stance and into the requested stance.
+- Entering Neutral acts as a refresher and clears negative stance penalties.
+- Guard Counter release and Killer's 5-damage redirection both return the Player to Neutral.
+
+## Shared Player abilities
 
 These are shared Player capabilities, independent of class:
 
 - **Inspect / Talk** — General Player ability.
-- **Guard** — General Player ability.
+- **Guard** — General Player ability, distinct from Brawler Guard Stance.
 - **Call / Dismiss** — General Player ability, available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs 3 MP. Dismiss is the paired Player ability. Call does not consume Talismans or drain MP beyond its 3 MP cost. Charm durability is decremented once per battle in which that Charm is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
 
 Call / Dismiss is not a class ability or subclass discipline skill. It remains independent of Doggo's Companion recovery mechanics.
-
-## Class abilities
-
-### Guard Stance
-- **Effect:** Takes 1 less damage from all sources and deals 1 less damage.
-- **Gauge:** Accumulates 5 points of damage taken while in Guard Stance.
-
-### Killer Stance
-- **Effect:** Takes 2 more damage and deals 2 more damage.
-- **Gauge:** Accumulates 10 points of damage dealt while in Killer Stance.
-
-### Stance switching and gauge consumption
-- Switching Stances consumes the points accumulated in the stance being left.
-- **When Guard Stance points are consumed:** The first hit in Killer Stance deals double damage.
-- **When Killer Stance points are consumed:** The Brawler deals 1 damage to an attacker whenever that attacker takes an action directly against the Brawler, whether or not the action hits.
 
 ## Subclass disciplines
 
@@ -57,15 +91,15 @@ Additional skills may be learned into Berserk or Pugilist for a class or individ
 
 ## Runtime status
 
-- **Guard Stance / Killer Stance** — Connected as Brawler class abilities. Stance damage modifiers, gauge accumulation, gauge consumption on switching, Guard-to-Killer first-hit double damage, and Killer-to-Guard direct-attacker counter damage are implemented.
-- **Wild Instinct** — Connected; costs 4 MP, makes hits affect all enemies for 2 turns, and costs 1 HP at the end of the casting action.
-- **Stinger** — Connected; costs 2 MP and fires four jabs. Each jab independently selects a random living enemy and has a 20% hit chance. Each landed jab deals 2 damage and pierces resistance.
-- **Roundhouse** — Connected; costs 2 MP and 1 HP, deals 2 damage to all living enemies.
-- **Blitz** — Connected; costs 3 MP and can hit one enemy up to three times for 1 damage per hit. If any hit lands, the target loses its next Enemy-phase action.
+- **Neutral / Guard / Killer stance system** — Design documented; gameplay integration pending.
+- **Stance status tabs and glyphs** — Design documented; Interface integration pending.
+- **Wild Instinct, Stinger, Roundhouse, and Blitz** — Existing connected behavior retained; see current runtime implementation and combat authority.
+
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities. Guard (the Player ability) is distinct from Brawler's Guard Stance.
-- Guard Stance and Killer Stance are Brawler class abilities.
+- Grit and Grin are Brawler stance-toggle commands.
+- Neutral, Guard, and Killer are status tabs in the Brawler Discipline.
 - Wild Instinct, Stinger, Roundhouse, and Blitz belong to Berserk and Pugilist disciplines.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
@@ -91,4 +125,4 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 
 ## Shared Player Discipline interface construction
 
-This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The number and contents of tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
+This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The Brawler's three stance status tabs are presented within its Brawler Discipline. The number and contents of Discipline tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
