@@ -49,7 +49,7 @@ Map-authored Boss markers create a physical generated Yōma model in the room an
 
 ## Brawler combat integration
 
-CORE_ENTRY owns the Brawler's Neutral, Guard, and Killer stance effects in the shared combat damage and turn-resolution paths. The Brawler Player Combat action list is Pummel, Stinger, and Athletics; Pummel replaces the Brawler's shared Guard command while other Player classes retain Guard. Roundhouse and Blitz have been removed from the active combat executor and class catalogues.
+CORE_ENTRY owns the Brawler's Neutral, Guard, and Killer stance effects in the shared combat damage and turn-resolution paths. The Brawler Player Combat action list is Pummel, Stinger, and Athletics; Pummel replaces the Brawler's shared Guard command while other Player classes retain Guard. Roundhouse and Blitz have been removed from the active combat executor, class catalogues, canonical Skill Pool, and Skill Ledger.
 
 Pummel makes one 0–3 damage roll per cast; a zero roll misses and causes 1 recoil damage. Neutral costs 1 MP, Guard consumes 1 Counter gauge charge, and Killer costs no resource. A hit retains the existing 20% bonus-Player-action chance, and a successful Killer hit returns to Neutral. Pummel damage continues through the shared damage resolver and inherits the active stance's outgoing modifier.
 
