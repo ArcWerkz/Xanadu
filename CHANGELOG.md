@@ -1,3 +1,10 @@
+## 2026-12-25 — Brawler Pummel runtime dispatch correction
+
+- Corrected the CORE action-command source classification so Brawler Pummel is submitted as a Player-sourced ability. This routes it through the Player Action Validator's ordinary ability check and into the existing Pummel executor in CORE_ENTRY; it no longer enters the class-skill route, where the Brawler class registry does not list Pummel.
+- Stinger and Athletics remain class-sourced discipline abilities and continue through Player Class Combat Authority validation into the shared class-ability executor. Their discipline registration and executable registration are both present.
+- No Pummel damage, cost, stance, or status-effect rules were changed. CORE_ENTRY version: 1.9.48. Updated CORE, Brawler, Player, Combat, Combat Flow, and Interface dossiers.
+- Static source-path checks only; no browser visual or in-game combat test was performed.
+
 ## 2026-12-25 — Brawler Pummel stance effects and action-list revision
 
 - Retired Roundhouse and Blitz from the active Brawler combat executor, Player Class Combat Authority catalogues, Combat Actors discipline data, canonical Skill Pool, and Skill Ledger. The Brawler Player Combat action list is now exactly Pummel, Stinger, and Athletics; Pummel replaces the Brawler's shared Guard action while other classes retain Guard.
