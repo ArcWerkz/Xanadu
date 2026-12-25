@@ -2599,12 +2599,14 @@ function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player) return { damage: 0 };
     const damage = Math.max(1, Math.min(3, Number(stage) || 1)) * 2;
+    const existingAthletics = (player.conditions || []).find(condition => condition.type === "brawler_athletics");
     const conditions = (player.conditions || []).filter(condition =>
         !["brawler_stance", "brawler_athletics", "brawler_first_hit_double", "brawler_counter"].includes(condition.type)
     );
     conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
     conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
-    conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round, counterReady: true });
+    if (reason === "athletics" && existingAthletics) conditions.push(existingAthletics);
+    else conditions.push({ type: "brawler_athletics", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round, counterReady: true });
     if (reason === "guard" || reason === "excessive_force") conditions.push({ type: "brawler_guard_cooldown", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round });
     BATTLE_AUTHORITY.updateParticipant("player", { conditions });
     let result = { damage: 0 };
