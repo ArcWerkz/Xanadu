@@ -77,3 +77,16 @@ This dossier describes current source behavior; it does not add map persistence 
 ## Main Menu Help — Exploration reference
 
 The Main Menu Help library includes an Exploration category with separate articles for Movement and Encounters, World Maps and Transitions, and Talk Encounters. These articles summarize successful movement-step recording, encounter-threshold behavior, map transitions, map-local persistence limits, and Talker interactions. They are explanatory references only; World Authority retains ownership of movement, maps, inspection, and encounter integration.
+
+
+## Compass and Eye — navigation design boundary
+
+The HUD Compass and its central Eye are approved design direction, not implemented runtime features. The current prototype has no HUD Compass, Eye control, objective-marker system, destination guidance, or enemy-radar/tracking system. The existing World Map minimap is a separate map display. The purple cylinders at authored stairs and Area Transitions are in-world diagnostic transition markers, not navigation or objective markers.
+
+The intended Compass is the Eye's nesting place: the Eye rests in a central socket, surrounded by a symmetrical graduated band. The band communicates the cardinal and ordinal directions and includes degree tick marks for finer bearing changes. Compass orientation follows the camera's current look direction; Player movement facing remains a separate state.
+
+Grabbing the Eye pulls it out of the socket and permits limited free-look without moving or turning the Player. The current proposed limits are 45 degrees up/down and 30 degrees left/right; these values remain provisional. Releasing the Eye returns it to the center socket with a spring-like motion and recenters the camera on the Player's forward view.
+
+The Eye observes only objects within three tiles. The object currently under its view supplies a continuously updated Eye tooltip; these observations do not append to the Event Log. The Eye is unavailable during Combat. This view-based observation is distinct from the existing World Inspect operation, which searches registered inspectable targets directly ahead of the Player (up to two tiles) and retains its existing interaction behavior.
+
+Xanadu deliberately excludes objective, quest, and destination markers and automatic enemy tracking/radar. Skyrim is a reference for compass orientation and spatial presentation only; its objective-guidance and hostile-tracking conventions are not adopted. No additional location/discovery marker behavior is implied by this reference. No runtime behavior is changed by this design record.

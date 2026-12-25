@@ -371,3 +371,11 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 The Main Menu Help is organized as a Civilopedia-style reference library: category tabs identify major subjects, a topic index lists entries within the selected category, and an article pane explains the selected rule or system. The six categories are **Getting Started**, **Player**, **Combat**, **Companions**, **Exploration**, and **Items & Equipment**.
 
 Player reference entries cover Character Select, shared Player Abilities, the four primary stats and their damage categories, level-up and XP progression, and the distinction between class abilities, disciplines, and learned Spellbook Spells. The Help articles summarize current gameplay rules; this dossier remains the detailed Player rules authority.
+
+
+### Compass and Eye — exploration design (not implemented)
+The planned HUD Compass is an orientation instrument beneath the Service Panel, with the Eye resting in its central socket. Its graduated band tracks cardinal and ordinal bearings with finer degree tick marks. It follows camera look direction independently of the Player's movement facing.
+
+The Eye can be pulled from its socket for constrained free-look and springs back to center on release, restoring the forward view. The current proposed limits are 45 degrees up/down and 30 degrees left/right; they are provisional. It provides live, object-based tooltip observations only within three tiles, without adding entries to the Event Log. It is unavailable during Combat.
+
+The Eye is separate from the existing Inspect ability. Existing Inspect retains its combat assessment and Talk encounter behavior, as well as its current world-interaction behavior. The Compass provides no objective, quest, or destination markers and no automatic enemy tracking/radar. Skyrim is a reference for compass orientation and spatial presentation only, not for objective guidance or hostile tracking. This is approved design direction, not current runtime functionality.

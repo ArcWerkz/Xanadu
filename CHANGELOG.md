@@ -1,3 +1,12 @@
+## 2026-12-24 — Compass and Eye navigation design boundary
+
+- Audited the current World, Interface, Player, and CORE integration paths before the Compass/Eye design proceeds. The prototype currently has no HUD Compass, Eye control, objective-marker system, destination guidance, or enemy-radar/tracking implementation to remove or modify.
+- Recorded the Compass as the Eye's central socket and graduated directional instrument: cardinal/ordinal bearings, symmetric degree tick marks, and camera-look orientation independent of Player movement facing.
+- Recorded the Eye's pull-out free-look, spring return to center/forward view, three-tile object observation range, live tooltip (not Event Log) behavior, and Combat unavailability. Proposed 45-degree vertical and 30-degree left/right limits remain provisional.
+- Explicitly excluded objective/quest/destination markers and automatic enemy tracking/radar. Skyrim remains a reference for compass orientation and spatial presentation only; no additional location/discovery marker behavior is assumed.
+- Clarified that the existing World Map minimap, in-world diagnostic transition cylinders, and forward-facing Inspect registry are separate systems and retain their current behavior.
+- Updated the World, Interface, and Player dossiers. No runtime code was changed because no prior Compass/Eye or objective-marker logic exists in the current source. Source audit/documentation consistency checks only; no browser or in-game testing applies to this design-only pass.
+
 ## 2026-12-24 — Snappy grid movement with visual interpolation
 
 - Added a 120 ms smooth ease-in/ease-out visual translation for successful one-tile movement in World Instance. The Player's logical tile changes immediately; collision validation, successful-step recording, Spellbook movement effects, encounter modifiers, and encounter/manifestation callbacks retain their existing once-per-step timing.

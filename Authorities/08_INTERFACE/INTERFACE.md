@@ -47,3 +47,14 @@ The reference is available from the Main Menu before a run. Category and topic n
 ## Verification
 
 Source-level JavaScript syntax validation and interaction-path checks passed for the Onmyōji tabs, Form 13 Spellbook Transfer, and locked-door prompt/key selection flow. The locked-door checks cover both-side door metadata, KEY-only Inventory, matching-key validation, reusable keys, explicit door opening, wrong-key rejection, and No turning the Player away. Browser visual/interaction testing and in-game testing have not been performed.
+
+
+## Compass and Eye — planned HUD contract (not implemented)
+
+The planned Compass sits beneath the Service Panel at the top of the HUD. The Compass is the Eye's nesting place: the Eye rests in a central socket, with a symmetrical graduated band extending around it. The band tracks cardinal and ordinal directions and carries degree tick marks so the bearing can be read between the named directions. It reflects camera look direction, not Player movement facing.
+
+Grabbing the Eye pulls it out of its socket and enables constrained free-look. The current proposal is 45 degrees vertically in either direction and 30 degrees horizontally to either side; these limits are provisional. On release, the Eye springs back to the center socket and the camera recenters on the Player's forward view.
+
+The Eye's live observation tooltip describes the object currently under its view when that object is within three tiles. It updates as the view moves between observable objects and does not write observations to the Event Log. The Eye is unavailable during Combat. It is a separate exploration instrument, not a replacement for the existing Inspect command or the existing World Map minimap.
+
+The Compass is not an objective-navigation HUD. Xanadu has no objective, quest, or destination markers and no automatic enemy radar/tracking. Skyrim is used only as a reference for compass orientation and spatial presentation; objective guidance and hostile-tracking conventions are explicitly excluded. The policy for any other location/discovery markers remains unspecified and must not be inferred from Skyrim. This is a design record only; no Compass/Eye UI or runtime behavior is currently implemented.
