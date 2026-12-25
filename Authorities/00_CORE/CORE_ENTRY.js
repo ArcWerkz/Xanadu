@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.50
+   Version: 1.9.51
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2269,6 +2269,15 @@ async function executePlayerClassAbility(action) {
         if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Release.");
         const currentStance = (player.conditions || []).find(condition => condition.type === "brawler_stance")?.stance || "neutral";
         if (currentStance === "neutral") throw new Error("Release is unavailable in Neutral stance.");
+        const counterGauge = Math.max(0, Math.min(3, Number((player.conditions || []).find(condition => condition.type === "brawler_stance")?.cumulativeDamage) || 0));
+        const targetId = getActionTargetId(action);
+        const target = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
+        if (currentStance === "guard" && counterGauge >= 3) {
+            const clearedConditionCount = (player.conditions || []).filter(condition => !["brawler_stance", "brawler_neutral_initialized"].includes(condition.type)).length;
+            const counter = releaseBrawlerCounter(3, target && target.side === "enemy" && target.vitals?.hp > 0 ? target.id : null, "manual_guard");
+            logCombat("Brawler used Release at full Guard gauge: full Counter triggered and all ongoing conditions were cleared.");
+            return { outcome: "success", turnConsumed: true, effects: [{ type: "release", stance: "neutral", clearedConditions: clearedConditionCount }, { type: "counter", stage: 3, damage: 6, targetId: target?.side === "enemy" ? target.id : null, manual: true }], resourceChanges: [] };
+        }
         const clearedConditionCount = (player.conditions || []).filter(condition => !["brawler_stance", "brawler_neutral_initialized"].includes(condition.type)).length;
         BATTLE_AUTHORITY.updateParticipant("player", {
             conditions: [
@@ -2678,13 +2687,15 @@ function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
     if (!player) return { damage: 0 };
     const damage = Math.max(1, Math.min(3, Number(stage) || 1)) * 2;
     const existingAthletics = (player.conditions || []).find(condition => condition.type === "brawler_athletics");
-    const conditions = (player.conditions || []).filter(condition =>
-        !["brawler_stance", "brawler_athletics", "brawler_malice"].includes(condition.type)
-    );
+    const conditions = reason === "manual_guard"
+        ? []
+        : (player.conditions || []).filter(condition =>
+            !["brawler_stance", "brawler_athletics", "brawler_malice"].includes(condition.type)
+        );
     conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
     conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
     if (reason === "athletics" && existingAthletics) conditions.push(existingAthletics);
-    if (reason === "guard" || reason === "excessive_force") conditions.push({ type: "brawler_guard_cooldown", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round });
+    if (["guard", "excessive_force", "manual_guard"].includes(reason)) conditions.push({ type: "brawler_guard_cooldown", sourceId: "player", remainingTurns: 2, createdRound: TURN_AUTHORITY.getState().round });
     BATTLE_AUTHORITY.updateParticipant("player", { conditions });
     let result = { damage: 0 };
     const attacker = attackerId ? BATTLE_AUTHORITY.getParticipant(attackerId) : null;
@@ -2843,10 +2854,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         logCombat("Brawler's Athletics completely evaded the incoming attack.");
         return { damage: 0, remainingHP: target.vitals.hp, dodged: true };
     }
-    const brawlerCounterStage = guardStanceActive
-        ? (outgoingDamage >= 5 ? 1 : Math.min(3, Math.floor((Number(targetStance.cumulativeDamage) || 0) + Math.max(0, outgoingDamage))))
-        : 0;
-    const guardCounterRelease = guardStanceActive && (outgoingDamage >= 5 || brawlerCounterStage >= 3);
     const athleticsCounterRelease = Boolean(athletics && source?.side === "enemy");
     const killerMpRedirect = killerStanceActive && stanceAdjustedDamage >= 5 && source?.side === "enemy";
     const afterSpectre = spectreActive ? Math.max(0, stanceAdjustedDamage - 1) : stanceAdjustedDamage;
@@ -2927,17 +2934,18 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
     if (damage > 0 && target.side === "party" && target.id !== "player") loadSharpshooterRound("devil");
     if (damage >= 3 && target.id === "player") loadSharpshooterRound("judgement");
-    if (target.id === "player" && guardStanceActive) {
+    if (target.id === "player" && guardStanceActive && damage > 0) {
         const latestTarget = BATTLE_AUTHORITY.getParticipant("player");
         if (latestTarget) {
             const conditions = [...(latestTarget.conditions || [])];
             const stanceIndex = conditions.findIndex(condition => condition.type === "brawler_stance" && condition.stance === "guard");
-            if (stanceIndex >= 0 && !guardCounterRelease) {
+            if (stanceIndex >= 0) {
                 conditions[stanceIndex] = {
                     ...conditions[stanceIndex],
-                    cumulativeDamage: (Number(targetStance.cumulativeDamage) || 0) + Math.max(0, outgoingDamage)
+                    cumulativeDamage: Math.min(3, (Number(targetStance.cumulativeDamage) || 0) + 1)
                 };
                 BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+                if (conditions[stanceIndex].cumulativeDamage >= 3) logCombat("Brawler's Guard Counter gauge is full. Use Release during the Player turn to trigger the full Counter.");
             }
         }
     }
@@ -2954,10 +2962,8 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             }
         }
     }
-    if (target.id === "player" && (guardCounterRelease || athleticsCounterRelease)) {
-        if (guardCounterRelease) {
-            releaseBrawlerCounter(brawlerCounterStage, source?.id, outgoingDamage >= 5 ? "excessive_force" : "guard");
-        } else {
+    if (target.id === "player" && athleticsCounterRelease) {
+        {
             const encounterId = String(BATTLE_AUTHORITY.getState()?.encounterId || "active-battle");
             if (encounterId !== brawlerAthleticsCounterEncounterId) {
                 brawlerAthleticsCounterEncounterId = encounterId;
