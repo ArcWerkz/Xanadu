@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.31";
+const AUTHORITY_VERSION = "1.26.32";
 
 const state = {
     status: "uninitialized",
@@ -3444,8 +3444,6 @@ function renderTurnMenu() {
             const brawlerParticipant = classId === "brawler"
                 ? state.combatParticipants.find(participant => participant.id === "player")
                 : null;
-            const brawlerStance = (brawlerParticipant?.conditions || [])
-                .find(condition => condition.type === "brawler_stance")?.stance || "neutral";
             const brawlerActions = classId === "brawler"
                 ? [...(PLAYER_DISCIPLINE_ABILITIES.brawler?.pugilism || []).filter(skillId => skillId === "stinger"), "athletics"]
                 : [];
@@ -3479,7 +3477,7 @@ function renderTurnMenu() {
                     skillId.replace(/_/g, " ").toUpperCase(),
                     "ability." + skillId,
                     false,
-                    skillId === "athletics" && brawlerStance !== "neutral"
+                    false
                 );
             }
             // Mercenary Discipline content is rendered only in its sidebar tabs.
@@ -4118,9 +4116,8 @@ function renderDisciplineGroup(panel, disciplineId) {
     } else if (currentClass === "brawler" && disciplineId === "athletics") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
-        const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
         const athletics = conditions.find(condition => condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0);
-        section.appendChild(makeCommand("ATHLETICS", "ability.athletics", stance !== "neutral" || Boolean(athletics)));
+        section.appendChild(makeCommand("ATHLETICS", "ability.athletics", Boolean(athletics)));
         if (athletics) section.appendChild(element("div", "xan-bullet-counter",
             "ACTIVE // " + athletics.remainingTurns + " TURNS // LOW CHANCE EVADE / FULL COUNTER ON HIT"));
     } else if (currentClass === "brawler" && disciplineId === "stance") {
@@ -4133,9 +4130,9 @@ function renderDisciplineGroup(panel, disciplineId) {
         section.appendChild(element("div", "xan-bullet-counter", "CURRENT STANCE // " + stance.toUpperCase()));
         const stanceGlyphs = element("div", "xan-brawler-stance-glyphs");
         for (const glyph of [
-            { stance: "killer", symbol: "🗡︎", label: "Killer stance — Dagger" },
             { stance: "guard", symbol: "🛡︎", label: "Guard stance — Shield" },
-            { stance: "neutral", symbol: "✊︎", label: "Neutral stance — Fist" }
+            { stance: "neutral", symbol: "✊︎", label: "Neutral stance — Fist" },
+            { stance: "killer", symbol: "🗡︎", label: "Killer stance — Dagger" }
         ]) {
             const item = element("div", "xan-brawler-stance-glyph" + (stance === glyph.stance ? " is-active" : ""), glyph.symbol);
             item.setAttribute("role", "img");
@@ -5269,7 +5266,7 @@ function renderCharacterSelect() {
             abilities: [
                 ["Pummel", "One 0–3 damage roll per cast; a zero roll misses and causes 1 recoil damage. Costs 1 MP in Neutral, 1 Counter charge in Guard, and no resource in Killer. On hit: 20% chance for an additional Player action. Neutral: 40% chance to apply Concussed, reducing enemy outgoing damage by 1 per stack until the third stack ends and resets it. Guard: establishes Malice, gaining +1 Pummel damage per Guard turn and a 20% chance to retaliate with Pummel when struck; ends on its third stack or when Guard is left. Killer: 20% chance to prepare Controlled Breathing, making the next Skill cost 0 MP and clearing its cooldown if any hit misses."],
                 ["Stinger", "1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance."],
-                ["Athletics", "Neutral-only. Consumes the Player action and lasts 2 turns. Each incoming enemy hit has a Low Chance (20%) to be completely evaded; if a hit is not evaded, a full 6-damage Counter immediately strikes during the enemy turn."]
+                ["Athletics", "Available in every stance. Consumes the Player action and lasts 2 turns. Each incoming enemy hit has a Low Chance (20%) to be completely evaded; if a hit is not evaded, a full 6-damage Counter immediately strikes during the enemy turn."]
             ],
             disciplines: [
                 { id: "stance", name: "Stance", description: "Controls the Brawler's Neutral, Guard, and Killer stances. The live Counter gauge is displayed across all three status views.", abilities: [
