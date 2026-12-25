@@ -33,7 +33,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 
 ## Doggo recovery controls
 
-- Dog's Discipline presents **BRACE**, the Form 13 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 1 MP, has a two-turn cooldown and duration, redirects all enemy aggro, and has a 40% chance to survive a fatal hit at 1 HP. If that check fails, Swipe resolves before Hibernate.
+- Dog's Discipline presents **BRACE**, the Form 13 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and redirects all enemy aggro. Fatal damage during that active turn triggers Hibernate at 1 HP.
 - Hibernation status includes Dog's current HP, a wolf-silhouette portrait filled with bright purple, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
 - Mystic Arts → Occultism presents **EMBALM**, **CREATE TAROT**, and **FUSE TAROTS** as peer buttons. Fuse Tarots opens a compact two-slot fusion interface in the Occultism panel.
 

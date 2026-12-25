@@ -2,7 +2,7 @@
 
 ### Runtime implementation
 
-Brace and automatic Hibernate are implemented in CORE and Skill Execution. Dog's Discipline presents the BRACE command, the Form 13 TRANSFER interface, and—while Dog is hibernating—a live recovery display with current HP, a bright-purple wolf silhouette, and the remaining turns or world steps until revival. Brace costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Fatal damage during that active turn triggers Hibernate at 1 HP. It draws all enemy aggro to Dog but does not reduce incoming damage. During Brace's 1-turn active window, fatal damage triggers Hibernate at 1 HP. The 40% survival roll and failure-triggered Swipe described in the current runtime are superseded design behavior. Hibernate begins when Dog reaches 0 HP. During combat, Dog cannot attack and recovers 25% of MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he remains hibernating and recovers 1 HP per successful world movement step until he reaches 50% MAX HP, when he revives without an automatic action.
+Brace and automatic Hibernate are implemented in CORE and Skill Execution. Dog's Discipline presents the BRACE command, the Form 13 TRANSFER interface, and—while Dog is hibernating—a live recovery display with current HP, a bright-purple wolf silhouette, and the remaining turns or world steps until revival. Brace costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Fatal damage during that active turn triggers Hibernate at 1 HP. It draws all enemy aggro to Dog but does not reduce incoming damage. During Brace's 1-turn active window, fatal damage triggers Hibernate at 1 HP. The 40% survival roll and failure-triggered Swipe described in the current runtime are superseded design behavior. Hibernate normally begins at 0 HP; fatal damage during Brace's active turn instead triggers Hibernate at 1 HP. During combat, Dog cannot attack and recovers 25% of MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he remains hibernating and recovers 1 HP per successful world movement step until he reaches 50% MAX HP, when he revives without an automatic action.
 
 
 Doggo is the Player's bound Yōma companion. His Form and GP persist while he is absent. Doggo progression is expressed through Forms; no separate Doggo level progression is defined here.
@@ -72,7 +72,7 @@ Brace is Doggo's stance. It costs 0 MP, has a 2-turn cooldown, and remains activ
 
 ### Hibernate — Dog's Discipline
 
-Hibernate is automatic, not a commanded combat action. Reaching 0 HP immediately enters Stupor. During combat, Dog cannot attack and recovers 25% of MAX HP per Doggo turn. On reaching 50% MAX HP, he immediately revives and automatically uses Swipe without paying Swipe's normal HP cost. If battle ends before he revives, he recovers 1 HP per successful world movement step and revives upon reaching 50% MAX HP without an automatic action.
+Hibernate is automatic, not a commanded combat action. Outside Brace, reaching 0 HP immediately enters Stupor; fatal damage during Brace's active turn triggers Hibernate at 1 HP. During combat, Dog cannot attack and recovers 25% of MAX HP per Doggo turn. On reaching 50% MAX HP, he immediately revives and automatically uses Swipe without paying Swipe's normal HP cost. If battle ends before he revives, he recovers 1 HP per successful world movement step and revives upon reaching 50% MAX HP without an automatic action.
 
 ### Retired recovery mechanic
 
