@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.32";
+const AUTHORITY_VERSION = "1.26.33";
 
 const state = {
     status: "uninitialized",
@@ -4114,9 +4114,11 @@ function renderDisciplineGroup(panel, disciplineId) {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
         const athletics = conditions.find(condition => condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0);
-        section.appendChild(makeCommand("ATHLETICS", "ability.athletics", Boolean(athletics)));
+        const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+        section.appendChild(makeCommand("ATHLETICS", "ability.athletics", stance !== "neutral" || Boolean(athletics)));
+        if (stance !== "neutral") section.appendChild(element("div", "xan-bullet-counter", "REQUIRED STANCE // NEUTRAL"));
         if (athletics) section.appendChild(element("div", "xan-bullet-counter",
-            "ACTIVE // " + athletics.remainingTurns + " TURNS // LOW CHANCE EVADE / FULL COUNTER ON HIT"));
+            "ACTIVE // " + athletics.remainingTurns + " TURNS // 20% EVADE // FIRST HIT: STAGE 1 COUNTER / SECOND HIT: FULL COUNTER"));
     } else if (currentClass === "brawler" && disciplineId === "stance") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
@@ -4145,7 +4147,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         if (malice) positiveEffects.push("MALICE // +" + (Number(malice.stacks) || 0) + " PUMMEL DAMAGE / TURN // 20% RETALIATE // " + (Number(malice.stacks) || 0) + "/3");
         if (breathing) positiveEffects.push("CONTROLLED BREATHING // NEXT SKILL 0 MP // MISSED HIT CLEARS COOLDOWN");
         if (athletics && Number(athletics.remainingTurns) > 0) {
-            positiveEffects.push("ATHLETICS // LOW-CHANCE EVADE / COUNTER 6 // " + athletics.remainingTurns + " TURNS");
+            positiveEffects.push("ATHLETICS // 20% EVADE / FIRST COUNTER 2 / SECOND COUNTER 6 // " + athletics.remainingTurns + " TURNS");
         }
         for (const enemy of state.combatParticipants.filter(entry => entry.side === "enemy")) {
             const concussed = (enemy.conditions || []).find(condition => condition.type === "brawler_concussed");
@@ -4195,12 +4197,14 @@ function renderDisciplineGroup(panel, disciplineId) {
             section.appendChild(element("div", "xan-bullet-counter", "DAMAGE BONUS // +" + (kills * 0.01).toFixed(2) + " // KILLS " + kills));
             section.appendChild(element("div", "xan-bullet-counter", "MP REDIRECTION // SINGLE HIT 5+"));
         } else {
-            section.appendChild(element("div", "xan-bullet-counter", "ATHLETICS // LOW CHANCE EVADE // " + (athletics?.remainingTurns || 0) + " TURNS"));
-            section.appendChild(element("div", "xan-bullet-counter", "HIT WHILE ATHLETICS ACTIVE // FULL COUNTER 6 DAMAGE"));
+            section.appendChild(element("div", "xan-bullet-counter", "ATHLETICS // NEUTRAL ONLY // 20% EVADE // " + (athletics?.remainingTurns || 0) + " TURNS"));
+            section.appendChild(element("div", "xan-bullet-counter", "FIRST NON-EVADED HIT // STAGE 1 COUNTER // 2 DAMAGE"));
+            section.appendChild(element("div", "xan-bullet-counter", "SECOND COUNTER TRIGGER THIS BATTLE // FULL COUNTER // 6 DAMAGE"));
             if (cooldown) section.appendChild(element("div", "xan-bullet-counter", "GUARD COOLDOWN // " + cooldown.remainingTurns + " TURNS"));
         }
         const commands = element("div", "xan-command-grid");
         commands.appendChild(makeCommand("GRIT", "ability.guard_stance", Boolean(cooldown && Number(cooldown.remainingTurns) > 0)));
+        commands.appendChild(makeCommand("RELEASE", "ability.release", stance === "neutral"));
         commands.appendChild(makeCommand("GRIN", "ability.killer_stance"));
         section.appendChild(commands);
     } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
@@ -5264,12 +5268,13 @@ function renderCharacterSelect() {
             abilities: [
                 ["Pummel", "One 0–3 damage roll per cast; a zero roll misses and causes 1 recoil damage. Costs 1 MP in Neutral, 1 Counter charge in Guard, and no resource in Killer. On hit: 20% chance for an additional Player action. Neutral: 40% chance to apply Concussed, reducing enemy outgoing damage by 1 per stack for the rest of battle; the third stack ends the effect and resets its counter. Guard: establishes Malice, gaining +1 Pummel damage per Guard turn and a 20% chance to retaliate with Pummel when struck; ends on its third stack or when Guard is left. Killer: 20% chance to prepare Controlled Breathing, making the next Skill cost 0 MP and clearing its cooldown if any hit misses."],
                 ["Stinger", "1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance."],
-                ["Athletics", "Available in every stance. Consumes the Player action and lasts 2 turns. Each incoming enemy hit has a Low Chance (20%) to be completely evaded; if a hit is not evaded, a full 6-damage Counter immediately strikes during the enemy turn."]
+                ["Athletics", "Neutral stance only. Consumes the Player action and lasts 2 turns. Each incoming enemy hit has a Low Chance (20%) to be completely evaded. The first non-evaded hit in battle triggers Stage 1 Counter for 2 damage; the second Counter trigger in the same battle upgrades to full 6-damage Counter."]
             ],
             disciplines: [
-                { id: "stance", name: "Stance", description: "Controls the Brawler's Neutral, Guard, and Killer stances. The live Counter gauge is displayed across all three status views.", abilities: [
-                    ["Neutral", "Default stance; no incoming or outgoing damage bonus or penalty. Athletics can be activated from any stance."],
+                { id: "stance", name: "Stance", description: "Controls the Brawler's Neutral, Guard, and Killer stances. Grit activates Guard, Grin activates Killer, and Release returns to Neutral while clearing all ongoing conditions on the Brawler. The live Counter gauge is displayed across all three status views.", abilities: [
+                    ["Neutral", "Default stance; no incoming or outgoing damage bonus or penalty. Athletics can be activated only from Neutral."],
                     ["Guard // Grit", "Incoming damage is capped at 1 HP per hit. Guard costs 1 HP each turn and its outgoing damage penalty increases by 1 per turn. Raw incoming damage accumulates toward Counter stages: Stage 1 deals 2, Stage 2 deals 4, and Stage 3 deals 6 damage. Three cumulative raw damage releases Stage 3. A single hit of 5+ raw damage immediately releases Stage 1 for 2 damage. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown."],
+                    ["Release", "Available in Guard and Killer. Returns Brawler to Neutral and clears all ongoing conditions affecting the Brawler, regardless of source. Does not restore HP or MP."],
                     ["Killer // Grin", "Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral."]
                 ]}
             ]
