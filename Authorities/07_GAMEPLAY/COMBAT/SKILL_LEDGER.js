@@ -56,7 +56,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   }),
   hunter: Object.freeze({
     name: "Hunter",
-    abilities: Object.freeze(["mark", "shoot"]),
+    abilities: Object.freeze(["mark", "shoot", "poach"]),
     disciplines: Object.freeze({
       hound: Object.freeze({
         name: "Hound",
@@ -64,7 +64,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
       }),
       hunt: Object.freeze({
         name: "Hunt",
-        abilities: Object.freeze(["bodyguard", "poach", "assault"])
+        abilities: Object.freeze(["bodyguard", "assault"])
       })
     })
   }),

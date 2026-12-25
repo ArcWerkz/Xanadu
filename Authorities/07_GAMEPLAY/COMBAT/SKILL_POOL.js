@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.2
+   Version: 1.3.3
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -146,7 +146,7 @@ const SKILL_DEFINITIONS = [
     { id: "mark", name: "Mark", category: "class" },
     { id: "bodyguard", name: "Bodyguard", category: "discipline" },
     { id: "assault", name: "Assault", category: "discipline" },
-    { id: "poach", name: "Poach", category: "discipline" },
+    { id: "poach", name: "Poach", category: "class" },
 
     { id: "guard_stance", name: "Guard Stance", category: "class" },
     { id: "killer_stance", name: "Killer Stance", category: "class" },
