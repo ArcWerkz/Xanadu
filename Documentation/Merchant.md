@@ -223,7 +223,11 @@ The purchase is a real Gameplay State transaction. It does not use the general M
 
 ## 7. Equipment continuation
 
-After purchase, the accessory is placed in Player inventory. The wider accessory integration supports:
+After purchase, the accessory is placed in Player inventory. Each purchased accessory now receives a randomly generated inscription from one of the two nine-combination families. Its inscription phrase is stored with the item. Hovering an accessory in Inventory or Equipment displays that phrase only; the tooltip deliberately omits its mechanical effect.
+
+The Equipment service presents a Path of Exile-inspired slot layout: Head / Face at top center, the two Rings symmetrically beneath it, and Earring, Brooch, and Amulet across the lower row. Each slot uses its own glyph.
+
+The wider accessory integration supports:
 
 - Equipping an accessory from inventory.
 - Two independent Ring equipment positions.

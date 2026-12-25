@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.19";
+const AUTHORITY_VERSION = "1.26.20";
 
 const state = {
     status: "uninitialized",
@@ -1184,6 +1184,20 @@ function createStyles() {
             background: linear-gradient(90deg, transparent 46%, #d5ad62 47%, #d5ad62 53%, transparent 54%);
             border: 2px solid #d5ad62; border-radius: 2px 4px 2px 2px;
         }
+        .xan-equipment-layout { display:flex; flex-direction:column; align-items:center; gap:18px; padding:14px 8px 18px; }
+        .xan-equipment-row { display:flex; justify-content:center; align-items:flex-start; gap:clamp(28px,8vw,76px); width:100%; }
+        .xan-equipment-row-head, .xan-equipment-row-rings { min-height:104px; }
+        .xan-equipment-row-lower { gap:clamp(12px,4vw,34px); }
+        .xan-equipment-slot { display:flex; flex-direction:column; align-items:center; gap:5px; width:96px; min-height:96px; padding:8px 5px; border:1px solid rgba(213,173,98,.42); border-radius:5px; background:rgba(39,29,22,.82); color:var(--xan-text); text-align:center; }
+        .xan-equipment-slot.is-equipped { border-color:#d5ad62; background:rgba(73,51,35,.9); }
+        .xan-equipment-glyph { display:grid; place-items:center; width:46px; height:46px; border:2px solid #d5ad62; border-radius:5px; color:#e0bd77; background:#493323; font:26px/1 Georgia,serif; }
+        .xan-equipment-slot-name { color:var(--xan-muted); font:10px monospace; letter-spacing:.06em; }
+        .xan-equipment-item-name { color:var(--xan-text); font-size:11px; line-height:1.2; overflow-wrap:anywhere; }
+        .xan-equipment-item-stat { color:var(--xan-muted); font:10px monospace; }
+        .xan-equipment-slot .xan-command { margin-top:3px; padding:4px 7px; font-size:9px; }
+        .xan-equipment-row-head .xan-equipment-slot { width:110px; }
+        .xan-equipment-row-lower .xan-equipment-slot { width:88px; }
+        @media (max-width:480px) { .xan-equipment-row { gap:18px; } .xan-equipment-row-lower { gap:7px; } .xan-equipment-slot { width:88px; } .xan-equipment-row-lower .xan-equipment-slot { width:82px; } }
         .xan-icon-kind-accessory { background: #493323; border-color: #76543a; }
         .xan-icon-kind-accessory .xan-icon-fallback {
             width: 13px; height: 13px; border: 3px solid #d5ad62; border-radius: 50%; font-size: 0;
@@ -3600,27 +3614,43 @@ function getEquipmentBonuses(equipment = state.data?.equipment || []) {
 
 function renderEquipment(panel) {
     const slots = [
-        ["head_face", "HEAD / FACE"], ["ring_1", "RING 1"], ["ring_2", "RING 2"],
-        ["earring", "EARRING"], ["brooch", "BROOCH"], ["amulet", "AMULET"]
+        { id: "head_face", label: "HEAD / FACE", glyph: "◉", row: "head" },
+        { id: "ring_1", label: "RING I", glyph: "○", row: "rings" },
+        { id: "ring_2", label: "RING II", glyph: "○", row: "rings" },
+        { id: "earring", label: "EARRING", glyph: "◇", row: "lower" },
+        { id: "brooch", label: "BROOCH", glyph: "✥", row: "lower" },
+        { id: "amulet", label: "AMULET", glyph: "♢", row: "lower" }
     ];
     const equipment = Array.isArray(state.data.equipment) ? state.data.equipment : [];
     const section = makeSection("ACCESSORY SLOTS");
-    for (const [slot, label] of slots) {
-        const row = element("div", "xan-list-item");
-        row.appendChild(element("strong", "xan-item-name", label));
-        const index = equipment.findIndex(item => item && typeof item === "object" && item.category === "ACCESSORY" && item.equipmentSlot === slot);
-        if (index < 0) {
-            row.appendChild(element("span", "xan-empty", "EMPTY"));
-        } else {
-            const item = equipment[index];
-            row.appendChild(element("span", "xan-item-name", item.name));
-            row.appendChild(element("span", "xan-item-description", `${String(item.rarity || "COMMON")} · ${String(item.stat || "").toUpperCase()} +${item.statBonus}`));
-            if (item.maxHpBonus) row.appendChild(element("span", "xan-item-description", `MAX HP +${item.maxHpBonus}`));
-            if (item.maxMpBonus) row.appendChild(element("span", "xan-item-description", `MAX MP +${item.maxMpBonus}`));
-            row.appendChild(makeCommand("UNEQUIP", "equipment.unequip." + index));
+    const layout = element("div", "xan-equipment-layout");
+    for (const rowName of ["head", "rings", "lower"]) {
+        const row = element("div", "xan-equipment-row xan-equipment-row-" + rowName);
+        for (const slot of slots.filter(entry => entry.row === rowName)) {
+            const index = equipment.findIndex(item => item && typeof item === "object" &&
+                String(item.category || item.type || item.itemType || "").toUpperCase() === "ACCESSORY" &&
+                item.equipmentSlot === slot.id);
+            const item = index < 0 ? null : equipment[index];
+            const cell = element("div", "xan-equipment-slot" + (item ? " is-equipped" : ""));
+            const glyph = element("span", "xan-equipment-glyph", slot.glyph);
+            const tooltip = item?.inscription || slot.label;
+            glyph.title = tooltip;
+            glyph.setAttribute("aria-label", tooltip);
+            cell.appendChild(glyph);
+            cell.appendChild(element("span", "xan-equipment-slot-name", slot.label));
+            if (item) {
+                cell.title = item.inscription || slot.label;
+                cell.appendChild(element("strong", "xan-equipment-item-name", item.name));
+                cell.appendChild(element("span", "xan-equipment-item-stat", String(item.stat || "").toUpperCase() + " +" + item.statBonus));
+                cell.appendChild(makeCommand("UNEQUIP", "equipment.unequip." + index));
+            } else {
+                cell.appendChild(element("span", "xan-empty", "EMPTY"));
+            }
+            row.appendChild(cell);
         }
-        section.appendChild(row);
+        layout.appendChild(row);
     }
+    section.appendChild(layout);
     panel.appendChild(section);
     const totals = getEquipmentBonuses(equipment);
     const summary = makeSection("ACTIVE EQUIPMENT BONUSES");
@@ -3635,7 +3665,6 @@ function renderEquipment(panel) {
     inventoryButton.dataset.service = "BAG";
     panel.appendChild(inventoryButton);
 }
-
 function getInventoryItems() {
     return (Array.isArray(state.data.inventory) ? state.data.inventory : [])
         .map((item, index) => {
@@ -3666,6 +3695,10 @@ function getInventoryItems() {
 
 function createInventoryCard(item) {
     const card = element("article", "xan-product");
+    if (item.category === "ACCESSORY" && item.inscription) {
+        card.title = item.inscription;
+        card.setAttribute("aria-label", item.name + " — " + item.inscription);
+    }
     if (item.category === "TAROT" && state.data.player?.class === "onmyoji" && !isFusionBattleActive()) {
         card.draggable = true;
         card.dataset.fusionSourceIndex = String(item.inventoryIndex);

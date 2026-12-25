@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.5.4
+   Version: 1.5.5
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.4";
+const AUTHORITY_VERSION = "1.5.5";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1485,6 +1485,18 @@ function resolveCharmBattleUses(encounterId) {
     return Object.freeze({ resolved, broken: Object.freeze(broken), state: getState() });
 }
 
+const ACCESSORY_INSCRIPTION_FAMILIES = Object.freeze({
+    player: Object.freeze({ prefixes: Object.freeze(["Only", "Eternally", "Madly"]), suffixes: Object.freeze(["Yours", "For You", "With You"]) }),
+    companion: Object.freeze({ prefixes: Object.freeze(["Remembrance", "Dream", "Hope"]), suffixes: Object.freeze(["Of The Day", "For A Time", "For Now"]) })
+});
+function rollAccessoryInscription() {
+    const familyIds = Object.keys(ACCESSORY_INSCRIPTION_FAMILIES);
+    const family = familyIds[Math.floor(Math.random() * familyIds.length)];
+    const definition = ACCESSORY_INSCRIPTION_FAMILIES[family];
+    const prefix = definition.prefixes[Math.floor(Math.random() * definition.prefixes.length)];
+    const suffix = definition.suffixes[Math.floor(Math.random() * definition.suffixes.length)];
+    return { inscriptionFamily: family, inscriptionPrefix: prefix, inscriptionSuffix: suffix, inscription: prefix + " " + suffix };
+}
 function buyAccessory(slot) {
     const rule = ACCESSORY_SLOT_RULES[slot];
     if (!rule) throw new Error("[XANADU] Unknown accessory slot.");
@@ -1496,6 +1508,7 @@ function buyAccessory(slot) {
         id: "accessory-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
         category: "ACCESSORY", type: "ACCESSORY", name: names[slot], slot,
         rarity: "COMMON", rarityBonus: rule.rarityBonus, stat,
+        ...rollAccessoryInscription(),
         statBonus: rule.baseStatBonus + rule.rarityBonus,
         maxHpBonus: slot === "brooch" ? 1 : 0, maxMpBonus: 0,
         description: rule.label + " accessory. Its rolled bonuses apply only while equipped.",
@@ -1524,6 +1537,7 @@ function equipAccessory(inventoryIndex) {
     if (item.slot === "ring") equipmentSlot = !occupied.has("ring_1") ? "ring_1" : !occupied.has("ring_2") ? "ring_2" : null;
     if (!equipmentSlot || occupied.has(equipmentSlot)) throw new Error("That accessory slot is already occupied.");
     const equipped = next.inventory.splice(inventoryIndex, 1)[0];
+    if (!equipped.inscription || !equipped.inscriptionPrefix || !equipped.inscriptionSuffix) Object.assign(equipped, rollAccessoryInscription());
     equipped.equipmentSlot = equipmentSlot;
     next.equipment.push(equipped);
     commit(next);

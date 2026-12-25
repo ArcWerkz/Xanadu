@@ -1,3 +1,7 @@
+## Accessory inscription flow
+
+Gameplay State rolls and stores the inscription family, prefix, and suffix when an accessory is purchased. CORE reads equipped inscriptions at damage resolution and turn boundaries: outgoing Player/Companion damage and incoming Player damage are modified centrally; Only heals at Player-turn entry; Hope heals each Companion at that Companion-turn entry and discounts Player action MP costs in the Player action wrapper. Companion kills arm For A Time for the next Player turn. All conditions are checked against current combat state. The Equipment service renders the Path of Exile-inspired six-slot silhouette (Head / Face top, two Rings centered beneath, Earring/Brooch/Amulet in the lower row). Hovering an accessory shows only its inscription phrase, never its effect text.
+
 ## Hunter Mark and Shot Correction flow
 
 Mark applies a 2-turn condition to one living enemy. At Player-turn command construction, CORE exposes Shot Correction only while a living marked target and an available Hound are present. Selecting Shot Correction queues one target-specific shot and consumes the Player action; it does not fire immediately. At the start of Hound's next Companion turn, CORE revalidates that the target is alive and still marked, then fires before Hound's own action. The resolved hit uses Shoot's base 1 damage, MIGHT, Mark's +1 Companion damage bonus, and Shot Correction's additional +1 damage. If the target is defeated or Mark ends before Hound's turn, the queued shot is discarded. Normal Shoot is not modified.

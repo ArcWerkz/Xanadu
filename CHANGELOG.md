@@ -1,3 +1,11 @@
+## 2026-12-25
+
+### Implement accessory inscriptions and equipment silhouette
+- Accessory purchases now roll and persist one inscription from the Player or Companion family; legacy accessories receive an inscription when equipped.
+- Connected all 18 inscription combinations to combat: Player regeneration, incoming damage reduction, Player damage, Companion damage, Companion regeneration, Player damage trade-offs, and Hope's MP-cost reduction. All six suffix activation conditions are evaluated at runtime; matching active inscriptions stack.
+- Reworked Equipment into a Path of Exile-inspired six-slot silhouette: Head / Face centered above the separated Ring pair, with Earring, Brooch, and Amulet aligned below. Added distinct glyphs and hover tooltips that reveal only the inscription phrase, never its effect.
+- Updated CORE_ENTRY to 1.9.32, Gameplay State Authority to 1.5.5, and Interface Authority to 1.26.20. Updated Accessories, Merchant, Combat, Combat Flow, CORE, and Interface dossiers. Static source checks only; no browser visual or in-game combat testing was performed.
+
 ## 2026-12-24
 
 ### Hunter Mark and Shot Correction

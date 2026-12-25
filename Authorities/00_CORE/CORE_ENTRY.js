@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.31
+   Version: 1.9.32
 
    Responsibilities:
    - Register all runtime authorities.
@@ -872,6 +872,7 @@ function recordSkillDefeats(targets = []) {
 function recordConsumedEnemy(enemy, actorName = "Doggo") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
+    if (actorName !== "Player") markAccessoryCompanionKill();
     logCombat(`${enemy.name} was consumed by ${actorName}.`);
     queueEnemyDefeatRewards(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
@@ -2494,6 +2495,72 @@ function applyDoggoBite(targetId) {
     return bite.damage;
 }
 
+let accessoryCompanionKillRound = null;
+let accessoryCompanionKillEncounterId = null;
+let accessoryPlayerHealKey = null;
+const accessoryCompanionHealKeys = new Set();
+function getAccessoryCompanions() {
+    return BATTLE_AUTHORITY.getParticipants("party").filter(p => p.id !== "player" &&
+        (p.id === "doggo" || p.id === "hound" || p.category === "unit" || p.category === "companion"));
+}
+function isAccessoryInscriptionActive(item) {
+    const round = TURN_AUTHORITY.getState().round;
+    const battle = BATTLE_AUTHORITY.getState();
+    const encounterId = battle.encounterId || battle.metadata?.encounterId || "active";
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    const companions = getAccessoryCompanions();
+    const suffix = item.inscriptionSuffix;
+    if (suffix === "Yours") return player.maxHp > 0 && player.hp <= player.maxHp * 0.5;
+    if (suffix === "For You") return companions.every(p => Number(p.vitals?.hp) <= 0);
+    if (suffix === "With You") return round >= 1 && round <= 2;
+    if (suffix === "Of The Day") return player.maxHp > 0 && player.hp < player.maxHp * 0.5;
+    if (suffix === "For A Time") return accessoryCompanionKillEncounterId === encounterId && accessoryCompanionKillRound === round;
+    if (suffix === "For Now") return companions.some(p => Number(p.vitals?.hp) > 0 && Number(p.vitals?.maxHp) > 0 &&
+        Math.abs(Number(p.vitals.hp) / Number(p.vitals.maxHp) - 0.5) < 0.001);
+    return false;
+}
+function getActiveAccessoryInscriptionCount(family, prefix) {
+    return GAME_STATE_AUTHORITY.getEquipment().filter(item =>
+        String(item.category || item.type || item.itemType || "").toUpperCase() === "ACCESSORY" &&
+        item.inscriptionFamily === family && item.inscriptionPrefix === prefix && isAccessoryInscriptionActive(item)).length;
+}
+function markAccessoryCompanionKill() {
+    const battle = BATTLE_AUTHORITY.getState();
+    accessoryCompanionKillEncounterId = battle.encounterId || battle.metadata?.encounterId || "active";
+    accessoryCompanionKillRound = TURN_AUTHORITY.getState().round + 1;
+}
+function resolveAccessoryPlayerTurn(phase) {
+    const battle = BATTLE_AUTHORITY.getState();
+    const encounterId = battle.encounterId || battle.metadata?.encounterId || "active";
+    const key = encounterId + ":" + phase.round;
+    if (accessoryPlayerHealKey === key) return;
+    accessoryPlayerHealKey = key;
+    const healing = getActiveAccessoryInscriptionCount("player", "Only");
+    if (healing <= 0) return;
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    const hp = Math.min(player.maxHp, player.hp + healing);
+    if (hp <= player.hp) return;
+    GAME_STATE_AUTHORITY.updatePlayer({ hp });
+    const participant = BATTLE_AUTHORITY.getParticipant("player");
+    if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, hp, maxHp: player.maxHp } });
+}
+function resolveAccessoryCompanionTurn(companion) {
+    const battle = BATTLE_AUTHORITY.getState();
+    const encounterId = battle.encounterId || battle.metadata?.encounterId || "active";
+    const round = TURN_AUTHORITY.getState().round;
+    const key = encounterId + ":" + round + ":" + companion.id;
+    if (accessoryCompanionHealKeys.has(key)) return;
+    accessoryCompanionHealKeys.add(key);
+    const healing = getActiveAccessoryInscriptionCount("companion", "Hope");
+    if (healing <= 0) return;
+    const current = BATTLE_AUTHORITY.getParticipant(companion.id);
+    const hp = Number(current?.vitals?.hp), maxHp = Number(current?.vitals?.maxHp);
+    if (!current || hp <= 0 || maxHp <= 0 || hp >= maxHp) return;
+    const nextHp = Math.min(maxHp, hp + healing);
+    if (current.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp: nextHp });
+    if (current.id === "hound") updateHound({ hp: nextHp });
+    BATTLE_AUTHORITY.updateParticipant(current.id, { vitals: { ...current.vitals, hp: nextHp } });
+}
 function getPlayerDamageStatBonus(statKey) {
     const stats = GAME_STATE_AUTHORITY.getPlayerState()?.stats;
     const stat = Number(stats?.[statKey]);
@@ -2540,6 +2607,18 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
     const resolvedDamageStat = damageStat === false ? null : damageStat || (source?.side === "party" && source.id !== "player" ? "humanity" : null);
     let outgoingDamage = baseAmount + (resolvedDamageStat ? getPlayerDamageStatBonus(resolvedDamageStat) : 0);
+    const playerInscription = source?.id === "player" ? {
+        madly: getActiveAccessoryInscriptionCount("player", "Madly"),
+        remembrance: getActiveAccessoryInscriptionCount("companion", "Remembrance"),
+        dream: getActiveAccessoryInscriptionCount("companion", "Dream")
+    } : null;
+    const companionInscription = source?.side === "party" && source.id !== "player" ? {
+        remembrance: getActiveAccessoryInscriptionCount("companion", "Remembrance"),
+        dream: getActiveAccessoryInscriptionCount("companion", "Dream")
+    } : null;
+    if (playerInscription) outgoingDamage = Math.max(0, outgoingDamage +
+        playerInscription.madly * 2 + playerInscription.dream - playerInscription.remembrance);
+    if (companionInscription) outgoingDamage += companionInscription.remembrance + companionInscription.dream * 2;
     const sourceStance = sourceConditions.find(condition => condition.type === "brawler_stance");
     if (source?.id === "player" && sourceStance?.stance === "guard") outgoingDamage = Math.max(0, outgoingDamage - 1);
     if (source?.id === "player" && sourceStance?.stance === "killer") outgoingDamage += 2;
@@ -2628,6 +2707,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     const afterFlatReduction = Math.max(0, afterSpectre -
         (Number(shield?.incomingDamageReduction) || 0) -
         (Number(chamberTower?.incomingDamageReduction) || 0) -
+        (target.id === "player" ? getActiveAccessoryInscriptionCount("player", "Eternally") : 0) -
         stalwartReduction);
     const mitigatedDamage = afterFlatReduction *
         (shield?.incomingDamageMultiplier ?? 1) *
@@ -2696,7 +2776,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             conditions: (latestSource.conditions || []).filter(condition => condition.type !== "brawler_first_hit_double")
         });
     }
-    if (hp <= 0 && target.side === "enemy") recordEnemyDefeat(target.id);
+    if (hp <= 0 && target.side === "enemy") {
+        if (source?.side === "party" && source.id !== "player") markAccessoryCompanionKill();
+        recordEnemyDefeat(target.id);
+    }
 
     let remainingHP = hp;
     if (sourceActorId === "player" && damage > 0 && hp > 0) {
@@ -2718,6 +2801,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
 async function resolveCompanionSlot(companion) {
     const current = BATTLE_AUTHORITY.getParticipant(companion.id);
     if (!current || current.vitals?.hp <= 0 || current.metadata?.substituteOnly) return;
+    resolveAccessoryCompanionTurn(current);
     const stagger = (current.conditions || []).find(condition =>
         condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
     );
@@ -3859,6 +3943,7 @@ function handleTurnPhaseChange(phase) {
         INTERFACE_AUTHORITY.setCombatTurn(null);
     }
     if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
+    resolveAccessoryPlayerTurn(phase);
     const player = BATTLE_AUTHORITY.getParticipant("player");
     const stagger = (player?.conditions || []).find(condition =>
         condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
@@ -3929,12 +4014,24 @@ async function executePlayerActionWithFoolBonus(handler, action) {
     try {
         const before = BATTLE_AUTHORITY.getParticipant("player");
         const playerStateBefore = GAME_STATE_AUTHORITY.getPlayerState();
+        const accessoryMpDiscount = getActiveAccessoryInscriptionCount("companion", "Hope");
         const hadFoolBonus = (before?.conditions || []).some(condition => condition.type === "chamber_fool_bonus");
         const hadDevil = (before?.conditions || []).some(condition => condition.type === "chamber_devil" && Number(condition.remainingTurns) > 0);
         const hadJudgement = BATTLE_AUTHORITY.getParticipants("enemy").some(enemy =>
             (enemy.conditions || []).some(condition => condition.type === "chamber_judgement" && Number(condition.remainingTurns) > 0)
         );
         const result = await handler(action);
+        if (accessoryMpDiscount > 0) {
+            const afterCost = GAME_STATE_AUTHORITY.getPlayerState();
+            const spent = Math.max(0, playerStateBefore.mp - afterCost.mp);
+            const refund = Math.min(spent, accessoryMpDiscount);
+            if (refund > 0) {
+                const mp = Math.min(afterCost.maxMp, afterCost.mp + refund);
+                GAME_STATE_AUTHORITY.updatePlayer({ mp });
+                const participant = BATTLE_AUTHORITY.getParticipant("player");
+                if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, mp, maxMp: afterCost.maxMp } });
+            }
+        }
         const wasSealed = (result?.effects || []).some(effect => effect.type === "abilities_sealed");
         let battleEnded = false;
         if (result?.turnConsumed) {

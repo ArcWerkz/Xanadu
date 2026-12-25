@@ -164,15 +164,29 @@ Valid combinations:
 
 ## Runtime implementation status
 
-The dossier is the design authority. The first runtime slice supports Old Hag accessory purchases, inventory storage, equipping/unequipping, equipment-slot display, and active stat/vital bonuses.
+The dossier is the design authority. Runtime now generates one inscription from one of the two inscription families whenever an accessory is purchased (and backfills legacy accessories when first equipped). The inscription name, family, prefix, and suffix are stored on the physical item. Its effects resolve only while equipped and only when its suffix condition is active.
 
 - The current runtime shop implementation predates this shop catalogue and pricing specification. It does not yet implement the six-offer stock, guaranteed rarity composition, sale labels, or slot/rarity pricing above.
 - The earlier flat 500-Gold purchase price is superseded by the pricing rules in this dossier.
 - The existing purchase path randomly assigns WIT, SOUL, HUMANITY, or MIGHT. The Player accepts the rolled result; there is no selection or reroll.
 - Accessory bonuses are applied only while equipped. Removing an item removes its contribution; underlying Player stats are not mutated.
 - Runtime rarity generation and the new shop stock rules are not yet connected.
-- Inscription generation and inscription combat execution are not yet connected. The effects and conditions above are the canonical design reference.
+- Inscription generation and combat execution are connected. Player inscriptions modify Player damage, incoming damage, or Player-turn HP recovery. Companion inscriptions modify Companion damage, Player damage, Companion-turn HP recovery, or Player MP costs according to the active suffix condition. Multiple equipped inscriptions of the same active effect stack additively.
 - The guaranteed Rare and Common On Sale offers are discounted by 45% from their normal price (the sale price is 55% of normal). This discount is a shop-offer pricing rule; it does not change the accessory's underlying value or properties.
 - Head / Face pricing uses the 90 factor shown above.
 
-Equipment positions: 2 Rings, 1 Earring, 1 Head/Face, 1 Brooch, and 1 Amulet.
+Equipment positions: 2 Rings, 1 Earring, 1 Head/Face, 1 Brooch, and 1 Amulet. The Equipment service presents these in a Path of Exile-inspired arrangement: Head / Face centered above two separated Ring positions, with Earring, Brooch, and Amulet aligned in the lower row. Each occupied accessory displays its slot glyph and uses a hover tooltip containing only the inscription text; the tooltip does not disclose the effect.
+
+
+## Runtime inscription resolution
+
+- Only restores +1 Player HP at the start of each Player turn while its suffix is active.
+- Eternally reduces each incoming Player damage instance by 1 while active.
+- Madly adds 2 damage to Player attacks while active.
+- Remembrance adds 1 damage to Companion attacks and subtracts 1 from Player attacks while active.
+- Dream adds 2 damage to Companion attacks and 1 damage to Player attacks while active.
+- Hope restores 1 HP to each living Companion at the start of that Companion's turn and reduces Player MP costs by 1 while active.
+- Yours checks Player HP at or below 50%; Of The Day checks strictly below 50%.
+- For You checks that every Companion is dead or absent; With You is active during combat rounds 1 and 2.
+- For A Time activates for the Player turn immediately following a Companion kill; For Now checks whether a Companion is exactly at 50% HP.
+- The tooltip intentionally exposes the inscription phrase only. It does not expose the prefix effect or suffix condition.
