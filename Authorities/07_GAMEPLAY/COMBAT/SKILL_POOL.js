@@ -149,8 +149,8 @@ const SKILL_DEFINITIONS = [
     { id: "assault", name: "Assault", category: "discipline" },
     { id: "poach", name: "Poach", category: "class" },
 
-    { id: "guard_stance", name: "Guard Stance", category: "class" },
-    { id: "killer_stance", name: "Killer Stance", category: "class" },
+    { id: "guard_stance", name: "Grit", category: "class" },
+    { id: "killer_stance", name: "Grin", category: "class" },
     { id: "wild_instinct", name: "Wild Instinct", category: "discipline" },
     { id: "stinger", name: "Stinger", category: "discipline" },
     { id: "roundhouse", name: "Roundhouse", category: "discipline" },
