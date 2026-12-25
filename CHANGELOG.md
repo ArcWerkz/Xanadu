@@ -1,3 +1,12 @@
+## 2026-12-25 — Brawler catalogue, validation, and dossier reconciliation
+
+- Reconciled the active Brawler model around one Discipline (Stance: Grit, Release, Grin) and three Player Combat actions (Pummel, Stinger, Athletics). Pugilism is a combat-action grouping, not a Discipline; Athletics is not a Discipline ability.
+- Added a dedicated Brawler combat-action registry and validation route for class-sourced Stinger and Athletics. Pummel retains its Player-sourced ability route. The interface now sources Stinger/Athletics from the combat-action catalogue and exposes only the Stance Discipline tab.
+- Rebuilt the Brawler Skill Ledger entries to match the implemented rules for stance controls, Pummel, Stinger, and Athletics. Removed Wild Instinct from the active Skill Pool and Ledger; archived Wild Instinct, Roundhouse, and Blitz design data in Player/WIP_PLAYER_CLASSES.md.
+- Corrected the interface Athletics text: first non-evaded hit triggers a 2-damage Stage 1 Counter; second triggers a separate 2-damage Counter with a 40% chance to deal 4 damage. Corrected Guard's automatic full-gauge Counter description.
+- Updated Player Class Combat Authority to 1.3.0, Combat Actors to 1.3.3, Skill Pool to 1.3.7, Skill Ledger to 1.0.13, and Interface Authority to 1.26.37. Updated Brawler, Player, Combat, Combat Flow, CORE, and WIP dossiers.
+- Static source, validation-route, syntax, and documentation verification only; no live in-game combat or browser visual test was performed.
+
 ## 2026-12-25 — Athletics Counter: first and second hit triggers
 
 - Corrected Athletics Counter timing: the first non-evaded enemy hit triggers Stage 1 (2 damage); the second non-evaded enemy hit triggers a separate Counter, Stage 1 (2 damage) with a Medium Chance (40%) to become Stage 2 (4 damage).
