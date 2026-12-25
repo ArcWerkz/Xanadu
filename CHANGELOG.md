@@ -1,6 +1,7 @@
 ## 2026-12-24
 
 ### Mercenary Adrenaline ammunition and red-rifle stacking
+- Clarified the existing 0 MP cost and 2-turn cooldown: normal use prepares for one Player turn before casting; red-rifle instant casting and cooldown override remain unchanged.
 
 - Every completed Adrenaline cast consumes one Bullet Arts round. The normal preparation turn does not consume the round; the subsequent cast does.
 - Adrenaline's Class Ability damage bonus remains active only while at least one Bullet Arts round remains and is removed immediately when the magazine reaches zero, regardless of which action spent the final round.
