@@ -1,5 +1,11 @@
 ## 2026-12-25
 
+## 2026-12-25 — Brawler Roundhouse accuracy
+
+- Changed Roundhouse from guaranteed damage to an independent Medium Chance (40%) hit roll against each living enemy. Each successful hit deals 2 damage; misses deal no damage. The existing 2 MP and 1 HP cost is unchanged.
+- Updated the Character Select ability description and Brawler, Player, Combat, Combat Flow, and CORE dossiers. CORE_ENTRY version: 1.9.44; Interface Authority version: 1.26.25.
+- Static source/documentation checks only; no browser or in-game combat test was performed.
+
 ### Remove Berserk from Brawler and rework Pugilism
 - Removed Berserk / Wild Instinct from the active Brawler class catalogue, Combat Actors loadout, Character Select discipline data, and CORE combat executor. Preserved the former Wild Instinct design in `Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md` as a non-executable WIP Player-class concept.
 - Renamed the active Brawler combat Discipline to Pugilism. Stinger, Roundhouse, and Blitz remain grouped there; all Pugilism actions are available regardless of Neutral, Guard, or Killer stance.
