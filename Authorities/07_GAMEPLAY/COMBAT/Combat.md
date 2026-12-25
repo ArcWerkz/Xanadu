@@ -145,7 +145,7 @@ The Player runtime connects the following class-specific actions:
 - Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is a Dosa-only Occultism button beside Embalm and Create Tarot; selecting it opens a compact two-slot fusion interface outside battle.
 - Mercenary: baseline Combat actions are Shoot and shared Guard. Fire Shot and Ice Shot appear only while ammunition remains; the matching conditional Grenade appears after two consecutive successful shots of the same element and is fully charged after four. Grenade launch clears the magazine and locks Craft Bullet for 2 Player turns. Combat Stim (Adrenaline, Sedative) is Discipline-tab only. Bullet Arts tab contains the rifle/bullet graphics and Craft Bullet only.
 - Hunter: Shoot, Mark, conditional Shot Correction, and Poach; Hunt discipline (Bodyguard, Assault); Hound Companion abilities (Guard, Eat, Roar, Swipe, Revert), with Eat limited to human form.
-- Brawler: Stinger, Roundhouse, Blitz, and Athletics are Player Combat actions. The Stance Discipline tab owns Neutral / Guard / Killer status and Grit / Grin controls; Pugilism is not a separate tab.
+- Brawler: Pummel, Stinger, and Athletics are Player Combat actions; Roundhouse and Blitz are retired. The Stance Discipline tab owns Neutral / Guard / Killer status and Grit / Grin controls; Pugilism is not a separate tab.
 - Gambler: Bluff, Shoot, Coin Toss; Miser (Haggle, Extort); 12 Chambers.
 - Soul Etcher: Crystalize, Substitute; Homunculus Arts and Body Horror.
 - Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
