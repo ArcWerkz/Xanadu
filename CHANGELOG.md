@@ -2926,3 +2926,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Removed remaining stale Brace statements from the Player, Doggo, Combat, and Combat Flow dossiers. All now distinguish the approved 0-MP/1-turn/hibernate-at-1-HP design from the still-unmodified runtime's 1-MP/2-turn/40%-roll behavior.
 
 - Updated Interface, Doggo, Combat Flow, and Player presentation text to consistently distinguish ordinary Hibernate entry at 0 HP from the approved Brace-triggered Hibernate at 1 HP. Clarified that Adrenaline activates on the Mercenary rather than targeting a friendly Companion.
+
+- Updated the Interface dossier's top-level Mercenary presentation description and Doggo recovery controls to match the separate Bullet Arts Discipline tab and approved Brace design.

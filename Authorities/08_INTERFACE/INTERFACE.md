@@ -1,6 +1,6 @@
 ## Mercenary combat interface
 
-The Player combat menu now presents Mercenary Bullet Arts state using a sniper-rifle silhouette and four recessed bullet receptacles. Filled slots use gold bullet glyphs. The rifle silhouette changes to red after Fire Shot and blue after Ice Shot, retaining the last-fired element even when the ammunition count reaches zero. While bullets remain, the menu offers Fire Shot and Ice Shot and hides normal Shoot; normal Shoot returns when the supply is empty. Craft Bullet is hidden at the four-round capacity. Adrenaline and Sedative remain available under Combat Stim.
+The Bullet Arts Discipline tab and Player combat menu present Mercenary Bullet Arts state using a sniper-rifle silhouette and four recessed bullet receptacles. Filled slots use gold bullet glyphs. The rifle silhouette changes to red after Fire Shot and blue after Ice Shot, retaining the last-fired element even when the ammunition count reaches zero. While bullets remain, the menu offers Fire Shot and Ice Shot and hides normal Shoot; normal Shoot returns when the supply is empty. Craft Bullet is hidden at the four-round capacity. Adrenaline and Sedative remain available under Combat Stim.
 
 # INTERFACE AUTHORITY DOSSIER
 
