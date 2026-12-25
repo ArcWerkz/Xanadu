@@ -598,6 +598,7 @@ const recordedEnemyDefeats = new Set();
 let doggoBonusActions = 0;
 let spectreProtectionStepsRemaining = 0;
 let hunterPoachSkipNextPlayerTurn = false;
+let mercenarySedativeSkipNextPlayerTurn = false;
 
 function logCombat(message) {
     GAME_STATE_AUTHORITY.addLog(message, "combat");
@@ -1237,6 +1238,37 @@ async function executePlayerAbility(action) {
     };
 }
 
+function getMercenaryBulletArtsState() {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    const condition = (player?.conditions || []).find(entry => entry.type === "mercenary_bullet_arts");
+    return {
+        count: Math.max(0, Math.min(4, Number(condition?.count) || 0)),
+        lastElement: ["fire", "ice"].includes(condition?.lastElement) ? condition.lastElement : "neutral"
+    };
+}
+
+function setMercenaryBulletArtsState(nextState) {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player) throw new Error("Mercenary Bullet Arts requires an active Player combatant.");
+    const count = Math.max(0, Math.min(4, Math.floor(Number(nextState?.count) || 0)));
+    const lastElement = ["fire", "ice"].includes(nextState?.lastElement) ? nextState.lastElement : "neutral";
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: [
+            ...(player.conditions || []).filter(condition => condition.type !== "mercenary_bullet_arts"),
+            { type: "mercenary_bullet_arts", sourceId: "player", count, lastElement }
+        ]
+    });
+    return { count, lastElement };
+}
+
+function getMercenarySedativeTarget() {
+    return getLivingEnemies().find(enemy => {
+        const definition = getYomaDefinition(enemy.metadata?.yomaId);
+        const category = String(definition?.combatCategory || enemy.metadata?.combatCategory || "").toLowerCase();
+        return category !== "boss" && category !== "stalker";
+    }) || null;
+}
+
 async function executePlayerClassAbility(action) {
     const classId = String(action?.source?.id || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
@@ -1250,6 +1282,72 @@ async function executePlayerClassAbility(action) {
     }
     if (["bodyguard", "assault", "poach"].includes(skillId)) {
         return executeHunterHuntSkill(action);
+    }
+
+    if (skillId === "craft_bullet") {
+        if (classId !== "mercenary") throw new Error("Craft Bullet is only available to the Mercenary.");
+        const state = getMercenaryBulletArtsState();
+        if (state.count >= 4) throw new Error("Bullet Arts is already at maximum capacity.");
+        const crafted = Math.random() < 0.40 ? 2 : 1;
+        const added = Math.min(crafted, 4 - state.count);
+        setMercenaryBulletArtsState({ ...state, count: state.count + added });
+        logCombat("Mercenary crafted " + added + " Bullet Arts round" + (added === 1 ? "" : "s") + ".");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "craft_bullet", amount: added, capacity: 4 }], resourceChanges: [] };
+    }
+
+    if (skillId === "fire_shot" || skillId === "ice_shot") {
+        if (classId !== "mercenary") throw new Error("Elemental shots are only available to the Mercenary.");
+        const state = getMercenaryBulletArtsState();
+        if (state.count < 1) throw new Error("Bullet Arts has no remaining bullets.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) throw new Error("Elemental Shot requires a living enemy target.");
+        const fire = skillId === "fire_shot";
+        const damage = applyCombatDamage(targetId, fire ? 2 : 1, "player", false, false, "might");
+        const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
+        const effects = [{ type: "damage", targetId, amount: damage.damage, element: fire ? "fire" : "ice" }];
+        if (latestTarget && latestTarget.vitals?.hp > 0 && fire && Math.random() < 0.65) {
+            BATTLE_AUTHORITY.updateParticipant(targetId, {
+                conditions: [...(latestTarget.conditions || []).filter(condition => condition.type !== "burn"), { type: "burn", sourceId: "player", damagePerTurn: 1, remainingTurns: 2, damageType: "fire" }]
+            });
+            effects.push({ type: "burn", targetId, damagePerTurn: 1, durationTurns: 2 });
+        } else if (latestTarget && latestTarget.vitals?.hp > 0 && !fire && Math.random() < 0.40) {
+            BATTLE_AUTHORITY.updateParticipant(targetId, {
+                conditions: [...(latestTarget.conditions || []).filter(condition => condition.type !== "mercenary_freeze"), { type: "mercenary_freeze", sourceId: "player", remainingTurns: 2 }]
+            });
+            effects.push({ type: "freeze", targetId, durationTurns: 2 });
+        }
+        setMercenaryBulletArtsState({ count: state.count - 1, lastElement: fire ? "fire" : "ice" });
+        logCombat("Mercenary used " + (fire ? "Fire Shot" : "Ice Shot") + " on " + target.name + ": " + damage.damage + " damage.");
+        return { outcome: "success", turnConsumed: true, effects, resourceChanges: [{ resource: "bullet_arts", amount: -1 }] };
+    }
+
+    if (skillId === "sedative") {
+        if (classId !== "mercenary") throw new Error("Sedative is only available to the Mercenary's Combat Stim discipline.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        const definition = target && getYomaDefinition(target.metadata?.yomaId);
+        const category = String(definition?.combatCategory || target?.metadata?.combatCategory || "").toLowerCase();
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || category === "boss" || category === "stalker") {
+            throw new Error("Sedative requires a living target other than a Boss or Stalker.");
+        }
+        if (Math.random() < 0.40) {
+            const abilities = (target.abilities || []).map(entry => typeof entry === "string" ? entry : entry?.id).filter(entry => typeof entry === "string" && entry.trim());
+            const skill = abilities.length ? abilities[Math.floor(Math.random() * abilities.length)] : null;
+            BATTLE_AUTHORITY.updateParticipant(targetId, { vitals: { ...target.vitals, hp: 0 } });
+            recordEnemyDefeat(targetId);
+            GAME_STATE_AUTHORITY.addCollectionItem("inventory", {
+                category: "TAROT", type: "TAROT", itemType: "TAROT",
+                name: target.name + " Tarot", skill,
+                sourceYomaId: target.metadata?.yomaId || target.id,
+                sourceYomaName: target.name
+            });
+            logCombat("Sedative subdued " + target.name + ". The Yōma was converted into a Tarot.");
+            return { outcome: "success", turnConsumed: true, effects: [{ type: "sedative", targetId, convertedTo: "TAROT", skill }], resourceChanges: [] };
+        }
+        mercenarySedativeSkipNextPlayerTurn = true;
+        logCombat("Sedative failed against " + target.name + ". The next Player turn will be forfeited.");
+        return { outcome: "failed", turnConsumed: true, effects: [{ type: "sedative_miss", targetId, forfeitsNextPlayerTurn: true }], resourceChanges: [] };
     }
 
     if (skillId === "shoot") {
@@ -1628,23 +1726,15 @@ async function executePlayerClassAbility(action) {
         if (classId !== "mercenary") throw new Error("Adrenaline is only available to the Mercenary's Combat Stim discipline.");
         const round = TURN_AUTHORITY.getState().round;
         if (round < (abilityCooldowns.get("adrenaline") || 0)) throw new Error("Adrenaline is on cooldown.");
-        const targetId = getExplicitActionTargetId(action) || "player";
-        const target = BATTLE_AUTHORITY.getParticipant(targetId);
-        if (!target || target.side !== "party" || target.vitals?.hp <= 0) {
-            throw new Error("Adrenaline requires a living friendly target.");
-        }
-        const duration = target.id === "player" ? 2 : 1;
-        BATTLE_AUTHORITY.updateParticipant(target.id, {
+        const target = BATTLE_AUTHORITY.getParticipant("player");
+        if (!target || target.vitals?.hp <= 0) throw new Error("Adrenaline requires a living Mercenary.");
+        BATTLE_AUTHORITY.updateParticipant("player", {
             conditions: [...(target.conditions || []).filter(condition => condition.type !== "adrenaline"),
-                { type: "adrenaline", sourceId: "player", damageBonus: 1, remainingTurns: duration }]
+                { type: "adrenaline", sourceId: "player", damageBonus: 1, remainingTurns: 1, classAbilitiesOnly: true }]
         });
         abilityCooldowns.set("adrenaline", round + 2);
-        logCombat("Mercenary used Adrenaline: " + target.name + " gains +1 damage for its next turn.");
-        return {
-            outcome: "success", turnConsumed: true,
-            effects: [{ type: "damage_bonus", targetId, amount: 1, durationTurns: 1 }],
-            resourceChanges: []
-        };
+        logCombat("Mercenary used Adrenaline: all Class Ability skills deal +1 damage for 1 turn.");
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "class_ability_damage_bonus", targetId: "player", amount: 1, durationTurns: 1 }], resourceChanges: [] };
     }
 
     if (skillId === "panacea") {
@@ -2224,7 +2314,8 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             .reduce((total, condition) => total + (Number(condition.damageBonus) || 0), 0);
     }
     for (const condition of sourceConditions) {
-        if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "adrenaline" || condition.type === "hound_wolf_frenzy") outgoingDamage += Number(condition.damageBonus) || 0;
+        if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "hound_wolf_frenzy") outgoingDamage += Number(condition.damageBonus) || 0;
+        if (condition.type === "adrenaline" && condition.classAbilitiesOnly !== true) outgoingDamage += Number(condition.damageBonus) || 0;
         if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
     }
     const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant => participant.metadata?.profileId === "sad_flute");
@@ -2936,6 +3027,17 @@ async function runEnemyTurn(payload) {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
+        const mercenaryFreeze = (current.conditions || []).find(condition => condition.type === "mercenary_freeze" && Number(condition.remainingTurns) > 0);
+        if (mercenaryFreeze) {
+            const remainingTurns = Number(mercenaryFreeze.remainingTurns) - 1;
+            BATTLE_AUTHORITY.updateParticipant(current.id, {
+                conditions: remainingTurns > 0
+                    ? (current.conditions || []).map(condition => condition === mercenaryFreeze ? { ...condition, remainingTurns } : condition)
+                    : (current.conditions || []).filter(condition => condition !== mercenaryFreeze)
+            });
+            logCombat(current.name + " was Frozen by Ice Shot and lost its action.");
+            continue;
+        }
         const hiddenPotentialStun = (current.conditions || []).find(condition => condition.type === "hidden_potential_stun" && Number(condition.remainingTurns) > 0);
         if (hiddenPotentialStun) {
             const remainingTurns = Number(hiddenPotentialStun.remainingTurns) - 1;
@@ -3465,6 +3567,12 @@ function handleTurnPhaseChange(phase) {
     if (hunterPoachSkipNextPlayerTurn) {
         hunterPoachSkipNextPlayerTurn = false;
         logCombat("Hunter forfeited the Player turn after failing to Poach.");
+        TURN_AUTHORITY.completeAction("player");
+        return;
+    }
+    if (mercenarySedativeSkipNextPlayerTurn) {
+        mercenarySedativeSkipNextPlayerTurn = false;
+        logCombat("Mercenary forfeited the Player turn after Sedative failed.");
         TURN_AUTHORITY.completeAction("player");
         return;
     }
@@ -4390,6 +4498,7 @@ function connectBattleSystems(runtime) {
                 recordedEnemyDefeats.clear();
                 abilityCooldowns.clear();
                 hunterPoachSkipNextPlayerTurn = false;
+                mercenarySedativeSkipNextPlayerTurn = false;
 
                 const conditions = GAME_STATE_AUTHORITY.getConditions().map(condition =>
                     condition.pendingCombatActivation
@@ -4436,6 +4545,7 @@ function connectBattleSystems(runtime) {
                 CHARM_YOMA_AUTHORITY.clearRegistrations();
                 abilityCooldowns.clear();
                 hunterPoachSkipNextPlayerTurn = false;
+                mercenarySedativeSkipNextPlayerTurn = false;
             }
             loggedEncounterId = null;
             activeBattleRoomId = null;
@@ -5436,7 +5546,7 @@ console.info(
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
                     CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions=0;
-                    hunterPoachSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
+                    hunterPoachSkipNextPlayerTurn=false; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
                 } catch(error){GAME_STATE_AUTHORITY.addLog("Run reset failed: "+error.message,"system");console.error("[XANADU] Run reset failed.",error);}
@@ -5465,6 +5575,7 @@ console.info(
                     abilityCooldowns.clear();
                     doggoBonusActions = 0;
                     hunterPoachSkipNextPlayerTurn = false;
+                    mercenarySedativeSkipNextPlayerTurn = false;
                     gamblerCylinderState = null;
                     companionTurnState = null;
                     spectreProtectionStepsRemaining = 0;
@@ -5483,7 +5594,7 @@ console.info(
                 try {
                     const restarted = BATTLE_AUTHORITY.retryBattle();
                     recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
-                    hunterPoachSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
+                    hunterPoachSkipNextPlayerTurn = false; mercenarySedativeSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
                     const p = restarted.participants.find(x => x.id === "player");
                     if (p) GAME_STATE_AUTHORITY.updatePlayer({hp:p.vitals.hp,maxHp:p.vitals.maxHp,mp:p.vitals.mp,maxMp:p.vitals.maxMp});
                     const d = restarted.participants.find(x => x.id === "doggo");
@@ -5942,9 +6053,9 @@ console.info(
                 const actionId = commandParts[0];
                 const requestedValue = commandParts[1] || null;
                 const requestedTargetId = ["substitute", "homunculus_arts"].includes(actionId) ? null : requestedValue;
-                const friendlyTargetActions = ["adrenaline", "panacea", "ironhide"];
+                const friendlyTargetActions = ["adrenaline"];
                 const needsEnemyTarget = [
-                    "burn", "shoot", "mark", "bluff", "crystalize", "blitz", "eat", "extort", "assault", "poach", "homunculus_arts", "body_horror"
+                    "burn", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "bluff", "crystalize", "blitz", "eat", "extort", "assault", "poach", "homunculus_arts", "body_horror"
                 ].includes(actionId);
                 const weakenedEnemy = getLivingEnemies().find(enemy => {
                     const maxHp = Number(enemy.vitals?.maxHp) || 0;
@@ -5958,11 +6069,12 @@ console.info(
                     const maxHp = Number(enemy.vitals?.maxHp) || 0;
                     return typeof enemy.metadata?.yomaId === "string" && maxHp > 0 && enemy.vitals.hp / maxHp <= 0.30;
                 });
+                const sedativeTarget = actionId === "sedative" ? getMercenarySedativeTarget() : null;
                 const targetId = requestedTargetId ||
                     (friendlyTargetActions.includes(actionId)
                         ? null
                         : needsEnemyTarget
-                            ? (actionId === "eat" ? weakenedEnemy?.id : actionId === "extort" ? extortEnemy?.id : actionId === "body_horror" ? bodyHorrorEnemy?.id : getLivingEnemies()[0]?.id) || null
+                            ? (actionId === "eat" ? weakenedEnemy?.id : actionId === "extort" ? extortEnemy?.id : actionId === "body_horror" ? bodyHorrorEnemy?.id : actionId === "sedative" ? sedativeTarget?.id : getLivingEnemies()[0]?.id) || null
                             : null);
                 const action = {
                     actorId: "player",

@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.2.1";
+const AUTHORITY_VERSION = "1.2.2";
 
 const CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
@@ -23,8 +23,8 @@ const DISCIPLINE_ABILITIES = Object.freeze({
         purification: Object.freeze(["seal", "osmose", "transmog"])
     }),
     mercenary: Object.freeze({
-        combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
-        bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
+        combat_stim: Object.freeze(["adrenaline", "sedative"]),
+        bullet_arts: Object.freeze(["craft_bullet", "fire_shot", "ice_shot"])
     }),
     hunter: Object.freeze({
         hound: Object.freeze(["eat", "roar", "swipe"]),
@@ -58,8 +58,8 @@ const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
         body_horror: Object.freeze(["body_horror"])
     }),
     mercenary: Object.freeze({
-        combat_stim: Object.freeze(["adrenaline", "panacea", "ironhide"]),
-        bullet: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
+        combat_stim: Object.freeze(["adrenaline", "sedative"]),
+        bullet_arts: Object.freeze(["craft_bullet", "fire_shot", "ice_shot"])
     }),
     brawler: Object.freeze({
         berserk: Object.freeze(["wild_instinct"]),

@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.8";
+const AUTHORITY_VERSION = "1.26.9";
 
 const state = {
     status: "uninitialized",
@@ -1671,6 +1671,17 @@ function createStyles() {
             outline: none;
         }
 
+        .xan-bullet-arts-display { margin:2px 0 7px; padding:8px; background:rgba(5,5,5,.92); border:1px solid var(--xan-border); }
+        .xan-bullet-rifle { position:relative; margin:2px auto 9px; padding:3px 0 3px 28px; color:#a99b7d; font:8px monospace; letter-spacing:1.4px; text-align:center; }
+        .xan-bullet-rifle::before { content:""; position:absolute; left:8%; right:10%; top:8px; height:5px; background:currentColor; box-shadow:-8px 3px 0 -1px currentColor, 12px 4px 0 -2px currentColor; }
+        .xan-bullet-rifle::after { content:""; position:absolute; left:23%; top:11px; width:5px; height:9px; background:currentColor; transform:skew(-18deg); }
+        .xan-bullet-rifle.is-fire { color:#c54b3d; }
+        .xan-bullet-rifle.is-ice { color:#579bc7; }
+        .xan-bullet-slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
+        .xan-bullet-slot { display:grid; place-items:center; min-height:24px; color:#5b554b; background:#050505; border:1px inset #39342d; font:16px/1 Georgia,serif; }
+        .xan-bullet-slot.is-filled { color:#d7b45f; text-shadow:0 0 5px rgba(215,180,95,.3); }
+        .xan-bullet-counter { margin-top:6px; color:var(--xan-muted); font:8px monospace; letter-spacing:1px; text-align:center; }
+
         .xan-turn-option.is-readonly {
             color: #b8ae9c;
             background: rgba(36,33,28,.58);
@@ -3269,6 +3280,34 @@ function renderTurnMenu() {
             for (const skillId of classAbilities) {
                 if (skillId === "substitute") continue;
                 addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+            }
+            const disciplineGroups = PLAYER_DISCIPLINE_ABILITIES[classId] || {};
+            const disciplineSkills = [...new Set(Object.values(disciplineGroups).flat())];
+            if (classId === "mercenary") {
+                const bulletArts = (state.combatParticipants.find(participant => participant.id === "player")?.conditions || [])
+                    .find(condition => condition.type === "mercenary_bullet_arts");
+                const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
+                const lastElement = ["fire", "ice"].includes(bulletArts?.lastElement) ? bulletArts.lastElement : "neutral";
+                const display = element("section", "xan-bullet-arts-display");
+                const rifle = element("div", "xan-bullet-rifle is-" + lastElement, "SNIPER RIFLE");
+                display.appendChild(rifle);
+                const slots = element("div", "xan-bullet-slots");
+                for (let index = 0; index < 4; index += 1) {
+                    const slot = element("span", "xan-bullet-slot" + (index < bulletCount ? " is-filled" : ""), index < bulletCount ? "●" : "◌");
+                    slot.setAttribute("aria-label", index < bulletCount ? "Crafted bullet" : "Empty bullet receptacle");
+                    slots.appendChild(slot);
+                }
+                display.appendChild(slots);
+                const counter = element("div", "xan-bullet-counter", "BULLET ARTS // " + bulletCount + " / 4");
+                display.appendChild(counter);
+                options.appendChild(display);
+                addOption("ADRENALINE", "ability.adrenaline");
+                addOption("SEDATIVE", "ability.sedative");
+                if (bulletCount < 4) addOption("CRAFT BULLET", "ability.craft_bullet");
+                if (bulletCount > 0) {
+                    addOption("FIRE SHOT", "ability.fire_shot");
+                    addOption("ICE SHOT", "ability.ice_shot");
+                }
             }
         }
     } else {
