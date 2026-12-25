@@ -4208,19 +4208,32 @@ async function executePlayerActionWithFoolBonus(handler, action) {
         const hadJudgement = BATTLE_AUTHORITY.getParticipants("enemy").some(enemy =>
             (enemy.conditions || []).some(condition => condition.type === "chamber_judgement" && Number(condition.remainingTurns) > 0)
         );
-        const result = await handler(action);
-        if (controlledBreathing && result?.turnConsumed) {
+        let result;
+        try {
+            result = await handler(action);
+        } catch (error) {
+            if (controlledBreathing) {
+                GAME_STATE_AUTHORITY.updatePlayer({ mp: controlledMpBefore.mp });
+                const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+                if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                    vitals: { ...latestPlayer.vitals, mp: controlledMpBefore.mp }
+                });
+            }
+            throw error;
+        }
+        if (controlledBreathing) {
+            const skillExecuted = Boolean(result?.turnConsumed);
             const missedHit = (result?.effects || []).some(effect =>
                 String(effect?.type || "").toLowerCase().includes("miss") ||
                 effect?.landed === false || effect?.hit === false
-            ) || result?.outcome === "missed";
+            ) || result?.outcome === "missed" || result?.outcome === "failed";
             GAME_STATE_AUTHORITY.updatePlayer({ mp: controlledMpBefore.mp });
             const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
             if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
                 vitals: { ...latestPlayer.vitals, mp: controlledMpBefore.mp },
-                conditions: (latestPlayer.conditions || []).filter(condition => condition.type !== "brawler_controlled_breathing")
+                ...(skillExecuted ? { conditions: (latestPlayer.conditions || []).filter(condition => condition.type !== "brawler_controlled_breathing") } : {})
             });
-            if (missedHit) {
+            if (skillExecuted && missedHit) {
                 abilityCooldowns.delete(String(action?.actionId || "").toLowerCase());
                 logCombat("Controlled Breathing cleared the Skill cooldown after a missed hit.");
             }
