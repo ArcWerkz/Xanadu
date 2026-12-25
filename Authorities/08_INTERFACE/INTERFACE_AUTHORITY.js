@@ -4144,6 +4144,9 @@ function renderDisciplineGroup(panel, disciplineId) {
         const breathing = conditions.some(condition => condition.type === "brawler_controlled_breathing");
         if (malice) positiveEffects.push("MALICE // +" + (Number(malice.stacks) || 0) + " PUMMEL DAMAGE / TURN // 20% RETALIATE // " + (Number(malice.stacks) || 0) + "/3");
         if (breathing) positiveEffects.push("CONTROLLED BREATHING // NEXT SKILL 0 MP // MISSED HIT CLEARS COOLDOWN");
+        if (athletics && Number(athletics.remainingTurns) > 0) {
+            positiveEffects.push("ATHLETICS // LOW-CHANCE EVADE / COUNTER 6 // " + athletics.remainingTurns + " TURNS");
+        }
         for (const enemy of state.combatParticipants.filter(entry => entry.side === "enemy")) {
             const concussed = (enemy.conditions || []).find(condition => condition.type === "brawler_concussed");
             if (concussed) positiveEffects.push("CONCUSSED // " + enemy.name + " // -" + concussed.stacks + " ENEMY DAMAGE");
@@ -4155,8 +4158,6 @@ function renderDisciplineGroup(panel, disciplineId) {
         } else if (stance === "killer") {
             positiveEffects.push("KILLER // OUTGOING DAMAGE +" + (kills * 0.01).toFixed(2));
             negativeEffects.push("KILLER // INCOMING DAMAGE +2");
-        } else if (athletics && Number(athletics.remainingTurns) > 0) {
-            positiveEffects.push("ATHLETICS // LOW-CHANCE EVADE / COUNTER 6");
         }
         const effectColumns = element("div", "xan-brawler-effect-columns");
         const positiveColumn = element("div", "xan-brawler-effect-column");
