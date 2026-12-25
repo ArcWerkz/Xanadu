@@ -1,3 +1,7 @@
+## Mercenary runtime integration
+
+CORE_ENTRY owns encounter-local Bullet Arts state on the active Player combat participant, routes Craft Bullet / Fire Shot / Ice Shot / Adrenaline / Sedative through the existing Player action pipeline, resolves Burn and Freeze effects, and schedules Sedative's missed-turn penalty. Interface Authority renders the four-round rifle/receptacle display and dynamically gates Shoot, elemental shots, and Craft Bullet. CORE_ENTRY version: 1.9.23; Interface Authority version: 1.26.9; Combat Actors version: 1.2.5; Player Class Combat Authority version: 1.2.2.
+
 # CORE Runtime Dossier
 
 ## Scope and authority

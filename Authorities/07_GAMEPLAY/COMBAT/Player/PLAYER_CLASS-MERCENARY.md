@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — MERCENARY
 
-A direct-fire combatant whose subclass disciplines provide combat stimulants and specialized ammunition.
+A precision shooter who manages a limited supply of abstract elemental ammunition and uses combat stimulants to amplify Class Abilities or subdue eligible Yōma.
 
 ## Player abilities
 
@@ -17,6 +17,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 ### Shoot
 - **Cost:** 0.
 - **Effect:** Deals 1 damage; cannot be blocked and never misses.
+- **Bullet Arts interaction:** While at least one Bullet Arts round remains, normal Shoot is replaced in the combat menu by both Fire Shot and Ice Shot. Once the supply reaches zero, normal Shoot returns.
 
 ### Grenade
 - **Cost:** 2 MP.
@@ -24,62 +25,71 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Effect:** Medium Chance to hit all enemies with shrapnel, dealing 2 damage.
 - **Secondary effect:** Low Chance to inflict 1 damage per turn for the following 2 turns.
 
-## Subclass disciplines
+## Disciplines
 
 ### Combat Stim
 
 #### Adrenaline
-- **Cost:** 0.
+- **Cost:** 0 MP.
 - **Cooldown:** 2 turns.
-- **Target:** One friendly target.
-- **Effect:** Increases that target's damage by 1 for 1 turn.
+- **Effect:** All Class Ability skills deal +1 damage for 1 Player turn.
+- Activates on the Mercenary; it does not target a friendly Companion.
 
-#### Panacea
-- **Cost:** None.
+#### Sedative
+- **Cost:** 0 MP.
 - **Success chance:** Medium (40%).
-- **Target:** One friendly target.
-- **Effect:** Immediately ends damage-per-turn effects on that target.
+- **Target:** One eligible enemy.
+- **Effect on success:** Instantly subdues and defeats the target, converting it into a Tarot in the Player's inventory.
+- **Effect on miss:** The next Player turn is forfeited.
+- **Restrictions:** Bosses and Stalkers cannot be targeted.
 
-#### Ironhide
-- **Cost:** 2 MP.
-- **Target:** One friendly target.
-- **Effect:** Reduces damage received by half for 2 turns.
+### Bullet Arts
 
-### Bullet
+Bullet Arts is a discipline process, not an item-crafting system. Bullets are abstract ammunition state used only to represent the temporary elemental transformation of Shoot.
 
-#### Phosphorous
-- **Cost:** 1 MP.
-- **Trigger:** Next Shoot.
-- **Effect:** Adds fire damage to the next Shoot; the target then takes 1 damage per turn for 3 turns.
+#### Craft Bullet
+- **Turn cost:** Sacrifices the Player's turn.
+- **Effect:** Crafts 1 abstract Bullet.
+- **Bonus:** Medium Chance (40%) to craft 2 instead.
+- **Capacity:** Maximum 4 bullets. Excess production is discarded.
+- **Availability:** Hidden from combat options while the capacity is full; it reappears after a bullet is spent.
 
-#### Salpeter
-- **Cost:** 2 MP.
-- **Effect:** Kills a Unit-class Yōma in one shot.
+#### Ruby — Fire Shot
+- **Ammunition:** Incendiary round.
+- **Cost:** 1 Bullet.
+- **Effect:** Replaces normal Shoot while ammunition is available; deals 2 damage.
+- **Secondary effect:** High Chance (65%) to inflict Burn, dealing 1 follow-up damage per turn for 2 turns.
 
-#### Diamond Rain
-- **Cost:** 4 MP.
-- **Effect:** Deals 1 damage to all enemies, with Low Chance (20%) to deal double damage.
-- **Description:** A wide array of lime and crystal blessed by mountain druids.
+#### Sapphire — Ice Shot
+- **Ammunition:** Cryo round.
+- **Cost:** 1 Bullet.
+- **Effect:** Replaces normal Shoot while ammunition is available; deals 1 damage.
+- **Secondary effect:** Medium Chance (40%) to Freeze the target for 2 turns, causing it to lose its actions while Frozen.
 
-## Learned discipline skills
+## Bullet Arts display and combat availability
 
-Additional skills may be learned into Combat Stim or Bullet for a class or individual Player. Such skills remain discipline abilities, not defining class abilities.
+- The combat menu displays a sniper-rifle silhouette and four recessed bullet receptacles.
+- Each crafted bullet fills one receptacle with a gold bullet glyph.
+- Consuming either elemental shot removes one filled glyph.
+- Fire Shot and Ice Shot are both available whenever at least one bullet remains.
+- At zero bullets, both elemental shots disappear and normal Shoot returns.
+- The rifle silhouette is neutral until an elemental shot is fired. It then remains red after the most recent Fire Shot or blue after the most recent Ice Shot, even if the ammunition count reaches zero.
+- The rifle color records the last elemental shot fired; it does not select or reserve the next shot.
 
 ## Runtime status
 
-- **Shoot** — Connected as a base-class ability.
-- **Grenade** — Connected; costs 2 MP, has a 3-turn cooldown, and makes one 40% hit roll for the shrapnel attack against all living enemies. Each enemy hit independently has a 20% chance to receive 1 damage per turn for 2 turns.
-- **Adrenaline** — Connected; costs 0, has a 2-turn cooldown, defaults to the Player when no friendly target is specified, and grants the selected living friendly target +1 damage for 1 turn.
-- **Panacea** — Connected; costs no MP and has a 40% success chance to remove damage-over-time conditions from one living friendly target. Defaults to the Player.
-- **Ironhide** — Connected; costs 2 MP and gives one living friendly target half incoming damage for 2 turns. Defaults to the Player.
-- **Phosphorous** — Connected; costs 1 MP and primes the next Shoot to apply 1 fire damage per turn for 3 turns to its target.
-- **Salpeter** — Connected; costs 2 MP and instantly defeats a living Unit-class enemy Yōma.
-- **Diamond Rain** — Connected; costs 4 MP and deals 1 damage to all living enemies, with one 20% double-damage roll for the cast.
+- **Shoot / Fire Shot / Ice Shot** — Integrated with the Player combat action pipeline. Elemental shots consume shared Bullet Arts capacity; normal Shoot is unavailable while bullets remain.
+- **Craft Bullet** — Integrated; sacrifices a turn, has a 40% chance to craft 2, and caps at 4.
+- **Adrenaline** — Integrated; costs 0 MP, has a 2-turn cooldown, and adds +1 damage to Class Ability actions for the following Player turn.
+- **Sedative** — Integrated; 40% success, excludes Bosses and Stalkers, creates a Tarot on success, and forfeits the next Player turn on a miss.
+- **Grenade** — Existing class ability retained.
+
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
 - Shoot and Grenade are Mercenary class abilities.
-- Adrenaline, Panacea, Ironhide, Phosphorous, Salpeter, and Diamond Rain belong to Mercenary subclass disciplines.
+- Adrenaline and Sedative belong to Combat Stim.
+- Craft Bullet, Fire Shot, and Ice Shot belong to Bullet Arts.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 

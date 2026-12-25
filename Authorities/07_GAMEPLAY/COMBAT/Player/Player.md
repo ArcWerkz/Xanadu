@@ -1,3 +1,7 @@
+## Mercenary discipline runtime
+
+Mercenary has two active disciplines: Combat Stim (Adrenaline and Sedative) and Bullet Arts (Craft Bullet, Fire Shot, Ice Shot). Bullet Arts holds a maximum of four abstract rounds in encounter-local combat state; it does not create physical inventory items. While at least one round remains, Fire Shot and Ice Shot are offered in the Player combat menu instead of normal Shoot. Both elemental shots consume one shared round. At zero rounds, normal Shoot returns. Craft Bullet sacrifices a turn, has a 40% chance to produce two rounds, and is hidden at capacity. Adrenaline costs 0 MP, has a 2-turn cooldown, and grants +1 damage to all Class Ability actions for the following Player turn. Sedative costs 0 MP, has a 40% success chance to convert an eligible enemy into a Tarot; a miss forfeits the next Player turn. Bosses and Stalkers are excluded.
+
 # PLAYER DOSSIER
 
 ### Dog's Discipline: Brace and Hibernate

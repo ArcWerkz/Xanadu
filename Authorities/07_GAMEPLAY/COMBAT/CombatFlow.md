@@ -1,3 +1,7 @@
+## Mercenary action flow
+
+Mercenary combat actions include Adrenaline and Sedative from Combat Stim, plus Craft Bullet, Fire Shot, and Ice Shot from Bullet Arts. Bullet Arts state is stored on the active Player battle participant and resets with the encounter. At 0 rounds, normal Shoot is available; at 1–4 rounds, Fire Shot and Ice Shot replace Shoot. Craft Bullet is shown only below the four-round capacity. Each elemental shot spends one round and updates the last-fired rifle color. Sedative misses schedule the next Player turn to be skipped; successful Sedative defeats and converts an eligible target into a Tarot. Freeze is resolved in the enemy-turn pipeline and removes the enemy action for each of its two affected turns.
+
 # Combat Flow
 
 ### Doggo Discipline and recovery flow

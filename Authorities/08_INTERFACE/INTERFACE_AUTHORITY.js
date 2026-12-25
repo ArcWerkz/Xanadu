@@ -4791,22 +4791,21 @@ function renderCharacterSelect() {
         },
         {
             id: "mercenary", name: "Mercenary",
-            role: "Direct-fire combatant // damage support",
-            description: "A reliable shooter who strengthens allies, mitigates incoming damage, and uses specialized ammunition and area attacks.",
+            role: "Direct-fire combatant // elemental marksman",
+            description: "A precision shooter who manages a limited supply of abstract elemental rounds and uses combat stimulants to amplify Class Abilities or subdue eligible Yōma.",
             abilities: [
-                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
+                ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses. Normal Shoot returns when Bullet Arts ammunition is empty."],
                 ["Grenade", "2 MP; 3-turn cooldown. Medium Chance to hit all enemies for 2 shrapnel damage; Low Chance to inflict 1 damage per turn for the following 2 turns."]
             ],
             disciplines: [
-                { id: "combat_stim", name: "Combat Stim", description: "Enhances friendly targets and controls damage over time.", abilities: [
-                    ["Adrenaline", "0 cost; 2-turn cooldown. One friendly target deals +1 damage for 1 turn."],
-                    ["Panacea", "No cost. Medium Chance (40%) to immediately end damage-per-turn effects on one friendly target."],
-                    ["Ironhide", "2 MP. One friendly target receives half damage for 2 turns."]
+                { id: "combat_stim", name: "Combat Stim", description: "A syringe-based discipline for a short damage surge or high-risk subdual.", abilities: [
+                    ["Adrenaline", "0 MP; 2-turn cooldown. All Class Ability skills deal +1 damage for 1 Player turn."],
+                    ["Sedative", "0 MP; Medium Chance (40%) to instantly subdue one eligible target and convert it into a Tarot. A miss forfeits the next Player turn. Bosses and Stalkers are immune."]
                 ]},
-                { id: "bullet", name: "Bullet", description: "Elemental ammunition, specialized kills, and battlefield coverage.", abilities: [
-                    ["Phosphorous", "1 MP. Adds fire damage to the next Shoot; target takes 1 damage per turn for 3 turns."],
-                    ["Salpeter", "2 MP. Kills a Unit-class Yōma in one shot."],
-                    ["Diamond Rain", "4 MP. Deals 1 damage to all enemies; Low Chance (20%) to deal double damage."]
+                { id: "bullet_arts", name: "Bullet Arts", description: "Craft up to four abstract elemental rounds. While any remain, Shoot becomes a choice of Fire Shot or Ice Shot.", abilities: [
+                    ["Craft Bullet", "Sacrifices the Player turn; crafts 1 bullet with a Medium Chance (40%) to craft 2 instead. Maximum capacity: 4. Hidden at capacity."],
+                    ["Ruby // Fire Shot", "Costs 1 Bullet; deals 2 damage and has a High Chance (65%) to inflict 1 Burn damage per turn for 2 turns."],
+                    ["Sapphire // Ice Shot", "Costs 1 Bullet; deals 1 damage and has a Medium Chance (40%) to Freeze the target for 2 turns."]
                 ]}
             ]
         },

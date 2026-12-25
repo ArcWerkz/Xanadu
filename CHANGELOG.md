@@ -1,3 +1,15 @@
+## 2026-12-24 — Mercenary Bullet Arts and Combat Stim
+
+- Replaced the previous Mercenary Combat Stim and Bullet discipline loadouts with Adrenaline / Sedative and Craft Bullet / Fire Shot / Ice Shot.
+- Added encounter-local abstract Bullet Arts state with a hard capacity of four. Craft Bullet sacrifices the Player turn, has a 40% chance to craft two, and is hidden at capacity.
+- Fire Shot and Ice Shot share the Bullet Arts supply. Both are available while at least one bullet remains; normal Shoot is hidden during that time and returns at zero. Fire Shot deals 2 damage and has a 65% Burn chance for 2 turns; Ice Shot deals 1 damage and has a 40% Freeze chance for 2 turns.
+- Added a sniper-rifle silhouette and four recessed bullet receptacles to the combat menu. Crafted rounds fill receptacles with gold glyphs; the rifle retains red/blue color based on the last elemental shot fired.
+- Revised Adrenaline to grant +1 damage to all Class Ability actions for the following Player turn (0 MP; 2-turn cooldown).
+- Added Sedative (0 MP; 40% success): successful subdual defeats an eligible target and creates a Tarot; a miss forfeits the next Player turn. Bosses and Stalkers are excluded.
+- Updated Combat Actors, Player Class Combat Authority, CORE_ENTRY, Interface Authority, the Mercenary dossier, and the related Player, Combat, Combat Flow, CORE, and Interface dossiers.
+- Versions: CORE_ENTRY 1.9.23; Combat Actors 1.2.5; Player Class Combat Authority 1.2.2; Interface Authority 1.26.9.
+- Source-level verification only. No browser visual test or live gameplay test was performed.
+
 ## 2026-12-25 — Reset Run clears Talk presentation
 
 - CORE_ENTRY version: **1.9.22**.

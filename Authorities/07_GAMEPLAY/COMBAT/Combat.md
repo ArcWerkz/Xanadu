@@ -1,3 +1,7 @@
+## Mercenary Bullet Arts and Combat Stim
+
+Mercenary's Bullet Arts is an abstract, encounter-local ammunition state with a maximum of four rounds. Craft Bullet consumes the Player turn, crafts one round with a 40% chance to craft two, and is unavailable at capacity. With one or more rounds, the combat menu offers Fire Shot and Ice Shot in place of normal Shoot; each consumes one round. Fire Shot deals 2 damage and has a 65% chance to apply 1 Burn damage per turn for 2 turns. Ice Shot deals 1 damage and has a 40% chance to Freeze for 2 turns, causing the target to lose its actions. The rifle display remains red or blue according to the last elemental shot fired. Combat Stim contains Adrenaline (+1 damage to all Class Ability actions for the following Player turn; 0 MP; 2-turn cooldown) and Sedative (40% chance to instantly subdue and convert one eligible target into a Tarot; miss forfeits the next Player turn; Bosses and Stalkers excluded).
+
 # Combat Authority and Rules
 
 ### Doggo combat integration
