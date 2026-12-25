@@ -1826,8 +1826,8 @@ function createStyles() {
         .xan-bullet-slot svg { display:block; width:15px; height:25px; color:#625b4e; }
         .xan-bullet-slot.is-filled svg { color:#e1bd69; filter:drop-shadow(0 0 3px rgba(224,185,90,.28)); }
         .xan-brawler-stance-glyphs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
-        .xan-brawler-stance-glyph { display:grid; place-items:center; min-height:42px; color:#777; opacity:.62; filter:grayscale(1); border:1px solid var(--xan-border); background:rgba(8,8,7,.72); font:32px/1 Georgia,serif; }
-        .xan-brawler-stance-glyph.is-active { color:#fff; opacity:1; filter:grayscale(1) brightness(0) invert(1); border-color:#ddd; text-shadow:0 0 8px rgba(255,255,255,.28); }
+        .xan-brawler-stance-glyph { display:grid; place-items:center; min-height:42px; color:#777; opacity:.62; border:1px solid var(--xan-border); background:rgba(8,8,7,.72); font:32px/1 Georgia,serif; }
+        .xan-brawler-stance-glyph.is-active { color:#fff; opacity:1; border-color:#ddd; text-shadow:0 0 8px rgba(255,255,255,.28); }
         .xan-brawler-effect-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0 12px; }
         .xan-brawler-effect-column { min-width:0; display:flex; flex-direction:column; gap:5px; }
         .xan-brawler-effect-heading { color:var(--xan-text); font:9px monospace; letter-spacing:1.4px; text-align:center; padding:4px; border-bottom:1px solid var(--xan-border); }
@@ -4133,9 +4133,9 @@ function renderDisciplineGroup(panel, disciplineId) {
         section.appendChild(element("div", "xan-bullet-counter", "CURRENT STANCE // " + stance.toUpperCase()));
         const stanceGlyphs = element("div", "xan-brawler-stance-glyphs");
         for (const glyph of [
-            { stance: "killer", symbol: "🗡", label: "Killer stance — Dagger" },
-            { stance: "guard", symbol: "🛡", label: "Guard stance — Shield" },
-            { stance: "neutral", symbol: "✊", label: "Neutral stance — Fist" }
+            { stance: "killer", symbol: "🗡︎", label: "Killer stance — Dagger" },
+            { stance: "guard", symbol: "🛡︎", label: "Guard stance — Shield" },
+            { stance: "neutral", symbol: "✊︎", label: "Neutral stance — Fist" }
         ]) {
             const item = element("div", "xan-brawler-stance-glyph" + (stance === glyph.stance ? " is-active" : ""), glyph.symbol);
             item.setAttribute("role", "img");
