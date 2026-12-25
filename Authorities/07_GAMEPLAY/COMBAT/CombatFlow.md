@@ -210,6 +210,7 @@ The AI must not choose Companion Guard as an action. Probability tiers govern sk
 - **Entice:** Affected enemy attacks members of its own side until it dies; if no other targets are present, it attacks itself.
 - **Enthrall:** Affected enemy attacks its allies until it dies; if no other targets are alive, it kills itself.
 - **Bluff failure:** Draws enemy aggro as defined by the Gambler ability.
+- **Roundhouse:** Each living enemy is independently hit for 2 damage on a Medium Chance (40%) roll.
 - **Blitz:** Makes up to three strikes, each with a Medium Chance (40%) to hit. Any landed strike causes the target to forfeit its next Enemy-phase action.
 - **Subsume:** Prevents the latched enemy's action during each of its affected Enemy phases.
 
