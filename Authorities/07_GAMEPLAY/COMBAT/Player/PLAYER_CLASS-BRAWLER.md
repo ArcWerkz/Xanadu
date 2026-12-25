@@ -7,12 +7,12 @@ A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer contro
 The Brawler Discipline is a single stance-control and status display, not a set of selectable stance-status tabs. Neutral is the default state; Grit and Grin are the only stance controls.
 
 
-The tab displays the current stance, active/inactive stance glyphs, live Counter gauge, and current effects. Dagger (Killer), Shield (Guard), and Fist (Neutral) are always visible; the active stance glyph is white and inactive glyphs are grey. Beneath the stance indicator, current beneficial effects appear in a left column and harmful effects in a right column. **Grit** activates Guard; **Grin** activates Killer. There are no clickable Neutral / Guard / Killer status selectors.
+The tab displays the current stance, active/inactive stance glyphs, live Counter gauge, and current effects. Shield (Guard) is left, Fist (Neutral) is center, and Dagger (Killer) is right; all three remain visible, with the active stance glyph white and inactive glyphs grey. Beneath the stance indicator, current beneficial effects appear in a left column and harmful effects in a right column. **Grit** activates Guard; **Grin** activates Killer. There are no clickable Neutral / Guard / Killer status selectors.
 
 ### Neutral — Fist
 
 - Default stance; no incoming or outgoing damage bonuses or penalties.
-- **Athletics:** An activated combat action. It requires Neutral stance, consumes the Player's action, and establishes a 2-turn effect without changing stance. Each incoming enemy hit has a Low Chance (20%) to be completely evaded.
+- **Athletics:** An activated Combat action available in every stance. It consumes the Player's action and establishes a 2-turn effect without changing stance. Each incoming enemy hit has a Low Chance (20%) to be completely evaded.
 - If an enemy hit is not evaded while Athletics is active, the Brawler immediately releases a full Stage 3 Counter (6 damage) during that Enemy turn. The existing Athletics duration continues after the Counter; it is not automatically reactivated or refreshed.
 - Athletics is not active automatically at battle start or after another Counter.
 - Neutral is the refresher stance: entering Neutral clears negative stance penalties.
@@ -59,7 +59,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 ## Pugilism
 
-Pugilism is the skill grouping for Brawler combat actions, not a separate Discipline sidebar tab. Its actions are available regardless of whether the Brawler is in Neutral, Guard, or Killer stance, subject to Pummel's stance-specific resource costs.
+Pugilism is a skill grouping for Brawler Combat actions, not a separate Discipline sidebar tab. Pummel, Stinger, and Athletics are all available in every stance; stance modifies their effects or interacts with them, but never restricts their availability. Pummel's resource cost remains stance-dependent.
 
 #### Pummel
 - **Cost:** 0 base cost. In Neutral stance, costs 1 MP; in Guard stance, consumes 1 Counter gauge charge; in Killer stance, costs no MP or Counter charge.
@@ -82,11 +82,11 @@ Additional skills may be learned into the Pugilism skill grouping for a class or
 
 ## Runtime status
 
-- **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.48; static source verification only, no in-game combat test performed.
+- **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.49; static source verification only, no in-game combat test performed.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
-- **Stance Discipline interface** — Implemented in Interface Authority 1.26.31; the three-stage gauge is rendered as live segmented progress in one Stance Discipline view. The current stance is displayed directly; Grit activates Guard and Grin activates Killer. Neutral is the default state. No clickable Neutral / Killer / Guard status selectors remain. Stance-specific details are contextual. Brawler Combat actions are not duplicated in the general Abilities panel. Visual/browser verification remains outstanding.
+- **Stance Discipline interface** — Implemented in Interface Authority 1.26.32; the three-stage gauge is rendered as live segmented progress in one Stance Discipline view. The current stance is displayed directly; Grit activates Guard and Grin activates Killer. Neutral is the default state. No clickable Neutral / Killer / Guard status selectors remain. Stance-specific details are contextual. Brawler Combat actions are not duplicated in the general Abilities panel. Visual/browser verification remains outstanding.
 - **Pugilism combat actions** — Pummel is routed as a Player-sourced ability through the Player Action Validator to its CORE executor, and replaces Guard in the Brawler Combat menu; its per-cast 0–3 damage roll, stance-dependent cost, miss recoil, Killer-to-Neutral hit transition, and 20% bonus-action chance are implemented. Neutral Pummel applies Medium-Chance Concussed stacks; Guard Pummel starts Malice and its retaliation; Killer Pummel can prepare Controlled Breathing. Stinger is the only remaining Pugilism skill; Roundhouse and Blitz have been removed from the active Brawler catalogue, CORE executor, canonical Skill Pool, and Skill Ledger. The Player Combat action list is Pummel, Stinger, Athletics. Static source verification only; no in-game combat test performed.
-- **Athletics** — Registered separately from Pugilism and implemented as a Neutral-only activated combat action in CORE_ENTRY 1.9.48: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It does not change stance and is no longer initialized automatically.
+- **Athletics** — Registered separately from Pugilism and implemented as an activated combat action available in every stance in CORE_ENTRY 1.9.49: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It does not change stance and is no longer initialized automatically.
 - **Wild Instinct** — Removed from the active Brawler class and runtime. Its former design is preserved in `WIP_PLAYER_CLASSES.md` as a non-executable WIP concept.
 
 ## Class boundaries and source references
