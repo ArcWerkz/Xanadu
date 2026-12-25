@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.41
+   Version: 1.9.42
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2601,7 +2601,7 @@ function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
     const damage = Math.max(1, Math.min(3, Number(stage) || 1)) * 2;
     const existingAthletics = (player.conditions || []).find(condition => condition.type === "brawler_athletics");
     const conditions = (player.conditions || []).filter(condition =>
-        !["brawler_stance", "brawler_athletics", "brawler_first_hit_double", "brawler_counter"].includes(condition.type)
+        !["brawler_stance", "brawler_athletics"].includes(condition.type)
     );
     conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
     conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
