@@ -1,3 +1,14 @@
+## 2026-12-24 — Dog's Discipline and Occultism redesign; Brace / Hibernate correction
+
+- Rebuilt the Dog's Discipline panel to contain only Brace and a live Hibernation countdown. The countdown reports remaining combat turns or successful world movement steps until 50% MAX HP.
+- Moved Fuse Tarots out of Dog's Discipline and into Mystic Arts → Occultism as a third button beside Embalm and Create Tarot. It opens a compact two-slot interface in the Occultism panel, preserving the existing 50/50 fusion transaction. The old standalone Fuse Tarots route now redirects to Occultism.
+- Removed the Fuse Tarots and Form 13 Transfer UI from Dog's Discipline. The existing Form 13 Transfer Gameplay State/CORE transaction is retained but currently has no player-facing entry point.
+- Brace now costs 1 Doggo MP, has a two-turn cooldown and two-turn duration, and redirects all enemy aggro without reducing incoming damage. While active, it has a 40% Medium Chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves immediately before Hibernate.
+- Hibernate begins when Dog reaches 0 HP. In combat, Dog recovers 25% MAX HP per Doggo turn and revives at 50% MAX HP with an immediate free Swipe. Outside combat, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
+- Updated CORE, Skill Execution, Doggo Combat, Skill Ledger, Interface, Doggo, Combat, Combat Flow, Player, Gameplay State, and CORE dossiers.
+- Runtime versions: CORE_ENTRY 1.9.21; DOGGO_COMBAT_AUTHORITY 1.2.1; SKILL_EXECUTION_AUTHORITY 1.1.8; INTERFACE_AUTHORITY 1.26.5.
+- Source-level checks pending; browser and in-game gameplay testing have not been performed.
+
 - Removed the active-battle restriction from Return to Main Menu; the session reset now clears an in-progress battle before returning to the menu.
 ## 2026-12-24 — Options controls reference completion
 - Added the concrete keyboard and Eye control mapping to the Movement Input dossier and linked it to the in-game Options → Controls reference.

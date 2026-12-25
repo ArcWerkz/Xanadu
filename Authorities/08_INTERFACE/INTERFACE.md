@@ -6,7 +6,7 @@ Interface Authority owns the browser-facing presentation and interaction layer. 
 
 ## Map selection preview
 
-The map selector renders its selected map from the same `DUNGEON_BUILDER` parser functions used by runtime map loading. It decodes BMP terrain and edge markers, then parses the matching `.mapdata` or legacy `.objects.json` sidecar to display authored placements, Player start position, and transitions. Dungeon manifest sidecar declarations are honored. The preview is a logical tile view rather than a scaled raw BMP; strict palette and sidecar validation remain shared with runtime loading. Map confirmation and launch behavior are unchanged. Interface Authority version: **1.26.2**.
+The map selector renders its selected map from the same `DUNGEON_BUILDER` parser functions used by runtime map loading. It decodes BMP terrain and edge markers, then parses the matching `.mapdata` or legacy `.objects.json` sidecar to display authored placements, Player start position, and transitions. Dungeon manifest sidecar declarations are honored. The preview is a logical tile view rather than a scaled raw BMP; strict palette and sidecar validation remain shared with runtime loading. Map confirmation and launch behavior are unchanged. Interface Authority version: **1.26.5**.
 
 ## Main Menu Help reference
 
@@ -29,9 +29,9 @@ The reference is available from the Main Menu before a run. Category and topic n
 
 ## Doggo recovery controls
 
-- Doggo's Discipline panel exposes **BRACE** as a commanded Companion action. The button is unavailable while Doggo is defeated or Hibernating.
-- **AWAKEN** appears in the Onmyōji Purification controls only while Doggo is Hibernating; it is enabled when Doggo has at least 40% maximum HP. During combat it is also exposed in the active Player turn menu.
-- Doggo's status panel identifies Hibernation. The Help article explains Brace, Hibernation, Awaken, Hidden Potential, and the absence of automatic victory recovery.
+- Dog's Discipline contains only **BRACE** and, while Dog is hibernating, a live countdown to revival. Brace costs 1 MP, has a two-turn cooldown and duration, redirects all enemy aggro, and has a 40% chance to survive a fatal hit at 1 HP. If that check fails, Swipe resolves before Hibernate.
+- Hibernation status reports remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
+- Mystic Arts → Occultism presents **EMBALM**, **CREATE TAROT**, and **FUSE TAROTS** as peer buttons. Fuse Tarots opens a compact two-slot fusion interface in the Occultism panel.
 
 ## Content and authority rules
 
@@ -42,15 +42,15 @@ The reference is available from the Main Menu before a run. Category and topic n
 - Shared Player Abilities and Player Stats remain in Help rather than the Character Select lower-right information area.
 - Character Select retains the four starting stats inline with the class name and class title, beneath PLAYER CLASS//01.
 - During a summoned Charm Yōma's Companion slot, **END TURN** resolves its profile-defined automatic action; there is no **ACT** ability. **GUARD** remains a selectable alternative and consumes that Yōma's slot. Passive traits remain active without manual activation. Inventory exposes **INVOKE** only for Charms whose summoned Yōma profile defines an outside-combat effect; Invoke consumes one durability use.
-- During an Onmyōji run, the sidebar exposes two separate tabs: **MYSTIC ARTS** for Dosa's disciplines and **DOG'S DISCIPLINE** for Dog's Tarot Skills. Dog's tab contains the existing Fuse Tarots interface and the Transfer Spellbook slot. Transfer is visibly locked before Form 13; at Form 13, Spellbooks can be dragged from Inventory into the slot, with Condition selection and Yes/No replacement confirmation when required.
-- The former standalone Fuse Tarots sidebar entry now routes to Dog's Discipline for compatibility; fusion behavior and layout are unchanged. The Inventory Spellbook context menu no longer exposes a separate Transfer command; the Dog's Discipline drop slot is the sole interface entry point.
+- During an Onmyōji run, the sidebar exposes separate **MYSTIC ARTS** and **DOG'S DISCIPLINE** tabs. Dog's Discipline contains only Brace and the live Hibernation countdown. Fuse Tarots is a third button in Mystic Arts → Occultism, alongside Embalm and Create Tarot; selecting it expands a compact two-slot interface in the same panel.
+- The former standalone Fuse Tarots panel route now redirects to Occultism. The Form 13 Spellbook Transfer slot is no longer rendered in Dog's Discipline; its underlying Gameplay State/CORE transaction remains but currently has no player-facing entry point.
 - Inspecting a closed locked door displays its existing description in a Yes/No prompt. Yes opens Inventory restricted to KEY items, each with a **USE KEY** action; No is handled by CORE and turns the Player away from the door. The Interface does not validate key compatibility or unlock doors itself. A successful matching-key unlock consumes and destroys the selected key; wrong keys remain in Inventory.
 - Article text is escaped before insertion into the Help article pane.
 - Interface Authority version: **1.25.27**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
 
 ## Verification
 
-Source-level JavaScript syntax validation and interaction-path checks passed for the Onmyōji tabs, Form 13 Spellbook Transfer, and locked-door prompt/key selection flow. The locked-door checks cover both-side door metadata, KEY-only Inventory, matching-key validation, reusable keys, explicit door opening, wrong-key rejection, and No turning the Player away. Browser visual/interaction testing and in-game testing have not been performed.
+Source-level JavaScript syntax and interaction-path checks are pending for the revised Dog's Discipline panel, Occultism Fuse Tarots button, and locked-door prompt/key selection flow. The locked-door checks cover both-side door metadata, KEY-only Inventory, matching-key validation, reusable keys, explicit door opening, wrong-key rejection, and No turning the Player away. Browser visual/interaction testing and in-game testing have not been performed.
 
 
 ## Exploration Eye HUD — Interface Authority 1.26.2
