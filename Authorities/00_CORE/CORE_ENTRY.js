@@ -2869,16 +2869,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         applyDoggoBite(target.id);
         remainingHP = BATTLE_AUTHORITY.getParticipant(target.id)?.vitals?.hp ?? hp;
     }
-    const wildInstinct = source?.id === "player" && sourceConditions.some(condition => condition.type === "wild_instinct" && Number(condition.remainingTurns) > 0);
-    const splash = [];
-    if (wildInstinct && target.side === "enemy" && !suppressWildInstinct) {
-        for (const enemy of getLivingEnemies()) {
-            if (enemy.id === targetId) continue;
-            const result = applyCombatDamage(enemy.id, baseAmount, sourceActorId, true, pierceResistance, damageStat);
-            splash.push({ targetId: enemy.id, damage: result.damage });
-        }
-    }
-    return { damage, remainingHP, splash };
+    return { damage, remainingHP, splash: [] };
 }
 
 async function resolveCompanionSlot(companion) {
@@ -3778,11 +3769,6 @@ async function resolveRoundEffects() {
                 } else {
                     logCombat("Craft Bullet is available again.");
                 }
-            }
-            if (condition.type === "wild_instinct" && participant.id === "player") {
-                conditions = conditions.filter(item => item !== condition);
-                if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
-                else logCombat("Wild Instinct expired.");
             }
             if (condition.type === "inspired" && participant.id === "player") {
                 const playerState = GAME_STATE_AUTHORITY.getPlayerState();
@@ -4736,7 +4722,6 @@ function getCombatConditionPhrases(participant) {
             case "embolden":
             case "inspired":
             case "hound_wolf_frenzy":
-            case "wild_instinct":
             case "damage_bonus":
                 phrases.add("fighting with increased ferocity");
                 break;
