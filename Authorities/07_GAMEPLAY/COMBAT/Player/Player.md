@@ -120,13 +120,10 @@ A stance-based close-combatant whose Stance Discipline presents Neutral, Guard, 
 - **Guard** — All incoming damage is capped at 1 HP per hit. Guard costs 1 HP per turn to maintain. Outgoing attacks deal 1 less damage, with the penalty increasing by another 1 each turn Guard remains active; Counter damage is exempt. Raw incoming damage accumulates across hits toward three Counter stages: Stage 1 = 2 damage, Stage 2 = 4 damage, Stage 3 = 6 damage. Three cumulative raw damage automatically releases Stage 3. A single hit of 5+ raw damage independently releases Stage 1 immediately for 2 damage, regardless of accumulated gauge. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown.
 - **Killer** — Takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral.
 
-**Berserk**
-- **Wild Instinct** — Costs 4 MP. For 2 turns, hits affect all enemies, including the main target. Brawler takes 1 HP damage at the end of the turn in which Wild Instinct is cast.
-
-**Pugilist**
-- **Stinger** — Costs 2 MP. Fires four jabs, each independently selecting a random living enemy and having a 20% chance to hit. Each successful jab deals 2 damage (1 base + 1 successful-hit bonus) and pierces enemy resistance.
-- **Roundhouse** — Cost: 2 MP and 1 HP. Deals 2 damage to all enemies with a precise, head-severing swing.
-- **Blitz** — Cost: 3 MP. Hits one enemy 3 times for 1 damage each and prevents it acting for 1 turn. Prevention timing unspecified.
+**Pugilism** — These actions are available regardless of whether Brawler is in Neutral, Guard, or Killer stance.
+- **Stinger** — Costs 1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance.
+- **Roundhouse** — Costs 2 MP and 1 HP; deals 2 damage to all enemies.
+- **Blitz** — Costs 2 MP. Strikes one selected enemy up to three times for 1 base damage per hit, with a Medium Chance (40%) to hit each time. If at least one hit lands, the enemy forfeits its next Enemy-phase action.
 
 ## Gambler
 A risk-oriented combatant using deception, firearms, wagers, and chamber effects.
@@ -247,7 +244,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Mark** — Hunter only. Marks one enemy for 2 turns; Charm Yōma and Companions deal +1 damage to it. Cooldown: 2 turns.
 - **Shot Correction** — Hunter only; temporary while Mark is active. Queues a shot at the marked enemy that fires at the start of Hound's next turn, before Hound acts. It receives Mark's +1 Companion bonus and adds +1 damage beyond Shoot's normal base damage and MIGHT; Shoot itself is unchanged.
 - **Conditional Grenade** — Mercenary only. Two matching consecutive elemental shots load it. Incendiary deals 3 immediate damage plus 1 per turn for 2 turns; Stasis deals 4 immediate damage plus 1 MP drain per turn for 3 turns. Four matching shots double grenade damage. Launch is free, affects all living enemies, clears all rounds, and locks Craft Bullet for the next 2 Player turns.
-- **Brawler Neutral / Guard / Killer** — Connected in CORE_ENTRY 1.9.42. Guard's per-hit cap, cumulative 2/4/6 Counter stages, independent 5+ raw-hit Stage 1 release, HP maintenance, stacking outgoing penalty, Neutral reset, and 2-turn cooldown are resolved in the shared damage/turn pipeline. Killer's incoming modifier, Kills-derived outgoing bonus, and 5+ damage-to-MP redirection are connected. Neutral Athletics and its automatic full Counter are connected.
+- **Brawler Neutral / Guard / Killer** — Connected in CORE_ENTRY 1.9.43. Guard's per-hit cap, cumulative 2/4/6 Counter stages, independent 5+ raw-hit Stage 1 release, HP maintenance, stacking outgoing penalty, Neutral reset, and 2-turn cooldown are resolved in the shared damage/turn pipeline. Killer's incoming modifier, Kills-derived outgoing bonus, and 5+ damage-to-MP redirection are connected. Neutral Athletics and its automatic full Counter are connected.
 - **Crystalize** — Soul Etcher only. Each use deals 1 damage; after a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
 - **Substitute** — Soul Etcher only. Select a targetable Charm Yōma from Inventory using its Charm ID. It takes incoming damage in the Player's place for 2 turns, then is removed from battle; the Charm item is not consumed.
 
@@ -262,10 +259,9 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Hunter / Hunt — Bodyguard:** Costs 2 Hunter MP; intercepts the next blow intended for Hunter and transfers its damage to Hound.
 - **Hunter / Hunt — Assault:** Costs 1 Hunter MP; deals 2 damage to the selected/default enemy, or 3 while Mark is active.
 - **Hunter / Combat — Poach:** Costs 1 Hunter MP; Medium Chance (40%) to instantly kill a non-Boss, non-Stalker target. Failure forfeits the next Player turn. After a kill, Medium Chance (40%) to collect a Hide and Low Chance (20%) to also collect a Tarot. Hides carry the source Yōma size and fill one of nine Collection slots; each sells for 10 Gold.
-- **Brawler / Berserk — Wild Instinct:** Costs 4 MP; hits affect all enemies for 2 turns; Brawler takes 1 HP damage at the end of the casting action.
-- **Brawler / Pugilist — Stinger:** Costs 2 MP; fires four jabs, each independently selecting a random living enemy with a 20% hit chance. Each landed jab deals 2 damage and pierces resistance.
-- **Brawler / Pugilist — Roundhouse:** Costs 2 MP and 1 HP; deals 2 damage to all living enemies.
-- **Brawler / Pugilist — Blitz:** Costs 3 MP; hits one enemy up to three times for 1 damage per hit and prevents its next Enemy-phase action for 1 turn.
+- **Brawler / Pugilism — Stinger:** Costs 1 MP; fires four rapid jabs at random living enemies. Each has a 20% hit chance and, when landed, a 40% chance to deal double damage. Base damage starts at 1 and increases by 1 after each successful hit; resistance is pierced.
+- **Brawler / Pugilism — Roundhouse:** Costs 2 MP and 1 HP; deals 2 damage to all living enemies.
+- **Brawler / Pugilism — Blitz:** Costs 2 MP; makes up to three 1-base-damage strikes against one enemy, each with a 40% hit chance. Any landed hit causes the target to forfeit its next Enemy-phase action.
 - **Gambler / Miser — Haggle:** Costs 1 HP and 1 Gold; lasts 1 turn, does not consume the Player action, and halves Gambler Class Ability costs. Coin Toss therefore costs 0.5 MP and 2.5 Gold while Haggle is active.
 - **Soul Etcher / Homunculus Arts:** Costs 1 Player HP; executes the selected Tarot's stored Yōma skill through a temporary Yōma actor and destroys the Tarot after use.
 - **Soul Etcher / Body Horror:** Targets a living enemy Yōma or summoned Charm Yōma at 30% HP or less; restores 4 Player HP and 2 Player MP. The target is subsumed, cannot act or be targeted, and becomes a corpse after 2 turns. Enemy corpse creation forfeits normal combat loot.
