@@ -1,3 +1,10 @@
+## 2026-12-24 — Options dropdown and tab submenus
+
+- Replaced the flat Options action grid with a dropdown containing the five defined entries: Return to Main Menu, Audio: TBD, Visual: TBD, Controls, and Reset Run.
+- Selecting an entry closes the dropdown and opens that entry's submenu. Audio and Visual show TBD placeholders; Controls shows the technical control reference; Return to Main Menu and Reset Run show their existing Yes/No confirmations.
+- Preserved the existing session return and current-instance reset actions.
+- Updated Interface Authority to 1.26.8 and synchronized the Interface dossier.
+
 ## 2026-12-24 — Dog's Discipline and Occultism redesign; Brace / Hibernate correction
 
 - Rebuilt Dog's Discipline to present Brace, the Form 13 Transfer interface, and a live Hibernation recovery display. While hibernating, it shows Dog's current HP, a wolf-silhouette portrait filled with bright purple, and remaining combat turns or successful world movement steps until 50% MAX HP.
