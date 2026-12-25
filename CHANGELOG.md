@@ -1,5 +1,11 @@
 ## 2026-12-25
 
+### Apply accessory modifiers to skill-based damage
+- Routed the same active inscription damage and mitigation modifiers through Skill Execution Authority, so class/discipline skills receive the effects in addition to direct attacks. Skill damage now reports its source actor to CORE so Companion kills correctly activate For A Time.
+- Updated Skill Execution Authority to 1.1.9 and CORE_ENTRY to 1.9.36; synchronized the CORE dossier. Static source checks only; no in-game combat testing was performed.
+
+## 2026-12-25
+
 ### Validate discounted Transmog cost before inventory mutation
 - Moved Transmog's adjusted Hope MP-cost validation ahead of the Spellbook-to-Talisman inventory transaction, so an unaffordable action cannot consume the Spellbook before failing.
 - Bumped CORE_ENTRY to 1.9.35 and synchronized the CORE dossier. Static source checks only; no in-game testing was performed.

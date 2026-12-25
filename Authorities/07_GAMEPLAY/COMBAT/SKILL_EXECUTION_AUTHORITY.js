@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.1.8
+ * Version: 1.1.9
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -38,7 +38,7 @@ import { getSkill } from "./SKILL_POOL.js";
 import { getSkillRules } from "./SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "SKILL_EXECUTION";
-const AUTHORITY_VERSION = "1.1.8";
+const AUTHORITY_VERSION = "1.1.9";
 
 const EXECUTABLE_SKILLS = new Set([
     "gnash",
@@ -531,6 +531,10 @@ export function createSkillExecutionAuthority(
             }
         }
         let outgoingDamage = amount;
+        const accessoryModifiers = typeof dependencies.getAccessoryInscriptionModifiers === "function"
+            ? dependencies.getAccessoryInscriptionModifiers({ source, target }) || {}
+            : {};
+        outgoingDamage += Number(accessoryModifiers.outgoingDamageBonus) || 0;
         if (source?.side === "party" && source.id !== "player") {
             outgoingDamage += getPlayerDamageStatBonus("humanity");
             const sadFluteActive = battleAuthority.getParticipants("party").some(participant =>
@@ -569,6 +573,7 @@ export function createSkillExecutionAuthority(
         const spellbookCurseWord = target.id === "player" && targetConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word");
         const flatReduction = (Number(shield?.incomingDamageReduction) || 0) +
             (Number(chamberTower?.incomingDamageReduction) || 0) +
+            (Number(accessoryModifiers.incomingDamageReduction) || 0) +
             (spellbookStalwart ? Math.max(0, Number(getSkillRules("stalwart")?.effect?.amount) || 0) : 0);
         const spectreActive = battleAuthority.getParticipants("party").some(participant =>
             participant.metadata?.profileId === "spectre"
@@ -624,7 +629,8 @@ export function createSkillExecutionAuthority(
                 targetId: target.id,
                 targetSide: target.side,
                 damage: appliedDamage,
-                remainingHP
+                remainingHP,
+                sourceActorId
             });
         }
 

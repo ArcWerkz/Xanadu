@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.35
+   Version: 1.9.36
 
    Responsibilities:
    - Register all runtime authorities.
@@ -575,7 +575,12 @@ const SKILL_EXECUTION_AUTHORITY =
         combatAuthority: COMBAT_AUTHORITY,
         battleAuthority: BATTLE_AUTHORITY,
         gameStateAuthority: GAME_STATE_AUTHORITY,
-        onDamage: ({ targetId, targetSide, damage }) => {
+        getAccessoryInscriptionModifiers,
+        onDamage: ({ targetId, targetSide, damage, sourceActorId, remainingHP }) => {
+            if (targetSide === "enemy" && remainingHP <= 0) {
+                const attacker = sourceActorId ? BATTLE_AUTHORITY.getParticipant(sourceActorId) : null;
+                if (attacker?.side === "party" && attacker.id !== "player") markAccessoryCompanionKill();
+            }
             if (targetSide === "party" && targetId !== "player" && damage > 0) loadSharpshooterRound("devil");
             if (targetId === "player" && damage >= 3) loadSharpshooterRound("judgement");
             if (targetId === "hound" && targetSide === "party") {
@@ -2520,6 +2525,21 @@ function isAccessoryInscriptionActive(item) {
         Math.abs(Number(p.vitals.hp) / Number(p.vitals.maxHp) - 0.5) < 0.001);
     return false;
 }
+function getAccessoryInscriptionModifiers({ source, target } = {}) {
+    let outgoingDamageBonus = 0;
+    let incomingDamageReduction = 0;
+    if (source?.id === "player") {
+        outgoingDamageBonus += getActiveAccessoryInscriptionCount("player", "Madly") * 2;
+        outgoingDamageBonus += getActiveAccessoryInscriptionCount("companion", "Dream");
+        outgoingDamageBonus -= getActiveAccessoryInscriptionCount("companion", "Remembrance");
+    } else if (source?.side === "party") {
+        outgoingDamageBonus += getActiveAccessoryInscriptionCount("companion", "Remembrance");
+        outgoingDamageBonus += getActiveAccessoryInscriptionCount("companion", "Dream") * 2;
+    }
+    if (target?.id === "player") incomingDamageReduction = getActiveAccessoryInscriptionCount("player", "Eternally");
+    return { outgoingDamageBonus, incomingDamageReduction };
+}
+
 function getActiveAccessoryInscriptionCount(family, prefix) {
     return GAME_STATE_AUTHORITY.getEquipment().filter(item =>
         String(item.category || item.type || item.itemType || "").toUpperCase() === "ACCESSORY" &&

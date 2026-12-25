@@ -1,6 +1,6 @@
 ## Accessory inscription runtime
 
-CORE_ENTRY resolves equipped accessory inscriptions during damage calculation and turn transitions. It applies Player and Companion outgoing-damage modifiers, Player incoming-damage reduction, Player-turn regeneration, Companion-turn regeneration, and the Hope MP-cost discount. The suffix conditions are evaluated against current Player HP, Companion presence/HP, combat round, and the immediately preceding Companion kill. CORE_ENTRY version: **1.9.35**.
+CORE_ENTRY resolves equipped accessory inscriptions during damage calculation and turn transitions. It applies Player and Companion outgoing-damage modifiers across both direct combat damage and Skill Execution Authority, Player incoming-damage reduction, Player-turn regeneration, Companion-turn regeneration, and the Hope MP-cost discount. The suffix conditions are evaluated against current Player HP, Companion presence/HP, combat round, and the immediately preceding Companion kill. CORE_ENTRY version: **1.9.36**.
 
 ## Mercenary runtime integration
 
@@ -23,7 +23,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.35**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.36**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
