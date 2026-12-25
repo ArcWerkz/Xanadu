@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.23";
+const AUTHORITY_VERSION = "1.26.24";
 
 const state = {
     status: "uninitialized",
@@ -5183,13 +5183,10 @@ function renderCharacterSelect() {
                 ["Killer Stance", "Grin activates Killer. Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral."]
             ],
             disciplines: [
-                { id: "berserk", name: "Berserk", description: "Trades personal vitality for attacks that strike the entire enemy group.", abilities: [
-                    ["Wild Instinct", "4 MP. For 2 turns, hits affect all enemies. Brawler takes 1 HP damage at the end of the casting turn."]
-                ]},
-                { id: "pugilist", name: "Pugilist", description: "Jabs, sweeping strikes, and chained blows.", abilities: [
-                    ["Stinger", "2 MP. Fires four jabs at random enemies; each has a Low Chance to hit and punctures resistance. Each successful hit adds 1 damage; base jab damage is unspecified."],
+                { id: "pugilism", name: "Pugilism", description: "Stance-independent close-combat techniques available to the Brawler in Neutral, Guard, or Killer.", abilities: [
+                    ["Stinger", "1 MP. Fires four rapid jabs at random living enemies. Each jab has a Low Chance (20%) to hit and a Medium Chance (40%) to deal double damage. Base damage is 1; each successful hit increases the base damage of subsequent jabs by 1. Pierces enemy resistance."],
                     ["Roundhouse", "2 MP and 1 HP. Deals 2 damage to all enemies."],
-                    ["Blitz", "3 MP. Hits one enemy three times for 1 damage per hit; the target forfeits its following turn if any hit lands."]
+                    ["Blitz", "2 MP. Strikes one selected enemy up to three times for 1 damage per hit, with a Medium Chance (40%) to hit each time. If at least one hit lands, the enemy forfeits its next turn."]
                 ]}
             ]
         },
