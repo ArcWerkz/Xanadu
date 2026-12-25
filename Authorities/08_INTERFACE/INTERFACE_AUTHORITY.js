@@ -3431,6 +3431,11 @@ function renderTurnMenu() {
             addOption("GUARD", "ability.guard");
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
+            const brawlerParticipant = classId === "brawler"
+                ? state.combatParticipants.find(participant => participant.id === "player")
+                : null;
+            const brawlerStance = (brawlerParticipant?.conditions || [])
+                .find(condition => condition.type === "brawler_stance")?.stance || "neutral";
             const brawlerActions = classId === "brawler"
                 ? [...(PLAYER_DISCIPLINE_ABILITIES.brawler?.pugilism || []), "athletics"]
                 : [];
@@ -3460,7 +3465,12 @@ function renderTurnMenu() {
                 );
             }
             for (const skillId of brawlerActions) {
-                addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+                addOption(
+                    skillId.replace(/_/g, " ").toUpperCase(),
+                    "ability." + skillId,
+                    false,
+                    skillId === "athletics" && brawlerStance !== "neutral"
+                );
             }
             // Mercenary Discipline content is rendered only in its sidebar tabs.
             // Elemental shots and the loaded grenade enter Combat only when their state permits.
