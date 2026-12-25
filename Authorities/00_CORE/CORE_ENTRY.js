@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.15
+   Version: 1.9.16
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2169,6 +2169,11 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         (Number(shield?.incomingDamageReduction) || 0) -
         (Number(chamberTower?.incomingDamageReduction) || 0) -
         stalwartReduction);
+    const mitigatedDamage = afterFlatReduction *
+        (shield?.incomingDamageMultiplier ?? 1) *
+        (ironhide?.incomingDamageMultiplier ?? 1) *
+        (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
+        (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
     const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
     const mitigatedWithBrace = brace ? mitigatedDamage * 0.5 : mitigatedDamage;
     let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage) : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedWithBrace) : mitigatedWithBrace;
@@ -2323,6 +2328,7 @@ async function continueCompanionTurn() {
                 if (awakened) BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: (awakened.conditions || []).filter(condition => condition.type !== "doggo_hibernating") });
                 logCombat("Dog awakens after two turns and automatically uses Swipe.");
                 turn.awaitingDoggo = true; turn.doggoActionsRemaining = 1;
+                turn.processing = false;
                 await executeDoggoAction("swipe", { automatic: true, freeHpCost: true });
                 return;
             }

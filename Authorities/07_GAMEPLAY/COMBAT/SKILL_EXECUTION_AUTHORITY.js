@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.1.3
+ * Version: 1.1.4
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -581,6 +581,10 @@ export function createSkillExecutionAuthority(
         const damageAfterSpectre = spectreActive
             ? Math.max(0, outgoingDamage - 1)
             : outgoingDamage;
+        const mitigatedDamage = Math.max(0, damageAfterSpectre - flatReduction) *
+            multiplier * (ironhide?.incomingDamageMultiplier ?? 1) *
+            (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
+            (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
         const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
         const mitigatedWithBrace = brace ? mitigatedDamage * 0.5 : mitigatedDamage;
         let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedWithBrace) : mitigatedWithBrace;

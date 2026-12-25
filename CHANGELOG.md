@@ -7,8 +7,8 @@
 - Removed the old Hibernation HP regeneration and manual Onmyōji Purification Awaken / Hidden Potential recovery loop.
 - Removed the obsolete Purification Awaken command and its class-catalogue entry; updated Onmyōji and Player references so the retired recovery route is no longer offered.
 - Updated Doggo Combat Authority, Gameplay State, CORE, Skill Execution, Interface, Doggo, Combat, Combat Flow, Player, and Gameplay State dossiers.
-- Runtime versions: CORE_ENTRY 1.9.15; DOGGO_COMBAT_AUTHORITY 1.2.0; INTERFACE_AUTHORITY 1.26.3.
-- Static source validation and repository diff verification performed; browser and in-game gameplay testing were not performed.
+- Runtime versions: CORE_ENTRY 1.9.16; DOGGO_COMBAT_AUTHORITY 1.2.0; GAME_STATE_AUTHORITY 1.5.4; SKILL_EXECUTION_AUTHORITY 1.1.4; INTERFACE_AUTHORITY 1.26.3.
+- Source-level review and repository diff verification performed; browser and in-game gameplay testing were not performed.
 
 ## 2026-12-24 — Exploration Eye dossier synchronization
 
