@@ -3991,12 +3991,15 @@ function renderDisciplineGroup(panel, disciplineId) {
         const adrenalinePrepared = (participant?.conditions || []).some(condition =>
             condition.type === "mercenary_adrenaline_prepared"
         );
+        const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
+        const sedativeChance = bulletCount <= 1 ? "LOW // 20%" : bulletCount === 2 ? "MEDIUM // 40%" : "HIGH // 65%";
         const status = lastElement === "fire"
             ? "RIFLE // RED — ADRENALINE INSTANT CAST / COOLDOWN OVERRIDE"
             : lastElement === "ice"
                 ? "RIFLE // BLUE — SEDATIVE SPENDS 1 BULLET / NO MISSED-TURN PENALTY"
                 : "RIFLE // NEUTRAL";
         section.appendChild(element("div", "xan-bullet-counter", status));
+        section.appendChild(element("div", "xan-bullet-counter", "SEDATIVE SUCCESS // " + sedativeChance + " // AMMO " + bulletCount + " / 4"));
         const commands = element("div", "xan-command-grid");
         for (const skillId of skillIds) {
             let label = skillId.replace(/_/g, " ").toUpperCase();
