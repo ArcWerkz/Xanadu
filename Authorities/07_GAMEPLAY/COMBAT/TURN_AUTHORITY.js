@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.1";
+const AUTHORITY_VERSION = "1.3.2";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -80,6 +80,7 @@ function createTurnAuthority(dependencies = {}) {
         const hp = participant.vitals.hp;
 
         return (Number.isFinite(hp) && hp > 0) ||
+            (participant.id === "doggo" && (participant.conditions || []).some(condition => condition.type === "doggo_hibernating")) ||
             (participant.id === "hound" && participant.metadata?.humanForm === true);
     }
 

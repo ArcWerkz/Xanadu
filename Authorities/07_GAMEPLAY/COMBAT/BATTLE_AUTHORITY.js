@@ -22,7 +22,7 @@
  */
 
 const AUTHORITY_ID = "BATTLE";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.1.1";
 
 const VALID_PHASES = new Set([
     "idle",
@@ -353,7 +353,10 @@ export function createBattleAuthority() {
         }
 
         const safeUpdates = clone(updates);
-        if (safeUpdates.vitals && current.vitals && Number(current.vitals.hp) <= 0) {
+        const doggoRecoveringFromHibernate = participantId === "doggo" &&
+            (current.conditions || []).some(condition => condition.type === "doggo_hibernating") &&
+            Number(safeUpdates.vitals?.hp) > 0;
+        if (safeUpdates.vitals && current.vitals && Number(current.vitals.hp) <= 0 && !doggoRecoveringFromHibernate) {
             safeUpdates.vitals = { ...current.vitals, ...safeUpdates.vitals, hp: 0 };
         }
         const updated = normalizeParticipant({ ...current, ...safeUpdates, id: current.id });

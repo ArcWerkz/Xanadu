@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.1.6
+ * Version: 1.1.7
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -437,21 +437,7 @@ export function createSkillExecutionAuthority(
         if (cost <= 0) return;
 
         const remainingHP = vitals.hp - cost;
-        const existingConditions = Array.isArray(participant.conditions) ? participant.conditions : [];
-        const enterHibernate = actorId === "doggo" && remainingHP > 0 && remainingHP < 2 &&
-            !existingConditions.some(condition => condition.type === "doggo_hibernating");
-        updateActorVitals(actorId, participant, {
-            hp: remainingHP,
-            ...(enterHibernate ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
-        });
-        if (enterHibernate) {
-            battleAuthority.updateParticipant(actorId, {
-                conditions: [
-                    ...existingConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
-                    { type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }
-                ]
-            });
-        }
+        updateActorVitals(actorId, participant, { hp: remainingHP });
     }
 
     function resolveActorDamage(actorCheck, rules) {
@@ -598,35 +584,34 @@ export function createSkillExecutionAuthority(
         let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
         if (brace) appliedDamage *= 0.5;
         let remainingHP = Math.max(0, currentHP - appliedDamage);
-        const alreadyHibernating = targetConditions.some(condition => condition.type === "doggo_hibernating");
-        let enteredDoggoHibernation = target.id === "doggo" && remainingHP > 0 && remainingHP < 2 && remainingHP < currentHP && !alreadyHibernating;
-        if (target.id === "doggo" && remainingHP <= 0 && brace && Math.random() < 0.75) {
-            remainingHP = 1; appliedDamage = Math.max(0, currentHP - 1); enteredDoggoHibernation = true;
-            console.info("[XANADU] Brace survived a fatal hit (75% chance); Doggo entered Hibernate.");
+        const enteredDoggoHibernation = target.id === "doggo" && remainingHP <= 0;
+        if (enteredDoggoHibernation && brace) {
+            const counter = resolveSwipe("doggo", { freeHpCost: true });
+            if (counter.success && typeof dependencies.onDoggoCounter === "function") {
+                dependencies.onDoggoCounter(counter.targets);
+            }
         }
-        const actorUpdates = { hp: remainingHP };
-        if (target.id === "doggo" && enteredDoggoHibernation) { actorUpdates.hibernating = true; actorUpdates.hibernationTurnsRemaining = 2; }
-        else if (target.id === "doggo" && remainingHP <= 0) { actorUpdates.hibernating = false; actorUpdates.hibernationTurnsRemaining = 0; }
-
+        const actorUpdates = {
+            hp: remainingHP,
+            ...(enteredDoggoHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
+        };
         if (PERSISTENT_ACTORS.has(target.id)) {
-            updateActorVitals(
-                target.id,
-                target,
-                actorUpdates
-            );
+            updateActorVitals(target.id, target, actorUpdates);
         } else {
-            battleAuthority.updateParticipant(target.id, {
-                vitals: {
-                    ...target.vitals,
-                    hp: remainingHP
-                }
-            });
+            battleAuthority.updateParticipant(target.id, { vitals: { ...target.vitals, hp: remainingHP } });
         }
-        if (target.id === "doggo" && (enteredDoggoHibernation || remainingHP <= 0)) {
+        if (target.id === "doggo") {
+            const accumulatedBrace = brace
+                ? { ...brace, damageTaken: (Number(brace.damageTaken) || 0) + appliedDamage }
+                : null;
             const latestDoggo = battleAuthority.getParticipant("doggo");
             if (latestDoggo) battleAuthority.updateParticipant("doggo", {
-                conditions: [...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
-                    ...(enteredDoggoHibernation ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }] : [])]
+                conditions: [
+                    ...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
+                    ...(enteredDoggoHibernation
+                        ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }]
+                        : accumulatedBrace ? [accumulatedBrace] : [])
+                ]
             });
         }
 

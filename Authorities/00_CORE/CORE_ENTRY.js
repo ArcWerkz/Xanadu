@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.19
+   Version: 1.9.20
 
    Responsibilities:
    - Register all runtime authorities.
@@ -580,6 +580,11 @@ const SKILL_EXECUTION_AUTHORITY =
                 const hound = BATTLE_AUTHORITY.getParticipant("hound");
                 if (hound) updateHound({ hp: hound.vitals.hp });
             }
+        },
+        onDoggoCounter: targets => {
+            recordSkillDefeats(targets);
+            const damage = (targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
+            logCombat("Brace countered the fatal blow with Swipe: " + damage + " damage.");
         }
     });
 
@@ -2306,16 +2311,36 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage) : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
     if (brace) damage *= 0.5;
     let hp = Math.max(0, target.vitals.hp - damage);
-    const alreadyHibernating = targetConditions.some(condition => condition.type === "doggo_hibernating");
-    let enteredDoggoHibernation = target.id === "doggo" && hp > 0 && hp < 2 && hp < target.vitals.hp && !alreadyHibernating;
-    if (target.id === "doggo" && hp <= 0 && brace && Math.random() < 0.75) {
-        hp = 1; damage = Math.max(0, target.vitals.hp - 1); enteredDoggoHibernation = true;
-        logCombat("Brace survived a fatal blow (75% chance). Dog entered Hibernate at 1 HP.");
-    } else if (enteredDoggoHibernation) logCombat("Dog's HP fell below 2. He entered Hibernate.");
+    const enteredDoggoHibernation = target.id === "doggo" && hp <= 0;
+    if (enteredDoggoHibernation && brace) {
+        const counter = SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId: "swipe", freeHpCost: true });
+        if (counter.success) {
+            recordSkillDefeats(counter.targets);
+            const counterDamage = (counter.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
+            logCombat("Brace countered the fatal blow with Swipe: " + counterDamage + " damage.");
+        }
+    }
     if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
-    else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp, ...(enteredDoggoHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : hp <= 0 ? { hibernating: false, hibernationTurnsRemaining: 0 } : {}) });
+    else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({
+        hp,
+        ...(enteredDoggoHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
+    });
     else if (target.id === "hound") updateHound({ hp });
-    BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp }, ...(target.id === "doggo" && (enteredDoggoHibernation || hp <= 0) ? { conditions: [...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)), ...(enteredDoggoHibernation ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }] : [])] } : {}) });
+    if (target.id === "doggo") {
+        const accumulatedBrace = brace ? { ...brace, damageTaken: (Number(brace.damageTaken) || 0) + damage } : null;
+        BATTLE_AUTHORITY.updateParticipant("doggo", {
+            vitals: { ...target.vitals, hp },
+            conditions: [
+                ...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
+                ...(enteredDoggoHibernation
+                    ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }]
+                    : accumulatedBrace ? [accumulatedBrace] : [])
+            ]
+        });
+        if (enteredDoggoHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
+    } else {
+        BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp } });
+    }
     if (damage > 0 && target.side === "party" && target.id !== "player") loadSharpshooterRound("devil");
     if (damage >= 3 && target.id === "player") loadSharpshooterRound("judgement");
     if (damage > 0 && source?.id === "player" && sourceStance?.stance === "killer") {
@@ -2437,28 +2462,42 @@ async function continueCompanionTurn() {
             }
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
             const houndHumanForm = current?.id === "hound" && getHoundState().humanForm;
-            if (!current || (current.vitals?.hp <= 0 && !houndHumanForm) || current.metadata?.substituteOnly || (current.conditions || []).some(condition => condition.type === "body_horror_pending")) {
+            const hibernatingDoggo = current?.id === "doggo" && GAME_STATE_AUTHORITY.getDoggoState().hibernating === true;
+            if (!current || (current.vitals?.hp <= 0 && !houndHumanForm && !hibernatingDoggo) || current.metadata?.substituteOnly || (current.conditions || []).some(condition => condition.type === "body_horror_pending")) {
                 turn.index += 1;
                 continue;
             }
-            const hibernatingDoggo = current.id === "doggo" && GAME_STATE_AUTHORITY.getDoggoState().hibernating === true;
             if (hibernatingDoggo && !turn.awaitingDoggo) {
                 const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+                const maxHp = Math.max(1, Number(doggoState.maxHp) || 1);
+                const healedHp = Math.min(maxHp, Math.max(0, Number(doggoState.hp) || 0) + Math.ceil(maxHp * 0.25));
+                const revived = healedHp >= Math.ceil(maxHp * 0.5);
                 const storedTurns = Number(doggoState.hibernationTurnsRemaining);
-                const remaining = Number.isFinite(storedTurns) ? Math.max(0, storedTurns) : 2;
-                if (remaining > 0) {
-                    GAME_STATE_AUTHORITY.updateDoggo({ hibernationTurnsRemaining: remaining - 1 });
-                    logCombat("Dog remains in a stupor and cannot attack (" + remaining + " full turn" + (remaining === 1 ? "" : "s") + " skipped).");
-                    expireDoggoTurnEffects(); doggoBonusActions = 0; turn.doggoActionsRemaining = 0; turn.index += 1; continue;
+                const remaining = Number.isFinite(storedTurns) ? Math.max(0, storedTurns - 1) : 1;
+                GAME_STATE_AUTHORITY.updateDoggo({
+                    hp: healedHp,
+                    hibernating: !revived,
+                    hibernationTurnsRemaining: revived ? 0 : remaining
+                });
+                const latestDoggo = BATTLE_AUTHORITY.getParticipant("doggo");
+                if (latestDoggo) BATTLE_AUTHORITY.updateParticipant("doggo", {
+                    vitals: { ...latestDoggo.vitals, hp: healedHp },
+                    conditions: revived
+                        ? (latestDoggo.conditions || []).filter(condition => condition.type !== "doggo_hibernating")
+                        : (latestDoggo.conditions || []).map(condition => condition.type === "doggo_hibernating"
+                            ? { ...condition, remainingTurns: remaining }
+                            : condition)
+                });
+                if (revived) {
+                    logCombat("Dog reached half of his maximum HP, revived, and immediately uses Swipe.");
+                    turn.awaitingDoggo = true;
+                    turn.doggoActionsRemaining = 1;
+                    turn.processing = false;
+                    await executeDoggoAction("swipe", { automatic: true, freeHpCost: true });
+                    return;
                 }
-                GAME_STATE_AUTHORITY.updateDoggo({ hibernating: false, hibernationTurnsRemaining: 0 });
-                const awakened = BATTLE_AUTHORITY.getParticipant("doggo");
-                if (awakened) BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: (awakened.conditions || []).filter(condition => condition.type !== "doggo_hibernating") });
-                logCombat("Dog awakens after two turns and automatically uses Swipe.");
-                turn.awaitingDoggo = true; turn.doggoActionsRemaining = 1;
-                turn.processing = false;
-                await executeDoggoAction("swipe", { automatic: true, freeHpCost: true });
-                return;
+                logCombat("Dog remains in a stupor and cannot attack. Hibernate restored " + healedHp + "/" + maxHp + " HP.");
+                expireDoggoTurnEffects(); doggoBonusActions = 0; turn.doggoActionsRemaining = 0; turn.index += 1; continue;
             }
             const playerConditions = BATTLE_AUTHORITY.getParticipant("player")?.conditions || [];
             const dissonance = playerConditions.find(condition =>
@@ -2732,9 +2771,9 @@ async function executeDoggoBrace() {
     if (!doggo || doggo.vitals?.hp <= 0 || GAME_STATE_AUTHORITY.getDoggoState().hibernating) throw new Error("Doggo cannot use Brace in his current condition.");
     const round = TURN_AUTHORITY.getState().round;
     if (round < (abilityCooldowns.get("brace") || 0)) throw new Error("Brace is on cooldown.");
-    BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: [...(doggo.conditions || []).filter(condition => condition.type !== "brace_active"), { type: "brace_active", sourceId: "doggo", remainingTurns: 2 }] });
+    BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: [...(doggo.conditions || []).filter(condition => condition.type !== "brace_active"), { type: "brace_active", sourceId: "doggo", remainingTurns: 1, damageTaken: 0 }] });
     abilityCooldowns.set("brace", round + 2);
-    logCombat("Dog used Brace: enemy attacks are drawn to him, incoming damage is halved, and he has a 75% chance to survive a fatal blow for 2 turns.");
+    logCombat("Dog used Brace: enemy attacks are drawn to him and incoming damage is halved for 1 turn. A fatal hit triggers a Swipe counter before Hibernate.");
     expireDoggoTurnEffects(); turn.doggoActionsRemaining = 0; turn.awaitingDoggo = false; turn.index += 1;
     await continueCompanionTurn(); return true;
 }
@@ -3337,16 +3376,34 @@ async function resolveRoundEffects() {
         }
     }
 
-    finishBattleIfResolved();
     const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
     if (doggo && (doggo.conditions || []).some(condition => condition.type === "brace_active")) {
         const brace = (doggo.conditions || []).find(condition => condition.type === "brace_active");
         const remaining = Math.max(0, Number(brace.remainingTurns) || 1) - 1;
         const conditions = (doggo.conditions || []).filter(condition => condition.type !== "brace_active");
-        if (remaining > 0) conditions.push({ ...brace, remainingTurns: remaining });
-        else logCombat("Dog's Brace expired.");
-        BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+        if (remaining > 0) {
+            conditions.push({ ...brace, remainingTurns: remaining });
+            BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+        } else {
+            const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+            if (Number(doggo.vitals?.hp) > 0 && doggoState.hibernating !== true) {
+                const healing = Math.floor(Math.max(0, Number(brace.damageTaken) || 0) / 2);
+                if (healing > 0) {
+                    const healedHp = Math.min(doggoState.maxHp, doggoState.hp + healing);
+                    GAME_STATE_AUTHORITY.updateDoggo({ hp: healedHp });
+                    BATTLE_AUTHORITY.updateParticipant("doggo", { vitals: { ...doggo.vitals, hp: healedHp }, conditions });
+                    logCombat("Brace expired. Dog recovered " + healing + " HP from half the damage he received.");
+                } else {
+                    BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+                    logCombat("Dog's Brace expired.");
+                }
+            } else {
+                BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+                logCombat("Dog's Brace expired.");
+            }
+        }
     }
+    finishBattleIfResolved();
 }
 
 function handleTurnPhaseChange(phase) {
@@ -3569,8 +3626,9 @@ function getBattlePartyParticipants() {
                 "guard",
                 "brace"
             ])],
-            conditions: doggo.spellbookConditionSlot
-                ? [{
+            conditions: [
+                ...(doggo.hibernating ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: Number(doggo.hibernationTurnsRemaining) || 2 }] : []),
+                ...(doggo.spellbookConditionSlot ? [{
                     type: "spellbook_condition",
                     conditionId: doggo.spellbookConditionSlot.id,
                     conditionName: doggo.spellbookConditionSlot.name,
@@ -3579,8 +3637,8 @@ function getBattlePartyParticipants() {
                     sourceId: "doggo",
                     ...(Number.isInteger(doggo.spellbookConditionSlot.remainingTurns) ? { remainingTurns: doggo.spellbookConditionSlot.remainingTurns } : {}),
                     ...(Number.isInteger(doggo.spellbookConditionSlot.remainingSteps) ? { remainingSteps: doggo.spellbookConditionSlot.remainingSteps } : {})
-                }]
-                : [],
+                }] : [])
+            ],
 
             metadata: {
                 actorType: "companion",
@@ -4854,6 +4912,23 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
 }
 
 function handlePlayerStep(playerState) {
+    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
+    if (doggoState?.hibernating === true && BATTLE_AUTHORITY.getState().phase !== "active") {
+        const maxHp = Math.max(1, Number(doggoState.maxHp) || 1);
+        const healedHp = Math.min(maxHp, Math.max(0, Number(doggoState.hp) || 0) + 1);
+        const revived = healedHp >= Math.ceil(maxHp * 0.5);
+        GAME_STATE_AUTHORITY.updateDoggo({
+            hp: healedHp,
+            hibernating: !revived,
+            hibernationTurnsRemaining: revived ? 0 : Number(doggoState.hibernationTurnsRemaining) || 2
+        });
+        GAME_STATE_AUTHORITY.addLog(
+            revived
+                ? "Dog has recovered half of his maximum HP and revived."
+                : "Dog recovers 1 HP while hibernating (" + healedHp + "/" + maxHp + ").",
+            "exploration"
+        );
+    }
     if (transitionInProgress) return true;
     const worldMapData = WORLD_AUTHORITY.getMapData();
     const mapData = activeDungeonBundle?.floors.find(floor =>
