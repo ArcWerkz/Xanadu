@@ -17,7 +17,7 @@ Each tab displays live, pertinent state for that stance, including active effect
 ### Neutral — Fist
 
 - Default stance; no incoming or outgoing damage bonuses or penalties.
-- **Athletics:** An activated combat action. It consumes the Player's action and establishes a 2-turn effect while entering/remaining in Neutral. Each incoming enemy hit has a Low Chance (20%) to be completely evaded.
+- **Athletics:** An activated combat action. It requires Neutral stance, consumes the Player's action, and establishes a 2-turn effect without changing stance. Each incoming enemy hit has a Low Chance (20%) to be completely evaded.
 - If an enemy hit is not evaded while Athletics is active, the Brawler immediately releases a full Stage 3 Counter (6 damage) during that Enemy turn. The existing Athletics duration continues after the Counter; it is not automatically reactivated or refreshed.
 - Athletics is not active automatically at battle start or after another Counter.
 - Neutral is the refresher stance: entering Neutral clears negative stance penalties.
@@ -95,7 +95,7 @@ Additional skills may be learned into Pugilism for a class or individual Player.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
 - **Stance status tabs and Counter gauge** — Implemented in Interface Authority 1.26.26 as the dedicated Stance Discipline tab. The Counter gauge and 2 / 4 / 6 stages remain visible across Neutral, Killer, and Guard status tabs; stance-specific details remain contextual. Visual/browser verification remains outstanding.
 - **Pugilism combat actions** — Stinger, Roundhouse, and Blitz remain registered as Brawler Pugilism skills but are presented in the Player Combat action menu, not a Pugilism sidebar tab. CORE_ENTRY 1.9.45 retains their effects. Static source verification only; no in-game combat test performed.
-- **Athletics** — Implemented as an activated combat action in CORE_ENTRY 1.9.45: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It is no longer initialized automatically.
+- **Athletics** — Implemented as a Neutral-only activated combat action in CORE_ENTRY 1.9.45: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It does not change stance and is no longer initialized automatically.
 - **Wild Instinct** — Removed from the active Brawler class and runtime. Its former design is preserved in `WIP_PLAYER_CLASSES.md` as a non-executable WIP concept.
 
 ## Class boundaries and source references
