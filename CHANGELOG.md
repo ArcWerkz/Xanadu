@@ -1,5 +1,14 @@
 ## 2026-12-24
 
+### Rework Hunter Poach and Hunt Collection
+- Moved Poach from the Hunt Discipline into Hunter's Player Combat actions; Hunt now contains only Bodyguard and Assault.
+- Poach retains its 1 MP cost. It now has a Medium Chance (40%) to instantly kill a target other than a Boss or Stalker; a failed attempt retains the existing next-Player-turn forfeiture penalty.
+- On an instant kill, Poach independently rolls Medium Chance (40%) for a Hide and Low Chance (20%) for a Tarot. Hides are individual inventory items carrying their source Yōma physical size.
+- Added a fixed 3×3 Hunt Collection with distinct Small, Medium, Large, and X-Large glyphs. Poach is disabled and rejected at 9/9 until a Hide is sold to the Merchant; each Hide sells for 10 Gold.
+- Updated CORE_ENTRY to 1.9.30, Interface Authority to 1.26.17, COMBAT_ACTORS to 1.2.6, Player Class Combat Authority to 1.2.3, and Skill Ledger to 1.0.10. Updated Hunter, Combat, Combat Flow, Player, Interface dossiers and root changelog. Static source checks only; no browser visual or in-game combat testing was performed.
+
+## 2026-12-24
+
 ### Rework Options as a tabbed Service Panel window
 - Replaced the Options dropdown/submenu with a normal shared Service Panel window. The header OPTIONS button now opens and closes the pane using the same behavior as Inventory, Merchant, Status, and Equipment.
 - Added five peer tabs inside the Options window: Return to Main Menu, Audio, Visual, Controls, and Reset Run. Selecting a tab updates the content area in place without closing the window.

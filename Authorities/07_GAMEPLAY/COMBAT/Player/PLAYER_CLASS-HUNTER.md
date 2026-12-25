@@ -24,25 +24,17 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Cost:** 0.
 - **Effect:** Deals 1 damage; cannot be blocked and never misses.
 
-Both are Hunter class abilities.
+Mark, Shoot, and Poach are Hunter class abilities.
 
 ## Subclass disciplines
 
 ### Hunt discipline
 
-The Hunter's **Hunt** discipline consists of **Bodyguard**, **Poach**, and **Assault**. These are Hunter actions, separate from Hound's form-dependent Companion abilities.
+The Hunter's **Hunt** discipline consists of **Bodyguard** and **Assault**. Poach is a Player Combat action, separate from the Discipline and Hound's form-dependent Companion abilities.
 
 #### Bodyguard
 - **Cost:** 2 Hunter MP.
 - **Effect:** Takes the next blow intended for Hunter; the damage is transferred to Hound.
-
-#### Poach
-- **Cost:** 1 Hunter MP.
-- **Resolution:** Instant.
-- **Success chance:** Medium Chance to harvest an enemy Hide; Low Chance to also harvest a Spellbook.
-- **Reward:** Each Hide can be sold to the Merchant for 10 Gold. The independent Hide and Spellbook rolls can both succeed.
-- **Hit:** When either reward roll succeeds, Poach instantly kills the target, except Bosses and Stalkers.
-- **Failure:** If neither reward is obtained, Poach does not kill the target and forfeits the Hunter's next turn.
 
 #### Assault
 - **Cost:** 1 Hunter MP.
@@ -85,14 +77,14 @@ Hound does not learn additional Yōma skills. Its skill dynamic is distinct from
 - **Assault** — Hunter Hunt discipline action; costs 1 MP and deals 2 damage to the selected enemy, or 3 damage while Mark is active on that target.
 - **Roar** — Connected; costs 1 Hound HP and has a 20% chance to stagger all living enemies, causing them to lose their next action.
 - **Swipe** — Connected; costs 1 Hound HP and deals 1 damage to all living enemies.
-- **Poach** — Hunter Hunt discipline action; costs 1 MP and resolves instantly against a selected living enemy. The Hide roll (40%) and Spellbook roll (20%) are independent and can both succeed. If either roll succeeds, Poach instantly kills the target unless it is a Boss or Stalker. Hide is added to Inventory and sells for 10 Gold. If neither reward is obtained, the target survives and Hunter forfeits the next Player turn.
+- **Poach** — Hunter Combat action; costs 1 MP and has a Medium Chance (40%) to instantly kill a target other than a Boss or Stalker. A failed attempt forfeits the next Player turn. On a kill, an independent Medium Chance (40%) grants a Hide and a Low Chance (20%) grants a Tarot. Hides retain source Yōma size and occupy one of nine Hunt Collection slots; each sells to the Merchant for 10 Gold.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
-- Mark and Shoot are Hunter class abilities.
-- Bodyguard, Poach, and Assault belong to the Hunter's Hunt discipline.
+- Mark, Shoot, and Poach are Hunter class abilities / Combat actions.
+- Bodyguard and Assault belong to the Hunter's Hunt discipline.
 - Eat, Roar, Swipe, Guard, and Revert are Hound's form-dependent Companion abilities.
-- Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Hunter's HUNT discipline tab lists Bodyguard, Poach, and Assault. The HOUND tab shows only Hound's active form silhouette, HP/MP vitals, and the active form's risk; it does not list Hound's skills. Hound's form-dependent abilities appear only in its combat turn menu; human form exposes Guard and Eat, plus Revert once the 50% HP threshold is reached.
+- Hound occupies a fixed Companion slot with the same name and HP/MP presentation as other Companions, and takes a Hunter-commanded Companion turn. The Hunter's HUNT discipline tab lists Bodyguard and Assault; Poach appears as a Player Combat action. The HOUND tab shows only Hound's active form silhouette, HP/MP vitals, and the active form's risk; it does not list Hound's skills. Hound's form-dependent abilities appear only in its combat turn menu; human form exposes Guard and Eat, plus Revert once the 50% HP threshold is reached.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment. Consult the Yōma Ability Ledger for Roar and Swipe.
 
