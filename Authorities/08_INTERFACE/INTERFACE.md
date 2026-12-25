@@ -1,3 +1,7 @@
+## Brawler combat interface
+
+The Brawler Player Combat action menu presents **Stinger**, **Roundhouse**, **Blitz**, and **Athletics**. The three Pugilism attacks and Athletics are action commands; Pugilism is a skill grouping and does not receive a Discipline sidebar tab. Athletics is disabled outside Neutral stance and while its two-turn effect is active. The sole Brawler Discipline sidebar tab is **Stance**, which presents Neutral, Killer, and Guard status views plus the Grit / Grin controls. Its live Counter gauge uses three visible stages, charging from 0–3 cumulative raw damage and identifying the corresponding 2 / 4 / 6 Counter damage. The gauge remains visible across all three stance status views; Guard-specific thresholds, maintenance, penalty, and cooldown remain contextual. Interface Authority version: **1.26.27**.
+
 ## Accessory equipment presentation
 
 The Equipment service uses a Path of Exile-inspired accessory silhouette: Head / Face centered at the top, two Ring slots aligned beneath with a clear gap, and Earring, Brooch, and Amulet aligned in the lower row. Every slot has a distinct glyph. Hovering an occupied slot or an accessory inventory card shows the inscription phrase only; effect descriptions are not included in the tooltip.
