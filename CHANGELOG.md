@@ -1,5 +1,13 @@
 ## 2026-12-24
 
+### Defer enemy reward narration until the killing action completes
+- Reworked enemy defeat/consumption reward messaging into queued transactions. CORE still applies Gold, XP, progression, keys, and kill/session counters once at the point of defeat, but reward messages are emitted only after the action's own killshot narration.
+- Applied the flush boundary across Player actions, Companion actions, enemy turns, round-end damage/effects, battle completion, and the direct Seal command. Multi-target actions batch their defeat rewards until the full action narration is complete.
+- Preserved key/Gold/XP calculations, Cursed Mirror modifiers, loot-forfeiture behavior, level-up changes, and idempotent defeat tracking. Doggo Subsume follow-up messages remain after the reward messages.
+- CORE_ENTRY updated to 1.9.29. Updated CORE, Combat, Combat Flow, and root changelog. Static source and mocked transaction-order checks; no in-game test was performed.
+
+## 2026-12-24
+
 ### Put enemy defeat narration before rewards
 - Moved the confirmed defeat and consumption messages to the start of CORE's once-only enemy defeat transaction.
 - Killshot/final defeat narration now appears before key, Gold, XP, and level-up messages. Reward amounts, progression, and once-only bookkeeping are unchanged.

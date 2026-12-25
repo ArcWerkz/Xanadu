@@ -296,3 +296,7 @@ Current `CORE_ENTRY.js` and `SKILL_LEDGER.js` still use the superseded Brace val
 ## Defeat narration ordering
 
 The confirmed enemy defeat or consumption message is emitted before key, Gold, XP, and level-up reward messages. This keeps the combat log's killshot/final blow ahead of its reward resolution; the existing once-only defeat record remains authoritative.
+
+## Defeat reward narration flow
+
+Enemy defeat and consumption bookkeeping remains idempotent. CORE applies the established reward values and progression at the point the enemy is defeated, but queues the corresponding Event Log messages. The action-resolution boundary flushes the queue only after its killshot/action narration has been emitted. This applies to Player actions (including instant kills, elemental shots, grenades, Poach, Sedative, and Seal), Companion attacks and Devour, enemy self-defeat/friendly-fire outcomes, and round-end damage effects. For multi-enemy actions, all defeat/action narration is emitted before the reward batch. Key and Gold messages precede XP and level-up messages; Doggo Subsume follow-up narration remains after the rewards. Defeat counters, reward amounts, modifiers, loot restrictions, and once-only protection are preserved.

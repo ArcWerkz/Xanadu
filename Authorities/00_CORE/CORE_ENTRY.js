@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.28
+   Version: 1.9.29
 
    Responsibilities:
    - Register all runtime authorities.
@@ -717,17 +717,14 @@ function calculateEnemyGoldReward(enemy) {
 }
 
 function awardEnemyGold(enemy) {
-    if (!enemy || enemy.side !== "enemy") return 0;
+    if (!enemy || enemy.side !== "enemy") return null;
 
     const conditions = Array.isArray(enemy.conditions) ? enemy.conditions : [];
     const lootForfeited = conditions.some(condition =>
         condition.deliberateCorpseCreation === true ||
         condition.normalCombatLoot === "forfeited"
     );
-    if (lootForfeited) {
-        logCombat(`${enemy.name} forfeited normal combat loot.`);
-        return 0;
-    }
+    if (lootForfeited) return `${enemy.name} forfeited normal combat loot.`;
 
     const baseGold = calculateEnemyGoldReward(enemy);
     if (baseGold <= 0) {
@@ -735,7 +732,7 @@ function awardEnemyGold(enemy) {
             enemyId: enemy.id,
             yomaId: enemy.metadata?.yomaId
         });
-        return 0;
+        return null;
     }
     const mirror = BATTLE_AUTHORITY.getParticipants("party").find(participant =>
         participant.metadata?.profileId === "cursed_mirror" &&
@@ -750,12 +747,11 @@ function awardEnemyGold(enemy) {
     const gold = Math.floor(baseGold * goldMultiplier);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold + gold });
-    logCombat(enemy.name + " dropped " + gold + " Gold" + (goldMultiplier > 1 ? " (Cursed Mirror: doubled)" : "") + ".");
-    return gold;
+    return enemy.name + " dropped " + gold + " Gold" + (goldMultiplier > 1 ? " (Cursed Mirror: doubled)" : "") + ".";
 }
 
 function awardEnemyExperience(enemy) {
-    if (!enemy || enemy.side !== "enemy") return 0;
+    if (!enemy || enemy.side !== "enemy") return [];
     const definition = getYomaDefinition(enemy.metadata?.yomaId);
     const size = definition?.size || enemy.metadata?.yomaSize;
     const sizeRanks = {
@@ -765,21 +761,23 @@ function awardEnemyExperience(enemy) {
         "X-Large": 4
     };
     const rank = sizeRanks[size];
-    if (!rank) return 0;
+    if (!rank) return [];
     const baseExperience = rank * 2;
     const cursedMirrorActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
         participant.metadata?.profileId === "cursed_mirror" && participant.vitals?.hp > 0
     );
     const experience = cursedMirrorActive ? baseExperience * 0.5 : baseExperience;
     const progression = GAME_STATE_AUTHORITY.awardPlayerExperience(experience);
-    logCombat(`${enemy.name} granted ${experience} XP${cursedMirrorActive ? " (Cursed Mirror: 50%)" : ""}.`);
-    for (const increase of progression.statIncreases) {
-        logCombat(`Player reached Level ${increase.level}: ${increase.stat.toUpperCase()} +${increase.amount}.`);
+    const messages = [
+        `${enemy.name} granted ${experience} XP${cursedMirrorActive ? " (Cursed Mirror: 50%)" : ""}.`
+    ];
+    for (const increase of progression.statIncreases || []) {
+        messages.push(`Player reached Level ${increase.level}: ${increase.stat.toUpperCase()} +${increase.amount}.`);
     }
     for (const increase of progression.resourceIncreases || []) {
-        logCombat(`Player reached Level ${increase.level}: MAX HP +${increase.hp}, MAX MP +${increase.mp}; HP and MP fully restored.`);
+        messages.push(`Player reached Level ${increase.level}: MAX HP +${increase.hp}, MAX MP +${increase.mp}; HP and MP fully restored.`);
     }
-    return experience;
+    return messages;
 }
 
 function completeDoggoSubsume(targetId) {
@@ -812,16 +810,40 @@ function expireDoggoTurnEffects() {
 
 function awardEnemyKey(enemy) {
     const keyType = enemy?.metadata?.keyType;
-    if (!keyType) return false;
+    if (!keyType) return null;
     const conditions = Array.isArray(enemy.conditions) ? enemy.conditions : [];
     const lootForfeited = conditions.some(condition =>
         condition.deliberateCorpseCreation === true ||
         condition.normalCombatLoot === "forfeited"
     );
-    if (lootForfeited) return false;
+    if (lootForfeited) return null;
     const result = GAME_STATE_AUTHORITY.addKeyToInventory(keyType);
-    logCombat(enemy.name + " dropped a " + result.item.name + ".");
-    return true;
+    return enemy.name + " dropped a " + result.item.name + ".";
+}
+
+const pendingEnemyRewardTransactions = [];
+
+function queueEnemyDefeatRewards(enemy) {
+    const messages = [
+        awardEnemyKey(enemy),
+        awardEnemyGold(enemy),
+        ...awardEnemyExperience(enemy)
+    ].filter(message => typeof message === "string" && message.length > 0);
+    pendingEnemyRewardTransactions.push({ enemyId: enemy.id, messages });
+}
+
+function flushPendingEnemyRewards() {
+    if (pendingEnemyRewardTransactions.length === 0) return 0;
+    const transactions = pendingEnemyRewardTransactions.splice(0);
+    let messageCount = 0;
+    for (const transaction of transactions) {
+        for (const message of transaction.messages) {
+            GAME_STATE_AUTHORITY.addLog(message, "combat");
+            messageCount += 1;
+        }
+        completeDoggoSubsume(transaction.enemyId);
+    }
+    return messageCount;
 }
 
 function recordEnemyDefeat(participantId) {
@@ -830,13 +852,10 @@ function recordEnemyDefeat(participantId) {
     if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
     recordedEnemyDefeats.add(participantId);
     logCombat(`${enemy.name} was defeated.`);
-    awardEnemyKey(enemy);
-    awardEnemyGold(enemy);
-    awardEnemyExperience(enemy);
+    queueEnemyDefeatRewards(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
-    completeDoggoSubsume(participantId);
 }
 
 function recordSkillDefeats(targets = []) {
@@ -851,14 +870,10 @@ function recordConsumedEnemy(enemy, actorName = "Doggo") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
     logCombat(`${enemy.name} was consumed by ${actorName}.`);
-    awardEnemyKey(enemy);
-    awardEnemyGold(enemy);
-    awardEnemyExperience(enemy);
+    queueEnemyDefeatRewards(enemy);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
-    completeDoggoSubsume(enemy.id);
-
 }
 
 function getLivingParty() {
@@ -916,6 +931,7 @@ function resolveCharmDurabilityForBattle() {
 }
 
 function finishBattleIfResolved() {
+    flushPendingEnemyRewards();
     if (BATTLE_AUTHORITY.getState().phase !== "active") return false;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || player.vitals?.hp <= 0) {
@@ -2661,6 +2677,7 @@ async function resolveCompanionSlot(companion) {
     } else {
         logCombat(current.name + " held position; its passive effects remain active.");
     }
+    flushPendingEnemyRewards();
 }
 
 let companionTurnState = null;
@@ -2957,6 +2974,7 @@ async function executeHoundTurnAction(skillId) {
         logCombat("Hound could not use " + skillId.toUpperCase() + ": " + error.message);
     }
     expireHoundFrenzyTurn();
+    flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
         return true;
@@ -2976,6 +2994,7 @@ async function resolveActiveCompanionAction() {
     }
     turn.awaitingCompanion = false;
     await resolveCompanionSlot(companion);
+    flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
         return true;
@@ -3068,6 +3087,7 @@ async function executeDoggoAction(skillId, options = {}) {
     turn.doggoActionProcessing = false;
     // Each selection consumes one opportunity; Pester grants two more in this same slot next turn.
     turn.doggoActionsRemaining -= 1;
+    flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
         return true;
@@ -3357,8 +3377,10 @@ async function runEnemyTurn(payload) {
                 logCombat("Brawler countered " + current.name + " for " + retaliation.damage + " damage.");
             }
         }
+        flushPendingEnemyRewards();
         if (finishBattleIfResolved()) return;
     }
+    flushPendingEnemyRewards();
     if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
 }
 
@@ -3587,6 +3609,8 @@ async function resolveRoundEffects() {
         }
     }
 
+    flushPendingEnemyRewards();
+
     for (const registration of CHARM_YOMA_AUTHORITY.getRegisteredYoma()) {
         const charm = BATTLE_AUTHORITY.getParticipant(registration.id);
         if (!charm || charm.vitals?.hp <= 0) continue;
@@ -3801,6 +3825,7 @@ async function executePlayerActionWithFoolBonus(handler, action) {
             conditions: (player.conditions || []).filter(condition => condition.type !== "chamber_fool_bonus")
         });
     }
+    flushPendingEnemyRewards();
     return battleEnded ? { ...result, turnConsumed: false } : result;
 }
 
@@ -5746,6 +5771,7 @@ console.info(
             if (command === "battle.retry") {
                 try {
                     const restarted = BATTLE_AUTHORITY.retryBattle();
+                    flushPendingEnemyRewards();
                     recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
                     hunterPoachSkipNextPlayerTurn = false; mercenarySedativeSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
                     const p = restarted.participants.find(x => x.id === "player");
@@ -6422,6 +6448,7 @@ console.info(
                             });
                             recordEnemyDefeat(target.id);
                             logCombat("Seal instantly destroyed " + target.name + ".");
+                            flushPendingEnemyRewards();
                         } else {
                             loadSharpshooterRound("empress");
                             const remainingHP = Math.max(0, player.hp - 1);

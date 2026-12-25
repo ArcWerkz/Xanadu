@@ -288,3 +288,7 @@ These are audit findings, not new gameplay rules. Resolve the design/source auth
 ## Defeat message and reward ordering
 
 When an enemy reaches 0 HP, CORE logs the defeat/killshot confirmation first. Key, Gold, XP, and any resulting level-up notifications follow that message. Enemy consumption uses the same ordering. Defeat bookkeeping and rewards remain once-only.
+
+### Defeat narration and reward ordering
+
+CORE records each enemy defeat or consumption once and applies the existing key, Gold, XP, progression, and kill/session changes without duplicating reward transactions. Reward messages are queued until the resolving Player, Companion, Enemy, or round-effect action has emitted its completion narration. The Event Log order is the defeat/consumption notice, the killing action's narration, applicable key and Gold messages, XP and level-up messages, then any associated Doggo Subsume follow-up. Multi-target actions resolve all their kill narration before the queued reward messages are released. Reward amounts, modifiers, loot-forfeiture rules, and progression calculations are unchanged.
