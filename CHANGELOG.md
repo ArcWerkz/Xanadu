@@ -1,5 +1,13 @@
 ## 2026-12-25
 
+### Implement Brawler stance and Counter system
+- Replaced the legacy stance gauges and retaliation effects with Neutral, Guard, and Killer runtime behavior. Grit activates Guard; Grin activates Killer. Guard caps each incoming hit at 1 HP, accumulates raw incoming damage toward its three Counter stages (2 / 4 / 6), charges 1 HP per turn, and increases its outgoing damage penalty by 1 per active turn. Counter release returns the Brawler to Neutral and starts a 2-turn Guard cooldown.
+- A single incoming hit of 5+ raw damage releases Guard Counter immediately at Stage 1 for 2 damage. Neutral Athletics has a 20% complete-evade chance for 2 turns; a non-evaded enemy hit triggers a full 6-damage Counter. Killer takes +2 damage, gains 1% outgoing damage per recorded kill, and redirects a 5+ damage hit to MP before returning to Neutral.
+- Added the Brawler Stance discipline/status display with Neutral, Killer, and Guard glyph panels and live gauge, penalty, maintenance, cooldown, Athletics, and Kills information. Renamed the stance command labels to Grit and Grin.
+- Updated CORE_ENTRY to 1.9.39, COMBAT_ACTORS to 1.2.8, and Interface Authority to 1.26.21. Static source review only; no browser visual or in-game combat testing was performed.
+
+## 2026-12-25
+
 ### Define Brawler Counter stages
 - Clarified the Counter gauge as three damage stages: 2 / 4 / 6. Three cumulative incoming damage fully charges and releases Stage 3; a single incoming hit of 5+ raw damage immediately releases Stage 1 for 2 damage.
 - Excessive force is a Stage 1 trigger, not a separate Counter type. It is evaluated independently of cumulative gauge progress and before Guard's per-hit HP cap.
