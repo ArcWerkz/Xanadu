@@ -33,16 +33,19 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 #### Adrenaline
 - **Cost:** 0 MP.
-- **Cooldown:** 2 turns.
+- **Preparation:** Normally consumes one Player turn to prepare. Adrenaline becomes available to cast on the next Player turn.
 - **Effect:** All Class Ability skills deal +1 damage for 1 Player turn.
+- **Cooldown:** 2 turns after activation.
+- **Red-rifle interaction:** While the rifle is red (Fire), Adrenaline has 0 preparation time and can be cast immediately. This instant cast overrides an active Adrenaline cooldown.
 - Activates on the Mercenary; it does not target a friendly Companion.
 
 #### Sedative
 - **Cost:** 0 MP.
-- **Success chance:** Medium (40%).
+- **Base success chance by current Bullet Arts ammunition:** 1 or fewer bullets = Low Chance (20%); 2 bullets = Medium Chance (40%); 3 or more bullets = High Chance (65%).
 - **Target:** One eligible enemy.
 - **Effect on success:** Instantly subdues and defeats the target, converting it into a Tarot in the Player's inventory.
-- **Effect on miss:** The next Player turn is forfeited.
+- **Effect on miss:** The next Player turn is forfeited, except while the rifle is blue.
+- **Blue-rifle interaction:** While the rifle is blue (Ice), Sedative has no missed-turn penalty and consumes 1 Bullet Arts round on every use, whether it succeeds or fails.
 - **Restrictions:** Bosses and Stalkers cannot be targeted.
 
 ### Bullet Arts
@@ -77,13 +80,14 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 - While bullets remain, both elemental shots appear in Player Combat actions and normal Shoot is hidden. At zero bullets, both elemental shots disappear and normal Shoot returns.
 - The rifle silhouette is neutral until an elemental shot is fired. It then remains red after the most recent Fire Shot or blue after the most recent Ice Shot, even if the ammunition count reaches zero.
 - The rifle color records the last elemental shot fired; it does not select or reserve the next shot.
+- Red (Fire) grants Adrenaline instant cast and lets it override its cooldown. Blue (Ice) removes Sedative's missed-turn penalty and makes each Sedative attempt consume 1 remaining bullet.
 
 ## Runtime status
 
 - **Shoot / Fire Shot / Ice Shot / Conditional Grenade** — Integrated with the Player combat action pipeline. Mercenary's baseline Combat actions are Shoot and shared Guard. Fire Shot and Ice Shot appear while ammunition remains; the matching conditional grenade appears after two consecutive successful shots of one element. Grenade launch empties the magazine and starts the two-Player-turn Craft Bullet lockout.
 - **Craft Bullet** — Integrated; sacrifices a turn, has a 40% chance to craft 2, and caps at 4.
-- **Adrenaline** — Integrated; costs 0 MP, has a 2-turn cooldown, and adds +1 damage to Class Ability actions for the following Player turn.
-- **Sedative** — Integrated; 40% success, excludes Bosses and Stalkers, creates a Tarot on success, and forfeits the next Player turn on a miss.
+- **Adrenaline** — Integrated; normally costs one Player turn to prepare, then grants +1 damage to Class Ability actions for the following Player turn with a 2-turn cooldown. Red rifle makes it instant-cast and overrides the cooldown.
+- **Sedative** — Integrated; Low/Medium/High success chance (20%/40%/65%) based on current ammunition. Blue rifle removes the miss penalty and consumes 1 bullet per attempt; Bosses and Stalkers remain excluded.
 - **Conditional Grenade** — Integrated; two matching elemental shots load it, four matching shots fully charge it, and firing clears all ammunition and locks Craft Bullet for the next two Player turns.
 
 ## Class boundaries and source references

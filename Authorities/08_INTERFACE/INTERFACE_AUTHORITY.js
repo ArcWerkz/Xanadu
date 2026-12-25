@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.13";
+const AUTHORITY_VERSION = "1.26.14";
 
 const state = {
     status: "uninitialized",
@@ -4909,8 +4909,8 @@ function renderCharacterSelect() {
             ],
             disciplines: [
                 { id: "combat_stim", name: "Combat Stim", description: "A syringe-based discipline for a short damage surge or high-risk subdual.", abilities: [
-                    ["Adrenaline", "0 MP; 2-turn cooldown. All Class Ability skills deal +1 damage for 1 Player turn."],
-                    ["Sedative", "0 MP; Medium Chance (40%) to instantly subdue one eligible target and convert it into a Tarot. A miss forfeits the next Player turn. Bosses and Stalkers are immune."]
+                    ["Adrenaline", "0 MP; normally requires one Player turn to prepare, then grants +1 damage to all Class Ability skills for the following Player turn (2-turn cooldown). A red rifle makes it instant-cast and overrides an active cooldown."],
+                    ["Sedative", "0 MP; success chance follows current ammunition: 1 or fewer bullets = Low (20%), 2 = Medium (40%), 3 or more = High (65%). A miss forfeits the next Player turn unless the rifle is blue. With a blue rifle, Sedative consumes 1 bullet and removes the missed-turn penalty. Bosses and Stalkers are immune."]
                 ]},
                 { id: "bullet_arts", name: "Bullet Arts", description: "Craft up to four abstract elemental rounds. While any remain, Shoot becomes a choice of Fire Shot or Ice Shot.", abilities: [
                     ["Craft Bullet", "Sacrifices the Player turn; crafts 1 bullet with a Medium Chance (40%) to craft 2 instead. Maximum capacity: 4. Hidden at capacity."],

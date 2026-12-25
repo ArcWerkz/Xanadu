@@ -131,6 +131,8 @@ let transitionInProgress = false;
 const dungeonBundleCache = new Map();
 const STALKER_AMBUSH_STEP_THRESHOLD = 11;
 const LOW_CHANCE = 0.20;
+const MEDIUM_CHANCE = 0.40;
+const HIGH_CHANCE = 0.65;
 let activeStalkerMarkers = [];
 let activeMapRoomLookup = new Map();
 let lastStalkerRoomId = null;
@@ -1349,7 +1351,22 @@ async function executePlayerClassAbility(action) {
         if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || category === "boss" || category === "stalker") {
             throw new Error("Sedative requires a living target other than a Boss or Stalker.");
         }
-        if (Math.random() < 0.40) {
+        const bulletArts = getMercenaryBulletArtsState();
+        const blueRifle = bulletArts.lastElement === "ice";
+        if (blueRifle && bulletArts.count < 1) {
+            throw new Error("Blue-rifle Sedative requires at least one remaining Bullet Arts round.");
+        }
+        const successChance = bulletArts.count <= 1 ? LOW_CHANCE :
+            bulletArts.count === 2 ? MEDIUM_CHANCE : HIGH_CHANCE;
+        if (blueRifle) {
+            setMercenaryBulletArtsState({
+                ...bulletArts,
+                count: bulletArts.count - 1,
+                streakElement: "neutral",
+                streakCount: 0
+            });
+        }
+        if (Math.random() < successChance) {
             const abilities = (target.abilities || []).map(entry => typeof entry === "string" ? entry : entry?.id).filter(entry => typeof entry === "string" && entry.trim());
             const skill = abilities.length ? abilities[Math.floor(Math.random() * abilities.length)] : null;
             BATTLE_AUTHORITY.updateParticipant(targetId, { vitals: { ...target.vitals, hp: 0 } });
@@ -1360,12 +1377,26 @@ async function executePlayerClassAbility(action) {
                 sourceYomaId: target.metadata?.yomaId || target.id,
                 sourceYomaName: target.name
             });
-            logCombat("Sedative subdued " + target.name + ". The Yōma was converted into a Tarot.");
-            return { outcome: "success", turnConsumed: true, effects: [{ type: "sedative", targetId, convertedTo: "TAROT", skill }], resourceChanges: [] };
+            logCombat("Sedative subdued " + target.name + " (" + Math.round(successChance * 100) +
+                "% success). The Yōma was converted into a Tarot." + (blueRifle ? " Blue-rifle ammunition spent: 1." : ""));
+            return {
+                outcome: "success",
+                turnConsumed: true,
+                effects: [{ type: "sedative", targetId, convertedTo: "TAROT", skill, successChance, bulletSpent: blueRifle }],
+                resourceChanges: blueRifle ? [{ resource: "bullet_arts", amount: -1 }] : []
+            };
         }
-        mercenarySedativeSkipNextPlayerTurn = true;
-        logCombat("Sedative failed against " + target.name + ". The next Player turn will be forfeited.");
-        return { outcome: "failed", turnConsumed: true, effects: [{ type: "sedative_miss", targetId, forfeitsNextPlayerTurn: true }], resourceChanges: [] };
+        if (!blueRifle) mercenarySedativeSkipNextPlayerTurn = true;
+        logCombat("Sedative failed against " + target.name + " (" + Math.round(successChance * 100) +
+            "% success)." + (blueRifle
+                ? " The blue rifle prevented the usual missed-turn penalty; 1 bullet was spent."
+                : " The next Player turn will be forfeited."));
+        return {
+            outcome: "failed",
+            turnConsumed: true,
+            effects: [{ type: "sedative_miss", targetId, successChance, forfeitsNextPlayerTurn: !blueRifle, bulletSpent: blueRifle }],
+            resourceChanges: blueRifle ? [{ resource: "bullet_arts", amount: -1 }] : []
+        };
     }
 
     if (skillId === "shoot") {
@@ -1782,16 +1813,48 @@ async function executePlayerClassAbility(action) {
     if (skillId === "adrenaline") {
         if (classId !== "mercenary") throw new Error("Adrenaline is only available to the Mercenary's Combat Stim discipline.");
         const round = TURN_AUTHORITY.getState().round;
-        if (round < (abilityCooldowns.get("adrenaline") || 0)) throw new Error("Adrenaline is on cooldown.");
+        const bulletArts = getMercenaryBulletArtsState();
+        const redRifle = bulletArts.lastElement === "fire";
         const target = BATTLE_AUTHORITY.getParticipant("player");
         if (!target || target.vitals?.hp <= 0) throw new Error("Adrenaline requires a living Mercenary.");
+        const prepared = (target.conditions || []).some(condition => condition.type === "mercenary_adrenaline_prepared");
+        const coolingDown = round < (abilityCooldowns.get("adrenaline") || 0);
+        if (!redRifle && coolingDown) throw new Error("Adrenaline is on cooldown.");
+        if (!redRifle && !prepared) {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: [
+                    ...(target.conditions || []).filter(condition =>
+                        condition.type !== "mercenary_adrenaline_prepared"
+                    ),
+                    { type: "mercenary_adrenaline_prepared", sourceId: "player", preparedRound: round }
+                ]
+            });
+            logCombat("Mercenary began preparing Adrenaline. It will be ready on the next Player turn.");
+            return {
+                outcome: "success",
+                turnConsumed: true,
+                effects: [{ type: "adrenaline_preparation", targetId: "player", readyNextPlayerTurn: true }],
+                resourceChanges: []
+            };
+        }
         BATTLE_AUTHORITY.updateParticipant("player", {
-            conditions: [...(target.conditions || []).filter(condition => condition.type !== "adrenaline"),
-                { type: "adrenaline", sourceId: "player", damageBonus: 1, remainingTurns: 2, classAbilitiesOnly: true }]
+            conditions: [
+                ...(target.conditions || []).filter(condition =>
+                    condition.type !== "adrenaline" && condition.type !== "mercenary_adrenaline_prepared"
+                ),
+                { type: "adrenaline", sourceId: "player", damageBonus: 1, remainingTurns: 2, classAbilitiesOnly: true }
+            ]
         });
         abilityCooldowns.set("adrenaline", round + 2);
-        logCombat("Mercenary used Adrenaline: all Class Ability skills deal +1 damage for 1 turn.");
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "class_ability_damage_bonus", targetId: "player", amount: 1, durationTurns: 1 }], resourceChanges: [] };
+        logCombat(redRifle
+            ? "Mercenary instant-cast Adrenaline through the red rifle. The normal cooldown was overridden; Class Abilities deal +1 damage for 1 Player turn."
+            : "Mercenary completed Adrenaline preparation. Class Abilities deal +1 damage for 1 Player turn.");
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [{ type: "class_ability_damage_bonus", targetId: "player", amount: 1, durationTurns: 1, instantCast: redRifle, cooldownOverridden: redRifle }],
+            resourceChanges: []
+        };
     }
 
     if (skillId === "panacea") {

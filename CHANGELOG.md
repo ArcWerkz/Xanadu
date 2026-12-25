@@ -1,5 +1,13 @@
 ## 2026-12-24
 
+### Mercenary Combat Stim and rifle-state interactions
+
+- Adrenaline normally consumes one Player turn to prepare and becomes available to activate on the next Player turn. It then grants +1 damage to Class Ability actions for the following Player turn and starts its two-turn cooldown.
+- A red (Fire) rifle removes Adrenaline preparation time and permits instant activation even while its cooldown is active, overriding that cooldown.
+- Sedative success chance now scales with remaining Bullet Arts ammunition: Low 20% at 1 or fewer bullets, Medium 40% at 2, High 65% at 3 or more.
+- A blue (Ice) rifle removes Sedative's missed-turn penalty and spends one Bullet Arts round on every attempt, whether successful or not.
+- Updated CORE_ENTRY to 1.9.25 and Interface Authority to 1.26.14. Updated Mercenary, Player, Combat, Combat Flow, CORE, and Interface dossiers. Source-level validation only; no in-game combat test was performed.
+
 ### Mercenary conditional elemental Grenades
 
 - Replaced the always-available Grenade command with a conditional loaded-grenade action. Two consecutive successful Fire Shots load an Incendiary Grenade; two consecutive successful Ice Shots load a Stasis Grenade. Four consecutive matching shots fully charge the corresponding grenade.
