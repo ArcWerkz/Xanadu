@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.6";
+const AUTHORITY_VERSION = "1.5.7";
 
 const DOGGO_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1911,6 +1911,7 @@ export {
     consumeCharmUse,
     resolveCharmBattleUses,
     buyAccessory,
+    addChestAccessory,
     equipAccessory,
     unequipAccessory,
     addLog,

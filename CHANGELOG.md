@@ -1,5 +1,10 @@
 ## 2026-12-25
 
+### Export chest accessory reward API by name
+- Added `addChestAccessory` to Gameplay State's named exports as well as its authority object, keeping both public access paths consistent. Bumped Gameplay State to 1.5.7.
+
+## 2026-12-25
+
 ### Guarantee configured chest accessories
 - A map-authored chest with either accessory type or rarity set to a specific value now guarantees one accessory reward; any remaining Random field is rolled. Chests with both fields Random retain the 20% accessory chance. Updated the Map Designer helper text and loot documentation to state this distinction.
 - Bumped CORE_ENTRY to 1.9.38. Static source checks only; no in-game chest testing was performed.
