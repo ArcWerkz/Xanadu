@@ -129,6 +129,14 @@ let activeDungeonBundle = null;
 let activeDungeonFloorIndex = null;
 let transitionInProgress = false;
 const dungeonBundleCache = new Map();
+const STALKER_AMBUSH_STEP_THRESHOLD = 11;
+const LOW_CHANCE = 0.20;
+let activeStalkerMarkers = [];
+let activeMapRoomLookup = new Map();
+let lastStalkerRoomId = null;
+let activeBattleRoomId = null;
+let activeBattleIsStalkerFollowUp = false;
+let stalkerEncounterNumber = 0;
 
 function createRoomKeyLootProvider(mapData) {
     const roomCells = new Map();
@@ -176,6 +184,126 @@ function createRoomKeyLootProvider(mapData) {
     };
 }
 
+
+function buildMapRoomLookup(mapData) {
+    const tiles = new Map((mapData.tiles || []).map(tile => [tile.x + "," + tile.z, tile]));
+    const lookup = new Map();
+    let roomNumber = 0;
+    for (const tile of mapData.tiles || []) {
+        if (!["room", "startRoom"].includes(String(tile.terrain || "").toLowerCase())) continue;
+        const startKey = tile.x + "," + tile.z;
+        if (lookup.has(startKey)) continue;
+        const roomId = "room-" + (++roomNumber);
+        const queue = [{ x: tile.x, z: tile.z }];
+        lookup.set(startKey, roomId);
+        while (queue.length) {
+            const current = queue.shift();
+            for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                const x = current.x + dx, z = current.z + dz;
+                const key = x + "," + z;
+                if (lookup.has(key) || !["room", "startRoom"].includes(String(tiles.get(key)?.terrain || "").toLowerCase())) continue;
+                lookup.set(key, roomId);
+                queue.push({ x, z });
+            }
+        }
+    }
+    return lookup;
+}
+
+function getMapRoomId(position) {
+    if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return null;
+    return activeMapRoomLookup.get(Math.floor(position.x) + "," + Math.floor(position.z)) || null;
+}
+
+function beginStalkerEncounter(marker, playerState, triggerType) {
+    const encounterId = "map-" + marker.mapId + "-stalker-" + marker.index + "-" + triggerType + "-" + (++stalkerEncounterNumber);
+    const result = YOMA_MANIFESTATION_AUTHORITY.beginManifestationEncounter({
+        id: encounterId,
+        yomaId: marker.yomaId,
+        position: { x: playerState.x + 0.5, z: playerState.z + 0.5 },
+        metadata: {
+            mapMarkerType: marker.mimic ? "stalkerMimicChestMarker" : "stalkerSpawnMarker",
+            sourceMarkerId: marker.id,
+            stalkerAmbush: triggerType === "room-ambush",
+            stalkerFollowUp: triggerType === "post-battle-follow-up"
+        }
+    });
+    if (result?.triggered) {
+        if (triggerType === "room-ambush") marker.ambushTriggered = true;
+        return true;
+    }
+    return false;
+}
+
+function processStalkerRoomStep(playerState) {
+    const roomId = getMapRoomId(playerState);
+    if (roomId !== lastStalkerRoomId) {
+        const mimic = activeStalkerMarkers.find(marker => marker.roomId === roomId && marker.mimic && !marker.mimicHintShown);
+        if (mimic) {
+            GAME_STATE_AUTHORITY.addLog("The chest looks ordinary at first glance, but its proportions seem just a little wrong.", "exploration");
+            mimic.mimicHintShown = true;
+        }
+        lastStalkerRoomId = roomId;
+    }
+    const pending = activeStalkerMarkers.find(marker => marker.armed && !marker.ambushTriggered);
+    if (pending) {
+        try {
+            if (beginStalkerEncounter(pending, playerState, "room-ambush")) return true;
+        } catch (error) {
+            GAME_STATE_AUTHORITY.addLog("Something is approaching fast.", "exploration");
+            console.error("[XANADU] Stalker room ambush could not begin.", error);
+        }
+    }
+    if (!roomId) return false;
+    for (const marker of activeStalkerMarkers) {
+        if (marker.roomId !== roomId || marker.armed || marker.ambushTriggered) continue;
+        marker.stepsInsideRoom++;
+        if (marker.stepsInsideRoom >= STALKER_AMBUSH_STEP_THRESHOLD) {
+            marker.armed = true;
+            GAME_STATE_AUTHORITY.addLog("Something is approaching fast.", "exploration");
+        }
+    }
+    return false;
+}
+
+function buildStalkerMarkers(mapData) {
+    activeMapRoomLookup = buildMapRoomLookup(mapData);
+    activeStalkerMarkers = [];
+    lastStalkerRoomId = null;
+    const pool = new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
+    const placements = (mapData.placements || []).filter(placement => placement.type === "stalkerSpawnMarker" || placement.type === "stalkerMimicChestMarker");
+    placements.forEach((placement, index) => {
+        const roomId = activeMapRoomLookup.get(placement.x + "," + placement.z);
+        const candidates = getYomaByCategory("Stalker").filter(yoma => pool.has(yoma.id));
+        if (!roomId || !candidates.length) {
+            console.warn("[XANADU] Stalker marker has no eligible room or Stalker Yōma.", placement);
+            return;
+        }
+        const marker = {
+            id: "map-" + mapData.id + "-stalker-" + (index + 1),
+            mapId: mapData.id,
+            index: index + 1,
+            yomaId: candidates[Math.floor(Math.random() * candidates.length)].id,
+            position: { x: placement.x, z: placement.z },
+            roomId,
+            mimic: placement.type === "stalkerMimicChestMarker",
+            mimicHintShown: false,
+            stepsInsideRoom: 0,
+            armed: false,
+            ambushTriggered: false
+        };
+        activeStalkerMarkers.push(marker);
+        if (marker.mimic) {
+            try { WORLD_AUTHORITY.createMimicChest(placement.x, placement.z, marker.id); }
+            catch (error) { console.warn("[XANADU] Mimic Chest model could not be placed.", placement, error); }
+        }
+    });
+    console.info("[XANADU] Condition-driven Stalker room markers registered.", {
+        mapId: mapData.id, markers: activeStalkerMarkers.length,
+        ambushSteps: STALKER_AMBUSH_STEP_THRESHOLD,
+        mimicChests: activeStalkerMarkers.filter(marker => marker.mimic).length
+    });
+}
 
 function buildNurikabeRuns(edges) {
     const groups = new Map();
@@ -4170,6 +4298,8 @@ function connectBattleSystems(runtime) {
         if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
             loggedEncounterId = snapshot.encounterId;
             const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
+            activeBattleRoomId = getMapRoomId(WORLD_AUTHORITY.getPlayerState());
+            activeBattleIsStalkerFollowUp = snapshot.metadata?.stalkerFollowUp === true;
             if (!isTalkEncounter) {
                 recordedEnemyDefeats.clear();
                 abilityCooldowns.clear();
@@ -4213,12 +4343,33 @@ function connectBattleSystems(runtime) {
                 logCombat(`Encounter started: ${enemy?.name || "Hostile Yōma"}.`);
             }
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
-            if (snapshot.metadata?.encounterType !== "talk") {
+            const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
+            const endedRoomId = activeBattleRoomId;
+            const wasStalkerFollowUp = activeBattleIsStalkerFollowUp;
+            if (!isTalkEncounter) {
                 CHARM_YOMA_AUTHORITY.clearRegistrations();
                 abilityCooldowns.clear();
                 hunterPoachSkipNextPlayerTurn = false;
             }
             loggedEncounterId = null;
+            activeBattleRoomId = null;
+            activeBattleIsStalkerFollowUp = false;
+            if (!isTalkEncounter && !wasStalkerFollowUp && endedRoomId) {
+                const eligible = activeStalkerMarkers.filter(marker => marker.roomId === endedRoomId);
+                if (eligible.length && Math.random() < LOW_CHANCE) {
+                    const marker = eligible[Math.floor(Math.random() * eligible.length)];
+                    try {
+                        const playerPosition = WORLD_AUTHORITY.getPlayerState();
+                        GAME_STATE_AUTHORITY.addLog("Before you can catch your breath, something moves nearby.", "exploration");
+                        YOMA_MANIFESTATION_AUTHORITY.beginManifestationEncounter({
+                            id: "map-" + marker.mapId + "-stalker-follow-up-" + (++stalkerEncounterNumber),
+                            yomaId: marker.yomaId,
+                            position: { x: playerPosition.x + 0.5, z: playerPosition.z + 0.5 },
+                            metadata: { mapMarkerType: marker.mimic ? "stalkerMimicChestMarker" : "stalkerSpawnMarker", sourceMarkerId: marker.id, stalkerFollowUp: true }
+                        });
+                    } catch (error) { console.error("[XANADU] Stalker post-battle follow-up failed.", error); }
+                }
+            }
         }
     });
 
@@ -4303,31 +4454,33 @@ function activateMapContent(mapData) {
         });
     }
 
-    const spawnMarkers = mapData.placements.filter(placement =>
-        placement.type === "bossMarker" || placement.type === "stalkerSpawnMarker"
-    );
+    const bossMarkers = (mapData.placements || []).filter(placement => placement.type === "bossMarker");
     const manifestationPool = new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
-    spawnMarkers.forEach((placement, index) => {
-        const category = placement.type === "bossMarker" ? "Boss" : "Stalker";
-        const candidates = getYomaByCategory(category).filter(yoma => manifestationPool.has(yoma.id));
+    bossMarkers.forEach((placement, index) => {
+        const candidates = getYomaByCategory("Boss").filter(yoma => manifestationPool.has(yoma.id));
         if (!candidates.length) {
-            console.warn("[XANADU] No eligible " + category + " Yōma for map spawn marker.", placement);
+            console.warn("[XANADU] No eligible Boss Yōma for map marker.", placement);
             return;
         }
         const yoma = candidates[Math.floor(Math.random() * candidates.length)];
+        const instanceId = "map-" + mapData.id + "-boss-" + (index + 1);
+        const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance(yoma.id, {
+            instanceId,
+            position: { x: placement.x + 0.5, y: 0, z: placement.z + 0.5 }
+        });
+        if (!WORLD_AUTHORITY.isPlacementClear(model)) {
+            YOMA_INSTANCE_AUTHORITY.removeYomaInstance(instanceId);
+            console.warn("[XANADU] Boss model placement intersects authored world geometry.", placement);
+            return;
+        }
         YOMA_MANIFESTATION_AUTHORITY.registerManifestation({
-            id: "map-" + mapData.id + "-" + placement.type + "-" + (index + 1),
-            yomaId: yoma.id,
+            id: instanceId, yomaId: yoma.id,
             position: { x: placement.x + 0.5, z: placement.z + 0.5 },
-            metadata: { mapMarkerType: placement.type }
+            metadata: { mapMarkerType: placement.type, physicalMapInstance: true }
         });
     });
-    if (spawnMarkers.length) {
-        console.info("[XANADU] Authored Boss and Stalker room spawn markers registered.", {
-            mapId: mapData.id,
-            count: spawnMarkers.length
-        });
-    }
+    buildStalkerMarkers(mapData);
+    if (bossMarkers.length) console.info("[XANADU] Physical Boss Yōma and contact encounters registered.", { mapId: mapData.id, count: bossMarkers.length });
 
     const nurikabeRuns = buildNurikabeRuns(mapData.edges);
     nurikabeRuns.forEach((run, index) => {
@@ -4420,6 +4573,11 @@ function activateMapContent(mapData) {
 
 function clearMapContent(mapId) {
     YOMA_INSTANCE_AUTHORITY.clearYomaInstances();
+    activeStalkerMarkers = [];
+    activeMapRoomLookup = new Map();
+    lastStalkerRoomId = null;
+    activeBattleRoomId = null;
+    activeBattleIsStalkerFollowUp = false;
     if (typeof mapId === "string" && mapId) {
         const prefix = "map-" + mapId + "-";
         for (const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
@@ -4699,6 +4857,7 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
 
 function handlePlayerStep(playerState) {
     if (transitionInProgress) return true;
+    if (processStalkerRoomStep(playerState)) return true;
     const worldMapData = WORLD_AUTHORITY.getMapData();
     const mapData = activeDungeonBundle?.floors.find(floor =>
         floor.id === worldMapData?.id
