@@ -4,7 +4,7 @@
 
 Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Doggo, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
 
-The exported runtime version is **1.5.3**.
+The exported runtime version is **1.5.7**.
 
 Gameplay State does not own world position or movement, rendering/interface presentation, battle participant state, turn order, or the effects of combat skills. Temporary encounter participants belong to Battle Authority; CORE and the combat authorities coordinate changes to persistent resources.
 
@@ -65,7 +65,9 @@ Gameplay State currently supports the legacy Old Hag accessory purchase route:
 - Equipment supports two Ring positions and one position for each other defined accessory slot.
 - Equipping moves the item from Inventory to Equipment; unequipping returns it to Inventory. Equipped STAT and vitality bonuses are calculated from current equipment.
 
-Chest loot can independently award an accessory. Map-authored chests may constrain the accessory slot and rarity; unspecified values roll randomly. Chest-generated accessories receive the same random STAT and inscription data as other accessories, with the configured rarity bonus applied. The Old Hag six-offer stock composition, sale labels/discounts, and slot-and-rarity pricing remain unimplemented by the current shop purchase path.
+Accessory records retain their slot, rarity, rolled STAT and bonus, fixed vitality bonus, and inscription family/prefix/suffix/display phrase. New accessories receive an inscription when generated; legacy accessories without inscription data are backfilled when first equipped. Gameplay State owns the item data and equip/unequip transactions. It does not resolve inscription effects: CORE and the combat execution authorities evaluate active inscriptions, while Interface Authority presents the slot glyphs and inscription-only hover text.
+
+Chest loot can independently award an accessory. Map-authored chests may constrain the accessory slot and rarity; unspecified values roll randomly. Chest-generated accessories use the same item factory and receive the same random STAT, inscription, slot bonuses, and configured rarity bonus as other accessories. The chest reward API is exposed as `addChestAccessory(slot, rarity)` on the authority object and as a named export. The Old Hag six-offer stock composition, sale labels/discounts, and slot-and-rarity pricing remain unimplemented by the current shop purchase path.
 
 ## Session and lifecycle operations
 
