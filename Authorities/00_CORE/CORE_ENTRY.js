@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.45
+   Version: 1.9.46
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1299,8 +1299,78 @@ async function executeHunterHuntSkill(action) {
 
 async function executePlayerAbility(action) {
     const skillId = String(action?.actionId || "").toLowerCase();
-    if (skillId !== "guard") throw new Error(`Unknown Player ability "${skillId || "unknown"}".`);
     const player = BATTLE_AUTHORITY.getParticipant("player");
+    const classId = String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase();
+    if (skillId === "pummel") {
+        if (classId !== "brawler") throw new Error("Pummel is only available to the Brawler.");
+        if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Brawler cannot use Pummel.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
+            throw new Error("Pummel requires a living enemy target.");
+        }
+        const stanceCondition = (player.conditions || []).find(condition => condition.type === "brawler_stance");
+        const stance = stanceCondition?.stance || "neutral";
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        let resourceChange = [];
+        if (stance === "neutral") {
+            if (Number(playerState.mp) < 1) throw new Error("Pummel requires 1 MP in Neutral stance.");
+            GAME_STATE_AUTHORITY.updatePlayer({ mp: playerState.mp - 1 });
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                vitals: { ...latestPlayer.vitals, mp: playerState.mp - 1 }
+            });
+            resourceChange = [{ resource: "mp", amount: -1 }];
+        } else if (stance === "guard") {
+            const charges = Math.max(0, Number(stanceCondition?.cumulativeDamage) || 0);
+            if (charges < 1) throw new Error("Pummel requires 1 Counter charge in Guard stance.");
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            const conditions = (latestPlayer?.conditions || []).map(condition =>
+                condition.type === "brawler_stance"
+                    ? { ...condition, cumulativeDamage: Math.max(0, charges - 1) }
+                    : condition
+            );
+            BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+        }
+        const rolledDamage = Math.floor(Math.random() * 4);
+        if (rolledDamage === 0) {
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            const hp = Math.max(0, Number(latestPlayer?.vitals?.hp) - 1);
+            const gamePlayer = GAME_STATE_AUTHORITY.getPlayerState();
+            GAME_STATE_AUTHORITY.updatePlayer({ hp });
+            if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                vitals: { ...latestPlayer.vitals, hp }
+            });
+            logCombat("Brawler's Pummel missed and recoil dealt 1 damage.");
+            return {
+                outcome: "failed", turnConsumed: true,
+                effects: [{ type: "pummel_miss", targetId, rolledDamage, recoilDamage: 1 }],
+                resourceChanges: [...resourceChange, { resource: "hp", amount: -Math.min(1, Number(gamePlayer.hp) || 0) }]
+            };
+        }
+        const hit = applyCombatDamage(targetId, rolledDamage, "player", false, false, "soul");
+        let bonusActionGranted = false;
+        if (stance === "killer") {
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (latestPlayer) {
+                const conditions = (latestPlayer.conditions || []).filter(condition => condition.type !== "brawler_stance");
+                conditions.push({ type: "brawler_stance", sourceId: "player", stance: "neutral" });
+                conditions.push({ type: "brawler_neutral_initialized", sourceId: "player" });
+                BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+            }
+        }
+        if (Math.random() < LOW_CHANCE) bonusActionGranted = TURN_AUTHORITY.grantPlayerBonusAction();
+        logCombat("Brawler used Pummel on " + target.name + ": " + hit.damage +
+            " damage. " + (stance === "killer" ? "Killer stance returned to Neutral. " : "") +
+            (bonusActionGranted ? "A bonus Player action was granted." : "No bonus action."));
+        return {
+            outcome: "success", turnConsumed: true,
+            effects: [{ type: "pummel_hit", targetId, rolledDamage, damage: hit.damage, bonusActionChance: LOW_CHANCE, bonusActionGranted, stanceChanged: stance === "killer" }],
+            resourceChanges: resourceChange
+        };
+    }
+    if (skillId !== "guard") throw new Error(`Unknown Player ability "${skillId || "unknown"}".`);
+
     if (!player || player.vitals.hp <= 0) throw new Error("Player cannot use Guard while defeated.");
     const conditions = Array.isArray(player.conditions) ? player.conditions : [];
     BATTLE_AUTHORITY.updateParticipant("player", {
@@ -4200,7 +4270,9 @@ const PLAYER_ACTION_PIPELINE =
             },
             shield: executeShield
         },
-        validateAbility: action => action?.actionId === "guard" && action?.source?.id === "player"
+        validateAbility: action => ["guard", "pummel"].includes(action?.actionId) &&
+            action?.source?.id === "player" &&
+            (action.actionId !== "pummel" || String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "brawler")
             ? { valid: true }
             : { valid: false, reason: "Unknown Player ability." },
         ability: action => executePlayerActionWithFoolBonus(executePlayerAbility, action),
