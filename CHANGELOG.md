@@ -1,5 +1,13 @@
 ## 2026-12-24
 
+### Mercenary conditional elemental Grenades
+
+- Replaced the always-available Grenade command with a conditional loaded-grenade action. Two consecutive successful Fire Shots load an Incendiary Grenade; two consecutive successful Ice Shots load a Stasis Grenade. Four consecutive matching shots fully charge the corresponding grenade.
+- Incendiary Grenade deals 3 immediate damage and 1 damage per turn for 2 turns. Stasis Grenade deals 4 immediate damage and drains 1 enemy MP per turn for 3 turns. Full charge doubles grenade damage; Stasis MP drain remains 1 per turn.
+- Grenade launch costs 0 MP, affects all living enemies, clears all remaining Bullet Arts rounds, and makes Craft Bullet unavailable for the next 2 Player turns.
+- Added persistent shot-streak state, enemy Stasis MP-drain resolution, post-grenade Craft Bullet lockout, and conditional Combat-menu presentation. The Bullet Arts tab continues to contain only its rifle/bullet graphics and Craft Bullet.
+- Updated CORE_ENTRY to 1.9.24 and Interface Authority to 1.26.13. Updated the Mercenary, Player, Combat, Combat Flow, CORE, and Interface dossiers. Source-level checks only; no browser visual, interaction, or in-game combat test was performed.
+
 ### Mercenary Combat actions and Discipline presentation separation
 
 - Restricted the Mercenary Player Combat action menu to its baseline Shoot, Grenade, and shared Guard actions. When at least one Bullet has been crafted, Fire Shot and Ice Shot become conditional Combat actions and replace normal Shoot; at zero ammunition, normal Shoot returns.

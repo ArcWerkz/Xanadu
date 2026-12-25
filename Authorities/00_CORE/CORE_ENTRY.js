@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.23
+   Version: 1.9.24
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1244,7 +1244,9 @@ function getMercenaryBulletArtsState() {
     const condition = (player?.conditions || []).find(entry => entry.type === "mercenary_bullet_arts");
     return {
         count: Math.max(0, Math.min(4, Number(condition?.count) || 0)),
-        lastElement: ["fire", "ice"].includes(condition?.lastElement) ? condition.lastElement : "neutral"
+        lastElement: ["fire", "ice"].includes(condition?.lastElement) ? condition.lastElement : "neutral",
+        streakElement: ["fire", "ice"].includes(condition?.streakElement) ? condition.streakElement : "neutral",
+        streakCount: Math.max(0, Math.min(4, Number(condition?.streakCount) || 0))
     };
 }
 
@@ -1253,13 +1255,15 @@ function setMercenaryBulletArtsState(nextState) {
     if (!player) throw new Error("Mercenary Bullet Arts requires an active Player combatant.");
     const count = Math.max(0, Math.min(4, Math.floor(Number(nextState?.count) || 0)));
     const lastElement = ["fire", "ice"].includes(nextState?.lastElement) ? nextState.lastElement : "neutral";
+    const streakElement = ["fire", "ice"].includes(nextState?.streakElement) ? nextState.streakElement : "neutral";
+    const streakCount = Math.max(0, Math.min(4, Math.floor(Number(nextState?.streakCount) || 0)));
     BATTLE_AUTHORITY.updateParticipant("player", {
         conditions: [
             ...(player.conditions || []).filter(condition => condition.type !== "mercenary_bullet_arts"),
-            { type: "mercenary_bullet_arts", sourceId: "player", count, lastElement }
+            { type: "mercenary_bullet_arts", sourceId: "player", count, lastElement, streakElement, streakCount }
         ]
     });
-    return { count, lastElement };
+    return { count, lastElement, streakElement, streakCount };
 }
 
 function getMercenarySedativeTarget() {
@@ -1287,6 +1291,11 @@ async function executePlayerClassAbility(action) {
 
     if (skillId === "craft_bullet") {
         if (classId !== "mercenary") throw new Error("Craft Bullet is only available to the Mercenary.");
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        const lockout = (player?.conditions || []).find(condition =>
+            condition.type === "mercenary_craft_lockout" && Number(condition.remainingTurns) > 0
+        );
+        if (lockout) throw new Error("Craft Bullet is unavailable for " + lockout.remainingTurns + " more turns after firing a grenade.");
         const state = getMercenaryBulletArtsState();
         if (state.count >= 4) throw new Error("Bullet Arts is already at maximum capacity.");
         const crafted = Math.random() < 0.40 ? 2 : 1;
@@ -1319,8 +1328,15 @@ async function executePlayerClassAbility(action) {
             effects.push({ type: "freeze", targetId, durationTurns: 2 });
         }
         if (damage.remainingHP !== null && damage.remainingHP <= 0) recordEnemyDefeat(targetId);
-        setMercenaryBulletArtsState({ count: state.count - 1, lastElement: fire ? "fire" : "ice" });
-        logCombat("Mercenary used " + (fire ? "Fire Shot" : "Ice Shot") + " on " + target.name + ": " + damage.damage + " damage.");
+        const element = fire ? "fire" : "ice";
+        const nextStreakCount = state.streakElement === element ? Math.min(4, state.streakCount + 1) : 1;
+        setMercenaryBulletArtsState({
+            count: state.count - 1,
+            lastElement: element,
+            streakElement: element,
+            streakCount: nextStreakCount
+        });
+        logCombat("Mercenary used " + (fire ? "Fire Shot" : "Ice Shot") + " on " + target.name + ": " + damage.damage + " damage. Matching shot streak: " + nextStreakCount + ".");
         return { outcome: "success", turnConsumed: true, effects, resourceChanges: [{ resource: "bullet_arts", amount: -1 }] };
     }
 
@@ -1416,31 +1432,67 @@ async function executePlayerClassAbility(action) {
 
     if (skillId === "grenade") {
         if (classId !== "mercenary") throw new Error("Grenade is only available to the Mercenary.");
-        const round = TURN_AUTHORITY.getState().round;
-        if (round < (abilityCooldowns.get("grenade") || 0)) throw new Error("Grenade is on cooldown.");
-        const player = GAME_STATE_AUTHORITY.getPlayerState();
-        if (player.mp < 2) throw new Error("Grenade requires 2 MP.");
+        const state = getMercenaryBulletArtsState();
+        if (state.streakCount < 2 || !["fire", "ice"].includes(state.streakElement)) {
+            throw new Error("A Grenade requires at least two consecutive successful shots of the same element.");
+        }
         const enemies = getLivingEnemies();
         if (enemies.length === 0) throw new Error("Grenade requires at least one living enemy.");
-        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
-        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, mp: player.mp - 2 } });
-        abilityCooldowns.set("grenade", round + 3);
-        const hit = Math.random() < 0.40;
+        const element = state.streakElement;
+        const fullCharge = state.streakCount >= 4;
+        const baseDamage = element === "fire" ? 3 : 4;
+        const immediateDamage = baseDamage * (fullCharge ? 2 : 1);
         const effects = [];
-        if (hit) {
-            for (const enemy of enemies) {
-                const damage = applyCombatDamage(enemy.id, 2, "player", true, false, "might");
-                effects.push({ type: "shrapnel", targetId: enemy.id, amount: damage.damage });
-                if (BATTLE_AUTHORITY.getParticipant(enemy.id)?.vitals?.hp > 0 && Math.random() < 0.20) {
-                    const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
-                    BATTLE_AUTHORITY.updateParticipant(enemy.id, { conditions: [...(latest.conditions || []).filter(condition => condition.type !== "grenade_burn"), { type: "grenade_burn", sourceId: "player", damagePerTurn: 1, remainingTurns: 2 }] });
-                    effects.push({ type: "damage_over_time", targetId: enemy.id, amount: 1, durationTurns: 2 });
-                }
+        for (const enemy of enemies) {
+            const damage = applyCombatDamage(enemy.id, immediateDamage, "player", true, false, "might");
+            effects.push({ type: "grenade_damage", targetId: enemy.id, amount: damage.damage, element, fullCharge });
+            if (damage.remainingHP !== null && damage.remainingHP <= 0) {
+                recordEnemyDefeat(enemy.id);
+                continue;
+            }
+            const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
+            if (!latest || latest.vitals?.hp <= 0) continue;
+            if (element === "fire") {
+                const damagePerTurn = fullCharge ? 2 : 1;
+                BATTLE_AUTHORITY.updateParticipant(enemy.id, {
+                    conditions: [
+                        ...(latest.conditions || []).filter(condition => condition.type !== "grenade_burn"),
+                        { type: "grenade_burn", sourceId: "player", damagePerTurn, remainingTurns: 2 }
+                    ]
+                });
+                effects.push({ type: "damage_over_time", targetId: enemy.id, amount: damagePerTurn, durationTurns: 2 });
+            } else {
+                BATTLE_AUTHORITY.updateParticipant(enemy.id, {
+                    conditions: [
+                        ...(latest.conditions || []).filter(condition => condition.type !== "mercenary_stasis"),
+                        { type: "mercenary_stasis", sourceId: "player", mpDrainPerTurn: 1, remainingTurns: 3 }
+                    ]
+                });
+                effects.push({ type: "mp_drain", targetId: enemy.id, amount: 1, durationTurns: 3 });
             }
         }
-        logCombat(hit ? "Mercenary used Grenade: shrapnel struck all enemies." : "Mercenary used Grenade, but the shrapnel missed.");
-        return { outcome: hit ? "success" : "failed", turnConsumed: true, effects, resourceChanges: [{ resource: "mp", amount: -2 }] };
+        setMercenaryBulletArtsState({
+            ...state,
+            count: 0,
+            streakElement: "neutral",
+            streakCount: 0
+        });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: [
+                ...(currentPlayer.conditions || []).filter(condition => condition.type !== "mercenary_craft_lockout"),
+                { type: "mercenary_craft_lockout", sourceId: "player", remainingTurns: 3 }
+            ]
+        });
+        logCombat("Mercenary launched a " + (element === "fire" ? "Incendiary" : "Stasis") +
+            " Grenade" + (fullCharge ? " at full charge" : "") + ": " + immediateDamage +
+            " immediate damage to each living enemy. The magazine is empty; Craft Bullet is locked for the next 2 Player turns.");
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [...effects, { type: "grenade_launched", element, fullCharge, ammunitionCleared: true, craftBulletLockoutTurns: 2 }],
+            resourceChanges: []
+        };
     }
 
     if (skillId === "mark") {
@@ -3352,6 +3404,14 @@ async function resolveRoundEffects() {
                 if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
                 else logCombat("Adrenaline expired.");
             }
+            if (condition.type === "mercenary_craft_lockout" && participant.id === "player") {
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1) {
+                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                } else {
+                    logCombat("Craft Bullet is available again.");
+                }
+            }
             if (condition.type === "wild_instinct" && participant.id === "player") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
@@ -3395,8 +3455,23 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
                 BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
-                logCombat(`${condition.type === "phosphorous_burn" ? "Phosphorous" : condition.type === "grenade_burn" ? "Grenade shrapnel" : "Burn"} dealt ${damageResult.damage} damage to ${participant.name}.`);
+                logCombat(`${condition.type === "phosphorous_burn" ? "Phosphorous" : condition.type === "grenade_burn" ? "Incendiary grenade" : "Burn"} dealt ${damageResult.damage} damage to ${participant.name}.`);
                 if (hp <= 0) logCombat(`${participant.name} was defeated by damage over time.`);
+            }
+            if (condition.type === "mercenary_stasis" && participant.side === "enemy") {
+                const current = BATTLE_AUTHORITY.getParticipant(participant.id);
+                if (!current || current.vitals.hp <= 0) continue;
+                const mpBefore = Math.max(0, Number(current.vitals?.mp) || 0);
+                const mpAfter = Math.max(0, mpBefore - Math.max(0, Number(condition.mpDrainPerTurn) || 1));
+                conditions = conditions.filter(item => item !== condition);
+                if (Number(condition.remainingTurns) > 1) {
+                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                }
+                BATTLE_AUTHORITY.updateParticipant(participant.id, {
+                    vitals: { ...current.vitals, mp: mpAfter },
+                    conditions
+                });
+                logCombat("Stasis grenade drained " + Math.min(mpBefore, mpBefore - mpAfter) + " MP from " + participant.name + ".");
             }
             if (condition.type === "shield") {
                 if (participant.id === "player" && Number(condition.recoveryRemainingTurns) > 0) {
@@ -4176,6 +4251,9 @@ function getCombatConditionPhrases(participant) {
                 break;
             case "mercenary_freeze":
                 phrases.add("frozen and unable to act");
+                break;
+            case "mercenary_stasis":
+                phrases.add("trapped in stasis");
                 break;
             case "stagger":
             case "roar_stagger":

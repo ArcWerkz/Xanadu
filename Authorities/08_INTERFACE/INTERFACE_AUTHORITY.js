@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.12";
+const AUTHORITY_VERSION = "1.26.13";
 
 const state = {
     status: "uninitialized",
@@ -3361,16 +3361,23 @@ function renderTurnMenu() {
                     .find(condition => condition.type === "mercenary_bullet_arts")
                 : null;
             const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
+            const streakElement = ["fire", "ice"].includes(bulletArts?.streakElement) ? bulletArts.streakElement : "neutral";
+            const streakCount = Math.max(0, Math.min(4, Number(bulletArts?.streakCount) || 0));
             for (const skillId of classAbilities) {
                 if (skillId === "substitute") continue;
+                if (classId === "mercenary" && skillId === "grenade") continue;
                 if (classId === "mercenary" && skillId === "shoot" && bulletCount > 0) continue;
                 addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
             }
             // Mercenary Discipline content is rendered only in its sidebar tabs.
-            // Elemental shots enter the Combat action list only while ammunition exists.
+            // Elemental shots and the loaded grenade enter Combat only when their state permits.
             if (classId === "mercenary" && bulletCount > 0) {
                 addOption("FIRE SHOT", "ability.fire_shot");
                 addOption("ICE SHOT", "ability.ice_shot");
+            }
+            if (classId === "mercenary" && streakCount >= 2) {
+                const grenadeLabel = streakElement === "fire" ? "INCENDIARY GRENADE" : "STASIS GRENADE";
+                addOption(grenadeLabel + (streakCount >= 4 ? " // FULL CHARGE" : ""), "ability.grenade");
             }
         }
     } else {
@@ -3981,6 +3988,9 @@ function renderDisciplineGroup(panel, disciplineId) {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const bulletArts = (participant?.conditions || []).find(condition => condition.type === "mercenary_bullet_arts");
         const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
+        const craftLockout = (participant?.conditions || []).find(condition =>
+            condition.type === "mercenary_craft_lockout" && Number(condition.remainingTurns) > 0
+        );
         const lastElement = ["fire", "ice"].includes(bulletArts?.lastElement) ? bulletArts.lastElement : "neutral";
         const display = element("section", "xan-bullet-arts-display");
         display.appendChild(makeMercenaryRifleGraphic(lastElement));
@@ -4000,7 +4010,10 @@ function renderDisciplineGroup(panel, disciplineId) {
         // Fire Shot and Ice Shot are conditional Combat actions, not Discipline-tab commands.
         for (const skillId of skillIds.filter(id => id === "craft_bullet")) {
             commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId,
-                bulletCount >= 4));
+                bulletCount >= 4 || Boolean(craftLockout)));
+        }
+        if (craftLockout) {
+            section.appendChild(element("div", "xan-bullet-counter", "CRAFT BULLET LOCKOUT // " + Math.max(0, Number(craftLockout.remainingTurns) - 1) + " PLAYER TURNS"));
         }
         section.appendChild(commands);
     } else {

@@ -19,11 +19,13 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Effect:** Deals 1 damage; cannot be blocked and never misses.
 - **Bullet Arts interaction:** While at least one Bullet Arts round remains, normal Shoot is replaced in the combat menu by both Fire Shot and Ice Shot. Once the supply reaches zero, normal Shoot returns.
 
-### Grenade
-- **Cost:** 2 MP.
-- **Cooldown:** 3 turns.
-- **Effect:** Medium Chance to hit all enemies with shrapnel, dealing 2 damage.
-- **Secondary effect:** Low Chance to inflict 1 damage per turn for the following 2 turns.
+### Conditional Grenade
+- **Cost:** 0 MP; no cooldown.
+- **Loading:** Two consecutive successful Fire Shots load an Incendiary Grenade. Two consecutive successful Ice Shots load a Stasis Grenade. Alternating elements resets the matching-shot streak to one for the newly fired element.
+- **Incendiary Grenade:** Deals 3 immediate damage to all living enemies, then 1 damage per turn for 2 turns.
+- **Stasis Grenade:** Deals 4 immediate damage to all living enemies, then drains 1 MP per turn for 3 turns.
+- **Full charge:** Four consecutive successful shots of the same element fully charge the corresponding grenade and double its damage. Incendiary damage becomes 6 immediately and 2 per turn for 2 turns. Stasis damage becomes 8 immediately; its MP drain remains 1 per turn for 3 turns.
+- **Launch:** Firing either grenade empties all remaining Bullet Arts rounds and resets the shot streak. Craft Bullet is unavailable for the next 2 Player turns. Grenades affect all living enemies.
 
 ## Disciplines
 
@@ -52,7 +54,7 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 - **Effect:** Crafts 1 abstract Bullet.
 - **Bonus:** Medium Chance (40%) to craft 2 instead.
 - **Capacity:** Maximum 4 bullets. Excess production is discarded.
-- **Availability:** Hidden from combat options while the capacity is full; it reappears after a bullet is spent.
+- **Availability:** Hidden from combat options while the capacity is full; it reappears after a bullet is spent. Craft Bullet is also unavailable for the next 2 Player turns after launching a grenade.
 
 #### Ruby — Fire Shot
 - **Ammunition:** Incendiary round.
@@ -78,16 +80,16 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 
 ## Runtime status
 
-- **Shoot / Fire Shot / Ice Shot** — Integrated with the Player combat action pipeline. Mercenary's baseline Combat actions are Shoot, Grenade, and shared Guard; Fire Shot and Ice Shot are conditionally added only while crafted ammunition remains. Elemental shots consume shared Bullet Arts capacity; normal Shoot is unavailable while bullets remain.
+- **Shoot / Fire Shot / Ice Shot / Conditional Grenade** — Integrated with the Player combat action pipeline. Mercenary's baseline Combat actions are Shoot and shared Guard. Fire Shot and Ice Shot appear while ammunition remains; the matching conditional grenade appears after two consecutive successful shots of one element. Grenade launch empties the magazine and starts the two-Player-turn Craft Bullet lockout.
 - **Craft Bullet** — Integrated; sacrifices a turn, has a 40% chance to craft 2, and caps at 4.
 - **Adrenaline** — Integrated; costs 0 MP, has a 2-turn cooldown, and adds +1 damage to Class Ability actions for the following Player turn.
 - **Sedative** — Integrated; 40% success, excludes Bosses and Stalkers, creates a Tarot on success, and forfeits the next Player turn on a miss.
-- **Grenade** — Existing class ability retained.
+- **Conditional Grenade** — Integrated; two matching elemental shots load it, four matching shots fully charge it, and firing clears all ammunition and locks Craft Bullet for the next two Player turns.
 
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
-- Shoot and Grenade are Mercenary class abilities.
+- Shoot and the conditional Grenade are Mercenary class abilities. Grenade is absent from the Combat menu until its elemental charge is loaded.
 - Adrenaline and Sedative belong to Combat Stim and appear only in that Discipline tab, never in Player Combat actions.
 - The Bullet Arts Discipline tab contains only its rifle/bullet graphics and Craft Bullet. Fire Shot and Ice Shot are conditional Player Combat actions, not Bullet Arts tab commands.
 - Learned Spellbook Spells remain separate Player Spell actions.
