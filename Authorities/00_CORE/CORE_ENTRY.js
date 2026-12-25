@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.33
+   Version: 1.9.34
 
    Responsibilities:
    - Register all runtime authorities.
@@ -989,16 +989,17 @@ async function executeBurn(action) {
         throw new Error("Burn is on cooldown.");
     }
     const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-    if (playerState.mp < 1) throw new Error("Burn requires 1 MP.");
+    const mpCost = getAccessoryAdjustedPlayerMpCost(1);
+    if (playerState.mp < mpCost) throw new Error("Burn requires " + mpCost + " MP.");
     const targetId = getActionTargetId(action);
     const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
         throw new Error("Burn requires a living enemy target.");
     }
-    GAME_STATE_AUTHORITY.updatePlayer({ mp: playerState.mp - 1 });
+    GAME_STATE_AUTHORITY.updatePlayer({ mp: playerState.mp - mpCost });
     const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
     if (playerParticipant) BATTLE_AUTHORITY.updateParticipant("player", {
-        vitals: { ...playerParticipant.vitals, mp: playerState.mp - 1 }
+        vitals: { ...playerParticipant.vitals, mp: playerState.mp - mpCost }
     });
     const damageResult = applyCombatDamage(targetId, 1, "player", false, false, "might");
     const damage = damageResult.damage;
@@ -2561,6 +2562,10 @@ function resolveAccessoryCompanionTurn(companion) {
     if (current.id === "hound") updateHound({ hp: nextHp });
     BATTLE_AUTHORITY.updateParticipant(current.id, { vitals: { ...current.vitals, hp: nextHp } });
 }
+function getAccessoryAdjustedPlayerMpCost(baseCost) {
+    return Math.max(0, Number(baseCost) - getActiveAccessoryInscriptionCount("companion", "Hope"));
+}
+
 function getPlayerDamageStatBonus(statKey) {
     const stats = GAME_STATE_AUTHORITY.getPlayerState()?.stats;
     const stat = Number(stats?.[statKey]);
@@ -6213,8 +6218,9 @@ console.info(
                     const charm = getCharmProfile(charmId) || namedCharm;
                     if (!charm) throw new Error("Charm does not identify a known Yōma.");
                     const playerMp = GAME_STATE_AUTHORITY.getPlayerState().mp;
-                    if (!Number.isFinite(playerMp) || playerMp < 3) {
-                        throw new Error("Onmyōji Call requires 3 MP.");
+                    const callMpCost = getAccessoryAdjustedPlayerMpCost(3);
+                    if (!Number.isFinite(playerMp) || playerMp < callMpCost) {
+                        throw new Error("Onmyōji Call requires " + callMpCost + " MP.");
                     }
                     const encounterId = BATTLE_AUTHORITY.getState().encounterId;
                     const participantId = `charm-${encounterId}-${charm.id}-${companionSlot}`;
@@ -6228,9 +6234,9 @@ console.info(
                     if (summonedCharmIndex >= 0) {
                         GAME_STATE_AUTHORITY.markCharmSummoned(summonedCharmIndex, encounterId);
                     }
-                    GAME_STATE_AUTHORITY.updatePlayer({ mp: playerMp - 3 });
-                    if (playerMp > 0 && playerMp - 3 <= 0) loadSharpshooterRound("fool");
-                    logCombat(`Player called ${charm.name.replace(" Charm", "")} into Companion slot ${companionSlot}. 3 MP consumed.`);
+                    GAME_STATE_AUTHORITY.updatePlayer({ mp: playerMp - callMpCost });
+                    if (playerMp > 0 && playerMp - callMpCost <= 0) loadSharpshooterRound("fool");
+                    logCombat(`Player called ${charm.name.replace(" Charm", "")} into Companion slot ${companionSlot}. ${callMpCost} MP consumed.`);
                     await TURN_AUTHORITY.completeAction("player");
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
@@ -6582,8 +6588,10 @@ console.info(
                         else inventory.splice(index, 1);
                         inventory.push({ category: "TALISMAN", type: "TALISMAN", itemType: "TALISMAN", name: "Talisman", quantity: 1 });
                         GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                        GAME_STATE_AUTHORITY.updatePlayer({ mp: current.mp - 1 });
-                        logCombat("Onmyōji used Transmog: 1 Spellbook converted into 1 Talisman.");
+                        const transmogMpCost = getAccessoryAdjustedPlayerMpCost(1);
+                        if (current.mp < transmogMpCost) throw new Error("Transmog requires " + transmogMpCost + " MP.");
+                        GAME_STATE_AUTHORITY.updatePlayer({ mp: current.mp - transmogMpCost });
+                        logCombat("Onmyōji used Transmog: 1 Spellbook converted into 1 Talisman for " + transmogMpCost + " MP.");
                         if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
