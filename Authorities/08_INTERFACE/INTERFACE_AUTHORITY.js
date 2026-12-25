@@ -4105,12 +4105,9 @@ function renderDisciplineGroup(panel, disciplineId) {
     if (currentClass === "brawler" && disciplineId === "pugilism") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
-        const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
-        const athletics = conditions.find(condition => condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0);
         const commands = element("div", "xan-command-grid");
         for (const skillId of skillIds) {
-            const disabled = skillId === "athletics" && (stance !== "neutral" || Boolean(athletics));
-            commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId, disabled));
+            commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId));
         }
         section.appendChild(commands);
     } else if (currentClass === "brawler" && disciplineId === "athletics") {
