@@ -1,3 +1,8 @@
+## 2026-12-24 — Repository-wide documentation audit
+
+- The repository-wide Player/combat source-to-dossier audit did not change Dungeon Builder, map authoring, geometry, or transition behavior.
+- No Dungeon Builder implementation or map-format change is implied by this entry. The repository-level summary and combat discrepancy register are maintained in the root `CHANGELOG.md` and combat dossiers.
+
 ## 2026-12-24 — Area Transition portal contact behavior
 
 - Reworked Area Transitions as paired portal tiles: either endpoint activates on tile contact from any direction and transports the Player to the opposite endpoint. No facing check or destination assignment is required for a same-map pair.
