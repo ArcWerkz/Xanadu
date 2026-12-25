@@ -1,5 +1,14 @@
 ## 2026-12-24
 
+### Mercenary Adrenaline ammunition and red-rifle stacking
+
+- Every completed Adrenaline cast consumes one Bullet Arts round. The normal preparation turn does not consume the round; the subsequent cast does.
+- Adrenaline's Class Ability damage bonus remains active only while at least one Bullet Arts round remains and is removed immediately when the magazine reaches zero, regardless of which action spent the final round.
+- Red (Fire) rifle casts remain instant and override Adrenaline cooldown. Each red-rifle cast adds +1 damage to Class Abilities, stacking to a maximum of 4×. Non-red casts provide the standard +1 damage effect.
+- Adrenaline no longer expires on a fixed turn timer; its lifetime is governed by remaining Bullet Arts ammunition.
+- Updated CORE_ENTRY to 1.9.26 and synchronized the Mercenary, Player, Combat, Combat Flow, CORE, and Interface dossiers. Source-level checks only; no in-game combat test was performed.
+
+
 ### Mercenary runtime dossier audit
 
 - Re-audited the non-UI/UX gameplay and CORE dossiers affected by the Mercenary Combat Stim / Bullet Arts runtime changes: CORE, Combat, Combat Flow, Player, and Mercenary.

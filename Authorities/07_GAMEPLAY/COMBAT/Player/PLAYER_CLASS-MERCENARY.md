@@ -33,10 +33,10 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 #### Adrenaline
 - **Cost:** 0 MP.
-- **Preparation:** Normally consumes one Player turn to prepare. Adrenaline becomes available to cast on the next Player turn.
+- **Preparation:** Normally consumes one Player turn to prepare. Adrenaline becomes available to cast on the next Player turn; the cast itself consumes one Bullet Arts round.
 - **Effect:** All Class Ability skills deal +1 damage for 1 Player turn.
 - **Cooldown:** 2 turns after activation.
-- **Red-rifle interaction:** While the rifle is red (Fire), Adrenaline has 0 preparation time and can be cast immediately. This instant cast overrides an active Adrenaline cooldown.
+- **Red-rifle interaction:** While the rifle is red (Fire), Adrenaline has 0 preparation time and can be cast immediately. This instant cast overrides an active Adrenaline cooldown. Each cast consumes one Bullet Arts round; red-rifle casts stack +1 Class Ability damage per cast, up to 4×. The effect persists while any Bullet Arts rounds remain and ends immediately at zero rounds.
 - Activates on the Mercenary; it does not target a friendly Companion.
 
 #### Sedative
@@ -86,7 +86,7 @@ Bullet Arts is a discipline process, not an item-crafting system. Bullets are ab
 
 - **Shoot / Fire Shot / Ice Shot / Conditional Grenade** — Integrated with the Player combat action pipeline. Mercenary's baseline Combat actions are Shoot and shared Guard. Fire Shot and Ice Shot appear while ammunition remains; the matching conditional grenade appears after two consecutive successful shots of one element. Grenade launch empties the magazine and starts the two-Player-turn Craft Bullet lockout.
 - **Craft Bullet** — Integrated; sacrifices a turn, has a 40% chance to craft 2, and caps at 4.
-- **Adrenaline** — Integrated; normally costs one Player turn to prepare, then grants +1 damage to Class Ability actions for the following Player turn with a 2-turn cooldown. Red rifle makes it instant-cast and overrides the cooldown.
+- **Adrenaline** — Integrated; normally costs one Player turn to prepare, then grants +1 Class Ability damage while Bullet Arts ammunition remains. The cast consumes one round and has a 2-turn cooldown. Red rifle makes it instant-cast, overrides cooldown, and stacks +1 damage per cast up to 4×. The effect ends at zero bullets.
 - **Sedative** — Integrated; Low/Medium/High success chance (20%/40%/65%) based on current ammunition. Blue rifle removes the miss penalty and consumes 1 bullet per attempt; Bosses and Stalkers remain excluded.
 - **Conditional Grenade** — Integrated; two matching elemental shots load it, four matching shots fully charge it, and firing clears all ammunition and locks Craft Bullet for the next two Player turns.
 
