@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — BRAWLER
 
-A stance-based close-combatant whose class identity is built around toggling between Neutral, Guard, and Killer. Each stance is represented by its own status tab in the Discipline sidebar.
+A close-combatant with a stance-status Discipline and a separate Pugilism Discipline. Neutral, Guard, and Killer are represented by peer status tabs; Pugilism actions remain available in every stance.
 
 ## Stance Discipline interface
 
@@ -61,47 +61,47 @@ These are shared Player capabilities, independent of class:
 
 Call / Dismiss is not a class ability or subclass discipline skill. It remains independent of Doggo's Companion recovery mechanics.
 
-## Subclass disciplines
+## Pugilism
 
-### Berserk
-
-#### Wild Instinct
-- **Cost:** 4 MP.
-- **Duration:** 2 turns.
-- **Effect:** Hits affect all enemies, including the main target.
-- **Self-damage:** At the end of the turn on which Wild Instinct is cast, the Brawler takes 1 HP damage.
-
-### Pugilist
+Pugilism is a separate Brawler Discipline. Its actions are available regardless of whether the Brawler is in Neutral, Guard, or Killer stance.
 
 #### Stinger
-- **Cost:** 2 MP.
-- **Effect:** Fires four jabs at random enemies. Each jab has a Low Chance to hit and punctures enemy resistance. Each successful hit adds 1 damage.
+- **Cost:** 1 MP.
+- **Sequence:** Fires four rapid jabs, each independently selecting a random living enemy.
+- **Hit chance:** Low (20%) for each jab.
+- **Damage:** Base damage is 1. Each successful hit increases the base damage of all subsequent jabs by 1.
+- **Double damage:** Each successful hit has a Medium Chance (40%) to deal double its current jab damage.
+- **Resistance:** Stinger pierces enemy resistance.
 
 #### Roundhouse
 - **Cost:** 2 MP and 1 HP.
 - **Effect:** Deals 2 damage to all enemies with a precise, head-severing swing.
+- **Status:** Existing behavior retained.
 
 #### Blitz
-- **Cost:** 3 MP.
-- **Effect:** Hits one enemy three times for 1 damage per hit. On the following turn, the target forfeits its turn if any Blitz hit lands.
+- **Cost:** 2 MP.
+- **Sequence:** Strikes one selected enemy up to three times for 1 base damage per hit.
+- **Hit chance:** Medium (40%) for each strike.
+- **Effect:** If at least one strike lands, the target forfeits its next Enemy-phase action.
 
 ## Learned discipline skills
 
-Additional skills may be learned into Berserk or Pugilist for a class or individual Player. They remain abilities of the discipline in which they are learned.
+Additional skills may be learned into Pugilism for a class or individual Player. They remain abilities of that Discipline.
 
 ## Runtime status
 
 - **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.42; static source verification only, no in-game combat test performed.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
 - **Stance status tabs and glyphs** — Implemented in Interface Authority 1.26.23 as a dedicated Stance discipline display with live stance, gauge, penalty, maintenance, cooldown, Athletics, and Kills-derived status. Visual/browser verification remains outstanding.
-- **Wild Instinct, Stinger, Roundhouse, and Blitz** — Existing connected behavior retained; see current runtime implementation and combat authority.
+- **Pugilism — Stinger and Blitz** — Updated and connected in CORE_ENTRY 1.9.43. Roundhouse remains connected with its prior behavior. Static source verification only; no in-game combat test performed.
+- **Wild Instinct** — Removed from the active Brawler class and runtime. Its former design is preserved in `WIP_PLAYER_CLASSES.md` as a non-executable WIP concept.
 
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities. Guard (the Player ability) is distinct from Brawler's Guard Stance.
 - Grit and Grin are Brawler stance-toggle commands.
 - Neutral, Guard, and Killer are status tabs in the Brawler Discipline.
-- Wild Instinct, Stinger, Roundhouse, and Blitz belong to Berserk and Pugilist disciplines.
+- Stinger, Roundhouse, and Blitz belong to Pugilism and are available in every Brawler stance. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 
