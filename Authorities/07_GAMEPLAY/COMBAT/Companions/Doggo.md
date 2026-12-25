@@ -60,7 +60,7 @@ Unlocks the **INFUSE INTO DOG** Inventory action for Onmyōji runs. When Doggo i
 
 ### The Keenest Herald — Doggo Form 13
 
-At Form 13, the **Transfer** transaction remains defined for Onmyōji runs while Doggo is present. It can equip a physical Spellbook without READ acquisition, allows a choice among multiple Conditions (Melancholy offers **Befuddled** or **Confused**), and requires Yes/No confirmation before replacing an occupied slot. Yes destroys the previously equipped Spellbook and equips the incoming one; No preserves both. The Gameplay State/CORE transaction remains, but its former Dog's Discipline slot has been removed and there is currently no player-facing Transfer entry point. Fuse Tarots is separate and is now accessed from Mystic Arts → Occultism.
+At Form 13, the **Transfer** transaction remains defined for Onmyōji runs while Doggo is present. It can equip a physical Spellbook without READ acquisition, allows a choice among multiple Conditions (Melancholy offers **Befuddled** or **Confused**), and requires Yes/No confirmation before replacing an occupied slot. Yes destroys the previously equipped Spellbook and equips the incoming one; No preserves both. The Form 13 Transfer interface remains in Dog's Discipline. Only Fuse Tarots was moved to Mystic Arts → Occultism.
 
 ### Shares Burden of Life — Form 15
 
@@ -87,7 +87,7 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 - **Bite — Form 3:** Connected. After the Player deals positive direct damage to a living enemy, a living Doggo at Form 3 or higher follows with 1 damage. Companion damage and damage-over-time do not trigger Bite.
 - **Pester — Form 5:** Connected. When Doggo uses Pester, it grants two additional action opportunities on his next Companion turn. Below Form 5, the action does not grant the bonus.
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
-- **Transfer — Form 13:** The Gameplay State/CORE transaction remains connected, including physical Spellbook equip, Condition selection, and Yes/No replacement. Its former Dog's Discipline slot has been removed and no player-facing entry point is currently exposed.
+- **Transfer — Form 13:** The Gameplay State/CORE transaction remains connected, including physical Spellbook equip, Condition selection, and Yes/No replacement. The Form 13 Transfer interface remains available in Dog's Discipline.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
 - **Brace / Hibernate:** Connected. Brace costs 1 MP, lasts two turns, has a two-turn cooldown, redirects all enemy aggro, and has a 40% chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves before Hibernate. No damage reduction or Brace-expiry healing applies. Hibernate starts at 0 HP, restores 25% MAX HP per Doggo turn in combat, and revives at 50% MAX HP with an immediate free Swipe. Outside combat, it restores 1 HP per successful world step and revives at 50% MAX HP without an automatic action. The Dog's Discipline tab contains only Brace and a live Hibernation countdown.
 - **Purification Awaken / Hidden Potential:** Retired as Doggo's recovery path; the automatic Hibernate cycle replaces it.
@@ -149,7 +149,7 @@ Doggo's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma s
 
 ## Spellbook Conditions and Transfer
 
-The Form 13 Transfer transaction remains in Gameplay State/CORE, with physical Spellbook equip, Condition choice, and Yes/No replacement rules retained. Its former equip slot has been removed from Dog's Discipline and no player-facing entry point is currently exposed. Dog's Discipline now contains only Brace and the live Hibernation recovery countdown. Fuse Tarots has moved to Mystic Arts → Occultism, where it opens a compact two-slot fusion interface.
+The Form 13 Transfer transaction remains in Gameplay State/CORE and is exposed through the Transfer interface in Dog's Discipline, with physical Spellbook equip, Condition choice, and Yes/No replacement rules retained. Dog's Discipline presents Brace, the live Hibernation recovery display, and Transfer. Fuse Tarots is separate and appears as a third button in Mystic Arts → Occultism, where it opens a compact two-slot fusion interface.
 
 Condition effects currently recorded in the Skill Ledger:
 
@@ -163,7 +163,7 @@ Condition effects currently recorded in the Skill Ledger:
 - **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
 - **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
-These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Doggo's Form 13 Transfer transaction remains recorded in Gameplay State/CORE, but its former interface slot is removed and no player-facing equip path is currently exposed.
+These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Doggo's Form 13 Transfer transaction remains recorded in Gameplay State/CORE and is exposed through the Transfer interface in Dog's Discipline.
 
 ## Spellbook progression
 
@@ -185,7 +185,7 @@ Eligible skills are the spells assigned in the Spellbook catalogue, excluding ev
 | The Irreverent Scholar | Instigate, Inspire | Curse Word |
 | Writhing Tome | Subsume *(Doggo-exclusive)* | Silenced |
 
-Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. Form 13 Transfer remains a separate Gameplay State/CORE equip transaction: a physical Spellbook with a Condition can be equipped without READ acquisition, with explicit Condition choice and Yes/No replacement. The former Dog's Discipline slot and UI are removed; no player-facing Transfer entry point is currently exposed.
+Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Doggo-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. Form 13 Transfer remains a separate Gameplay State/CORE equip transaction: a physical Spellbook with a Condition can be equipped without READ acquisition, with explicit Condition choice and Yes/No replacement. The Form 13 Transfer interface remains available in Dog's Discipline.
 
 ## Open implementation details
 
