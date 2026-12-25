@@ -1,3 +1,12 @@
+## 2026-12-25 — Brawler action availability and Stance layout correction
+
+- Corrected CORE Athletics validation: Athletics is now available in Neutral, Guard, and Killer; its 2-turn evade / full-Counter effect remains unchanged and does not change stance.
+- Removed the Neutral-only disabled state from Athletics in the Player Combat action menu and its secondary command presentation.
+- Confirmed Pummel remains the Player Action Command and is not stance-gated. Its Neutral / Guard / Killer effects and stance-dependent resource costs remain as specified; Stinger and Athletics are likewise available in every stance.
+- Reordered the Stance Discipline displays from left to right: Guard (Shield), Neutral (Fist), Killer (Dagger). Current effects remain directly beneath them, with positive effects in the left column and negative effects in the right.
+- Roundhouse and Blitz remain retired. CORE_ENTRY advanced to 1.9.49; Interface Authority advanced to 1.26.32. Updated CORE, Brawler, Player, Combat, Combat Flow, and Interface dossiers.
+- Static source checks only; no live in-game combat or browser visual test was performed.
+
 ## 2026-12-25 — Brawler runtime and dossier alignment audit
 
 - Re-traced the live Brawler action path from Interface Authority command construction through CORE command routing, Player Action Validator, Player Class Combat Authority, Player Action Pipeline, and the registered CORE executors.
