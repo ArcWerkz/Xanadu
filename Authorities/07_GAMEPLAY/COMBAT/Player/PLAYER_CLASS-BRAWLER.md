@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — BRAWLER
 
-A close-combatant with a stance-status Discipline and a separate Pugilism Discipline. Neutral, Guard, and Killer are represented by peer status tabs; Pugilism actions remain available in every stance.
+A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer controls/status. Stinger, Roundhouse, Blitz, and Athletics are combat-menu actions; Pugilism is their skill grouping, not a separate sidebar tab.
 
 ## Stance Discipline interface
 
@@ -17,10 +17,11 @@ Each tab displays live, pertinent state for that stance, including active effect
 ### Neutral — Fist
 
 - Default stance; no incoming or outgoing damage bonuses or penalties.
-- **Athletics:** Low Chance (20%) to completely evade damage for 2 turns while Neutral is active.
-- If an incoming enemy attack is not evaded while Athletics is active, the Player automatically performs a full Stage 3 Counter (6 damage) during that Enemy turn.
+- **Athletics:** An activated combat action. It consumes the Player's action and establishes a 2-turn effect while entering/remaining in Neutral. Each incoming enemy hit has a Low Chance (20%) to be completely evaded.
+- If an enemy hit is not evaded while Athletics is active, the Brawler immediately releases a full Stage 3 Counter (6 damage) during that Enemy turn. The existing Athletics duration continues after the Counter; it is not automatically reactivated or refreshed.
+- Athletics is not active automatically at battle start or after another Counter.
 - Neutral is the refresher stance: entering Neutral clears negative stance penalties.
-- The Neutral tab displays Athletics availability/duration and its Counter trigger state.
+- The Neutral tab displays Athletics remaining duration and the full-Counter trigger state.
 
 ### Guard — Shield
 
@@ -32,7 +33,7 @@ Each tab displays live, pertinent state for that stance, including active effect
 - A single incoming hit of **5 or more raw damage** immediately releases Counter at **Stage 1 (2 damage)**, regardless of current gauge progress. Excessive force is a Stage 1 trigger, not a separate Counter type.
 - The cumulative gauge and 5-damage single-hit threshold are independent. The gauge accumulates raw damage across events; excessive force evaluates one incoming hit before Guard's 1-HP-per-hit cap.
 - Counter release ends Guard, returns the Player to Neutral, and starts Guard's 2-turn cooldown.
-- The Guard tab displays cumulative Counter buildup/progress, the excessive-force threshold, current outgoing penalty stack, maintenance cost, and cooldown.
+- The Stance Discipline displays the Counter gauge and 2 / 4 / 6 damage stages regardless of which stance status tab is selected. The Guard tab additionally displays cumulative buildup, the independent excessive-force threshold, current outgoing penalty stack, maintenance cost, and cooldown.
 
 ### Killer — Dagger
 
@@ -63,7 +64,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 ## Pugilism
 
-Pugilism is a separate Brawler Discipline. Its actions are available regardless of whether the Brawler is in Neutral, Guard, or Killer stance.
+Pugilism is the skill grouping for Brawler combat actions, not a separate Discipline sidebar tab. Its actions are available regardless of whether the Brawler is in Neutral, Guard, or Killer stance.
 
 #### Stinger
 - **Cost:** 1 MP.
@@ -92,8 +93,9 @@ Additional skills may be learned into Pugilism for a class or individual Player.
 
 - **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.42; static source verification only, no in-game combat test performed.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
-- **Stance status tabs and glyphs** — Implemented in Interface Authority 1.26.23 as a dedicated Stance discipline display with live stance, gauge, penalty, maintenance, cooldown, Athletics, and Kills-derived status. Visual/browser verification remains outstanding.
-- **Pugilism — Stinger and Blitz** — Updated and connected in CORE_ENTRY 1.9.43. Roundhouse remains connected with its prior behavior. Static source verification only; no in-game combat test performed.
+- **Stance status tabs and Counter gauge** — Implemented in Interface Authority 1.26.26 as the dedicated Stance Discipline tab. The Counter gauge and 2 / 4 / 6 stages remain visible across Neutral, Killer, and Guard status tabs; stance-specific details remain contextual. Visual/browser verification remains outstanding.
+- **Pugilism combat actions** — Stinger, Roundhouse, and Blitz remain registered as Brawler Pugilism skills but are presented in the Player Combat action menu, not a Pugilism sidebar tab. CORE_ENTRY 1.9.45 retains their effects. Static source verification only; no in-game combat test performed.
+- **Athletics** — Implemented as an activated combat action in CORE_ENTRY 1.9.45: consumes the Player action, lasts 2 turns, has a 20% complete-evade chance per incoming enemy hit, and releases a full 6-damage Counter when an enemy hit is not evaded. It is no longer initialized automatically.
 - **Wild Instinct** — Removed from the active Brawler class and runtime. Its former design is preserved in `WIP_PLAYER_CLASSES.md` as a non-executable WIP concept.
 
 ## Class boundaries and source references
@@ -101,7 +103,7 @@ Additional skills may be learned into Pugilism for a class or individual Player.
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities. Guard (the Player ability) is distinct from Brawler's Guard Stance.
 - Grit and Grin are Brawler stance-toggle commands.
 - Neutral, Guard, and Killer are status tabs in the Brawler Discipline.
-- Stinger, Roundhouse, and Blitz belong to Pugilism and are available in every Brawler stance. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
+- Stinger, Roundhouse, and Blitz belong to Pugilism and appear in the Player Combat action menu; Athletics is also a Player Combat action. All four are available regardless of stance. Pugilism does not receive a separate sidebar tab. Wild Instinct is not part of the active Brawler class; see `WIP_PLAYER_CLASSES.md`.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 
@@ -126,4 +128,4 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 
 ## Shared Player Discipline interface construction
 
-This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The Brawler's three stance status tabs are presented within its Brawler Discipline. The number and contents of Discipline tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
+This class uses the shared Player interface process: Character Select selects the class, and the Stance Discipline receives its own peer tab in the fixed Discipline sidebar. The Brawler's three stance status tabs are presented within that tab. Pugilism remains a registered skill grouping whose commands appear in the Player Combat action menu, not a second Discipline tab. Class differences determine tab count and content, not a different Player construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
