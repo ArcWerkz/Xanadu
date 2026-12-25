@@ -1,3 +1,15 @@
+## 2026-12-24 — Dog's Discipline: Brace and Hibernate
+
+- Moved Brace out of Doggo's innate combat abilities and into the dedicated Dog's Discipline tab; added Hibernate there as an automatic Discipline trait. Neither appears in Doggo's combat skill menu.
+- Brace is free, has a two-turn cooldown and duration, redirects enemy attacks to Dog, halves incoming damage, and grants a 75% chance to survive a fatal hit at 1 HP.
+- Hibernate now triggers whenever Dog remains alive but falls below 2 HP. Dog skips two complete Companion turns without attacking or healing, then automatically awakens and uses Swipe without paying Swipe's normal HP cost.
+- Applied aggro redirection, damage reduction, fatal-survival roll, and Hibernate trigger to both CORE direct damage and Skill Execution damage paths. Updated enemy target selection so enemy actions prioritize Dog while Brace is active.
+- Removed the old Hibernation HP regeneration and manual Onmyōji Purification Awaken / Hidden Potential recovery loop.
+- Removed the obsolete Purification Awaken command and its class-catalogue entry; updated Onmyōji and Player references so the retired recovery route is no longer offered.
+- Updated Doggo Combat Authority, Gameplay State, CORE, Skill Execution, Interface, Doggo, Combat, Combat Flow, Player, and Gameplay State dossiers.
+- Runtime versions: CORE_ENTRY 1.9.15; DOGGO_COMBAT_AUTHORITY 1.2.0; INTERFACE_AUTHORITY 1.26.3.
+- Static source validation and repository diff verification performed; browser and in-game gameplay testing were not performed.
+
 ## 2026-12-24 — Exploration Eye dossier synchronization
 
 - Synchronized the CORE, World, Spatial, Rendering, Movement Input, Combat, Combat Flow, Player, Gameplay State, Interface, and Service Panel dossiers with the current Eye HUD.

@@ -104,6 +104,7 @@ const INITIAL_STATE = {
         form: 0,
         present: true,
         hibernating: false,
+        hibernationTurnsRemaining: 0,
         abilities: [],
         spellbookConditionSlot: null,
         acquiredSkills: [],

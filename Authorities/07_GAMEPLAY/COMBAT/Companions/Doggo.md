@@ -2,7 +2,7 @@
 
 ### Runtime implementation
 
-Brace, persistent Hibernation, and Purification Awaken are implemented in the prototype. Brace is free, has a two-turn cooldown, and protects for one turn; Hibernation preserves Form and passives, blocks active attacks, and restores 1 HP per Doggo turn up to 50% without waking automatically. Awaken requires 40% HP; at full HP it forces the unblockable Roar effect. Fatal damage without Brace leaves Doggo defeated at 0 HP. No revival command or automatic victory recovery exists.
+Brace and automatic Hibernate are implemented as Dog's Discipline skills and appear only in the Dog's Discipline tab, not in the combat skill menu. Brace costs 0 MP, has a two-turn cooldown and two-turn duration, draws enemy attacks to Dog, halves all incoming damage, and grants a 75% chance to survive a fatal blow at 1 HP. Whenever Dog's HP falls below 2 but remains above 0, he enters Hibernate: he skips two complete Doggo turns, then awakens and automatically uses Swipe. The automatic Swipe does not charge its normal HP cost. A fatal blow that defeats Dog outside a successful Brace survival roll leaves him at 0 HP. The former manual Awaken / Hidden Potential recovery loop is retired. No revival command or automatic victory recovery exists.
 
 
 Doggo is the Player's bound Yōma companion. His Form and GP persist while he is absent. Doggo progression is expressed through Forms; no separate Doggo level progression is defined here.
@@ -66,17 +66,17 @@ At Form 13, unlocks the **Transfer** capability and a Spellbook equip slot in Do
 
 When Onmyōji would otherwise suffer fatal damage, Doggo intervenes and forfeits his own life completely. Doggo is desummoned at 0 HP. This is a one-time explicit destruction rule. Doggo remains defeated; there is no immediate or post-victory restoration. Recovery is reserved for the future map-based special recovery room, whose mechanics remain undesigned.
 
-### Brace — Doggo stance
+### Brace — Dog's Discipline
 
-Brace costs 0 MP, has a 2-turn cooldown, and remains active for 1 turn. If Doggo receives fatal damage while Brace is active, the fatal hit is intercepted: Doggo remains at 1 HP and enters Hibernation. If Brace is not active when fatal damage occurs, Doggo is defeated at 0 HP. Merely reaching 1 HP through nonfatal damage does not trigger Hibernation.
+Brace costs 0 MP, has a 2-turn cooldown, and remains active for 2 turns. While active, it draws enemy attacks to Dog and halves all incoming damage. If an incoming hit would be fatal, Dog has a 75% chance to survive at 1 HP. Reaching less than 2 HP while still alive immediately triggers Hibernate, whether or not Brace caused the threshold crossing.
 
-### Hibernation
+### Hibernate — Dog's Discipline
 
-Hibernation preserves Doggo's current Form and its passive abilities. Passive turn effects continue to resolve while active actions are suppressed. While hibernating, Doggo cannot perform active attacks. He regenerates 1 HP on each Doggo turn until reaching 50% of maximum HP. Reaching 50% does not automatically end Hibernation; Doggo remains hibernating until Awaken is used. Hibernation is only entered through Brace intercepting fatal damage and never begins at 0 HP.
+Hibernate is automatic, not a commanded combat action. Whenever Dog's HP falls below 2 but remains above 0, he enters a stupor and cannot attack for two complete Doggo turns. At the end of those two skipped turns, he awakens and automatically uses Swipe. The automatic Swipe does not charge Swipe's normal HP cost. Hibernate does not restore HP. If Dog reaches 0 HP, he is defeated and does not enter Hibernate.
 
-### Awaken — Onmyōji Purification
+### Retired recovery mechanic
 
-Awaken is an Onmyōji Purification discipline ability. It requires Doggo to have at least 40% of maximum HP and forces him out of Hibernation. At 40% HP or above but below maximum HP, Doggo wakes normally. At exactly maximum HP, Awaken instead triggers **Hidden Potential**, regardless of whether Doggo has learned Roar: Doggo forcibly uses Roar; the effect cannot be blocked and cannot miss; it deals damage equal to **2 + the Player's missing HP** to every living enemy; and it stuns all enemies for 2 turns while stunning the Player for 1 turn. Doggo at 0 HP is defeated and cannot use Awaken.
+The former manual Onmyōji Purification Awaken / Hidden Potential recovery loop is retired.
 
 ### Scratch Fleas
 
@@ -89,13 +89,14 @@ Scratch Fleas is Doggo's initial/Form 1 passive. At the start of Doggo's compani
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
 - **Transfer — Form 13:** Connected through Gameplay State, CORE command logic, and the Dog's Discipline interface. The slot is visibly locked before Form 13. At Form 13, a physical Spellbook can be dragged into the slot without READ acquisition. Multi-Condition books present explicit Condition choices; Melancholy offers Befuddled or Confused. Replacing an occupied slot requires Yes/No confirmation; Yes consumes the incoming Spellbook and destroys the old equipped book, while No preserves both.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Doggo sacrifice handler.
-- **Brace / Hibernation / Awaken:** Design-defined but not implemented. Current CORE, Gameplay State, Doggo Combat, Turn, and Skill Execution runtime do not implement Brace activation/cooldown, fatal-damage interception, Hibernation restrictions/regeneration, Awaken, or Hidden Potential.
+- **Brace / Hibernate:** Connected. Brace is a two-turn Discipline stance with enemy-attack redirection, 50% incoming-damage reduction, and a 75% fatal-survival chance. Hibernate triggers below 2 HP, skips two Doggo turns without healing, then automatically awakens with Swipe. Both appear only in Dog's Discipline tab; neither is in the combat skill menu.
+- **Purification Awaken / Hidden Potential:** Retired as Doggo's recovery path; the automatic Hibernate cycle replaces it.
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Doggo-exclusive access but has no execution handler and remains unavailable.
 
 ## Defeat and Tarot feeding
 
-Doggo cannot gain HP after reaching 0 HP during the encounter. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. Fatal damage without active Brace defeats Doggo at 0 HP. Hibernation is a separate protected state entered only when Brace intercepts fatal damage, leaving Doggo at 1 HP. A defeated Doggo remains at 0 HP after battle; victory does not restore him. No revival action is defined. A future special recovery room on the world map is the intended recovery path, but its mechanics are not yet designed or implemented.
+Doggo cannot gain HP after reaching 0 HP during the encounter. **Feed Dog** remains visible but is greyed out while he is defeated; the Gameplay State handler also rejects the feed if invoked directly. Subsume does not restore a defeated Doggo. Fatal damage defeats Dog at 0 HP unless Brace's 75% fatal-survival roll succeeds. Hibernate is entered whenever Dog remains above 0 HP but falls below 2, whether from a normal hit or a successful Brace survival roll. A defeated Doggo remains at 0 HP after battle; victory does not restore him. No revival action is defined. A future special recovery room on the world map is the intended recovery path, but its mechanics are not yet designed or implemented.
 
 ## Tarot feeding and Infuse
 
@@ -135,7 +136,6 @@ Doggo's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma s
 | Snipe | 1 HP and 1 MP; shared validation prevents HP falling below 1 |
 | Needle Rain | 2 MP |
 | Enshade | Cost unspecified |
-| Brace | 0 MP; 2-turn cooldown; 1-turn duration |
 
 ### Subsume — Writhing Tome (Doggo-exclusive)
 

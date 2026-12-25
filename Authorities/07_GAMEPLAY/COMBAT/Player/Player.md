@@ -1,8 +1,8 @@
 # PLAYER DOSSIER
 
-### Doggo recovery and Awaken
+### Dog's Discipline: Brace and Hibernate
 
-Doggo's Hibernation state is persistent gameplay state. Brace can intercept fatal damage for one turn, leaving Doggo at 1 HP. Awaken is part of Onmyōji Purification and requires 40% maximum HP; at full HP it forces the Hidden Potential Roar, enemy stun, and Player stun. Doggo's defeat is not reversed by battle victory; no revival command or automatic victory recovery exists.
+Brace is a free Discipline skill in Dog's Discipline tab only. It has a two-turn cooldown and duration, draws enemy attacks to Dog, halves incoming damage, and gives him a 75% chance to survive a fatal hit. Hibernate automatically triggers whenever Dog remains alive but falls below 2 HP: he skips two complete Doggo turns without attacking or healing, then automatically awakens and uses Swipe without its normal HP cost. The former manual Purification Awaken / Hidden Potential recovery route is retired. Dog's defeat is not reversed by battle victory; no revival command or automatic victory recovery exists.
 
 
 ## Player
@@ -65,9 +65,9 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 
 
 ## Doggo defeat and recovery
-- Fatal damage while Brace is active leaves Doggo at 1 HP and enters Hibernation; otherwise fatal damage defeats him at 0 HP.
-- Hibernation preserves Form and passives, prevents active attacks, and restores 1 HP per Doggo turn until 50% maximum HP. He does not wake automatically at that threshold.
-- Awaken is an Onmyōji Purification discipline ability requiring at least 40% maximum HP. It wakes Doggo from Hibernation; at full HP it triggers Hidden Potential as defined in the Doggo dossier.
+- A fatal hit while Brace is active has a 75% chance to leave Dog at 1 HP; a failed roll leaves him defeated at 0 HP.
+- Any surviving Dog whose HP falls below 2 enters Hibernate, skips two complete Doggo turns without healing or attacking, then automatically awakens and uses Swipe.
+- Brace and Hibernate appear only in Dog's Discipline tab, not in the combat skill menu.
 - Doggo cannot be revived during battle or automatically after victory. The future map-based recovery room is not yet designed or implemented.
 
 ## Mercenary
@@ -157,7 +157,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 ### Class and discipline specification notes
 - Character Select offers one choice: Player class. Every discipline belonging to that class is available automatically; no separate discipline selection is required.
 - The six Player class dossiers are the canonical detailed class references. Gambler intentionally has three defining Class Abilities: Bluff, Shoot, and Coin Toss.
-- **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Doggo's Brace, Hibernation, and Awaken rules are recorded in the Doggo dossier; their runtime connection remains outstanding.
+- **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Dog's Brace and Hibernate rules are recorded in the Doggo dossier and connected to runtime; they are Discipline-tab entries, not combat-turn skills.
 - **Hunter's Hound** is a Hunter-controlled Companion occupying one fixed Companion slot and displaying its own HP/MP. Its baseline is 12 HP, 8 MP, and 0 GP, and it shares the Player's human-level/STAT progression without evolving. Hound acts on its commanded Companion turn: wolf form offers Guard, Roar, and Swipe; human form offers Guard and Eat, with Revert available at 50% HP. Eat is human-form only and restores up to 3 Hound HP and 1 Hound MP on a High Chance success. Bodyguard, Assault, and Poach are Hunter's Hunt discipline actions, not Hound skills; their MP costs are paid from Hunter's MP pool.
 - **12 Chambers** uses two six-round Army Action revolvers. Gambler's empty right-handed cylinder rotates clockwise once and locks a random chamber/glyph validator. His dead wife's empty left-handed ghost cylinder passively loads each triggered glyph into a randomly selected vacant chamber; glyphs are not tied to chamber numbers, repeated triggers can load duplicate glyphs into additional vacant chambers, and occupied chambers are never overwritten. It then spins counterclockwise three revolutions and stops on a random chamber (possibly empty). Matching glyphs trigger the effect and half-current-HP explosion. All six chamber outcomes are defined. Hierophant restores MP equal to current HP without consuming HP; any overflow beyond previous maximum MP increases maximum MP by that amount, and it grants one immediate additional Player action.
 - **Panacea** has no activation cost and Medium Chance (40%). **Phosphorous** deals 1 damage per turn for 3 turns after the next Shoot.
@@ -226,7 +226,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Fuse Tarots** — Connected through the Dosa-only capability in Doggo's Discipline tab, outside battle. Selecting it opens the existing **FUSE TAROTS** interface with its current layout and behavior unchanged; regular Tarot cards remain draggable from Inventory into two distinct fusion slots. The menu previews both possible Lucky Tarot skills at 50/50 odds; **FUSE** submits the two inventory indexes to Core, which validates and consumes both regular Tarots and creates one Lucky Tarot containing the randomly selected input skill. It is not a Mystic Arts wheel command or an item-card index-selection workflow.
 - **Seal** — Connected through the legacy Purification command route. Requires at least 3 Player HP before casting; below that threshold it is rejected without consuming MP or starting cooldown. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty. Select a target with `purification.seal.<participantId>`.
 - **Call / Dismiss** — Shared Player ability. Call is available when a Charm is in inventory, requires an empty Companion slot, and consumes exactly 3 MP with no Talisman cost.
-- **Doggo Brace / Hibernation / Awaken** — Implemented in CORE and Skill Execution Authority. Brace intercepts fatal damage while active, Hibernation preserves Form/passives and regenerates Doggo to 50% maximum HP, and Awaken is the Onmyōji Purification ability that wakes him. Full-HP Awaken triggers Hidden Potential as detailed in the Doggo dossier.
+- **Doggo Brace / Hibernate** — Implemented in CORE and Skill Execution Authority. Brace draws enemy attacks, halves incoming damage for two turns, and grants a 75% chance to survive fatal damage. Hibernate triggers below 2 HP, skips two Doggo turns without healing, then automatically awakens with Swipe. Both belong only to Dog's Discipline tab.
 - **Spellbook READ / Doggo Transfer** — READ activates acquired Conditions on the Player according to their timing rules. Form 13 Transfer is a separate capability in Doggo's Discipline tab: drag a physical Spellbook into the dedicated equip slot to equip one of its Conditions without READ acquisition. Multi-Condition books require an explicit choice; Melancholy offers Befuddled or Confused. Replacing an occupied slot requires Yes/No confirmation; Yes destroys the previous equipped Spellbook and equips the incoming one, while No preserves both. Gameplay State and CORE command logic are connected; the visual slot, drag/drop, and dialogs remain to be implemented.
 
 **Connected Player-level and base-class effects**

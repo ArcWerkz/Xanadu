@@ -1,8 +1,8 @@
 # Combat Flow
 
-### Doggo turn and recovery flow
+### Doggo Discipline and recovery flow
 
-Brace is resolved on Doggo's Companion turn and remains active through the following Enemy phase. Fatal damage during that window sets Doggo to 1 HP and enters persistent Hibernation, including damage resolved by the shared Skill Execution Authority. Hibernating Doggo skips active actions and recovers 1 HP on each scheduled Doggo turn up to 50%; Awaken returns him to combat at 40% HP or more. Full-HP Awaken resolves Hidden Potential. Fatal damage without Brace defeats him normally; victory does not restore him.
+Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a two-turn cooldown, lasts two turns, draws enemy attacks to Dog, and halves incoming damage. A fatal hit has a 75% chance to leave him at 1 HP. Any damage that leaves Dog below 2 HP but above 0 triggers Hibernate. He skips two complete Doggo turns without attacking or healing, then automatically awakens and uses Swipe without paying Swipe's normal HP cost. A fatal hit that defeats him leaves him at 0 HP; victory does not restore him.
 
 
 ## Battle lifecycle and phase order
@@ -17,7 +17,7 @@ The normal round sequence is:
 4. Round-end effects.
 5. Next Player phase.
 
-If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory. Once a participant reaches 0 HP, it cannot be revived during the encounter. Hunter's Hound is the exception: at 0 HP it enters human form, where Eat can restore Hound HP; Eat is unavailable in wolf form because wolf form cannot regenerate HP. Doggo's Brace can intercept fatal damage only while active, leaving him at 1 HP and entering Hibernation; otherwise fatal damage defeats him at 0 HP. Hibernation is not a 0-HP recovery state. Victory does not revive a defeated persistent Companion: Doggo and Hunter's Hound remain at 0 HP after battle. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules. Doggo cannot be fed while defeated. No revival action is defined; a future map-based recovery room remains planned and undesigned.
+If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory. Once a participant reaches 0 HP, it cannot be revived during the encounter. Hunter's Hound is the exception: at 0 HP it enters human form, where Eat can restore Hound HP; Eat is unavailable in wolf form because wolf form cannot regenerate HP. Doggo's Brace redirects enemy attacks and halves incoming damage for two turns; a fatal hit has a 75% chance to leave him at 1 HP. Any surviving Doggo below 2 HP enters Hibernate, skips two Doggo turns, then automatically uses Swipe. A failed fatal-survival roll defeats him at 0 HP. Victory does not revive a defeated persistent Companion: Doggo and Hunter's Hound remain at 0 HP after battle. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules. Doggo cannot be fed while defeated. No revival action is defined; a future map-based recovery room remains planned and undesigned.
 
 A defeat displays a red skull and **YOU DIED** with **Retry** and **Return to Main Menu**. Retry reconstructs the encounter from its original opening participant snapshot, restores the Player and party to their opening battle vitals and conditions, and starts at round 1 in the Player phase; it does not continue from the fallen state. **Return to Main Menu** first presents an explicit **Yes / No** confirmation. No dismisses the confirmation and leaves the defeated session untouched. Yes resets the complete gameplay session to its initial state, including Player identity and class selection, clears encounter-local state, rearms map manifestations, and restores the authored starting position and facing. The interface then calls `window.refresh()` when supplied by the host, or performs a page reload as the equivalent full runtime refresh. The player is returned to the Main Menu and must begin a new run rather than continuing with the previous character.
 
@@ -168,15 +168,13 @@ Subsume is Doggo-exclusive:
 
 Doggo's other skill costs, bonus actions, and progression remain defined in the Doggo/Player records and Skill Ledger. Do not generalize Doggo's rules to Charm Yōma.
 
-### Brace, Hibernation, and Awaken
+### Dog's Discipline: Brace and Hibernate
 
-Brace is Doggo's 0-MP stance, with a 2-turn cooldown and 1-turn duration. Fatal damage received while Brace is active is intercepted, leaving Doggo at 1 HP and entering Hibernation. Fatal damage outside Brace defeats Doggo at 0 HP; nonfatal damage that leaves him at 1 HP does not trigger Hibernation.
+Brace is a 0-MP Discipline skill available only in Dog's Discipline tab. It has a 2-turn cooldown and a 2-turn duration. While active, enemy attacks are redirected to Dog and incoming damage is halved. A fatal hit has a 75% chance to leave him at 1 HP.
 
-Hibernation preserves Doggo's current Form and passive abilities. Passive turn effects continue to resolve while active actions are suppressed. Doggo regenerates 1 HP on each Doggo turn until reaching 50% maximum HP. Reaching that threshold does not wake him; he remains hibernating until Awaken. Hibernation cannot be entered at 0 HP.
+Hibernate is automatic. Any surviving Doggo whose HP falls below 2 enters a two-turn stupor. He cannot attack during those two complete Doggo turns and does not heal. After the second skipped turn, he awakens and automatically uses Swipe without paying its normal HP cost. If he reaches 0 HP, he is defeated; no Hibernate state is entered.
 
-Awaken is an Onmyōji Purification discipline ability. It requires at least 40% maximum HP and forces Doggo out of Hibernation. Below full HP, he wakes normally. At full HP, Awaken triggers Hidden Potential regardless of whether Roar has been learned: a forced Roar that cannot be blocked or missed, deals 2 + the Player's missing HP to every living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn. A defeated Doggo at 0 HP cannot Awaken.
-
-These three mechanics are design-defined but are not connected in the current runtime. The future map-based special recovery room remains undesigned; it is not an automatic post-battle recovery system.
+The former manual Onmyōji Purification Awaken / Hidden Potential recovery route is retired.
 
 ## Enemy phase
 

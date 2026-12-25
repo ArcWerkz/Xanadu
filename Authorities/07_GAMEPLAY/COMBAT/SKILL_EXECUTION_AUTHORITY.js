@@ -488,6 +488,11 @@ export function createSkillExecutionAuthority(
                 console.info("[XANADU] Confused redirected a Player attack to a friendly Yōma.", target.id);
             }
         }
+        if (source?.side === "enemy" && target.side === "party" && target.id !== "doggo") {
+            const doggo = battleAuthority.getParticipant("doggo");
+            const braceActive = (doggo?.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
+            if (doggo && Number(doggo.vitals?.hp) > 0 && braceActive) target = doggo;
+        }
         const currentHP = target.vitals.hp;
         const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
         const empress = target.id === "player" && source?.side === "enemy" &&
@@ -576,22 +581,19 @@ export function createSkillExecutionAuthority(
         const damageAfterSpectre = spectreActive
             ? Math.max(0, outgoingDamage - 1)
             : outgoingDamage;
-        const mitigatedDamage = Math.max(0, damageAfterSpectre - flatReduction) *
-            multiplier * (ironhide?.incomingDamageMultiplier ?? 1) *
-            (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
-            (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
-        let appliedDamage = guard
-            ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
-            : mitigatedDamage;
+        const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
+        const mitigatedWithBrace = brace ? mitigatedDamage * 0.5 : mitigatedDamage;
+        let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedWithBrace) : mitigatedWithBrace;
         let remainingHP = Math.max(0, currentHP - appliedDamage);
-        let enteredDoggoHibernation = false;
-        if (target.id === "doggo" && remainingHP <= 0 && targetConditions.some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0)) {
-            remainingHP = 1;
-            appliedDamage = Math.max(0, currentHP - 1);
-            enteredDoggoHibernation = true;
+        const alreadyHibernating = targetConditions.some(condition => condition.type === "doggo_hibernating");
+        let enteredDoggoHibernation = target.id === "doggo" && remainingHP > 0 && remainingHP < 2 && remainingHP < currentHP && !alreadyHibernating;
+        if (target.id === "doggo" && remainingHP <= 0 && brace && Math.random() < 0.75) {
+            remainingHP = 1; appliedDamage = Math.max(0, currentHP - 1); enteredDoggoHibernation = true;
+            console.info("[XANADU] Brace survived a fatal hit (75% chance); Doggo entered Hibernate.");
         }
         const actorUpdates = { hp: remainingHP };
-        if (target.id === "doggo" && (enteredDoggoHibernation || remainingHP <= 0)) actorUpdates.hibernating = enteredDoggoHibernation;
+        if (target.id === "doggo" && enteredDoggoHibernation) { actorUpdates.hibernating = true; actorUpdates.hibernationTurnsRemaining = 2; }
+        else if (target.id === "doggo" && remainingHP <= 0) { actorUpdates.hibernating = false; actorUpdates.hibernationTurnsRemaining = 0; }
 
         if (PERSISTENT_ACTORS.has(target.id)) {
             updateActorVitals(
@@ -610,10 +612,8 @@ export function createSkillExecutionAuthority(
         if (target.id === "doggo" && (enteredDoggoHibernation || remainingHP <= 0)) {
             const latestDoggo = battleAuthority.getParticipant("doggo");
             if (latestDoggo) battleAuthority.updateParticipant("doggo", {
-                conditions: [
-                    ...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
-                    ...(enteredDoggoHibernation ? [{ type: "doggo_hibernating", sourceId: "doggo" }] : [])
-                ]
+                conditions: [...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
+                    ...(enteredDoggoHibernation ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }] : [])]
             });
         }
 
@@ -689,7 +689,7 @@ export function createSkillExecutionAuthority(
         });
     }
 
-    function resolveSwipe(actorId) {
+    function resolveSwipe(actorId, options = {}) {
         const skillId = "swipe";
         const rules = getSkillRules(skillId);
 
@@ -717,21 +717,11 @@ export function createSkillExecutionAuthority(
             });
         }
 
-        const costCheck = validateHpCost(
-            actorCheck.vitals,
-            rules
-        );
-
-        if (!costCheck.valid) {
-            return createResult(false, costCheck);
+        if (options.freeHpCost !== true) {
+            const costCheck = validateHpCost(actorCheck.vitals, rules);
+            if (!costCheck.valid) return createResult(false, costCheck);
+            applyHpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
         }
-
-        applyHpCost(
-            actorId,
-            actorCheck.participant,
-            actorCheck.vitals,
-            rules
-        );
 
         const skillDamage = actorCheck.participant.side === "enemy" &&
             isFiniteNumber(actorCheck.vitals.damage)
@@ -750,7 +740,7 @@ export function createSkillExecutionAuthority(
             actorId,
             targets: damageResults,
             cost: {
-                hp: rules.cost.hp
+                hp: options.freeHpCost === true ? 0 : rules.cost.hp
             }
         });
     }
@@ -1182,11 +1172,7 @@ export function createSkillExecutionAuthority(
             );
         }
 
-        const {
-            actorId,
-            skillId,
-            targetId = null
-        } = input;
+        const { actorId, skillId, targetId = null, freeHpCost = false } = input;
 
         if (
             typeof actorId !== "string" ||
@@ -1245,7 +1231,7 @@ export function createSkillExecutionAuthority(
                 );
 
             case "swipe":
-                return resolveSwipe(actorId);
+                return resolveSwipe(actorId, { freeHpCost: freeHpCost === true && actorId === "doggo" });
 
             case "devour":
                 return resolveDevour(

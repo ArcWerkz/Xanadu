@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.2";
+const AUTHORITY_VERSION = "1.26.3";
 
 const state = {
     status: "uninitialized",
@@ -3213,10 +3213,6 @@ function renderTurnMenu() {
             }
         } else {
             addOption("GUARD", "ability.guard");
-            if (String(state.data.player?.class || "").toLowerCase() === "onmyoji" && state.data.doggo?.hibernating === true) {
-                const doggo = state.data.doggo || {};
-                addOption("AWAKEN", "purification.awaken", Number(doggo.hp) < Number(doggo.maxHp) * 0.4);
-            }
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             for (const skillId of classAbilities) {
@@ -3228,7 +3224,8 @@ function renderTurnMenu() {
         const skills = Array.isArray(turn.skills) ? turn.skills :
             Array.isArray(turn.participant?.abilities) ? turn.participant.abilities : [];
         const uniqueSkills = [...new Set(skills.filter(skill =>
-            typeof skill === "string" && skill.trim()
+            typeof skill === "string" && skill.trim() &&
+            !(turn.kind === "doggo" && ["brace", "hibernate"].includes(skill.toLowerCase()))
         ))];
         if (turn.kind === "automatic") {
             addOption("END TURN", "companion.end_turn");
@@ -3774,11 +3771,8 @@ function renderDosaMysticArts(panel) {
         ["OSMOSE", "purification.osmose"],
         ["TRANSMOG", "purification.transmog"]
     ];
-    if (state.data.doggo?.hibernating === true) purificationActions.push(["AWAKEN", "purification.awaken"]);
     for (const [label, command] of purificationActions) {
-        const doggo = state.data.doggo || {};
-        const disabled = command === "purification.awaken" && Number(doggo.hp) < Number(doggo.maxHp) * 0.4;
-        const button = makeCommand(label, command, disabled);
+        const button = makeCommand(label, command);
         button.classList.add("xan-mystic-node");
         purificationNodes.appendChild(button);
     }
@@ -3814,7 +3808,7 @@ function renderAbilities(panel) {
     const disciplines = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
     const legacyCommands = {
         embalm:"occult.embalm", create_tarot:"occult.createTarot",
-        seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog", awaken:"purification.awaken"
+        seal:"purification.seal", osmose:"purification.osmose", transmog:"purification.transmog"
     };
     for (const [disciplineId, skillIds] of Object.entries(disciplines)) {
         const section = makeSection("DISCIPLINE // " + disciplineId.replace(/_/g," ").toUpperCase());
@@ -3870,20 +3864,22 @@ function renderDoggo(panel) {
     const acquiredSkills = Array.isArray(doggo.acquiredSkills) ? doggo.acquiredSkills : [];
     const spellbookSkills = Array.isArray(doggo.spellbookSkills) ? doggo.spellbookSkills : [];
     const commandedSkills = [...new Set(["gnash", "swipe", ...acquiredSkills, ...spellbookSkills])];
-    for (const skillId of commandedSkills) {
-        commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "doggo." + skillId));
-    }
+    for (const skillId of commandedSkills) commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "doggo." + skillId));
     commands.appendChild(makeCommand("GUARD", "doggo.guard"));
-    commands.appendChild(makeCommand("BRACE", "doggo.brace", Number(doggo.hp) <= 0 || doggo.hibernating === true));
-    section.appendChild(commands);
-    panel.appendChild(section);
-
+    section.appendChild(commands); panel.appendChild(section);
+    const discipline = makeSection("DOG'S DISCIPLINE");
+    const braceReady = state.activeCombatTurn?.kind === "doggo" && Number(doggo.hp) > 0 && doggo.hibernating !== true;
+    discipline.appendChild(makeCommand("BRACE", "doggo.brace", !braceReady));
+    discipline.appendChild(element("p", "xan-help-text", "Brace — 0 MP; 2-turn cooldown and duration. Draws enemy attacks to Dog, halves incoming damage, and gives him a 75% chance to survive a fatal blow."));
+    discipline.appendChild(element("p", "xan-help-text", "Hibernate — automatic. When Dog's HP falls below 2 but remains above 0, he cannot attack for 2 turns, then awakens and uses Swipe automatically."));
+    panel.appendChild(discipline);
     const info = makeSection("DOG STATUS");
     const cap = getDoggoGpCap(doggo.form);
-    info.appendChild(element("div", "xan-empty", cap === null
-        ? "Dog has reached the final form."
-        : "Form " + doggo.form + " · GP " + doggo.gp + "/" + cap));
-    if (doggo.hibernating === true) info.appendChild(element("div", "xan-empty", "HIBERNATING // AWAKEN AT 40% HP"));
+    info.appendChild(element("div", "xan-empty", cap === null ? "Dog has reached the final form." : "Form " + doggo.form + " · GP " + doggo.gp + "/" + cap));
+    if (doggo.hibernating === true) {
+        const hibernateTurns = Math.max(0, Number(doggo.hibernationTurnsRemaining) || 0);
+        info.appendChild(element("div", "xan-empty", hibernateTurns > 0 ? "HIBERNATING // " + hibernateTurns + " TURNS REMAINING" : "HIBERNATING // SWIPE NEXT DOG TURN"));
+    }
     panel.appendChild(info);
 
     panel.appendChild(element("h3", "xan-doggo-discipline-heading", "TAROT SKILLS"));
@@ -4021,7 +4017,6 @@ function renderPurification(panel) {
     commands.appendChild(makeCommand("SEAL", "purification.seal"));
     commands.appendChild(makeCommand("OSMOSE", "purification.osmose"));
     commands.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
-    if (state.data.doggo?.hibernating === true) commands.appendChild(makeCommand("AWAKEN", "purification.awaken", Number(state.data.doggo.hp) < Number(state.data.doggo.maxHp) * 0.4));
     section.appendChild(element("p", "xan-help-text", "CALL: select a Charm in Inventory to summon its Yōma."));
 
     section.appendChild(commands);
@@ -4914,7 +4909,7 @@ const HELP_LIBRARY = Object.freeze([
 { id:"COMPANIONS", label:"COMPANIONS", topics:[
 { id:"PARTY_SLOTS", title:"The Companion Party", intro:"The party interface reserves two Companion positions alongside the Player.", sections:[{title:"PARTY POSITIONS",paragraphs:["The Player slot is followed by Companion slot 1 and Companion slot 2. All three positions remain visible whether occupied or vacant. Class, Discipline, and Companion data fill these positions without changing their order."]},{title:"COMMANDS",paragraphs:["The active actor's slot is highlighted and its command menu appears beside that slot. Each Companion acts during the Companion phase according to its own turn and available abilities."]}]},
 { id:"CALL_DISMISS", title:"Calling and Dismissing Yōma", intro:"A physical Yōma Charm stores a Yōma that can be summoned into the party.", sections:[{title:"CALL",paragraphs:["Call is available when a Charm is in Inventory and a Companion slot is vacant. Select CALL on the desired vacant slot and choose a Charm. The summon costs exactly 3 Player MP and consumes no Talisman."]},{title:"DURABILITY",paragraphs:["A physical Charm loses one durability use per battle in which it is summoned, regardless of repeated summons during that same battle. Master Charms are permanent; finite Charms are removed when their remaining durability reaches zero after battle."]}]},
-{ id:"DOGGO", title:"Doggo", intro:"Doggo is the Onmyōji's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Doggo's turn exposes Gnash, Swipe, Brace, Guard, acquired Yōma skills, and learned Spellbook skills. Brace costs no MP, has a two-turn cooldown, and protects Doggo from fatal damage for one turn; fatal damage during Brace leaves him at 1 HP and enters Hibernation."]},{title:"HIBERNATION AND AWAKEN",paragraphs:["Hibernation preserves Doggo's current Form and its passive abilities. Doggo cannot use active attacks while hibernating and recovers 1 HP on each Doggo turn until reaching 50% maximum HP; he does not wake automatically. Awaken belongs to Onmyōji Purification and requires at least 40% maximum HP. At full HP, Awaken forces an unblockable, unavoidable Roar dealing 2 damage plus the Player's missing HP to every living enemy, stuns enemies for two turns, and stuns the Player for one turn, whether or not Doggo learned Roar."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Doggo at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Tarot Skills section contains Fuse Tarots and Transfer. Fuse Tarots fuses two different regular Tarots into one Lucky Tarot, retaining the existing fusion layout. Transfer equips a physical Spellbook Condition at Form 13; before Form 13 it remains visibly locked. Multi-Condition books require choosing one Condition, and replacing an equipped book requires Yes/No confirmation."]}]},
+{ id:"DOGGO", title:"Doggo", intro:"Doggo is the Onmyōji's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Doggo's combat turn exposes Gnash, Swipe, Guard, acquired Yōma skills, and learned Spellbook skills. Brace is not a combat-turn skill; it appears only in Dog's Discipline tab."]},{title:"DOG'S DISCIPLINE",paragraphs:["Brace costs 0 MP, has a two-turn cooldown and two-turn duration, draws enemy attacks to Dog, halves all incoming damage, and grants a 75% chance to survive a fatal blow. Hibernate is automatic: whenever Dog's HP falls below 2 but remains above 0, he enters a two-turn stupor, cannot attack during those turns, then awakens and uses Swipe automatically."]},{title:"AUTOMATIC HIBERNATE",paragraphs:["The former healing-and-manual-Awaken recovery loop is retired; the two-turn automatic Hibernate cycle replaces it."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Doggo at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Tarot Skills section contains Fuse Tarots and Transfer. Fuse Tarots fuses two different regular Tarots into one Lucky Tarot, retaining the existing fusion layout. Transfer equips a physical Spellbook Condition at Form 13; before Form 13 it remains visibly locked. Multi-Condition books require choosing one Condition, and replacing an equipped book requires Yes/No confirmation."]}]},
  { id:"HOUND", title:"Hunter's Hound", intro:"Hound is Hunter's class Companion, a werebeast with wolf and human forms.", sections:[{title:"WOLF FORM",paragraphs:["Wolf form offers Guard, Roar, and Swipe. Wolf form cannot regenerate HP normally."]},{title:"HUMAN FORM",paragraphs:["At 0 HP Hound changes to human form. Human form offers Guard and Eat; Revert becomes available once Hound reaches 50% of maximum HP. Eat is human-form only and can restore Hound HP by leeching from a living enemy."]},{title:"HUNT IS HUNTER'S DISCIPLINE",paragraphs:["Bodyguard, Assault, and Poach belong to Hunter's Hunt discipline, not Hound's Companion skill set. On a successful battle victory, a defeated persistent Hound returns at 1 HP in human form."]}]},
 { id:"CHARM_YOMA", title:"Summoned Charm Yōma", intro:"A summoned Charm Yōma is a temporary battle participant created from a physical Charm.", sections:[{title:"SUMMONED PARTY MEMBER",paragraphs:["A summoned Yōma occupies a Companion slot and acts according to its established profile and runtime behavior. Its presence does not make it a permanent Companion record."]},{title:"CHARM AND SUMMON ARE DISTINCT",paragraphs:["The physical Charm remains in Inventory while its Yōma is summoned. Battle cleanup removes the temporary participant; Charm durability is resolved at battle completion. Charm Yōma are temporary summons and do not use persistent Companion recovery."]}]}
 ]},

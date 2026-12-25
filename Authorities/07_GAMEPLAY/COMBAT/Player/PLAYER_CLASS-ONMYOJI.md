@@ -14,7 +14,7 @@ These are shared Player capabilities, independent of class:
 - **Guard** — General Player ability.
 - **Call / Dismiss** — General Player ability, available when at least one Charm is in Player inventory. Call summons the Yōma stored in a Charm into an empty Companion slot and costs 3 MP. Dismiss is the paired Player ability. Call does not consume Talismans or drain MP beyond its 3 MP cost. Charm durability is decremented once per battle in which that Charm is summoned; repeated summons in the same battle do not decrement it again. Finite Charms break after the battle in which their remaining charge reaches zero; Master Charms are permanent.
 
-Call / Dismiss is not a class ability or Mystic Art. It remains independent of Doggo's Brace, Hibernation, and Awaken recovery rules.
+Call / Dismiss is not a class ability or Mystic Art. It remains independent of Dog's Discipline skills Brace and Hibernate.
 
 ## Class abilities
 
@@ -79,11 +79,6 @@ Tarot feeding remains a separate Dog interaction, not a Mystic Art: a regular Ta
 - **Target:** One selected Spellbook in Player inventory.
 - **Effect:** Consumes the selected Spellbook and creates one Talisman.
 
-#### Awaken
-- **Availability:** Only while Doggo is Hibernating.
-- **Requirement:** Doggo must have at least 40% of maximum HP.
-- **Effect:** Ends Hibernation. Between 40% and below full HP, Doggo wakes normally.
-- **Hidden Potential:** At exactly maximum HP, Awaken forces Roar whether or not Doggo learned it. The effect cannot be blocked or missed, deals 2 damage plus the Player's missing HP to every living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn.
 
 ## Learned Mystic Arts
 
@@ -98,7 +93,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 | Create Tarot / Fuse Tarot | Inventory commands outside battle; connected |
 | Seal | Legacy Purification command route; connected |
 | Osmose / Transmog | Legacy Purification command route; connected |
-| Awaken | Purification command route; connected to Doggo Hibernation and Hidden Potential |
+| Brace / Hibernate | Dog's Discipline tab; Brace is activated, Hibernate is automatic |
 | Call / Dismiss | General Player ability; Charm inventory availability |
 
 Legacy direct-command handlers that complete the Player turn must not also request turn completion from the shared Player action pipeline.
@@ -109,7 +104,7 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 - Burn and Shield remain the Dosa's class abilities, with their existing mechanics.
 - Embalm, Create Tarot, Fuse Tarot, Seal, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
 - Learned Spellbook Spells are separate Player Spell actions.
-- Doggo's Brace is a Companion stance. Hibernation and Awaken are Doggo recovery mechanics routed through Onmyōji Purification; they do not alter Call / Dismiss.
+- Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. They do not alter Call / Dismiss.
 - MIGHT governs the Dosa's Class Ability damage; SOUL governs damage from Occultism and Purification Discipline Abilities.
 - Shared Player rules and stat progression are documented in [Player.md](./Player.md). Charm rarity, crafting, and durability are documented in [CharmYomas.md](../Companions/Charms/CharmYomas.md). The Skill Ledger supplies structured skill definitions.
 

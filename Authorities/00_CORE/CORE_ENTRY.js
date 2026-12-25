@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.14
+   Version: 1.9.15
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2063,6 +2063,11 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             logCombat("Confused caused the Player's attack to strike " + target.name + " instead.");
         }
     }
+    if (source?.side === "enemy" && target.side === "party" && target.id !== "doggo") {
+        const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+        const braceActive = (doggo?.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
+        if (doggo && Number(doggo.vitals?.hp) > 0 && braceActive) { target = doggo; targetId = doggo.id; }
+    }
     const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
     const empress = target.id === "player" && source?.side === "enemy" &&
         targetConditions.some(condition => condition.type === "chamber_empress" && Number(condition.remainingTurns) > 0);
@@ -2164,22 +2169,20 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         (Number(shield?.incomingDamageReduction) || 0) -
         (Number(chamberTower?.incomingDamageReduction) || 0) -
         stalwartReduction);
-    const mitigatedDamage = afterFlatReduction *
-        (shield?.incomingDamageMultiplier ?? 1) *
-        (ironhide?.incomingDamageMultiplier ?? 1) *
-        (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
-        (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
-    let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage) : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
+    const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
+    const mitigatedWithBrace = brace ? mitigatedDamage * 0.5 : mitigatedDamage;
+    let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage) : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedWithBrace) : mitigatedWithBrace;
     let hp = Math.max(0, target.vitals.hp - damage);
-    let enteredDoggoHibernation = false;
-    if (target.id === "doggo" && hp <= 0 && targetConditions.some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0)) {
+    const alreadyHibernating = targetConditions.some(condition => condition.type === "doggo_hibernating");
+    let enteredDoggoHibernation = target.id === "doggo" && hp > 0 && hp < 2 && hp < target.vitals.hp && !alreadyHibernating;
+    if (target.id === "doggo" && hp <= 0 && brace && Math.random() < 0.75) {
         hp = 1; damage = Math.max(0, target.vitals.hp - 1); enteredDoggoHibernation = true;
-        logCombat("Brace intercepted fatal damage. Doggo entered Hibernation at 1 HP.");
-    }
+        logCombat("Brace survived a fatal blow (75% chance). Dog entered Hibernate at 1 HP.");
+    } else if (enteredDoggoHibernation) logCombat("Dog's HP fell below 2. He entered Hibernate.");
     if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
-    else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp, ...(enteredDoggoHibernation ? { hibernating: true } : hp <= 0 ? { hibernating: false } : {}) });
+    else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp, ...(enteredDoggoHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : hp <= 0 ? { hibernating: false, hibernationTurnsRemaining: 0 } : {}) });
     else if (target.id === "hound") updateHound({ hp });
-    BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp }, ...(target.id === "doggo" && (enteredDoggoHibernation || hp <= 0) ? { conditions: [...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)), ...(enteredDoggoHibernation ? [{ type: "doggo_hibernating", sourceId: "doggo" }] : [])] } : {}) });
+    BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp }, ...(target.id === "doggo" && (enteredDoggoHibernation || hp <= 0) ? { conditions: [...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)), ...(enteredDoggoHibernation ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }] : [])] } : {}) });
     if (damage > 0 && target.side === "party" && target.id !== "player") loadSharpshooterRound("devil");
     if (damage >= 3 && target.id === "player") loadSharpshooterRound("judgement");
     if (damage > 0 && source?.id === "player" && sourceStance?.stance === "killer") {
@@ -2306,15 +2309,22 @@ async function continueCompanionTurn() {
                 continue;
             }
             const hibernatingDoggo = current.id === "doggo" && GAME_STATE_AUTHORITY.getDoggoState().hibernating === true;
-            if (hibernatingDoggo) {
+            if (hibernatingDoggo && !turn.awaitingDoggo) {
                 const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-                const recoveredHp = Math.min(Math.ceil(doggoState.maxHp * 0.5), doggoState.hp + 1);
-                if (recoveredHp > doggoState.hp) {
-                    GAME_STATE_AUTHORITY.updateDoggo({ hp: recoveredHp });
-                    const latestDoggo = BATTLE_AUTHORITY.getParticipant("doggo");
-                    if (latestDoggo) BATTLE_AUTHORITY.updateParticipant("doggo", { vitals: { ...latestDoggo.vitals, hp: recoveredHp } });
-                    logCombat("Doggo remains in Hibernation and recovers 1 HP (" + recoveredHp + "/" + doggoState.maxHp + ").");
-                } else logCombat("Doggo remains in Hibernation. Awaken is required to return to combat.");
+                const storedTurns = Number(doggoState.hibernationTurnsRemaining);
+                const remaining = Number.isFinite(storedTurns) ? Math.max(0, storedTurns) : 2;
+                if (remaining > 0) {
+                    GAME_STATE_AUTHORITY.updateDoggo({ hibernationTurnsRemaining: remaining - 1 });
+                    logCombat("Dog remains in a stupor and cannot attack (" + remaining + " full turn" + (remaining === 1 ? "" : "s") + " skipped).");
+                    expireDoggoTurnEffects(); doggoBonusActions = 0; turn.doggoActionsRemaining = 0; turn.index += 1; continue;
+                }
+                GAME_STATE_AUTHORITY.updateDoggo({ hibernating: false, hibernationTurnsRemaining: 0 });
+                const awakened = BATTLE_AUTHORITY.getParticipant("doggo");
+                if (awakened) BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: (awakened.conditions || []).filter(condition => condition.type !== "doggo_hibernating") });
+                logCombat("Dog awakens after two turns and automatically uses Swipe.");
+                turn.awaitingDoggo = true; turn.doggoActionsRemaining = 1;
+                await executeDoggoAction("swipe", { automatic: true, freeHpCost: true });
+                return;
             }
             const playerConditions = BATTLE_AUTHORITY.getParticipant("player")?.conditions || [];
             const dissonance = playerConditions.find(condition =>
@@ -2373,12 +2383,6 @@ async function continueCompanionTurn() {
                         continue;
                     }
 
-                    if (hibernatingDoggo) {
-                        logCombat("Doggo remains in Hibernation and cannot perform active actions.");
-                        expireDoggoTurnEffects();
-                        turn.index += 1;
-                        continue;
-                    }
                     turn.doggoActionsRemaining = 1 + doggoBonusActions;
                     doggoBonusActions = 0;
                     turn.awaitingDoggo = true;
@@ -2594,42 +2598,14 @@ async function executeDoggoBrace() {
     if (!doggo || doggo.vitals?.hp <= 0 || GAME_STATE_AUTHORITY.getDoggoState().hibernating) throw new Error("Doggo cannot use Brace in his current condition.");
     const round = TURN_AUTHORITY.getState().round;
     if (round < (abilityCooldowns.get("brace") || 0)) throw new Error("Brace is on cooldown.");
-    BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: [...(doggo.conditions || []).filter(condition => condition.type !== "brace_active"), { type: "brace_active", sourceId: "doggo", remainingTurns: 1 }] });
+    BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: [...(doggo.conditions || []).filter(condition => condition.type !== "brace_active"), { type: "brace_active", sourceId: "doggo", remainingTurns: 2 }] });
     abilityCooldowns.set("brace", round + 2);
-    logCombat("Doggo used Brace. Fatal damage during this turn will trigger Hibernation at 1 HP.");
+    logCombat("Dog used Brace: enemy attacks are drawn to him, incoming damage is halved, and he has a 75% chance to survive a fatal blow for 2 turns.");
     expireDoggoTurnEffects(); turn.doggoActionsRemaining = 0; turn.awaitingDoggo = false; turn.index += 1;
     await continueCompanionTurn(); return true;
 }
 
-async function executeDoggoAwaken() {
-    const player = GAME_STATE_AUTHORITY.getPlayerState(), doggo = GAME_STATE_AUTHORITY.getDoggoState();
-    const inBattle = BATTLE_AUTHORITY.getStatus().active;
-    if (player.class !== "onmyoji") throw new Error("Awaken is exclusive to the Onmyōji's Purification discipline.");
-    if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) throw new Error("Awaken requires the active Player turn.");
-    if (doggo.hibernating !== true) throw new Error("Doggo is not in Hibernation.");
-    if (doggo.hp < doggo.maxHp * 0.4) throw new Error("Awaken requires Doggo to have at least 40% of maximum HP.");
-    const hiddenPotential = doggo.hp >= doggo.maxHp;
-    GAME_STATE_AUTHORITY.updateDoggo({ hibernating: false });
-    const participant = BATTLE_AUTHORITY.getParticipant("doggo");
-    if (participant) BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: (participant.conditions || []).filter(condition => condition.type !== "doggo_hibernating") });
-    logCombat(hiddenPotential ? "The Onmyōji awakened Doggo at full HP. Hidden Potential erupted as an unavoidable Roar." : "The Onmyōji awakened Doggo from Hibernation.");
-    if (hiddenPotential && inBattle) {
-        const damage = 2 + Math.max(0, player.maxHp - player.hp);
-        for (const enemy of getLivingEnemies()) {
-            applyCombatDamage(enemy.id, damage, "doggo", true, true, false);
-            const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
-            if (latest && latest.vitals?.hp > 0) BATTLE_AUTHORITY.updateParticipant(enemy.id, { conditions: [...(latest.conditions || []).filter(condition => condition.type !== "hidden_potential_stun"), { type: "hidden_potential_stun", sourceId: "doggo", remainingTurns: 2 }] });
-        }
-        const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", { conditions: [...(latestPlayer.conditions || []).filter(condition => condition.type !== "roar_stagger"), { type: "roar_stagger", sourceId: "doggo", remainingTurns: 2 }] });
-        logCombat("Hidden Potential dealt " + damage + " unblockable damage to every living enemy, stunned them for 2 turns, and stunned the Player for 1 turn.");
-        finishBattleIfResolved();
-    }
-    if (inBattle && BATTLE_AUTHORITY.getState().phase === "active") await TURN_AUTHORITY.completeAction("player");
-    return true;
-}
-
-async function executeDoggoAction(skillId) {
+async function executeDoggoAction(skillId, options = {}) {
     const turn = companionTurnState;
     if (!TURN_AUTHORITY.isDoggoTurn() || !turn || !turn.awaitingDoggo || turn.doggoActionsRemaining <= 0) {
         logCombat("Doggo abilities can only resolve during Doggo's active companion slot.");
@@ -2652,7 +2628,7 @@ async function executeDoggoAction(skillId) {
     const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
     const doggoFormBefore = GAME_STATE_AUTHORITY.getDoggoState().form;
     try {
-        let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId, targetId });
+        let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId, targetId, freeHpCost: options.freeHpCost === true && skillId === "swipe" });
         if (!result.success && skillId === "gnash") {
             result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId: "swipe" });
         }
@@ -2674,7 +2650,7 @@ async function executeDoggoAction(skillId) {
                 logCombat("Doggo used Subsume on " + (targetBefore?.name || "the target") + " for 2 turns.");
             } else {
                 const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                logCombat("Doggo used " + skillId.toUpperCase() + ": " + damage + " damage.");
+                logCombat(options.automatic === true ? "Dog automatically used Swipe: " + damage + " damage." : "Doggo used " + skillId.toUpperCase() + ": " + damage + " damage.");
             }
         } else {
             logCombat("Doggo could not act: " + (result.reason || "no valid skill") + ".");
@@ -2706,6 +2682,8 @@ function getPartyThreat(participant) {
 }
 
 function selectEnemyTarget(enemy, party) {
+    const bracedDoggo = party.find(participant => participant.id === "doggo" && (participant.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0));
+    if (bracedDoggo) return bracedDoggo;
     const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
     if (mirror) return mirror;
     const player = party.find(participant => participant.id === "player");
@@ -3227,7 +3205,14 @@ async function resolveRoundEffects() {
 
     finishBattleIfResolved();
     const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-    if (doggo && (doggo.conditions || []).some(condition => condition.type === "brace_active")) BATTLE_AUTHORITY.updateParticipant("doggo", { conditions: (doggo.conditions || []).filter(condition => condition.type !== "brace_active") });
+    if (doggo && (doggo.conditions || []).some(condition => condition.type === "brace_active")) {
+        const brace = (doggo.conditions || []).find(condition => condition.type === "brace_active");
+        const remaining = Math.max(0, Number(brace.remainingTurns) || 1) - 1;
+        const conditions = (doggo.conditions || []).filter(condition => condition.type !== "brace_active");
+        if (remaining > 0) conditions.push({ ...brace, remainingTurns: remaining });
+        else logCombat("Dog's Brace expired.");
+        BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+    }
 }
 
 function handleTurnPhaseChange(phase) {
@@ -5850,7 +5835,6 @@ console.info(
                         return;
                     }
 
-                    if (command === "purification.awaken") { await executeDoggoAwaken(); return; }
                     const sealMatch = /^purification\.seal(?:\.(.+))?$/.exec(command);
                     if (sealMatch) {
                         requirePlayerTurn();

@@ -10,7 +10,7 @@ import {
 } from "../SKILL_POOL.js";
 
 const AUTHORITY_ID = "DOGGO_COMBAT";
-const AUTHORITY_VERSION = "1.1.0";
+const AUTHORITY_VERSION = "1.2.0";
 
 const DOGGO_INNATE_SKILLS = Object.freeze([
     "gnash",
@@ -22,10 +22,8 @@ const DOGGO_AUTONOMOUS_ACTIONS = Object.freeze([
     "scratch_fleas"
 ]);
 
-const DOGGO_INNATE_ABILITIES = Object.freeze([
-    "guard",
-    "brace"
-]);
+const DOGGO_INNATE_ABILITIES = Object.freeze(["guard"]);
+const DOGGO_DISCIPLINE_SKILLS = Object.freeze(["brace", "hibernate"]);
 
 function createDoggoCombatAuthority(dependencies = {}) {
     const state = {
@@ -101,6 +99,10 @@ function createDoggoCombatAuthority(dependencies = {}) {
 
     function getInnateAbilities() {
         return [...DOGGO_INNATE_ABILITIES];
+    }
+
+    function getDisciplineSkills() {
+        return [...DOGGO_DISCIPLINE_SKILLS];
     }
 
     function getAvailableAbilities() {
@@ -344,6 +346,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
 
         getInnateSkills,
         getInnateAbilities,
+        getDisciplineSkills,
         getAvailableAbilities,
         hasAbility,
         validateAbilityAccess,
@@ -368,6 +371,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
 export {
     DOGGO_INNATE_SKILLS,
     DOGGO_INNATE_ABILITIES,
+    DOGGO_DISCIPLINE_SKILLS,
     DOGGO_AUTONOMOUS_ACTIONS,
     createDoggoCombatAuthority
 };
