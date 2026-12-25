@@ -21,10 +21,10 @@ The tab displays the current stance, active/inactive stance glyphs, live Counter
 ### Guard — Shield
 
 - **Grit** activates Guard Stance.
-- All incoming damage is capped at 1 HP per hit.
+- Every positive incoming hit from any source passes through a 3-point damage gate: 3 damage or less becomes 1 applied damage; damage above 3 has 3 subtracted (applied damage = total − 3).
 - All attacks deal 1 less damage. This penalty increases by a further 1 each turn Guard remains active. Counter damage is exempt from this outgoing penalty.
 - Guard costs 1 HP per turn to maintain.
-- Each damaging hit received while Guard is active adds exactly **1 Counter gauge stage**, regardless of the hit's raw damage, up to 3/3. Reaching 3/3 does not automatically release Counter.
+- Each damaging hit that gets through the gate adds exactly **1 Counter gauge stage**, regardless of the hit's amount or source, up to 3/3. Reaching 3/3 does not automatically release Counter.
 - During the Player's turn, use Release at a full gauge to trigger the full Counter for **6 damage**, end Guard, return the Player to Neutral, clear ongoing conditions, and start the 2-turn Guard cooldown.
 - The Stance Discipline always displays the Counter gauge and 2 / 4 / 6 damage stages. When Guard is active, it also displays stage buildup, the Release-at-full instruction, current outgoing penalty stack, maintenance cost, cooldown, and Malice. A successful Guard Pummel establishes Malice; its damage bonus increases by 1 each turn Guard remains active. While Malice is active, being struck has a Low Chance (20%) to trigger a retaliatory Pummel. Malice ends and resets on its third stack or when Guard is left.
 
