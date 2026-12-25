@@ -1,3 +1,10 @@
+## 2026-12-25 — Athletics Counter: first and second hit triggers
+
+- Corrected Athletics Counter timing: the first non-evaded enemy hit triggers Stage 1 (2 damage); the second non-evaded enemy hit triggers a separate Counter, Stage 1 (2 damage) with a Medium Chance (40%) to become Stage 2 (4 damage).
+- Both Counters occur during the same 2-turn Athletics activation. Later hits in that activation do not trigger additional Counters, and each Counter leaves Athletics' remaining duration intact.
+- CORE_ENTRY advanced to 1.9.55. Updated CORE, Combat, Brawler, Player, and this changelog to match the runtime behavior.
+- Static source-path verification only; no live in-game combat test was performed.
+
 ## 2026-12-25 — Athletics second-hit Counter refinement
 
 - Athletics retains its existing 2-turn duration and 20% per-incoming-enemy-hit evade chance.
