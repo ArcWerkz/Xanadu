@@ -4,15 +4,10 @@ A close-combatant whose Stance Discipline owns Neutral, Guard, and Killer contro
 
 ## Stance Discipline interface
 
-The Brawler Discipline is a stance-status display, not a conventional list of stance abilities. It presents three peer status tabs:
+The Brawler Discipline is a single stance-control and status display, not a set of selectable stance-status tabs. Neutral is the default state; Grit and Grin are the only stance controls.
 
-| Stance | Glyph | Activation / role |
-|---|---|---|
-| Neutral | Fist (✊) | Default stance and refresher |
-| Killer | Dagger (🗡) | Activated by Grin |
-| Guard | Shield (🛡) | Activated by Grit |
 
-Each tab displays live, pertinent state for that stance, including active effects, penalties, counters, thresholds, and remaining durations where applicable. Grit and Grin are stance-toggle commands; they are not separate Discipline tabs.
+The tab displays the current stance, live Counter gauge, and the relevant stance effects and thresholds. **Grit** activates Guard; **Grin** activates Killer. There are no clickable Neutral / Guard / Killer status selectors.
 
 ### Neutral — Fist
 
@@ -21,7 +16,7 @@ Each tab displays live, pertinent state for that stance, including active effect
 - If an enemy hit is not evaded while Athletics is active, the Brawler immediately releases a full Stage 3 Counter (6 damage) during that Enemy turn. The existing Athletics duration continues after the Counter; it is not automatically reactivated or refreshed.
 - Athletics is not active automatically at battle start or after another Counter.
 - Neutral is the refresher stance: entering Neutral clears negative stance penalties.
-- The Neutral tab displays Athletics remaining duration and the full-Counter trigger state.
+- When Neutral is active, the Stance tab displays Athletics remaining duration and the full-Counter trigger state.
 
 ### Guard — Shield
 
@@ -33,7 +28,7 @@ Each tab displays live, pertinent state for that stance, including active effect
 - A single incoming hit of **5 or more raw damage** immediately releases Counter at **Stage 1 (2 damage)**, regardless of current gauge progress. Excessive force is a Stage 1 trigger, not a separate Counter type.
 - The cumulative gauge and 5-damage single-hit threshold are independent. The gauge accumulates raw damage across events; excessive force evaluates one incoming hit before Guard's 1-HP-per-hit cap.
 - Counter release ends Guard, returns the Player to Neutral, and starts Guard's 2-turn cooldown.
-- The Stance Discipline displays the Counter gauge and 2 / 4 / 6 damage stages regardless of which stance status tab is selected. The Guard tab additionally displays cumulative buildup, the independent excessive-force threshold, current outgoing penalty stack, maintenance cost, and cooldown.
+- The Stance Discipline always displays the Counter gauge and 2 / 4 / 6 damage stages. When Guard is active, it also displays cumulative buildup, the independent excessive-force threshold, current outgoing penalty stack, maintenance cost, and cooldown.
 
 ### Killer — Dagger
 
@@ -41,7 +36,7 @@ Each tab displays live, pertinent state for that stance, including active effect
 - The Player takes 2 additional damage from all sources.
 - Damage dealt receives an additive **+0.01 per enemy** recorded in the Status **Kills** tracker.
 - When a single hit reaches 5 or more damage after Killer's incoming penalty, the damage is redirected to MP instead of HP and the Player returns to Neutral.
-- The Killer tab displays the incoming damage penalty, current Kills-derived damage bonus, and the 5-damage redirection threshold.
+- When Killer is active, the Stance tab displays the incoming damage penalty, current Kills-derived damage bonus, and the 5-damage redirection threshold.
 
 ## Stance transitions
 
