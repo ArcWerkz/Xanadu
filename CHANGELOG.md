@@ -1,5 +1,16 @@
 ## 2026-12-25
 
+### Remove Berserk from Brawler and rework Pugilism
+- Removed Berserk / Wild Instinct from the active Brawler class catalogue, Combat Actors loadout, Character Select discipline data, and CORE combat executor. Preserved the former Wild Instinct design in `Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md` as a non-executable WIP Player-class concept.
+- Renamed the active Brawler combat Discipline to Pugilism. Stinger, Roundhouse, and Blitz remain grouped there; all Pugilism actions are available regardless of Neutral, Guard, or Killer stance.
+- Reworked Stinger: 1 MP, four rapid jabs at random living enemies, 20% hit chance per jab, 1 base damage, +1 subsequent jab base damage after each landed hit, 40% double-damage chance per landed hit, and resistance piercing.
+- Reworked Blitz: 2 MP, up to three strikes against one selected enemy, 1 base damage and 40% hit chance per strike. Any landed strike causes the living target to forfeit its next Enemy-phase action.
+- Roundhouse remains unchanged at 2 MP and 1 HP for 2 damage to all living enemies.
+- Updated CORE_ENTRY to 1.9.43, Combat Actors to 1.2.9, Player Class Combat Authority to 1.2.5, and Interface Authority to 1.26.24. Updated the Brawler, Player, Combat, Combat Flow, and CORE dossiers.
+- Static source review and repository checks only; browser presentation and in-game combat tests remain outstanding.
+
+## 2026-12-25
+
 ### Reconcile Brawler dossiers and runtime references
 - Re-audited Brawler behavior against CORE_ENTRY 1.9.42 and Interface Authority 1.26.23.
 - Synchronized the Brawler sections in `Authorities/07_GAMEPLAY/COMBAT/Combat.md`, `CombatFlow.md`, and `Player/Player.md`; refreshed the CORE runtime dossier and the Brawler class dossier.
