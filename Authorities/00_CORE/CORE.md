@@ -82,7 +82,7 @@ Interface Authority presents Help as a browsable in-game reference modeled on th
 
 ## Exploration Eye authority integration
 
-CORE registers Interface Authority with an explicit dependency on World Authority. Interface obtains the stable World Authority API for Eye input and live observation queries. World Instance owns camera yaw/pitch and object raycasting; Interface owns the free-floating Eye control, its single cardinal-letter readout, and pointer gesture. The readout displays only N, E, S, or W beneath the Eye; there is no circular Compass dial or graduated bearing display. The Eye does not create movement steps or modify Player position/facing. The World battle movement lock releases and disables Eye look during active combat. The observation tooltip is visible only while a registered inspectable target is under the Eye's center ray. CORE_ENTRY version: 1.9.14.
+CORE registers Interface Authority with an explicit dependency on World Authority. Interface obtains the stable World Authority API for Eye input and live observation queries. World Instance owns camera yaw/pitch and object raycasting; Interface owns the free-floating Eye control, its single cardinal-letter readout, and pointer gesture. The readout displays only N, E, S, or W beneath the Eye; there is no circular Compass dial or graduated bearing display. The Eye does not create movement steps or modify Player position/facing. The World battle movement lock releases and disables Eye look during active combat. The observation tooltip is visible only while a registered inspectable target is under the Eye's center ray. CORE_ENTRY version: 1.9.22.
 
 
 ## Options dropdown and run lifecycle
