@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.16
+   Version: 1.9.17
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2175,8 +2175,8 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
         (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
     const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
-    const mitigatedWithBrace = brace ? mitigatedDamage * 0.5 : mitigatedDamage;
-    let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage) : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedWithBrace) : mitigatedWithBrace;
+    let damage = pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage) : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
+    if (brace) damage *= 0.5;
     let hp = Math.max(0, target.vitals.hp - damage);
     const alreadyHibernating = targetConditions.some(condition => condition.type === "doggo_hibernating");
     let enteredDoggoHibernation = target.id === "doggo" && hp > 0 && hp < 2 && hp < target.vitals.hp && !alreadyHibernating;

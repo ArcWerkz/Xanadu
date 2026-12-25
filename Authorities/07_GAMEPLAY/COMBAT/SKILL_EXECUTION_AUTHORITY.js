@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.1.4
+ * Version: 1.1.5
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -586,8 +586,8 @@ export function createSkillExecutionAuthority(
             (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
             (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
         const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
-        const mitigatedWithBrace = brace ? mitigatedDamage * 0.5 : mitigatedDamage;
-        let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedWithBrace) : mitigatedWithBrace;
+        let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
+        if (brace) appliedDamage *= 0.5;
         let remainingHP = Math.max(0, currentHP - appliedDamage);
         const alreadyHibernating = targetConditions.some(condition => condition.type === "doggo_hibernating");
         let enteredDoggoHibernation = target.id === "doggo" && remainingHP > 0 && remainingHP < 2 && remainingHP < currentHP && !alreadyHibernating;
