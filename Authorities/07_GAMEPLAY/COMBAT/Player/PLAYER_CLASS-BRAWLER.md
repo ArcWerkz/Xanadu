@@ -25,7 +25,7 @@ Each tab displays live, pertinent state for that stance, including active effect
 ### Guard — Shield
 
 - **Grit** activates Guard Stance.
-- Incoming damage from ordinary sources is capped at 1 HP per hit.
+- All incoming damage is capped at 1 HP per hit.
 - All attacks deal 1 less damage. This penalty increases by a further 1 each turn Guard remains active. Counter damage is exempt from this outgoing penalty.
 - Guard costs 1 HP per turn to maintain.
 - Incoming raw damage accumulates toward a **3 cumulative-damage Counter threshold**. Each accumulated damage point charges one stage: Stage 1 deals 2 damage, Stage 2 deals 4 damage, and Stage 3 deals 6 damage. Reaching 3 cumulative damage fully charges and automatically releases Stage 3.
@@ -91,7 +91,7 @@ Additional skills may be learned into Berserk or Pugilist for a class or individ
 
 ## Runtime status
 
-- **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.40; static source verification only, no in-game combat test performed.
+- **Neutral / Guard / Killer stance system** — Implemented in CORE_ENTRY 1.9.41; static source verification only, no in-game combat test performed.
 - **Counter gauge** — Implemented as three stages (2 / 4 / 6 damage); 3 cumulative raw incoming damage releases Stage 3, while one 5+ raw-damage hit releases Stage 1 for 2 damage. Guard Counter release returns to Neutral and starts a 2-turn Guard cooldown.
 - **Stance status tabs and glyphs** — Implemented in Interface Authority 1.26.22 as a dedicated Stance discipline display with live stance, gauge, penalty, maintenance, cooldown, Athletics, and Kills-derived status. Visual/browser verification remains outstanding.
 - **Wild Instinct, Stinger, Roundhouse, and Blitz** — Existing connected behavior retained; see current runtime implementation and combat authority.
