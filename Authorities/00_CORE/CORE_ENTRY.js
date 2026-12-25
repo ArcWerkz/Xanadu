@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.22
+   Version: 1.9.23
 
    Responsibilities:
    - Register all runtime authorities.
@@ -599,6 +599,7 @@ let doggoBonusActions = 0;
 let spectreProtectionStepsRemaining = 0;
 let hunterPoachSkipNextPlayerTurn = false;
 let mercenarySedativeSkipNextPlayerTurn = false;
+let resolvingPlayerClassAbility = false;
 
 function logCombat(message) {
     GAME_STATE_AUTHORITY.addLog(message, "combat");
@@ -1317,6 +1318,7 @@ async function executePlayerClassAbility(action) {
             });
             effects.push({ type: "freeze", targetId, durationTurns: 2 });
         }
+        if (damage.remainingHP !== null && damage.remainingHP <= 0) recordEnemyDefeat(targetId);
         setMercenaryBulletArtsState({ count: state.count - 1, lastElement: fire ? "fire" : "ice" });
         logCombat("Mercenary used " + (fire ? "Fire Shot" : "Ice Shot") + " on " + target.name + ": " + damage.damage + " damage.");
         return { outcome: "success", turnConsumed: true, effects, resourceChanges: [{ resource: "bullet_arts", amount: -1 }] };
@@ -2315,7 +2317,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     }
     for (const condition of sourceConditions) {
         if (condition.type === "inspired" || condition.type === "embolden" || condition.type === "hound_wolf_frenzy") outgoingDamage += Number(condition.damageBonus) || 0;
-        if (condition.type === "adrenaline" && condition.classAbilitiesOnly !== true) outgoingDamage += Number(condition.damageBonus) || 0;
+        if (condition.type === "adrenaline" && (condition.classAbilitiesOnly !== true || resolvingPlayerClassAbility)) outgoingDamage += Number(condition.damageBonus) || 0;
         if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
     }
     const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant => participant.metadata?.profileId === "sad_flute");
@@ -6086,7 +6088,13 @@ console.info(
                         ? { charmId: requestedValue }
                         : targetId ? { targetId } : {}
                 };
-                const result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
+                let result;
+                resolvingPlayerClassAbility = action.source.type === "class";
+                try {
+                    result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
+                } finally {
+                    resolvingPlayerClassAbility = false;
+                }
                 if (!result.success) {
                     logCombat(`Player action rejected: ${result.reason || "unknown error"}.`);
                 }

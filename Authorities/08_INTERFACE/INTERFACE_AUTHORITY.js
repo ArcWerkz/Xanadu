@@ -1672,14 +1672,15 @@ function createStyles() {
         }
 
         .xan-bullet-arts-display { margin:2px 0 7px; padding:8px; background:rgba(5,5,5,.92); border:1px solid var(--xan-border); }
-        .xan-bullet-rifle { position:relative; margin:2px auto 9px; padding:3px 0 3px 28px; color:#a99b7d; font:8px monospace; letter-spacing:1.4px; text-align:center; }
-        .xan-bullet-rifle::before { content:""; position:absolute; left:8%; right:10%; top:8px; height:5px; background:currentColor; box-shadow:-8px 3px 0 -1px currentColor, 12px 4px 0 -2px currentColor; }
-        .xan-bullet-rifle::after { content:""; position:absolute; left:23%; top:11px; width:5px; height:9px; background:currentColor; transform:skew(-18deg); }
+        .xan-bullet-rifle { position:relative; width:100%; height:27px; margin:2px auto 9px; color:#a99b7d; }
+        .xan-bullet-rifle::before { content:""; position:absolute; left:8%; right:8%; top:9px; height:5px; background:currentColor; box-shadow:-7px 3px 0 -1px currentColor, 13px 4px 0 -2px currentColor; }
+        .xan-bullet-rifle::after { content:""; position:absolute; left:24%; top:12px; width:6px; height:11px; background:currentColor; transform:skew(-18deg); box-shadow:20px -3px 0 -1px currentColor; }
         .xan-bullet-rifle.is-fire { color:#c54b3d; }
         .xan-bullet-rifle.is-ice { color:#579bc7; }
         .xan-bullet-slots { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:5px; }
-        .xan-bullet-slot { display:grid; place-items:center; min-height:24px; color:#5b554b; background:#050505; border:1px inset #39342d; font:16px/1 Georgia,serif; }
-        .xan-bullet-slot.is-filled { color:#d7b45f; text-shadow:0 0 5px rgba(215,180,95,.3); }
+        .xan-bullet-slot { display:grid; place-items:center; min-height:24px; background:#050505; border:1px inset #39342d; }
+        .xan-bullet-slot::before { content:""; width:7px; height:15px; border-radius:50% 50% 2px 2px; background:#080808; border:1px solid #514a3e; }
+        .xan-bullet-slot.is-filled::before { background:#d7b45f; border-color:#e7c879; box-shadow:0 0 5px rgba(215,180,95,.3); }
         .xan-bullet-counter { margin-top:6px; color:var(--xan-muted); font:8px monospace; letter-spacing:1px; text-align:center; }
 
         .xan-turn-option.is-readonly {
@@ -3289,11 +3290,13 @@ function renderTurnMenu() {
                 const bulletCount = Math.max(0, Math.min(4, Number(bulletArts?.count) || 0));
                 const lastElement = ["fire", "ice"].includes(bulletArts?.lastElement) ? bulletArts.lastElement : "neutral";
                 const display = element("section", "xan-bullet-arts-display");
-                const rifle = element("div", "xan-bullet-rifle is-" + lastElement, "SNIPER RIFLE");
+                const rifle = element("div", "xan-bullet-rifle is-" + lastElement, "");
+                rifle.setAttribute("role", "img");
+                rifle.setAttribute("aria-label", "Sniper rifle silhouette; " + lastElement + " elemental state");
                 display.appendChild(rifle);
                 const slots = element("div", "xan-bullet-slots");
                 for (let index = 0; index < 4; index += 1) {
-                    const slot = element("span", "xan-bullet-slot" + (index < bulletCount ? " is-filled" : ""), index < bulletCount ? "●" : "◌");
+                    const slot = element("span", "xan-bullet-slot" + (index < bulletCount ? " is-filled" : ""), "");
                     slot.setAttribute("aria-label", index < bulletCount ? "Crafted bullet" : "Empty bullet receptacle");
                     slots.appendChild(slot);
                 }
