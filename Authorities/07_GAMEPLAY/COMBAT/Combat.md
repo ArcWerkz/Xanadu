@@ -212,7 +212,7 @@ Damage resolution must preserve each effect's stated scope:
 4. Resolve the final damage to current battle vitals.
 5. Synchronize persistent resources where the actor has persistent HP.
 
-The relevant primary-stat contribution is added to base damage before outgoing modifiers and is applied once per damage instance. Per-hit effects (such as Guard's cap and Vigilance's dodge) are resolved independently for each hit. Do not collapse multi-hit attacks into a single aggregate hit. CORE carries the category through redirects and Wild Instinct splash; supported damage-over-time ticks use the originating ability category.
+The relevant primary-stat contribution is added to base damage before outgoing modifiers and is applied once per damage instance. Per-hit effects (such as Guard's cap and Vigilance's dodge) are resolved independently for each hit. Do not collapse multi-hit attacks into a single aggregate hit. CORE carries the category through redirects and multi-target effects; supported damage-over-time ticks use the originating ability category.
 
 Condition durations are owned by combat turn/round processing. Target-bound conditions such as Entice and Enthrall end when their affected enemy dies, not through a fixed duration counter.
 
