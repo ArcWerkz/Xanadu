@@ -1,3 +1,1438 @@
+## 2026-12-25 — Options dropdown dossier and gameplay lifecycle synchronization
+
+- Synchronized the CORE, Gameplay State, World, Combat, Combat Flow, Player, Movement Input, Interface, and Service Panel dossiers with the direct-entry **OPTIONS** tray dropdown.
+- Documented the distinct gameplay contracts for **Reset Run** (retain the active instance and restore its authored start without browser reload) and **Return to Main Menu** (fresh-session reset followed by application refresh/reload). Both require confirmation and can clear an active battle; No preserves the run.
+- Verified the existing CORE_ENTRY handlers for `session.resetRun` and `session.returnToMenu`, including battle, Gameplay State, World, encounter, manifestation, Charm, cooldown, and companion-turn cleanup. The gameplay command paths already implement the required behavior, so no duplicate reset authority or speculative gameplay logic was added.
+- Corrected the Service Panel design dossier, which still described Options as a placeholder.
+- Source-level contract checks only; browser dropdown interaction and live gameplay reset tests remain outstanding.
+
+## 2026-12-25 — Options service-tray dropdown correction
+
+- Moved the dropdown trigger to the existing **OPTIONS** service-tray button. Pressing that button now exposes the five entries directly beneath it; the Options panel no longer contains a second dropdown button or nested entry list.
+- Selecting an entry closes the tray dropdown and opens its content in the service pane. Return to Main Menu and Reset Run retain their Yes/No confirmations; Audio and Visual remain TBD; Controls retains the technical reference.
+- Replaced the previous purple-gradient styling with the existing interface's dark panel, muted text, gold accent, border, and hover treatment.
+- Updated Interface Authority to 1.26.9 and synchronized the Interface dossier. Source-level syntax and interaction checks only; browser visual/interaction and in-game testing were not performed.
+
+## 2026-12-24 — Options dropdown and tab submenus
+
+- Replaced the flat Options action grid with a dropdown containing the five defined entries: Return to Main Menu, Audio: TBD, Visual: TBD, Controls, and Reset Run.
+- Selecting an entry closes the dropdown and opens that entry's submenu. Audio and Visual show TBD placeholders; Controls shows the technical control reference; Return to Main Menu and Reset Run show their existing Yes/No confirmations.
+- Preserved the existing session return and current-instance reset actions.
+- Updated Interface Authority to 1.26.8 and synchronized the Interface dossier.
+
+## 2026-12-24 — Dog's Discipline and Occultism redesign; Brace / Hibernate correction
+
+- Rebuilt Dog's Discipline to present Brace, the Form 13 Transfer interface, and a live Hibernation recovery display. While hibernating, it shows Dog's current HP, a wolf-silhouette portrait filled with bright purple, and remaining combat turns or successful world movement steps until 50% MAX HP.
+- Moved Fuse Tarots out of Dog's Discipline and into Mystic Arts → Occultism as a third round-style button beside Embalm and Create Tarot. It opens a compact two-slot interface in the Occultism half of the Mystic Arts wheel, preserving the existing 50/50 fusion transaction.
+- Removed only Fuse Tarots from Dog's Discipline. Restored and retained the Form 13 Transfer interface in Dog's Discipline; its existing Gameplay State/CORE transaction remains unchanged.
+- Brace now costs 1 Doggo MP, has a two-turn cooldown and two-turn duration, and redirects all enemy aggro without reducing incoming damage. While active, it has a 40% Medium Chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves immediately before Hibernate.
+- Hibernate begins when Dog reaches 0 HP. In combat, Dog recovers 25% MAX HP per Doggo turn and revives at 50% MAX HP with an immediate free Swipe. Outside combat, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
+- Updated CORE, Skill Execution, Doggo Combat, Skill Ledger, Interface, Doggo, Combat, Combat Flow, Player, Gameplay State, and CORE dossiers.
+- Runtime versions: CORE_ENTRY 1.9.21; DOGGO_COMBAT_AUTHORITY 1.2.1; SKILL_EXECUTION_AUTHORITY 1.1.8; INTERFACE_AUTHORITY 1.26.5.
+- Source-level JavaScript syntax checks and static interaction-path assertions passed; browser and in-game gameplay testing have not been performed.
+
+- Removed the active-battle restriction from Return to Main Menu; the session reset now clears an in-progress battle before returning to the menu.
+## 2026-12-24 — Options controls reference completion
+- Added the concrete keyboard and Eye control mapping to the Movement Input dossier and linked it to the in-game Options → Controls reference.
+- Made the Controls entry scroll directly to its reference section in the Options pane.
+
+## 2026-12-24 — Options panel and run reset
+- Added the in-game Options service panel with separately confirmed Return to Main Menu and Reset Run actions.
+- Reset Run resets battle, gameplay, world position/state, encounter counters, manifestations, Charm registrations, and battle-local state to the current instance beginning without returning to the Main Menu.
+- Added the technical Controls reference using current World Instance mappings and documented movement locks.
+- Audio and Visual remain visible as disabled TBD entries; no unsupported settings were invented.
+- Interface Authority version: 1.26.4. Source syntax and interaction checks pending.
+
+## 2026-12-24 — Doggo fatal Hibernate, Brace counter, and recovery
+
+- Fatal damage or reaching 0 HP now always enters Hibernate; the obsolete 75% Brace survival roll and below-2-HP trigger are removed.
+- Brace remains a free Dog's Discipline ability with a two-turn cooldown and one-turn duration. It redirects enemy attacks and halves incoming damage. A fatal hit during Brace triggers Swipe before Hibernate. If Dog survives Brace expiration, he heals half the damage received during that Brace, rounded down.
+- During combat Hibernate restores 25% of MAX HP per Doggo turn. Dog cannot attack while hibernating; reaching 50% MAX HP immediately revives him and triggers a free Swipe.
+- If combat ends before revival, Dog recovers 1 HP per successful world movement step. Reaching 50% MAX HP revives him outside combat without an automatic attack.
+- Battle and Turn Authorities retain a zero-HP hibernating Doggo as a recoverable Companion, including when a new encounter begins before his recovery is complete.
+- Updated CORE, Skill Execution, Battle, Turn, Doggo, Combat, Combat Flow, Player, and Gameplay State/CORE dossiers.
+- Runtime versions: CORE_ENTRY 1.9.20; BATTLE_AUTHORITY 1.1.1; TURN_AUTHORITY 1.3.2; SKILL_EXECUTION_AUTHORITY 1.1.7.
+- Static source assertions passed; browser and in-game gameplay tests have not been performed.
+
+## 2026-12-24 — Area Transition portal contact behavior
+
+- Area Transitions now behave as paired portals. A successful movement step onto either authored endpoint tile transports the Player to the opposite endpoint, regardless of approach direction; same-map pairs need no separate destination assignment.
+- Same-map portal travel uses a direct Player position handoff, preserving the current World and map-local state. Explicit cross-map destination assignments remain supported, while UP/DN stairs retain their existing facing-sensitive activation. If a portal endpoint overlaps a stair tile, the portal contact takes priority.
+- Removed the misleading connecting line from the runtime world and Designer preview; both portal endpoints remain visible as separate tile markers.
+- Updated CORE, World, Dungeon Map Designer, MAPS README, and Dungeon Builder changelog. Runtime versions: CORE_ENTRY 1.9.19; WORLD_AUTHORITY 1.13.0; WORLD_INSTANCE 1.7.2.
+- Source-level contract checks only; browser visual and in-game portal traversal tests remain outstanding.
+
+## 2026-12-24 — Physical Bosses and condition-driven Stalker ambushes
+
+- Boss markers now instantiate a generated physical Boss Yōma model in the authored room and register a contact-triggered battle. The map model remains in exploration while the normal battle presentation supplies the combat participant.
+- Stalker markers no longer register as proximity/contact manifestations. They are invisible room-condition triggers: 11 successful movement steps inside the marked room produce an Event Log warning; the next successful step starts the ambush regardless of direction or room exit. Turning and blocked movement do not count.
+- Added the Stalker (Mimic Chest) marker option. It places a decorative, non-interactive chest model and logs a subtle uncanny hint on first room entry; it does not reveal a threat or create a normal loot chest.
+- After a non-Talk battle resolves in a room containing a Stalker marker, runtime independently rolls Low Chance (20%) for an immediate Stalker follow-up. Follow-up battles do not recursively chain, and the room-step ambush state remains independent.
+- Canonical probability tiers: Low 20%, Medium 40%, High 75%, Inevitable 100%.
+- Updated CORE, World, Yōma, Combat Flow, Geometry, Dungeon Builder, Designer schema, and MAPS documentation. Runtime versions: CORE_ENTRY 1.9.18; WORLD_AUTHORITY 1.12.0; WORLD_INSTANCE 1.7.1; YOMA_MANIFESTATION_AUTHORITY 1.2.0; DUNGEON_BUILDER 1.5.1.
+- Static source/schema review only; browser visual and in-game behavior tests remain outstanding.
+
+## 2026-12-24 — Dog's Discipline: Brace and Hibernate
+
+- Moved Brace out of Doggo's innate combat abilities and into the dedicated Dog's Discipline tab; added Hibernate there as an automatic Discipline trait. Neither appears in Doggo's combat skill menu.
+- Brace is free, has a two-turn cooldown and duration, redirects enemy attacks to Dog, halves incoming damage, and grants a 75% chance to survive a fatal hit at 1 HP.
+- Hibernate now triggers whenever Dog remains alive but falls below 2 HP, including when a skill's HP cost crosses the threshold. Dog skips two complete Companion turns without attacking or healing, then automatically awakens and uses Swipe without paying Swipe's normal HP cost.
+- Applied aggro redirection, damage reduction, fatal-survival roll, and Hibernate trigger to both CORE direct damage and Skill Execution damage paths. Updated enemy target selection so enemy actions prioritize Dog while Brace is active.
+- Removed the old Hibernation HP regeneration and manual Onmyōji Purification Awaken / Hidden Potential recovery loop.
+- Removed the obsolete Purification Awaken command and its class-catalogue entry; updated Onmyōji and Player references so the retired recovery route is no longer offered.
+- Updated Doggo Combat Authority, Gameplay State, CORE, Skill Execution, Interface, Doggo, Combat, Combat Flow, Player, and Gameplay State dossiers.
+- Runtime versions: CORE_ENTRY 1.9.17; DOGGO_COMBAT_AUTHORITY 1.2.0; GAME_STATE_AUTHORITY 1.5.4; SKILL_EXECUTION_AUTHORITY 1.1.6; INTERFACE_AUTHORITY 1.26.3.
+- Source-level review and repository diff verification performed; browser and in-game gameplay testing were not performed.
+
+## 2026-12-24 — Exploration Eye dossier synchronization
+
+- Synchronized the CORE, World, Spatial, Rendering, Movement Input, Combat, Combat Flow, Player, Gameplay State, Interface, and Service Panel dossiers with the current Eye HUD.
+- Removed obsolete planned/implemented Compass descriptions: the Eye is free-floating, with no circular background, graduated band, degree marks, ordinal labels, or numeric bearing display. A single N/E/S/W cardinal letter appears directly beneath it.
+- Recorded the contextual tooltip contract consistently: hidden by default, shown only while a registered inspectable target is under the Eye's center ray, and hidden again when no target is in view.
+- Clarified that camera heading/readout is separate from Player movement facing; existing free-look limits, spring return, observation range/line-of-sight, movement lock, Combat/Talk unavailability, and Inspect/minimap separation remain unchanged.
+- Documentation-only synchronization; runtime implementation remains Interface Authority 1.26.2.
+
+## 2026-12-24 — Free-floating Eye HUD and contextual observation tooltip
+
+- Removed the circular Compass background, graduated dial, tick marks, ordinal labels, and degree bearing display. The Eye remains free-floating at its existing screen position with its existing drag/free-look and spring-return behavior unchanged.
+- Added a single cardinal direction letter (N, E, S, or W) directly beneath the Eye. It follows camera heading, including temporary Eye look, without changing Player movement facing.
+- The observation tooltip is hidden unless the Eye's center ray currently intersects a registered inspectable object; it disappears when no inspectable target is under view. It continues to show the target's live description and does not write to the Event Log or Gameplay State.
+- Preserved the three-tile raycast, line-of-sight, registered target set, movement lock, and Combat/Talk unavailability. Existing Inspect and the World Map minimap are unchanged.
+- Interface Authority version: 1.26.2. Source-level syntax and UI contract checks passed; browser visual/pointer and in-game testing remain outstanding.
+
+## 2026-12-24 — Decoded logical map-selection previews
+
+- Replaced the Main Menu map selector’s raw BMP image preview with a canvas rendered from `DUNGEON_BUILDER` decoded map data. Terrain and edge markings use the same parser and strict palette validation as runtime map loading.
+- Loaded the selected map’s manifest-declared `.mapdata` or `.objects.json` sidecar through shared parser functions and overlaid authored object placements, Player start position/facing, and transition markers/lines.
+- Preserved map catalogue discovery, selected-map confirmation, and Start Game launch behavior. Invalid images or sidecars show a preview error rather than a misleading raw image.
+- Interface Authority version: 1.26.1. Source syntax and parser-backed static checks passed; browser visual/interaction and in-game start-flow testing remain outstanding.
+
+## 2026-12-24 — Compass and Eye exploration instrument implementation
+
+- Added a circular HUD Compass beneath the top Service tray with 72 graduated tick marks, cardinal/ordinal labels, and a continuously updated numeric camera bearing.
+- Added the central draggable Eye socket. Dragging changes camera yaw within ±30° and pitch within ±45° without changing Player position, grid facing, movement steps, or encounter progress. Releasing returns the Eye to center and eases the camera back to Player-forward over 260 ms.
+- World Instance owns a read-only center-screen observation raycast limited to three world units/tiles, respecting visible line-of-sight blockers, and a registry for Object3D targets. Authored torches, loot chests, and locked doors provide live descriptions; Interface updates the Eye tooltip without writing to the Event Log or Gameplay State. World Authority exposes registration/removal for future world-object authorities.
+- Movement and turning are rejected while the Eye is held or returning. Position handoff/reset clears look offsets. Battle movement locking releases the Eye; Interface hides the Compass throughout active battle phases, including Talk encounters.
+- CORE declares World Authority as an Interface dependency. Existing Inspect behavior, World Map minimap, movement step accounting, and encounter logic remain unchanged. No objective/quest/destination markers or automatic enemy radar/tracking were added.
+- Updated World, Interface, CORE, Spatial, Rendering, Movement Input, Player, Combat, Combat Flow, Gameplay State, and Service Panel dossiers.
+- Source syntax/static contract checks passed. Browser visual, pointer interaction, camera orientation, raycast-range, occlusion, and in-game combat-transition tests remain outstanding.
+
+## 2026-12-24 — Compass and Eye navigation design boundary
+
+- Audited the current World, Interface, Player, and CORE integration paths before the Compass/Eye design proceeds. The prototype currently has no HUD Compass, Eye control, objective-marker system, destination guidance, or enemy-radar/tracking implementation to remove or modify.
+- Recorded the Compass as the Eye's central socket and graduated directional instrument: cardinal/ordinal bearings, symmetric degree tick marks, and camera-look orientation independent of Player movement facing.
+- Recorded the Eye's pull-out free-look, spring return to center/forward view, three-tile object observation range, live tooltip (not Event Log) behavior, and Combat unavailability. Proposed 45-degree vertical and 30-degree left/right limits remain provisional.
+- Explicitly excluded objective/quest/destination markers and automatic enemy tracking/radar. Skyrim remains a reference for compass orientation and spatial presentation only; no additional location/discovery marker behavior is assumed.
+- Clarified that the existing World Map minimap, in-world diagnostic transition cylinders, and forward-facing Inspect registry are separate systems and retain their current behavior.
+- Updated the World, Interface, and Player dossiers. No runtime code was changed because no prior Compass/Eye or objective-marker logic exists in the current source. Source audit/documentation consistency checks only; no browser or in-game testing applies to this design-only pass.
+
+## 2026-12-24 — Snappy grid movement with visual interpolation
+
+- Added a 120 ms smooth ease-in/ease-out visual translation for successful one-tile movement in World Instance. The Player's logical tile changes immediately; collision validation, successful-step recording, Spellbook movement effects, encounter modifiers, and encounter/manifestation callbacks retain their existing once-per-step timing.
+- Movement and turning inputs are ignored while the visual step is in progress, preventing overlapping steps. Stationary turns remain immediate. The interpolation finishes by snapping the rendered World to the exact destination; explicit Player position handoffs and session resets cancel any in-flight interpolation and snap immediately.
+- Kept interpolation in World Instance. Spatial Grid/Collision/Movement and Gameplay/encounter authorities retain their existing ownership and discrete step contracts.
+- World Instance version: **1.6.6**. JavaScript syntax parsing and static contract checks passed; browser visual and in-game movement/encounter testing remain outstanding.
+
+## 2026-12-24 — Tile-sized staircases and continuous Stairs Tool stamping
+
+- Resized runtime UP/DN staircases to fit a single 1×1×1 tile volume. Three graduated treads each occupy one-third of the tile run, and both models have matching-color banisters on both sides. UP remains blue and DN remains green; transition pairing/activation is unchanged and the stair geometry remains passable.
+- Updated the Dungeon Map Designer stair preview and Stairs Tool: one stamp creates one tile segment; dragging across tiles or clicking an orthogonally adjacent tile extends the run. Each segment receives its own generated counterpart on the adjacent floor; non-adjacent stamps start separate runs.
+- World Instance version: **1.6.5**. Source-level syntax and structural checks only; browser visual and in-game traversal testing remain outstanding.
+
+## 2026-12-24 — Transition point runtime visibility markers
+
+- Added purple, visual-only CylinderGeometry markers to every authored transition point in World Instance. Stair transitions receive one marker; Area Transitions receive markers at both endpoints.
+- Each cylinder is 0.8 units in diameter within its 1-unit tile and 3.5 units high, with its base at floor level and top at the ceiling boundary. Markers are deliberately excluded from movement occupancy and placement obstacles.
+- Added `getTransitionMarkers()` and transition-point marker counts to the World Instance runtime inspection API. Invalid points without a corresponding floor tile are skipped with a warning.
+- World Instance version: **1.6.4**.
+- Updated the World and Geometry runtime dossiers. Static source checks passed; browser and in-game visibility/movement testing remain to be performed.
+
+## 2026-12-24 — Doggo Brace, Hibernation, and Awaken runtime integration
+
+- Implemented Doggo Brace as a free Companion stance with a two-turn cooldown and one-turn protection window. Fatal damage during the active window leaves Doggo at 1 HP and records persistent Hibernation in both CORE damage resolution and the shared Skill Execution Authority damage path.
+- Hibernation preserves Doggo's Form and passive effects, prevents active actions while allowing passive turn effects to resolve, and restores 1 HP per Doggo turn up to 50% maximum HP without automatically waking him. Onmyōji Purification Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unavoidable Roar for 2 damage plus the Player's missing HP to each living enemy, stuns enemies for two turns, and stuns the Player for one turn.
+- Fatal damage without Brace defeats Doggo at 0 HP. Removed the BARGAIN command, interface control, Help entry, and Skill Ledger rule. No automatic post-victory recovery was added; the planned map recovery room remains future work.
+- Added the conditional Awaken action to the Purification interface and Doggo Hibernation status to the Companion panel. Corrected the interface's disabled-state polarity so Brace and Awaken are enabled only when their requirements are met. Updated Doggo, Combat, CombatFlow, Player, Onmyōji class, all class-specific Player, Accessories, and Interface dossiers alongside the runtime and Help reference. Source-level checks passed; browser and in-game testing were not performed.
+
+## 2026-12-24 — Doggo Brace, Hibernation, and Awaken rules
+
+- Updated the Doggo dossier with Brace (0 MP, 2-turn cooldown, 1-turn duration), fatal-damage interception at 1 HP, Hibernation behavior, and the Onmyōji Purification Awaken ability with its full-HP Hidden Potential effect.
+- Clarified the distinction between Brace-protected Hibernation and actual defeat at 0 HP. Hibernation preserves Doggo's Form and passives, prevents active attacks, and regenerates 1 HP per Doggo turn to 50% maximum HP without automatically waking him. Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unmissable Roar, deals 2 + the Player's missing HP to each living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn.
+- Removed the obsolete Doggo resurrection design from the Doggo and Player dossiers. Doggo remains defeated at 0 HP; victory does not restore him. The future map-based special recovery room remains undesigned.
+- Synchronized the Combat and Combat Flow dossiers with the same defeat, Hibernation, and Awaken rules.
+- Runtime audit: Brace, Hibernation, and Awaken are not implemented in the current CORE, Gameplay State, Doggo Combat, Turn, or Skill Execution authorities. The legacy resurrection command remains in runtime and requires a separate implementation/removal pass. No runtime code or UI was changed in this documentation pass. No gameplay tests were run.
+
+## 2026-12-24 — Cursed Pot cost and curse timing revision
+
+- Increased Cursed Pot's combat-turn payment from 100 to 1,000 Gold for each of its first two turn resolutions.
+- Its curse now triggers once immediately when a 1,000-Gold payment cannot be made, or when the second-turn limit is reached even if the second payment succeeds. It still departs after the second resolution.
+- Updated CORE runtime, Charm Yōma profile metadata, and the CORE / Combat / Combat Flow / Charm Yōma dossiers.
+- Runtime versions: CORE_ENTRY 1.9.13; CHARM_YOMA_PROFILE 3.1.3.
+- Source verification passed: the modified Cursed Pot runtime block and Charm Yōma profile parse successfully; static checks confirm the 1,000-Gold payment, immediate unpaid trigger, second-turn fallback trigger, one-time curse guard, and departure after two resolutions. No browser or in-game combat test was performed.
+
+## 2026-12-24 — Charm Invoke, Spectre encounter protection, and Cursed Pot payment
+
+- Added a profile-driven **INVOKE** action to physical Charm Inventory entries only when the summoned Yōma defines an outside-combat effect. Invocation consumes one durability use immediately through Gameplay State; carrying a Charm alone does not activate its field effect. Master Charms retain unlimited durability.
+- Replaced Spectre's stationary cloak placeholder with Inventory Invoke: random-encounter threshold progress is reduced to 25% for six successful movement steps. World Authority applies the active encounter-step modifier multiplicatively with existing movement-condition modifiers.
+- Implemented Cursed Pot's 100-Gold cost at each of its first two combat-turn resolutions. If the full cost cannot be paid, its random-target curse triggers; otherwise the payment is collected without triggering the curse. Cursed Pot departs after two resolutions.
+- Removed the Charm Yōma **ACT** label/ability. END TURN resolves the profile action, while GUARD remains selectable; passive traits remain continuously active without manual activation.
+- Updated Charm Yōma, Combat, Combat Flow, Gameplay State, World, Interface, and CORE dossiers.
+- Runtime versions: CORE_ENTRY 1.9.12; GAME_STATE_AUTHORITY 1.5.3; WORLD_AUTHORITY 1.10.0; CHARM_YOMA_PROFILE 3.1.2; INTERFACE_AUTHORITY 1.25.24.
+- JavaScript syntax checks passed for all six changed runtime modules (module wrappers and `import.meta` references normalized for the check). Static checks confirmed the Inventory Invoke command pattern, profile-driven Invoke eligibility, immediate durability transaction exports, and the World encounter-step modifier hook. A Gameplay State harness passed finite-Charm breakage and unlimited Master Charm durability checks. No browser or in-game test has been performed.
+
+## 2026-12-24 — Charm Yōma combat action and passive integration
+
+- Connected Raven's registered skills to the Companion action: it uses Needle Rain against multiple living enemies and Snipe when one remains, with a basic-attack fallback if Snipe cannot be paid. These actions run through Skill Execution and receive the existing HUMANITY, Mark, and Sad Flute modifiers.
+- Added the missing ACT / END TURN command to the automatic Charm Yōma turn menu. Guard remains player-selectable; passive-only Yōma can end their slot without an attack. Inugami retains its automatic Gnash / conditional Devour behavior.
+- Applied Sad Flute's damage doubling to executable Companion skills, not only CORE's direct damage path. Implemented Cursed Mirror's double-Gold kill reward using its profile multiplier.
+- Aligned Cursed Pot's damage and departure profile triggers with its actual round-end runtime counter. Its separate per-combat-turn Gold cost remains unimplemented because the amount is still TBD; Spectre's outside-combat cloak remains unimplemented because its effect is unspecified.
+- Updated CORE, Skill Execution, Charm profiles, Interface Authority, and the Combat / Combat Flow / Charm Yōma / CORE / Interface dossiers. Runtime versions: CORE_ENTRY 1.9.11; SKILL_EXECUTION_AUTHORITY 1.1.3; CHARM_YOMA_PROFILE 3.1.1; INTERFACE_AUTHORITY 1.25.23.
+- Source-level verification only; no browser or in-game combat test was performed.
+
+## 2026-12-24 — Remove automatic post-combat Companion recovery
+
+- Removed the victory-time recovery transaction for persistent Companions from CORE_ENTRY. Doggo and Hunter's Hound no longer return at 1 HP after a successful battle.
+- A persistent Companion defeated at 0 HP remains defeated after combat. Hunter's Hound's existing human-form Eat behavior while at 0 HP during an encounter is unchanged. Doggo's separate Brace/Hibernation and BARGAIN rules are not altered by this change.
+- Updated Combat, Combat Flow, Doggo, and Interface Help so the documented rules match the runtime.
+- Recorded the intended replacement as future work: a special recovery room placed on the world map. Its identity, placement, access, and recovery behavior remain undesigned and unimplemented.
+- Source-level consistency checks only; no in-game battle or map-room test performed.
+
+## 2026-12-24 — Remove Lucky Tarot from Nurikabe demands
+
+- Removed `lucky_tarot` from Nurikabe's randomized demand pool. Its remaining demands are a randomly selected specific Spellbook, a regular Tarot, or a Yōma Charm.
+- Old Hag demand options and Lucky Tarot functionality for fusion, feeding, and other systems are unchanged.
+- Updated CORE_ENTRY, Combat Flow, Combat, and this changelog. Source-level verification only; no in-game Talk encounter test performed.
+
+## 2026-12-24 — Dungeon keys are single-use
+
+- Corrected the locked-door success transaction: after World Authority confirms that the selected matching key opened the inspected door, CORE removes that exact Inventory item through Gameplay State's `removeCollectionItem` operation.
+- All keys are single-use and destroyed after a successful unlock. Wrong keys and cancelled selections are not consumed. A failed door unlock does not consume the key.
+- CORE_ENTRY version: 1.9.9. Updated CORE, Gameplay State, Player, Combat, Combat Flow, Interface dossiers, and this changelog.
+- Source-level syntax and transaction-order checks only; no in-game test has been performed.
+
+## 2026-12-24 — Explicit locked-door key selection
+
+- Corrected locked-door interaction: Inspect now presents the door's configured description and asks whether to use a key. Yes opens Inventory in KEY-only selection mode; selecting the matching key unlocks the inspected door. No automatically turns the Player 180 degrees away from the door.
+- Added an explicit `unlockDoor(doorId, keyType)` World Instance / World Authority operation. Movement attempts no longer auto-open doors, even when the Player carries a matching key.
+- Gameplay State exposes its canonical key resolver for exact selected-item validation, including legacy Inventory records identified by exact item name. Wrong keys do not open doors or get consumed; matching keys remain reusable.
+- Added the key prompt, key-only Inventory view, and **USE KEY** actions to Interface Authority. Updated CORE, World, Gameplay State, Player, Combat, Combat Flow, Interface dossiers, and this changelog.
+- Runtime versions: CORE_ENTRY 1.9.8; WORLD_AUTHORITY 1.9.4; WORLD_INSTANCE 1.6.3; GAME_STATE_AUTHORITY 1.5.2; INTERFACE_AUTHORITY 1.25.22. The key-only Inventory view also classifies legacy keys by canonical key name when category/type metadata is incomplete.
+- Source-level syntax and interaction-path checks only; no browser or in-game visual/movement test has been performed.
+
+## 2026-12-24 — Dog's Discipline tab and Spellbook Transfer interface
+
+- Added a dedicated **DOG'S DISCIPLINE** sidebar tab for Onmyōji runs, separate from Dosa's **MYSTIC ARTS** tab.
+- Moved **FUSE TAROTS** under Dog's **TAROT SKILLS** section. The existing two-slot fusion layout, 50/50 skill preview, drag/drop behavior, and FUSE transaction remain unchanged; the former standalone panel route redirects to Dog's Discipline for compatibility.
+- Added Dog's **TRANSFER** Spellbook slot. It is visibly greyed out until Form 13. At Form 13, physical Spellbooks can be dragged from Inventory into the slot without prior READ acquisition. Multi-Condition books present a selection prompt; replacing an equipped book presents Yes/No confirmation. Yes consumes the incoming book and destroys the old equipped book; No preserves both. Removed the old Inventory Spellbook context-menu Transfer action so the Dog's Discipline slot is the single UI entry point.
+- Reused the existing Gameplay State equip transaction and CORE command protocol; no gameplay authority or transfer rules were duplicated. Updated the Doggo Help article, Doggo dossier, Combat Flow dossier, Interface dossier, and this changelog.
+- Interface Authority version: 1.25.20. Source-level syntax and interaction-path checks only; no browser or in-game visual test performed.
+
+## 2026-12-24 — Primary-stat damage scaling runtime integration
+
+- Implemented the additive rule **Final Damage = Base Damage + (Relevant Stat × 0.10)** in CORE and Skill Execution Authority.
+- Player Class Ability damage uses MIGHT; Player Discipline Ability damage uses SOUL; Companion-origin attacks and skills use HUMANITY. Player Spell damage is assigned to WIT, but none of the currently connected Player Spellbook Spells deals direct damage, so that category has no live damage-producing route yet.
+- Applied the contribution once per damage instance before existing outgoing modifiers. Preserved the category through target redirection and Wild Instinct splash; multi-hit and area attacks resolve the bonus independently per hit. Supported damage-over-time effects use their originating category: Burn/Grenade Burn use MIGHT; Phosphorous Burn, Embalm, and 12 Chambers Judgement use SOUL.
+- Corrected Companion attribution for Cursed Pot and Cursed Mirror damage so their attacks also receive HUMANITY; reflected Companion skill damage is attributed to the Companion that owns the Reflex effect. Enemy and environmental damage remain unaffected.
+- Runtime versions: CORE_ENTRY 1.9.7; SKILL_EXECUTION_AUTHORITY 1.1.2. Updated the Player and Combat dossiers, Combat Flow, CORE, all six Player class dossiers, and this changelog. The prior documentation-only entry recorded the implementation gap; this pass closes that gap for the currently implemented damage routes.
+- Source-level verification only; no browser or in-game damage test or deployment performed.
+
+## 2026-12-24 — Correct Player primary-stat damage scaling rule
+
+- Corrected the primary-stat rule: each stat inherently contributes to damage in its assigned category using an additive calculation: **Final Damage = Base Damage + (Relevant Stat × 0.10)**.
+- WIT contributes to Player Spell damage; SOUL to Discipline ability damage; HUMANITY to Companion attacks/abilities; MIGHT to Player Class Ability damage. Other categories do not receive that stat contribution.
+- Confirmed the arithmetic: stat 1 adds 0.1 damage; stat 10 adds 1; stat 20 adds 2. This is not a multiplier of base damage.
+- Updated the Player dossier, Combat dossier, Main Menu Help → Player Stats, Interface Authority dossier, and this changelog. Interface Authority version: 1.25.19.
+- Runtime audit found the current CORE and Skill Execution damage resolvers accept base damage and apply other modifiers but do not yet add the primary-stat contribution. No combat runtime code was changed in this documentation correction; runtime integration remains outstanding and must be implemented separately.
+- Source inspection only; no in-game damage test or deployment performed.
+
+## 2026-12-23 — Character Select, Player stats, and level-up dossier reconciliation
+
+- Reconciled the repository dossiers with the Character Select and Help changes: shared Player Abilities belong in Help → Abilities; the four-stat profile is displayed in the Character Select class header beneath PLAYER CLASS//01; Help → Player Stats documents each stat and its damage category.
+- Updated the Player dossier and all six Player class dossiers with the shared stat definitions: WIT (Spell damage), SOUL (Discipline damage), HUMANITY (Companion damage), and MIGHT (Class Ability damage). Stat scaling applies only where an individual ability definition specifies it; stats are not universal flat damage bonuses.
+- Updated Gameplay State, Combat, and CORE dossiers with the authoritative level-up transaction: one random primary stat gains 1–3; maximum HP independently gains either 1 or 3; maximum MP independently gains either 1 or 2; current HP and MP refill to their new maxima. The existing XP threshold formula remains unchanged.
+- Confirmed the runtime authorities already contain this behavior: INTERFACE_AUTHORITY 1.25.16, GAME_STATE_AUTHORITY 1.5.1, and CORE_ENTRY 1.9.6. This reconciliation updates documentation only; no gameplay code was changed.
+- Documentation verification performed against the current main branch. No browser/in-game visual test or deployment performed.
+
+## 2026-12-23 — Character Select, Help reference, and Player level-up growth
+
+- Moved the shared Player Ability explanations out of the Character Select lower-right panel into Main Menu → Help → Player Abilities.
+- Added Help → Player Stats with player-facing explanations of WIT, SOUL, HUMANITY, and MIGHT, their damage categories, primary-stat growth, XP threshold, and HP/MP progression. The reference clarifies that stats do not grant a universal automatic damage bonus; scaling applies only where an individual ability defines it.
+- Moved the four starting primary stats into the Character Select class header, directly beneath the PLAYER CLASS index and alongside the selected character name/class title.
+- Updated the Gameplay State level-up transaction: each level randomly adds either 1 or 3 maximum HP and independently either 1 or 2 maximum MP; current HP and MP refill to their new maxima. Existing random +1–3 increase to one primary stat and the existing XP threshold formula remain intact.
+- Updated Interface Authority to 1.25.16, Gameplay State Authority to 1.5.1, and CORE Entry to 1.9.6. CORE reports each level's maximum HP/MP gains and full restoration in the combat log. Updated Player, Combat, Gameplay State, CORE, all six Player class dossiers, and this changelog.
+- Source-level checks performed for the updated JavaScript and progression transaction; no browser/in-game visual test or deployment.
+
+## 2026-12-23 — Companion victory recovery and Seal HP safeguard
+
+- On successful battle victory, a defeated persistent Companion (Doggo or Hunter's Hound) recovers at exactly 1 HP. This occurs after the battle is resolved as a victory and does not revive Companions during the encounter or after a party defeat.
+- Summoned Charm Yōma are excluded; their survival and destruction continue to follow Charm rarity/durability rules. Explicit Companion destruction rules are also not overridden.
+- Seal now requires at least 3 Player HP before casting. Below 3 HP, the command is rejected before MP is consumed, cooldown is started, or a success/miss roll occurs. At 3 HP or above, the existing all-current-MP cost, 40% success chance, 3-turn cooldown, target exclusions, and 1-HP miss penalty remain unchanged.
+- Updated CORE Entry to 1.9.5 and Skill Ledger to 1.0.9. Updated Combat Flow, Combat, Player, Doggo, CORE, and this changelog.
+- Source-level verification only; no full repository build, browser/in-game test, or deployment.
+
+## 2026-12-23 — Spellbook Condition timing and Doggo Discipline integration
+
+- Confused remains dormant after field READ acquisition and activates at the start of the next non-Talk combat encounter for its first 2 turns. READ during an active combat encounter activates it immediately; Talk encounters do not activate it.
+- Temperance restores 1 MP and advances the randomized encounter movement threshold twice as fast on each of 4 successful movement steps. This is threshold progress, not a separate per-step probability roll. It expires after step four or immediately when an encounter begins while active.
+- Replaced the former direct acquired-Condition Transfer route with a physical Spellbook equip transaction. READ acquisition is not required. A multi-Condition book returns explicit choices; Melancholy offers Befuddled or Confused, and the player equips exactly one.
+- An occupied Transfer slot pauses for explicit Yes/No confirmation. Yes consumes the incoming physical Spellbook and destroys/replaces the old equipped Spellbook; No preserves both. The transaction and CORE command protocol are connected. The visual Doggo Discipline tab, drag/drop interaction, and choice/replacement dialogs remain unimplemented.
+- Runtime versions: Gameplay State 1.5.0; CORE Entry 1.9.4; Skill Ledger 1.0.8. World Authority remains 1.9.3; its existing encounter multiplier already advances threshold progress by the supplied multiplier.
+- Updated Doggo, Player, Combat, Combat Flow, Gameplay State, CORE, World, and all eight Spellbook dossiers that contain Conditions. Fuse Tarots retains its existing layout and behavior as a separate Doggo Discipline capability.
+- Targeted transaction harness passed for Melancholy's two choices, one-Condition equip, Confused's pending combat activation, No cancellation, and Yes replacement/consumption. Extracted transaction and CORE command branches passed Node syntax checks. No full repository build, browser or in-game UI test was run; no deployment.
+
+## 2026-12-23 — Spellbook Condition runtime integration
+
+- READ now activates a Condition immediately on the Player while retaining it in the acquired Condition collection. Defined movement-step and combat-turn durations advance in their corresponding contexts; expiry removes the Condition from the collection so it can be READ again. During battle, CORE refreshes the live Player and Doggo participant markers immediately after READ or Transfer.
+- Form 13 Transfer now moves only an already acquired Condition from the selected Spellbook into Doggo's single slot, removes it from the Player collection, preserves its remaining duration, retains the physical Spellbook, and replaces the previous slot occupant. The equipped passive contributes only while Doggo is present.
+- Connected all nine Condition effects: Burned exploration/combat damage; Befuddled Class Ability restriction; Confused Medium Chance (40%) friendly-Yōma misdirection; Stalwart incoming damage reduction; Frenzied outgoing/incoming damage doubling; Dissonance's 20% Yōma Companion attack; Temperance MP restoration and doubled random-encounter threshold progress per movement step; Curse Word aggro and damage reduction; Silenced Spell/Discipline Skill restriction.
+- Wired movement effects through World Authority, condition durations and action restrictions through Gameplay State / Player Action Validator, and combat damage, targeting, and Companion-turn effects through CORE and Skill Execution.
+- Updated CORE, World, Gameplay State, Combat, Combat Flow, Player, Doggo, Yōma, Charm Yōma, and all nine Spellbook dossiers. Runtime versions were advanced for the touched authorities.
+- JavaScript syntax parsing passed for all eight modified runtime modules. No automated behavioral suite, browser test, or in-game test was run. No deployment.
+
+## 2026-12-23 — Repository dossier audit (non-UI/UX scope)
+
+- Audited the repository's non-UI/UX authority, gameplay, companion, Yōma, Spellbook, and creature-generation documentation against current source/runtime ownership.
+- Created missing runtime/status dossiers for CORE, World, Spatial, Geometry, Rendering, Movement Input, Gameplay State, Asset, and Validation. The reserved Movement Input, Asset, and Validation directories currently have no standalone executable authority; their dossiers record the actual distributed ownership and explicitly mark those systems as not implemented.
+- Updated Combat and Player runtime coverage, the Charm Yōma and Doggo dossiers, the Yōma encounter dossier, and all nine individual Spellbook pages.
+- Brought dossiers forward to implemented code for the seven connected Player Spellbook Spells, Doggo Subsume, canonical Charm Yōma profiles and their connected runtime effects, and random-encounter/manifestation thresholds and pools.
+- Recorded code-ahead gaps and source discrepancies rather than inventing implementation: Doggo Scratch Fleas and Form 15 Shares Burden of Life remain design-only; Spellbook Condition passives remain unimplemented; Safeguard and several Player Spells remain unavailable; accessory six-offer/rareness/sale/pricing/inscription rules remain ahead of the current flat-price Common shop; Cursed Pot Gold cost, Spectre's outside-combat cloak, and Cursed Mirror double-kill Gold remain unimplemented.
+- Recorded source metadata mismatches: World Authority comment header 1.9.1 vs exported version 1.9.0; Gameplay State header 1.3.7 vs exported version 1.3.8; Skill Pool header 1.3.2 vs exported version 1.3.0. Cursed Pot profile trigger metadata says combat-turn while CORE currently resolves it at round end.
+- UI/UX files and presentation changes were excluded. No runtime code was changed. Documentation/source inspection only; no browser, in-game, or automated runtime tests were run. No deployment.
+
+## 2026-12-23
+
+### Hunter Poach — successful hit instantly kills eligible targets
+
+- Updated Hunter's Poach execution: when either the 40% Hide roll or independent 20% Spellbook roll succeeds, the selected target is immediately defeated.
+- Bosses and Stalkers are exempt from Poach's instant-kill effect; successful reward rolls still resolve normally against them.
+- If neither reward roll succeeds, the target survives and the existing Hunter next-turn forfeiture remains.
+- Normal enemy defeat handling is invoked for eligible kills, preserving key, Gold, experience, kill-count, session, and Doggo subsume processing.
+- Updated the Hunter, Player, Combat, and Combat Flow dossiers. CORE_ENTRY version: 1.9.2.
+- Source-level verification only; no browser or in-game combat test was run.
+
+## 2026-12-23 — Synchronize World Map minimap with active floor
+
+- Corrected the minimap source: it now reads the active map from World Authority instead of the startup `worldMap` runtime asset, which remains unchanged when a stair or area transition replaces the active world.
+- Expanded minimap redraw identity to include map ID, dungeon ID, floor index, map dimensions, tile/edge counts, and Player position/direction. The canvas therefore redraws when the active floor changes even if the Player arrives at the same coordinates.
+- Applies to both UP/DN stair travel and Area Transitions because both use the shared active-world replacement path.
+- Updated the Player dossier. Interface Authority 1.25.13 → 1.25.14.
+- Source-level verification only; no browser visual/interaction or in-game transition test was run.
+
+## 2026-12-23 — Separate Hunter Hunt actions from Hound forms
+
+- Moved Bodyguard, Assault, and Poach into the Hunter's Hunt discipline. They now appear in the HUNT discipline tab, execute as Hunter actions, and spend Hunter MP; they are no longer part of Hound's Companion turn.
+- Corrected Hound's wolf-form command set to Guard, Roar, and Swipe. Human form exposes Guard and Eat, with Revert available from 50% HP. Eat is human-form only and is rejected outside that form.
+- Restored human-form Eat recovery from 0 HP so its HP leech can fill Hound's recovery gauge; wolf form remains unable to regenerate HP.
+- Updated the initial Hound participant abilities, live form-change abilities, and commanded-turn menu in CORE. Updated the Hunter discipline registries, skill ownership, and combat validation.
+- Synchronized Combat, Combat Flow, Player, Hunter, and Yōma dossiers. CORE Entry 1.9.0 → 1.9.1; Combat Actors 1.2.3 → 1.2.4; Player Class Combat Authority 1.2.0 → 1.2.1; Skill Ledger 1.0.4 → 1.0.6.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
+## 2026-12-23 — Reduce initial Event Log height
+
+- Reduced the Event Log's initial open height by 40px on desktop and narrow layouts, preserving its minimum size, drag behavior, and user resizing.
+- Updated the Player dossier. Interface Authority version 1.25.12 → 1.25.13.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
+## 2026-12-23 — Lower-left Player and Companion slots
+
+- Anchored the three party slots to the lower-left edge of the interface.
+- Reserved a fixed right-side clearance for the Discipline sidebar; opening and collapsing the sidebar no longer shifts the party slots.
+- Removed the obsolete left-offset layout workaround and its state-dependent styling. Player and Companion slot dimensions and order are unchanged.
+- Updated the Player dossier. Interface Authority version 1.25.11 → 1.25.12.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
+## 2026-12-23 — World Map status ticker
+
+- Moved the Player status strip into the World Map panel as a compact ticker along the lower edge.
+- The ticker displays Level, carried Key count, Gold, and the current location label (TOWER), using the existing live Level/Key/Gold values.
+- Removed the separate screen-level footer and retained the ticker on narrow layouts.
+- Updated the Player dossier. Interface Authority version 1.25.10 → 1.25.11.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
+## 2026-12-23 — Collapsible World Map and Discipline sidebar
+
+- Added minimization for the World Map: its open panel remains draggable and resizable, and can now collapse into a draggable glyph that restores the previous panel position and dimensions.
+- Made the Discipline sidebar horizontally collapsible to a narrow right-edge tab.
+- Preserved the Player and Companion slot dimensions. With the Discipline sidebar collapsed, the three slots shift right together, leaving reserved space to their left; opening the sidebar shifts them left without changing their individual sizes or layout.
+- On narrow screens, the collapsed Discipline control remains a narrow right-edge tab above the party slots; the party strip retains its responsive placement.
+- Updated the Player dossier. Interface Authority version 1.25.9 → 1.25.10.
+- Source-level verification only; no browser visual/interaction or in-game test was run.
+
+## 2026-12-23 — Movable, resizable, minimizable Event Log
+
+- Updated Interface Authority Event Log presentation. The open panel can be dragged by its title bar and resized from its native resize handle; its position and dimensions remain intact when minimized and restored.
+- Added a compact draggable log glyph that replaces the panel while minimized. Clicking the glyph restores the Event Log; dragging it repositions it without accidentally opening the panel.
+- Preserved existing log rendering, message history, ordering, and Gameplay Authority integration. Interface Authority version 1.25.8 → 1.25.9.
+- No gameplay authority or event storage behavior changed. Source-level checks only; no browser or in-game interaction test was run.
+
+## 2026-12-23 — Inspect behavior and combat dossier synchronization
+
+- Synchronized the shared Inspect contract across Combat, Combat Flow, Player, Yōma, Doggo, and Charm Yōma dossiers.
+- Ordinary combat Inspect reports the Player, all active party members, and every enemy using readable injury descriptions and recognizable active effects. It exposes no numbers or internal/technical status terminology and consumes no action.
+- Talk Inspect repeats the Talker's exact stored offering and current mood without rerolling or changing the encounter. Specific Spellbook demands retain their exact name and canonical identity.
+- Clarified that Hound, Doggo, and summoned Charm Yōma are included in the shared party condition report. Corrected the Player dossier's Talk menu description to include the Old Hag-only Shop action.
+- Documentation-only synchronization; runtime behavior and authority versions were unchanged. No browser or in-game test was run.
+
+## 2026-12-23 — Rename Hunter discipline tab to Hunt
+
+- Renamed Hunter's discipline tab and discipline heading from POACH to HUNT. The discipline still contains Bodyguard, Poach, and Assault; Poach remains the name of one skill.
+- Hound remains a separate sidebar tab with its active form, vitals, and form risk.
+
+## 2026-12-23 — Hunter discipline and Hound form-risk display
+
+- Corrected Hunter's sidebar tab label to POACH and confirmed its discipline contains Bodyguard, Poach, and Assault; Hound remains a separate tab.
+- HOUND now displays only the active form silhouette and HP/MP vitals, plus the active form risk: human form carries a risk of death; wolf form cannot regenerate HP normally.
+- Kept Hound's form-dependent abilities in its commanded combat-turn menu. No Hound skills are listed in the HOUND sidebar tab; all other effects remain unchanged.
+- Updated the Hunter and Player dossiers.
+
+## 2026-12-23 — Hunter Poach discipline and Hound status correction
+
+- Corrected Hunter's discipline catalogue: POACH contains Bodyguard, Poach, and Assault; these are no longer classified as Hound discipline skills.
+- Replaced the two-form Hound sidebar display with a HOUND STATUS view showing only Hound's active form silhouette and HP/MP vitals. Removed Hound skill listings from the sidebar; form-dependent abilities remain on Hound's commanded combat turn.
+- Updated Hunter and Player dossiers to reflect the separation between Hunter discipline actions and Hound's form-dependent Companion abilities.
+
+## 2026-12-23 — Discipline sidebar cleanup and Hunter Hound status
+
+- Removed explanatory paragraph copy from the class Discipline sidebar, including Dosa's Mystic Arts panel, and tightened command-button and icon layout to prevent overlap.
+- Moved Hunter's wolf and human Hound silhouettes into the Hound discipline display with their form-specific skill sets. Added a Hunter-only HOUND STATUS sidebar tab for current form and vitals.
+- Returned Hound's party entry to the standard Companion slot presentation, including its normal HP bar and HP/MP vitals. Updated the Hunter and Player dossiers.
+- Interface Authority version: 1.25.7. Source-level checks only; no browser visual or interaction test was run.
+
+## 2026-12-23 — Dungeon key matching and triple-door mapping
+
+- Made Gameplay State resolve carried keys by canonical key type or exact key item name, so existing Inventory records without the newer `keyType` field still match. The HUD key count uses the same recognition.
+- Made World Authority require the Gameplay `hasKey()` contract at initialization and explicitly accept only a successful matching-key result. Door widths remain mapped as one = Rusty, two = Silver, three = Boss.
+- Updated the Player and Combat dossiers to state the single / double / triple mapping and key persistence. Updated the MAPS README to distinguish the triple/grand Boss Key class.
+- Source-level checks only; no browser or in-game movement test was run.
+
+## 2026-12-23 — Old Hag shop encounter action
+
+- Added **SHOP** as the fourth Player action during Old Hag encounters, alongside Give, Refuse, and Attack. The action is shown only for the Old Hag (yamauba); Nurikabe's Talk menu is unchanged.
+- Reused the existing talk.shop route and five-slot accessory storefront. Returning from the shop restores the Old Hag's encounter options without ending the encounter.
+- Incremented Interface Authority to version 1.25.6. Updated the Combat, Yōma, and Merchant dossiers.
+- Source-level checks only; no browser or in-game test was run.
+
+## 2026-12-23 — Unified collapsible Dungeon Map Designer settings sidebar
+
+- Consolidated DOCUMENT, FLOORS, and TRANSITIONS into one horizontally collapsible sidebar, with each section independently collapsible in a vertical stack.
+- Removed the separate Properties strip while preserving all existing controls, IDs, handlers, and map editing behavior. Import/Export remains in the workspace footer.
+- Updated the MAPS README and Dungeon Builder changelog. Source-level checks only; no browser visual or interaction test was run.
+
+## 2026-12-23 — Dungeon Map Designer document settings sidebar
+
+- Moved only Width, Height, and Apply into a collapsible Document sidebar over the map viewport. The DOCUMENT toggle opens/closes it; the close control and Escape dismiss it.
+- Kept Floors and Transitions in the existing horizontal Properties strip. All map data and editor behavior remain unchanged.
+- Updated the MAPS README and Dungeon Builder changelog. Source-level checks only; no browser visual or interaction test was run.
+
+## 2026-12-23 — Player Room startup fallback
+
+- World Instance now uses the authored beige Player Room (`startRoom`) terrain when a map has no explicit Player Position marker.
+- The fallback selects the Player Room cell nearest the map center and faces north. An explicit authored `startPosition` remains authoritative; the existing fixed start coordinate and nearest-walkable-cell fallback remain as later fallbacks only when no Player Room exists.
+- Fresh-session reset continues to return to the resolved initial position. Transition-arrival and explicit Player handoff positions are unchanged.
+- Incremented World Instance to version 1.6.1. Updated the Player dossier and MAPS README.
+- Source-level checks only; no browser or in-game test was run.
+
+## 2026-12-23 — Map Designer horizontal properties and workspace footer
+
+- Moved map dimensions, floor controls, and transition editing into one horizontal Properties strip directly beneath the map status and zoom bar.
+- Moved Dungeon manifest, BMP, and sidecar selection plus the First map name and Export Map action into horizontal Import Map / Export Map footer groups inside the workspace.
+- Added multi-file selection for placement sidecars so a manifest import can select all referenced per-floor sidecars in one operation.
+- Kept the first-map naming rule authoritative: its suffix establishes the floor separator, zero-padding width, and starting number; subsequent BMP, JSON, mapdata, and manifest names are generated and validated from that convention.
+- Preserved the BMP, `.objects.json`, `.mapdata`, and `.dungeon` formats, map content, placement data, transition behavior, and runtime parser contracts.
+- Updated the MAPS README and Dungeon Builder changelog. Source-level verification only; no browser visual or interaction test was run.
+
+## 2026-12-23 — First-name-driven dungeon packaging
+
+- Added one first-map name control to the Dungeon Map Designer. It establishes the dungeon ID and naming convention for the complete floor set.
+- Generated BMP, legacy JSON sidecar, mapdata sidecar, and manifest filenames now share a deterministic floor sequence. Existing trailing floor suffixes preserve their separator, numeric width, and starting number; otherwise the standard three-digit sequence is used.
+- Designer manifest import and runtime Dungeon Builder parsing validate the sequence and matching sidecar/bitmap basenames, rejecting inconsistent packages before loading.
+- Updated the MAPS README and Dungeon Builder changelog. Source-level checks only; no browser or in-game test was run.
+
+## 2026-12-23 — Dungeon MAPS filename alignment
+
+- Updated both dungeon manifests to reference the BMP and sidecar filenames that exist in `Authorities/03_GEOMETRY/MAPS/`.
+- Gave the two manifests distinct IDs (`dungeon-test` and `dungeon-test1`) to avoid export-name collisions.
+- Renamed the third Dungeon Test BMP to match its existing zero-padded `.mapdata` and `.objects.json` sidecars.
+- Updated the MAPS README and Dungeon Builder changelog. Map data content was not modified; browser import testing was not performed.
+
+## 2026-12-23
+
+### Dungeon Map Designer — formatting and contextual tooltips
+
+- Cleaned up the Toolbox and Properties presentation and slightly tightened panel spacing and tool sizing.
+- Removed static instructional paragraphs from the Toolbox and Properties docks. Their guidance now appears contextually on the relevant tool or control.
+- Added tool-specific descriptions for terrain, edge markings, room markers, objects, and transitions, plus contextual help for toolbar actions, zoom controls, dimensions, floors, transition assignments, and import/export.
+- Tooltips appear on pointer hover or keyboard focus and disappear when the pointer leaves the control or focus moves elsewhere.
+- Updated the MAPS README and Dungeon Builder changelog. Map data formats, validation, painting, placement, transition pairing, undo, and export behavior are unchanged.
+- Source-level JavaScript syntax verification only; no browser visual, pointer, or keyboard test was run.
+
+## 2026-12-23
+
+### Xanadu IDE Surfacer — workspace formatting and contextual tooltips
+
+- Refined the browser editor's spacing, typography, contrast, toolbar, repository tree, and responsive layout while preserving its existing file browsing, editing, token handling, and direct-to-main commit behavior.
+- Removed persistent explanatory copy from the connection panel and workspace welcome area; retained concise state and workspace labels.
+- Added contextual tooltips for GitHub connection controls, repository navigation, file and folder entries, file creation, save, and repository/branch context.
+- Tooltips appear while a control is hovered or keyboard-focused and disappear when the pointer leaves or focus moves away. Added accessible labels and live status announcements.
+- Updated the Service README with the new tooltip interaction.
+- Source-level verification only; no browser visual, pointer, keyboard, or GitHub integration test was run.
+
+## 2026-12-23
+
+### Dungeon Map Designer — local map editing and paired export
+
+- Added local BMP loading to the existing Dungeon Map Designer, with optional matching `.objects.json` sidecar loading. The map and sidecar must share the same map ID.
+- BMP import restores terrain and edge markings. Sidecar import restores object placements, room markers, key markers, and Player Position/facing. The sidecar remains optional for BMP-only maps.
+- Added input validation for BMP encoding, dimensions, exact palette colors, reserved pixels, sidecar format/dimensions, placement types/slots/directions, room terrain, and Player Position. The current editor state is replaced only after all selected files validate.
+- Fixed BMP filename parsing: `.bmp` is now stripped correctly before map-ID validation, so `test-002.bmp` is accepted.
+- Export now regenerates a fresh JSON sidecar from current editor state and downloads a matching `<map-id>.bmp` / `<map-id>.objects.json` pair. New maps retain the `dungeon-map` default ID.
+- Local export does not upload or overwrite repository files. Undo history also preserves the previous map dimensions and map ID when a local map is loaded. Both files are intended to be added/replaced together in `Authorities/03_GEOMETRY/MAPS/` when the user chooses to publish.
+- Designer-only change; no runtime authority or map format version changed.
+- Source-level verification only; no browser file-picker/download test or in-game map-load test was run.
+
+## 2026-12-23
+
+### Documentation audit — map startup integration
+
+- Corrected the Dungeon Builder changelog's outdated startup guidance. Core now loads the requested catalogue map, or randomly selects one when no map is specified, and registers its decoded BMP and matching sidecar before world startup.
+- Retained the explicit Geometry Authority `loadMap()` and `buildMap()` examples as optional caller-driven APIs rather than describing them as required for normal game startup.
+- Verified the Combat, Combat Flow, Player, Yōma, and Hunter class dossiers against current combat, encounter, key-loot, and door integration. Corrected one stale Player dossier summary for Hound Eat to match the Hunter dossier and live runtime: 65% success against any living enemy, 1 damage, leeches up to 3 HP and 1 MP, and does not consume the target.
+- Documentation-only correction; no runtime files or authority versions changed.
+
+## 2026-12-23
+
+### Debug map selection and character-aware game launch
+
+- Replaced the main-menu **START GAME** action with **SELECT MAP // DEBUG**. The selector reads the registered map catalogue and presents every listed BMP as a selectable preview; it is not hardcoded to the current `test-001` map.
+- Linked the existing Character Select data to the map-selection screen. The chosen Player name/class is shown with the selected map and is included in the launch URL parameters.
+- Added a map-screen **START GAME** action. It launches with the selected `map` and `class` parameters plus a one-time `start=1` flag. Core validates the map against `catalogue.json`, applies the selected class to Gameplay State before authority startup, and constructs world geometry/collision from the selected BMP and sidecar.
+- A launch flag bypasses the menu after the selected world is built. The flag is removed from browser history after startup; returning to the Main Menu also clears map/class launch parameters.
+- Updated the map catalogue instructions. Current catalogue still contains only `test-001`; additional maps appear automatically when their IDs are added.
+- Runtime versions: CORE_ENTRY 1.8.14; INTERFACE_AUTHORITY 1.25.4.
+- Source-level verification only; no browser, multi-map, or in-game start-flow test was run.
+
+## 2026-12-23
+
+### Return to Main Menu — full session reset correction
+
+- Corrected Gameplay State's fresh-session reset so it no longer preserves the previous Player's selected class or name; it restores the complete initial Player and Companion state and regenerates Merchant session values.
+- The defeat-screen confirmation still issues the Core reset command first. The interface now calls the host-provided `window.refresh()` when available and falls back to a full page reload when that method is absent, ensuring the application reinitializes into its Main Menu instead of continuing the previous run.
+- Updated the Combat, Combat Flow, and Player dossiers to remove the prior claim that the selected Player class is retained.
+- Runtime versions: GAME_STATE_AUTHORITY 1.3.7; INTERFACE_AUTHORITY 1.25.3. CORE_ENTRY remains 1.8.13.
+- Source-level verification only; no browser or in-game refresh test was run.
+
+## 2026-12-23
+
+### Room markers, Yōma key loot, and width-based locked doors
+
+- Extended Dungeon Map Designer room markers with Boss Marker, Stalker Spawn Marker, Rusty Key, Silver Key, and Boss Key. All are tile-centered room placements in the existing `.objects.json` sidecar; they are not edge markers.
+- Player Position now records north/east/south/west facing. The editor provides a Rotate Player Position control and the R shortcut; World Instance applies the authored camera direction.
+- Dungeon Builder validates the new room placement types and generates door-run data from consecutive red locked-door edges. One edge is a single door, two are a double door, and three or more are a grand door.
+- World Instance builds blocking door meshes, registers Inspect targets on both sides, and opens a door on passage attempt only when Gameplay State confirms the matching carried key. Matching keys remain in Inventory.
+- Boss and Stalker room markers register map-positioned Yōma manifestations selected from their existing category rosters.
+- Each key marker queues one key for one Yōma spawned in that room. Random encounters and map manifestations receive at most one queued key; the defeated carrier drops it. Deliberate corpse creation that forfeits normal combat loot also forfeits the key. Fresh-session reset restores room key queues.
+- Added Rusty, Silver, and Boss Keys to persistent Inventory and added the carried-key count to the compact Level / Keys / Gold / TOWER footer.
+- Updated the Dungeon Builder changelog, map catalogue instructions, Player, Yōma, and Combat dossiers.
+- Runtime versions: DUNGEON_BUILDER 1.4.0; WORLD_INSTANCE 1.6.0; WORLD_AUTHORITY 1.7.0; CORE_ENTRY 1.8.13; GAME_STATE_AUTHORITY 1.3.6; YOMA_ENCOUNTER_AUTHORITY 1.1.0; YOMA_MANIFESTATION_AUTHORITY 1.1.0; INTERFACE_AUTHORITY 1.25.2.
+- Source-level review only. No browser, generated-map, movement, encounter, inventory, or in-game visual test was run. Existing map BMPs and sidecars were left unchanged; new marker data is authored through the editor and exported sidecar.
+
+## 2026-12-23
+
+### Confirmed fresh-session return and explicit retry opening state
+- Replaced the immediate Return to Main Menu action with an in-interface **Yes / No** confirmation. No leaves the defeat screen and session untouched; Yes issues the existing session reset command and then calls `window.refresh()` to create a fresh runtime instance.
+- Preserved Retry's opening-encounter snapshot behavior and documented its resulting state explicitly: the Player and party return to their battle-start vitals/conditions and the turn authority begins again at round 1, Player phase.
+- Updated the Player, Combat Flow, and Combat dossiers to match the runtime interaction and restart contract.
+- Runtime version: INTERFACE_AUTHORITY 1.25.1; CORE_ENTRY remains 1.8.12 because its session-reset and battle-retry handlers already perform the required state restoration.
+- Source-level verification only; no browser or in-game refresh/retry test was run.
+
+## 2026-12-23
+
+### Fresh gameplay session after Return to Main Menu
+
+- Corrected the defeat-screen **RETURN TO MAIN MENU** action so it issues a Core session-reset command instead of only toggling the menu overlay.
+- Added a Gameplay State reset for Player and Companion vitals, progression, resources, inventory, equipment, conditions, and session counters while preserving the selected Player class. Merchant stock is regenerated for the new session.
+- Added World Instance / World Authority position reset to restore the authored map starting tile and facing, and clear world movement/encounter counters.
+- Core now resets the ended battle, random encounter counter, battle-local ability/companion state, Charm registrations, and rearms map manifestations before the next start.
+- Updated Combat and Combat Flow dossiers.
+- Runtime versions: CORE_ENTRY 1.8.12; WORLD_AUTHORITY 1.6.1; WORLD_INSTANCE 1.5.1; GAME_STATE_AUTHORITY 1.3.5; INTERFACE_AUTHORITY 1.25.0.
+- Source-level verification only; no browser or in-game session restart test was run.
+
+## 2026-12-23
+
+### Fuse Tarots sidebar drag-and-drop menu
+
+- Replaced the Tarot item-card index-selection workflow with a Dosa-only **FUSE TAROTS** sidebar menu, available outside battle.
+- Regular Tarot cards can be dragged from Inventory into either of two fusion slots. The slots reject duplicate selections and only accept regular Tarots containing a stored skill.
+- Added a Lucky Tarot result preview showing both input skills and their equal 50/50 selection chance. **FUSE** submits the two inventory indexes to the existing Core fusion handler.
+- Preserved Core validation, two-item consumption, Lucky Tarot creation, and the existing random 50/50 skill selection. Lucky Tarots remain ineligible as inputs.
+- Updated the Skill Ledger activation metadata and the Player, Combat Flow, and Combat dossiers.
+- Runtime versions: INTERFACE_AUTHORITY 1.24.9 and SKILL_LEDGER 1.0.5; CORE_ENTRY remains 1.8.11 because its existing fusion validation and result logic are unchanged.
+- Source-level verification only; no browser or in-game drag-and-drop test was run.
+
+# Changelog
+
+## 2026-12-23
+
+### Combat dossier and runtime synchronization audit
+
+- Reconciled Doggo's Form 10 Infuse documentation with the connected **INFUSE INTO DOG** Inventory action: selected Tarot consumption, Onmyōji/Doggo eligibility, Yōma-skill validation, and acquired-skill registration.
+- Clarified that **FEED DOG** grants HP/GP while **INFUSE INTO DOG** teaches the stored skill; the two Tarot actions are separate.
+- Updated Combat Flow to record both item-specific Tarot routes and their defeat/eligibility guards.
+- Audited current Talk encounter Inspect / Give / Refuse / Attack routing, defeated-participant HP lock and Retry, Burial Mound / Create Tarot handling, Dog BARGAIN, and the 1.24.6 dimmed Dog HUD against live runtime. No additional runtime discrepancy requiring a code change was found in these areas.
+- Runtime versions verified: CORE_ENTRY 1.8.10, INTERFACE_AUTHORITY 1.24.6, BATTLE_AUTHORITY 1.1.0, TURN_AUTHORITY 1.3.1, GAME_STATE_AUTHORITY source current.
+- Source-level verification only; no browser, in-game, or gameplay test was run.
+
+## 2026-12-23
+
+### Defeated Dog party status presentation
+
+- Kept Dog's name and current HP, MP, and GP visible in the Companion slot when he has 0 HP, while dimming the normal status display.
+- Kept the available BARGAIN command visually prominent and outside the dimmed status content; no vitals, revival rules, or command availability were changed.
+- Incremented Interface Authority to 1.24.6 and updated the Player HUD contract.
+- Source-level verification only; no browser or in-game visual test was run.
+
+## 2026-12-23
+
+### Talk encounter Player command menu
+
+- Restored the Player's active-turn handoff to the Interface during Talk encounters, allowing the contextual command menu to display.
+- Talk encounters now present **Give**, **Refuse**, and **Attack**. Attack ends the encounter neutrally and produces the Talker's response without executing an attack or skill, spending resources, dealing damage, or applying combat effects.
+- Companion and Enemy turns remain suppressed throughout Talk encounters.
+- Incremented CORE_ENTRY to 1.8.10 and INTERFACE_AUTHORITY to 1.24.5.
+- Updated the Player, Combat, and Combat Flow dossiers.
+- Source-level verification only; no browser or in-game test was run.
+
+## 2026-12-23
+
+### Burial Mound Tarot selection
+
+- Added an item-specific **CREATE TAROT** action to each Burial Mound in Inventory for the Onmyōji. Each card identifies its source Yōma and displays the abilities recorded in the mound.
+- The selected mound's inventory index is passed to the existing Create Tarot command. Multiple Burial Mounds can now be converted individually instead of the generic command failing without a selection.
+- Preserved the existing conversion rules, random ability selection, Tarot contents, and costs; no combat skill mechanics were changed.
+- Incremented Interface Authority to 1.24.4.
+- Updated the Player, Combat, and Combat Flow dossiers.
+- Source-level verification only; no browser or in-game test was run.
+
+## 2026-12-23
+
+### Main menu visibility during gameplay
+
+- Corrected the main-menu visibility rule: the main-menu layer is hidden by default and displayed only while the interface has the active menu state. Resetting its content after Begin As no longer exposes the main menu over gameplay.
+- Incremented Interface Authority to 1.24.2.
+- Source-level verification only; no browser or in-game test was run.
+
+## 2026-12-23
+
+### Character Select cleanup after Begin As
+
+- The shared Start action now resets the menu content to the main-menu screen before closing the menu. This removes the selected class details and clears the Character Select panel styling when gameplay begins, regardless of the chosen Player class.
+- Incremented Interface Authority to 1.24.1.
+- Source-level verification only; no browser or in-game test was run.
+
+## 2026-12-23
+
+### Feed Dog disabled-state presentation
+
+- Feed Dog remains visible for an eligible Tarot while Doggo is present, but uses the native disabled/greyed-out button state when Doggo has 0 HP. The command-side and state-side defeat guards remain in place.
+- Updated the Doggo dossier to match the interface behavior.
+
+
+
+### Defeat lock, Doggo feeding restriction, and battle retry
+
+- Feed Dog is hidden and rejected while Doggo is at 0 HP; Tarot feeding can no longer revive him.
+- Battle Authority prevents any participant at 0 HP from gaining HP through later participant updates. This covers the Player, Doggo, Hound, summoned Charm Yōma, and enemies. Hound's 0-HP human form remains present but cannot heal above 0 during battle.
+- Doggo no longer returns to full HP when Subsume ends if he has already been defeated. BARGAIN remains an out-of-battle revival and is rejected during an active battle.
+- Added a red skull **YOU DIED** screen with **Retry** and **Return to Main Menu**. Retry restores the original encounter roster, HP, MP, conditions, and metadata, clears battle-local defeat/cooldown state, and restarts the Player phase.
+- Updated Battle Authority to 1.1.0, Core Entry to 1.8.9, Gameplay State Authority to 1.3.4, and Interface Authority to 1.24.0; synchronized Doggo, Combat, and Combat Flow dossiers.
+- Source-level verification only; no browser or in-game test was run.
+
+
+
+### Combat and Talk contextual Inspect reports
+
+- During active combat, Inspect now summarizes the current condition of the party and every enemy, including injury severity and recognizable ongoing effects, using plain language without numerical values or internal status terminology. Inspect does not consume an action.
+- During a Talk encounter, Inspect repeats the target's requested offering and describes its current mood. It does not alter the demand or encounter state.
+- Outside combat and Talk encounters, existing world Inspect behavior remains unchanged.
+- Updated Core Entry to 1.8.8 and synchronized the Player, Combat, and Combat Flow dossiers. Source-level verification only; no browser or in-game test was run.
+
+
+### Inspect encounter-data contract and dossier synchronization
+
+- Combat Inspect is documented as a live reassessment of the Player, active party, and every enemy, describing current injury severity and recognizable active effects without numerical values, internal status names, or technical design terminology. It remains informational and does not consume the Player action.
+- Talk Inspect repeats the exact stored demand and current mood. Specific Spellbook demands retain and expose both their exact display name and canonical Spellbook ID.
+- Core Entry now includes the current Talker mood label and canonical demand ID in the structured Interface encounter state, alongside the existing demand label/type and availability flag. Existing demand generation, validation, and encounter outcomes are unchanged.
+- Synchronized the Player, Combat, Combat Flow, Yōma, and Onmyōji dossiers.
+- Core Entry version: 1.8.16. Source-level verification only; no browser or in-game test was run.
+
+### Talk encounter contextual Player Abilities
+
+- Moved Refuse and Give into the Player's active-turn command menu as contextual Player Abilities during Talk encounters. The Talk menu replaces ordinary combat abilities while the encounter is active.
+- Give opens Inventory; exact-demand item selection and Gold offering retain their existing validation and resolution. Refuse retains each Talker's existing negative outcome.
+- The turn menu is hidden while the offering Inventory is open, then returns to the Talk context when the Player returns.
+- Updated Interface Authority to 1.23.0 and synchronized the Player, Combat, and Combat Flow dossiers. Existing Talk command handlers remain authoritative; no new encounter resolution path was introduced.
+- Source-level verification only; no browser or in-game test was run.
+
+
+### Discipline selection removal and class-wide discipline access
+
+- Removed the obsolete Dosa command gate that required an active Occultism or Purification selection. Both Mystic Arts disciplines now execute whenever Dosa is the selected Player class.
+- Removed the Player subclass field from initial Gameplay State and Character Select writes; Gameplay State strips legacy `subclass` / `subclassId` values from every committed Player record.
+- Removed the stale active-subclass field from Combat Actors and renamed the shared skill categories, class discipline registries, Skill Ledger ownership metadata, and validation metadata to use discipline terminology.
+- Discipline eligibility is resolved from the selected Player class's complete discipline catalogue. Character Select offers only Player class selection and displays every discipline belonging to that class; Dosa's Mystic Arts wheel displays Occultism and Purification together.
+- Updated Core Entry to 1.8.7, Interface Authority to 1.22.0, Gameplay State Authority to 1.3.3, Combat Actors to 1.2.3, Player Class Combat Authority to 1.2.0, Skill Pool to 1.3.2, and Skill Ledger to 1.0.4.
+- Synchronized the Dosa, Player, Combat, and Combat Flow dossiers. Source-level verification only; no browser or in-game test was run.
+
+
+### Gambler 12 Chambers dossier and changelog reconciliation
+
+- Removed the obsolete claim that six additional chamber outcomes remain undefined; all six defined glyph outcomes are documented.
+- Reconciled the Gambler dossier and historical runtime entry with the final Sharpshooter loading rule: every qualifying event loads its glyph into a randomly selected vacant chamber, repeated events may load duplicate glyphs into separate vacant chambers, and occupied chambers are never overwritten.
+- Confirmed Hierophant restores MP equal to current HP without consuming HP, raises maximum MP by any overflow, and grants one immediate additional Player action.
+- Confirmed the Player, Combat, Combat Flow, and Skill Ledger references already reflect the corrected cylinder and Hierophant rules.
+
+
+### Player Guard restored alongside inherent Companion Guard
+
+- Restored Guard as a standalone Player ability available independently of class. It uses the Player action and caps incoming damage at 1 per hit during the following Enemy turn, expiring at round end.
+- Kept Guard out of the shared Yōma Skill Pool. Doggo, Hunter's Hound, and every summoned Charm Yōma retain their separate inherent Companion Guard.
+- Routed Player Guard through the Player ability action path, added it to every Player active-turn menu, and documented it as a Player ability in the Skill Ledger.
+- Updated Combat Actors with the Player's inherent Guard access and synchronized the Player, Combat, Combat Flow, and interface reference documentation.
+- Updated Core Entry to 1.8.6, Combat Actors to 1.2.2, and Skill Ledger to 1.0.3.
+- Source-level verification only; no browser or in-game test was run.
+
+### Doggo commanded skills and inherent Companion Guard
+
+- Connected Doggo's active turn menu to his complete commanded loadout: innate Gnash and Swipe, all acquired Yōma skills, and all learned Spellbook skills. Removed the interface whitelist that hid acquired skills.
+- Updated the Dog sidebar command list to expose the same complete skill set.
+- Removed Guard from the shared Yōma Skill Pool and removed the Player's Guard action and Player-turn menu entries.
+- Reclassified Guard in the Skill Ledger as an inherent Companion ability. Doggo retains Guard as an inherent ability; every Charm Yōma receives Guard separately from its profile skill list.
+- Made Charm Yōma Guard selectable during that Yōma's own Companion slot while leaving its other profile skills informational and its existing automatic action behavior intact.
+- Synchronized Player, Doggo, Charm Yōma, Combat, Combat Flow, and Talker dossiers.
+- Updated Core Entry to 1.8.5, Interface Authority to 1.21.0, Skill Pool to 1.3.1, Skill Ledger to 1.0.2, Charm Yōma Profile to 3.1.0, and Charm Yōma Participant Adapter to 3.1.0.
+- Source-level verification only; no browser or in-game test was run.
+
+
+### Class dossier runtime-status reconciliation
+
+- Reconciled the Mercenary, Hunter, Brawler, and Soul Etcher class dossiers against current combat execution in `CORE_ENTRY.js`, `SKILL_EXECUTION_AUTHORITY.js`, and the Player action pipeline.
+- Marked implemented mechanics as connected rather than merely registered: Mercenary Panacea and Phosphorous; Hunter Mark and all Hound commands; Brawler stances, Wild Instinct, and Stinger; Soul Etcher Homunculus Arts and Body Horror.
+- Recorded runtime-specific details where they differ from shorthand design descriptions, including Grenade's shared hit roll and independent burn rolls, Hound's 65% Eat roll, independent Poach reward rolls, Stinger's four independent 20% jab rolls, and current target/actor handling for Soul Etcher abilities.
+- Updated the master Player dossier to include Stinger and state the current class-wide implementation boundary.
+- Documentation-only reconciliation. No gameplay code was changed and no in-engine test was run.
+
+
+### Class-first Character Select and dual-discipline access
+
+- Repositioned Character Select to the same upper-center window position used by the gameplay service panel. The class controls occupy a dedicated selector row; each button selects one Player class.
+- Replaced the multi-card selection grid and separate discipline-selection controls with one large class information card. The card displays class abilities and all recorded discipline data together, with Hunter's Hound clearly presented as a Companion; selecting a class automatically grants access to its full discipline loadout.
+- Removed active-subclass gating from the Discipline sidebar. Dosa's Purification and Occultism Mystic Arts are both executable, and other classes display all of their registered discipline panels together.
+- Updated combat actor skill aggregation and Player Class Combat validation so discipline abilities are available across the full class loadout rather than requiring an active subclass selection.
+- Updated the Player dossier to describe class-wide discipline access and the fixed Character Select layout.
+- Updated Interface Authority to 1.18.0, Combat Actors to 1.2.0, and Player Class Combat Authority to 1.1.0. Source-level checks only; no browser or in-engine visual test was run.
+
+
+### Fixed party HUD and Companion-slot CALL
+
+- Standardized the party presentation around three persistent positions: Player, Companion 1, and Companion 2. All slots remain visible regardless of class, companion presence, or changing companion data.
+- Kept Player Class Abilities in the Player active-turn menu and Discipline interfaces in the sidebar. Active-unit menus remain anchored beside the active slot; companion skill presentation does not alter the underlying layout.
+- Vacant Companion slots now display CALL. Selecting CALL opens the available Charm Yōma from Inventory; the control is disabled when no Charm exists or Player MP is below 3.
+- Charm Call now assigns the summoned Yōma to the specific vacant Companion slot whose CALL control was selected (or the first vacant slot for Inventory-originated calls), rather than rejecting all additional summons after the first. Participant IDs include the assigned slot.
+- Hunter's Hound is now represented as a fixed-slot Companion participant with HP/MP. Hound vitals remain persistent in Player state and synchronize with battle vitals; Hound-discipline skills remain Hunter-controlled Player-phase actions.
+- Updated the Player, Hunter, Combat, and Combat Flow dossiers to define the fixed interface contract and Hound's Companion classification.
+- Updated Interface to 1.17.0 and Core Entry to 1.8.3. Source-level verification only; no browser or in-engine visual test was run.
+
+
+### Combat HUD and discipline interface
+
+- Moved Player Class Abilities into a single vertical command menu that appears beside the active party slot on Player and Dog turns. Dog's available combat skills remain selectable; Charm Yōma companion skills are displayed as read-only options while their existing automatic action path remains unchanged.
+- Replaced the sidebar's persistent vitals cards with three always-visible bottom party slots in Player / Companion 1 / Companion 2 order. Empty companion slots remain visible, HP / MP / GP values are retained, and the active unit's slot is highlighted.
+- Expanded the event log and moved it to the right side of the battlefield area.
+- Reserved the sidebar for discipline interfaces. Dosa's six Mystic Arts are arranged in a Purification / Occultism yin-yang wheel; the selected discipline remains the executable branch. Gambler's 12 Chambers remains in its own discipline panel.
+- Updated the Player-facing class and companion names to Dosa and Dog while preserving existing internal class and companion identifiers.
+- Updated Interface Authority to 1.16.0, Core Entry to 1.8.2, and Gameplay State Authority to 1.3.1. Source-level structure checks only; no browser or in-engine visual test was run.
+
+
+### 12 Chambers revolver runtime alignment
+
+- Replaced the old independent random-tumbler rolls with two six-round Army Action cylinder states. Gambler's right-handed cylinder begins empty, rotates clockwise once on activation, and locks one random chamber with a random glyph as the validator.
+- Sharpshooter's left-handed ghost cylinder begins empty and passively loads one round of the triggering glyph into a randomly selected vacant chamber. Glyphs are not tied to chamber numbers; repeated qualifying events can load additional rounds of the same glyph into other vacant chambers. Occupied chambers are never overwritten, and further triggers load nothing once all six chambers are full.
+- Activation spins the Sharpshooter cylinder counterclockwise three revolutions and selects a random final chamber, including the possibility of an empty chamber. Only matching glyphs trigger an effect and the half-current-HP explosion.
+- Connected all six defined glyph outcomes. Devil adds +1 damage and deals 1 Player damage after each Player action for 2 turns; Empress makes enemies ignore Gambler for 1 turn; Tower reduces incoming damage by 2 for 2 turns; Judgement deals 1 immediate damage to all enemies and 1 damage per Player action for 3 turns; Hierophant restores MP equal to current HP without consuming HP, increases maximum MP by any overflow, and grants one immediate additional Player action; Fool seals abilities for 1 turn and gives the next Ability or Skill cast +3 damage.
+- Routed Yōma skill damage events into the same chamber trigger path as core combat damage. Empress redirection and Tower's flat damage reduction also apply to Yōma skill damage.
+- Player action ticks resolve Devil self-damage and Judgement enemy damage before turn advancement, including battle defeat/victory checks.
+- Updated Core Entry to 1.8.1, Turn Authority to 1.3.0, and Skill Execution Authority to 1.1.0.
+- Updated the Gambler, Player, Combat, Combat Flow, and Skill Ledger references.
+- Source-level verification only; no gameplay, browser, or in-engine test was run.
+
+
+
+### Class-specific combat runtime and Hound/Doggo authority
+
+- Added active subclass selection to Character Select and exposed executable discipline actions through the unified Abilities panel. Onmyōji Occultism and Purification remain legacy direct-command routes but now require the selected discipline.
+- Restricted Doggo participation, commands, Tarot feeding, Infuse, Transfer, and Spellbook learning to Onmyōji runs. Non-Onmyōji party construction never adds Doggo.
+- Implemented Mercenary Grenade, Panacea, and Phosphorous; Hunter Mark and the Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach); Brawler stances and Wild Instinct; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
+- Added persistent Hunter Hound vitals under Player state without creating a Companion participant. Poach stores Hide in Inventory; the Merchant buys each Hide for 10 Gold.
+- Implemented Stinger's four random jabs (1 base + 1 hit bonus, 20% per jab, resistance pierce). Extort now derives Tarot skills from the target's actual combat-assigned abilities and Gold from the shared size/category reward formula, with a separate Charm roll.
+- Documented the revised 12 Chambers revolver design and connected all six defined glyph outcomes to runtime, including the random vacant-chamber loading rule and Hierophant MP overflow behavior.
+- Corrected Crystalize's third-hit sequence to deal 2 damage to all enemies and implemented Body Horror corpse creation with normal combat loot forfeited.
+- Source-level verification only. No browser, in-game, or gameplay test was performed.
+
+### Character Select implementation and combat documentation alignment
+
+- Reconciled the Player, Combat, Combat Flow, hostile Yōma, Charm Yōma, and Onmyōji reference dossiers with the latest approved class and enemy-generation decisions.
+- Corrected shared Call / Dismiss classification and the exact 3 MP Call cost; removed the obsolete Talisman and all-current-MP cost.
+- Updated Mercenary Grenade, Panacea, and Phosphorous; Hunter Hound's 8 MP baseline, Eat, and Poach; Brawler stance gauges and ability timing; Gambler's three defining abilities, Haggle, Extort, and double-tumbler rules; and Soul Etcher's Crystalize, Substitute penalty, and Body Horror restoration.
+- Clarified that the consolidated Yōma dossier and `YOMA_ROSTER.js` are the canonical enemy references used by the creature-generation pipeline.
+- Replaced the informational-only Character Select class reference with an interactive six-class selection screen. Selecting a class updates the existing Gameplay State `player.class` and display `player.name`, clears the active subclass, and marks the current class. Start Game begins with the selected class; no separate character system was added.
+- Updated Interface Authority to 1.15.0 and documented Character Select behavior.
+- Source-level verification only. No browser, in-game, or gameplay test was performed.
+
+## 2026-12-22
+
+### Character Select Player class cards
+
+- Replaced the Character Select placeholder with six class reference cards: Onmyōji, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher.
+- Added each class identity, class abilities, subclass paths, ability costs/effects, and current runtime availability labels.
+- Added the shared Player combat framework: starting WIT / SOUL / HUMANITY / MIGHT values, stat responsibilities, level-up behavior, XP formula, and shared Inspect / Guard information.
+- Kept Character Select informational only; it does not change the active Player class or add a character-selection transaction.
+- Expanded the menu panel and added responsive class-card layouts for desktop, tablet, and mobile widths.
+- Incremented Interface Authority to 1.14.0. Source-level verification only; no browser or in-game visual test was run.
+
+### Onmyōji Call cost adjustment
+
+- Changed Charm summoning to require and consume exactly 3 MP. Removed the 3-Talisman requirement and stopped draining all remaining Player MP.
+- Updated the Yōma Charm and Merchant dossiers. Doggo BARGAIN and other Talisman costs remain unchanged.
+
+### Yōma Charm Merchant acquisition
+
+- Assigned each of the eight canonical Yōma Charm offers an independent random rarity at runtime start; each offer's rarity remains fixed for the session, matching the Merchant Spellbook model.
+- Implemented the four Charm tiers: Apprentice (2 regular Tarots / 3 summoned battles), Novice (5 regular Tarots / 7 battles), Herald (3 Lucky Tarots / 10 battles), and Master (5 Lucky Tarots / does not break).
+- Enabled Merchant Charm purchases using the required Tarot category and quantity. Gameplay State atomically consumes Tarot stacks and adds a physical Charm carrying its rarity and durability.
+- Connected the Merchant storefront to display Charm rarity, durability, exact Tarot cost, and an affordability-gated PURCHASE action; Inventory also displays each acquired Charm's rarity and remaining summons.
+- Connected Core command routing for Charm acquisition and added summoned-battle durability tracking for Onmyōji Call and Soul Etcher Substitute. Durability decreases once when the battle ends; finite-durability Charms are removed after their final summoned battle.
+- Changed Onmyōji Call to a flat 3 MP cost; no Talismans are required and the Player retains any MP beyond the 3 spent.
+- Updated Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CharmYomas.md and Documentation/Merchant.md.
+- Incremented Gameplay State to 1.3.0, Core Entry to 1.8.0, and Interface Authority to 1.13.0.
+- Isolated Gameplay State smoke checks passed for session offer initialization, Tarot consumption, durability decrement/idempotence, and Master permanence. No browser, gameplay, or in-engine test was run.
+
+### Resident Evil-style item context menus
+
+- Replaced hover-following item tooltips across Inventory, General Merchant, and Old Hag with click-selected contextual submenus anchored beside the selected item.
+- Context menus remain open when the pointer leaves the item; clicking the selected item again or clicking elsewhere closes them, and selecting another item switches the active submenu.
+- Kept item-specific descriptions, details, purchase controls, and inventory actions within each item's contextual submenu. Existing transaction rules and command routes remain unchanged.
+- Added viewport-aware positioning that opens the submenu to the right or left as space allows, repositions it on scroll or resize, and bounds long menus with their own internal scrolling.
+- Incremented Interface Authority version to 1.12.3.
+- Updated `Documentation/ServicePanel.md`. Source-level verification only; no browser or in-game visual test was run.
+
+### Strict item-hover tooltip behavior
+
+- Tooltips appear immediately when the pointer enters an item and hide immediately when it leaves the item's actual bounds.
+- Hit-testing treats grid gaps, panel padding, and the tooltip overlay itself as outside the item. Only one tooltip is shown at a time, with no hover-start or linger delay.
+## 2026-12-22
+
+### Status service navigation
+
+- Removed Status from the legacy sidebar navigation. Status and its expandable Session Status sub-menu are accessed through the header Service Panel; the sidebar now contains Abilities, Doggo, Occult, and Purification.
+- Kept `setPanel("STATUS")` and the legacy `setPanel("SESSION")` compatibility route directed to the header Status service.
+
+## 2026-12-22
+
+### Onmyōji Shield, Tarot, and Doggo BARGAIN alignment
+
+- Changed Shield to reduce incoming damage by 1 per hit for the entire party for 2 turns, while restoring 1 HP to the Player for 1 turn. Runtime now applies and expires the reduction on each living party participant.
+- Confirmed Fuse Tarots consumes two regular Tarots and creates a Lucky Tarot with one randomly retained input skill at equal 50/50 odds. Updated the Skill Ledger and dossiers to record the existing feed rewards: regular Tarot restores 1 HP and grants 1 GP; Lucky Tarot restores 2 HP and grants 3 GP.
+- Renamed Doggo's former CALL command to BARGAIN. When Doggo has 0 HP, the Player pays 50% of current HP, 1 Talisman, and 1 MP; Doggo revives at 50% maximum HP with full MP.
+- Kept Onmyōji's separate Charm Call unchanged: it summons a Charm's Yōma into an empty Companion slot for 3 Talismans and all current Player MP.
+- Updated the Onmyōji, Player, Doggo, and Skill Ledger records to distinguish Charm Call from Doggo BARGAIN.
+
+### Onmyōji Seal — Medium Chance alignment
+
+- Corrected the Onmyōji class dossier to specify Seal's Medium Chance (40%) instant-kill probability.
+- Made the runtime's 40% Seal success threshold explicit as `SEAL_SUCCESS_CHANCE` and used it for the legacy Purification command resolution.
+- Verified the Skill Ledger already specifies 0.40 (40%). Seal continues to consume all current MP, use a 3-turn cooldown, exclude Boss and Swarm Yōma while allowing Stalkers, and cost 1 HP on a miss.
+
+
+### Swarm size and derived combat stats
+
+- Changed Wisp Colony from Large to Medium; its Swarm-derived profile is now 4 HP / 3 damage.
+- Changed Worm Swarm from Large to Small; its Swarm-derived profile is now 2 HP / 2 damage.
+- Updated the canonical Yōma dossier and runtime roster. Existing Swarm category modifiers and skill assignments remain unchanged.
+
+### Doggo — Scratch Fleas regeneration
+
+- Documented the independent 20% HP-restoration roll that occurs when the existing 20% Scratch Fleas turn-interruption trigger activates. A successful HP roll restores 1 HP, capped at Doggo's maximum; this is a 4% overall chance per Doggo turn.
+- Scratch Fleas continues to restore 1 MP on its trigger, capped at 5 MP, and still consumes Doggo's entire Companion slot, including Pester bonus actions.
+- Updated the Doggo and Combat Flow dossiers to record the passive's complete behavior.
+
+### Talker encounters — shared turn integration
+
+- Added a dedicated Talk encounter mode to Turn Authority. Talkers use the existing Battle/Turn lifecycle and Player phase, while Companion turns, Enemy AI, and ordinary round-end combat resolution are bypassed.
+- Replaced Inspect with Talk during an active Talk encounter. Talk exposes Refuse and Give Item; Give Item opens inventory and validates the selected entry against canonical skill, Spellbook, and Charm ledgers before consuming one exact requested item.
+- Added Yamauba and Nurikabe demand records. Yamauba requests Tarot, Lucky Tarot, or Gold; Nurikabe requests a specific Spellbook from the Spellbook ledger, Tarot, Lucky Tarot, or a Yōma Charm. Demands persist across refusals and relocation.
+- Refusal ends negatively. Yamauba relocates to a different valid brown room region on the same floor; Nurikabe remains blocking. Returning from inventory without the requested item resolves as a negative encounter without consuming anything.
+- Attack, Guard, and active skill attempts end neutrally before their executors run. No costs, combat actions, damage, or effects are applied; Yamauba is impressed by the Player's viciousness and Nurikabe is intimidated.
+- A satisfied Yamauba delivers ominous commentary. A satisfied Nurikabe crumbles, its movement-blocking edge markers and inspect targets are removed, and the passage becomes traversable.
+- Added actual geometry-bound placement validation for initial and relocated Yamauba instances against wall, pillar, and chest geometry. Initial placement remains valid on any non-water floor tile; post-refusal relocation is restricted to a different room region.
+- Updated Yōma battle adaptation to recognize Talk encounters without trying to instantiate combat-profile enemies.
+- Static JavaScript syntax parsing passed for the six modified runtime modules. An isolated Turn Authority check confirmed Talk mode remains in the Player phase and bypasses Companion, Enemy, and round-end callbacks. No browser/gameplay test was run; in-game verification remains required.
+
+### Generated dungeon map runtime integration
+
+- Connected the generated dungeon map asset to startup: `CORE_ENTRY.js` loads and decodes the selected catalogue BMP before runtime initialization, then registers it as the `worldMap` asset.
+- Updated `WORLD_AUTHORITY.js` to require the registered map asset and pass it into `WORLD_INSTANCE.js`.
+- Updated `WORLD_INSTANCE.js` to build floor, wall, walkability, and collision data from decoded map tiles when map data is supplied; retained the existing hardcoded layout only for direct callers that omit map data.
+- Kept player spawn on the existing start tile when walkable; otherwise, selected the nearest walkable tile to the map center.
+- Routed the selected map to the interface menu backdrop so the menu and runtime use the same map asset.
+- Retained the soft `MAP_OBJECTS_NOT_INSTANTIATED` warning for door edge markers; yellow wall-Yōma markers now instantiate Nurikabe wall runs.
+- Generated-map mode now loads the map-matched `.objects.json` sidecar alongside the BMP. Chest, torch, and pillar placements are passed to World Instance and use their existing construction, lighting, inspection, and material-registration logic.
+- Normalized editor cardinal edge labels (`N/E/S/W`) for the existing torch and pillar placement functions; torch and pillar placements remain independent and can share an edge.
+- Old Hag placements use the existing Yamauba model through Yōma Instance Authority, positioned at the authored tile center.
+- Consecutive collinear yellow wall markers are grouped into one Nurikabe instance. Its midpoint, facing, and horizontal model span are derived from the authored run length; a two-edge run creates one two-tile-wide model. Separate runs create separate instances.
+- Maps without an object sidecar remain compatible; they load with no editor-authored object placements.
+
+### Interface Authority — configurable world minimap
+
+- Added a world minimap beneath the XANADU header in the upper-left of the game interface.
+- Draws terrain, decoded edge markers, and the live Player position and facing direction from the shared `worldMap` asset and World Authority state.
+- Added an opacity control, title-bar dragging, and native window resizing with minimum dimensions and interface-bound positioning.
+- Hides the minimap while the main menu is active and cancels its animation frame during interface shutdown.
+- Updated Interface Authority version from `1.7.0` to `1.8.0`.
+- The minimap was confirmed working in the user's browser. No broader browser or automated test suite was run.
+
+## 2026-12-22
+
+### Dungeon Map Designer — standalone pixel editor
+
+- Added a standalone browser-based dungeon map editor at `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`.
+- Added four exact terrain colors: black boundary/blocked cells, grey corridors, brown rooms, and blue water.
+- Added three edge-marking colors: green unlocked doors, red locked doors, and yellow wall Yōma.
+- Added grid dimension controls, pixel painting, edge marking, erasing, clearing, undo, and PNG export.
+- Defined the parseable `XANADU_DUNGEON_MAP_V1` PNG encoding: logical cells occupy center pixels and shared/boundary edges occupy separate pixels in a `(2W+1) × (2H+1)` image.
+- Added `parseMapImageData` to `DUNGEON_BUILDER.js` to validate and decode terrain cells and edge markers; preserved terrain labels in build-plan floor descriptors.
+- Each painted corridor cell represents exactly one map tile. The editor/export does not expand, contract, smooth, or infer corridor dimensions.
+- Existing Architecture and Material Authority texture-placement behavior was left unchanged. Door and wall-Yōma markers are decoded as layout metadata; their runtime object placement is not yet connected.
+
+
+### Repository authority directory consolidation
+
+- Consolidated the numbered authority systems under the root `Authorities/` directory, covering `00_CORE` through `11_VALIDATION`.
+- Preserved the established `Authorities/03_GEOMETRY/04_MATERIAL/` nesting.
+- Removed the duplicate root-level `10_GENERATION/CREATURE_GENERATION_PIPELINE.md`; retained the canonical document at `Authorities/10_GENERATION/CREATURE_GENERATION_PIPELINE.md`.
+- Preserved the root `index.html` and `CHANGELOG.md`.
+- Verified that no numbered authority directories remain at the repository root and that exactly one creature-generation pipeline document remains.
+
+
+### Creature generator — dossier submission and bone preview
+
+- Selected Google Gemini Helium as the default LLM through Google's OpenAI-compatible API; configured the model and endpoint by default while keeping provider settings replaceable.
+- Added a browser authoring page for uploading Markdown or text creature dossiers and submitting optional structural notes.
+- Extended the API with a multipart dossier-upload route while retaining the JSON backend-call route.
+- Added persistent per-generation skeleton JSON and a generated PNG showing front and side projections of the actual bone endpoints.
+- Added retrieval endpoints for generation metadata, preview images, and skeleton JSON.
+- Added Free-tier data-use and quota warnings to the setup guide and browser page; no API credentials were committed.
+- No live Gemini call or service runtime test was performed in this commit.
+
+
+### Creature generator service — first executable stage
+
+- Established a Python FastAPI authoring service inside `Authorities/10_GENERATION/SERVICE/`.
+- Added a configurable OpenAI-compatible LLM adapter and `POST /api/generation/bones` for dossier-to-skeleton generation.
+- Added a normalized bone schema and validation for unique IDs, one root, parent references, non-zero bone lengths, and hierarchy cycles.
+- Added local setup instructions, environment configuration, and secret-file exclusions.
+- Reframed the full pipeline as three production processes: bone generation, physical anatomy construction, and skin/texture generation. Marching cubes extracts surface geometry; diffusion generates texture imagery.
+- No LLM provider credentials or diffusion model were selected or committed. No runtime enemy integration was added.
+- Automated tests and live model calls were not run.
+
+
+### Creature generation pipeline design
+
+- Added the proposed anatomy-first creature-generation pipeline under `Authorities/10_GENERATION/`.
+- Defined the Anatomical Interpreter, Anatomical Commonality Library, Skeletal Generator, Creature Builder, and Creature Wrapper, with the skeleton serving as the builder's structural contract.
+- Recorded separation of marching-cubes surface extraction from mesh optimization, and the WebGL/Three.js browser-runtime requirements.
+- Defined authoring approval and runtime instancing boundaries; combat authority and canonical enemy data remain separate.
+- Documentation only; no generator, model integration, asset processing, or runtime instancer has been implemented or tested.
+
+
+## 2026-12-22
+
+### Combat ability runtime integration
+
+- Connected Mercenary Combat Stim Adrenaline (0 cost, 2-turn cooldown, +1 friendly damage for 1 turn) and Ironhide (2 MP, half incoming damage for 2 turns) through the Player class/subclass executor.
+- Connected Mercenary Bullet Diamond Rain (4 MP, 1 damage to all enemies, 20% cast-level double-damage roll) and retained the existing Salpeter handler.
+- Connected Brawler/Pugilist Blitz (3 MP, three 1-damage hits, then suppresses the target's next Enemy-phase action for 1 turn) and retained Roundhouse.
+- Connected Soul Etcher Crystalize (1 damage per use; third consecutive use adds a 3-damage explosion and resets the combo) and Substitute.
+- Substitute now summons a selected targetable Charm Yōma by Charm ID, redirects incoming Player damage to it for 2 turns, prevents it from taking a normal Companion action, and removes it on defeat, expiry, or battle end. The Charm item is retained.
+- Extended shared damage resolution so Adrenaline and Ironhide apply to both core combat damage and Yōma skill damage.
+- Completed Embalm's 1 damage-per-round-end effect until target death. Embalmed deaths forfeit normal combat loot and create a persistent Burial Mound in inventory when battle resolves.
+- Create Tarot now converts a selected Burial Mound into one Tarot containing one recorded fallen-Yōma ability. Fuse Tarots now consumes two regular Tarots and creates a Lucky Tarot with an equal random choice between their two stored skills. Existing Doggo Tarot feeding awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
+- Added explicit target-selection command suffixes for Embalm, Seal, Adrenaline, Ironhide, and Substitute.
+- Kept Seal at the established 40% Medium Chance; did not apply the conflicting 20% value from the later outline. Removed an unspecified Shield cooldown. Kept Onmyōji Burn attached to its selected target rather than transferring the effect to another enemy if the first target dies.
+- Corrected the Spell executor's fallback error string and kept incomplete or underspecified abilities unavailable, including Panacea (activation cost), Mark (active duration), Phosphorous (damage duration), Hound's MP payer, Stinger base damage, and the unresolved stance/chamber/Body Horror rules.
+- Updated the Player, Combat, Combat Flow, Yōma, Charm Yōma, and Doggo dossiers to reflect the implementation and remaining gaps.
+- Corrected Doggo's MP reference: Doggo starts with 6 MP, maximum MP is unspecified, and MP restoration is not implemented.
+- Static JavaScript syntax parsing passed for the modified combat entry, class authority, skill executor, skill ledger, and Player action validator/resolver. No gameplay test suite or in-engine runtime test was available/run; behavior still requires in-game verification.
+
+### Combat class and companion design guide
+
+- Updated the Player dossier with the supplied class and subclass rules for Onmyōji, Mercenary, Hunter/Hound, Brawler, Gambler, and Soul Etcher.
+- Preserved established rules where the new outline conflicted or omitted a previously defined effect: Seal remains 40% (Medium Chance); Osmose remains 1 HP for 1 MP; Transmog remains 1 MP to convert the selected Spellbook into one Talisman.
+- Added Mercenary Adrenaline's 0 cost / 2-turn cooldown, Panacea's Medium Chance (40%), Ironhide's 2 MP / 2-turn half-damage effect, and Diamond Rain's Low Chance (20%) double-damage rule.
+- Expanded the Yōma dossier with Hound's Poach ability and explicitly recorded the unresolved conflict between Hound's 0 MP baseline and the MP costs listed for Bodyguard and Assault.
+- Expanded the Charm Yōma dossier with Hunter Mark, Mercenary support abilities, and Soul Etcher interactions.
+- Rewrote Combat and Combat Flow as the shared authority/turn reference, preserving the distinction between Player Class Abilities, Subclass Abilities, Spellbook Spells, and Yōma Skills.
+- Recorded incomplete parameters rather than inventing costs, probabilities, durations, target rules, or resource payers. Six of the twelve 12 Chambers outcomes are defined; the other six and the explosion's HP basis remain unspecified.
+- Documentation pass only; runtime implementation changes follow this guide and will be recorded separately.
+
+## 2026-12-22
+
+### Spellbook spell design documentation
+
+- Documented the canonical effects for Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew on their individual Spellbook pages and in the Player dossier.
+- Recorded Entice and Enthrall as Low Chance (20%), target-bound effects that persist until the affected enemy dies, with no fixed turn duration.
+- Recorded Embolden's +1 damage for all friendly Companions on their next turn.
+- Recorded Vigilance's independent 50% dodge roll for every incoming hit during its 1-turn duration.
+- Recorded Inspired's +1 MP per turn and +1 damage for the same 2 turns.
+- Recorded Restore's 2 MP cost / 4 HP heal and Renew's consumption of one eligible friendly Yōma to restore 30% of Player maximum HP; Doggo and class-based Companions are excluded.
+- Updated the Player dossier with the defined Spellbook Spell catalogue and an explicit runtime-status boundary: acquisition is connected, but general Player Spellbook Spell combat execution is not yet connected.
+- These are documentation updates only; no Spellbook Spell runtime handlers were added in this change.
+
+
+### Spellbook catalogue and Merchant corrections
+
+- Added Silenced to Writhing Tome while retaining Doggo-exclusive Subsume.
+- Replaced the incorrect Dissonance spell-restriction entry with its 20% Companion Yōma attack effect; added Silenced as the 2-turn Player Spell/Subclass Skill restriction.
+- Added canonical descriptions and structured rule metadata for all nine Spellbook Conditions.
+- Updated Merchant Spellbook contents and inventory Spellbook inspection to display Condition descriptions. Spell names now use Skill Ledger display names, preserving Quickstep spelling.
+
+
+### Combat, progression, and inventory
+
+Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement exploration, combat, XP, and Spellbook updates*.
+
+- Added size-based Player XP rewards for defeated Yōma: Small 2, Medium 4, Large 6, and X-Large 8 XP. An active living Cursed Mirror participant halves the award.
+- Defined Onmyōji's Seal: consumes all current MP, has a 3-turn cooldown and a 40% instant-kill chance, excludes Boss and Swarm targets, and costs the Player 1 HP on a miss.
+- Added Doggo's Form 3 Bite follow-up after positive direct Player damage to a living enemy. The follow-up is limited to a live Doggo participant at Form 3 or higher; damage-over-time and companion damage do not trigger it.
+- Gated Doggo's Pester response passive behind Form 5.
+- Added Guard as a player-selected ability for the Player, Doggo, and friendly Charm Yōma. Guard consumes the acting character's action and caps incoming damage at 1 per hit during the following enemy turn; it expires at round end.
+- Changed the exploration back input (S / ArrowDown) to turn the Player around rather than move backward. Extended Inspect to scan one tile ahead and then two tiles ahead, nearest first.
+- Connected Spellbook READ: it uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, grants exactly one result, and consumes the book. Doggo-exclusive Spells are excluded; a book with no eligible result is retained.
+- Added Form 13 Onmyōji Transfer context action for Spellbooks with Conditions. It equips one listed Condition in Doggo's single persistent slot, replacing the prior Condition; the physical book is retained. The slot marker is attached to Doggo in battle only while he is present; Condition-specific passive execution remains outstanding.
+- Preserved TRANSMOG: converts the selected Spellbook into one Talisman. Selected-item targeting supports inventories containing multiple Spellbooks.
+- Reconciled Merchant Spellbook entries with the nine-book canonical catalogue and corrected Spell/Condition assignments. Restored the currently defined Temperance, Dissonance, and Curse Word descriptions.
+
+- Corrected the canonical Condition descriptions: Burned, Befuddled, Confused, Stalwart, Frenzied, Dissonance, Temperance, and Curse Word. Added Silenced to Writhing Tome; Silenced prevents Player Spell and Subclass Skill use for 2 turns. Dissonance is not a spellcasting restriction.
+
+### Files changed
+
+- `Authorities/00_CORE/CORE_ENTRY.js` — XP awards and level-ups, Doggo Bite/Pester gates, Seal resolution, and Spellbook Read/Transfer commands.
+- `Authorities/01_WORLD/WORLD_INSTANCE.js` — back-input turning and extended Inspect range.
+- `Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js` — Guard added to all eight Charm Yōma profiles.
+- `Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js` — Seal target exclusions and 40% instant-kill chance.
+- `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` — canonical Merchant Spellbook entries, READ / TRANSMOG / conditional TRANSFER context actions, and Player XP progress display.
+- `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — Spellbook Read/Transfer state operations and Player XP threshold/level-up progression.
+- `Authorities/07_GAMEPLAY/COMBAT/Player/Player.md` and `Companions/Doggo.md` — updated runtime, progression, and canonical Spellbook Condition records.
+- `Authorities/07_GAMEPLAY/COMBAT/Spellbooks/*.md` — documented canonical Condition effects on the corresponding Spellbook pages; added Silenced to Writhing Tome.
+
+
+### Follow-up reference and design records
+
+- Recorded Player starting stats (WIT/SOUL/HUMANITY/MIGHT = 1), Doggo's 6/6 MP baseline and 1 MP per 2 turns restoration rule, 20% Scratch Fleas trigger, unique Boss random skill slots, and the continued doubling GP thresholds through Form 14.
+- Extended Gameplay State validation and Doggo GP caps through Form 15; initialized the Player's four stats and Doggo's MP pool.
+- Added unique, without-replacement Spellbook/Condition random slot assignment for manifestation Bosses.
+- Updated the Doggo dossier with the Condition effects already present in the Skill Ledger and the remaining undefined Conditions.
+
+- Expanded the Doggo dossier to the full 16-form model, recorded confirmed form/level passives and their effects, and marked unresolved GP thresholds and progression details without extrapolating them.
+- Added the shared Guard definition to `SKILL_LEDGER.js`, covering its 1-damage-per-hit cap during the following enemy turn and round-end expiration.
+- Updated the Yōma dossier with the Boss/Swarm-only Seal exclusions, confirming Stalkers remain eligible, and recorded size-based XP rewards plus the Cursed Mirror penalty.
+- Updated the Player dossier with the current Seal and Spellbook inventory behavior, Player stat/level rules, additive accessory stat values, and both independent inscription families.
+- Added nine individual Spellbook Markdown pagers under `Authorities/07_GAMEPLAY/COMBAT/Spellbooks/`, one for each entry in the canonical catalogue.
+
+### Validation
+
+- Automated tests were not run for this change set.
+
+## 2026-12-23
+
+### Accessory design dossier
+
+- Added the Player Accessories dossier with the confirmed equipment slots, additive rarity bonuses, both mechanical inscription families and their activation conditions, and the Old Hag's 500-Gold accessory price.
+- Recorded unresolved generation and timing details explicitly rather than inventing them.
+
+### Accessory runtime — first implementation slice
+
+- Added Old Hag accessory purchases at 500 Gold each, with a random WIT / SOUL / HUMANITY / MIGHT assignment on purchase.
+- Added the Equipment submenu with Head/Face, two Ring positions, Earring, Brooch, and Amulet slots; inventory accessories can be equipped and equipped items can be returned to inventory.
+- Accessory STAT and MAX HP / MAX MP bonuses are derived from currently equipped items and are removed when unequipped; base Player stats are not permanently changed.
+- Old Hag purchases currently use Common rarity because rarity roll weights are not defined. Amulets currently roll either +1 MAX MP or +1 MAX HP.
+- Inscription generation and combat effects remain unconnected pending confirmation of the original inscription data and unresolved timing/stacking rules.
+- Updated the Player and Accessories dossiers to reflect the equipment rules and runtime boundary.
+- No browser/gameplay test was run; in-game verification remains outstanding.
+
+### Inventory and shop interface presentation
+
+- Updated Inventory, Merchant, and Old Hag item presentation to use compact icon-sized grid cells with hover-revealed item details.
+- Item actions are hidden until the corresponding item is clicked; the selected item's action area then opens within the grid.
+- Inventory stack quantities are displayed as badges on item icons rather than as separate quantity rows.
+- Added representative icons to inventory category tabs.
+- Preserved existing inventory search, category filtering, sorting, purchase availability, and command routing.
+- Updated `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` only. No separate UI dossier was found for these presentation rules; this changelog entry records the interface change.
+- Source verification completed; browser/gameplay visual testing was not run.
+
+### Merchant integration dossier
+
+- Added `Documentation/Merchant.md` as a root-level process dossier tracing the general Merchant catalogue and the Old Hag accessory shop through Interface, Core command routing, and Gameplay State.
+- Documented the implemented versus unfinished purchase paths, merchant inventory data seam, current accessory runtime behavior, and mismatch with the defined accessory economy.
+- Source-level trace only; no browser/gameplay test was performed.
+
+### Merchant Spellbook rarity pricing
+
+- Gameplay State now assigns each canonical Spellbook a random Nameless, Timeless, or Transcendent rarity once at runtime start and stores the result for the session.
+- Spellbook prices use a 100 Gold base multiplied by the literal rarity Gold factor: Nameless ×100 (10,000 Gold), Timeless ×250 (25,000 Gold), Transcendent ×400 (40,000 Gold).
+- Merchant product cards now display the assigned rarity and calculated Gold price. Purchase controls remain disabled; this change does not implement buying.
+- Updated `Documentation/Merchant.md` with the runtime assignment, pricing formula, and current purchase boundary.
+
+
+### Merchant Spellbook purchasing
+
+- Connected the general Merchant's session-priced Spellbook offers to a working purchase command.
+- Gameplay State validates the canonical Spellbook offer and available Gold, then deducts the displayed price and adds one physical Spellbook carrying its session rarity in a single state commit.
+- Interface product cards now expose PURCHASE for configured Spellbook offers and disable it when the Player cannot afford the item. Charm purchasing remains unavailable because its Tarot costs and purchase rules are not defined.
+- Core routes `merchant.buy.<spellbookId>` and records successful purchases or errors in the gameplay log.
+- Purchasing acquires the physical Spellbook only; existing Inventory READ / TRANSFER behavior remains the next step. Offers remain listed because finite stock and refresh rules have not been defined.
+- Updated `Documentation/Merchant.md`. Source-level verification only; no browser or gameplay test was run.
+
+
+### Inventory and shop category glyph identity
+
+- Applied category-specific fallback glyphs and backgrounds across Inventory, Merchant, and Old Hag item icons and category tabs.
+- Spellbooks use a gold open-book glyph on blue; Accessories use a gold Ring on brown; Tarots use a gold coffin silhouette on purple; Talismans use a gold Chinese talisman silhouette on red.
+- Gold uses its own gold coin icon with no category background and is excluded from the Inventory category-tab strip.
+- Preserved optional per-item and per-category image sources; missing or failed images fall back to the category glyph.
+- Updated the Merchant and Accessories dossiers with the shared visual specification.
+- Source-level verification only; no browser or in-game visual test was run.
+
+
+### Inventory and storefront hover tooltips / icon grid correction
+
+- Corrected the shared Inventory, General Merchant, and Old Hag product-card CSS so item details are hidden at rest and appear only for the card currently hovered.
+- Removed the selected-card rule that permanently exposed item details; selection no longer pins the tooltip. Context actions remain associated with the clicked item and appear when that item is hovered.
+- Converted the item collection to a fixed 68 × 68 CSS-pixel icon grid with 12-pixel gaps, preventing cells from stretching to fill the row.
+- Kept stack quantity badges on the icon cells and preserved existing purchase and inventory command routes.
+- Updated the Merchant dossier with the corrected interaction and layout behavior.
+- Source-level verification only; no browser or in-game visual test was run.
+
+
+### Header service tray and expandable service panes
+
+- Moved Inventory, Merchant, Session Status, and Equipment out of the permanent sidebar navigation into a compact header service tray to the right of the Xanadu title.
+- Added an Options placeholder button. Selecting a service opens one shared display pane beneath the tray; selecting another switches the pane, and selecting the active button or close control collapses it.
+- Reused the existing Inventory, Merchant/Old Hag, Equipment, and Session renderers and preserved their existing data and command paths. The sidebar retains Status, Abilities, Doggo, Occult, and Purification.
+- Changed item hover details to viewport-positioned overlays so they no longer extend the service pane's scrollable content or push purchase controls out of view.
+- Updated `Documentation/Merchant.md` with the service-tray layout and interaction model.
+- Source-level verification only; no browser or in-game visual test was run.
+
+
+### Service Panel implementation dossier
+
+- Added `Documentation/ServicePanel.md` describing the header service tray, shared accordion-style display pane, five service buttons, open/close behavior, and the relationship to the retained sidebar.
+- Documented the current Inventory, Merchant / Old Hag, Session Status, and Equipment contents and command/data boundaries; recorded Options as a presentation-only placeholder.
+- Documented the viewport-positioned hover inspector and the pane's independent scroll region.
+- Source-level documentation only; no interface implementation changes or browser/gameplay tests were performed.
+
+
+### Service Panel navigation and command context correction
+
+- Routed Equipment's **OPEN INVENTORY** control to the header Inventory service, opening the shared Service Panel pane instead of selecting the legacy sidebar BAG panel.
+- Corrected emitted interface command metadata to identify the currently active service or sidebar panel, rather than always reporting the previously selected sidebar panel.
+- Incremented the Interface authority version to 1.11.1.
+- Updated `Documentation/ServicePanel.md` to describe the corrected Equipment-to-Inventory route.
+- Source-level verification only; no browser or gameplay test was run.
+
+### Status service and cursor-following item tooltips
+
+- Added Status to the header Service Panel tray. Status displays the existing Player / Doggo status, active conditions, and equipment summary.
+- Added a bottom-left icon control within Status that expands or collapses Session Status in place as a nested sub-menu; it does not open a separate service window. Legacy programmatic SESSION selection opens Status with the sub-menu expanded.
+- Changed item tooltips to appear beside the pointer cursor, follow pointer movement, and flip sides near viewport edges.
+- Kept the Service Panel's existing bounded frame and content scrolling. Only item tooltips escape clipping: the active cursor-following tooltip is temporarily moved to the interface root and displayed above the panel as an overlay.
+- Incremented Interface authority version to 1.12.0.
+- Updated `Documentation/ServicePanel.md`.
+- Source-level verification only; no browser or in-game visual test was run.
+
+
+### 12 Chambers loading-rule correction
+
+- Corrected the Sharpshooter cylinder: a qualifying event loads one round of its glyph into a randomly selected vacant chamber; the glyph is not assigned to a fixed chamber number.
+- Repeated qualifying events may load additional rounds of the same glyph into other vacant chambers. Occupied chambers are never overwritten, and loading stops when all six chambers are full.
+- Kept the six defined event triggers and their corresponding effects unchanged.
+- Updated the Gambler dossier, Combat and Combat Flow references, and Skill Ledger metadata to match the corrected random-vacant-chamber rule.
+- Corrected the prior documentation claim that six outcomes remained undefined; all six outcomes are defined.
+
+
+### Hierophant MP overflow update
+
+- Updated Hierophant to restore current MP by an amount equal to the Player's current HP, without consuming HP.
+- If restored MP exceeds the existing maximum MP, maximum MP increases by the overflow amount; the restored MP is not capped or discarded.
+- Synchronized current MP and maximum MP in both Player state and the active combat participant.
+- Preserved Hierophant's immediate additional Player action.
+- Updated the Skill Ledger and Gambler, Combat, and Combat Flow dossiers.
+
+### Combat HUD interaction placement
+
+- Moved **Inspect** out of the turn-context command menu and placed it persistently above the Player party slot, so world inspection remains available regardless of the active combat turn.
+- Repositioned the Event Log directly beneath the minimap's default starting position on desktop and mobile layouts.
+- Incremented `INTERFACE_AUTHORITY.js` to version 1.19.0 and updated the Player HUD contract.
+- Source-level verification only; no browser or in-game visual test was run.
+
+### Hunter Hound two-form discipline
+- Implemented Hound as a player-commanded Companion turn, including the 0-HP human-form turn exception.
+- Added wolf and human silhouette gauges to the party HUD; the red fill tracks Hound's HP.
+- Hound enters human form at 0 HP. Human form permits only Guard and Eat; Revert appears on Hound's turn once the HP gauge reaches 50%.
+- Reworked Eat to a 65% chance to deal 1 damage to any living enemy and leech up to 3 HP / 1 MP without consuming the target.
+- Reverting at a full human-form gauge grants +2 damage and +1 HP regeneration for 2 Hound turns.
+- Updated Gameplay State validation, Turn Authority, Hound skill registration and Skill Ledger, Hunter, master Player, and Yoma dossiers, Combat and CombatFlow documentation.
+- Updated `INTERFACE_AUTHORITY.js` to version 1.20.0.
+- Source-level verification only; no browser or in-game visual test was run.
+- Authority versions advanced for this pass: CORE_ENTRY 1.8.4, TURN_AUTHORITY 1.3.1, GAME_STATE_AUTHORITY 1.3.2, SKILL_LEDGER 1.0.1, COMBAT_ACTORS 1.2.1, and INTERFACE_AUTHORITY 1.20.0.
+
+### Main menu interface version
+
+- Added the current Interface Authority version to the main menu, positioned unobtrusively at the lower-right edge.
+- Kept the existing in-game header version display unchanged.
+- Incremented Interface Authority to 1.24.3.
+- Source-level verification only; no browser or in-game visual test was run.
+
+
+### Doggo BARGAIN companion-slot visibility
+
+- Added an immediate **BARGAIN** control over Dog's Companion slot when his current HP reaches 0 or below.
+- The control overlays the dimmed Dog status without inheriting its reduced opacity; Dog's name and HP / MP / GP remain visible beneath it.
+- The control routes through the existing `doggo.bargain` command. Revival requirements and effects are unchanged.
+- Incremented `INTERFACE_AUTHORITY.js` to version 1.24.7.
+- Updated the Player dossier to specify the slot-overlay presentation.
+- Source-level verification only; no browser or in-game visual test was run.
+
+
+### Fuse Tarots as a Dosa-only Tarot item command
+
+- Removed the standalone **FUSE TAROTS** action from the Mystic Arts / Occultism command wheel while preserving Fuse Tarots as a Dosa-exclusive Occultism skill.
+- Added a Tarot Inventory selection flow: select one regular Tarot, then choose **FUSE WITH SELECTED** on a second regular Tarot. The item command submits both inventory indexes to Core.
+- Core now validates Dosa eligibility, out-of-battle use, distinct inventory entries, regular Tarot categories, and each Tarot's stored skill before consuming both and creating one Lucky Tarot.
+- Preserved the existing equal 50/50 choice between the two stored skills and the Lucky Tarot's existing Doggo feed rewards. Lucky Tarots cannot be selected as fusion inputs.
+- Updated the Skill Ledger and Player, Combat, and Combat Flow dossiers. Runtime versions: CORE_ENTRY 1.8.11; INTERFACE_AUTHORITY 1.24.8.
+- Source-level verification only; no browser or in-game test was run.
+
+
+### Runtime map discovery ledger and confirmed map preview
+
+- CORE now scans the public GitHub MAPS folder at session startup instead of treating `catalogue.json` as the runtime allow-list.
+- The session `mapLedger` records every discovered BMP map ID and whether its matching `.objects.json` sidecar exists. New maps committed to the folder are recognized automatically on the next session start; sidecars remain optional for BMP-only maps.
+- The existing `mapCatalogue` runtime asset name remains as a compatibility alias to the discovered ledger.
+- Rebuilt Map Select as a two-column layout: available map IDs in a sidebar and a large preview of the currently highlighted map.
+- Changing the highlighted map clears confirmation. A dedicated checkbox confirms the previewed map; Start Game remains disabled until that exact map is confirmed and launches with its ID.
+- Preserved the selected character display and existing Start Game, Change Character, and Return to Main Menu flow.
+- Updated the MAPS README and Dungeon Builder changelog to document automatic discovery, optional sidecars, and explicit map confirmation.
+- Runtime versions: CORE_ENTRY 1.8.15; INTERFACE_AUTHORITY 1.25.5.
+- Source-level verification only; no browser, hosted GitHub API/CORS, map-preview, or in-game test was run.
+
+## 2026-12-23
+
+### Dungeon Map Designer — docked desktop workspace
+
+- Redesigned the standalone Dungeon Map Designer around a professional graphics/CAD-style workspace: compact application/action bar, persistent left Toolbox, central fitted map viewport, and right Properties dock.
+- Moved editing actions into the top bar and grouped dimensions plus local BMP/JSON import into the Properties dock. Terrain, edge, room-marker, and object palettes remain visible beside the canvas.
+- Removed routine page/canvas scrolling on desktop. The map now scales to fit the available viewport while retaining pixelated rendering and accurate pointer-to-cell mapping.
+- Preserved the existing map data model, BMP and sidecar formats, painting/placement logic, validation, undo, and paired export.
+- Updated the Dungeon Builder changelog and MAPS README with the new layout and operating locations.
+- Source-level verification completed: embedded script parses, required control IDs are present and unique, and the canvas is constrained to the workspace viewport. Browser visual/interaction testing was not performed.
+
+### Dungeon Map Designer — canvas navigation and collapsible docks
+
+- Added mouse-wheel zoom centered on the pointer, toolbar zoom controls, 100% view, and Fit View.
+- Added middle-mouse and Space + left-mouse panning, including when starting from empty viewport space. The pan modifier prevents painting during navigation.
+- Added independent TOOLS and PROPERTIES dock collapse/restore controls, allowing the central map workspace to expand.
+- Kept map painting, edge snapping, room-marker placement, object placement, and the BMP/JSON data contract unchanged. Pointer-to-map coordinates account for canvas zoom and pan.
+- Fit View is applied at startup, viewport resize, dock changes, local map import, dimension changes, and undo across different map dimensions.
+- Updated the Dungeon Builder changelog and MAPS README with the navigation and dock controls.
+- Source-level verification completed; browser gesture and visual testing was not performed.
+
+
+### Authored dungeon Player start-position handoff
+
+- Replaced the Dungeon Builder parser's hidden, non-enumerable `startPosition` property on the placements array with an explicit parsed object containing `placements` and `startPosition`.
+- Updated CORE and Geometry Authority map loading to transfer authored start coordinates and cardinal facing as explicit map data; CORE startup diagnostics now report the parsed Player start position.
+- Preserved the sidecar schema and direction convention (0 North, 1 East, 2 South, 3 West), along with World Instance startup and fresh-session reset behavior.
+- Updated Geometry Authority to version 1.4.1 and synchronized the Dungeon Builder changelog and MAPS README.
+- Source-level verification only; no browser or in-game test was run.
+
+
+### Dungeon Map Designer — Boss and Stalker skull markers
+
+- Replaced Boss Marker and Stalker Spawn Marker color swatches with skull glyphs in the Toolbox and on the map canvas.
+- Retained red Boss and violet Stalker distinction, existing marker data, sidecar format, and runtime spawn behavior.
+- Source-level verification only; no browser visual test was run.
+
+
+
+### Dungeon Builder — floor manifest and transition data functions
+
+- Added the `.dungeon` plain-text manifest contract with explicit floor count and ordered per-floor BMP/sidecar references.
+- Added the `.mapdata` plain-text sidecar contract for existing placements and Player start position plus identified Area Transition, UP Stairs, and DN Stairs records.
+- Preserved legacy BMP + optional `.objects.json` maps; manifests may reference legacy sidecars or `.mapdata` per floor, supporting single-floor and multi-floor authoring without mandatory conversion.
+- Added validation for unique transition IDs, transition kinds, map bounds, area-line endpoints, cardinal facing, and optional destination references.
+- Added ordered-floor stair pairing rules using top-to-bottom floor indices: UP creates DN below; DN creates UP above. Invalid top/bottom placements are rejected.
+- This pass is limited to map data parsing and validation. It does not implement Designer floor-layer controls, transition registry UI, runtime map switching, Player instancing, or session logic.
+- Updated the Dungeon Builder changelog and MAPS README. Source-level checks only; no browser or in-game tests were run.
+
+
+### Dungeon Map Designer — floor layers, transition authoring, and sidecar integration
+
+- Added 1–32 independent floor layers with floor selection, per-floor terrain/edge/object/start-position data, multi-file .dungeon manifest import, and per-floor export.
+- Added blue Area Transition line placement using two selected endpoints, cross-floor transition registry selection, destination map/floor/transition assignment, and one-way or reciprocal-link authoring.
+- Added UP/DN stair tools with blue/green reversed step and indicator geometry. Stair placement creates the adjacent-floor counterpart; repositioning and deletion maintain the generated pair.
+- Export now includes each floor's BMP, legacy .objects.json, plain-text .mapdata, and both mapdata and legacy-JSON dungeon manifests.
+- Extended .objects.json backward-compatibly with an optional transitions array. Dungeon Builder validates these records and includes parsed transition metadata in map plans.
+- CORE and Geometry now load .mapdata preferentially, fall back to .objects.json, and expose transition metadata in the map asset. No Player instancing, runtime floor/map replacement, or session lifecycle changes were made.
+- Updated Dungeon Builder changelog and MAPS README. Designer, Builder, manifest, and sidecar parser syntax/round-trip tests passed; no browser visual or in-game tests were run.
+- Added optional generatedFrom references to transition sidecars so automatic stair counterparts remain paired through mapdata and legacy JSON export/import.
+
+- CORE's map ledger now discovers and records .dungeon manifest IDs while retaining the existing BMP map-selection contract; multi-floor runtime loading remains deferred with session/world replacement.
+
+
+### Player camera handoff foundation
+
+- Kept the existing first-person camera as the Player's spatial representation; no separate Player scene object was introduced.
+- World Instance now accepts an optional validated Player position when constructed, allowing a future replacement world to receive the existing position or a transition destination.
+- Added a validated position setter for integer map coordinates and cardinal facing. Destinations must be unoccupied walkable floor cells.
+- Exposed the map's authored transition records through the World Instance API and added a transition count to map diagnostics.
+- Updated the Player dossier and MAPS README to distinguish this handoff foundation from the still-unimplemented coordinated world replacement and active travel.
+- Source-level checks only; no browser or in-game test was run.
+
+
+### World Authority replacement lifecycle
+
+- World Authority now retains the active canvas, decoded map asset, and door-key callback needed to construct a replacement World Instance.
+- Added `getMapData()` and `replaceWorld(mapData, playerPosition)`. Replacement carries the camera-based Player's current position by default or accepts a validated destination position, preserves the movement lock, and attempts to reconstruct the previous map/position if destination construction fails.
+- Added the World Instance position/transition methods to World Authority's required interface and exposed the replacement operation through its authority API. World Authority version: 1.8.0.
+- This operation is not yet called by CORE. Spatial, Geometry, Rendering, and map-content rebinding must be completed before it is safe to invoke during play.
+- Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
+
+
+### Spatial world rebinding
+
+- Added `SPATIAL_AUTHORITY.rebindWorld(world)` for use after World Authority replaces its World Instance.
+- The operation validates the new World Instance, constructs a matching Grid, Collision, and Movement chain, and only then shuts down and replaces the previous Spatial systems. If construction fails, the current Spatial systems remain intact.
+- Spatial Authority version advanced to 1.1.0. Existing movement and collision contracts are unchanged; no second Player position or floor map was introduced.
+- Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
+
+
+### Geometry world rebinding
+
+- Added `GEOMETRY_AUTHORITY.rebindWorld(world)` for an already-started Geometry Authority.
+- The operation prepares a new Architecture instance and Material Authority against the replacement world's scene before releasing the previous Geometry resources. The Dungeon Builder is retained because its parsing/planning functions are not bound to a particular world scene.
+- Geometry Authority version advanced to 1.5.0. The new method is exposed through both the authority object and named module exports.
+- Updated Player and MAPS documentation. Rendering rebinding and CORE orchestration remain outstanding. Source-level checks only; no browser or in-game test was run.
+
+
+### Rendering world rebinding
+
+- Added `RENDERING_AUTHORITY.rebindWorld()` for an already-started Rendering Authority.
+- The method reads the current Geometry systems, validates the replacement world's scene/camera/renderer and Material Authority, then refreshes Rendering's references and resets the material-application report to pending.
+- Rendering Authority version advanced to 1.2.0. Rendering continues to borrow ownership from World and Geometry; it does not dispose or construct those resources.
+- Updated Player and MAPS documentation. CORE orchestration and map-content rebinding remain outstanding. Source-level checks only; no browser or in-game test was run.
+
+
+### Yōma instance world-root rebinding
+
+- Added `YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(worldRoot)` for map/world replacement.
+- The method validates the replacement root, removes all currently tracked Yōma instances from their parents, and updates the authority's root reference. Yōma Generator's shared model templates remain untouched.
+- Yōma Instance Authority version advanced to 1.1.0. Updated the Yōma and Player dossiers and MAPS README. CORE map-content reconstruction is still outstanding; source-level checks only, no browser or in-game test was run.
+
+
+### Runtime dungeon manifest loading
+
+- Added `GEOMETRY_AUTHORITY.loadDungeon(dungeonId)` to parse a `.dungeon` manifest and load all referenced floor maps in top-to-bottom order.
+- Manifest-declared sidecar formats are honored per floor (`.mapdata` or legacy `.objects.json`); standalone `loadMap` retains automatic sidecar preference.
+- Loaded floor records carry `dungeonId`, `floorIndex`, and `floorCount`, preserving existing terrain, placements, authored starts, and transition metadata.
+- Geometry Authority version advanced to 1.6.0. Updated the Dungeon Builder changelog, MAPS README, and Player dossier. CORE has not yet been wired to this loader; no active runtime transitions are claimed. Source-level checks only; no browser or in-game test was run.
+
+
+### World Authority Player-step callback
+
+- Added `WORLD_AUTHORITY.setStepHandler(handler)` and invoked the registered handler after successful movement/session-step recording but before random encounter and manifestation checks.
+- A handler returning `true` claims the step and suppresses ordinary encounter checks for that movement. Handler errors are logged and do not interrupt the movement pipeline.
+- World Authority version advanced to 1.9.0. At this intermediate stage CORE had not yet registered the transition handler; the subsequent runtime transition integration below connects it.
+- Updated Player and MAPS documentation. Source-level checks only; no browser or in-game test was run.
+
+
+### Runtime dungeon transitions and camera-preserving world replacement
+
+- Kept the existing first-person camera as the Player's spatial representation. No separate Player scene object, page reload, or session reset was introduced.
+- World Instance accepts and validates destination position handoffs, exposes authored transition records, and can reposition the camera on a valid destination tile. World Authority replaces the active World Instance while retaining the current map/position for rollback; a different destination without an explicit arrival uses its authored start or normal fallback.
+- Spatial Authority rebuilds Grid, Collision, and Movement against the replacement world. Geometry Authority rebuilds Architecture and Material Authority while retaining Dungeon Builder. Rendering refreshes its scene/camera/renderer/material references and reapplies destination materials. Yōma Instance Authority clears old instances and rebinds to the new World root.
+- Geometry Authority 1.6.0 loads .dungeon manifests and every referenced floor in order, honoring each floor's declared .mapdata or .objects.json sidecar format. It validates adjacent-floor stair pairs and synthesizes a missing generated counterpart where appropriate.
+- CORE_ENTRY 1.9.0 extracts reusable map-content activation, resolves UP/DN generated stair pairs and assigned Area Transition destinations, locks movement during handoff, rebuilds map-authored Yōma/inspect targets and key-drop routing, and reapplies world materials. Unassigned Area Transition lines remain inert. Transition movement does not also roll a random encounter.
+- Gameplay State, Player identity/condition/inventory/progression, and session encounter counters are not reset during world replacement. Failed destination construction/rebinding triggers an attempt to restore the previous map and Player position.
+- World Instance now renders lightweight stair-step markers and Area Transition floor lines from the authored records; these are functional indicators, not final art assets.
+- Map-local Yōma, manifestation progress, and room key-drop assignments are not persisted across visits; authored content is recreated on re-entry.
+- Updated Player and Yōma dossiers, MAPS README, and Dungeon Builder changelog. Source checks: JavaScript syntax parsing for CORE, World Authority, World Instance, Spatial, Geometry, Rendering, and Yōma Instance; transition matching checks for stair facing and Area Transition line/facing; manifest parser checks for ordered floors and declared sidecar formats. No browser visual or in-game tests were run.
+
+
+- Updated Dungeon Map Designer transition-facing controls: Area Transitions can author their trigger facing, and generated stair pairs remain synchronized when facing is edited.
+- World Instance renders lightweight UP/DN stair-step and Area Transition line indicators; the Player remains camera-based and the markers do not block movement.
+- A transition arrival does not replace the map's authored reset position; session reset returns to the destination map's authored Player start.
+
+
+### Final verification pass
+
+- JavaScript syntax parsing passed for CORE_ENTRY, WORLD_AUTHORITY, WORLD_INSTANCE, SPATIAL_AUTHORITY, GEOMETRY_AUTHORITY, RENDERING_AUTHORITY, and YOMA_INSTANCE_AUTHORITY; the Dungeon Map Designer's embedded script also parsed.
+- Mocked runtime checks passed for dungeon manifest ordering and sidecar selection, mapdata generatedFrom parsing, automatic stair counterpart generation, stair and Area Transition activation/destination resolution, CORE replacement/rollback, World Authority replacement/rollback/fatal restoration, and World Instance transition marker construction.
+- No browser rendering, device, or in-game tests were run. The implementation is committed to main but still requires browser/gameplay validation.
+
+
+### Dungeon Map Designer — two-point transitions and object selection
+
+- Area Transition authoring now explicitly guides the user through Location 1 (start tile) followed by Location 2 (destination tile). Both endpoints are stored together and shown with numbered markers.
+- Added a Select Objects tool that manipulates placements and room markers without selecting floor tiles: click to select, drag to move, right-click to delete, and double-click to rotate directional torches/pillars clockwise by 90 degrees.
+- Room marker/key movement preserves room-terrain restrictions. Undo captures object moves, rotations, and deletions.
+- Updated the MAPS README and Dungeon Builder changelog. Embedded JavaScript syntax validation passed; no browser interaction/visual or in-game testing was run.
+
+- Kept the Toolbox independently scrollable so all tool groups remain accessible when the added selection controls exceed the viewport height.
+
+### Player Room placement as startup fallback
+
+- Corrected World Instance startup fallback to use the authored beige Player Room terrain placement, selecting the available tile nearest the center of that room's footprint rather than the center of the overall map.
+- An explicit authored Player Position remains the first priority. The existing fixed coordinate and nearest-walkable fallback remain available only when no Player Room terrain exists.
+- No Player Room object is spawned or instantiated; the existing map placement is only used to resolve the Player's starting tile.
+- Updated the Player and MAPS documentation. World Instance version: 1.6.2.
+- Source-level verification only; no browser or in-game test was run.
+
+### Dungeon Map Designer — responsive layout without horizontal scrolling
+
+- Reworked the Properties strip into a responsive grid so document, floor, and transition controls wrap within the available workspace width.
+- Reworked Import Map / Export Map footer groups to wrap labels and controls rather than extending the workspace horizontally.
+- Narrow layouts use vertical page scrolling only; the map viewport remains constrained and the Toolbox keeps its independent vertical scroll.
+- Updated the MAPS README and Dungeon Builder changelog. Map data and import/export behavior are unchanged.
+- Source-level CSS and markup checks only; no browser visual or interaction test was run.
+
+## 2026-12-23 — Civilopedia-style Main Menu Help reference
+
+- Rebuilt Main Menu → Help as a browsable reference library inspired by the Civilization VI Civilopedia's information architecture: major category tabs, a topic index for the selected category, and a dedicated article pane.
+- Added six subject categories: Getting Started, Player, Combat, Companions, Exploration, and Items & Equipment, with focused articles covering Character Select, shared Player abilities, stats and level progression, class/discipline distinctions, turn order and action types, Inspect/Guard, defeat/retry, party Companions, Doggo, Hunter's Hound, summoned Charm Yōma, movement and encounters, world transitions, Talk encounters, Spellbooks, Charms, Tarots, Inventory, and Equipment.
+- Kept the content grounded in current runtime rules and existing gameplay dossiers; Help is explanatory and does not become gameplay authority.
+- Added responsive category/index/article layout, article text escaping, and category/topic navigation. Interface Authority version: 1.25.17.
+- Updated the Interface, CORE, Player, Combat, Gameplay State, and World dossiers to document the Help structure and authority boundaries.
+- JavaScript syntax validation passed after removing module-only import/export syntax for the parser check. No browser visual/interaction test or in-game test was performed; no deployment was performed.
+
+### Main Menu Help — expanded three-pane reference layout
+
+- Corrected Help's menu-panel sizing: it now uses a dedicated full-width, centered panel instead of inheriting the 430px default Main Menu width.
+- Kept major category tabs in a horizontal strip across the top, with horizontal scrolling when the tab row exceeds the available width.
+- Kept category entries in a vertically scrollable left sidebar and the selected subject article in the main pane; the sidebar and article scroll independently.
+- Preserved the two-column sidebar/article structure on narrow screens using compact sizing rather than collapsing the entries into the article column.
+- Explicitly enabled pointer interaction on the Help panel, content region, navigation, and return control. Existing category/topic click handlers and article content are unchanged.
+- Interface Authority version: 1.25.18. Updated the Interface Authority dossier.
+- Source-level syntax and layout/navigation selector checks only; no browser visual/interaction or in-game test was performed.
 ## 2026-12-25 — Options service-tray dropdown correction
 
 - Moved the dropdown trigger to the existing **OPTIONS** service-tray button. Pressing that button now exposes the five entries directly beneath it; the Options panel no longer contains a second dropdown button or nested entry list.

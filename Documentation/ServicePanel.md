@@ -12,7 +12,7 @@ The Service Panel is a shared access point for five player-facing services:
 2. **Merchant**
 3. **Status** — includes an expandable Session Status sub-menu
 4. **Equipment**
-5. **Options** — placeholder only
+5. **Options** — dropdown for run actions and interface references
 
 The services are presented as a compact tray in the top header, immediately to the right of the **XANADU** title. Selecting a tray button opens one shared display pane beneath the header. The pane changes content according to the selected service; the interface does not open five separate windows.
 
@@ -40,7 +40,7 @@ The tray contains five buttons, in this order:
 | MERCHANT | General Merchant catalogue, or the Old Hag accessory shop during her shop encounter |
 | STATUS | Player / Doggo status, active conditions, equipment summary, and an expandable Session Status sub-menu |
 | EQUIPMENT | Equipped accessory slots and active equipment bonuses |
-| OPTIONS | Placeholder; no settings are implemented |
+| OPTIONS | Dropdown entries: Return to Main Menu, Audio: TBD, Visual: TBD, Controls, Reset Run |
 
 The Xanadu title remains at the left of the header. The tray occupies the available header space beside it, and the interface version label remains at the far right on wider screens.
 
@@ -56,7 +56,7 @@ Only one service pane is active at a time.
 - **Select the pane's × control:** Closes the pane.
 - **Select a remaining sidebar panel:** Closes the service pane and switches the sidebar panel. The sidebar contains Abilities, Doggo, Occult, and Purification; Status and Session Status are available only through the header Status service.
 
-The active tray button receives the active visual treatment and exposes its expanded state through `aria-expanded`. Inactive buttons report `aria-expanded="false"`.
+The active tray button receives the active visual treatment and exposes its expanded state through `aria-expanded`. Inactive buttons report `aria-expanded="false"`. **OPTIONS is itself the dropdown trigger**: pressing it exposes its five entries directly beneath the tray button, styled with the same charcoal panels, antique-gold accent, restrained borders, and terminal typography used elsewhere. There is no intermediate Options-menu button. Choosing an entry closes the dropdown; the selected content or confirmation then appears in the shared service pane.
 
 The active service is held in Interface state as `activeService`. The panel renderer reads that value and routes the selected service to its existing content renderer. When no service is active, the pane is hidden and its content container is cleared.
 
@@ -160,11 +160,15 @@ The Equipment renderer's **OPEN INVENTORY** control opens the header tray's Inve
 
 ### 5.5 Options
 
-Options is deliberately a placeholder button. Selecting it opens the shared pane and displays:
+The **OPTIONS** header button is the dropdown control. Pressing it reveals these entries directly beneath the button:
 
-`OPTIONS // CONFIGURATION PANEL NOT YET AVAILABLE`
+- **RETURN TO MAIN MENU** — opens a Yes / No confirmation. Yes resets the complete gameplay session and returns to the Main Menu; No leaves the current run unchanged.
+- **AUDIO: TBD** — opens a placeholder marked TBD. No audio preferences or settings behavior are implied.
+- **VISUAL: TBD** — opens a placeholder marked TBD. No visual preferences or settings behavior are implied.
+- **CONTROLS** — opens the technical keyboard and Eye control reference from the Movement Input dossier.
+- **RESET RUN** — opens a Yes / No confirmation. Yes resets the current run and its battle/world/session state to the current instance's authored starting position without returning to the Main Menu; No leaves the current run unchanged.
 
-No preferences, configuration controls, or settings persistence are implemented by this placeholder.
+Selecting an entry closes the dropdown and opens the selected content in the shared service pane. The dropdown and entries use the existing dark panel, antique-gold accent, restrained border, and terminal-like typography. The two reset actions use the existing CORE command routes; the Interface does not own or duplicate gameplay reset logic.
 
 ## 6. Item selection and contextual menus
 
@@ -202,7 +206,7 @@ Selecting a sidebar panel closes the active service pane so the two navigation s
 |---|---|
 | Service list and labels | `SERVICE_PANELS`, `SERVICE_PANEL_LABELS` |
 | Active service selection | `state.activeService` |
-| Header tray markup | `data-service` buttons inside `xan-service-tray` |
+| Header tray markup | `data-service` buttons inside `xan-service-tray`; OPTIONS wraps its direct-entry dropdown |
 | Shared pane markup | `data-role="service-pane"` |
 | Pane content mounting | `renderServicePane()` |
 | Shared content routing | `renderPanelContent(panel, panelName)` |
@@ -217,15 +221,19 @@ The service content is delegated to the existing renderers:
 - `renderStatusService()` / `renderStatus()`
 - `renderSession()` (nested beneath Status)
 - `renderEquipment()`
+- `renderOptions()` for the selected Options entry and its confirmation/reference content
 
-Options currently falls through to the explicit placeholder content.
+The Options dropdown is rendered in the header tray. Its entry selection routes into the existing shared service pane; it is not a nested menu inside the pane.
 
 ## 9. Current boundaries
 
 - The tray and shared pane are implemented in `INTERFACE_AUTHORITY.js`; there is no separate Service Panel authority.
 - Inventory, Merchant, Old Hag, and Equipment continue to use their existing state and command paths.
 - Session Status is read-only session telemetry.
-- Options has no settings behavior yet.
+- Audio and Visual remain TBD placeholders; no settings behavior or persistence is implemented.
+- Return to Main Menu and Reset Run are connected to CORE's existing session lifecycle commands; they are not presentation-only buttons.
+- Reset Run preserves the active map/instance and returns to its authored start. Return to Main Menu resets the session and refreshes/reloads into the Main Menu.
+- Browser appearance and click-through behavior still require runtime verification.
 - Status is a tray service; Session Status is expanded in-place from the bottom-left Status icon. The legacy programmatic `SESSION` panel selection opens Status with the sub-menu expanded.
 - Item context menus are click-selected, anchored to the selected item, and rendered as interface-root overlays above the Service Panel's bounded, scrollable content. Hover does not control their visibility. Visual behavior still requires browser/in-game verification.
 - No gameplay data schema or save format was changed for the Service Panel.

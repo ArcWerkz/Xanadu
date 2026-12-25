@@ -43,9 +43,10 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 - A vacant Companion slot displays CALL in place of an occupant. CALL opens the Charm selection list; it is disabled if Inventory contains no Charm Yōma or Player MP is below 3.
 - Companion identity, presence, and vitals are data assigned to the slots. They do not alter the Player/Companion slot order or the surrounding interface structure.
 
-## Defeat and battle restart
+## Defeat, battle restart, and Options reset
 - **Retry** restores the encounter's original opening participant state, including the Player's opening vitals and battle conditions, then begins again at round 1 in the Player phase. It does not carry forward the defeated state.
 - **Return to Main Menu** opens a Yes / No confirmation. Yes resets the complete gameplay session, including Player identity and class selection, then calls `window.refresh()` when available or reloads the page to create a fresh runtime session and return to the Main Menu. No returns to the defeat screen without changing the session.
+- **Options → Reset Run** is available during exploration or combat and opens its own Yes / No confirmation. Yes clears any active battle and resets run data, encounter/manifests, Charm registrations, cooldowns, and companion-turn state, then returns the Player to the current instance's authored starting position/facing. It does not change the selected class, leave the current instance, or reload the browser. No preserves the current run.
 
 ## Onmyōji
 ### Class abilities

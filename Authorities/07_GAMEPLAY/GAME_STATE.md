@@ -71,7 +71,7 @@ The six-offer Old Hag stock composition, sale labels/discounts, slot-and-rarity 
 
 Gameplay State exposes validated state/player/Doggo updates, inventory collection operations, merchant purchase operations, accessory equip/unequip, session counter updates, log writes, subscriptions, and reset operations. Gameplay State implements the Doggo Spellbook equip transaction, including multi-Condition selection, replacement confirmation, physical Spellbook consumption, and slot replacement. The visual Discipline tab, drag/drop, and dialog UI remain outstanding.
 
-A full session reset restores the initial gameplay data and then rerolls session-fixed Spellbook and Charm merchant offer values. Ordinary map transitions do not reset Gameplay State or session counters.
+A full session reset restores the initial gameplay data and then rerolls session-fixed Spellbook and Charm merchant offer values. CORE invokes this operation as part of both **Return to Main Menu** and **Reset Run**. The former continues with an application refresh/reload into the Main Menu; the latter keeps the active instance loaded and pairs this Gameplay State reset with Battle Authority, World Authority, encounter, manifestation, Charm, and battle-local cleanup. Reset Run returns the Player to the active instance's authored starting position/facing. Ordinary map transitions do not reset Gameplay State or session counters.
 
 ## Authority boundaries
 

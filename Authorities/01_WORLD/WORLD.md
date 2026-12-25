@@ -41,7 +41,7 @@ World Authority does not select battle participants, construct party participant
 
 At fresh startup, an explicit authored Player Position takes priority. If absent, World Instance uses existing beige `startRoom` terrain and selects the available tile nearest the center of that room footprint, facing north. It does not spawn or instantiate a Player Room object. Only if no start-room terrain exists does it use the legacy fixed coordinate and nearest-walkable fallback.
 
-Session reset returns the Player to the resolved initial position and facing.
+Session reset returns the Player to the resolved initial position and facing. The in-run **Options → Reset Run** transaction calls World Authority's session reset after clearing Battle Authority and resetting Gameplay State; it cancels movement/Eye interpolation, restores the active instance's authored start position and facing, unlocks exploration movement, and clears World Authority's movement/encounter counters. It does not replace the active map or navigate to the Main Menu. The separate **Return to Main Menu** route performs the same world reset as part of a full fresh-session reset before the application refreshes/reloads.
 
 ## Active world replacement
 
