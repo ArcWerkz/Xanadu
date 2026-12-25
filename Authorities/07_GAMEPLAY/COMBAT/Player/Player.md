@@ -82,8 +82,8 @@ A precision shooter who manages abstract elemental ammunition and uses combat st
 - **Conditional Grenade** — Two consecutive successful Fire Shots load an Incendiary Grenade; two consecutive successful Ice Shots load a Stasis Grenade. Incendiary deals 3 immediate damage plus 1 per turn for 2 turns; Stasis deals 4 immediate damage plus 1 MP drain per turn for 3 turns. Four matching shots fully charge the grenade and double its damage. Launch is free, affects all living enemies, empties all remaining rounds, and locks Craft Bullet for the next 2 Player turns.
 
 **Combat Stim**
-- **Adrenaline** — Costs 0 MP; 2-turn cooldown. All Class Ability skills deal +1 damage for the following Player turn.
-- **Sedative** — Costs 0 MP; Medium Chance (40%) to instantly subdue one eligible enemy and convert it into a Tarot. A miss forfeits the next Player turn. Bosses and Stalkers cannot be targeted.
+- **Adrenaline** — Costs 0 MP. Normally consumes one Player turn to prepare and becomes ready on the next Player turn; activation grants +1 damage to all Class Ability skills for the following Player turn and starts a 2-turn cooldown. While the rifle is red (Fire), preparation time becomes 0: Adrenaline casts immediately and overrides an active cooldown.
+- **Sedative** — Costs 0 MP. Success chance scales with current Bullet Arts ammunition: 1 or fewer bullets = Low (20%), 2 = Medium (40%), 3 or more = High (65%). A miss forfeits the next Player turn unless the rifle is blue (Ice). While blue, each use consumes 1 bullet, whether successful or not, and a miss does not forfeit the next Player turn. Bosses and Stalkers cannot be targeted.
 
 **Bullet Arts**
 - **Craft Bullet** — Sacrifices the Player turn; crafts 1 abstract bullet with a Medium Chance (40%) to craft 2. Maximum capacity is 4; Craft Bullet is hidden at capacity.

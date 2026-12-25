@@ -3984,6 +3984,27 @@ function renderDisciplineGroup(panel, disciplineId) {
         }
         discipline.appendChild(outcomes);
         section.appendChild(discipline);
+    } else if (currentClass === "mercenary" && disciplineId === "combat_stim") {
+        const participant = state.combatParticipants.find(entry => entry.id === "player");
+        const bulletArts = (participant?.conditions || []).find(condition => condition.type === "mercenary_bullet_arts");
+        const lastElement = ["fire", "ice"].includes(bulletArts?.lastElement) ? bulletArts.lastElement : "neutral";
+        const adrenalinePrepared = (participant?.conditions || []).some(condition =>
+            condition.type === "mercenary_adrenaline_prepared"
+        );
+        const status = lastElement === "fire"
+            ? "RIFLE // RED — ADRENALINE INSTANT CAST / COOLDOWN OVERRIDE"
+            : lastElement === "ice"
+                ? "RIFLE // BLUE — SEDATIVE SPENDS 1 BULLET / NO MISSED-TURN PENALTY"
+                : "RIFLE // NEUTRAL";
+        section.appendChild(element("div", "xan-bullet-counter", status));
+        const commands = element("div", "xan-command-grid");
+        for (const skillId of skillIds) {
+            let label = skillId.replace(/_/g, " ").toUpperCase();
+            if (skillId === "adrenaline" && adrenalinePrepared) label = "ADRENALINE // PREPARED";
+            else if (skillId === "adrenaline" && lastElement === "fire") label = "ADRENALINE // INSTANT";
+            commands.appendChild(makeCommand(label, "ability." + skillId));
+        }
+        section.appendChild(commands);
     } else if (currentClass === "mercenary" && disciplineId === "bullet_arts") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const bulletArts = (participant?.conditions || []).find(condition => condition.type === "mercenary_bullet_arts");
