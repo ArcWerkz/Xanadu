@@ -1825,6 +1825,15 @@ function createStyles() {
         .xan-bullet-slot { display:grid; place-items:center; min-height:33px; padding:3px 0; background:linear-gradient(180deg,#11100e,#030303); border:1px solid #554b3b; border-top-color:#81745d; box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(220,190,130,.08); }
         .xan-bullet-slot svg { display:block; width:15px; height:25px; color:#625b4e; }
         .xan-bullet-slot.is-filled svg { color:#e1bd69; filter:drop-shadow(0 0 3px rgba(224,185,90,.28)); }
+        .xan-brawler-stance-glyphs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
+        .xan-brawler-stance-glyph { display:grid; place-items:center; min-height:42px; color:#777; opacity:.62; filter:grayscale(1); border:1px solid var(--xan-border); background:rgba(8,8,7,.72); font:32px/1 Georgia,serif; }
+        .xan-brawler-stance-glyph.is-active { color:#fff; opacity:1; filter:grayscale(1) brightness(0) invert(1); border-color:#ddd; text-shadow:0 0 8px rgba(255,255,255,.28); }
+        .xan-brawler-effect-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0 12px; }
+        .xan-brawler-effect-column { min-width:0; display:flex; flex-direction:column; gap:5px; }
+        .xan-brawler-effect-heading { color:var(--xan-text); font:9px monospace; letter-spacing:1.4px; text-align:center; padding:4px; border-bottom:1px solid var(--xan-border); }
+        .xan-brawler-effect-positive,.xan-brawler-effect-negative { min-height:28px; padding:5px; font:8px/1.4 monospace; overflow-wrap:anywhere; background:rgba(8,8,7,.55); border:1px solid var(--xan-border); }
+        .xan-brawler-effect-positive { color:#eee; }
+        .xan-brawler-effect-negative { color:#aaa; }
         .xan-brawler-counter-gauge { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin:8px 0 12px; }
         .xan-brawler-counter-segment { min-height:44px; display:flex; flex-direction:column; justify-content:center; align-items:center; gap:4px; padding:6px 3px; border:1px solid var(--xan-border); background:rgba(8,8,7,.7); color:var(--xan-muted); font:9px monospace; letter-spacing:.5px; }
         .xan-brawler-counter-segment strong { color:var(--xan-text); font:11px monospace; }
@@ -4122,6 +4131,48 @@ function renderDisciplineGroup(panel, disciplineId) {
         const athletics = conditions.find(condition => condition.type === "brawler_athletics");
         const cooldown = conditions.find(condition => condition.type === "brawler_guard_cooldown");
         section.appendChild(element("div", "xan-bullet-counter", "CURRENT STANCE // " + stance.toUpperCase()));
+        const stanceGlyphs = element("div", "xan-brawler-stance-glyphs");
+        for (const glyph of [
+            { stance: "killer", symbol: "†", label: "Killer stance — Dagger" },
+            { stance: "guard", symbol: "⛨", label: "Guard stance — Shield" },
+            { stance: "neutral", symbol: "✊", label: "Neutral stance — Fist" }
+        ]) {
+            const item = element("div", "xan-brawler-stance-glyph" + (stance === glyph.stance ? " is-active" : ""), glyph.symbol);
+            item.setAttribute("role", "img");
+            item.setAttribute("aria-label", glyph.label + (stance === glyph.stance ? ", active" : ", inactive"));
+            stanceGlyphs.appendChild(item);
+        }
+        section.appendChild(stanceGlyphs);
+        const positiveEffects = [];
+        const negativeEffects = [];
+        const malice = conditions.find(condition => condition.type === "brawler_malice");
+        const breathing = conditions.some(condition => condition.type === "brawler_controlled_breathing");
+        if (malice) positiveEffects.push("MALICE // +" + (Number(malice.stacks) || 0) + " DAMAGE / TURN // " + (Number(malice.stacks) || 0) + "/3");
+        if (breathing) positiveEffects.push("CONTROLLED BREATHING // NEXT SKILL 0 MP");
+        for (const enemy of state.combatParticipants.filter(entry => entry.side === "enemy")) {
+            const concussed = (enemy.conditions || []).find(condition => condition.type === "brawler_concussed");
+            if (concussed) positiveEffects.push("CONCUSSED // " + enemy.name + " // -" + concussed.stacks + " ENEMY DAMAGE");
+        }
+        if (stance === "guard") {
+            positiveEffects.push("GUARD // INCOMING DAMAGE CAPPED AT 1");
+            negativeEffects.push("GUARD // OUTGOING DAMAGE -" + (1 + Math.max(0, Number(guard?.turnsActive) || 0)));
+            negativeEffects.push("GUARD // MAINTENANCE 1 HP / TURN");
+        } else if (stance === "killer") {
+            positiveEffects.push("KILLER // OUTGOING DAMAGE +" + (kills * 0.01).toFixed(2));
+            negativeEffects.push("KILLER // INCOMING DAMAGE +2");
+        } else if (athletics && Number(athletics.remainingTurns) > 0) {
+            positiveEffects.push("ATHLETICS // LOW-CHANCE EVADE / COUNTER 6");
+        }
+        const effectColumns = element("div", "xan-brawler-effect-columns");
+        const positiveColumn = element("div", "xan-brawler-effect-column");
+        positiveColumn.appendChild(element("div", "xan-brawler-effect-heading", "POSITIVE"));
+        for (const effect of positiveEffects) positiveColumn.appendChild(element("div", "xan-brawler-effect-positive", effect));
+        const negativeColumn = element("div", "xan-brawler-effect-column");
+        negativeColumn.appendChild(element("div", "xan-brawler-effect-heading", "NEGATIVE"));
+        for (const effect of negativeEffects) negativeColumn.appendChild(element("div", "xan-brawler-effect-negative", effect));
+        effectColumns.appendChild(positiveColumn);
+        effectColumns.appendChild(negativeColumn);
+        section.appendChild(effectColumns);
         const counterProgress = Math.min(3, Math.max(0, Number(guard?.cumulativeDamage) || 0));
         section.appendChild(element("div", "xan-bullet-counter", "COUNTER GAUGE // " + counterProgress + " / 3"));
         const counterGauge = element("div", "xan-brawler-counter-gauge");
