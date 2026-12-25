@@ -809,6 +809,53 @@ function createStyles() {
             gap: 6px;
         }
 
+        .xan-options-dropdown {
+            position: relative;
+            display: grid;
+            gap: 6px;
+        }
+
+        .xan-options-dropdown-toggle,
+        .xan-options-dropdown-entry {
+            width: 100%;
+            min-height: 38px;
+            padding: 9px 12px;
+            border: 1px solid rgba(190,166,126,.7);
+            color: #eee5d6;
+            background: linear-gradient(180deg, #302b35, #1b1820);
+            font: 11px monospace;
+            letter-spacing: 1px;
+            text-align: left;
+            cursor: pointer;
+        }
+
+        .xan-options-dropdown-toggle {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-weight: 700;
+        }
+
+        .xan-options-dropdown-list {
+            display: grid;
+            gap: 3px;
+            padding: 5px;
+            border: 1px solid rgba(190,166,126,.45);
+            background: rgba(12,10,14,.96);
+        }
+
+        .xan-options-dropdown-entry {
+            min-height: 34px;
+            border-color: rgba(190,166,126,.28);
+            background: rgba(48,42,54,.72);
+        }
+
+        .xan-options-dropdown-entry.is-selected {
+            color: #fff;
+            border-color: #c9a96e;
+            background: linear-gradient(90deg, #57436b, #30263b);
+        }
+
         .xan-command-grid > .xan-command {
             width: 100%;
             min-width: 0;
