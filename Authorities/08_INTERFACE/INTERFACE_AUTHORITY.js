@@ -3441,6 +3441,8 @@ function renderTurnMenu() {
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
             else addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
+            const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
+            const brawlerStance = (brawlerParticipant?.conditions || []).find(condition => condition.type === "brawler_stance")?.stance || "neutral";
             const brawlerActions = classId === "brawler"
                 ? [...(PLAYER_DISCIPLINE_ABILITIES.brawler?.pugilism || []).filter(skillId => skillId === "stinger"), "athletics"]
                 : [];
@@ -3470,11 +3472,12 @@ function renderTurnMenu() {
                 );
             }
             for (const skillId of brawlerActions) {
+                const stanceLocked = skillId === "athletics" && brawlerStance !== "neutral";
                 addOption(
                     skillId.replace(/_/g, " ").toUpperCase(),
                     "ability." + skillId,
                     false,
-                    false
+                    stanceLocked
                 );
             }
             // Mercenary Discipline content is rendered only in its sidebar tabs.
