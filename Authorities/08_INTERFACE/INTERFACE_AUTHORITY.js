@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.22";
+const AUTHORITY_VERSION = "1.26.23";
 
 const state = {
     status: "uninitialized",
@@ -5176,10 +5176,11 @@ function renderCharacterSelect() {
         {
             id: "brawler", name: "Brawler",
             role: "Close-combatant // stance fighter",
-            description: "A melee specialist who manages defensive and offensive stance gauges before committing to sweeping or chained attacks.",
+            description: "A melee specialist who switches between Neutral, Guard, and Killer stances. Grit activates Guard; Grin activates Killer. Neutral is the default stance.",
             abilities: [
-                ["Guard Stance", "Takes 1 less damage from all sources and deals 1 less damage; accumulates a 5-point damage-taken gauge. When leaving this stance, consuming its gauge makes the first hit in Killer Stance deal double damage."],
-                ["Killer Stance", "Takes 2 more damage and deals 2 more damage; accumulates a 10-point damage-dealt gauge. When leaving this stance, consuming its gauge makes attackers take 1 damage whenever they act directly against Brawler, hit or miss."]
+                ["Neutral Stance", "No damage bonus or penalty. Athletics grants a Low Chance to completely evade damage for 2 turns; if Brawler is hit while Athletics is active, a full 6-damage Counter automatically strikes during the enemy turn."],
+                ["Guard Stance", "Grit activates Guard. Incoming damage is capped at 1 HP per hit. Guard costs 1 HP each turn and its outgoing damage penalty increases by 1 per turn. Raw incoming damage accumulates toward Counter stages: Stage 1 deals 2, Stage 2 deals 4, and Stage 3 deals 6 damage. Three cumulative raw damage automatically releases Stage 3. A single hit of 5+ raw damage immediately releases Stage 1 for 2 damage, regardless of gauge progress. Counter release returns Brawler to Neutral and starts a 2-turn Guard cooldown."],
+                ["Killer Stance", "Grin activates Killer. Brawler takes 2 additional damage from all sources and gains +0.01 outgoing damage per enemy recorded in the Status Kills tracker. A single hit reaching 5+ damage after Killer's incoming penalty is redirected to MP instead of HP and returns Brawler to Neutral."]
             ],
             disciplines: [
                 { id: "berserk", name: "Berserk", description: "Trades personal vitality for attacks that strike the entire enemy group.", abilities: [
