@@ -16,7 +16,7 @@ The tab displays the current stance, active/inactive stance glyphs, live Counter
 - If an enemy hit is not evaded while Athletics is active, the Brawler immediately releases a full Stage 3 Counter (6 damage) during that Enemy turn. The existing Athletics duration continues after the Counter; it is not automatically reactivated or refreshed.
 - Athletics is not active automatically at battle start or after another Counter.
 - Neutral is the refresher stance: entering Neutral clears negative stance penalties. Athletics remains available in this stance, as it does in Guard and Killer.
-- When Neutral is active, the Stance tab displays Athletics remaining duration and the full-Counter trigger state. A successful Neutral Pummel has a Medium Chance (40%) to apply Concussed to its target, reducing that enemy's outgoing damage by 1 per stack. Concussed stacks to three; reaching the third stack ends the effect and resets its counter.
+- The Stance tab displays Athletics remaining duration and the full-Counter trigger state whenever Athletics is active, regardless of the current stance. A successful Neutral Pummel has a Medium Chance (40%) to apply Concussed to its target, reducing that enemy's outgoing damage by 1 per stack. Concussed stacks to three; reaching the third stack ends the effect and resets its counter.
 
 ### Guard — Shield
 
