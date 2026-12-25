@@ -87,9 +87,9 @@ A summoned Yōma is a battle participant, not a permanent party member. Battle c
 - Mark costs 0 and has a 2-turn cooldown.
 
 ### Mercenary — Combat Stim
-- Adrenaline grants one friendly target +1 damage for 1 turn; costs 0 and has a 2-turn cooldown.
-- Panacea has a 40% chance to end damage-per-turn effects on one friendly target; no activation cost.
-- Ironhide costs 2 MP and halves incoming damage to one friendly target for 2 turns.
+- **Adrenaline** grants +1 damage to the Mercenary's Class Ability actions for the following Player turn; costs 0 MP and has a 2-turn cooldown.
+- **Sedative** has a 40% chance to instantly subdue/defeat one eligible enemy and convert it into Tarot. Bosses and Stalkers are excluded; a miss forfeits the next Player turn.
+- Panacea and Ironhide are retired from the current Mercenary Combat Stim design. Their legacy definitions remain in the shared Skill Ledger/Pool and are recorded as source cleanup discrepancies, not current abilities.
 
 ### Soul Etcher — Homunculus Arts
 - Uses a Tarot's stored skill as a Yōma would.
@@ -124,3 +124,8 @@ When an ability deliberately creates a corpse from a Yōma, that target forfeits
 ## Spellbook Condition interaction
 
 While the Player has Dissonance, a summoned Charm Yōma has a 20% chance on its Companion turn to strike the Player for 1 damage. Dissonance lasts 2 turns and does not replace the Charm Yōma's normal action when it does not trigger.
+
+
+## Source audit note — Dissonance scope
+
+The current Skill Ledger assigns Dissonance to `companion_yoma`. This dossier's earlier description limited the effect to summoned Charm Yōma, while the Yōma dossier describes all friendly Yōma Companions, including Doggo and Hunter's Hound. These statements are not reconciled; intended target scope requires confirmation before runtime or design changes.

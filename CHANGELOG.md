@@ -2910,3 +2910,6 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Explicitly enabled pointer interaction on the Help panel, content region, navigation, and return control. Existing category/topic click handlers and article content are unchanged.
 - Interface Authority version: 1.25.18. Updated the Interface Authority dossier.
 - Source-level syntax and layout/navigation selector checks only; no browser visual/interaction or in-game test was performed.
+
+- Updated the Charm Yōma dossier to reflect the current Mercenary Combat Stim pair (Adrenaline/Sedative) and marked retired Panacea/Ironhide as legacy registry residue. Updated CORE's Bullet Arts presentation boundary to include the Discipline tab as well as combat-turn presentation.
+- Recorded the unresolved Dissonance target-scope conflict between the Skill Ledger, Yōma dossier, and Charm Yōma dossier without inventing a resolution.

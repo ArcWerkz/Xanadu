@@ -98,4 +98,4 @@ CORE handles both gameplay commands. Each first clears active Battle Authority s
 
 ## Mercenary Bullet Arts interface boundary
 
-The Mercenary combat interface displays a vector sniper-rifle silhouette and four cartridge receptacles. The filled state is presentation derived from the active Player battle participant; CORE/combat authorities retain ownership of ammunition count and shot resolution. The interface does not create ammunition inventory items.
+The Mercenary Bullet Arts presentation displays a vector sniper-rifle silhouette and four cartridge receptacles in the Bullet Arts Discipline tab and during the relevant combat-turn presentation. Filled state is derived from the active Player battle participant; CORE/combat authorities retain ownership of ammunition count and shot resolution. The interface does not create ammunition inventory items.
