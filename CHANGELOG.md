@@ -5,7 +5,7 @@
 - Replaced the shared Guard command with Pummel in the Brawler's Player Combat menu only; other Player classes retain Guard, and the Grit Guard Stance control is unchanged.
 - Implemented one 0–3 damage roll per cast. A zero roll is a miss and causes 1 recoil damage. Neutral costs 1 MP; Guard consumes 1 Counter gauge charge; Killer has no MP or Counter cost.
 - A hit has a Low Chance (20%) to grant one additional Player action. A successful Killer-stance hit returns the Brawler to Neutral.
-- Updated the Brawler, Player, and Interface dossiers. CORE_ENTRY version: 1.9.46; Interface Authority version: 1.26.30.
+- Updated the Brawler, Player, Combat, Combat Flow, and Interface dossiers. CORE_ENTRY version: 1.9.46; Interface Authority version: 1.26.30.
 - Static source checks only; no browser visual or in-game combat test was performed.
 
 
