@@ -4730,7 +4730,7 @@ function renderPanelContent(panel, panelName) {
         panelName === "BAG" ? "INVENTORY" :
             panelName === "EQUIPMENT" ? "EQUIPMENT" :
             panelName === "SESSION" ? "SESSION STATUS" :
-            panelName === "ABILITIES" ? (state.data.player?.class === "onmyoji" ? "MYSTIC ARTS" : "DISCIPLINES") :
+            panelName === "ABILITIES" ? (getPlayerDisciplineTabs(state.data.player?.class)[0]?.label || "DISCIPLINES") :
             panelName === "HOUND" ? "HOUND" :
             panelName === "DOGGO" ? "DOG'S DISCIPLINE" : (getDisciplineTab(panelName)?.label || panelName)
     ));
