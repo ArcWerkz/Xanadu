@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.6
+   Version: 1.3.7
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.6";
+const MODULE_VERSION = "1.3.7";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -151,7 +151,6 @@ const SKILL_DEFINITIONS = [
 
     { id: "guard_stance", name: "Grit", category: "class" },
     { id: "killer_stance", name: "Grin", category: "class" },
-    { id: "wild_instinct", name: "Wild Instinct", category: "discipline" },
     { id: "stinger", name: "Stinger", category: "discipline" },
 
     { id: "bluff", name: "Bluff", category: "class" },
