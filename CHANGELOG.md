@@ -1,3 +1,12 @@
+## 2026-12-25 — Guard Counter gauge and manual Release
+
+- Changed Guard Counter gauge progression: each damaging hit received while Guard is active adds exactly one stage, up to 3/3, regardless of raw damage amount. Guard's 1-HP-per-hit cap remains in place.
+- Removed automatic Counter release on gauge fill and the separate excessive-force Stage 1 trigger. A full gauge is held until the Brawler uses Release during the Player turn.
+- Release at 3/3 in Guard now executes the full 6-damage Counter against the selected living enemy (falling back to the default living enemy), returns the Brawler to Neutral, clears ongoing conditions, and reapplies the 2-turn Guard cooldown. Release below full gauge retains its normal Neutral return and condition cleanse.
+- Updated the Stance Discipline's Guard instructions to distinguish gauge buildup from manual Counter activation.
+- CORE_ENTRY advanced to 1.9.51; Interface Authority advanced to 1.26.34. Updated CORE, Combat, Brawler, Player, Combat Flow, Interface, and this changelog.
+- Static source and syntax verification only; no live in-game combat or browser visual test was performed.
+
 ## 2026-12-25 — Brawler Release and Athletics Counter progression
 
 - Added Release to the Brawler Stance Discipline as a registered, executable class-sourced action between Grit and Grin. It is disabled in Neutral; when used in Guard or Killer it returns the Brawler to Neutral and clears every ongoing condition on the Brawler regardless of source. The Neutral stance and initialization markers remain as state; HP and MP are not restored.
