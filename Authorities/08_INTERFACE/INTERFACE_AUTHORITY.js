@@ -4101,7 +4101,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         embalm: "occult.embalm", create_tarot: "occult.createTarot",
         seal: "purification.seal", osmose: "purification.osmose", transmog: "purification.transmog"
     };
-    const section = makeSection(currentClass === "brawler" && disciplineId === "pugilism" ? "COMBAT ACTIONS // PUGILISM" : "DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
+    const section = makeSection(currentClass === "brawler" && disciplineId === "pugilism" ? "COMBAT ACTIONS // PUGILISM" : currentClass === "brawler" && disciplineId === "athletics" ? "COMBAT ACTION // ATHLETICS" : "DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
     if (currentClass === "brawler" && disciplineId === "pugilism") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
@@ -4113,8 +4113,14 @@ function renderDisciplineGroup(panel, disciplineId) {
             commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId, disabled));
         }
         section.appendChild(commands);
+    } else if (currentClass === "brawler" && disciplineId === "athletics") {
+        const participant = state.combatParticipants.find(entry => entry.id === "player");
+        const conditions = participant?.conditions || [];
+        const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
+        const athletics = conditions.find(condition => condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0);
+        section.appendChild(makeCommand("ATHLETICS", "ability.athletics", stance !== "neutral" || Boolean(athletics)));
         if (athletics) section.appendChild(element("div", "xan-bullet-counter",
-            "ATHLETICS ACTIVE // " + athletics.remainingTurns + " TURNS // LOW CHANCE EVADE / FULL COUNTER ON HIT"));
+            "ACTIVE // " + athletics.remainingTurns + " TURNS // LOW CHANCE EVADE / FULL COUNTER ON HIT"));
     } else if (currentClass === "brawler" && disciplineId === "stance") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
@@ -4308,6 +4314,7 @@ function renderAbilities(panel) {
     }
     if (currentClass === "brawler") {
         renderDisciplineGroup(panel, "pugilism");
+        renderDisciplineGroup(panel, "athletics");
         renderKnownSpells(panel);
         return;
     }
