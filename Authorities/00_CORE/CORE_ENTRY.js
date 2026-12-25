@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.34
+   Version: 1.9.35
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6556,7 +6556,8 @@ console.info(
                         command.startsWith("purification.transmog.")) {
                         requirePlayerTurn();
                         const current = GAME_STATE_AUTHORITY.getPlayerState();
-                        if (current.mp < 1) throw new Error("Transmog requires 1 MP.");
+                        const transmogMpCost = getAccessoryAdjustedPlayerMpCost(1);
+                        if (current.mp < transmogMpCost) throw new Error("Transmog requires " + transmogMpCost + " MP.");
                         const inventory = GAME_STATE_AUTHORITY.getInventory();
                         const requestedIndex = command.startsWith("purification.transmog.")
                             ? Number(command.slice("purification.transmog.".length))
@@ -6588,8 +6589,6 @@ console.info(
                         else inventory.splice(index, 1);
                         inventory.push({ category: "TALISMAN", type: "TALISMAN", itemType: "TALISMAN", name: "Talisman", quantity: 1 });
                         GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                        const transmogMpCost = getAccessoryAdjustedPlayerMpCost(1);
-                        if (current.mp < transmogMpCost) throw new Error("Transmog requires " + transmogMpCost + " MP.");
                         GAME_STATE_AUTHORITY.updatePlayer({ mp: current.mp - transmogMpCost });
                         logCombat("Onmyōji used Transmog: 1 Spellbook converted into 1 Talisman for " + transmogMpCost + " MP.");
                         if (inBattle) await TURN_AUTHORITY.completeAction("player");

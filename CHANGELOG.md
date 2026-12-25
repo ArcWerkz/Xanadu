@@ -1,5 +1,11 @@
 ## 2026-12-25
 
+### Validate discounted Transmog cost before inventory mutation
+- Moved Transmog's adjusted Hope MP-cost validation ahead of the Spellbook-to-Talisman inventory transaction, so an unaffordable action cannot consume the Spellbook before failing.
+- Bumped CORE_ENTRY to 1.9.35 and synchronized the CORE dossier. Static source checks only; no in-game testing was performed.
+
+## 2026-12-25
+
 ### Extend Hope MP discount to direct Player commands
 - Applied Hope's active MP-cost reduction to direct Player command paths that bypass the standard action wrapper: Burn, Onmyōji Call, and Transmog. Costs are clamped at zero and their affordability checks use the adjusted cost.
 - Bumped CORE_ENTRY to 1.9.34 and synchronized the CORE dossier. Static source checks only; no in-game combat testing was performed.
