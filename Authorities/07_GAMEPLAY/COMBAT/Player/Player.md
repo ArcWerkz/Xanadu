@@ -68,7 +68,7 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 - Fatal damage always enters Hibernate at 0 HP. While Brace is active, Dog counters the fatal hit with Swipe before hibernating.
 - During combat, Dog recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. After battle, he recovers 1 HP per successful world movement step until reaching 50% MAX HP and reviving.
 - Brace and Hibernate appear only in Dog's Discipline tab, not in the combat skill menu.
-- Doggo cannot be revived during battle or automatically after victory. The future map-based recovery room is not yet designed or implemented.
+- Doggo revives automatically at 50% MAX HP: during combat, he restores 25% MAX HP per Doggo turn and immediately uses a free Swipe; after battle, he restores 1 HP per successful world movement step until he reaches the same threshold.
 
 ## Mercenary
 A direct-fire combatant with Combat Stim and Bullet disciplines.
