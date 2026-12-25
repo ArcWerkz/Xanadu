@@ -87,7 +87,7 @@ Pugilism is the skill grouping for Brawler combat actions, not a separate Discip
 
 ## Learned discipline skills
 
-Additional skills may be learned into Pugilism for a class or individual Player. They remain abilities of that Discipline.
+Additional skills may be learned into the Pugilism skill grouping for a class or individual Player. They remain Player Combat actions; Pugilism does not create another sidebar tab.
 
 ## Runtime status
 
