@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.89
+   Version: 1.9.90
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1270,13 +1270,22 @@ function resolveSoulEtcherAbsorb(casterId, automatic = false) {
             conditions: [
                 ...(latestCaster.conditions || []).filter(condition => condition.type !== "soul_etcher_absorb_regen"),
                 { type: "soul_etcher_absorb_regen", sourceId: casterId, remainingTurns: 2, hpPerTurn: 1 }
-            ]
+            ],
+            ...(casterId === "player" ? {
+                metadata: { ...(latestCaster.metadata || {}), soulEtcherAbsorbResult: "success" }
+            } : {})
         });
         logCombat(caster.name + (automatic ? " automatically used" : " used") +
             " Absorb and killed " + target.name + ". It will recover 1 HP per turn for 2 turns.");
         return { success: true, targetId: target.id };
     }
     const damage = applyCombatDamage(casterId, 2, null, false, false, false);
+    if (casterId === "player") {
+        const latestCaster = BATTLE_AUTHORITY.getParticipant(casterId);
+        if (latestCaster) BATTLE_AUTHORITY.updateParticipant(casterId, {
+            metadata: { ...(latestCaster.metadata || {}), soulEtcherAbsorbResult: "failure" }
+        });
+    }
     logCombat(caster.name + " attempted Absorb but missed; " + damage.damage + " damage returned to the caster.");
     if (casterId === "player") finishBattleIfResolved();
     return { success: false, targetId: target.id, damage: damage.damage };
