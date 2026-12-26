@@ -3765,3 +3765,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated Skill Ledger's Crystallize effect metadata to record the inactive 20% chance, active guaranteed generation, per-successful-hit roll scope, and facet generation.
 - Updated Soul Etcher and shared Player dossiers, Interface reference, and Glossary to match the implemented behavior. CORE_ENTRY is now 1.9.99; Skill Ledger is 1.0.34.
 - Static source inspection only; no browser or in-game combat test has been performed.
+
+## 2026-12-26 — Remove Soul Etcher Discipline placeholder descriptions
+- Character Select no longer displays the introductory description paragraphs for Soul Etcher's Homunculus Arts and Body Horror disciplines. Discipline names and their ability descriptions remain intact; other classes are unchanged.
+- Interface Authority advanced to 1.26.79; updated the Interface dossier. Presentation-only source change; no browser visual test was performed.
