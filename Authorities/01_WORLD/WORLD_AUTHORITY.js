@@ -726,6 +726,22 @@ function createObelisk(x, z, id) {
     return requireWorld().createObelisk(x, z, id);
 }
 
+function updateObeliskPlacement(oldX, oldZ, newX, newZ) {
+    if (![oldX, oldZ, newX, newZ].every(Number.isInteger)) throw new TypeError("[XANADU] Obelisk placement updates require integer tile coordinates.");
+    const current = state.mapData;
+    if (!current || !Array.isArray(current.placements)) return false;
+    let updated = false;
+    const placements = current.placements.map(placement => {
+        if (!updated && placement.type === "obelisk" && placement.x === oldX && placement.z === oldZ) {
+            updated = true;
+            return Object.freeze({ ...placement, x: newX, z: newZ });
+        }
+        return placement;
+    });
+    if (updated) state.mapData = Object.freeze({ ...current, placements: Object.freeze(placements) });
+    return updated;
+}
+
 function setSafeRoom(tiles, safe = true) {
     if (!Array.isArray(tiles) || typeof safe !== "boolean") throw new TypeError("[XANADU] Safe-room updates require tile coordinates and a boolean state.");
     const current = state.mapData;
@@ -877,6 +893,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     createMimicChest,
     createObelisk,
     setSafeRoom,
+    updateObeliskPlacement,
 
     setMovementLocked,
     isMovementLocked,
