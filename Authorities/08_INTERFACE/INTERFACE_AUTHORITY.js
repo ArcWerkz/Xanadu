@@ -3836,7 +3836,8 @@ function renderTurnMenu() {
                 if (turn.kind === "dog") {
                     const balance = state.data.player?.dosaBalance || { light: 0, dark: 0 };
                     const neutralBalance = Number(balance.light) === Number(balance.dark);
-                    const embodyActive = (turn.participant?.conditions || []).some(condition => condition.type === "dog_embody");
+                    const dogCurrent = state.combatParticipants.find(participant => participant.id === "dog");
+                    const embodyActive = (dogCurrent?.conditions || []).some(condition => condition.type === "dog_embody");
                     const disabled = skillId === "embody" && (neutralBalance || embodyActive);
                     const optionLabel = skillId === "embody" && !neutralBalance
                         ? "EMBODY // " + (Number(balance.light) > Number(balance.dark) ? "LIGHT" : "DARK")
