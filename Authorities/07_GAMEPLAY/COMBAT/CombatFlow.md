@@ -309,3 +309,9 @@ Current `CORE_ENTRY.js` and `SKILL_LEDGER.js` still use the superseded Brace val
 ## Defeat reward narration flow
 
 Enemy defeat and consumption bookkeeping remains idempotent. CORE applies the established reward values and progression at the point the enemy is defeated, but queues the corresponding Event Log messages. The action-resolution boundary flushes the queue only after its killshot/action narration has been emitted. This applies to Player actions (including instant kills, elemental shots, grenades, Poach, Sedative, and Purify), Companion attacks and Devour, enemy self-defeat/friendly-fire outcomes, and round-end damage effects. For multi-enemy actions, all defeat/action narration is emitted before the reward batch. Key and Gold messages precede XP and level-up messages; Dog Subsume follow-up narration remains after the rewards. Defeat counters, reward amounts, modifiers, loot restrictions, and once-only protection are preserved.
+
+
+### Audit discrepancies — outside the Tarot changes
+
+- **Dog Brace:** The approved dossier design is 0 MP, a 1-turn active stance, and fatal damage during that turn entering Hibernate at 1 HP. Current CORE still implements 1 MP, a 2-turn duration, a 40% fatal-survival roll, and Swipe on failure. This is a gameplay implementation discrepancy, not a documentation ambiguity.
+- **Call / Skill Ledger:** The active Player route and Player/Dosa dossiers describe Call as a shared Player ability costing 3 MP with no Talisman cost. `SKILL_LEDGER.js` still places Call under Dosa/Purification and records a cost of 3 Talismans plus all MP. The ledger entry is stale; the active runtime route does not use those costs.
