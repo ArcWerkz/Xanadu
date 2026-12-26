@@ -162,7 +162,6 @@ const SKILL_DEFINITIONS = [
     { id: "extort", name: "Extort", category: "discipline" },
     { id: "twelve_chambers", name: "12 Chambers", category: "discipline" },
 
-    { id: "homunculus_arts", name: "Homunculus Arts", category: "discipline" },
     { id: "crystallize", name: "Crystallize", category: "discipline" },
     { id: "process", name: "Process", category: "discipline" },
     { id: "prime_detonate", name: "Prime / Detonate", category: "discipline" },
