@@ -1183,6 +1183,12 @@ function findAvailableCompanionSlot(requestedSlot = null) {
 }
 
 function findSoulEtcherFreeCompanionSlot() {
+    const slots = getSoulEtcherSlotOccupants(true);
+    const index = slots.findIndex(slot => slot === null);
+    return index < 0 ? null : index + 1;
+}
+
+function findSoulEtcherSplitOffSlot() {
     getSoulEtcherSlotOccupants(true);
     return findAvailableCompanionSlot();
 }
@@ -1316,7 +1322,7 @@ function resolveSoulEtcherPlayerTurnStart() {
     tickSoulEtcherAbsorbRegeneration("player");
     if (finishBattleIfResolved()) return;
     const player = GAME_STATE_AUTHORITY.getPlayerState();
-    const slot = findSoulEtcherFreeCompanionSlot();
+    const slot = findSoulEtcherSplitOffSlot();
     if (!slot) {
         logCombat("Split Off did not trigger because both Companion slots are occupied.");
     } else if (!Number.isFinite(Number(player?.hp)) || Number(player.hp) <= 1) {
