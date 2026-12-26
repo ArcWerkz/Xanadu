@@ -31,7 +31,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.75**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.76**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
@@ -40,6 +40,12 @@ At startup, CORE discovers map assets in `Authorities/03_GEOMETRY/MAPS`, selects
 For multi-floor dungeons, CORE resolves the active floor and destination transition. Stairs and cross-map Area Transitions use the shared active-world replacement path. A same-map Area Transition is a paired portal: contact with either authored endpoint tile, from any direction, immediately moves the Player to the opposite endpoint while preserving facing and the existing World/map state. It does not require a separate destination assignment. Cross-map Area Transitions retain their optional destination map/floor/arrival-transition assignment. Stair activation retains its authored facing requirement. Gameplay State and session encounter counters are not reset by ordinary map transitions.
 
 Player startup placement is resolved by World Instance: an authored Player Position takes precedence; otherwise the existing beige start-room terrain is used as a fallback; the legacy fixed coordinate and nearest-walkable fallback are last resorts. CORE does not spawn a Player Room object.
+
+## Obelisk Talk NPC and Safe Room
+
+CORE registers the third map-authored Talk NPC, the Obelisk, from a centered `obelisk` placement on light-pink `safeRoom` terrain. Inspection starts the shared Talk encounter lifecycle. The silent Obelisk presents Craft, Fuse, Distill, and Transmog. Craft costs 500 Gold for a random regular Tarot with a 20% failure chance that produces nothing. Fuse costs 1,100 Gold for a Lucky Tarot; its 20% failure outcome creates a regular Tarot instead. Both Gold costs are spent on failure. Distill consumes one regular or Lucky Tarot and restores up to 4 HP and 4 MP. Transmog consumes one physical Spellbook and one separate Tarot: 20% for a random Accessory, 40% for an unowned Spellbook, and 40% failure. Failure closes the Talk encounter and relocates the Obelisk to another eligible room on the same floor.
+
+The Obelisk's current room suppresses random Yōma encounters and room Stalker manifestations. On room entry, CORE invokes Gameplay State's atomic Condition-clear transaction for all Player Conditions and Dog's equipped Spellbook Condition slot. On failed Transmog, CORE changes the previous room back to ordinary room terrain, marks the destination room as the new Safe Room, moves the Obelisk model and Inspect target, and refreshes World materials. Safe Room floor meshes use the same start-room material target as the beige Player start room. The canonical rules are in [Obelisk Talk NPC dossier](../07_GAMEPLAY/TALK/Obelisk.md). CORE_ENTRY version: **1.9.76**; Gameplay State: **1.5.12**; World Authority: **1.14.0**; World Instance: **1.7.4**; Dungeon Builder: **1.5.3**; Interface Authority: **1.26.62**.
 
 ## Gameplay and encounter orchestration
 
