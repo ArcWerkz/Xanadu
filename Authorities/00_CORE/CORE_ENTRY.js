@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.73
+   Version: 1.9.74
 
    Responsibilities:
    - Register all runtime authorities.
@@ -582,17 +582,14 @@ const SKILL_EXECUTION_AUTHORITY =
                 if (attacker?.side === "party" && attacker.id !== "player") markAccessoryCompanionKill();
             }
             if (targetSide === "party" && targetId !== "player" && damage > 0) loadSharpshooterRound("devil");
+            if (targetId === "dog" && damage > 0) void resolveDogBraceDamageReaction({ targetId, damage, remainingHP });
             if (targetId === "player" && damage >= 3) loadSharpshooterRound("judgement");
             if (targetId === "hound" && targetSide === "party") {
                 const hound = BATTLE_AUTHORITY.getParticipant("hound");
                 if (hound) updateHound({ hp: hound.vitals.hp });
             }
         },
-        onDogCounter: targets => {
-            recordSkillDefeats(targets);
-            const damage = (targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
-            logCombat("Brace countered the fatal blow with Swipe: " + damage + " damage.");
-        }
+        onDogCounter: targets => { recordSkillDefeats(targets); }
     });
 
 const CHARM_YOMA_AUTHORITY =
@@ -611,6 +608,45 @@ let resolvingPlayerClassAbility = false;
 
 function logCombat(message) {
     GAME_STATE_AUTHORITY.addLog(message, "combat");
+}
+
+function applyDogSwipeDarkFreeze(targets = []) {
+    const balance = getDosaBalance();
+    if (!(Number(balance.dark) > Number(balance.light))) return 0;
+    let frozen = 0;
+    for (const entry of targets) {
+        const target = entry?.targetId ? BATTLE_AUTHORITY.getParticipant(entry.targetId) : null;
+        if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0 || Math.random() >= LOW_CHANCE) continue;
+        BATTLE_AUTHORITY.updateParticipant(target.id, {
+            conditions: [
+                ...(target.conditions || []).filter(condition => condition.type !== "mercenary_freeze"),
+                { type: "mercenary_freeze", sourceId: "dog", remainingTurns: 1 }
+            ]
+        });
+        logCombat("Dark Brace froze " + target.name + " after Dog's Swipe.");
+        frozen += 1;
+    }
+    return frozen;
+}
+
+async function resolveDogBraceDamageReaction({ targetId, damage, remainingHP }) {
+    if (targetId !== "dog" || Number(damage) <= 0) return false;
+    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+    const brace = (dog?.conditions || []).find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
+    if (!dog || !brace) return false;
+    const nextBrace = { ...brace, damageTaken: Math.max(0, Number(brace.damageTaken) || 0) + Number(damage) };
+    BATTLE_AUTHORITY.updateParticipant("dog", {
+        conditions: (dog.conditions || []).map(condition => condition === brace ? nextBrace : condition)
+    });
+    if (Number(remainingHP) <= 0 || Math.random() >= LOW_CHANCE) return true;
+    const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe", freeHpCost: true });
+    if (result?.success) {
+        recordSkillDefeats(result.targets);
+        applyDogSwipeDarkFreeze(result.targets);
+        const totalDamage = (result.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
+        logCombat("Brace reacted to damage with a Low Chance Swipe: " + totalDamage + " damage.");
+    }
+    return true;
 }
 
 const GAMBLER_CHAMBERS = Object.freeze(["devil", "empress", "tower", "judgement", "hierophant", "fool"]);
@@ -2986,11 +3022,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             logCombat("Confused caused the Player's attack to strike " + target.name + " instead.");
         }
     }
-    if (source?.side === "enemy" && target.side === "party" && target.id !== "dog") {
-        const dog = BATTLE_AUTHORITY.getParticipant("dog");
-        const braceActive = (dog?.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
-        if (dog && Number(dog.vitals?.hp) > 0 && braceActive) { target = dog; targetId = dog.id; }
-    }
     const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
     let gamblerTakeCoverOutcome = null;
     const empress = target.id === "player" && source?.side === "enemy" &&
@@ -3188,22 +3219,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     let hp = Math.max(0, target.vitals.hp - damage);
     if (killerMpRedirect) hp = target.vitals.hp;
     let enteredDogHibernation = target.id === "dog" && hp <= 0;
-    if (enteredDogHibernation && brace) {
-        const survivalChance = Number(getSkillRules("brace")?.effect?.fatalSurvivalChance) || 0.4;
-        if (Math.random() < survivalChance) {
-            hp = 1;
-            damage = Math.max(0, Number(target.vitals.hp) - 1);
-            enteredDogHibernation = false;
-            logCombat("Brace's Medium Chance succeeded: Dog survived the fatal blow at 1 HP.");
-        } else {
-            const counter = SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe", freeHpCost: true });
-            if (counter.success) {
-                recordSkillDefeats(counter.targets);
-                const counterDamage = (counter.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
-                logCombat("Brace failed to prevent the fatal blow. Dog countered with Swipe before Hibernate: " + counterDamage + " damage.");
-            }
-        }
-    }
     if (target.id === "player" && killerMpRedirect) {
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         const mp = Math.max(0, Number(playerState.mp) - stanceAdjustedDamage);
@@ -3238,6 +3253,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             ]
         });
         if (enteredDogHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
+        if (damage > 0 && brace) void resolveDogBraceDamageReaction({ targetId: "dog", damage, remainingHP: hp });
     } else {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp } });
     }
@@ -3802,21 +3818,16 @@ async function executeDogBrace() {
     if (!dog || dog.vitals?.hp <= 0 || dogState.hibernating) throw new Error("Dog cannot use Brace in his current condition.");
     const round = TURN_AUTHORITY.getState().round;
     const rules = getSkillRules("brace");
-    const mpCost = Math.max(1, Number(rules?.cost?.mp) || 1);
-    if (Number(dogState.mp) < mpCost) throw new Error("Dog does not have enough MP to use Brace.");
     if (round < (abilityCooldowns.get("brace") || 0)) throw new Error("Brace is on cooldown.");
-    const nextMp = Number(dogState.mp) - mpCost;
-    const durationTurns = Math.max(1, Number(rules?.effect?.durationTurns) || 2);
-    GAME_STATE_AUTHORITY.updateDog({ mp: nextMp });
+    const durationTurns = Math.max(1, Number(rules?.effect?.durationTurns) || 1);
     BATTLE_AUTHORITY.updateParticipant("dog", {
-        vitals: { ...dog.vitals, mp: nextMp },
         conditions: [
             ...(dog.conditions || []).filter(condition => condition.type !== "brace_active"),
-            { type: "brace_active", sourceId: "dog", remainingTurns: durationTurns }
+            { type: "brace_active", sourceId: "dog", remainingTurns: durationTurns, damageTaken: 0 }
         ]
     });
     abilityCooldowns.set("brace", round + Math.max(1, Number(rules?.cooldownTurns) || 2));
-    logCombat("Dog used Brace: 1 MP. Enemy attacks are drawn to him for 2 turns; he has a 40% chance to survive a fatal blow while Brace is active.");
+    logCombat("Dog used Brace: 0 MP. For 1 turn, damage can trigger a Low Chance Swipe; Light heals 1 HP if Dog takes no damage, and Dark Swipe hits have a Low Chance to Freeze.");
     expireDogTurnEffects(); turn.dogActionsRemaining = 0; turn.awaitingDog = false; turn.index += 1;
     await continueCompanionTurn(); return true;
 }
@@ -3886,6 +3897,10 @@ async function executeDogAction(skillId, options = {}) {
                     logCombat("Dog's Devour failed; accumulated GP was lost.");
                 } else if (skillId === "subsume") {
                     logCombat("Dog used Subsume on " + (targetBefore?.name || "the target") + " for 2 turns.");
+                } else if (skillId === "swipe") {
+                    applyDogSwipeDarkFreeze(result.targets);
+                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                    logCombat("Dog used Swipe: " + damage + " damage.");
                 } else {
                     const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
                     logCombat(options.automatic === true ? "Dog automatically used Swipe: " + damage + " damage." : "Dog used " + skillId.toUpperCase() + ": " + damage + " damage.");
@@ -3922,8 +3937,6 @@ function getPartyThreat(participant) {
 }
 
 function selectEnemyTarget(enemy, party) {
-    const bracedDog = party.find(participant => participant.id === "dog" && (participant.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0));
-    if (bracedDog) return bracedDog;
     const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
     if (mirror) return mirror;
     const player = party.find(participant => participant.id === "player");
@@ -4568,17 +4581,13 @@ async function resolveRoundEffects() {
             BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
         } else {
             const dogState = GAME_STATE_AUTHORITY.getDogState();
-            if (Number(dog.vitals?.hp) > 0 && dogState.hibernating !== true) {
-                const healing = Math.floor(Math.max(0, Number(brace.damageTaken) || 0) / 2);
-                if (healing > 0) {
-                    const healedHp = Math.min(dogState.maxHp, dogState.hp + healing);
-                    GAME_STATE_AUTHORITY.updateDog({ hp: healedHp });
-                    BATTLE_AUTHORITY.updateParticipant("dog", { vitals: { ...dog.vitals, hp: healedHp }, conditions });
-                    logCombat("Brace expired. Dog recovered " + healing + " HP from half the damage he received.");
-                } else {
-                    BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
-                    logCombat("Dog's Brace expired.");
-                }
+            const balance = getDosaBalance();
+            const lightDominant = Number(balance.light) > Number(balance.dark);
+            if (Number(dog.vitals?.hp) > 0 && dogState.hibernating !== true && lightDominant && Number(brace.damageTaken) <= 0) {
+                const healedHp = Math.min(dogState.maxHp, dogState.hp + 1);
+                GAME_STATE_AUTHORITY.updateDog({ hp: healedHp });
+                BATTLE_AUTHORITY.updateParticipant("dog", { vitals: { ...dog.vitals, hp: healedHp }, conditions });
+                logCombat("Light Brace restored 1 HP because Dog took no damage this turn.");
             } else {
                 BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
                 logCombat("Dog's Brace expired.");
@@ -4913,7 +4922,6 @@ function getBattlePartyParticipants() {
                 "embody",
                 ...(Array.isArray(dog.acquiredSkills) ? dog.acquiredSkills : []),
                 ...(Array.isArray(dog.spellbookSkills) ? dog.spellbookSkills : []),
-                "guard",
                 "brace"
             ])],
             conditions: [
@@ -6967,7 +6975,7 @@ console.info(
                     const playerMp = GAME_STATE_AUTHORITY.getPlayerState().mp;
                     const callMpCost = getAccessoryAdjustedPlayerMpCost(3);
                     if (!Number.isFinite(playerMp) || playerMp < callMpCost) {
-                        throw new Error("Dosa Call requires " + callMpCost + " MP.");
+                        throw new Error("Call requires " + callMpCost + " MP.");
                     }
                     const encounterId = BATTLE_AUTHORITY.getState().encounterId;
                     const participantId = `charm-${encounterId}-${charm.id}-${companionSlot}`;
@@ -7417,35 +7425,6 @@ console.info(
                 return;
             }
             if (command === "dog.brace") { try { await executeDogBrace(); } catch (error) { logCombat("Dog could not Brace: " + error.message); } return; }
-            if (command === "dog.guard") {
-                if (GAME_STATE_AUTHORITY.getPlayerState().class !== "dosa") {
-                    logCombat("Dog is exclusive to the Dosa.");
-                    return;
-                }
-                const turn = companionTurnState;
-                if (!turn || !TURN_AUTHORITY.isDogTurn() || !turn.awaitingDog || turn.companions[turn.index]?.id !== "dog") {
-                    logCombat("Dog Guard can only be selected during Dog's active companion slot.");
-                    return;
-                }
-                const dog = BATTLE_AUTHORITY.getParticipant("dog");
-                if (!dog || dog.vitals?.hp <= 0) return;
-                if (!Array.isArray(dog.abilities) || !dog.abilities.includes("guard")) {
-                    logCombat("Dog does not have Guard.");
-                    return;
-                }
-                const conditions = Array.isArray(dog.conditions) ? dog.conditions : [];
-                BATTLE_AUTHORITY.updateParticipant("dog", {
-                    conditions: [...conditions.filter(condition => condition.type !== "guard"),
-                        { type: "guard", sourceId: "dog", remainingTurns: 1, maxIncomingDamage: 1 }]
-                });
-                logCombat("Dog used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
-                expireDogTurnEffects();
-                turn.dogActionsRemaining = 0;
-                turn.awaitingDog = false;
-                turn.index += 1;
-                await continueCompanionTurn();
-                return;
-            }
             if (command === "companion.guard") {
                 await executeActiveCompanionGuard();
                 return;
