@@ -46,17 +46,11 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 ### Occultism
 
 #### Embalm
-- **Target requirement:** One enemy at 30% HP or less.
-- **Effect:** Applies 1 damage at each round end until the target dies.
-- **Burial Mound:** If the marked enemy dies from Embalm or any other damage source, its defeat leaves a persistent Burial Mound added to inventory after battle.
-- **Loot:** The enemy forfeits normal combat loot. The Burial Mound is the separate ability-generated reward.
+- **Target:** Any living enemy without an active Embalm mark; there is no HP threshold.
+- **Effect:** Applies a two-turn mark that deals 1 damage at each round end.
+- If the marked enemy is killed by damage from any source while the mark is active, it leaves one Unstable Talisman immediately. Normal combat loot is unchanged.
+- The Unstable Talisman begins its five-successful-step expiry after the battle ends.
 - **In-game target command:** `occult.embalm.<participantId>`.
-
-#### Create Tarot
-- **Availability:** Outside battle.
-- **Input:** One Burial Mound.
-- **Effect:** Consumes the Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability belonging to that fallen enemy.
-- Each Tarot contains exactly one ability.
 
 #### Fuse Tarot
 - **Availability:** Outside battle.
@@ -116,7 +110,7 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
 - Lantern and Mirror are Dosa's class Action Commands. Burn and Shield are retired as Dosa action IDs.
-- Embalm, Create Tarot, Fuse Tarot, Seal, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
+- Embalm, Fuse Tarot, Seal, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
 - Learned Spellbook Spells are separate Player Spell actions.
 - Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. They do not alter Call / Dismiss.
 - MIGHT governs the Dosa's Class Ability damage, including Lantern; SOUL governs damage from Occultism and Purification Discipline Abilities.
