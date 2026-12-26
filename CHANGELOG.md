@@ -1,3 +1,17 @@
+## 2026-12-26 — Obelisk Talk NPC and Safe Room economy
+
+- Added the Obelisk as the third map-authored Talk NPC. Inspect starts the existing Talk encounter; the silent, pulsing stone and bone/wire altar exposes Craft, Fuse, Distill, and Transmog through the shared Player Talk interface.
+- Added canonical dossier `Authorities/07_GAMEPLAY/TALK/Obelisk.md`; updated CORE, World, Geometry, Gameplay State, Interface, Player, Dosa, WIP Player-class, Merchant, Service Panel, Glossary, and map authoring references.
+- **Craft:** spends 500 Gold; 80% chance to create a regular Tarot carrying a random canonical Yōma skill, 20% failure with no item. Gold is spent on failure.
+- **Fuse:** spends 1,100 Gold; 80% chance to create a Lucky Tarot carrying a random canonical Yōma skill, 20% failure that creates a regular Tarot instead. Gold is spent on failure. This is distinct from shared Inventory Tarot fusion.
+- **Distill:** consumes one regular or Lucky Tarot and restores up to 4 HP and 4 MP, capped by current maximums.
+- **Transmog:** consumes one physical Spellbook and one separate Tarot on every attempt. Mutually exclusive outcomes: 20% random Accessory, 40% unowned Spellbook, 40% failure. If no unowned Spellbook remains, that outcome resolves as failure. Failure closes the Talk encounter and relocates the Obelisk to another eligible ordinary room on the same floor.
+- Added Gameplay State transactions for all four economy actions and an atomic Condition-clear operation that removes all persistent Player Conditions and Dog's equipped Spellbook Condition slot.
+- Added the Safe Room behavior: the Obelisk's current room suppresses random Yōma encounters and Stalker manifestations. Entering the room clears Conditions. Failed Transmog transfers Safe Room terrain/material assignment, moves the Obelisk model and Inspect target, updates the map placement and minimap, and restores the previous room to ordinary room terrain.
+- Added map-editor terrain `safeRoom` (#F4B6D2 / RGB 244, 182, 210) and centered `obelisk` marker (black upward-facing triangle). Safe Room uses the same start-room floor material. Builder and Designer validation enforce one Obelisk per floor, an additional ordinary relocation room, and no enemy/Yōma key spawn markers anywhere in the connected Safe Room.
+- Runtime versions: CORE_ENTRY **1.9.76**; Gameplay State **1.5.12**; Interface Authority **1.26.62**; World Authority **1.14.0**; World Instance **1.7.4**; Dungeon Builder **1.5.3**.
+- JavaScript syntax checks passed for CORE, Interface, World Authority, World Instance, Gameplay State, Dungeon Builder, and the Designer script. Five targeted map-parser cases passed, including safe-room placement, enemy-marker exclusion, duplicate Obelisk rejection, and relocation-room requirement. No browser or in-game test was performed.
+
 ## 2026-12-25 — Miser Bribe path dossier and Dosa catalogue reconciliation
 
 - Added the canonical Gambler Miser path dossier at `Authorities/07_GAMEPLAY/COMBAT/Player/Classes/GAMBLER/miser.md`. Linked it from the Gambler, shared Player, Combat, Combat Flow, CORE, Glossary, and Interface references.
