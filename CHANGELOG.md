@@ -1,3 +1,10 @@
+## 2026-12-26 — Soul Etcher Body Horror and Combat Action redesign (design dossier)
+- Replaced the former low-health Yōma subsumption description with the approved Body Horror Heart / two growth-slot presentation and living-clone lifecycle.
+- Added the Soul Etcher Player Combat Actions list: Shoot, Absorb (Medium Chance to kill a random living Companion; success grants 1 HP per turn for 2 turns, failure deals 2 damage to Soul Etcher), and Point (2 HP; commands living Companions to deal 1 damage each, or generates an Organelle that strikes for current Player HP / 2 and joins a Companion slot after the Player turn).
+- Defined passive Split Off at Player-turn start; Pound of Flesh (1 HP, 2-turn Companion-slot occupancy, automatic 1-damage Base Attack costing 1 HP, 40% Wild Growth); Organelle (2 starting HP, no MAX HP cap, +1 expiry turn, 40% aggression, 65% Absorb when another Companion is present, 65% Perfect Clone evolution after gaining at least 3 HP); and Perfect Clone (5 HP, no expiry, Genetic Hardening, 20% Shoot at Player-turn start).
+- Clarified that Split Off and Base Attack are automatic effects, not Action Commands; the Heart reflects Player HP and transfers 1 HP to each living clone when clicked.
+- Updated Soul Etcher and Player dossiers, glossary terms, and linkback index. This is approved design documentation only; no runtime implementation is claimed.
+
 ## 2026-12-26 — Adjust outer Dog silhouette eyes
 - Lowered the left and right red eyes on the Dog silhouette overlay by 3 px; the center eye remains unchanged.
 - Applied the same placement adjustment to both awake/open and hibernating/closed eye glyphs.
