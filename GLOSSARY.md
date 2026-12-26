@@ -144,6 +144,9 @@ Do not describe a feature as implemented merely because it is visible in the int
 | **Mirror** | Dosa Action Command with 2 charges per battle. Splits the next incoming enemy hit against Dosa or Dog in half, reflecting the other half. Dog's successful hits raise reflection strength to x3, then x6. |
 | **Dosa command charges** | Encounter-local Lantern and Mirror use counts. Initialize at battle start; do not persist between encounters. |
 | **Mirror reflection strength** | The multiplier applied to the reflected half of an incoming hit. Dog's successful enemy hits advance x1 → x3 → x6; the sequence resets after the x6 reflection resolves or Mirror charges run out. |
+| **Embalm** | Dosa Occultism Discipline Ability. Marks any living enemy for 2 turns and deals 1 damage at each round end. Any damage source that defeats the marked enemy during the active window leaves an Unstable Talisman; normal combat loot is unchanged. |
+| **Unstable Talisman** | Item left by an enemy killed from any source while Embalm's two-turn mark is active. World use has a Medium Chance to trigger a Stalker ambush, a Medium Chance to restore 2 HP and 2 MP to both Player and Dog, or a Low Chance to do nothing. It dissolves after 5 successful movement steps after battle if unused. |
+
 
 ## Gambler / 12 Chambers terms
 - **12 Chambers dice-pip glyphs:** Devil = 3; Empress = 4; Tower = 5; Judgement = 2; Hierophant = 6; Fool = 0 (blank face).
@@ -165,6 +168,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | Shared combat rules, action categories, shared Guard, stat scaling, authority boundaries | [Combat dossier](Authorities/07_GAMEPLAY/COMBAT/Combat.md) | Shared combat model and category distinctions. |
 | Combat phase order and lifecycle | [Combat Flow dossier](Authorities/07_GAMEPLAY/COMBAT/CombatFlow.md) | Player / Companion / Enemy sequencing, turn completion, and effect timing. |
 | Dosa class, Mystic Arts, Occultism, Purification | [Dosa dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-DOSA.md) | Canonical Dosa class abilities, disciplines, and runtime identity. |
+| Embalm and Unstable Talisman | [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js) and [Dosa dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-DOSA.md) | Two-turn mark, any-source death drop, world-use outcomes, and movement expiry. |
 | Dog Companion, Forms, Brace, Hibernate, Tarot and Spellbook interactions | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md) | Canonical Dog Companion design and implementation status. |
 | Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
 | Brawler stance, Pummel, Stinger, Athletics, Counter, Malice | [Brawler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-BRAWLER.md) | Canonical Brawler design and implementation status. |
