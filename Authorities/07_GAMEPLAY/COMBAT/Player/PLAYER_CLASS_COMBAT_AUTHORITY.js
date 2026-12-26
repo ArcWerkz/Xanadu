@@ -6,14 +6,14 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.3.0";
+const AUTHORITY_VERSION = "1.4.0";
 
 const CLASS_ABILITIES = Object.freeze({
     onmyoji: Object.freeze(["burn", "shield"]),
     mercenary: Object.freeze(["shoot", "grenade"]),
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
-    gambler: Object.freeze(["bluff", "shoot", "coin_toss"]),
+    gambler: Object.freeze(["shoot", "coin_toss"]),
     soul_etcher: Object.freeze(["crystalize", "substitute"])
 });
 
@@ -36,7 +36,7 @@ const DISCIPLINE_ABILITIES = Object.freeze({
         stance: Object.freeze(["guard_stance", "release", "killer_stance"])
     }),
     gambler: Object.freeze({
-        miser: Object.freeze(["haggle", "extort"]),
+        miser: Object.freeze(["haggle", "bribe", "extort"]),
         twelve_chambers: Object.freeze(["twelve_chambers"])
     }),
     soul_etcher: Object.freeze({
@@ -51,7 +51,7 @@ const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
         hunt: Object.freeze(["bodyguard", "assault"])
     }),
     gambler: Object.freeze({
-        miser: Object.freeze(["haggle", "extort"]),
+        miser: Object.freeze(["haggle", "bribe", "extort"]),
         twelve_chambers: Object.freeze(["twelve_chambers"])
     }),
     soul_etcher: Object.freeze({
