@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.73";
+const AUTHORITY_VERSION = "1.26.74";
 
 const state = {
     status: "uninitialized",
@@ -3584,7 +3584,7 @@ function renderVitals() {
     const playerParticipant = state.combatParticipants.find(participant => participant.id === "player");
     const companionParticipants = [null, null];
     for (const participant of state.combatParticipants.filter(entry =>
-        entry.id !== "player" && entry.side === "party" && !entry.metadata?.substituteOnly)) {
+        entry.id !== "player" && entry.side === "party")) {
         const declaredSlot = Number(participant.metadata?.companionSlot);
         const slotIndex = Number.isInteger(declaredSlot) && declaredSlot >= 1 && declaredSlot <= 2
             ? declaredSlot - 1
@@ -3803,13 +3803,12 @@ function renderTurnMenu() {
         } else {
             const classId = String(state.data.player?.class || "dosa").toLowerCase();
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
-            else if (classId === "gambler" || classId === "soul_etcher") {
+            else if (classId === "gambler") {
                 const actions = PLAYER_COMBAT_ACTIONS[classId] || [];
                 for (const skillId of actions) {
                     const livingCompanions = state.combatParticipants.filter(participant =>
                         participant.id !== "player" && Number(participant.vitals?.hp) > 0 &&
-                        participant.metadata?.substituteOnly !== true
-                    );
+                                    );
                     addOption(
                         skillId.replace(/_/g, " ").toUpperCase(),
                         "ability." + skillId,
@@ -3818,7 +3817,7 @@ function renderTurnMenu() {
                         (skillId === "point" && Number(state.data.player?.hp) <= 2)
                     );
                 }
-            } else if (classId !== "dosa") addOption("GUARD", "ability.guard");
+            } else if (classId !== "dosa" && classId !== "soul_etcher") addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
             const dosaCommandState = (brawlerParticipant?.conditions || []).find(condition => condition.type === "dosa_command_state");
@@ -3840,11 +3839,17 @@ function renderTurnMenu() {
             const streakElement = ["fire", "ice"].includes(bulletArts?.streakElement) ? bulletArts.streakElement : "neutral";
             const streakCount = Math.max(0, Math.min(4, Number(bulletArts?.streakCount) || 0));
             for (const skillId of classAbilities) {
-                if (skillId === "substitute") continue;
                 if (skillId === "shot_correction" && !turn.skills.includes("shot_correction")) continue;
                 if (classId === "mercenary" && skillId === "grenade") continue;
                 if (classId === "mercenary" && skillId === "shoot" && bulletCount > 0) continue;
                 const poachUnavailable = classId === "hunter" && skillId === "poach" && hunterHideCount >= 9;
+                const livingCompanions = state.combatParticipants.filter(participant =>
+                    participant.id !== "player" && Number(participant.vitals?.hp) > 0
+                );
+                const soulEtcherUnavailable = classId === "soul_etcher" && (
+                    (skillId === "absorb" && livingCompanions.length === 0) ||
+                    (skillId === "point" && Number(state.data.player?.hp) <= 2)
+                );
                 const dosaChargeCount = skillId === "lantern"
                     ? Math.max(0, Number(dosaCommandState?.lanternCharges) || 0)
                     : skillId === "mirror"
@@ -3863,7 +3868,7 @@ function renderTurnMenu() {
                     commandLabel + (poachUnavailable ? " // COLLECTION FULL" : ""),
                     "ability." + skillId,
                     false,
-                    poachUnavailable || dosaUnavailable
+                    poachUnavailable || dosaUnavailable || soulEtcherUnavailable
                 );
             }
             for (const skillId of brawlerActions) {
@@ -4216,10 +4221,6 @@ function createInventoryCard(item) {
             if (charmProfile?.outsideCombat?.active && !isFusionBattleActive()) {
                 body.appendChild(makeCommand("INVOKE", "inventory.invokeCharm." + item.inventoryIndex));
             }
-            if (state.data.player?.class === "soul_etcher") {
-                const charmId = item.charmId || item.charm || item.name;
-                body.appendChild(makeCommand("SUBSTITUTE", "ability.substitute:" + charmId));
-            }
         }
 
         if (item.category === "UNSTABLE_TALISMAN" && state.data.player?.class === "dosa" && state.data.dog?.present === true) {
@@ -4550,7 +4551,6 @@ function renderSoulEtcherBodyHorror(section) {
     const player = state.data.player || {};
     const companions = state.combatParticipants.filter(participant =>
         participant.id !== "player" && participant.side === "party" &&
-        participant.metadata?.substituteOnly !== true
     );
     const clones = companions.filter(participant =>
         participant.metadata?.soulEtcherClone === true && Number(participant.vitals?.hp) > 0
@@ -6070,12 +6070,8 @@ function renderCharacterSelect() {
         {
             id: "soul_etcher", name: "Soul Etcher",
             role: "Soul-energy combatant // living-flesh cultivation",
-            description: "A supernatural fighter who weaponizes condensed soul energy, substitutes a Charm Yōma, casts Tarot skills through Yōma techniques, and cultivates living flesh into persistent clones.",
+            description: "A soul-energy combatant who cultivates living flesh into persistent clones and commands its Companions through direct Action Commands.",
             abilities: [
-                ["Crystalize", "Deals 1 damage. After a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies."],
-                ["Substitute", "Summons a Charm Yōma to take incoming damage in Soul Etcher's place for 2 turns. If killed early, Soul Etcher takes 1 HP and 1 MP damage; the Charm item is not consumed."]
-            ],
-            combatActions: [
                 ["Shoot", "Standard Player Shoot action."],
                 ["Absorb", "Medium Chance (40%) to kill a randomly selected living Companion. On success, the caster gains 1 HP per turn for 2 turns; on failure, the caster takes 2 damage. Requires a living Companion."],
                 ["Point", "Costs 2 Player HP and requires at least 3 HP. Commands every living Companion to deal exactly 1 damage to the selected enemy during the Player turn. If no living Companion exists, creates an Organelle that strikes for half the Player's HP after the cost, then joins a Companion slot after the Player turn."]
