@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.76
+   Version: 1.9.77
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1223,19 +1223,50 @@ function getExplicitActionTargetId(action) {
 function getDosaBalance() {
     const balance = GAME_STATE_AUTHORITY.getPlayerState().dosaBalance || {};
     return {
-        light: Math.max(0, Number(balance.light) || 0),
-        dark: Math.max(0, Number(balance.dark) || 0)
+        light: Math.min(5, Math.max(0, Number(balance.light) || 0)),
+        dark: Math.min(5, Math.max(0, Number(balance.dark) || 0)),
+        capTurns: Math.max(0, Number(balance.capTurns) || 0),
+        capSide: ["light", "dark"].includes(balance.capSide) ? balance.capSide : null
     };
 }
 
 function updateDosaBalance(patch = {}) {
     const current = getDosaBalance();
     const next = {
-        light: Math.max(0, Number(patch.light ?? current.light) || 0),
-        dark: Math.max(0, Number(patch.dark ?? current.dark) || 0)
+        light: Math.min(5, Math.max(0, Number(patch.light ?? current.light) || 0)),
+        dark: Math.min(5, Math.max(0, Number(patch.dark ?? current.dark) || 0)),
+        capTurns: Math.max(0, Number(patch.capTurns ?? current.capTurns) || 0),
+        capSide: patch.capSide === "light" || patch.capSide === "dark" ? patch.capSide
+            : patch.capSide === null ? null : current.capSide
     };
+    const cappedSide = next.light >= 5 ? "light" : next.dark >= 5 ? "dark" : null;
+    if (!cappedSide || (next.capSide && next.capSide !== cappedSide)) next.capTurns = 0;
+    next.capSide = cappedSide;
     GAME_STATE_AUTHORITY.updatePlayer({ dosaBalance: next });
     return next;
+}
+
+function resolveDosaBalanceCapAtPlayerTurnStart() {
+    if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "dosa") return false;
+    const balance = getDosaBalance();
+    const cappedSide = balance.light >= 5 ? "light" : balance.dark >= 5 ? "dark" : null;
+    if (!cappedSide) {
+        if (balance.capTurns || balance.capSide) updateDosaBalance({ capTurns: 0, capSide: null });
+        return false;
+    }
+    if (balance.capSide !== cappedSide) {
+        updateDosaBalance({ capTurns: 1, capSide: cappedSide });
+        return false;
+    }
+    if (balance.capTurns < 2) {
+        updateDosaBalance({ capTurns: balance.capTurns + 1, capSide: cappedSide });
+        return false;
+    }
+    updateDosaBalance({ light: 0, dark: 0, capTurns: 0, capSide: null });
+    const damage = applyCombatDamage("player", 1);
+    logCombat("Dosa's " + cappedSide.toUpperCase() + " balance remained at its limit for two turns. The backlash dealt " + damage.damage + " damage; Light and Dark reset to 0.");
+    finishBattleIfResolved();
+    return true;
 }
 
 function isDosaLightDominant() {
@@ -3932,14 +3963,40 @@ async function executeDogAction(skillId, options = {}) {
             });
             logCombat("Dog used Embody: " + dominance.toUpperCase() + " attunement remains until the balance shifts.");
         } else {
+            const dosaBalance = String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "dosa" ? getDosaBalance() : null;
+            const gnashDominance = skillId === "gnash" && dosaBalance
+                ? dosaBalance.dark > dosaBalance.light ? "dark" : dosaBalance.light > dosaBalance.dark ? "light" : "neutral"
+                : "neutral";
             let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
-                actorId: "dog",
-                skillId,
-                targetId,
+                actorId: "dog", skillId, targetId,
                 freeHpCost: options.freeHpCost === true && skillId === "swipe"
             });
             if (!result.success && skillId === "gnash") {
                 result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe" });
+            } else if (result.success && skillId === "gnash" && gnashDominance !== "neutral") {
+                updateDosaBalance(gnashDominance === "dark"
+                    ? { dark: 0, capTurns: 0, capSide: null }
+                    : { light: 0, capTurns: 0, capSide: null });
+                const firstHit = (result.targets || []).some(entry => Number(entry.damage) > 0);
+                if (gnashDominance === "dark" && Math.random() < LOW_CHANCE) {
+                    const secondTargetId = getLivingEnemies().some(enemy => enemy.id === targetId) ? targetId : getLivingEnemies()[0]?.id;
+                    if (secondTargetId) {
+                        const secondHit = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "gnash", targetId: secondTargetId, freeHpCost: true });
+                        if (secondHit.success) {
+                            result.targets = [...(result.targets || []), ...(secondHit.targets || [])];
+                            result.gnashSecondHit = true;
+                            logCombat("Dark Gnash triggered a second hit.");
+                        }
+                    }
+                } else if (gnashDominance === "light" && firstHit && Math.random() < LOW_CHANCE) {
+                    const ps = GAME_STATE_AUTHORITY.getPlayerState();
+                    const heal = Math.min(1, Math.max(0, Number(ps.maxHp) - Number(ps.hp)));
+                    if (heal > 0) {
+                        GAME_STATE_AUTHORITY.updatePlayer({ hp: Number(ps.hp) + heal });
+                        syncDosaPlayerBattleVitals();
+                        logCombat("Light Gnash restored 1 Dosa HP.");
+                    }
+                }
             }
             if (result.success) {
                 recordSkillDefeats(result.targets);
@@ -4653,6 +4710,7 @@ async function resolveRoundEffects() {
 
 function handleTurnPhaseChange(phase) {
     if (phase?.phase === "player" && phase.activeActorId === "player") {
+        resolveDosaBalanceCapAtPlayerTurnStart();
         resolveDogGreatHuntAtPlayerTurnStart();
     }
     if (activeTalkerEncounter) {
