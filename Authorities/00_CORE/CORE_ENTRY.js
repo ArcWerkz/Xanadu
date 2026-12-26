@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.80
+   Version: 1.9.81
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3119,7 +3119,7 @@ async function executePlayerClassAbility(action) {
                 metadata.organellePeakHp = Math.max(Number(metadata.organellePeakHp) || 2, nextHp);
             }
             BATTLE_AUTHORITY.updateParticipant(clone.id, {
-                vitals: { ...latest.vitals, hp: nextHp, ...(latest.vitals.maxHp ? { maxHp: Math.max(latest.vitals.maxHp, nextHp) } : {}) },
+                vitals: { ...latest.vitals, hp: nextHp },
                 metadata
             });
             healed.push({ targetId: clone.id, amount: 1, hp: nextHp });
