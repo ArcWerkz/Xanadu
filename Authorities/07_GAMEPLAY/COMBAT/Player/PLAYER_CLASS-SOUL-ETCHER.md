@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — SOUL ETCHER
 
-A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and the Body Horror discipline's living-flesh growth system.
+A soul-energy combatant using Tarot techniques and the Body Horror discipline's living-flesh growth system.
 
 ## Player abilities
 
@@ -12,22 +12,9 @@ These are shared Player capabilities, independent of class:
 
 Call / Dismiss is not a class ability or subclass discipline skill. It remains independent of Dog's Companion recovery mechanics.
 
-## Class abilities
+## Action Commands
 
-### Crystalize
-- **Effect:** Fires condensed soul-energy blades for 1 damage.
-- **Combo:** If a target takes three hits from Crystalize, the third-hit sequence deals 2 damage to all enemies.
-
-### Substitute
-- **Effect:** Summons a Charm Yōma to take Soul Etcher's place, receiving damage that Soul Etcher would otherwise take.
-- **Duration:** 2 turns.
-- **End condition:** The Charm Yōma disappears when the duration ends or if it is killed first.
-- **Early death penalty:** If the summoned Yōma is killed before the duration ends, Soul Etcher takes 1 HP damage and 1 MP damage.
-- **Runtime selection:** Select a targetable Charm Yōma by Charm ID using `ability.substitute:<charmId>`. The Charm item itself is not consumed.
-
-## Player Combat Actions
-
-The Soul Etcher Combat Actions list contains:
+These three commands are Soul Etcher's class Action Commands and appear in the same Player Combat Action Commands list as Dosa's Lantern and Mirror.
 
 ### Shoot
 - The standard Player Shoot action.
@@ -98,15 +85,13 @@ Additional skills may be learned into Homunculus Arts or Body Horror for a class
 
 ## Runtime status
 
-- **Crystalize** — Connected. Each use deals 1 damage; after the target has taken three Crystalize hits, the third-hit sequence deals 2 damage to all living enemies.
-- **Substitute** — Connected. A selected targetable Charm Yōma takes incoming damage in the Player's place for 2 turns and is removed when the duration ends. The Charm item is not consumed; if the summoned Yōma dies early, Soul Etcher takes 1 HP and 1 MP damage.
 - **Homunculus Arts** — Connected; costs 1 Player HP and requires a selected Tarot containing a Yōma skill. A temporary Homunculus actor executes the stored skill, then the Tarot is destroyed.
-- **Shoot / Absorb / Point** — Connected as Soul Etcher Player Combat Actions through Skill Pool, Skill Ledger, Player Class Combat Authority, CORE execution, and the Player Combat menu. Shoot deals its existing 1 base damage. Absorb randomly selects a living Companion and has a Medium Chance (40%) to kill it; success grants the caster +1 HP at each of its next 2 turns, while failure deals 2 damage to the caster. Point costs 2 HP and commands every living Companion to deal exactly 1 damage to the selected enemy. With no living Companion, it creates an Organelle that strikes for half the Player's HP after the cost, then enters a Companion slot after the Player turn.
+- **Shoot / Absorb / Point** — Connected as Soul Etcher class Action Commands through Skill Pool, Skill Ledger, Player Class Combat Authority, CORE execution, and the shared Player Combat Action Commands list. Shoot deals its existing 1 base damage. Absorb randomly selects a living Companion and has a Medium Chance (40%) to kill it; success grants the caster +1 HP at each of its next 2 turns, while failure deals 2 damage to the caster. Point costs 2 HP and commands every living Companion to deal exactly 1 damage to the selected enemy. With no living Companion, it creates an Organelle that strikes for half the Player's HP after the cost, then enters a Companion slot after the Player turn.
 - **Body Horror** — Connected. Interface Authority renders the anatomical Heart glyph and two stage/HP growth slots. The Heart tracks live Player HP and, when clicked, spends 1 Player HP to restore 1 HP to every living clone. Split Off automatically sheds 1 Player HP and creates Pound of Flesh at Player-turn start when a Companion slot is free; it is not an Action Command. Pound of Flesh makes its automatic 1-damage Base Attack at a 1-HP cost and receives a Medium Chance (40%) Wild Growth check once per Player turn. Organelle behavior, aggression, Absorb, expiry extension, and Perfect Clone evolution are connected. Perfect Clone has no expiry and its automatic Shoot is rolled at Player-turn start. The former low-health subsumption / corpse-creation behavior is retired.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
-- Crystalize and Substitute are Soul Etcher class abilities. Shoot, Absorb, and Point are Soul Etcher Player Combat Actions.
+- Shoot, Absorb, and Point are Soul Etcher class Action Commands. Crystalize and Substitute are not part of the redesigned class.
 - Homunculus Arts and Body Horror belong to their respective subclass disciplines. Body Horror's Split Off is a passive, not an Action Command. The Heart is a Discipline control, not an entry in the Player Combat Actions list.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment; see the Charm Yōma dossier for Charm behavior and durability.
