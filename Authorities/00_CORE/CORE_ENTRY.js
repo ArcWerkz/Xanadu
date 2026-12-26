@@ -1255,9 +1255,11 @@ function tickSoulEtcherAbsorbRegeneration(actorId) {
     }
     const latest = BATTLE_AUTHORITY.getParticipant(actorId);
     BATTLE_AUTHORITY.updateParticipant(actorId, {
-        conditions: (latest.conditions || []).map(condition => condition === effect
-            ? { ...condition, remainingTurns: Number(condition.remainingTurns) - 1 }
-            : condition).filter(condition => condition.type !== "soul_etcher_absorb_regen" || Number(condition.remainingTurns) > 0)
+        conditions: (latest.conditions || []).map(condition =>
+            condition.type === effect.type && condition.sourceId === actorId
+                ? { ...condition, remainingTurns: Number(condition.remainingTurns) - 1 }
+                : condition
+        ).filter(condition => condition.type !== "soul_etcher_absorb_regen" || Number(condition.remainingTurns) > 0)
     });
     logCombat(actor.name + " recovered 1 HP from Absorb.");
     return true;
