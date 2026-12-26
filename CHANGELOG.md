@@ -1,3 +1,11 @@
+## 2026-12-26 — Character Select viewport fit and complete class loadouts
+
+- Rebuilt the Character Select panel as a viewport-fitted layout with compact responsive sizing, a fixed information card, and no internal vertical scrolling. The class overview, starting stats, class abilities / Player Combat actions, and Discipline loadout are arranged together in the visible window.
+- Moved RETURN TO MAIN MENU to the bottom-left and CONTINUE TO MAP SELECT to the bottom-right in a fixed two-column footer. Existing menu action routing and map confirmation behavior remain unchanged.
+- Updated Soul Etcher's Character Select reference to include the retained Tarot Invocation and the full Homunculus Arts crystal, Crystallize / Process, Point interaction, and Prime / Detonate rules. Body Horror remains a separate Discipline.
+- Updated the Soul Etcher, Player, CORE, Combat, Combat Flow, Interface, and Glossary references. Interface Authority advanced to **1.26.77**.
+- Source-level inspection only. No browser screenshot, responsive viewport, touch-device, or in-game visual test was performed; visual fit remains to be confirmed in the running client.
+
 ## 2026-12-26 — Homunculus Arts Skill Ledger and duration alignment
 
 - Added declarative Skill Ledger records for Crystallize, Process, and Prime / Detonate, including their costs, target contracts, window/cooldown rules, healing, shard consumption, area damage, and Companion outcome chances. Skill Ledger advanced to **1.0.32**.
