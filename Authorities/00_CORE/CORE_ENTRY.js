@@ -117,8 +117,6 @@ import {
     CHARM_PROFILES
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
-// Seal uses the canonical Medium Chance (40%) success tier.
-const SEAL_SUCCESS_CHANCE = 0.40;
 
 let talkerMapData = null;
 const talkerRecords = new Map();
@@ -1150,6 +1148,42 @@ function getExplicitActionTargetId(action) {
     if (typeof target === "string" && target.trim()) return target;
     if (target && typeof target.id === "string" && target.id.trim()) return target.id;
     return null;
+}
+
+function getDosaBalance() {
+    const balance = GAME_STATE_AUTHORITY.getPlayerState().dosaBalance || {};
+    return {
+        light: Math.max(0, Number(balance.light) || 0),
+        dark: Math.max(0, Number(balance.dark) || 0)
+    };
+}
+
+function updateDosaBalance(patch = {}) {
+    const current = getDosaBalance();
+    const next = {
+        light: Math.max(0, Number(patch.light ?? current.light) || 0),
+        dark: Math.max(0, Number(patch.dark ?? current.dark) || 0)
+    };
+    GAME_STATE_AUTHORITY.updatePlayer({ dosaBalance: next });
+    return next;
+}
+
+function isDosaLightDominant() {
+    const balance = getDosaBalance();
+    return balance.light > balance.dark;
+}
+
+function isDosaDarkDominant() {
+    const balance = getDosaBalance();
+    return balance.dark > balance.light;
+}
+
+function syncDosaPlayerBattleVitals() {
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    const participant = BATTLE_AUTHORITY.getParticipant("player");
+    if (participant) BATTLE_AUTHORITY.updateParticipant("player", {
+        vitals: { ...participant.vitals, hp: player.hp, maxHp: player.maxHp, mp: player.mp, maxMp: player.maxMp }
+    });
 }
 
 function getDosaCommandState() {
@@ -3005,6 +3039,12 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (condition.type === "adrenaline" && (condition.classAbilitiesOnly !== true || resolvingPlayerClassAbility)) outgoingDamage += Number(condition.damageBonus) || 0;
         if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
     }
+    const dosaPlayerState = GAME_STATE_AUTHORITY.getPlayerState();
+    const dosaBalance = dosaPlayerState.dosaBalance || {};
+    const dosaDarkDominant = String(dosaPlayerState.class || "").toLowerCase() === "dosa" &&
+        Number(dosaBalance.dark) > Number(dosaBalance.light);
+    if (dosaDarkDominant && source?.id === "dog" && target.side === "enemy") outgoingDamage += 1;
+    if (dosaDarkDominant && target.id === "dog" && source?.side === "enemy") outgoingDamage = Math.max(0, outgoingDamage - 1);
     const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant => participant.metadata?.profileId === "sad_flute");
     if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
     if (source && source.side === "party" && source.id !== "player" && target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) outgoingDamage += 1;
@@ -3858,6 +3898,19 @@ function selectEnemySkill(enemy, assigned, party = []) {
 
 async function runEnemyTurn(payload) {
     try {
+    if (String(GAME_STATE_AUTHORITY.getPlayerState().class || "").toLowerCase() === "dosa" && isDosaDarkDominant()) {
+        const livingEnemies = getLivingEnemies();
+        if (livingEnemies.length > 0 && Math.random() < MEDIUM_CHANCE) {
+            const target = livingEnemies[Math.floor(Math.random() * livingEnemies.length)];
+            const damage = applyCombatDamage(target.id, 1, null, false, false, false);
+            logCombat("Dark Balance struck " + target.name + " for " + damage.damage + " damage at the start of the enemy turn.");
+            if (damage.remainingHP <= 0) {
+                recordEnemyDefeat(target.id);
+                flushPendingEnemyRewards();
+                if (finishBattleIfResolved()) return;
+            }
+        }
+    }
     for (const enemy of payload.participants) {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
@@ -7216,15 +7269,39 @@ console.info(
                 try {
                     if (command === "purification.osmose") {
                         requirePlayerTurn();
+                        if (!inBattle) throw new Error("Osmose can only restore Dosa Action Command charges during an active battle.");
                         const current = GAME_STATE_AUTHORITY.getPlayerState();
                         if (current.hp < 1) throw new Error("Osmose requires at least 1 HP.");
-                        if (current.mp >= current.maxMp) throw new Error("Osmose cannot restore MP while MP is already full.");
-                        GAME_STATE_AUTHORITY.updatePlayer({
-                            hp: current.hp - 1,
-                            mp: Math.min(current.maxMp, current.mp + 1)
+                        if (current.mp < 1) throw new Error("Osmose requires at least 1 MP.");
+                        const commandState = getDosaCommandState();
+                        if (!commandState) throw new Error("Osmose requires active Dosa battle charges.");
+                        const lanternCharges = Math.min(3, Number(commandState.lanternCharges) + 1);
+                        const mirrorCharges = Math.min(2, Number(commandState.mirrorCharges) + 1);
+                        GAME_STATE_AUTHORITY.updatePlayer({ hp: current.hp - 1, mp: current.mp - 1 });
+                        syncDosaPlayerBattleVitals();
+                        updateDosaCommandState({
+                            lanternCharges,
+                            mirrorCharges,
+                            ...(mirrorCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
                         });
-                        logCombat("Dosa used Osmose: 1 HP exchanged for 1 MP.");
-                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
+                        if (isDosaLightDominant()) {
+                            const playerAfterCost = GAME_STATE_AUTHORITY.getPlayerState();
+                            GAME_STATE_AUTHORITY.updatePlayer({ hp: Math.min(playerAfterCost.maxHp, playerAfterCost.hp + 2) });
+                            const dog = GAME_STATE_AUTHORITY.getDogState();
+                            GAME_STATE_AUTHORITY.updateDog({
+                                hp: Math.min(dog.maxHp, dog.hp + 1),
+                                mp: Math.min(dog.maxMp, dog.mp + 1)
+                            });
+                            const dogParticipant = BATTLE_AUTHORITY.getParticipant("dog");
+                            const dogAfter = GAME_STATE_AUTHORITY.getDogState();
+                            if (dogParticipant) BATTLE_AUTHORITY.updateParticipant("dog", {
+                                vitals: { ...dogParticipant.vitals, hp: dogAfter.hp, mp: dogAfter.mp }
+                            });
+                            syncDosaPlayerBattleVitals();
+                            logCombat("Light Balance empowered Osmose: +2 Player HP, +1 Dog HP, and +1 Dog MP.");
+                        }
+                        logCombat("Dosa used Osmose: sacrificed 1 HP and 1 MP to restore 1 Lantern charge and 1 Mirror charge.");
+                        await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
@@ -7292,57 +7369,54 @@ console.info(
                                 { type: "embalm_mark", sourceId: "player", damagePerTurn: 1, remainingTurns: 2, unstableTalismanOnDeath: true }
                             ]
                         });
-                        logCombat("Dosa used Embalm on " + target.name + ". It will deal 1 damage per turn for 2 turns; a death from any source during that window leaves an Unstable Talisman.");
+                        const balance = getDosaBalance();
+                        updateDosaBalance({ dark: balance.dark + 2, light: Math.max(0, balance.light - 1) });
+                        logCombat("Dosa used Embalm on " + target.name + ". It will deal 1 damage per turn for 2 turns; a death from any source during that window leaves an Unstable Talisman. Dark Balance increased.");
                         await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
-                    const sealMatch = /^purification\.seal(?:\.(.+))?$/.exec(command);
-                    if (sealMatch) {
+                    const purifyMatch = /^purification\.purify(?:\.(.+))?$/.exec(command);
+                    if (purifyMatch) {
                         requirePlayerTurn();
-                        const round = TURN_AUTHORITY.getState().round;
-                        if (round < (abilityCooldowns.get("seal") || 0)) {
-                            throw new Error("Seal is on cooldown.");
-                        }
+                        if (!inBattle) throw new Error("Purify requires an active battle.");
                         const player = GAME_STATE_AUTHORITY.getPlayerState();
-                        if (Number(player.hp) < 3) throw new Error("Seal requires at least 3 Player HP.");
-                        const requestedTargetId = sealMatch[1] || null;
+                        if (player.mp < 2) throw new Error("Purify requires 2 MP.");
+                        const commandState = getDosaCommandState();
+                        if (!commandState || Number(commandState.mirrorCharges) < 1) {
+                            throw new Error("Purify requires at least 1 available Mirror charge.");
+                        }
+                        const requestedTargetId = purifyMatch[1] || null;
                         const target = requestedTargetId
                             ? getLivingEnemies().find(enemy => enemy.id === requestedTargetId)
                             : getLivingEnemies()[0];
-                        if (!target) throw new Error("Seal requires a living enemy target.");
-                        const definition = getYomaDefinition(target.metadata?.yomaId);
-                        const category = definition?.combatCategory || target.metadata?.combatCategory;
-                        const normalizedCategory = String(category || "").toLowerCase();
-                        if (normalizedCategory === "boss" || normalizedCategory === "swarm") {
-                            throw new Error("Seal cannot target Boss or Swarm enemies.");
-                        }
-
-                        GAME_STATE_AUTHORITY.updatePlayer({ mp: 0 });
-                        if (player.mp > 0) loadSharpshooterRound("fool");
-                        abilityCooldowns.set("seal", round + 3);
-
-                        if (Math.random() < SEAL_SUCCESS_CHANCE) {
+                        if (!target) throw new Error("Purify requires a living enemy target.");
+                        const remainingMirrorCharges = Math.max(0, Number(commandState.mirrorCharges) - 1);
+                        updateDosaCommandState({
+                            mirrorCharges: remainingMirrorCharges,
+                            ...(remainingMirrorCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
+                        });
+                        GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
+                        syncDosaPlayerBattleVitals();
+                        const balance = getDosaBalance();
+                        updateDosaBalance({ light: balance.light + 2, dark: Math.max(0, balance.dark - 1) });
+                        if (Math.random() < LOW_CHANCE) {
                             BATTLE_AUTHORITY.updateParticipant(target.id, {
                                 vitals: { ...target.vitals, hp: 0 }
                             });
                             recordEnemyDefeat(target.id);
-                            logCombat("Seal instantly destroyed " + target.name + ".");
                             flushPendingEnemyRewards();
+                            logCombat("Purify succeeded: " + target.name + " was instantly destroyed. Light Balance increased.");
                         } else {
-                            loadSharpshooterRound("empress");
-                            const remainingHP = Math.max(0, player.hp - 1);
-                            GAME_STATE_AUTHORITY.updatePlayer({ hp: remainingHP });
-                            const battlePlayer = BATTLE_AUTHORITY.getParticipant("player");
-                            if (battlePlayer) {
-                                BATTLE_AUTHORITY.updateParticipant("player", {
-                                    vitals: { ...battlePlayer.vitals, hp: remainingHP }
-                                });
-                            }
-                            logCombat("Seal failed against " + target.name + ". Dosa lost 1 HP.");
+                            const latestState = getDosaCommandState();
+                            const missedMirrorCharges = Math.max(0, Number(latestState?.mirrorCharges) - 1);
+                            updateDosaCommandState({
+                                mirrorCharges: missedMirrorCharges,
+                                ...(missedMirrorCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
+                            });
+                            logCombat("Purify failed against " + target.name + ". The attempt consumed an additional Mirror charge. Light Balance increased.");
                         }
-
-                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
+                        await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
