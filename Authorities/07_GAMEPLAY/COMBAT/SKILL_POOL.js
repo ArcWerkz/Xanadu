@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.12
+   Version: 1.3.13
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.11";
+const MODULE_VERSION = "1.3.13";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -165,7 +165,9 @@ const SKILL_DEFINITIONS = [
     { id: "crystalize", name: "Crystalize", category: "class" },
     { id: "substitute", name: "Substitute", category: "class" },
     { id: "homunculus_arts", name: "Homunculus Arts", category: "discipline" },
-    { id: "body_horror", name: "Body Horror", category: "discipline" },
+    { id: "absorb", name: "Absorb", category: "class" },
+    { id: "point", name: "Point", category: "class" },
+    { id: "body_horror_heart", name: "Body Horror Heart", category: "discipline" },
 
     /* -----------------------------------------------------
        DOG-EXCLUSIVE COMMAND ACTIONS
