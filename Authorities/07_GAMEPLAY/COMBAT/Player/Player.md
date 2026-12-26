@@ -63,8 +63,7 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 
 ### Disciplines
 **Occultism**
-- **Embalm** — Can target an enemy at 30% HP or less. Applies 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Deliberate corpse creation forfeits the enemy's normal combat loot.
-- **Create Tarot** — Transforms one selected Burial Mound into a Tarot containing one randomly selected recorded Spell or Yōma ability belonging to the fallen enemy. In Inventory, each Burial Mound displays its source Yōma and recorded abilities, with its own **CREATE TAROT** action; selecting it sends that mound's inventory index to the existing conversion handler. Each Tarot holds exactly one ability.
+- **Embalm** — Marks any living enemy for 2 turns and deals 1 damage at each round end. If any damage source kills the enemy while the mark is active, it leaves an Unstable Talisman. Normal combat loot is unchanged. The Talisman expires after 5 successful movement steps once the battle has ended.
 - **Fuse Tarots** — Dosa-exclusive Occultism button beside Embalm and Create Tarot, outside battle only. Selecting it opens a compact **FUSE TAROTS** interface. Drag two different regular Tarots from Inventory into the two fusion slots. The menu previews a Lucky Tarot with both possible stored skills at equal 50/50 odds. **FUSE** consumes both inputs and creates one Lucky Tarot containing the randomly selected skill. Lucky Tarots cannot be used as inputs. Feeding a regular Tarot to Dog restores 1 HP and grants 1 GP; feeding a Lucky Tarot restores 2 HP and grants 3 GP. HP restoration is capped at Dog's maximum HP.
 
 **Purification**
