@@ -20,7 +20,7 @@ These three commands are Soul Etcher's class Action Commands and appear in the s
 - The standard Player Shoot action.
 
 ### Absorb
-- **Target:** Randomly selects one living Companion.
+- **Target:** Randomly selects one living Companion other than the caster.
 - **Effect:** Attempts to overwhelm the selected Companion with masses of flesh and teeth.
 - **Success chance:** Medium Chance (40%) to kill the selected Companion.
 - **On success:** The caster gains 1 HP per turn for 2 turns. When the Player casts it, Soul Etcher is the caster; when an Organelle auto-casts it, that Organelle is the caster. The selected Companion is killed and removed through the normal Companion-slot cleanup, including summoned Yōma and Soul Etcher clones.
