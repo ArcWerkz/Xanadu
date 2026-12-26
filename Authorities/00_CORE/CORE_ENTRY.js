@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.56
+   Version: 1.9.57
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1402,8 +1402,33 @@ async function executePlayerAbility(action) {
             resourceChanges: resourceChange
         };
     }
+    if (skillId === "take_cover") {
+        if (classId !== "gambler") throw new Error("Take Cover is only available to the Gambler.");
+        if (!player || player.vitals?.hp <= 0) throw new Error("A defeated Gambler cannot use Take Cover.");
+        const round = TURN_AUTHORITY.getState().round;
+        if (round < (abilityCooldowns.get("take_cover") || 0)) throw new Error("Take Cover is on cooldown.");
+        if ((player.conditions || []).some(condition => condition.type === "gambler_take_cover")) {
+            throw new Error("Take Cover is already active and waiting for the next incoming damage instance.");
+        }
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: [...(player.conditions || []), {
+                type: "gambler_take_cover",
+                sourceId: "player",
+                chance: MEDIUM_CHANCE
+            }]
+        });
+        abilityCooldowns.set("take_cover", round + 2);
+        logCombat("Gambler used Take Cover. The next incoming damage instance has a Medium Chance to be evaded.");
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [{ type: "take_cover", targetId: "player", chance: MEDIUM_CHANCE, nextDamageInstance: true }],
+            resourceChanges: []
+        };
+    }
     if (skillId !== "guard") throw new Error(`Unknown Player ability "${skillId || "unknown"}".`);
 
+    if (classId === "gambler") throw new Error("The Gambler uses Take Cover instead of the shared Guard action.");
     if (!player || player.vitals.hp <= 0) throw new Error("Player cannot use Guard while defeated.");
     const conditions = Array.isArray(player.conditions) ? player.conditions : [];
     BATTLE_AUTHORITY.updateParticipant("player", {
@@ -1645,7 +1670,6 @@ async function executePlayerClassAbility(action) {
         );
         let amount = 1;
         if (wager?.result === "heads") amount += 1;
-        if (wager?.result === "tails") amount = 0;
 
         const damage = applyCombatDamage(targetId, amount, "player", false, false, "might");
         const phosphorous = (player?.conditions || []).find(condition => condition.type === "phosphorous_ready");
@@ -1774,6 +1798,8 @@ async function executePlayerClassAbility(action) {
         if (classId !== "gambler") {
             throw new Error("Coin Toss is only available to the Gambler.");
         }
+        const round = TURN_AUTHORITY.getState().round;
+        if (round < (abilityCooldowns.get("coin_toss") || 0)) throw new Error("Coin Toss is on cooldown after Take Cover.");
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         const participant = BATTLE_AUTHORITY.getParticipant("player");
         if (!participant) throw new Error("Player battle participant is unavailable.");
@@ -1815,6 +1841,50 @@ async function executePlayerClassAbility(action) {
         });
         logCombat("Gambler used Haggle. Gambler Class Ability costs are halved for this turn.");
         return { outcome: "success", turnConsumed: false, effects: [{ type: "skill_cost_modifier", multiplier: 0.5, durationTurns: 1 }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "gold", amount: -1 }] };
+    }
+
+    if (skillId === "bribe") {
+        if (classId !== "gambler") throw new Error("Bribe is only available to the Gambler's Miser discipline.");
+        const targetId = getActionTargetId(action);
+        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+        const definition = target && getYomaDefinition(target.metadata?.yomaId);
+        const combatCategory = String(definition?.combatCategory || "").toLowerCase();
+        const goldOffer = Number(action?.parameters?.goldOffer);
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || !definition ||
+            !["unit", "swarm", "stalker"].includes(combatCategory)) {
+            throw new Error("Bribe requires a living Unit, Swarm, or Stalker Yōma. Bosses and other targets are ineligible.");
+        }
+        if (![333, 666, 999].includes(goldOffer)) {
+            throw new Error("Bribe requires a 333, 666, or 999 Gold offer.");
+        }
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        if (Number(playerState.gold) < goldOffer) throw new Error("Bribe requires " + goldOffer + " Gold.");
+        const maxHp = Math.max(0, Number(playerState.maxHp) || 0);
+        const currentHp = Math.max(0, Number(playerState.hp) || 0);
+        const hpRatio = maxHp > 0 ? Math.min(1, currentHp / maxHp) : 0;
+        const tier = goldOffer === 333
+            ? { unit: MEDIUM_CHANCE, swarm: LOW_CHANCE, stalker: 0 }
+            : goldOffer === 666
+                ? { unit: HIGH_CHANCE, swarm: MEDIUM_CHANCE, stalker: LOW_CHANCE }
+                : { unit: 1, swarm: HIGH_CHANCE, stalker: LOW_CHANCE };
+        const baseChance = tier[combatCategory];
+        const successChance = baseChance * hpRatio;
+        GAME_STATE_AUTHORITY.updatePlayer({ gold: playerState.gold - goldOffer });
+        const success = Math.random() < successChance;
+        if (success) {
+            BATTLE_AUTHORITY.removeParticipant(targetId);
+            logCombat("Bribe succeeded: " + target.name + " fled after the Player paid " + goldOffer +
+                " Gold (" + Math.round(successChance * 100) + "% effective chance).");
+        } else {
+            logCombat("Bribe failed: " + target.name + " refused " + goldOffer +
+                " Gold (" + Math.round(successChance * 100) + "% effective chance). The Gold was spent.");
+        }
+        return {
+            outcome: success ? "success" : "failed",
+            turnConsumed: true,
+            effects: [{ type: success ? "enemy_departure" : "bribe_failed", targetId, goldOffer, combatCategory: definition.combatCategory, baseChance, hpRatio, successChance }],
+            resourceChanges: [{ resource: "gold", amount: -goldOffer }]
+        };
     }
 
     if (skillId === "extort") {
@@ -2001,39 +2071,6 @@ async function executePlayerClassAbility(action) {
         }
         logCombat("12 Chambers matched " + chamber.toUpperCase() + ". The explosion struck all living enemies for half their current HP.");
         return { outcome: "success", turnConsumed: true, effects, resourceChanges: [] };
-    }
-
-    if (skillId === "bluff") {
-        const targetId = getActionTargetId(action);
-        const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
-        if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
-            throw new Error("Bluff requires a living enemy target.");
-        }
-        const player = BATTLE_AUTHORITY.getParticipant("player");
-        const wager = (player?.conditions || []).find(condition =>
-            condition.type === "coin_toss" && Number(condition.remainingTurns) > 0
-        );
-        const chance = wager?.result === "tails" ? 0.50 : 0.20;
-        if (Math.random() < chance) {
-            BATTLE_AUTHORITY.removeParticipant(targetId);
-            logCombat("Bluff succeeded: " + target.name + " left the encounter.");
-            return {
-                outcome: "success",
-                turnConsumed: true,
-                effects: [{ type: "enemy_departure", targetId }],
-                resourceChanges: []
-            };
-        }
-        const conditions = [...(target.conditions || []).filter(condition => condition.type !== "taunt"),
-            { type: "taunt", sourceId: "player" }];
-        BATTLE_AUTHORITY.updateParticipant(targetId, { conditions });
-        logCombat("Bluff failed against " + target.name + ". The enemy's attention is fixed on the Player.");
-        return {
-            outcome: "failed",
-            turnConsumed: true,
-            effects: [{ type: "taunt", targetId, sourceId: "player" }],
-            resourceChanges: []
-        };
     }
 
     if (skillId === "adrenaline") {
@@ -2830,6 +2867,21 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         }
     }
 
+    if (target.id === "player" && outgoingDamage > 0) {
+        const takeCover = targetConditions.find(condition => condition.type === "gambler_take_cover");
+        if (takeCover) {
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: (latestPlayer.conditions || []).filter(condition => condition.type !== "gambler_take_cover")
+            });
+            const chance = Math.max(0, Math.min(1, Number(takeCover.chance) || MEDIUM_CHANCE));
+            if (Math.random() < chance) {
+                logCombat("Take Cover succeeded: Gambler evaded the incoming damage instance.");
+                return { damage: 0, remainingHP: target.vitals.hp, dodged: true, takeCover: true };
+            }
+            logCombat("Take Cover failed: Gambler remained exposed to the incoming damage instance.");
+        }
+    }
 
     const spectreActive = BATTLE_AUTHORITY.getParticipants("party").some(participant =>
         participant.metadata?.profileId === "spectre"
@@ -2930,6 +2982,20 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (enteredDoggoHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
     } else {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp } });
+    }
+    if (target.id === "player" && damage > 0 &&
+        String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "gambler") {
+        const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (latestPlayer) {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                conditions: [
+                    ...(latestPlayer.conditions || []).filter(condition => condition.type !== "coin_toss"),
+                    { type: "coin_toss", sourceId: "player", result: "tails", remainingTurns: 2, bluffSuccessChance: 0.5, automatic: true }
+                ]
+            });
+        }
+        abilityCooldowns.set("coin_toss", TURN_AUTHORITY.getState().round + 2);
+        logCombat("Damage triggered Coin Toss Tails automatically. Its escape effect is active, and the normal Coin Toss skill is on a 1-turn cooldown.");
     }
     if (damage > 0 && target.side === "party" && target.id !== "player") loadSharpshooterRound("devil");
     if (damage >= 3 && target.id === "player") loadSharpshooterRound("judgement");
@@ -4348,9 +4414,11 @@ const PLAYER_ACTION_PIPELINE =
             },
             shield: executeShield
         },
-        validateAbility: action => ["guard", "pummel"].includes(action?.actionId) &&
+        validateAbility: action => ["guard", "pummel", "take_cover"].includes(action?.actionId) &&
             action?.source?.id === "player" &&
-            (action.actionId !== "pummel" || String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "brawler")
+            (action.actionId !== "pummel" || String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "brawler") &&
+            (action.actionId !== "take_cover" || String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "gambler") &&
+            !(action.actionId === "guard" && String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "gambler")
             ? { valid: true }
             : { valid: false, reason: "Unknown Player ability." },
         ability: action => executePlayerActionWithFoolBonus(executePlayerAbility, action),
@@ -6753,10 +6821,11 @@ console.info(
                 const commandParts = command.slice("ability.".length).split(":");
                 const actionId = commandParts[0];
                 const requestedValue = commandParts[1] || null;
+                const requestedAmount = commandParts[2] ? Number(commandParts[2]) : null;
                 const requestedTargetId = ["substitute", "homunculus_arts"].includes(actionId) ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline"];
                 const needsEnemyTarget = [
-                    "burn", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "bluff", "crystalize", "eat", "extort", "assault", "poach", "homunculus_arts", "body_horror"
+                    "burn", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "crystalize", "eat", "bribe", "extort", "assault", "poach", "homunculus_arts", "body_horror"
                 ].includes(actionId);
                 const weakenedEnemy = getLivingEnemies().find(enemy => {
                     const maxHp = Number(enemy.vitals?.maxHp) || 0;
@@ -6781,11 +6850,13 @@ console.info(
                     actorId: "player",
                     actionType: "ability",
                     actionId,
-                    source: ["guard", "pummel"].includes(actionId) ? { type: "player", id: "player" } : { type: "class", id: classId },
+                    source: ["guard", "pummel", "take_cover"].includes(actionId) ? { type: "player", id: "player" } : { type: "class", id: classId },
                     targets: targetId ? [targetId] : [],
                     parameters: actionId === "substitute"
                         ? { charmId: requestedValue }
-                        : targetId ? { targetId } : {}
+                        : actionId === "bribe"
+                            ? { targetId, goldOffer: requestedAmount }
+                            : targetId ? { targetId } : {}
                 };
                 let result;
                 resolvingPlayerClassAbility = action.source.type === "class";
