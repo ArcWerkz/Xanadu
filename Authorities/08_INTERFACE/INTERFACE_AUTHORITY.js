@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.49";
+const AUTHORITY_VERSION = "1.26.50";
 
 const state = {
     status: "uninitialized",
@@ -3724,9 +3724,10 @@ function renderTurnMenu() {
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
             else if (classId === "gambler") {
                 for (const skillId of PLAYER_COMBAT_ACTIONS.gambler || []) addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
-            } else addOption("GUARD", "ability.guard");
+            } else if (classId !== "dosa") addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
+            const dosaCommandState = (brawlerParticipant?.conditions || []).find(condition => condition.type === "dosa_command_state");
             const brawlerConditions = brawlerParticipant?.conditions || [];
             const brawlerStance = brawlerConditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
             const brawlerAthleticsActive = brawlerConditions.some(condition => condition.type === "brawler_athletics" && Number(condition.remainingTurns) > 0);
@@ -3750,12 +3751,25 @@ function renderTurnMenu() {
                 if (classId === "mercenary" && skillId === "grenade") continue;
                 if (classId === "mercenary" && skillId === "shoot" && bulletCount > 0) continue;
                 const poachUnavailable = classId === "hunter" && skillId === "poach" && hunterHideCount >= 9;
+                const dosaChargeCount = skillId === "lantern"
+                    ? Math.max(0, Number(dosaCommandState?.lanternCharges) || 0)
+                    : skillId === "mirror"
+                        ? Math.max(0, Number(dosaCommandState?.mirrorCharges) || 0)
+                        : null;
+                const dosaUnavailable = classId === "dosa" && (
+                    dosaChargeCount <= 0 ||
+                    (skillId === "mirror" && dosaCommandState?.mirrorArmed === true)
+                );
+                const commandLabel = skillId === "lantern"
+                    ? "LANTERN // " + dosaChargeCount
+                    : skillId === "mirror"
+                        ? "MIRROR // " + dosaChargeCount
+                        : skillId.replace(/_/g, " ").toUpperCase();
                 addOption(
-                    skillId.replace(/_/g, " ").toUpperCase() +
-                        (poachUnavailable ? " // COLLECTION FULL" : ""),
+                    commandLabel + (poachUnavailable ? " // COLLECTION FULL" : ""),
                     "ability." + skillId,
                     false,
-                    poachUnavailable
+                    poachUnavailable || dosaUnavailable
                 );
             }
             for (const skillId of brawlerActions) {
@@ -5656,8 +5670,8 @@ function renderCharacterSelect() {
             role: "Korean mystic // Mystic Arts and spirit bond",
             description: "A Korean mystic in a foreign land who restored a wounded Yōma with his essence and formed a bond through the creature hidden within his left eye.",
             abilities: [
-                ["Burn", "1 MP; 2-turn cooldown. Deals 1 damage immediately, then 1 damage per turn for 2 turns."],
-                ["Shield", "Restores 1 Player HP for 1 turn and reduces incoming damage by 1 per hit for the party for 2 turns."]
+                ["Lantern", "3 charges per battle. Deals 1 immediate damage and inflicts Burn for 3 turns; each Burn tick deals 1 damage plus 1 for every point of Dog's missing HP."],
+                ["Mirror", "2 charges per battle. Arms the next incoming hit against Dosa or Dog: halves the damage and reflects the other half instantly. Dog's successful hits raise reflection strength to x3, then x6."]
             ],
             disciplines: [
                 { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
