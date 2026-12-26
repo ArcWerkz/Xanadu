@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.24
+ * Version: 1.0.25
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -192,7 +192,8 @@ const DEFINITIONS = {
       damagePerTurn: 1,
       durationTurns: 3,
       dynamicBonus: { source: "dog", stat: "missing_hp", perPoint: 1 },
-      usesPerBattle: 3
+      usesPerBattle: 3,
+      onCast: { dosaBalance: { dark: 1 }, independentOfHitOrMiss: true }
     },
     rulesStatus: "defined"
   },
@@ -212,7 +213,8 @@ const DEFINITIONS = {
       usesPerBattle: 2,
       reflectionProgression: [1, 3, 6],
       progressionSource: "dog_successful_hits",
-      progressionReset: ["x6_reflection", "charges_exhausted"]
+      progressionReset: ["x6_reflection", "charges_exhausted"],
+      onCast: { dosaBalance: { light: 1 } }
     },
     rulesStatus: "defined"
   },
@@ -1215,9 +1217,16 @@ const DEFINITIONS = {
       effect: {
         type: "reactive_stance",
         durationTurns: 1,
-        afterTakingDamage: { chance: "low", chanceValue: 0.20, action: "swipe", requiresDogAlive: true },
-        lightDominant: { hpRestorationPerTurnWithoutDamage: 1 },
-        darkDominant: { swipeTargetFreezeChance: "low", chanceValue: 0.20, freezeDurationTurns: 1 }
+        afterTakingDamage: { chance: "medium", chanceValue: 0.40, action: "swipe", requiresDogAlive: true },
+        onSwipeHit: {
+          greatHuntTriggerChance: "high",
+          greatHuntTriggerChanceValue: 0.65,
+          rewardChance: "high",
+          rewardChanceValue: 0.65,
+          lightDominantReward: "mirror_charge",
+          darkDominantReward: "lantern_charge",
+          rewardTiming: "start_of_next_player_turn"
+        }
       }
     },
   awaken: { id: "awaken", name: "Awaken", classification: "discipline_ability", owner: { type: "discipline", classId: "dosa", id: "purification" }, target: "dog", condition: { dogHibernating: true, dogHPPercentAtLeast: 40 }, effect: { type: "end_hibernation", atFullHP: { forcedAbility: "roar", learnedSkillRequired: false, unblockable: true, cannotMiss: true, damage: { base: 2, addPlayerMissingHP: true }, enemyStunTurns: 2, playerStunTurns: 1 } } },
