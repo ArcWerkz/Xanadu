@@ -54,6 +54,8 @@ The six categories are:
 
 The reference is available from the Main Menu before a run. Category and topic navigation replace the article in place. The Help screen uses a dedicated expanded menu-panel layout rather than the narrow default Main Menu panel. Category tabs remain in a horizontal strip across the top (with horizontal scrolling when needed); the selected category's entries stay in a vertically scrollable left sidebar; the selected article occupies the independently scrollable main pane. The Help panel and its navigation controls explicitly retain pointer interaction. The two-column sidebar/article structure is retained on narrow screens with compact sizing.
 
+- Dosa Light and Dark balances each cap at 5. Remaining at either cap for two complete Player turns causes 1 damage at the following Player-turn start and resets both balances. Dog's Gnash consumes the dominant balance: Dark grants a 20% second hit; Light grants a 20% chance to restore 1 Player HP on a damaging hit.
+
 ## Dog recovery controls
 
 - Dog's Discipline presents the balance-colored wolf silhouette, **BRACE**, the Form 5 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration. Positive damage taken while active has a 40% chance to trigger free Swipe if Dog survives. A damaging reactive Swipe has a 65% chance to trigger Great Hunt and a separate 65% chance to find a Mirror charge under Light dominance or a Lantern charge under Dark dominance, granted at the next Player-turn start. Neutral balance gives no reward. The former Light healing and Dark Freeze effects are removed. Brace does not redirect aggro or prevent fatal damage; Hibernate begins at 0 HP.
