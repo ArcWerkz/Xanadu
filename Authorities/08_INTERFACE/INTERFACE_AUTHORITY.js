@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.58";
+const AUTHORITY_VERSION = "1.26.59";
 
 const state = {
     status: "uninitialized",
@@ -5710,10 +5710,8 @@ function renderCharacterSelect() {
                 ["Mirror", "2 charges per battle. Arms the next incoming hit against Dosa or Dog: halves the damage and reflects the other half instantly. Dog's successful hits raise reflection strength to x3, then x6."]
             ],
             disciplines: [
-                { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
-                    ["Embalm", "Marks any living enemy for 2 turns, dealing 1 damage at each round end. Any-source lethal damage during the mark leaves an Unstable Talisman; normal loot is unchanged."],
-                    
-                    ["Fuse Tarots", "Shared Inventory function for every Player; opens a two-slot fusion interface outside battle, with equal 50/50 odds."]
+                { id: "occultism", name: "Occultism", description: "Enemy marks and corpse rites.", abilities: [
+                    ["Embalm", "Marks any living enemy for 2 turns, dealing 1 base damage plus SOUL at each round end. Any-source lethal damage during the mark leaves an Unstable Talisman; normal loot is unchanged."]
                 ]},
                 { id: "purification", name: "Purification", description: "Resource exchange and sealing.", abilities: [
                     ["Purify", "Consumes 2 MP and 1 Mirror charge for a 20% chance to instantly kill an enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1."],
