@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.13.0";
+const AUTHORITY_VERSION = "1.14.0";
 
 const state = {
     status: "uninitialized",
@@ -722,6 +722,24 @@ function createMimicChest(x, z, id) {
     return requireWorld().createMimicChest(x, z, id);
 }
 
+function createObelisk(x, z, id) {
+    return requireWorld().createObelisk(x, z, id);
+}
+
+function setSafeRoom(tiles, safe = true) {
+    if (!Array.isArray(tiles) || typeof safe !== "boolean") throw new TypeError("[XANADU] Safe-room updates require tile coordinates and a boolean state.");
+    const current = state.mapData;
+    if (!current || !Array.isArray(current.tiles)) throw new Error("[XANADU] Safe-room updates require an authored map.");
+    const keys = new Set(tiles.filter(tile => tile && Number.isInteger(tile.x) && Number.isInteger(tile.z)).map(tile => tile.x + "," + tile.z));
+    const nextTiles = current.tiles.map(tile => {
+        if (!keys.has(tile.x + "," + tile.z)) return tile;
+        return Object.freeze({ ...tile, terrain: safe ? "safeRoom" : "room" });
+    });
+    const changed = requireWorld().setSafeRoomTiles(tiles, safe);
+    state.mapData = Object.freeze({ ...current, tiles: Object.freeze(nextTiles) });
+    return changed;
+}
+
 /* =========================================================
    ENCOUNTER INTEGRATION STATUS
    ========================================================= */
@@ -857,6 +875,8 @@ export const WORLD_AUTHORITY = Object.freeze({
     setYomaEdgeBlocked,
     isPlacementClear,
     createMimicChest,
+    createObelisk,
+    setSafeRoom,
 
     setMovementLocked,
     isMovementLocked,
