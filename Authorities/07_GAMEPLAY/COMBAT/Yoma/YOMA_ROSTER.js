@@ -248,7 +248,7 @@ const YOMA_ROSTER = deepFreeze({
         combatStats: { hp: 13, damage: 8 },
         skills: ["snipe", "needle_rain", "swipe", "shield"],
         abilityNotes: {
-            shield: "Dedicated Emperor's Armory ability; exact effect clone of Onmyoji Shield."
+            shield: "Dedicated Emperor's Armory ability; exact effect clone of Dosa Shield."
         },
         description: [
             "Living tortoise chest.",
