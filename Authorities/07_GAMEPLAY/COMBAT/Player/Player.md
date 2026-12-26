@@ -194,7 +194,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and th
 - Unspecified mechanics remain unspecified; do not infer missing base damage, timing, or unrecorded chamber outcomes.
  
 ## Shared corpse and loot rule
-An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. Body Horror retains this rule. Embalm no longer deliberately creates a corpse: its two-turn mark leaves an Unstable Talisman if any source kills the marked enemy.
+An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. Embalm does not deliberately create a corpse: its two-turn mark leaves an Unstable Talisman if any source kills the marked enemy. The former Soul Etcher Body Horror corpse-creation effect is retired by the approved Heart / clone-growth redesign and is not part of the current design.
 
 ## Spellbook Spells
 
