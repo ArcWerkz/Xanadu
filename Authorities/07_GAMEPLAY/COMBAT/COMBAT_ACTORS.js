@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.4.2";
+const MODULE_VERSION = "1.4.3";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -105,8 +105,8 @@ const PLAYER_DEFINITION = Object.freeze({
 
     skillAccess: Object.freeze({
         inherent: Object.freeze([
-            "burn",
-            "shield"
+            "lantern",
+            "mirror"
         ]),
 
         acquired: "abilities"
