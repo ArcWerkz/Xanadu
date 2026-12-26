@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.29
+ * Version: 1.0.30
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.27";
+const VERSION = "1.0.30";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -97,7 +97,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   }),
   soul_etcher: Object.freeze({
     name: "Soul Etcher",
-    abilities: Object.freeze(["crystalize", "substitute"]),
+    abilities: Object.freeze(["shoot", "absorb", "point"]),
     disciplines: Object.freeze({
       homunculus_arts: Object.freeze({
         name: "Homunculus Arts",
@@ -906,36 +906,6 @@ const DEFINITIONS = {
   /* -------------------------------------------------------
      SOUL ETCHER
   ------------------------------------------------------- */
-
-  crystalize: {
-    id: "crystalize",
-    name: "Crystalize",
-    classification: "class_ability",
-    owner: { type: "class", id: "soul_etcher" },
-    target: "single_enemy",
-    effect: {
-      type: "consecutive_hit_combo",
-      damagePerHit: 1,
-      consecutiveHitsForExplosion: 3,
-      explosionDamage: 2,
-      explosionTarget: "all_enemies",
-      resetAfterExplosion: true
-    }
-  },
-
-  substitute: {
-    id: "substitute",
-    name: "Substitute",
-    classification: "class_ability",
-    owner: { type: "class", id: "soul_etcher" },
-    target: "charm_yoma",
-    effect: {
-      type: "damage_interception",
-      protector: "charm_yoma",
-      durationTurns: 2,
-      protectorDisappearsAfterDuration: true
-    }
-  },
 
   homunculus_arts: {
     id: "homunculus_arts",
