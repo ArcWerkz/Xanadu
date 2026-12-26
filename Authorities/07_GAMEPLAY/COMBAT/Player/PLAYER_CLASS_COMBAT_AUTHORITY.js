@@ -71,7 +71,7 @@ const EXECUTABLE_CLASS_ABILITIES = Object.freeze({
     mercenary: Object.freeze(["shoot", "grenade"]),
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
-    gambler: Object.freeze(["shoot", "bluff", "coin_toss"]),
+    gambler: Object.freeze(["shoot", "coin_toss"]),
     soul_etcher: Object.freeze(["crystalize", "substitute"])
 });
 
