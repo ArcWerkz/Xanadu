@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.77
+   Version: 1.9.78
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1246,6 +1246,17 @@ function updateDosaBalance(patch = {}) {
     return next;
 }
 
+function gainDosaBalance(side, amount = 1) {
+    if (side !== "light" && side !== "dark") throw new Error("Dosa balance gain must be Light or Dark.");
+    const gain = Math.max(0, Number(amount) || 0);
+    const current = getDosaBalance();
+    const opposingSide = side === "light" ? "dark" : "light";
+    return updateDosaBalance({
+        [side]: current[side] + gain,
+        [opposingSide]: Math.max(0, current[opposingSide] - gain)
+    });
+}
+
 function resolveDosaBalanceCapAtPlayerTurnStart() {
     if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "dosa") return false;
     const balance = getDosaBalance();
@@ -1340,8 +1351,7 @@ async function executeLantern(action) {
     }
 
     updateDosaCommandState({ lanternCharges: Number(commandState.lanternCharges) - 1 });
-    const balance = getDosaBalance();
-    updateDosaBalance({ dark: balance.dark + 1 });
+    gainDosaBalance("dark", 1);
     const initialDamage = applyCombatDamage(targetId, 1, null, true, false, "might");
     const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
     if (latestTarget && latestTarget.vitals?.hp > 0) {
@@ -1379,8 +1389,7 @@ async function executeMirror() {
         armedReflectMultiplier: multiplier,
         ...(remainingCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
     });
-    const balance = getDosaBalance();
-    updateDosaBalance({ light: balance.light + 1 });
+    gainDosaBalance("light", 1);
     logCombat("Dosa prepared Mirror: the next incoming hit against Dosa or Dog is halved and the other half is reflected at x" + multiplier + ".");
     return {
         outcome: "success",
@@ -7679,8 +7688,7 @@ console.info(
                                 { type: "embalm_mark", sourceId: "player", damagePerTurn: 1, remainingTurns: 2, unstableTalismanOnDeath: true }
                             ]
                         });
-                        const balance = getDosaBalance();
-                        updateDosaBalance({ dark: balance.dark + 2, light: Math.max(0, balance.light - 1) });
+                        gainDosaBalance("dark", 2);
                         logCombat("Dosa used Embalm on " + target.name + ". It will deal 1 damage per turn for 2 turns; a death from any source during that window leaves an Unstable Talisman. Dark Balance increased.");
                         await TURN_AUTHORITY.completeAction("player");
                         return;
@@ -7708,8 +7716,7 @@ console.info(
                         });
                         GAME_STATE_AUTHORITY.updatePlayer({ mp: player.mp - 2 });
                         syncDosaPlayerBattleVitals();
-                        const balance = getDosaBalance();
-                        updateDosaBalance({ light: balance.light + 2, dark: Math.max(0, balance.dark - 1) });
+                        gainDosaBalance("light", 2);
                         if (Math.random() < LOW_CHANCE) {
                             BATTLE_AUTHORITY.updateParticipant(target.id, {
                                 vitals: { ...target.vitals, hp: 0 }
