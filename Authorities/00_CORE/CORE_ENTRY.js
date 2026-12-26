@@ -5247,6 +5247,7 @@ function relocateObelisk(record) {
                 return false;
             }
             activeObeliskRooms.delete(record.safeRoomId);
+            WORLD_AUTHORITY.updateObeliskPlacement(record.position.x, record.position.z, tile.x, tile.z);
             talkerMapData = WORLD_AUTHORITY.getMapData();
             activeMapRoomLookup = buildMapRoomLookup(talkerMapData);
             const nextRoomId = activeMapRoomLookup.get(tile.x + "," + tile.z);
