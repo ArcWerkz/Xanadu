@@ -20,7 +20,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Duration / cooldown:** One eligible damage instance; 1-turn cooldown.
 - **Scope:** Gambler replaces the shared Guard combat action with Take Cover. This is not the Brawler's Guard Stance and does not use Grit, the Counter gauge, or the Brawler damage gate.
 - **Automatic Coin Toss response:** Whenever Gambler actually takes positive damage, whether or not Take Cover was active, automatically apply Coin Toss's Tails secondary escape effect without casting Coin Toss or consuming another Player action. This automatic trigger places the normal Coin Toss skill on a 1-turn cooldown, preventing a passive defensive trigger followed by another Coin Toss roll on the Player's turn.
-- **Runtime:** Connected through the Player ability validator and executor. The shared damage resolver applies it to direct and DOT damage after redirection/interception checks. The effect is consumed on the next positive incoming damage attempt, whether its 40% evade roll succeeds or fails.
+- **Runtime:** Connected through the Player ability validator and executor. The shared damage resolver applies it to direct and DOT damage after Substitute / Hound interception and before the separate Vigilance evade roll. The effect is consumed on the next positive incoming damage attempt, whether its 40% evade roll succeeds or fails.
 
 ## Class abilities
 
