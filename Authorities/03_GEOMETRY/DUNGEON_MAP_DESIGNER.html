@@ -727,6 +727,23 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
     }
   }
   if(data.placements.some(item=>roomTypes.has(item.type)&&safeRoomCells.has(item.z*mapWidth+item.x)))throw new Error("Enemy and Yōma key spawn markers cannot be placed in an Obelisk Safe Room.");
+  if(data.placements.some(item=>item.type==="obelisk")){
+    const visited=new Set();let relocationRoomFound=false;
+    for(let index=0;index<mapCells.length;index++){
+      if(!["room","startRoom","safeRoom"].includes(mapCells[index])||visited.has(index))continue;
+      const queue=[index],component=[];visited.add(index);
+      while(queue.length){
+        const current=queue.shift(),x=current%mapWidth,z=Math.floor(current/mapWidth);component.push({index:current,terrain:mapCells[current]});
+        for(const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]){
+          const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=mapWidth||nz>=mapHeight)continue;
+          const nextIndex=nz*mapWidth+nx;
+          if(!visited.has(nextIndex)&&["room","startRoom","safeRoom"].includes(mapCells[nextIndex])){visited.add(nextIndex);queue.push(nextIndex);}
+        }
+      }
+      if(component.some(entry=>entry.terrain==="room")&&!component.some(entry=>entry.terrain==="startRoom")&&!component.some(entry=>safeRoomCells.has(entry.index))){relocationRoomFound=true;break;}
+    }
+    if(!relocationRoomFound)throw new Error("An Obelisk floor requires at least one other ordinary room for same-floor relocation.");
+  }
   let startPosition=null;
   if(data.startPosition!=null){
     const p=data.startPosition;
