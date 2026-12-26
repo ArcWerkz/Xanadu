@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.60";
+const AUTHORITY_VERSION = "1.26.61";
 
 const state = {
     status: "uninitialized",
@@ -4903,7 +4903,7 @@ function renderDog(panel) {
         Number(dog.hp) > 0 && dog.hibernating !== true;
     discipline.appendChild(makeCommand("BRACE", "dog.brace", !braceReady));
     discipline.appendChild(element("p", "xan-help-text",
-        "Brace — 0 MP; 2-turn cooldown, 1-turn duration. Low Chance to Swipe after taking damage. Light: restore 1 HP if Dog takes no damage that turn. Dark: Dog's Swipe has a Low Chance to Freeze each target hit."));
+        "Brace — 0 MP; 2-turn cooldown, 1-turn duration. Medium Chance to Swipe after taking damage if Dog survives. A damaging reactive Swipe has a High Chance to trigger Great Hunt, followed by a separate High Chance to find a Mirror under Light or a Lantern under Dark for the next Player turn."));
     panel.appendChild(discipline);
 
     if (dog.hibernating === true) {
@@ -5705,8 +5705,8 @@ function renderCharacterSelect() {
             role: "Korean mystic // Mystic Arts and spirit bond",
             description: "A Korean mystic in a foreign land who restored a wounded Yōma with his essence and formed a bond through the creature hidden within his left eye.",
             abilities: [
-                ["Lantern", "3 charges per battle. Deals 1 immediate damage and inflicts Burn for 3 turns; each Burn tick deals 1 damage plus 1 for every point of Dog's missing HP."],
-                ["Mirror", "2 charges per battle. Arms the next incoming hit against Dosa or Dog: halves the damage and reflects the other half instantly. Dog's successful hits raise reflection strength to x3, then x6."]
+                ["Lantern", "3 charges per battle. Deals 1 immediate damage and inflicts Burn for 3 turns; each Burn tick deals 1 damage plus 1 for every point of Dog's missing HP. Casting adds 1 Dark balance regardless of hit or miss."],
+                ["Mirror", "2 charges per battle. Arms the next incoming hit against Dosa or Dog: halves the damage and reflects the other half instantly. Dog's successful hits raise reflection strength to x3, then x6. Casting adds 1 Light balance."]
             ],
             disciplines: [
                 { id: "occultism", name: "Occultism", description: "Enemy marks and corpse rites.", abilities: [
