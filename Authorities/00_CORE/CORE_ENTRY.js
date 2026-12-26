@@ -1206,71 +1206,6 @@ async function executeMirror() {
     };
 }
 
-async function executeBurn(action) {
-    const round = TURN_AUTHORITY.getState().round;
-    if (round < (abilityCooldowns.get("burn") || 0)) {
-        throw new Error("Burn is on cooldown.");
-    }
-    const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-    const mpCost = getAccessoryAdjustedPlayerMpCost(1);
-    if (playerState.mp < mpCost) throw new Error("Burn requires " + mpCost + " MP.");
-    const targetId = getActionTargetId(action);
-    const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
-    if (!target || target.side !== "enemy" || target.vitals.hp <= 0) {
-        throw new Error("Burn requires a living enemy target.");
-    }
-    GAME_STATE_AUTHORITY.updatePlayer({ mp: playerState.mp - mpCost });
-    const playerParticipant = BATTLE_AUTHORITY.getParticipant("player");
-    if (playerParticipant) BATTLE_AUTHORITY.updateParticipant("player", {
-        vitals: { ...playerParticipant.vitals, mp: playerState.mp - mpCost }
-    });
-    const damageResult = applyCombatDamage(targetId, 1, "player", false, false, "might");
-    const damage = damageResult.damage;
-    const remainingHP = damageResult.remainingHP;
-    const conditions = Array.isArray(target.conditions) ? [...target.conditions] : [];
-    const nextConditions = conditions.filter(condition =>
-        !(condition.type === "burn" && condition.sourceId === "player")
-    );
-    if (remainingHP > 0) {
-        nextConditions.push({ type: "burn", sourceId: "player", remainingTurns: 2, damagePerTurn: 1 });
-    }
-    BATTLE_AUTHORITY.updateParticipant(targetId, { conditions: nextConditions });
-    abilityCooldowns.set("burn", round + 2);
-    logCombat(`Player used Burn on ${target.name}: 1 damage; burning for 2 turns.`);
-    return {
-        outcome: "success",
-        turnConsumed: true,
-        effects: [{ type: "damage", targetId, amount: damage }, { type: "burn", targetId, duration: 2 }],
-        resourceChanges: [{ resource: "mp", amount: -1 }]
-    };
-}
-
-async function executeShield() {
-    const player = BATTLE_AUTHORITY.getParticipant("player");
-    if (!player || player.vitals.hp <= 0) throw new Error("Player cannot use Shield while defeated.");
-    const party = BATTLE_AUTHORITY.getParticipants("party")
-        .filter(participant => participant.vitals?.hp > 0);
-    for (const member of party) {
-        const conditions = Array.isArray(member.conditions) ? member.conditions : [];
-        BATTLE_AUTHORITY.updateParticipant(member.id, {
-            conditions: [...conditions.filter(condition => condition.type !== "shield"), {
-                type: "shield", sourceId: "player", remainingTurns: 2,
-                incomingDamageReduction: 1,
-                recoveryPerTurn: member.id === "player" ? 1 : 0,
-                recoveryRemainingTurns: member.id === "player" ? 1 : 0
-            }]
-        });
-    }
-    logCombat("Player used Shield: the party takes 1 less damage per hit for 2 turns; Player restores 1 HP for 1 turn.");
-    return {
-        outcome: "success",
-        turnConsumed: true,
-        effects: [{ type: "shield", target: "party", duration: 2, incomingDamageReduction: 1 },
-            { type: "recovery", targetId: "player", hp: 1, duration: 1 }],
-        resourceChanges: []
-    };
-}
-
 async function executeHoundDisciplineSkill(action) {
     const classId = String(GAME_STATE_AUTHORITY.getPlayerState().class || "").toLowerCase();
     const skillId = String(action?.actionId || "").toLowerCase();
@@ -7138,7 +7073,7 @@ console.info(
                 const requestedTargetId = ["substitute", "homunculus_arts"].includes(actionId) ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline"];
                 const needsEnemyTarget = [
-                    "burn", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "crystalize", "eat", "bribe", "extort", "assault", "poach", "homunculus_arts", "body_horror"
+                    "lantern", "burn", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "crystalize", "eat", "bribe", "extort", "assault", "poach", "homunculus_arts", "body_horror"
                 ].includes(actionId);
                 const weakenedEnemy = getLivingEnemies().find(enemy => {
                     const maxHp = Number(enemy.vitals?.maxHp) || 0;
