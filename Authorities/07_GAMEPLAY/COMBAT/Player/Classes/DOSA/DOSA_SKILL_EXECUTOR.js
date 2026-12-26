@@ -2,13 +2,13 @@
 "use strict";
 
 const EXECUTOR_ID = "DOSA_SKILL_EXECUTOR";
-const EXECUTOR_VERSION = "1.0.1";
+const EXECUTOR_VERSION = "1.0.2";
 
 const CLASS_ID = "dosa";
 
 const SKILL_IDS = Object.freeze([
-    "burn",
-    "shield"
+    "lantern",
+    "mirror"
 ]);
 
 function createDosaSkillExecutor(dependencies = {}) {
