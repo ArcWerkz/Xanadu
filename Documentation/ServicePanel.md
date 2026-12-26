@@ -37,7 +37,7 @@ The tray contains five buttons, in this order:
 | Button | Displayed content |
 |---|---|
 | INVENTORY | Player's carried items |
-| MERCHANT | General Merchant catalogue, or the Old Hag accessory shop during her shop encounter |
+| MERCHANT | General Merchant catalogue, Old Hag accessory shop, or Obelisk Talk economy panel during its Talk encounter |
 | STATUS | Player / Dog status, active conditions, equipment summary, and an expandable Session Status sub-menu |
 | EQUIPMENT | Equipped accessory slots and active equipment bonuses |
 | OPTIONS | Tabbed window: Return to Main Menu, Audio, Visual, Controls, Reset Run |
@@ -112,6 +112,8 @@ The normal Merchant view contains:
 Spellbook offers retain their session-assigned rarity and Gold price. Configured Spellbook purchases use the existing `merchant.buy.<spellbookId>` command path. Charm entries remain unavailable for purchase while their Tarot cost and purchase rules are undefined.
 
 **Old Hag shop mode:** When the active talk encounter is the Old Hag (`yamauba`) and her shop mode is active, the Merchant renderer displays the Old Hag's accessory offers instead of the general catalogue. The five current offers are Head / Face, Ring, Earring, Brooch, and Amulet. They retain the existing accessory purchase commands and **RETURN TO TALK** action. This is a contextual mode of the Merchant service, not a sixth tray button or a separate panel.
+
+**Obelisk Talk mode:** When the active Talk encounter is the Obelisk, the same Merchant pane renders its four commands: Craft, Fuse, Distill, and Transmog. Craft/Fuse are Gold transactions; Distill selects a Tarot from Inventory; Transmog selects a physical Spellbook + Tarot pair. The panel is contextual to the Obelisk Talk NPC and does not add a new header tray button or Merchant catalogue product. Failed Transmog closes the Talk encounter while CORE relocates the Obelisk.
 
 ### 5.3 Status and Session Status
 
@@ -217,7 +219,7 @@ Selecting a sidebar panel closes the active service pane so the two navigation s
 The service content is delegated to the existing renderers:
 
 - `renderBag()`
-- `renderMerchant()` / `renderOldHagShop()`
+- `renderMerchant()` / `renderOldHagShop()` / `renderObeliskShop()`
 - `renderStatusService()` / `renderStatus()`
 - `renderSession()` (nested beneath Status)
 - `renderEquipment()`
@@ -228,7 +230,7 @@ The Options tabs and their selected content are rendered inside the shared servi
 ## 9. Current boundaries
 
 - The tray and shared pane are implemented in `INTERFACE_AUTHORITY.js`; there is no separate Service Panel authority.
-- Inventory, Merchant, Old Hag, and Equipment continue to use their existing state and command paths.
+- Inventory, Merchant, Old Hag, Obelisk Talk, and Equipment continue to use their existing state and command paths.
 - Session Status is read-only session telemetry.
 - Audio and Visual remain TBD placeholders; no settings behavior or persistence is implemented.
 - Options is a tabbed service window; its five tabs share one content area and retain the selected tab while the window remains open.
