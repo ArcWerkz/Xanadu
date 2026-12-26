@@ -207,6 +207,33 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         });
     });
     if (placements.filter(item => item.type === "obelisk").length > 1) throw new Error("[XANADU] Only one Obelisk may be placed on a floor.");
+    if (Array.isArray(mapTiles)) {
+        const roomTiles = new Map(mapTiles
+            .filter(tile => ["room", "startRoom", "safeRoom"].includes(tile.terrain))
+            .map(tile => [tile.x + "," + tile.z, tile]));
+        const safeRoomCells = new Set();
+        for (const tile of roomTiles.values()) {
+            const startKey = tile.x + "," + tile.z;
+            if (tile.terrain !== "safeRoom" || safeRoomCells.has(startKey)) continue;
+            const queue = [tile];
+            safeRoomCells.add(startKey);
+            while (queue.length) {
+                const current = queue.shift();
+                for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                    const key = (current.x + dx) + "," + (current.z + dz);
+                    const neighbor = roomTiles.get(key);
+                    if (neighbor && !safeRoomCells.has(key)) {
+                        safeRoomCells.add(key);
+                        queue.push(neighbor);
+                    }
+                }
+            }
+        }
+        const enemySpawnMarkers = new Set(["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+        if (placements.some(item => enemySpawnMarkers.has(item.type) && safeRoomCells.has(item.x + "," + item.z))) {
+            throw new Error("[XANADU] Enemy and Yōma key spawn markers cannot be placed in an Obelisk Safe Room.");
+        }
+    }
     let startPosition = null;
     if (data.startPosition != null) {
         const marker = data.startPosition;
