@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.79";
+const AUTHORITY_VERSION = "1.26.80";
 
 const state = {
     status: "uninitialized",
@@ -4713,7 +4713,6 @@ function renderSoulEtcherBodyHorror(section) {
     }
     layout.appendChild(slots);
     section.appendChild(layout);
-    section.appendChild(element("p", "xan-help-text", "The Heart tracks Player HP. Each living clone occupies a normal Companion slot; the two growth slots mirror its stage and HP. Split Off is automatic and does not appear in the Action Command list."));
 }
 
 function createHomunculusArtsCrystal(activeCount) {
@@ -4800,19 +4799,6 @@ function renderSoulEtcherHomunculusArts(section) {
     commands.appendChild(primeButton);
     section.appendChild(commands);
 
-    if (processTargets.length) {
-        section.appendChild(element("p", "xan-help-text",
-            processTargets.length + " enemy/enemies fully crystallized. Process resolves the first fully crystallized enemy unless an explicit target is supplied."));
-    } else {
-        section.appendChild(element("p", "xan-help-text",
-            "Crystallize costs 2 MP. For the next two Player turns, each Shoot hit adds one Crystal stack to its target. Three stacks enable Process."));
-    }
-    section.appendChild(element("p", "xan-help-text",
-        primed
-            ? "PRIMED // Companion actions are suppressed. Perfect Clones may still Shoot. Detonate hits every enemy."
-            : "Prime sacrifices the Player turn and arms all living Companions. Detonate consumes every active shard and adds the living Companion count to damage against every enemy."));
-    section.appendChild(element("p", "xan-help-text",
-        "Each green shard falls away after the following Player turn completes."));
 }
 
 function renderDisciplineGroup(panel, disciplineId) {
