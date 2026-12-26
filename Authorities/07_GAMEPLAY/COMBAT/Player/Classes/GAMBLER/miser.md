@@ -75,4 +75,4 @@ The Interface submits `ability.bribe:<targetId>:<goldOffer>`. CORE constructs a 
 - [Player Class Combat Authority](../../PLAYER_CLASS_COMBAT_AUTHORITY.js) — class and Discipline ownership / executable registration.
 - [Skill Pool](../../../SKILL_POOL.js) and [Skill Ledger](../../../SKILL_LEDGER.js) — skill identity and declared rules.
 - [CORE Entry](../../../../../00_CORE/CORE_ENTRY.js) — command routing and Bribe resolution.
-- [Interface Authority](../../../../../../08_INTERFACE/INTERFACE_AUTHORITY.js) — Miser controls and offer panel.
+- [Interface Authority](../../../../../08_INTERFACE/INTERFACE_AUTHORITY.js) — Miser controls and offer panel.
