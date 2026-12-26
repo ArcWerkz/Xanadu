@@ -2261,7 +2261,7 @@ async function executePlayerClassAbility(action) {
         if (classId === "mercenary" && getMercenaryBulletArtsState().count > 0) {
             throw new Error("Choose Fire Shot or Ice Shot while Bullet Arts ammunition remains.");
         }
-        if (!["mercenary", "hunter", "gambler"].includes(classId)) {
+        if (!["mercenary", "hunter", "gambler", "soul_etcher"].includes(classId)) {
             throw new Error("Shoot is not available to this class.");
         }
 
@@ -3047,29 +3047,90 @@ async function executePlayerClassAbility(action) {
         return { outcome: result.outcome === "success" ? "success" : "failed", turnConsumed: true, effects: result.targets || [{ type: "homunculus_skill", skillId: skill.id }], resourceChanges: [{ resource: "hp", amount: -1 }, { resource: "tarot", amount: -1 }] };
     }
 
-    if (skillId === "body_horror") {
-        if (classId !== "soul_etcher") throw new Error("Body Horror is only available to the Soul Etcher.");
+    if (skillId === "absorb") {
+        if (classId !== "soul_etcher") throw new Error("Absorb is only available to the Soul Etcher.");
+        const result = resolveSoulEtcherAbsorb("player", false);
+        if (!result) throw new Error("Absorb requires at least one living Companion.");
+        return {
+            outcome: result.success ? "success" : "failed",
+            turnConsumed: true,
+            effects: [{ type: "soul_etcher_absorb", casterId: "player", targetId: result.targetId, success: result.success, damage: result.damage || 0, regenerationTurns: result.success ? 2 : 0 }],
+            resourceChanges: result.success ? [] : [{ resource: "hp", amount: -2 }]
+        };
+    }
+
+    if (skillId === "point") {
+        if (classId !== "soul_etcher") throw new Error("Point is only available to the Soul Etcher.");
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        if (Number(playerState.hp) <= 2) throw new Error("Point requires at least 3 Player HP.");
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
-        const isEnemyYoma = target?.side === "enemy" && typeof target.metadata?.yomaId === "string";
-        const isCharmYoma = target?.side === "party" && target.category === "unit" && Boolean(CHARM_YOMA_AUTHORITY.getRegisteredYomaById(targetId));
-        if (!target || (!isEnemyYoma && !isCharmYoma) || target.vitals?.hp <= 0 || target.vitals?.targetable === false || target.metadata?.targetable === false) throw new Error("Body Horror requires a living enemy Yōma or summoned Charm Yōma.");
-        const maxHp = Number(target.vitals.maxHp) || 0;
-        if (maxHp <= 0 || target.vitals.hp / maxHp > 0.30) throw new Error("Body Horror requires a target at 30% HP or less.");
-        if ((target.conditions || []).some(condition => condition.type === "body_horror_pending")) throw new Error("That target is already being subsumed.");
-        const player = GAME_STATE_AUTHORITY.getPlayerState();
-        const hp = Math.min(player.maxHp, player.hp + 4);
-        const mp = Math.min(player.maxMp, player.mp + 2);
-        GAME_STATE_AUTHORITY.updatePlayer({ hp, mp });
+        if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) throw new Error("Point requires a living enemy target.");
+        const companions = getSoulEtcherLivingCompanions();
+        const hp = Number(playerState.hp) - 2;
+        GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp, mp } });
-        BATTLE_AUTHORITY.updateParticipant(targetId, {
-            vitals: { ...target.vitals, targetable: false },
-            metadata: { ...target.metadata, targetable: false },
-            conditions: [...(target.conditions || []), { type: "body_horror_pending", sourceId: "player", remainingTurns: 2, deliberateCorpseCreation: true, normalCombatLoot: "forfeited" }]
-        });
-        logCombat("Soul Etcher used Body Horror on " + target.name + ": restored 4 HP and 2 MP. The target will become a corpse after 2 turns.");
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "subsumption", targetId, durationTurns: 2, hpRestored: hp - player.hp, mpRestored: mp - player.mp }], resourceChanges: [{ resource: "hp", amount: hp - player.hp }, { resource: "mp", amount: mp - player.mp }] };
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
+        if (companions.length > 0) {
+            const effects = [];
+            for (const companion of companions) {
+                const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
+                if (!latestTarget || Number(latestTarget.vitals?.hp) <= 0) break;
+                const damage = applyCombatDamage(targetId, 1, companion.id, false, false, false);
+                effects.push({ type: "companion_point_attack", actorId: companion.id, targetId, damage: damage.damage });
+                logCombat("Point commanded " + companion.name + " to strike " + target.name + ": " + damage.damage + " damage.");
+                if (damage.remainingHP <= 0) {
+                    recordEnemyDefeat(targetId);
+                    break;
+                }
+            }
+            return { outcome: "success", turnConsumed: true, effects, resourceChanges: [{ resource: "hp", amount: -2 }] };
+        }
+        const slot = findSoulEtcherFreeCompanionSlot();
+        if (!slot) throw new Error("Point cannot place an Organelle because both Companion slots are occupied.");
+        const organelle = createSoulEtcherClone("organelle", slot, { pendingEntry: true, expiryTurnsRemaining: 3 });
+        const strikeDamage = Math.max(1, Math.floor(hp / 2));
+        const strike = applyCombatDamage(targetId, strikeDamage, organelle.id, false, false, false);
+        logCombat("Point generated an Organelle. It struck " + target.name + " for " + strike.damage +
+            " damage and will enter Companion slot " + slot + " after the Player turn.");
+        if (strike.remainingHP <= 0) recordEnemyDefeat(targetId);
+        return {
+            outcome: "success",
+            turnConsumed: true,
+            effects: [{ type: "point_organelle_strike", actorId: organelle.id, targetId, damage: strike.damage, entersCompanionSlotAfterPlayerTurn: true }],
+            resourceChanges: [{ resource: "hp", amount: -2 }]
+        };
+    }
+
+    if (skillId === "body_horror_heart") {
+        if (classId !== "soul_etcher") throw new Error("The Body Horror Heart is only available to the Soul Etcher.");
+        const clones = getSoulEtcherCloneParticipants();
+        if (clones.length === 0) throw new Error("The Heart can only pump HP into a living clone.");
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        if (Number(playerState.hp) <= 0) throw new Error("A defeated Player cannot pump the Heart.");
+        const hp = Math.max(0, Number(playerState.hp) - 1);
+        GAME_STATE_AUTHORITY.updatePlayer({ hp });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
+        const healed = [];
+        for (const clone of clones) {
+            const latest = BATTLE_AUTHORITY.getParticipant(clone.id);
+            if (!latest || Number(latest.vitals?.hp) <= 0) continue;
+            const nextHp = Number(latest.vitals.hp) + 1;
+            const metadata = { ...latest.metadata };
+            if (metadata.soulEtcherStage === "organelle") {
+                metadata.organelleHpGained = Math.max(0, Number(metadata.organelleHpGained) || 0) + 1;
+                metadata.organellePeakHp = Math.max(Number(metadata.organellePeakHp) || 2, nextHp);
+            }
+            BATTLE_AUTHORITY.updateParticipant(clone.id, {
+                vitals: { ...latest.vitals, hp: nextHp, ...(latest.vitals.maxHp ? { maxHp: Math.max(latest.vitals.maxHp, nextHp) } : {}) },
+                metadata
+            });
+            healed.push({ targetId: clone.id, amount: 1, hp: nextHp });
+        }
+        logCombat("Body Horror Heart transferred 1 Player HP to " + healed.length + " living clone" + (healed.length === 1 ? "" : "s") + ".");
+        finishBattleIfResolved();
+        return { outcome: "success", turnConsumed: true, effects: [{ type: "body_horror_heart_transfer", playerHpCost: 1, clones: healed }], resourceChanges: [{ resource: "hp", amount: -1 }] };
     }
 
     if (skillId === "salpeter") {
@@ -3851,7 +3912,7 @@ async function continueCompanionTurn() {
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
             const houndHumanForm = current?.id === "hound" && getHoundState().humanForm;
             const hibernatingDog = current?.id === "dog" && GAME_STATE_AUTHORITY.getDogState().hibernating === true;
-            if (!current || (current.vitals?.hp <= 0 && !houndHumanForm && !hibernatingDog) || current.metadata?.substituteOnly || (current.conditions || []).some(condition => condition.type === "body_horror_pending")) {
+            if (!current || (current.vitals?.hp <= 0 && !houndHumanForm && !hibernatingDog) || current.metadata?.substituteOnly) {
                 turn.index += 1;
                 continue;
             }
@@ -3927,6 +3988,15 @@ async function continueCompanionTurn() {
             if (stagger) {
                 logCombat(current.name + " lost its action to Roar.");
                 if (current.id === "dog") dogBonusActions = 0;
+                turn.index += 1;
+                continue;
+            }
+            if (current.metadata?.soulEtcherClone === true) {
+                await resolveSoulEtcherCloneTurn(current.id);
+                if (finishBattleIfResolved()) {
+                    companionTurnState = null;
+                    return;
+                }
                 turn.index += 1;
                 continue;
             }
@@ -4333,6 +4403,15 @@ function selectEnemyTarget(enemy, party) {
     const player = party.find(participant => participant.id === "player");
     if ((player?.conditions || []).some(condition => condition.type === "spellbook_condition" && condition.conditionId === "curse_word" && Number(condition.remainingTurns) > 0)) return player;
 
+    const organelles = party.filter(participant =>
+        participant.metadata?.soulEtcherClone === true &&
+        participant.metadata?.soulEtcherStage === "organelle" &&
+        Number(participant.vitals?.hp) > 0
+    );
+    if (organelles.length > 0 && Math.random() < MEDIUM_CHANCE) {
+        return organelles[Math.floor(Math.random() * organelles.length)];
+    }
+
     const category = String(enemy.metadata?.yomaCategory || "").toLowerCase();
     const strategic = category === "stalker" || category === "boss";
     if (strategic) {
@@ -4423,12 +4502,6 @@ async function runEnemyTurn(payload) {
         if (roarStagger) {
             BATTLE_AUTHORITY.updateParticipant(current.id, { conditions: (current.conditions || []).filter(condition => condition !== roarStagger) });
             logCombat(current.name + " lost its action to Hound Roar.");
-            continue;
-        }
-
-        const bodyHorror = (current.conditions || []).find(condition => condition.type === "body_horror_pending");
-        if (bodyHorror) {
-            logCombat(current.name + " remains subsumed by Body Horror.");
             continue;
         }
 
@@ -4605,6 +4678,8 @@ async function resolveRoundEffects() {
     try {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return;
 
+    resolveSoulEtcherRoundEnd();
+
     // Split copies remain active for exactly two round-end resolutions.
     for (const clone of BATTLE_AUTHORITY.getParticipants("enemy").filter(participant =>
         participant.metadata?.splitSourceId
@@ -4698,20 +4773,6 @@ async function resolveRoundEffects() {
             if (["chamber_empress", "chamber_tower", "chamber_fool_seal"].includes(condition.type)) {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
-            }
-            if (condition.type === "body_horror_pending") {
-                conditions = conditions.filter(item => item !== condition);
-                if (Number(condition.remainingTurns) > 1) {
-                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
-                } else {
-                    const currentTarget = BATTLE_AUTHORITY.getParticipant(participant.id);
-                    if (currentTarget) BATTLE_AUTHORITY.updateParticipant(participant.id, {
-                        vitals: { ...currentTarget.vitals, hp: 0, targetable: false },
-                        metadata: { ...currentTarget.metadata, targetable: false, corpse: true }
-                    });
-                    if (participant.side === "enemy") recordEnemyDefeat(participant.id);
-                    logCombat(participant.name + " became a corpse after Body Horror.");
-                }
             }
             if (condition.type === "haggle" && participant.id === "player") {
                 conditions = conditions.filter(item => item !== condition);
@@ -4987,6 +5048,7 @@ function handleTurnPhaseChange(phase) {
     if (phase?.phase === "player" && phase.activeActorId === "player") {
         resolveDosaBalanceCapAtPlayerTurnStart();
         resolveDogGreatHuntAtPlayerTurnStart();
+        resolveSoulEtcherPlayerTurnStart();
     }
     if (activeTalkerEncounter) {
         if (phase?.phase === "player" && phase.activeActorId === "player") {
@@ -5820,7 +5882,6 @@ function getCombatConditionPhrases(participant) {
             case "chamber_judgement":
                 phrases.add("under a looming judgement");
                 break;
-            case "body_horror_pending":
             case "subsume_active":
             case "subsume_latched":
             case "subsumption":
@@ -7829,18 +7890,14 @@ console.info(
                 const actionId = commandParts[0];
                 const requestedValue = commandParts[1] || null;
                 const requestedAmount = commandParts[2] ? Number(commandParts[2]) : null;
-                const requestedTargetId = ["substitute", "homunculus_arts"].includes(actionId) ? null : requestedValue;
+                const requestedTargetId = ["substitute", "homunculus_arts", "absorb", "body_horror_heart"].includes(actionId) ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline"];
                 const needsEnemyTarget = [
-                    "lantern", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "crystalize", "eat", "bribe", "extort", "assault", "poach", "homunculus_arts", "body_horror"
+                    "lantern", "shoot", "point", "fire_shot", "ice_shot", "sedative", "mark", "crystalize", "eat", "bribe", "extort", "assault", "poach", "homunculus_arts"
                 ].includes(actionId);
                 const weakenedEnemy = getLivingEnemies().find(enemy => {
                     const maxHp = Number(enemy.vitals?.maxHp) || 0;
                     return maxHp > 0 && enemy.vitals.hp / maxHp <= 0.30;
-                });
-                const bodyHorrorEnemy = getLivingEnemies().find(enemy => {
-                    const maxHp = Number(enemy.vitals?.maxHp) || 0;
-                    return typeof enemy.metadata?.yomaId === "string" && maxHp > 0 && enemy.vitals.hp / maxHp <= 0.30;
                 });
                 const extortEnemy = getLivingEnemies().find(enemy => {
                     const maxHp = Number(enemy.vitals?.maxHp) || 0;
@@ -7851,7 +7908,7 @@ console.info(
                     (friendlyTargetActions.includes(actionId)
                         ? null
                         : needsEnemyTarget
-                            ? (actionId === "eat" ? weakenedEnemy?.id : actionId === "extort" ? extortEnemy?.id : actionId === "body_horror" ? bodyHorrorEnemy?.id : actionId === "sedative" ? sedativeTarget?.id : getLivingEnemies()[0]?.id) || null
+                            ? (actionId === "eat" ? weakenedEnemy?.id : actionId === "extort" ? extortEnemy?.id : actionId === "sedative" ? sedativeTarget?.id : getLivingEnemies()[0]?.id) || null
                             : null);
                 const action = {
                     actorId: "player",
