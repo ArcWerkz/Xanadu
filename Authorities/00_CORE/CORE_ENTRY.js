@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.99
+   Version: 1.9.100
 
    Responsibilities:
    - Register all runtime authorities.
@@ -411,56 +411,70 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         throw new Error("[XANADU] Runtime asset registration is unavailable.");
     }
 
-    const listingUrl = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=main";
-    const listingResponse = await fetch(listingUrl, {
-        headers: { Accept: "application/vnd.github+json" },
-        cache: "no-store"
-    });
-
-    if (!listingResponse.ok) {
+    const catalogueUrl = new URL("../03_GEOMETRY/MAPS/catalogue.json", import.meta.url);
+    const catalogueResponse = await fetch(catalogueUrl);
+    if (!catalogueResponse.ok) {
         throw new Error(
-            "[XANADU] Map folder could not be scanned (GitHub HTTP " +
-            listingResponse.status + ")."
+            "[XANADU] Map catalogue could not be loaded (HTTP " +
+            catalogueResponse.status + ")."
         );
     }
 
-    const folderFiles = await listingResponse.json();
-    if (!Array.isArray(folderFiles)) {
-        throw new Error("[XANADU] Map folder scan returned an invalid file listing.");
+    const catalogue = await catalogueResponse.json();
+    if (
+        !catalogue ||
+        !Array.isArray(catalogue.maps) ||
+        !Array.isArray(catalogue.dungeons)
+    ) {
+        throw new Error("[XANADU] Map catalogue has an invalid structure.");
     }
 
-    const fileNames = new Set(folderFiles
-        .filter(file => file && file.type === "file" && typeof file.name === "string")
-        .map(file => file.name));
-    const mapIds = [...new Set([...fileNames]
-        .map(name => name.match(/^([A-Za-z0-9_-]+)\.bmp$/)?.[1])
-        .filter(Boolean))]
-        .sort((a, b) => a.localeCompare(b));
+    const mapIds = new Set();
+    const entries = catalogue.maps.map(record => {
+        if (
+            !record ||
+            typeof record.id !== "string" ||
+            !/^[A-Za-z0-9_-]+$/.test(record.id) ||
+            mapIds.has(record.id) ||
+            !["auto", "mapdata", "objects", "none"].includes(record.sidecarFormat) ||
+            !(record.dungeonId === null || typeof record.dungeonId === "string")
+        ) {
+            throw new Error("[XANADU] Map catalogue contains an invalid or duplicate map entry.");
+        }
+        mapIds.add(record.id);
+        return Object.freeze({
+            id: record.id,
+            bmp: new URL("../03_GEOMETRY/MAPS/" + record.id + ".bmp", import.meta.url).href,
+            objects: record.sidecarFormat === "objects" || record.sidecarFormat === "auto"
+                ? new URL("../03_GEOMETRY/MAPS/" + record.id + ".objects.json", import.meta.url).href
+                : null,
+            mapdata: record.sidecarFormat === "mapdata" || record.sidecarFormat === "auto"
+                ? new URL("../03_GEOMETRY/MAPS/" + record.id + ".mapdata", import.meta.url).href
+                : null,
+            sidecarFormat: record.sidecarFormat,
+            dungeonId: record.dungeonId,
+            hasObjectData: record.sidecarFormat === "objects" || record.sidecarFormat === "auto",
+            hasMapData: record.sidecarFormat === "mapdata" || record.sidecarFormat === "auto"
+        });
+    }).sort((a, b) => a.id.localeCompare(b.id));
 
-    const entries = mapIds.map(id => Object.freeze({
-        id,
-        bmp: new URL("../03_GEOMETRY/MAPS/" + id + ".bmp", import.meta.url).href,
-        objects: fileNames.has(id + ".objects.json")
-            ? new URL("../03_GEOMETRY/MAPS/" + id + ".objects.json", import.meta.url).href
-            : null,
-        mapdata: fileNames.has(id + ".mapdata")
-            ? new URL("../03_GEOMETRY/MAPS/" + id + ".mapdata", import.meta.url).href
-            : null,
-        hasObjectData: fileNames.has(id + ".objects.json"),
-        hasMapData: fileNames.has(id + ".mapdata")
-    }));
-
+    const dungeonIds = [...new Set(catalogue.dungeons)];
+    if (
+        dungeonIds.length !== catalogue.dungeons.length ||
+        dungeonIds.some(id => typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id))
+    ) {
+        throw new Error("[XANADU] Map catalogue contains invalid or duplicate dungeon IDs.");
+    }
+    if (entries.some(entry => entry.dungeonId !== null && !dungeonIds.includes(entry.dungeonId))) {
+        throw new Error("[XANADU] Map catalogue references an unknown dungeon.");
+    }
     if (entries.length === 0) {
-        throw new Error("[XANADU] No BMP maps were found in the MAPS folder.");
+        throw new Error("[XANADU] No maps are registered in the map catalogue.");
     }
-
-    const dungeonIds = [...new Set([...fileNames]
-        .map(name => name.match(/^([A-Za-z0-9_-]+)\.dungeon$/)?.[1])
-        .filter(Boolean))].sort((a, b) => a.localeCompare(b));
 
     const mapLedger = Object.freeze({
-        source: listingUrl,
-        dungeons: Object.freeze(dungeonIds),
+        source: catalogueUrl.href,
+        dungeons: Object.freeze(dungeonIds.sort((a, b) => a.localeCompare(b))),
         discoveredAt: new Date().toISOString(),
         entries: Object.freeze(entries),
         maps: Object.freeze(entries.map(entry => entry.id))
@@ -472,32 +486,37 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     let mapId;
     if (requestedMapId !== null && requestedMapId !== "") {
         if (!mapLedger.maps.includes(requestedMapId)) {
-            throw new Error('[XANADU] Requested map "' + requestedMapId + '" was not found in the MAPS folder ledger.');
+            throw new Error('[XANADU] Requested map "' + requestedMapId + '" was not found in the MAPS catalogue.');
         }
         mapId = requestedMapId;
     } else {
         mapId = mapLedger.maps[Math.floor(Math.random() * mapLedger.maps.length)];
     }
 
-    const manifestMatches = [];
-    for (const dungeonId of dungeonIds) {
-        const manifestUrl = new URL("../03_GEOMETRY/MAPS/" + dungeonId + ".dungeon", import.meta.url);
+    const selectedEntry = entries.find(entry => entry.id === mapId);
+    let dungeonMembership = null;
+    if (selectedEntry.dungeonId) {
+        const manifestUrl = new URL(
+            "../03_GEOMETRY/MAPS/" + selectedEntry.dungeonId + ".dungeon",
+            import.meta.url
+        );
         const manifestResponse = await fetch(manifestUrl);
-        if (manifestResponse.status === 404) continue;
         if (!manifestResponse.ok) {
-            throw new Error('[XANADU] Dungeon manifest "' + dungeonId + '" could not be loaded (HTTP ' + manifestResponse.status + ").");
+            throw new Error(
+                '[XANADU] Dungeon manifest "' + selectedEntry.dungeonId +
+                '" could not be loaded (HTTP ' + manifestResponse.status + ")."
+            );
         }
         const manifest = parseDungeonManifestText(await manifestResponse.text());
-        if (manifest.id !== dungeonId) {
-            throw new Error('[XANADU] Dungeon manifest ID does not match its filename: "' + dungeonId + '".');
+        if (manifest.id !== selectedEntry.dungeonId) {
+            throw new Error('[XANADU] Dungeon manifest ID does not match its filename: "' + selectedEntry.dungeonId + '".');
         }
         const floor = manifest.floors.find(entry => entry.mapId === mapId);
-        if (floor) manifestMatches.push({ manifest, floor });
+        if (!floor) {
+            throw new Error('[XANADU] Map "' + mapId + '" is not present in its registered dungeon manifest.');
+        }
+        dungeonMembership = { manifest, floor };
     }
-    if (manifestMatches.length > 1) {
-        throw new Error('[XANADU] Selected map "' + mapId + '" belongs to multiple dungeon manifests.');
-    }
-    const dungeonMembership = manifestMatches[0] || null;
 
     const mapUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".bmp", import.meta.url);
     const mapResponse = await fetch(mapUrl);
@@ -517,18 +536,22 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         );
     }
 
-    const sidecarFormat = dungeonMembership?.floor.sidecarFormat || "auto";
+    const sidecarFormat = dungeonMembership?.floor.sidecarFormat || selectedEntry.sidecarFormat;
     const mapdataUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".mapdata", import.meta.url);
-    const mapdataResponse = sidecarFormat === "objects"
+    const objectUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".objects.json", import.meta.url);
+    const mapdataResponse = sidecarFormat === "objects" || sidecarFormat === "none"
         ? { ok: false, status: 404 }
         : await fetch(mapdataUrl);
-    const objectUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".objects.json", import.meta.url);
-    const objectResponse = mapdataResponse.ok ? null : await fetch(objectUrl);
+    const objectResponse = sidecarFormat === "mapdata" || sidecarFormat === "none"
+        ? null
+        : mapdataResponse.ok
+            ? null
+            : await fetch(objectUrl);
     if (sidecarFormat === "mapdata" && !mapdataResponse.ok) {
-        throw new Error('[XANADU] Dungeon manifest requires mapdata sidecar for "' + mapId + '" (HTTP ' + mapdataResponse.status + ").");
+        throw new Error('[XANADU] Map catalogue requires mapdata sidecar for "' + mapId + '" (HTTP ' + mapdataResponse.status + ").");
     }
-    if (sidecarFormat === "objects" && !objectResponse.ok) {
-        throw new Error('[XANADU] Dungeon manifest requires JSON sidecar for "' + mapId + '" (HTTP ' + objectResponse.status + ").");
+    if (sidecarFormat === "objects" && !objectResponse?.ok) {
+        throw new Error('[XANADU] Map catalogue requires JSON sidecar for "' + mapId + '" (HTTP ' + (objectResponse?.status ?? 404) + ").");
     }
     let placements = Object.freeze([]);
     let startPosition = null;
@@ -565,11 +588,12 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     runtime.registerAsset("worldMap", mapAsset);
 
-    console.info("[XANADU] Runtime map ledger discovered.", {
+    console.info("[XANADU] Runtime map catalogue registered.", {
         maps: mapLedger.maps,
         entries: mapLedger.entries.map(entry => ({
             id: entry.id,
-            hasObjectData: entry.hasObjectData
+            sidecarFormat: entry.sidecarFormat,
+            dungeonId: entry.dungeonId
         }))
     });
     console.info("[XANADU] World map loaded for world construction.", {
