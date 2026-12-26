@@ -335,3 +335,8 @@ Enemy defeat and consumption bookkeeping remains idempotent. CORE applies the es
 
 - **Dog Brace:** Resolved and revised. Runtime now implements the 40% reactive Swipe and two-stage Great Hunt reward chances; Dog Guard, the previous Light healing/Dark Freeze effects, and the former fatal-survival/aggro behavior are removed.
 - **Call / Skill Ledger:** Resolved in this pass. Call is a shared Player ability with a 3 MP base cost, no Talisman cost, and no Dosa/Purification ownership.
+
+
+### Dark Gnash result aggregation
+
+The initial Gnash and any successful Low Chance second hit are recorded together in a newly composed result object. Skill Execution results remain immutable; CORE does not assign to the `targets` property. The second hit uses normal damage without a second HP cost.
