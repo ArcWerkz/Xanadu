@@ -1,3 +1,9 @@
+## 2026-12-26 — Repair Soul Etcher Companion turn completion and slot timing
+
+- Fixed Turn Authority completion validation: a Companion phase may complete even if its active Companion is defeated or removed by its own scheduled action. This covers Pound of Flesh's self-consuming fallback Base Attack, Organelle's failed Absorb damage, and Perfect Clone destabilization. Player actions still require a living Player.
+- Confirmed Split Off creates Pound of Flesh at Player-turn start through Battle Authority participant registration. The participant-added publication immediately refreshes both the actual Companion slot and the mirrored Body Horror clone slot; the Pound remains unable to act until Companion phase.
+- Updated Turn Authority to **1.3.6** and reconciled CORE, Combat Flow, Soul Etcher, Player, and Glossary documentation. Static source-path inspection only; no in-game combat test is claimed.
+
 ## 2026-12-26 — Perfect Clone destabilization
 
 - Added a Low Chance (20%) destabilization roll as the first event on each Perfect Clone Companion turn. Success removes the clone immediately and ends its turn.
