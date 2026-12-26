@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.91
+   Version: 1.9.92
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1223,19 +1223,26 @@ function createSoulEtcherClone(stage, companionSlot, options = {}) {
 function tickSoulEtcherAbsorbRegeneration(actorId) {
     const actor = BATTLE_AUTHORITY.getParticipant(actorId);
     const effect = (actor?.conditions || []).find(condition =>
-        condition.type === "soul_etcher_absorb_regen" && Number(condition.remainingTurns) > 0
+        condition.type === "soul_etcher_absorb_regen" &&
+        condition.sourceId === actorId &&
+        Number(condition.remainingTurns) > 0
     );
     if (!actor || !effect || Number(actor.vitals?.hp) <= 0) return false;
-    let hp = Number(actor.vitals.hp) || 0;
+    let hp;
     if (actorId === "player") {
+        // Gameplay State is authoritative for Player HP. Do not derive the
+        // recovery from a potentially stale Battle participant snapshot.
         const player = GAME_STATE_AUTHORITY.getPlayerState();
-        hp = Math.min(Number(player.maxHp) || hp, hp + 1);
+        const currentHp = Number(player?.hp);
+        if (!Number.isFinite(currentHp)) return false;
+        hp = Math.min(Number(player.maxHp) || currentHp, currentHp + 1);
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const latest = BATTLE_AUTHORITY.getParticipant("player");
         if (latest) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...latest.vitals, hp } });
     } else {
-        hp += 1;
+        hp = (Number(actor.vitals.hp) || 0) + 1;
         const latest = BATTLE_AUTHORITY.getParticipant(actorId);
+        if (!latest) return false;
         const metadata = { ...latest.metadata };
         if (metadata.soulEtcherStage === "organelle") {
             metadata.organelleHpGained = Math.max(0, Number(metadata.organelleHpGained) || 0) + 1;
@@ -1276,7 +1283,8 @@ function resolveSoulEtcherAbsorb(casterId, automatic = false) {
             } : {})
         });
         logCombat(caster.name + (automatic ? " automatically used" : " used") +
-            " Absorb and killed " + target.name + ". It will recover 1 HP per turn for 2 turns.");
+            " Absorb and killed " + target.name + ". " + caster.name +
+            " will recover 1 HP at the start of its next 2 turns.");
         return { success: true, targetId: target.id };
     }
     const damage = applyCombatDamage(casterId, 2, null, false, false, false);
