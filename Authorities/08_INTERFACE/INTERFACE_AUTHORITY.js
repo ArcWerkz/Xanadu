@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.70";
+const AUTHORITY_VERSION = "1.26.71";
 
 const state = {
     status: "uninitialized",
@@ -3808,8 +3808,7 @@ function renderTurnMenu() {
                 for (const skillId of actions) {
                     const livingCompanions = state.combatParticipants.filter(participant =>
                         participant.id !== "player" && Number(participant.vitals?.hp) > 0 &&
-                        participant.metadata?.substituteOnly !== true &&
-                        participant.vitals?.targetable !== false && participant.metadata?.targetable !== false
+                        participant.metadata?.substituteOnly !== true
                     );
                     addOption(
                         skillId.replace(/_/g, " ").toUpperCase(),
