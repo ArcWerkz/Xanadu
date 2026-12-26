@@ -1943,11 +1943,37 @@ function createStyles() {
             position: relative;
             display: flex;
             flex-direction: column;
-            gap: 58px;
-            padding: 12px 8px;
-            background: linear-gradient(180deg, rgba(75,53,99,.72), rgba(75,53,99,.48) 49%, rgba(207,190,157,.52) 51%, rgba(207,190,157,.28));
-            border: 1px solid rgba(194,154,84,.48);
+            gap: 12px;
+            overflow: hidden;
+            padding: 16px 10px 12px;
+            background: radial-gradient(circle at 50% 50%, #d7c8aa, #b6a587 72%, #9e8c6e);
+            border: 1px solid rgba(112,94,66,.62);
+            transition: background .35s ease;
         }
+        .xan-mystic-wheel::before {
+            content:"꩜";
+            position:absolute;
+            inset:0;
+            display:grid;
+            place-items:center;
+            color:rgba(65,55,43,.13);
+            font:190px/1 Georgia,serif;
+            pointer-events:none;
+        }
+        .xan-dosa-balance { position:relative; z-index:1; display:grid; grid-template-columns:1fr; gap:7px; }
+        .xan-dosa-balance-title { color:#41382c; font:9px monospace; letter-spacing:1.5px; text-align:center; }
+        .xan-dosa-balance-row { display:grid; grid-template-columns:48px minmax(0,1fr) 24px; align-items:center; gap:7px; color:#41382c; font:9px monospace; }
+        .xan-dosa-balance-track { height:7px; overflow:hidden; background:rgba(40,37,32,.18); border:1px solid rgba(60,50,39,.34); }
+        .xan-dosa-balance-fill { height:100%; transition:width .25s ease; }
+        .xan-dosa-balance-fill.light { background:linear-gradient(90deg,#b88b3e,#f4d58a); }
+        .xan-dosa-balance-fill.dark { background:linear-gradient(90deg,#44305f,#9b6cc4); }
+        .xan-dosa-command-row { position:relative; z-index:1; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; align-items:center; }
+        .xan-dosa-command-node { min-width:0; min-height:78px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px; padding:7px 3px; border-radius:50%; color:#393126; background:radial-gradient(circle at 35% 28%,#eee2c9,#b9a783 78%); border:1px solid rgba(75,61,42,.75); font:9px monospace; letter-spacing:.5px; text-align:center; }
+        .xan-dosa-command-node .glyph { font:23px/1 Georgia,serif; }
+        .xan-dosa-command-node.osmose { color:#29251f; background:radial-gradient(circle at 35% 28%,#f3ead6,#c5b99f 78%); border:2px solid rgba(75,61,42,.8); box-shadow:0 0 0 3px rgba(221,207,177,.42),0 3px 9px rgba(0,0,0,.2); }
+        .xan-dosa-command-node:disabled { opacity:.42; filter:grayscale(1); }
+        .xan-dosa-secondary-arts { position:relative; z-index:1; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; }
+        .xan-dosa-secondary-arts button { min-height:32px; }
 
         .xan-mystic-half {
             display: flex;
@@ -4327,47 +4353,73 @@ function renderKnownSpells(panel) {
 }
 
 function renderDosaMysticArts(panel) {
-    const section = makeSection("MYSTIC ARTS // PURIFICATION & OCCULTISM");
+    const section = makeSection("MYSTIC ARTS // LIGHT & DARK");
     const wheel = element("div", "xan-mystic-wheel");
+    const balance = state.data.player?.dosaBalance || { light: 0, dark: 0 };
+    const light = Math.max(0, Number(balance.light) || 0);
+    const dark = Math.max(0, Number(balance.dark) || 0);
+    const total = Math.max(1, light + dark);
+    const lightShare = light / total;
+    const darkShare = dark / total;
+    const dominant = light > dark ? "LIGHT DOMINANT" : dark > light ? "DARK DOMINANT" : "NEUTRAL";
+    const lightAlpha = Math.min(.82, .18 + lightShare * .64);
+    const darkAlpha = Math.min(.82, .18 + darkShare * .64);
+    wheel.style.background = "linear-gradient(105deg, rgba(74,48,104," + darkAlpha + ") 0%, rgba(207,193,165,.94) 50%, rgba(218,177,91," + lightAlpha + ") 100%)";
 
-    const purification = element("section", "xan-mystic-half purification");
-    purification.appendChild(element("h3", "xan-mystic-half-title", "PURIFICATION"));
-    const purificationNodes = element("div", "xan-mystic-nodes");
-    const purificationActions = [
-        ["SEAL", "purification.seal"],
-        ["OSMOSE", "purification.osmose"],
-        ["TRANSMOG", "purification.transmog"]
-    ];
-    for (const [label, command] of purificationActions) {
-        const button = makeCommand(label, command);
-        button.classList.add("xan-mystic-node");
-        purificationNodes.appendChild(button);
-    }
-    purification.appendChild(purificationNodes);
+    const gauges = element("div", "xan-dosa-balance");
+    gauges.appendChild(element("div", "xan-dosa-balance-title", "BALANCE // " + dominant));
+    const lightRow = element("div", "xan-dosa-balance-row");
+    lightRow.appendChild(element("span", "", "LIGHT"));
+    const lightTrack = element("div", "xan-dosa-balance-track");
+    const lightFill = element("div", "xan-dosa-balance-fill light");
+    lightFill.style.width = (lightShare * 100) + "%";
+    lightTrack.appendChild(lightFill);
+    lightRow.appendChild(lightTrack);
+    lightRow.appendChild(element("span", "", String(light)));
+    const darkRow = element("div", "xan-dosa-balance-row");
+    darkRow.appendChild(element("span", "", "DARK"));
+    const darkTrack = element("div", "xan-dosa-balance-track");
+    const darkFill = element("div", "xan-dosa-balance-fill dark");
+    darkFill.style.width = (darkShare * 100) + "%";
+    darkTrack.appendChild(darkFill);
+    darkRow.appendChild(darkTrack);
+    darkRow.appendChild(element("span", "", String(dark)));
+    gauges.append(lightRow, darkRow);
+    wheel.appendChild(gauges);
 
-    const occult = element("section", "xan-mystic-half occult");
-    occult.appendChild(element("h3", "xan-mystic-half-title", "OCCULTISM"));
-    const occultNodes = element("div", "xan-mystic-nodes");
-    for (const [label, command] of [
-        ["EMBALM", "occult.embalm"]
-    ]) {
-        const button = makeCommand(label, command);
-        button.classList.add("xan-mystic-node");
-        occultNodes.appendChild(button);
-    }
+    const commands = element("div", "xan-dosa-command-row");
+    const participant = state.combatParticipants.find(entry => entry.id === "player");
+    const commandState = (participant?.conditions || []).find(condition => condition.type === "dosa_command_state");
+    const dog = state.data.dog || {};
+    const embalm = makeCommand("EMBALM", "occult.embalm");
+    embalm.classList.add("xan-dosa-command-node");
+    const embalmGlyph = element("span", "glyph", "파");
+    embalm.prepend(embalmGlyph);
+    commands.appendChild(embalm);
+
+    const osmose = makeCommand("OSMOSE", "purification.osmose",
+        !commandState || Number(state.data.player?.hp) < 1 || Number(state.data.player?.mp) < 1);
+    osmose.classList.add("xan-dosa-command-node", "osmose");
+    osmose.prepend(element("span", "glyph", "☯"));
+    commands.appendChild(osmose);
+
+    const purify = makeCommand("PURIFY", "purification.purify",
+        !commandState || Number(commandState.mirrorCharges) < 1 || Number(state.data.player?.mp) < 2);
+    purify.classList.add("xan-dosa-command-node");
+    purify.prepend(element("span", "glyph", "봉"));
+    commands.appendChild(purify);
+    wheel.appendChild(commands);
+
+    const secondary = element("div", "xan-dosa-secondary-arts");
+    secondary.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
     const fuseTarots = makeCommand(state.fuseTarotsOpen ? "CLOSE FUSE TAROTS" : "FUSE TAROTS", "occult.fuseTarots");
-    fuseTarots.classList.add("xan-mystic-node");
-    occultNodes.appendChild(fuseTarots);
-    occult.appendChild(occultNodes);
+    secondary.appendChild(fuseTarots);
+    wheel.appendChild(secondary);
     if (state.fuseTarotsOpen) {
         const fusion = element("section", "xan-fusion-inline");
         renderFuseTarots(fusion, true);
-        occult.appendChild(fusion);
+        wheel.appendChild(fusion);
     }
-
-    wheel.appendChild(purification);
-    wheel.appendChild(occult);
-    wheel.appendChild(element("div", "xan-mystic-emblem", "☯"));
     section.appendChild(wheel);
     panel.appendChild(section);
     renderKnownSpells(panel);
@@ -4378,7 +4430,7 @@ function renderDisciplineGroup(panel, disciplineId) {
     const skillIds = PLAYER_DISCIPLINE_ABILITIES[currentClass]?.[disciplineId] || [];
     const legacyCommands = {
         embalm: "occult.embalm",
-        seal: "purification.seal", osmose: "purification.osmose", transmog: "purification.transmog"
+        purify: "purification.purify", osmose: "purification.osmose", transmog: "purification.transmog"
     };
     const section = makeSection("DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
     if (currentClass === "brawler" && disciplineId === "stance") {
@@ -4992,7 +5044,7 @@ function renderPurification(panel) {
     const section = makeSection("PURIFICATION");
     const commands = element("div", "xan-command-grid");
 
-    commands.appendChild(makeCommand("SEAL", "purification.seal"));
+    commands.appendChild(makeCommand("PURIFY", "purification.purify"));
     commands.appendChild(makeCommand("OSMOSE", "purification.osmose"));
     commands.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
     section.appendChild(element("p", "xan-help-text", "CALL: select a Charm in Inventory to summon its Yōma."));
@@ -5654,8 +5706,8 @@ function renderCharacterSelect() {
                     ["Fuse Tarots", "Occultism action; opens a compact two-slot fusion interface outside battle, with equal 50/50 odds."]
                 ]},
                 { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
-                    ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm excluded; Stalkers eligible. A miss costs 1 HP."],
-                    ["Osmose", "Exchanges 1 HP for 1 MP."],
+                    ["Purify", "Consumes 2 MP and 1 Mirror charge for a 20% chance to instantly kill an enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1."],
+                    ["Osmose", "Sacrifices 1 HP and 1 MP to restore 1 Lantern and 1 Mirror charge. While Light dominates, also restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, Dog deals +1 and takes 1 less damage; a 40% chance strikes a random enemy for 1 damage at enemy-turn start."],
                     ["Transmog", "Costs 1 MP; consumes the selected Spellbook and creates one Talisman."]
                 ]}
             ]
