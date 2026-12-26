@@ -213,3 +213,8 @@ The Body Horror Heart is enlarged from its previous 156 px glyph to a 212 px gly
 ## Soul Etcher Heart glyph revision — Interface Authority 1.26.83
 
 The Body Horror Heart glyph has been redrawn as a larger, more clearly anatomical heart with an aortic arch, pulmonary trunk and branches, vena cava, broad myocardium, ventricular separation, and coronary surface detail. The 272 px glyph sits in a 284 px interaction area, making the Heart visibly wider than either individual clone slot. The SVG contains no HP readout; the normalized two-decimal HP value is a separate HTML text element over the Heart. Health gain / loss feedback is likewise a separate + / − indicator. The live proportional health fill, disabled state, Heart action, and clone-slot wiring remain intact. Source-level verification only; no live in-game visual test has been performed.
+
+
+## Soul Etcher responsive Heart SVG — Interface Authority 1.26.84
+
+The Body Horror Heart SVG now renders at the full width of a responsive interaction container, up to 360 px, using its native 6:7 aspect ratio. The container flexes down to the available panel width rather than forcing a fixed 284 px square; the SVG itself scales to fill that container. The separate normalized HP text and + / − feedback indicators, Heart interaction, and clone-slot wiring are unchanged. Source-level verification only; no live in-game visual test has been performed.
