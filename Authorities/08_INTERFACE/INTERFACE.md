@@ -143,6 +143,8 @@ The Sharpshooter cylinder rotates as a chamber face around a stationary central 
 - The Gambler's concealed validator remains a question mark until the Sharpshooter spin completes; the reveal then uses the matching pip face. Gameplay state and resolution are unchanged.
 
 
-## Dosa and Dog identity routing — Interface Authority 1.26.49
+## Dosa and Dog identity routing — Interface Authority 1.26.50
 
-The Interface recognizes the Player class ID `dosa` and Companion actor/state ID `dog`. The Mystic Arts and Dog's Discipline panels, Dog's battle status, command routing, Companion turn controls, Tarot/Spellbook interactions, and recovery presentation now consume the canonical names. This is an identity and module-path migration only; no interface behavior or gameplay mechanics were redesigned.
+The Interface recognizes the Player class ID `dosa` and Companion actor/state ID `dog`. The Mystic Arts and Dog's Discipline panels, Dog's battle status, command routing, Companion turn controls, Tarot/Spellbook interactions, and recovery presentation consume the canonical names.
+
+The Dosa Player Combat menu presents **Lantern** and **Mirror** instead of shared Guard. It displays each command's remaining encounter charges (3 Lantern / 2 Mirror at battle start), disables exhausted commands, and disables Mirror while its next-hit protection is already armed. These counters are read from the active Player battle participant; the Interface does not create or spend charges. Interface Authority version: **1.26.50**.
