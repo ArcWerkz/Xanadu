@@ -101,7 +101,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
     disciplines: Object.freeze({
       homunculus_arts: Object.freeze({
         name: "Homunculus Arts",
-        abilities: Object.freeze(["homunculus_arts", "crystallize", "process", "prime_detonate"])
+        abilities: Object.freeze(["crystallize", "process", "prime_detonate"])
       }),
       body_horror: Object.freeze({
         name: "Body Horror",
@@ -906,19 +906,6 @@ const DEFINITIONS = {
   /* -------------------------------------------------------
      SOUL ETCHER
   ------------------------------------------------------- */
-
-  homunculus_arts: {
-    id: "homunculus_arts",
-    name: "Homunculus Arts",
-    classification: "discipline_ability",
-    owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
-    cost: { hp: 1 },
-    target: "tarot",
-    effect: {
-      type: "execute_tarot_skill_as_yoma",
-      destroysTarotAfterUse: true
-    }
-  },
 
   crystallize: {
     id: "crystallize",
