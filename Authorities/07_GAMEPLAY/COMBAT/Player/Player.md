@@ -129,17 +129,19 @@ A stance-based close-combatant whose Stance Discipline presents Neutral, Guard, 
 
 ## Gambler
 A risk-oriented combatant using deception, firearms, wagers, and chamber effects.
-- **Bluff** — Low Chance (20%) to convince one enemy to leave. On failure, draws enemy aggro.
+- **Bluff** — WIP-only; removed from the active Gambler ability catalogue. See WIP_PLAYER_CLASSES.md.
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
 - **Coin Toss** — Cost: 5 Gold and 1 MP; 50/50 result lasts 2 turns.
   - **Heads:** Shoot gains +1 damage; each successful shot drains 1 HP.
-  - **Tails:** Shoot deals 0 damage; Bluff chance becomes 50%.
+  - **Tails:** Retains the secondary escape effect and does not impose a Shoot damage penalty. The automatic Take Cover trigger is a separate approved design and is not implemented.
 
 **Miser**
 - **Haggle** — Costs 1 HP and 1 Gold. Lasts 1 turn and halves Gambler Class Ability skill costs.
+- **Bribe** — Approved Miser design, not executable. Offers up to 999 Gold-worth of value from Player inventory (not `player.gold`). Tiers: 333 gives Unit 40% / Swarm 20% / Stalker 0%; 666 gives Unit 75% / Swarm 40% / Stalker 20%; 999 gives Unit 100% / Swarm 75% / Stalker 20%. Scale the tier chance by current HP / maximum HP. Bosses and other categories are ineligible. Inventory currently has no Gold-item denomination schema, so offer selection and consumption remain unimplemented.
 - **Extort** — Costs 3 MP. Targets a living Yōma at 30% HP or less. A 40% roll can award a Tarot imprinted with one of that Yōma's actual combat-assigned abilities or Gold calculated by the combat reward formula (5 × size rank × combat-category multiplier), selected 50/50. An independent 20% roll can also award a Yōma Charm.
 
 **12 Chambers**
+- **Take Cover** — Approved Gambler-only replacement for shared Guard; 0 MP, 40% chance to evade the next Player damage instance including DOT, 1-turn cooldown. On actual damage taken, auto-applies Coin Toss Tails' secondary escape effect without casting or consuming an additional Player action, and places the normal Coin Toss skill on a 1-turn cooldown. Not implemented.
 - **12 Chambers** — Costs 0 MP; 3-turn cooldown. Two six-round Army Action revolvers carry glyphs on the butts of their bullet casings. Gambler's right-handed cylinder begins empty, rotates clockwise once on activation, and locks one random chamber with a random glyph as the validator. His dead wife's left-handed Sharpshooter ghost cylinder begins empty and passively loads one round of the triggered glyph into a randomly selected vacant chamber. Glyphs are not tied to chamber numbers; repeated qualifying events can load the same glyph into additional vacant chambers, and occupied chambers are never overwritten. When activated, it spins counterclockwise for three complete revolutions and stops on a random chamber, which may be empty. Matching final glyphs trigger the chamber effect and an explosion dealing half each living enemy's current HP; a mismatch does nothing.
   - **Loading triggers:** Devil — a Companion takes damage; Empress — Player misses an enemy with an Ability or Skill; Tower — Player regenerates HP from any source; Judgement — Player takes at least 3 damage in one instance; Hierophant — Player casts a Spellbook spell; Fool — Player spends all remaining MP. Each trigger loads its glyph into a randomly selected vacant chamber; repeated triggers can load additional rounds of the same glyph.
   - **Devil:** +1 damage; Player takes 1 damage per Player action for 2 turns.
@@ -164,7 +166,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 
 ### Class and discipline specification notes
 - Character Select offers one choice: Player class. Every discipline belonging to that class is available automatically; no separate discipline selection is required.
-- The six Player class dossiers are the canonical detailed class references. Gambler intentionally has three defining Class Abilities: Bluff, Shoot, and Coin Toss.
+- The six Player class dossiers are the canonical detailed class references. Gambler's active class abilities are Shoot and Coin Toss; Bluff is preserved in WIP_PLAYER_CLASSES.md. Take Cover and Miser Bribe are approved design records but are not yet executable.
 - **Call / Dismiss** are shared Player abilities, not Onmyōji Purification skills. Call costs exactly 3 MP and no Talismans; Dog's Discipline exposes the Brace command and live Hibernation countdown; Hibernate itself is automatic, not a selectable combat-turn skill.
 - **Hunter's Hound** is a Hunter-controlled Companion occupying one fixed Companion slot and displaying its own HP/MP. Its baseline is 12 HP, 8 MP, and 0 GP, and it shares the Player's human-level/STAT progression without evolving. Hound acts on its commanded Companion turn: wolf form offers Guard, Roar, and Swipe; human form offers Guard and Eat, with Revert available at 50% HP. Eat is human-form only and restores up to 3 Hound HP and 1 Hound MP on a High Chance success. Bodyguard and Assault are Hunter's Hunt discipline actions, not Hound skills; Poach is a Hunter Player Combat action. Their MP costs are paid from Hunter's MP pool.
 - **12 Chambers** uses two six-round Army Action revolvers. Gambler's empty right-handed cylinder rotates clockwise once and locks a random chamber/glyph validator. His dead wife's empty left-handed ghost cylinder passively loads each triggered glyph into a randomly selected vacant chamber; glyphs are not tied to chamber numbers, repeated triggers can load duplicate glyphs into additional vacant chambers, and occupied chambers are never overwritten. It then spins counterclockwise three revolutions and stops on a random chamber (possibly empty). Matching glyphs trigger the effect and half-current-HP explosion. All six chamber outcomes are defined. Hierophant restores MP equal to current HP without consuming HP; any overflow beyond previous maximum MP increases maximum MP by that amount, and it grants one immediate additional Player action.
@@ -241,7 +243,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 **Connected Player-level and base-class effects**
 - **Guard** — Available independently of class as a standalone Player ability. Consumes the Player action; caps incoming damage at 1 per hit for the following enemy turn, then expires at round end.
 - **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
-- **Bluff** — Gambler only. Low Chance (20%) to make the target leave; failure applies aggro to the Player.
+- **Bluff** — WIP-only; not currently selectable or executable.
 - **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP; Heads/Tails lasts 2 turns and modifies Shoot/Bluff as specified above.
 - **Mark** — Hunter only. Marks one enemy for 2 turns; Charm Yōma and Companions deal +1 damage to it. Cooldown: 2 turns.
 - **Shot Correction** — Hunter only; temporary while Mark is active. Queues a shot at the marked enemy that fires at the start of Hound's next turn, before Hound acts. It receives Mark's +1 Companion bonus and adds +1 damage beyond Shoot's normal base damage and MIGHT; Shoot itself is unchanged.
