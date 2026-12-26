@@ -112,3 +112,8 @@ The Main Menu Help library presents Player progression and physical item rules a
 ## Exploration Eye observation data
 
 Eye observations are read-only descriptions supplied by registered World objects. The Interface tooltip is hidden unless the Eye's center ray currently intersects a registered inspectable target; while visible, it displays the target's live description and disappears when the target is no longer under view. Observations do not mutate Gameplay State, add Event Log entries, create discovery flags, or reveal objectives. Current World registrations describe torches, loot chests, and locked doors; object state is read dynamically from each target's description provider. The single cardinal letter beneath the Eye is presentation-only camera orientation and does not create or persist Gameplay State.
+
+
+## Dosa and Dog runtime identifiers
+
+Gameplay State's canonical Player class value is `dosa`; Dog's persistent state is stored under `dog`. The exported companion API uses `getDogState`, `updateDog`, `awardDogGp`, `getDogGpCap`, `feedDogTarot`, `infuseDogTarot`, `learnDogSpellbookSkill`, and the corresponding Dog Spellbook transfer functions. These are naming migrations of the existing state and transactions; progression, validation, Tarot behavior, and other gameplay effects are unchanged. Gameplay State Authority version: **1.5.8**.
