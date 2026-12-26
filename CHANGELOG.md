@@ -1,3 +1,11 @@
+## 2026-12-25 — Gambler All In and Double Down follow-ups
+
+- Implemented Take Cover-conditioned follow-ups in CORE: actual positive damage while Take Cover is active queues All In; a successful Take Cover evade queues Double Down.
+- The queued effect activates at the start of the next Player turn. All In applies Tower's existing 2-damage incoming reduction for 2 turns; Double Down applies Judgement's 1 immediate damage to all living enemies and 1 damage per Player action for 3 turns.
+- Each trigger has an independent 2-turn prevention window after its effect activates. The follow-ups directly activate effects and do not load, consume, or modify Sharpshooter ammunition. Existing 12 Chambers event-to-round loading remains unchanged.
+- CORE_ENTRY advanced to 1.9.58. Updated the Gambler, Combat, Combat Flow, CORE, and root Glossary dossiers.
+- Source-level integration review only; no browser or in-game battle test was run.
+
 ## 2026-12-25 — Gambler Miser action controls
 
 - Replaced the always-visible Haggle/Bribe/Extort layout with a three-button glyph row in Haggle → Bribe → Extort order: open palm, waving hand, and pointing finger.
