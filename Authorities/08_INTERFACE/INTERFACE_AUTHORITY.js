@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.59";
+const AUTHORITY_VERSION = "1.26.60";
 
 const state = {
     status: "uninitialized",
@@ -4900,11 +4900,10 @@ function renderDog(panel) {
     wolfHeader.appendChild(wolfCopy);
     discipline.appendChild(wolfHeader);
     const braceReady = state.activeCombatTurn?.kind === "dog" &&
-        Number(dog.hp) > 0 && dog.hibernating !== true &&
-        Number(dog.mp) >= 1;
+        Number(dog.hp) > 0 && dog.hibernating !== true;
     discipline.appendChild(makeCommand("BRACE", "dog.brace", !braceReady));
     discipline.appendChild(element("p", "xan-help-text",
-        "Brace — 1 MP; 2-turn cooldown and duration. Draws all enemy aggro to Dog. Medium Chance (40%) to survive a fatal blow while active."));
+        "Brace — 0 MP; 2-turn cooldown, 1-turn duration. Low Chance to Swipe after taking damage. Light: restore 1 HP if Dog takes no damage that turn. Dark: Dog's Swipe has a Low Chance to Freeze each target hit."));
     panel.appendChild(discipline);
 
     if (dog.hibernating === true) {
