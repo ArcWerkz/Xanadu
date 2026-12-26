@@ -3751,3 +3751,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Kept the existing in-combat command menu and runtime action classification unchanged; this closes the Character Select presentation omission without conflating class abilities and combat actions.
 - Interface Authority advanced to 1.26.73; updated the Interface dossier.
 - Source-level verification only; no browser visual or live in-game test was performed.
+
+
+## 2026-12-26 — Clarify Soul Etcher Crystal generation
+- Clarified the Homunculus Arts Crystal rule across the Soul Etcher dossier, shared Player reference, Interface reference, and root Glossary: each successful Player Shoot or automated Perfect Clone Shoot hit has a Low Chance to generate one Crystal stack while Crystallize is inactive; while Crystallize is active, each successful hit guarantees one stack.
+- Confirmed Crystallize remains an active 2-MP Discipline cast, not a passive. Its two-Player-turn window upgrades Crystal generation to guaranteed application; existing enemy Crystal stacks persist after the window closes.
+- Kept the runtime record honest: current CORE source still fills a facet on every successful Shoot hit and applies enemy stacks only during the active window. The inactive Low Chance rule is documented as approved behavior but is not yet implemented in CORE.
+- Documentation-only update; no gameplay source was changed and no browser or in-game test was performed.
