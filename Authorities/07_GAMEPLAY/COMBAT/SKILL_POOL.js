@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.10
+   Version: 1.3.11
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.10";
+const MODULE_VERSION = "1.3.11";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -83,6 +83,7 @@ export const SKILL_CATEGORIES = Object.freeze({
     CONDITION: "condition",
     CLASS: "class",
     DISCIPLINE: "discipline",
+    COMPANION: "companion",
 
     // Legacy compatibility aliases.
     COMMANDED: "yoma",
@@ -137,6 +138,7 @@ const SKILL_DEFINITIONS = [
 
     { id: "shoot", name: "Shoot", category: "class" },
     { id: "purify", name: "Purify", category: "discipline" },
+    { id: "embody", name: "Embody", category: SKILL_CATEGORIES.COMPANION },
     { id: "osmose", name: "Osmose", category: "discipline" },
     { id: "adrenaline", name: "Adrenaline", category: "discipline" },
     { id: "panacea", name: "Panacea", category: "discipline" },
