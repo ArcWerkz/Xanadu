@@ -4,7 +4,7 @@ The Dosa is a Korean mystic in a foreign land where Yōma roam. After finding a 
 
 The Dosa's bonded beast is identified in the interface and player-facing text as **Dog**.
 
-The Dosa's seven discipline abilities are **Mystic Arts**, organized into **Occultism** and **Purification**. Both disciplines are included automatically whenever Dosa is the selected Player class; neither requires a separate selection. Their gameplay mechanics remain unchanged.
+The Dosa's **Mystic Arts** are organized into **Occultism** and **Purification**. Both disciplines are included automatically whenever Dosa is the selected Player class; neither requires a separate selection.
 
 ## Player abilities
 
@@ -49,7 +49,7 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 - **Target:** Any living enemy without an active Embalm mark; there is no HP threshold.
 - **Effect:** Applies a two-turn mark that deals 1 damage at each round end.
 - If the marked enemy is killed by damage from any source while the mark is active, it leaves one Unstable Talisman immediately. Normal combat loot is unchanged.
-- The Unstable Talisman begins its five-successful-step expiry after the battle ends.
+- Embalm increases Dark balance by 2 and decreases Light by 1. The Unstable Talisman begins its five-successful-step expiry after the battle ends.
 - **World use:** Consumes the item and independently resolves one outcome: Medium Chance (40%) to trigger a Stalker ambush; Medium Chance (40%) to restore 2 HP and 2 MP to both Player and Dog; or Low Chance (20%) for no effect.
 - **In-game target command:** `occult.embalm.<participantId>`.
 
@@ -62,18 +62,19 @@ Tarot feeding remains a separate Dog interaction, not a Mystic Art: a regular Ta
 
 ### Purification
 
-#### Seal
-- **Cost:** All current Player MP.
-- **Cooldown:** 3 turns.
-- **Target:** One eligible enemy.
-- **Effect:** Medium Chance (40%) to instantly kill the target.
-- **Restrictions:** Boss and Swarm Yōma are ineligible; Stalkers remain eligible.
-- **Failure:** A missed attempt costs the Player 1 HP.
-- **In-game target command:** `purification.seal.<participantId>`.
+#### Purify
+- **Cost:** 2 MP and 1 Mirror charge.
+- **Target:** One living enemy.
+- **Effect:** Low Chance (20%) to instantly kill the target.
+- **Failure:** Consumes one additional Mirror charge.
+- **Balance:** Raises Light by 2 and lowers Dark by 1.
+- **In-game target command:** purification.purify.<participantId>.
 
 #### Osmose
-- **Cost:** 1 HP.
-- **Effect:** Exchanges 1 HP for 1 MP.
+- **Cost:** 1 HP and 1 MP.
+- **Effect:** Restores 1 Lantern charge and 1 Mirror charge, up to their per-battle maximums.
+- **Light dominant:** Additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP.
+- **Dark dominant:** At the start of each Enemy turn, Medium Chance (40%) to deal 1 damage to a random living enemy. While Dark dominates, Dog deals 1 additional damage and takes 1 less damage.
 
 #### Transmog
 - **Cost:** 1 MP.
@@ -100,8 +101,8 @@ Additional skills may be learned and added to a particular discipline for a clas
 | Lantern / Mirror | Dosa class action pipeline and Dosa Skill Executor; registered, validated, routed, and executed |
 | Embalm | Occultism command route; two-turn mark, 1 damage per turn, any-source lethal Unstable Talisman drop |
 | Fuse Tarot | Inventory command outside battle; connected |
-| Seal | Legacy Purification command route; pending replacement by Purify |
-| Osmose / Transmog | Legacy Purification command route; existing behavior pending the Discipline redesign |
+| Purify | Purification command route; 2 MP + 1 Mirror charge, 20% instant-kill chance, miss consumes another Mirror charge |
+| Osmose / Transmog | Osmose restores Dosa Action Command charges and applies balance effects; Transmog retains its existing Spellbook conversion route |
 | Brace / Hibernate | Dog's Discipline tab; Brace is activated, Hibernate is automatic |
 | Call / Dismiss | General Player ability; Charm inventory availability |
 
@@ -111,7 +112,7 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
 - Lantern and Mirror are Dosa's class Action Commands. Burn and Shield are retired as Dosa action IDs.
-- Embalm, Fuse Tarot, Seal, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
+- Embalm, Fuse Tarot, Purify, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
 - Learned Spellbook Spells are separate Player Spell actions.
 - Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. They do not alter Call / Dismiss.
 - MIGHT governs the Dosa's Class Ability damage, including Lantern; SOUL governs damage from Occultism and Purification Discipline Abilities.
