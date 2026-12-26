@@ -162,6 +162,7 @@ The Gambler-only Haggle / Bribe / Extort discipline is documented in the [Miser 
 A soul-energy combatant using Tarot techniques and the Body Horror living-flesh growth system.
 
 **Action Commands**
+These class commands use the same Player Combat Action Commands list as Dosa's Lantern and Mirror.
 - **Shoot** — Standard Player Shoot action.
 - **Absorb** — Randomly targets one living Companion. Medium Chance (40%) to kill that Companion; success grants the caster +1 HP per turn for 2 turns, while failure deals 2 damage to the caster. When Soul Etcher casts it, Soul Etcher is the caster. Costs 0 MP and requires at least one living Companion. No enemy-weakness modifier.
 - **Point** — Costs 2 Player HP and requires at least 3 Player HP. Commands every living Companion to deal 1 damage to the selected enemy immediately during the Player's turn. If no Companions are alive, generates an Organelle to strike for current Player HP / 2; it enters a Companion slot after the Player's turn and then follows normal Organelle rules.
