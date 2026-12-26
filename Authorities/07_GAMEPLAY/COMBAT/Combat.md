@@ -12,9 +12,9 @@ Mercenary's baseline Player Combat actions are Shoot and shared Guard. Fire Shot
 
 # Combat Authority and Rules
 
-### Doggo combat integration
+### Dog combat integration
 
-Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Hibernate normally begins when Dog reaches 0 HP; during Brace's active turn, the approved design triggers Hibernate at 1 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
+Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Hibernate normally begins when Dog reaches 0 HP; during Brace's active turn, the approved design triggers Hibernate at 1 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Dog turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 
 
 ## Purpose and authority
@@ -29,11 +29,11 @@ This document defines the shared combat model and authority boundaries. The Play
 | `PLAYER_ACTION_VALIDATOR` | Action type, source, class/discipline access, and learned-skill eligibility. |
 | `PLAYER_ACTION_RESOLVER` | Dispatches a validated action to its registered executor. |
 | `PLAYER_CLASS_COMBAT_AUTHORITY` | Current Player class and its discipline eligibility. |
-| `ONMYOJI_COMBAT_AUTHORITY` / `ONMYOJI_SKILL_EXECUTOR` | Onmyōji class action validation and execution. |
+| `Dosa_COMBAT_AUTHORITY` / `Dosa_SKILL_EXECUTOR` | Dosa class action validation and execution. |
 | `COMBAT_AUTHORITY` / `COMBAT_ACTORS` | Combat actor identities, skill access, and actor setup. |
 | `SKILL_EXECUTION_AUTHORITY` | Executable Yōma/Companion skill effects. |
 | `BATTLE_AUTHORITY` | Temporary encounter participants, vitals, conditions, and battle state. |
-| `GAME_STATE_AUTHORITY` | Persistent Player/Doggo/Hound resources, inventory, acquired skills, and progression. |
+| `GAME_STATE_AUTHORITY` | Persistent Player/Dog/Hound resources, inventory, acquired skills, and progression. |
 | `COMBAT_TARGET_VALIDATOR` | Structural validation of requested combat targets. |
 | `SKILL_POOL` | Skill identity and classification catalogue. |
 | `SKILL_LEDGER` | Declarative skill costs, targets, effects, durations, and restrictions. |
@@ -42,7 +42,7 @@ A catalogue entry is not evidence of runtime execution. An action is available o
 
 ## Defeat, healing, and retry
 
-A combat participant whose HP reaches 0 is defeated unless a specific Companion recovery rule applies. Hunter's Hound at 0 HP changes to human form, where Eat can restore Hound HP. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Hibernate begins when Dog reaches 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Doggo turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action. Doggo cannot be fed while at 0 HP. Summoned Charm Yōma and hostile Yōma retain their normal defeat rules.
+A combat participant whose HP reaches 0 is defeated unless a specific Companion recovery rule applies. Hunter's Hound at 0 HP changes to human form, where Eat can restore Hound HP. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Hibernate begins when Dog reaches 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Dog turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action. Dog cannot be fed while at 0 HP. Summoned Charm Yōma and hostile Yōma retain their normal defeat rules.
 
 When the Player's battle ends in defeat, the interface displays a red skull and **YOU DIED**, with **Retry** and **Return to Main Menu**. Retry restores the encounter's original opening participant snapshot, including the Player's starting vitals and battle conditions, and returns to round 1 in the Player phase. **Return to Main Menu** opens a **Yes / No** confirmation. No leaves the defeated session unchanged. Yes resets the complete gameplay session to its initial state, including Player identity/class selection, progression, resources, inventory, equipment, conditions, and session counters; it also resets battle-local state, encounter counters, and triggered map manifestations, and restores the authored starting world position and facing. The interface calls `window.refresh()` when the host provides it, otherwise it reloads the page, returning to the Main Menu rather than resuming the same run.
 
@@ -86,9 +86,9 @@ The canonical full descriptions and all unresolved parameters are in `Player/Pla
 
 During ordinary combat, **Inspect** reads the live encounter and describes the Player, every active party member, and every enemy. It conveys condition as fallen, near defeat, badly wounded, wounded, in good condition, or still standing; Hound in human form is identified as unable to fight normally. It then adds recognizable active effects in plain player-facing language. The report exposes no numerical values, internal status names, or technical design terminology and never consumes an action. During a Talk encounter, Inspect repeats the Talker's exact stored offering and current mood. A requested Spellbook is identified by its specific name. Inspect does not reroll the demand or change the encounter.
 
-The Player has a standalone **Guard** ability, available independently of class. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. Shared Player interactions are **Inspect / Talk** and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Dog's Brace and Hibernate are Discipline abilities, not Player Purification actions. Hibernate now supplies Doggo's defined combat and post-battle recovery.
+The Player has a standalone **Guard** ability, available independently of class. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. Shared Player interactions are **Inspect / Talk** and **Call / Dismiss**. Call is available when a Charm is in Player inventory, summons its stored Yōma into an empty Companion slot, and costs exactly 3 MP; it does not consume Talismans or drain additional MP. Call / Dismiss are not class abilities. Dog's Brace and Hibernate are Discipline abilities, not Player Purification actions. Hibernate now supplies Dog's defined combat and post-battle recovery.
 
-### Onmyōji
+### Dosa
 - **Burn:** 1 MP; 2-turn cooldown. Deals 1 damage, then 1 damage per turn for 2 turns.
 - **Shield:** Restores 1 HP to the Player for 1 turn and reduces incoming damage by 1 per hit for the entire party for 2 turns.
 - **Occultism — Embalm:** Applies 1 damage at each round end to a weakened enemy (30% HP or less); a death caused by Embalm leaves a Burial Mound after battle.
@@ -144,14 +144,14 @@ The Player has a standalone **Guard** ability, available independently of class.
 
 The Player runtime connects the following class-specific actions:
 - Player: Call / Dismiss remain shared Charm inventory actions.
-- Onmyōji: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is a Dosa-only Occultism button beside Embalm and Create Tarot; selecting it opens a compact two-slot fusion interface outside battle.
+- Dosa: Burn and Shield; Occultism and Purification remain in the core command route, including Osmose, Transmog, Embalm, Create Tarot, and Seal. Fuse Tarots is a Dosa-only Occultism button beside Embalm and Create Tarot; selecting it opens a compact two-slot fusion interface outside battle.
 - Mercenary: baseline Combat actions are Shoot and shared Guard. Fire Shot and Ice Shot appear only while ammunition remains; the matching conditional Grenade appears after two consecutive successful shots of the same element and is fully charged after four. Grenade launch clears the magazine and locks Craft Bullet for 2 Player turns. Combat Stim (Adrenaline, Sedative) is Discipline-tab only. Bullet Arts tab contains the rifle/bullet graphics and Craft Bullet only.
 - Hunter: Shoot, Mark, conditional Shot Correction, and Poach; Hunt discipline (Bodyguard, Assault); Hound Companion abilities (Guard, Eat, Roar, Swipe, Revert), with Eat limited to human form.
 - Brawler: Pummel, Stinger, and Athletics are Player Combat actions; Roundhouse and Blitz are retired. The Stance Discipline tab owns Neutral / Guard / Killer status and Grit / Release / Grin controls; Release returns to Neutral and clears all ongoing Brawler conditions. Athletics is Neutral-only; Pugilism is not a separate tab.
 - Gambler: Shoot, Coin Toss; Miser (Haggle, Bribe, Extort); 12 Chambers. Take Cover is its Player Combat action in place of shared Guard. Bluff is WIP-only.
 - Soul Etcher: Crystalize, Substitute; Homunculus Arts and Body Horror.
 - Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
-- Doggo: Subsume through the Yōma Skill Execution Authority, only in Onmyōji runs.
+- Dog: Subsume through the Yōma Skill Execution Authority, only in Dosa runs.
 
 Stinger resolves four independent 20% hit rolls. Its base damage starts at 1 and rises by 1 after each landed jab; each landed jab independently has a 40% double-damage roll and pierces enemy resistance. Extort selects 50/50 between a Tarot imprinted with one of the target's actual combat-assigned abilities and Gold calculated by the shared enemy size/category formula; its Charm roll is independent. 12 Chambers' specified cylinder model uses Gambler's one-revolution clockwise validator cylinder and the Sharpshooter's passively loaded, three-revolution opposite-spinning ghost cylinder. Only a matching final glyph triggers the chamber effect and half-current-HP explosion. All six chamber outcomes are defined. 
 
@@ -165,9 +165,9 @@ Abilities with incomplete rules remain registered but unavailable. See the Playe
 
 The Player dossier and individual Spellbook pages are canonical for the Spellbook catalogue. Important execution distinctions:
 - Learned Player Spells use Spell action routing, not Class Ability routing.
-- Doggo-exclusive Safeguard and Subsume are not Player-cast Spells. Subsume is connected through Doggo's Yōma skill execution; Safeguard remains registered but has no execution handler.
+- Dog-exclusive Safeguard and Subsume are not Player-cast Spells. Subsume is connected through Dog's Yōma skill execution; Safeguard remains registered but has no execution handler.
 - READ acquisition does not imply a Spell execution handler exists.
-- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Doggo's Form 13 Transfer transaction remains in Gameplay State/CORE, including Condition selection and Yes/No replacement. The Form 13 Transfer interface remains available in Dog's Discipline; only Fuse Tarots was moved to Mystic Arts → Occultism. A hibernating Doggo remains at 0 HP after battle and recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives; Hunter's Hound retains its separate defeat behavior. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules.
+- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Dog's Form 13 Transfer transaction remains in Gameplay State/CORE, including Condition selection and Yes/No replacement. The Form 13 Transfer interface remains available in Dog's Discipline; only Fuse Tarots was moved to Mystic Arts → Occultism. A hibernating Dog remains at 0 HP after battle and recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives; Hunter's Hound retains its separate defeat behavior. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules.
 - Silenced prevents Player Spells and discipline Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
 ## Source metadata notes
@@ -194,10 +194,10 @@ Talker identities, demands, and world placement belong to the map Talker integra
 ## Yōma and Companion distinctions
 
 - Hostile enemy Yōma use the enemy roster, combat category, size, and assigned skills in `Yoma/Yoma.md`.
-- Doggo is a distinct friendly Companion with his own progression and action rules, exclusive to Onmyōji runs. He is not added to the party or Companion phase for any other Player class.
+- Dog is a distinct friendly Companion with his own progression and action rules, exclusive to Dosa runs. He is not added to the party or Companion phase for any other Player class.
 - Hunter's Hound is a Hunter-controlled Yōma Companion with its own HP/MP, represented as a Battle participant in a fixed Companion slot. Hound takes a player-commanded Companion turn; wolf form exposes Guard, Roar, and Swipe, while human form at 0 HP exposes Guard and Eat until Revert is unlocked at 50% HP. Eat is human-form only. Bodyguard and Assault belong to the Hunter's Hunt discipline; Poach is a Player Combat action.
 - Charm Yōma are stored in Charms and become friendly Companions when summoned. Their profile actions and passive effects resolve through CORE and Skill Execution; Raven and Inugami have automatic profile actions, while all Charm Yōma retain player-selectable Guard.
-- Guard is available both as a standalone Player ability and as an inherent Companion ability for Doggo, Hunter's Hound, and every friendly summoned Charm Yōma. The Player selects Guard during the Player turn; a Companion selects its inherent Guard during its own turn. It is never autonomously chosen.
+- Guard is available both as a standalone Player ability and as an inherent Companion ability for Dog, Hunter's Hound, and every friendly summoned Charm Yōma. The Player selects Guard during the Player turn; a Companion selects its inherent Guard during its own turn. It is never autonomously chosen.
 
 ## Spellbook Condition effects
 
@@ -291,11 +291,11 @@ These are audit findings, not new gameplay rules. Resolve the design/source auth
 - **Cursed Pot:** dossier design is 100 Gold per combat-turn resolution. `CORE_ENTRY.js` still charges 1,000 Gold per resolution. The two-resolution/one-time-curse lifecycle remains otherwise documented.
 - **Mercenary registry drift:** current runtime handles Craft Bullet, Fire Shot, Ice Shot, and Sedative in `CORE_ENTRY.js` and lists them as executable in Player Class Combat Authority, but the Skill Ledger/Skill Pool still retain retired Mercenary definitions and do not provide corresponding current definitions for all four actions.
 - **Legacy handler residue:** `CORE_ENTRY.js` still contains branches for retired Mercenary actions. Current class validation no longer lists those actions, so they are legacy code paths rather than current class abilities.
-- **Player action pipeline:** `PLAYER_ACTION_PIPELINE.js` still requires and initializes the Onmyōji executor for every class in addition to the shared class authority. The Player design describes one common class process; this executor dependency remains an Onmyōji-specific architectural exception.
+- **Player action pipeline:** `PLAYER_ACTION_PIPELINE.js` still requires and initializes the Dosa executor for every class in addition to the shared class authority. The Player design describes one common class process; this executor dependency remains an Dosa-specific architectural exception.
 
-- **Dosa catalogue normalization:** `COMBAT_ACTORS.js` and `PLAYER_CLASS_COMBAT_AUTHORITY.js` store Occultism and Purification as two separate discipline groups, while Interface Authority special-cases Onmyōji and combines both into one MYSTIC ARTS tab. The visible Dosa layout matches the established design, but the catalogue abstraction is not yet normalized to the same class-independent tab model used by other classes.
+- **Dosa catalogue normalization:** `COMBAT_ACTORS.js` and `PLAYER_CLASS_COMBAT_AUTHORITY.js` store Occultism and Purification as two separate discipline groups, while Interface Authority special-cases Dosa and combines both into one MYSTIC ARTS tab. The visible Dosa layout matches the established design, but the catalogue abstraction is not yet normalized to the same class-independent tab model used by other classes.
 
 
 ## Defeat narration and reward ordering
 
-CORE records each enemy defeat or consumption once and applies the existing key, Gold, XP, progression, and kill/session changes without duplicating reward transactions. Reward messages are queued until the resolving Player, Companion, Enemy, or round-effect action has emitted its completion narration. The Event Log order is the defeat/consumption notice, the killing action's narration, applicable key and Gold messages, XP and level-up messages, then any associated Doggo Subsume follow-up. Multi-target actions resolve all their kill narration before the queued reward messages are released. Reward amounts, modifiers, loot-forfeiture rules, and progression calculations are unchanged.
+CORE records each enemy defeat or consumption once and applies the existing key, Gold, XP, progression, and kill/session changes without duplicating reward transactions. Reward messages are queued until the resolving Player, Companion, Enemy, or round-effect action has emitted its completion narration. The Event Log order is the defeat/consumption notice, the killing action's narration, applicable key and Gold messages, XP and level-up messages, then any associated Dog Subsume follow-up. Multi-target actions resolve all their kill narration before the queued reward messages are released. Reward amounts, modifiers, loot-forfeiture rules, and progression calculations are unchanged.
