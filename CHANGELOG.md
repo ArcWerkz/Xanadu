@@ -3422,3 +3422,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Invalid class errors continue to report the original requested URL value.
 - New launch links should use `?class=dosa`; existing map and class launch URLs using `onmyoji` continue to work.
 - CORE_ENTRY version: **1.9.65**.
+
+
+## 2026-12-25 — Dosa Lantern and Mirror Action Commands
+- Replaced Dosa's generic class actions Burn and Shield with class-sourced Lantern and Mirror commands across Combat Actors, Dosa Combat Authority, Dosa Skill Executor, CORE, and the Interface combat menu.
+- Lantern initializes at 3 charges per battle, deals 1 immediate damage, and applies a 3-turn Burn. Each tick dynamically adds 1 damage per point of Dog's missing MAX HP; MIGHT scaling applies to immediate and periodic damage.
+- Mirror initializes at 2 charges per battle and arms the next incoming enemy hit against Dosa or Dog. The hit is split in half, with the other half reflected instantly. Dog's successful enemy hits advance reflection strength x1 → x3 → x6; the sequence resets after x6 resolves or charges are exhausted.
+- Charge state is encounter-local and shown in the Player Action menu. Exhausted commands are disabled. Mirror is consumed by the next incoming hit only, not the entire enemy turn.
+- CORE_ENTRY advanced to 1.9.66; Combat Actors to 1.4.2; Dosa Combat Authority and Skill Executor to 1.0.2; Interface Authority to 1.26.50.
+- Static JavaScript syntax checks passed for all five changed runtime modules; nine targeted source assertions passed. No live battle simulation or browser UI test was performed.
