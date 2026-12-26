@@ -3,7 +3,7 @@
 - Implemented Absorb's random living-Companion target, Medium Chance (40%) kill result, 2-turn caster HP regeneration, and 2-damage miss penalty. Removed the old weakened-enemy modifier.
 - Implemented Point's 2-HP cost, flat 1-damage command to each living Companion, and no-companion Organelle fallback: it strikes for half current Player HP after cost, then joins a Companion slot after the Player turn.
 - Implemented Body Horror's anatomical Heart / two SVG growth-slot display, Player HP tracking, 1-HP transfer to every living clone, and disabled grey Heart when no living clone exists.
-- Implemented passive Split Off; Pound of Flesh Base Attack / Wild Growth; Organelle expiry, aggression, automatic Absorb, and evolution; Perfect Clone persistence, Genetic Hardening, and automatic Shoot.
+- Implemented passive Split Off; Pound of Flesh Base Attack / Wild Growth; Organelle expiry, aggression, automatic Absorb, and evolution; Perfect Clone persistence, Genetic Hardening, and automatic Shoot. Point-created Organelle participates in the Companion phase immediately following the Player turn and does not consume expiry during its creation round.
 - Extended Turn Authority Companion scheduling to include Soul Etcher clone participants. Removed the former Body Horror low-health subsumption handler, pending corpse condition, and deliberate corpse-creation rule.
 - Updated Soul Etcher, Player, Combat, Combat Flow, CORE, Interface, and Glossary dossiers. Versions: CORE_ENTRY 1.9.80; Skill Pool 1.3.13; Skill Ledger 1.0.28; Combat Actors 1.4.9; Player Class Combat Authority 1.4.4; Turn Authority 1.3.5; Interface Authority 1.26.69.
 - Static JavaScript syntax and targeted source checks passed. No browser visual, pointer, or in-game combat test was performed.
