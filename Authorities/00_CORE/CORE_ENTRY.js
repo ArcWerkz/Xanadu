@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.78
+   Version: 1.9.79
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3992,8 +3992,13 @@ async function executeDogAction(skillId, options = {}) {
                     if (secondTargetId) {
                         const secondHit = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "gnash", targetId: secondTargetId, freeHpCost: true });
                         if (secondHit.success) {
-                            result.targets = [...(result.targets || []), ...(secondHit.targets || [])];
-                            result.gnashSecondHit = true;
+                            // Skill Execution results are immutable; compose a new
+                            // result rather than assigning to the frozen result.
+                            result = {
+                                ...result,
+                                targets: [...(result.targets || []), ...(secondHit.targets || [])],
+                                gnashSecondHit: true
+                            };
                             logCombat("Dark Gnash triggered a second hit.");
                         }
                     }
