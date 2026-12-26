@@ -99,6 +99,10 @@ Scratch Fleas is Dog's initial/Form 1 passive. At the start of Dog's companion s
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Dog-exclusive access but has no execution handler and remains unavailable.
 
+## Dosa Dark Balance interaction
+
+While Dosa's Dark balance is greater than Light, Dog deals 1 additional damage per damage instance and takes 1 less damage per incoming enemy hit. This is a live balance check, not a timed Dog Condition. Dark-dominant Osmose also has a Medium Chance (40%) to strike one random living enemy for 1 damage at the start of each Enemy turn. When Light dominates, Osmose instead restores 1 Dog HP and 1 Dog MP in addition to its 2 Player HP bonus.
+
 ## Defeat and Tarot feeding
 
 **Feed Dog** remains unavailable while Dog is at 0 HP; the Gameplay State handler rejects feeding while defeated. Subsume does not restore a defeated Dog. Without Brace, fatal damage enters Hibernate at 0 HP. During Brace's active turn, fatal damage triggers Hibernate at 1 HP under the approved design; current runtime still implements the superseded 40% survival roll and failure-triggered Swipe. If battle ends before he reaches 50% MAX HP, Dog remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP without an automatic action. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
