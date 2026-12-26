@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.44 -->
+<!-- Interface Authority version: 1.26.62 -->
 
 ## Brawler combat interface
 
@@ -26,6 +26,10 @@ The Combat Stim Discipline tab displays a skull glyph that changes color with th
 ## Scope
 
 Interface Authority owns the browser-facing presentation and interaction layer. It presents gameplay data and routes player commands to the relevant gameplay authorities; it does not own gameplay state, combat rules, progression, world movement, or item transactions.
+
+## Obelisk Talk encounter interface
+
+When the active Talk target is the Obelisk, the Player command menu replaces Give / Refuse / Attack with **Craft**, **Fuse**, **Distill**, and **Transmog**. Craft is disabled below 500 Gold; Fuse is disabled below 1,100 Gold. Distill opens the Obelisk panel with one action per regular or Lucky Tarot in Inventory. Transmog opens the panel with valid Spellbook + Tarot pairs. Both inputs are validated and consumed by Gameplay State, not by the Interface. The panel reports the 20% Accessory / 40% unowned Spellbook / 40% failure outcome model and returns to Talk after successful Distill/Transmog. A failed Transmog closes the Talk encounter as CORE relocates the Obelisk. The Interface does not roll probabilities, award items, heal resources, clear Conditions, or move the Obelisk. See the [canonical Obelisk dossier](../07_GAMEPLAY/TALK/Obelisk.md). Interface Authority version: **1.26.62**.
 
 ## Map selection preview
 
