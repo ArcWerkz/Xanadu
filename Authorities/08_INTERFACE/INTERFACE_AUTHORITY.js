@@ -3189,6 +3189,7 @@ function drawMinimap() {
         map.width || "",
         map.height || "",
         map.tiles.map(tile => tile.terrain).join(","),
+        (map.placements || []).map(item => item.type + "@" + item.x + "," + item.z).join(";"),
         Array.isArray(map.edges) ? map.edges.length : 0,
         player.x,
         player.z,
@@ -3241,6 +3242,22 @@ function drawMinimap() {
         else if (edge.direction === "south") context.fillRect(x, y + scale - thickness, scale, thickness);
         else if (edge.direction === "east") context.fillRect(x + scale - thickness, y, thickness, scale);
         else if (edge.direction === "west") context.fillRect(x, y, thickness, scale);
+    }
+
+    for (const item of map.placements || []) {
+        if (item.type !== "obelisk") continue;
+        const x = offsetX + (item.x + .5) * scale, y = offsetY + (item.z + .5) * scale;
+        const size = Math.max(3, scale * .34);
+        context.fillStyle = "#000000";
+        context.strokeStyle = "#F4B6D2";
+        context.lineWidth = Math.max(1, ratio);
+        context.beginPath();
+        context.moveTo(x, y - size);
+        context.lineTo(x + size * .82, y + size * .7);
+        context.lineTo(x - size * .82, y + size * .7);
+        context.closePath();
+        context.fill();
+        context.stroke();
     }
 
     const centerX = offsetX + (player.x + .5) * scale;
