@@ -13,7 +13,7 @@ import { getSkillRules } from "../SKILL_LEDGER.js";
 const AUTHORITY_ID = "PLAYER_ACTION_VALIDATOR";
 const AUTHORITY_VERSION = "1.2.0";
 
-const ONMYOJI_CLASS_ID = "onmyoji";
+const DOSA_CLASS_ID = "dosa";
 
 const EXECUTABLE_PLAYER_SPELLS = new Set([
     "entice", "embolden", "enthrall", "vigilance", "inspired", "restore", "renew"
@@ -23,7 +23,7 @@ function createPlayerActionValidator(dependencies = {}) {
     const state = {
         status: "uninitialized",
         error: null,
-        onmyojiAuthority: null,
+        dosaAuthority: null,
         classAuthority: null,
         combatAuthority: null,
         gameStateAuthority: dependencies.gameStateAuthority || null,
@@ -92,15 +92,15 @@ function createPlayerActionValidator(dependencies = {}) {
        ===================================================== */
 
     function validateClassSkill(action) {
-        if (action.source.id === ONMYOJI_CLASS_ID) {
-            if (!state.onmyojiAuthority) {
-                return reject("Onmyōji Combat Authority is unavailable.");
+        if (action.source.id === DOSA_CLASS_ID) {
+            if (!state.dosaAuthority) {
+                return reject("Dosa Combat Authority is unavailable.");
             }
 
             return validateWith(
-                state.onmyojiAuthority.validateAction,
+                state.dosaAuthority.validateAction,
                 action,
-                "Onmyōji action validation is unavailable."
+                "Dosa action validation is unavailable."
             );
         }
 
@@ -272,8 +272,8 @@ function createPlayerActionValidator(dependencies = {}) {
         return Object.freeze({
             status: state.status,
             error: state.error,
-            onmyojiConnected: Boolean(
-                state.onmyojiAuthority
+            dosaConnected: Boolean(
+                state.dosaAuthority
             ),
             classAuthorityConnected: Boolean(state.classAuthority),
             combatConnected: Boolean(
@@ -319,10 +319,10 @@ function createPlayerActionValidator(dependencies = {}) {
         }
 
         try {
-            state.onmyojiAuthority = getAuthority(
+            state.dosaAuthority = getAuthority(
                 context,
-                "onmyojiCombat",
-                dependencies.onmyojiAuthority
+                "dosaCombat",
+                dependencies.dosaAuthority
             );
 
             state.classAuthority = getAuthority(
@@ -354,12 +354,12 @@ function createPlayerActionValidator(dependencies = {}) {
             }
 
             if (
-                state.onmyojiAuthority &&
-                typeof state.onmyojiAuthority.validateAction !==
+                state.dosaAuthority &&
+                typeof state.dosaAuthority.validateAction !==
                 "function"
             ) {
                 throw new Error(
-                    "Onmyōji Combat Authority is missing validateAction()."
+                    "Dosa Combat Authority is missing validateAction()."
                 );
             }
 
@@ -407,7 +407,7 @@ function createPlayerActionValidator(dependencies = {}) {
     }
 
     function shutdown() {
-        state.onmyojiAuthority = null;
+        state.dosaAuthority = null;
         state.classAuthority = null;
         state.combatAuthority = null;
         state.gameStateAuthority = null;
