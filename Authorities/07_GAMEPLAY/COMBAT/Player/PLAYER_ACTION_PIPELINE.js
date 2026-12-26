@@ -14,7 +14,7 @@ import {
 } from "./Classes/DOSA/DOSA_SKILL_EXECUTOR.js";
 
 const PIPELINE_ID = "PLAYER_ACTION_PIPELINE";
-const PIPELINE_VERSION = "1.2.0";
+const PIPELINE_VERSION = "1.2.1";
 
 function createPlayerActionPipeline(dependencies = {}) {
     const state = {
