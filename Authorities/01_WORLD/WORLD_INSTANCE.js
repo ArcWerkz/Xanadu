@@ -847,35 +847,35 @@ export function createWorldInstance(options = {}) {
             color: 0x9ceaff, emissive: 0x32cfff, emissiveIntensity: 1.65,
             roughness: 0.24, metalness: 0.18
         });
-        const altar = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.58, 0.22, 8), bone);
-        altar.position.set(-0.22, 0.11, 0.16);
+        const altar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.16, 8), bone);
+        altar.position.set(-0.18, 0.08, 0.12);
         altar.castShadow = true;
         altar.receiveShadow = true;
-        const stoneBase = new THREE.Mesh(new THREE.CylinderGeometry(0.27, 0.32, 0.18, 4), bone);
-        stoneBase.position.set(0.22, 0.09, -0.12);
+        const stoneBase = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.14, 4), bone);
+        stoneBase.position.set(0.18, 0.07, -0.10);
         stoneBase.castShadow = true;
         stoneBase.receiveShadow = true;
-        const obelisk = new THREE.Mesh(new THREE.ConeGeometry(0.38, 2.0, 4), stone);
+        const obelisk = new THREE.Mesh(new THREE.ConeGeometry(0.25, 1.65, 4), stone);
         obelisk.rotation.y = Math.PI / 4;
-        obelisk.position.set(0.22, 1.18, -0.12);
+        obelisk.position.set(0.18, 0.97, -0.10);
         obelisk.castShadow = true;
         obelisk.receiveShadow = true;
-        const wireRing = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.025, 6, 32), wire);
+        const wireRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.018, 6, 32), wire);
         wireRing.rotation.x = Math.PI / 2;
-        wireRing.position.set(-0.22, 0.55, 0.16);
+        wireRing.position.set(-0.18, 0.42, 0.12);
         const bonePosts = [];
         for (let index = 0; index < 4; index++) {
             const angle = index * Math.PI / 2 + Math.PI / 4;
-            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.82, 6), bone);
-            post.position.set(-0.22 + Math.cos(angle) * 0.43, 0.48, 0.16 + Math.sin(angle) * 0.43);
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.035, 0.58, 6), bone);
+            post.position.set(-0.22 + Math.cos(angle) * 0.25, 0.32, 0.12 + Math.sin(angle) * 0.25);
             post.rotation.z = Math.cos(angle) * 0.16;
             post.rotation.x = Math.sin(angle) * 0.16;
             bonePosts.push(post);
         }
         const light = new THREE.PointLight(0x62dfff, 3.2, 7, 2);
-        light.position.set(0.22, 1.45, -0.12);
+        light.position.set(0.18, 1.18, -0.10);
         const altarLight = new THREE.PointLight(0x8c6747, 0.32, 2.4, 2);
-        altarLight.position.set(-0.22, 0.42, 0.16);
+        altarLight.position.set(-0.18, 0.34, 0.12);
         group.add(altar, stoneBase, obelisk, wireRing, light, altarLight, ...bonePosts);
         obeliskEffects.push({ material: stone, light, phase: (x * 0.71 + z * 0.37) % (Math.PI * 2) });
         group.position.set(x + 0.5, 0, z + 0.5);
