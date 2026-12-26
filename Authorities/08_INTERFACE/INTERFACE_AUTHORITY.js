@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.43";
+const AUTHORITY_VERSION = "1.26.44";
 
 const state = {
     status: "uninitialized",
@@ -2004,11 +2004,38 @@ function createStyles() {
             text-align: center;
         }
 
+        .xan-gambler-cylinder-stage {
+            position: relative;
+            width: min(100%, 360px);
+            height: 208px;
+            margin: 2px auto 8px;
+        }
+
+        .xan-gambler-cylinder-unit {
+            position: absolute;
+            width: min(50%, 180px);
+        }
+
+        .xan-gambler-cylinder-unit.is-sharpshooter {
+            left: 0;
+            bottom: 0;
+        }
+
+        .xan-gambler-cylinder-unit.is-gambler {
+            top: 0;
+            right: 0;
+        }
+
+        .xan-gambler-cylinder-label {
+            margin-bottom: 4px;
+            font-size: 8px;
+        }
+
         .xan-gambler-cylinder {
             position: relative;
-            width: min(100%, 270px);
+            width: 100%;
             aspect-ratio: 1;
-            margin: 2px auto 8px;
+            margin: 0;
             border: 8px solid #5c5148;
             border-radius: 50%;
             background:
@@ -2020,6 +2047,15 @@ function createStyles() {
                 inset 0 0 0 8px #37302d,
                 inset 0 0 22px rgba(0,0,0,.85),
                 0 7px 18px rgba(0,0,0,.65);
+        }
+
+        .xan-gambler-cylinder.is-spinning {
+            animation: xan-gambler-cylinder-spin 1.45s cubic-bezier(.12,.68,.12,1) forwards;
+        }
+
+        @keyframes xan-gambler-cylinder-spin {
+            from { transform: rotate(calc(var(--landing-angle, 0deg) - 1080deg)); }
+            to { transform: rotate(var(--landing-angle, 0deg)); }
         }
 
         .xan-gambler-cylinder::before {
@@ -2059,6 +2095,36 @@ function createStyles() {
         .xan-gambler-chamber.is-loaded {
             background: radial-gradient(circle, #3a3025 0 56%, #b18d4f 58% 72%, #786342 74% 100%);
             box-shadow: inset 0 2px 7px rgba(0,0,0,.8), 0 0 9px rgba(207,164,91,.22);
+        }
+
+        .xan-gambler-chamber.is-landed {
+            outline: 2px solid #e5c27c;
+            outline-offset: 2px;
+        }
+
+        .xan-gambler-validator-bullet {
+            padding: 0;
+            color: inherit;
+            cursor: pointer;
+            appearance: none;
+            -webkit-appearance: none;
+        }
+
+        .xan-gambler-validator-bullet:disabled {
+            cursor: default;
+            opacity: .55;
+        }
+
+        .xan-gambler-validator-bullet:not(:disabled) {
+            filter: drop-shadow(0 0 5px rgba(236,190,103,.6));
+        }
+
+        .xan-gambler-cylinder-status {
+            min-height: 12px;
+            color: var(--xan-muted);
+            font: 8px monospace;
+            letter-spacing: 1px;
+            text-align: center;
         }
 
         .xan-gambler-round {
@@ -4399,30 +4465,79 @@ function renderDisciplineGroup(panel, disciplineId) {
         }
     } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
         const discipline = element("div", "xan-gambler-discipline");
-        discipline.appendChild(element("div", "xan-gambler-cylinder-label", "SHARPSHOOTER // SIX-CHAMBER CYLINDER"));
         const participant = state.combatParticipants.find(entry => entry.id === "player");
-        const loadedSlots = participant?.metadata?.gamblerCylinder;
-        const slots = Array.isArray(loadedSlots) && loadedSlots.length === 6
-            ? loadedSlots
+        const metadata = participant?.metadata || {};
+        const sharpshooterSlots = Array.isArray(metadata.gamblerCylinder) && metadata.gamblerCylinder.length === 6
+            ? metadata.gamblerCylinder
             : Array(6).fill(null);
-        const cylinder = element("div", "xan-gambler-cylinder");
-        cylinder.setAttribute("role", "img");
-        cylinder.setAttribute("aria-label", "Front view of a six-chamber revolver cylinder. " +
-            slots.map((round, index) => "Chamber " + (index + 1) + ": " + (round?.glyph ? round.glyph : "empty")).join("; "));
-        slots.forEach((round, index) => {
+        const validator = metadata.gamblerValidator && typeof metadata.gamblerValidator.glyph === "string"
+            ? metadata.gamblerValidator
+            : null;
+        const lastLanding = metadata.gamblerLastLanding || null;
+        const stage = element("div", "xan-gambler-cylinder-stage");
+
+        const sharpshooterUnit = element("div", "xan-gambler-cylinder-unit is-sharpshooter");
+        sharpshooterUnit.appendChild(element("div", "xan-gambler-cylinder-label", "SHARPSHOOTER"));
+        const sharpshooterCylinder = element("div", "xan-gambler-cylinder");
+        sharpshooterCylinder.setAttribute("role", "img");
+        sharpshooterCylinder.setAttribute("aria-label", "Sharpshooter six-chamber cylinder. " +
+            sharpshooterSlots.map((round, index) => "Chamber " + (index + 1) + ": " + (round?.glyph || "empty")).join("; "));
+        const landingIndex = Number.isInteger(lastLanding?.chamberIndex) ? lastLanding.chamberIndex : -1;
+        sharpshooterCylinder.style.setProperty("--landing-angle", (landingIndex >= 0 ? -landingIndex * 60 : 0) + "deg");
+        const spinSequence = Number(lastLanding?.spinSequence) || 0;
+        if (spinSequence > 0 && spinSequence !== state.gamblerLastSpinSequence) {
+            sharpshooterCylinder.classList.add("is-spinning");
+            state.gamblerLastSpinSequence = spinSequence;
+        }
+        sharpshooterSlots.forEach((round, index) => {
             const angle = index * Math.PI / 3;
-            const chamber = element("div", "xan-gambler-chamber" + (round?.glyph ? " is-loaded" : ""));
+            const chamber = element("div", "xan-gambler-chamber" +
+                (round?.glyph ? " is-loaded" : "") + (index === landingIndex ? " is-landed" : ""));
             chamber.style.left = (50 + Math.sin(angle) * 28.5) + "%";
             chamber.style.top = (50 - Math.cos(angle) * 28.5) + "%";
             chamber.style.transform = "translate(-50%, -50%)";
             chamber.setAttribute("role", "img");
-            chamber.setAttribute("aria-label", "Chamber " + (index + 1) + (round?.glyph ? ", loaded with " + round.glyph : ", empty"));
+            chamber.setAttribute("aria-label", "Chamber " + (index + 1) +
+                (round?.glyph ? ", loaded with " + round.glyph : ", empty") +
+                (index === landingIndex ? ", last landing" : ""));
             if (round?.glyph) chamber.appendChild(element("span", "xan-gambler-round", round.glyph.toUpperCase()));
-            cylinder.appendChild(chamber);
+            sharpshooterCylinder.appendChild(chamber);
         });
-        cylinder.appendChild(element("div", "xan-gambler-cylinder-hub", "12"));
-        discipline.appendChild(cylinder);
-        discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
+        sharpshooterCylinder.appendChild(element("div", "xan-gambler-cylinder-hub", "S"));
+        sharpshooterUnit.appendChild(sharpshooterCylinder);
+        stage.appendChild(sharpshooterUnit);
+
+        const gamblerUnit = element("div", "xan-gambler-cylinder-unit is-gambler");
+        gamblerUnit.appendChild(element("div", "xan-gambler-cylinder-label", "GAMBLER"));
+        const gamblerCylinder = element("div", "xan-gambler-cylinder");
+        gamblerCylinder.setAttribute("role", "img");
+        gamblerCylinder.setAttribute("aria-label", "Gambler validator cylinder.");
+        for (let index = 0; index < 6; index += 1) {
+            const angle = index * Math.PI / 3;
+            const isValidator = Boolean(validator && validator.chamberIndex === index);
+            const chamber = isValidator
+                ? makeCommand("", "ability.twelve_chambers", false)
+                : element("div", "xan-gambler-chamber");
+            chamber.classList.add("xan-gambler-chamber");
+            if (isValidator) chamber.classList.add("is-loaded", "xan-gambler-validator-bullet");
+            chamber.style.left = (50 + Math.sin(angle) * 28.5) + "%";
+            chamber.style.top = (50 - Math.cos(angle) * 28.5) + "%";
+            chamber.style.transform = "translate(-50%, -50%)";
+            chamber.setAttribute("aria-label", isValidator
+                ? "Ready: click the " + validator.glyph + " bullet to fire 12 Chambers."
+                : "Empty Gambler chamber " + (index + 1));
+            if (isValidator) {
+                chamber.appendChild(element("span", "xan-gambler-round", validator.glyph.toUpperCase()));
+                chamber.title = "Fire " + validator.glyph.toUpperCase();
+            }
+            gamblerCylinder.appendChild(chamber);
+        }
+        gamblerCylinder.appendChild(element("div", "xan-gambler-cylinder-hub", "G"));
+        gamblerUnit.appendChild(gamblerCylinder);
+        stage.appendChild(gamblerUnit);
+        discipline.appendChild(stage);
+        discipline.appendChild(element("div", "xan-gambler-cylinder-status",
+            validator ? "READY // CLICK THE LOADED BULLET" : "RELOADING // CYLINDER NOT READY"));
         section.appendChild(discipline);
     } else if (currentClass === "mercenary" && disciplineId === "combat_stim") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
