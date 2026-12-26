@@ -3,7 +3,7 @@
 
 import { PLAYER_CLASS_ABILITIES, PLAYER_COMBAT_ACTIONS, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 import { parseMapBitmap, parseMapDataText, parseMapObjectData, parseDungeonManifestText } from "../03_GEOMETRY/DUNGEON_BUILDER.js";
-import { getDoggoGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+import { getDogGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
@@ -43,7 +43,7 @@ const state = {
     selectedSpellbookIndex: null,
     fuseTarotSlots: [null, null],
     fuseTarotsOpen: false,
-    pendingDoggoTransfer: null,
+    pendingDogTransfer: null,
     spellbookReadView: false,
     menuActive: true,
     menuScreen: "MAIN",
@@ -70,13 +70,13 @@ const state = {
     deathScreenVisible: false
 };
 
-const PANELS = ["ABILITIES", "DOGGO", "HOUND", "OCCULT", "PURIFICATION"];
+const PANELS = ["ABILITIES", "DOG", "HOUND", "OCCULT", "PURIFICATION"];
 const DISCIPLINE_PANEL_PREFIX = "DISCIPLINE_";
 function getPlayerDisciplineTabs(classId) {
     const groups = PLAYER_DISCIPLINE_ABILITIES[String(classId || "").toLowerCase()] || {};
     const entries = Object.entries(groups);
     if (!entries.length) return [];
-    if (String(classId).toLowerCase() === "onmyoji") {
+    if (String(classId).toLowerCase() === "dosa") {
         return [{ panel: "ABILITIES", label: "MYSTIC ARTS", groups: entries.map(([id]) => id) }];
     }
     if (String(classId).toLowerCase() === "brawler") {
@@ -1135,7 +1135,7 @@ function createStyles() {
         .xan-fusion-slot.is-over { background:#302719; border-color:#e0bd7d; }
         .xan-fusion-slot-name { color:var(--xan-accent); font:13px Georgia,serif; letter-spacing:.3px; }
         .xan-fusion-preview { margin:12px 0; padding:10px; background:rgba(28,25,20,.8); border:1px solid var(--xan-border); color:var(--xan-muted); font:10px/1.5 monospace; }
-        .xan-doggo-discipline-heading { margin:16px 0 8px; padding-bottom:6px; color:var(--xan-accent); border-bottom:1px solid var(--xan-border); font:11px monospace; letter-spacing:1.5px; }
+        .xan-dog-discipline-heading { margin:16px 0 8px; padding-bottom:6px; color:var(--xan-accent); border-bottom:1px solid var(--xan-border); font:11px monospace; letter-spacing:1.5px; }
         .xan-transfer-capability { margin:10px 0 6px; padding:9px 10px; color:var(--xan-accent); background:rgba(28,25,20,.8); border:1px solid var(--xan-border); font:10px monospace; letter-spacing:1px; }
         .xan-transfer-capability.is-locked { color:#716b60; border-color:rgba(112,105,93,.3); background:rgba(8,8,7,.48); }
         .xan-transfer-slot { min-height:76px; display:flex; flex-direction:column; justify-content:center; gap:7px; margin:8px 0; padding:12px; color:var(--xan-muted); background:rgba(8,8,7,.72); border:1px dashed #766344; text-align:center; font:10px monospace; letter-spacing:1px; }
@@ -3100,7 +3100,7 @@ function createInterface(mount) {
                 <button type="button" data-panel="${getPlayerDisciplineTabs(state.data?.player?.class)[0]?.panel || "ABILITIES"}">
                     ${getPlayerDisciplineTabs(state.data?.player?.class)[0]?.label || "DISCIPLINES"}
                 </button>
-                ${state.data?.player?.class === "onmyoji" ? '<button type="button" data-panel="DOGGO">DOG\'S DISCIPLINE</button>' : ""}
+                ${state.data?.player?.class === "dosa" ? '<button type="button" data-panel="DOG">DOG\'S DISCIPLINE</button>' : ""}
                 ${state.data?.player?.class === "hunter" ? '<button type="button" data-panel="HOUND">HOUND STATUS</button>' : ""}
             </nav>
 
@@ -3499,7 +3499,7 @@ function renderVitals() {
     if (!strip) return;
 
     const playerState = state.data.player || {};
-    const doggoState = state.data.doggo || {};
+    const dogState = state.data.dog || {};
     const charmItems = (Array.isArray(state.data.inventory) ? state.data.inventory : [])
         .map((item, index) => ({ item, index }))
         .filter(entry => String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "CHARM");
@@ -3512,7 +3512,7 @@ function renderVitals() {
         const declaredSlot = Number(participant.metadata?.companionSlot);
         const slotIndex = Number.isInteger(declaredSlot) && declaredSlot >= 1 && declaredSlot <= 2
             ? declaredSlot - 1
-            : participant.id === "doggo"
+            : participant.id === "dog"
                 ? 0
                 : companionParticipants.findIndex(slot => slot === null);
         if (slotIndex >= 0 && slotIndex < companionParticipants.length && companionParticipants[slotIndex] === null) {
@@ -3521,18 +3521,18 @@ function renderVitals() {
     }
 
     const fallbackCompanions = [];
-    if (playerState.class === "onmyoji" && doggoState.present === true) {
+    if (playerState.class === "dosa" && dogState.present === true) {
         fallbackCompanions.push({
-            id: "doggo",
+            id: "dog",
             name: "Dog",
             category: "companion",
             vitals: {
-                hp: doggoState.hp,
-                maxHp: doggoState.maxHp,
-                mp: doggoState.mp,
-                maxMp: doggoState.maxMp,
-                gp: doggoState.gp,
-                maxGp: getDoggoGpCap(doggoState.form)
+                hp: dogState.hp,
+                maxHp: dogState.maxHp,
+                mp: dogState.mp,
+                maxMp: dogState.maxMp,
+                gp: dogState.gp,
+                maxGp: getDogGpCap(dogState.form)
             }
         });
     } else if (playerState.class === "hunter" && playerState.hound) {
@@ -3555,8 +3555,8 @@ function renderVitals() {
             label: "PLAYER",
             participant: {
                 id: "player",
-                name: playerState.class === "onmyoji" &&
-                    ["onmyoji", "onmyōji"].includes(String(playerParticipant?.name || playerState.name || "").toLowerCase())
+                name: playerState.class === "dosa" &&
+                    ["dosa", "dosa"].includes(String(playerParticipant?.name || playerState.name || "").toLowerCase())
                     ? "DOSA"
                     : playerParticipant?.name || playerState.name || "PLAYER",
                 vitals: {
@@ -3602,26 +3602,26 @@ function renderVitals() {
 
         const participant = slot.participant;
         const vitals = participant.vitals || {};
-        const name = participant.id === "doggo" ? "DOG" : participant.name || slot.label;
+        const name = participant.id === "dog" ? "DOG" : participant.name || slot.label;
         const status = element("div", "xan-party-status");
-        const dogHp = Number(vitals.hp ?? doggoState.hp);
+        const dogHp = Number(vitals.hp ?? dogState.hp);
         status.classList.toggle(
             "is-defeated",
-            participant.id === "doggo" && Number.isFinite(dogHp) && dogHp <= 0
+            participant.id === "dog" && Number.isFinite(dogHp) && dogHp <= 0
         );
         status.appendChild(element("div", "xan-party-name", name));
         const values = element("div", "xan-party-vitals");
 
         appendVital(values, "HP", vitals.hp, vitals.maxHp, "xan-hp-fill");
-        if (vitals.mp !== undefined || (participant.id === "doggo" && doggoState.mp !== undefined)) {
-            const mp = vitals.mp !== undefined ? vitals.mp : doggoState.mp;
-            const maxMp = vitals.maxMp !== undefined ? vitals.maxMp : doggoState.maxMp;
+        if (vitals.mp !== undefined || (participant.id === "dog" && dogState.mp !== undefined)) {
+            const mp = vitals.mp !== undefined ? vitals.mp : dogState.mp;
+            const maxMp = vitals.maxMp !== undefined ? vitals.maxMp : dogState.maxMp;
             appendVital(values, "MP", mp, maxMp, "xan-mp-fill");
         }
-        if (vitals.gp !== undefined || (participant.id === "doggo" && doggoState.gp !== undefined)) {
-            const gp = vitals.gp !== undefined ? vitals.gp : doggoState.gp;
+        if (vitals.gp !== undefined || (participant.id === "dog" && dogState.gp !== undefined)) {
+            const gp = vitals.gp !== undefined ? vitals.gp : dogState.gp;
             const gpMax = vitals.maxGp !== undefined ? vitals.maxGp :
-                participant.id === "doggo" ? getDoggoGpCap(doggoState.form) : null;
+                participant.id === "dog" ? getDogGpCap(dogState.form) : null;
             appendVital(values, "GP", gp, gpMax, "xan-gp-fill");
         }
         status.appendChild(values);
@@ -3693,11 +3693,11 @@ function renderTurnMenu() {
     }
 
     options.replaceChildren();
-    const participantName = turn.actorId === "doggo" ? "DOG" :
+    const participantName = turn.actorId === "dog" ? "DOG" :
         turn.participant?.name || turn.actorId.toUpperCase();
     heading.textContent = turn.kind === "player" && state.talkEncounter?.active ? "TALK // PLAYER ABILITIES" :
         turn.kind === "player" ? "PLAYER COMMANDS" :
-        turn.kind === "doggo" ? "DOG COMMANDS" :
+        turn.kind === "dog" ? "DOG COMMANDS" :
         turn.kind === "hound" ? "HOUND COMMANDS" :
         participantName.toUpperCase() + " // AUTOMATIC ACTION";
 
@@ -3720,7 +3720,7 @@ function renderTurnMenu() {
                 addOption("SHOP", "talk.shop");
             }
         } else {
-            const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
+            const classId = String(state.data.player?.class || "dosa").toLowerCase();
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
             else if (classId === "gambler") {
                 for (const skillId of PLAYER_COMBAT_ACTIONS.gambler || []) addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
@@ -3783,17 +3783,17 @@ function renderTurnMenu() {
             Array.isArray(turn.participant?.abilities) ? turn.participant.abilities : [];
         const uniqueSkills = [...new Set(skills.filter(skill =>
             typeof skill === "string" && skill.trim() &&
-            !(turn.kind === "doggo" && ["brace", "hibernate"].includes(skill.toLowerCase()))
+            !(turn.kind === "dog" && ["brace", "hibernate"].includes(skill.toLowerCase()))
         ))];
         if (turn.kind === "automatic") {
             addOption("END TURN", "companion.end_turn");
         }
         if (uniqueSkills.length === 0) {
-            addOption(turn.kind === "doggo" ? "NO AVAILABLE SKILLS" : "AUTOMATIC ACTION", "", true);
+            addOption(turn.kind === "dog" ? "NO AVAILABLE SKILLS" : "AUTOMATIC ACTION", "", true);
         } else {
             for (const skillId of uniqueSkills) {
                 const label = skillId.replace(/_/g, " ").toUpperCase();
-                if (turn.kind === "doggo") addOption(label, "doggo." + skillId);
+                if (turn.kind === "dog") addOption(label, "dog." + skillId);
                 else if (turn.kind === "hound") {
                     const houndState = state.data.player?.hound || {};
                     const optionLabel = skillId === "revert" && Number(houndState.hp) >= Number(houndState.maxHp)
@@ -3823,7 +3823,7 @@ function renderTurnMenu() {
 }
 
 function setCombatTurn(turn = null) {
-    if (!turn || !["player", "doggo"].includes(turn.phase)) {
+    if (!turn || !["player", "dog"].includes(turn.phase)) {
         state.activeCombatTurn = null;
     } else {
         state.activeCombatTurn = {
@@ -3866,7 +3866,7 @@ function renderStatusService(panel) {
 
 function renderStatus(panel) {
     const player = state.data.player;
-    const doggo = state.data.doggo;
+    const dog = state.data.dog;
 
     const playerSection = makeSection("PLAYER");
     const playerStats = element("div", "xan-stats-grid");
@@ -3874,7 +3874,7 @@ function renderStatus(panel) {
     playerStats.appendChild(makeStat("HP", `${player.hp}/${player.maxHp}`));
     playerStats.appendChild(makeStat("MP", `${player.mp}/${player.maxMp}`));
     playerStats.appendChild(makeStat("LEVEL", player.level));
-    playerStats.appendChild(makeStat("XP", `${player.experience}/${getPlayerExperienceToNextLevel(player, doggo)}`));
+    playerStats.appendChild(makeStat("XP", `${player.experience}/${getPlayerExperienceToNextLevel(player, dog)}`));
     playerStats.appendChild(makeStat("GOLD", player.gold));
     playerStats.appendChild(makeStat("KILLS", player.kills));
 
@@ -3887,24 +3887,24 @@ function renderStatus(panel) {
     playerSection.appendChild(effectiveStats);
     panel.appendChild(playerSection);
 
-    if (player.class === "onmyoji") {
-        const doggoSection = makeSection("DOG");
-        const doggoStats = element("div", "xan-stats-grid");
+    if (player.class === "dosa") {
+        const dogSection = makeSection("DOG");
+        const dogStats = element("div", "xan-stats-grid");
 
-        doggoStats.appendChild(makeStat("HP", `${doggo.hp}/${doggo.maxHp}`));
-        const doggoGpCap = getDoggoGpCap(doggo.form);
-        doggoStats.appendChild(makeStat(
+        dogStats.appendChild(makeStat("HP", `${dog.hp}/${dog.maxHp}`));
+        const dogGpCap = getDogGpCap(dog.form);
+        dogStats.appendChild(makeStat(
             "GP",
-            doggoGpCap === null ? "MAX" : `${doggo.gp}/${doggoGpCap}`
+            dogGpCap === null ? "MAX" : `${dog.gp}/${dogGpCap}`
         ));
-        doggoStats.appendChild(makeStat("FORM", doggo.form));
-        doggoStats.appendChild(makeStat(
+        dogStats.appendChild(makeStat("FORM", dog.form));
+        dogStats.appendChild(makeStat(
             "PRESENCE",
-            doggo.present ? "PRESENT" : "VANISHED"
+            dog.present ? "PRESENT" : "VANISHED"
         ));
 
-        doggoSection.appendChild(doggoStats);
-        panel.appendChild(doggoSection);
+        dogSection.appendChild(dogStats);
+        panel.appendChild(dogSection);
     }
 
     const conditionSection = makeSection("ACTIVE CONDITIONS");
@@ -4021,13 +4021,13 @@ function createInventoryCard(item) {
         card.title = item.inscription;
         card.setAttribute("aria-label", item.name + " — " + item.inscription);
     }
-    if (item.category === "TAROT" && state.data.player?.class === "onmyoji" && !isFusionBattleActive()) {
+    if (item.category === "TAROT" && state.data.player?.class === "dosa" && !isFusionBattleActive()) {
         card.draggable = true;
         card.dataset.fusionSourceIndex = String(item.inventoryIndex);
         if (state.fuseTarotSlots.includes(item.inventoryIndex)) card.classList.add("is-fusion-source");
     }
-    if (item.category === "SPELLBOOK" && state.data.player?.class === "onmyoji" &&
-        state.data.doggo?.present === true && Number(state.data.doggo?.form) >= 13) {
+    if (item.category === "SPELLBOOK" && state.data.player?.class === "dosa" &&
+        state.data.dog?.present === true && Number(state.data.dog?.form) >= 13) {
         card.draggable = true;
         card.dataset.transferSourceIndex = String(item.inventoryIndex);
     }
@@ -4096,7 +4096,7 @@ function createInventoryCard(item) {
         }
 
         if (item.category === "BURIAL_MOUND" &&
-            String(state.data.player?.class || "").toLowerCase() === "onmyoji") {
+            String(state.data.player?.class || "").toLowerCase() === "dosa") {
             body.appendChild(makeCommand(
                 "CREATE TAROT",
                 "occult.createTarot." + item.inventoryIndex
@@ -4128,24 +4128,24 @@ function createInventoryCard(item) {
             typeof item.skill === "string" &&
             item.skill.trim().length > 0
         ) {
-            if (state.data.player?.class === "onmyoji" && state.data.doggo?.present === true) {
+            if (state.data.player?.class === "dosa" && state.data.dog?.present === true) {
                 body.appendChild(makeCommand(
                     "FEED DOG",
                     "inventory.feedTarot." + item.inventoryIndex,
-                    Number(state.data.doggo?.hp) <= 0
+                    Number(state.data.dog?.hp) <= 0
                 ));
             }
             if (state.data.player?.class === "soul_etcher") {
                 body.appendChild(makeCommand("USE HOMUNCULUS ARTS", "ability.homunculus_arts:" + item.inventoryIndex));
             }
 
-            const doggoAbilities = Array.isArray(state.data.doggo?.abilities)
-                ? state.data.doggo.abilities
+            const dogAbilities = Array.isArray(state.data.dog?.abilities)
+                ? state.data.dog.abilities
                 : [];
-            if (state.data.player?.class === "onmyoji" &&
-                doggoAbilities.includes("infuse") &&
-                state.data.doggo?.present === true &&
-                state.data.doggo?.hp > 0) {
+            if (state.data.player?.class === "dosa" &&
+                dogAbilities.includes("infuse") &&
+                state.data.dog?.present === true &&
+                state.data.dog?.hp > 0) {
                 body.appendChild(makeCommand(
                     "INFUSE INTO DOG",
                     "inventory.infuseTarot." + item.inventoryIndex
@@ -4385,7 +4385,7 @@ function renderDosaMysticArts(panel) {
 }
 
 function renderDisciplineGroup(panel, disciplineId) {
-    const currentClass = String(state.data.player?.class || "onmyoji").toLowerCase();
+    const currentClass = String(state.data.player?.class || "dosa").toLowerCase();
     const skillIds = PLAYER_DISCIPLINE_ABILITIES[currentClass]?.[disciplineId] || [];
     const legacyCommands = {
         embalm: "occult.embalm", create_tarot: "occult.createTarot",
@@ -4785,8 +4785,8 @@ function renderDisciplineGroup(panel, disciplineId) {
     panel.appendChild(section);
 }
 function renderAbilities(panel) {
-    const currentClass = String(state.data.player?.class || "onmyoji").toLowerCase();
-    if (currentClass === "onmyoji") {
+    const currentClass = String(state.data.player?.class || "dosa").toLowerCase();
+    if (currentClass === "dosa") {
         renderDosaMysticArts(panel);
         return;
     }
@@ -4829,20 +4829,20 @@ function renderHoundStatus(panel) {
     panel.appendChild(section);
 }
 
-function renderDoggo(panel) {
-    const doggo = state.data.doggo || {};
+function renderDog(panel) {
+    const dog = state.data.dog || {};
     const discipline = makeSection("DOG'S DISCIPLINE");
-    const braceReady = state.activeCombatTurn?.kind === "doggo" &&
-        Number(doggo.hp) > 0 && doggo.hibernating !== true &&
-        Number(doggo.mp) >= 1;
-    discipline.appendChild(makeCommand("BRACE", "doggo.brace", !braceReady));
+    const braceReady = state.activeCombatTurn?.kind === "dog" &&
+        Number(dog.hp) > 0 && dog.hibernating !== true &&
+        Number(dog.mp) >= 1;
+    discipline.appendChild(makeCommand("BRACE", "dog.brace", !braceReady));
     discipline.appendChild(element("p", "xan-help-text",
         "Brace — 1 MP; 2-turn cooldown and duration. Draws all enemy aggro to Dog. Medium Chance (40%) to survive a fatal blow while active."));
     panel.appendChild(discipline);
 
-    if (doggo.hibernating === true) {
-        const maxHp = Math.max(1, Number(doggo.maxHp) || 1);
-        const currentHp = Math.max(0, Number(doggo.hp) || 0);
+    if (dog.hibernating === true) {
+        const maxHp = Math.max(1, Number(dog.maxHp) || 1);
+        const currentHp = Math.max(0, Number(dog.hp) || 0);
         const revivalHp = Math.ceil(maxHp * 0.5);
         const battleActive = state.battle?.getState?.()?.phase === "active";
         const recoveryPerTurn = Math.max(1, Math.ceil(maxHp * 0.25));
@@ -4864,25 +4864,25 @@ function renderDoggo(panel) {
                 : "HIBERNATING // " + remaining + " WORLD STEPS UNTIL REVIVAL"));
         status.appendChild(element("p", "xan-help-text",
             battleActive
-                ? "Dog recovers 25% of maximum HP on each Doggo turn. At 50% HP he immediately awakens and uses Swipe."
+                ? "Dog recovers 25% of maximum HP on each Dog turn. At 50% HP he immediately awakens and uses Swipe."
                 : "Dog recovers 1 HP per successful world movement step. At 50% HP he revives without an automatic action."));
         panel.appendChild(status);
     }
-    renderDoggoTransfer(panel);
+    renderDogTransfer(panel);
 }
 
-function submitDoggoTransfer(confirmation) {
-    const pending = state.pendingDoggoTransfer;
+function submitDogTransfer(confirmation) {
+    const pending = state.pendingDogTransfer;
     if (!pending || !pending.conditionId) return;
     const item = getInventoryItems().find(entry =>
         entry.inventoryIndex === pending.inventoryIndex && entry.category === "SPELLBOOK");
-    if (!item || state.data.player?.class !== "onmyoji" ||
-        !(Number(state.data.doggo?.form) >= 13) || state.data.doggo?.present !== true) {
-        state.pendingDoggoTransfer = null;
+    if (!item || state.data.player?.class !== "dosa" ||
+        !(Number(state.data.dog?.form) >= 13) || state.data.dog?.present !== true) {
+        state.pendingDogTransfer = null;
         renderPanel();
         return;
     }
-    const replacing = Boolean(state.data.doggo?.spellbookConditionSlot);
+    const replacing = Boolean(state.data.dog?.spellbookConditionSlot);
     if (replacing && confirmation === undefined) {
         renderPanel();
         return;
@@ -4890,13 +4890,13 @@ function submitDoggoTransfer(confirmation) {
     const suffix = confirmation === true ? ".yes" : confirmation === false ? ".no" : "";
     const command = "inventory.transferSpellbook." + pending.inventoryIndex + "." +
         pending.conditionId + suffix;
-    state.pendingDoggoTransfer = null;
+    state.pendingDogTransfer = null;
     emitCommand(command);
 }
 
-function beginDoggoTransfer(inventoryIndex) {
-    const doggo = state.data.doggo || {};
-    if (state.data.player?.class !== "onmyoji" || doggo.present !== true || !(Number(doggo.form) >= 13)) return;
+function beginDogTransfer(inventoryIndex) {
+    const dog = state.data.dog || {};
+    if (state.data.player?.class !== "dosa" || dog.present !== true || !(Number(dog.form) >= 13)) return;
     const item = getInventoryItems().find(entry =>
         entry.inventoryIndex === inventoryIndex && entry.category === "SPELLBOOK");
     const book = item ? getSpellbook(item.spellbookId) : null;
@@ -4905,32 +4905,32 @@ function beginDoggoTransfer(inventoryIndex) {
         return condition ? { id: conditionId, name: condition.name } : null;
     }).filter(Boolean);
     if (!item || options.length === 0) return;
-    state.pendingDoggoTransfer = {
+    state.pendingDogTransfer = {
         inventoryIndex,
         spellbookName: item.name,
         options,
         conditionId: options.length === 1 ? options[0].id : null
     };
-    if (options.length === 1 && !doggo.spellbookConditionSlot) {
-        submitDoggoTransfer();
+    if (options.length === 1 && !dog.spellbookConditionSlot) {
+        submitDogTransfer();
         return;
     }
     renderPanel();
 }
 
-function renderDoggoTransfer(panel) {
-    const doggo = state.data.doggo || {};
-    const form = Number(doggo.form) || 1;
-    const unlocked = form >= 13 && doggo.present === true;
+function renderDogTransfer(panel) {
+    const dog = state.data.dog || {};
+    const form = Number(dog.form) || 1;
+    const unlocked = form >= 13 && dog.present === true;
     const section = makeSection("TRANSFER // THE KEENEST HERALD");
     section.appendChild(element("div",
         "xan-transfer-capability" + (unlocked ? "" : " is-locked"),
         unlocked ? "TRANSFER // AVAILABLE" :
             form < 13 ? "TRANSFER // LOCKED · UNLOCKS AT FORM 13" : "TRANSFER // DOG MUST BE PRESENT"));
 
-    const equipped = doggo.spellbookConditionSlot;
+    const equipped = dog.spellbookConditionSlot;
     const slot = element("div", "xan-transfer-slot" + (!unlocked ? " is-locked" : equipped ? " is-filled" : ""));
-    if (unlocked) slot.dataset.transferSlot = "doggo";
+    if (unlocked) slot.dataset.transferSlot = "dog";
     slot.appendChild(element("span", "", "SPELLBOOK CONDITION SLOT"));
     slot.appendChild(element("strong", "", equipped?.name
         ? equipped.name + " · " + (equipped.spellbookName || "SPELLBOOK")
@@ -4940,12 +4940,12 @@ function renderDoggoTransfer(panel) {
         : "FORM 13 REQUIRED"));
     section.appendChild(slot);
 
-    const pending = state.pendingDoggoTransfer;
+    const pending = state.pendingDogTransfer;
     if (pending) {
         const item = getInventoryItems().find(entry =>
             entry.inventoryIndex === pending.inventoryIndex && entry.category === "SPELLBOOK");
         if (!item || !unlocked) {
-            state.pendingDoggoTransfer = null;
+            state.pendingDogTransfer = null;
         } else {
             const prompt = element("section", "xan-transfer-prompt");
             prompt.appendChild(element("div", "xan-transfer-prompt-title",
@@ -5353,7 +5353,7 @@ function isFusionBattleActive() {
 }
 
 function renderFuseTarots(panel, compact = false) {
-    if (state.data.player?.class !== "onmyoji") {
+    if (state.data.player?.class !== "dosa") {
         panel.appendChild(element("p", "xan-help-text", "Fuse Tarots is exclusive to Dosa."));
         return;
     }
@@ -5498,7 +5498,7 @@ function renderPanelContent(panel, panelName) {
             panelName === "SESSION" ? "SESSION STATUS" :
             panelName === "ABILITIES" ? (String(state.data.player?.class || "").toLowerCase() === "brawler" ? "PLAYER ABILITIES" : (getPlayerDisciplineTabs(state.data.player?.class)[0]?.label || "DISCIPLINES")) :
             panelName === "HOUND" ? "HOUND" :
-            panelName === "DOGGO" ? "DOG'S DISCIPLINE" : (getDisciplineTab(panelName)?.label || panelName)
+            panelName === "DOG" ? "DOG'S DISCIPLINE" : (getDisciplineTab(panelName)?.label || panelName)
     ));
 
     switch (panelName) {
@@ -5506,7 +5506,7 @@ function renderPanelContent(panel, panelName) {
         case "BAG": renderBag(panel); break;
         case "EQUIPMENT": renderEquipment(panel); break;
         case "ABILITIES": renderAbilities(panel); break;
-        case "DOGGO": renderDoggo(panel); break;
+        case "DOG": renderDog(panel); break;
         case "HOUND": renderHoundStatus(panel); break;
         case "OCCULT": renderOccult(panel); break;
         case "PURIFICATION": renderPurification(panel); break;
@@ -5545,11 +5545,11 @@ function renderServicePane() {
 
 function renderPanel() {
     if (!state.root || !state.data) return;
-    const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
-    if (classId !== "onmyoji") {
+    const classId = String(state.data.player?.class || "dosa").toLowerCase();
+    if (classId !== "dosa") {
         state.fuseTarotSlots = [null, null];
         state.fuseTarotsOpen = false;
-        state.pendingDoggoTransfer = null;
+        state.pendingDogTransfer = null;
     }
     if (state.activePanel === "FUSE TAROTS") {
         state.activePanel = "ABILITIES";
@@ -5557,7 +5557,7 @@ function renderPanel() {
     }
     const tabs = getPlayerDisciplineTabs(classId);
     const allowed = new Set([...tabs.map(tab => tab.panel),
-        ...(classId === "onmyoji" ? ["DOGGO"] : []),
+        ...(classId === "dosa" ? ["DOG"] : []),
         ...(classId === "hunter" ? ["HOUND"] : [])]);
     if (!allowed.has(state.activePanel)) state.activePanel = tabs[0]?.panel || "ABILITIES";
     const nav = state.root.querySelector('[data-role="navigation"]');
@@ -5570,11 +5570,11 @@ function renderPanel() {
             button.dataset.disciplineTab = "true";
             nav.appendChild(button);
         }
-        let doggo = nav.querySelector('[data-panel="DOGGO"]');
-        if (classId === "onmyoji" && !doggo) {
-            doggo = element("button", "", "DOG'S DISCIPLINE");
-            doggo.type = "button"; doggo.dataset.panel = "DOGGO"; nav.appendChild(doggo);
-        } else if (classId !== "onmyoji") doggo?.remove();
+        let dog = nav.querySelector('[data-panel="DOG"]');
+        if (classId === "dosa" && !dog) {
+            dog = element("button", "", "DOG'S DISCIPLINE");
+            dog.type = "button"; dog.dataset.panel = "DOG"; nav.appendChild(dog);
+        } else if (classId !== "dosa") dog?.remove();
         let hound = nav.querySelector('[data-panel="HOUND"]');
         if (classId === "hunter" && !hound) {
             hound = element("button", "", "HOUND STATUS");
@@ -5588,7 +5588,7 @@ function renderPanel() {
     for (const button of state.root.querySelectorAll("[data-panel]")) {
         button.classList.toggle("active", button.dataset.panel === state.activePanel);
         if (button.dataset.panel === "ABILITIES") button.textContent = tabs[0]?.label || "DISCIPLINES";
-        if (button.dataset.panel === "DOGGO") button.textContent = "DOG'S DISCIPLINE";
+        if (button.dataset.panel === "DOG") button.textContent = "DOG'S DISCIPLINE";
     }
 }
 
@@ -5652,7 +5652,7 @@ function emitCommand(command) {
 function renderCharacterSelect() {
     const classes = [
         {
-            id: "onmyoji", name: "Dosa",
+            id: "dosa", name: "Dosa",
             role: "Korean mystic // Mystic Arts and spirit bond",
             description: "A Korean mystic in a foreign land who restored a wounded Yōma with his essence and formed a bond through the creature hidden within his left eye.",
             abilities: [
@@ -5772,7 +5772,7 @@ function renderCharacterSelect() {
         }
     ];
 
-    const currentClassId = String(state.data?.player?.class || "onmyoji")
+    const currentClassId = String(state.data?.player?.class || "dosa")
         .trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || classes[0];
 
@@ -5846,7 +5846,7 @@ function renderMapSelect() {
     const entries = Array.isArray(ledger?.entries) ? ledger.entries : [];
     const maps = entries.map(entry => entry.id);
     const player = state.gameplay?.getState?.()?.player || state.data?.player || {};
-    const classId = String(player.class || "onmyoji");
+    const classId = String(player.class || "dosa");
     const characterName = String(player.name || classId);
     const classLabel = classId.replace(/_/g, " ").toUpperCase();
 
@@ -5980,21 +5980,21 @@ const HELP_LIBRARY = Object.freeze([
 { id:"BEGIN_RUN", title:"Beginning a Run", intro:"A run begins after the Player class and starting map have been selected.", sections:[{title:"STARTING",paragraphs:["Confirm the selected map and use Start Game to enter the world with the chosen Player class. The selected character is passed into the gameplay session.","A full return to the Main Menu after defeat resets the session; it does not resume the previous run."]}]}
 ]},
 { id:"PLAYER", label:"PLAYER", topics:[
-{ id:"PLAYER_ABILITIES", title:"General Player Abilities", intro:"These abilities are shared by every Player class and are distinct from class abilities, discipline skills, and learned Spellbook Spells.", sections:[{title:"INSPECT / TALK",paragraphs:["Inspect is always available and does not consume a combat action. During combat it describes the Player, active party, and enemies in plain language, including their condition and recognizable active effects.","During Talk encounters it repeats the target's exact requested items and current mood without changing or rerolling the demand."]},{title:"GUARD",paragraphs:["Guard consumes the Player's action. Incoming damage is capped at 1 per hit during the following Enemy turn. Guard expires at round end. Brawler uses Pummel and Gambler uses Take Cover instead of this shared Guard action."]},{title:"CALL / DISMISS",paragraphs:["When a Charm is in Inventory, Call summons its stored Yōma into an empty Companion slot for exactly 3 MP. It does not consume Talismans or additional MP. Dismiss is the paired command. Doggo's recovery follows his own Companion rules."]}]},
+{ id:"PLAYER_ABILITIES", title:"General Player Abilities", intro:"These abilities are shared by every Player class and are distinct from class abilities, discipline skills, and learned Spellbook Spells.", sections:[{title:"INSPECT / TALK",paragraphs:["Inspect is always available and does not consume a combat action. During combat it describes the Player, active party, and enemies in plain language, including their condition and recognizable active effects.","During Talk encounters it repeats the target's exact requested items and current mood without changing or rerolling the demand."]},{title:"GUARD",paragraphs:["Guard consumes the Player's action. Incoming damage is capped at 1 per hit during the following Enemy turn. Guard expires at round end. Brawler uses Pummel and Gambler uses Take Cover instead of this shared Guard action."]},{title:"CALL / DISMISS",paragraphs:["When a Charm is in Inventory, Call summons its stored Yōma into an empty Companion slot for exactly 3 MP. It does not consume Talismans or additional MP. Dismiss is the paired command. Dog's recovery follows his own Companion rules."]}]},
 { id:"PLAYER_STATS", title:"Player Stats", intro:"All four primary stats begin at 1. Each inherently adds to damage in its assigned category through an additive stat contribution.", sections:[{title:"PRIMARY STATS",bullets:["WIT — Spell damage: adds WIT × 0.10 to Player Spell base damage.","SOUL — Discipline damage: adds SOUL × 0.10 to Discipline ability base damage.","HUMANITY — Companion damage: adds HUMANITY × 0.10 to Companion attack and ability base damage.","MIGHT — Class Ability damage: adds MIGHT × 0.10 to Player Class Ability base damage."]},{title:"HOW SCALING WORKS",paragraphs:["Final Damage = Base Damage + (Relevant Stat × 0.10). This contribution is additive, not a multiplier of base damage. A relevant stat of 1 adds 0.1 damage; 10 adds 1; 20 adds 2. Only the stat assigned to that damage category contributes."]}]},
-{ id:"LEVEL_UP", title:"Level Up and Experience", intro:"Every Player level applies the same growth transaction to every class.", sections:[{title:"GROWTH PER LEVEL",bullets:["One randomly selected primary stat increases by 1–3.","Maximum HP independently increases by either 1 or 3.","Maximum MP independently increases by either 1 or 2.","After the increases are applied, current HP and MP are both restored to their new maximums."]},{title:"EXPERIENCE THRESHOLD",paragraphs:["XP required for the next level is Player Level + (Doggo Form × the lowest of the Player's four primary stats). If one XP award grants multiple levels, the complete growth transaction is applied once per level."]}]},
+{ id:"LEVEL_UP", title:"Level Up and Experience", intro:"Every Player level applies the same growth transaction to every class.", sections:[{title:"GROWTH PER LEVEL",bullets:["One randomly selected primary stat increases by 1–3.","Maximum HP independently increases by either 1 or 3.","Maximum MP independently increases by either 1 or 2.","After the increases are applied, current HP and MP are both restored to their new maximums."]},{title:"EXPERIENCE THRESHOLD",paragraphs:["XP required for the next level is Player Level + (Dog Form × the lowest of the Player's four primary stats). If one XP award grants multiple levels, the complete growth transaction is applied once per level."]}]},
 { id:"CLASSES_DISCIPLINES", title:"Classes and Disciplines", intro:"A Player class defines a combat identity and grants access to its class abilities and discipline catalogue.", sections:[{title:"CLASS ABILITIES",paragraphs:["Class Abilities belong to the selected class. MIGHT governs their damage when an individual ability specifies that scaling."]},{title:"DISCIPLINES",paragraphs:["Disciplines group specialized skills within a class. All disciplines belonging to the selected class are available together in the Discipline sidebar. SOUL governs Discipline damage where a skill specifies that scaling."]},{title:"SPELLBOOK SPELLS",paragraphs:["Learned Spellbook Spells are separate Player actions, not class abilities or discipline skills. WIT governs Spell damage where a Spell specifies that scaling."]}]}
 ]},
 { id:"COMBAT", label:"COMBAT", topics:[
 { id:"TURN_ORDER", title:"Turn Order", intro:"Combat proceeds through a repeating sequence of Player, Companion, and Enemy actions.", sections:[{title:"ROUND SEQUENCE",bullets:["Player phase.","Companion phase.","Enemy phase.","Round-end effects.","The next Player phase begins."]},{title:"ACTIONS AND EFFECTS",paragraphs:["An ability's action cost, resource cost, target, chance, duration, and effect are determined by that ability's own rules. An ability is usable only when its eligibility and execution rules permit it."]}]},
 { id:"ACTION_TYPES", title:"Combat Action Types", intro:"Combat distinguishes actions by who owns them and which rule set governs their effects.", sections:[{title:"PLAYER ACTIONS",bullets:["Class Ability — belongs to the current Player class.","Discipline Ability — belongs to a discipline of the current Player class.","Spellbook Spell — a learned Player Spell.","Item or other action — available only when an explicit action rule supports it."]},{title:"COMPANION AND ENEMY ACTIONS",paragraphs:["Yōma and Companions use their own skill catalogues and execution rules. A catalogue entry alone does not mean a skill is executable in every situation."]}]},
-{ id:"INSPECT_GUARD", title:"Inspect and Guard", intro:"Inspect provides a free plain-language assessment; Guard is a defensive action.", sections:[{title:"INSPECT",paragraphs:["Inspect does not consume an action. It reports the Player, active party members, and enemies as fallen, near defeat, badly wounded, wounded, in good condition, or still standing, and identifies recognizable active effects. It does not expose numerical values or internal status terminology."]},{title:"GUARD",paragraphs:["Player Guard consumes the Player's action and caps incoming damage at 1 per hit during the following Enemy turn. Brawler uses Pummel and Gambler uses Take Cover instead. This shared Guard action is distinct from Brawler's Guard stance. Companion Guard is inherent to Doggo, Hound, and summoned friendly Charm Yōma and can be selected only on that Companion's own turn."]}]},
-{ id:"DEFEAT_RETRY", title:"Defeat and Retry", intro:"A Player defeat ends the battle and presents the defeat screen.", sections:[{title:"RETRY",paragraphs:["Retry restores the encounter's original opening participant state, including opening vitals and battle conditions, then starts again at round 1 in the Player phase."]},{title:"RETURN TO MAIN MENU",paragraphs:["Return to Main Menu asks for Yes or No confirmation. No leaves the defeated session unchanged. Yes resets the gameplay session, including Player identity and class, progression, resources, Inventory, Equipment, Conditions, and session counters."]},{title:"DEFEATED PARTICIPANTS",paragraphs:["A participant at 0 HP cannot be revived during the encounter, except Hunter's Hound can recover in human form by using Eat. Defeated persistent Doggo and Hunter's Hound remain defeated after victory; battle completion does not restore Companions. Summoned Charm Yōma and explicitly destroyed Companions follow separate rules. A future map-placed special room is planned as the replacement recovery solution; its rules are not yet designed."]}]}
+{ id:"INSPECT_GUARD", title:"Inspect and Guard", intro:"Inspect provides a free plain-language assessment; Guard is a defensive action.", sections:[{title:"INSPECT",paragraphs:["Inspect does not consume an action. It reports the Player, active party members, and enemies as fallen, near defeat, badly wounded, wounded, in good condition, or still standing, and identifies recognizable active effects. It does not expose numerical values or internal status terminology."]},{title:"GUARD",paragraphs:["Player Guard consumes the Player's action and caps incoming damage at 1 per hit during the following Enemy turn. Brawler uses Pummel and Gambler uses Take Cover instead. This shared Guard action is distinct from Brawler's Guard stance. Companion Guard is inherent to Dog, Hound, and summoned friendly Charm Yōma and can be selected only on that Companion's own turn."]}]},
+{ id:"DEFEAT_RETRY", title:"Defeat and Retry", intro:"A Player defeat ends the battle and presents the defeat screen.", sections:[{title:"RETRY",paragraphs:["Retry restores the encounter's original opening participant state, including opening vitals and battle conditions, then starts again at round 1 in the Player phase."]},{title:"RETURN TO MAIN MENU",paragraphs:["Return to Main Menu asks for Yes or No confirmation. No leaves the defeated session unchanged. Yes resets the gameplay session, including Player identity and class, progression, resources, Inventory, Equipment, Conditions, and session counters."]},{title:"DEFEATED PARTICIPANTS",paragraphs:["A participant at 0 HP cannot be revived during the encounter, except Hunter's Hound can recover in human form by using Eat. Defeated persistent Dog and Hunter's Hound remain defeated after victory; battle completion does not restore Companions. Summoned Charm Yōma and explicitly destroyed Companions follow separate rules. A future map-placed special room is planned as the replacement recovery solution; its rules are not yet designed."]}]}
 ]},
 { id:"COMPANIONS", label:"COMPANIONS", topics:[
 { id:"PARTY_SLOTS", title:"The Companion Party", intro:"The party interface reserves two Companion positions alongside the Player.", sections:[{title:"PARTY POSITIONS",paragraphs:["The Player slot is followed by Companion slot 1 and Companion slot 2. All three positions remain visible whether occupied or vacant. Class, Discipline, and Companion data fill these positions without changing their order."]},{title:"COMMANDS",paragraphs:["The active actor's slot is highlighted and its command menu appears beside that slot. Each Companion acts during the Companion phase according to its own turn and available abilities."]}]},
 { id:"CALL_DISMISS", title:"Calling and Dismissing Yōma", intro:"A physical Yōma Charm stores a Yōma that can be summoned into the party.", sections:[{title:"CALL",paragraphs:["Call is available when a Charm is in Inventory and a Companion slot is vacant. Select CALL on the desired vacant slot and choose a Charm. The summon costs exactly 3 Player MP and consumes no Talisman."]},{title:"DURABILITY",paragraphs:["A physical Charm loses one durability use per battle in which it is summoned, regardless of repeated summons during that same battle. Master Charms are permanent; finite Charms are removed when their remaining durability reaches zero after battle."]}]},
-{ id:"DOGGO", title:"Doggo", intro:"Doggo is the Onmyōji's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Doggo's combat turn exposes Gnash, Swipe, Guard, acquired Yōma skills, and learned Spellbook skills. Brace is not a combat-turn skill; it appears only in Dog's Discipline tab."]},{title:"DOG'S DISCIPLINE",paragraphs:["Brace costs 1 MP, has a two-turn cooldown and two-turn duration, and draws all enemy aggro to Dog. While active, it has a Medium Chance (40%) to let Dog survive a fatal blow at 1 HP. If Hibernate begins while Brace is active, Dog uses Swipe immediately before entering Stupor. Hibernate begins when Dog reaches 0 HP. During combat he recovers 25% of maximum HP per Doggo turn and immediately revives at 50% HP with a free Swipe. During world movement he recovers 1 HP per successful step and revives at 50% HP without an automatic action."]},{title:"AUTOMATIC HIBERNATE",paragraphs:["The former healing-and-manual-Awaken recovery loop is retired; the two-turn automatic Hibernate cycle replaces it."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Doggo at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Discipline tab contains only Brace and live Hibernation status. Fuse Tarots is an Occultism button alongside Embalm and Create Tarot; it opens a compact two-slot fusion interface outside battle. Transfer is no longer presented in Dog's Discipline."]}]},
+{ id:"DOG", title:"Dog", intro:"Dog is the Dosa's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Dog's combat turn exposes Gnash, Swipe, Guard, acquired Yōma skills, and learned Spellbook skills. Brace is not a combat-turn skill; it appears only in Dog's Discipline tab."]},{title:"DOG'S DISCIPLINE",paragraphs:["Brace costs 1 MP, has a two-turn cooldown and two-turn duration, and draws all enemy aggro to Dog. While active, it has a Medium Chance (40%) to let Dog survive a fatal blow at 1 HP. If Hibernate begins while Brace is active, Dog uses Swipe immediately before entering Stupor. Hibernate begins when Dog reaches 0 HP. During combat he recovers 25% of maximum HP per Dog turn and immediately revives at 50% HP with a free Swipe. During world movement he recovers 1 HP per successful step and revives at 50% HP without an automatic action."]},{title:"AUTOMATIC HIBERNATE",paragraphs:["The former healing-and-manual-Awaken recovery loop is retired; the two-turn automatic Hibernate cycle replaces it."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Dog at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Discipline tab contains only Brace and live Hibernation status. Fuse Tarots is an Occultism button alongside Embalm and Create Tarot; it opens a compact two-slot fusion interface outside battle. Transfer is no longer presented in Dog's Discipline."]}]},
  { id:"HOUND", title:"Hunter's Hound", intro:"Hound is Hunter's class Companion, a werebeast with wolf and human forms.", sections:[{title:"WOLF FORM",paragraphs:["Wolf form offers Guard, Roar, and Swipe. Wolf form cannot regenerate HP normally."]},{title:"HUMAN FORM",paragraphs:["At 0 HP Hound changes to human form. Human form offers Guard and Eat; Revert becomes available once Hound reaches 50% of maximum HP. Eat is human-form only and can restore Hound HP by leeching from a living enemy."]},{title:"HUNT IS HUNTER'S DISCIPLINE",paragraphs:["Bodyguard, Assault, and Poach belong to Hunter's Hunt discipline, not Hound's Companion skill set. On a successful battle victory, a defeated persistent Hound returns at 1 HP in human form."]}]},
 { id:"CHARM_YOMA", title:"Summoned Charm Yōma", intro:"A summoned Charm Yōma is a temporary battle participant created from a physical Charm.", sections:[{title:"SUMMONED PARTY MEMBER",paragraphs:["A summoned Yōma occupies a Companion slot and acts according to its established profile and runtime behavior. Its presence does not make it a permanent Companion record."]},{title:"CHARM AND SUMMON ARE DISTINCT",paragraphs:["The physical Charm remains in Inventory while its Yōma is summoned. Battle cleanup removes the temporary participant; Charm durability is resolved at battle completion. Charm Yōma are temporary summons and do not use persistent Companion recovery."]}]}
 ]},
@@ -6004,9 +6004,9 @@ const HELP_LIBRARY = Object.freeze([
 { id:"TALK_ENCOUNTERS", title:"Talk Encounters", intro:"Talk encounters are noncombat interactions with registered Talkers.", sections:[{title:"INSPECT AND DEMANDS",paragraphs:["Inspect starts a Talk encounter and repeats the Talker's exact stored offering and current mood. A requested Spellbook is identified by its specific name. The demand does not reroll when inspected again."]},{title:"PLAYER CHOICES",bullets:["Give — opens Inventory; only the exact requested offering resolves the encounter.","Refuse — ends the interaction negatively.","Attack — ends neutrally with the Talker's response; no attack, skill, or combat effect executes.","Shop — available for the Old Hag and opens her accessory storefront."]}]}
 ]},
 { id:"ITEMS", label:"ITEMS & EQUIPMENT", topics:[
-{ id:"SPELLBOOKS", title:"Spellbooks", intro:"Spellbooks are physical inventory items that can teach a Player Spell or activate a Condition.", sections:[{title:"READ",paragraphs:["READ checks the selected Spellbook for an available Player-eligible Spell or unacquired Condition, then randomly selects one valid outcome. Doggo-exclusive Spells are not taught to the Player. The physical book is consumed only when a valid outcome exists; if no outcomes remain, the book is retained."]},{title:"CONDITIONS",paragraphs:["A Condition result activates on the Player and is recorded as acquired. Its defined movement-step or combat-turn duration advances in the appropriate context. Conditions expire according to their own rules and may then be acquired again."]}]},
+{ id:"SPELLBOOKS", title:"Spellbooks", intro:"Spellbooks are physical inventory items that can teach a Player Spell or activate a Condition.", sections:[{title:"READ",paragraphs:["READ checks the selected Spellbook for an available Player-eligible Spell or unacquired Condition, then randomly selects one valid outcome. Dog-exclusive Spells are not taught to the Player. The physical book is consumed only when a valid outcome exists; if no outcomes remain, the book is retained."]},{title:"CONDITIONS",paragraphs:["A Condition result activates on the Player and is recorded as acquired. Its defined movement-step or combat-turn duration advances in the appropriate context. Conditions expire according to their own rules and may then be acquired again."]}]},
 { id:"CHARMS", title:"Yōma Charms", intro:"A Charm is a physical item that stores a Yōma for summoning.", sections:[{title:"ACQUISITION",paragraphs:["Charms are acquired from the General Merchant using the Tarot category and quantity required by the offer. Each merchant offer receives a session-fixed rarity and crafting cost."]},{title:"RARITY AND DURABILITY",bullets:["Apprentice — 2 regular Tarots; 3 summoned battles.","Novice — 5 regular Tarots; 7 summoned battles.","Herald — 3 Lucky Tarots; 10 summoned battles.","Master — 5 Lucky Tarots; no finite durability."]},{title:"BATTLE USE",paragraphs:["Summoning marks the physical Charm for the current encounter. Repeated use of the same Charm in one battle does not spend additional durability. A finite Charm loses one use when that battle completes."]}]},
-{ id:"TAROTS", title:"Tarots and Lucky Tarots", intro:"Tarots are crafting materials and can preserve abilities recorded from defeated Yōma.", sections:[{title:"CREATE TAROT",paragraphs:["Onmyōji can convert a Burial Mound into a Tarot containing one randomly selected recorded Spell or Yōma ability belonging to the fallen enemy. A Burial Mound's recorded source and abilities are shown in Inventory."]},{title:"FUSE TAROTS",paragraphs:["Dosa can fuse two different regular Tarots outside battle into one Lucky Tarot. The preview shows both stored skills at equal 50/50 odds; fusion consumes both input Tarots. Lucky Tarots cannot be used as fusion inputs."]},{title:"OTHER USES",paragraphs:["Tarots and Lucky Tarots are also used to craft physical Yōma Charms according to each merchant offer's rarity and crafting cost."]}]},
+{ id:"TAROTS", title:"Tarots and Lucky Tarots", intro:"Tarots are crafting materials and can preserve abilities recorded from defeated Yōma.", sections:[{title:"CREATE TAROT",paragraphs:["Dosa can convert a Burial Mound into a Tarot containing one randomly selected recorded Spell or Yōma ability belonging to the fallen enemy. A Burial Mound's recorded source and abilities are shown in Inventory."]},{title:"FUSE TAROTS",paragraphs:["Dosa can fuse two different regular Tarots outside battle into one Lucky Tarot. The preview shows both stored skills at equal 50/50 odds; fusion consumes both input Tarots. Lucky Tarots cannot be used as fusion inputs."]},{title:"OTHER USES",paragraphs:["Tarots and Lucky Tarots are also used to craft physical Yōma Charms according to each merchant offer's rarity and crafting cost."]}]},
 { id:"INVENTORY_EQUIPMENT", title:"Inventory and Equipment", intro:"Inventory stores physical items; Equipment stores items currently assigned to Player equipment slots.", sections:[{title:"INVENTORY",paragraphs:["Physical Spellbooks, Charms, Tarots, keys, and other acquired items are recorded as inventory entries. Item-specific actions operate on the selected item."]},{title:"EQUIPMENT",paragraphs:["Equipping moves an item from Inventory into a compatible Equipment slot. Unequipping returns it to Inventory. Equipped STAT and vitality bonuses are calculated from current equipment. The current accessory system supports two Ring positions and one position for each other defined accessory slot."]}]}
 ]}
 ]);
@@ -6292,8 +6292,8 @@ function handleClick(event) {
                 class: classId,
                 name: className
             },
-            doggo: {
-                present: classId === "onmyoji"
+            dog: {
+                present: classId === "dosa"
             }
         });
         state.data = state.gameplay.getState();
@@ -6377,8 +6377,8 @@ function handleClick(event) {
         const nextPanel = requestedPanel === "FUSE TAROTS" ? "ABILITIES" : requestedPanel;
         if (requestedPanel === "FUSE TAROTS") state.fuseTarotsOpen = true;
         if (requestedPanel.startsWith(DISCIPLINE_PANEL_PREFIX) && !isPlayerDisciplinePanel(requestedPanel)) return;
-        if (state.data.player?.class !== "onmyoji" &&
-            ["DOGGO", "OCCULT", "PURIFICATION", "FUSE TAROTS"].includes(requestedPanel)) return;
+        if (state.data.player?.class !== "dosa" &&
+            ["DOG", "OCCULT", "PURIFICATION", "FUSE TAROTS"].includes(requestedPanel)) return;
         if (requestedPanel === "HOUND" && state.data.player?.class !== "hunter") return;
         if (requestedPanel === "FUSE TAROTS" && isFusionBattleActive()) return;
         state.activePanel = nextPanel;
@@ -6410,16 +6410,16 @@ function handleClick(event) {
         !commandButton.disabled
     ) {
         const transferChoice = commandButton.dataset.transferCondition;
-        if (transferChoice && state.pendingDoggoTransfer) {
-            if (!state.pendingDoggoTransfer.options.some(option => option.id === transferChoice)) return;
-            state.pendingDoggoTransfer.conditionId = transferChoice;
-            if (state.data.doggo?.spellbookConditionSlot) renderPanel();
-            else submitDoggoTransfer();
+        if (transferChoice && state.pendingDogTransfer) {
+            if (!state.pendingDogTransfer.options.some(option => option.id === transferChoice)) return;
+            state.pendingDogTransfer.conditionId = transferChoice;
+            if (state.data.dog?.spellbookConditionSlot) renderPanel();
+            else submitDogTransfer();
             return;
         }
         const transferConfirm = commandButton.dataset.transferConfirm;
-        if (transferConfirm && state.pendingDoggoTransfer) {
-            submitDoggoTransfer(transferConfirm === "yes");
+        if (transferConfirm && state.pendingDogTransfer) {
+            submitDogTransfer(transferConfirm === "yes");
             return;
         }
         const command = commandButton.dataset.command || "";
@@ -6510,15 +6510,15 @@ function handleClick(event) {
 function handleFusionDragStart(event) {
     const target = event.target instanceof Element ? event.target : null;
     const transferCard = target?.closest("[data-transfer-source-index]");
-    if (transferCard && state.root.contains(transferCard) && state.data.player?.class === "onmyoji" &&
-        state.data.doggo?.present === true && Number(state.data.doggo?.form) >= 13) {
+    if (transferCard && state.root.contains(transferCard) && state.data.player?.class === "dosa" &&
+        state.data.dog?.present === true && Number(state.data.dog?.form) >= 13) {
         event.dataTransfer?.setData("application/x-xanadu-spellbook", transferCard.dataset.transferSourceIndex);
         event.dataTransfer?.setData("text/plain", transferCard.dataset.transferSourceIndex);
         if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
         return;
     }
     const card = target?.closest("[data-fusion-source-index]");
-    if (!card || !state.root.contains(card) || isFusionBattleActive() || state.data.player?.class !== "onmyoji") return;
+    if (!card || !state.root.contains(card) || isFusionBattleActive() || state.data.player?.class !== "dosa") return;
     event.dataTransfer?.setData("text/plain", card.dataset.fusionSourceIndex);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
 }
@@ -6526,8 +6526,8 @@ function handleFusionDragStart(event) {
 function handleFusionDragOver(event) {
     const target = event.target instanceof Element ? event.target : null;
     const transferSlot = target?.closest("[data-transfer-slot]");
-    if (transferSlot && state.root.contains(transferSlot) && state.data.player?.class === "onmyoji" &&
-        state.data.doggo?.present === true && Number(state.data.doggo?.form) >= 13) {
+    if (transferSlot && state.root.contains(transferSlot) && state.data.player?.class === "dosa" &&
+        state.data.dog?.present === true && Number(state.data.dog?.form) >= 13) {
         event.preventDefault();
         if (event.dataTransfer) event.dataTransfer.dropEffect = "copy";
         transferSlot.classList.add("is-over");
@@ -6549,14 +6549,14 @@ function handleFusionDrop(event) {
         const rawIndex = event.dataTransfer?.getData("application/x-xanadu-spellbook") ||
             event.dataTransfer?.getData("text/plain") || "";
         const index = rawIndex.trim() ? Number(rawIndex) : NaN;
-        if (Number.isInteger(index)) beginDoggoTransfer(index);
+        if (Number.isInteger(index)) beginDogTransfer(index);
         return;
     }
     const slot = target?.closest("[data-fuse-slot]");
     if (!slot || !state.root.contains(slot)) return;
     event.preventDefault();
     slot.classList.remove("is-over");
-    if (isFusionBattleActive() || state.data.player?.class !== "onmyoji") return;
+    if (isFusionBattleActive() || state.data.player?.class !== "dosa") return;
     const index = Number(event.dataTransfer?.getData("text/plain"));
     const item = getInventoryItems().find(candidate => candidate.inventoryIndex === index);
     const slotIndex = Number(slot.dataset.fuseSlot);
@@ -7072,7 +7072,7 @@ function shutdown() {
     state.data = null;
 
     state.activePanel = "ABILITIES";
-    state.pendingDoggoTransfer = null;
+    state.pendingDogTransfer = null;
     state.activeService = null;
     state.statusSessionExpanded = false;
     state.menuActive = true;
