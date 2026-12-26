@@ -130,3 +130,8 @@ CORE_ENTRY resolves Gambler's Take Cover follow-ups inside the shared damage res
 ## Gambler Sharpshooter cylinder presentation bridge
 
 CORE_ENTRY retains the authoritative six-slot Sharpshooter cylinder and its existing event-driven random vacant-slot loading. It publishes a read-only display projection of those six slot records to the Player battle participant's metadata as `gamblerCylinder`; each entry is either null or the loaded round's glyph and load round. CORE also prepares one random Gambler validator chamber and glyph whenever 12 Chambers becomes ready, publishing it as `gamblerValidator`. On activation, the prepared validator is consumed, the existing random Sharpshooter landing is resolved, and `gamblerLastLanding` publishes the actual landing chamber, glyph, and spin sequence for the Interface animation. The projections do not select or load Sharpshooter rounds, alter match/effect resolution, or consume ammunition. CORE_ENTRY version: **1.9.61**.
+
+
+## Gambler 12 Chambers result reveal bridge
+
+CORE retains the consumed validator glyph and its chamber index alongside the authoritative Sharpshooter landing record, publishing both as part of `gamblerLastLanding`. This preserves the exact prepared pick for the Interface's post-spin reveal without changing validator selection, Sharpshooter landing, match resolution, or effect execution. The Interface controls only reveal timing; CORE remains the source of both results. CORE_ENTRY version: **1.9.62**.
