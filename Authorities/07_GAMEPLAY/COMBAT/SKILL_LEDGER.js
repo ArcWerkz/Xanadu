@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.22
+ * Version: 1.0.23
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.22";
+const VERSION = "1.0.23";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -36,7 +36,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
       }),
       purification: Object.freeze({
         name: "Purification",
-        abilities: Object.freeze(["purify", "osmose", "call"])
+        abilities: Object.freeze(["purify", "osmose"])
       })
     })
   }),
@@ -351,15 +351,13 @@ const DEFINITIONS = {
   call: {
     id: "call",
     name: "Call",
-    classification: "discipline_ability",
+    classification: "player_ability",
     owner: {
-      type: "class",
-      id: "dosa"
+      type: "player",
+      id: "player"
     },
-    discipline: "purification",
     cost: {
-      talismans: 3,
-      mp: "all"
+      mp: 3
     },
     target: "charm",
     condition: {
@@ -1206,7 +1204,22 @@ const DEFINITIONS = {
     },
     rulesStatus: "defined"
   },
-    brace: { id: "brace", name: "Brace", classification: "companion_ability", owner: { type: "companion", id: "dog" }, cost: { mp: 1 }, cooldownTurns: 2, target: "self", effect: { type: "aggro_redirect_and_fatal_survival", durationTurns: 2, fatalSurvivalChance: 0.4, survivalHP: 1, failedSurvivalTriggers: "swipe_then_hibernate" } },
+    brace: {
+      id: "brace",
+      name: "Brace",
+      classification: "companion_ability",
+      owner: { type: "companion", id: "dog" },
+      cost: { mp: 0 },
+      cooldownTurns: 2,
+      target: "self",
+      effect: {
+        type: "reactive_stance",
+        durationTurns: 1,
+        afterTakingDamage: { chance: "low", chanceValue: 0.20, action: "swipe", requiresDogAlive: true },
+        lightDominant: { hpRestorationPerTurnWithoutDamage: 1 },
+        darkDominant: { swipeTargetFreezeChance: "low", chanceValue: 0.20, freezeDurationTurns: 1 }
+      }
+    },
   awaken: { id: "awaken", name: "Awaken", classification: "discipline_ability", owner: { type: "discipline", classId: "dosa", id: "purification" }, target: "dog", condition: { dogHibernating: true, dogHPPercentAtLeast: 40 }, effect: { type: "end_hibernation", atFullHP: { forcedAbility: "roar", learnedSkillRequired: false, unblockable: true, cannotMiss: true, damage: { base: 2, addPlayerMissingHP: true }, enemyStunTurns: 2, playerStunTurns: 1 } } },
 
   regenerate: {
