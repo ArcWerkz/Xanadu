@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.38";
+const AUTHORITY_VERSION = "1.26.39";
 
 const state = {
     status: "uninitialized",
@@ -4110,12 +4110,6 @@ function renderDisciplineGroup(panel, disciplineId) {
     if (currentClass === "brawler" && disciplineId === "stance") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
-        const commands = element("div", "xan-command-grid");
-        for (const skillId of skillIds) {
-            commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId));
-        }
-        section.appendChild(commands);
-
         const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
         const guard = conditions.find(condition => condition.type === "brawler_stance" && condition.stance === "guard");
         const athletics = conditions.find(condition => condition.type === "brawler_athletics");
@@ -4133,6 +4127,11 @@ function renderDisciplineGroup(panel, disciplineId) {
             stanceGlyphs.appendChild(item);
         }
         section.appendChild(stanceGlyphs);
+        const stanceCommands = element("div", "xan-command-grid");
+        stanceCommands.appendChild(makeCommand("GRIT", "ability.guard_stance", Boolean(cooldown && Number(cooldown.remainingTurns) > 0)));
+        stanceCommands.appendChild(makeCommand("RELEASE", "ability.release", stance === "neutral"));
+        stanceCommands.appendChild(makeCommand("GRIN", "ability.killer_stance"));
+        section.appendChild(stanceCommands);
         const kills = Math.max(0, Number(state.data?.player?.kills) || 0);
         const positiveEffects = [];
         const negativeEffects = [];
@@ -4196,11 +4195,6 @@ function renderDisciplineGroup(panel, disciplineId) {
             section.appendChild(element("div", "xan-bullet-counter", "SECOND NON-EVADED HIT // STAGE 1 COUNTER // 2 DAMAGE // 40% CHANCE STAGE 2 // 4 DAMAGE"));
             if (cooldown) section.appendChild(element("div", "xan-bullet-counter", "GUARD COOLDOWN // " + cooldown.remainingTurns + " TURNS"));
         }
-        const stanceCommands = element("div", "xan-command-grid");
-        stanceCommands.appendChild(makeCommand("GRIT", "ability.guard_stance", Boolean(cooldown && Number(cooldown.remainingTurns) > 0)));
-        stanceCommands.appendChild(makeCommand("RELEASE", "ability.release", stance === "neutral"));
-        stanceCommands.appendChild(makeCommand("GRIN", "ability.killer_stance"));
-        section.appendChild(stanceCommands);
     } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
         const discipline = element("div", "xan-gambler-discipline");
         discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
