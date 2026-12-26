@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — SOUL ETCHER
 
-A soul-energy combatant using Tarot techniques and the Body Horror discipline's living-flesh growth system.
+A soul-energy combatant who cultivates living flesh into persistent Companions through the Body Horror discipline and crystalline Homunculus Arts.
 
 ## Player abilities
 
