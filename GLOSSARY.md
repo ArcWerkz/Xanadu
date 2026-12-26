@@ -120,7 +120,7 @@ Use these verbs consistently in design, dossiers, interface text, and code comme
 | **Companion** | A party actor that participates alongside the Player. A Companion is not the Player and does not use Player action terminology unless explicitly controlled through a Player command. |
 | **Yōma** | The game's creature/actor term. Specify hostile Yōma, summoned Charm Yōma, or Companion Yōma where the distinction matters. |
 | **Hound** | The Hunter's werebeast Companion. Keep distinct from Dog. |
-| **Dog / Dog** | The separate dog Companion and its associated Discipline/recovery systems. |
+| **Dog** | The separate dog Companion and its associated Discipline/recovery systems. |
 
 ## Action and execution vocabulary
 
@@ -155,6 +155,8 @@ These links point to the files that own the detailed rules or implementation. Th
 |---|---|---|
 | Shared combat rules, action categories, shared Guard, stat scaling, authority boundaries | [Combat dossier](Authorities/07_GAMEPLAY/COMBAT/Combat.md) | Shared combat model and category distinctions. |
 | Combat phase order and lifecycle | [Combat Flow dossier](Authorities/07_GAMEPLAY/COMBAT/CombatFlow.md) | Player / Companion / Enemy sequencing, turn completion, and effect timing. |
+| Dosa class, Mystic Arts, Occultism, Purification | [Dosa dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-DOSA.md) | Canonical Dosa class abilities, disciplines, and runtime identity. |
+| Dog Companion, Forms, Brace, Hibernate, Tarot and Spellbook interactions | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md) | Canonical Dog Companion design and implementation status. |
 | Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
 | Brawler stance, Pummel, Stinger, Athletics, Counter, Malice | [Brawler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-BRAWLER.md) | Canonical Brawler design and implementation status. |
 | Retired and proposed Player class material | [Player WIP dossier](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Non-active concepts; not runtime authority. |
