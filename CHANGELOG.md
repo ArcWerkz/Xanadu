@@ -1,3 +1,11 @@
+## 2026-12-25 — Shared Tarot Inventory actions
+
+- Removed the obsolete FEED DOG action from regular and Lucky Tarots, along with its CORE command route and Gameplay State transaction. Dog's FEED DOG command remains attached to Unstable Talismans; INFUSE INTO DOG remains a separate Dosa/Dog capability.
+- Confirmed Create Tarot remains removed: no Burial Mound conversion command or Inventory action is present in current runtime.
+- Moved FUSE TAROTS into the shared Inventory interface for every Player. Fusion remains unavailable during battle, consumes two distinct regular Tarots with one stored skill each, and creates one Lucky Tarot retaining either input skill at equal 50/50 odds. Lucky Tarots remain ineligible as inputs.
+- Removed Fuse Tarots from Mystic Arts / Occultism. Updated CORE_ENTRY to 1.9.72, Gameplay State to 1.5.12, and Interface Authority to 1.26.57.
+- Updated Player/Dog dossiers, Help reference, and root Glossary. Source-level validation only; no browser or in-game test was run.
+
 ## 2026-12-25 — Skill Pool companion category validation
 
 - Fixed `SKILL_POOL` validation to accept the already-declared `companion` category in both skill registration and category lookup.
