@@ -110,7 +110,7 @@ While Dosa's Dark balance is greater than Light, Dog deals 1 additional damage p
 
 ## Defeat and feeding
 
-**Feed Dog** remains unavailable while Dog is at 0 HP; the Gameplay State handler rejects feeding while defeated. Subsume does not restore a defeated Dog. Without Brace, fatal damage enters Hibernate at 0 HP. During Brace's active turn, fatal damage triggers Hibernate at 1 HP under the approved design; current runtime still implements the superseded 40% survival roll and failure-triggered Swipe. If battle ends before he reaches 50% MAX HP, Dog remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP without an automatic action. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
+Tarot feeding is not a Dog action. **FEED DOG** consumes an Unstable Talisman: it restores 3 HP when Dog is alive or immediately awakens a Hibernating Dog at 50% MAX HP. A defeated Dog who is not Hibernating cannot be fed. Subsume does not restore a defeated Dog. Without Brace, fatal damage enters Hibernate at 0 HP. During Brace's active turn, fatal damage triggers Hibernate at 1 HP under the approved design; current runtime still implements the superseded 40% survival roll and failure-triggered Swipe. If battle ends before he reaches 50% MAX HP, Dog remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP without an automatic action. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
 
 ## Feeding and Infuse
 
