@@ -54,7 +54,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 
 - Dog's Discipline presents **BRACE**, the Form 13 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and redirects all enemy aggro. Fatal damage during that active turn triggers Hibernate at 1 HP.
 - Hibernation status includes Dog's current HP, a wolf-silhouette portrait filled with bright purple, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
-- Mystic Arts → Occultism presents **EMBALM**, **CREATE TAROT**, and **FUSE TAROTS** as peer buttons. Fuse Tarots opens a compact two-slot fusion interface in the Occultism panel.
+- Mystic Arts → Occultism presents **EMBALM** and **FUSE TAROTS**. Fuse Tarots opens a compact two-slot fusion interface in the Occultism panel.
 
 ## Hunter Combat actions and Hunt Collection
 
@@ -77,7 +77,7 @@ The header **OPTIONS** service opens the shared Service Panel window. Its conten
 - Shared Player Abilities and Player Stats remain in Help rather than the Character Select lower-right information area.
 - Character Select retains the four starting stats inline with the class name and class title, beneath PLAYER CLASS//01.
 - During a summoned Charm Yōma's Companion slot, **END TURN** resolves its profile-defined automatic action; there is no **ACT** ability. **GUARD** remains a selectable alternative and consumes that Yōma's slot. Passive traits remain active without manual activation. Inventory exposes **INVOKE** only for Charms whose summoned Yōma profile defines an outside-combat effect; Invoke consumes one durability use.
-- During an Dosa run, the sidebar exposes separate **MYSTIC ARTS** and **DOG'S DISCIPLINE** tabs. Dog's Discipline presents Brace, the live Hibernation display, and the Form 13 Transfer interface. Fuse Tarots is a third button in Mystic Arts → Occultism, alongside Embalm and Create Tarot; selecting it expands a compact two-slot interface in the same panel.
+- During an Dosa run, the sidebar exposes separate **MYSTIC ARTS** and **DOG'S DISCIPLINE** tabs. Dog's Discipline presents Brace, the live Hibernation display, and the Form 13 Transfer interface. Fuse Tarots is an Occultism action alongside Embalm; selecting it expands a compact two-slot interface in the same panel.
 - The legacy Fuse Tarots route opens Mystic Arts with the fusion interface expanded. The Form 13 Spellbook Transfer interface remains in Dog's Discipline, including Condition selection and Yes/No replacement. Only Fuse Tarots was moved out of Dog's tab.
 - Inspecting a closed locked door displays its existing description in a Yes/No prompt. Yes opens Inventory restricted to KEY items, each with a **USE KEY** action; No is handled by CORE and turns the Player away from the door. The Interface does not validate key compatibility or unlock doors itself. A successful matching-key unlock consumes and destroys the selected key; wrong keys remain in Inventory.
 - Article text is escaped before insertion into the Help article pane.
