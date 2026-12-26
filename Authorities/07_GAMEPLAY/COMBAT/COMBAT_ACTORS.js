@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.4.5
+   Version: 1.4.6
 
    Responsibilities:
    - Define Player and Dog combat identities.
@@ -148,7 +148,8 @@ const DOG_DEFINITION = Object.freeze({
          */
         commanded: Object.freeze([
             "gnash",
-            "swipe"
+            "swipe",
+            "embody"
         ]),
 
         /*
