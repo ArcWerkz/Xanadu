@@ -3369,3 +3369,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated the Interface dossier's top-level Mercenary presentation description and Doggo recovery controls to match the separate Bullet Arts Discipline tab and approved Brace design.
 
 - Added the remaining Player architecture discrepancy: Dosa's Occultism/Purification groups remain separate in the combat catalogues but are combined by an Onmyōji-specific interface branch into one Mystic Arts tab. The displayed Dosa design is retained; catalogue normalization remains an open source-structure issue.
+
+
+## 2026-12-25 — Conceal Gambler 12 Chambers validator glyph
+- The ready bullet in the upper-right Gambler cylinder now displays only a **?** glyph. The actual randomly prepared validator remains private to CORE and is not exposed through visible text, title, or accessibility labels.
+- Clicking the question-mark bullet still invokes the same prepared validator and existing 12 Chambers resolution; the Sharpshooter landing reveals the outcome.
+- Interface Authority advanced to 1.26.45; updated Interface and Gambler dossiers.
