@@ -4557,6 +4557,14 @@ function renderSoulEtcherBodyHorror(section) {
         participant.metadata?.soulEtcherClone === true && Number(participant.vitals?.hp) > 0
     );
     const bySlot = new Map(clones.map(clone => [Number(clone.metadata.companionSlot), clone]));
+    const occupiedSlots = [null, null];
+    for (const participant of companions) {
+        const declared = Number(participant.metadata?.companionSlot);
+        const slotIndex = Number.isInteger(declared) && declared >= 1 && declared <= 2
+            ? declared - 1
+            : participant.id === "dog" ? 0 : occupiedSlots.findIndex(slot => slot === null);
+        if (slotIndex >= 0 && slotIndex < 2 && occupiedSlots[slotIndex] === null) occupiedSlots[slotIndex] = participant;
+    }
     const heart = makeCommand("", "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 0);
     heart.classList.add("xan-soul-etcher-heart");
     heart.appendChild(createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0));
@@ -4575,7 +4583,7 @@ function renderSoulEtcherBodyHorror(section) {
     slots.style.flex = "1";
     for (let index = 1; index <= 2; index += 1) {
         const clone = bySlot.get(index);
-        const occupant = companions.find(participant => Number(participant.metadata?.companionSlot) === index);
+        const occupant = occupiedSlots[index - 1];
         const card = element("div", "xan-soul-etcher-clone-slot" + (clone ? " is-occupied" : " is-empty"));
         card.style.border = "1px solid rgba(190,160,145,.35)";
         card.style.borderRadius = "8px";
