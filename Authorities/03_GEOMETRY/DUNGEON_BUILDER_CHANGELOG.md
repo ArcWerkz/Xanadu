@@ -1,3 +1,11 @@
+## 2026-12-26 — Obelisk map object and Safe Room terrain
+
+- Added light-pink `safeRoom` terrain to the BMP palette and parser (RGB 244, 182, 210 / #F4B6D2).
+- Added the centered `obelisk` room marker, rendered as a black upward-facing triangle in the Designer and map-selection preview. It must be placed on Safe Room terrain; only one Obelisk is allowed per floor.
+- Updated JSON and mapdata validation to preserve the new placement type and reject an Obelisk on ordinary room terrain.
+- Runtime World Instance maps Safe Room tiles to the same material target as the beige Player start room; CORE owns the NPC and encounter behavior.
+- Dungeon Builder version: 1.5.3. Static parser and Designer script checks passed; browser and in-game map-authoring tests were not performed.
+
 ## 2026-12-25 — Chest accessory loot settings
 
 - Added optional accessory type and rarity properties to centered Chest objects in the Map Designer Properties dock. The settings are preserved across selection, movement, undo, floor changes, JSON sidecars, and extended `.mapdata` export/import; older sidecars remain compatible.
