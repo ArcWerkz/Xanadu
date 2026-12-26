@@ -149,6 +149,9 @@ Do not describe a feature as implemented merely because it is visible in the int
 | **Purify** | Dosa Purification Discipline Ability. Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Adds 2 Light and removes 1 Dark. |
 | **Osmose** | Dosa Purification Discipline Ability. Costs 1 HP and 1 MP and restores 1 Lantern and 1 Mirror charge. Light dominance adds 2 Player HP, 1 Dog HP, and 1 Dog MP. Dark dominance grants Dog +1 outgoing damage and -1 incoming damage, plus a Medium Chance (40%) to strike a random enemy for 1 damage at Enemy-turn start. |
 | **Dosa Light/Dark Balance** | Persistent Player-state values used by Dosa Mystic Arts. Embalm adds 2 Dark and removes 1 Light; Purify adds 2 Light and removes 1 Dark. The larger value is dominant; equal values are Neutral. |
+| **Embody** | Dog's commanded balance-attunement action. While Light dominates, Dog restores 1 HP per Dog turn and gains additional damage equal to Player Humanity × 0.100. While Dark dominates, Dog gains +1 damage and loses 1 HP per Dog turn. The attunement ends when its dominance shifts. |
+| **Bargain** | Unassigned WIP Player-class concept. Not registered, selectable, or executable; mechanics remain undefined. |
+
 | **봉 / 파** | Hangul glyphs used on the Dosa Mystic Arts controls: 봉 labels Purify (Seal) and 파 labels Embalm (Break). |
 
 
@@ -175,6 +178,9 @@ These links point to the files that own the detailed rules or implementation. Th
 | Dosa class, Mystic Arts, Occultism, Purification | [Dosa dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-DOSA.md) | Canonical Dosa class abilities, disciplines, and runtime identity. |
 | Embalm and Unstable Talisman | [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js) and [Dosa dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-DOSA.md) | Two-turn mark, any-source death drop, world-use outcomes, and movement expiry. |
 | Purify, Osmose, and Dosa Balance | [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), [Gameplay State](Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js), and [Dosa dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-DOSA.md) | Persistent balance values, charge/resource exchange, dominance effects, and instant-kill resolution. |
+| Dog Embody and Form 5 Transfer | [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md), and [Interface Authority](Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js) | Dog's balance attunement, wolf silhouette, and Form 5 Spellbook Transfer. |
+| Bargain WIP | [Player class WIP reserve](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Retained as an unassigned, non-executable Player-class concept. |
+
 | Dog Companion, Forms, Brace, Hibernate, Tarot and Spellbook interactions | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md) | Canonical Dog Companion design and implementation status. |
 | Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
 | Brawler stance, Pummel, Stinger, Athletics, Counter, Malice | [Brawler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-BRAWLER.md) | Canonical Brawler design and implementation status. |
