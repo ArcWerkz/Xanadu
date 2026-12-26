@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.8";
+const MODULE_VERSION = "1.3.9";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -105,13 +105,13 @@ const SKILL_DEFINITIONS = [
     ----------------------------------------------------- */
 
     {
-        id: "burn",
-        name: "Burn",
+        id: "lantern",
+        name: "Lantern",
         category: SKILL_CATEGORIES.DOSA
     },
     {
-        id: "shield",
-        name: "Shield",
+        id: "mirror",
+        name: "Mirror",
         category: SKILL_CATEGORIES.DOSA
     },
     {
