@@ -7,10 +7,14 @@
 - Dog's turn phase, battle participant, state API, and interface routing use the `dog` identity. Existing skill IDs and behavior are unchanged.
 
 
-Brace and automatic Hibernate are implemented in CORE and Skill Execution. Dog's Discipline presents the BRACE command, the Form 13 TRANSFER interface, and—while Dog is hibernating—a live recovery display with current HP, a bright-purple wolf silhouette, and the remaining turns or world steps until revival. Brace costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Fatal damage during that active turn triggers Hibernate at 1 HP. It draws all enemy aggro to Dog but does not reduce incoming damage. Hibernate normally begins at 0 HP; fatal damage during Brace's active turn instead triggers Hibernate at 1 HP. The current runtime's 40% survival roll and failure-triggered Swipe are superseded design behavior. During combat, Dog cannot attack and recovers 25% of MAX HP per Dog turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he remains hibernating and recovers 1 HP per successful world movement step until he reaches 50% MAX HP, when he revives without an automatic action.
+Brace and automatic Hibernate are implemented in CORE and Skill Execution. Dog's Discipline presents the balance-colored wolf silhouette, BRACE command, Form 5 TRANSFER interface, and—while Dog is hibernating—a live recovery display with current HP, a bright-purple wolf silhouette, and the remaining turns or world steps until revival. Brace costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Fatal damage during that active turn triggers Hibernate at 1 HP. It draws all enemy aggro to Dog but does not reduce incoming damage. Hibernate normally begins at 0 HP; fatal damage during Brace's active turn instead triggers Hibernate at 1 HP. The current runtime's 40% survival roll and failure-triggered Swipe are superseded design behavior. During combat, Dog cannot attack and recovers 25% of MAX HP per Dog turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he remains hibernating and recovers 1 HP per successful world movement step until he reaches 50% MAX HP, when he revives without an automatic action.
 
 
 Dog is the Player's bound Yōma companion. His Form and GP persist while he is absent. Dog progression is expressed through Forms; no separate Dog level progression is defined here.
+
+## Embody — Dog Command Action
+
+Embody is a commanded Dog action alongside the Yōma Ledger versions of Gnash and Swipe. It requires Light or Dark to be dominant when activated and remains active until that dominance changes. While Light dominates, Dog restores 1 HP at the start of each Dog turn and gains additional damage equal to Player Humanity × 0.100. While Dark dominates, Dog gains +1 additional damage and loses 1 HP at the start of each Dog turn. The existing Dosa Dark-dominance package from Osmose remains separate and stacks with Dark Embody. Neutral balance cannot activate Embody.
 
 ## Form and GP evolution
 
@@ -63,9 +67,9 @@ Pester grants Dog two additional action opportunities on the next turn. The pass
 
 Unlocks the **INFUSE INTO DOG** Inventory action for Dosa runs. When Dog is present, alive, and has Infuse in his ability list, each Tarot or Lucky Tarot containing a valid Yōma skill can be selected individually. Infuse consumes one selected Tarot and adds its stored skill to Dog's acquired commanded skills. Gnash, Swipe, and skills Dog already knows are ineligible. Infuse does not restore HP or award GP; those are separate effects of **FEED DOG**.
 
-### The Keenest Herald — Dog Form 13
+### The Keenest Herald — Dog Form 5
 
-At Form 13, the **Transfer** transaction remains defined for Dosa runs while Dog is present. It can equip a physical Spellbook without READ acquisition, allows a choice among multiple Conditions (Melancholy offers **Befuddled** or **Confused**), and requires Yes/No confirmation before replacing an occupied slot. Yes destroys the previously equipped Spellbook and equips the incoming one; No preserves both. The Form 13 Transfer interface remains in Dog's Discipline. Only Fuse Tarots was moved to Mystic Arts → Occultism.
+At Form 5, the **Transfer** transaction remains defined for Dosa runs while Dog is present. It can equip a physical Spellbook without READ acquisition, allows a choice among multiple Conditions (Melancholy offers **Befuddled** or **Confused**), and requires Yes/No confirmation before replacing an occupied slot. Yes destroys the previously equipped Spellbook and equips the incoming one; No preserves both. The Form 5 Transfer interface remains in Dog's Discipline. Only Fuse Tarots was moved to Mystic Arts → Occultism.
 
 ### Shares Burden of Life — Form 15
 
@@ -92,9 +96,9 @@ Scratch Fleas is Dog's initial/Form 1 passive. At the start of Dog's companion s
 - **Bite — Form 3:** Connected. After the Player deals positive direct damage to a living enemy, a living Dog at Form 3 or higher follows with 1 damage. Companion damage and damage-over-time do not trigger Bite.
 - **Pester — Form 5:** Connected. When Dog uses Pester, it grants two additional action opportunities on his next Companion turn. Below Form 5, the action does not grant the bonus.
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
-- **Transfer — Form 13:** The Gameplay State/CORE transaction remains connected, including physical Spellbook equip, Condition selection, and Yes/No replacement. The Form 13 Transfer interface remains available in Dog's Discipline.
+- **Transfer — Form 5:** The Gameplay State/CORE transaction remains connected, including physical Spellbook equip, Condition selection, and Yes/No replacement. The Form 5 Transfer interface remains available in Dog's Discipline.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Dog sacrifice handler.
-- **Brace / Hibernate:** Hibernate's recovery behavior is connected. Brace design is 0 MP, 1-turn duration, and 2-turn cooldown; fatal damage during the active turn triggers Hibernate at 1 HP. Runtime still uses 1 MP, 2-turn duration, a 40% survival roll, and Swipe on failure. This Brace mismatch remains open. Hibernate restores 25% MAX HP per Dog turn in combat and revives at 50% MAX HP with an immediate free Swipe. Outside combat, it restores 1 HP per successful world step and revives at 50% MAX HP without an automatic action. Dog's Discipline presents Brace, the live Hibernation recovery display, and the Form 13 Transfer interface.
+- **Brace / Hibernate:** Hibernate's recovery behavior is connected. Brace design is 0 MP, 1-turn duration, and 2-turn cooldown; fatal damage during the active turn triggers Hibernate at 1 HP. Runtime still uses 1 MP, 2-turn duration, a 40% survival roll, and Swipe on failure. This Brace mismatch remains open. Hibernate restores 25% MAX HP per Dog turn in combat and revives at 50% MAX HP with an immediate free Swipe. Outside combat, it restores 1 HP per successful world step and revives at 50% MAX HP without an automatic action. Dog's Discipline presents the Light/Dark wolf silhouette, Brace, the live Hibernation recovery display, and the Form 5 Transfer interface.
 - **Purification Awaken / Hidden Potential:** Retired as Dog's recovery path; the automatic Hibernate cycle replaces it.
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Dog-exclusive access but has no execution handler and remains unavailable.
@@ -162,7 +166,7 @@ Dog's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma ski
 
 ## Spellbook Conditions and Transfer
 
-The Form 13 Transfer transaction remains in Gameplay State/CORE and is exposed through the Transfer interface in Dog's Discipline, with physical Spellbook equip, Condition choice, and Yes/No replacement rules retained. Dog's Discipline presents Brace, the live Hibernation recovery display, and Transfer. Fuse Tarots is separate and appears as a third button in Mystic Arts → Occultism, where it opens a compact two-slot fusion interface.
+The Form 5 Transfer transaction remains in Gameplay State/CORE and is exposed through the Transfer interface in Dog's Discipline, with physical Spellbook equip, Condition choice, and Yes/No replacement rules retained. Dog's Discipline presents Brace, the live Hibernation recovery display, and Transfer. Fuse Tarots is separate and appears as a third button in Mystic Arts → Occultism, where it opens a compact two-slot fusion interface.
 
 Condition effects currently recorded in the Skill Ledger:
 
@@ -176,7 +180,7 @@ Condition effects currently recorded in the Skill Ledger:
 - **Curse Word:** Draws aggro to the caster and halves incoming damage for 2 turns.
 - **Silenced:** Prevents the Player from using Spells and Subclass Skills for 2 turns.
 
-These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Dog's Form 13 Transfer transaction remains recorded in Gameplay State/CORE and is exposed through the Transfer interface in Dog's Discipline.
+These are the canonical Spellbook Condition descriptions. READ activates a Condition on the Player; timed effects expire and are removed from the acquired collection, allowing them to be read again. Confused waits for the next combat encounter and lasts its first 2 turns. Temperance lasts 4 successful movement steps and ends immediately when an encounter begins while it is active. Dog's Form 5 Transfer transaction remains recorded in Gameplay State/CORE and is exposed through the Transfer interface in Dog's Discipline.
 
 ## Spellbook progression
 
@@ -198,7 +202,7 @@ Eligible skills are the spells assigned in the Spellbook catalogue, excluding ev
 | The Irreverent Scholar | Instigate, Inspire | Curse Word |
 | Writhing Tome | Subsume *(Dog-exclusive)* | Silenced |
 
-Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Dog-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. Form 13 Transfer remains a separate Gameplay State/CORE equip transaction: a physical Spellbook with a Condition can be equipped without READ acquisition, with explicit Condition choice and Yes/No replacement. The Form 13 Transfer interface remains available in Dog's Discipline.
+Physical Spellbook records can be added to Player inventory through `addSpellbookToInventory(spellbookId)` and queried through `getSpellbookInventory()`. READ uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, then consumes it. Dog-exclusive Spells are excluded. If no eligible result remains, the action is rejected and the book is retained. Form 5 Transfer remains a separate Gameplay State/CORE equip transaction: a physical Spellbook with a Condition can be equipped without READ acquisition, with explicit Condition choice and Yes/No replacement. The Form 5 Transfer interface remains available in Dog's Discipline.
 
 ## Open implementation details
 
