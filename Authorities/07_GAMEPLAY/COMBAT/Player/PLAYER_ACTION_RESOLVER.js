@@ -16,7 +16,7 @@ function createPlayerActionResolver(dependencies = {}) {
         error: null,
         executing: false,
         handlers: {
-            onmyojiSkill: null,
+            dosaSkill: null,
             classSkill: null,
             playerSkill: null,
             ability: null,
@@ -43,8 +43,8 @@ function createPlayerActionResolver(dependencies = {}) {
     function getHandler(action) {
         if (action.actionType === "skill") {
             if (action.source.type === "class") {
-                return action.source.id === "onmyoji"
-                    ? state.handlers.onmyojiSkill
+                return action.source.id === "dosa"
+                    ? state.handlers.dosaSkill
                     : state.handlers.classSkill;
             }
 
@@ -57,8 +57,8 @@ function createPlayerActionResolver(dependencies = {}) {
 
         if (action.actionType === "ability") {
             if (action.source.type === "class") {
-                return action.source.id === "onmyoji"
-                    ? state.handlers.onmyojiSkill
+                return action.source.id === "dosa"
+                    ? state.handlers.dosaSkill
                     : state.handlers.classSkill;
             }
 
@@ -235,8 +235,8 @@ function createPlayerActionResolver(dependencies = {}) {
             status: state.status,
             executing: state.executing,
             handlers: Object.freeze({
-                onmyojiSkill: Boolean(
-                    state.handlers.onmyojiSkill
+                dosaSkill: Boolean(
+                    state.handlers.dosaSkill
                 ),
                 classSkill: Boolean(state.handlers.classSkill),
                 playerSkill: Boolean(
@@ -288,7 +288,7 @@ function createPlayerActionResolver(dependencies = {}) {
 
         try {
             const suppliedHandlers = {
-                onmyojiSkill: dependencies.onmyojiSkill,
+                dosaSkill: dependencies.dosaSkill,
                 classSkill: dependencies.classSkill,
                 playerSkill: dependencies.playerSkill,
                 ability: dependencies.ability,
