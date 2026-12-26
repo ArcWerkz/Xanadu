@@ -14,7 +14,7 @@ Mercenary combat actions include Shoot, shared Guard, conditional elemental shot
 
 ### Dog Discipline and recovery flow
 
-Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a 2-turn cooldown, lasts 1 turn, and draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Dog turn; reaching 50% MAX HP revives him and triggers an immediate free Swipe. If battle ends first, he recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives without an automatic action.
+Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Each positive damage instance Dog takes while active has a 20% chance to trigger a free Swipe if he survives. With Light dominant, Dog restores 1 HP at turn end if he took no damage that turn. With Dark dominant, each enemy hit by Dog's Swipe has a 20% chance to be Frozen for 1 enemy turn. Brace does not redirect aggro, reduce damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Dog turn; reaching 50% MAX HP revives him and triggers an immediate free Swipe. If battle ends first, he recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives without an automatic action.
 
 
 ## Map-authored Stalker follow-up
@@ -33,7 +33,7 @@ The normal round sequence is:
 4. Round-end effects.
 5. Next Player phase.
 
-If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory. Once a participant reaches 0 HP, it cannot be revived during the encounter unless a specific Companion recovery rule applies. Hunter's Hound at 0 HP enters human form, where Eat can restore Hound HP. Dog's Brace costs 0 MP, lasts 1 turn, and redirects all enemy aggro without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. During combat, he recovers 25% MAX HP per Dog turn and immediately revives with a free Swipe at 50% MAX HP. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules. Dog cannot be fed while at 0 HP.
+If the Player is defeated, the battle ends in defeat. If no living hostile Yōma remain, the battle ends in victory. Once a participant reaches 0 HP, it cannot be revived during the encounter unless a specific Companion recovery rule applies. Hunter's Hound at 0 HP enters human form, where Eat can restore Hound HP. Dog's Brace costs 0 MP, lasts 1 turn, and provides reactive Swipe / Light recovery / Dark Freeze effects; it does not redirect aggro or intercept fatal damage. During combat, he recovers 25% MAX HP per Dog turn and immediately revives with a free Swipe at 50% MAX HP. If battle ends first, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules. Dog cannot be fed while at 0 HP.
 
 A defeat displays a red skull and **YOU DIED** with **Retry** and **Return to Main Menu**. Retry reconstructs the encounter from its original opening participant snapshot, restores the Player and party to their opening battle vitals and conditions, and starts at round 1 in the Player phase; it does not continue from the fallen state. **Return to Main Menu** first presents an explicit **Yes / No** confirmation. No dismisses the confirmation and leaves the defeated session untouched. Yes resets the complete gameplay session to its initial state, including Player identity and class selection, clears encounter-local state, rearms map manifestations, and restores the authored starting position and facing. The interface then calls `window.refresh()` when supplied by the host, or performs a page reload as the equivalent full runtime refresh. The player is returned to the Main Menu and must begin a new run rather than continuing with the previous character.
 
@@ -194,7 +194,7 @@ Dog's other skill costs, bonus actions, and progression remain defined in the Do
 
 ### Dog's Discipline: Brace and Hibernate
 
-Brace is a 0-MP stance available only in Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. Fatal damage during its active turn triggers Hibernate at 1 HP. While active, all enemy aggro is redirected to Dog; incoming damage is not reduced. The current design does not use a 40% survival roll or failure-triggered Swipe; fatal damage during Brace's active turn triggers Hibernate at 1 HP. Runtime still uses the superseded sequence.
+Brace is a 0-MP stance available only in Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. Each positive damage instance taken by Dog while active has a 20% chance to trigger an immediate free Swipe if he survives. Light dominance restores 1 HP at turn end if Dog took no damage; Dark dominance gives each enemy hit by Dog's Swipe a 20% chance to be Frozen for 1 enemy turn. It does not redirect aggro, reduce incoming damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP.
 
 Hibernate is automatic. Outside Brace, it begins when Dog reaches 0 HP; fatal damage during Brace's active turn triggers Hibernate at 1 HP. During combat, he cannot attack and recovers 25% MAX HP per Dog turn. At 50% MAX HP he immediately revives and uses Swipe without its normal HP cost. If battle ends before revival, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 
@@ -303,7 +303,7 @@ The current source audit also flags unresolved catalogue drift: Hunter Hound is 
 
 ## Source discrepancies — 2026-12-24
 
-Current `CORE_ENTRY.js` and `SKILL_LEDGER.js` still use the superseded Brace values (1 MP, 2-turn duration, 40% survival roll, Swipe on failure) and Cursed Pot payment (1,000 Gold per resolution). The dossier now records the approved design values (Brace 0 MP / 1 turn / Hibernate at 1 HP; Cursed Pot 100 Gold per resolution). Runtime correction remains outstanding.
+Current CORE, Skill Execution, Skill Ledger, and Interface now implement the reactive Brace rules (0 MP / 1 turn / 2-turn cooldown; 20% reactive Swipe; Light no-damage heal; Dark Swipe Freeze). Dog Guard and aggro/fatal-survival handling are retired. Cursed Pot payment remains 100 Gold per resolution.
 
 
 ## Defeat reward narration flow
@@ -313,5 +313,5 @@ Enemy defeat and consumption bookkeeping remains idempotent. CORE applies the es
 
 ### Audit discrepancies — outside the Tarot changes
 
-- **Dog Brace:** The approved dossier design is 0 MP, a 1-turn active stance, and fatal damage during that turn entering Hibernate at 1 HP. Current CORE still implements 1 MP, a 2-turn duration, a 40% fatal-survival roll, and Swipe on failure. This is a gameplay implementation discrepancy, not a documentation ambiguity.
-- **Call / Skill Ledger:** The active Player route and Player/Dosa dossiers describe Call as a shared Player ability costing 3 MP with no Talisman cost. `SKILL_LEDGER.js` still places Call under Dosa/Purification and records a cost of 3 Talismans plus all MP. The ledger entry is stale; the active runtime route does not use those costs.
+- **Dog Brace:** Resolved in this pass. Runtime now implements the reactive Light/Dark stance; Dog Guard and the previous fatal-survival/aggro behavior are removed.
+- **Call / Skill Ledger:** Resolved in this pass. Call is a shared Player ability with a 3 MP base cost, no Talisman cost, and no Dosa/Purification ownership.
