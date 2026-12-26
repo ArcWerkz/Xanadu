@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.72";
+const AUTHORITY_VERSION = "1.26.73";
 
 const state = {
     status: "uninitialized",
@@ -6075,6 +6075,11 @@ function renderCharacterSelect() {
                 ["Crystalize", "Deals 1 damage. After a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies."],
                 ["Substitute", "Summons a Charm Yōma to take incoming damage in Soul Etcher's place for 2 turns. If killed early, Soul Etcher takes 1 HP and 1 MP damage; the Charm item is not consumed."]
             ],
+            combatActions: [
+                ["Shoot", "Standard Player Shoot action."],
+                ["Absorb", "Medium Chance (40%) to kill a randomly selected living Companion. On success, the caster gains 1 HP per turn for 2 turns; on failure, the caster takes 2 damage. Requires a living Companion."],
+                ["Point", "Costs 2 Player HP and requires at least 3 HP. Commands every living Companion to deal exactly 1 damage to the selected enemy during the Player turn. If no living Companion exists, creates an Organelle that strikes for half the Player's HP after the cost, then joins a Companion slot after the Player turn."]
+            ],
             disciplines: [
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "Uses stored enemy techniques through Tarot vessels.", abilities: [
                     ["Homunculus Arts", "1 HP. Uses Tarot skills as a Yōma would; the Tarot is destroyed after use."]
@@ -6145,6 +6150,7 @@ function renderCharacterSelect() {
                     <p class="xan-class-description">${selectedClass.description}</p>
                     <h4 class="xan-class-section-title">${selectedClass.id === "brawler" ? "COMBAT ACTIONS" : "CLASS ABILITIES"}</h4>
                     ${selectedClass.abilities.map(abilityMarkup).join("")}
+                    ${selectedClass.combatActions?.length ? `<h4 class="xan-class-section-title">PLAYER COMBAT ACTIONS</h4>${selectedClass.combatActions.map(abilityMarkup).join("")}` : ""}
                     ${selectedClass.note ? `<p class="xan-class-shared-note">${selectedClass.note}</p>` : ""}
                 </section>
                 <section>
