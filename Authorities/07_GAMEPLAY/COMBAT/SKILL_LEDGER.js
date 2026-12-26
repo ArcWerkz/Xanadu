@@ -22,13 +22,13 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.16";
+const VERSION = "1.0.17";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   dosa: Object.freeze({
     name: "Dosa",
-    abilities: Object.freeze(["burn", "shield"]),
+    abilities: Object.freeze(["lantern", "mirror"]),
     disciplines: Object.freeze({
       occultism: Object.freeze({
         name: "Occultism",
@@ -178,37 +178,43 @@ const DEFINITIONS = {
      DOSA CLASS-EXCLUSIVE SKILLS
   ------------------------------------------------------- */
 
-  burn: {
-    id: "burn",
-    name: "Burn",
+  lantern: {
+    id: "lantern",
+    name: "Lantern",
     classification: "dosa",
     owner: { type: "class", id: "dosa" },
     playerCategory: "abilities",
-    cost: { mp: 1 },
-    cooldownTurns: 2,
+    cost: { mp: 0 },
     target: "single_enemy",
     effect: {
       type: "damage_over_time",
       initialDamage: 1,
       damagePerTurn: 1,
-      durationTurns: 2
-    }
+      durationTurns: 3,
+      dynamicBonus: { source: "dog", stat: "missing_hp", perPoint: 1 },
+      usesPerBattle: 3
+    },
+    rulesStatus: "defined"
   },
 
-  shield: {
-    id: "shield",
-    name: "Shield",
+  mirror: {
+    id: "mirror",
+    name: "Mirror",
     classification: "dosa",
     owner: { type: "class", id: "dosa" },
     playerCategory: "abilities",
     cost: { mp: 0 },
     target: "party",
     effect: {
-      type: "damage_reduction_and_recovery",
-      incomingDamageReduction: 1,
-      damageReductionDurationTurns: 2,
-      recovery: { target: "player", hp: 1, durationTurns: 1 }
-    }
+      type: "next_incoming_hit",
+      damageReduction: 0.5,
+      reflectedDamage: 0.5,
+      usesPerBattle: 2,
+      reflectionProgression: [1, 3, 6],
+      progressionSource: "dog_successful_hits",
+      progressionReset: ["x6_reflection", "charges_exhausted"]
+    },
+    rulesStatus: "defined"
   },
 
   inspect: {
