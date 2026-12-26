@@ -201,7 +201,7 @@ CORE_ENTRY routes `dog.brace` from Dog's Discipline. Brace costs 0 MP, has a 2-t
 Call / Dismiss is a shared Player-level ability, not a Dosa Purification Discipline ability. The Charm Inventory route requires an empty Companion slot, summons the selected Charm Yōma, and consumes a base 3 MP without consuming Talismans or draining the Player's remaining MP. The Skill Ledger now records Call with Player ownership, `player_ability` classification, and `mp: 3`, with no Discipline assignment. Accessory MP-cost modifiers remain applied by the existing CORE cost helper. Skill Ledger version: **1.0.25**.
 
 
-## Soul Etcher Body Horror integration — CORE_ENTRY 1.9.81
+## Soul Etcher Body Horror integration — CORE_ENTRY 1.9.82
 
 CORE resolves Soul Etcher's Shoot, Absorb, and Point through the existing Player class action pipeline. Absorb selects a random living Companion and applies its Medium Chance (40%) kill / caster regeneration or 2-damage failure result. Point spends 2 HP and either commands all living Companions to deal 1 flat damage each or creates an Organelle that strikes for half current Player HP after cost and joins a Companion slot after the Player turn.
 
