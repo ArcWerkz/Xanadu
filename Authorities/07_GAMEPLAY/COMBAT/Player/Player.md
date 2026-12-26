@@ -138,6 +138,8 @@ A risk-oriented combatant using deception, firearms, wagers, and chamber effects
 - **Take Cover** — Gambler-only Player Combat action replacing shared Guard; 0 MP, Medium Chance (40%) to evade the next positive incoming damage instance, including DOT, and a 1-turn cooldown. It is consumed on the attempt whether the evade succeeds or fails. Whenever Gambler actually takes positive damage, whether or not Take Cover was active, CORE automatically applies Coin Toss Tails' secondary escape effect without a cast or extra Player action and puts the normal Coin Toss skill on a 1-turn cooldown, preventing another manual Coin Toss on the next Player turn.
 
 **Miser**
+
+The Gambler-only Haggle / Bribe / Extort discipline is documented in the [Miser path dossier](./Classes/GAMBLER/miser.md).
 - **Haggle** — Costs 1 HP and 1 Gold. Lasts 1 turn and halves Gambler Class Ability skill costs.
 - **Bribe** — Executable Miser ability. Offers 333, 666, or 999 Gold directly from `player.gold`, capped by the current balance; the offer is spent on both success and failure. Tiers: 333 gives Unit 40% / Swarm 20% / Stalker 0%; 666 gives Unit 75% / Swarm 40% / Stalker 20%; 999 gives Unit 100% / Swarm 75% / Stalker 20%. Scale the tier chance by current HP / maximum HP. Bosses and other categories are ineligible. A successful roll removes the target from the encounter.
 - **Extort** — Costs 3 MP. Targets a living Yōma at 30% HP or less. A 40% roll can award a Tarot imprinted with one of that Yōma's actual combat-assigned abilities or Gold calculated by the combat reward formula (5 × size rank × combat-category multiplier), selected 50/50. An independent 20% roll can also award a Yōma Charm.
