@@ -43,7 +43,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Effect:** Reduces the Gambler's Class Ability skill costs by 50%.
 
 #### Bribe — approved design; runtime pending
-- **Offer:** Select up to 999 Gold-worth of value from the Player's inventory. Bribe must use inventory holdings for the offered amount; it must not read or deduct the separate `player.gold` wallet field.
+- **Offer:** Select an offer up to 999 Gold directly from the Player's existing `player.gold` value. Bribe does not use inventory items.
 - **Effect:** Chance to make the selected enemy flee. The resulting chance is scaled by the Player's current HP / maximum HP; lower current HP reduces success chance.
 - **Offer / target tiers:**
 
@@ -54,7 +54,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 | 999 | Inevitable (100%) | High (75%) | Low (20%) |
 
 - **Target restriction:** Bosses and categories other than Unit, Swarm, and Stalker are not eligible.
-- **Inventory dependency:** Current Gameplay State stores currency in `player.gold` and stores non-currency entries in `inventory`; no Gold-denomination/stack item schema currently exists. Bribe's inventory-backed offer cannot be executed until that item representation and its consumption path are defined.
+- **Inventory dependency:** The Player's existing `player.gold` value is the offer source; no inventory item or denomination schema is required. Runtime execution remains pending CORE integration.
 
 #### Extort
 - **Cost:** 3 MP.
@@ -101,14 +101,14 @@ Additional skills may be learned into Miser or 12 Chambers for a class or indivi
 - **Shoot / Coin Toss** — Connected; ordinary Coin Toss behavior remains unchanged.
 - **Haggle / Extort** — Connected; existing behavior is unchanged.
 - **Bluff** — Moved to WIP; no longer an active Gambler ability.
-- **Bribe / Take Cover** — Approved design, not implemented. Both require runtime work; Bribe additionally requires an inventory-backed Gold item model.
+- **Bribe / Take Cover** — Approved design, not implemented. Both require runtime work; Bribe reads the existing `player.gold` value directly.
 - **12 Chambers** — Connected to the two-cylinder combat model: event-loaded Sharpshooter chambers, random Gambler validator, three-revolution opposite-direction resolution, matching effects, and Hierophant bonus action. All six chamber outcomes are defined.
 
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
 - Shoot and Coin Toss remain active Gambler class abilities. Bluff is retained only in WIP_PLAYER_CLASSES.md.
-- Haggle, Bribe, and Extort belong to Miser; Bribe is design-only pending an inventory-backed Gold representation and runtime executor. 12 Chambers belongs to its namesake discipline.
+- Haggle, Bribe, and Extort belong to Miser; Bribe is design-only pending runtime executor integration; its offer reads `player.gold` directly. 12 Chambers belongs to its namesake discipline.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 
