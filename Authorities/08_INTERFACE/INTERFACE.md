@@ -52,7 +52,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 
 ## Dog recovery controls
 
-- Dog's Discipline presents the balance-colored wolf silhouette, **BRACE**, the Form 5 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and redirects all enemy aggro. Fatal damage during that active turn triggers Hibernate at 1 HP.
+- Dog's Discipline presents the balance-colored wolf silhouette, **BRACE**, the Form 5 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration. Positive damage taken while active has a 20% chance to trigger free Swipe if Dog survives; Light restores 1 HP if he takes no damage that turn; Dark gives each enemy hit by Swipe a 20% chance to be Frozen for 1 enemy turn. Brace does not redirect aggro or prevent fatal damage; Hibernate begins at 0 HP.
 - Hibernation status includes Dog's current HP, the balance-colored wolf silhouette, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
 - Mystic Arts presents the Light/Dark balance wheel with **EMBALM** (left, 파), **OSMOSE** (center, ☯), and **PURIFY** (right, 봉). Its beige spiral field shifts toward purple as Dark dominates, gold as Light dominates, and grey when the balance is Neutral. Separate Light and Dark gauges display their current values. **FUSE TAROTS** is a shared Inventory function for every Player and opens its two-slot fusion interface.
 
