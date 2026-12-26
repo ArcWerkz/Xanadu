@@ -39,9 +39,22 @@ These three commands are Soul Etcher's class Action Commands and appear in the s
 ### Homunculus Arts
 
 #### Homunculus Arts
-- **Cost:** 1 HP.
-- **Effect:** Uses Tarot skills as a Yōma would.
-- **Consumption:** The Tarot is destroyed after use.
+- **Tarot invocation:** Costs 1 HP, uses the selected Tarot's Yōma skill as a Yōma would, then destroys one Tarot use. This existing invocation remains available alongside the crystal controls.
+
+##### Three-shard crystal
+- The Discipline displays one large crystal formed from three shards. Each successful Player Shoot hit and each automated Perfect Clone Shoot hit turns one available shard green, up to three active shards.
+- Each shard records its creation round. A shard created during Player turn R remains available throughout Player turn R+1 and falls away at the end of that next Player turn. Shards expire individually, one at a time. Detonate consumes every shard still active when it resolves.
+- **Crystallize:** Costs 2 MP and opens a two-Player-turn application window. During that window, every Shoot hit, including automated Perfect Clone Shoot, adds one Crystal stack to the struck enemy, up to 3. The window only governs when stacks may be applied; stacks already applied persist after the window closes.
+- Crystallize enters a one-Player-turn cooldown after its two-turn window ends.
+- **Process:** The Crystallize control becomes Process when at least one living enemy has 3 Crystal stacks. Process targets one fully crystallized enemy, kills it immediately, consumes its Crystal stacks, and releases healing mist that restores 3 HP to Soul Etcher and each living Companion. Healing respects a participant's maximum HP when one is defined.
+- **Point interaction:** If Point targets an enemy with 3 Crystal stacks, it consumes those stacks and resolves the next living Companion in slot order. Perfect Clones are skipped. A Pound of Flesh is forced into Organelle; an Organelle is forced into Perfect Clone, using the normal stage values and Genetic Hardening calculation. If the next Companion is not a Soul Etcher flesh clone, it is killed immediately and receives no bonus. If both living Companion slots contain Perfect Clones, Soul Etcher instead restores 1 HP. Point otherwise retains its existing 2-HP cost and Companion attack / no-Companion Organelle behavior.
+
+##### Prime / Detonate
+- Prime and Detonate are two states of one Discipline button.
+- **Prime:** Consumes the Player's turn and arms all living Companions. While primed, all Companion actions are suppressed except Perfect Clone Shoot. The primed state persists until Detonate.
+- **Detonate:** Hits every living enemy. Damage to each enemy is the number of active shards consumed plus the number of living Companions at detonation. All remaining active shards are consumed.
+- Each armed Companion has a Low Chance (20%) to survive. Each survivor then has an independent High Chance (65%) to bond and become a Perfect Clone. A survivor that fails the bonding check remains in its current state.
+- The Homunculus Arts interface shows the three shard states above two controls: Crystallize / Process and Prime / Detonate. Both controls use the broken-half-circle and central black-hand glyph.
 
 ### Body Horror
 
