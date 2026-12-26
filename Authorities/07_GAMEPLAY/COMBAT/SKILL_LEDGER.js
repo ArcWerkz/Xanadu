@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.26";
+const VERSION = "1.0.27";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -193,7 +193,7 @@ const DEFINITIONS = {
       durationTurns: 3,
       dynamicBonus: { source: "dog", stat: "missing_hp", perPoint: 1 },
       usesPerBattle: 3,
-      onCast: { dosaBalance: { dark: 1 }, independentOfHitOrMiss: true }
+      onCast: { dosaBalance: { dark: 1, opposingLightDelta: -1 }, independentOfHitOrMiss: true }
     },
     rulesStatus: "defined"
   },
@@ -214,7 +214,7 @@ const DEFINITIONS = {
       reflectionProgression: [1, 3, 6],
       progressionSource: "dog_successful_hits",
       progressionReset: ["x6_reflection", "charges_exhausted"],
-      onCast: { dosaBalance: { light: 1 } }
+      onCast: { dosaBalance: { light: 1, opposingDarkDelta: -1 } }
     },
     rulesStatus: "defined"
   },
