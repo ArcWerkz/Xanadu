@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.75";
+const AUTHORITY_VERSION = "1.26.76";
 
 const state = {
     status: "uninitialized",
@@ -4688,6 +4688,101 @@ function renderSoulEtcherBodyHorror(section) {
     section.appendChild(element("p", "xan-help-text", "The Heart tracks Player HP. Each living clone occupies a normal Companion slot; the two growth slots mirror its stage and HP. Split Off is automatic and does not appear in the Action Command list."));
 }
 
+function createHomunculusArtsCrystal(activeCount) {
+    const svg = createSoulEtcherSvg("svg", {
+        viewBox: "0 0 180 150", role: "img",
+        "aria-label": "Three-shard Homunculus crystal; " + activeCount + " active green shards"
+    });
+    svg.style.width = "min(100%, 230px)";
+    svg.style.height = "150px";
+    svg.style.display = "block";
+    const shards = [
+        { points: "90,8 112,55 90,83 68,55", active: activeCount >= 1 },
+        { points: "65,53 88,82 76,137 34,93", active: activeCount >= 2 },
+        { points: "115,53 146,93 104,137 92,82", active: activeCount >= 3 }
+    ];
+    for (const shard of shards) {
+        svg.appendChild(createSoulEtcherSvg("polygon", {
+            points: shard.points,
+            fill: shard.active ? "#70bd83" : "rgba(170,190,205,.12)",
+            stroke: shard.active ? "#b5f0bd" : "#a9b3bd",
+            "stroke-width": 3,
+            "stroke-linejoin": "round"
+        }));
+    }
+    return svg;
+}
+
+function createHomunculusArtsButtonGlyph() {
+    const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 64 48", role: "img", "aria-label": "Broken circle and hand" });
+    svg.style.width = "58px";
+    svg.style.height = "44px";
+    svg.appendChild(createSoulEtcherSvg("path", {
+        d: "M29 7 A20 20 0 0 0 9 27 M35 7 A20 20 0 0 1 55 27",
+        fill: "none", stroke: "#bfc0c1", "stroke-width": 5, "stroke-linecap": "round"
+    }));
+    svg.appendChild(createSoulEtcherSvg("path", {
+        d: "M26 39 L26 25 Q26 21 29 22 L32 28 L32 16 Q32 12 35 14 L36 27 L39 19 Q42 17 43 21 L42 31 L46 26 Q50 25 49 30 L44 39 Z",
+        fill: "#111111", stroke: "#050505", "stroke-width": 1.5, "stroke-linejoin": "round"
+    }));
+    return svg;
+}
+
+function renderSoulEtcherHomunculusArts(section) {
+    const player = state.combatParticipants.find(participant => participant.id === "player");
+    const metadata = player?.metadata || {};
+    const shards = Array.isArray(metadata.soulEtcherCrystalShards) ? metadata.soulEtcherCrystalShards : [];
+    const companions = state.combatParticipants.filter(participant =>
+        participant.id !== "player" && participant.side === "party" && Number(participant.vitals?.hp) > 0
+    );
+    const enemies = state.combatParticipants.filter(participant => participant.side === "enemy" && Number(participant.vitals?.hp) > 0);
+    const processTargets = enemies.filter(enemy =>
+        (enemy.conditions || []).some(condition => condition.type === "soul_etcher_crystal" && Number(condition.stacks) >= 3)
+    );
+    const crystal = element("div", "xan-homunculus-crystal-display");
+    crystal.style.display = "flex";
+    crystal.style.flexDirection = "column";
+    crystal.style.alignItems = "center";
+    crystal.style.gap = "5px";
+    crystal.appendChild(createHomunculusArtsCrystal(shards.length));
+    crystal.appendChild(element("strong", "xan-bullet-counter", "ACTIVE SHARDS // " + shards.length + " / 3"));
+    section.appendChild(crystal);
+
+    const commands = element("div", "xan-homunculus-command-grid");
+    commands.style.display = "grid";
+    commands.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+    commands.style.gap = "12px";
+    const crystallizeId = processTargets.length ? "ability.process" : "ability.crystallize";
+    const crystallizeLabel = processTargets.length ? "PROCESS" : "CRYSTALLIZE";
+    const crystallizeButton = makeCommand(crystallizeLabel, crystallizeId,
+        !processTargets.length && Number(state.data.player?.mp) < 2);
+    crystallizeButton.classList.add("xan-homunculus-command");
+    crystallizeButton.prepend(createHomunculusArtsButtonGlyph());
+    commands.appendChild(crystallizeButton);
+
+    const primed = metadata.soulEtcherPrimed === true;
+    const primeButton = makeCommand(primed ? "DETONATE" : "PRIME", "ability.prime_detonate",
+        !primed && companions.length === 0 && shards.length === 0 || primed && enemies.length === 0);
+    primeButton.classList.add("xan-homunculus-command");
+    primeButton.prepend(createHomunculusArtsButtonGlyph());
+    commands.appendChild(primeButton);
+    section.appendChild(commands);
+
+    if (processTargets.length) {
+        section.appendChild(element("p", "xan-help-text",
+            processTargets.length + " enemy/enemies fully crystallized. Select Process and choose a target."));
+    } else {
+        section.appendChild(element("p", "xan-help-text",
+            "Crystallize costs 2 MP. For the next two Player turns, each Shoot hit adds one Crystal stack to its target. Three stacks enable Process."));
+    }
+    section.appendChild(element("p", "xan-help-text",
+        primed
+            ? "PRIMED // Companion actions are suppressed. Perfect Clones may still Shoot. Detonate hits every enemy."
+            : "Prime sacrifices the Player turn and arms all living Companions. Detonate consumes every active shard and adds the living Companion count to damage against every enemy."));
+    section.appendChild(element("p", "xan-help-text",
+        "Each green shard falls away after the following Player turn completes."));
+}
+
 function renderDisciplineGroup(panel, disciplineId) {
     const currentClass = String(state.data.player?.class || "dosa").toLowerCase();
     const skillIds = PLAYER_DISCIPLINE_ABILITIES[currentClass]?.[disciplineId] || [];
@@ -4696,7 +4791,9 @@ function renderDisciplineGroup(panel, disciplineId) {
         purify: "purification.purify", osmose: "purification.osmose"
     };
     const section = makeSection("DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
-    if (currentClass === "soul_etcher" && disciplineId === "body_horror") {
+    if (currentClass === "soul_etcher" && disciplineId === "homunculus_arts") {
+        renderSoulEtcherHomunculusArts(section);
+    } else if (currentClass === "soul_etcher" && disciplineId === "body_horror") {
         renderSoulEtcherBodyHorror(section);
     } else if (currentClass === "brawler" && disciplineId === "stance") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
