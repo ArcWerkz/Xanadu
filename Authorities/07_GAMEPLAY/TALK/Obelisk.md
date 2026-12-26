@@ -8,7 +8,7 @@ The Obelisk is the third map-authored Talk NPC, alongside the Old Hag and Nurika
 - **Editor marker:** black upward-facing triangle.
 - **Required terrain:** light-pink `safeRoom` terrain.
 - **World model:** a glowing faceted stone, emissive pulse and point light, bone supports, and a wire altar ring.
-- **Multiplicity:** one Obelisk per floor.
+- **Multiplicity:** one Obelisk per floor. The floor must also contain at least one other eligible ordinary room so failed Transmog can relocate the Obelisk.
 - **Inspection:** forward Inspect on the registered Obelisk target starts the Talk encounter.
 
 The Obelisk's room is a Safe Room. Safe Room floor meshes use the same `MAT-FLOOR-START-001` material target as the beige Player start room. When a Transmog fails, the Obelisk moves to another eligible ordinary room on the same floor; its previous room returns to ordinary room terrain and the destination room becomes the new Safe Room.
