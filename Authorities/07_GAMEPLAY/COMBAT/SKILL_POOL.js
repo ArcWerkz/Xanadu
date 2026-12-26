@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.13
+   Version: 1.3.14
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.13";
+const MODULE_VERSION = "1.3.14";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -162,8 +162,6 @@ const SKILL_DEFINITIONS = [
     { id: "extort", name: "Extort", category: "discipline" },
     { id: "twelve_chambers", name: "12 Chambers", category: "discipline" },
 
-    { id: "crystalize", name: "Crystalize", category: "class" },
-    { id: "substitute", name: "Substitute", category: "class" },
     { id: "homunculus_arts", name: "Homunculus Arts", category: "discipline" },
     { id: "absorb", name: "Absorb", category: "class" },
     { id: "point", name: "Point", category: "class" },
