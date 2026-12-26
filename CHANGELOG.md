@@ -3410,8 +3410,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 
 ## 2026-12-25 — Dosa and Dog runtime identity migration
-- Renamed the Player class identity from `onmyoji` to `dosa` across class registration, Player action validation/resolution, class combat authority and skill executor, Skill Pool classification, Skill Ledger ownership, Gameplay State, CORE, and Interface.
-- Renamed the Companion identity from `doggo` to `dog` across actor registration, battle participants, turn phases, Gameplay State keys/APIs, Dog combat authority, Skill Execution, CORE orchestration, and Interface routing.
+- Standardized the Player class identity as `dosa` across class registration, Player action validation/resolution, class combat authority and skill executor, Skill Pool classification, Skill Ledger ownership, Gameplay State, CORE, and Interface.
+- Standardized the Companion identity as `dog` across actor registration, battle participants, turn phases, Gameplay State keys/APIs, Dog combat authority, Skill Execution, CORE orchestration, and Interface routing.
 - Renamed canonical source and dossier paths to `Player/Classes/DOSA/DOSA_COMBAT_AUTHORITY.js`, `DOSA_SKILL_EXECUTOR.js`, `DOG_COMBAT_AUTHORITY.js`, `PLAYER_CLASS-DOSA.md`, and `Companions/Dog.md`; updated imports and glossary linkbacks.
 - Preserved existing ability IDs, action mechanics, costs, effects, progression, and Companion behavior. This change is naming and identity migration only.
 - Advanced CORE_ENTRY to 1.9.64, Interface Authority to 1.26.49, Gameplay State to 1.5.8, and the affected combat authorities/modules. Static syntax checks passed; runtime browser and in-game testing were not performed.
