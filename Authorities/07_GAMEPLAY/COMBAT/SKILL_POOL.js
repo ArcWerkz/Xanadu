@@ -6,7 +6,7 @@ import {
     getSpellbookConditions,
     getAllSpellbookConditions,
     getSpellbooksForCondition,
-    getDoggoExclusiveSpells,
+    getDogExclusiveSpells,
     getSpellbookStatus
 } from "./SPELLBOOK_CATALOGUE.js";
 
@@ -71,12 +71,12 @@ export {
     getSpellbookConditions,
     getAllSpellbookConditions,
     getSpellbooksForCondition,
-    getDoggoExclusiveSpells,
+    getDogExclusiveSpells,
     getSpellbookStatus
 };
 
 export const SKILL_CATEGORIES = Object.freeze({
-    ONMYOJI: "onmyoji",
+    DOSA: "dosa",
     YOMA: "yoma",
     AUTONOMOUS: "autonomous",
     SPELL: "spell",
@@ -101,33 +101,33 @@ export const SKILL_CATEGORIES = Object.freeze({
 const SKILL_DEFINITIONS = [
 
     /* -----------------------------------------------------
-       ONMYOJI CLASS-EXCLUSIVE SKILLS
+       DOSA CLASS-EXCLUSIVE SKILLS
     ----------------------------------------------------- */
 
     {
         id: "burn",
         name: "Burn",
-        category: SKILL_CATEGORIES.ONMYOJI
+        category: SKILL_CATEGORIES.DOSA
     },
     {
         id: "shield",
         name: "Shield",
-        category: SKILL_CATEGORIES.ONMYOJI
+        category: SKILL_CATEGORIES.DOSA
     },
     {
         id: "inspect",
         name: "Inspect",
-        category: SKILL_CATEGORIES.ONMYOJI
+        category: SKILL_CATEGORIES.DOSA
     },
     {
         id: "occultism",
         name: "Occultism",
-        category: SKILL_CATEGORIES.ONMYOJI
+        category: SKILL_CATEGORIES.DOSA
     },
     {
         id: "purification",
         name: "Purification",
-        category: SKILL_CATEGORIES.ONMYOJI
+        category: SKILL_CATEGORIES.DOSA
     },
 
 
@@ -245,7 +245,7 @@ const SKILL_DEFINITIONS = [
     { id: "frenzied", name: "Frenzied", category: SKILL_CATEGORIES.CONDITION },
 
     /* -----------------------------------------------------
-       DOGGO-EXCLUSIVE AUTONOMOUS ACTIONS
+       DOG-EXCLUSIVE AUTONOMOUS ACTIONS
     ----------------------------------------------------- */
 
     {
@@ -411,7 +411,7 @@ function normalizeDefinition(definition) {
     }
 
     const validCategories = [
-        SKILL_CATEGORIES.ONMYOJI,
+        SKILL_CATEGORIES.DOSA,
         SKILL_CATEGORIES.YOMA,
         SKILL_CATEGORIES.AUTONOMOUS,
         SKILL_CATEGORIES.SPELL,
@@ -471,7 +471,7 @@ export function getAllSkills() {
 
 export function getSkillsByCategory(category) {
     const validCategories = [
-        SKILL_CATEGORIES.ONMYOJI,
+        SKILL_CATEGORIES.DOSA,
         SKILL_CATEGORIES.YOMA,
         SKILL_CATEGORIES.AUTONOMOUS,
         SKILL_CATEGORIES.SPELL,
@@ -590,7 +590,7 @@ const SKILL_POOL = Object.freeze({
     getSpellbookConditions,
     getAllSpellbookConditions,
     getSpellbooksForCondition,
-    getDoggoExclusiveSpells,
+    getDogExclusiveSpells,
     getSpellbookStatus,
 
     actorCanAccessSkill,
