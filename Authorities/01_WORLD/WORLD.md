@@ -4,7 +4,7 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.13.0**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.2**.
+World Authority reports runtime version **1.14.0**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.4**.
 
 ## World Instance
 
@@ -50,6 +50,14 @@ Session reset returns the Player to the resolved initial position and facing. Th
 Map-local manifestation progress and room key-drop queues are not persisted independently across leaving and revisiting a map; authored content is recreated when that map is loaded again. Gameplay State and session counters are not reset by ordinary map replacement.
 
 The World Map minimap consumes the active map data exposed by World Authority, not the startup map asset. Its synchronization is part of the separate interface implementation and is intentionally not detailed here.
+
+## Obelisk Safe Room
+
+World Instance creates the Obelisk's glowing stone and bone/wire altar model through World Authority. Its stone emissive material and point light pulse during the render loop. The model is attached to the active world and has a CORE-registered Inspect target.
+
+Safe Room floor tiles use the same `MAT-FLOOR-START-001` material target as `startRoom`, while their map terrain remains `safeRoom`. World Authority exposes `createObelisk()` and `setSafeRoom()`; the latter updates active map terrain and moves floor meshes between the ordinary floor and start-room material target groups. CORE refreshes Rendering Authority after the Obelisk relocates. The active map data therefore reflects the current Safe Room for the minimap and later room lookups.
+
+CORE's step handler runs before random encounter and manifestation checks. While the Player is in the Obelisk's current room, the handler suppresses both systems. Entering the room clears persistent Player Conditions and Dog's Spellbook Condition slot. The safe-room state moves with the Obelisk after a failed Transmog. See the [Obelisk dossier](../07_GAMEPLAY/TALK/Obelisk.md).
 
 ## Encounter integration
 
