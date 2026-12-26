@@ -4568,9 +4568,10 @@ function createSoulEtcherHeartImage() {
     image.decoding = "async";
     image.draggable = false;
     image.style.display = "block";
-    image.style.width = "100%";
+    image.style.width = "min(100%, 230px)";
     image.style.height = "auto";
-    image.style.maxWidth = "100%";
+    image.style.maxWidth = "230px";
+    image.style.flex = "0 0 auto";
     return image;
 }
 
@@ -4623,9 +4624,9 @@ function renderSoulEtcherBodyHorror(section) {
     heart.style.display = "flex";
     heart.style.alignItems = "center";
     heart.style.justifyContent = "center";
-    heart.style.flex = "0 1 360px";
-    heart.style.width = "min(100%, 360px)";
-    heart.style.maxWidth = "100%";
+    heart.style.flex = "0 0 auto";
+    heart.style.width = "min(100%, 230px)";
+    heart.style.maxWidth = "230px";
     heart.style.minWidth = "0";
     heart.style.height = "auto";
     heart.style.padding = "0";
