@@ -31,7 +31,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.63**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.75**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
@@ -50,6 +50,12 @@ CORE also coordinates map-authored Talkers in a dedicated noncombat Talk mode. T
 Room key markers are assigned to Yōma spawned in their room. Normal enemy defeat processing applies key, Gold, XP, progression, and kill/session rewards exactly once, while deferring their Event Log messages until the killing action has finished its narration. The defeat/consumption message and the action's killshot summary therefore precede key, Gold, XP, and level-up messages. Companion Subsume follow-up narration remains after the reward messages. Deliberate corpse-creating effects follow their documented loot restrictions.
 
 Map-authored Boss markers create a physical generated Yōma model in the room and register a contact-triggered battle; the map model remains in exploration while combat uses the normal battle participant presentation. Stalker markers are condition-driven and do not create a Stalker model in exploration. Eleven successful movement steps inside the marked room arm a warning; the next successful step triggers the Stalker regardless of direction or room exit. The optional Stalker (Mimic Chest) marker adds a non-interactive chest model and an uncanny Event Log hint on first room entry. After a non-Talk battle resolves in a room with a Stalker marker, CORE independently rolls Low Chance (20%) for an immediate Stalker follow-up. Follow-up battles do not recursively roll another follow-up. Turn Authority clears the completed encounter's phase state before Battle Authority publishes completion, allowing the follow-up to begin with a fresh Player phase.
+
+## Gambler Miser Bribe runtime
+
+CORE_ENTRY resolves Bribe as a Gambler class-sourced Discipline Ability. The Interface submits `ability.bribe:<targetId>:<goldOffer>`; CORE builds the Player action with the selected target and exact 333 / 666 / 999 Gold offer. Player Combat Authority enforces the active Player turn and target contract, Player Action Validator delegates class-source validation, and Player Class Combat Authority confirms that Bribe is an executable Gambler → Miser ability. Skill Pool registers its identity and Skill Ledger declares its owner, Gold source, target, offer tiers, HP scaling, and failure-payment rule.
+
+CORE validates a living, targetable enemy Yōma with a Unit, Swarm, or Stalker combat category. Bosses and all other categories are rejected. The selected offer must be fully affordable and is deducted from the existing `player.gold` balance before the roll; it is spent on both success and failure. Base chances are 333 Gold: Unit 40% / Swarm 20% / Stalker 0%; 666 Gold: 75% / 40% / 20%; 999 Gold: 100% / 75% / 20%. CORE multiplies the base chance by Player current HP / maximum HP. Success removes the target from the encounter as a departure, not an enemy defeat; failure leaves the target present. Extort remains a separate Miser action and is unchanged. Bribe is not available to Dosa or other Player classes. CORE_ENTRY version: **1.9.75**; Player Class Combat Authority version: **1.4.3**.
 
 ## Brawler combat integration
 
