@@ -160,3 +160,8 @@ The Dosa Player Combat menu presents **Lantern** and **Mirror** instead of share
 ## Dosa Help and shared Inventory actions — Interface Authority 1.26.59
 
 The Dosa Help catalogue mirrors the active Discipline catalogue: Occultism lists Embalm; Purification lists Purify and Osmose. Fuse Tarots is not listed as a Dosa ability because it is a shared Inventory function available to every Player outside battle. Its two-slot fusion UI accepts two distinct regular Tarots with one stored skill each and previews equal 50/50 retention. Transmog is absent from active Help, Inventory context actions, and Discipline presentation; its former concept is WIP-only. FEED DOG appears only on Unstable Talisman inventory items for an eligible Dosa run with Dog present. Tarot and Lucky Tarot items may expose INFUSE INTO DOG separately when Dog's Form 10 Infuse capability is present.
+
+
+### Dog silhouette eye placement
+
+The Dog silhouette overlays three red eyes. The left and right eyes are positioned 3 px lower than their previous placement; the center eye retains its original position. The same offsets apply to the open/awake and closed/hibernating glyphs. Interface Authority version: **1.26.68**.
