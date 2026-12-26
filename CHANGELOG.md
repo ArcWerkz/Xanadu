@@ -1,3 +1,8 @@
+## 2026-12-25 — Skill Pool companion category validation
+
+- Fixed `SKILL_POOL` validation to accept the already-declared `companion` category in both skill registration and category lookup.
+- This resolves startup failure when registering Dog's `Embody` command skill. The category remains a classification only; actor eligibility is still determined by the existing access/loadout authorities.
+
 ## 2026-12-25 — Unstable Talisman feeding
 
 - Replaced the Unstable Talisman's former Stalker / Player-and-Dog recovery lottery with the Inventory **FEED DOG** command.
