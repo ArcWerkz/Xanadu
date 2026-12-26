@@ -4,7 +4,7 @@
 
 Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Dog, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
 
-The exported runtime version is **1.5.7**.
+The exported runtime version is **1.5.8**.
 
 Gameplay State does not own world position or movement, rendering/interface presentation, battle participant state, turn order, or the effects of combat skills. Temporary encounter participants belong to Battle Authority; CORE and the combat authorities coordinate changes to persistent resources.
 
@@ -12,7 +12,7 @@ Gameplay State does not own world position or movement, rendering/interface pres
 
 The initial state currently defines:
 
-- Player: Dosa / Dosa, 10/10 HP, 5/5 MP, Level 1, 0 XP, 0 Gold, and WIT/SOUL/HUMANITY/MIGHT each at 1.
+- Player: Dosa, 10/10 HP, 5/5 MP, Level 1, 0 XP, 0 Gold, and WIT/SOUL/HUMANITY/MIGHT each at 1.
 - Dog: 8/8 HP, 5/5 MP, 0 GP, Form 0, present, with no acquired Spellbook skills or equipped Condition.
 - Hunter's Hound: 12/12 HP, 8/8 MP, 0 GP, wolf form.
 - Empty Inventory, Equipment, learned-ability collection, and Condition collection.
