@@ -209,7 +209,7 @@ The AI must not choose Companion Guard as an action. Probability tiers govern sk
 ### Forced targeting and action suppression
 - **Entice:** Affected enemy attacks members of its own side until it dies; if no other targets are present, it attacks itself.
 - **Enthrall:** Affected enemy attacks its allies until it dies; if no other targets are alive, it kills itself.
-- **Bluff failure:** Draws enemy aggro as defined by the Gambler ability.
+- **Bluff:** WIP-only; removed from the active Gambler class ability catalogue.
 - **Subsume:** Prevents the latched enemy's action during each of its affected Enemy phases.
 
 Entice and Enthrall are target-bound until death; do not apply an invented fixed duration.
