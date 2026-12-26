@@ -5315,7 +5315,7 @@ function renderCharacterSelect() {
             role: "Risk specialist // deception and firearms",
             description: "A volatile combatant who manipulates enemy behavior, wagers resources for temporary advantages, and channels chance through a rotating chamber.",
             abilities: [
-                ["Take Cover", "0 MP; Medium Chance (40%) to evade the next incoming damage instance against the Player, including DOT. 1-turn cooldown. Whenever Gambler actually takes positive damage, whether or not Take Cover was active, automatically applies Coin Toss Tails' secondary escape effect without a cast or extra Player action and puts the normal Coin Toss skill on a 1-turn cooldown."],
+                ["Take Cover — Player Combat action", "0 MP; Medium Chance (40%) to evade the next incoming damage instance against the Player, including DOT. 1-turn cooldown. Whenever Gambler actually takes positive damage, whether or not Take Cover was active, automatically applies Coin Toss Tails' secondary escape effect without a cast or extra Player action and puts the normal Coin Toss skill on a 1-turn cooldown."],
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
                 ["Coin Toss", "5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot +1 damage and each successful shot drains 1 HP. Tails: retains its 50% secondary escape chance; no Shoot damage penalty."]
             ],
