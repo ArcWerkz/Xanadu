@@ -107,7 +107,7 @@ For each damage instance, the assigned primary stat is added to the base amount 
 - **Transmog:** costs 1 MP and converts the selected Spellbook into one Talisman.
 - **Call / Dismiss:** shared Player abilities, not Dosa Purification skills. Call summons a Charm's Yōma into an empty Companion slot and costs exactly 3 MP; no Talismans are consumed and no additional MP is drained.
 
-Occultism and Purification are both available whenever Dosa is the selected Player class. Their command/turn integration remains on the legacy direct-command route where applicable. Fuse Tarots retains its Occultism identity and Dosa-only eligibility. Its button is in Occultism alongside Embalm and opens a compact fusion interface; two regular Tarot cards are dragged from Inventory into separate fusion slots. No Mystic Arts wheel or active-discipline selection is involved.
+Occultism and Purification are both available whenever Dosa is the selected Player class. Their command/turn integration remains on the legacy direct-command route where applicable. Fuse Tarots retains its Occultism identity and Dosa-only eligibility. Its button is in Occultism alongside Embalm and opens a compact fusion interface; two regular Tarot cards are dragged from Inventory into separate fusion slots. The Mystic Arts wheel visualizes persistent Light/Dark balance; it does not grant or revoke discipline access.
 
 ## Connected Player combat routes
 
@@ -121,7 +121,9 @@ The current runtime connects these Player combat actions:
 - **12 Chambers:** Gambler's empty right-handed cylinder rotates clockwise once and locks a random glyph validator when called. The Sharpshooter's empty left-handed ghost cylinder loads each qualifying event's glyph into one randomly selected vacant chamber; glyphs are not tied to chamber numbers, repeated triggers can fill additional vacant chambers, and occupied chambers are never overwritten. It then spins three counterclockwise revolutions and stops on a random chamber (which may be empty). Matching final glyphs fire the chamber effect and half-current-HP explosion; mismatch does nothing. All six triggers and outcomes are connected in runtime.
 - **Hierophant:** Restores MP equal to current HP without consuming HP. MP restored beyond the previous maximum increases maximum MP by the overflow amount. When it matches, Turn Authority also grants one additional immediate Player action. Completing the action that triggered Hierophant keeps the Player phase active once; the following completed Player action advances normal turn order.
 - **Player Spellbook Spells:** Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
+- **Dog command actions:** Gnash and Swipe execute the Yōma Ledger definitions. Embody is a commanded Companion action that activates the current Light or Dark attunement until dominance shifts; Light restores 1 HP per Dog turn and adds Player Humanity × 0.100 damage, while Dark adds 1 damage and costs 1 Dog HP per Dog turn. The separate Dark-dominant Osmose bonus remains active and stacks.
 - **Dog Spell:** Subsume through the Yōma Skill Execution Authority; its damage ticks receive HUMANITY.
+- **Dog Transfer:** Physical Spellbook Transfer unlocks at Form 5 and remains in Dog's Discipline; Condition selection and replacement confirmation are unchanged.
 
 Targeted class actions that need a friendly recipient default to Player when no ally is selected; participant-specific targets remain supported. Soul Etcher Substitute is selected from the Charm inventory by Charm ID. Homunculus Arts is selected from the Tarot inventory by inventory index.
 
