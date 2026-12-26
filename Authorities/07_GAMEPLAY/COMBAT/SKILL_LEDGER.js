@@ -105,17 +105,13 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
       }),
       body_horror: Object.freeze({
         name: "Body Horror",
-        abilities: Object.freeze(["body_horror"])
+        abilities: Object.freeze(["body_horror_heart"])
       })
     })
   })
 });
 
 export const COMBAT_RULES = Object.freeze({
-  deliberateCorpseCreation: Object.freeze({
-    normalCombatLoot: "forfeited",
-    appliesTo: []
-  }),
   houndSkillSet: Object.freeze({
     ownerClass: "hunter",
     hp: 12,
