@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.59
+   Version: 1.9.60
 
    Responsibilities:
    - Register all runtime authorities.
@@ -688,6 +688,23 @@ function resolvePendingGamblerTakeCoverEffect() {
     return activateGamblerTakeCoverEffect(pending.effect);
 }
 
+function publishGamblerCylinderState(cylinderState) {
+    const participant = BATTLE_AUTHORITY.getParticipant("player");
+    if (!participant || !cylinderState) return false;
+    const slots = cylinderState.sharpshooterSlots.map(round => round
+        ? { glyph: round.glyph, loadedAtRound: round.loadedAtRound }
+        : null
+    );
+    if (JSON.stringify(participant.metadata?.gamblerCylinder) === JSON.stringify(slots)) return true;
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        metadata: {
+            ...(participant.metadata || {}),
+            gamblerCylinder: slots
+        }
+    });
+    return true;
+}
+
 function getGamblerCylinderState() {
     const battle = BATTLE_AUTHORITY.getState();
     if (battle?.phase !== "active") {
@@ -698,6 +715,7 @@ function getGamblerCylinderState() {
     if (!gamblerCylinderState || gamblerCylinderState.encounterId !== battle.encounterId) {
         gamblerCylinderState = { encounterId: battle.encounterId, sharpshooterSlots: Array(6).fill(null) };
     }
+    publishGamblerCylinderState(gamblerCylinderState);
     return gamblerCylinderState;
 }
 
@@ -710,6 +728,7 @@ function loadSharpshooterRound(glyph) {
     if (vacantChambers.length === 0) return false;
     const chamberIndex = vacantChambers[Math.floor(Math.random() * vacantChambers.length)];
     state.sharpshooterSlots[chamberIndex] = { glyph, loadedAtRound: TURN_AUTHORITY.getState().round };
+    publishGamblerCylinderState(state);
     logCombat("Sharpshooter randomly loaded vacant chamber " + (chamberIndex + 1) + " with a " + glyph.toUpperCase() + " round.");
     return true;
 }
