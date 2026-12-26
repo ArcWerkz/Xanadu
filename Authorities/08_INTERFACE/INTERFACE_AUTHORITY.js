@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.47";
+const AUTHORITY_VERSION = "1.26.48";
 
 const state = {
     status: "uninitialized",
@@ -346,6 +346,43 @@ function makeMercenaryBulletGraphic(filled) {
         svg.appendChild(highlight);
     }
     return svg;
+}
+
+function makeGamblerGlyphNode(glyph) {
+    const normalized = String(glyph || "").toLowerCase();
+    const pipLayouts = {
+        devil: [[5, 5], [15, 15], [25, 25]],
+        empress: [[5, 5], [25, 5], [5, 25], [25, 25]],
+        tower: [[5, 5], [25, 5], [15, 15], [5, 25], [25, 25]],
+        judgement: [[5, 5], [25, 25]],
+        hierophant: [[5, 5], [5, 15], [5, 25], [25, 5], [25, 15], [25, 25]],
+        fool: []
+    };
+    const wrapper = element("span", "xan-gambler-round");
+    wrapper.setAttribute("role", "img");
+    wrapper.setAttribute("aria-label", normalized ? normalized.toUpperCase() : "Unknown glyph");
+    if (!Object.prototype.hasOwnProperty.call(pipLayouts, normalized)) {
+        wrapper.textContent = normalized === "?" ? "?" : normalized.toUpperCase();
+        return wrapper;
+    }
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 30 30");
+    svg.setAttribute("aria-hidden", "true");
+    for (const [cx, cy] of pipLayouts[normalized]) {
+        const pip = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        pip.setAttribute("cx", String(cx));
+        pip.setAttribute("cy", String(cy));
+        pip.setAttribute("r", "2.6");
+        pip.setAttribute("fill", "currentColor");
+        svg.appendChild(pip);
+    }
+    wrapper.appendChild(svg);
+    return wrapper;
+}
+
+function renderGamblerGlyph(node, glyph) {
+    while (node.firstChild) node.removeChild(node.firstChild);
+    node.appendChild(makeGamblerGlyphNode(glyph));
 }
 
 function clear(node) {
@@ -2147,13 +2184,18 @@ function createStyles() {
         .xan-gambler-round {
             position: relative;
             z-index: 1;
-            max-width: 90%;
+            display: grid;
+            place-items: center;
+            width: 68%;
+            aspect-ratio: 1;
             color: #f0d9a7;
-            font: 700 clamp(6px, 2.1vw, 9px)/1 monospace;
-            letter-spacing: .3px;
-            text-align: center;
-            text-shadow: 0 1px 2px #000;
-            overflow-wrap: anywhere;
+            filter: drop-shadow(0 1px 2px #000);
+        }
+
+        .xan-gambler-round svg {
+            display: block;
+            width: 100%;
+            height: 100%;
         }
 
         .xan-gambler-cylinder-hub {
@@ -4547,7 +4589,7 @@ function renderDisciplineGroup(panel, disciplineId) {
             chamber.setAttribute("aria-label", "Chamber " + (index + 1) +
                 (round?.glyph ? ", loaded with " + round.glyph : ", empty") +
                 (index === landingIndex ? ", last landing" : ""));
-            if (round?.glyph) chamber.appendChild(element("span", "xan-gambler-round", round.glyph.toUpperCase()));
+            if (round?.glyph) chamber.appendChild(makeGamblerGlyphNode(round.glyph));
             sharpshooterCylinder.appendChild(chamber);
         });
         const sharpshooterFrame = element("div", "xan-gambler-cylinder-frame");
@@ -4588,8 +4630,7 @@ function renderDisciplineGroup(panel, disciplineId) {
                         ? "Gambler pick concealed until the Sharpshooter cylinder stops."
                         : "Empty Gambler chamber " + (index + 1));
             if (isValidator) {
-                validatorGlyphNode = element("span", "xan-gambler-round",
-                    revealResult ? displayValidator.glyph.toUpperCase() : "?");
+                validatorGlyphNode = makeGamblerGlyphNode(revealResult ? displayValidator.glyph : "?");
                 chamber.appendChild(validatorGlyphNode);
                 if (canActivate) chamber.title = "Fire 12 Chambers";
                 else if (revealResult) chamber.title = "Gambler pick: " + displayValidator.glyph.toUpperCase();
@@ -4610,7 +4651,7 @@ function renderDisciplineGroup(panel, disciplineId) {
                 if (event.target !== sharpshooterCylinder ||
                     event.animationName !== "xan-gambler-cylinder-spin") return;
                 state.gamblerRevealedSpinKey = spinKey;
-                if (validatorGlyphNode) validatorGlyphNode.textContent = resultValidator.glyph.toUpperCase();
+                if (validatorGlyphNode) renderGamblerGlyph(validatorGlyphNode, resultValidator.glyph);
                 const resultBullet = gamblerCylinder.querySelector(".xan-gambler-validator-bullet");
                 if (resultBullet) {
                     resultBullet.setAttribute("aria-label",
