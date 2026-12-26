@@ -1860,7 +1860,8 @@ async function executePlayerClassAbility(action) {
             throw new Error("Bribe requires a 333, 666, or 999 Gold offer.");
         }
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-        if (Number(playerState.gold) < goldOffer) throw new Error("Bribe requires " + goldOffer + " Gold.");
+        const availableGold = Math.max(0, Number(playerState.gold) || 0);
+        if (availableGold < goldOffer) throw new Error("Bribe requires " + goldOffer + " Gold.");
         const maxHp = Math.max(0, Number(playerState.maxHp) || 0);
         const currentHp = Math.max(0, Number(playerState.hp) || 0);
         const hpRatio = maxHp > 0 ? Math.min(1, currentHp / maxHp) : 0;
@@ -1871,7 +1872,7 @@ async function executePlayerClassAbility(action) {
                 : { unit: 1, swarm: BRIBE_HIGH_CHANCE, stalker: LOW_CHANCE };
         const baseChance = tier[combatCategory];
         const successChance = baseChance * hpRatio;
-        GAME_STATE_AUTHORITY.updatePlayer({ gold: playerState.gold - goldOffer });
+        GAME_STATE_AUTHORITY.updatePlayer({ gold: availableGold - goldOffer });
         const success = Math.random() < successChance;
         if (success) {
             BATTLE_AUTHORITY.removeParticipant(targetId);
