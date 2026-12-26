@@ -50,7 +50,7 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 - **Effect:** Applies a two-turn mark that deals 1 base damage plus SOUL at each round end.
 - If the marked enemy is killed by damage from any source while the mark is active, it leaves one Unstable Talisman immediately. Normal combat loot is unchanged.
 - Embalm increases Dark balance by 2 and decreases Light by 1. The Unstable Talisman begins its five-successful-step expiry after the battle ends if unused. The former Stalker / Player-and-Dog recovery lottery is retired.
-- **Feed Dog:** Inventory FEED DOG consumes the Unstable Talisman. It grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. If Dog is alive, it restores 3 HP; if Dog is Hibernating, it immediately awakens at 50% MAX HP.
+- **Feed Dog:** In a Dosa run with Dog present, FEED DOG appears on Unstable Talisman items in Inventory. It is available outside battle and not during a Talk encounter. It consumes one Talisman and grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. If Dog is alive, it restores 3 HP; if Dog is Hibernating, it immediately awakens at 50% MAX HP. A defeated Dog who is not Hibernating cannot be fed; GP uses Dog's current Form cap and evolution rules.
 - **In-game target command:** `occult.embalm.<participantId>`.
 
 
@@ -90,7 +90,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 
 ## Runtime routing
 
-| Ability | Current route / status |
+| Action / ability | Current route / status |
 |---|---|
 | Lantern / Mirror | Dosa class action pipeline and Dosa Skill Executor; registered, validated, routed, and executed |
 | Embalm | Occultism command route; two-turn mark, 1 base damage plus SOUL per round-end tick, any-source lethal Unstable Talisman drop |
