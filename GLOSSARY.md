@@ -12,14 +12,14 @@ This file is the shared vocabulary for Xanadu. It covers combat terminology, gen
 
 | Term | Meaning | Where it belongs |
 |---|---|---|
-| **Guard** / **shared Guard action** | The general Player Combat action available independently of Player class. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. | Shared Player combat action. |
+| **Guard** / **shared Guard action** | The general Player Combat action available to classes that retain it. It consumes the Player action and caps incoming damage at 1 per hit during the following Enemy turn; it expires at round end. Brawler replaces it with Pummel; Gambler replaces it with Take Cover. | Shared Player combat action. |
 | **Guard Stance** / **Brawler Guard Stance** | A Brawler stance state activated by **Grit**. It uses the Brawler's 3-point incoming-damage gate, Counter gauge, upkeep, and stance-specific outgoing damage penalty. | Brawler's Stance Discipline. |
 | **Grit** | The Brawler Discipline command that activates Guard Stance. | Brawler Stance Discipline. |
 | **Counter** | A Brawler combat response. Its behavior depends on the system that generated it; do not assume every Counter is the Guard Stance gauge Counter. | Brawler combat mechanics. |
 
 **Never use “Guard” as shorthand for Guard Stance when the distinction matters.** Use “shared Guard action” for the general Player action and “Guard Stance” for the Brawler stance. “Grit” names the command that enters Guard Stance; it is not the shared Guard action.
 
-The Brawler's Pummel replaces the shared Guard action in the Brawler Combat action menu. It does **not** replace Grit or the Guard Stance control. These are separate routes and controls.
+The Brawler's Pummel replaces the shared Guard action in the Brawler Combat action menu; the Gambler's Take Cover replaces it in the Gambler Combat action menu. Neither changes Grit or the Brawler Guard Stance control. These are separate routes and controls.
 
 The shared Guard action's 1-damage cap must not be used to describe, explain, or implement the Brawler Guard Stance damage gate. Conversely, the Brawler's 3-point damage gate must not be attributed to the shared Guard action.
 
