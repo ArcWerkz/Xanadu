@@ -2036,6 +2036,8 @@ function createStyles() {
             width: 100%;
             aspect-ratio: 1;
             margin: 0;
+            box-sizing: border-box;
+            transform: rotate(var(--landing-angle, 0deg));
             border: 8px solid #5c5148;
             border-radius: 50%;
             background:
@@ -4485,9 +4487,12 @@ function renderDisciplineGroup(panel, disciplineId) {
         const landingIndex = Number.isInteger(lastLanding?.chamberIndex) ? lastLanding.chamberIndex : -1;
         sharpshooterCylinder.style.setProperty("--landing-angle", (landingIndex >= 0 ? -landingIndex * 60 : 0) + "deg");
         const spinSequence = Number(lastLanding?.spinSequence) || 0;
-        if (spinSequence > 0 && spinSequence !== state.gamblerLastSpinSequence) {
+        const spinKey = lastLanding
+            ? String(lastLanding.encounterId || "") + ":" + spinSequence
+            : "";
+        if (spinSequence > 0 && spinKey !== state.gamblerLastSpinKey) {
             sharpshooterCylinder.classList.add("is-spinning");
-            state.gamblerLastSpinSequence = spinSequence;
+            state.gamblerLastSpinKey = spinKey;
         }
         sharpshooterSlots.forEach((round, index) => {
             const angle = index * Math.PI / 3;
