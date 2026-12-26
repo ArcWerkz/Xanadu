@@ -420,3 +420,8 @@ The audit found unresolved source/dossier discrepancies; these are intentionally
 - Dissonance is documented for friendly Yōma Companions broadly. CORE's Companion-turn predicate covers Yōma-origin party participants, Unit-category party participants, and Hunter's Hound; the Skill Ledger target is `companion_yoma`.
 
 - **Dosa catalogue normalization:** `COMBAT_ACTORS.js` and `PLAYER_CLASS_COMBAT_AUTHORITY.js` store Occultism and Purification as two separate discipline groups, while Interface Authority special-cases Dosa and combines both into one MYSTIC ARTS tab. The visible Dosa layout matches the established design, but the catalogue abstraction is not yet normalized to the same class-independent tab model used by other classes.
+
+
+## Character Select viewport presentation
+
+Character Select presents the selected Player class, starting stats, class abilities / Player Combat actions, and every Discipline in that class loadout. Disciplines are not independently selected. The Soul Etcher class entry includes Tarot Invocation and the complete Homunculus Arts crystal / Crystallize / Process / Point / Prime-Detonate rules, with Body Horror retained as a separate peer Discipline. The Character Select card is fitted to the viewport without an internal vertical scroll region. RETURN TO MAIN MENU is bottom-left and CONTINUE TO MAP SELECT is bottom-right.
