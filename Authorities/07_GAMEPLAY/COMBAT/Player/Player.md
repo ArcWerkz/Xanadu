@@ -176,7 +176,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 - Unspecified mechanics remain unspecified; do not infer missing base damage, timing, or unrecorded chamber outcomes.
  
 ## Shared corpse and loot rule
-An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. This includes Embalm and Body Horror. Ability-generated rewards remain separate: Embalm's burial sand and Tarot conversion are still available under their own rules.
+An ability that deliberately creates a corpse forfeits all normal combat loot the enemy would otherwise drop. Body Horror retains this rule. Embalm no longer deliberately creates a corpse: its two-turn mark leaves an Unstable Talisman if any source kills the marked enemy.
 
 ## Spellbook Spells
 
