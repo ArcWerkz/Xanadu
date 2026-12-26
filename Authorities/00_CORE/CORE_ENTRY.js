@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.62
+   Version: 1.9.63
 
    Responsibilities:
    - Register all runtime authorities.
@@ -761,6 +761,8 @@ function prepareGamblerValidator() {
 function loadSharpshooterRound(glyph) {
     const state = getGamblerCylinderState();
     if (!state || !GAMBLER_CHAMBERS.includes(glyph)) return false;
+    if (["tower", "judgement"].includes(glyph) &&
+        state.sharpshooterSlots.some(round => round?.glyph === glyph)) return false;
     const vacantChambers = state.sharpshooterSlots
         .map((round, index) => round ? -1 : index)
         .filter(index => index >= 0);
@@ -770,6 +772,19 @@ function loadSharpshooterRound(glyph) {
     publishGamblerCylinderState(state);
     logCombat("Sharpshooter randomly loaded vacant chamber " + (chamberIndex + 1) + " with a " + glyph.toUpperCase() + " round.");
     return true;
+}
+
+function resolveGamblerCommitment() {
+    const state = getGamblerCylinderState();
+    if (!state) return 0;
+    const attempts = Math.random() < 0.20 ? 2 : 1;
+    let loaded = 0;
+    for (let i = 0; i < attempts; i++) {
+        const glyph = GAMBLER_CHAMBERS[Math.floor(Math.random() * GAMBLER_CHAMBERS.length)];
+        if (loadSharpshooterRound(glyph)) loaded++;
+    }
+    if (loaded > 0) logCombat("Gambler's Commitment generated " + loaded + " Sharpshooter round" + (loaded === 1 ? "" : "s") + " at the start of the Player turn.");
+    return loaded;
 }
 
 function recordPlayerRegeneration(previousHp, currentHp) {
@@ -4379,6 +4394,7 @@ function handleTurnPhaseChange(phase) {
         resolvePendingGamblerTakeCoverEffect();
         if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "gambler") {
             prepareGamblerValidator();
+            resolveGamblerCommitment();
         }
     }
     if (phase?.phase === "player" && phase.activeActorId === "player") {
