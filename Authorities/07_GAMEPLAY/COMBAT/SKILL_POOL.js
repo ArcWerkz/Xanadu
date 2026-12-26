@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.7";
+const MODULE_VERSION = "1.3.8";
 
 /* =========================================================
    SKILL CATEGORIES
