@@ -4199,6 +4199,44 @@ function renderDisciplineGroup(panel, disciplineId) {
             section.appendChild(element("div", "xan-bullet-counter", "SECOND NON-EVADED HIT // STAGE 1 COUNTER // 2 DAMAGE // 40% CHANCE STAGE 2 // 4 DAMAGE"));
             if (cooldown) section.appendChild(element("div", "xan-bullet-counter", "GUARD COOLDOWN // " + cooldown.remainingTurns + " TURNS"));
         }
+    } else if (currentClass === "gambler" && disciplineId === "miser") {
+        const playerGold = Math.max(0, Number(state.data.player?.gold) || 0);
+        const commands = element("div", "xan-command-grid");
+        commands.appendChild(makeCommand("HAGGLE", "ability.haggle"));
+        commands.appendChild(makeCommand("EXTORT", "ability.extort"));
+        section.appendChild(commands);
+        section.appendChild(element("div", "xan-bullet-counter", "AVAILABLE GOLD // " + playerGold));
+        section.appendChild(element("p", "xan-help-text", "Bribe spends Gold directly from the Player's balance. Effective success chance is reduced by current HP / maximum HP."));
+        const eligibleTargets = state.combatParticipants.filter(participant => {
+            if (participant.side !== "enemy" || Number(participant.vitals?.hp) <= 0) return false;
+            const definition = getYomaDefinition(participant.metadata?.yomaId);
+            const category = String(definition?.combatCategory || participant.metadata?.combatCategory || "").toLowerCase();
+            return ["unit", "swarm", "stalker"].includes(category);
+        });
+        if (!eligibleTargets.length) {
+            section.appendChild(element("div", "xan-bullet-counter", "BRIBE // NO ELIGIBLE UNIT, SWARM, OR STALKER"));
+        }
+        const baseChances = {
+            333: { unit: "40%", swarm: "20%", stalker: "0%" },
+            666: { unit: "65%", swarm: "40%", stalker: "20%" },
+            999: { unit: "100%", swarm: "65%", stalker: "20%" }
+        };
+        for (const enemy of eligibleTargets) {
+            const definition = getYomaDefinition(enemy.metadata?.yomaId);
+            const category = String(definition?.combatCategory || enemy.metadata?.combatCategory || "").toLowerCase();
+            const targetGroup = element("div", "xan-gambler-bribe-target");
+            targetGroup.appendChild(element("div", "xan-bullet-counter", "TARGET // " + enemy.name + " // " + category.toUpperCase()));
+            const offers = element("div", "xan-command-grid");
+            for (const amount of [333, 666, 999]) {
+                offers.appendChild(makeCommand(
+                    amount + " GOLD // " + baseChances[amount][category] + " BASE",
+                    "ability.bribe:" + enemy.id + ":" + amount,
+                    playerGold < amount
+                ));
+            }
+            targetGroup.appendChild(offers);
+            section.appendChild(targetGroup);
+        }
     } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
         const discipline = element("div", "xan-gambler-discipline");
         discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
