@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.86
+   Version: 1.9.87
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1243,7 +1243,8 @@ function resolveSoulEtcherAbsorb(casterId, automatic = false) {
     const target = targets[Math.floor(Math.random() * targets.length)];
     if (Math.random() < MEDIUM_CHANCE) {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp: 0 } });
-        removeSoulEtcherCloneOnDeath(target.id, "died to Absorb");
+        getSoulEtcherSlotOccupants(true);
+        logCombat(target.name + " was killed by Absorb.");
         const latestCaster = BATTLE_AUTHORITY.getParticipant(casterId);
         BATTLE_AUTHORITY.updateParticipant(casterId, {
             conditions: [
