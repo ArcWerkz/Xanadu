@@ -639,12 +639,16 @@ async function resolveDogBraceDamageReaction({ targetId, damage, remainingHP }) 
         conditions: (dog.conditions || []).map(condition => condition === brace ? nextBrace : condition)
     });
     if (Number(remainingHP) <= 0 || Math.random() >= LOW_CHANCE) return true;
-    const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe", freeHpCost: true });
-    if (result?.success) {
-        recordSkillDefeats(result.targets);
-        applyDogSwipeDarkFreeze(result.targets);
-        const totalDamage = (result.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
-        logCombat("Brace reacted to damage with a Low Chance Swipe: " + totalDamage + " damage.");
+    try {
+        const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe", freeHpCost: true });
+        if (result?.success) {
+            recordSkillDefeats(result.targets);
+            applyDogSwipeDarkFreeze(result.targets);
+            const totalDamage = (result.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
+            logCombat("Brace reacted to damage with a Low Chance Swipe: " + totalDamage + " damage.");
+        }
+    } catch (error) {
+        logCombat("Brace's reactive Swipe could not resolve: " + error.message);
     }
     return true;
 }
