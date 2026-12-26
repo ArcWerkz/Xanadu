@@ -1,3 +1,11 @@
+## 2026-12-25 — Gambler follow-up activation timing
+
+- Moved pending All In / Double Down resolution to the first operation on normal Player-phase entry, before combat-turn UI publication and all other Player-turn start effects.
+- Preserved Take Cover's existing one-hit active window and consumption behavior. Actual positive HP damage during that window queues Tower; an evade during that window, including a Vigilance evade on the same hit, queues Judgement.
+- Preserved independent two-Player-turn prevention windows, existing Tower/Judgement effects, and the separation from Sharpshooter ammunition loading.
+- CORE_ENTRY advanced to 1.9.59. Updated Gambler, Combat, Combat Flow, CORE, and the root Glossary.
+- Source-level verification only; no browser or in-game battle test was run.
+
 ## 2026-12-25 — Gambler All In and Double Down follow-ups
 
 - Implemented Take Cover-conditioned follow-ups in CORE: actual positive damage while Take Cover is active queues All In; a successful Take Cover evade queues Double Down.
