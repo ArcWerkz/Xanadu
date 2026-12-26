@@ -241,8 +241,12 @@ function beginStalkerEncounter(marker, playerState, triggerType) {
 
 function processObeliskRoomEntry(playerState) {
     const roomId = getMapRoomId(playerState);
-    const safe = Boolean(roomId && activeObeliskRooms.has(roomId));
-    if (safe && roomId !== lastObeliskRoomId) {
+    const hasObelisk = Boolean(roomId && activeObeliskRooms.has(roomId));
+    const hasSafeTerrain = Boolean(roomId && (talkerMapData?.tiles || []).some(tile =>
+        tile.terrain === "safeRoom" && activeMapRoomLookup.get(tile.x + "," + tile.z) === roomId
+    ));
+    const safe = hasObelisk || hasSafeTerrain;
+    if (hasObelisk && roomId !== lastObeliskRoomId) {
         const result = GAME_STATE_AUTHORITY.clearAllConditions();
         GAME_STATE_AUTHORITY.addLog(
             result.count > 0
