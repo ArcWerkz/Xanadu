@@ -1122,9 +1122,10 @@ function getLivingParty() {
 }
 
 function getSoulEtcherLivingCompanions(excludeId = null) {
-    return getLivingParty().filter(participant =>
+    return BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
         participant.id !== "player" && participant.id !== excludeId &&
-        participant.metadata?.substituteOnly !== true
+        participant.metadata?.substituteOnly !== true &&
+        Number(participant.vitals?.hp) > 0
     );
 }
 
@@ -1248,6 +1249,7 @@ function resolveSoulEtcherAbsorb(casterId, automatic = false) {
     }
     const damage = applyCombatDamage(casterId, 2, null, false, false, false);
     logCombat(caster.name + " attempted Absorb but missed; " + damage.damage + " damage returned to the caster.");
+    if (casterId === "player") finishBattleIfResolved();
     return { success: false, targetId: target.id, damage: damage.damage };
 }
 
