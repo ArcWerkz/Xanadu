@@ -138,7 +138,6 @@ const SKILL_DEFINITIONS = [
 
     { id: "shoot", name: "Shoot", category: "class" },
     { id: "purify", name: "Purify", category: "discipline" },
-    { id: "embody", name: "Embody", category: SKILL_CATEGORIES.COMPANION },
     { id: "osmose", name: "Osmose", category: "discipline" },
     { id: "adrenaline", name: "Adrenaline", category: "discipline" },
     { id: "panacea", name: "Panacea", category: "discipline" },
@@ -167,6 +166,12 @@ const SKILL_DEFINITIONS = [
     { id: "substitute", name: "Substitute", category: "class" },
     { id: "homunculus_arts", name: "Homunculus Arts", category: "discipline" },
     { id: "body_horror", name: "Body Horror", category: "discipline" },
+
+    /* -----------------------------------------------------
+       DOG-EXCLUSIVE COMMAND ACTIONS
+    ----------------------------------------------------- */
+
+    { id: "embody", name: "Embody", category: SKILL_CATEGORIES.COMPANION },
 
     /* -----------------------------------------------------
        YŌMA-EXCLUSIVE SKILLS
