@@ -16,22 +16,28 @@ These are shared Player capabilities, independent of class:
 
 Call / Dismiss is not a class ability or Mystic Art. It remains independent of Dog's Discipline skills Brace and Hibernate.
 
-## Class abilities
+## Action Commands
 
-The Dosa's existing class abilities retain their current mechanics:
+Dosa's Action Commands are class-contextual combat actions, not generic Player actions. Their charges initialize at the start of each battle and do not carry between encounters.
 
-### Burn
-- **Cost:** 1 MP.
-- **Cooldown:** 2 turns.
-- **Target:** One enemy.
-- **Effect:** Deals 1 damage immediately, then 1 damage per turn for 2 turns.
+### Lantern
+- **Charges:** 3 per battle.
+- **Target:** One living enemy.
+- **Immediate effect:** Deals 1 damage.
+- **Burn:** Applies a 3-turn Burn. Each Burn tick deals 1 damage plus 1 damage for every point of HP Dog is missing from his MAX HP at the time the tick resolves.
+- Dog's missing HP is read dynamically on each tick; the bonus is not snapshotted when Lantern is used.
+- Dosa's MIGHT damage scaling applies to Lantern's immediate and Burn damage.
 
-### Shield
-- **Cost:** 0 MP.
-- **Target:** The party.
-- **Effect:** Restores 1 HP to the Player for 1 turn. For 2 turns, each living party member receives 1 less damage per incoming hit.
+### Mirror
+- **Charges:** 2 per battle.
+- **Target:** Self / party protection.
+- **Effect:** Arms the next incoming enemy hit against Dosa or Dog. That hit is split in half: Dosa/Dog receives half, and the attacker immediately receives the other half as reflected damage.
+- Each successful hit Dog lands on an enemy advances reflection strength from x1 to x3, then x6.
+- The reflected half is multiplied by the current reflection strength.
+- Reflection strength resets after the x6 reflection resolves or when Mirror charges are exhausted. An armed Mirror still resolves if it consumed the final charge.
+- Only the next incoming hit is affected; Mirror does not persist for the enemy turn.
 
-Both are connected through the shared Player action pipeline.
+The retired generic Dosa actions Burn and Shield are no longer registered or executable as Dosa class actions.
 
 ## Mystic Arts
 
@@ -89,17 +95,18 @@ Additional skills may be learned and added to a particular discipline for a clas
 - Canonical Player class ID: `dosa`.
 - Combat authority: `DOSA_COMBAT`, implemented by `Authorities/07_GAMEPLAY/COMBAT/Player/Classes/DOSA/DOSA_COMBAT_AUTHORITY.js`.
 - Class skill executor: `DOSA_SKILL_EXECUTOR`, implemented beside the combat authority.
-- Burn, Shield, Mystic Arts, Occultism, and Purification retain their existing skill/action IDs and mechanics; only the class identity and module naming changed.
+- Registered Dosa Action Commands: `lantern` and `mirror`.
+- Encounter charge state is held on the active Player battle participant and initializes to 3 Lantern charges and 2 Mirror charges per battle.
 
 ## Runtime routing
 
 | Ability | Current route / status |
 |---|---|
-| Burn / Shield | Shared Player action pipeline; connected |
-| Embalm | Legacy Occultism command route; connected |
+| Lantern / Mirror | Dosa class action pipeline and Dosa Skill Executor; registered, validated, routed, and executed |
+| Embalm | Legacy Occultism command route; existing behavior pending the Discipline redesign |
 | Create Tarot / Fuse Tarot | Inventory commands outside battle; connected |
-| Seal | Legacy Purification command route; connected |
-| Osmose / Transmog | Legacy Purification command route; connected |
+| Seal | Legacy Purification command route; pending replacement by Purify |
+| Osmose / Transmog | Legacy Purification command route; existing behavior pending the Discipline redesign |
 | Brace / Hibernate | Dog's Discipline tab; Brace is activated, Hibernate is automatic |
 | Call / Dismiss | General Player ability; Charm inventory availability |
 
@@ -108,11 +115,11 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
-- Burn and Shield remain the Dosa's class abilities, with their existing mechanics.
+- Lantern and Mirror are Dosa's class Action Commands. Burn and Shield are retired as Dosa action IDs.
 - Embalm, Create Tarot, Fuse Tarot, Seal, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
 - Learned Spellbook Spells are separate Player Spell actions.
 - Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. They do not alter Call / Dismiss.
-- MIGHT governs the Dosa's Class Ability damage; SOUL governs damage from Occultism and Purification Discipline Abilities.
+- MIGHT governs the Dosa's Class Ability damage, including Lantern; SOUL governs damage from Occultism and Purification Discipline Abilities.
 - Shared Player rules and stat progression are documented in [Player.md](./Player.md). Charm rarity, crafting, and durability are documented in [CharmYomas.md](../Companions/Charms/CharmYomas.md). The Skill Ledger supplies structured skill definitions.
 
 Unspecified resolution details remain unspecified; this dossier does not infer additional costs, durations, probabilities, or turn behavior.
