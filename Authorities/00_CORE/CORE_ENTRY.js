@@ -2951,6 +2951,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             condition.type === "vigilance" && Number(condition.remainingTurns) > 0
         );
         if (vigilance && Math.random() < Number(vigilance.chancePerHit ?? 0.50)) {
+            if (gamblerTakeCoverOutcome) queueGamblerTakeCoverEffect("judgement");
             logCombat("Vigilance dodged an incoming hit.");
             return { damage: 0, remainingHP: target.vitals.hp, dodged: true };
         }
