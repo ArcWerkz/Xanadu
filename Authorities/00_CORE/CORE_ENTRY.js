@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.98
+   Version: 1.9.99
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1281,6 +1281,11 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
     if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "soul_etcher") return null;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player) return null;
+    const crystallizeActive = isSoulEtcherCrystallizeWindowActive(player);
+    if (!crystallizeActive && Math.random() >= LOW_CHANCE) {
+        return { shardCount: getSoulEtcherCrystalShards(player).length, stacks: 0, generated: false, chance: LOW_CHANCE };
+    }
+
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const shards = getSoulEtcherCrystalShards(player);
     if (shards.length < 3) {
@@ -1290,9 +1295,11 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
         });
         logCombat("The Homunculus crystal formed a green shard (" + shards.length + "/3).");
     }
-    if (!isSoulEtcherCrystallizeWindowActive(player)) return { shardCount: shards.length, stacks: 0 };
+
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
-    if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) return { shardCount: shards.length, stacks: 0 };
+    if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) {
+        return { shardCount: shards.length, stacks: 0, generated: true, chance: crystallizeActive ? 1 : LOW_CHANCE };
+    }
     const previous = (target.conditions || []).find(condition => condition.type === "soul_etcher_crystal");
     const stacks = Math.min(3, Math.max(0, Number(previous?.stacks) || 0) + 1);
     BATTLE_AUTHORITY.updateParticipant(targetId, {
@@ -1302,7 +1309,7 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
         ]
     });
     logCombat(target.name + " gained Crystal (" + stacks + "/3) from " + (sourceId === "player" ? "Shoot" : "Perfect Clone Shoot") + ".");
-    return { shardCount: shards.length, stacks };
+    return { shardCount: shards.length, stacks, generated: true, chance: crystallizeActive ? 1 : LOW_CHANCE };
 }
 
 function syncSoulEtcherPlayerHp(hp) {
@@ -1665,7 +1672,7 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         }
         const target = enemies[Math.floor(Math.random() * enemies.length)];
         const damage = applyCombatDamage(target.id, Number(clone.vitals?.damage) || 1, null, false, false, false);
-        addSoulEtcherShootCrystal(target.id, cloneId);
+        if (damage.damage > 0) addSoulEtcherShootCrystal(target.id, cloneId);
         logCombat("Perfect Clone survived destabilization and used its High Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
         if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
     }
@@ -2606,7 +2613,7 @@ async function executePlayerClassAbility(action) {
         if (wager?.result === "heads") amount += 1;
 
         const damage = applyCombatDamage(targetId, amount, "player", false, false, "might");
-        if (classId === "soul_etcher") addSoulEtcherShootCrystal(targetId, "player");
+        if (classId === "soul_etcher" && damage.damage > 0) addSoulEtcherShootCrystal(targetId, "player");
         const phosphorous = (player?.conditions || []).find(condition => condition.type === "phosphorous_ready");
         if (phosphorous) {
             const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
