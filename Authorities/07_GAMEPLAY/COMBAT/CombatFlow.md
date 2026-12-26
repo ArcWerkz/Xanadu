@@ -351,3 +351,7 @@ The initial Gnash and any successful Low Chance second hit are recorded together
 - Point's fallback Organelle is created during Point, strikes for half current Player HP after cost, and is present in the Companion roster for the Companion phase immediately after the Player turn. It follows normal Organelle behavior from that phase onward; its first round does not consume its expiry duration.
 - The two Body Horror growth slots mirror actual Companion slots and show custom SVG stage glyphs, live HP fill gauges, current HP, Organelle growth progress, and Perfect Clone Genetic Hardening. The Heart SVG fill tracks current Player HP and is disabled/greyed when no living clones exist.
 - Source-level syntax and targeted action-path checks passed. Browser rendering, pointer interaction, and live combat remain untested.
+
+
+### Character Select presentation boundary
+Character Select presents the chosen class's complete Discipline loadout and starting-stat profile; the Player selects a class, not an individual Discipline. Soul Etcher's Homunculus Arts summary includes Tarot Invocation and the crystal / Crystallize / Process / Point / Prime-Detonate systems. The viewport-fitted Character Select layout has no internal vertical scrolling and anchors Return to Main Menu bottom-left and Continue to Map Select bottom-right. This interface change does not alter Player / Companion / Enemy phase order, action scheduling, or the Homunculus Arts turn windows.
