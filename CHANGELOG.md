@@ -1,3 +1,10 @@
+## 2026-12-26 — Soul Etcher clone Companion-turn sequencing
+
+- Moved all clone growth and automatic actions off Player-turn start and onto each clone's scheduled Companion turn. Split Off still triggers at Player-turn start and immediately places Pound of Flesh in a free Companion slot.
+- Pound of Flesh prioritizes its 40% Wild Growth attempt; a failed attempt falls back to its 1-damage Base Attack at a 1-HP cost. Organelle's eligible 65% Perfect Clone evolution attempt takes priority over Absorb for that turn. Perfect Clone's 20% automatic Shoot now occurs on its own Companion turn.
+- Kept the existing Turn Authority Companion scheduler and normal phase progression; clone actions do not create extra Player actions or additional Companion turns.
+- Updated the Soul Etcher, Player, Combat Flow, and Glossary references. CORE_ENTRY **1.9.84**. Static source checks pending; no browser or in-game combat test is claimed.
+
 ## 2026-12-26 — Soul Etcher class Action Command architecture correction
 
 - Rebuilt Soul Etcher's active class command set as **Shoot, Absorb, and Point**. They are registered as class abilities and appear in the shared Player Combat Action Commands list through the same renderer and class-sourced validation/execution route used by Dosa's Lantern and Mirror.
