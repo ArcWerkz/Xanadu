@@ -1118,7 +1118,6 @@ function finishBattleIfResolved() {
     if (getLivingEnemies().length === 0) {
         cleanupTemporarySubstitute();
         resolveCharmDurabilityForBattle();
-        storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "No hostile Yōma remain." });
         logCombat("VICTORY — no hostile Yōma remain.");
         return true;
@@ -1126,7 +1125,6 @@ function finishBattleIfResolved() {
     if (getLivingParty().length === 0) {
         cleanupTemporarySubstitute();
         resolveCharmDurabilityForBattle();
-        storeBattleBurialMounds();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
         logCombat("DEFEAT — the party has fallen.");
         return true;
@@ -5203,8 +5201,6 @@ function getCombatConditionPhrases(participant) {
             case "mark":
                 phrases.add("marked and easier for your side to pressure");
                 break;
-            case "burial_sand":
-            case "burial_mound":
                 phrases.add("caught in burial sand");
                 break;
             case "entice":
