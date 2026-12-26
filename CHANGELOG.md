@@ -1,6 +1,6 @@
 ## 2026-12-26 — Homunculus Arts Skill Ledger and duration alignment
 
-- Added declarative Skill Ledger records for Crystallize, Process, and Prime / Detonate, including their costs, target contracts, window/cooldown rules, healing, shard consumption, area damage, and Companion outcome chances. Skill Ledger advanced to **1.0.31**.
+- Added declarative Skill Ledger records for Crystallize, Process, and Prime / Detonate, including their costs, target contracts, window/cooldown rules, healing, shard consumption, area damage, and Companion outcome chances. Skill Ledger advanced to **1.0.32**.
 - Corrected Crystallize's round boundary so its two-Player-turn application window covers the activation Player turn and the immediately following Player turn, rather than three inclusive Player turns. The existing one-Player-turn cooldown begins after the window closes.
 - CORE_ENTRY advanced to **1.9.97**. Updated the CORE, Soul Etcher, and Combat / Combat Flow dossiers to record the verified route and exact timing.
 - Source-level checks only; no browser visual or live in-game combat test was performed.
@@ -13,7 +13,7 @@
 - Implemented Process against a fully stacked enemy: instant defeat, stack consumption, and 3 HP healing to the Player and every living Companion.
 - Integrated the full-Crystal Point interaction: consume the selected target's stacks, skip Perfect Clones, force the next flesh-clone evolution, kill the first non-flesh Companion without a bonus, or heal the Player 1 HP if both living Companion slots are Perfect Clones. Preserved Point's existing cost and normal effects.
 - Implemented Prime as a one-Player-turn sacrifice that suppresses Companion actions until Detonate, except Perfect Clone Shoot. Detonate consumes all active shards, hits every enemy for active shards + living Companions, gives each Companion a 20% survival chance, and gives survivors a 65% chance to bond into Perfect Clones.
-- Added the Homunculus Arts crystal and two-state controls to the Discipline tab. CORE_ENTRY advanced to **1.9.97**; Interface Authority advanced to **1.26.76**. Updated the Soul Etcher and CORE dossiers and Glossary.
+- Added the Homunculus Arts crystal and two-state controls to the Discipline tab. CORE_ENTRY **1.9.97**; Interface Authority **1.26.76**; Combat Actors **1.4.11**; Player Class Combat Authority **1.4.6**; Skill Pool **1.3.15**; Skill Ledger **1.0.32**. Updated the Soul Etcher and CORE dossiers and Glossary.
 - No browser visual or in-game combat test was performed.
 
 ## 2026-12-26 — Enforce Soul Etcher Absorb caster-owned recovery
