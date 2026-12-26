@@ -80,7 +80,7 @@ Each Boss slot must receive a unique entry: a Spellbook skill or Condition canno
 
 ### Emperor's Armory — Shield
 
-Shield is a dedicated Emperor's Armory ability. Its effect is an exact clone of the Onmyōji class Shield ability, including its effect parameters. It is assigned to Emperor's Armory as its own ability; this does not make Emperor's Armory an Onmyōji.
+Shield is a dedicated Emperor's Armory ability. Its effect is an exact clone of the Dosa class Shield ability, including its effect parameters. It is assigned to Emperor's Armory as its own ability; this does not make Emperor's Armory an Dosa.
 
 ## Talkers
 
@@ -117,7 +117,7 @@ Both Talkers use the shared Battle/Turn lifecycle in a dedicated noncombat Talk 
 ## Existing Yōma rules
 
 - **Unit-class Yōma:** Can be killed in one shot by Mercenary's Salpeter.
-- **Seal exclusions:** Boss and Swarm Yōma cannot be targeted by Onmyōji's Seal. Stalkers remain eligible.
+- **Seal exclusions:** Boss and Swarm Yōma cannot be targeted by Dosa's Seal. Stalkers remain eligible.
 - **Weakened threshold:** 30% HP or less means 30% or less of maximum HP.
 
 ## Enemy experience
@@ -174,9 +174,9 @@ A large werebeast and technically a Yōma, distinct from Dog and ordinary Charm 
 
 Hound's MP pool is separate from Hunter's. Bodyguard, Assault, and Poach are not Hound skills; they belong to the Hunter's Hunt discipline and spend Hunter MP.
 
-## Distinction from Doggo
+## Distinction from Dog
 
-The Hound is a Hunter-controlled Companion with its own persistent HP/MP, fixed party slot, and commanded Companion turn. Dog is a separate Onmyōji Companion with its own combat authority and progression. Hound's commanded skill control is not generalized to Dog or other Yōma.
+The Hound is a Hunter-controlled Companion with its own persistent HP/MP, fixed party slot, and commanded Companion turn. Dog is a separate Dosa Companion with its own combat authority and progression. Hound's commanded skill control is not generalized to Dog or other Yōma.
 
 ## Corpse and loot handling
 
@@ -196,7 +196,7 @@ Ability-generated rewards such as burial sand and Tarot conversion are separate 
 
 ## Spellbook Condition interaction
 
-While Dissonance is active, each friendly Yōma Companion (including Doggo, Hunter's Hound, and summoned Charm Yōma) has a 20% chance on its Companion turn to strike the Player for 1 damage. The effect lasts 2 turns. A triggered Dissonance attack consumes that Companion's action; an untriggered roll leaves its normal action available.
+While Dissonance is active, each friendly Yōma Companion (including Dog, Hunter's Hound, and summoned Charm Yōma) has a 20% chance on its Companion turn to strike the Player for 1 damage. The effect lasts 2 turns. A triggered Dissonance attack consumes that Companion's action; an untriggered roll leaves its normal action available.
 
 ## Authored room spawns and key loot
 
@@ -216,4 +216,4 @@ Map-authored Old Hag and Nurikabe instances are recreated for the destination ma
 
 ## Source audit note — Dissonance scope
 
-The current Skill Ledger defines Dissonance with target `companion_yoma` and a 20% chance to attack the Player for 1 damage over 2 turns. This dossier describes the effect as applying to all friendly Yōma Companions, including Doggo, Hunter's Hound, and summoned Charm Yōma. The Charm Yōma dossier instead describes only summoned Charm Yōma. The intended population is unresolved and must be confirmed before changing runtime behavior.
+The current Skill Ledger defines Dissonance with target `companion_yoma` and a 20% chance to attack the Player for 1 damage over 2 turns. This dossier describes the effect as applying to all friendly Yōma Companions, including Dog, Hunter's Hound, and summoned Charm Yōma. The Charm Yōma dossier instead describes only summoned Charm Yōma. The intended population is unresolved and must be confirmed before changing runtime behavior.
