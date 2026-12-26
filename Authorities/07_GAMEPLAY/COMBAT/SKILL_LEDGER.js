@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.27
+ * Version: 1.0.28
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -114,7 +114,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
 export const COMBAT_RULES = Object.freeze({
   deliberateCorpseCreation: Object.freeze({
     normalCombatLoot: "forfeited",
-    appliesTo: ["body_horror"]
+    appliesTo: []
   }),
   houndSkillSet: Object.freeze({
     ownerClass: "hunter",
@@ -399,7 +399,8 @@ const DEFINITIONS = {
     owners: [
       { type: "class", id: "mercenary" },
       { type: "class", id: "hunter" },
-      { type: "class", id: "gambler" }
+      { type: "class", id: "gambler" },
+      { type: "class", id: "soul_etcher" }
     ],
     cost: { mp: 0 },
     target: "single_enemy",
@@ -953,21 +954,47 @@ const DEFINITIONS = {
     }
   },
 
-  body_horror: {
-    id: "body_horror",
-    name: "Body Horror",
+  absorb: {
+    id: "absorb",
+    name: "Absorb",
+    classification: "class_ability",
+    owner: { type: "class", id: "soul_etcher" },
+    cost: { mp: 0, hp: 0 },
+    target: "random_living_companion",
+    effect: {
+      type: "companion_absorption",
+      successChance: 0.40,
+      success: { killTarget: true, casterRegeneration: { hpPerTurn: 1, durationTurns: 2 } },
+      failure: { casterDamage: 2 }
+    }
+  },
+
+  point: {
+    id: "point",
+    name: "Point",
+    classification: "class_ability",
+    owner: { type: "class", id: "soul_etcher" },
+    cost: { hp: 2 },
+    target: "single_enemy",
+    effect: {
+      type: "command_companions",
+      damagePerLivingCompanion: 1,
+      noLivingCompanions: { summon: "organelle", strikeDamage: "current_player_hp_after_cost_divided_by_2", enterCompanionSlotAfterPlayerTurn: true }
+    }
+  },
+
+  body_horror_heart: {
+    id: "body_horror_heart",
+    name: "Body Horror Heart",
     classification: "discipline_ability",
     owner: { type: "discipline", classId: "soul_etcher", id: "body_horror" },
-    target: ["charm_yoma", "enemy_yoma"],
-    condition: {
-      targetHPPercentAtOrBelow: 30
-    },
+    cost: { hp: 1 },
+    target: "living_body_horror_clones",
     effect: {
-      type: "subsume_target",
-      regeneratesActor: { hp: 4, mp: 2 },
-      targetBecomesCorpseAfterTurns: 2,
-      deliberateCorpseCreation: true,
-      normalCombatLoot: "forfeited"
+      type: "transfer_player_hp",
+      hpPerLivingClone: 1,
+      appliesToAllLivingClones: true,
+      noLivingClones: "disabled"
     }
   },
 
