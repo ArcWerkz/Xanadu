@@ -1206,6 +1206,14 @@
 
 # Changelog
 
+## 2026-12-26 — Dog Brace Combat Action and Hibernation eyes
+
+- Moved Brace from Dog's Discipline tab into Dog's Combat Action list; it remains selectable only during Dog's active turn and is disabled while Dog is defeated or Hibernating.
+- Removed the Brace explanation placeholder from the Discipline panel.
+- Added three red eyes over the existing Dog silhouette: open while awake and closed while Hibernating. The same status glyph appears in the Dog status portrait and Hibernation portrait.
+- Updated the Dog and Interface dossiers to match the live panel placement and status presentation. Interface Authority version: 1.26.66.
+
+
 ## 2026-12-25 — Brawler Character Select data synchronization
 
 - Replaced Character Select's obsolete Brawler stance descriptions (legacy 5-point/10-point gauges and stance-switch bonuses) with the implemented Neutral, Guard, and Killer rules.
