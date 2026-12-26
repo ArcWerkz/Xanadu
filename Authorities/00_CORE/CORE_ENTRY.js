@@ -100,8 +100,8 @@ import {
 } from "../07_GAMEPLAY/COMBAT/Player/PLAYER_ACTION_PIPELINE.js";
 
 import {
-    createOnmyojiCombatAuthority
-} from "../07_GAMEPLAY/COMBAT/Player/Classes/ONMYOJI/ONMYOJI_COMBAT_AUTHORITY.js";
+    createDosaCombatAuthority
+} from "../07_GAMEPLAY/COMBAT/Player/Classes/DOSA/DOSA_COMBAT_AUTHORITY.js";
 
 import {
     createPlayerClassCombatAuthority
@@ -590,7 +590,7 @@ const SKILL_EXECUTION_AUTHORITY =
                 if (hound) updateHound({ hp: hound.vitals.hp });
             }
         },
-        onDoggoCounter: targets => {
+        onDogCounter: targets => {
             recordSkillDefeats(targets);
             const damage = (targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
             logCombat("Brace countered the fatal blow with Swipe: " + damage + " damage.");
@@ -604,7 +604,7 @@ const CHARM_YOMA_AUTHORITY =
 
 const abilityCooldowns = new Map();
 const recordedEnemyDefeats = new Set();
-let doggoBonusActions = 0;
+let dogBonusActions = 0;
 let spectreProtectionStepsRemaining = 0;
 let hunterPoachSkipNextPlayerTurn = false;
 let hunterShotCorrection = null;
@@ -927,31 +927,31 @@ function awardEnemyExperience(enemy) {
     return messages;
 }
 
-function completeDoggoSubsume(targetId) {
-    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-    if (!doggo) return false;
-    const active = (doggo.conditions || []).find(condition =>
+function completeDogSubsume(targetId) {
+    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+    if (!dog) return false;
+    const active = (dog.conditions || []).find(condition =>
         condition.type === "subsume_active" && condition.targetId === targetId
     );
     if (!active) return false;
-    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-    if (Number(doggoState.hp) <= 0 || Number(doggo.vitals?.hp) <= 0) return false;
-    GAME_STATE_AUTHORITY.updateDoggo({ hp: doggoState.maxHp });
-    BATTLE_AUTHORITY.updateParticipant("doggo", {
-        vitals: { ...doggo.vitals, hp: doggoState.maxHp, targetable: true },
-        conditions: [...(doggo.conditions || []).filter(condition => condition.type !== "subsume_active"),
-            { type: "subsume_frenzy", sourceId: "doggo", damageMultiplier: 2 }]
+    const dogState = GAME_STATE_AUTHORITY.getDogState();
+    if (Number(dogState.hp) <= 0 || Number(dog.vitals?.hp) <= 0) return false;
+    GAME_STATE_AUTHORITY.updateDog({ hp: dogState.maxHp });
+    BATTLE_AUTHORITY.updateParticipant("dog", {
+        vitals: { ...dog.vitals, hp: dogState.maxHp, targetable: true },
+        conditions: [...(dog.conditions || []).filter(condition => condition.type !== "subsume_active"),
+            { type: "subsume_frenzy", sourceId: "dog", damageMultiplier: 2 }]
     });
-    logCombat("Subsume ended with the target's death. Doggo returned to full HP and gained double damage for its next turn.");
+    logCombat("Subsume ended with the target's death. Dog returned to full HP and gained double damage for its next turn.");
     return true;
 }
 
-function expireDoggoTurnEffects() {
-    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-    if (!doggo) return;
-    const conditions = (doggo.conditions || []).filter(condition => condition.type !== "subsume_frenzy");
-    if (conditions.length !== (doggo.conditions || []).length) {
-        BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+function expireDogTurnEffects() {
+    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+    if (!dog) return;
+    const conditions = (dog.conditions || []).filter(condition => condition.type !== "subsume_frenzy");
+    if (conditions.length !== (dog.conditions || []).length) {
+        BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
     }
 }
 
@@ -990,7 +990,7 @@ function flushPendingEnemyRewards() {
         }
     }
     for (const transaction of transactions) {
-        completeDoggoSubsume(transaction.enemyId);
+        completeDogSubsume(transaction.enemyId);
     }
     return messageCount;
 }
@@ -1015,7 +1015,7 @@ function recordSkillDefeats(targets = []) {
     }
 }
 
-function recordConsumedEnemy(enemy, actorName = "Doggo") {
+function recordConsumedEnemy(enemy, actorName = "Dog") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
     recordedEnemyDefeats.add(enemy.id);
     if (actorName !== "Player") markAccessoryCompanionKill();
@@ -2666,9 +2666,9 @@ async function executePlayerSpell(action) {
 
     if (skillId === "renew") {
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
-        if (!target || target.side !== "party" || target.id === "doggo" ||
+        if (!target || target.side !== "party" || target.id === "dog" ||
             target.category !== "unit" || !target.metadata?.profileId || target.vitals?.hp <= 0) {
-            throw new Error("Renew requires one living friendly Charm Yōma. Doggo and class-based Companions are ineligible.");
+            throw new Error("Renew requires one living friendly Charm Yōma. Dog and class-based Companions are ineligible.");
         }
         const healed = player.maxHp * 0.30;
         if (CHARM_YOMA_AUTHORITY.getRegisteredYomaById(target.id)) {
@@ -2757,15 +2757,15 @@ async function executePlayerSpell(action) {
     throw new Error(`Spell "${skillId}" is registered but its runtime effect is not implemented.`);
 }
 
-function applyDoggoBite(targetId) {
-    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-    if (doggoState.form < 3) return 0;
+function applyDogBite(targetId) {
+    const dogState = GAME_STATE_AUTHORITY.getDogState();
+    if (dogState.form < 3) return 0;
 
-    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
+    const dog = BATTLE_AUTHORITY.getParticipant("dog");
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (
-        !doggo ||
-        doggo.vitals?.hp <= 0 ||
+        !dog ||
+        dog.vitals?.hp <= 0 ||
         !target ||
         target.side !== "enemy" ||
         target.vitals?.hp <= 0
@@ -2773,9 +2773,9 @@ function applyDoggoBite(targetId) {
         return 0;
     }
 
-    const bite = applyCombatDamage(targetId, 1, "doggo");
+    const bite = applyCombatDamage(targetId, 1, "dog");
     if (bite.damage > 0) {
-        logCombat("Doggo followed the Player's hit with Bite: 1 damage to " + target.name + ".");
+        logCombat("Dog followed the Player's hit with Bite: 1 damage to " + target.name + ".");
     }
     return bite.damage;
 }
@@ -2786,7 +2786,7 @@ let accessoryPlayerHealKey = null;
 const accessoryCompanionHealKeys = new Set();
 function getAccessoryCompanions() {
     return BATTLE_AUTHORITY.getParticipants("party").filter(p => p.id !== "player" &&
-        (p.id === "doggo" || p.id === "hound" || p.category === "unit" || p.category === "companion"));
+        (p.id === "dog" || p.id === "hound" || p.category === "unit" || p.category === "companion"));
 }
 function isAccessoryInscriptionActive(item) {
     const round = TURN_AUTHORITY.getState().round;
@@ -2857,7 +2857,7 @@ function resolveAccessoryCompanionTurn(companion) {
     const hp = Number(current?.vitals?.hp), maxHp = Number(current?.vitals?.maxHp);
     if (!current || hp <= 0 || maxHp <= 0 || hp >= maxHp) return;
     const nextHp = Math.min(maxHp, hp + healing);
-    if (current.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({ hp: nextHp });
+    if (current.id === "dog") GAME_STATE_AUTHORITY.updateDog({ hp: nextHp });
     if (current.id === "hound") updateHound({ hp: nextHp });
     BATTLE_AUTHORITY.updateParticipant(current.id, { vitals: { ...current.vitals, hp: nextHp } });
 }
@@ -2917,10 +2917,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             logCombat("Confused caused the Player's attack to strike " + target.name + " instead.");
         }
     }
-    if (source?.side === "enemy" && target.side === "party" && target.id !== "doggo") {
-        const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-        const braceActive = (doggo?.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
-        if (doggo && Number(doggo.vitals?.hp) > 0 && braceActive) { target = doggo; targetId = doggo.id; }
+    if (source?.side === "enemy" && target.side === "party" && target.id !== "dog") {
+        const dog = BATTLE_AUTHORITY.getParticipant("dog");
+        const braceActive = (dog?.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
+        if (dog && Number(dog.vitals?.hp) > 0 && braceActive) { target = dog; targetId = dog.id; }
     }
     const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
     let gamblerTakeCoverOutcome = null;
@@ -3080,7 +3080,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         (ironhide?.incomingDamageMultiplier ?? 1) *
         (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
         (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
-    const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
+    const brace = target.id === "dog" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
     let damage = guardStanceActive
         ? (mitigatedDamage > 0 ? (mitigatedDamage <= 3 ? 1 : mitigatedDamage - 3) : 0)
         : pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage)
@@ -3088,16 +3088,16 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         : killerMpRedirect ? 0 : mitigatedDamage;
     let hp = Math.max(0, target.vitals.hp - damage);
     if (killerMpRedirect) hp = target.vitals.hp;
-    let enteredDoggoHibernation = target.id === "doggo" && hp <= 0;
-    if (enteredDoggoHibernation && brace) {
+    let enteredDogHibernation = target.id === "dog" && hp <= 0;
+    if (enteredDogHibernation && brace) {
         const survivalChance = Number(getSkillRules("brace")?.effect?.fatalSurvivalChance) || 0.4;
         if (Math.random() < survivalChance) {
             hp = 1;
             damage = Math.max(0, Number(target.vitals.hp) - 1);
-            enteredDoggoHibernation = false;
+            enteredDogHibernation = false;
             logCombat("Brace's Medium Chance succeeded: Dog survived the fatal blow at 1 HP.");
         } else {
-            const counter = SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId: "swipe", freeHpCost: true });
+            const counter = SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe", freeHpCost: true });
             if (counter.success) {
                 recordSkillDefeats(counter.targets);
                 const counterDamage = (counter.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
@@ -3123,22 +3123,22 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         return { damage: 0, mpDamage: stanceAdjustedDamage, remainingHP: hp, redirected: true };
     }
     if (target.id === "player") GAME_STATE_AUTHORITY.updatePlayer({ hp });
-    else if (target.id === "doggo") GAME_STATE_AUTHORITY.updateDoggo({
+    else if (target.id === "dog") GAME_STATE_AUTHORITY.updateDog({
         hp,
-        ...(enteredDoggoHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
+        ...(enteredDogHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
     });
     else if (target.id === "hound") updateHound({ hp });
-    if (target.id === "doggo") {
-        BATTLE_AUTHORITY.updateParticipant("doggo", {
+    if (target.id === "dog") {
+        BATTLE_AUTHORITY.updateParticipant("dog", {
             vitals: { ...target.vitals, hp },
             conditions: [
-                ...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
-                ...(enteredDoggoHibernation
-                    ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }]
+                ...targetConditions.filter(condition => !["brace_active", "dog_hibernating"].includes(condition.type)),
+                ...(enteredDogHibernation
+                    ? [{ type: "dog_hibernating", sourceId: "dog", remainingTurns: 2 }]
                     : brace ? [brace] : [])
             ]
         });
-        if (enteredDoggoHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
+        if (enteredDogHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
     } else {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp } });
     }
@@ -3226,7 +3226,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
 
     let remainingHP = hp;
     if (sourceActorId === "player" && damage > 0 && hp > 0) {
-        applyDoggoBite(target.id);
+        applyDogBite(target.id);
         remainingHP = BATTLE_AUTHORITY.getParticipant(target.id)?.vitals?.hp ?? hp;
     }
     return { damage, remainingHP, splash: [] };
@@ -3314,8 +3314,8 @@ async function continueCompanionTurn() {
             }
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
             const houndHumanForm = current?.id === "hound" && getHoundState().humanForm;
-            const hibernatingDoggo = current?.id === "doggo" && GAME_STATE_AUTHORITY.getDoggoState().hibernating === true;
-            if (!current || (current.vitals?.hp <= 0 && !houndHumanForm && !hibernatingDoggo) || current.metadata?.substituteOnly || (current.conditions || []).some(condition => condition.type === "body_horror_pending")) {
+            const hibernatingDog = current?.id === "dog" && GAME_STATE_AUTHORITY.getDogState().hibernating === true;
+            if (!current || (current.vitals?.hp <= 0 && !houndHumanForm && !hibernatingDog) || current.metadata?.substituteOnly || (current.conditions || []).some(condition => condition.type === "body_horror_pending")) {
                 turn.index += 1;
                 continue;
             }
@@ -3327,37 +3327,37 @@ async function continueCompanionTurn() {
                     return;
                 }
             }
-            if (hibernatingDoggo && !turn.awaitingDoggo) {
-                const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-                const maxHp = Math.max(1, Number(doggoState.maxHp) || 1);
-                const healedHp = Math.min(maxHp, Math.max(0, Number(doggoState.hp) || 0) + Math.ceil(maxHp * 0.25));
+            if (hibernatingDog && !turn.awaitingDog) {
+                const dogState = GAME_STATE_AUTHORITY.getDogState();
+                const maxHp = Math.max(1, Number(dogState.maxHp) || 1);
+                const healedHp = Math.min(maxHp, Math.max(0, Number(dogState.hp) || 0) + Math.ceil(maxHp * 0.25));
                 const revived = healedHp >= Math.ceil(maxHp * 0.5);
-                const storedTurns = Number(doggoState.hibernationTurnsRemaining);
+                const storedTurns = Number(dogState.hibernationTurnsRemaining);
                 const remaining = Number.isFinite(storedTurns) ? Math.max(0, storedTurns - 1) : 1;
-                GAME_STATE_AUTHORITY.updateDoggo({
+                GAME_STATE_AUTHORITY.updateDog({
                     hp: healedHp,
                     hibernating: !revived,
                     hibernationTurnsRemaining: revived ? 0 : remaining
                 });
-                const latestDoggo = BATTLE_AUTHORITY.getParticipant("doggo");
-                if (latestDoggo) BATTLE_AUTHORITY.updateParticipant("doggo", {
-                    vitals: { ...latestDoggo.vitals, hp: healedHp },
+                const latestDog = BATTLE_AUTHORITY.getParticipant("dog");
+                if (latestDog) BATTLE_AUTHORITY.updateParticipant("dog", {
+                    vitals: { ...latestDog.vitals, hp: healedHp },
                     conditions: revived
-                        ? (latestDoggo.conditions || []).filter(condition => condition.type !== "doggo_hibernating")
-                        : (latestDoggo.conditions || []).map(condition => condition.type === "doggo_hibernating"
+                        ? (latestDog.conditions || []).filter(condition => condition.type !== "dog_hibernating")
+                        : (latestDog.conditions || []).map(condition => condition.type === "dog_hibernating"
                             ? { ...condition, remainingTurns: remaining }
                             : condition)
                 });
                 if (revived) {
                     logCombat("Dog reached half of his maximum HP, revived, and immediately uses Swipe.");
-                    turn.awaitingDoggo = true;
-                    turn.doggoActionsRemaining = 1;
+                    turn.awaitingDog = true;
+                    turn.dogActionsRemaining = 1;
                     turn.processing = false;
-                    await executeDoggoAction("swipe", { automatic: true, freeHpCost: true });
+                    await executeDogAction("swipe", { automatic: true, freeHpCost: true });
                     return;
                 }
                 logCombat("Dog remains in a stupor and cannot attack. Hibernate restored " + healedHp + "/" + maxHp + " HP.");
-                expireDoggoTurnEffects(); doggoBonusActions = 0; turn.doggoActionsRemaining = 0; turn.index += 1; continue;
+                expireDogTurnEffects(); dogBonusActions = 0; turn.dogActionsRemaining = 0; turn.index += 1; continue;
             }
             const playerConditions = BATTLE_AUTHORITY.getParticipant("player")?.conditions || [];
             const dissonance = playerConditions.find(condition =>
@@ -3365,14 +3365,14 @@ async function continueCompanionTurn() {
             );
             const dissonanceBlocked = current.vitals?.hp <= 0 ||
                 (current.conditions || []).some(condition => condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0) ||
-                (current.id === "doggo" && (current.conditions || []).some(condition => condition.type === "subsume_active"));
+                (current.id === "dog" && (current.conditions || []).some(condition => condition.type === "subsume_active"));
             if (dissonance && !dissonanceBlocked &&
                 (current.metadata?.yomaOrigin === true || current.category === "unit" || current.id === "hound") &&
                 Math.random() < (Number(getSkillRules("dissonance")?.effect?.chance) || 0)) {
                 const dissonanceDamage = Math.max(0, Number(getSkillRules("dissonance")?.effect?.damage) || 0);
                 const damage = applyCombatDamage("player", dissonanceDamage, current.id);
                 logCombat(current.name + " was overcome by Dissonance and struck the Player for " + damage.damage + " damage.");
-                if (current.id === "doggo") expireDoggoTurnEffects();
+                if (current.id === "dog") expireDogTurnEffects();
                 if (current.id === "hound") expireHoundFrenzyTurn();
                 turn.index += 1;
                 continue;
@@ -3382,48 +3382,48 @@ async function continueCompanionTurn() {
             );
             if (stagger) {
                 logCombat(current.name + " lost its action to Roar.");
-                if (current.id === "doggo") doggoBonusActions = 0;
+                if (current.id === "dog") dogBonusActions = 0;
                 turn.index += 1;
                 continue;
             }
-            if (current.id === "doggo") {
+            if (current.id === "dog") {
                 if ((current.conditions || []).some(condition => condition.type === "subsume_active")) {
-                    logCombat("Doggo cannot act while Subsume is active.");
+                    logCombat("Dog cannot act while Subsume is active.");
                     turn.index += 1;
                     continue;
                 }
-                if (!turn.awaitingDoggo) {
-                    // Scratch Fleas is Doggo's 20% passive action interruption.
-                    // It consumes the entire Doggo slot, including any Pester bonus actions.
+                if (!turn.awaitingDog) {
+                    // Scratch Fleas is Dog's 20% passive action interruption.
+                    // It consumes the entire Dog slot, including any Pester bonus actions.
                     if (Math.random() < 0.2) {
-                        const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-                        const restoredMp = Math.min(1, doggoState.maxMp - doggoState.mp);
-                        const hpLimit = doggoState.hibernating ? Math.ceil(doggoState.maxHp * 0.5) : doggoState.maxHp;
+                        const dogState = GAME_STATE_AUTHORITY.getDogState();
+                        const restoredMp = Math.min(1, dogState.maxMp - dogState.mp);
+                        const hpLimit = dogState.hibernating ? Math.ceil(dogState.maxHp * 0.5) : dogState.maxHp;
                         const restoredHp = Math.random() < 0.2
-                            ? Math.min(1, hpLimit - doggoState.hp)
+                            ? Math.min(1, hpLimit - dogState.hp)
                             : 0;
                         if (restoredMp > 0 || restoredHp > 0) {
-                            GAME_STATE_AUTHORITY.updateDoggo({
-                                ...(restoredMp > 0 ? { mp: doggoState.mp + restoredMp } : {}),
-                                ...(restoredHp > 0 ? { hp: doggoState.hp + restoredHp } : {})
+                            GAME_STATE_AUTHORITY.updateDog({
+                                ...(restoredMp > 0 ? { mp: dogState.mp + restoredMp } : {}),
+                                ...(restoredHp > 0 ? { hp: dogState.hp + restoredHp } : {})
                             });
                         }
-                        logCombat(`Doggo scratched at his fleas and wasted his turn. +${restoredMp} MP, +${restoredHp} HP.`);
-                        expireDoggoTurnEffects();
-                        doggoBonusActions = 0;
-                        turn.doggoActionsRemaining = 0;
+                        logCombat(`Dog scratched at his fleas and wasted his turn. +${restoredMp} MP, +${restoredHp} HP.`);
+                        expireDogTurnEffects();
+                        dogBonusActions = 0;
+                        turn.dogActionsRemaining = 0;
                         turn.index += 1;
                         continue;
                     }
 
-                    turn.doggoActionsRemaining = 1 + doggoBonusActions;
-                    doggoBonusActions = 0;
-                    turn.awaitingDoggo = true;
+                    turn.dogActionsRemaining = 1 + dogBonusActions;
+                    dogBonusActions = 0;
+                    turn.awaitingDog = true;
                 }
                 INTERFACE_AUTHORITY.setCombatTurn({
-                    phase: "doggo",
+                    phase: "dog",
                     actorId: current.id,
-                    kind: "doggo",
+                    kind: "dog",
                     participant: current,
                     skills: Array.isArray(current.abilities) ? current.abilities : []
                 });
@@ -3444,7 +3444,7 @@ async function continueCompanionTurn() {
                     : ["guard", "roar", "swipe"];
                 turn.awaitingCompanion = true;
                 INTERFACE_AUTHORITY.setCombatTurn({
-                    phase: "doggo",
+                    phase: "dog",
                     actorId: "hound",
                     kind: "hound",
                     participant: latest,
@@ -3454,7 +3454,7 @@ async function continueCompanionTurn() {
             }
             turn.awaitingCompanion = true;
             INTERFACE_AUTHORITY.setCombatTurn({
-                phase: "doggo",
+                phase: "dog",
                 actorId: current.id,
                 kind: "automatic",
                 participant: current,
@@ -3471,10 +3471,10 @@ async function continueCompanionTurn() {
     }
 }
 
-async function runDoggoTurn(payload) {
+async function runDogTurn(payload) {
     if (TURN_AUTHORITY.getState().round === 1) abilityCooldowns.delete("brace");
     const participants = [...(payload.participants || [payload.participant].filter(Boolean))];
-    // Always check both companion slots in order. Doggo occupies slot 1 when present;
+    // Always check both companion slots in order. Dog occupies slot 1 when present;
     // another companion falls into the next available slot.
     const companions = [null, null];
     for (const participant of participants) {
@@ -3482,7 +3482,7 @@ async function runDoggoTurn(payload) {
         const declaredSlot = Number(participant.metadata?.companionSlot);
         const slotIndex = Number.isInteger(declaredSlot) && declaredSlot >= 1 && declaredSlot <= 2
             ? declaredSlot - 1
-            : participant.id === "doggo"
+            : participant.id === "dog"
                 ? 0
                 : companions.findIndex(slot => slot === null);
         if (slotIndex >= 0 && slotIndex < companions.length && companions[slotIndex] === null) {
@@ -3497,11 +3497,11 @@ async function runDoggoTurn(payload) {
         payload,
         companions,
         index: 0,
-        doggoActionsRemaining: 0,
-        awaitingDoggo: false,
+        dogActionsRemaining: 0,
+        awaitingDog: false,
         awaitingCompanion: false,
         processing: false,
-        doggoActionProcessing: false
+        dogActionProcessing: false
     };
     await continueCompanionTurn();
 }
@@ -3524,10 +3524,10 @@ function expireHoundFrenzyTurn() {
 
 async function executeActiveCompanionGuard() {
     const turn = companionTurnState;
-    if (!TURN_AUTHORITY.isDoggoTurn() || !turn || turn.processing) return false;
+    if (!TURN_AUTHORITY.isDogTurn() || !turn || turn.processing) return false;
     const companion = turn.companions[turn.index];
-    if (!companion || companion.id === "doggo" || !turn.awaitingCompanion) {
-        logCombat("No non-Doggo companion is awaiting Guard.");
+    if (!companion || companion.id === "dog" || !turn.awaitingCompanion) {
+        logCombat("No non-Dog companion is awaiting Guard.");
         return false;
     }
     const current = BATTLE_AUTHORITY.getParticipant(companion.id);
@@ -3552,7 +3552,7 @@ async function executeActiveCompanionGuard() {
 
 async function executeHoundTurnAction(skillId) {
     const turn = companionTurnState;
-    if (!TURN_AUTHORITY.isDoggoTurn() || !turn || turn.processing || !turn.awaitingCompanion ||
+    if (!TURN_AUTHORITY.isDogTurn() || !turn || turn.processing || !turn.awaitingCompanion ||
         turn.companions[turn.index]?.id !== "hound") {
         logCombat("Hound abilities can only resolve during Hound's active Companion turn.");
         return false;
@@ -3609,10 +3609,10 @@ async function executeHoundTurnAction(skillId) {
 
 async function resolveActiveCompanionAction() {
     const turn = companionTurnState;
-    if (!TURN_AUTHORITY.isDoggoTurn() || !turn || turn.processing) return false;
+    if (!TURN_AUTHORITY.isDogTurn() || !turn || turn.processing) return false;
     const companion = turn.companions[turn.index];
-    if (!companion || companion.id === "doggo" || !turn.awaitingCompanion) {
-        logCombat("No non-Doggo companion is awaiting its normal action.");
+    if (!companion || companion.id === "dog" || !turn.awaitingCompanion) {
+        logCombat("No non-Dog companion is awaiting its normal action.");
         return false;
     }
     turn.awaitingCompanion = false;
@@ -3627,97 +3627,97 @@ async function resolveActiveCompanionAction() {
     return true;
 }
 
-async function executeDoggoBrace() {
+async function executeDogBrace() {
     const turn = companionTurnState;
-    if (!TURN_AUTHORITY.isDoggoTurn() || !turn || !turn.awaitingDoggo || turn.companions[turn.index]?.id !== "doggo") throw new Error("Brace can only be used during Doggo's active Companion turn.");
-    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-    if (!doggo || doggo.vitals?.hp <= 0 || doggoState.hibernating) throw new Error("Doggo cannot use Brace in his current condition.");
+    if (!TURN_AUTHORITY.isDogTurn() || !turn || !turn.awaitingDog || turn.companions[turn.index]?.id !== "dog") throw new Error("Brace can only be used during Dog's active Companion turn.");
+    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+    const dogState = GAME_STATE_AUTHORITY.getDogState();
+    if (!dog || dog.vitals?.hp <= 0 || dogState.hibernating) throw new Error("Dog cannot use Brace in his current condition.");
     const round = TURN_AUTHORITY.getState().round;
     const rules = getSkillRules("brace");
     const mpCost = Math.max(1, Number(rules?.cost?.mp) || 1);
-    if (Number(doggoState.mp) < mpCost) throw new Error("Doggo does not have enough MP to use Brace.");
+    if (Number(dogState.mp) < mpCost) throw new Error("Dog does not have enough MP to use Brace.");
     if (round < (abilityCooldowns.get("brace") || 0)) throw new Error("Brace is on cooldown.");
-    const nextMp = Number(doggoState.mp) - mpCost;
+    const nextMp = Number(dogState.mp) - mpCost;
     const durationTurns = Math.max(1, Number(rules?.effect?.durationTurns) || 2);
-    GAME_STATE_AUTHORITY.updateDoggo({ mp: nextMp });
-    BATTLE_AUTHORITY.updateParticipant("doggo", {
-        vitals: { ...doggo.vitals, mp: nextMp },
+    GAME_STATE_AUTHORITY.updateDog({ mp: nextMp });
+    BATTLE_AUTHORITY.updateParticipant("dog", {
+        vitals: { ...dog.vitals, mp: nextMp },
         conditions: [
-            ...(doggo.conditions || []).filter(condition => condition.type !== "brace_active"),
-            { type: "brace_active", sourceId: "doggo", remainingTurns: durationTurns }
+            ...(dog.conditions || []).filter(condition => condition.type !== "brace_active"),
+            { type: "brace_active", sourceId: "dog", remainingTurns: durationTurns }
         ]
     });
     abilityCooldowns.set("brace", round + Math.max(1, Number(rules?.cooldownTurns) || 2));
     logCombat("Dog used Brace: 1 MP. Enemy attacks are drawn to him for 2 turns; he has a 40% chance to survive a fatal blow while Brace is active.");
-    expireDoggoTurnEffects(); turn.doggoActionsRemaining = 0; turn.awaitingDoggo = false; turn.index += 1;
+    expireDogTurnEffects(); turn.dogActionsRemaining = 0; turn.awaitingDog = false; turn.index += 1;
     await continueCompanionTurn(); return true;
 }
 
-async function executeDoggoAction(skillId, options = {}) {
+async function executeDogAction(skillId, options = {}) {
     const turn = companionTurnState;
-    if (!TURN_AUTHORITY.isDoggoTurn() || !turn || !turn.awaitingDoggo || turn.doggoActionsRemaining <= 0) {
-        logCombat("Doggo abilities can only resolve during Doggo's active companion slot.");
+    if (!TURN_AUTHORITY.isDogTurn() || !turn || !turn.awaitingDog || turn.dogActionsRemaining <= 0) {
+        logCombat("Dog abilities can only resolve during Dog's active companion slot.");
         return false;
     }
-    if (turn.doggoActionProcessing) return false;
-    turn.doggoActionProcessing = true;
+    if (turn.dogActionProcessing) return false;
+    turn.dogActionProcessing = true;
 
-    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-    if (!doggo || doggo.vitals?.hp <= 0) {
-        turn.doggoActionProcessing = false;
-        logCombat("Doggo cannot act because it is not an active living companion.");
-        turn.doggoActionsRemaining = 0;
-        turn.awaitingDoggo = false;
+    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+    if (!dog || dog.vitals?.hp <= 0) {
+        turn.dogActionProcessing = false;
+        logCombat("Dog cannot act because it is not an active living companion.");
+        turn.dogActionsRemaining = 0;
+        turn.awaitingDog = false;
         turn.index += 1;
         await continueCompanionTurn();
         return false;
     }
     const targetId = getLivingEnemies()[0]?.id;
     const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
-    const doggoFormBefore = GAME_STATE_AUTHORITY.getDoggoState().form;
+    const dogFormBefore = GAME_STATE_AUTHORITY.getDogState().form;
     try {
-        let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId, targetId, freeHpCost: options.freeHpCost === true && skillId === "swipe" });
+        let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId, targetId, freeHpCost: options.freeHpCost === true && skillId === "swipe" });
         if (!result.success && skillId === "gnash") {
-            result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "doggo", skillId: "swipe" });
+            result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe" });
         }
         if (result.success) {
             recordSkillDefeats(result.targets);
             if (skillId === "devour" && result.outcome === "success") {
                 recordConsumedEnemy(targetBefore);
-                logCombat("Doggo successfully Devoured " + (targetBefore?.name || "the target") + ".");
-                const doggoAfter = GAME_STATE_AUTHORITY.getDoggoState();
-                if (doggoAfter.form > doggoFormBefore) {
-                    logCombat("Doggo evolved to Form " + doggoAfter.form + ". GP reset to 0.");
-                    if ((doggoAfter.pendingSpellbookLearnings || []).includes(doggoAfter.form)) {
-                        logCombat("Doggo reached Spellbook learning milestone Form " + doggoAfter.form + ". A Spellbook spell can now be learned.");
+                logCombat("Dog successfully Devoured " + (targetBefore?.name || "the target") + ".");
+                const dogAfter = GAME_STATE_AUTHORITY.getDogState();
+                if (dogAfter.form > dogFormBefore) {
+                    logCombat("Dog evolved to Form " + dogAfter.form + ". GP reset to 0.");
+                    if ((dogAfter.pendingSpellbookLearnings || []).includes(dogAfter.form)) {
+                        logCombat("Dog reached Spellbook learning milestone Form " + dogAfter.form + ". A Spellbook spell can now be learned.");
                     }
                 }
             } else if (skillId === "devour") {
-                logCombat("Doggo's Devour failed; accumulated GP was lost.");
+                logCombat("Dog's Devour failed; accumulated GP was lost.");
             } else if (skillId === "subsume") {
-                logCombat("Doggo used Subsume on " + (targetBefore?.name || "the target") + " for 2 turns.");
+                logCombat("Dog used Subsume on " + (targetBefore?.name || "the target") + " for 2 turns.");
             } else {
                 const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                logCombat(options.automatic === true ? "Dog automatically used Swipe: " + damage + " damage." : "Doggo used " + skillId.toUpperCase() + ": " + damage + " damage.");
+                logCombat(options.automatic === true ? "Dog automatically used Swipe: " + damage + " damage." : "Dog used " + skillId.toUpperCase() + ": " + damage + " damage.");
             }
         } else {
-            logCombat("Doggo could not act: " + (result.reason || "no valid skill") + ".");
+            logCombat("Dog could not act: " + (result.reason || "no valid skill") + ".");
         }
     } catch (error) {
-        logCombat("Doggo could not act: " + error.message);
+        logCombat("Dog could not act: " + error.message);
     }
-    turn.doggoActionProcessing = false;
+    turn.dogActionProcessing = false;
     // Each selection consumes one opportunity; Pester grants two more in this same slot next turn.
-    turn.doggoActionsRemaining -= 1;
+    turn.dogActionsRemaining -= 1;
     flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
         return true;
     }
-    if (turn.doggoActionsRemaining > 0) return true;
-    expireDoggoTurnEffects();
-    turn.awaitingDoggo = false;
+    if (turn.dogActionsRemaining > 0) return true;
+    expireDogTurnEffects();
+    turn.awaitingDog = false;
     turn.index += 1;
     await continueCompanionTurn();
     return true;
@@ -3726,14 +3726,14 @@ async function executeDoggoAction(skillId, options = {}) {
 function getPartyThreat(participant) {
     if (Number.isFinite(participant.metadata?.baseDamage)) return participant.metadata.baseDamage;
     if (Number.isFinite(participant.vitals?.damage)) return participant.vitals.damage;
-    if (participant.id === "doggo") return 2;
+    if (participant.id === "dog") return 2;
     if (participant.id === "player") return 1;
     return 0;
 }
 
 function selectEnemyTarget(enemy, party) {
-    const bracedDoggo = party.find(participant => participant.id === "doggo" && (participant.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0));
-    if (bracedDoggo) return bracedDoggo;
+    const bracedDog = party.find(participant => participant.id === "dog" && (participant.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0));
+    if (bracedDog) return bracedDog;
     const mirror = party.find(participant => participant.metadata?.profileId === "cursed_mirror");
     if (mirror) return mirror;
     const player = party.find(participant => participant.id === "player");
@@ -3760,7 +3760,7 @@ function selectEnemySkill(enemy, assigned, party = []) {
     const healthRatio = enemy.vitals.hp / maxHp;
 
     // Devour is a conditional finisher, not a random attack.
-    if (assigned.includes("pester") && party.some(target => target.id === "doggo")) return "pester";
+    if (assigned.includes("pester") && party.some(target => target.id === "dog")) return "pester";
 
     if (assigned.includes("split") && !BATTLE_AUTHORITY.getParticipants("enemy").some(participant =>
         participant.metadata?.splitSourceId === enemy.id && participant.vitals?.hp > 0
@@ -3779,7 +3779,7 @@ function selectEnemySkill(enemy, assigned, party = []) {
     if (assigned.includes("needle_rain") && party.length >= 2) return "needle_rain";
     if (assigned.includes("snipe")) return "snipe";
     if (assigned.includes("roar") && party.some(target =>
-        target.id === "doggo" || target.category === "unit"
+        target.id === "dog" || target.category === "unit"
     )) return "roar";
     if (assigned.includes("reflex") &&
         !(enemy.conditions || []).some(condition => condition.type === "reflex" && condition.remainingTurns > 0)) return "reflex";
@@ -3827,7 +3827,7 @@ async function runEnemyTurn(payload) {
 
         const subsumed = (current.conditions || []).find(condition => condition.type === "subsume_latched");
         if (subsumed) {
-            const damage = applyCombatDamage(current.id, 1, "doggo");
+            const damage = applyCombatDamage(current.id, 1, "dog");
             const latest = BATTLE_AUTHORITY.getParticipant(current.id);
             if (latest && latest.vitals.hp > 0) {
                 const remainingTurns = Number(subsumed.remainingTurns) - 1;
@@ -3840,12 +3840,12 @@ async function runEnemyTurn(payload) {
                     BATTLE_AUTHORITY.updateParticipant(current.id, {
                         conditions: (latest.conditions || []).filter(condition => condition.type !== "subsume_latched")
                     });
-                    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-                    if (doggo) BATTLE_AUTHORITY.updateParticipant("doggo", {
-                        vitals: { ...doggo.vitals, targetable: true },
-                        conditions: (doggo.conditions || []).filter(condition => condition.type !== "subsume_active")
+                    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+                    if (dog) BATTLE_AUTHORITY.updateParticipant("dog", {
+                        vitals: { ...dog.vitals, targetable: true },
+                        conditions: (dog.conditions || []).filter(condition => condition.type !== "subsume_active")
                     });
-                    logCombat("Subsume expired. Doggo can act and be targeted again.");
+                    logCombat("Subsume expired. Dog can act and be targeted again.");
                 }
             }
             logCombat("Subsume dealt " + damage.damage + " damage to " + current.name + "; the target lost its action.");
@@ -3909,12 +3909,12 @@ async function runEnemyTurn(payload) {
             });
             if (result.success) {
                 if (skillId === "pester") {
-                    const doggoForm = GAME_STATE_AUTHORITY.getDoggoState().form;
-                    if (doggoForm >= 5) {
-                        doggoBonusActions += Number(result.additionalDoggoActions) || 0;
-                        logCombat(`${current.name} used Pester. Doggo gains 2 additional action opportunities next turn.`);
+                    const dogForm = GAME_STATE_AUTHORITY.getDogState().form;
+                    if (dogForm >= 5) {
+                        dogBonusActions += Number(result.additionalDogActions) || 0;
+                        logCombat(`${current.name} used Pester. Dog gains 2 additional action opportunities next turn.`);
                     } else {
-                        logCombat(`${current.name} used Pester, but Doggo has not reached Form 5.`);
+                        logCombat(`${current.name} used Pester, but Dog has not reached Form 5.`);
                     }
                 } else if (skillId === "roar") {
                     logCombat(result.outcome === "success"
@@ -4021,7 +4021,7 @@ async function resolveRoundEffects() {
         if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
         let conditions = [...participant.conditions];
         for (const condition of participant.conditions) {
-            if (condition.type === "brace_active" && participant.id === "doggo") {
+            if (condition.type === "brace_active" && participant.id === "dog") {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) {
                     conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
@@ -4049,10 +4049,10 @@ async function resolveRoundEffects() {
                 });
                 else {
                     logCombat(condition.conditionName + " expired.");
-                    if (condition.source === "doggo") {
-                        const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-                        if (doggo) BATTLE_AUTHORITY.updateParticipant("doggo", {
-                            conditions: (doggo.conditions || []).filter(item => !(item.type === "spellbook_condition" && item.conditionId === condition.conditionId))
+                    if (condition.source === "dog") {
+                        const dog = BATTLE_AUTHORITY.getParticipant("dog");
+                        if (dog) BATTLE_AUTHORITY.updateParticipant("dog", {
+                            conditions: (dog.conditions || []).filter(item => !(item.type === "spellbook_condition" && item.conditionId === condition.conditionId))
                         });
                     }
                 }
@@ -4341,29 +4341,29 @@ async function resolveRoundEffects() {
         }
     }
 
-    const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-    if (doggo && (doggo.conditions || []).some(condition => condition.type === "brace_active")) {
-        const brace = (doggo.conditions || []).find(condition => condition.type === "brace_active");
+    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+    if (dog && (dog.conditions || []).some(condition => condition.type === "brace_active")) {
+        const brace = (dog.conditions || []).find(condition => condition.type === "brace_active");
         const remaining = Math.max(0, Number(brace.remainingTurns) || 1) - 1;
-        const conditions = (doggo.conditions || []).filter(condition => condition.type !== "brace_active");
+        const conditions = (dog.conditions || []).filter(condition => condition.type !== "brace_active");
         if (remaining > 0) {
             conditions.push({ ...brace, remainingTurns: remaining });
-            BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+            BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
         } else {
-            const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-            if (Number(doggo.vitals?.hp) > 0 && doggoState.hibernating !== true) {
+            const dogState = GAME_STATE_AUTHORITY.getDogState();
+            if (Number(dog.vitals?.hp) > 0 && dogState.hibernating !== true) {
                 const healing = Math.floor(Math.max(0, Number(brace.damageTaken) || 0) / 2);
                 if (healing > 0) {
-                    const healedHp = Math.min(doggoState.maxHp, doggoState.hp + healing);
-                    GAME_STATE_AUTHORITY.updateDoggo({ hp: healedHp });
-                    BATTLE_AUTHORITY.updateParticipant("doggo", { vitals: { ...doggo.vitals, hp: healedHp }, conditions });
+                    const healedHp = Math.min(dogState.maxHp, dogState.hp + healing);
+                    GAME_STATE_AUTHORITY.updateDog({ hp: healedHp });
+                    BATTLE_AUTHORITY.updateParticipant("dog", { vitals: { ...dog.vitals, hp: healedHp }, conditions });
                     logCombat("Brace expired. Dog recovered " + healing + " HP from half the damage he received.");
                 } else {
-                    BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+                    BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
                     logCombat("Dog's Brace expired.");
                 }
             } else {
-                BATTLE_AUTHORITY.updateParticipant("doggo", { conditions });
+                BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
                 logCombat("Dog's Brace expired.");
             }
         }
@@ -4446,7 +4446,7 @@ const TURN_AUTHORITY =
     createTurnAuthority({
         battleAuthority: BATTLE_AUTHORITY,
         onPlayerTurn: handleTalkerPlayerTurn,
-        onDoggoTurn: runDoggoTurn,
+        onDogTurn: runDogTurn,
         onEnemyTurn: runEnemyTurn,
         onRoundEnd: resolveRoundEffects,
         onPhaseChange: handleTurnPhaseChange
@@ -4472,8 +4472,8 @@ const COMBAT_TARGET_VALIDATOR =
    PLAYER ACTION SYSTEM
    ========================================================= */
 
-const ONMYOJI_COMBAT_AUTHORITY =
-    createOnmyojiCombatAuthority({
+const DOSA_COMBAT_AUTHORITY =
+    createDosaCombatAuthority({
         validateSkill: action =>
             COMBAT_AUTHORITY.validateSkillUse(
                 "player",
@@ -4574,11 +4574,11 @@ async function executePlayerActionWithFoolBonus(handler, action) {
 
 const PLAYER_ACTION_PIPELINE =
     createPlayerActionPipeline({
-        onmyojiAuthority: ONMYOJI_COMBAT_AUTHORITY,
+        dosaAuthority: DOSA_COMBAT_AUTHORITY,
         classAuthority: PLAYER_CLASS_COMBAT_AUTHORITY,
         combatAuthority: COMBAT_AUTHORITY,
         gameStateAuthority: GAME_STATE_AUTHORITY,
-        onmyojiHandlers: {
+        dosaHandlers: {
             burn: async action => {
                 try {
                     return await executeBurn(action);
@@ -4622,8 +4622,8 @@ function getBattlePartyParticipants() {
     const player =
         GAME_STATE_AUTHORITY.getPlayerState();
 
-    const doggo =
-        GAME_STATE_AUTHORITY.getDoggoState();
+    const dog =
+        GAME_STATE_AUTHORITY.getDogState();
 
     if (!player) {
         throw new Error(
@@ -4653,7 +4653,7 @@ function getBattlePartyParticipants() {
                 conditionName: condition.name,
                 spellbookId: condition.spellbookId,
                 source: condition.source,
-                sourceId: condition.source === "doggo" ? "doggo" : "player",
+                sourceId: condition.source === "dog" ? "dog" : "player",
                 ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
                 ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
             })),
@@ -4664,39 +4664,39 @@ function getBattlePartyParticipants() {
         }
     ];
 
-    if (player.class === "onmyoji" && doggo && doggo.present === true) {
+    if (player.class === "dosa" && dog && dog.present === true) {
         participants.push({
-            id: "doggo",
-            name: doggo.name || "Dog",
+            id: "dog",
+            name: dog.name || "Dog",
             side: "party",
             category: "companion",
             sourceAuthority: "GAME_STATE",
 
             vitals: {
-                hp: doggo.hp,
-                maxHp: doggo.maxHp,
-                gp: doggo.gp
+                hp: dog.hp,
+                maxHp: dog.maxHp,
+                gp: dog.gp
             },
 
             abilities: [...new Set([
                 "gnash",
                 "swipe",
-                ...(Array.isArray(doggo.acquiredSkills) ? doggo.acquiredSkills : []),
-                ...(Array.isArray(doggo.spellbookSkills) ? doggo.spellbookSkills : []),
+                ...(Array.isArray(dog.acquiredSkills) ? dog.acquiredSkills : []),
+                ...(Array.isArray(dog.spellbookSkills) ? dog.spellbookSkills : []),
                 "guard",
                 "brace"
             ])],
             conditions: [
-                ...(doggo.hibernating ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: Number(doggo.hibernationTurnsRemaining) || 2 }] : []),
-                ...(doggo.spellbookConditionSlot ? [{
+                ...(dog.hibernating ? [{ type: "dog_hibernating", sourceId: "dog", remainingTurns: Number(dog.hibernationTurnsRemaining) || 2 }] : []),
+                ...(dog.spellbookConditionSlot ? [{
                     type: "spellbook_condition",
-                    conditionId: doggo.spellbookConditionSlot.id,
-                    conditionName: doggo.spellbookConditionSlot.name,
-                    spellbookId: doggo.spellbookConditionSlot.spellbookId,
-                    source: "doggo",
-                    sourceId: "doggo",
-                    ...(Number.isInteger(doggo.spellbookConditionSlot.remainingTurns) ? { remainingTurns: doggo.spellbookConditionSlot.remainingTurns } : {}),
-                    ...(Number.isInteger(doggo.spellbookConditionSlot.remainingSteps) ? { remainingSteps: doggo.spellbookConditionSlot.remainingSteps } : {})
+                    conditionId: dog.spellbookConditionSlot.id,
+                    conditionName: dog.spellbookConditionSlot.name,
+                    spellbookId: dog.spellbookConditionSlot.spellbookId,
+                    source: "dog",
+                    sourceId: "dog",
+                    ...(Number.isInteger(dog.spellbookConditionSlot.remainingTurns) ? { remainingTurns: dog.spellbookConditionSlot.remainingTurns } : {}),
+                    ...(Number.isInteger(dog.spellbookConditionSlot.remainingSteps) ? { remainingSteps: dog.spellbookConditionSlot.remainingSteps } : {})
                 }] : [])
             ],
 
@@ -5270,7 +5270,7 @@ function handleTalkerCommand(command) {
         command.startsWith("ability.") ||
         command.startsWith("occult.") ||
         command.startsWith("purification.") ||
-        command.startsWith("doggo.") ||
+        command.startsWith("dog.") ||
         command.startsWith("hound.") ||
         command.startsWith("companion.") ||
         command.startsWith("attack.") ||
@@ -5435,10 +5435,10 @@ function connectBattleSystems(runtime) {
                         : condition
                 ).filter(condition => condition.id !== "temperance");
                 GAME_STATE_AUTHORITY.replaceCollection("conditions", conditions);
-                const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-                if (doggoState.spellbookConditionSlot?.pendingCombatActivation) {
-                    GAME_STATE_AUTHORITY.updateDoggo({
-                        spellbookConditionSlot: { ...doggoState.spellbookConditionSlot, active: true, pendingCombatActivation: false }
+                const dogState = GAME_STATE_AUTHORITY.getDogState();
+                if (dogState.spellbookConditionSlot?.pendingCombatActivation) {
+                    GAME_STATE_AUTHORITY.updateDog({
+                        spellbookConditionSlot: { ...dogState.spellbookConditionSlot, active: true, pendingCombatActivation: false }
                     });
                 }
 
@@ -5450,7 +5450,7 @@ function connectBattleSystems(runtime) {
                         conditionName: condition.name,
                         spellbookId: condition.spellbookId,
                         source: condition.source,
-                        sourceId: condition.source === "doggo" ? "doggo" : "player",
+                        sourceId: condition.source === "dog" ? "dog" : "player",
                         ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
                         ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
                     }));
@@ -5981,15 +5981,15 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
 }
 
 function handlePlayerStep(playerState) {
-    const doggoState = GAME_STATE_AUTHORITY.getDoggoState();
-    if (doggoState?.hibernating === true && BATTLE_AUTHORITY.getState().phase !== "active") {
-        const maxHp = Math.max(1, Number(doggoState.maxHp) || 1);
-        const healedHp = Math.min(maxHp, Math.max(0, Number(doggoState.hp) || 0) + 1);
+    const dogState = GAME_STATE_AUTHORITY.getDogState();
+    if (dogState?.hibernating === true && BATTLE_AUTHORITY.getState().phase !== "active") {
+        const maxHp = Math.max(1, Number(dogState.maxHp) || 1);
+        const healedHp = Math.min(maxHp, Math.max(0, Number(dogState.hp) || 0) + 1);
         const revived = healedHp >= Math.ceil(maxHp * 0.5);
-        GAME_STATE_AUTHORITY.updateDoggo({
+        GAME_STATE_AUTHORITY.updateDog({
             hp: healedHp,
             hibernating: !revived,
-            hibernationTurnsRemaining: revived ? 0 : Number(doggoState.hibernationTurnsRemaining) || 2
+            hibernationTurnsRemaining: revived ? 0 : Number(dogState.hibernationTurnsRemaining) || 2
         });
         GAME_STATE_AUTHORITY.addLog(
             revived
@@ -6089,7 +6089,7 @@ async function startXanadu() {
         const requestedClassId = launchParameters.get("class");
         const requestedMapId = launchParameters.get("map");
         const classNames = {
-            onmyoji: "Dosa",
+            dosa: "Dosa",
             mercenary: "Mercenary",
             hunter: "Hunter",
             brawler: "Brawler",
@@ -6105,8 +6105,8 @@ async function startXanadu() {
                 class: requestedClassId,
                 name: classNames[requestedClassId]
             });
-            GAME_STATE_AUTHORITY.updateDoggo({
-                present: requestedClassId === "onmyoji"
+            GAME_STATE_AUTHORITY.updateDog({
+                present: requestedClassId === "dosa"
             });
         }
 
@@ -6416,7 +6416,7 @@ console.info(
         });
 
         /* =================================================
-           DOGGO TAROT FEED COMMAND
+           DOG TAROT FEED COMMAND
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
@@ -6478,7 +6478,7 @@ console.info(
                     GAME_STATE_AUTHORITY.resetSession(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
-                    CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions=0;
+                    CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions=0;
                     hunterPoachSkipNextPlayerTurn=false; hunterShotCorrection=null; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
@@ -6507,7 +6507,7 @@ console.info(
                     CHARM_YOMA_AUTHORITY.clearRegistrations();
                     recordedEnemyDefeats.clear();
                     abilityCooldowns.clear();
-                    doggoBonusActions = 0;
+                    dogBonusActions = 0;
                     hunterPoachSkipNextPlayerTurn = false; hunterShotCorrection = null;
                     mercenarySedativeSkipNextPlayerTurn = false;
                     gamblerCylinderState = null;
@@ -6528,12 +6528,12 @@ console.info(
                 try {
                     flushPendingEnemyRewards();
                     const restarted = BATTLE_AUTHORITY.retryBattle();
-                    recordedEnemyDefeats.clear(); abilityCooldowns.clear(); doggoBonusActions = 0;
+                    recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions = 0;
                     hunterPoachSkipNextPlayerTurn = false; hunterShotCorrection = null; mercenarySedativeSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
                     const p = restarted.participants.find(x => x.id === "player");
                     if (p) GAME_STATE_AUTHORITY.updatePlayer({hp:p.vitals.hp,maxHp:p.vitals.maxHp,mp:p.vitals.mp,maxMp:p.vitals.maxMp});
-                    const d = restarted.participants.find(x => x.id === "doggo");
-                    if (d) GAME_STATE_AUTHORITY.updateDoggo({hp:d.vitals.hp,maxHp:d.vitals.maxHp,mp:d.vitals.mp,maxMp:d.vitals.maxMp});
+                    const d = restarted.participants.find(x => x.id === "dog");
+                    if (d) GAME_STATE_AUTHORITY.updateDog({hp:d.vitals.hp,maxHp:d.vitals.maxHp,mp:d.vitals.mp,maxMp:d.vitals.maxMp});
                     const h = restarted.participants.find(x => x.id === "hound");
                     if (h) { const ps=GAME_STATE_AUTHORITY.getPlayerState(); GAME_STATE_AUTHORITY.updatePlayer({hound:{...ps.hound,hp:h.vitals.hp,maxHp:h.vitals.maxHp,mp:h.vitals.mp,maxMp:h.vitals.maxMp,humanForm:h.metadata?.humanForm===true}}); }
                     GAME_STATE_AUTHORITY.addLog("Battle restarted from its original starting state.","combat");
@@ -6623,7 +6623,7 @@ console.info(
             if (fuseTarotsMatch) {
                 try {
                     const player = GAME_STATE_AUTHORITY.getPlayerState();
-                    if (player.class !== "onmyoji") throw new Error("Fuse Tarots is exclusive to the Dosa.");
+                    if (player.class !== "dosa") throw new Error("Fuse Tarots is exclusive to the Dosa.");
                     if (BATTLE_AUTHORITY.getStatus().active) throw new Error("Fuse Tarots can only be used outside battle.");
                     const firstIndex = Number(fuseTarotsMatch[1]);
                     const secondIndex = Number(fuseTarotsMatch[2]);
@@ -6734,7 +6734,7 @@ console.info(
                     const playerMp = GAME_STATE_AUTHORITY.getPlayerState().mp;
                     const callMpCost = getAccessoryAdjustedPlayerMpCost(3);
                     if (!Number.isFinite(playerMp) || playerMp < callMpCost) {
-                        throw new Error("Onmyōji Call requires " + callMpCost + " MP.");
+                        throw new Error("Dosa Call requires " + callMpCost + " MP.");
                     }
                     const encounterId = BATTLE_AUTHORITY.getState().encounterId;
                     const participantId = `charm-${encounterId}-${charm.id}-${companionSlot}`;
@@ -6860,8 +6860,8 @@ console.info(
 
                     if (transferSpellbookMatch) {
                         const player = GAME_STATE_AUTHORITY.getPlayerState();
-                        const classId = String(player.class || "onmyoji").toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
-                        if (classId !== "onmyoji") throw new Error("Onmyōji Transfer is unavailable to the current class.");
+                        const classId = String(player.class || "dosa").toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
+                        if (classId !== "dosa") throw new Error("Dosa Transfer is unavailable to the current class.");
                     }
 
                     if (readSpellbookMatch) {
@@ -6895,7 +6895,7 @@ console.info(
                                         conditionName: condition.name,
                                         spellbookId: condition.spellbookId,
                                         source: condition.source,
-                                        sourceId: condition.source === "doggo" ? "doggo" : "player",
+                                        sourceId: condition.source === "dog" ? "dog" : "player",
                                         ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
                                         ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
                                     }));
@@ -6911,7 +6911,7 @@ console.info(
                     } else {
                         const confirmation = transferSpellbookMatch[3] === "yes" ? true :
                             transferSpellbookMatch[3] === "no" ? false : undefined;
-                        const result = GAME_STATE_AUTHORITY.equipDoggoSpellbook(Number(transferSpellbookMatch[1]), transferSpellbookMatch[2] || null, confirmation);
+                        const result = GAME_STATE_AUTHORITY.equipDogSpellbook(Number(transferSpellbookMatch[1]), transferSpellbookMatch[2] || null, confirmation);
                         if (result.requiresConditionSelection) {
                             const choices = result.options.map(option => option.name + " (inventory.transferSpellbook." + transferSpellbookMatch[1] + "." + option.id + ")").join(" / ");
                             GAME_STATE_AUTHORITY.addLog("Choose one Condition from " + result.spellbookName + ": " + choices + ".", "system");
@@ -6928,14 +6928,14 @@ console.info(
                             return;
                         }
                         if (inBattle && result.conditionId === "confused" && BATTLE_AUTHORITY.getState()?.metadata?.encounterType !== "talk") {
-                            const slot = GAME_STATE_AUTHORITY.getDoggoState().spellbookConditionSlot;
-                            GAME_STATE_AUTHORITY.updateDoggo({ spellbookConditionSlot: { ...slot, active: true, pendingCombatActivation: false } });
+                            const slot = GAME_STATE_AUTHORITY.getDogState().spellbookConditionSlot;
+                            GAME_STATE_AUTHORITY.updateDog({ spellbookConditionSlot: { ...slot, active: true, pendingCombatActivation: false } });
                         }
                         if (inBattle) {
                             const activeConditions = GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
                                 type: "spellbook_condition", conditionId: condition.id, conditionName: condition.name,
                                 spellbookId: condition.spellbookId, source: condition.source,
-                                sourceId: condition.source === "doggo" ? "doggo" : "player",
+                                sourceId: condition.source === "dog" ? "dog" : "player",
                                 ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
                                 ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
                             }));
@@ -6943,19 +6943,19 @@ console.info(
                             if (playerParticipant) BATTLE_AUTHORITY.updateParticipant("player", {
                                 conditions: [...(playerParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"), ...activeConditions]
                             });
-                            const doggoParticipant = BATTLE_AUTHORITY.getParticipant("doggo");
-                            const slot = GAME_STATE_AUTHORITY.getDoggoState().spellbookConditionSlot;
-                            if (doggoParticipant && slot) BATTLE_AUTHORITY.updateParticipant("doggo", {
-                                conditions: [...(doggoParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"), {
+                            const dogParticipant = BATTLE_AUTHORITY.getParticipant("dog");
+                            const slot = GAME_STATE_AUTHORITY.getDogState().spellbookConditionSlot;
+                            if (dogParticipant && slot) BATTLE_AUTHORITY.updateParticipant("dog", {
+                                conditions: [...(dogParticipant.conditions || []).filter(condition => condition.type !== "spellbook_condition"), {
                                     type: "spellbook_condition", conditionId: slot.id, conditionName: slot.name,
-                                    spellbookId: slot.spellbookId, source: "doggo", sourceId: "doggo",
+                                    spellbookId: slot.spellbookId, source: "dog", sourceId: "dog",
                                     ...(Number.isInteger(slot.remainingTurns) ? { remainingTurns: slot.remainingTurns } : {}),
                                     ...(Number.isInteger(slot.remainingSteps) ? { remainingSteps: slot.remainingSteps } : {})
                                 }]
                             });
                         }
                         GAME_STATE_AUTHORITY.addLog("Equipped " + result.spellbookName + ": " + result.conditionName +
-                            " is now Doggo's Condition aura." + (result.replaced ? " The previous equipped Spellbook was destroyed." : ""), "system");
+                            " is now Dog's Condition aura." + (result.replaced ? " The previous equipped Spellbook was destroyed." : ""), "system");
                     }
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
@@ -6966,7 +6966,7 @@ console.info(
                 const actionId = command.slice("spell.".length).trim().toLowerCase().replace(/[\\s-]+/g, "_");
                 const target = actionId === "renew"
                     ? BATTLE_AUTHORITY.getParticipants("party").find(participant =>
-                        participant.id !== "doggo" && participant.category === "unit" &&
+                        participant.id !== "dog" && participant.category === "unit" &&
                         participant.metadata?.profileId && participant.vitals?.hp > 0
                     )
                     : getLivingEnemies()[0];
@@ -6991,7 +6991,7 @@ console.info(
             }
             if (command.startsWith("ability.")) {
                 const player = GAME_STATE_AUTHORITY.getPlayerState();
-                const classId = String(player.class || "onmyoji")
+                const classId = String(player.class || "dosa")
                     .trim().toLowerCase()
                     .replace(/[ōö]/g, "o")
                     .replace(/[\s-]+/g, "_");
@@ -7049,18 +7049,18 @@ console.info(
             }
             if (command.startsWith("occult.") || command.startsWith("purification.")) {
                 const player = GAME_STATE_AUTHORITY.getPlayerState();
-                const classId = String(player.class || "onmyoji")
+                const classId = String(player.class || "dosa")
                     .trim().toLowerCase()
                     .replace(/[ōö]/g, "o")
                     .replace(/[\s-]+/g, "_");
-                if (classId !== "onmyoji") {
-                    GAME_STATE_AUTHORITY.addLog("Onmyōji disciplines are unavailable to the current class.", "system");
+                if (classId !== "dosa") {
+                    GAME_STATE_AUTHORITY.addLog("Dosa disciplines are unavailable to the current class.", "system");
                     return;
                 }
                 const inBattle = BATTLE_AUTHORITY.getStatus().active;
                 const requirePlayerTurn = () => {
                     if (inBattle && !TURN_AUTHORITY.isPlayerTurn()) {
-                        throw new Error("This Onmyōji discipline requires the Player's active turn.");
+                        throw new Error("This Dosa discipline requires the Player's active turn.");
                     }
                 };
 
@@ -7074,7 +7074,7 @@ console.info(
                             hp: current.hp - 1,
                             mp: Math.min(current.maxMp, current.mp + 1)
                         });
-                        logCombat("Onmyōji used Osmose: 1 HP exchanged for 1 MP.");
+                        logCombat("Dosa used Osmose: 1 HP exchanged for 1 MP.");
                         if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
@@ -7117,7 +7117,7 @@ console.info(
                         inventory.push({ category: "TALISMAN", type: "TALISMAN", itemType: "TALISMAN", name: "Talisman", quantity: 1 });
                         GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
                         GAME_STATE_AUTHORITY.updatePlayer({ mp: current.mp - transmogMpCost });
-                        logCombat("Onmyōji used Transmog: 1 Spellbook converted into 1 Talisman for " + transmogMpCost + " MP.");
+                        logCombat("Dosa used Transmog: 1 Spellbook converted into 1 Talisman for " + transmogMpCost + " MP.");
                         if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
@@ -7145,7 +7145,7 @@ console.info(
                                 { type: "burial_sand", sourceId: "player", damagePerTurn: 1, persistentUntilDeath: true, deliberateCorpseCreation: true, normalCombatLoot: "forfeited" }
                             ]
                         });
-                        logCombat("Onmyōji embalmed " + target.name + " in burial sand. Normal combat loot is forfeited if it becomes a corpse.");
+                        logCombat("Dosa embalmed " + target.name + " in burial sand. Normal combat loot is forfeited if it becomes a corpse.");
                         await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
@@ -7183,7 +7183,7 @@ console.info(
                             sourceYomaName: mound.sourceYomaName || "Unknown Yōma"
                         });
                         GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                        logCombat("Onmyōji created a Tarot from " + (mound.sourceYomaName || "the Burial Mound") + ": " + skill + ".");
+                        logCombat("Dosa created a Tarot from " + (mound.sourceYomaName || "the Burial Mound") + ": " + skill + ".");
                         if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
@@ -7230,14 +7230,14 @@ console.info(
                                     vitals: { ...battlePlayer.vitals, hp: remainingHP }
                                 });
                             }
-                            logCombat("Seal failed against " + target.name + ". Onmyōji lost 1 HP.");
+                            logCombat("Seal failed against " + target.name + ". Dosa lost 1 HP.");
                         }
 
                         if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
-                    if (command === "purification.callDoggo") {
+                    if (command === "purification.callDog") {
                         throw new Error("Call summons a Yōma from a Charm. Select CALL on a Charm in Inventory.");
                     }
                 } catch (error) {
@@ -7245,32 +7245,32 @@ console.info(
                 }
                 return;
             }
-            if (command === "doggo.brace") { try { await executeDoggoBrace(); } catch (error) { logCombat("Doggo could not Brace: " + error.message); } return; }
-            if (command === "doggo.guard") {
-                if (GAME_STATE_AUTHORITY.getPlayerState().class !== "onmyoji") {
-                    logCombat("Doggo is exclusive to the Onmyōji.");
+            if (command === "dog.brace") { try { await executeDogBrace(); } catch (error) { logCombat("Dog could not Brace: " + error.message); } return; }
+            if (command === "dog.guard") {
+                if (GAME_STATE_AUTHORITY.getPlayerState().class !== "dosa") {
+                    logCombat("Dog is exclusive to the Dosa.");
                     return;
                 }
                 const turn = companionTurnState;
-                if (!turn || !TURN_AUTHORITY.isDoggoTurn() || !turn.awaitingDoggo || turn.companions[turn.index]?.id !== "doggo") {
-                    logCombat("Doggo Guard can only be selected during Doggo's active companion slot.");
+                if (!turn || !TURN_AUTHORITY.isDogTurn() || !turn.awaitingDog || turn.companions[turn.index]?.id !== "dog") {
+                    logCombat("Dog Guard can only be selected during Dog's active companion slot.");
                     return;
                 }
-                const doggo = BATTLE_AUTHORITY.getParticipant("doggo");
-                if (!doggo || doggo.vitals?.hp <= 0) return;
-                if (!Array.isArray(doggo.abilities) || !doggo.abilities.includes("guard")) {
-                    logCombat("Doggo does not have Guard.");
+                const dog = BATTLE_AUTHORITY.getParticipant("dog");
+                if (!dog || dog.vitals?.hp <= 0) return;
+                if (!Array.isArray(dog.abilities) || !dog.abilities.includes("guard")) {
+                    logCombat("Dog does not have Guard.");
                     return;
                 }
-                const conditions = Array.isArray(doggo.conditions) ? doggo.conditions : [];
-                BATTLE_AUTHORITY.updateParticipant("doggo", {
+                const conditions = Array.isArray(dog.conditions) ? dog.conditions : [];
+                BATTLE_AUTHORITY.updateParticipant("dog", {
                     conditions: [...conditions.filter(condition => condition.type !== "guard"),
-                        { type: "guard", sourceId: "doggo", remainingTurns: 1, maxIncomingDamage: 1 }]
+                        { type: "guard", sourceId: "dog", remainingTurns: 1, maxIncomingDamage: 1 }]
                 });
-                logCombat("Doggo used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
-                expireDoggoTurnEffects();
-                turn.doggoActionsRemaining = 0;
-                turn.awaitingDoggo = false;
+                logCombat("Dog used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
+                expireDogTurnEffects();
+                turn.dogActionsRemaining = 0;
+                turn.awaitingDog = false;
                 turn.index += 1;
                 await continueCompanionTurn();
                 return;
@@ -7288,21 +7288,21 @@ console.info(
                 await resolveActiveCompanionAction();
                 return;
             }
-            if (/^doggo\.(gnash|swipe|devour|subsume)$/.test(command)) {
-                if (GAME_STATE_AUTHORITY.getPlayerState().class !== "onmyoji") {
-                    logCombat("Doggo skills are exclusive to the Onmyōji.");
+            if (/^dog\.(gnash|swipe|devour|subsume)$/.test(command)) {
+                if (GAME_STATE_AUTHORITY.getPlayerState().class !== "dosa") {
+                    logCombat("Dog skills are exclusive to the Dosa.");
                     return;
                 }
-                const skillId = command.slice("doggo.".length);
-                await executeDoggoAction(skillId);
+                const skillId = command.slice("dog.".length);
+                await executeDogAction(skillId);
                 return;
             }
             if (!feedMatch && !infuseMatch) return;
 
             try {
                 if (feedMatch) {
-                    if (Number(GAME_STATE_AUTHORITY.getDoggoState().hp) <= 0) throw new Error("Doggo cannot be fed while defeated.");
-                    const result = GAME_STATE_AUTHORITY.feedDoggoTarot(
+                    if (Number(GAME_STATE_AUTHORITY.getDogState().hp) <= 0) throw new Error("Dog cannot be fed while defeated.");
+                    const result = GAME_STATE_AUTHORITY.feedDogTarot(
                         Number(feedMatch[1])
                     );
                     const itemName = result.item.name ||
@@ -7311,24 +7311,24 @@ console.info(
                             : "Tarot: " + result.item.skill);
 
                     GAME_STATE_AUTHORITY.addLog(
-                        `Doggo consumed ${itemName}. +${result.hpRestored} HP, +${result.gpAward} GP.`,
+                        `Dog consumed ${itemName}. +${result.hpRestored} HP, +${result.gpAward} GP.`,
                         "system"
                     );
 
                     if (result.evolved) {
                         GAME_STATE_AUTHORITY.addLog(
-                            `Doggo evolved to Form ${result.form}. GP reset to 0.`,
+                            `Dog evolved to Form ${result.form}. GP reset to 0.`,
                             "system"
                         );
                     }
                     return;
                 }
 
-                const result = GAME_STATE_AUTHORITY.infuseDoggoTarot(
+                const result = GAME_STATE_AUTHORITY.infuseDogTarot(
                     Number(infuseMatch[1])
                 );
                 GAME_STATE_AUTHORITY.addLog(
-                    `Doggo learned ${result.skill} through Infuse. ${result.item.name || "Tarot"} consumed.`,
+                    `Dog learned ${result.skill} through Infuse. ${result.item.name || "Tarot"} consumed.`,
                     "system"
                 );
             } catch (error) {
