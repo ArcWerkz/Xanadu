@@ -4991,8 +4991,7 @@ function renderOccult(panel) {
     const section = makeSection("OCCULTISM");
     const commands = element("div", "xan-command-grid");
     commands.appendChild(makeCommand("EMBALM", "occult.embalm"));
-    commands.appendChild(makeCommand("CREATE TAROT", "occult.createTarot"));
-    commands.appendChild(makeCommand(
+        commands.appendChild(makeCommand(
         state.fuseTarotsOpen ? "CLOSE FUSE TAROTS" : "FUSE TAROTS",
         "occult.fuseTarots"
     ));
@@ -5666,9 +5665,9 @@ function renderCharacterSelect() {
             ],
             disciplines: [
                 { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
-                    ["Embalm", "Targets an enemy at 30% HP or less; deals 1 damage at each round end until death. Normal loot is forfeited; a Burial Mound remains after battle."],
-                    ["Create Tarot", "Consumes a Burial Mound and creates one Tarot containing one randomly selected recorded Spell or Yōma ability from the fallen enemy."],
-                    ["Fuse Tarots", "Occultism button beside Embalm and Create Tarot; opens a compact two-slot fusion interface outside battle, with equal 50/50 odds."]
+                    ["Embalm", "Marks any living enemy for 2 turns, dealing 1 damage at each round end. Any-source lethal damage during the mark leaves an Unstable Talisman; normal loot is unchanged."],
+                    
+                    ["Fuse Tarots", "Occultism action; opens a compact two-slot fusion interface outside battle, with equal 50/50 odds."]
                 ]},
                 { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
                     ["Seal", "Consumes all current MP; 40% chance to instantly kill one eligible enemy. 3-turn cooldown. Boss and Swarm excluded; Stalkers eligible. A miss costs 1 HP."],
