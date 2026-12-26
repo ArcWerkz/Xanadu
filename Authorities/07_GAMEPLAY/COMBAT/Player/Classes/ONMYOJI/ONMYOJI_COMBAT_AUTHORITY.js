@@ -6,17 +6,17 @@ import {
     createValidationResult
 } from "../../PLAYER_ACTION_CONTRACT.js";
 
-const AUTHORITY_ID = "ONMYOJI_COMBAT";
+const AUTHORITY_ID = "DOSA_COMBAT";
 const AUTHORITY_VERSION = "1.0.0";
 
-const CLASS_ID = "onmyoji";
+const CLASS_ID = "dosa";
 
-const ONMYOJI_ABILITIES = Object.freeze([
+const DOSA_ABILITIES = Object.freeze([
     "burn",
     "shield"
 ]);
 
-function createOnmyojiCombatAuthority(dependencies = {}) {
+function createDosaCombatAuthority(dependencies = {}) {
     const state = {
         status: "uninitialized",
         error: null,
@@ -46,11 +46,11 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
     }
 
     function getClassSkills() {
-        return [...ONMYOJI_ABILITIES];
+        return [...DOSA_ABILITIES];
     }
 
     function hasClassSkill(skillId) {
-        return ONMYOJI_ABILITIES.includes(skillId);
+        return DOSA_ABILITIES.includes(skillId);
     }
 
     /* =====================================================
@@ -70,28 +70,28 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
         if (action.source.type !== "class") {
             return createValidationResult(
                 false,
-                "Onmyōji actions must identify a class source."
+                "Dosa actions must identify a class source."
             );
         }
 
         if (action.source.id !== CLASS_ID) {
             return createValidationResult(
                 false,
-                "Action source does not identify the Onmyōji class."
+                "Action source does not identify the Dosa class."
             );
         }
 
         if (action.actionType !== "ability") {
             return createValidationResult(
                 false,
-                "Onmyōji class abilities must use the ability action type."
+                "Dosa class abilities must use the ability action type."
             );
         }
 
         if (!hasClassSkill(action.actionId)) {
             return createValidationResult(
                 false,
-                `Onmyōji does not provide the skill: ${action.actionId}.`
+                `Dosa does not provide the skill: ${action.actionId}.`
             );
         }
 
@@ -103,7 +103,7 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
                     return createValidationResult(
                         false,
                         result?.reason ||
-                            "Onmyōji skill validation failed.",
+                            "Dosa skill validation failed.",
                         result?.details
                     );
                 }
@@ -148,7 +148,7 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
             ready:
                 state.status === "initialized" ||
                 state.status === "started",
-            skillCount: ONMYOJI_ABILITIES.length,
+            skillCount: DOSA_ABILITIES.length,
             error: state.error
         });
     }
@@ -192,7 +192,7 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
 
         if (state.status !== "initialized") {
             throw new Error(
-                `Cannot start Onmyōji Combat Authority: ${state.status}.`
+                `Cannot start Dosa Combat Authority: ${state.status}.`
             );
         }
 
@@ -230,8 +230,8 @@ function createOnmyojiCombatAuthority(dependencies = {}) {
 
 export {
     CLASS_ID,
-    ONMYOJI_ABILITIES,
-    createOnmyojiCombatAuthority
+    DOSA_ABILITIES,
+    createDosaCombatAuthority
 };
 
-export default createOnmyojiCombatAuthority;
+export default createDosaCombatAuthority;
