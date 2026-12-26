@@ -98,7 +98,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 |---|---|
 | Lantern / Mirror | Dosa class action pipeline and Dosa Skill Executor; registered, validated, routed, and executed |
 | Embalm | Legacy Occultism command route; existing behavior pending the Discipline redesign |
-| Create Tarot / Fuse Tarot | Inventory commands outside battle; connected |
+| Fuse Tarot | Inventory command outside battle; connected |
 | Seal | Legacy Purification command route; pending replacement by Purify |
 | Osmose / Transmog | Legacy Purification command route; existing behavior pending the Discipline redesign |
 | Brace / Hibernate | Dog's Discipline tab; Brace is activated, Hibernate is automatic |
