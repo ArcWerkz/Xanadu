@@ -1,3 +1,13 @@
+## 2026-12-25 — Miser Bribe path dossier and Dosa catalogue reconciliation
+
+- Added the canonical Gambler Miser path dossier at `Authorities/07_GAMEPLAY/COMBAT/Player/Classes/GAMBLER/miser.md`. Linked it from the Gambler, shared Player, Combat, Combat Flow, CORE, Glossary, and Interface references.
+- Recorded the active Miser order and controls: Haggle → Bribe → Extort; upturned hand, waving hand, and pointing finger; Bribe opens vertically stacked 333 / 666 / 999 Gold offer controls.
+- Reconciled Bribe's runtime rules across the path dossiers: exact affordable offers are paid from `player.gold` on success or failure; base chances are 40/20/0%, 75/40/20%, and 100/75/20% for Unit / Swarm / Stalker at 333 / 666 / 999 Gold; CORE scales the selected chance by Player current HP / maximum HP. Only living, targetable Unit / Swarm / Stalker Yōma are eligible. Success removes the target as a departure, not a defeat. Extort remains unchanged.
+- Traced the existing runtime path through Interface command submission, CORE action construction and resolution, Player Combat turn/target validation, Player Action Validator class dispatch, Player Class Combat Authority executable Miser registration, Skill Pool, and Skill Ledger. Bribe mechanics and execution routing were already implemented; no Bribe behavior change was required.
+- Updated Player Class Combat Authority to **1.4.3** and removed two stale Dosa discipline catalogue entries: Fuse Tarots is a shared Inventory function, not Dosa / Occultism; Transmog is WIP-only, not Dosa / Purification. Active Dosa discipline registration now matches the class dossiers.
+- Reconciled the nested Dosa class-path dossier with the canonical Dosa Player-class dossier. Removed obsolete Tarot-feeding descriptions, documented shared Fuse Tarots and WIP-only Transmog boundaries, and explicitly separated Gambler-only Bribe from Dosa.
+- Static source assertions and JavaScript syntax checks only; no browser or in-game test was performed.
+
 ## 2026-12-25 — Dog Brace Great Hunt and Dosa balance generation
 
 - Brace's reactive Swipe chance is now **Medium (40%)** after each positive damage instance Dog takes while the stance is active, provided Dog survives.
