@@ -2,6 +2,11 @@
 
 ### Runtime implementation
 
+- Canonical Companion actor ID and Gameplay State key: `dog`.
+- Combat authority: `DOG_COMBAT`, implemented by `Authorities/07_GAMEPLAY/COMBAT/Companions/DOG_COMBAT_AUTHORITY.js`.
+- Dog's turn phase, battle participant, state API, and interface routing use the `dog` identity. Existing skill IDs and behavior are unchanged.
+
+
 Brace and automatic Hibernate are implemented in CORE and Skill Execution. Dog's Discipline presents the BRACE command, the Form 13 TRANSFER interface, and—while Dog is hibernating—a live recovery display with current HP, a bright-purple wolf silhouette, and the remaining turns or world steps until revival. Brace costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Fatal damage during that active turn triggers Hibernate at 1 HP. It draws all enemy aggro to Dog but does not reduce incoming damage. Hibernate normally begins at 0 HP; fatal damage during Brace's active turn instead triggers Hibernate at 1 HP. The current runtime's 40% survival roll and failure-triggered Swipe are superseded design behavior. During combat, Dog cannot attack and recovers 25% of MAX HP per Dog turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he remains hibernating and recovers 1 HP per successful world movement step until he reaches 50% MAX HP, when he revives without an automatic action.
 
 
