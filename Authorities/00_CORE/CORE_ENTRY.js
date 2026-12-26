@@ -7541,7 +7541,7 @@ console.info(
                 await resolveActiveCompanionAction();
                 return;
             }
-            if (/^dog\.(gnash|swipe|devour|subsume)$/.test(command)) {
+            if (/^dog\.(gnash|swipe|devour|subsume|embody)$/.test(command)) {
                 if (GAME_STATE_AUTHORITY.getPlayerState().class !== "dosa") {
                     logCombat("Dog skills are exclusive to the Dosa.");
                     return;
