@@ -131,3 +131,9 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 ## Shared Player Discipline interface construction
 
 This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The number and contents of tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. Hunter's Hound status is a separate Companion panel, not a Player Discipline tab. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
+
+
+## Character Select reference
+Character Select presents Soul Etcher as one selectable Player class. Its class card includes the starting stat profile, Shoot / Absorb / Point Action Commands, and both peer Disciplines. Homunculus Arts includes the retained 1-HP Tarot Invocation plus the three-shard crystal, Crystallize / Process, Point's Crystal consumption and Companion selection, and Prime / Detonate. Body Horror remains a separate Discipline with its Heart and clone-growth presentation. Character Select is informational beyond class selection; no individual Discipline is selected separately.
+
+The shared Character Select window is sized to the available viewport and does not expose an internal scroll region. Its fixed bottom navigation places RETURN TO MAIN MENU at bottom-left and CONTINUE TO MAP SELECT at bottom-right. The class selector, starting stats, class actions, and all Discipline descriptions remain within the visible window.
