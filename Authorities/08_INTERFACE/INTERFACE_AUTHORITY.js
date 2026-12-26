@@ -4219,8 +4219,8 @@ function renderDisciplineGroup(panel, disciplineId) {
         }
         const baseChances = {
             333: { unit: "40%", swarm: "20%", stalker: "0%" },
-            666: { unit: "65%", swarm: "40%", stalker: "20%" },
-            999: { unit: "100%", swarm: "65%", stalker: "20%" }
+            666: { unit: "75%", swarm: "40%", stalker: "20%" },
+            999: { unit: "100%", swarm: "75%", stalker: "20%" }
         };
         for (const enemy of eligibleTargets) {
             const definition = getYomaDefinition(enemy.metadata?.yomaId);
@@ -5322,7 +5322,7 @@ function renderCharacterSelect() {
             disciplines: [
                 { id: "miser", name: "Miser", description: "Turns bargaining and desperation into combat leverage.", abilities: [
                     ["Haggle", "1 HP and 1 Gold; lasts 1 turn and halves Gambler Class Ability costs."],
-                    ["Bribe", "Offer 333 / 666 / 999 Gold directly from the Player's current Gold balance. Unit: 40% / 65% / 100%; Swarm: 20% / 40% / 65%; Stalker: 0% / 20% / 20%. Success chance scales by current HP / maximum HP. Bosses and other targets are ineligible."],
+                    ["Bribe", "Offer 333 / 666 / 999 Gold directly from the Player's current Gold balance. Unit: 40% / 75% / 100%; Swarm: 20% / 40% / 75%; Stalker: 0% / 20% / 20%. Success chance scales by current HP / maximum HP. Bosses and other targets are ineligible."],
                     ["Extort", "3 MP. At 30% HP or less: Medium Chance to extort Tarot or Gold per enemy ledger and size; Low Chance to extort a Yōma Charm."]
                 ]},
                 { id: "twelve_chambers", name: "12 Chambers", description: "A double-tumbler weapon: the ghost gun spins opposite the actual gun. Both must match for the effect; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP.", abilities: [
