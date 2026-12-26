@@ -4567,7 +4567,18 @@ function renderSoulEtcherBodyHorror(section) {
     }
     const heart = makeCommand("", "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 0);
     heart.classList.add("xan-soul-etcher-heart");
-    heart.appendChild(createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0));
+    heart.style.display = "flex";
+    heart.style.flexDirection = "column";
+    heart.style.alignItems = "center";
+    heart.style.justifyContent = "center";
+    heart.style.gap = "4px";
+    heart.style.flexShrink = "0";
+    heart.style.minWidth = "104px";
+    heart.style.padding = "8px";
+    const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0);
+    heartGlyph.style.width = "76px";
+    heartGlyph.style.height = "76px";
+    heart.appendChild(heartGlyph);
     heart.appendChild(element("span", "xan-soul-etcher-heart-vitals", "HP " + player.hp + "/" + player.maxHp));
     heart.setAttribute("aria-label", "Transfer 1 Player HP to every living clone");
     heart.title = "Transfer 1 Player HP to every living clone";
@@ -4590,6 +4601,7 @@ function renderSoulEtcherBodyHorror(section) {
         card.style.padding = "8px";
         card.style.textAlign = "center";
         card.style.minWidth = "0";
+        card.style.fontSize = "11px";
         if (clone) {
             const stage = clone.metadata.soulEtcherStage || "pound_of_flesh";
             const glyph = createSoulEtcherStageGlyph(stage);
