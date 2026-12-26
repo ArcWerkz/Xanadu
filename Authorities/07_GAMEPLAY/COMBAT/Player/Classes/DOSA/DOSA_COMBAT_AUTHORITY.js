@@ -7,7 +7,7 @@ import {
 } from "../../PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "DOSA_COMBAT";
-const AUTHORITY_VERSION = "1.0.0";
+const AUTHORITY_VERSION = "1.0.1";
 
 const CLASS_ID = "dosa";
 
