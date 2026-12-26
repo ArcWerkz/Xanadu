@@ -1852,7 +1852,7 @@ async function executePlayerClassAbility(action) {
         const definition = target && getYomaDefinition(target.metadata?.yomaId);
         const combatCategory = String(definition?.combatCategory || "").toLowerCase();
         const goldOffer = Number(action?.parameters?.goldOffer);
-        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || !definition ||
+        if (!target || target.side !== "enemy" || target.vitals?.hp <= 0 || target.vitals?.targetable === false || target.metadata?.targetable === false || !definition ||
             !["unit", "swarm", "stalker"].includes(combatCategory)) {
             throw new Error("Bribe requires a living Unit, Swarm, or Stalker Yōma. Bosses and other targets are ineligible.");
         }
