@@ -84,6 +84,13 @@ Tarot feeding remains a separate Dog interaction, not a Mystic Art: a regular Ta
 
 Additional skills may be learned and added to a particular discipline for a class or individual Player. A learned Mystic Art remains part of that discipline; it does not become one of the Dosa's defining class abilities.
 
+## Runtime identity
+
+- Canonical Player class ID: `dosa`.
+- Combat authority: `DOSA_COMBAT`, implemented by `Authorities/07_GAMEPLAY/COMBAT/Player/Classes/DOSA/DOSA_COMBAT_AUTHORITY.js`.
+- Class skill executor: `DOSA_SKILL_EXECUTOR`, implemented beside the combat authority.
+- Burn, Shield, Mystic Arts, Occultism, and Purification retain their existing skill/action IDs and mechanics; only the class identity and module naming changed.
+
 ## Runtime routing
 
 | Ability | Current route / status |
