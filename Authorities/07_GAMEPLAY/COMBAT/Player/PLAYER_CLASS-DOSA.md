@@ -27,7 +27,7 @@ Dosa's Action Commands are class-contextual combat actions, not generic Player a
 - **Burn:** Applies a 3-turn Burn. Each Burn tick deals 1 damage plus 1 damage for every point of HP Dog is missing from his MAX HP at the time the tick resolves.
 - Dog's missing HP is read dynamically on each tick; the bonus is not snapshotted when Lantern is used.
 - Dosa's MIGHT damage scaling applies to Lantern's immediate and Burn damage.
-- Casting Lantern adds 1 persistent Dark balance, regardless of whether its damage hits or misses.
+- Casting Lantern gains 1 persistent Dark and subtracts 1 Light, regardless of whether its damage hits or misses.
 
 ### Mirror
 - **Charges:** 2 per battle.
@@ -37,7 +37,7 @@ Dosa's Action Commands are class-contextual combat actions, not generic Player a
 - The reflected half is multiplied by the current reflection strength.
 - Reflection strength resets after the x6 reflection resolves or when Mirror charges are exhausted. An armed Mirror still resolves if it consumed the final charge.
 - Only the next incoming hit is affected; Mirror does not persist for the enemy turn.
-- Casting Mirror adds 1 persistent Light balance.
+- Casting Mirror gains 1 persistent Light and subtracts 1 Dark.
 
 The retired generic Dosa actions Burn and Shield are no longer registered or executable as Dosa class actions.
 
@@ -51,7 +51,7 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 - **Target:** Any living enemy without an active Embalm mark; there is no HP threshold.
 - **Effect:** Applies a two-turn mark that deals 1 base damage plus SOUL at each round end.
 - If the marked enemy is killed by damage from any source while the mark is active, it leaves one Unstable Talisman immediately. Normal combat loot is unchanged.
-- Embalm increases Dark balance by 2 and decreases Light by 1. The Unstable Talisman begins its five-successful-step expiry after the battle ends if unused. The former Stalker / Player-and-Dog recovery lottery is retired.
+- Embalm gains 2 Dark and subtracts 2 Light. The Unstable Talisman begins its five-successful-step expiry after the battle ends if unused. The former Stalker / Player-and-Dog recovery lottery is retired.
 - **Feed Dog:** In a Dosa run with Dog present, FEED DOG appears on Unstable Talisman items in Inventory. It is available outside battle and not during a Talk encounter. It consumes one Talisman and grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. If Dog is alive, it restores 3 HP; if Dog is Hibernating, it immediately awakens at 50% MAX HP. A defeated Dog who is not Hibernating cannot be fed; GP uses Dog's current Form cap and evolution rules.
 - **In-game target command:** `occult.embalm.<participantId>`.
 
@@ -63,7 +63,7 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 - **Target:** One living enemy.
 - **Effect:** Low Chance (20%) to instantly kill the target.
 - **Failure:** Consumes one additional Mirror charge.
-- **Balance:** Raises Light by 2 and lowers Dark by 1.
+- **Balance:** Gains 2 Light and subtracts 2 Dark.
 - **In-game target command:** purification.purify.<participantId>.
 
 #### Osmose
@@ -84,7 +84,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 
 ## Light / Dark balance limits and backlash
 
-Light and Dark are each capped at **5**. If either balance remains at 5 for two complete Player turns, Dosa suffers 1 damage at the start of the following Player turn and both balances reset to 0. Falling below 5 or changing which side is capped restarts the cap duration. This is a combat-turn backlash, not a passive world-step effect.
+Light and Dark are opposing balances, each clamped from **0 to 5**. Gaining an amount on one side subtracts that same amount from the other side, stopping at 0. Equal Light and Dark values are Neutral; the greater value is dominant. If either balance remains at 5 for two complete Player turns, Dosa suffers 1 damage at the start of the following Player turn and both balances reset to 0. Falling below 5 or changing which side is capped restarts the cap duration. This is a combat-turn backlash, not a passive world-step effect.
 
 Dog's Gnash has Dosa-specific dominant-balance effects:
 
