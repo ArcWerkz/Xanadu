@@ -2767,12 +2767,12 @@ function createStyles() {
             .xan-help-stat-grid { grid-template-columns:1fr; }
         }
 
-        .xan-class-detail-card { flex:1 1 auto; min-height:0; margin:0; padding:clamp(6px,1vh,12px); overflow:hidden; background:linear-gradient(145deg,rgba(24,22,18,.98),rgba(8,8,7,.97)); border:1px solid rgba(194,154,84,.72); box-shadow:inset 0 0 34px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.4); }
+        .xan-class-detail-card { display:flex; flex-direction:column; flex:1 1 auto; min-height:0; margin:0; padding:clamp(6px,1vh,12px); overflow:hidden; background:linear-gradient(145deg,rgba(24,22,18,.98),rgba(8,8,7,.97)); border:1px solid rgba(194,154,84,.72); box-shadow:inset 0 0 34px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.4); }
         .xan-class-detail-card .xan-class-card-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:center; padding-bottom:5px; margin-bottom:6px; }
         .xan-class-detail-card .xan-class-card-head > .xan-class-index { grid-column:1/-1; font-size:7px; }
         .xan-class-detail-card .xan-class-heading-copy h3 { margin:0 0 2px; font-size:clamp(14px,1.8vh,19px); }
         .xan-class-detail-card .xan-class-role { font-size:7px; }
-        .xan-class-detail-layout { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr); gap:clamp(6px,1vw,12px); min-height:0; height:calc(100% - 58px); }
+        .xan-class-detail-layout { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr); gap:clamp(6px,1vw,12px); min-height:0; flex:1 1 auto; height:auto; }
         .xan-class-detail-layout > section { min-width:0; min-height:0; overflow:hidden; }
         .xan-class-disciplines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:6px; }
         .xan-class-detail-card .xan-class-description { margin:3px 0 5px; font-size:clamp(7px,.95vh,9px); line-height:1.25; }
@@ -3030,7 +3030,7 @@ function createStyles() {
             .xan-menu-panel.is-map-select { top:50%; width:calc(100vw - 16px); max-height:calc(100vh - 24px); padding:12px; }
             .xan-class-selector { grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:4px; }
             .xan-class-selector .xan-class-select { min-height:24px; font-size:7px; }
-            .xan-class-detail-layout { grid-template-columns:minmax(0,.78fr) minmax(0,1.35fr); gap:5px; height:calc(100% - 48px); }
+            .xan-class-detail-layout { grid-template-columns:minmax(0,.78fr) minmax(0,1.35fr); gap:5px; height:auto; flex:1 1 auto; }
             .xan-class-disciplines { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
             .xan-class-detail-card { min-height:0; padding:5px; }
             .xan-class-detail-card .xan-class-ability p { font-size:6.5px; line-height:1.15; }
