@@ -14,26 +14,25 @@ Call / Dismiss is independent of Dog's Discipline skills Brace and Hibernate.
 
 ## Class abilities
 
-- **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
-- **Shield** — Restores 1 HP for 1 turn. For 2 turns, reduces incoming damage by 1 for every living party member.
+- **Lantern** — 3 uses per battle. Deals 1 immediate damage and applies a 3-turn Burn; each tick deals 1 plus Dog's current missing MAX HP. MIGHT scaling applies to the immediate hit and each tick.
+- **Mirror** — 2 uses per battle. Protects against the next incoming enemy hit against Dosa or Dog by splitting damage in half and reflecting the other half. Dog's successful hits advance reflection strength x1 → x3 → x6.
 
 ## Disciplines
 
 ### Occultism
 
-- **Embalm** — Targets an enemy at 30% HP or less. Deals 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Normal combat loot is forfeited when Embalm deliberately creates the corpse.
-- **Create Tarot** — Transforms a burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. A Tarot possesses only one ability.
+- **Embalm** — Marks any living enemy for 2 turns and deals 1 damage at each round end. If any damage source kills the enemy during the mark, it leaves one Unstable Talisman; normal combat loot is unchanged. Embalm adds 2 Dark and removes 1 Light. Unused Talismans dissolve after 5 successful movement steps following battle.
 - **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot randomly retains one of the two input skills, with each skill having an equal chance of selection. Feeding a regular Tarot restores 1 HP and grants Dog 1 GP; feeding a Lucky Tarot restores 2 HP and grants Dog 3 GP. HP restoration is capped at Dog's maximum HP.
 
 ### Purification
 
-- **Seal** — Consumes all current MP to attempt to instantly kill one eligible enemy. Medium Chance (40%); 3-turn cooldown. Bosses and Swarms are excluded; Stalkers remain eligible. A failed attempt costs the Player 1 HP.
-- **Osmose** — Exchanges 1 HP for 1 MP.
+- **Purify** — Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Adds 2 Light and removes 1 Dark.
+- **Osmose** — Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. While Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, a Medium Chance (40%) damages a random enemy for 1 at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 - **Transmog** — Converts one Spellbook into one Talisman. Costs 1 MP.
 
 ## Runtime boundary
 
-Burn and Shield are class abilities under Player → Abilities, attributed to Dosa. Occultism and Purification are both disciplines within the Dosa class loadout. Both are available whenever Dosa is selected; there is no separate discipline selection. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
+Lantern and Mirror are class Action Commands under Player → Abilities, attributed to Dosa. Occultism and Purification are both disciplines within the Dosa class loadout. Both are available whenever Dosa is selected; there is no separate discipline selection. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, targets, effects, and restrictions.
 
 Dog's **Brace** and **Hibernate** are Discipline skills shown only in Dog's Discipline tab. They are independent of shared Player **Call / Dismiss** abilities.
 
