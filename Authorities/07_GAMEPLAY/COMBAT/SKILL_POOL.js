@@ -153,9 +153,9 @@ const SKILL_DEFINITIONS = [
     { id: "killer_stance", name: "Grin", category: "class" },
     { id: "stinger", name: "Stinger", category: "discipline" },
 
-    { id: "bluff", name: "Bluff", category: "class" },
     { id: "coin_toss", name: "Coin Toss", category: "class" },
     { id: "haggle", name: "Haggle", category: "discipline" },
+    { id: "bribe", name: "Bribe", category: "discipline" },
     { id: "extort", name: "Extort", category: "discipline" },
     { id: "twelve_chambers", name: "12 Chambers", category: "discipline" },
 
