@@ -279,6 +279,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Soul Etcher / Body Horror:** Connected Heart / two clone-slot Discipline display, HP transfer, passive Split Off, Pound of Flesh Base Attack / Wild Growth, Organelle aggression / Absorb / expiry / evolution, and Perfect Clone persistence / Genetic Hardening / automatic Shoot. The former subsumption behavior is retired.
 
 **Class-specific runtime coverage**
+- Soul Etcher: Shoot, Absorb, and Point are registered, validated, class-sourced, routed through Player Class Combat Authority, and executed in CORE. Homunculus Arts and Body Horror's Heart transfer, Split Off, Pound of Flesh Base Attack / Wild Growth, Organelle behavior / aggression / expiry / evolution, and Perfect Clone Genetic Hardening / automatic Shoot are connected. Runtime versions: CORE_ENTRY 1.9.83, Skill Pool 1.3.14, Skill Ledger 1.0.30, Combat Actors 1.4.10, Player Class Combat Authority 1.4.5, Turn Authority 1.3.5, and Interface Authority 1.26.74. Static source checks passed; no browser or in-game combat test has been performed.
 
 **Spellbook Spell runtime status**
 - Connected Player Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
