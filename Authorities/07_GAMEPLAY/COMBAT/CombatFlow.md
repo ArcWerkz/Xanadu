@@ -196,7 +196,7 @@ Dog's other skill costs, bonus actions, and progression remain defined in the Do
 
 Brace is a 0-MP stance available only in Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. Each positive damage instance taken by Dog while active has a 20% chance to trigger an immediate free Swipe if he survives. Light dominance restores 1 HP at turn end if Dog took no damage; Dark dominance gives each enemy hit by Dog's Swipe a 20% chance to be Frozen for 1 enemy turn. It does not redirect aggro, reduce incoming damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP.
 
-Hibernate is automatic. Outside Brace, it begins when Dog reaches 0 HP; fatal damage during Brace's active turn triggers Hibernate at 1 HP. During combat, he cannot attack and recovers 25% MAX HP per Dog turn. At 50% MAX HP he immediately revives and uses Swipe without its normal HP cost. If battle ends before revival, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
+Hibernate is automatic. Dog enters Hibernate when he reaches 0 HP, regardless of whether Brace is active. During combat, he cannot attack and recovers 25% MAX HP per Dog turn. At 50% MAX HP he immediately revives and uses Swipe without its normal HP cost. If battle ends before revival, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 
 The former manual Dosa Purification Awaken / Hidden Potential recovery route is retired.
 
