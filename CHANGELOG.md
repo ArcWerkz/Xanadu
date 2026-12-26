@@ -4,7 +4,7 @@
 - Each chamber displays the actual Sharpshooter round glyph loaded into that exact slot; empty chambers remain visibly empty. Chamber placement is read from CORE's existing six-slot state, not independently randomized by the Interface.
 - CORE now publishes a read-only `gamblerCylinder` projection in the Player battle participant metadata when the cylinder state is initialized or a round is loaded. The existing event triggers, random vacant-chamber selection, occupied-slot protection, validator selection, and 12 Chambers resolution are unchanged.
 - CORE_ENTRY advanced to 1.9.60; Interface Authority advanced to 1.26.43. Updated CORE, Gambler, and Interface dossiers.
-- Source-level integration and syntax verification only; no browser visual or in-game battle test was run.
+- Source-level integration inspection only; no browser visual or in-game battle test was run.
 
 ## 2026-12-25 — Gambler follow-up activation timing
 
