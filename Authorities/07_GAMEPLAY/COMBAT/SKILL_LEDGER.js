@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.30
+ * Version: 1.0.31
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.30";
+const VERSION = "1.0.31";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -917,6 +917,68 @@ const DEFINITIONS = {
     effect: {
       type: "execute_tarot_skill_as_yoma",
       destroysTarotAfterUse: true
+    }
+  },
+
+  crystallize: {
+    id: "crystallize",
+    name: "Crystallize",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
+    cost: { mp: 2 },
+    target: "none",
+    effect: {
+      type: "shoot_crystal_application_window",
+      durationPlayerTurns: 2,
+      stacksPerShootHit: 1,
+      maximumStacksPerEnemy: 3,
+      stacksPersistAfterWindow: true,
+      cooldownTurnsAfterWindow: 1
+    }
+  },
+
+  process: {
+    id: "process",
+    name: "Process",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
+    cost: { mp: 0 },
+    target: "single_fully_crystallized_enemy",
+    effect: {
+      type: "crystal_execution_and_healing_mist",
+      instantKill: true,
+      consumesCrystalStacks: true,
+      healingMist: {
+        playerHp: 3,
+        eachLivingCompanionHp: 3,
+        respectDefinedMaximumHp: true
+      }
+    }
+  },
+
+  prime_detonate: {
+    id: "prime_detonate",
+    name: "Prime / Detonate",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
+    cost: { mp: 0 },
+    target: "state_dependent",
+    effect: {
+      type: "prime_companions_or_detonate",
+      prime: {
+        consumesPlayerTurn: true,
+        armsAllLivingCompanions: true,
+        suppressesCompanionActions: true,
+        perfectCloneShootException: true
+      },
+      detonate: {
+        target: "all_living_enemies",
+        damage: "activeCrystalShardsConsumed + livingCompanions",
+        consumesAllActiveCrystalShards: true,
+        companionSurvivalChance: 0.20,
+        survivorBondingChance: 0.65,
+        bondingResult: "perfect_clone"
+      }
     }
   },
 
