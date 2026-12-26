@@ -26,8 +26,8 @@ const VERSION = "1.0.15";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
-  onmyoji: Object.freeze({
-    name: "Onmyōji",
+  dosa: Object.freeze({
+    name: "Dosa",
     abilities: Object.freeze(["burn", "shield"]),
     disciplines: Object.freeze({
       occultism: Object.freeze({
@@ -136,8 +136,8 @@ export const COMBAT_RULES = Object.freeze({
     skills: ["eat", "roar", "swipe", "revert"]
   }),
   companions: Object.freeze({
-    doggo: Object.freeze({
-      ownerClass: "onmyoji",
+    dog: Object.freeze({
+      ownerClass: "dosa",
       classExclusive: true,
       hp: 8,
       mp: 6,
@@ -149,7 +149,7 @@ export const COMBAT_RULES = Object.freeze({
       },
       scratchFleas: {
         triggerChance: 0.2,
-        effect: "waste_doggo_turn_grooming"
+        effect: "waste_dog_turn_grooming"
       }
     })
   })
@@ -161,7 +161,7 @@ export const COMBAT_RULES = Object.freeze({
 ========================================================= */
 
 export const SKILL_CLASSIFICATIONS = Object.freeze({
-  ONMYOJI: "onmyoji",
+  DOSA: "dosa",
   YOMA: "yoma",
   AUTONOMOUS: "autonomous",
   SPELL: "spell",
@@ -175,14 +175,14 @@ export const SKILL_CLASSIFICATIONS = Object.freeze({
 const DEFINITIONS = {
 
   /* -------------------------------------------------------
-     ONMYOJI CLASS-EXCLUSIVE SKILLS
+     DOSA CLASS-EXCLUSIVE SKILLS
   ------------------------------------------------------- */
 
   burn: {
     id: "burn",
     name: "Burn",
-    classification: "onmyoji",
-    owner: { type: "class", id: "onmyoji" },
+    classification: "dosa",
+    owner: { type: "class", id: "dosa" },
     playerCategory: "abilities",
     cost: { mp: 1 },
     cooldownTurns: 2,
@@ -198,8 +198,8 @@ const DEFINITIONS = {
   shield: {
     id: "shield",
     name: "Shield",
-    classification: "onmyoji",
-    owner: { type: "class", id: "onmyoji" },
+    classification: "dosa",
+    owner: { type: "class", id: "dosa" },
     playerCategory: "abilities",
     cost: { mp: 0 },
     target: "party",
@@ -232,7 +232,7 @@ const DEFINITIONS = {
       id: "player"
     },
     playerCategory: "abilities",
-    companionAccess: ["doggo", "hound", "friendly_charm_yoma"],
+    companionAccess: ["dog", "hound", "friendly_charm_yoma"],
     target: "self",
     effect: {
       type: "guard",
@@ -249,7 +249,7 @@ const DEFINITIONS = {
     classification: "discipline",
     owner: {
       type: "class",
-      id: "onmyoji"
+      id: "dosa"
     },
     discipline: "occultism",
     playerCategory: "disciplines"
@@ -261,7 +261,7 @@ const DEFINITIONS = {
     classification: "discipline",
     owner: {
       type: "class",
-      id: "onmyoji"
+      id: "dosa"
     },
     discipline: "purification",
     playerCategory: "disciplines"
@@ -271,7 +271,7 @@ const DEFINITIONS = {
     id: "embalm",
     name: "Embalm",
     classification: "discipline_ability",
-    owner: { type: "class", id: "onmyoji" },
+    owner: { type: "class", id: "dosa" },
     discipline: "occultism",
     target: "single_enemy",
     condition: { targetHPPercentAtOrBelow: 30 },
@@ -288,7 +288,7 @@ const DEFINITIONS = {
     id: "create_tarot",
     name: "Create Tarot",
     classification: "discipline_ability",
-    owner: { type: "class", id: "onmyoji" },
+    owner: { type: "class", id: "dosa" },
     discipline: "occultism",
     cost: { mp: 0 },
     target: "burial_mound",
@@ -304,7 +304,7 @@ const DEFINITIONS = {
     id: "fuse_tarots",
     name: "Fuse Tarots",
     classification: "discipline_ability",
-    owner: { type: "class", id: "onmyoji" },
+    owner: { type: "class", id: "dosa" },
     discipline: "occultism",
     activation: "sidebar_fusion_menu_drag_and_drop",
     availability: "outside_battle",
@@ -315,11 +315,11 @@ const DEFINITIONS = {
         skillCount: 1,
         selection: "random_one_of_input_skills",
         selectionChancePerInput: 0.5,
-        doggoHpRestoration: 2,
-        doggoGpValue: 3
+        dogHpRestoration: 2,
+        dogGpValue: 3
       },
-      regularTarotDoggoHpRestoration: 1,
-      regularTarotDoggoGpValue: 1
+      regularTarotDogHpRestoration: 1,
+      regularTarotDogGpValue: 1
     }
   },
 
@@ -327,7 +327,7 @@ const DEFINITIONS = {
     id: "seal",
     name: "Seal",
     classification: "discipline_ability",
-    owner: { type: "class", id: "onmyoji" },
+    owner: { type: "class", id: "dosa" },
     discipline: "purification",
     cost: { mp: "all" },
     cooldownTurns: 3,
@@ -355,7 +355,7 @@ const DEFINITIONS = {
     classification: "discipline_ability",
     owner: {
       type: "class",
-      id: "onmyoji"
+      id: "dosa"
     },
     discipline: "purification",
     cost: {
@@ -374,7 +374,7 @@ const DEFINITIONS = {
     classification: "discipline_ability",
     owner: {
       type: "class",
-      id: "onmyoji"
+      id: "dosa"
     },
     discipline: "purification",
     cost: {
@@ -394,7 +394,7 @@ const DEFINITIONS = {
     classification: "discipline_ability",
     owner: {
       type: "class",
-      id: "onmyoji"
+      id: "dosa"
     },
     discipline: "purification",
     cost: {
@@ -1064,7 +1064,7 @@ const DEFINITIONS = {
     target: "all_enemies",
     effect: {
       type: "draw_aggro",
-      additionalDoggoActions: 2,
+      additionalDogActions: 2,
       timing: "next_turn"
     }
   },
@@ -1226,8 +1226,8 @@ const DEFINITIONS = {
   },
 
 
-  brace: { id: "brace", name: "Brace", classification: "companion_ability", owner: { type: "companion", id: "doggo" }, cost: { mp: 1 }, cooldownTurns: 2, target: "self", effect: { type: "aggro_redirect_and_fatal_survival", durationTurns: 2, fatalSurvivalChance: 0.4, survivalHP: 1, failedSurvivalTriggers: "swipe_then_hibernate" } },
-  awaken: { id: "awaken", name: "Awaken", classification: "discipline_ability", owner: { type: "discipline", classId: "onmyoji", id: "purification" }, target: "doggo", condition: { doggoHibernating: true, doggoHPPercentAtLeast: 40 }, effect: { type: "end_hibernation", atFullHP: { forcedAbility: "roar", learnedSkillRequired: false, unblockable: true, cannotMiss: true, damage: { base: 2, addPlayerMissingHP: true }, enemyStunTurns: 2, playerStunTurns: 1 } } },
+  brace: { id: "brace", name: "Brace", classification: "companion_ability", owner: { type: "companion", id: "dog" }, cost: { mp: 1 }, cooldownTurns: 2, target: "self", effect: { type: "aggro_redirect_and_fatal_survival", durationTurns: 2, fatalSurvivalChance: 0.4, survivalHP: 1, failedSurvivalTriggers: "swipe_then_hibernate" } },
+  awaken: { id: "awaken", name: "Awaken", classification: "discipline_ability", owner: { type: "discipline", classId: "dosa", id: "purification" }, target: "dog", condition: { dogHibernating: true, dogHPPercentAtLeast: 40 }, effect: { type: "end_hibernation", atFullHP: { forcedAbility: "roar", learnedSkillRequired: false, unblockable: true, cannotMiss: true, damage: { base: 2, addPlayerMissingHP: true }, enemyStunTurns: 2, playerStunTurns: 1 } } },
 
   regenerate: {
     id: "regenerate",
@@ -1257,7 +1257,7 @@ const DEFINITIONS = {
   },
 
   /* -------------------------------------------------------
-     DOGGO-EXCLUSIVE AUTONOMOUS ACTIONS
+     DOG-EXCLUSIVE AUTONOMOUS ACTIONS
   ------------------------------------------------------- */
 
   bite: {
@@ -1271,7 +1271,7 @@ const DEFINITIONS = {
     id: "scratch_fleas",
     name: "Scratch Fleas",
     classification: "autonomous",
-    owner: { type: "companion", id: "doggo" },
+    owner: { type: "companion", id: "dog" },
     triggerChance: 0.2,
     effect: {
       type: "skip_action",
@@ -1331,7 +1331,7 @@ const DEFINITIONS = {
     effect: {
       type: "intercept_player_damage",
       beneficiary: "player",
-      protector: "doggo",
+      protector: "dog",
       chance: null,
       selection: "random"
     },
@@ -1432,7 +1432,7 @@ const DEFINITIONS = {
     id: "instigate",
     name: "Instigate",
     classification: "spell",
-    target: "doggo",
+    target: "dog",
     effect: {
       type: "damage_modifier",
       outgoingDamageMultiplier: 2,
@@ -1469,11 +1469,11 @@ const DEFINITIONS = {
       type: "latch_onto_enemy",
       damagePerTurn: 1,
       restrictsEnemyActions: true,
-      doggoUntargetable: true,
-      doggoCannotPerformOtherActions: true,
+      dogUntargetable: true,
+      dogCannotPerformOtherActions: true,
       durationTurns: 2,
       onTargetDeath: {
-        restoreDoggoMaxHP: true,
+        restoreDogMaxHP: true,
         damageMultiplier: 2,
         damageMultiplierDurationTurns: 1
       }
@@ -1574,7 +1574,7 @@ const DEFINITIONS = {
     target: "single_friendly_yoma",
     effect: {
       type: "consume_friendly_yoma_and_restore_hp",
-      excludes: ["doggo", "class_companions"],
+      excludes: ["dog", "class_companions"],
       playerMaxHpRatio: 0.30
     }
   }
