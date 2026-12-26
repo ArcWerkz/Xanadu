@@ -3818,3 +3818,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ## 2026-12-26 — Soul Etcher Heart scale consistency
 
 - Matched the Body Horror Heart image's maximum rendered width to the 230 px Homunculus Arts crystal artwork reference. Preserved the anatomical image's intrinsic portrait ratio and separate HTML health / feedback text. Updated Interface Authority dossier to 1.26.86.
+
+
+## 2026-12-26 — Enlarge Soul Etcher Body Horror Heart artwork
+
+- Increased the anatomical Heart image and its interactive area from a 230 px to a 360 px maximum width, restoring the larger Discipline-tab presentation. The image keeps its intrinsic portrait aspect ratio.
+- Left the Homunculus Arts crystal artwork, health overlay / feedback, Heart action, clone slots, and every other Player class unchanged.
+- Interface Authority advanced to **1.26.88**. Source-level verification only; no browser visual or in-game rendering test was performed.
