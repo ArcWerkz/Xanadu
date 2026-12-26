@@ -55,8 +55,8 @@ Body Horror is a living-flesh cultivation Discipline. Its interface is a heart g
 - Passive Split Off HP loss is reflected by the heart; Split Off is not an Action Command.
 
 #### Split Off — passive
-- Automatically triggers at the start of the Player's turn.
-- At Player-turn start, when a Companion slot is free and Soul Etcher has at least 2 HP, sheds 1 Player HP and immediately places one living Pound of Flesh with 1 HP into that slot. Split Off uses the same vacant-Companion-slot resolver as shared Charm Call, but does not invoke a Charm, consume MP or inventory, or consume the Player's action. The clone remains a normal Battle Authority Companion participant and is displayed in both its normal Companion slot and the mirrored Body Horror Discipline growth slot. It does not act or evolve until its scheduled Companion turn.
+- Automatically triggers at the start of the Player's turn, with a 1-Player-turn cooldown after each successful cast. The immediately following Player turn is skipped; Split Off can trigger again on the next Player turn.
+- At Player-turn start, when the cooldown has expired, a Companion slot is free, and Soul Etcher has at least 2 HP, sheds 1 Player HP and immediately places one living Pound of Flesh with 1 HP into that slot. A failed eligibility check (no free slot or insufficient HP) does not start or extend the cooldown. Split Off uses the same vacant-Companion-slot resolver as shared Charm Call, but does not invoke a Charm, consume MP or inventory, or consume the Player's action. The clone remains a normal Battle Authority Companion participant and is displayed in both its normal Companion slot and the mirrored Body Horror Discipline growth slot. It does not act or evolve until its scheduled Companion turn.
 - Costs 0 MP and does not appear in the Player Action Command list.
 - The Pound of Flesh occupies one Companion slot for 2 turns, then dissolves unless it evolves.
 
