@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.60
+   Version: 1.9.61
 
    Responsibilities:
    - Register all runtime authorities.
@@ -695,11 +695,23 @@ function publishGamblerCylinderState(cylinderState) {
         ? { glyph: round.glyph, loadedAtRound: round.loadedAtRound }
         : null
     );
-    if (JSON.stringify(participant.metadata?.gamblerCylinder) === JSON.stringify(slots)) return true;
+    const validator = cylinderState.validator
+        ? { glyph: cylinderState.validator.glyph, chamberIndex: cylinderState.validator.chamberIndex }
+        : null;
+    const lastLanding = cylinderState.lastLanding
+        ? { ...cylinderState.lastLanding }
+        : null;
+    if (
+        JSON.stringify(participant.metadata?.gamblerCylinder) === JSON.stringify(slots) &&
+        JSON.stringify(participant.metadata?.gamblerValidator ?? null) === JSON.stringify(validator) &&
+        JSON.stringify(participant.metadata?.gamblerLastLanding ?? null) === JSON.stringify(lastLanding)
+    ) return true;
     BATTLE_AUTHORITY.updateParticipant("player", {
         metadata: {
             ...(participant.metadata || {}),
-            gamblerCylinder: slots
+            gamblerCylinder: slots,
+            gamblerValidator: validator,
+            gamblerLastLanding: lastLanding
         }
     });
     return true;
@@ -713,10 +725,37 @@ function getGamblerCylinderState() {
     }
     if (GAME_STATE_AUTHORITY.getPlayerState().class !== "gambler") return null;
     if (!gamblerCylinderState || gamblerCylinderState.encounterId !== battle.encounterId) {
-        gamblerCylinderState = { encounterId: battle.encounterId, sharpshooterSlots: Array(6).fill(null) };
+        gamblerCylinderState = {
+            encounterId: battle.encounterId,
+            sharpshooterSlots: Array(6).fill(null),
+            validator: null,
+            lastLanding: null,
+            spinSequence: 0
+        };
     }
     publishGamblerCylinderState(gamblerCylinderState);
     return gamblerCylinderState;
+}
+
+function prepareGamblerValidator() {
+    const state = getGamblerCylinderState();
+    if (!state) return null;
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    if (round < Number(abilityCooldowns.get("twelve_chambers") || 0)) {
+        if (state.validator) {
+            state.validator = null;
+            publishGamblerCylinderState(state);
+        }
+        return null;
+    }
+    if (!state.validator) {
+        state.validator = {
+            chamberIndex: Math.floor(Math.random() * 6),
+            glyph: GAMBLER_CHAMBERS[Math.floor(Math.random() * GAMBLER_CHAMBERS.length)]
+        };
+        publishGamblerCylinderState(state);
+    }
+    return state.validator;
 }
 
 function loadSharpshooterRound(glyph) {
@@ -2065,13 +2104,23 @@ async function executePlayerClassAbility(action) {
         const cylinder = getGamblerCylinderState();
         if (!cylinder) throw new Error("12 Chambers requires an active Gambler combat encounter.");
 
-        const gamblerChamberIndex = Math.floor(Math.random() * 6);
-        const validatorGlyph = GAMBLER_CHAMBERS[Math.floor(Math.random() * GAMBLER_CHAMBERS.length)];
+        const validator = prepareGamblerValidator();
+        if (!validator) throw new Error("12 Chambers is not ready.");
+        const gamblerChamberIndex = validator.chamberIndex;
+        const validatorGlyph = validator.glyph;
         const sharpshooterChamberIndex = Math.floor(Math.random() * 6);
         const sharpshooterRound = cylinder.sharpshooterSlots[sharpshooterChamberIndex];
         const sharpshooterGlyph = sharpshooterRound?.glyph || null;
 
+        cylinder.validator = null;
+        cylinder.spinSequence += 1;
+        cylinder.lastLanding = {
+            chamberIndex: sharpshooterChamberIndex,
+            glyph: sharpshooterGlyph,
+            spinSequence: cylinder.spinSequence
+        };
         abilityCooldowns.set("twelve_chambers", round + 3);
+        publishGamblerCylinderState(cylinder);
         logCombat("Gambler's cylinder completed one clockwise revolution and locked chamber " +
             (gamblerChamberIndex + 1) + " as " + validatorGlyph.toUpperCase() + ".");
         logCombat("Sharpshooter's cylinder completed three counterclockwise revolutions and stopped on chamber " +
@@ -4326,6 +4375,9 @@ function handleTurnPhaseChange(phase) {
     }
     if (phase?.phase === "player" && phase.activeActorId === "player") {
         resolvePendingGamblerTakeCoverEffect();
+        if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "gambler") {
+            prepareGamblerValidator();
+        }
     }
     if (phase?.phase === "player" && phase.activeActorId === "player") {
         INTERFACE_AUTHORITY.setCombatTurn({
@@ -5391,6 +5443,9 @@ function connectBattleSystems(runtime) {
                         ]
                     });
                 }
+            }
+            if (!isTalkEncounter && String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "gambler") {
+                prepareGamblerValidator();
             }
             const enemy = snapshot.participants?.find(participant => participant.side === "enemy");
             if (!isTalkEncounter) {
