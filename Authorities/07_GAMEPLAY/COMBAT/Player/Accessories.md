@@ -18,7 +18,7 @@ The Player has six accessory positions:
 
 STAT means one of the Player's four attributes: WIT, SOUL, HUMANITY, or MIGHT.
 
-The wearable slot formerly called Talisman is named **Brooch**. It is separate from the Talisman consumable used by Onmyōji abilities.
+The wearable slot formerly called Talisman is named **Brooch**. It is separate from the Talisman consumable used by Dosa abilities.
 
 ## Item icon identity
 
