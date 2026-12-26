@@ -1,6 +1,6 @@
 ## Chest accessory rewards
 
-CORE_ENTRY resolves an independent 20% accessory reward roll when a loot chest is opened. If a chest has either accessory property explicitly configured, the reward is guaranteed and any `random` property is resolved by Gameplay State. If both properties are `random`, the reward uses a 20% chance. Chest accessory rewards are added to Inventory with their rarity-based STAT bonus, random STAT, inscription, and slot-specific vitality bonuses. Existing Gold and Spellbook rolls are preserved. CORE_ENTRY version: **1.9.42**.
+CORE_ENTRY resolves an independent 20% accessory reward roll when a loot chest is opened. If a chest has either accessory property explicitly configured, the reward is guaranteed and any `random` property is resolved by Gameplay State. If both properties are `random`, the reward uses a 20% chance. Chest accessory rewards are added to Inventory with their rarity-based STAT bonus, random STAT, inscription, and slot-specific vitality bonuses. Existing Gold and Spellbook rolls are preserved. CORE_ENTRY version: **1.9.58**.
 
 ## Accessory inscription runtime
 
@@ -121,3 +121,7 @@ The Mercenary Bullet Arts presentation displays a vector sniper-rifle silhouette
 ## Combat defeat narration and rewards
 
 CORE records the target's defeat or consumption message immediately when the defeat is confirmed, before awarding keys, Gold, XP, or level-up notifications. The defeat record remains idempotent, so each enemy's message and rewards resolve only once.
+
+## Gambler Take Cover follow-up effects
+
+CORE_ENTRY resolves Gambler's Take Cover follow-ups inside the shared damage resolver and Player-phase transition. While the one-hit Take Cover condition is active, a successful evade queues Double Down; an actual positive HP damage result after a failed evade queues All In. The queued effect is activated at the beginning of the next Player phase: All In applies the existing Tower reduction (2 less incoming damage for 2 turns), and Double Down applies the existing Judgement effect (1 immediate damage to each living enemy plus 1 damage per Player action for 3 turns). Each trigger has an independent two-Player-turn prevention window beginning when its effect activates. These are direct effect activations; they do not interact with Sharpshooter cylinder loading or consume ammunition. CORE_ENTRY version: **1.9.58**.
