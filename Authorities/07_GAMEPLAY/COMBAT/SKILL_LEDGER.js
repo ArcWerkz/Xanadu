@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.13
+ * Version: 1.0.14
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.13";
+const VERSION = "1.0.14";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -81,11 +81,11 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   }),
   gambler: Object.freeze({
     name: "Gambler",
-    abilities: Object.freeze(["bluff", "shoot", "coin_toss"]),
+    abilities: Object.freeze(["shoot", "coin_toss"]),
     disciplines: Object.freeze({
       miser: Object.freeze({
         name: "Miser",
-        abilities: Object.freeze(["haggle", "extort"])
+        abilities: Object.freeze(["haggle", "bribe", "extort"])
       }),
       twelve_chambers: Object.freeze({
         name: "12 Chambers",
@@ -762,21 +762,6 @@ const DEFINITIONS = {
      GAMBLER
   ------------------------------------------------------- */
 
-  bluff: {
-    id: "bluff",
-    name: "Bluff",
-    classification: "class_ability",
-    owner: { type: "class", id: "gambler" },
-    target: "single_enemy",
-    effect: {
-      type: "force_enemy_to_leave",
-      successChance: 0.2
-    },
-    failure: {
-      type: "draw_enemy_aggro"
-    }
-  },
-
   coin_toss: {
     id: "coin_toss",
     name: "Coin Toss",
@@ -792,7 +777,6 @@ const DEFINITIONS = {
         hpDrainPerSuccessfulShoot: 1
       },
       tails: {
-        shootDamage: 0,
         bluffSuccessChance: 0.5
       }
     }
@@ -808,6 +792,29 @@ const DEFINITIONS = {
       type: "skill_cost_modifier",
       multiplier: 0.5,
       durationTurns: 1
+    }
+  },
+
+  bribe: {
+    id: "bribe",
+    name: "Bribe",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "gambler", id: "miser" },
+    cost: { gold: "selected_offer" },
+    target: "single_enemy",
+    effect: {
+      type: "force_enemy_to_leave",
+      goldSource: "player.gold",
+      allowedOffers: [333, 666, 999],
+      maximumOffer: 999,
+      successChanceByOfferAndCombatCategory: {
+        333: { Unit: 0.40, Swarm: 0.20, Stalker: 0 },
+        666: { Unit: 0.65, Swarm: 0.40, Stalker: 0.20 },
+        999: { Unit: 1, Swarm: 0.65, Stalker: 0.20 }
+      },
+      chanceScale: "player_current_hp / player_max_hp",
+      chargeOfferOnFailure: true,
+      excludedCombatCategories: ["Boss"]
     }
   },
 
