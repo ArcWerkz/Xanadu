@@ -56,14 +56,14 @@ Body Horror is a living-flesh cultivation Discipline. Its interface is a heart g
 
 #### Split Off — passive
 - Automatically triggers at the start of the Player's turn.
-- Sheds 1 Player HP and creates one living Pound of Flesh with 1 HP.
+- At Player-turn start, when a Companion slot is free and Soul Etcher has at least 2 HP, sheds 1 Player HP and immediately places one living Pound of Flesh with 1 HP into that slot. It does not act or evolve until its scheduled Companion turn.
 - Costs 0 MP and does not appear in the Player Action Command list.
 - The Pound of Flesh occupies one Companion slot for 2 turns, then dissolves unless it evolves.
 
 #### Pound of Flesh
 - **HP:** 1.
 - **Base Attack:** Automatically strikes an enemy for 1 damage, spending 1 HP. This is an automatic event, not a displayed Action Command.
-- **Wild Growth:** Once per turn, has a Medium Chance (40%) to evolve into an Organelle.
+- **Wild Growth:** On its own Companion turn, takes priority and has a Medium Chance (40%) to evolve into an Organelle. If Wild Growth fails, its fallback is the 1-damage Base Attack, which costs 1 HP; it never performs the growth attempt and Base Attack as separate actions.
 - **Expiry:** Occupies a Companion slot for 2 turns before dissolving if it has not evolved.
 
 #### Organelle
@@ -71,11 +71,12 @@ Body Horror is a living-flesh cultivation Discipline. Its interface is a heart g
 - **Expiry:** Reaching Organelle stage extends the clone's expiry by 1 turn.
 - **Aggression:** Medium Chance (40%) to draw enemy aggression.
 - **Absorb behaviour:** If another living Companion is present, High Chance (65%) to cast Absorb on its turn. The Organelle is the caster, so it receives the 2-turn regeneration on success or takes the 2-damage failure penalty.
-- **Evolution:** After gaining at least 3 HP, has a High Chance (65%) to evolve into a Perfect Clone.
+- **Evolution:** After gaining at least 3 HP, makes its High Chance (65%) Perfect Clone evolution attempt on its own Companion turn. That attempt uses the turn; it does not also cast Absorb that turn.
 
 #### Perfect Clone
 - **HP:** 5.
 - **Persistence:** Removes the clone's expiry condition.
+- **Automatic Shoot:** On its own Companion turn, has a Low Chance (20%) to Shoot a random living enemy.
 - **Genetic Hardening:** Gains +1 damage for every HP gained as an Organelle above 3 HP.
 - **Shoot:** Has a Low Chance (20%) to cast Shoot at the start of the Player's turn.
 
@@ -87,7 +88,7 @@ Additional skills may be learned into Homunculus Arts or Body Horror for a class
 
 - **Homunculus Arts** — Connected; costs 1 Player HP and requires a selected Tarot containing a Yōma skill. A temporary Homunculus actor executes the stored skill, then the Tarot is destroyed.
 - **Shoot / Absorb / Point** — Connected as Soul Etcher class Action Commands through Skill Pool, Skill Ledger, Player Class Combat Authority, CORE execution, and the shared Player Combat Action Commands list. Shoot deals its existing 1 base damage. Absorb randomly selects a living Companion and has a Medium Chance (40%) to kill it; success grants the caster +1 HP at each of its next 2 turns, while failure deals 2 damage to the caster. Point costs 2 HP and commands every living Companion to deal exactly 1 damage to the selected enemy. With no living Companion, it creates an Organelle that strikes for half the Player's HP after the cost, then enters a Companion slot after the Player turn.
-- **Body Horror** — Connected. Interface Authority renders the anatomical Heart glyph and two stage/HP growth slots. The Heart tracks live Player HP and, when clicked, spends 1 Player HP to restore 1 HP to every living clone. Split Off automatically sheds 1 Player HP and creates Pound of Flesh at Player-turn start when a Companion slot is free; it is not an Action Command. Pound of Flesh makes its automatic 1-damage Base Attack at a 1-HP cost and receives a Medium Chance (40%) Wild Growth check once per Player turn. Organelle behavior, aggression, Absorb, expiry extension, and Perfect Clone evolution are connected. Perfect Clone has no expiry and its automatic Shoot is rolled at Player-turn start. The former low-health subsumption / corpse-creation behavior is retired.
+- **Body Horror** — Connected. Interface Authority renders the anatomical Heart glyph and two stage/HP growth slots. The Heart tracks live Player HP and, when clicked, spends 1 Player HP to restore 1 HP to every living clone. Split Off automatically sheds 1 Player HP and immediately places Pound of Flesh at Player-turn start when a Companion slot is free; it is not an Action Command. On its own Companion turn, Pound of Flesh prioritizes its Medium Chance (40%) Wild Growth attempt; a failed attempt falls back to its 1-damage Base Attack at a 1-HP cost. Organelle resolves regeneration and, when eligible, its High Chance (65%) Perfect Clone evolution attempt on its own Companion turn; evolution takes priority over Absorb for that turn. Otherwise it may automatically Absorb when another living Companion exists. Perfect Clone has no expiry and its Low Chance (20%) automatic Shoot is rolled on its own Companion turn. The former low-health subsumption / corpse-creation behavior is retired.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
