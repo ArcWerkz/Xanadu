@@ -5237,6 +5237,10 @@ function relocateObelisk(record) {
             tile.terrain === "room" && componentByKey.get(tile.x + "," + tile.z) === component
         );
         for (const tile of candidates) {
+            const occupiedByTalker = [...talkerRecords.values()].some(other =>
+                other.id !== record.id && other.position?.x === tile.x && other.position?.z === tile.z
+            );
+            if (occupiedByTalker) continue;
             record.model.position.set(tile.x + 0.5, 0, tile.z + 0.5);
             record.model.updateMatrixWorld(true);
             if (!WORLD_AUTHORITY.isPlacementClear(record.model)) continue;
