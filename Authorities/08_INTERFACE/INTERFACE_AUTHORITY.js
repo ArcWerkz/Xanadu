@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.44";
+const AUTHORITY_VERSION = "1.26.45";
 
 const state = {
     status: "uninitialized",
@@ -4529,11 +4529,11 @@ function renderDisciplineGroup(panel, disciplineId) {
             chamber.style.top = (50 - Math.cos(angle) * 28.5) + "%";
             chamber.style.transform = "translate(-50%, -50%)";
             chamber.setAttribute("aria-label", isValidator
-                ? "Ready: click the " + validator.glyph + " bullet to fire 12 Chambers."
+                ? "Ready: click the unknown bullet to fire 12 Chambers."
                 : "Empty Gambler chamber " + (index + 1));
             if (isValidator) {
-                chamber.appendChild(element("span", "xan-gambler-round", validator.glyph.toUpperCase()));
-                chamber.title = "Fire " + validator.glyph.toUpperCase();
+                chamber.appendChild(element("span", "xan-gambler-round", "?"));
+                chamber.title = "Fire 12 Chambers";
             }
             gamblerCylinder.appendChild(chamber);
         }
