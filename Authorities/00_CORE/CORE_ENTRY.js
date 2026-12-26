@@ -239,22 +239,28 @@ function beginStalkerEncounter(marker, playerState, triggerType) {
     return false;
 }
 
+function processObeliskRoomEntry(playerState) {
+    const roomId = getMapRoomId(playerState);
+    const safe = Boolean(roomId && activeObeliskRooms.has(roomId));
+    if (safe && roomId !== lastObeliskRoomId) {
+        const result = GAME_STATE_AUTHORITY.clearAllConditions();
+        GAME_STATE_AUTHORITY.addLog(
+            result.count > 0
+                ? "The Obelisk's light washes over you. All Conditions have been removed."
+                : "The Obelisk's light passes over you. No Conditions remain to cleanse.",
+            "system"
+        );
+    }
+    lastObeliskRoomId = roomId;
+    return safe;
+}
+
 function processStalkerRoomStep(playerState) {
     const roomId = getMapRoomId(playerState);
-    if (roomId && activeObeliskRooms.has(roomId)) {
-        if (roomId !== lastObeliskRoomId) {
-            const result = GAME_STATE_AUTHORITY.clearAllConditions();
-            lastObeliskRoomId = roomId;
-            if (result.count > 0) {
-                GAME_STATE_AUTHORITY.addLog("The Obelisk's light washes over you. All Conditions have been removed.", "system");
-            } else {
-                GAME_STATE_AUTHORITY.addLog("The Obelisk's light passes over you. No Conditions remain to cleanse.", "system");
-            }
-        }
+    if (processObeliskRoomEntry(playerState)) {
         lastStalkerRoomId = roomId;
         return true;
     }
-    lastObeliskRoomId = roomId;
     if (roomId !== lastStalkerRoomId) {
         const mimic = activeStalkerMarkers.find(marker => marker.roomId === roomId && marker.mimic && !marker.mimicHintShown);
         if (mimic) {
@@ -5813,6 +5819,9 @@ function activateMapContent(mapData) {
     talkerMapData = mapData;
     talkerRecords.clear();
     activeTalkerEncounter = null;
+    activeObeliskRooms.clear();
+    lastObeliskRoomId = null;
+    activeMapRoomLookup = buildMapRoomLookup(mapData);
     const oldHagPlacements = mapData.placements
         .filter(placement => placement.type === "oldHag");
 
@@ -5863,6 +5872,46 @@ function activateMapContent(mapData) {
             mapId: mapData.id,
             count: [...talkerRecords.values()].filter(record => record.talkerId === "yamauba").length
         });
+    }
+
+    const obeliskPlacements = (mapData.placements || []).filter(placement => placement.type === "obelisk");
+    obeliskPlacements.forEach((placement, index) => {
+        const roomId = activeMapRoomLookup.get(placement.x + "," + placement.z);
+        const roomTiles = (mapData.tiles || []).filter(tile =>
+            roomId && activeMapRoomLookup.get(tile.x + "," + tile.z) === roomId
+        );
+        const tile = mapData.tiles.find(entry => entry.x === placement.x && entry.z === placement.z);
+        if (!tile || tile.terrain !== "safeRoom" || !roomId || roomTiles.length === 0) {
+            console.warn("[XANADU] Obelisk placement rejected: it must occupy a registered light-pink safe room.", placement);
+            return;
+        }
+        const instanceId = "map-" + mapData.id + "-obelisk-" + (index + 1);
+        const model = WORLD_AUTHORITY.createObelisk(placement.x, placement.z, instanceId);
+        if (!WORLD_AUTHORITY.isPlacementClear(model)) {
+            model.parent?.remove(model);
+            console.warn("[XANADU] Obelisk placement rejected: altar geometry is obstructed.", placement);
+            return;
+        }
+        const record = {
+            id: instanceId, talkerId: "obelisk", model, demand: null,
+            position: { x: placement.x, z: placement.z },
+            safeRoomId: roomId, inspectTargetId: "talker-inspect-" + instanceId,
+            inspectTargetIds: [], edges: []
+        };
+        talkerRecords.set(instanceId, record);
+        activeObeliskRooms.set(roomId, { recordId: instanceId, tiles: roomTiles });
+        WORLD_AUTHORITY.registerInspectableTarget({
+            id: record.inspectTargetId, type: "talker",
+            x: placement.x, z: placement.z,
+            inspect: () => ({ talkerId: instanceId })
+        });
+    });
+    if (obeliskPlacements.length > 0) {
+        console.info("[XANADU] Obelisk Talk NPCs and safe rooms registered.", {
+            mapId: mapData.id,
+            count: [...talkerRecords.values()].filter(record => record.talkerId === "obelisk").length
+        });
+        processObeliskRoomEntry(WORLD_AUTHORITY.getPlayerState());
     }
 
     const bossMarkers = (mapData.placements || []).filter(placement => placement.type === "bossMarker");
