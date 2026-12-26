@@ -6580,7 +6580,7 @@ function handleFusionDragStart(event) {
         return;
     }
     const card = target?.closest("[data-fusion-source-index]");
-    if (!card || !state.root.contains(card) || isFusionBattleActive() || state.data.player?.class !== "dosa") return;
+    if (!card || !state.root.contains(card) || isFusionBattleActive()) return;
     event.dataTransfer?.setData("text/plain", card.dataset.fusionSourceIndex);
     if (event.dataTransfer) event.dataTransfer.effectAllowed = "copy";
 }
