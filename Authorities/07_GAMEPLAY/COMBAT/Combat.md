@@ -170,7 +170,7 @@ The Player dossier and individual Spellbook pages are canonical for the Spellboo
 - Learned Player Spells use Spell action routing, not Class Ability routing.
 - Dog-exclusive Safeguard and Subsume are not Player-cast Spells. Subsume is connected through Dog's Yōma skill execution; Safeguard remains registered but has no execution handler.
 - READ acquisition does not imply a Spell execution handler exists.
-- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Dog's Form 13 Transfer transaction remains in Gameplay State/CORE, including Condition selection and Yes/No replacement. The Form 13 Transfer interface remains available in Dog's Discipline; only Fuse Tarots was moved to Mystic Arts → Occultism. A hibernating Dog remains at 0 HP after battle and recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives; Hunter's Hound retains its separate defeat behavior. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules.
+- Spellbook Conditions acquired by READ activate on the Player according to their defined timing. Dog's Form 5 Transfer transaction remains in Gameplay State/CORE, including Condition selection and Yes/No replacement. The Form 5 Transfer interface remains available in Dog's Discipline; only Fuse Tarots was moved to Mystic Arts → Occultism. A hibernating Dog remains at 0 HP after battle and recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives; Hunter's Hound retains its separate defeat behavior. Summoned Charm Yōma and explicitly destroyed Companions continue to follow their separate rules.
 - Silenced prevents Player Spells and discipline Skills for 2 turns. Befuddled separately prevents Player Class Abilities for 2 turns. Dissonance does not prevent spellcasting.
 
 ## Source metadata notes
@@ -206,7 +206,7 @@ Talker identities, demands, and world placement belong to the map Talker integra
 
 READ activates the acquired Condition on the Player while retaining it in the acquired collection. Defined movement-step and combat-turn counters decrement in their own contexts; expiry removes the Condition so a later READ can acquire it again. Confused remains dormant after field acquisition, activates at the start of the next non-Talk combat encounter, and lasts 2 combat turns; READ during combat activates it immediately for its 2-turn duration. Temperance restores 1 MP and advances the randomized encounter movement threshold twice as fast per successful movement step for 4 steps; the first encounter ends it immediately. Befuddled and Silenced are enforced during Player action validation. Stalwart, Frenzied, and Curse Word are applied in both the CORE and Skill Execution damage paths. Dissonance resolves on Yōma Companion turns.
 
-Form 13 Transfer remains a Gameplay State/CORE transaction and a player-facing interface in Dog's Discipline. It equips a physical Spellbook without READ acquisition, supports explicit multi-Condition selection, and requires Yes/No confirmation when replacing an occupied slot. Fuse Tarots is separate and appears in Mystic Arts → Occultism.
+Form 5 Transfer remains a Gameplay State/CORE transaction and a player-facing interface in Dog's Discipline. It equips a physical Spellbook without READ acquisition, supports explicit multi-Condition selection, and requires Yes/No confirmation when replacing an occupied slot. Fuse Tarots is separate and appears in Mystic Arts → Occultism.
 
 ## Damage and condition resolution
 
