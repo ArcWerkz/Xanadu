@@ -455,7 +455,7 @@ function makeCommand(label, command, disabled = false) {
 
 const CATEGORY_ICON_GLYPHS = Object.freeze({
     ALL: "✧", ACCESSORY: "◯", SPELLBOOK: "▤", CHARMS: "◈", CHARM: "◈",
-    TAROT: "▱", "LUCKY TAROT": "▱", TALISMAN: "符", TALISMANS: "符",
+    TAROT: "▱", "LUCKY TAROT": "▱", TALISMAN: "符", TALISMANS: "符", UNSTABLE_TALISMAN: "符",
     GOLD: "●", CURRENCY: "●", KEY: "⚿", MATERIAL: "◆",
     CONSUMABLE: "◌", OTHER: "✧"
 });
