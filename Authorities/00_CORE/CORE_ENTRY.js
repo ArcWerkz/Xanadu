@@ -650,12 +650,8 @@ function recordPlayerRegeneration(previousHp, currentHp) {
 
 function applyGamblerActionTicks(applyDevil, applyJudgement) {
     if (applyDevil) {
-        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-        const hp = Math.max(0, playerState.hp - 1);
-        GAME_STATE_AUTHORITY.updatePlayer({ hp });
-        const participant = BATTLE_AUTHORITY.getParticipant("player");
-        if (participant) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...participant.vitals, hp } });
-        logCombat("Devil drained 1 Player HP for the action taken.");
+        const damage = applyCombatDamage("player", 1);
+        logCombat("Devil dealt " + damage.damage + " damage to the Player for the action taken.");
     }
     if (applyJudgement) {
         for (const enemy of getLivingEnemies()) {
