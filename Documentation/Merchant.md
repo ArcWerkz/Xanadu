@@ -1,25 +1,26 @@
 # Merchant Integration Dossier
 
 **Status:** Representative source-backed dossier  
-**Scope:** Merchant storefront, Old Hag accessory shop, UI-to-gameplay command flow, and current implementation boundaries  
+**Scope:** General Merchant storefront, Old Hag accessory shop, Obelisk Talk economy panel, UI-to-gameplay command flow, and current implementation boundaries  
 **Source branch:** `main`
 
 ## 1. Overview
 
-Xanadu currently has two storefront experiences rendered through the same **MERCHANT** interface panel:
+Xanadu has three shop/service experiences rendered through the shared **MERCHANT** interface panel:
 
 1. **General Merchant storefront** — a catalogue of Spellbooks and Charms. It supports browsing, search, category filtering, item selection, session rarity assignment, Gold purchases for Spellbooks, and Tarot-based acquisition of Yōma Charms.
 2. **Old Hag accessory shop** — a talk-encounter shop rendered in place of the general storefront. It exposes five accessory slots and has a separate working purchase route into Gameplay State.
+3. **Obelisk Talk service** — a Talk-NPC economy panel for Craft, Fuse, Distill, and Transmog. It is not a general Merchant catalogue or Player-class ability; its transactions are owned by Gameplay State and its relocation/Safe Room behavior by CORE and World.
 
-These are separate purchase paths. General Merchant Spellbooks and Yōma Charms are purchasable; Old Hag accessories use their separate purchase route.
+These are separate paths. General Merchant Spellbooks and Yōma Charms are purchasable; Old Hag accessories use their separate purchase route; Obelisk Tarot creation and conversion use its own Talk-NPC transactions.
 
 ## 2. Source ownership
 
 | Layer | File | Responsibility |
 |---|---|---|
-| Interface / presentation | `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | Static catalogue, product rendering, search/filter state, Old Hag shop rendering, command emission |
-| Gameplay state | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | Merchant inventory state, Spellbook and accessory purchase transactions, Gold deduction, inventory mutation |
-| Core command routing | `Authorities/00_CORE/CORE_ENTRY.js` | Merchant and Old Hag command validation, calls into Gameplay State, event-log feedback |
+| Interface / presentation | `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` | Static catalogue, product rendering, search/filter state, Old Hag and Obelisk shop rendering, command emission |
+| Gameplay state | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` | Merchant inventory state, Spellbook/accessory purchases, Obelisk Tarot and Transmog transactions, Gold deduction, inventory mutation |
+| Core command routing | `Authorities/00_CORE/CORE_ENTRY.js` | Merchant, Old Hag, and Obelisk command validation, Talk routing, relocation, calls into Gameplay State, event-log feedback |
 
 No separate Merchant authority or merchant-specific command authority exists in the inspected integration.
 
@@ -221,7 +222,11 @@ Gameplay State's `buyAccessory(slot)`:
 
 The purchase is a real Gameplay State transaction. It does not use the general Merchant catalogue or `merchant.inventory`.
 
-## 7. Equipment continuation
+## 7. Obelisk Talk economy panel
+
+The Obelisk is a map-authored third Talk NPC, not a fourth Merchant catalogue or a Player class. Inspect starts the Talk encounter. The Player action menu exposes Craft (500 Gold), Fuse (1,100 Gold), Distill, and Transmog. Craft creates a random regular Tarot with 20% failure; Fuse creates a Lucky Tarot with 20% failure, producing a regular Tarot instead. Both Gold costs are spent on failure. Distill consumes a Tarot/Lucky Tarot and restores up to 4 HP / 4 MP. Transmog consumes a physical Spellbook and Tarot, with 20% Accessory / 40% unowned Spellbook / 40% failure. Failure closes the Talk encounter and relocates the Obelisk, transferring its Safe Room to another room on the same floor. The service is rendered through the existing MERCHANT panel but is owned by the Obelisk Talk route, not the General Merchant catalogue. See [Obelisk Talk NPC dossier](../Authorities/07_GAMEPLAY/TALK/Obelisk.md).
+
+## 8. Equipment continuation
 
 After purchase, the accessory is placed in Player inventory. Each purchased accessory now receives a randomly generated inscription from one of the two nine-combination families. Its inscription phrase is stored with the item. Hovering an accessory in Inventory or Equipment displays that phrase only; the tooltip deliberately omits its mechanical effect.
 
@@ -238,7 +243,7 @@ The wider accessory integration supports:
 
 Core routes `equipment.equip.<inventoryIndex>` and `equipment.unequip.<equipmentIndex>` into Gameplay State. During battle, the active Player turn is required and the Player battle participant's vitals are synchronized after the equipment change.
 
-## 8. Current implementation versus the defined accessory economy
+## 9. Current implementation versus the defined accessory economy
 
 The current Old Hag runtime is a **legacy flat-price implementation**:
 
@@ -250,7 +255,7 @@ The current accessory design rules specify slot price factors, rarity bonuses, a
 
 The general Merchant has working Gold purchases for session-priced Spellbooks and Tarot-based acquisition for session-rarity Yōma Charms. Charm durability is tracked across summoned battles; no stock rotation or refresh schedule is defined.
 
-## 9. Integration map
+## 10. Integration map
 
 ```text
 General Merchant panel
@@ -281,7 +286,7 @@ Old Hag talk encounter
               -> event log feedback
 ```
 
-## 10. Known boundaries and unfinished work
+## 11. Known boundaries and unfinished work
 
 - General Merchant Spellbook purchases are implemented using the session-assigned price and Player Gold balance.
 - All eight canonical Yōma Charms have session-assigned rarity and configured Tarot crafting costs; their physical copies track summoned-battle durability.
@@ -291,7 +296,7 @@ Old Hag talk encounter
 - Old Hag accessories are purchasable, but the current runtime price/rarity behavior does not yet match the defined accessory economy.
 - The Old Hag shop is a special mode of the shared Merchant panel, not a separate interface panel or authority.
 
-## 11. Source snapshot
+## 12. Source snapshot
 
 The dossier was traced against these live `main` source blobs:
 
