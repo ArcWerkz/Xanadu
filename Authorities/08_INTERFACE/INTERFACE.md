@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.43 -->
+<!-- Interface Authority version: 1.26.44 -->
 
 ## Brawler combat interface
 
@@ -123,6 +123,6 @@ The Discipline sidebar uses one class-independent construction process while all
 Source-level inspection completed for catalogue-to-tab routing and class fallback. Browser visual/interaction and live gameplay testing were not performed.
 
 
-## Gambler 12 Chambers cylinder — Interface Authority 1.26.43
+## Gambler 12 Chambers paired cylinders — Interface Authority 1.26.44
 
-The 12 Chambers Discipline presents the Sharpshooter's six-chamber cylinder as a front-facing circular assembly. Six recessed, round cartridge-base openings are arranged radially around the center hub. Empty chambers remain dark and visibly vacant; a loaded chamber displays the actual event-loaded round glyph in its corresponding position. The displayed slot order and contents are read from CORE's `gamblerCylinder` battle-participant metadata projection and update when CORE loads a round. The graphic is read-only: it does not randomize, move, load, overwrite, or consume rounds, and it does not alter the separate Gambler validator cylinder or 12 Chambers resolution. The existing ACTIVATE 12 CHAMBERS command remains below the cylinder.
+The 12 Chambers Discipline presents two front-facing six-chamber cylinders, each reduced to two-thirds of the prior display size. The Sharpshooter cylinder sits lower-left and displays the actual event-loaded glyphs in their authoritative slots; empty chambers remain vacant. The Gambler validator cylinder sits upper-right. When 12 Chambers is ready, CORE prepares one random validator glyph in one random chamber and publishes it to the Interface; that loaded bullet is the only activation control. Clicking the bullet invokes the existing 12 Chambers action. CORE consumes the prepared validator, resolves the existing random Sharpshooter chamber after three counterclockwise revolutions, and publishes the actual landing index and glyph. The Sharpshooter cylinder animates three revolutions and settles with the actual landing chamber aligned at the top and highlighted. A mismatch or empty landing remains a mismatch; a match invokes the established chamber effect and explosion. Both displays are read-only apart from the Gambler bullet's action command: the Interface does not generate validator glyphs, select landings, load or consume Sharpshooter rounds, or resolve combat effects.
