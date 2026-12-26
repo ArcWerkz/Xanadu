@@ -159,15 +159,25 @@ The Gambler-only Haggle / Bribe / Extort discipline is documented in the [Miser 
   - **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
 
 ## Soul Etcher
-A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and subsumption.
+A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and the Body Horror living-flesh growth system.
 - **Crystalize** — Fires condensed soul-energy blades for 1 damage. When a target has taken three Crystalize hits, the third-hit sequence deals 2 damage to all enemies.
 - **Substitute** — Summons a Charm Yōma to take damage Soul Etcher would otherwise receive for 2 turns. It disappears when the duration ends or if killed early; if killed early, Soul Etcher takes 1 HP and 1 MP damage. The Charm item is not consumed.
 
+**Player Combat Actions**
+- **Shoot** — Standard Player Shoot action.
+- **Absorb** — Randomly targets one living Companion and attempts to overwhelm it with masses of flesh and teeth. Medium Chance (40%) to kill that Companion; success grants Soul Etcher +1 HP per turn for 2 turns, while failure deals 2 damage to Soul Etcher. Costs 0 MP and requires at least one living Companion. No enemy-weakness modifier.
+- **Point** — Costs 2 Player HP. Commands every living Companion to deal 1 damage to the selected enemy immediately during the Player's turn. If no Companions are alive, generates an Organelle to strike for current Player HP / 2; it enters a Companion slot after the Player's turn and then follows normal Organelle rules.
+
 **Homunculus Arts**
-- **Homunculus Arts** — Cost: 1 HP. Uses Tarot skills as a Yōma would; Tarot is destroyed after use.
+- **Homunculus Arts** — Costs 1 HP. Uses Tarot skills as a Yōma would; Tarot is destroyed after use.
 
 **Body Horror**
-- **Body Horror** — Subsumes a Charm Yōma or enemy Yōma at 30% of maximum HP or less, restoring 4 HP and 2 MP to Soul Etcher. The target becomes a corpse after 2 turns.
+- **Heart display** — A heart glyph tracks current Player HP. Two adjacent growth slots display each living clone's current HP and stage: Pound of Flesh, Organelle, or Perfect Clone. The heart is greyed out with no living clones. Clicking it spends 1 Player HP to restore 1 HP to each living clone, regardless of stage.
+- **Split Off** — Passive, automatic at Player-turn start. Sheds 1 Player HP and creates a 1-HP Pound of Flesh. It costs no MP and is not an Action Command; the HP loss is reflected by the Heart. Pound of Flesh occupies one Companion slot for 2 turns.
+- **Pound of Flesh** — 1 HP. Automatically attacks for 1 damage at a cost of 1 HP. Wild Growth has a Medium Chance (40%) once per turn to evolve it into Organelle.
+- **Organelle** — Starts at 2 HP with no MAX HP cap. Reaching this stage extends expiry by 1 turn. It has a Medium Chance (40%) to draw aggression; if another living Companion exists, it has a High Chance (65%) to cast Absorb on its turn. After gaining at least 3 HP, it has a High Chance (65%) to evolve into Perfect Clone.
+- **Perfect Clone** — 5 HP; expiry is removed. Genetic Hardening adds 1 damage for every HP gained as an Organelle above 3 HP. It has a Low Chance (20%) to cast Shoot at the start of the Player's turn.
+- The Body Horror Heart and clone slots are Discipline presentation, not extra Companion slots. Living clones occupy the normal Companion slots. The new Body Horror design is approved but is not yet runtime-connected; it supersedes the former low-health subsumption behavior.
 
 
 
@@ -180,7 +190,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and su
 - **Mercenary Adrenaline** normally requires one Player turn to prepare, then grants +1 damage to Class Ability skills while Bullet Arts rounds remain (0 MP; 2-turn cooldown). The cast consumes one round. A red rifle makes it instant-cast, overrides cooldown, and stacks +1 damage per cast up to 4×. The effect ends at zero bullets; it activates on the Mercenary, not a friendly Companion. **Sedative** has Low/Medium/High success chance (20%/40%/65%) according to current bullet count. A miss forfeits the next Player turn unless the rifle is blue; blue-rifle Sedative consumes 1 bullet per attempt and has no missed-turn penalty. Bosses and Stalkers are excluded.
 - **Bullet Arts** holds up to 4 abstract rounds. Craft Bullet sacrifices a turn and has a 40% chance to craft 2. Fire Shot (2 damage; 65% Burn chance for 2 turns) and Ice Shot (1 damage; 40% Freeze chance for 2 turns) both consume 1 round and replace normal Shoot until the supply is empty. Two consecutive successful matching shots load the corresponding grenade; four matching shots fully charge it. Grenade launch empties all remaining rounds and locks Craft Bullet for the next 2 Player turns.
 - **Crystalize** deals 2 damage to all enemies on its third-hit sequence. **Substitute** inflicts 1 HP and 1 MP damage on Soul Etcher if the summoned Charm is killed before its 2-turn duration ends.
-- **Body Horror** restores 4 HP and 2 MP; its target becomes a corpse after 2 turns.
+- **Body Horror** is redesigned as the Heart / clone-growth Discipline with passive Split Off and the Pound of Flesh → Organelle → Perfect Clone lifecycle. The former 30%-HP subsumption and corpse-creation effect is superseded; the new design is not yet runtime-connected.
 - Unspecified mechanics remain unspecified; do not infer missing base damage, timing, or unrecorded chamber outcomes.
  
 ## Shared corpse and loot rule
@@ -273,10 +283,10 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Brawler / Pugilism — Stinger:** Costs 1 MP; fires four rapid jabs at random living enemies. Each has a 20% hit chance and, when landed, a 40% chance to deal double damage. Base damage starts at 1 and increases by 1 after each successful hit; resistance is pierced.
 - **Gambler / Miser — Haggle:** Costs 1 HP and 1 Gold; lasts 1 turn, does not consume the Player action, and halves Gambler Class Ability costs. Coin Toss therefore costs 0.5 MP and 2.5 Gold while Haggle is active.
 - **Soul Etcher / Homunculus Arts:** Costs 1 Player HP; executes the selected Tarot's stored Yōma skill through a temporary Yōma actor and destroys the Tarot after use.
-- **Soul Etcher / Body Horror:** Targets a living enemy Yōma or summoned Charm Yōma at 30% HP or less; restores 4 Player HP and 2 Player MP. The target is subsumed, cannot act or be targeted, and becomes a corpse after 2 turns. Enemy corpse creation forfeits normal combat loot.
+- **Soul Etcher / Body Horror:** Approved design is the Heart / two clone-slot Discipline display, passive Split Off, and Pound of Flesh → Organelle → Perfect Clone growth lifecycle. It is not yet runtime-connected; the former subsumption behavior is superseded.
 
 **Class-specific runtime coverage**
-- All currently specified class abilities and discipline abilities across Dosa, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher are connected to combat execution. This status applies to the mechanics recorded in the class dossiers; it does not imply that unspecified future learned discipline skills are implemented.
+- The previously connected Soul Etcher abilities Crystalize, Substitute, and Homunculus Arts remain documented as connected. The redesigned Body Horror Discipline and its Absorb / Point Combat Actions, Split Off passive, and clone lifecycle are approved design only and are not yet connected to combat execution. Do not infer runtime support from this design reference.
 
 **Spellbook Spell runtime status**
 - Connected Player Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
