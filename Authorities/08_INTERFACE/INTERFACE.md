@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.87 -->
+<!-- Interface Authority version: 1.26.88 -->
 
 ## Brawler combat interface
 
@@ -233,3 +233,8 @@ The Body Horror Heart image uses the same 230 px maximum artwork width as the Ho
 ## Map selection preview lookup optimization — Interface Authority 1.26.87
 
 Map preview uses the selected map's `mapLedger` entry to resolve its optional dungeon manifest directly. It validates the manifest ID and floor membership, then honors the manifest sidecar format or the catalogue's standalone sidecar format. It no longer fetches every registered dungeon manifest sequentially for each preview. Source-level verification only; no browser preview test was performed.
+
+
+## Soul Etcher Body Horror Heart artwork enlargement — Interface Authority 1.26.88
+
+The anatomical Heart artwork and its interactive hit area now render up to 360 px wide, restoring the previously established larger presentation rather than constraining the image to the 230 px crystal-artwork width. The image retains its intrinsic portrait aspect ratio. The normalized Player-health readout, health-change feedback, Heart action, and clone-slot layout are unchanged. This affects only Soul Etcher's Body Horror Discipline tab; Homunculus Arts crystal sizing and all other Player classes remain unchanged. Source-level verification only; no browser visual or in-game rendering test has been performed.
