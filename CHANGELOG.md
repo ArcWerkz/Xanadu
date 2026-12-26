@@ -1206,6 +1206,12 @@
 
 # Changelog
 
+## 2026-12-26 — Remove Mystic Arts balance placeholder paragraph
+
+- Removed the explanatory balance paragraph from the live Dosa Mystic Arts Discipline panel. The balance wheel, Light/Dark gauges, and commands remain unchanged.
+- Interface Authority version: 1.26.67.
+
+
 ## 2026-12-26 — Dog Brace Combat Action and Hibernation eyes
 
 - Moved Brace from Dog's Discipline tab into Dog's Combat Action list; it remains selectable only during Dog's active turn and is disabled while Dog is defeated or Hibernating.
