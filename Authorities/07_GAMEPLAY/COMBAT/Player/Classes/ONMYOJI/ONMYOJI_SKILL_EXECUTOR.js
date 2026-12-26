@@ -1,17 +1,17 @@
 
 "use strict";
 
-const EXECUTOR_ID = "ONMYOJI_SKILL_EXECUTOR";
+const EXECUTOR_ID = "DOSA_SKILL_EXECUTOR";
 const EXECUTOR_VERSION = "1.0.0";
 
-const CLASS_ID = "onmyoji";
+const CLASS_ID = "dosa";
 
 const SKILL_IDS = Object.freeze([
     "burn",
     "shield"
 ]);
 
-function createOnmyojiSkillExecutor(dependencies = {}) {
+function createDosaSkillExecutor(dependencies = {}) {
     const state = {
         status: "uninitialized",
         error: null,
@@ -60,7 +60,7 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
         if (!isObject(result)) {
             return {
                 valid: false,
-                reason: "Onmyōji skill handler must return an object."
+                reason: "Dosa skill handler must return an object."
             };
         }
 
@@ -74,14 +74,14 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
         if (!validOutcomes.includes(result.outcome)) {
             return {
                 valid: false,
-                reason: "Onmyōji skill handler returned an invalid outcome."
+                reason: "Dosa skill handler returned an invalid outcome."
             };
         }
 
         if (typeof result.turnConsumed !== "boolean") {
             return {
                 valid: false,
-                reason: "Onmyōji skill handler must specify turnConsumed."
+                reason: "Dosa skill handler must specify turnConsumed."
             };
         }
 
@@ -91,7 +91,7 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
         ) {
             return {
                 valid: false,
-                reason: "Onmyōji skill effects must be an array."
+                reason: "Dosa skill effects must be an array."
             };
         }
 
@@ -101,7 +101,7 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
         ) {
             return {
                 valid: false,
-                reason: "Onmyōji skill resourceChanges must be an array."
+                reason: "Dosa skill resourceChanges must be an array."
             };
         }
 
@@ -118,13 +118,13 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
     async function executeSkill(action) {
         if (state.status !== "started") {
             throw new Error(
-                "Onmyōji Skill Executor is not started."
+                "Dosa Skill Executor is not started."
             );
         }
 
         if (state.executing) {
             throw new Error(
-                "An Onmyōji skill is already being executed."
+                "An Dosa skill is already being executed."
             );
         }
 
@@ -136,7 +136,7 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
             action.actionType !== "ability"
         ) {
             throw new Error(
-                "Invalid Onmyōji class ability request."
+                "Invalid Dosa class ability request."
             );
         }
 
@@ -144,7 +144,7 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
 
         if (!SKILL_IDS.includes(skillId)) {
             throw new Error(
-                `Unknown Onmyōji skill: ${skillId || "unspecified"}.`
+                `Unknown Dosa skill: ${skillId || "unspecified"}.`
             );
         }
 
@@ -152,7 +152,7 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
 
         if (typeof handler !== "function") {
             throw new Error(
-                `Onmyōji skill "${skillId}" has no execution handler.`
+                `Dosa skill "${skillId}" has no execution handler.`
             );
         }
 
@@ -251,7 +251,7 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
 
             if (!isObject(suppliedHandlers)) {
                 throw new Error(
-                    "Onmyōji skill handlers must be supplied as an object."
+                    "Dosa skill handlers must be supplied as an object."
                 );
             }
 
@@ -295,7 +295,7 @@ function createOnmyojiSkillExecutor(dependencies = {}) {
 
         if (state.status !== "initialized") {
             throw new Error(
-                `Cannot start Onmyōji Skill Executor: ${state.status}.`
+                `Cannot start Dosa Skill Executor: ${state.status}.`
             );
         }
 
@@ -335,7 +335,7 @@ export {
     EXECUTOR_VERSION,
     CLASS_ID,
     SKILL_IDS,
-    createOnmyojiSkillExecutor
+    createDosaSkillExecutor
 };
 
-export default createOnmyojiSkillExecutor;
+export default createDosaSkillExecutor;
