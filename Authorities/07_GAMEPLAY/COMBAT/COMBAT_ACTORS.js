@@ -144,7 +144,7 @@ const DOG_DEFINITION = Object.freeze({
          * direct Dog to perform.
          *
          * Gnash and Swipe belong to the shared Yōma skill
-         * classification in SKILL_POOL.
+         * classification; Embody is a Dog-only Companion command.
          */
         commanded: Object.freeze([
             "gnash",
