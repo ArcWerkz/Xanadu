@@ -1,3 +1,9 @@
+## 2026-12-26 — Perfect Clone destabilization
+
+- Added a Low Chance (20%) destabilization roll as the first event on each Perfect Clone Companion turn. Success removes the clone immediately and ends its turn.
+- If the clone survives destabilization, it makes a High Chance (65%) automatic Shoot roll against a random living enemy. The Shoot roll is never made after destabilization.
+- Updated CORE_ENTRY to **1.9.85** and reconciled the Soul Etcher, Player, Combat Flow, and Glossary references. Static source inspection only; no browser or in-game combat test is claimed.
+
 ## 2026-12-26 — Soul Etcher clone Companion-turn sequencing
 
 - Moved all clone growth and automatic actions off Player-turn start and onto each clone's scheduled Companion turn. Split Off still triggers at Player-turn start and immediately places Pound of Flesh in a free Companion slot.
