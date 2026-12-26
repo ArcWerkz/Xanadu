@@ -1,3 +1,11 @@
+## 2026-12-26 — World branch streaming architecture dossier
+
+- Added root-level `WORLD_BRANCH_STREAMING_DOSSIER.md` as a revisit reference for treating major-area Git branches as independent world-development sandboxes in Xanadu's GitHub-hosted browser/WebGL game.
+- Describes transition-marker destination contracts, World ID / World Registry resolution, branch-to-commit pinning, direct browser retrieval of declarative data from raw GitHub content, manifest and dependency loading, destination activation, failure handling, and World Instance persistence.
+- Compares direct raw-file streaming, GitHub API revision resolution, CDN/static package delivery, and local installation. Includes weighted assessment (100 total weight; direct branch streaming prototype score 3.83/5), pros, cons, risks, alternatives, open decisions, and a staged prototype plan.
+- Recommends keeping executable/shared authorities on the stable game branch and world-specific maps/configuration as declarative data on world branches. Do not execute arbitrary branch-supplied code in the initial design.
+- Design documentation only: no runtime implementation or browser-origin CORS, latency, rate-limit, or load test was performed.
+
 ## 2026-12-26 — Obelisk Talk NPC and Safe Room economy
 
 - Added the Obelisk as the third map-authored Talk NPC. Inspect starts the existing Talk encounter; the silent, pulsing stone and bone/wire altar exposes Craft, Fuse, Distill, and Transmog through the shared Player Talk interface.
