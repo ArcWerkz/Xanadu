@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.52";
+const AUTHORITY_VERSION = "1.26.53";
 
 const state = {
     status: "uninitialized",
@@ -1135,6 +1135,7 @@ function createStyles() {
         .xan-fusion-slot.is-over { background:#302719; border-color:#e0bd7d; }
         .xan-fusion-slot-name { color:var(--xan-accent); font:13px Georgia,serif; letter-spacing:.3px; }
         .xan-fusion-preview { margin:12px 0; padding:10px; background:rgba(28,25,20,.8); border:1px solid var(--xan-border); color:var(--xan-muted); font:10px/1.5 monospace; }
+        .xan-dog-embody-portrait { width:86px; height:86px; flex:0 0 86px; filter:drop-shadow(0 2px 5px rgba(0,0,0,.42)); }
         .xan-dog-discipline-heading { margin:16px 0 8px; padding-bottom:6px; color:var(--xan-accent); border-bottom:1px solid var(--xan-border); font:11px monospace; letter-spacing:1.5px; }
         .xan-transfer-capability { margin:10px 0 6px; padding:9px 10px; color:var(--xan-accent); background:rgba(28,25,20,.8); border:1px solid var(--xan-border); font:10px monospace; letter-spacing:1px; }
         .xan-transfer-capability.is-locked { color:#716b60; border-color:rgba(112,105,93,.3); background:rgba(8,8,7,.48); }
@@ -4873,7 +4874,23 @@ function renderHoundStatus(panel) {
 
 function renderDog(panel) {
     const dog = state.data.dog || {};
+    const balance = state.data.player?.dosaBalance || { light: 0, dark: 0 };
+    const light = Math.max(0, Number(balance.light) || 0);
+    const dark = Math.max(0, Number(balance.dark) || 0);
+    const dominance = light > dark ? "LIGHT DOMINANT" : dark > light ? "DARK DOMINANT" : "NEUTRAL";
+    const wolfFill = light > dark ? "#f1f0e9" : dark > light ? "#9562c6" : "#777777";
+    const dogParticipant = state.combatParticipants.find(entry => entry.id === "dog");
+    const embody = (dogParticipant?.conditions || []).find(condition => condition.type === "dog_embody");
     const discipline = makeSection("DOG'S DISCIPLINE");
+    const wolfHeader = element("div", "xan-hound-status-header");
+    wolfHeader.appendChild(createHoundPortrait(false, Number(dog.hp) || 0, Number(dog.maxHp) || 1, "xan-dog-embody-portrait", wolfFill, "Dog"));
+    const wolfCopy = element("div", "xan-hound-status-copy");
+    wolfCopy.appendChild(element("strong", "", "DOG // " + dominance));
+    wolfCopy.appendChild(element("span", "", "HP // " + (Number(dog.hp) || 0) + " / " + (Number(dog.maxHp) || 1)));
+    wolfCopy.appendChild(element("span", "", "MP // " + (Number(dog.mp) || 0) + " / " + (Number(dog.maxMp) || 1)));
+    wolfCopy.appendChild(element("span", "xan-hound-form-risk", embody ? "EMBODY ACTIVE // " + String(embody.dominance).toUpperCase() : "EMBODY // INACTIVE"));
+    wolfHeader.appendChild(wolfCopy);
+    discipline.appendChild(wolfHeader);
     const braceReady = state.activeCombatTurn?.kind === "dog" &&
         Number(dog.hp) > 0 && dog.hibernating !== true &&
         Number(dog.mp) >= 1;
@@ -4919,7 +4936,7 @@ function submitDogTransfer(confirmation) {
     const item = getInventoryItems().find(entry =>
         entry.inventoryIndex === pending.inventoryIndex && entry.category === "SPELLBOOK");
     if (!item || state.data.player?.class !== "dosa" ||
-        !(Number(state.data.dog?.form) >= 13) || state.data.dog?.present !== true) {
+        !(Number(state.data.dog?.form) >= 5) || state.data.dog?.present !== true) {
         state.pendingDogTransfer = null;
         renderPanel();
         return;
@@ -4938,7 +4955,7 @@ function submitDogTransfer(confirmation) {
 
 function beginDogTransfer(inventoryIndex) {
     const dog = state.data.dog || {};
-    if (state.data.player?.class !== "dosa" || dog.present !== true || !(Number(dog.form) >= 13)) return;
+    if (state.data.player?.class !== "dosa" || dog.present !== true || !(Number(dog.form) >= 5)) return;
     const item = getInventoryItems().find(entry =>
         entry.inventoryIndex === inventoryIndex && entry.category === "SPELLBOOK");
     const book = item ? getSpellbook(item.spellbookId) : null;
@@ -4963,12 +4980,12 @@ function beginDogTransfer(inventoryIndex) {
 function renderDogTransfer(panel) {
     const dog = state.data.dog || {};
     const form = Number(dog.form) || 1;
-    const unlocked = form >= 13 && dog.present === true;
+    const unlocked = form >= 5 && dog.present === true;
     const section = makeSection("TRANSFER // THE KEENEST HERALD");
     section.appendChild(element("div",
         "xan-transfer-capability" + (unlocked ? "" : " is-locked"),
         unlocked ? "TRANSFER // AVAILABLE" :
-            form < 13 ? "TRANSFER // LOCKED · UNLOCKS AT FORM 13" : "TRANSFER // DOG MUST BE PRESENT"));
+            form < 5 ? "TRANSFER // LOCKED · UNLOCKS AT FORM 5" : "TRANSFER // DOG MUST BE PRESENT"));
 
     const equipped = dog.spellbookConditionSlot;
     const slot = element("div", "xan-transfer-slot" + (!unlocked ? " is-locked" : equipped ? " is-filled" : ""));
@@ -4979,7 +4996,7 @@ function renderDogTransfer(panel) {
         : unlocked ? "DROP SPELLBOOK HERE" : "LOCKED"));
     slot.appendChild(element("span", "", unlocked
         ? equipped ? "DROP ANOTHER SPELLBOOK TO REPLACE" : "DRAG A PHYSICAL SPELLBOOK FROM INVENTORY"
-        : "FORM 13 REQUIRED"));
+        : "FORM 5 REQUIRED"));
     section.appendChild(slot);
 
     const pending = state.pendingDogTransfer;
