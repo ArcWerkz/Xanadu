@@ -166,14 +166,14 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and th
 **Player Combat Actions**
 - **Shoot** — Standard Player Shoot action.
 - **Absorb** — Randomly targets one living Companion and attempts to overwhelm it with masses of flesh and teeth. Medium Chance (40%) to kill that Companion; success grants the caster +1 HP per turn for 2 turns, while failure deals 2 damage to the caster. When Soul Etcher casts it, Soul Etcher is the caster. Costs 0 MP and requires at least one living Companion. No enemy-weakness modifier.
-- **Point** — Costs 2 Player HP. Commands every living Companion to deal 1 damage to the selected enemy immediately during the Player's turn. If no Companions are alive, generates an Organelle to strike for current Player HP / 2; it enters a Companion slot after the Player's turn and then follows normal Organelle rules.
+- **Point** — Costs 2 Player HP and requires at least 3 Player HP. Commands every living Companion to deal 1 damage to the selected enemy immediately during the Player's turn. If no Companions are alive, generates an Organelle to strike for current Player HP / 2; it enters a Companion slot after the Player's turn and then follows normal Organelle rules.
 
 **Homunculus Arts**
 - **Homunculus Arts** — Costs 1 HP. Uses Tarot skills as a Yōma would; Tarot is destroyed after use.
 
 **Body Horror**
 - **Heart display** — A heart glyph tracks current Player HP. Two adjacent growth slots display each living clone's current HP and stage: Pound of Flesh, Organelle, or Perfect Clone. The heart is greyed out with no living clones. Clicking it spends 1 Player HP to restore 1 HP to each living clone, regardless of stage.
-- **Split Off** — Passive, automatic at Player-turn start. Sheds 1 Player HP and creates a 1-HP Pound of Flesh. It costs no MP and is not an Action Command; the HP loss is reflected by the Heart. Pound of Flesh occupies one Companion slot for 2 turns.
+- **Split Off** — Passive, automatic at Player-turn start when a Companion slot is free and Soul Etcher has at least 2 HP. Sheds 1 Player HP and creates a 1-HP Pound of Flesh. It costs no MP and is not an Action Command; the HP loss is reflected by the Heart. Pound of Flesh occupies one Companion slot for 2 turns.
 - **Pound of Flesh** — 1 HP. Automatically attacks for 1 damage at a cost of 1 HP. Wild Growth has a Medium Chance (40%) once per turn to evolve it into Organelle.
 - **Organelle** — Starts at 2 HP with no MAX HP cap. Reaching this stage extends expiry by 1 turn. It has a Medium Chance (40%) to draw aggression; if another living Companion exists, it has a High Chance (65%) to cast Absorb on its turn; the Organelle receives the caster's regeneration or failure damage. After gaining at least 3 HP, it has a High Chance (65%) to evolve into Perfect Clone.
 - **Perfect Clone** — 5 HP; expiry is removed. Genetic Hardening adds 1 damage for every HP gained as an Organelle above 3 HP. It has a Low Chance (20%) to cast Shoot at the start of the Player's turn.
