@@ -177,7 +177,7 @@ A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and th
 - **Pound of Flesh** — 1 HP. Automatically attacks for 1 damage at a cost of 1 HP. Wild Growth has a Medium Chance (40%) once per turn to evolve it into Organelle.
 - **Organelle** — Starts at 2 HP with no MAX HP cap. Reaching this stage extends expiry by 1 turn. It has a Medium Chance (40%) to draw aggression; if another living Companion exists, it has a High Chance (65%) to cast Absorb on its turn; the Organelle receives the caster's regeneration or failure damage. After gaining at least 3 HP, it has a High Chance (65%) to evolve into Perfect Clone.
 - **Perfect Clone** — 5 HP; expiry is removed. Genetic Hardening adds 1 damage for every HP gained as an Organelle above 3 HP. It has a Low Chance (20%) to cast Shoot at the start of the Player's turn.
-- The Body Horror Heart and clone slots are Discipline presentation, not extra Companion slots. Living clones occupy the normal Companion slots. The Heart graphic tracks current Player HP; clicking it costs 1 Player HP, restores 1 HP to every living clone, and consumes the Player action. The Heart is disabled and greyed out when no living clones are present. Runtime: CORE_ENTRY 1.9.81, Turn Authority 1.3.5, Interface Authority 1.26.70.
+- The Body Horror Heart and clone slots are Discipline presentation, not extra Companion slots. Living clones occupy the normal Companion slots. The Heart graphic tracks current Player HP; clicking it costs 1 Player HP, restores 1 HP to every living clone, and consumes the Player action. The Heart is disabled and greyed out when no living clones are present. Runtime: CORE_ENTRY 1.9.81, Turn Authority 1.3.5, Interface Authority 1.26.71.
 
 
 
@@ -286,7 +286,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Soul Etcher / Body Horror:** Connected Heart / two clone-slot Discipline display, HP transfer, passive Split Off, Pound of Flesh Base Attack / Wild Growth, Organelle aggression / Absorb / expiry / evolution, and Perfect Clone persistence / Genetic Hardening / automatic Shoot. The former subsumption behavior is retired.
 
 **Class-specific runtime coverage**
-- Soul Etcher runtime coverage: Crystalize, Substitute, Homunculus Arts, Shoot, Absorb, Point, the Body Horror Heart transfer, Split Off, Pound of Flesh Base Attack / Wild Growth, Organelle behavior / aggression / expiry / evolution, and Perfect Clone Genetic Hardening / automatic Shoot are connected. CORE_ENTRY 1.9.81, Skill Pool 1.3.13, Skill Ledger 1.0.28, Combat Actors 1.4.9, Player Class Combat Authority 1.4.4, Turn Authority 1.3.5, and Interface Authority 1.26.70. Static source checks passed; no browser or in-game combat test has been performed.
+- Soul Etcher runtime coverage: Crystalize, Substitute, Homunculus Arts, Shoot, Absorb, Point, the Body Horror Heart transfer, Split Off, Pound of Flesh Base Attack / Wild Growth, Organelle behavior / aggression / expiry / evolution, and Perfect Clone Genetic Hardening / automatic Shoot are connected. CORE_ENTRY 1.9.81, Skill Pool 1.3.13, Skill Ledger 1.0.28, Combat Actors 1.4.9, Player Class Combat Authority 1.4.4, Turn Authority 1.3.5, and Interface Authority 1.26.71. Static source checks passed; no browser or in-game combat test has been performed.
 
 **Spellbook Spell runtime status**
 - Connected Player Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, and Renew.
