@@ -47,7 +47,8 @@ export const PLAYER_CLASS_ABILITIES = Object.freeze({
 });
 
 export const PLAYER_COMBAT_ACTIONS = Object.freeze({
-    brawler: Object.freeze(["pummel", "stinger", "athletics"])
+    brawler: Object.freeze(["pummel", "stinger", "athletics"]),
+    gambler: Object.freeze(["take_cover"])
 });
 
 export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
