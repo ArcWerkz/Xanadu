@@ -27,6 +27,7 @@ Dosa's Action Commands are class-contextual combat actions, not generic Player a
 - **Burn:** Applies a 3-turn Burn. Each Burn tick deals 1 damage plus 1 damage for every point of HP Dog is missing from his MAX HP at the time the tick resolves.
 - Dog's missing HP is read dynamically on each tick; the bonus is not snapshotted when Lantern is used.
 - Dosa's MIGHT damage scaling applies to Lantern's immediate and Burn damage.
+- Casting Lantern adds 1 persistent Dark balance, regardless of whether its damage hits or misses.
 
 ### Mirror
 - **Charges:** 2 per battle.
@@ -36,6 +37,7 @@ Dosa's Action Commands are class-contextual combat actions, not generic Player a
 - The reflected half is multiplied by the current reflection strength.
 - Reflection strength resets after the x6 reflection resolves or when Mirror charges are exhausted. An armed Mirror still resolves if it consumed the final charge.
 - Only the next incoming hit is affected; Mirror does not persist for the enemy turn.
+- Casting Mirror adds 1 persistent Light balance.
 
 The retired generic Dosa actions Burn and Shield are no longer registered or executable as Dosa class actions.
 
@@ -86,7 +88,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 - Combat authority: `DOSA_COMBAT`, implemented by `Authorities/07_GAMEPLAY/COMBAT/Player/Classes/DOSA/DOSA_COMBAT_AUTHORITY.js`.
 - Class skill executor: `DOSA_SKILL_EXECUTOR`, implemented beside the combat authority.
 - Registered Dosa Action Commands: `lantern` and `mirror`; both are canonical entries in SKILL_POOL and SKILL_LEDGER and are available through Combat Authority's actor skill-access validation.
-- Encounter charge state is held on the active Player battle participant and initializes to 3 Lantern charges and 2 Mirror charges per battle.
+- Encounter charge state is held on the active Player battle participant and initializes to 3 Lantern charges and 2 Mirror charges per battle. Great Hunt can add extra charges at the start of a Player turn; found charges can exceed the initial per-battle counts.
 
 ## Runtime routing
 
