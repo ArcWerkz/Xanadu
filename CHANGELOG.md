@@ -3400,3 +3400,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Preserved the existing animation-completion event as the Gambler validator reveal gate; reduced-motion preferences shorten the animation without removing completion behavior.
 - Interface Authority advanced to 1.26.47; updated Interface and Gambler dossiers.
 - JavaScript syntax/source checks only; no browser visual or in-game animation test was performed.
+
+
+### 2026-12-25 — 12 Chambers dice-pip round glyphs
+- Replaced text-name round marks in both cylinders with dice-style pip faces: Devil 3, Empress 4, Tower 5, Judgement 2, Hierophant 6, Fool 0 (blank).
+- The concealed Gambler validator remains a question mark until the Sharpshooter spin finishes, then reveals the corresponding pip face. Round identity, random loading, matching, and effects are unchanged.
+- Updated Interface, Gambler, and root Glossary references. Interface Authority advanced to 1.26.48.
+- JavaScript syntax/source checks only; no browser visual or in-game test was performed.
