@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.76";
+const AUTHORITY_VERSION = "1.26.77";
 
 const state = {
     status: "uninitialized",
@@ -2685,20 +2685,24 @@ function createStyles() {
         .xan-menu-panel.is-help .xan-menu-copy { min-height:0; margin:0 0 12px; }
         .xan-menu-panel.is-help .xan-menu-button { width:100%; }
         .xan-menu-panel.is-character-select {
-            position: absolute; top: 56px; left: 50%; transform: translateX(-50%);
-            width: min(1180px, calc(100vw - 36px)); max-height: calc(100vh - 72px);
-            padding: 18px; overflow-y: auto; scrollbar-width: thin;
-            scrollbar-color: #625440 rgba(0,0,0,.2);
+            position:absolute; top:10px; bottom:10px; left:50%; transform:translateX(-50%);
+            width:min(1320px,calc(100vw - 24px)); height:auto; max-height:none; min-height:0;
+            display:flex; flex-direction:column; gap:0; padding:clamp(7px,1.2vh,14px);
+            overflow:hidden;
         }
         .xan-menu-panel.is-character-select > .xan-menu-kicker,
         .xan-menu-panel.is-character-select > .xan-menu-title,
         .xan-menu-panel.is-character-select > .xan-menu-subtitle,
         .xan-menu-panel.is-character-select > .xan-menu-map-label { display:none; }
-        .xan-character-select-heading { display:flex; align-items:end; justify-content:space-between; gap:12px; margin-bottom:12px; }
-        .xan-character-select-heading h2 { margin:0 0 5px; color:#c29a54; font:normal 19px Georgia,serif; letter-spacing:2px; }
-        .xan-character-select-heading p { margin:0; color:#bdb19c; font:10px/1.5 monospace; }
-        .xan-class-selector { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:7px; margin-bottom:12px; padding:9px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
-        .xan-class-selector .xan-class-select { min-height:42px; margin:0; font-size:10px; }
+        .xan-character-select-heading { flex:0 0 auto; display:flex; align-items:end; justify-content:space-between; gap:8px; margin:0 0 6px; }
+        .xan-character-select-heading h2 { margin:0 0 3px; color:#c29a54; font:normal clamp(14px,1.8vh,19px) Georgia,serif; letter-spacing:2px; }
+        .xan-character-select-heading p { margin:0; color:#bdb19c; font:clamp(7px,.95vh,10px)/1.3 monospace; }
+        .xan-class-selector { flex:0 0 auto; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); gap:5px; margin:0 0 6px; padding:5px; background:rgba(8,8,7,.78); border:1px solid rgba(112,99,76,.48); }
+        .xan-class-selector .xan-class-select { min-height:clamp(25px,4vh,34px); margin:0; padding:4px; font-size:clamp(7px,.9vh,9px); letter-spacing:1px; }
+        .xan-character-select-actions { flex:0 0 auto; display:grid; grid-template-columns:1fr 1fr; gap:8px; padding-top:7px; }
+        .xan-character-select-actions .xan-menu-button { min-height:clamp(30px,4.5vh,39px); padding:6px 10px; font-size:clamp(8px,1vh,10px); letter-spacing:1px; }
+        .xan-character-select-actions .xan-menu-button:first-child { grid-column:2; grid-row:1; border-color:#b28b50; color:#e4bd78; }
+        .xan-character-select-actions .xan-menu-button:last-child { grid-column:1; grid-row:1; }
         .xan-class-card-head { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px 18px; }
         .xan-class-card-head > .xan-class-index { grid-column:1/-1; }
         .xan-class-heading-copy { min-width:0; }
@@ -2763,10 +2767,27 @@ function createStyles() {
             .xan-help-stat-grid { grid-template-columns:1fr; }
         }
 
-        .xan-class-detail-card { min-height:390px; padding:18px; background:linear-gradient(145deg,rgba(24,22,18,.98),rgba(8,8,7,.97)); border:1px solid rgba(194,154,84,.72); box-shadow:inset 0 0 34px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.4); }
-        .xan-class-detail-layout { display:grid; grid-template-columns:minmax(220px,.85fr) minmax(0,1.6fr); gap:18px; }
-        .xan-class-disciplines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:10px; }
-        .xan-class-detail-card .xan-class-ability p { line-height:1.5; }
+        .xan-class-detail-card { flex:1 1 auto; min-height:0; margin:0; padding:clamp(6px,1vh,12px); overflow:hidden; background:linear-gradient(145deg,rgba(24,22,18,.98),rgba(8,8,7,.97)); border:1px solid rgba(194,154,84,.72); box-shadow:inset 0 0 34px rgba(0,0,0,.3),0 8px 28px rgba(0,0,0,.4); }
+        .xan-class-detail-card .xan-class-card-head { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; align-items:center; padding-bottom:5px; margin-bottom:6px; }
+        .xan-class-detail-card .xan-class-card-head > .xan-class-index { grid-column:1/-1; font-size:7px; }
+        .xan-class-detail-card .xan-class-heading-copy h3 { margin:0 0 2px; font-size:clamp(14px,1.8vh,19px); }
+        .xan-class-detail-card .xan-class-role { font-size:7px; }
+        .xan-class-detail-layout { display:grid; grid-template-columns:minmax(0,.82fr) minmax(0,1.5fr); gap:clamp(6px,1vw,12px); min-height:0; height:calc(100% - 58px); }
+        .xan-class-detail-layout > section { min-width:0; min-height:0; overflow:hidden; }
+        .xan-class-disciplines { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:6px; }
+        .xan-class-detail-card .xan-class-description { margin:3px 0 5px; font-size:clamp(7px,.95vh,9px); line-height:1.25; }
+        .xan-class-detail-card .xan-class-section-title { margin:5px 0 3px; padding-bottom:2px; font-size:7px; letter-spacing:1px; }
+        .xan-class-detail-card .xan-class-ability { margin:0 0 4px; padding-left:5px; }
+        .xan-class-detail-card .xan-class-ability strong { font-size:clamp(8px,1vh,10px); }
+        .xan-class-detail-card .xan-class-ability p { margin-top:1px; font:clamp(7px,.88vh,8px)/1.22 monospace; }
+        .xan-class-detail-card .xan-class-stat-profile { gap:3px; }
+        .xan-class-detail-card .xan-class-stat-profile .xan-class-stat { padding:3px 2px; }
+        .xan-class-detail-card .xan-class-stat-profile .xan-class-stat strong { font-size:8px; }
+        .xan-class-detail-card .xan-class-stat-profile .xan-class-stat span { margin-top:1px; font-size:6px; line-height:1.1; }
+        .xan-class-detail-card .xan-class-discipline { min-width:0; padding:5px; background:rgba(8,8,7,.58); border:1px solid rgba(112,99,76,.3); }
+        .xan-class-detail-card .xan-class-discipline h5 { margin:0 0 3px; font:8px monospace; letter-spacing:.8px; }
+        .xan-class-detail-card .xan-class-discipline > p { margin:0 0 4px; color:#aaa18f; font:7px/1.2 monospace; }
+        .xan-class-detail-card .xan-class-shared-note { margin:4px 0 0; font:7px/1.2 monospace; }
         .xan-class-framework.compact { margin-top:12px; margin-bottom:12px; }
 
         .xan-class-intro {
@@ -3000,18 +3021,26 @@ function createStyles() {
 
         @media (max-width:980px) {
             .xan-class-selector { grid-template-columns:repeat(3,minmax(0,1fr)); }
-            .xan-class-detail-layout { grid-template-columns:1fr; }
+            .xan-class-detail-layout { grid-template-columns:minmax(0,.72fr) minmax(0,1.4fr); }
         }
         @media (max-width:600px) {
             .xan-main-menu { align-items:flex-end; padding:8px; }
             .xan-menu-panel { width:100%; max-height:calc(100vh - 36px); padding:14px; }
-            .xan-menu-panel.is-character-select { top:48px; width:calc(100vw - 16px); max-height:calc(100vh - 56px); padding:10px; }
+            .xan-menu-panel.is-character-select { top:6px; bottom:6px; width:calc(100vw - 12px); max-height:none; padding:6px; }
             .xan-menu-panel.is-map-select { top:50%; width:calc(100vw - 16px); max-height:calc(100vh - 24px); padding:12px; }
-            .xan-class-selector { grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; padding:6px; }
-            .xan-class-disciplines { grid-template-columns:1fr; }
-            .xan-class-detail-card { min-height:0; padding:12px; }
+            .xan-class-selector { grid-template-columns:repeat(3,minmax(0,1fr)); gap:3px; padding:4px; }
+            .xan-class-selector .xan-class-select { min-height:24px; font-size:7px; }
+            .xan-class-detail-layout { grid-template-columns:minmax(0,.78fr) minmax(0,1.35fr); gap:5px; height:calc(100% - 48px); }
+            .xan-class-disciplines { grid-template-columns:repeat(2,minmax(0,1fr)); gap:3px; }
+            .xan-class-detail-card { min-height:0; padding:5px; }
+            .xan-class-detail-card .xan-class-ability p { font-size:6.5px; line-height:1.15; }
+            .xan-class-detail-card .xan-class-discipline { padding:3px; }
+            .xan-class-detail-card .xan-class-discipline > p { font-size:6px; }
+            .xan-character-select-heading { align-items:start; flex-direction:row; }
+            .xan-character-select-heading .xan-class-intro { display:none; }
+            .xan-character-select-actions { gap:5px; padding-top:5px; }
+            .xan-character-select-actions .xan-menu-button { min-height:28px; padding:4px 6px; font-size:7px; }
             .xan-class-framework { grid-template-columns:1fr; }
-            .xan-character-select-heading { align-items:start; flex-direction:column; }
             .xan-menu-title { font-size:38px; }
             .xan-menu-subtitle { margin-bottom:18px; }
         }
@@ -6219,8 +6248,10 @@ function renderCharacterSelect() {
                 ["Point", "Costs 2 Player HP and requires at least 3 HP. Commands every living Companion to deal exactly 1 damage to the selected enemy during the Player turn. If no living Companion exists, creates an Organelle that strikes for half the Player's HP after the cost, then joins a Companion slot after the Player turn."]
             ],
             disciplines: [
-                { id: "homunculus_arts", name: "Homunculus Arts", description: "Uses stored enemy techniques through Tarot vessels.", abilities: [
-                    ["Homunculus Arts", "1 HP. Uses Tarot skills as a Yōma would; the Tarot is destroyed after use."]
+                { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-shard crystal Discipline: successful Shoot hits turn shards green; Crystallize stores Shoot hits as enemy Crystal stacks, while Prime arms the living Companion roster for an all-enemy detonation.", abilities: [
+                    ["Crystallize / Process", "Costs 2 MP. Opens a two-Player-turn window for Shoot hits, including automated Perfect Clone shots, to add up to 3 Crystal stacks to each enemy. A fully crystallized enemy can be Processed: instant death, then 3 HP healing to Player and each living Companion. One Player-turn cooldown after the window ends."],
+                    ["Point // Crystal", "Consumes a fully stacked enemy Crystal. Checks living Companions in slot order: skips Perfect Clones, forces the next flesh clone's evolution, kills a non-Flesh Companion with no bonus, or heals Player 1 HP if both living slots are Perfect Clones."],
+                    ["Prime / Detonate", "Prime sacrifices one Player turn and arms all living Companions, suppressing their actions except Perfect Clone Shoot. Detonate hits every enemy for active shards consumed + living Companions; each armed Companion has a 20% survival chance, and each survivor has a 65% chance to bond into a Perfect Clone."]
                 ]},
                 { id: "body_horror", name: "Body Horror", description: "A living-flesh cultivation system represented by a Player-HP Heart and two clone-growth slots.", abilities: [
                     ["Split Off", "Passive at Player-turn start: sheds 1 Player HP to create a 1-HP Pound of Flesh. Not an Action Command."],
@@ -6297,8 +6328,10 @@ function renderCharacterSelect() {
                 </section>
             </div>
         </article>
-        <button class="xan-menu-button" type="button" data-menu-action="MAP"><span>CONTINUE TO MAP SELECT // ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
-        <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>`;
+        <nav class="xan-character-select-actions" aria-label="Character selection navigation">
+            <button class="xan-menu-button" type="button" data-menu-action="MAP"><span>CONTINUE TO MAP SELECT // ${selectedClass.name.toUpperCase()}</span><span>→</span></button>
+            <button class="xan-menu-button" type="button" data-menu-action="BACK"><span>RETURN TO MAIN MENU</span><span>←</span></button>
+        </nav>`;
 
 }
 
