@@ -4150,6 +4150,11 @@ function createInventoryCard(item) {
             }
         }
 
+        if (item.category === "UNSTABLE_TALISMAN" && state.data.player?.class === "dosa" && state.data.dog?.present === true) {
+            body.appendChild(makeCommand("FEED DOG", "inventory.feedDogTalisman." + item.inventoryIndex,
+                Number(state.data.dog?.hp) <= 0 && state.data.dog?.hibernating !== true));
+        }
+
         if (
             (item.category === "TAROT" || item.category === "LUCKY TAROT") &&
             typeof item.skill === "string" &&
