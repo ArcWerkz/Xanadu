@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.83";
+const AUTHORITY_VERSION = "1.26.84";
 
 const state = {
     status: "uninitialized",
@@ -4659,15 +4659,20 @@ function renderSoulEtcherBodyHorror(section) {
     heart.style.display = "flex";
     heart.style.alignItems = "center";
     heart.style.justifyContent = "center";
-    heart.style.flexShrink = "0";
-    heart.style.width = "284px";
-    heart.style.height = "284px";
+    heart.style.flex = "0 1 360px";
+    heart.style.width = "min(100%, 360px)";
+    heart.style.maxWidth = "100%";
+    heart.style.minWidth = "0";
+    heart.style.aspectRatio = "6 / 7";
+    heart.style.height = "auto";
     heart.style.padding = "0";
     heart.style.background = "transparent";
     heart.style.border = "0";
     const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0);
-    heartGlyph.style.width = "272px";
-    heartGlyph.style.height = "272px";
+    heartGlyph.style.width = "100%";
+    heartGlyph.style.height = "100%";
+    heartGlyph.style.maxWidth = "100%";
+    heartGlyph.style.display = "block";
     heart.appendChild(heartGlyph);
     const visibleMarker = state.soulEtcherHeartFlash === "damage" ? "failure"
         : state.soulEtcherHeartFlash === "heal" ? "success"
