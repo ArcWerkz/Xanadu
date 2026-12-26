@@ -58,8 +58,8 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 
 ## Dosa
 ### Class abilities
-- **Burn** — Costs 1 MP; 2-turn cooldown. Deals 1 damage to one enemy, then deals 1 additional damage per turn for 2 turns.
-- **Shield** — Restores 1 HP to the Player for 1 turn and reduces incoming damage by 1 per hit for the entire party for 2 turns.
+- **Lantern** — 3 uses per battle. Deals 1 immediate damage and applies a 3-turn Burn; each tick deals 1 plus Dog's current missing MAX HP, with MIGHT scaling on the immediate hit and each tick.
+- **Mirror** — 2 uses per battle. Protects against the next incoming enemy hit to Dosa or Dog by splitting damage in half and reflecting the other half. Dog's successful hits advance reflection strength x1 → x3 → x6.
 
 ### Disciplines
 **Occultism**
@@ -67,8 +67,8 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 - **Fuse Tarots** — Dosa-exclusive Occultism action, outside battle only. Selecting it opens a compact **FUSE TAROTS** interface. Drag two different regular Tarots from Inventory into the two fusion slots. The menu previews a Lucky Tarot with both possible stored skills at equal 50/50 odds. **FUSE** consumes both inputs and creates one Lucky Tarot containing the randomly selected skill. Lucky Tarots cannot be used as inputs. Feeding a regular Tarot to Dog restores 1 HP and grants 1 GP; feeding a Lucky Tarot restores 2 HP and grants 3 GP. HP restoration is capped at Dog's maximum HP.
 
 **Purification**
-- **Seal** — Requires at least 3 Player HP before casting. Consumes all current MP to attempt an instant kill against one eligible enemy. Has a 40% success chance and a 3-turn cooldown. Boss and Swarm Yōma are excluded; Stalkers remain eligible. A miss costs the Player 1 HP. If the Player has fewer than 3 HP, the cast is rejected without consuming MP or starting cooldown.
-- **Osmose** — Exchanges 1 HP for 1 MP.
+- **Purify** — Costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1.
+- **Osmose** — Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. When Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. When Dark dominates, a 40% chance deals 1 damage to a random enemy at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 - **Transmog** — Costs 1 MP and converts the selected Spellbook into one Talisman. Multiple Spellbooks are supported; the selected inventory item is the target.
 
 
@@ -229,10 +229,10 @@ The Player action pipeline validates and executes Player abilities, base Class A
 
 **Connected Dosa effects**
 - **Lantern / Mirror** — Dosa class Action Commands. Lantern has 3 charges per battle, deals 1 immediate damage, and applies a 3-turn Burn that gains 1 damage per point of Dog's missing MAX HP at each tick. Mirror has 2 charges per battle and protects against the next incoming hit to Dosa or Dog, splitting the hit between damage received and reflected damage; Dog's successful hits advance reflection strength to x3 and x6.
-- **Osmose** — Connected: exchanges 1 HP for 1 MP.
+- **Purify** — Connected: costs 2 MP and 1 Mirror charge for a 20% instant-kill chance; a miss consumes one additional Mirror charge. Raises Light by 2 and lowers Dark by 1.
+- **Osmose** — Connected: costs 1 HP and 1 MP, restores 1 Lantern and 1 Mirror charge, and applies Light/Dark dominant effects. Dark dominance adds Dog's +1 outgoing / -1 incoming damage and a 40% random 1-damage Enemy-turn-start strike.
 - **Transmog** — Connected: costs 1 MP and converts the selected Spellbook into one Talisman.
 - **Embalm** — Connected: marks any living enemy for 2 turns with `occult.embalm.<participantId>`, dealing 1 damage at each round end. If any damage source kills the enemy while marked, it leaves one Unstable Talisman. Normal combat loot is unchanged; the Talisman expires after 5 successful movement steps after battle.
-- **Seal** — Connected through the legacy Purification command route. Requires at least 3 Player HP before casting; below that threshold it is rejected without consuming MP or starting cooldown. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty. Select a target with `purification.seal.<participantId>`.
 - **Call / Dismiss** — Shared Player ability. Call is available when a Charm is in inventory, requires an empty Companion slot, and consumes exactly 3 MP with no Talisman cost.
 - **Dog Brace / Hibernate** — Implemented in CORE and Skill Execution Authority. Brace costs 0 MP, lasts 1 turn, has a 2-turn cooldown, and draws all enemy aggro without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Dog recovers 25% MAX HP per Dog turn in combat or 1 HP per successful world step outside combat, reviving at 50% MAX HP. Combat revival triggers an immediate free Swipe; world revival does nothing special. The Discipline tab presents Brace, the live Hibernation recovery display, and Form 13 Transfer.
 - **Spellbook READ / Dog Transfer** — READ activates acquired Conditions on the Player according to their timing rules. Form 13 Transfer remains a Gameplay State/CORE transaction for equipping a physical Spellbook without READ acquisition, including Condition choice and Yes/No replacement. The Form 13 Transfer interface remains available in Dog's Discipline.
