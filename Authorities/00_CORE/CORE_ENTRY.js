@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.87
+   Version: 1.9.88
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1167,10 +1167,24 @@ function getSoulEtcherSlotOccupants(clearDefeated = false) {
     return slots;
 }
 
+function findAvailableCompanionSlot(requestedSlot = null) {
+    const occupiedCompanionSlots = new Set(
+        BATTLE_AUTHORITY.getParticipants("party")
+            .filter(participant => participant.id !== "player")
+            .map(participant => Number(participant.metadata?.companionSlot))
+            .filter(slot => Number.isInteger(slot) && slot >= 1 && slot <= 2)
+    );
+    if (requestedSlot !== null) {
+        return [1, 2].includes(requestedSlot) && !occupiedCompanionSlots.has(requestedSlot)
+            ? requestedSlot
+            : null;
+    }
+    return [1, 2].find(slot => !occupiedCompanionSlots.has(slot)) || null;
+}
+
 function findSoulEtcherFreeCompanionSlot() {
-    const slots = getSoulEtcherSlotOccupants(true);
-    const index = slots.findIndex(slot => slot === null);
-    return index < 0 ? null : index + 1;
+    getSoulEtcherSlotOccupants(true);
+    return findAvailableCompanionSlot();
 }
 
 function createSoulEtcherClone(stage, companionSlot, options = {}) {
@@ -1301,17 +1315,19 @@ function resolveSoulEtcherPlayerTurnStart() {
     if (BATTLE_AUTHORITY.getState().phase !== "active" || activeTalkerEncounter) return;
     tickSoulEtcherAbsorbRegeneration("player");
     if (finishBattleIfResolved()) return;
-    const slot = findSoulEtcherFreeCompanionSlot();
     const player = GAME_STATE_AUTHORITY.getPlayerState();
-    if (slot && Number(player.hp) > 1) {
-        const hp = Math.max(0, Number(player.hp) - 1);
+    const slot = findSoulEtcherFreeCompanionSlot();
+    if (!slot) {
+        logCombat("Split Off did not trigger because both Companion slots are occupied.");
+    } else if (!Number.isFinite(Number(player?.hp)) || Number(player.hp) <= 1) {
+        logCombat("Split Off did not trigger because Soul Etcher needs at least 2 HP.");
+    } else {
+        const hp = Number(player.hp) - 1;
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
-        const flesh = createSoulEtcherClone("pound_of_flesh", slot);
+        createSoulEtcherClone("pound_of_flesh", slot);
         logCombat("Split Off passively shed 1 HP and immediately placed Pound of Flesh in Companion slot " + slot + ". It will act on its scheduled Companion turn.");
-    } else if (!slot) {
-        logCombat("Split Off did not trigger because both Companion slots are occupied.");
     }
     finishBattleIfResolved();
 }
@@ -7506,16 +7522,8 @@ console.info(
                     if (!BATTLE_AUTHORITY.getStatus().active) {
                         throw new Error("Charm Yōma can only be called into an active battle.");
                     }
-                    const occupiedCompanionSlots = new Set(
-                        BATTLE_AUTHORITY.getParticipants("party")
-                            .filter(participant => participant.id !== "player")
-                            .map(participant => Number(participant.metadata?.companionSlot))
-                            .filter(slot => Number.isInteger(slot) && slot >= 1 && slot <= 2)
-                    );
                     const requestedSlot = charmMatch[2] ? Number(charmMatch[2]) : null;
-                    const companionSlot = requestedSlot
-                        ? occupiedCompanionSlots.has(requestedSlot) ? null : requestedSlot
-                        : [1, 2].find(slot => !occupiedCompanionSlots.has(slot));
+                    const companionSlot = findAvailableCompanionSlot(requestedSlot);
                     if (!companionSlot) throw new Error("The selected Companion slot is no longer vacant.");
                     const inventory = GAME_STATE_AUTHORITY.getInventory();
                     const inventoryIndex = Number(charmMatch[1]);
