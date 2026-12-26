@@ -1,3 +1,9 @@
+## 2026-12-26 — Apply normal Companion death rules to Flesh clones
+
+- All Soul Etcher clone stages now use normal Companion death handling. Any clone reaching 0 HP is immediately removed from Battle Authority, which clears its actual Companion slot and mirrored Body Horror slot through the existing interface subscription.
+- Covered direct enemy damage, failed Absorb killing its selected Companion, and Pound of Flesh's self-consuming fallback Base Attack. Perfect Clone destabilization already removes its participant immediately.
+- Updated CORE_ENTRY to **1.9.86** and reconciled CORE, Combat Flow, Soul Etcher, Player, Interface, and Glossary documentation. Static source inspection only; no in-game test is claimed.
+
 ## 2026-12-26 — Repair Soul Etcher Companion turn completion and slot timing
 
 - Fixed Turn Authority completion validation: a Companion phase may complete even if its active Companion is defeated or removed by its own scheduled action. This covers Pound of Flesh's self-consuming fallback Base Attack, Organelle's failed Absorb damage, and Perfect Clone destabilization. Player actions still require a living Player.
