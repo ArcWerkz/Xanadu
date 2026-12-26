@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.84
+   Version: 1.9.85
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1344,15 +1344,23 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         return;
     }
     if (stage === "perfect_clone") {
-        if (Math.random() >= LOW_CHANCE) {
-            logCombat("Perfect Clone did not trigger its Low Chance automatic Shoot this turn.");
+        if (Math.random() < LOW_CHANCE) {
+            BATTLE_AUTHORITY.removeParticipant(cloneId);
+            logCombat("Perfect Clone destabilized and died instantly on its Companion turn.");
+            return;
+        }
+        if (Math.random() >= HIGH_CHANCE) {
+            logCombat("Perfect Clone survived destabilization but did not trigger its High Chance automatic Shoot this turn.");
             return;
         }
         const enemies = getLivingEnemies();
-        if (enemies.length === 0) return;
+        if (enemies.length === 0) {
+            logCombat("Perfect Clone survived destabilization and triggered Shoot, but no living enemy remained.");
+            return;
+        }
         const target = enemies[Math.floor(Math.random() * enemies.length)];
         const damage = applyCombatDamage(target.id, Number(clone.vitals?.damage) || 1, null, false, false, false);
-        logCombat("Perfect Clone used its Low Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
+        logCombat("Perfect Clone survived destabilization and used its High Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
         if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
     }
 }
