@@ -1290,7 +1290,6 @@ function resolveSoulEtcherPlayerTurnStart() {
     if (BATTLE_AUTHORITY.getState().phase !== "active" || activeTalkerEncounter) return;
     tickSoulEtcherAbsorbRegeneration("player");
     if (finishBattleIfResolved()) return;
-    const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const slot = findSoulEtcherFreeCompanionSlot();
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     if (slot && Number(player.hp) > 1) {
