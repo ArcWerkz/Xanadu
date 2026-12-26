@@ -36,6 +36,16 @@ This dossier holds Player-class abilities and discipline concepts removed from a
 
 ## Unassigned Player-class concept
 
+### Tarot Invocation
+- **Former association:** Soul Etcher — Homunculus Arts.
+- **Former cost:** 1 Player HP.
+- **Former target:** One selected Tarot containing a stored Yōma skill.
+- **Former effect:** Creates a temporary Homunculus actor using the Tarot's source Yōma profile, executes the stored Yōma skill against the selected enemy, then destroys one Tarot use.
+- **Former runtime:** This was previously registered as the `homunculus_arts` Discipline ability and exposed as USE HOMUNCULUS ARTS from Tarot inventory entries.
+- **Status:** Removed from the active Soul Etcher Discipline, Skill Pool, Skill Ledger, Combat Actors / Player Class Combat Authority registries, CORE executor, and Inventory action UI at the user's direction. Preserved here as a WIP Player-class concept only; it is not selectable or executable. The active Homunculus Arts Discipline now consists of the crystal, Crystallize / Process, Point's Crystal interaction, and Prime / Detonate.
+
+## Unassigned Player-class concept
+
 ### Bargain
 - **Former association:** Dosa/Dog command design.
 - **Status:** Removed from the active command set and retained here as a WIP Player-class concept at the user's direction. It is not registered, selectable, or executable.
