@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.18
+ * Version: 1.0.19
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.18";
+const VERSION = "1.0.19";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -36,7 +36,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
       }),
       purification: Object.freeze({
         name: "Purification",
-        abilities: Object.freeze(["seal", "osmose", "transmog", "call"])
+        abilities: Object.freeze(["purify", "osmose", "transmog", "call"])
       })
     })
   }),
@@ -313,29 +313,22 @@ const DEFINITIONS = {
     }
   },
 
-  seal: {
-    id: "seal",
-    name: "Seal",
+  purify: {
+    id: "purify",
+    name: "Purify",
     classification: "discipline_ability",
     owner: { type: "class", id: "dosa" },
     discipline: "purification",
-    cost: { mp: "all" },
-    cooldownTurns: 3,
     target: "single_enemy",
-    restrictions: {
-      excludedTargetTypes: ["boss", "swarm"],
-      minimumCasterHp: 3
-    },
+    cost: { mp: 2, mirrorCharges: 1 },
     effect: {
-      type: "divine_technique",
-      instantKillChance: 0.40
+      type: "instant_kill",
+      chance: "low",
+      chanceValue: 0.20,
+      onSuccess: "record_enemy_defeat",
+      balance: { light: 2, dark: -1 }
     },
-    failure: {
-      type: "lose_resource",
-      resource: "hp",
-      amount: 1,
-      when: "miss"
-    },
+    failure: { additionalCost: { mirrorCharges: 1 } },
     rulesStatus: "defined"
   },
 
@@ -343,19 +336,21 @@ const DEFINITIONS = {
     id: "osmose",
     name: "Osmose",
     classification: "discipline_ability",
-    owner: {
-      type: "class",
-      id: "dosa"
-    },
+    owner: { type: "class", id: "dosa" },
     discipline: "purification",
-    cost: {
-      hp: 1
-    },
+    cost: { hp: 1, mp: 1 },
     effect: {
-      type: "restore_resource",
-      resource: "mp",
-      amount: 1
-    }
+      type: "restore_dosa_action_charges",
+      charges: { lantern: 1, mirror: 1 },
+      lightDominant: { playerHp: 2, dogMp: 1, dogHp: 1 },
+      darkDominant: {
+        enemyTurnDamageChance: 0.40,
+        randomEnemyDamage: 1,
+        dogIncomingDamageReduction: 1,
+        dogOutgoingDamageBonus: 1
+      }
+    },
+    rulesStatus: "defined"
   },
 
   transmog: {
