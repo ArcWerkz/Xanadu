@@ -144,7 +144,7 @@ Do not describe a feature as implemented merely because it is visible in the int
 | **Mirror** | Dosa Action Command with 2 charges per battle. Splits the next incoming enemy hit against Dosa or Dog in half, reflecting the other half. Dog's successful hits raise reflection strength to x3, then x6. |
 | **Dosa command charges** | Encounter-local Lantern and Mirror use counts. Initialize at battle start; do not persist between encounters. |
 | **Mirror reflection strength** | The multiplier applied to the reflected half of an incoming hit. Dog's successful enemy hits advance x1 → x3 → x6; the sequence resets after the x6 reflection resolves or Mirror charges run out. |
-| **Embalm** | Dosa Occultism Discipline Ability. Marks any living enemy for 2 turns and deals 1 damage at each round end. Any damage source that defeats the marked enemy during the active window leaves an Unstable Talisman; normal combat loot is unchanged. |
+| **Embalm** | Dosa Occultism Discipline Ability. Marks any living enemy for 2 turns and deals 1 base damage plus SOUL at each round end. Any damage source that defeats the marked enemy during the active window leaves an Unstable Talisman; normal combat loot is unchanged. |
 | **Fuse Tarots** | Shared Inventory function available to every Player outside battle. Consumes two different regular Tarots, each holding one skill, and creates one Lucky Tarot retaining one input skill at equal 50/50 odds. Lucky Tarots cannot be fusion inputs. |
 | **Unstable Talisman** | Item left by an enemy killed from any source while Embalm's two-turn mark is active. FEED DOG consumes it: a living Dog restores 3 HP; a Hibernating Dog awakens at 50% MAX HP. Grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. It dissolves after 5 successful movement steps after battle if unused. |
 | **Purify** | Dosa Purification Discipline Ability. Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Adds 2 Light and removes 1 Dark. |
@@ -152,6 +152,7 @@ Do not describe a feature as implemented merely because it is visible in the int
 | **Dosa Light/Dark Balance** | Persistent Player-state values used by Dosa Mystic Arts. Embalm adds 2 Dark and removes 1 Light; Purify adds 2 Light and removes 1 Dark. The larger value is dominant; equal values are Neutral. |
 | **Embody** | Dog's commanded balance-attunement action. While Light dominates, Dog restores 1 HP per Dog turn and gains additional damage equal to Player Humanity × 0.100. While Dark dominates, Dog gains +1 damage and loses 1 HP per Dog turn. The attunement ends when its dominance shifts. |
 | **Bargain** | Unassigned WIP Player-class concept. Not registered, selectable, or executable; mechanics remain undefined. |
+| **Transmog** | Former Dosa Purification concept: consume a selected Spellbook to create a Talisman. Retained only in the Player-class WIP reserve; not registered, selectable, or executable. |
 
 | **봉 / 파** | Hangul glyphs used on the Dosa Mystic Arts controls: 봉 labels Purify (Seal) and 파 labels Embalm (Break). |
 
@@ -186,7 +187,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | Dog Companion, Forms, Brace, Hibernate, Infuse and Spellbook interactions | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md) | Canonical Dog Companion design and implementation status. |
 | Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
 | Brawler stance, Pummel, Stinger, Athletics, Counter, Malice | [Brawler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-BRAWLER.md) | Canonical Brawler design and implementation status. |
-| Retired and proposed Player class material | [Player WIP dossier](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Non-active concepts; not runtime authority. |
+| Retired and proposed Player class material | [Player WIP dossier](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Non-active concepts, including Transmog; not runtime authority. |
 | Gambler class and Miser / 12 Chambers disciplines | [Gambler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-GAMBLER.md) | Active Gambler rules, approved pending designs, and runtime status. |
 | CORE runtime behavior | [CORE dossier](Authorities/00_CORE/CORE.md) | Runtime authority and gameplay effects implemented in CORE. |
 | Interface construction and presentation | [Interface dossier](Authorities/08_INTERFACE/INTERFACE.md) | UI structure and presentation contract. |
