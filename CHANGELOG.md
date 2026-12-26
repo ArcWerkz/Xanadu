@@ -1,3 +1,10 @@
+## 2026-12-25 — Interface authority duplicate declaration fix
+
+- Fixed duplicate block-scoped `participant` and `conditions` declarations in the Brawler Stance renderer by reusing the participant and conditions resolved at the start of the renderer block.
+- Renamed the second local `commands` container to `stanceCommands`, keeping the Discipline ability buttons and Grit/Release/Grin controls as separate command groups.
+- Interface Authority advanced to 1.26.38; updated the Interface dossier version marker. No combat rules, action eligibility, or routing behavior changed.
+- Static source syntax validation passed after the fix; browser runtime verification remains outstanding.
+
 ## 2026-12-25 — Brawler Stinger validation terminology
 
 - Corrected the CORE Stinger executor's class-validation error message: Stinger is identified as a Brawler Combat action, not as belonging to a Pugilism Discipline. Pugilism remains a combat-action grouping.
