@@ -6506,6 +6506,7 @@ function handlePlayerStep(playerState) {
             const destination = await resolveTransitionDestination(transition, mapData, playerState);
             if (destination.mapData.id === mapData.id) {
                 WORLD_AUTHORITY.setPlayerPosition(destination.playerPosition);
+                processObeliskRoomEntry(WORLD_AUTHORITY.getPlayerState());
                 WORLD_AUTHORITY.setMovementLocked(false);
             } else {
                 await replaceActiveWorld(
