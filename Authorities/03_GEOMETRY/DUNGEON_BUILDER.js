@@ -150,7 +150,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         throw new TypeError("[XANADU] Dungeon object sidecar has an invalid format or map size.");
     }
 
-    const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "obelisk", "bossMarker, "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+    const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
