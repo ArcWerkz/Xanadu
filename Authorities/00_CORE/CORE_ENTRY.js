@@ -1160,7 +1160,7 @@ async function executeLantern(action) {
     }
 
     updateDosaCommandState({ lanternCharges: Number(commandState.lanternCharges) - 1 });
-    const initialDamage = applyCombatDamage(targetId, 1, null, true, false, false);
+    const initialDamage = applyCombatDamage(targetId, 1, null, true, false, "might");
     const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
     if (latestTarget && latestTarget.vitals?.hp > 0) {
         BATTLE_AUTHORITY.updateParticipant(targetId, {
@@ -4201,10 +4201,10 @@ async function resolveRoundEffects() {
                 let damageAmount = Number(condition.damagePerTurn) || 1;
                 let damageStat = condition.type === "phosphorous_burn" ? "soul" : "might";
                 if (condition.type === "dosa_lantern_burn") {
-                    const dog = BATTLE_AUTHORITY.getParticipant("dog");
-                    const missingDogHp = Math.max(0, Number(dog?.vitals?.maxHp || 0) - Number(dog?.vitals?.hp || 0));
+                    const dog = BATTLE_AUTHORITY.getParticipant("dog") || GAME_STATE_AUTHORITY.getDogState();
+                    const missingDogHp = Math.max(0, Number(dog?.vitals?.maxHp ?? dog?.maxHp ?? 0) - Number(dog?.vitals?.hp ?? dog?.hp ?? 0));
                     damageAmount = 1 + missingDogHp;
-                    damageStat = false;
+                    damageStat = "might";
                 }
                 const damageResult = applyCombatDamage(participant.id, damageAmount, null, false, false, damageStat);
                 const hp = damageResult.remainingHP;
@@ -7073,7 +7073,7 @@ console.info(
                 const requestedTargetId = ["substitute", "homunculus_arts"].includes(actionId) ? null : requestedValue;
                 const friendlyTargetActions = ["adrenaline"];
                 const needsEnemyTarget = [
-                    "lantern", "burn", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "crystalize", "eat", "bribe", "extort", "assault", "poach", "homunculus_arts", "body_horror"
+                    "lantern", "shoot", "fire_shot", "ice_shot", "sedative", "mark", "crystalize", "eat", "bribe", "extort", "assault", "poach", "homunculus_arts", "body_horror"
                 ].includes(actionId);
                 const weakenedEnemy = getLivingEnemies().find(enemy => {
                     const maxHp = Number(enemy.vitals?.maxHp) || 0;
