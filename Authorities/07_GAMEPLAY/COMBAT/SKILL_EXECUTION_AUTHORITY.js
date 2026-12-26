@@ -20,7 +20,7 @@
  * - Resolve defined resource costs.
  * - Apply defined damage.
  * - Resolve Devour success and failure.
- * - Keep persistent Player and Doggo resources
+ * - Keep persistent Player and Dog resources
  *   under GAME_STATE_AUTHORITY ownership.
  * - Keep temporary combat participants under
  *   BATTLE_AUTHORITY ownership.
@@ -56,7 +56,7 @@ const EXECUTABLE_SKILLS = new Set([
 
 const PERSISTENT_ACTORS = new Set([
     "player",
-    "doggo"
+    "dog"
 ]);
 
 function isObject(value) {
@@ -152,13 +152,13 @@ export function createSkillExecutionAuthority(
 
         requireMethod(
             gameStateAuthority,
-            "updateDoggo",
+            "updateDog",
             "GAME_STATE_AUTHORITY"
         );
 
         requireMethod(
             gameStateAuthority,
-            "awardDoggoGp",
+            "awardDogGp",
             "GAME_STATE_AUTHORITY"
         );
     }
@@ -184,14 +184,14 @@ export function createSkillExecutionAuthority(
             return state.player;
         }
 
-        if (actorId === "doggo") {
-            if (!isObject(state.doggo)) {
+        if (actorId === "dog") {
+            if (!isObject(state.dog)) {
                 throw new Error(
-                    "Persistent Doggo state is unavailable."
+                    "Persistent Dog state is unavailable."
                 );
             }
 
-            return state.doggo;
+            return state.dog;
         }
 
         return null;
@@ -228,8 +228,8 @@ export function createSkillExecutionAuthority(
     ) {
         if (actorId === "player") {
             gameStateAuthority.updatePlayer(updates);
-        } else if (actorId === "doggo") {
-            gameStateAuthority.updateDoggo(updates);
+        } else if (actorId === "dog") {
+            gameStateAuthority.updateDog(updates);
         }
 
         const current = participant.vitals ?? {};
@@ -483,10 +483,10 @@ export function createSkillExecutionAuthority(
                 console.info("[XANADU] Confused redirected a Player attack to a friendly Yōma.", target.id);
             }
         }
-        if (source?.side === "enemy" && target.side === "party" && target.id !== "doggo") {
-            const doggo = battleAuthority.getParticipant("doggo");
-            const braceActive = (doggo?.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
-            if (doggo && Number(doggo.vitals?.hp) > 0 && braceActive) target = doggo;
+        if (source?.side === "enemy" && target.side === "party" && target.id !== "dog") {
+            const dog = battleAuthority.getParticipant("dog");
+            const braceActive = (dog?.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
+            if (dog && Number(dog.vitals?.hp) > 0 && braceActive) target = dog;
         }
         const currentHP = target.vitals.hp;
         const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
@@ -585,40 +585,40 @@ export function createSkillExecutionAuthority(
             multiplier * (ironhide?.incomingDamageMultiplier ?? 1) *
             (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
             (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
-        const brace = target.id === "doggo" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
+        const brace = target.id === "dog" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
         let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
         let remainingHP = Math.max(0, currentHP - appliedDamage);
-        let enteredDoggoHibernation = target.id === "doggo" && remainingHP <= 0;
-        if (enteredDoggoHibernation && brace) {
+        let enteredDogHibernation = target.id === "dog" && remainingHP <= 0;
+        if (enteredDogHibernation && brace) {
             const survivalChance = Number(getSkillRules("brace")?.effect?.fatalSurvivalChance) || 0.4;
             if (Math.random() < survivalChance) {
                 remainingHP = 1;
                 appliedDamage = Math.max(0, currentHP - 1);
-                enteredDoggoHibernation = false;
+                enteredDogHibernation = false;
                 console.info("[XANADU] Brace's Medium Chance succeeded: Dog survived a fatal blow at 1 HP.");
             } else {
-                const counter = resolveSwipe("doggo", { freeHpCost: true });
-                if (counter.success && typeof dependencies.onDoggoCounter === "function") {
-                    dependencies.onDoggoCounter(counter.targets);
+                const counter = resolveSwipe("dog", { freeHpCost: true });
+                if (counter.success && typeof dependencies.onDogCounter === "function") {
+                    dependencies.onDogCounter(counter.targets);
                 }
             }
         }
         const actorUpdates = {
             hp: remainingHP,
-            ...(enteredDoggoHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
+            ...(enteredDogHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
         };
         if (PERSISTENT_ACTORS.has(target.id)) {
             updateActorVitals(target.id, target, actorUpdates);
         } else {
             battleAuthority.updateParticipant(target.id, { vitals: { ...target.vitals, hp: remainingHP } });
         }
-        if (target.id === "doggo") {
-            const latestDoggo = battleAuthority.getParticipant("doggo");
-            if (latestDoggo) battleAuthority.updateParticipant("doggo", {
+        if (target.id === "dog") {
+            const latestDog = battleAuthority.getParticipant("dog");
+            if (latestDog) battleAuthority.updateParticipant("dog", {
                 conditions: [
-                    ...targetConditions.filter(condition => !["brace_active", "doggo_hibernating"].includes(condition.type)),
-                    ...(enteredDoggoHibernation
-                        ? [{ type: "doggo_hibernating", sourceId: "doggo", remainingTurns: 2 }]
+                    ...targetConditions.filter(condition => !["brace_active", "dog_hibernating"].includes(condition.type)),
+                    ...(enteredDogHibernation
+                        ? [{ type: "dog_hibernating", sourceId: "dog", remainingTurns: 2 }]
                         : brace ? [brace] : [])
                 ]
             });
@@ -764,7 +764,7 @@ export function createSkillExecutionAuthority(
         return createResult(true, {
             skillId,
             actorId,
-            additionalDoggoActions: rules.effect.additionalDoggoActions,
+            additionalDogActions: rules.effect.additionalDogActions,
             cost: { hp: rules.cost.hp }
         });
     }
@@ -1059,15 +1059,15 @@ export function createSkillExecutionAuthority(
                 getPersistentActor(actorId);
 
             if (
-                actorId === "doggo" &&
+                actorId === "dog" &&
                 currentActor
             ) {
-                gameStateAuthority.updateDoggo({
+                gameStateAuthority.updateDog({
                     gp: 0
                 });
             } else if (
                 actorId !== "player" &&
-                actorId !== "doggo" &&
+                actorId !== "dog" &&
                 isFiniteNumber(actorCheck.vitals.gp)
             ) {
                 battleAuthority.updateParticipant(actorId, {
@@ -1097,13 +1097,13 @@ export function createSkillExecutionAuthority(
         const currentActor =
             getPersistentActor(actorId);
 
-        if (actorId === "doggo" && currentActor) {
-            gameStateAuthority.awardDoggoGp(
+        if (actorId === "dog" && currentActor) {
+            gameStateAuthority.awardDogGp(
                 rules.effect.reward.gp
             );
         } else if (
             actorId !== "player" &&
-            actorId !== "doggo" &&
+            actorId !== "dog" &&
             isFiniteNumber(actorCheck.vitals.gp)
         ) {
             const updatedParticipant =
@@ -1136,8 +1136,8 @@ export function createSkillExecutionAuthority(
     }
 
     function resolveSubsume(actorId, targetId) {
-        if (actorId !== "doggo") {
-            return createResult(false, { reason: "subsume_is_doggo_exclusive" });
+        if (actorId !== "dog") {
+            return createResult(false, { reason: "subsume_is_dog_exclusive" });
         }
         const actorCheck = validateActor(actorId);
         if (!actorCheck.valid) return createResult(false, actorCheck);
@@ -1146,18 +1146,18 @@ export function createSkillExecutionAuthority(
 
         const actor = actorCheck.participant;
         if ((actor.conditions || []).some(condition => condition.type === "subsume_active")) {
-            return createResult(false, { reason: "doggo_is_already_subsuming" });
+            return createResult(false, { reason: "dog_is_already_subsuming" });
         }
 
         const target = targetCheck.participant;
         battleAuthority.updateParticipant(target.id, {
             conditions: [...(target.conditions || []).filter(condition => condition.type !== "subsume_latched"),
-                { type: "subsume_latched", sourceId: "doggo", remainingTurns: 2 }]
+                { type: "subsume_latched", sourceId: "dog", remainingTurns: 2 }]
         });
         battleAuthority.updateParticipant(actorId, {
             vitals: { ...actor.vitals, targetable: false },
             conditions: [...(actor.conditions || []).filter(condition => condition.type !== "subsume_active"),
-                { type: "subsume_active", sourceId: "doggo", targetId: target.id, remainingTurns: 2 }]
+                { type: "subsume_active", sourceId: "dog", targetId: target.id, remainingTurns: 2 }]
         });
 
         return createResult(true, {
@@ -1166,8 +1166,8 @@ export function createSkillExecutionAuthority(
             targetId: target.id,
             durationTurns: 2,
             damagePerTurn: 1,
-            doggoUntargetable: true,
-            doggoCannotAct: true
+            dogUntargetable: true,
+            dogCannotAct: true
         });
     }
 
@@ -1239,7 +1239,7 @@ export function createSkillExecutionAuthority(
                 );
 
             case "swipe":
-                return resolveSwipe(actorId, { freeHpCost: freeHpCost === true && actorId === "doggo" });
+                return resolveSwipe(actorId, { freeHpCost: freeHpCost === true && actorId === "dog" });
 
             case "devour":
                 return resolveDevour(
