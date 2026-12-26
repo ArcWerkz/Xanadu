@@ -4,7 +4,7 @@
 
 Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Dog, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
 
-The exported runtime version is **1.5.8**.
+The exported runtime version is **1.5.12**.
 
 Gameplay State does not own world position or movement, rendering/interface presentation, battle participant state, turn order, or the effects of combat skills. Temporary encounter participants belong to Battle Authority; CORE and the combat authorities coordinate changes to persistent resources.
 
@@ -68,6 +68,18 @@ Gameplay State currently supports the legacy Old Hag accessory purchase route:
 Accessory records retain their slot, rarity, rolled STAT and bonus, fixed vitality bonus, and inscription family/prefix/suffix/display phrase. New accessories receive an inscription when generated; legacy accessories without inscription data are backfilled when first equipped. Gameplay State owns the item data and equip/unequip transactions. It does not resolve inscription effects: CORE and the combat execution authorities evaluate active inscriptions, while Interface Authority presents the slot glyphs and inscription-only hover text.
 
 Chest loot can independently award an accessory. Map-authored chests may constrain the accessory slot and rarity; unspecified values roll randomly. Chest-generated accessories use the same item factory and receive the same random STAT, inscription, slot bonuses, and configured rarity bonus as other accessories. The chest reward API is exposed as `addChestAccessory(slot, rarity)` on the authority object and as a named export. The Old Hag six-offer stock composition, sale labels/discounts, and slot-and-rarity pricing remain unimplemented by the current shop purchase path.
+
+## Obelisk economy and Condition cleansing
+
+Gameplay State owns the Obelisk's persistent inventory and resource transactions; CORE owns Talk command routing and narration.
+
+- `obeliskCraftTarot()`: spends 500 Gold. An 80% success creates one regular Tarot carrying a random canonical Yōma skill; a 20% failure produces nothing. Gold is spent on failure.
+- `obeliskFuseTarot()`: spends 1,100 Gold. An 80% success creates one Lucky Tarot carrying a random canonical Yōma skill; a 20% failure creates a regular Tarot instead. Gold is spent on failure.
+- `obeliskDistillTarot(inventoryIndex)`: consumes one regular or Lucky Tarot and restores up to 4 HP and 4 MP, respecting maximums including equipped accessory vitality bonuses.
+- `obeliskTransmog(spellbookIndex, tarotIndex)`: consumes one physical Spellbook and one separate regular/Lucky Tarot on every attempt. The mutually exclusive outcomes are 20% random Accessory, 40% random Spellbook not already owned, and 40% failure. If no unowned Spellbook remains, the Spellbook result is unavailable and resolves as failure.
+- `clearAllConditions()`: atomically removes the Player's persistent Condition collection and Dog's equipped Spellbook Condition slot, returning the removed records for CORE narration. It does not clear unrelated battle-participant conditions; Safe Room entry cannot occur during an active battle.
+
+The Obelisk Transmog is a world-NPC transaction, not a Player class ability. It does not restore the retired Dosa Transmog runtime action. See the [canonical Obelisk dossier](TALK/Obelisk.md).
 
 ## Session and lifecycle operations
 
