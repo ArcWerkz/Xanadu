@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.64
+   Version: 1.9.65
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6086,7 +6086,12 @@ async function startXanadu() {
         }
 
         const launchParameters = new URLSearchParams(window.location.search);
-        const requestedClassId = launchParameters.get("class");
+        const requestedClassParameter = launchParameters.get("class");
+        // Preserve compatibility with existing links and saved launch URLs.
+        // "dosa" remains the canonical runtime class ID.
+        const requestedClassId = requestedClassParameter === "onmyoji"
+            ? "dosa"
+            : requestedClassParameter;
         const requestedMapId = launchParameters.get("map");
         const classNames = {
             dosa: "Dosa",
@@ -6099,7 +6104,7 @@ async function startXanadu() {
 
         if (requestedClassId !== null) {
             if (!Object.prototype.hasOwnProperty.call(PLAYER_CLASS_ABILITIES, requestedClassId)) {
-                throw new Error('[XANADU] Requested Player class "' + requestedClassId + '" is invalid.');
+                throw new Error('[XANADU] Requested Player class "' + requestedClassParameter + '" is invalid.');
             }
             GAME_STATE_AUTHORITY.updatePlayer({
                 class: requestedClassId,
