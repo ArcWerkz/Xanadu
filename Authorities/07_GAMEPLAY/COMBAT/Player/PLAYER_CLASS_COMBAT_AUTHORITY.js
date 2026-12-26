@@ -9,7 +9,7 @@ const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
 const AUTHORITY_VERSION = "1.4.0";
 
 const CLASS_ABILITIES = Object.freeze({
-    onmyoji: Object.freeze(["burn", "shield"]),
+    dosa: Object.freeze(["burn", "shield"]),
     mercenary: Object.freeze(["shoot", "grenade"]),
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
@@ -20,7 +20,7 @@ const CLASS_ABILITIES = Object.freeze({
 const BRAWLER_COMBAT_ACTIONS = Object.freeze(["stinger", "athletics"]);
 
 const DISCIPLINE_ABILITIES = Object.freeze({
-    onmyoji: Object.freeze({
+    dosa: Object.freeze({
         occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
         purification: Object.freeze(["seal", "osmose", "transmog"])
     }),
@@ -92,7 +92,7 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
 
     function getActiveClassId() {
         const player = gameStateAuthority?.getPlayerState?.() || {};
-        return normalizeClassId(player.class || "onmyoji");
+        return normalizeClassId(player.class || "dosa");
     }
 
     function getClassSkills(classId = getActiveClassId()) {
