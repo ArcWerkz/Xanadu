@@ -1,3 +1,12 @@
+## 2026-12-25 — Gambler Commitment and Sharpshooter bullet loading rules
+
+- Added Commitment as a Gambler passive that runs at the start of every Player turn: one independently random Sharpshooter round is generated, with a 20% Low Chance to generate a second.
+- Restricted duplicate loading only for Tower and Judgement. Each may occupy at most one Sharpshooter chamber at a time; Devil, Empress, Hierophant, and Fool may load repeatedly.
+- Preserved all six event-driven triggers: Companion damage → Devil; Player Ability/Skill miss → Empress; Player HP regeneration → Tower; one incoming Player damage instance of 3+ → Judgement; Spellbook Spell cast → Hierophant; spending all remaining MP → Fool.
+- All Commitment and event rounds use the existing random-vacant-chamber loader. Occupied chambers are not overwritten; a full cylinder rejects additional loads.
+- CORE_ENTRY advanced to 1.9.63. Updated CORE, Gambler, and root Glossary dossiers.
+- Source-level integration verification only; no live in-game battle test was run.
+
 ## 2026-12-25 — Gambler paired 12 Chambers cylinders and bullet activation
 
 - Reduced both cylinder displays to two-thirds of the previous size and arranged them diagonally: Gambler upper-right, Sharpshooter lower-left.
