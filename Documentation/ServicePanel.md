@@ -24,7 +24,7 @@ The Service Panel is an Interface presentation change. It reuses existing servic
 
 The main menu is the entry point to the game and includes **Start Game**, **Character Select**, **Help**, **About**, and **Quit Game**. It uses the selected world-map BMP as its backdrop, with the existing dark overlay and antique-gold / charcoal / parchment presentation.
 
-Character Select presents the six available Player classes: Onmyōji, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher. Each class card exposes its role, defining Class Abilities, subclass disciplines, ability descriptions, and current runtime availability. Shared Player abilities are presented separately from class abilities.
+Character Select presents the six available Player classes: Dosa, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher. Each class card exposes its role, defining Class Abilities, subclass disciplines, ability descriptions, and current runtime availability. Shared Player abilities are presented separately from class abilities.
 
 Selecting a class updates the existing Gameplay State Player identity (`player.class` and its display `player.name`) and clears the active subclass. It does not create a separate character record, class authority, or save system. The selected class is the identity used by the existing combat actor and class-eligibility authorities when gameplay starts. The current selection is marked on the class card; Start Game begins with that selection.
 
@@ -38,7 +38,7 @@ The tray contains five buttons, in this order:
 |---|---|
 | INVENTORY | Player's carried items |
 | MERCHANT | General Merchant catalogue, or the Old Hag accessory shop during her shop encounter |
-| STATUS | Player / Doggo status, active conditions, equipment summary, and an expandable Session Status sub-menu |
+| STATUS | Player / Dog status, active conditions, equipment summary, and an expandable Session Status sub-menu |
 | EQUIPMENT | Equipped accessory slots and active equipment bonuses |
 | OPTIONS | Tabbed window: Return to Main Menu, Audio, Visual, Controls, Reset Run |
 
@@ -54,13 +54,13 @@ Only one service pane is active at a time.
 - **Select a different service:** Replaces the current pane contents with the newly selected service.
 - **Select the active service again:** Closes the pane.
 - **Select the pane's × control:** Closes the pane.
-- **Select a remaining sidebar panel:** Closes the service pane and switches the sidebar panel. The sidebar contains Abilities, Doggo, Occult, and Purification; Status and Session Status are available only through the header Status service.
+- **Select a remaining sidebar panel:** Closes the service pane and switches the sidebar panel. The sidebar contains Abilities, Dog, Occult, and Purification; Status and Session Status are available only through the header Status service.
 
 The active tray button receives the active visual treatment and exposes its expanded state through `aria-expanded`. Inactive buttons report `aria-expanded="false"`. **OPTIONS** opens the shared service pane like the other tray buttons. Its five tabs appear inside the window and switch the content area in place; selecting a tab does not close the pane.
 
 The active service is held in Interface state as `activeService`. The panel renderer reads that value and routes the selected service to its existing content renderer. When no service is active, the pane is hidden and its content container is cleared.
 
-The public `setPanel()` interface entry point accepts both the service names and the remaining sidebar panel names. `STATUS` opens the header Status service, while `SESSION` remains a compatibility alias that opens Status with its Session Status sub-menu expanded. Neither Status nor Session Status appears in the sidebar. The remaining sidebar panels are Abilities, Doggo, Occult, and Purification.
+The public `setPanel()` interface entry point accepts both the service names and the remaining sidebar panel names. `STATUS` opens the header Status service, while `SESSION` remains a compatibility alias that opens Status with its Session Status sub-menu expanded. Neither Status nor Session Status appears in the sidebar. The remaining sidebar panels are Abilities, Dog, Occult, and Purification.
 
 ## 4. Shared display pane
 
@@ -115,7 +115,7 @@ Spellbook offers retain their session-assigned rarity and Gold price. Configured
 
 ### 5.3 Status and Session Status
 
-Status presents the Player and Doggo vitals, effective Player stats, active conditions, and equipment summary. A compact icon button at the bottom-left of the Status content expands the Session Status sub-menu in the same pane. The icon toggles the sub-menu open and closed; it does not open a second service window.
+Status presents the Player and Dog vitals, effective Player stats, active conditions, and equipment summary. A compact icon button at the bottom-left of the Status content expands the Session Status sub-menu in the same pane. The icon toggles the sub-menu open and closed; it does not open a second service window.
 
 The Session Status sub-menu presents the current session record:
 
@@ -192,11 +192,11 @@ Hover no longer opens, follows, or dismisses item details. Existing item-specifi
 The Service Panel does not replace the entire right sidebar. The sidebar retains only the legacy panels:
 
 - Abilities
-- Doggo
+- Dog
 - Occult
 - Purification
 
-Status and its expandable Session Status sub-menu are accessed through the header Service Panel, not the sidebar. The Player and Doggo vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Status (including its Session Status sub-menu), Equipment, and Options are available from the header tray.
+Status and its expandable Session Status sub-menu are accessed through the header Service Panel, not the sidebar. The Player and Dog vitals remain in the sidebar's existing vitals area. Inventory, Merchant, Status (including its Session Status sub-menu), Equipment, and Options are available from the header tray.
 
 Selecting a sidebar panel closes the active service pane so the two navigation systems do not remain open as competing content views.
 
