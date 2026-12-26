@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.67";
+const AUTHORITY_VERSION = "1.26.68";
 
 const state = {
     status: "uninitialized",
@@ -3531,10 +3531,11 @@ function createDogPortrait(hp, maxHp, hibernating = false, className = "xan-dog-
     eyes.setAttribute("class", hibernating ? "xan-dog-eyes is-closed" : "xan-dog-eyes is-open");
     eyes.setAttribute("aria-hidden", "true");
     for (const x of [34, 50, 66]) {
+        const eyeYOffset = x === 50 ? 0 : 3;
         const eye = document.createElementNS(namespace, "path");
         eye.setAttribute("d", hibernating
-            ? `M${x-4} 43 Q${x} 46 ${x+4} 43`
-            : `M${x-4} 43 Q${x} 37 ${x+4} 43 Q${x} 48 ${x-4} 43 Z`);
+            ? `M${x-4} ${43+eyeYOffset} Q${x} ${46+eyeYOffset} ${x+4} ${43+eyeYOffset}`
+            : `M${x-4} ${43+eyeYOffset} Q${x} ${37+eyeYOffset} ${x+4} ${43+eyeYOffset} Q${x} ${48+eyeYOffset} ${x-4} ${43+eyeYOffset} Z`);
         eye.setAttribute("fill", hibernating ? "none" : "#e32636");
         eye.setAttribute("stroke", "#e32636");
         eye.setAttribute("stroke-width", hibernating ? "2.4" : "1");
@@ -3543,7 +3544,7 @@ function createDogPortrait(hp, maxHp, hibernating = false, className = "xan-dog-
         if (!hibernating) {
             const pupil = document.createElementNS(namespace, "circle");
             pupil.setAttribute("cx", String(x));
-            pupil.setAttribute("cy", "42.5");
+            pupil.setAttribute("cy", String(42.5 + eyeYOffset));
             pupil.setAttribute("r", "1.45");
             pupil.setAttribute("fill", "#160d0d");
             eyes.appendChild(pupil);
