@@ -2,7 +2,7 @@
 
 - Replaced the GitHub Contents API directory scan with the small same-origin `Authorities/03_GEOMETRY/MAPS/catalogue.json` registry. Startup no longer depends on GitHub API rate limits or directory-listing requests.
 - The catalogue explicitly records every published map, its sidecar format, and optional dungeon membership. CORE now loads only the selected map's dungeon manifest instead of fetching every dungeon manifest serially.
-- Preserved the session `mapLedger`, requested/random map selection, BMP parsing, sidecar parsing, and dungeon floor validation. Updated the map catalogue workflow and CORE runtime dossier. CORE_ENTRY advanced to **1.9.100**.
+- Preserved the session `mapLedger`, requested/random map selection, BMP parsing, sidecar parsing, and dungeon floor validation. Map selection previews now resolve only the selected map's declared dungeon manifest rather than scanning every manifest. Updated the map catalogue workflow, CORE runtime dossier, and Interface dossier. CORE_ENTRY advanced to **1.9.100**; Interface Authority advanced to **1.26.87**.
 - Source-level verification only; no browser or in-game test was performed.
 
 ## 2026-12-26 — Redraw Soul Etcher anatomical Heart glyph
