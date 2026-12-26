@@ -136,3 +136,8 @@ The Gambler cylinder retains the loaded question-mark bullet after activation. T
 ### Sharpshooter cylinder mechanical rotation — Interface Authority 1.26.47
 
 The Sharpshooter cylinder rotates as a chamber face around a stationary central axle pin. The six chamber openings and loaded rounds rotate together beneath the fixed pin. The three counterclockwise revolutions use a 2.8-second motion profile: sustained rotation followed by progressively tighter deceleration and a precise final alignment to the CORE-selected landing chamber. The final landing and validator reveal remain synchronized to the cylinder animation's completion event. Reduced-motion preferences shorten the visual spin while preserving completion behavior.
+
+
+### 12 Chambers dice-pip round glyphs — Interface Authority 1.26.48
+- Both cylinder faces now render round identity as dice-style pips: Devil 3, Empress 4, Tower 5, Judgement 2, Hierophant 6, and Fool 0 (blank face).
+- The Gambler's concealed validator remains a question mark until the Sharpshooter spin completes; the reveal then uses the matching pip face. Gameplay state and resolution are unchanged.
