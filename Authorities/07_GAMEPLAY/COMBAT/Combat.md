@@ -309,3 +309,8 @@ CORE records each enemy defeat or consumption once and applies the existing key,
 ### Gnash result handling
 
 Skill Execution Authority returns immutable execution results. Dosa's Dark Gnash follow-up composes a new aggregate result containing both hit records; it does not mutate the original result. The second hit remains free of a second Dog HP cost.
+
+
+## Character Select loadout reference
+
+The Character Select card is generated from the class catalogue and presents the selected class's starting stats, class abilities / Player Combat actions, and complete Discipline loadout. Soul Etcher's Homunculus Arts description includes Tarot Invocation and the three-shard crystal system: Crystallize / Process, Point's Crystal interaction, and Prime / Detonate. Character Select is informational apart from selecting the Player class; it does not add a separate Discipline-selection step. Its responsive card is fitted to the viewport without internal scrolling, with Return to Main Menu bottom-left and Continue to Map Select bottom-right. Interface Authority owns this layout; combat authority and turn scheduling are unchanged.
