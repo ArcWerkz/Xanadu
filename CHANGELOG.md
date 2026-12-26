@@ -1,3 +1,17 @@
+## 2026-12-25 — Gambler Bribe and Take Cover runtime implementation
+
+- Registered Bribe in Skill Pool, Gambler's Miser Discipline, and the executable discipline catalogue. The Miser interface now presents eligible Unit / Swarm / Stalker targets with 333 / 666 / 999 Gold offer controls.
+- Bribe reads the Player's existing `player.gold` value directly. The selected offer is capped by the current balance and deducted whether the attempt succeeds or fails. Success removes the target from the encounter; Bosses and non-eligible categories are rejected.
+- Bribe chance tiers follow the Combat dossier's canonical probabilities: 333 Gold = Unit 40% / Swarm 20% / Stalker 0%; 666 = Unit 75% / Swarm 40% / Stalker 20%; 999 = Unit 100% / Swarm 75% / Stalker 20%. The base chance is multiplied by current Player HP / maximum HP.
+- Added Take Cover to Gambler's Player Combat action catalogue and menu in place of shared Guard. It costs 0 MP, has a 40% chance to evade the next positive incoming damage instance, includes DOT, is consumed whether its roll succeeds or fails, and has a 1-turn cooldown.
+- Take Cover's shared damage-resolution hook runs after substitute, Hound interception, and Vigilance checks. If the Gambler actually takes damage, CORE automatically applies Coin Toss Tails' secondary escape effect without casting Coin Toss or consuming an additional Player action, then places the normal Coin Toss skill on a 1-turn cooldown. This blocks a manual Coin Toss on the next Player turn after the automatic trigger.
+- Preserved automatic Tails through the round-end Player DOT condition update so the local condition snapshot cannot overwrite the new effect or restore a consumed Take Cover condition.
+- Removed Bluff from active class registration, executable class abilities, Skill Pool, CORE execution, and interface presentation. Its WIP record remains in WIP_PLAYER_CLASSES.md.
+- Removed the Tails Shoot damage penalty. Ordinary manual Coin Toss cost and two-turn result behavior remain otherwise unchanged. Take Cover's automatic trigger does not call Player-action tick logic or bypass Twelve Chambers event processing.
+- Updated CORE_ENTRY to 1.9.57, Player Class Combat Authority to 1.4.0, Combat Actors to 1.4.0, Skill Ledger to 1.0.14, Skill Pool to 1.3.8, and Interface Authority to 1.26.41.
+- Updated Gambler, Player, Combat, Combat Flow, Interface, Glossary, and WIP Player Classes documentation to match runtime behavior. The earlier design-only changelog entry remains historical.
+- Verification: traced catalogue registration, class/discipline validation, command parsing and routing, executor effects, damage interception, DOT handling, cooldowns, and interface controls. No automated test suite or browser gameplay session was run; live in-game verification remains outstanding.
+
 ## 2026-12-25 — Gambler design reconciliation and Bribe offer source
 
 - Reconciled Gambler's active class catalogue in the dossiers: Bluff is moved to WIP; Shoot and ordinary Coin Toss remain active and unchanged.
