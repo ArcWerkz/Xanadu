@@ -302,3 +302,8 @@ These are audit findings, not new gameplay rules. Resolve the design/source auth
 ## Defeat narration and reward ordering
 
 CORE records each enemy defeat or consumption once and applies the existing key, Gold, XP, progression, and kill/session changes without duplicating reward transactions. Reward messages are queued until the resolving Player, Companion, Enemy, or round-effect action has emitted its completion narration. The Event Log order is the defeat/consumption notice, the killing action's narration, applicable key and Gold messages, XP and level-up messages, then any associated Dog Subsume follow-up. Multi-target actions resolve all their kill narration before the queued reward messages are released. Reward amounts, modifiers, loot-forfeiture rules, and progression calculations are unchanged.
+
+
+### Gnash result handling
+
+Skill Execution Authority returns immutable execution results. Dosa's Dark Gnash follow-up composes a new aggregate result containing both hit records; it does not mutate the original result. The second hit remains free of a second Dog HP cost.
