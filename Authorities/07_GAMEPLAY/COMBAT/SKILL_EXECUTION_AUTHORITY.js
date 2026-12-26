@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.2.0
+ * Version: 1.2.1
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -624,7 +624,7 @@ export function createSkillExecutionAuthority(
         };
     }
 
-    function resolveGnash(actorId, targetId) {
+    function resolveGnash(actorId, targetId, options = {}) {
         const skillId = "gnash";
         const rules = getSkillRules(skillId);
 
@@ -645,21 +645,11 @@ export function createSkillExecutionAuthority(
             return createResult(false, targetCheck);
         }
 
-        const costCheck = validateHpCost(
-            actorCheck.vitals,
-            rules
-        );
-
-        if (!costCheck.valid) {
-            return createResult(false, costCheck);
+        if (options.freeHpCost !== true) {
+            const costCheck = validateHpCost(actorCheck.vitals, rules);
+            if (!costCheck.valid) return createResult(false, costCheck);
+            applyHpCost(actorId, actorCheck.participant, actorCheck.vitals, rules);
         }
-
-        applyHpCost(
-            actorId,
-            actorCheck.participant,
-            actorCheck.vitals,
-            rules
-        );
 
         const skillDamage = resolveActorDamage(actorCheck, rules);
         const damage = applyDamage(
@@ -673,7 +663,7 @@ export function createSkillExecutionAuthority(
             actorId,
             targets: [damage],
             cost: {
-                hp: rules.cost.hp
+                hp: options.freeHpCost === true ? 0 : rules.cost.hp
             }
         });
     }
@@ -1214,10 +1204,7 @@ export function createSkillExecutionAuthority(
 
         switch (skillId) {
             case "gnash":
-                return resolveGnash(
-                    actorId,
-                    targetId
-                );
+                return resolveGnash(actorId, targetId, { freeHpCost: freeHpCost === true && actorId === "dog" });
 
             case "swipe":
                 return resolveSwipe(actorId, { freeHpCost: freeHpCost === true && actorId === "dog" });
