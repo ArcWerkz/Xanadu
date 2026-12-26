@@ -156,3 +156,8 @@ This class uses the shared Player interface process: Character Select selects th
 ## 12 Chambers post-spin reveal
 
 The Gambler validator bullet displays **?** while ready and remains concealed throughout the Sharpshooter cylinder's three counterclockwise revolutions. When that cylinder finishes and settles on its selected chamber, the same prepared Gambler glyph is revealed in the upper-right cylinder. CORE retains the consumed validator alongside the authoritative landing record; the Interface only controls when the glyph becomes visible. Match/mismatch and chamber effects remain resolved by the existing CORE action path.
+
+
+### Sharpshooter cylinder rotation presentation
+
+The Sharpshooter cylinder face turns around a stationary central pin, with its six chambers and loaded rounds rotating as one assembly. Its three counterclockwise revolutions sustain motion before progressively slowing into the selected landing chamber; the Gambler pick is revealed only after the face settles.
