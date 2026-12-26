@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.11";
+const AUTHORITY_VERSION = "1.5.12";
 
 const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1023,6 +1023,27 @@ function equipDogSpellbook(inventoryIndex, conditionId = null, confirmReplacemen
     return Object.freeze({ equipped: true, conditionId, conditionName: option.name, spellbookId: book.id, spellbookName: book.name, replaced, slot: cloneData(slot), inventory: getSpellbookInventory(), state: getState() });
 }
 
+function clearAllConditions() {
+    const next = cloneData(data);
+    const removed = [
+        ...(next.conditions || []).map(condition => ({
+            id: condition?.id || condition?.conditionId || condition?.type || "condition",
+            name: condition?.name || condition?.conditionName || condition?.id || condition?.conditionId || "Condition",
+            source: "player"
+        })),
+        ...(next.dog?.spellbookConditionSlot ? [{
+            id: next.dog.spellbookConditionSlot.id,
+            name: next.dog.spellbookConditionSlot.name || next.dog.spellbookConditionSlot.id,
+            source: "dog"
+        }] : [])
+    ];
+    if (removed.length === 0) return Object.freeze({ removed: [], count: 0, state: getState() });
+    next.conditions = [];
+    if (next.dog) next.dog.spellbookConditionSlot = null;
+    commit(next);
+    return Object.freeze({ removed: cloneData(removed), count: removed.length, state: getState() });
+}
+
 function getActiveSpellbookConditions() {
     const conditions = (data.conditions || []).filter(condition => condition?.active !== false).map(condition => ({ ...cloneData(condition), source: "player" }));
     if (data.dog?.present === true && data.dog.spellbookConditionSlot) conditions.push({ ...cloneData(data.dog.spellbookConditionSlot), source: "dog" });
@@ -1484,6 +1505,129 @@ function addChestAccessory(slot = "random", rarity = "random") {
     return Object.freeze({ item: cloneData(item), state: getState() });
 }
 
+function getObeliskTarotSkillPool() {
+    return getAllSkills().filter(skill => skill?.category === SKILL_CATEGORIES.YOMA);
+}
+
+function createObeliskTarot(category = "TAROT") {
+    if (!["TAROT", "LUCKY TAROT"].includes(category)) throw new TypeError("[XANADU] Invalid Obelisk Tarot category.");
+    const pool = getObeliskTarotSkillPool();
+    if (pool.length === 0) throw new Error("[XANADU] No Yōma skills are available for Tarot crafting.");
+    const skill = pool[Math.floor(Math.random() * pool.length)];
+    return {
+        id: "obelisk-" + category.toLowerCase().replace(/\s+/g, "-") + "-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+        category, type: category, itemType: category,
+        name: category === "LUCKY TAROT" ? "Lucky Tarot" : "Tarot",
+        skill: skill.id,
+        source: "Obelisk"
+    };
+}
+
+function obeliskCraftTarot() {
+    const cost = 500;
+    if (data.player.gold < cost) throw new Error("Craft requires 500 Gold.");
+    const next = cloneData(data);
+    next.player.gold -= cost;
+    const failed = Math.random() < 0.20;
+    const item = failed ? null : createObeliskTarot("TAROT");
+    if (item) next.inventory.push(item);
+    commit(next);
+    return Object.freeze({ success: !failed, failed, cost, item: cloneData(item), remainingGold: next.player.gold, state: getState() });
+}
+
+function obeliskFuseTarot() {
+    const cost = 1100;
+    if (data.player.gold < cost) throw new Error("Fuse requires 1,100 Gold.");
+    const next = cloneData(data);
+    next.player.gold -= cost;
+    const failed = Math.random() < 0.20;
+    const item = createObeliskTarot(failed ? "TAROT" : "LUCKY TAROT");
+    next.inventory.push(item);
+    commit(next);
+    return Object.freeze({ success: !failed, failed, cost, item: cloneData(item), remainingGold: next.player.gold, state: getState() });
+}
+
+function consumeObeliskInventoryItem(inventory, index, allowedCategories) {
+    if (!Number.isInteger(index) || index < 0 || index >= inventory.length) throw new RangeError("[XANADU] Obelisk Inventory selection is invalid.");
+    const item = inventory[index];
+    const category = String(item?.category || item?.type || item?.itemType || "").toUpperCase();
+    if (!isPlainObject(item) || !allowedCategories.includes(category)) throw new TypeError("[XANADU] Selected item is not valid for this Obelisk action.");
+    const quantityKey = Number.isInteger(item.quantity) ? "quantity" : Number.isInteger(item.count) ? "count" : null;
+    const quantity = quantityKey ? item[quantityKey] : 1;
+    if (quantity < 1) throw new RangeError("[XANADU] Selected item has no remaining quantity.");
+    const consumed = cloneData(item);
+    if (quantityKey && quantity > 1) item[quantityKey] = quantity - 1;
+    else inventory.splice(index, 1);
+    return consumed;
+}
+
+function obeliskDistillTarot(inventoryIndex) {
+    const next = cloneData(data);
+    const item = consumeObeliskInventoryItem(next.inventory, inventoryIndex, ["TAROT", "LUCKY TAROT"]);
+    const bonuses = getEquippedAccessoryBonuses(next.equipment);
+    const maxHp = next.player.maxHp + bonuses.maxHp;
+    const maxMp = next.player.maxMp + bonuses.maxMp;
+    const hpBefore = next.player.hp, mpBefore = next.player.mp;
+    next.player.hp = Math.min(maxHp, next.player.hp + 4);
+    next.player.mp = Math.min(maxMp, next.player.mp + 4);
+    commit(next);
+    return Object.freeze({
+        item, hpRestored: next.player.hp - hpBefore, mpRestored: next.player.mp - mpBefore,
+        hp: next.player.hp, maxHp, mp: next.player.mp, maxMp, state: getState()
+    });
+}
+
+function obeliskTransmog(spellbookIndex, tarotIndex) {
+    if (!Number.isInteger(spellbookIndex) || !Number.isInteger(tarotIndex) || spellbookIndex === tarotIndex) {
+        throw new TypeError("[XANADU] Transmog requires one Spellbook and one separate Tarot.");
+    }
+    const book = data.inventory[spellbookIndex];
+    const tarot = data.inventory[tarotIndex];
+    const bookCategory = String(book?.category || book?.type || book?.itemType || "").toUpperCase();
+    const tarotCategory = String(tarot?.category || tarot?.type || tarot?.itemType || "").toUpperCase();
+    if (!isPlainObject(book) || bookCategory !== "SPELLBOOK" || !getSpellbook(book.spellbookId)) {
+        throw new TypeError("[XANADU] Transmog requires a physical Spellbook.");
+    }
+    if (!isPlainObject(tarot) || !["TAROT", "LUCKY TAROT"].includes(tarotCategory) || !getSkill(String(tarot.skill || "").toLowerCase().replace(/[\s-]+/g, "_"))) {
+        throw new TypeError("[XANADU] Transmog requires a Tarot or Lucky Tarot.");
+    }
+
+    const ownedSpellbooks = new Set((data.inventory || [])
+        .filter(item => String(item?.category || item?.type || item?.itemType || "").toUpperCase() === "SPELLBOOK")
+        .map(item => item.spellbookId));
+    if (data.dog?.spellbookConditionSlot?.spellbookId) ownedSpellbooks.add(data.dog.spellbookConditionSlot.spellbookId);
+    const availableSpellbooks = getAllSpellbooks().filter(entry => !ownedSpellbooks.has(entry.id));
+    const roll = Math.random();
+    let outcome = "failed", item = null;
+    if (roll < 0.20) {
+        const slots = Object.keys(ACCESSORY_SLOT_RULES);
+        const rarities = Object.keys(ACCESSORY_RARITY_BONUSES);
+        item = createAccessoryItem(
+            slots[Math.floor(Math.random() * slots.length)],
+            rarities[Math.floor(Math.random() * rarities.length)],
+            "obelisk-accessory"
+        );
+        outcome = "accessory";
+    } else if (roll < 0.60 && availableSpellbooks.length > 0) {
+        const spellbook = availableSpellbooks[Math.floor(Math.random() * availableSpellbooks.length)];
+        item = {
+            id: "obelisk-spellbook-" + Date.now() + "-" + Math.floor(Math.random() * 1000000),
+            category: "SPELLBOOK", type: "SPELLBOOK", itemType: "SPELLBOOK",
+            spellbookId: spellbook.id, name: spellbook.name, source: "Obelisk"
+        };
+        outcome = "spellbook";
+    }
+
+    const next = cloneData(data);
+    const highIndex = Math.max(spellbookIndex, tarotIndex);
+    const lowIndex = Math.min(spellbookIndex, tarotIndex);
+    consumeObeliskInventoryItem(next.inventory, highIndex, [highIndex === spellbookIndex ? "SPELLBOOK" : tarotCategory]);
+    consumeObeliskInventoryItem(next.inventory, lowIndex, [lowIndex === spellbookIndex ? "SPELLBOOK" : tarotCategory]);
+    if (item) next.inventory.push(item);
+    commit(next);
+    return Object.freeze({ outcome, success: outcome !== "failed", consumed: { spellbook: cloneData(book), tarot: cloneData(tarot) }, item: cloneData(item), state: getState() });
+}
+
 function equipAccessory(inventoryIndex) {
     if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) throw new RangeError("[XANADU] Accessory inventory selection is invalid.");
     const selected = data.inventory[inventoryIndex];
@@ -1773,6 +1917,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     readSpellbook,
     equipDogSpellbook,
     getActiveSpellbookConditions,
+    clearAllConditions,
     resolveSpellbookMovementStep,
     advanceSpellbookConditionTurn,
     learnDogSpellbookSkill,
@@ -1796,6 +1941,10 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     resolveCharmBattleUses,
     buyAccessory,
     addChestAccessory,
+    obeliskCraftTarot,
+    obeliskFuseTarot,
+    obeliskDistillTarot,
+    obeliskTransmog,
     equipAccessory,
     unequipAccessory,
 
