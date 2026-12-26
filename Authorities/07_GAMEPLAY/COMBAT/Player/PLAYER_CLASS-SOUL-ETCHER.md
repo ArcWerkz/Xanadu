@@ -45,7 +45,7 @@ The Soul Etcher Combat Actions list contains:
 ### Point
 - **With living Companions:** Commands every living Companion to immediately attack the selected enemy during the Player's turn. Each living Companion deals 1 damage.
 - **Without living Companions:** Soul Etcher spends 2 HP; an Organelle is generated to strike the selected enemy for damage equal to the Player's current HP divided by 2. The generated Organelle is placed into a Companion slot after the Player's turn and then follows the normal Organelle growth, behavior, and expiry rules.
-- **Cost:** 2 Player HP.
+- **Cost:** 2 Player HP; requires at least 3 Player HP.
 
 ## Subclass disciplines
 
