@@ -5219,7 +5219,10 @@ function relocateObelisk(record) {
     const oldRoomTiles = roomTiles.filter(tile => componentByKey.get(tile.x + "," + tile.z) === currentComponent);
     const candidateComponents = [...new Set(roomTiles
         .filter(tile => tile.terrain === "room" && componentByKey.get(tile.x + "," + tile.z) !== currentComponent)
-        .map(tile => componentByKey.get(tile.x + "," + tile.z)))];
+        .map(tile => componentByKey.get(tile.x + "," + tile.z)))]
+        .filter(component => !roomTiles.some(tile =>
+            componentByKey.get(tile.x + "," + tile.z) === component && tile.terrain === "startRoom"
+        ));
     for (let i = candidateComponents.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [candidateComponents[i], candidateComponents[j]] = [candidateComponents[j], candidateComponents[i]];
