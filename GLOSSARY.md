@@ -137,6 +137,7 @@ A complete action path should be described in this order:
 Do not describe a feature as implemented merely because it is visible in the interface, registered in a catalogue, or documented. Trace the complete path and verify the gameplay effects.
 
 ## Gambler / 12 Chambers terms
+- **12 Chambers dice-pip glyphs:** Devil = 3; Empress = 4; Tower = 5; Judgement = 2; Hierophant = 6; Fool = 0 (blank face).
 
 | Term | Canonical meaning / usage |
 |---|---|
