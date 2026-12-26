@@ -1,3 +1,9 @@
+## 2026-12-25 — Dosa Embalm and Unstable Talisman drop
+- Replaced Embalm's legacy 30%-HP corpse-creation rule with a two-turn mark that deals 1 damage at each round end.
+- Any source that defeats an enemy while the mark is active now creates one Unstable Talisman at defeat resolution; normal combat loot is unchanged.
+- Removed Dosa's Burial Mound storage and Create Tarot conversion route. Unstable Talismans begin their five-successful-movement-step expiry after the battle ends.
+- Updated the Skill Ledger, Dosa actor discipline catalogue, Interface inventory/Discipline controls, and Player/Dosa dossiers. World-use outcomes for the Unstable Talisman remain the next runtime integration step.
+
 ## 2026-12-25 — Gambler Commitment and Sharpshooter bullet loading rules
 
 - Added Commitment as a Gambler passive that runs at the start of every Player turn: one independently random Sharpshooter round is generated, with a 20% Low Chance to generate a second.
