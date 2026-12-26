@@ -16,7 +16,7 @@
 - Replaced the Unstable Talisman's former Stalker / Player-and-Dog recovery lottery with the Inventory **FEED DOG** command.
 - Feeding a living Dog restores 3 HP. Feeding while Dog is Hibernating immediately ends Hibernate and restores Dog to 50% MAX HP.
 - Feeding grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. Dog's existing Form GP cap and evolution transaction apply.
-- Kept the five-successful-movement-step expiry after battle for unused Unstable Talismans. Tarot feeding remains a separate inventory interaction.
+- Kept the five-successful-movement-step expiry after battle for unused Unstable Talismans. Dog's Tarot Infuse remains a separate skill-inheritance interaction.
 - Updated CORE command routing, Gameplay State's atomic inventory/HP/GP transaction, Inventory UI, Skill Ledger, Dog and Dosa dossiers, and glossary.
 
 ## 2026-12-25 — Dog Embody, Balance Portrait, and Form 5 Transfer
