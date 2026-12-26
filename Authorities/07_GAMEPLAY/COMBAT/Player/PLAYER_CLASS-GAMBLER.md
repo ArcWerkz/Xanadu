@@ -44,6 +44,8 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 ### Miser
 
+The detailed discipline rules and runtime path are maintained in the [canonical Miser dossier](./Classes/GAMBLER/miser.md).
+
 #### Miser controls — interface
 - The Miser tab presents three glyph buttons in one horizontal row, ordered **Haggle → Bribe → Extort**.
 - **Haggle:** upturned hand, palm facing upward.
