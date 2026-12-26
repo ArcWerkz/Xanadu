@@ -4075,6 +4075,10 @@ function createInventoryCard(item) {
             body.appendChild(recordedAbilities);
         }
     }
+    if (String(item.category || "").toUpperCase() === "UNSTABLE_TALISMAN") {
+        body.appendChild(element("div", "xan-product-rarity", "DISSOLVES IN " + Math.max(0, Number(item.expiryStepsRemaining) || 5) + " STEPS"));
+        body.appendChild(makeCommand("USE", "inventory.useUnstableTalisman." + item.inventoryIndex));
+    }
     if (item.category === "CHARM" && item.rarity) {
         body.appendChild(element("div", "xan-product-rarity", "RARITY: " + item.rarity));
         if (Number.isInteger(item.battlesRemaining)) {
