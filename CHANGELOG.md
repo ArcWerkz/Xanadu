@@ -1,3 +1,14 @@
+## 2026-12-26 — Implement Soul Etcher Homunculus Arts
+
+- Registered Crystallize, Process, and Prime / Detonate as executable Homunculus Arts Discipline abilities through the existing Player class action validation and execution route; retained the existing Tarot invocation.
+- Added the three-shard crystal. Soul Etcher Shoot and automated Perfect Clone Shoot each create one green shard, up to three. Each shard remains through the following Player turn and expires at the end of that turn.
+- Implemented Crystallize for 2 MP: Shoot hits apply up to three Crystal stacks to the struck enemy during the two-Player-turn window. Stacks persist after the application window; Crystallize enters a one-Player-turn cooldown after the window ends.
+- Implemented Process against a fully stacked enemy: instant defeat, stack consumption, and 3 HP healing to the Player and every living Companion.
+- Integrated the full-Crystal Point interaction: consume the selected target's stacks, skip Perfect Clones, force the next flesh-clone evolution, kill the first non-flesh Companion without a bonus, or heal the Player 1 HP if both living Companion slots are Perfect Clones. Preserved Point's existing cost and normal effects.
+- Implemented Prime as a one-Player-turn sacrifice that suppresses Companion actions until Detonate, except Perfect Clone Shoot. Detonate consumes all active shards, hits every enemy for active shards + living Companions, gives each Companion a 20% survival chance, and gives survivors a 65% chance to bond into Perfect Clones.
+- Added the Homunculus Arts crystal and two-state controls to the Discipline tab. CORE_ENTRY advanced to **1.9.96**; Interface Authority advanced to **1.26.76**. Updated the Soul Etcher and CORE dossiers and Glossary.
+- No browser visual or in-game combat test was performed.
+
 ## 2026-12-26 — Enforce Soul Etcher Absorb caster-owned recovery
 
 - Kept Absorb's success and failure effects on the caster only. The selected Companion is only the kill target and receives neither recovery nor the failure penalty.
