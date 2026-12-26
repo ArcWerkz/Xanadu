@@ -168,7 +168,11 @@ These class commands use the same Player Combat Action Commands list as Dosa's L
 - **Point** — Costs 2 Player HP and requires at least 3 Player HP. Commands every living Companion to deal 1 damage to the selected enemy immediately during the Player's turn. If no Companions are alive, generates an Organelle to strike for current Player HP / 2; it enters a Companion slot after the Player's turn and then follows normal Organelle rules.
 
 **Homunculus Arts**
-- **Homunculus Arts** — Costs 1 HP. Uses Tarot skills as a Yōma would; Tarot is destroyed after use.
+- **Tarot Invocation** — Costs 1 Player HP. Uses the selected Tarot's stored Yōma skill through a temporary Homunculus actor, then destroys the Tarot use.
+- **Three-shard crystal** — Successful Soul Etcher Shoot and automated Perfect Clone Shoot hits each turn one available shard green, up to three. Each shard created during Player turn R remains active throughout Player turn R+1 and expires at the end of that next Player turn; shards expire independently.
+- **Crystallize / Process** — Crystallize costs 2 MP and permits Shoot hits to add up to three Crystal stacks to each struck enemy during the activation Player turn and the immediately following Player turn. Existing stacks persist when the application window closes. One Player-turn cooldown begins after the window ends. Process kills one fully crystallized enemy, consumes its stacks, and heals Soul Etcher and every living Companion by 3 HP, respecting defined maximum HP.
+- **Point // Crystal** — Point can consume a fully stacked selected enemy Crystal. It checks living Companions in slot order, skips Perfect Clones, forces the next flesh clone to evolve one stage, kills the first non-Flesh Companion without a bonus, or restores 1 Player HP if both living slots contain Perfect Clones.
+- **Prime / Detonate** — One two-state Discipline button. Prime sacrifices one Player turn and arms all living Companions, suppressing their actions except Perfect Clone Shoot. Detonate consumes all active shards and hits every living enemy for active shards consumed + living Companions. Each armed Companion has a 20% survival chance; each survivor independently has a 65% chance to bond into a Perfect Clone.
 
 **Body Horror**
 - **Heart display** — A heart glyph tracks current Player HP. Two adjacent growth slots display each living clone's current HP and stage: Pound of Flesh, Organelle, or Perfect Clone. The heart is greyed out with no living clones. Clicking it spends 1 Player HP to restore 1 HP to each living clone, regardless of stage.
