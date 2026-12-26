@@ -1,3 +1,14 @@
+## 2026-12-25 — Dog Brace Great Hunt and Dosa balance generation
+
+- Brace's reactive Swipe chance is now **Medium (40%)** after each positive damage instance Dog takes while the stance is active, provided Dog survives.
+- A reactive Swipe must deal damage to qualify for **Great Hunt**. Great Hunt has a **High (65%)** trigger chance; if triggered, its reward roll is a separate **High (65%)** chance.
+- Light dominance selects one Mirror charge; Dark dominance selects one Lantern charge. Found charges are granted at the start of the next Player turn. Neutral balance yields no reward. Extra charges can exceed the encounter's initial 3 Lantern / 2 Mirror allotment.
+- Removed Brace's former Light no-damage healing and Dark Swipe Freeze effects.
+- Casting Mirror adds **1 persistent Light balance**; casting Lantern adds **1 persistent Dark balance**, independent of attack hit or miss.
+- Great Hunt rewards are queued on the Player battle participant and resolved at the next Player-turn phase transition. CORE applies the Dosa command charge changes before refreshing the combat action interface.
+- Updated Dog, Dosa, Combat, Combat Flow, CORE, Interface, Skill Ledger, and Glossary dossiers. Runtime versions: CORE_ENTRY 1.9.75; Skill Ledger 1.0.25; Interface Authority 1.26.61.
+- Static syntax and source assertions only; no browser or in-game test was performed.
+
 ## 2026-12-25 — Reactive Dog Brace and shared Call ledger correction
 
 - Replaced Dog's former Guard action with the redesigned **Brace** stance. Dog Guard's innate access, `dog.guard` command route, and shared Guard companion access are removed; generic Player Guard, Hunter's Hound Guard, and friendly Charm Yōma Guard remain separate.
