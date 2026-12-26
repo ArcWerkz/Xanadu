@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.4.10
+   Version: 1.4.11
 
    Responsibilities:
    - Define Player and Dog combat identities.
