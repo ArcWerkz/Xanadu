@@ -97,7 +97,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 | Ability | Current route / status |
 |---|---|
 | Lantern / Mirror | Dosa class action pipeline and Dosa Skill Executor; registered, validated, routed, and executed |
-| Embalm | Legacy Occultism command route; existing behavior pending the Discipline redesign |
+| Embalm | Occultism command route; two-turn mark, 1 damage per turn, any-source lethal Unstable Talisman drop |
 | Fuse Tarot | Inventory command outside battle; connected |
 | Seal | Legacy Purification command route; pending replacement by Purify |
 | Osmose / Transmog | Legacy Purification command route; existing behavior pending the Discipline redesign |
