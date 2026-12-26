@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.11
+   Version: 1.3.12
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -426,7 +426,8 @@ function normalizeDefinition(definition) {
         SKILL_CATEGORIES.SPELL,
         SKILL_CATEGORIES.CONDITION,
         SKILL_CATEGORIES.CLASS,
-        SKILL_CATEGORIES.DISCIPLINE
+        SKILL_CATEGORIES.DISCIPLINE,
+        SKILL_CATEGORIES.COMPANION
     ];
 
     if (!validCategories.includes(definition.category)) {
@@ -486,7 +487,8 @@ export function getSkillsByCategory(category) {
         SKILL_CATEGORIES.SPELL,
         SKILL_CATEGORIES.CONDITION,
         SKILL_CATEGORIES.CLASS,
-        SKILL_CATEGORIES.DISCIPLINE
+        SKILL_CATEGORIES.DISCIPLINE,
+        SKILL_CATEGORIES.COMPANION
     ];
 
     if (!validCategories.includes(category)) {
