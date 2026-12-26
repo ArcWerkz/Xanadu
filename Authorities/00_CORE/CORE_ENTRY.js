@@ -5139,8 +5139,8 @@ function handleTalkerPlayerTurn() {
     INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
 }
 
-function getRoomComponents(mapData) {
-    const roomTiles = (mapData?.tiles || []).filter(tile => ["room", "startRoom", "safeRoom"].includes(tile.terrain));
+function getRoomComponents(mapData, includeSpecialRooms = false) {
+    const roomTiles = (mapData?.tiles || []).filter(tile => tile.terrain === "room" || (includeSpecialRooms && ["startRoom", "safeRoom"].includes(tile.terrain)));
     const byKey = new Map(roomTiles.map(tile => [tile.x + "," + tile.z, tile]));
     const componentByKey = new Map();
     let component = 0;
@@ -5212,11 +5212,11 @@ function relocateYamauba(record) {
 
 function relocateObelisk(record) {
     if (!talkerMapData || !record?.model || record.talkerId !== "obelisk") return false;
-    const { roomTiles, componentByKey } = getRoomComponents(talkerMapData);
+    const { roomTiles, componentByKey } = getRoomComponents(talkerMapData, true);
     const currentKey = Math.floor(record.position.x) + "," + Math.floor(record.position.z);
     const currentComponent = componentByKey.get(currentKey);
     if (currentComponent == null) return false;
-    const oldRoomTiles = roomTiles.filter(tile => componentByKey.get(tile.x + "," + tile.z) === currentComponent);
+    const oldRoomTiles = roomTiles.filter(tile => tile.terrain !== "startRoom" && componentByKey.get(tile.x + "," + tile.z) === currentComponent);
     const candidateComponents = [...new Set(roomTiles
         .filter(tile => tile.terrain === "room" && componentByKey.get(tile.x + "," + tile.z) !== currentComponent)
         .map(tile => componentByKey.get(tile.x + "," + tile.z)))]
@@ -5626,6 +5626,7 @@ function handleObeliskTalkCommand(command) {
                 GAME_STATE_AUTHORITY.addLog("The Transmog fails. The Obelisk closes its shop and relocates.", "interaction");
                 relocateObelisk(record);
                 finishTalkerEncounter("relocated");
+                INTERFACE_AUTHORITY.setPanel("ABILITIES");
                 return true;
             }
             INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
