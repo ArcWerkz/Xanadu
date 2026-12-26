@@ -1,39 +1,61 @@
-# Dosa
+# Dosa — Class Path Dossier
 
-The Dosa class dossier contains its class abilities and Mystic Arts disciplines. Both Occultism and Purification are included whenever Dosa is the selected Player class; neither is selected separately. Command behavior is documented here with the class that owns it; no separate command files are required.
+This path-level dossier records the Dosa class's active runtime boundary. The full class rules remain in the [canonical Dosa Player-class dossier](../../PLAYER_CLASS-DOSA.md).
 
-## Player abilities
+## Class identity and loadout
 
-These are shared Player capabilities, not Dosa class abilities:
+- **Canonical class ID:** `dosa`.
+- **Class authority:** `DOSA_COMBAT` at `DOSA_COMBAT_AUTHORITY.js`.
+- **Class skill executor:** `DOSA_SKILL_EXECUTOR`.
+- **Mystic Arts:** Occultism and Purification are both included automatically when Dosa is selected; neither is separately selected.
+- **Dog's Discipline:** A separate Companion Discipline tab, not part of the Player's Mystic Arts.
 
-- **Inspect / Talk** — General Player interaction ability shared by every class. During combat, Inspect reassesses the Player, active party, and every enemy in plain language without numerical values or technical status names. During Talk, it repeats the exact requested offering—including a named Spellbook when applicable—and the Talker's current mood.
-- **Guard** — General Player combat ability.
-- **Call / Dismiss** — Available when a Charm is in Player inventory. Call summons its stored Yōma into an empty Companion slot for exactly 3 MP; no Talismans are consumed and no additional MP is drained. Dismiss is the paired Player ability.
+## Active Dosa class Action Commands
 
-Call / Dismiss is independent of Dog's Discipline skills Brace and Hibernate.
+### Lantern
+- **Charges:** 3 per battle.
+- **Effect:** Deals 1 immediate damage and applies a 3-turn Burn. Each tick deals 1 plus Dog's currently missing MAX HP.
+- **Scaling / balance:** MIGHT scales the immediate hit and each tick. Casting adds 1 persistent Dark balance regardless of hit or miss.
 
-## Class abilities
+### Mirror
+- **Charges:** 2 per battle.
+- **Effect:** Arms against the next incoming enemy hit against Dosa or Dog, splitting the hit in half and reflecting the other half.
+- **Reflection:** Dog's successful hits advance the reflection multiplier x1 → x3 → x6. The multiplier resets after the x6 reflection or when Mirror charges are exhausted.
+- **Scaling / balance:** Casting adds 1 persistent Light balance.
 
-- **Lantern** — 3 uses per battle. Deals 1 immediate damage and applies a 3-turn Burn; each tick deals 1 plus Dog's current missing MAX HP. MIGHT scaling applies to the immediate hit and each tick.
-- **Mirror** — 2 uses per battle. Protects against the next incoming enemy hit against Dosa or Dog by splitting damage in half and reflecting the other half. Dog's successful hits advance reflection strength x1 → x3 → x6.
+Great Hunt can add extra encounter-local Lantern or Mirror charges at the start of the next Player turn. These found charges may exceed the initial per-battle allotment.
 
-## Disciplines
+## Mystic Arts
 
 ### Occultism
-
-- **Embalm** — Marks any living enemy for 2 turns and deals 1 damage at each round end. If any damage source kills the enemy during the mark, it leaves one Unstable Talisman; normal combat loot is unchanged. Embalm adds 2 Dark and removes 1 Light. Unused Talismans dissolve after 5 successful movement steps following battle.
-- **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot randomly retains one of the two input skills, with each skill having an equal chance of selection. Feeding a regular Tarot restores 1 HP and grants Dog 1 GP; feeding a Lucky Tarot restores 2 HP and grants Dog 3 GP. HP restoration is capped at Dog's maximum HP.
+- **Embalm:** Marks any living enemy for 2 turns and deals 1 base damage plus SOUL at each round end. If any damage source kills the enemy while marked, it leaves one Unstable Talisman. Normal combat loot is unchanged. Embalm adds 2 Dark and removes 1 Light.
+- No Tarot creation or Tarot-feeding action belongs to Occultism.
 
 ### Purification
+- **Purify:** Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Adds 2 Light and removes 1 Dark.
+- **Osmose:** Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge up to their normal per-battle maxima. While Light dominates, it additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, a Medium Chance (40%) damages a random living enemy for 1 at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 
-- **Purify** — Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Adds 2 Light and removes 1 Dark.
-- **Osmose** — Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. While Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, a Medium Chance (40%) damages a random enemy for 1 at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
-- **Transmog** — Converts one Spellbook into one Talisman. Costs 1 MP.
+## Shared Player and Inventory boundaries
 
-## Runtime boundary
+- **Call / Dismiss** are shared Player abilities. Call costs exactly 3 MP, consumes no Talisman, and summons the Yōma stored in a Charm into an empty Companion slot.
+- **Fuse Tarots** is a shared Inventory function available to every Player outside battle. It consumes two different regular Tarots and creates one Lucky Tarot that retains one input skill at equal 50/50 odds. It is not a Dosa ability or an Occultism skill.
+- **FEED DOG** is available on Unstable Talisman Inventory items in a Dosa run with Dog present. It is not a Tarot action.
+- **Transmog** is WIP-only. It is not registered, selectable, or executable by Dosa or any other active Player class.
+- **Bribe** belongs only to Gambler → Miser. Dosa does not own or expose Bribe.
 
-Lantern and Mirror are class Action Commands under Player → Abilities, attributed to Dosa. Occultism and Purification are both disciplines within the Dosa class loadout. Both are available whenever Dosa is selected; there is no separate discipline selection. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, targets, effects, and restrictions.
+## Runtime routes
 
-Dog's **Brace** and **Hibernate** are Discipline skills shown only in Dog's Discipline tab. They are independent of shared Player **Call / Dismiss** abilities.
+| Action | Runtime owner / route |
+|---|---|
+| Lantern / Mirror | Dosa Combat Authority and Dosa Skill Executor |
+| Embalm | CORE Occultism command route |
+| Purify / Osmose | CORE Purification command route |
+| Fuse Tarots | Shared Inventory → CORE transaction; class-independent |
+| Call / Dismiss | Shared Player ability route |
+| Brace / Hibernate | Dog's Companion Discipline and recovery flow |
+| Transmog | WIP reserve only; no runtime route |
+| Bribe | Gambler → Miser only; no Dosa route |
 
-Where an exact resolution detail is not defined in this dossier or the Skill Ledger, the runtime must not invent one.
+The generic Player Class Combat Authority's Dosa catalogue contains only Embalm under Occultism and Purify / Osmose under Purification. Fuse Tarots is not registered to Dosa; Transmog is absent from active class and discipline registration. Dosa's class Action Command authority remains limited to Lantern and Mirror.
+
+See [Player.md](../../Player.md), [Dosa Player-class dossier](../../PLAYER_CLASS-DOSA.md), [Player WIP reserve](../../WIP_PLAYER_CLASSES.md), and [Combat Flow](../../CombatFlow.md) for the broader rules and action lifecycle.
