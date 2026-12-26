@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.5.11
+   Version: 1.5.12
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -685,111 +685,6 @@ function getDogSpellbookLearningOptions() {
         .filter((skillId, index, all) => all.indexOf(skillId) === index && !acquired.has(skillId))
         .map(skillId => getSkill(skillId))
         .filter(Boolean);
-}
-
-/*
- * Feed exactly one Tarot to Dog.
- * Inventory Tarot entries use category "TAROT" or "LUCKY TAROT"
- * and store their single absorbed ability in the "skill" field.
- * Stacks are supported; one card is consumed per call.
- */
-function feedDogTarot(inventoryIndex) {
-    if (data.player.class !== "dosa" || data.dog.present !== true) {
-        throw new Error("[XANADU] Dog can only be fed during an Dosa run.");
-    }
-    if (
-        !Number.isInteger(inventoryIndex) ||
-        inventoryIndex < 0 ||
-        inventoryIndex >= data.inventory.length
-    ) {
-        throw new RangeError("[XANADU] Tarot inventory selection is invalid.");
-    }
-
-    const next = cloneData(data);
-    const item = next.inventory[inventoryIndex];
-
-    if (!isPlainObject(item)) {
-        throw new TypeError("[XANADU] Selected inventory item is not a Tarot.");
-    }
-
-    const category = String(
-        item.category || item.type || item.itemType || ""
-    ).trim().toUpperCase();
-
-    if (
-        category !== "TAROT" &&
-        category !== "LUCKY TAROT"
-    ) {
-        throw new TypeError("[XANADU] Selected inventory item is not a Tarot.");
-    }
-
-    if (
-        typeof item.skill !== "string" ||
-        item.skill.trim().length === 0
-    ) {
-        throw new TypeError("[XANADU] Tarot must contain exactly one named skill.");
-    }
-
-    const dog = next.dog;
-    if (Number(dog.hp) <= 0) throw new Error("[XANADU] Dog cannot be fed while defeated.");
-    const currentCap = getDogGpCap(dog.form);
-
-    if (currentCap === null) {
-        throw new Error("[XANADU] Dog has reached the final form and cannot gain more GP.");
-    }
-
-    const gpAward = category === "LUCKY TAROT" ? 3 : 1;
-    const hpRestored = category === "LUCKY TAROT" ? 2 : 1;
-    const hpBefore = dog.hp;
-    dog.hp = Math.min(dog.maxHp, dog.hp + hpRestored);
-    const quantityKey = Number.isInteger(item.quantity)
-        ? "quantity"
-        : Number.isInteger(item.count)
-            ? "count"
-            : null;
-    const quantity = quantityKey ? item[quantityKey] : 1;
-
-    if (quantity < 1) {
-        throw new RangeError("[XANADU] Tarot quantity must be at least one.");
-    }
-
-    if (quantityKey && quantity > 1) {
-        item[quantityKey] = quantity - 1;
-    } else {
-        next.inventory.splice(inventoryIndex, 1);
-    }
-
-    const earnedGp = Math.min(currentCap, dog.gp + gpAward);
-    const evolved = earnedGp >= currentCap;
-
-    if (evolved) {
-        dog.form += 1;
-        dog.gp = 0;
-        dog.maxHp += 2;
-    } else {
-        dog.gp = earnedGp;
-    }
-
-    const pendingSpellbookLearnings = Array.isArray(dog.pendingSpellbookLearnings)
-        ? [...dog.pendingSpellbookLearnings]
-        : [];
-    if (evolved && [3, 5, 8].includes(dog.form)) {
-        pendingSpellbookLearnings.push(dog.form);
-    }
-    dog.pendingSpellbookLearnings = pendingSpellbookLearnings;
-
-    commit(next);
-
-    return Object.freeze({
-        item: cloneData(item),
-        gpAward,
-        hpRestored: dog.hp - hpBefore,
-        evolved,
-        form: dog.form,
-        gp: dog.gp,
-        gpCap: getDogGpCap(dog.form),
-        state: getState()
-    });
 }
 
 /*
@@ -1882,7 +1777,6 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     advanceSpellbookConditionTurn,
     learnDogSpellbookSkill,
     getDogSpellbookLearningOptions,
-    feedDogTarot,
     feedDogUnstableTalisman,
     infuseDogTarot,
     getDogGpCap,
