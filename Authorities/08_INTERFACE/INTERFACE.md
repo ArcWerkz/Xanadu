@@ -189,3 +189,7 @@ The Character Select navigation is a fixed two-column footer. RETURN TO MAIN MEN
 The Soul Etcher class reference includes the complete Homunculus Arts loadout: three-shard crystal, Crystallize / Process, Point's fully crystallized target interaction, and Prime / Detonate. Crystal generation is Low Chance (20%) per successful Shoot hit while Crystallize is inactive and guaranteed one stack per successful hit while active; Crystallize is an active Discipline cast. Body Horror remains separately listed. The class card describes the approved rules rather than the former Tarot-only summary.
 
 Source update: Interface Authority 1.26.78. Source-level inspection only; no browser viewport, touch-device, or in-game visual test has been performed.
+
+## Soul Etcher Discipline description presentation — Interface Authority 1.26.79
+
+Character Select omits the introductory description paragraph from both Soul Etcher Discipline entries (Homunculus Arts and Body Horror). Their Discipline names and complete ability descriptions remain visible. Other Player classes retain their Discipline description paragraphs. This is a presentation-only change; in-combat Discipline panels and gameplay behavior are unchanged. Source-level verification only; no browser visual test was performed.
