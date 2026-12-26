@@ -1,3 +1,11 @@
+## 2026-12-26 — Dosa Character Select Discipline alignment
+
+- Updated the Dosa Character Select card to present exactly two Disciplines: **Mystic Arts** and **Dog**, matching the live sidebar tabs.
+- Combined Occultism and Purification as internal Mystic Arts branches rather than separate Disciplines.
+- Reconciled the displayed ability details with current gameplay: Embalm, Purify, Osmose, Light/Dark cap backlash, Dog Brace and Great Hunt, automatic Hibernate recovery, and Form 5 Spellbook Transfer.
+- Updated Interface Authority to **1.26.64** and the Interface dossier.
+- Static source checks only; browser and in-game presentation testing have not been performed.
+
 ## 2026-12-26 — Dosa balance cap and Dog Gnash interactions
 
 - Capped persistent Dosa Light and Dark balance independently at 5.
