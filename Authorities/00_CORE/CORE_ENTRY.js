@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.93
+   Version: 1.9.94
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3319,8 +3319,8 @@ async function executePlayerClassAbility(action) {
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) throw new Error("Point requires a living enemy target.");
+        resolveSoulEtcherPointCrystal(target);
         const companions = getSoulEtcherLivingCompanions();
-        const crystalConsumed = resolveSoulEtcherPointCrystal(target);
         const hp = Number(playerState.hp) - 2;
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
