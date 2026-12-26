@@ -35,6 +35,12 @@ Great Hunt can add extra encounter-local Lantern or Mirror charges at the start 
 - **Purify:** Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Adds 2 Light and removes 1 Dark.
 - **Osmose:** Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge up to their normal per-battle maxima. While Light dominates, it additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, a Medium Chance (40%) damages a random living enemy for 1 at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 
+## Balance cap and Dog Gnash
+
+Light and Dark each cap at 5. If either remains at 5 for two complete Player turns, Dosa takes 1 damage at the start of the next Player turn and both balances reset to 0. Falling below 5 or changing the capped side resets the streak.
+
+Dog's Gnash consumes the dominant balance: Dark dominance consumes all Dark and grants a 20% chance of a second normal-damage hit without a second HP cost; Light dominance consumes all Light and grants a 20% chance to restore 1 Player HP on a damaging hit. Balanced or Neutral Gnash remains unchanged and consumes no balance. Failed Gnash execution/fallback does not consume balance.
+
 ## Shared Player and Inventory boundaries
 
 - **Call / Dismiss** are shared Player abilities. Call costs exactly 3 MP, consumes no Talisman, and summons the Yōma stored in a Charm into an empty Companion slot.
