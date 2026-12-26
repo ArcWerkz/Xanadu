@@ -1,3 +1,10 @@
+## 2026-12-26 — Soul Etcher Split Off one-turn cooldown
+
+- A successful Split Off now sets its next eligible Player-turn round to the current round + 2, skipping the immediately following Player turn. Split Off may trigger again on the subsequent Player turn.
+- The cooldown is recorded on the Player battle participant. Failed eligibility checks (both Companion slots occupied or fewer than 2 HP) do not start or extend it.
+- CORE_ENTRY advanced to **1.9.91**. Updated CORE, Soul Etcher, and glossary documentation.
+- Source-level syntax and behavior assertions only; no in-game test was performed.
+
 ## 2026-12-26 — Soul Etcher Heart Absorb result and health feedback
 
 - Player-cast Absorb now records its result on the Player battle participant: success displays a black `+` in the upper-left of the Body Horror Heart; failure displays a white `−`. No result glyph appears before a Player-cast outcome, and automatic Organelle Absorb does not change the Player marker.
