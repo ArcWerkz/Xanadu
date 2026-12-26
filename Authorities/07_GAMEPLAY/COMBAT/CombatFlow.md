@@ -343,7 +343,7 @@ The initial Gnash and any successful Low Chance second hit are recorded together
 
 
 ### Soul Etcher Body Horror runtime
-- CORE creates Split Off's Pound of Flesh at Player-turn start only when a Companion slot is free; the passive HP loss is mirrored to the Player vitals and Heart display. Its Wild Growth roll occurs once per Player turn.
+- CORE creates Split Off's Pound of Flesh at Player-turn start only when a Companion slot is free and Soul Etcher has at least 2 HP; the passive HP loss is mirrored to the Player vitals and Heart display. Its Wild Growth roll occurs once per Player turn.
 - Turn Authority includes Soul Etcher clone participants in Companion-phase scheduling. Pound of Flesh performs its automatic 1-damage Base Attack and spends 1 HP; Organelle may automatically Absorb; Perfect Clone's Shoot is resolved at Player-turn start.
 - Point's fallback Organelle is created during Point, strikes for half current Player HP after cost, and is present in the Companion roster for the Companion phase immediately after the Player turn. It follows normal Organelle behavior from that phase onward; its first round does not consume its expiry duration.
 - The two Body Horror growth slots mirror actual Companion slots and show custom SVG stage glyphs, live HP fill gauges, current HP, Organelle growth progress, and Perfect Clone Genetic Hardening. The Heart SVG fill tracks current Player HP and is disabled/greyed when no living clones exist.
