@@ -173,3 +173,8 @@ The Soul Etcher Body Horror Discipline panel places a custom anatomical Heart SV
 
 
 
+
+
+## Soul Etcher Heart result and health feedback — Interface Authority 1.26.75
+
+The Body Horror Heart displays a black `+` in its upper-left corner after a successful Player-cast Absorb and a white `−` after a failed Player-cast Absorb. No result glyph is displayed before the Player has cast Absorb. Every Player HP decrease triggers a brief white `−` flash; every Player HP increase triggers a brief black `+` flash. A health-change flash temporarily takes precedence over the stored Absorb result marker, then the latest Absorb result is shown again. Result metadata is written only for Player-cast Absorb; automatic Organelle casts do not alter the Player's marker. The Interface detects health changes from Battle Authority Player participant snapshots, so the feedback is independent of the source of damage or healing. Source-level checks only; no browser visual or in-game animation test was performed.
