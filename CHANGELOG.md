@@ -1,3 +1,10 @@
+## 2026-12-26 — Soul Etcher Heart Absorb result and health feedback
+
+- Player-cast Absorb now records its result on the Player battle participant: success displays a black `+` in the upper-left of the Body Horror Heart; failure displays a white `−`. No result glyph appears before a Player-cast outcome, and automatic Organelle Absorb does not change the Player marker.
+- The Interface watches Player HP in Battle Authority snapshots. Any Player HP decrease briefly flashes the white `−`; any increase briefly flashes the black `+`, regardless of the source. After the flash, the latest Player-cast Absorb result marker returns.
+- CORE_ENTRY advanced to **1.9.90**; Interface Authority advanced to **1.26.75**. Updated the CORE, Interface, Soul Etcher, and glossary documentation.
+- Source-level checks only; no browser visual, animation, or in-game test was performed.
+
 ## 2026-12-26 — Pound of Flesh Substantiate passive
 
 - Added **Substantiate** as a passive resolved at the start of Pound of Flesh's own Companion turn.
