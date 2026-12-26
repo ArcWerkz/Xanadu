@@ -3375,3 +3375,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The ready bullet in the upper-right Gambler cylinder now displays only a **?** glyph. The actual randomly prepared validator remains private to CORE and is not exposed through visible text, title, or accessibility labels.
 - Clicking the question-mark bullet still invokes the same prepared validator and existing 12 Chambers resolution; the Sharpshooter landing reveals the outcome.
 - Interface Authority advanced to 1.26.45; updated Interface and Gambler dossiers.
+
+
+### 2026-12-25 — Reveal Gambler pick after 12 Chambers spin
+- CORE now retains the consumed Gambler validator glyph and chamber index alongside the Sharpshooter landing record, exposing the exact prepared pick to the Interface without changing selection or resolution.
+- The Gambler cylinder keeps its loaded bullet marked **?** during the Sharpshooter's three-revolution animation. On the Sharpshooter cylinder's animation completion, the Gambler bullet reveals the actual validator glyph and updates its accessible label and result status.
+- Re-renders during an unfinished spin preserve the pending reveal state; the glyph is not shown before the matching spin completes.
+- CORE_ENTRY advanced to 1.9.62; Interface Authority advanced to 1.26.46. Updated CORE, Interface, and Gambler dossiers.
+- Source-level checks only; no browser visual or in-game animation test was performed.
