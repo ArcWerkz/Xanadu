@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.71
+   Version: 1.9.72
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5502,7 +5502,7 @@ function handleTalkerCommand(command) {
         command.startsWith("hound.") ||
         command.startsWith("companion.") ||
         command.startsWith("attack.") ||
-        /^(inventory\.(feedTarot|feedDogTalisman|infuseTarot|callCharm|readSpellbook|transferSpellbook))\./.test(command);
+        /^(inventory\.(feedDogTalisman|infuseTarot|callCharm|readSpellbook|transferSpellbook))\./.test(command);
     if (combatAttempt) {
         finishTalkerEncounter("neutral");
         return true;
@@ -6857,7 +6857,6 @@ console.info(
             if (fuseTarotsMatch) {
                 try {
                     const player = GAME_STATE_AUTHORITY.getPlayerState();
-                    if (player.class !== "dosa") throw new Error("Fuse Tarots is exclusive to the Dosa.");
                     if (BATTLE_AUTHORITY.getStatus().active) throw new Error("Fuse Tarots can only be used outside battle.");
                     const firstIndex = Number(fuseTarotsMatch[1]);
                     const secondIndex = Number(fuseTarotsMatch[2]);
@@ -6890,7 +6889,7 @@ console.info(
                         fusedFrom: sourceNames
                     });
                     GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                    logCombat("Dosa fused two Tarots into a Lucky Tarot containing " + skill + ".");
+                    GAME_STATE_AUTHORITY.addLog("Fused two Tarots into a Lucky Tarot containing " + skill + ".", "resource");
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
                 }
@@ -6898,7 +6897,6 @@ console.info(
             }
 
             const feedUnstableTalismanMatch = /^inventory\.feedDogTalisman\.(\d+)$/.exec(command);
-            const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
 
             const invokeCharmMatch = /^inventory\.invokeCharm\.(\d+)$/.exec(command);
@@ -7514,7 +7512,7 @@ console.info(
                 await executeDogAction(skillId);
                 return;
             }
-            if (!feedUnstableTalismanMatch && !feedMatch && !infuseMatch) return;
+            if (!feedUnstableTalismanMatch && !infuseMatch) return;
 
             try {
                 if (feedUnstableTalismanMatch) {
@@ -7529,30 +7527,6 @@ console.info(
                         "system"
                     );
                     if (result.evolved) GAME_STATE_AUTHORITY.addLog(`Dog evolved to Form ${result.form}. GP reset to 0.`, "system");
-                    return;
-                }
-
-                if (feedMatch) {
-                    if (Number(GAME_STATE_AUTHORITY.getDogState().hp) <= 0) throw new Error("Dog cannot be fed while defeated.");
-                    const result = GAME_STATE_AUTHORITY.feedDogTarot(
-                        Number(feedMatch[1])
-                    );
-                    const itemName = result.item.name ||
-                        (result.item.category === "LUCKY TAROT"
-                            ? "Lucky Tarot: " + result.item.skill
-                            : "Tarot: " + result.item.skill);
-
-                    GAME_STATE_AUTHORITY.addLog(
-                        `Dog consumed ${itemName}. +${result.hpRestored} HP, +${result.gpAward} GP.`,
-                        "system"
-                    );
-
-                    if (result.evolved) {
-                        GAME_STATE_AUTHORITY.addLog(
-                            `Dog evolved to Form ${result.form}. GP reset to 0.`,
-                            "system"
-                        );
-                    }
                     return;
                 }
 
