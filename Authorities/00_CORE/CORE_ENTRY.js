@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.90
+   Version: 1.9.91
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1331,18 +1331,28 @@ function resolveSoulEtcherPlayerTurnStart() {
     tickSoulEtcherAbsorbRegeneration("player");
     if (finishBattleIfResolved()) return;
     const player = GAME_STATE_AUTHORITY.getPlayerState();
-    const slot = findSoulEtcherSplitOffSlot();
-    if (!slot) {
-        logCombat("Split Off did not trigger because both Companion slots are occupied.");
-    } else if (!Number.isFinite(Number(player?.hp)) || Number(player.hp) <= 1) {
-        logCombat("Split Off did not trigger because Soul Etcher needs at least 2 HP.");
+    const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    const nextSplitOffRound = Number(currentPlayer?.metadata?.soulEtcherSplitOffReadyRound) || 0;
+    if (round < nextSplitOffRound) {
+        logCombat("Split Off is on cooldown for this Player turn.");
     } else {
-        const hp = Number(player.hp) - 1;
-        GAME_STATE_AUTHORITY.updatePlayer({ hp });
-        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
-        createSoulEtcherClone("pound_of_flesh", slot);
-        logCombat("Split Off passively shed 1 HP and immediately placed Pound of Flesh in Companion slot " + slot + ". It will act on its scheduled Companion turn.");
+        const slot = findSoulEtcherSplitOffSlot();
+        if (!slot) {
+            logCombat("Split Off did not trigger because both Companion slots are occupied.");
+        } else if (!Number.isFinite(Number(player?.hp)) || Number(player.hp) <= 1) {
+            logCombat("Split Off did not trigger because Soul Etcher needs at least 2 HP.");
+        } else {
+            const hp = Number(player.hp) - 1;
+            GAME_STATE_AUTHORITY.updatePlayer({ hp });
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+            if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                vitals: { ...latestPlayer.vitals, hp },
+                metadata: { ...(latestPlayer.metadata || {}), soulEtcherSplitOffReadyRound: round + 2 }
+            });
+            createSoulEtcherClone("pound_of_flesh", slot);
+            logCombat("Split Off passively shed 1 HP and immediately placed Pound of Flesh in Companion slot " + slot + ". It will act on its scheduled Companion turn. Split Off is unavailable for the next Player turn.");
+        }
     }
     finishBattleIfResolved();
 }
