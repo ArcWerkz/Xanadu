@@ -146,7 +146,7 @@ The current runtime connects these Player combat actions:
 - **Dog Spell:** Subsume through the Yōma Skill Execution Authority; its damage ticks receive HUMANITY.
 - **Dog Transfer:** Physical Spellbook Transfer unlocks at Form 5 and remains in Dog's Discipline; Condition selection and replacement confirmation are unchanged.
 
-Targeted class actions that need a friendly recipient default to Player when no ally is selected; participant-specific targets remain supported. Homunculus Arts is selected from the Tarot inventory by inventory index. Soul Etcher Point uses the selected/default living enemy; Absorb selects a living Companion randomly.
+Targeted class actions that need a friendly recipient default to Player when no ally is selected; participant-specific targets remain supported. Soul Etcher Point uses the selected/default living enemy; Absorb selects a living Companion randomly.
 
 Other enemy-targeted class actions use the selected/default enemy target route. A registered ability not listed as connected remains unavailable.
 
