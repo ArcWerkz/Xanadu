@@ -3979,7 +3979,7 @@ async function executeDogAction(skillId, options = {}) {
                     : { light: 0, capTurns: 0, capSide: null });
                 const firstHit = (result.targets || []).some(entry => Number(entry.damage) > 0);
                 if (gnashDominance === "dark" && Math.random() < LOW_CHANCE) {
-                    const secondTargetId = getLivingEnemies().some(enemy => enemy.id === targetId) ? targetId : getLivingEnemies()[0]?.id;
+                    const secondTargetId = getLivingEnemies().some(enemy => enemy.id === targetId) ? targetId : null;
                     if (secondTargetId) {
                         const secondHit = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "gnash", targetId: secondTargetId, freeHpCost: true });
                         if (secondHit.success) {
