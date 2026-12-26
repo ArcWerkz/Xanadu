@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.4.3";
+const AUTHORITY_VERSION = "1.4.4";
 
 const CLASS_ABILITIES = Object.freeze({
     dosa: Object.freeze(["lantern", "mirror"]),
@@ -17,7 +17,10 @@ const CLASS_ABILITIES = Object.freeze({
     soul_etcher: Object.freeze(["crystalize", "substitute"])
 });
 
-const BRAWLER_COMBAT_ACTIONS = Object.freeze(["stinger", "athletics"]);
+const CLASS_COMBAT_ACTIONS = Object.freeze({
+    brawler: Object.freeze(["stinger", "athletics"]),
+    soul_etcher: Object.freeze(["shoot", "absorb", "point"])
+});
 
 const DISCIPLINE_ABILITIES = Object.freeze({
     dosa: Object.freeze({
@@ -41,7 +44,7 @@ const DISCIPLINE_ABILITIES = Object.freeze({
     }),
     soul_etcher: Object.freeze({
         homunculus_arts: Object.freeze(["homunculus_arts"]),
-        body_horror: Object.freeze(["body_horror"])
+        body_horror: Object.freeze(["body_horror_heart"])
     })
 });
 
@@ -56,7 +59,7 @@ const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
     }),
     soul_etcher: Object.freeze({
         homunculus_arts: Object.freeze(["homunculus_arts"]),
-        body_horror: Object.freeze(["body_horror"])
+        body_horror: Object.freeze(["body_horror_heart"])
     }),
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "sedative"]),
@@ -154,7 +157,7 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
             return createValidationResult(false, "Action source does not match the Player's current class.");
         }
 
-        if (activeClassId === "brawler" && BRAWLER_COMBAT_ACTIONS.includes(action.actionId)) {
+        if ((CLASS_COMBAT_ACTIONS[activeClassId] || []).includes(action.actionId)) {
             return createValidationResult(true, null, {
                 classId: activeClassId,
                 category: "combat_action",
@@ -259,7 +262,7 @@ export {
     AUTHORITY_VERSION,
     CLASS_ABILITIES,
     DISCIPLINE_ABILITIES,
-    BRAWLER_COMBAT_ACTIONS,
+    CLASS_COMBAT_ACTIONS,
     EXECUTABLE_DISCIPLINE_ABILITIES,
     EXECUTABLE_CLASS_ABILITIES,
     createPlayerClassCombatAuthority
