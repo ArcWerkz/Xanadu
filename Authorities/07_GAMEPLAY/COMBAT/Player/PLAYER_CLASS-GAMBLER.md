@@ -85,6 +85,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Firearms:** Two six-round Army Action revolvers. Each cylinder displays six bullet positions, with the effect glyph on the butt of each bullet casing.
 - **Gambler's revolver:** The right-handed cylinder begins empty. On activation it rotates clockwise for one revolution. One random chamber is assigned a random glyph from the six defined outcomes and locked as the validator for that resolution.
 - **Sharpshooter's revolver:** The left-handed ghost cylinder begins empty and passively loads rounds during combat from the six event triggers below. Each qualifying event loads one round bearing that event's glyph into a randomly selected vacant chamber; glyphs are not tied to chamber numbers. Repeated qualifying events can load additional rounds of the same glyph into other vacant chambers. Occupied chambers are never overwritten; once all six are occupied, further triggers load nothing. On activation the cylinder spins counterclockwise for three complete revolutions, then stops on a randomly selected chamber. It may stop on an empty chamber.
+- **12 Chambers Discipline display:** Shows this Sharpshooter cylinder in a front-facing view with six radial cartridge-base openings. Each opening shows the actual loaded glyph in its existing slot; empty openings remain vacant. CORE publishes a read-only six-slot projection for the Interface. The display does not perform loading, randomization, chamber selection, or round consumption.
 - **Resolution:** The Sharpshooter's final glyph must match the locked Gambler validator glyph. A match triggers that chamber's effect and the explosion; a mismatch, including a stop on an empty chamber, triggers neither. The Gambler cylinder is not continuously spinning or passively loaded.
 - **Explosion:** On a match, each living enemy takes damage equal to half its current HP.
 
@@ -117,7 +118,7 @@ Additional skills may be learned into Miser or 12 Chambers for a class or indivi
 - **Take Cover** — Connected as Gambler's Player Combat action; includes direct/DOT interception and the automatic Tails response with normal Coin Toss cooldown.
 - **Haggle / Bribe / Extort** — Connected in Miser. Bribe uses `player.gold`, supports the three defined offers, scales success by current HP / maximum HP, and removes the target on success.
 - **Bluff** — WIP-only; removed from active registration, skill pool, validation, and execution.
-- **12 Chambers** — Connected to the two-cylinder combat model: event-loaded Sharpshooter chambers, random Gambler validator, three-revolution opposite-direction resolution, matching effects, and Hierophant bonus action. All six chamber outcomes are defined.
+- **12 Chambers** — Connected to the two-cylinder combat model: event-loaded Sharpshooter chambers, random Gambler validator, three-revolution opposite-direction resolution, matching effects, and Hierophant bonus action. All six chamber outcomes are defined. The Discipline UI renders the live Sharpshooter slot state through CORE's read-only participant metadata projection.
 
 ## Class boundaries and source references
 
