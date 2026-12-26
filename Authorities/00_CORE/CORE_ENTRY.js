@@ -121,6 +121,8 @@ import {
 let talkerMapData = null;
 const talkerRecords = new Map();
 let activeTalkerEncounter = null;
+const activeObeliskRooms = new Map();
+let lastObeliskRoomId = null;
 let pendingDoorUnlock = null;
 let roomKeyLootProvider = null;
 let activeDungeonBundle = null;
@@ -192,7 +194,7 @@ function buildMapRoomLookup(mapData) {
     const lookup = new Map();
     let roomNumber = 0;
     for (const tile of mapData.tiles || []) {
-        if (!["room", "startRoom"].includes(String(tile.terrain || "").toLowerCase())) continue;
+        if (!["room", "startRoom", "safeRoom"].includes(String(tile.terrain || "").toLowerCase())) continue;
         const startKey = tile.x + "," + tile.z;
         if (lookup.has(startKey)) continue;
         const roomId = "room-" + (++roomNumber);
@@ -203,7 +205,7 @@ function buildMapRoomLookup(mapData) {
             for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
                 const x = current.x + dx, z = current.z + dz;
                 const key = x + "," + z;
-                if (lookup.has(key) || !["room", "startRoom"].includes(String(tiles.get(key)?.terrain || "").toLowerCase())) continue;
+                if (lookup.has(key) || !["room", "startRoom", "safeRoom"].includes(String(tiles.get(key)?.terrain || "").toLowerCase())) continue;
                 lookup.set(key, roomId);
                 queue.push({ x, z });
             }
@@ -239,6 +241,20 @@ function beginStalkerEncounter(marker, playerState, triggerType) {
 
 function processStalkerRoomStep(playerState) {
     const roomId = getMapRoomId(playerState);
+    if (roomId && activeObeliskRooms.has(roomId)) {
+        if (roomId !== lastObeliskRoomId) {
+            const result = GAME_STATE_AUTHORITY.clearAllConditions();
+            lastObeliskRoomId = roomId;
+            if (result.count > 0) {
+                GAME_STATE_AUTHORITY.addLog("The Obelisk's light washes over you. All Conditions have been removed.", "system");
+            } else {
+                GAME_STATE_AUTHORITY.addLog("The Obelisk's light passes over you. No Conditions remain to cleanse.", "system");
+            }
+        }
+        lastStalkerRoomId = roomId;
+        return true;
+    }
+    lastObeliskRoomId = roomId;
     if (roomId !== lastStalkerRoomId) {
         const mimic = activeStalkerMarkers.find(marker => marker.roomId === roomId && marker.mimic && !marker.mimicHintShown);
         if (mimic) {
@@ -5031,7 +5047,7 @@ function getTalkerDemandLabel(demand) {
 }
 
 function getTalkerName(record) {
-    return record.talkerId === "yamauba" ? "Old Hag" : "Nurikabe";
+    return record.talkerId === "yamauba" ? "Old Hag" : record.talkerId === "obelisk" ? "Obelisk" : "Nurikabe";
 }
 
 function getCanonicalTarotSkill(item) {
@@ -5092,11 +5108,11 @@ function getTalkInterfaceState(optionsVisible = false, inventoryMode = false) {
         inventoryMode,
         talkerName: getTalkerName(record),
         talkerId: record.talkerId,
-        demandLabel: getTalkerDemandLabel(record.demand),
-        demandType: record.demand.type,
-        demandId: record.demand.spellbookId || null,
+        demandLabel: record.demand ? getTalkerDemandLabel(record.demand) : null,
+        demandType: record.demand?.type || null,
+        demandId: record.demand?.spellbookId || null,
         moodLabel: getTalkerMood(record),
-        hasRequestedItem: hasTalkItem(record)
+        hasRequestedItem: record.talkerId === "obelisk" ? false : hasTalkItem(record)
     };
 }
 
@@ -5104,6 +5120,11 @@ function handleTalkerPlayerTurn() {
     const active = activeTalkerEncounter;
     if (!active) return;
     const record = active.record;
+    if (record.talkerId === "obelisk") {
+        GAME_STATE_AUTHORITY.addLog("The Obelisk remains silent. Its glow pulses beside the bone-and-wire altar.", "interaction");
+        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+        return;
+    }
     const demand = getTalkerDemandLabel(record.demand);
     const offering = record.talkerId === "yamauba"
         ? 'The Old Hag eyes you from beneath her white hair. "Bring me ' + demand + '."'
@@ -5113,7 +5134,7 @@ function handleTalkerPlayerTurn() {
 }
 
 function getRoomComponents(mapData) {
-    const roomTiles = (mapData?.tiles || []).filter(tile => tile.terrain === "room");
+    const roomTiles = (mapData?.tiles || []).filter(tile => ["room", "startRoom", "safeRoom"].includes(tile.terrain));
     const byKey = new Map(roomTiles.map(tile => [tile.x + "," + tile.z, tile]));
     const componentByKey = new Map();
     let component = 0;
@@ -5335,7 +5356,7 @@ function giveTalkGold() {
 function getTalkerMood(record) {
     return record.talkerId === "yamauba"
         ? "impatient and expectant"
-        : "wary and insistent";
+        : record.talkerId === "obelisk" ? "silent and luminous" : "wary and insistent";
 }
 
 function getCombatConditionPhrases(participant) {
