@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.5.9
+   Version: 1.5.10
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.8";
+const AUTHORITY_VERSION = "1.5.10";
 
 const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
