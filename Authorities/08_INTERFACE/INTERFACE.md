@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.83 -->
+<!-- Interface Authority version: 1.26.86 -->
 
 ## Brawler combat interface
 
@@ -223,3 +223,8 @@ The Body Horror Heart SVG now renders at the full width of a responsive interact
 ## Soul Etcher anatomical Heart image — Interface Authority 1.26.85
 
 Removed the custom-drawn Heart SVG and replaced it with a high-resolution anatomical heart PNG from NIH BioArt (NIAID; Ryan Kissinger), served through Wikimedia Commons. The source image is 1,207 × 1,694 pixels and is identified as public domain in the United States. The image renders at its natural portrait aspect ratio, up to 360 px wide, with the interaction container taking the image's intrinsic height rather than imposing a square or fixed aspect ratio. The normalized two-decimal Player-health readout is a separate HTML text element over the image; + / − feedback remains separate HTML text. Clone slots and branching wires are unchanged. Source-level verification only; no live in-game image-load or visual test has been performed.
+
+
+## Soul Etcher Heart image scale consistency — Interface Authority 1.26.86
+
+The Body Horror Heart image uses the same 230 px maximum artwork width as the Homunculus Arts three-shard crystal graphic. The portrait image retains its intrinsic aspect ratio, so its height follows the source image rather than being forced to the crystal graphic's 150 px height. The Heart interaction area uses the same 230 px width cap; the normalized health readout and feedback remain separate HTML elements. This replaces the previous 360 px sizing target. Source-level verification only; no browser visual or in-game rendering test has been performed.
