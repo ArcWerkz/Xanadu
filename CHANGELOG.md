@@ -3806,3 +3806,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The image renders at its natural portrait aspect ratio, up to 360 px wide; the interaction container follows the image's intrinsic height instead of using a fixed square/aspect-ratio box.
 - Player health remains a separate HTML text element over the image. The + / − feedback remains separate HTML text; clone slots and wires are unchanged.
 - Interface Authority advanced to 1.26.85. Source-level verification only; no live in-game image-load or visual test was performed.
+
+
+## 2026-12-26 — Soul Etcher Heart scale consistency
+
+- Matched the Body Horror Heart image's maximum rendered width to the 230 px Homunculus Arts crystal artwork reference. Preserved the anatomical image's intrinsic portrait ratio and separate HTML health / feedback text. Updated Interface Authority dossier to 1.26.86.
