@@ -244,7 +244,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Guard** — Available independently of class as a standalone Player ability. Consumes the Player action; caps incoming damage at 1 per hit for the following enemy turn, then expires at round end.
 - **Shoot** — Available to Mercenary, Hunter, and Gambler. Costs 0; deals 1 damage; cannot be blocked and does not miss.
 - **Bluff** — WIP-only; not currently selectable or executable.
-- **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP; Heads/Tails lasts 2 turns and modifies Shoot/Bluff as specified above.
+- **Coin Toss** — Gambler only. Costs 5 Gold and 1 MP; Heads/Tails lasts 2 turns; Heads modifies Shoot damage and HP drain, while Tails retains the secondary escape effect without a Shoot damage penalty.
 - **Mark** — Hunter only. Marks one enemy for 2 turns; Charm Yōma and Companions deal +1 damage to it. Cooldown: 2 turns.
 - **Shot Correction** — Hunter only; temporary while Mark is active. Queues a shot at the marked enemy that fires at the start of Hound's next turn, before Hound acts. It receives Mark's +1 Companion bonus and adds +1 damage beyond Shoot's normal base damage and MIGHT; Shoot itself is unchanged.
 - **Conditional Grenade** — Mercenary only. Two matching consecutive elemental shots load it. Incendiary deals 3 immediate damage plus 1 per turn for 2 turns; Stasis deals 4 immediate damage plus 1 MP drain per turn for 3 turns. Four matching shots double grenade damage. Launch is free, affects all living enemies, clears all rounds, and locks Craft Bullet for the next 2 Player turns.
