@@ -1,3 +1,12 @@
+## 2026-12-25 — Dosa Purify, Osmose, and Light/Dark Balance
+- Replaced the legacy Purification Seal command with Purify: 2 MP + 1 Mirror charge, Low Chance (20%) instant kill; a miss consumes one additional Mirror charge. Success uses the shared enemy-defeat/reward transaction.
+- Reworked Osmose to sacrifice 1 HP and 1 MP and restore 1 Lantern and 1 Mirror charge, capped at 3 and 2 per battle.
+- Added persistent Dosa Light/Dark balance to Gameplay State. Embalm adds 2 Dark and removes 1 Light; Purify adds 2 Light and removes 1 Dark.
+- Light-dominant Osmose additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. Dark dominance gives Dog +1 outgoing damage and -1 incoming damage, and a Medium Chance (40%) to damage a random enemy for 1 at Enemy-turn start.
+- Redesigned the Mystic Arts wheel: Embalm / Osmose / Purify from left to right, Hangul glyphs 파 / ☯ / 봉, beige spiral field, Light gold / Dark purple gradients, and neutral grey. Transmog and Fuse Tarots remain available as secondary actions.
+- Updated CORE, Gameplay State, Skill Pool, Skill Ledger, Combat Actors, Interface Authority, Dosa/Player/Combat/Combat Flow/Dog dossiers, and the root Glossary linkback index.
+- Static source integration and syntax checks are required; no browser or in-game battle test has been performed.
+
 ## 2026-12-25 — Dosa Embalm and Unstable Talisman drop
 - Replaced Embalm's legacy 30%-HP corpse-creation rule with a two-turn mark that deals 1 damage at each round end.
 - Any source that defeats an enemy while the mark is active now creates one Unstable Talisman at defeat resolution; normal combat loot is unchanged.
