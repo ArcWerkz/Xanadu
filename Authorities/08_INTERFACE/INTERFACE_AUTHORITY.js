@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.46";
+const AUTHORITY_VERSION = "1.26.47";
 
 const state = {
     status: "uninitialized",
@@ -2032,6 +2032,13 @@ function createStyles() {
             font-size: 8px;
         }
 
+        .xan-gambler-cylinder-frame {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1;
+            isolation: isolate;
+        }
+
         .xan-gambler-cylinder {
             position: relative;
             width: 100%;
@@ -2039,6 +2046,8 @@ function createStyles() {
             margin: 0;
             box-sizing: border-box;
             transform: rotate(var(--landing-angle, 0deg));
+            transform-origin: 50% 50%;
+            backface-visibility: hidden;
             border: 8px solid #5c5148;
             border-radius: 50%;
             background:
@@ -2053,12 +2062,17 @@ function createStyles() {
         }
 
         .xan-gambler-cylinder.is-spinning {
-            animation: xan-gambler-cylinder-spin 1.45s cubic-bezier(.12,.68,.12,1) forwards;
+            animation: xan-gambler-cylinder-spin 2.8s linear forwards;
+            will-change: transform;
         }
 
         @keyframes xan-gambler-cylinder-spin {
-            from { transform: rotate(calc(var(--landing-angle, 0deg) + 1080deg)); }
-            to { transform: rotate(var(--landing-angle, 0deg)); }
+            0% { transform: rotate(calc(var(--landing-angle, 0deg) + 1080deg)); }
+            60% { transform: rotate(calc(var(--landing-angle, 0deg) + 240deg)); }
+            82% { transform: rotate(calc(var(--landing-angle, 0deg) + 60deg)); }
+            94% { transform: rotate(calc(var(--landing-angle, 0deg) + 8deg)); }
+            98% { transform: rotate(calc(var(--landing-angle, 0deg) + 1.5deg)); }
+            100% { transform: rotate(var(--landing-angle, 0deg)); }
         }
 
         .xan-gambler-cylinder::before {
@@ -2158,6 +2172,32 @@ function createStyles() {
             box-shadow: 0 2px 8px rgba(0,0,0,.8);
             font: 700 11px monospace;
             pointer-events: none;
+        }
+
+        .xan-gambler-cylinder-hub.is-fixed-pin {
+            z-index: 3;
+            color: transparent;
+            background: radial-gradient(circle at 35% 30%, #e0d1b3 0 7%, #8b7b65 22%, #39322c 58%, #171517 76%);
+            box-shadow:
+                0 0 0 2px rgba(18,16,15,.85),
+                0 2px 5px rgba(0,0,0,.95),
+                inset 0 1px 2px rgba(255,255,255,.45);
+        }
+
+        .xan-gambler-cylinder-hub.is-fixed-pin::after {
+            content: "";
+            width: 42%;
+            height: 2px;
+            border-radius: 2px;
+            background: rgba(20,18,16,.9);
+            box-shadow: 0 1px 0 rgba(235,220,190,.35);
+            transform: rotate(-35deg);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .xan-gambler-cylinder.is-spinning {
+                animation-duration: 1ms;
+            }
         }
 
         #xanadu-interface.xan-menu-active > .xan-party-strip,
@@ -4510,8 +4550,10 @@ function renderDisciplineGroup(panel, disciplineId) {
             if (round?.glyph) chamber.appendChild(element("span", "xan-gambler-round", round.glyph.toUpperCase()));
             sharpshooterCylinder.appendChild(chamber);
         });
-        sharpshooterCylinder.appendChild(element("div", "xan-gambler-cylinder-hub", "S"));
-        sharpshooterUnit.appendChild(sharpshooterCylinder);
+        const sharpshooterFrame = element("div", "xan-gambler-cylinder-frame");
+        sharpshooterFrame.appendChild(sharpshooterCylinder);
+        sharpshooterFrame.appendChild(element("div", "xan-gambler-cylinder-hub is-fixed-pin", ""));
+        sharpshooterUnit.appendChild(sharpshooterFrame);
         stage.appendChild(sharpshooterUnit);
 
         const resultValidator = !validator && Number.isInteger(lastLanding?.validatorChamberIndex) &&
