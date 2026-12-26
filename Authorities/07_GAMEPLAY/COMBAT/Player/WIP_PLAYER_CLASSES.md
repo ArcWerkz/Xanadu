@@ -34,6 +34,13 @@ This dossier holds Player-class abilities and discipline concepts removed from a
 - **Former Tails interaction:** Coin Toss Tails raised Bluff's success chance to 50%.
 - **Status:** Removed from the active Gambler class ability catalogue. Preserved here as WIP; it is not selectable or executable.
 
+## Unassigned Player-class concept
+
+### Bargain
+- **Former association:** Dosa/Dog command design.
+- **Status:** Removed from the active command set and retained here as a WIP Player-class concept at the user's direction. It is not registered, selectable, or executable.
+- **Mechanics:** Not specified in this reserve entry. Do not infer costs, targets, success chances, or effects; retain the concept name until it is deliberately assigned and defined.
+
 ## Status boundary
 
 - This dossier is a design reserve, not a runtime catalogue.
