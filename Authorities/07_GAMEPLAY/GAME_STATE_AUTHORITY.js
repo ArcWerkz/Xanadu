@@ -29,7 +29,7 @@ import {
 
    Responsibilities:
    - Own persistent runtime gameplay state.
-   - Maintain Player, Doggo, and Hunter Hound gameplay state.
+   - Maintain Player, Dog, and Hunter Hound gameplay state.
    - Maintain inventory, equipment, abilities,
      conditions, and session records.
    - Provide validated state updates.
@@ -44,12 +44,12 @@ import {
 const AUTHORITY_ID = "GAME_STATE";
 const AUTHORITY_VERSION = "1.5.7";
 
-const DOGGO_GP_CAPS = Object.freeze([
+const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
     768, 1536, 3072, 6144, 12288, 24576, 49152
 ]);
 
-const DOGGO_MAX_FORM = DOGGO_GP_CAPS.length;
+const DOG_MAX_FORM = DOG_GP_CAPS.length;
 
 const ACCESSORY_SLOT_RULES = Object.freeze({
     head_face: Object.freeze({ label: "Head / Face", baseStatBonus: 4, rarityBonus: 1 }),
@@ -59,14 +59,14 @@ const ACCESSORY_SLOT_RULES = Object.freeze({
     amulet: Object.freeze({ label: "Amulet", baseStatBonus: 3, rarityBonus: 1 })
 });
 
-function getDoggoGpCap(form) {
-    if (!Number.isInteger(form) || form < 0 || form > DOGGO_MAX_FORM) {
-        throw new RangeError("[XANADU] Doggo form is outside the evolution range.");
+function getDogGpCap(form) {
+    if (!Number.isInteger(form) || form < 0 || form > DOG_MAX_FORM) {
+        throw new RangeError("[XANADU] Dog form is outside the evolution range.");
     }
 
-    return form === DOGGO_MAX_FORM
+    return form === DOG_MAX_FORM
         ? null
-        : DOGGO_GP_CAPS[form];
+        : DOG_GP_CAPS[form];
 }
 
 /* =========================================================
@@ -76,7 +76,7 @@ function getDoggoGpCap(form) {
 const INITIAL_STATE = {
     player: {
         name: "Dosa",
-        class: "onmyoji",
+        class: "dosa",
         hp: 10,
         maxHp: 10,
         mp: 5,
@@ -94,7 +94,7 @@ const INITIAL_STATE = {
         hound: { hp: 12, maxHp: 12, mp: 8, maxMp: 8, gp: 0, humanForm: false }
     },
 
-    doggo: {
+    dog: {
         name: "Dog",
         hp: 8,
         maxHp: 8,
@@ -264,53 +264,53 @@ function validatePlayer(player) {
     }
 }
 
-function validateDoggo(doggo) {
-    validateVitals(doggo, "Doggo");
+function validateDog(dog) {
+    validateVitals(dog, "Dog");
 
-    assertNonNegativeNumber(doggo.mp, "Doggo MP");
-    assertNonNegativeNumber(doggo.maxMp, "Doggo maximum MP");
-    if (doggo.mp > doggo.maxMp) {
-        throw new RangeError("[XANADU] Doggo MP cannot exceed maximum MP.");
+    assertNonNegativeNumber(dog.mp, "Dog MP");
+    assertNonNegativeNumber(dog.maxMp, "Dog maximum MP");
+    if (dog.mp > dog.maxMp) {
+        throw new RangeError("[XANADU] Dog MP cannot exceed maximum MP.");
     }
 
-    assertNonNegativeNumber(doggo.gp, "Doggo GP");
+    assertNonNegativeNumber(dog.gp, "Dog GP");
 
     if (
-        !Number.isInteger(doggo.form) ||
-        doggo.form < 0 ||
-        doggo.form > DOGGO_MAX_FORM
+        !Number.isInteger(dog.form) ||
+        dog.form < 0 ||
+        dog.form > DOG_MAX_FORM
     ) {
         throw new RangeError(
-            "[XANADU] Doggo form must be an integer from 0 through 15."
+            "[XANADU] Dog form must be an integer from 0 through 15."
         );
     }
 
-    const gpCap = getDoggoGpCap(doggo.form);
+    const gpCap = getDogGpCap(dog.form);
 
-    if (gpCap === null ? doggo.gp !== 0 : doggo.gp >= gpCap) {
+    if (gpCap === null ? dog.gp !== 0 : dog.gp >= gpCap) {
         throw new RangeError(
-            "[XANADU] Doggo GP cannot exceed the current form's evolution cap."
+            "[XANADU] Dog GP cannot exceed the current form's evolution cap."
         );
     }
 
-    if (typeof doggo.present !== "boolean") {
+    if (typeof dog.present !== "boolean") {
         throw new TypeError(
-            "[XANADU] Doggo presence must be boolean."
+            "[XANADU] Dog presence must be boolean."
         );
     }
-    if (doggo.hibernating !== undefined && typeof doggo.hibernating !== "boolean") throw new TypeError("[XANADU] Doggo hibernating state must be boolean.");
+    if (dog.hibernating !== undefined && typeof dog.hibernating !== "boolean") throw new TypeError("[XANADU] Dog hibernating state must be boolean.");
 }
 
 function validateState(next) {
     assertObject(next, "Gameplay state");
 
     assertObject(next.player, "Player state");
-    assertObject(next.doggo, "Doggo state");
+    assertObject(next.dog, "Dog state");
     assertObject(next.session, "Session state");
     assertObject(next.merchant, "Merchant state");
 
     validatePlayer(next.player);
-    validateDoggo(next.doggo);
+    validateDog(next.dog);
 
     for (const key of [
         "steps",
@@ -416,8 +416,8 @@ function getPlayerState() {
     return player;
 }
 
-function getDoggoState() {
-    return cloneData(data.doggo);
+function getDogState() {
+    return cloneData(data.dog);
 }
 
 function getInventory() {
@@ -522,65 +522,65 @@ function updatePlayer(patch) {
     });
 }
 
-function updateDoggo(patch) {
-    assertObject(patch, "Doggo patch");
+function updateDog(patch) {
+    assertObject(patch, "Dog patch");
 
     return updateState({
-        doggo: patch
+        dog: patch
     });
 }
 
 /*
- * GP is capped by Doggo's current form. Reaching the cap
+ * GP is capped by Dog's current form. Reaching the cap
  * advances one form and resets GP; excess from that award
  * is not banked toward the next form.
  */
-function awardDoggoGp(amount = 1) {
-    assertNonNegativeNumber(amount, "Doggo GP award");
+function awardDogGp(amount = 1) {
+    assertNonNegativeNumber(amount, "Dog GP award");
 
-    const doggo = cloneData(data.doggo);
-    const currentCap = getDoggoGpCap(doggo.form);
+    const dog = cloneData(data.dog);
+    const currentCap = getDogGpCap(dog.form);
 
     if (currentCap === null || amount === 0) {
         return Object.freeze({
             evolved: false,
-            form: doggo.form,
-            gp: doggo.gp,
+            form: dog.form,
+            gp: dog.gp,
             gpCap: currentCap,
-            state: getDoggoState()
+            state: getDogState()
         });
     }
 
-    const earnedGp = Math.min(currentCap, doggo.gp + amount);
+    const earnedGp = Math.min(currentCap, dog.gp + amount);
     const evolved = earnedGp >= currentCap;
 
     if (evolved) {
-        doggo.form += 1;
-        doggo.gp = 0;
-        doggo.maxHp += 2;
+        dog.form += 1;
+        dog.gp = 0;
+        dog.maxHp += 2;
     } else {
-        doggo.gp = earnedGp;
+        dog.gp = earnedGp;
     }
 
-    const pendingSpellbookLearnings = Array.isArray(doggo.pendingSpellbookLearnings)
-        ? [...doggo.pendingSpellbookLearnings]
+    const pendingSpellbookLearnings = Array.isArray(dog.pendingSpellbookLearnings)
+        ? [...dog.pendingSpellbookLearnings]
         : [];
-    if (evolved && [3, 5, 8].includes(doggo.form)) {
-        pendingSpellbookLearnings.push(doggo.form);
+    if (evolved && [3, 5, 8].includes(dog.form)) {
+        pendingSpellbookLearnings.push(dog.form);
     }
 
-    updateDoggo({
-        gp: doggo.gp,
-        form: doggo.form,
+    updateDog({
+        gp: dog.gp,
+        form: dog.form,
         pendingSpellbookLearnings
     });
 
     return Object.freeze({
         evolved,
-        form: doggo.form,
-        gp: doggo.gp,
-        gpCap: getDoggoGpCap(doggo.form),
-        state: getDoggoState()
+        form: dog.form,
+        gp: dog.gp,
+        gpCap: getDogGpCap(dog.form),
+        state: getDogState()
     });
 }
 
@@ -614,45 +614,45 @@ function addSpellbookToInventory(spellbookId) {
 }
 
 /*
- * Learn one Spellbook spell at an earned Doggo form milestone.
+ * Learn one Spellbook spell at an earned Dog form milestone.
  * Spell selection is supplied by the caller; this authority does
  * not invent a random/automatic selection rule.
  */
-function learnDoggoSpellbookSkill(skillId) {
-    if (data.player.class !== "onmyoji") {
-        throw new Error("[XANADU] Doggo Spellbook learning is exclusive to the Onmyōji.");
+function learnDogSpellbookSkill(skillId) {
+    if (data.player.class !== "dosa") {
+        throw new Error("[XANADU] Dog Spellbook learning is exclusive to the Dosa.");
     }
     if (typeof skillId !== "string" || !skillId.trim()) {
         throw new TypeError("[XANADU] A Spellbook skill ID is required.");
     }
 
     const next = cloneData(data);
-    const doggo = next.doggo;
-    const pending = Array.isArray(doggo.pendingSpellbookLearnings)
-        ? [...doggo.pendingSpellbookLearnings]
+    const dog = next.dog;
+    const pending = Array.isArray(dog.pendingSpellbookLearnings)
+        ? [...dog.pendingSpellbookLearnings]
         : [];
 
     if (pending.length === 0) {
-        throw new Error("[XANADU] Doggo has no pending Spellbook learning milestone.");
+        throw new Error("[XANADU] Dog has no pending Spellbook learning milestone.");
     }
 
     const skill = getSkill(skillId);
     if (!skill || skill.category !== SKILL_CATEGORIES.SPELL || getSpellbooksForSpell(skillId).length === 0) {
-        throw new Error("[XANADU] Doggo can only learn a spell listed in the Spellbook catalogue.");
+        throw new Error("[XANADU] Dog can only learn a spell listed in the Spellbook catalogue.");
     }
 
-    const acquired = Array.isArray(doggo.acquiredSkills) ? [...doggo.acquiredSkills] : [];
+    const acquired = Array.isArray(dog.acquiredSkills) ? [...dog.acquiredSkills] : [];
     if (acquired.includes(skillId)) {
-        throw new Error("[XANADU] Doggo already knows this Spellbook skill.");
+        throw new Error("[XANADU] Dog already knows this Spellbook skill.");
     }
 
-    const spellbookSkills = Array.isArray(doggo.spellbookSkills) ? [...doggo.spellbookSkills] : [];
+    const spellbookSkills = Array.isArray(dog.spellbookSkills) ? [...dog.spellbookSkills] : [];
     const milestoneForm = pending.shift();
     acquired.push(skillId);
     spellbookSkills.push(skillId);
-    doggo.acquiredSkills = acquired;
-    doggo.spellbookSkills = spellbookSkills;
-    doggo.pendingSpellbookLearnings = pending;
+    dog.acquiredSkills = acquired;
+    dog.spellbookSkills = spellbookSkills;
+    dog.pendingSpellbookLearnings = pending;
 
     commit(next);
     incrementSession("spellsLearned");
@@ -667,9 +667,9 @@ function learnDoggoSpellbookSkill(skillId) {
     });
 }
 
-function getDoggoSpellbookLearningOptions() {
-    if (data.player.class !== "onmyoji" || !(data.doggo.pendingSpellbookLearnings || []).length) return [];
-    const acquired = new Set(data.doggo.acquiredSkills || []);
+function getDogSpellbookLearningOptions() {
+    if (data.player.class !== "dosa" || !(data.dog.pendingSpellbookLearnings || []).length) return [];
+    const acquired = new Set(data.dog.acquiredSkills || []);
     return getAllSpellbooks()
         .flatMap(book => book.spells)
         .filter((skillId, index, all) => all.indexOf(skillId) === index && !acquired.has(skillId))
@@ -678,14 +678,14 @@ function getDoggoSpellbookLearningOptions() {
 }
 
 /*
- * Feed exactly one Tarot to Doggo.
+ * Feed exactly one Tarot to Dog.
  * Inventory Tarot entries use category "TAROT" or "LUCKY TAROT"
  * and store their single absorbed ability in the "skill" field.
  * Stacks are supported; one card is consumed per call.
  */
-function feedDoggoTarot(inventoryIndex) {
-    if (data.player.class !== "onmyoji" || data.doggo.present !== true) {
-        throw new Error("[XANADU] Doggo can only be fed during an Onmyōji run.");
+function feedDogTarot(inventoryIndex) {
+    if (data.player.class !== "dosa" || data.dog.present !== true) {
+        throw new Error("[XANADU] Dog can only be fed during an Dosa run.");
     }
     if (
         !Number.isInteger(inventoryIndex) ||
@@ -720,18 +720,18 @@ function feedDoggoTarot(inventoryIndex) {
         throw new TypeError("[XANADU] Tarot must contain exactly one named skill.");
     }
 
-    const doggo = next.doggo;
-    if (Number(doggo.hp) <= 0) throw new Error("[XANADU] Doggo cannot be fed while defeated.");
-    const currentCap = getDoggoGpCap(doggo.form);
+    const dog = next.dog;
+    if (Number(dog.hp) <= 0) throw new Error("[XANADU] Dog cannot be fed while defeated.");
+    const currentCap = getDogGpCap(dog.form);
 
     if (currentCap === null) {
-        throw new Error("[XANADU] Doggo has reached the final form and cannot gain more GP.");
+        throw new Error("[XANADU] Dog has reached the final form and cannot gain more GP.");
     }
 
     const gpAward = category === "LUCKY TAROT" ? 3 : 1;
     const hpRestored = category === "LUCKY TAROT" ? 2 : 1;
-    const hpBefore = doggo.hp;
-    doggo.hp = Math.min(doggo.maxHp, doggo.hp + hpRestored);
+    const hpBefore = dog.hp;
+    dog.hp = Math.min(dog.maxHp, dog.hp + hpRestored);
     const quantityKey = Number.isInteger(item.quantity)
         ? "quantity"
         : Number.isInteger(item.count)
@@ -749,48 +749,48 @@ function feedDoggoTarot(inventoryIndex) {
         next.inventory.splice(inventoryIndex, 1);
     }
 
-    const earnedGp = Math.min(currentCap, doggo.gp + gpAward);
+    const earnedGp = Math.min(currentCap, dog.gp + gpAward);
     const evolved = earnedGp >= currentCap;
 
     if (evolved) {
-        doggo.form += 1;
-        doggo.gp = 0;
-        doggo.maxHp += 2;
+        dog.form += 1;
+        dog.gp = 0;
+        dog.maxHp += 2;
     } else {
-        doggo.gp = earnedGp;
+        dog.gp = earnedGp;
     }
 
-    const pendingSpellbookLearnings = Array.isArray(doggo.pendingSpellbookLearnings)
-        ? [...doggo.pendingSpellbookLearnings]
+    const pendingSpellbookLearnings = Array.isArray(dog.pendingSpellbookLearnings)
+        ? [...dog.pendingSpellbookLearnings]
         : [];
-    if (evolved && [3, 5, 8].includes(doggo.form)) {
-        pendingSpellbookLearnings.push(doggo.form);
+    if (evolved && [3, 5, 8].includes(dog.form)) {
+        pendingSpellbookLearnings.push(dog.form);
     }
-    doggo.pendingSpellbookLearnings = pendingSpellbookLearnings;
+    dog.pendingSpellbookLearnings = pendingSpellbookLearnings;
 
     commit(next);
 
     return Object.freeze({
         item: cloneData(item),
         gpAward,
-        hpRestored: doggo.hp - hpBefore,
+        hpRestored: dog.hp - hpBefore,
         evolved,
-        form: doggo.form,
-        gp: doggo.gp,
-        gpCap: getDoggoGpCap(doggo.form),
+        form: dog.form,
+        gp: dog.gp,
+        gpCap: getDogGpCap(dog.form),
         state: getState()
     });
 }
 
 /*
- * Infuse exactly one Tarot into Doggo.
- * Infuse must already be present in Doggo's ability list.
+ * Infuse exactly one Tarot into Dog.
+ * Infuse must already be present in Dog's ability list.
  * Only canonical Yōma skills not already innate or acquired
  * can be inherited. One Tarot is consumed on success.
  */
-function infuseDoggoTarot(inventoryIndex) {
-    if (data.player.class !== "onmyoji" || data.doggo.present !== true) {
-        throw new Error("[XANADU] Doggo Infuse is exclusive to the Onmyōji.");
+function infuseDogTarot(inventoryIndex) {
+    if (data.player.class !== "dosa" || data.dog.present !== true) {
+        throw new Error("[XANADU] Dog Infuse is exclusive to the Dosa.");
     }
     if (
         !Number.isInteger(inventoryIndex) ||
@@ -827,22 +827,22 @@ function infuseDoggoTarot(inventoryIndex) {
         throw new TypeError("[XANADU] Tarot does not contain a valid Yōma skill.");
     }
 
-    const doggo = next.doggo;
-    if (doggo.present !== true || doggo.hp <= 0) {
-        throw new Error("[XANADU] Doggo must be present and able to act to use Infuse.");
+    const dog = next.dog;
+    if (dog.present !== true || dog.hp <= 0) {
+        throw new Error("[XANADU] Dog must be present and able to act to use Infuse.");
     }
 
-    const abilities = Array.isArray(doggo.abilities) ? doggo.abilities : [];
-    const acquiredSkills = Array.isArray(doggo.acquiredSkills)
-        ? doggo.acquiredSkills
+    const abilities = Array.isArray(dog.abilities) ? dog.abilities : [];
+    const acquiredSkills = Array.isArray(dog.acquiredSkills)
+        ? dog.acquiredSkills
         : [];
 
     if (!abilities.includes("infuse")) {
-        throw new Error("[XANADU] Doggo does not know Infuse.");
+        throw new Error("[XANADU] Dog does not know Infuse.");
     }
 
     if (["gnash", "swipe"].includes(skillId) || acquiredSkills.includes(skillId)) {
-        throw new Error("[XANADU] Doggo already knows this skill.");
+        throw new Error("[XANADU] Dog already knows this skill.");
     }
 
     const quantityKey = Number.isInteger(item.quantity)
@@ -863,25 +863,25 @@ function infuseDoggoTarot(inventoryIndex) {
         next.inventory.splice(inventoryIndex, 1);
     }
 
-    doggo.acquiredSkills = [...acquiredSkills, skillId];
+    dog.acquiredSkills = [...acquiredSkills, skillId];
     commit(next);
 
     return Object.freeze({
         item: consumedItem,
         skill: skillId,
-        acquiredSkills: [...doggo.acquiredSkills],
+        acquiredSkills: [...dog.acquiredSkills],
         state: getState()
     });
 }
 
-function getPlayerExperienceToNextLevel(player = data.player, doggo = data.doggo) {
+function getPlayerExperienceToNextLevel(player = data.player, dog = data.dog) {
     const lowestStat = Math.min(
         player.stats.wit,
         player.stats.soul,
         player.stats.humanity,
         player.stats.might
     );
-    return player.level + (doggo.form * lowestStat);
+    return player.level + (dog.form * lowestStat);
 }
 
 function awardPlayerExperience(amount = 0) {
@@ -895,8 +895,8 @@ function awardPlayerExperience(amount = 0) {
     const resourceIncreases = [];
     let levelsGained = 0;
 
-    while (player.experience >= getPlayerExperienceToNextLevel(player, next.doggo)) {
-        const threshold = getPlayerExperienceToNextLevel(player, next.doggo);
+    while (player.experience >= getPlayerExperienceToNextLevel(player, next.dog)) {
+        const threshold = getPlayerExperienceToNextLevel(player, next.dog);
         player.experience -= threshold;
         player.level += 1;
 
@@ -927,7 +927,7 @@ function awardPlayerExperience(amount = 0) {
         resourceIncreases: cloneData(resourceIncreases),
         experience: player.experience,
         level: player.level,
-        experienceToNextLevel: getPlayerExperienceToNextLevel(player, next.doggo),
+        experienceToNextLevel: getPlayerExperienceToNextLevel(player, next.dog),
         state: getState()
     });
 }
@@ -951,7 +951,7 @@ function readSpellbook(inventoryIndex) {
     ).filter(Boolean));
     const knownConditions = new Set([
         ...(data.conditions || []),
-        ...(data.doggo?.spellbookConditionSlot ? [data.doggo.spellbookConditionSlot] : [])
+        ...(data.dog?.spellbookConditionSlot ? [data.dog.spellbookConditionSlot] : [])
     ].map(entry => typeof entry === "string" ? entry : entry?.id || entry?.conditionId || entry?.type).filter(Boolean));
 
     const exclusive = new Set(book.exclusiveSpells || []);
@@ -1024,13 +1024,13 @@ function readSpellbook(inventoryIndex) {
     });
 }
 
-function getDoggoSpellbookEquipOptions(inventoryIndex) {
-    if (data.player.class !== "onmyoji" || data.doggo.present !== true) throw new Error("[XANADU] Onmyōji Transfer is exclusive to the Onmyōji.");
+function getDogSpellbookEquipOptions(inventoryIndex) {
+    if (data.player.class !== "dosa" || data.dog.present !== true) throw new Error("[XANADU] Dosa Transfer is exclusive to the Dosa.");
     if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) throw new RangeError("[XANADU] Spellbook inventory selection is invalid.");
     const selected = data.inventory[inventoryIndex];
     const category = String(selected?.category || selected?.type || selected?.itemType || "").toUpperCase();
     if (category !== "SPELLBOOK" || typeof selected.spellbookId !== "string") throw new TypeError("[XANADU] Selected item is not a physical Spellbook.");
-    if (data.doggo.form < 13) throw new Error("[XANADU] Transfer unlocks at Doggo Form 13.");
+    if (data.dog.form < 13) throw new Error("[XANADU] Transfer unlocks at Dog Form 13.");
     const book = getSpellbook(selected.spellbookId);
     if (!book) throw new Error("[XANADU] Selected Spellbook has no catalogue entry.");
     const options = (book.conditions || []).map(conditionId => {
@@ -1038,11 +1038,11 @@ function getDoggoSpellbookEquipOptions(inventoryIndex) {
         return skill ? { id: conditionId, name: skill.name } : null;
     }).filter(Boolean);
     if (options.length === 0) throw new Error("[XANADU] This Spellbook has no equip-eligible Condition.");
-    return Object.freeze({ spellbookId: book.id, spellbookName: book.name, options: cloneData(options), currentSlot: cloneData(data.doggo.spellbookConditionSlot || null) });
+    return Object.freeze({ spellbookId: book.id, spellbookName: book.name, options: cloneData(options), currentSlot: cloneData(data.dog.spellbookConditionSlot || null) });
 }
 
-function equipDoggoSpellbook(inventoryIndex, conditionId = null, confirmReplacement = undefined) {
-    const selection = getDoggoSpellbookEquipOptions(inventoryIndex);
+function equipDogSpellbook(inventoryIndex, conditionId = null, confirmReplacement = undefined) {
+    const selection = getDogSpellbookEquipOptions(inventoryIndex);
     const selected = data.inventory[inventoryIndex];
     const book = getSpellbook(selected.spellbookId);
     if (conditionId === null || conditionId === undefined) {
@@ -1051,7 +1051,7 @@ function equipDoggoSpellbook(inventoryIndex, conditionId = null, confirmReplacem
     }
     const option = selection.options.find(entry => entry.id === conditionId);
     if (!option) throw new Error("[XANADU] Select one of the Conditions listed for this Spellbook.");
-    const replaced = cloneData(data.doggo.spellbookConditionSlot || null);
+    const replaced = cloneData(data.dog.spellbookConditionSlot || null);
     if (replaced && confirmReplacement === undefined) return Object.freeze({ requiresReplacementConfirmation: true, conditionId, conditionName: option.name, spellbookId: book.id, spellbookName: book.name, replaced });
     if (confirmReplacement !== undefined && typeof confirmReplacement !== "boolean") throw new TypeError("[XANADU] Replacement confirmation must be Yes or No.");
     if (confirmReplacement === false) return Object.freeze({ cancelled: true, conditionId, replaced, slot: replaced, state: getState() });
@@ -1066,7 +1066,7 @@ function equipDoggoSpellbook(inventoryIndex, conditionId = null, confirmReplacem
     if (quantityKey && quantity > 1) item[quantityKey] = quantity - 1;
     else next.inventory.splice(inventoryIndex, 1);
     const slot = {
-        id: conditionId, name: option.name, source: "doggo_spellbook_condition",
+        id: conditionId, name: option.name, source: "dog_spellbook_condition",
         spellbookId: book.id, spellbookName: book.name, equipped: true,
         active: !pendingCombatActivation,
         ...(pendingCombatActivation ? { pendingCombatActivation: true } : {}),
@@ -1074,14 +1074,14 @@ function equipDoggoSpellbook(inventoryIndex, conditionId = null, confirmReplacem
         ...(Number.isInteger(rules.combat?.durationTurns) ? { remainingTurns: rules.combat.durationTurns } : {}),
         ...(Number.isInteger(rules.exploration?.durationSteps) ? { remainingSteps: rules.exploration.durationSteps } : {})
     };
-    next.doggo.spellbookConditionSlot = slot;
+    next.dog.spellbookConditionSlot = slot;
     commit(next);
     return Object.freeze({ equipped: true, conditionId, conditionName: option.name, spellbookId: book.id, spellbookName: book.name, replaced, slot: cloneData(slot), inventory: getSpellbookInventory(), state: getState() });
 }
 
 function getActiveSpellbookConditions() {
     const conditions = (data.conditions || []).filter(condition => condition?.active !== false).map(condition => ({ ...cloneData(condition), source: "player" }));
-    if (data.doggo?.present === true && data.doggo.spellbookConditionSlot) conditions.push({ ...cloneData(data.doggo.spellbookConditionSlot), source: "doggo" });
+    if (data.dog?.present === true && data.dog.spellbookConditionSlot) conditions.push({ ...cloneData(data.dog.spellbookConditionSlot), source: "dog" });
     return conditions;
 }
 
@@ -1116,26 +1116,26 @@ function resolveSpellbookMovementStep() {
         if (expired && owner === "player") {
             next.conditions = next.conditions.filter(entry => entry !== condition);
             effects.push({ type: "expired", conditionId: condition.id });
-        } else if (expired && owner === "doggo") {
-            next.doggo.spellbookConditionSlot = null;
+        } else if (expired && owner === "dog") {
+            next.dog.spellbookConditionSlot = null;
             effects.push({ type: "expired", conditionId: condition.id });
         }
     };
     for (const condition of next.conditions || []) resolveRecord(condition, "player");
-    if (next.doggo?.present === true && next.doggo.spellbookConditionSlot) resolveRecord(next.doggo.spellbookConditionSlot, "doggo");
+    if (next.dog?.present === true && next.dog.spellbookConditionSlot) resolveRecord(next.dog.spellbookConditionSlot, "dog");
     if (effects.length > 0 || encounterMultiplier > 1) commit(next);
     return Object.freeze({ effects, encounterMultiplier, state: getState() });
 }
 
 function advanceSpellbookConditionTurn(conditionId, source = "player") {
     const next = cloneData(data);
-    const owner = source === "doggo" ? "doggo" : "player";
-    const condition = owner === "doggo" ? next.doggo.spellbookConditionSlot : next.conditions.find(entry => entry.id === conditionId);
+    const owner = source === "dog" ? "dog" : "player";
+    const condition = owner === "dog" ? next.dog.spellbookConditionSlot : next.conditions.find(entry => entry.id === conditionId);
     if (!condition || condition.id !== conditionId || !Number.isInteger(condition.remainingTurns)) return Object.freeze({ expired: false, condition: cloneData(condition || null), state: getState() });
     condition.remainingTurns = Math.max(0, condition.remainingTurns - 1);
     const expired = condition.remainingTurns <= 0 && (!Number.isInteger(condition.remainingSteps) || condition.remainingSteps <= 0);
     if (expired) {
-        if (owner === "doggo") next.doggo.spellbookConditionSlot = null;
+        if (owner === "dog") next.dog.spellbookConditionSlot = null;
         else next.conditions = next.conditions.filter(entry => entry.id !== conditionId);
     }
     commit(next);
@@ -1805,7 +1805,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     getRevision,
 
     getPlayerState,
-    getDoggoState,
+    getDogState,
     getInventory,
     getKeyCount,
     getInventoryKeyType,
@@ -1821,21 +1821,21 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
 
     updateState,
     updatePlayer,
-    updateDoggo,
-    awardDoggoGp,
+    updateDog,
+    awardDogGp,
     getPlayerExperienceToNextLevel,
     awardPlayerExperience,
     addSpellbookToInventory,
     readSpellbook,
-    equipDoggoSpellbook,
+    equipDogSpellbook,
     getActiveSpellbookConditions,
     resolveSpellbookMovementStep,
     advanceSpellbookConditionTurn,
-    learnDoggoSpellbookSkill,
-    getDoggoSpellbookLearningOptions,
-    feedDoggoTarot,
-    infuseDoggoTarot,
-    getDoggoGpCap,
+    learnDogSpellbookSkill,
+    getDogSpellbookLearningOptions,
+    feedDogTarot,
+    infuseDogTarot,
+    getDogGpCap,
     updateSession,
 
     incrementSession,
@@ -1870,7 +1870,7 @@ export {
     getState,
     getRevision,
     getPlayerState,
-    getDoggoState,
+    getDogState,
     getInventory,
     getKeyCount,
     getInventoryKeyType,
@@ -1885,21 +1885,21 @@ export {
     getMerchantInventory,
     updateState,
     updatePlayer,
-    updateDoggo,
-    awardDoggoGp,
+    updateDog,
+    awardDogGp,
     getPlayerExperienceToNextLevel,
     awardPlayerExperience,
     addSpellbookToInventory,
     readSpellbook,
-    equipDoggoSpellbook,
+    equipDogSpellbook,
     getActiveSpellbookConditions,
     resolveSpellbookMovementStep,
     advanceSpellbookConditionTurn,
-    learnDoggoSpellbookSkill,
-    getDoggoSpellbookLearningOptions,
-    feedDoggoTarot,
-    infuseDoggoTarot,
-    getDoggoGpCap,
+    learnDogSpellbookSkill,
+    getDogSpellbookLearningOptions,
+    feedDogTarot,
+    infuseDogTarot,
+    getDogGpCap,
     updateSession,
     incrementSession,
     addCollectionItem,
