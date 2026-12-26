@@ -200,6 +200,12 @@ Do not describe a feature as implemented merely because it is visible in the int
 | **Dark Gnash** | Dosa Dog's Dark-dominant Gnash: consumes all Dark balance and has a 20% chance to land a second normal-damage hit without a second HP cost. CORE aggregates both hit records without mutating the immutable execution result. |
 | **Light Gnash** | Dosa Dog's Light-dominant Gnash: consumes all Light balance and has a 20% chance to restore 1 Player HP when the initial hit deals damage. |
 
+## Character Select presentation
+
+| Term | Canonical meaning / usage |
+|---|---|
+| **Character Select** | Selects the Player class only; all Disciplines belonging to that class are included automatically. The class card displays starting stats, class abilities / Player Combat actions, and the complete Discipline loadout. The viewport-fitted card has no internal vertical scrolling; Return to Main Menu is bottom-left and Continue to Map Select is bottom-right. |
+
 ## Linkback index — canonical files and authority
 
 These links point to the files that own the detailed rules or implementation. This glossary summarizes terminology; it does not replace those sources.
