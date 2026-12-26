@@ -242,7 +242,7 @@ Round-end effects are processed by the turn/round authority. Each effect must us
 - Adrenaline: normally costs 0 MP and takes one Player turn to prepare; its subsequent cast requires no Bullet Arts ammunition and grants +1 Class Ability damage for 1 Player turn. It has a 2-turn cooldown. Red rifle makes it instant-cast, overrides cooldown, spends one round per cast, and stacks +1 damage per cast up to 4× while rounds remain. Only the red-rifle effect ends at zero bullets.
 - Embolden: +1 damage for friendly Companions during their next turn.
 - Inspired: +1 MP per turn and +1 damage for the same 2 turns.
-- Coin Toss: Heads/Tails result lasts 2 turns during ordinary manual use. When Take Cover is followed by actual damage, CORE automatically applies Tails' secondary escape effect without a cast or extra Player action and puts the normal Coin Toss skill on a 1-turn cooldown. The cooldown blocks Coin Toss on the next Player turn.
+- Coin Toss: Heads/Tails result lasts 2 turns during ordinary manual use. Whenever Gambler actually takes positive damage, whether or not Take Cover was active, CORE automatically applies Tails' secondary escape effect without a cast or extra Player action and puts the normal Coin Toss skill on a 1-turn cooldown. The cooldown blocks Coin Toss on the next Player turn.
 - 12 Chambers Devil: +1 outgoing damage and 1 self-damage after each Player action for 2 turns.
 - 12 Chambers Judgement: 1 immediate damage to all enemies, then 1 damage to each marked enemy after each Player action for 3 turns.
 - 12 Chambers Empress / Tower / Fool: use their defined 1-turn / 2-turn / 1-turn effects.
