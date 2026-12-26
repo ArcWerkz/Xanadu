@@ -2,7 +2,7 @@
 
 ## Scope and ownership
 
-Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Doggo, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
+Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Dog, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
 
 The exported runtime version is **1.5.7**.
 
@@ -12,8 +12,8 @@ Gameplay State does not own world position or movement, rendering/interface pres
 
 The initial state currently defines:
 
-- Player: Dosa / Onmyōji, 10/10 HP, 5/5 MP, Level 1, 0 XP, 0 Gold, and WIT/SOUL/HUMANITY/MIGHT each at 1.
-- Doggo: 8/8 HP, 5/5 MP, 0 GP, Form 0, present, with no acquired Spellbook skills or equipped Condition.
+- Player: Dosa / Dosa, 10/10 HP, 5/5 MP, Level 1, 0 XP, 0 Gold, and WIT/SOUL/HUMANITY/MIGHT each at 1.
+- Dog: 8/8 HP, 5/5 MP, 0 GP, Form 0, present, with no acquired Spellbook skills or equipped Condition.
 - Hunter's Hound: 12/12 HP, 8/8 MP, 0 GP, wolf form.
 - Empty Inventory, Equipment, learned-ability collection, and Condition collection.
 - Session counters for movement steps, enemies killed, skills used, spells learned/cast, and chests opened.
@@ -24,11 +24,11 @@ All state reads return cloned data. Updates are validated, committed as a new st
 
 Player XP awards accumulate in persistent state. The next-level threshold is:
 
-`Player Level + (Doggo Form × lowest of WIT, SOUL, HUMANITY, and MIGHT)`
+`Player Level + (Dog Form × lowest of WIT, SOUL, HUMANITY, and MIGHT)`
 
 Awards can process multiple earned levels in one transaction, carry excess XP forward, and increase one randomly selected Player stat by a random 1–3 points per level. The detailed Player progression contract remains in `COMBAT/Player/Player.md`.
 
-Doggo GP is capped by the current form's progression table; awards that reach a cap advance Doggo's form and resolve GP progression through the Gameplay State authority. Doggo's persistent state records whether he is hibernating and his current HP. CORE updates his persistent HP during recovery: 25% MAX HP per Doggo turn in combat, or 1 HP per successful world movement step outside combat. He revives when he reaches 50% MAX HP. Combat revival triggers a free Swipe; world revival has no automatic action.
+Dog GP is capped by the current form's progression table; awards that reach a cap advance Dog's form and resolve GP progression through the Gameplay State authority. Dog's persistent state records whether he is hibernating and his current HP. CORE updates his persistent HP during recovery: 25% MAX HP per Dog turn in combat, or 1 HP per successful world movement step outside combat. He revives when he reaches 50% MAX HP. Combat revival triggers a free Swipe; world revival has no automatic action.
 
 ## Inventory and Spellbooks
 
@@ -37,13 +37,13 @@ Gameplay State stores physical inventory records. It provides canonical key reco
 Spellbook READ:
 - Validates the selected inventory item and canonical Spellbook ID.
 - Builds the available outcomes from unlearned Player-eligible Spells and unacquired Conditions.
-- Excludes Doggo-exclusive Spells from Player learning.
+- Excludes Dog-exclusive Spells from Player learning.
 - Selects one available outcome at random.
 - Consumes the physical Spellbook only when a valid outcome exists; if no outcomes remain, it rejects the action and retains the book.
 
-A Condition result activates immediately on the Player while remaining recorded in the acquired Condition collection. Defined movement-step and combat-turn counters advance in their respective contexts; expiry removes the Condition so it can be acquired again. Confused remains dormant after field acquisition, activates at the start of the next combat encounter, and expires after the first 2 combat turns. Temperance restores 1 MP and advances the randomized encounter movement threshold twice as fast on each of 4 successful movement steps; it expires after the fourth step or immediately when an encounter begins while it is active. Doggo's Form 13 Transfer transaction accepts a physical Spellbook without READ acquisition. Gameplay State exposes eligible Condition choices; Melancholy returns both Befuddled and Confused for explicit selection. If the slot is occupied, the transaction pauses for Yes/No confirmation. Yes consumes the incoming Spellbook and replaces/destroys the old equipped Spellbook; No changes neither item. The transaction remains connected and is exposed through the Form 13 Transfer interface in Dog's Discipline. The previous direct move of an acquired Condition is removed.
+A Condition result activates immediately on the Player while remaining recorded in the acquired Condition collection. Defined movement-step and combat-turn counters advance in their respective contexts; expiry removes the Condition so it can be acquired again. Confused remains dormant after field acquisition, activates at the start of the next combat encounter, and expires after the first 2 combat turns. Temperance restores 1 MP and advances the randomized encounter movement threshold twice as fast on each of 4 successful movement steps; it expires after the fourth step or immediately when an encounter begins while it is active. Dog's Form 13 Transfer transaction accepts a physical Spellbook without READ acquisition. Gameplay State exposes eligible Condition choices; Melancholy returns both Befuddled and Confused for explicit selection. If the slot is occupied, the transaction pauses for Yes/No confirmation. Yes consumes the incoming Spellbook and replaces/destroys the old equipped Spellbook; No changes neither item. The transaction remains connected and is exposed through the Form 13 Transfer interface in Dog's Discipline. The previous direct move of an acquired Condition is removed.
 
-Doggo Spellbook learning records acquired skills in persistent Doggo state and exposes them through the existing commanded-skill access path. Skill execution remains subject to the Combat/Skill Execution authorities.
+Dog Spellbook learning records acquired skills in persistent Dog state and exposes them through the existing commanded-skill access path. Skill execution remains subject to the Combat/Skill Execution authorities.
 
 ## Charm acquisition and durability
 
@@ -71,7 +71,7 @@ Chest loot can independently award an accessory. Map-authored chests may constra
 
 ## Session and lifecycle operations
 
-Gameplay State exposes validated state/player/Doggo updates, inventory collection operations, merchant purchase operations, accessory equip/unequip, session counter updates, log writes, subscriptions, and reset operations. Gameplay State implements the Doggo Spellbook equip transaction, including multi-Condition selection, replacement confirmation, physical Spellbook consumption, and slot replacement. The visual Discipline tab, drag/drop, and dialog UI remain outstanding.
+Gameplay State exposes validated state/player/Dog updates, inventory collection operations, merchant purchase operations, accessory equip/unequip, session counter updates, log writes, subscriptions, and reset operations. Gameplay State implements the Dog Spellbook equip transaction, including multi-Condition selection, replacement confirmation, physical Spellbook consumption, and slot replacement. The visual Discipline tab, drag/drop, and dialog UI remain outstanding.
 
 A full session reset restores the initial gameplay data and then rerolls session-fixed Spellbook and Charm merchant offer values. CORE invokes this operation as part of both **Return to Main Menu** and **Reset Run**. The former continues with an application refresh/reload into the Main Menu; the latter keeps the active instance loaded and pairs this Gameplay State reset with Battle Authority, World Authority, encounter, manifestation, Charm, and battle-local cleanup. Reset Run returns the Player to the active instance's authored starting position/facing. Ordinary map transitions do not reset Gameplay State or session counters.
 
