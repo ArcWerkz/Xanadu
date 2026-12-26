@@ -5,27 +5,27 @@ import {
     getSkill,
     getAllSpellbooks,
     getSpellbooksForSpell,
-    getDoggoExclusiveSpells,
+    getDogExclusiveSpells,
     SKILL_CATEGORIES
 } from "../SKILL_POOL.js";
 
-const AUTHORITY_ID = "DOGGO_COMBAT";
+const AUTHORITY_ID = "DOG_COMBAT";
 const AUTHORITY_VERSION = "1.2.1";
 
-const DOGGO_INNATE_SKILLS = Object.freeze([
+const DOG_INNATE_SKILLS = Object.freeze([
     "gnash",
     "swipe"
 ]);
 
-const DOGGO_AUTONOMOUS_ACTIONS = Object.freeze([
+const DOG_AUTONOMOUS_ACTIONS = Object.freeze([
     "bite",
     "scratch_fleas"
 ]);
 
-const DOGGO_INNATE_ABILITIES = Object.freeze(["guard"]);
-const DOGGO_DISCIPLINE_SKILLS = Object.freeze(["brace"]);
+const DOG_INNATE_ABILITIES = Object.freeze(["guard"]);
+const DOG_DISCIPLINE_SKILLS = Object.freeze(["brace"]);
 
-function createDoggoCombatAuthority(dependencies = {}) {
+function createDogCombatAuthority(dependencies = {}) {
     const state = {
         status: "uninitialized",
         error: null,
@@ -90,19 +90,19 @@ function createDoggoCombatAuthority(dependencies = {}) {
        ===================================================== */
 
     function getInnateSkills() {
-        return [...DOGGO_INNATE_SKILLS];
+        return [...DOG_INNATE_SKILLS];
     }
 
     function getAutonomousActions() {
-        return [...DOGGO_AUTONOMOUS_ACTIONS];
+        return [...DOG_AUTONOMOUS_ACTIONS];
     }
 
     function getInnateAbilities() {
-        return [...DOGGO_INNATE_ABILITIES];
+        return [...DOG_INNATE_ABILITIES];
     }
 
     function getDisciplineSkills() {
-        return [...DOGGO_DISCIPLINE_SKILLS];
+        return [...DOG_DISCIPLINE_SKILLS];
     }
 
     function getAvailableAbilities() {
@@ -115,10 +115,10 @@ function createDoggoCombatAuthority(dependencies = {}) {
 
     function validateAbilityAccess(abilityId) {
         if (typeof abilityId !== "string" || !abilityId.trim()) {
-            return { valid: false, reason: "A valid Doggo ability ID is required." };
+            return { valid: false, reason: "A valid Dog ability ID is required." };
         }
         if (!hasAbility(abilityId)) {
-            return { valid: false, reason: "Doggo does not have the ability: " + abilityId + "." };
+            return { valid: false, reason: "Dog does not have the ability: " + abilityId + "." };
         }
         return { valid: true, reason: null };
     }
@@ -126,7 +126,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
     function getAvailableCommandedSkills() {
         return [
             ...new Set([
-                ...DOGGO_INNATE_SKILLS,
+                ...DOG_INNATE_SKILLS,
                 ...getAcquiredSkills()
             ])
         ];
@@ -158,7 +158,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
     }
 
     function hasAutonomousAction(actionId) {
-        return DOGGO_AUTONOMOUS_ACTIONS.includes(actionId);
+        return DOG_AUTONOMOUS_ACTIONS.includes(actionId);
     }
 
     function canUseSkill(skillId) {
@@ -177,7 +177,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
         if (typeof skillId !== "string" || !skillId.trim()) {
             return {
                 valid: false,
-                reason: "A valid Doggo skill ID is required."
+                reason: "A valid Dog skill ID is required."
             };
         }
 
@@ -198,20 +198,20 @@ function createDoggoCombatAuthority(dependencies = {}) {
         if (!isYomaSkill && !isSpellbookSkill) {
             return {
                 valid: false,
-                reason: "Doggo can only use assigned Yōma skills or learned Spellbook skills."
+                reason: "Dog can only use assigned Yōma skills or learned Spellbook skills."
             };
         }
 
         if (!hasCommandedSkill(skillId)) {
             return {
                 valid: false,
-                reason: `Doggo has not acquired the skill: ${skillId}.`
+                reason: `Dog has not acquired the skill: ${skillId}.`
             };
         }
 
         if (typeof dependencies.validateSkill === "function") {
             const result = dependencies.validateSkill(
-                "doggo",
+                "dog",
                 skillId
             );
 
@@ -219,7 +219,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
                 return {
                     valid: false,
                     reason: result?.reason ||
-                        "Doggo skill validation failed."
+                        "Dog skill validation failed."
                 };
             }
         }
@@ -241,7 +241,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
             return false;
         }
 
-        if (DOGGO_INNATE_SKILLS.includes(skillId)) {
+        if (DOG_INNATE_SKILLS.includes(skillId)) {
             return false;
         }
 
@@ -276,9 +276,9 @@ function createDoggoCombatAuthority(dependencies = {}) {
             ready:
                 state.status === "initialized" ||
                 state.status === "started",
-            innateSkillCount: DOGGO_INNATE_SKILLS.length,
-            innateAbilityCount: DOGGO_INNATE_ABILITIES.length,
-            autonomousActionCount: DOGGO_AUTONOMOUS_ACTIONS.length,
+            innateSkillCount: DOG_INNATE_SKILLS.length,
+            innateAbilityCount: DOG_INNATE_ABILITIES.length,
+            autonomousActionCount: DOG_AUTONOMOUS_ACTIONS.length,
             acquiredSkillCount: getAcquiredSkills().length,
             acquiredSkillSourceConnected:
                 typeof dependencies.getAcquiredSkills === "function",
@@ -316,7 +316,7 @@ function createDoggoCombatAuthority(dependencies = {}) {
 
         if (state.status !== "initialized") {
             throw new Error(
-                `Cannot start Doggo Combat Authority: ${state.status}.`
+                `Cannot start Dog Combat Authority: ${state.status}.`
             );
         }
 
@@ -364,16 +364,16 @@ function createDoggoCombatAuthority(dependencies = {}) {
         canLearnFromTarot,
         canLearnFromSpellbook,
         getSpellbookLearningOptions,
-        getDoggoExclusiveSpells
+        getDogExclusiveSpells
     });
 }
 
 export {
-    DOGGO_INNATE_SKILLS,
-    DOGGO_INNATE_ABILITIES,
-    DOGGO_DISCIPLINE_SKILLS,
-    DOGGO_AUTONOMOUS_ACTIONS,
-    createDoggoCombatAuthority
+    DOG_INNATE_SKILLS,
+    DOG_INNATE_ABILITIES,
+    DOG_DISCIPLINE_SKILLS,
+    DOG_AUTONOMOUS_ACTIONS,
+    createDogCombatAuthority
 };
 
-export default createDoggoCombatAuthority;
+export default createDogCombatAuthority;
