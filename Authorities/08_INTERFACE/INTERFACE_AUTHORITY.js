@@ -2006,14 +2006,14 @@ function createStyles() {
 
         .xan-gambler-cylinder-stage {
             position: relative;
-            width: min(100%, 360px);
-            height: 208px;
+            width: min(100%, 380px);
+            height: 220px;
             margin: 2px auto 8px;
         }
 
         .xan-gambler-cylinder-unit {
             position: absolute;
-            width: min(50%, 180px);
+            width: min(50%, 190px);
         }
 
         .xan-gambler-cylinder-unit.is-sharpshooter {
@@ -2056,7 +2056,7 @@ function createStyles() {
         }
 
         @keyframes xan-gambler-cylinder-spin {
-            from { transform: rotate(calc(var(--landing-angle, 0deg) - 1080deg)); }
+            from { transform: rotate(calc(var(--landing-angle, 0deg) + 1080deg)); }
             to { transform: rotate(var(--landing-angle, 0deg)); }
         }
 
@@ -4515,7 +4515,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         const gamblerUnit = element("div", "xan-gambler-cylinder-unit is-gambler");
         gamblerUnit.appendChild(element("div", "xan-gambler-cylinder-label", "GAMBLER"));
         const gamblerCylinder = element("div", "xan-gambler-cylinder");
-        gamblerCylinder.setAttribute("role", "img");
+        gamblerCylinder.setAttribute("role", "group");
         gamblerCylinder.setAttribute("aria-label", "Gambler validator cylinder.");
         for (let index = 0; index < 6; index += 1) {
             const angle = index * Math.PI / 3;
