@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.17";
+const VERSION = "1.0.18";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -32,7 +32,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
     disciplines: Object.freeze({
       occultism: Object.freeze({
         name: "Occultism",
-        abilities: Object.freeze(["embalm", "create_tarot", "fuse_tarots"])
+        abilities: Object.freeze(["embalm", "fuse_tarots"])
       }),
       purification: Object.freeze({
         name: "Purification",
@@ -280,30 +280,14 @@ const DEFINITIONS = {
     owner: { type: "class", id: "dosa" },
     discipline: "occultism",
     target: "single_enemy",
-    condition: { targetHPPercentAtOrBelow: 30 },
     effect: {
-      type: "damage_over_time_and_burial_mound",
+      type: "two_turn_damage_mark",
       damagePerTurn: 1,
-      onDeath: "leave_burial_mound_after_battle",
-      deliberateCorpseCreation: true,
-      normalCombatLoot: "forfeited"
-    }
-  },
-
-  create_tarot: {
-    id: "create_tarot",
-    name: "Create Tarot",
-    classification: "discipline_ability",
-    owner: { type: "class", id: "dosa" },
-    discipline: "occultism",
-    cost: { mp: 0 },
-    target: "burial_mound",
-    effect: {
-      type: "create_tarot",
-      abilitySource: ["fallen_enemy_spell_abilities", "fallen_enemy_yoma_abilities"],
-      skillCount: 1,
-      selection: "random_one_of_recorded_abilities"
-    }
+      durationTurns: 2,
+      onDeathFromAnySource: "leave_unstable_talisman",
+      normalCombatLoot: "unchanged"
+    },
+    rulesStatus: "defined"
   },
 
   fuse_tarots: {
