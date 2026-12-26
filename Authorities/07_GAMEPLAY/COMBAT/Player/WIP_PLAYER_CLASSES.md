@@ -26,6 +26,14 @@ This dossier holds Player-class abilities and discipline concepts removed from a
 - **Former effect:** Make up to three strikes against one selected enemy. Each strike has a 40% hit chance and deals 1 base damage. Any landed strike causes the living target to forfeit its next Enemy-phase action.
 - **Status:** Retired from the active Brawler combat-action catalogue and runtime. Preserved as a non-executable design record.
 
+## Gambler — moved from active class catalogue
+
+### Bluff
+- **Former class ability:** Gambler.
+- **Former effect:** Low Chance (20%) to convince one living enemy to leave the encounter; failure draws enemy aggro.
+- **Former Tails interaction:** Coin Toss Tails raised Bluff's success chance to 50%.
+- **Status:** Removed from the active Gambler class ability catalogue. Preserved here as WIP; it is not selectable or executable.
+
 ## Status boundary
 
 - This dossier is a design reserve, not a runtime catalogue.
