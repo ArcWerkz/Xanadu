@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.68
+   Version: 1.9.69
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3045,6 +3045,13 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         Number(dosaBalance.dark) > Number(dosaBalance.light);
     if (dosaDarkDominant && source?.id === "dog" && target.side === "enemy") outgoingDamage += 1;
     if (dosaDarkDominant && target.id === "dog" && source?.side === "enemy") outgoingDamage = Math.max(0, outgoingDamage - 1);
+    const dogEmbody = source?.id === "dog"
+        ? sourceConditions.find(condition => condition.type === "dog_embody")
+        : null;
+    if (dogEmbody && target.side === "enemy") {
+        if (dogEmbody.dominance === "light") outgoingDamage += getPlayerDamageStatBonus("humanity");
+        else if (dogEmbody.dominance === "dark") outgoingDamage += 1;
+    }
     const sadFluteActive = BATTLE_AUTHORITY.getParticipants("party").some(participant => participant.metadata?.profileId === "sad_flute");
     if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
     if (source && source.side === "party" && source.id !== "player" && target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) outgoingDamage += 1;
@@ -3403,6 +3410,37 @@ async function resolveCompanionSlot(companion) {
 
 let companionTurnState = null;
 
+function resolveDogEmbodyTurn() {
+    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+    const embody = (dog?.conditions || []).find(condition => condition.type === "dog_embody");
+    if (!dog || !embody) return;
+    const balance = getDosaBalance();
+    const dominance = balance.light > balance.dark ? "light" : balance.dark > balance.light ? "dark" : "neutral";
+    if (dominance !== embody.dominance) {
+        BATTLE_AUTHORITY.updateParticipant("dog", {
+            conditions: (dog.conditions || []).filter(condition => condition.type !== "dog_embody")
+        });
+        logCombat("Dog's Embody ended because Dosa's balance shifted away from " + String(embody.dominance).toUpperCase() + ".");
+        return;
+    }
+    if (dominance === "light") {
+        const state = GAME_STATE_AUTHORITY.getDogState();
+        const hp = Math.min(state.maxHp, state.hp + 1);
+        if (hp > state.hp) {
+            GAME_STATE_AUTHORITY.updateDog({ hp });
+            const latest = BATTLE_AUTHORITY.getParticipant("dog");
+            if (latest) BATTLE_AUTHORITY.updateParticipant("dog", {
+                vitals: { ...latest.vitals, hp }
+            });
+            logCombat("Light Embody restored 1 Dog HP.");
+        }
+    } else if (dominance === "dark") {
+        const result = applyCombatDamage("dog", 1, null, false, false, false);
+        logCombat("Dark Embody cost Dog 1 HP.");
+        if (result.remainingHP <= 0) logCombat("Dark Embody drove Dog into Hibernate.");
+    }
+}
+
 async function continueCompanionTurn() {
     const turn = companionTurnState;
     if (!turn || turn.processing) return;
@@ -3465,6 +3503,14 @@ async function continueCompanionTurn() {
                 }
                 logCombat("Dog remains in a stupor and cannot attack. Hibernate restored " + healedHp + "/" + maxHp + " HP.");
                 expireDogTurnEffects(); dogBonusActions = 0; turn.dogActionsRemaining = 0; turn.index += 1; continue;
+            }
+            if (current.id === "dog" && !hibernatingDog && !turn.awaitingDog) {
+                resolveDogEmbodyTurn();
+                const dogAfterEmbody = GAME_STATE_AUTHORITY.getDogState();
+                if (dogAfterEmbody.hibernating === true || Number(dogAfterEmbody.hp) <= 0) {
+                    turn.index += 1;
+                    continue;
+                }
             }
             const playerConditions = BATTLE_AUTHORITY.getParticipant("player")?.conditions || [];
             const dissonance = playerConditions.find(condition =>
@@ -3784,32 +3830,55 @@ async function executeDogAction(skillId, options = {}) {
     const targetBefore = targetId ? BATTLE_AUTHORITY.getParticipant(targetId) : null;
     const dogFormBefore = GAME_STATE_AUTHORITY.getDogState().form;
     try {
-        let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId, targetId, freeHpCost: options.freeHpCost === true && skillId === "swipe" });
-        if (!result.success && skillId === "gnash") {
-            result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe" });
-        }
-        if (result.success) {
-            recordSkillDefeats(result.targets);
-            if (skillId === "devour" && result.outcome === "success") {
-                recordConsumedEnemy(targetBefore);
-                logCombat("Dog successfully Devoured " + (targetBefore?.name || "the target") + ".");
-                const dogAfter = GAME_STATE_AUTHORITY.getDogState();
-                if (dogAfter.form > dogFormBefore) {
-                    logCombat("Dog evolved to Form " + dogAfter.form + ". GP reset to 0.");
-                    if ((dogAfter.pendingSpellbookLearnings || []).includes(dogAfter.form)) {
-                        logCombat("Dog reached Spellbook learning milestone Form " + dogAfter.form + ". A Spellbook spell can now be learned.");
-                    }
-                }
-            } else if (skillId === "devour") {
-                logCombat("Dog's Devour failed; accumulated GP was lost.");
-            } else if (skillId === "subsume") {
-                logCombat("Dog used Subsume on " + (targetBefore?.name || "the target") + " for 2 turns.");
-            } else {
-                const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
-                logCombat(options.automatic === true ? "Dog automatically used Swipe: " + damage + " damage." : "Dog used " + skillId.toUpperCase() + ": " + damage + " damage.");
+        if (skillId === "embody") {
+            const validation = COMBAT_AUTHORITY.validateSkillUse("dog", "embody");
+            if (!validation?.valid) throw new Error(validation?.reason || "Embody is not available to Dog.");
+            const balance = getDosaBalance();
+            const dominance = balance.light > balance.dark ? "light" : balance.dark > balance.light ? "dark" : "neutral";
+            if (dominance === "neutral") throw new Error("Embody requires either Light or Dark to dominate.");
+            if ((dog.conditions || []).some(condition => condition.type === "dog_embody")) {
+                throw new Error("Dog is already Embodying the current balance.");
             }
+            BATTLE_AUTHORITY.updateParticipant("dog", {
+                conditions: [
+                    ...(dog.conditions || []).filter(condition => condition.type !== "dog_embody"),
+                    { type: "dog_embody", sourceId: "dog", dominance }
+                ]
+            });
+            logCombat("Dog used Embody: " + dominance.toUpperCase() + " attunement remains until the balance shifts.");
         } else {
-            logCombat("Dog could not act: " + (result.reason || "no valid skill") + ".");
+            let result = await SKILL_EXECUTION_AUTHORITY.executeSkill({
+                actorId: "dog",
+                skillId,
+                targetId,
+                freeHpCost: options.freeHpCost === true && skillId === "swipe"
+            });
+            if (!result.success && skillId === "gnash") {
+                result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe" });
+            }
+            if (result.success) {
+                recordSkillDefeats(result.targets);
+                if (skillId === "devour" && result.outcome === "success") {
+                    recordConsumedEnemy(targetBefore);
+                    logCombat("Dog successfully Devoured " + (targetBefore?.name || "the target") + ".");
+                    const dogAfter = GAME_STATE_AUTHORITY.getDogState();
+                    if (dogAfter.form > dogFormBefore) {
+                        logCombat("Dog evolved to Form " + dogAfter.form + ". GP reset to 0.");
+                        if ((dogAfter.pendingSpellbookLearnings || []).includes(dogAfter.form)) {
+                            logCombat("Dog reached Spellbook learning milestone Form " + dogAfter.form + ". A Spellbook spell can now be learned.");
+                        }
+                    }
+                } else if (skillId === "devour") {
+                    logCombat("Dog's Devour failed; accumulated GP was lost.");
+                } else if (skillId === "subsume") {
+                    logCombat("Dog used Subsume on " + (targetBefore?.name || "the target") + " for 2 turns.");
+                } else {
+                    const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
+                    logCombat(options.automatic === true ? "Dog automatically used Swipe: " + damage + " damage." : "Dog used " + skillId.toUpperCase() + ": " + damage + " damage.");
+                }
+            } else {
+                logCombat("Dog could not act: " + (result.reason || "no valid skill") + ".");
+            }
         }
     } catch (error) {
         logCombat("Dog could not act: " + error.message);
@@ -4827,6 +4896,7 @@ function getBattlePartyParticipants() {
             abilities: [...new Set([
                 "gnash",
                 "swipe",
+                "embody",
                 ...(Array.isArray(dog.acquiredSkills) ? dog.acquiredSkills : []),
                 ...(Array.isArray(dog.spellbookSkills) ? dog.spellbookSkills : []),
                 "guard",
