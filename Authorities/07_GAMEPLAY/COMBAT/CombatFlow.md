@@ -124,6 +124,12 @@ The UI's vertical offer buttons display the base chance and are disabled when th
 
 Occultism and Purification are available whenever Dosa is the selected Player class. Their command/turn integration remains on the legacy direct-command route where applicable. Fuse Tarots is a shared Inventory function and is not owned by a class or discipline. The Mystic Arts wheel visualizes persistent Light/Dark balance; it does not grant or revoke discipline access.
 
+## Dosa balance cap and Dog Gnash
+
+Dosa Light and Dark balances each cap at 5. CORE tracks consecutive Player turns at the cap. After either side remains at 5 for two complete Player turns, Dosa takes 1 damage at the following Player-turn start and both balances reset to 0. Falling below 5 or switching the capped side restarts the count.
+
+Dog's Dosa-specific Gnash behavior consumes the dominant balance. Dark dominance consumes all Dark and gives a 20% chance of a second normal-damage hit without a second Dog HP cost. Light dominance consumes all Light and gives a 20% chance to restore 1 Player HP when the initial Gnash deals damage. Balanced or Neutral Gnash is unchanged and consumes no balance. Failed Gnash execution with fallback to Swipe does not consume balance.
+
 ## Connected Player combat routes
 
 The current runtime connects these Player combat actions:
