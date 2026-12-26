@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.82";
+const AUTHORITY_VERSION = "1.26.83";
 
 const state = {
     status: "uninitialized",
@@ -4561,65 +4561,53 @@ function createSoulEtcherSvg(tag, attrs = {}) {
     return node;
 }
 
-function createSoulEtcherHeartGlyph(hp, maxHp, disabled, absorbResult = null, flash = null) {
-    const visibleMarker = flash === "damage" ? "failure"
-        : flash === "heal" ? "success"
-        : absorbResult;
-    const markerLabel = visibleMarker === "success" ? "Player health gained"
-        : visibleMarker === "failure" ? "Player health lost" : "No recent Absorb result";
-    const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 120 140", role: "img", "aria-label": "Anatomical human heart representing Player HP. " + markerLabel });
+function createSoulEtcherHeartGlyph(hp, maxHp, disabled) {
+    const svg = createSoulEtcherSvg("svg", {
+        viewBox: "0 0 180 210", role: "img",
+        "aria-label": "Anatomical human heart"
+    });
+    svg.style.display = "block";
     const ratio = Math.max(0, Math.min(1, Number(maxHp) > 0 ? Number(hp) / Number(maxHp) : 0));
+    const silhouette = "M91 196 C78 184 24 143 13 99 C3 61 22 35 52 39 C69 41 82 54 90 70 C98 48 116 32 139 37 C171 43 181 75 165 111 C148 150 111 181 91 196 Z";
     const defs = createSoulEtcherSvg("defs");
     const clip = createSoulEtcherSvg("clipPath", { id: "soul-etcher-heart-clip" });
-    clip.appendChild(createSoulEtcherSvg("path", { d: "M60 130 C48 119 13 91 10 62 C7 36 25 22 44 29 C52 32 57 39 60 47 C66 34 77 26 90 29 C111 34 117 56 105 79 C94 101 72 121 60 130 Z" }));
+    clip.appendChild(createSoulEtcherSvg("path", { d: silhouette }));
     defs.appendChild(clip);
     svg.appendChild(defs);
 
-    const disabledFill = disabled ? "#77736f" : "#76212d";
-    const vessel = disabled ? "#aaa" : "#bd6268";
-    const vesselLight = disabled ? "#c4c0bd" : "#e59a9b";
-    const silhouette = "M60 130 C48 119 13 91 10 62 C7 36 25 22 44 29 C52 32 57 39 60 47 C66 34 77 26 90 29 C111 34 117 56 105 79 C94 101 72 121 60 130 Z";
+    const muscle = disabled ? "#77736f" : "#8f1e2d";
+    const muscleLight = disabled ? "#999" : "#d45d68";
+    const vessel = disabled ? "#8e8985" : "#a83d49";
+    const vesselHighlight = disabled ? "#b6b0ab" : "#ed9b9b";
 
-    // Major vessels rise behind the myocardium.
+    // Great vessels: aortic arch, pulmonary trunk, vena cava, and pulmonary branches.
     svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M48 43 C43 29 43 16 49 9 C55 3 65 5 68 12 C72 20 67 30 66 42 M70 39 C77 27 91 22 100 29 C106 34 105 43 99 48 M45 43 C34 32 24 32 20 39 C16 46 22 53 31 56",
-        fill: "none", stroke: disabled ? "#999" : "#8d343e", "stroke-width": 11, "stroke-linecap": "round", "stroke-linejoin": "round"
+        d: "M74 66 C68 44 66 20 76 11 C85 2 100 7 102 19 C104 31 97 45 99 66 M104 63 C112 42 131 27 145 34 C157 40 154 55 144 65 M69 67 C57 48 38 42 28 52 C18 62 26 77 43 85 M89 66 C85 48 87 34 94 24",
+        fill: "none", stroke: vessel, "stroke-width": 17, "stroke-linecap": "round", "stroke-linejoin": "round"
     }));
     svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M49 10 C55 5 64 7 67 13 M72 39 C80 29 91 26 98 32",
-        fill: "none", stroke: vesselLight, "stroke-width": 2.5, "stroke-linecap": "round"
+        d: "M78 15 C85 7 97 12 98 21 M109 59 C119 41 135 34 145 41 M29 58 C37 50 50 57 57 68",
+        fill: "none", stroke: vesselHighlight, "stroke-width": 3.5, "stroke-linecap": "round"
     }));
 
-    // Myocardium and its live health fill.
-    svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabledFill, stroke: disabled ? "#999" : "#d6a0a0", "stroke-width": 3.5 }));
-    svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabled ? "#77736f" : "#b92732", "clip-path": "url(#soul-etcher-heart-clip)" }));
-
-    // Ventricular contours, septum, and coronary vessels.
+    // Broad myocardium with a tapered apex and distinct ventricles.
     svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M59 49 C48 58 43 73 47 89 C50 103 57 116 60 124 M63 49 C77 56 86 70 83 87 C81 101 70 116 60 124 M30 53 C38 48 47 50 54 57 M89 51 C81 47 72 50 66 57",
-        fill: "none", stroke: vesselLight, "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.9
+        d: silhouette, fill: muscle, stroke: disabled ? "#aaa" : "#e08b91", "stroke-width": 4,
+        "stroke-linejoin": "round"
     }));
     svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M59 53 C50 48 43 43 38 37 M59 54 C68 47 76 43 83 39 M42 41 L34 48 M78 43 L88 49 M59 55 L55 68 M68 55 L73 66",
-        fill: "none", stroke: disabled ? "#aaa" : "#f0b0ad", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round"
+        d: silhouette, fill: disabled ? "#77736f" : "#bd293b",
+        "clip-path": "url(#soul-etcher-heart-clip)"
     }));
-
-    if (visibleMarker) {
-        const isGain = visibleMarker === "success";
-        const marker = createSoulEtcherSvg("text", {
-            x: 18, y: 42, "text-anchor": "middle", "font-size": 27,
-            "font-weight": 900, fill: isGain ? "#050505" : "#ffffff",
-            stroke: isGain ? "#ffffff" : "#171313", "stroke-width": 1.2,
-            "paint-order": "stroke", "stroke-linejoin": "round",
-            "aria-label": isGain ? "Plus" : "Minus"
-        });
-        marker.textContent = isGain ? "+" : "−";
-        if (flash) marker.appendChild(createSoulEtcherSvg("animate", {
-            attributeName: "opacity", values: "1;0.15;1;0",
-            keyTimes: "0;0.25;0.65;1", dur: "700ms", fill: "freeze"
-        }));
-        svg.appendChild(marker);
-    }
+    svg.appendChild(createSoulEtcherSvg("path", {
+        d: "M91 77 C72 88 64 109 70 133 C75 154 85 176 91 190 C99 169 112 146 116 125 C121 103 109 84 91 77 Z",
+        fill: "none", stroke: vesselHighlight, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.9
+    }));
+    svg.appendChild(createSoulEtcherSvg("path", {
+        d: "M40 88 C55 76 72 78 84 91 M142 83 C126 75 111 80 99 93 M48 104 C60 98 68 103 73 114 M135 103 C123 97 116 103 112 115",
+        fill: "none", stroke: disabled ? "#aaa" : "#f0a0a4", "stroke-width": 3.5,
+        "stroke-linecap": "round", "stroke-linejoin": "round"
+    }));
     return svg;
 }
 function createSoulEtcherStageGlyph(stage) {
@@ -4672,15 +4660,32 @@ function renderSoulEtcherBodyHorror(section) {
     heart.style.alignItems = "center";
     heart.style.justifyContent = "center";
     heart.style.flexShrink = "0";
-    heart.style.width = "224px";
-    heart.style.height = "224px";
+    heart.style.width = "284px";
+    heart.style.height = "284px";
     heart.style.padding = "0";
     heart.style.background = "transparent";
     heart.style.border = "0";
-    const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0, state.soulEtcherAbsorbResult, state.soulEtcherHeartFlash);
-    heartGlyph.style.width = "212px";
-    heartGlyph.style.height = "212px";
+    const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0);
+    heartGlyph.style.width = "272px";
+    heartGlyph.style.height = "272px";
     heart.appendChild(heartGlyph);
+    const visibleMarker = state.soulEtcherHeartFlash === "damage" ? "failure"
+        : state.soulEtcherHeartFlash === "heal" ? "success"
+        : state.soulEtcherAbsorbResult;
+    if (visibleMarker) {
+        const marker = element("span", "xan-soul-etcher-heart-result", visibleMarker === "success" ? "+" : "−");
+        marker.style.position = "absolute";
+        marker.style.left = "14%";
+        marker.style.top = "24%";
+        marker.style.fontSize = "34px";
+        marker.style.fontWeight = "900";
+        marker.style.lineHeight = "1";
+        marker.style.color = visibleMarker === "success" ? "#050505" : "#ffffff";
+        marker.style.textShadow = visibleMarker === "success" ? "0 0 3px #fff" : "0 1px 3px #171313";
+        marker.style.pointerEvents = "none";
+        if (state.soulEtcherHeartFlash) marker.style.animation = "soul-etcher-heart-result 700ms ease-out forwards";
+        heart.appendChild(marker);
+    }
     const hpRatio = Math.max(0, Math.min(1, Number(player.maxHp) > 0 ? Number(player.hp) / Number(player.maxHp) : 0));
     const hpValue = element("span", "xan-soul-etcher-heart-vitals", hpRatio.toFixed(2));
     hpValue.style.position = "absolute";
