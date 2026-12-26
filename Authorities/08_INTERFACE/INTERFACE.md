@@ -178,3 +178,14 @@ The Soul Etcher Body Horror Discipline panel places a custom anatomical Heart SV
 ## Soul Etcher Heart result and health feedback — Interface Authority 1.26.75
 
 The Body Horror Heart displays a black `+` in its upper-left corner after a successful Player-cast Absorb and a white `−` after a failed Player-cast Absorb. No result glyph is displayed before the Player has cast Absorb. Every Player HP decrease triggers a brief white `−` flash; every Player HP increase triggers a brief black `+` flash. A health-change flash temporarily takes precedence over the stored Absorb result marker, then the latest Absorb result is shown again. Result metadata is written only for Player-cast Absorb; automatic Organelle casts do not alter the Player's marker. The Interface detects health changes from Battle Authority Player participant snapshots, so the feedback is independent of the source of damage or healing. Source-level checks only; no browser visual or in-game animation test was performed.
+
+
+## Character Select viewport layout — Interface Authority 1.26.77
+
+Character Select uses a viewport-fitted panel rather than a vertically scrollable information card. Its class selector, class identity and starting-stat header, class abilities / Player Combat actions, and every Discipline description are arranged inside the visible window. The card and child columns use compact responsive type and spacing, with no internal vertical scrolling. The class overview and Discipline loadout remain visible together; the class selector reflows to three columns on narrower screens.
+
+The Character Select navigation is a fixed two-column footer. RETURN TO MAIN MENU is anchored at bottom-left; CONTINUE TO MAP SELECT is anchored at bottom-right. Both controls retain their existing data-menu-action routing, so this is a presentation/layout change and does not create a new selection transaction or alter map confirmation.
+
+The Soul Etcher class reference includes the retained Tarot Invocation and complete Homunculus Arts loadout: three-shard crystal, Crystallize / Process, Point's fully crystallized target interaction, and Prime / Detonate. Body Horror remains separately listed. The class card describes the current runtime rules rather than the former Tarot-only summary.
+
+Source update: Interface Authority 1.26.77. Source-level inspection only; no browser viewport, touch-device, or in-game visual test has been performed.
