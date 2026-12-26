@@ -15,29 +15,29 @@ This path-level dossier records the Dosa class's active runtime boundary. The fu
 ### Lantern
 - **Charges:** 3 per battle.
 - **Effect:** Deals 1 immediate damage and applies a 3-turn Burn. Each tick deals 1 plus Dog's currently missing MAX HP.
-- **Scaling / balance:** MIGHT scales the immediate hit and each tick. Casting adds 1 persistent Dark balance regardless of hit or miss.
+- **Scaling / balance:** MIGHT scales the immediate hit and each tick. Casting gains 1 Dark and subtracts 1 Light, regardless of hit or miss.
 
 ### Mirror
 - **Charges:** 2 per battle.
 - **Effect:** Arms against the next incoming enemy hit against Dosa or Dog, splitting the hit in half and reflecting the other half.
 - **Reflection:** Dog's successful hits advance the reflection multiplier x1 → x3 → x6. The multiplier resets after the x6 reflection or when Mirror charges are exhausted.
-- **Scaling / balance:** Casting adds 1 persistent Light balance.
+- **Scaling / balance:** Casting gains 1 Light and subtracts 1 Dark.
 
 Great Hunt can add extra encounter-local Lantern or Mirror charges at the start of the next Player turn. These found charges may exceed the initial per-battle allotment.
 
 ## Mystic Arts
 
 ### Occultism
-- **Embalm:** Marks any living enemy for 2 turns and deals 1 base damage plus SOUL at each round end. If any damage source kills the enemy while marked, it leaves one Unstable Talisman. Normal combat loot is unchanged. Embalm adds 2 Dark and removes 1 Light.
+- **Embalm:** Marks any living enemy for 2 turns and deals 1 base damage plus SOUL at each round end. If any damage source kills the enemy while marked, it leaves one Unstable Talisman. Normal combat loot is unchanged. Embalm gains 2 Dark and subtracts 2 Light.
 - No Tarot creation or Tarot-feeding action belongs to Occultism.
 
 ### Purification
-- **Purify:** Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Adds 2 Light and removes 1 Dark.
+- **Purify:** Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Gains 2 Light and subtracts 2 Dark.
 - **Osmose:** Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge up to their normal per-battle maxima. While Light dominates, it additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, a Medium Chance (40%) damages a random living enemy for 1 at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 
 ## Balance cap and Dog Gnash
 
-Light and Dark each cap at 5. If either remains at 5 for two complete Player turns, Dosa takes 1 damage at the start of the next Player turn and both balances reset to 0. Falling below 5 or changing the capped side resets the streak.
+Light and Dark are opposing balances, each clamped from 0 to 5. Gaining an amount on one side subtracts the same amount from the other side, stopping at 0. Equal values are Neutral; the greater value is dominant. If either remains at 5 for two complete Player turns, Dosa takes 1 damage at the start of the next Player turn and both balances reset to 0. Falling below 5 or changing the capped side resets the streak.
 
 Dog's Gnash consumes the dominant balance: Dark dominance consumes all Dark and grants a 20% chance of a second normal-damage hit without a second HP cost; Light dominance consumes all Light and grants a 20% chance to restore 1 Player HP on a damaging hit. Balanced or Neutral Gnash remains unchanged and consumes no balance. Failed Gnash execution/fallback does not consume balance.
 
