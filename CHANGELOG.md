@@ -1,3 +1,10 @@
+## 2026-12-26 — Optimize startup map detection
+
+- Replaced the GitHub Contents API directory scan with the small same-origin `Authorities/03_GEOMETRY/MAPS/catalogue.json` registry. Startup no longer depends on GitHub API rate limits or directory-listing requests.
+- The catalogue explicitly records every published map, its sidecar format, and optional dungeon membership. CORE now loads only the selected map's dungeon manifest instead of fetching every dungeon manifest serially.
+- Preserved the session `mapLedger`, requested/random map selection, BMP parsing, sidecar parsing, and dungeon floor validation. Updated the map catalogue workflow and CORE runtime dossier. CORE_ENTRY advanced to **1.9.100**.
+- Source-level verification only; no browser or in-game test was performed.
+
 ## 2026-12-26 — Redraw Soul Etcher anatomical Heart glyph
 
 - Replaced the prior Heart illustration with a larger anatomical silhouette featuring the great vessels, broad myocardium, ventricular separation, and coronary surface detail.
