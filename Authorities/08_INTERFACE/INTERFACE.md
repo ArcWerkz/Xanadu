@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.86 -->
+<!-- Interface Authority version: 1.26.87 -->
 
 ## Brawler combat interface
 
@@ -33,7 +33,7 @@ When the active Talk target is the Obelisk, the Player command menu replaces Giv
 
 ## Map selection preview
 
-The map selector renders its selected map from the same `DUNGEON_BUILDER` parser functions used by runtime map loading. It decodes BMP terrain and edge markers, then parses the matching `.mapdata` or legacy `.objects.json` sidecar to display authored placements, Player start position, and transitions. Dungeon manifest sidecar declarations are honored. The preview is a logical tile view rather than a scaled raw BMP; strict palette and sidecar validation remain shared with runtime loading. Map confirmation and launch behavior are unchanged. Interface Authority version: **1.26.20**.
+The map selector renders its selected map from the same `DUNGEON_BUILDER` parser functions used by runtime map loading. It reads the selected map's sidecar format and optional dungeon ID from the session `mapLedger`, fetches only that map's declared dungeon manifest, and parses the matching `.mapdata` or legacy `.objects.json` sidecar to display authored placements, Player start position, and transitions. It does not scan every dungeon manifest for each preview. The preview is a logical tile view rather than a scaled raw BMP; strict palette and sidecar validation remain shared with runtime loading. Map confirmation and launch behavior are unchanged. Interface Authority version: **1.26.87**.
 
 ## Main Menu Help reference
 
@@ -228,3 +228,8 @@ Removed the custom-drawn Heart SVG and replaced it with a high-resolution anatom
 ## Soul Etcher Heart image scale consistency — Interface Authority 1.26.86
 
 The Body Horror Heart image uses the same 230 px maximum artwork width as the Homunculus Arts three-shard crystal graphic. The portrait image retains its intrinsic aspect ratio, so its height follows the source image rather than being forced to the crystal graphic's 150 px height. The Heart interaction area uses the same 230 px width cap; the normalized health readout and feedback remain separate HTML elements. This replaces the previous 360 px sizing target. Source-level verification only; no browser visual or in-game rendering test has been performed.
+
+
+## Map selection preview lookup optimization — Interface Authority 1.26.87
+
+Map preview uses the selected map's `mapLedger` entry to resolve its optional dungeon manifest directly. It validates the manifest ID and floor membership, then honors the manifest sidecar format or the catalogue's standalone sidecar format. It no longer fetches every registered dungeon manifest sequentially for each preview. Source-level verification only; no browser preview test was performed.
