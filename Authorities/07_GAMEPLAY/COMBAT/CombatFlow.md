@@ -118,7 +118,7 @@ The UI's vertical offer buttons display the base chance and are disabled when th
 - Available to every Player outside battle, not owned by Occultism or any other Discipline. Open **FUSE TAROTS** from Inventory and drag two different regular Tarots, each containing one stored skill, into the two slots. The preview shows both skills at equal 50/50 odds. **FUSE** submits the selected inventory indexes to CORE, consumes both inputs, and creates one Lucky Tarot with the randomly retained skill. Lucky Tarots cannot be inputs.
 
 ### Purification
-- **Purify:** costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes one additional Mirror charge. It raises Light balance by 2 and lowers Dark by 1.
+- **Purify:** costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes one additional Mirror charge. It gains 2 Light and subtracts 2 Dark.
 - **Osmose:** costs 1 HP and 1 MP, restores 1 Lantern and 1 Mirror charge, and applies the dominant-balance effects. Light dominance adds 2 Player HP, 1 Dog HP, and 1 Dog MP. Dark dominance gives a 40% chance to damage a random enemy for 1 at Enemy-turn start; Dog deals 1 more damage and takes 1 less.
 - **Call / Dismiss:** shared Player abilities, not Dosa Purification skills. Call summons a Charm's Yōma into an empty Companion slot and costs exactly 3 MP; no Talismans are consumed and no additional MP is drained.
 
@@ -126,7 +126,7 @@ Occultism and Purification are available whenever Dosa is the selected Player cl
 
 ## Dosa balance cap and Dog Gnash
 
-Dosa Light and Dark balances each cap at 5. CORE tracks consecutive Player turns at the cap. After either side remains at 5 for two complete Player turns, Dosa takes 1 damage at the following Player-turn start and both balances reset to 0. Falling below 5 or switching the capped side restarts the count.
+Dosa Light and Dark are opposing balances, each clamped from 0 to 5. Every gain adds its amount to one side and subtracts the same amount from the other, stopping at 0. Equal values are Neutral; the greater value dominates. CORE tracks consecutive Player turns at the cap. After either side remains at 5 for two complete Player turns, Dosa takes 1 damage at the following Player-turn start and both balances reset to 0. Falling below 5 or switching the capped side restarts the count.
 
 Dog's Dosa-specific Gnash behavior consumes the dominant balance. Dark dominance consumes all Dark and gives a 20% chance of a second normal-damage hit without a second Dog HP cost. Light dominance consumes all Light and gives a 20% chance to restore 1 Player HP when the initial Gnash deals damage. Balanced or Neutral Gnash is unchanged and consumes no balance. Failed Gnash execution with fallback to Swipe does not consume balance.
 
