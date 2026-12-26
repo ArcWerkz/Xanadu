@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.80";
+const AUTHORITY_VERSION = "1.26.81";
 
 const state = {
     status: "uninitialized",
@@ -4633,33 +4633,72 @@ function renderSoulEtcherBodyHorror(section) {
             : participant.id === "dog" ? 0 : occupiedSlots.findIndex(slot => slot === null);
         if (slotIndex >= 0 && slotIndex < 2 && occupiedSlots[slotIndex] === null) occupiedSlots[slotIndex] = participant;
     }
-    const heart = makeCommand("", "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 1);
-    heart.classList.add("xan-soul-etcher-heart");
-    heart.style.display = "flex";
-    heart.style.flexDirection = "column";
-    heart.style.alignItems = "center";
-    heart.style.justifyContent = "center";
-    heart.style.gap = "4px";
-    heart.style.flexShrink = "0";
-    heart.style.minWidth = "104px";
-    heart.style.padding = "8px";
-    const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0, state.soulEtcherAbsorbResult, state.soulEtcherHeartFlash);
-    heartGlyph.style.width = "76px";
-    heartGlyph.style.height = "76px";
-    heart.appendChild(heartGlyph);
-    heart.appendChild(element("span", "xan-soul-etcher-heart-vitals", "HP " + player.hp + "/" + player.maxHp));
-    heart.setAttribute("aria-label", "Transfer 1 Player HP to every living clone");
-    heart.title = "Transfer 1 Player HP to every living clone";
+
     const layout = element("div", "xan-soul-etcher-body-horror");
     layout.style.display = "flex";
+    layout.style.flexDirection = "column";
     layout.style.alignItems = "center";
-    layout.style.gap = "14px";
+    layout.style.width = "100%";
+    layout.style.gap = "0";
+    const heart = makeCommand("", "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 1);
+    heart.classList.add("xan-soul-etcher-heart");
+    heart.style.position = "relative";
+    heart.style.display = "flex";
+    heart.style.alignItems = "center";
+    heart.style.justifyContent = "center";
+    heart.style.flexShrink = "0";
+    heart.style.width = "168px";
+    heart.style.height = "168px";
+    heart.style.padding = "0";
+    heart.style.background = "transparent";
+    heart.style.border = "0";
+    const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0, state.soulEtcherAbsorbResult, state.soulEtcherHeartFlash);
+    heartGlyph.style.width = "156px";
+    heartGlyph.style.height = "156px";
+    heart.appendChild(heartGlyph);
+    const hpRatio = Math.max(0, Math.min(1, Number(player.maxHp) > 0 ? Number(player.hp) / Number(player.maxHp) : 0));
+    const hpValue = element("span", "xan-soul-etcher-heart-vitals", hpRatio.toFixed(2));
+    hpValue.style.position = "absolute";
+    hpValue.style.left = "0";
+    hpValue.style.right = "0";
+    hpValue.style.top = "62%";
+    hpValue.style.textAlign = "center";
+    hpValue.style.fontSize = "20px";
+    hpValue.style.fontWeight = "800";
+    hpValue.style.lineHeight = "1";
+    hpValue.style.color = "#fff";
+    hpValue.style.textShadow = "0 1px 3px #160d0d, 0 0 4px #160d0d";
+    hpValue.style.pointerEvents = "none";
+    heart.appendChild(hpValue);
+    heart.setAttribute("aria-label", "Transfer 1 Player HP to every living clone. Player health " + hpRatio.toFixed(2));
+    heart.title = "Transfer 1 Player HP to every living clone";
     layout.appendChild(heart);
+
+    const wires = createSoulEtcherSvg("svg", {
+        viewBox: "0 0 100 44", role: "presentation", "aria-hidden": "true",
+        preserveAspectRatio: "none"
+    });
+    wires.style.display = "block";
+    wires.style.width = "100%";
+    wires.style.height = "44px";
+    wires.style.overflow = "visible";
+    wires.appendChild(createSoulEtcherSvg("path", {
+        d: "M50 0 V13 H25 V44 M50 13 H75 V44",
+        fill: "none", stroke: "#b58b82", "stroke-width": 1.8,
+        "stroke-linecap": "round", "stroke-linejoin": "round"
+    }));
+    for (const x of [25, 75]) {
+        wires.appendChild(createSoulEtcherSvg("circle", {
+            cx: x, cy: 43, r: 1.8, fill: "#d5aaa0"
+        }));
+    }
+    layout.appendChild(wires);
+
     const slots = element("div", "xan-soul-etcher-clone-slots");
     slots.style.display = "grid";
     slots.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
     slots.style.gap = "10px";
-    slots.style.flex = "1";
+    slots.style.width = "100%";
     for (let index = 1; index <= 2; index += 1) {
         const clone = bySlot.get(index);
         const occupant = occupiedSlots[index - 1];
@@ -4714,7 +4753,6 @@ function renderSoulEtcherBodyHorror(section) {
     layout.appendChild(slots);
     section.appendChild(layout);
 }
-
 function createHomunculusArtsCrystal(activeCount) {
     const svg = createSoulEtcherSvg("svg", {
         viewBox: "0 0 180 150", role: "img",
