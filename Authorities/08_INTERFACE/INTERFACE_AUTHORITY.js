@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.57";
+const AUTHORITY_VERSION = "1.26.58";
 
 const state = {
     status: "uninitialized",
@@ -4349,9 +4349,6 @@ function renderBag(panel) {
                 const read = makeCommand("READ", "inventory.readSpellbook." + selectedItem.inventoryIndex);
                 read.dataset.spellbookAction = "read";
                 actions.appendChild(read);
-                const transmog = makeCommand("TRANSMOG", "purification.transmog." + selectedItem.inventoryIndex);
-                transmog.dataset.spellbookAction = "transmog";
-                actions.appendChild(transmog);
             }
             const close = makeCommand("CLOSE", "inventory.closeSpellbook");
             close.dataset.spellbookAction = "close";
@@ -4433,7 +4430,6 @@ function renderDosaMysticArts(panel) {
     wheel.appendChild(commands);
 
     const secondary = element("div", "xan-dosa-secondary-arts");
-    secondary.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
     wheel.appendChild(secondary);
     section.appendChild(wheel);
     panel.appendChild(section);
@@ -4445,7 +4441,7 @@ function renderDisciplineGroup(panel, disciplineId) {
     const skillIds = PLAYER_DISCIPLINE_ABILITIES[currentClass]?.[disciplineId] || [];
     const legacyCommands = {
         embalm: "occult.embalm",
-        purify: "purification.purify", osmose: "purification.osmose", transmog: "purification.transmog"
+        purify: "purification.purify", osmose: "purification.osmose"
     };
     const section = makeSection("DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
     if (currentClass === "brawler" && disciplineId === "stance") {
@@ -5069,7 +5065,6 @@ function renderPurification(panel) {
 
     commands.appendChild(makeCommand("PURIFY", "purification.purify"));
     commands.appendChild(makeCommand("OSMOSE", "purification.osmose"));
-    commands.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
     section.appendChild(element("p", "xan-help-text", "CALL: select a Charm in Inventory to summon its Yōma."));
 
     section.appendChild(commands);
@@ -5725,7 +5720,6 @@ function renderCharacterSelect() {
                 { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
                     ["Purify", "Consumes 2 MP and 1 Mirror charge for a 20% chance to instantly kill an enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1."],
                     ["Osmose", "Sacrifices 1 HP and 1 MP to restore 1 Lantern and 1 Mirror charge. While Light dominates, also restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, Dog deals +1 and takes 1 less damage; a 40% chance strikes a random enemy for 1 damage at enemy-turn start."],
-                    ["Transmog", "Costs 1 MP; consumes the selected Spellbook and creates one Talisman."]
                 ]}
             ]
         },
@@ -6544,13 +6538,6 @@ function handleClick(event) {
             state.selectedSpellbookIndex = null;
             state.spellbookReadView = false;
             renderPanel();
-            return;
-        }
-        if (action === "transmog") {
-            closeProductContext();
-            state.selectedSpellbookIndex = null;
-            state.spellbookReadView = false;
-            emitCommand(commandButton.dataset.command);
             return;
         }
         closeProductContext();
