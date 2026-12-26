@@ -70,10 +70,6 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 - **Light dominant:** Additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP.
 - **Dark dominant:** At the start of each Enemy turn, Medium Chance (40%) to deal 1 damage to a random living enemy. While Dark dominates, Dog deals 1 additional damage and takes 1 less damage.
 
-#### Transmog
-- **Cost:** 1 MP.
-- **Target:** One selected Spellbook in Player inventory.
-- **Effect:** Consumes the selected Spellbook and creates one Talisman.
 
 
 ## Learned Mystic Arts
@@ -96,7 +92,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 | Embalm | Occultism command route; two-turn mark, 1 damage per turn, any-source lethal Unstable Talisman drop |
 | Fuse Tarots | Shared Inventory function for all Players outside battle; connected |
 | Purify | Purification command route; 2 MP + 1 Mirror charge, 20% instant-kill chance, miss consumes another Mirror charge |
-| Osmose / Transmog | Osmose restores Dosa Action Command charges and applies balance effects; Transmog retains its existing Spellbook conversion route |
+| Osmose | Restores Dosa Action Command charges and applies balance effects |
 | Brace / Hibernate | Dog's Discipline tab; Brace is activated, Hibernate is automatic |
 | Call / Dismiss | General Player ability; Charm inventory availability |
 
@@ -106,7 +102,7 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
 - Lantern and Mirror are Dosa's class Action Commands. Burn and Shield are retired as Dosa action IDs.
-- Embalm, Purify, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification. Fuse Tarots is a shared Inventory function available to every Player.
+- Embalm, Purify, and Osmose are Mystic Arts belonging to Occultism or Purification. Fuse Tarots is a shared Inventory function available to every Player.
 - Learned Spellbook Spells are separate Player Spell actions.
 - Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. They do not alter Call / Dismiss.
 - MIGHT governs the Dosa's Class Ability damage, including Lantern; SOUL governs damage from Occultism and Purification Discipline Abilities.
