@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.57
+   Version: 1.9.58
 
    Responsibilities:
    - Register all runtime authorities.
@@ -617,6 +617,76 @@ function logCombat(message) {
 
 const GAMBLER_CHAMBERS = Object.freeze(["devil", "empress", "tower", "judgement", "hierophant", "fool"]);
 let gamblerCylinderState = null;
+let gamblerTakeCoverTriggerState = null;
+
+function getGamblerTakeCoverTriggerState() {
+    const battle = BATTLE_AUTHORITY.getState();
+    if (battle?.phase !== "active" || GAME_STATE_AUTHORITY.getPlayerState().class !== "gambler") {
+        gamblerTakeCoverTriggerState = null;
+        return null;
+    }
+    if (!gamblerTakeCoverTriggerState || gamblerTakeCoverTriggerState.encounterId !== battle.encounterId) {
+        gamblerTakeCoverTriggerState = {
+            encounterId: battle.encounterId,
+            pending: null,
+            nextAllowedRound: { tower: 0, judgement: 0 }
+        };
+    }
+    return gamblerTakeCoverTriggerState;
+}
+
+function queueGamblerTakeCoverEffect(effect) {
+    const state = getGamblerTakeCoverTriggerState();
+    if (!state || !["tower", "judgement"].includes(effect) || state.pending) return false;
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    if (round < Number(state.nextAllowedRound[effect] || 0)) return false;
+    state.pending = { effect, queuedRound: round };
+    logCombat(effect === "tower"
+        ? "All In queued Tower for the start of the next Player turn."
+        : "Double Down queued Judgement for the start of the next Player turn.");
+    return true;
+}
+
+function activateGamblerTakeCoverEffect(effect) {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player || player.vitals?.hp <= 0) return false;
+    if (effect === "tower") {
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            conditions: [...(player.conditions || []).filter(condition => condition.type !== "chamber_tower"),
+                { type: "chamber_tower", sourceId: "player", incomingDamageReduction: 2, remainingTurns: 2 }]
+        });
+        logCombat("All In triggered Tower: incoming damage is reduced by 2 for 2 turns.");
+        return true;
+    }
+    if (effect === "judgement") {
+        let applied = false;
+        for (const enemy of getLivingEnemies()) {
+            const immediate = applyCombatDamage(enemy.id, 1, null, true, false, "soul");
+            const afterHit = BATTLE_AUTHORITY.getParticipant(enemy.id);
+            if (afterHit?.vitals?.hp > 0) {
+                BATTLE_AUTHORITY.updateParticipant(enemy.id, {
+                    conditions: [...(afterHit.conditions || []).filter(condition => condition.type !== "chamber_judgement"),
+                        { type: "chamber_judgement", sourceId: "player", damagePerAction: 1, remainingTurns: 4 }]
+                });
+            }
+            if (immediate.damage > 0 || afterHit?.vitals?.hp > 0) applied = true;
+        }
+        logCombat("Double Down triggered Judgement: all living enemies took 1 damage and are marked for 1 damage per Player action for 3 turns.");
+        finishBattleIfResolved();
+        return applied;
+    }
+    return false;
+}
+
+function resolvePendingGamblerTakeCoverEffect() {
+    const state = getGamblerTakeCoverTriggerState();
+    if (!state?.pending) return false;
+    const pending = state.pending;
+    state.pending = null;
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    state.nextAllowedRound[pending.effect] = round + 3;
+    return activateGamblerTakeCoverEffect(pending.effect);
+}
 
 function getGamblerCylinderState() {
     const battle = BATTLE_AUTHORITY.getState();
@@ -2768,6 +2838,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (doggo && Number(doggo.vitals?.hp) > 0 && braceActive) { target = doggo; targetId = doggo.id; }
     }
     const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
+    let gamblerTakeCoverOutcome = null;
     const empress = target.id === "player" && source?.side === "enemy" &&
         targetConditions.some(condition => condition.type === "chamber_empress" && Number(condition.remainingTurns) > 0);
     if (empress) {
@@ -2866,9 +2937,12 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             });
             const chance = Math.max(0, Math.min(1, Number(takeCover.chance) || MEDIUM_CHANCE));
             if (Math.random() < chance) {
+                gamblerTakeCoverOutcome = "evaded";
+                queueGamblerTakeCoverEffect("judgement");
                 logCombat("Take Cover succeeded: Gambler evaded the incoming damage instance.");
                 return { damage: 0, remainingHP: target.vitals.hp, dodged: true, takeCover: true };
             }
+            gamblerTakeCoverOutcome = "exposed";
             logCombat("Take Cover failed: Gambler remained exposed to the incoming damage instance.");
         }
     }
@@ -2981,6 +3055,9 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (enteredDoggoHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
     } else {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp } });
+    }
+    if (target.id === "player" && damage > 0 && gamblerTakeCoverOutcome === "exposed") {
+        queueGamblerTakeCoverEffect("tower");
     }
     if (target.id === "player" && damage > 0 &&
         String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() === "gambler") {
@@ -4249,6 +4326,7 @@ function handleTurnPhaseChange(phase) {
         });
     }
     if (phase?.phase !== "player" || phase.activeActorId !== "player") return;
+    resolvePendingGamblerTakeCoverEffect();
     resolveAccessoryPlayerTurn(phase);
     const player = BATTLE_AUTHORITY.getParticipant("player");
     const stagger = (player?.conditions || []).find(condition =>
