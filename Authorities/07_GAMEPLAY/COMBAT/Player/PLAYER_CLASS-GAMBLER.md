@@ -121,7 +121,7 @@ Additional skills may be learned into Miser or 12 Chambers for a class or indivi
 - **Take Cover** — Connected as Gambler's Player Combat action; includes direct/DOT interception and the automatic Tails response with normal Coin Toss cooldown.
 - **Haggle / Bribe / Extort** — Connected in Miser. Bribe uses `player.gold`, supports the three defined offers, scales success by current HP / maximum HP, and removes the target on success.
 - **Bluff** — WIP-only; removed from active registration, skill pool, validation, and execution.
-- **12 Chambers** — Connected to the two-cylinder combat model: event-loaded Sharpshooter chambers, random Gambler validator, three-revolution opposite-direction resolution, matching effects, and Hierophant bonus action. All six chamber outcomes are defined. The Discipline UI renders the live Sharpshooter slot state through CORE's read-only participant metadata projection.
+- **12 Chambers** — Connected to the two-cylinder combat model: all six event-loaded Sharpshooter bullet triggers, Commitment's start-of-Player-turn random loading (one bullet, with a 20% Low Chance for a second), Tower/Judgement-only duplicate prevention, random Gambler validator, three-revolution opposite-direction resolution, matching effects, and Hierophant bonus action. All six chamber outcomes are defined. The Discipline UI renders the live Sharpshooter slot state through CORE's read-only participant metadata projection.
 
 ## Class boundaries and source references
 
