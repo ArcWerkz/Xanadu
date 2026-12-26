@@ -3739,11 +3739,16 @@ function renderTurnMenu() {
 
     if (turn.kind === "player") {
         if (state.talkEncounter?.active) {
-            addOption("GIVE", "talk.giveItem");
-            addOption("REFUSE", "talk.refuse");
-            addOption("ATTACK", "talk.attack");
-            if (state.talkEncounter.talkerId === "yamauba") {
-                addOption("SHOP", "talk.shop");
+            if (state.talkEncounter.talkerId === "obelisk") {
+                addOption("CRAFT", "talk.obelisk.craft", false, Number(state.data.player?.gold) < 500);
+                addOption("FUSE", "talk.obelisk.fuse", false, Number(state.data.player?.gold) < 1100);
+                addOption("DISTILL", "talk.obelisk.distill");
+                addOption("TRANSMOG", "talk.obelisk.transmog");
+            } else {
+                addOption("GIVE", "talk.giveItem");
+                addOption("REFUSE", "talk.refuse");
+                addOption("ATTACK", "talk.attack");
+                if (state.talkEncounter.talkerId === "yamauba") addOption("SHOP", "talk.shop");
             }
         } else {
             const classId = String(state.data.player?.class || "dosa").toLowerCase();
@@ -5217,6 +5222,57 @@ function createProductCard(product) {
     return card;
 }
 
+function renderObeliskShop(panel) {
+    const shop = element("div", "xan-shop");
+    const banner = element("section", "xan-shop-banner");
+    banner.appendChild(element("div", "xan-shop-kicker", "OBELISK // SILENT EXCHANGE"));
+    banner.appendChild(element("h3", "xan-shop-heading", "The Obelisk"));
+    banner.appendChild(element("div", "xan-shop-subtitle", "A glowing stone rests beside an altar of bone and wire. The altar answers with four transactions."));
+    shop.appendChild(banner);
+    const balance = element("div", "xan-shop-balance");
+    balance.appendChild(element("span", "", "AVAILABLE FUNDS"));
+    balance.appendChild(element("strong", "", String(state.data.player?.gold || 0) + " G"));
+    shop.appendChild(balance);
+
+    const actions = element("div", "xan-ability-row");
+    actions.appendChild(makeCommand("CRAFT // 500 G", "talk.obelisk.craft", Number(state.data.player?.gold) < 500));
+    actions.appendChild(makeCommand("FUSE // 1,100 G", "talk.obelisk.fuse", Number(state.data.player?.gold) < 1100));
+    actions.appendChild(makeCommand("DISTILL", "talk.obelisk.distill"));
+    actions.appendChild(makeCommand("TRANSMOG", "talk.obelisk.transmog"));
+    shop.appendChild(actions);
+
+    if (state.talkEncounter?.obeliskMode === "distill") {
+        const section = makeSection("DISTILL // TAROT TO HEALING MIST");
+        section.appendChild(element("p", "xan-help-text", "Consume one Tarot or Lucky Tarot. Restore up to 4 HP and 4 MP."));
+        const items = getInventoryItems().filter(item => ["TAROT", "LUCKY TAROT"].includes(item.category));
+        if (!items.length) section.appendChild(element("p", "xan-shop-empty", "No Tarot is available to distill."));
+        for (const item of items) {
+            section.appendChild(makeCommand(
+                "DISTILL " + item.name + " // " + String(item.skill || "UNKNOWN").replace(/_/g, " ").toUpperCase(),
+                "talk.obelisk.distill." + item.inventoryIndex
+            ));
+        }
+        shop.appendChild(section);
+    } else if (state.talkEncounter?.obeliskMode === "transmog") {
+        const section = makeSection("TRANSMOG // SPELLBOOK + TAROT");
+        section.appendChild(element("p", "xan-help-text", "Consume one physical Spellbook and one Tarot. Low Chance (20%) for an Accessory; Medium Chance (40%) for a Spellbook. Failure closes the shop and relocates the Obelisk."));
+        const books = getInventoryItems().filter(item => item.category === "SPELLBOOK");
+        const tarots = getInventoryItems().filter(item => ["TAROT", "LUCKY TAROT"].includes(item.category));
+        if (!books.length || !tarots.length) section.appendChild(element("p", "xan-shop-empty", "Transmog requires one Spellbook and one Tarot in Inventory."));
+        for (const book of books) {
+            for (const tarot of tarots) {
+                section.appendChild(makeCommand(
+                    book.name + " + " + tarot.name + " // TRANSMOG",
+                    "talk.obelisk.transmog." + book.inventoryIndex + "." + tarot.inventoryIndex
+                ));
+            }
+        }
+        shop.appendChild(section);
+    }
+    shop.appendChild(makeCommand("RETURN TO TALK", "talk.obelisk.back"));
+    panel.appendChild(shop);
+}
+
 function renderOldHagShop(panel) {
     const shop = element("div", "xan-shop");
     const banner = element("section", "xan-shop-banner");
@@ -5257,6 +5313,10 @@ function renderOldHagShop(panel) {
 }
 
 function renderMerchant(panel) {
+    if (state.talkEncounter?.active && state.talkEncounter.shopMode && state.talkEncounter.talkerId === "obelisk") {
+        renderObeliskShop(panel);
+        return;
+    }
     if (state.talkEncounter?.active && state.talkEncounter.shopMode && state.talkEncounter.talkerId === "yamauba") {
         renderOldHagShop(panel);
         return;
