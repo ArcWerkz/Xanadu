@@ -4207,7 +4207,7 @@ function renderDisciplineGroup(panel, disciplineId) {
         commands.appendChild(makeCommand("EXTORT", "ability.extort"));
         section.appendChild(commands);
         section.appendChild(element("div", "xan-bullet-counter", "AVAILABLE GOLD // " + playerGold));
-        section.appendChild(element("p", "xan-help-text", "Bribe spends Gold directly from the Player's balance. Effective success chance is reduced by current HP / maximum HP."));
+        section.appendChild(element("p", "xan-help-text", "Bribe spends Gold directly from the Player's balance on both success and failure. Effective success chance is reduced by current HP / maximum HP."));
         const eligibleTargets = state.combatParticipants.filter(participant => {
             if (participant.side !== "enemy" || Number(participant.vitals?.hp) <= 0 || participant.vitals?.targetable === false || participant.metadata?.targetable === false) return false;
             const definition = getYomaDefinition(participant.metadata?.yomaId);
