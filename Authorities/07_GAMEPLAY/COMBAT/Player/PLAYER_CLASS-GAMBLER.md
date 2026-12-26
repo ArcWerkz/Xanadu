@@ -101,6 +101,9 @@ The matching numbered round is loaded into the Sharpshooter's cylinder when its 
 5. **Hierophant round:** The Player casts one Spellbook spell.
 6. **Fool round:** The Player spends all remaining MP.
 
+#### Round-face glyphs
+The visual round identities use dice-style pips rather than text labels: Devil = 3, Empress = 4, Tower = 5, Judgement = 2, Hierophant = 6, and Fool = 0 (no pips). These faces identify the round only; they do not change chamber selection, loading, matching, or outcome resolution.
+
 #### Recorded chamber outcomes
 1. **Devil:** Deal +1 damage; take 1 damage per Player action for 2 turns.
 2. **Empress:** Enemies ignore Gambler for 1 turn.
