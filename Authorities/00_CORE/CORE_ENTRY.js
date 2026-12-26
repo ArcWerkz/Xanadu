@@ -1819,7 +1819,7 @@ async function executePlayerClassAbility(action) {
         });
 
         const conditions = (participant.conditions || []).filter(condition => condition.type !== "coin_toss" && condition.type !== "haggle");
-        conditions.push({ type: "coin_toss", sourceId: "player", result, remainingTurns: 2 });
+        conditions.push({ type: "coin_toss", sourceId: "player", result, remainingTurns: 2, ...(result === "tails" ? { bluffSuccessChance: 0.5 } : {}) });
         BATTLE_AUTHORITY.updateParticipant("player", { conditions, vitals: { ...participant.vitals, mp: player.mp - mpCost } });
 
         logCombat(`Player used Coin Toss: ${result.toUpperCase()} for 2 turns${haggle ? " after Haggle" : ""}.`);
