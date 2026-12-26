@@ -36,8 +36,8 @@ The Soul Etcher Combat Actions list contains:
 - **Target:** Randomly selects one living Companion.
 - **Effect:** Attempts to overwhelm the selected Companion with masses of flesh and teeth.
 - **Success chance:** Medium Chance (40%) to kill the selected Companion.
-- **On success:** Soul Etcher gains 1 HP per turn for 2 turns.
-- **On failure:** Soul Etcher takes 2 damage.
+- **On success:** The caster gains 1 HP per turn for 2 turns. When the Player casts it, Soul Etcher is the caster.
+- **On failure:** The caster takes 2 damage.
 - **Cost:** 0 MP.
 - **Requirement:** At least one living Companion.
 - There is no weakened-enemy condition or chance modifier.
@@ -83,7 +83,7 @@ Body Horror is a living-flesh cultivation Discipline. Its interface is a heart g
 - **Starting HP:** 2; has no MAX HP cap.
 - **Expiry:** Reaching Organelle stage extends the clone's expiry by 1 turn.
 - **Aggression:** Medium Chance (40%) to draw enemy aggression.
-- **Absorb behaviour:** If another living Companion is present, High Chance (65%) to cast Absorb on its turn.
+- **Absorb behaviour:** If another living Companion is present, High Chance (65%) to cast Absorb on its turn. The Organelle is the caster, so it receives the 2-turn regeneration on success or takes the 2-damage failure penalty.
 - **Evolution:** After gaining at least 3 HP, has a High Chance (65%) to evolve into a Perfect Clone.
 
 #### Perfect Clone
