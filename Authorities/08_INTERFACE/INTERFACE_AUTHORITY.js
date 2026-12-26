@@ -9,7 +9,7 @@ import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.39";
+const AUTHORITY_VERSION = "1.26.40";
 
 const state = {
     status: "uninitialized",
@@ -1825,7 +1825,9 @@ function createStyles() {
         .xan-bullet-slot { display:grid; place-items:center; min-height:33px; padding:3px 0; background:linear-gradient(180deg,#11100e,#030303); border:1px solid #554b3b; border-top-color:#81745d; box-shadow:inset 0 2px 4px #000,0 1px 0 rgba(220,190,130,.08); }
         .xan-bullet-slot svg { display:block; width:15px; height:25px; color:#625b4e; }
         .xan-bullet-slot.is-filled svg { color:#e1bd69; filter:drop-shadow(0 0 3px rgba(224,185,90,.28)); }
-        .xan-brawler-stance-glyphs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 10px; }
+        .xan-brawler-stance-glyphs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; margin:8px 0 8px; }
+        .xan-brawler-stance-command-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; width:100%; margin:0 0 8px; }
+        .xan-brawler-stance-command-grid > .xan-command { min-width:0; width:100%; }
         .xan-brawler-stance-glyph { display:grid; place-items:center; min-height:42px; color:#777; opacity:.62; border:1px solid var(--xan-border); background:rgba(8,8,7,.72); font:32px/1 Georgia,serif; }
         .xan-brawler-stance-glyph.is-active { color:#fff; opacity:1; border-color:#ddd; text-shadow:0 0 8px rgba(255,255,255,.28); }
         .xan-brawler-effect-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin:8px 0 12px; }
@@ -4127,7 +4129,7 @@ function renderDisciplineGroup(panel, disciplineId) {
             stanceGlyphs.appendChild(item);
         }
         section.appendChild(stanceGlyphs);
-        const stanceCommands = element("div", "xan-command-grid");
+        const stanceCommands = element("div", "xan-brawler-stance-command-grid");
         stanceCommands.appendChild(makeCommand("GRIT", "ability.guard_stance", Boolean(cooldown && Number(cooldown.remainingTurns) > 0)));
         stanceCommands.appendChild(makeCommand("RELEASE", "ability.release", stance === "neutral"));
         stanceCommands.appendChild(makeCommand("GRIN", "ability.killer_stance"));
