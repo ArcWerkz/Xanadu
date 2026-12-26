@@ -139,3 +139,8 @@ CORE_ENTRY retains the authoritative six-slot Sharpshooter cylinder and its exis
 ## Gambler 12 Chambers result reveal bridge
 
 CORE retains the consumed validator glyph and its chamber index alongside the authoritative Sharpshooter landing record, publishing both as part of `gamblerLastLanding`. This preserves the exact prepared pick for the Interface's post-spin reveal without changing validator selection, Sharpshooter landing, match resolution, or effect execution. The Interface controls only reveal timing; CORE remains the source of both results. CORE_ENTRY version: **1.9.62**.
+
+
+## Dosa and Dog runtime identity migration
+
+The former Onmyoji class identity is now **Dosa** (`dosa`) throughout class registration, Player action validation and resolution, class authority/executor imports, Skill Pool classification, Skill Ledger ownership, Gameplay State, and Interface class routing. The former Doggo Companion identity is now **Dog** (`dog`) throughout actor registration, battle participants, turn phases, Gameplay State and its exported APIs, skill execution, CORE orchestration, and Interface presentation. The canonical modules are `Player/Classes/DOSA/DOSA_COMBAT_AUTHORITY.js`, `Player/Classes/DOSA/DOSA_SKILL_EXECUTOR.js`, and `Companions/DOG_COMBAT_AUTHORITY.js`. This migration changes names and identifiers only; it does not alter Dosa or Dog abilities, costs, progression, turn behavior, or combat effects. CORE_ENTRY version: **1.9.64**.
