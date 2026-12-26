@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.4.4
+   Version: 1.4.5
 
    Responsibilities:
    - Define Player and Dog combat identities.
@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.4.4";
+const MODULE_VERSION = "1.4.5";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -54,7 +54,7 @@ export const PLAYER_COMBAT_ACTIONS = Object.freeze({
 export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
     dosa: Object.freeze({
         occultism: Object.freeze(["embalm", "fuse_tarots"]),
-        purification: Object.freeze(["seal", "osmose", "transmog"])
+        purification: Object.freeze(["purify", "osmose", "transmog"])
     }),
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "sedative"]),
