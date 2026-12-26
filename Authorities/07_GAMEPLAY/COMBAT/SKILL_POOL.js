@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.7
+   Version: 1.3.8
 
    Responsibilities:
    - Maintain canonical skill definitions.
