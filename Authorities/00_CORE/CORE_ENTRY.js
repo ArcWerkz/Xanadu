@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.74
+   Version: 1.9.75
 
    Responsibilities:
    - Register all runtime authorities.
@@ -609,23 +609,14 @@ function logCombat(message) {
     GAME_STATE_AUTHORITY.addLog(message, "combat");
 }
 
-function applyDogSwipeDarkFreeze(targets = []) {
-    const balance = getDosaBalance();
-    if (!(Number(balance.dark) > Number(balance.light))) return 0;
-    let frozen = 0;
-    for (const entry of targets) {
-        const target = entry?.targetId ? BATTLE_AUTHORITY.getParticipant(entry.targetId) : null;
-        if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0 || Math.random() >= LOW_CHANCE) continue;
-        BATTLE_AUTHORITY.updateParticipant(target.id, {
-            conditions: [
-                ...(target.conditions || []).filter(condition => condition.type !== "mercenary_freeze"),
-                { type: "mercenary_freeze", sourceId: "dog", remainingTurns: 1 }
-            ]
-        });
-        logCombat("Dark Brace froze " + target.name + " after Dog's Swipe.");
-        frozen += 1;
-    }
-    return frozen;
+function queueDogGreatHuntReward(reward) {
+    if (!["mirror", "lantern"].includes(reward)) return false;
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player) return false;
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: [...(player.conditions || []), { type: "dog_great_hunt_pending", sourceId: "dog", reward }]
+    });
+    return true;
 }
 
 async function resolveDogBraceDamageReaction({ targetId, damage, remainingHP }) {
@@ -637,14 +628,26 @@ async function resolveDogBraceDamageReaction({ targetId, damage, remainingHP }) 
     BATTLE_AUTHORITY.updateParticipant("dog", {
         conditions: (dog.conditions || []).map(condition => condition === brace ? nextBrace : condition)
     });
-    if (Number(remainingHP) <= 0 || Math.random() >= LOW_CHANCE) return true;
+    if (Number(remainingHP) <= 0 || Math.random() >= MEDIUM_CHANCE) return true;
     try {
         const result = await SKILL_EXECUTION_AUTHORITY.executeSkill({ actorId: "dog", skillId: "swipe", freeHpCost: true });
         if (result?.success) {
             recordSkillDefeats(result.targets);
-            applyDogSwipeDarkFreeze(result.targets);
+            const swipeHit = (result.targets || []).some(entry => Number(entry.damage) > 0);
             const totalDamage = (result.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
-            logCombat("Brace reacted to damage with a Low Chance Swipe: " + totalDamage + " damage.");
+            logCombat("Brace reacted to damage with a Medium Chance Swipe: " + totalDamage + " damage.");
+            if (swipeHit) {
+                const balance = getDosaBalance();
+                const reward = balance.light > balance.dark ? "mirror" : balance.dark > balance.light ? "lantern" : null;
+                if (reward && Math.random() < HIGH_CHANCE) {
+                    logCombat("Dog triggered Great Hunt.");
+                    if (Math.random() < HIGH_CHANCE && queueDogGreatHuntReward(reward)) {
+                        logCombat("Great Hunt found a " + reward.toUpperCase() + " for the start of the next Player turn.");
+                    } else {
+                        logCombat("Great Hunt found nothing this time.");
+                    }
+                }
+            }
             flushPendingEnemyRewards();
             finishBattleIfResolved();
         }
@@ -1247,6 +1250,28 @@ function updateDosaCommandState(patch = {}) {
     return next;
 }
 
+function resolveDogGreatHuntAtPlayerTurnStart() {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player || String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "dosa") return 0;
+    const pending = (player.conditions || []).filter(condition => condition.type === "dog_great_hunt_pending");
+    if (!pending.length) return 0;
+    const commandState = getDosaCommandState();
+    if (!commandState) return 0;
+    const mirrorFinds = pending.filter(condition => condition.reward === "mirror").length;
+    const lanternFinds = pending.filter(condition => condition.reward === "lantern").length;
+    updateDosaCommandState({
+        mirrorCharges: Math.max(0, Number(commandState.mirrorCharges) || 0) + mirrorFinds,
+        lanternCharges: Math.max(0, Number(commandState.lanternCharges) || 0) + lanternFinds
+    });
+    const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: (latestPlayer?.conditions || []).filter(condition => condition.type !== "dog_great_hunt_pending")
+    });
+    if (mirrorFinds) logCombat("Great Hunt: found " + mirrorFinds + " Mirror charge" + (mirrorFinds === 1 ? "" : "s") + ".");
+    if (lanternFinds) logCombat("Great Hunt: found " + lanternFinds + " Lantern charge" + (lanternFinds === 1 ? "" : "s") + ".");
+    return pending.length;
+}
+
 async function executeLantern(action) {
     const commandState = getDosaCommandState();
     if (!commandState) throw new Error("Lantern charges are only available in a Dosa battle.");
@@ -1258,6 +1283,8 @@ async function executeLantern(action) {
     }
 
     updateDosaCommandState({ lanternCharges: Number(commandState.lanternCharges) - 1 });
+    const balance = getDosaBalance();
+    updateDosaBalance({ dark: balance.dark + 1 });
     const initialDamage = applyCombatDamage(targetId, 1, null, true, false, "might");
     const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
     if (latestTarget && latestTarget.vitals?.hp > 0) {
@@ -1295,6 +1322,8 @@ async function executeMirror() {
         armedReflectMultiplier: multiplier,
         ...(remainingCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
     });
+    const balance = getDosaBalance();
+    updateDosaBalance({ light: balance.light + 1 });
     logCombat("Dosa prepared Mirror: the next incoming hit against Dosa or Dog is halved and the other half is reflected at x" + multiplier + ".");
     return {
         outcome: "success",
@@ -3832,7 +3861,7 @@ async function executeDogBrace() {
         ]
     });
     abilityCooldowns.set("brace", round + Math.max(1, Number(rules?.cooldownTurns) || 2));
-    logCombat("Dog used Brace: 0 MP. For 1 turn, damage can trigger a Low Chance Swipe; Light heals 1 HP if Dog takes no damage, and Dark Swipe hits have a Low Chance to Freeze.");
+    logCombat("Dog used Brace: 0 MP. For 1 turn, each damaging hit has a Medium Chance to trigger a free Swipe; a hit can trigger Great Hunt, which may find a Mirror under Light or a Lantern under Dark for the next Player turn.");
     expireDogTurnEffects(); turn.dogActionsRemaining = 0; turn.awaitingDog = false; turn.index += 1;
     await continueCompanionTurn(); return true;
 }
@@ -3903,7 +3932,6 @@ async function executeDogAction(skillId, options = {}) {
                 } else if (skillId === "subsume") {
                     logCombat("Dog used Subsume on " + (targetBefore?.name || "the target") + " for 2 turns.");
                 } else if (skillId === "swipe") {
-                    applyDogSwipeDarkFreeze(result.targets);
                     const damage = (result.targets || []).reduce((sum, entry) => sum + (entry.damage || 0), 0);
                     logCombat("Dog used Swipe: " + damage + " damage.");
                 } else {
@@ -4588,15 +4616,8 @@ async function resolveRoundEffects() {
             const dogState = GAME_STATE_AUTHORITY.getDogState();
             const balance = getDosaBalance();
             const lightDominant = Number(balance.light) > Number(balance.dark);
-            if (Number(dog.vitals?.hp) > 0 && dogState.hibernating !== true && lightDominant && Number(brace.damageTaken) <= 0) {
-                const healedHp = Math.min(dogState.maxHp, dogState.hp + 1);
-                GAME_STATE_AUTHORITY.updateDog({ hp: healedHp });
-                BATTLE_AUTHORITY.updateParticipant("dog", { vitals: { ...dog.vitals, hp: healedHp }, conditions });
-                logCombat("Light Brace restored 1 HP because Dog took no damage this turn.");
-            } else {
-                BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
-                logCombat("Dog's Brace expired.");
-            }
+            BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
+            logCombat("Dog's Brace expired.");
         }
     }
     flushPendingEnemyRewards();
@@ -4629,6 +4650,7 @@ function handleTurnPhaseChange(phase) {
         }
     }
     if (phase?.phase === "player" && phase.activeActorId === "player") {
+        resolveDogGreatHuntAtPlayerTurnStart();
         INTERFACE_AUTHORITY.setCombatTurn({
             phase: "player",
             actorId: "player",
