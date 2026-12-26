@@ -3431,3 +3431,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Charge state is encounter-local and shown in the Player Action menu. Exhausted commands are disabled. Mirror is consumed by the next incoming hit only, not the entire enemy turn.
 - CORE_ENTRY advanced to 1.9.66; Combat Actors to 1.4.2; Dosa Combat Authority and Skill Executor to 1.0.2; Interface Authority to 1.26.50.
 - Static JavaScript syntax checks passed for all five changed runtime modules; nine targeted source assertions passed. No live battle simulation or browser UI test was performed.
+
+
+## 2026-12-25 — Register Dosa Action Commands in canonical skill systems
+- Resolved the runtime `unknown_skill` validation for Lantern and Mirror. Added both IDs to SKILL_POOL, replaced the retired Burn/Shield ledger entries with Lantern/Mirror rules, and updated the Dosa class hierarchy and Combat Actors' inherent skill access.
+- Combat Authority now resolves Lantern and Mirror through its existing canonical registry and actor-access path. No bypass or special-case validation was added.
+- SKILL_POOL advanced to 1.3.9; SKILL_LEDGER to 1.0.17; Combat Actors to 1.4.3.
+- Static syntax checks passed for all three changed modules; seven targeted registration/access assertions passed.
