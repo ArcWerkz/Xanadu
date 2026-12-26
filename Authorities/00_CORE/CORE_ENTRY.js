@@ -1118,6 +1118,7 @@ function finishBattleIfResolved() {
     if (getLivingEnemies().length === 0) {
         cleanupTemporarySubstitute();
         resolveCharmDurabilityForBattle();
+        activateUnstableTalismanExpiry();
         BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "No hostile Yōma remain." });
         logCombat("VICTORY — no hostile Yōma remain.");
         return true;
@@ -1125,6 +1126,7 @@ function finishBattleIfResolved() {
     if (getLivingParty().length === 0) {
         cleanupTemporarySubstitute();
         resolveCharmDurabilityForBattle();
+        activateUnstableTalismanExpiry();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The party was defeated." });
         logCombat("DEFEAT — the party has fallen.");
         return true;
