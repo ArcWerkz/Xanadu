@@ -4705,7 +4705,6 @@ function renderSoulEtcherBodyHorror(section) {
     hpValue.style.textShadow = "0 1px 3px #160d0d, 0 0 4px #160d0d";
     hpValue.style.pointerEvents = "none";
     heart.appendChild(hpValue);
-    heart.appendChild(hpValue);
     heart.setAttribute("aria-label", "Transfer 1 Player HP to every living clone. Player health " + hpRatio.toFixed(2));
     heart.title = "Transfer 1 Player HP to every living clone";
     heartDisplay.appendChild(heart);
