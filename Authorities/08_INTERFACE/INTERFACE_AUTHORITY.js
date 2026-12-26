@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.71";
+const AUTHORITY_VERSION = "1.26.72";
 
 const state = {
     status: "uninitialized",
@@ -4564,7 +4564,7 @@ function renderSoulEtcherBodyHorror(section) {
             : participant.id === "dog" ? 0 : occupiedSlots.findIndex(slot => slot === null);
         if (slotIndex >= 0 && slotIndex < 2 && occupiedSlots[slotIndex] === null) occupiedSlots[slotIndex] = participant;
     }
-    const heart = makeCommand("", "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 0);
+    const heart = makeCommand("", "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 1);
     heart.classList.add("xan-soul-etcher-heart");
     heart.style.display = "flex";
     heart.style.flexDirection = "column";
