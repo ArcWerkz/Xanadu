@@ -108,7 +108,7 @@ Scratch Fleas is Dog's initial/Form 1 passive. At the start of Dog's companion s
 
 When Dog is commanded by Dosa, Gnash reacts to the current dominant balance. Dosa Light and Dark are opposing values: gaining an amount on one side subtracts the same amount from the other, each is clamped from 0 to 5, and equal values are Neutral. Dominance is always determined by comparing the resulting values:
 
-- **Dark dominant:** Gnash consumes all Dark balance and has a Low Chance (20%) to land a second hit. The second hit deals normal Gnash damage and does not charge Dog the 1 HP skill cost again.
+- **Dark dominant:** Gnash consumes all Dark balance and has a Low Chance (20%) to land a second hit. The second hit deals normal Gnash damage and does not charge Dog the 1 HP skill cost again. CORE combines both hit records in a new result object because Skill Execution results are immutable.
 - **Light dominant:** Gnash consumes all Light balance. If the initial Gnash deals damage, a Low Chance (20%) restores 1 Player HP, up to maximum HP.
 - **Balanced / Neutral:** Gnash works normally, with its ordinary damage and HP cost; it consumes no balance and gains no bonus effect.
 
