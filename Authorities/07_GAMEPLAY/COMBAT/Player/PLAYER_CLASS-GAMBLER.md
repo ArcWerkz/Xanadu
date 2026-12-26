@@ -151,3 +151,8 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 ## Shared Player Discipline interface construction
 
 This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The number and contents of tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. Hunter's Hound status is a separate Companion panel, not a Player Discipline tab. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
+
+
+## 12 Chambers post-spin reveal
+
+The Gambler validator bullet displays **?** while ready and remains concealed throughout the Sharpshooter cylinder's three counterclockwise revolutions. When that cylinder finishes and settles on its selected chamber, the same prepared Gambler glyph is revealed in the upper-right cylinder. CORE retains the consumed validator alongside the authoritative landing record; the Interface only controls when the glyph becomes visible. Match/mismatch and chamber effects remain resolved by the existing CORE action path.
