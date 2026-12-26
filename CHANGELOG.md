@@ -3,7 +3,7 @@
 - Replaced the Brawler Stance controls' generic two-column command grid with a dedicated three-column row matching the stance-indicator grid above it.
 - Grit, Release, and Grin now occupy one equal-width horizontal row, aligned directly beneath Shield/Guard, Fist/Neutral, and Dagger/Killer respectively. Positive and Negative effects remain in two side-by-side columns beneath the buttons.
 - Clarified the Brawler and Interface dossiers: the Stance Discipline contains only Grit / Release / Grin controls and stance status; the separate Player Combat action menu contains exactly Pummel, Stinger, and Athletics.
-- Interface Authority advanced to 1.26.40. Static source/layout and syntax verification pending; browser visual verification remains outstanding.
+- Interface Authority advanced to 1.26.40. Static source/layout inspection confirms the dedicated three-column control grid and the separate two-column effects grid; browser visual verification remains outstanding.
 
 ## 2026-12-25 — Interface authority duplicate declaration fix
 
