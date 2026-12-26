@@ -1,3 +1,11 @@
+## 2026-12-26 — Retire Tarot Invocation to WIP Player-class reserve
+
+- Removed Tarot Invocation from the active Soul Etcher Homunculus Arts Discipline. The active Discipline now exposes only the three-shard crystal, Crystallize / Process, Point's Crystal interaction, and Prime / Detonate.
+- Removed the `homunculus_arts` Tarot-use ability from Skill Pool, Skill Ledger, Combat Actors / Player Class Combat Authority registration, CORE execution, and the Tarot inventory action UI. Tarot inventory no longer exposes USE HOMUNCULUS ARTS for Soul Etcher.
+- Preserved the former 1-HP Tarot-to-Yōma invocation behavior in `WIP_PLAYER_CLASSES.md` as a non-executable design concept. It is not selectable or executable in the active runtime.
+- Updated Soul Etcher, Player, CORE, Combat, Combat Flow, Interface, Glossary, and WIP class dossiers. CORE_ENTRY advanced to **1.9.98**; Skill Pool to **1.3.16**; Skill Ledger to **1.0.33**; Combat Actors to **1.4.11**; Player Class Combat Authority to **1.4.7**; Interface Authority to **1.26.78**.
+- Source-level registration and route inspection performed. No browser or in-game test was performed.
+
 ## 2026-12-26 — Character Select viewport fit and complete class loadouts
 
 - Rebuilt the Character Select panel as a viewport-fitted layout with compact responsive sizing, a fixed information card, and no internal vertical scrolling. The class overview, starting stats, class abilities / Player Combat actions, and Discipline loadout are arranged together in the visible window.
