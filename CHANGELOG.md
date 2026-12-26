@@ -3415,3 +3415,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Renamed canonical source and dossier paths to `Player/Classes/DOSA/DOSA_COMBAT_AUTHORITY.js`, `DOSA_SKILL_EXECUTOR.js`, `DOG_COMBAT_AUTHORITY.js`, `PLAYER_CLASS-DOSA.md`, and `Companions/Dog.md`; updated imports and glossary linkbacks.
 - Preserved existing ability IDs, action mechanics, costs, effects, progression, and Companion behavior. This change is naming and identity migration only.
 - Advanced CORE_ENTRY to 1.9.64, Interface Authority to 1.26.49, Gameplay State to 1.5.8, and the affected combat authorities/modules. Static syntax checks passed; runtime browser and in-game testing were not performed.
+
+
+## 2026-12-25 — Legacy Dosa launch URL compatibility
+- CORE_ENTRY now accepts the former `?class=onmyoji` launch parameter as a backward-compatible alias and normalizes it to canonical `dosa` before class validation, Player state initialization, and Dog presence setup.
+- Invalid class errors continue to report the original requested URL value.
+- New launch links should use `?class=dosa`; existing map and class launch URLs using `onmyoji` continue to work.
+- CORE_ENTRY version: **1.9.65**.
