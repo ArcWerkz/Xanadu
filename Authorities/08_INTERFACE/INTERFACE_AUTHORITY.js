@@ -4410,10 +4410,11 @@ function renderDisciplineGroup(panel, disciplineId) {
         cylinder.setAttribute("aria-label", "Front view of a six-chamber revolver cylinder. " +
             slots.map((round, index) => "Chamber " + (index + 1) + ": " + (round?.glyph ? round.glyph : "empty")).join("; "));
         slots.forEach((round, index) => {
-            const angle = index * 60;
+            const angle = index * Math.PI / 3;
             const chamber = element("div", "xan-gambler-chamber" + (round?.glyph ? " is-loaded" : ""));
-            chamber.style.transform = "translate(-50%, -50%) rotate(" + angle + "deg) translateY(-" +
-                (cylinder.clientWidth ? Math.round(cylinder.clientWidth * 0.285) : 76) + "px) rotate(-" + angle + "deg)";
+            chamber.style.left = (50 + Math.sin(angle) * 28.5) + "%";
+            chamber.style.top = (50 - Math.cos(angle) * 28.5) + "%";
+            chamber.style.transform = "translate(-50%, -50%)";
             chamber.setAttribute("role", "img");
             chamber.setAttribute("aria-label", "Chamber " + (index + 1) + (round?.glyph ? ", loaded with " + round.glyph : ", empty"));
             if (round?.glyph) chamber.appendChild(element("span", "xan-gambler-round", round.glyph.toUpperCase()));
