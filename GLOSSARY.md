@@ -136,6 +136,15 @@ A complete action path should be described in this order:
 
 Do not describe a feature as implemented merely because it is visible in the interface, registered in a catalogue, or documented. Trace the complete path and verify the gameplay effects.
 
+## Dosa / Dog action terms
+
+| Term | Canonical meaning / usage |
+|---|---|
+| **Lantern** | Dosa Action Command with 3 charges per battle. Deals 1 immediate damage and applies a 3-turn Burn; each tick adds 1 damage per point of Dog's missing MAX HP. |
+| **Mirror** | Dosa Action Command with 2 charges per battle. Splits the next incoming enemy hit against Dosa or Dog in half, reflecting the other half. Dog's successful hits raise reflection strength to x3, then x6. |
+| **Dosa command charges** | Encounter-local Lantern and Mirror use counts. Initialize at battle start; do not persist between encounters. |
+| **Mirror reflection strength** | The multiplier applied to the reflected half of an incoming hit. Dog's successful enemy hits advance x1 → x3 → x6; the sequence resets after the x6 reflection resolves or Mirror charges run out. |
+
 ## Gambler / 12 Chambers terms
 - **12 Chambers dice-pip glyphs:** Devil = 3; Empress = 4; Tower = 5; Judgement = 2; Hierophant = 6; Fool = 0 (blank face).
 
