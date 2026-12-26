@@ -109,7 +109,7 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 - Embalm, Purify, and Osmose are Mystic Arts belonging to Occultism or Purification. Fuse Tarots is a shared Inventory function available to every Player and is not a Discipline ability.
 - Transmog is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md).
 - Learned Spellbook Spells are separate Player Spell actions.
-- Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. They do not alter Call / Dismiss.
+- Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. Brace is the 0-MP reactive Light/Dark stance; it does not alter Call / Dismiss.
 - MIGHT governs the Dosa's Class Ability damage, including Lantern; SOUL governs damage from Occultism and Purification Discipline Abilities.
 - Shared Player rules and stat progression are documented in [Player.md](./Player.md). Charm rarity, crafting, and durability are documented in [CharmYomas.md](../Companions/Charms/CharmYomas.md). The Skill Ledger supplies structured skill definitions.
 
