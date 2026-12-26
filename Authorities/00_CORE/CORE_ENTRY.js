@@ -1308,7 +1308,7 @@ function resolveSoulEtcherPlayerTurnStart() {
     if (finishBattleIfResolved()) return;
     const slot = findSoulEtcherFreeCompanionSlot();
     const player = GAME_STATE_AUTHORITY.getPlayerState();
-    if (slot && Number(player.hp) > 1) {
+    if (slot && Number(player.hp) > 0) {
         const hp = Math.max(0, Number(player.hp) - 1);
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
