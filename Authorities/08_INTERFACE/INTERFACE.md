@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.82 -->
+<!-- Interface Authority version: 1.26.83 -->
 
 ## Brawler combat interface
 
@@ -208,3 +208,8 @@ The in-game Body Horror Discipline now presents the Heart as a large, centered g
 ## Soul Etcher anatomical Heart glyph — Interface Authority 1.26.82
 
 The Body Horror Heart is enlarged from its previous 156 px glyph to a 212 px glyph in a 224 px interaction area. Its SVG now depicts a more recognizable anatomical human heart, including the major vessels, ventricular contours, septum, and coronary vessels. The existing proportional health fill, normalized decimal Player-health overlay, disabled state, and Absorb / health-change feedback markers are retained. The two clone slots remain beneath the Heart with their branching wire connection. Source-level verification only; no live in-game visual test has been performed.
+
+
+## Soul Etcher Heart glyph revision — Interface Authority 1.26.83
+
+The Body Horror Heart glyph has been redrawn as a larger, more clearly anatomical heart with an aortic arch, pulmonary trunk and branches, vena cava, broad myocardium, ventricular separation, and coronary surface detail. The 272 px glyph sits in a 284 px interaction area, making the Heart visibly wider than either individual clone slot. The SVG contains no HP readout; the normalized two-decimal HP value is a separate HTML text element over the Heart. Health gain / loss feedback is likewise a separate + / − indicator. The live proportional health fill, disabled state, Heart action, and clone-slot wiring remain intact. Source-level verification only; no live in-game visual test has been performed.
