@@ -82,6 +82,18 @@ Fuse Tarots is available to every Player outside battle. It consumes two differe
 
 Additional skills may be learned and added to a particular discipline for a class or individual Player. A learned Mystic Art remains part of that discipline; it does not become one of the Dosa's defining class abilities.
 
+## Light / Dark balance limits and backlash
+
+Light and Dark are each capped at **5**. If either balance remains at 5 for two complete Player turns, Dosa suffers 1 damage at the start of the following Player turn and both balances reset to 0. Falling below 5 or changing which side is capped restarts the cap duration. This is a combat-turn backlash, not a passive world-step effect.
+
+Dog's Gnash has Dosa-specific dominant-balance effects:
+
+- **Dark dominant:** Gnash consumes all Dark balance and has a Low Chance (20%) to land a second normal-damage hit. The bonus hit does not charge Dog a second HP cost.
+- **Light dominant:** Gnash consumes all Light balance. A damaging initial hit has a Low Chance (20%) to restore 1 Player HP, capped at maximum.
+- **Balanced / Neutral:** Gnash remains the normal Yōma skill and consumes no balance.
+
+If Gnash fails its execution validation and falls back to Swipe, no balance is consumed.
+
 ## Runtime identity
 
 - Canonical Player class ID: `dosa`.
