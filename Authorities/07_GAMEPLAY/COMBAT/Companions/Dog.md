@@ -7,7 +7,7 @@
 - Dog's turn phase, battle participant, state API, and interface routing use the `dog` identity. Gnash and Swipe retain their Yōma Ledger definitions; Embody is registered as a Dog-only Companion command.
 
 
-Brace and automatic Hibernate are implemented in CORE and Skill Execution. Dog's Discipline presents the balance-colored wolf silhouette, BRACE command, Form 5 TRANSFER interface, and—while Dog is hibernating—a live recovery display with current HP, the balance-colored wolf silhouette, and the remaining turns or world steps until revival. Brace costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Fatal damage during that active turn triggers Hibernate at 1 HP. It draws all enemy aggro to Dog but does not reduce incoming damage. Hibernate normally begins at 0 HP; fatal damage during Brace's active turn instead triggers Hibernate at 1 HP. The current runtime's 40% survival roll and failure-triggered Swipe are superseded design behavior. During combat, Dog cannot attack and recovers 25% of MAX HP per Dog turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he remains hibernating and recovers 1 HP per successful world movement step until he reaches 50% MAX HP, when he revives without an automatic action.
+Brace and automatic Hibernate are implemented in CORE and Skill Execution. Dog's Discipline presents the balance-colored wolf silhouette, BRACE command, Form 5 TRANSFER interface, and—while Dog is hibernating—a live recovery display. Brace costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. While active, each positive damage instance taken by Dog has a Low Chance (20%) to trigger an immediate free Swipe if Dog survives. With Light dominant, Brace restores 1 HP at turn end if Dog took no damage that turn. With Dark dominant, each enemy hit by Dog's Swipe has a Low Chance (20%) to be Frozen for 1 enemy turn. Brace does not redirect aggro, reduce damage, or prevent fatal damage; fatal damage enters Hibernate normally at 0 HP. During combat, Dog cannot attack while hibernating and recovers 25% of MAX HP per Dog turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. If battle ends first, he remains hibernating and recovers 1 HP per successful world movement step until he reaches 50% MAX HP, when he revives without an automatic action.
 
 
 Dog is the Player's bound Yōma companion. His Form and GP persist while he is absent. Dog progression is expressed through Forms; no separate Dog level progression is defined here.
@@ -77,11 +77,11 @@ When Dosa would otherwise suffer fatal damage, Dog intervenes and forfeits his o
 
 ### Brace — Dog's Discipline
 
-Brace is Dog's stance. It costs 0 MP, has a 2-turn cooldown, and remains active for 1 turn. Fatal damage during that active turn triggers Hibernate at 1 HP. While active, it draws all enemy aggro to Dog without reducing incoming damage. Fatal damage during Brace's active turn triggers Hibernate at 1 HP; the 40% fatal-survival roll and failure-triggered Swipe are not part of the current design.
+Brace is Dog's stance. It costs 0 MP, has a 2-turn cooldown, and remains active for 1 turn. Each positive damage instance Dog takes while Brace is active has a Low Chance (20%) to trigger an immediate free Swipe, provided Dog survives the hit. If Light is dominant, Dog restores 1 HP at the end of the active turn only if he took no damage that turn. If Dark is dominant, each enemy hit by Dog's Swipe has a Low Chance (20%) to receive the Frozen condition for 1 enemy turn. Brace does not redirect enemy aggro, reduce incoming damage, or protect Dog from fatal damage; fatal damage enters Hibernate at 0 HP.
 
 ### Hibernate — Dog's Discipline
 
-Hibernate is automatic, not a commanded combat action. Outside Brace, reaching 0 HP immediately enters Stupor; fatal damage during Brace's active turn triggers Hibernate at 1 HP. During combat, Dog cannot attack and recovers 25% of MAX HP per Dog turn. On reaching 50% MAX HP, he immediately revives and automatically uses Swipe without paying Swipe's normal HP cost. If battle ends before he revives, he recovers 1 HP per successful world movement step and revives upon reaching 50% MAX HP without an automatic action.
+Hibernate is automatic, not a commanded combat action. Reaching 0 HP immediately enters Hibernate, whether Brace is active or not. During combat, Dog cannot attack and recovers 25% of MAX HP per Dog turn. On reaching 50% MAX HP, he immediately revives and automatically uses Swipe without paying Swipe's normal HP cost. If battle ends before he revives, he recovers 1 HP per successful world movement step and revives upon reaching 50% MAX HP without an automatic action.
 
 ### Retired recovery mechanic
 
@@ -99,7 +99,7 @@ Scratch Fleas is Dog's initial/Form 1 passive. At the start of Dog's companion s
 - **Infuse — Form 10:** Connected through Gameplay State; consumes the selected eligible Tarot/Lucky Tarot and teaches its stored Yōma skill.
 - **Transfer — Form 5:** The Gameplay State/CORE transaction remains connected, including physical Spellbook equip, Condition selection, and Yes/No replacement. The Form 5 Transfer interface remains available in Dog's Discipline.
 - **Shares Burden of Life — Form 15:** Design-defined but not implemented. Current CORE and Gameplay State contain no Form 15 fatal-damage interception or Dog sacrifice handler.
-- **Brace / Hibernate:** Hibernate's recovery behavior is connected. Brace design is 0 MP, 1-turn duration, and 2-turn cooldown; fatal damage during the active turn triggers Hibernate at 1 HP. Runtime still uses 1 MP, 2-turn duration, a 40% survival roll, and Swipe on failure. This Brace mismatch remains open. Hibernate restores 25% MAX HP per Dog turn in combat and revives at 50% MAX HP with an immediate free Swipe. Outside combat, it restores 1 HP per successful world step and revives at 50% MAX HP without an automatic action. Dog's Discipline presents the Light/Dark wolf silhouette, Brace, the live Hibernation recovery display, and the Form 5 Transfer interface.
+- **Brace / Hibernate:** Both are connected. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration. Positive damage taken during Brace has a 20% chance to trigger a free Swipe if Dog survives. Light restores 1 HP if Dog takes no damage during the active turn; Dark gives each target hit by Dog's Swipe a 20% chance to be Frozen for 1 enemy turn. No aggro redirect, damage reduction, or fatal-hit protection remains. Hibernate restores 25% MAX HP per Dog turn in combat and revives at 50% MAX HP with an immediate free Swipe. Outside combat, it restores 1 HP per successful world step and revives at 50% MAX HP without an automatic action. Dog's Discipline presents the Light/Dark wolf silhouette, Brace, the live Hibernation recovery display, and the Form 5 Transfer interface.
 - **Purification Awaken / Hidden Potential:** Retired as Dog's recovery path; the automatic Hibernate cycle replaces it.
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Dog-exclusive access but has no execution handler and remains unavailable.
@@ -110,7 +110,7 @@ While Dosa's Dark balance is greater than Light, Dog deals 1 additional damage p
 
 ## Defeat and feeding
 
-Tarot feeding is not a Dog action. **FEED DOG** consumes an Unstable Talisman: it restores 3 HP when Dog is alive or immediately awakens a Hibernating Dog at 50% MAX HP. A defeated Dog who is not Hibernating cannot be fed. Subsume does not restore a defeated Dog. Without Brace, fatal damage enters Hibernate at 0 HP. During Brace's active turn, fatal damage triggers Hibernate at 1 HP under the approved design; current runtime still implements the superseded 40% survival roll and failure-triggered Swipe. If battle ends before he reaches 50% MAX HP, Dog remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP without an automatic action. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
+Tarot feeding is not a Dog action. **FEED DOG** consumes an Unstable Talisman: it restores 3 HP when Dog is alive or immediately awakens a Hibernating Dog at 50% MAX HP. A defeated Dog who is not Hibernating cannot be fed. Subsume does not restore a defeated Dog. Brace does not prevent or intercept fatal damage; fatal damage enters Hibernate at 0 HP regardless of Brace. If battle ends before he reaches 50% MAX HP, Dog remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP without an automatic action. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
 
 ## Feeding and Infuse
 
@@ -210,6 +210,6 @@ Physical Spellbook records can be added to Player inventory through `addSpellboo
 - Names and evolved combat stats for forms not yet specified.
 
 
-## Source discrepancy — Brace
+## Brace implementation status
 
-The current design is **0 MP**, **2-turn cooldown**, **1-turn active duration**, with fatal damage during that active turn triggering Hibernate at **1 HP**. Current `SKILL_LEDGER.js` and `CORE_ENTRY.js` still implement 1 MP, 2-turn duration, a 40% fatal-survival roll, and a Swipe counter on failure. Runtime has not yet been reconciled with this dossier.
+Brace's current runtime matches the active design: 0 MP, 2-turn cooldown, 1-turn duration, 20% reactive Swipe after positive damage if Dog survives, Light's no-damage 1 HP recovery, and Dark's 20% per-target Swipe Freeze for one enemy turn. Dog Guard and the old aggro/fatal-survival behavior are retired.
