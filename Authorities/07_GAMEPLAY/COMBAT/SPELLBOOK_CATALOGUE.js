@@ -7,7 +7,7 @@
  * Responsibilities:
  * - Define the canonical Spellbook inventory catalogue.
  * - Map each physical Spellbook to its listed spells and Conditions.
- * - Preserve Doggo-exclusive spell restrictions.
+ * - Preserve Dog-exclusive spell restrictions.
  *
  * This catalogue does not define spell effects, Condition behavior,
  * item acquisition, inventory capacity, or drop probabilities.
@@ -144,7 +144,7 @@ export function getSpellbooksForCondition(conditionId) {
     );
 }
 
-export function getDoggoExclusiveSpells() {
+export function getDogExclusiveSpells() {
     return [...new Set(
         getAllSpellbooks().flatMap(book => book.exclusiveSpells)
     )];
@@ -162,7 +162,7 @@ export function getSpellbookStatus() {
             (total, book) => total + book.conditions.length,
             0
         ),
-        doggoExclusiveSpellCount: getDoggoExclusiveSpells().length
+        dogExclusiveSpellCount: getDogExclusiveSpells().length
     });
 }
 
@@ -173,6 +173,6 @@ export default Object.freeze({
     getSpellbookConditions,
     getAllSpellbookConditions,
     getSpellbooksForCondition,
-    getDoggoExclusiveSpells,
+    getDogExclusiveSpells,
     getSpellbookStatus
 });
