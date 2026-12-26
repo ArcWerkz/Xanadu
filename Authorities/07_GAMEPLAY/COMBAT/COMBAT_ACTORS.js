@@ -11,7 +11,7 @@
    Version: 1.4.0
 
    Responsibilities:
-   - Define Player and Doggo combat identities.
+   - Define Player and Dog combat identities.
    - Define their inherent skill access.
    - Define commanded and autonomous actions.
    - Retrieve current actor statistics from Game State.
@@ -21,8 +21,8 @@
    - Actor loadouts determine available skills.
    - Skill classifications are defined in SKILL_POOL.
    - Commanded actions are an actor access group.
-   - Yōma-exclusive skills are not Doggo-exclusive.
-   - Doggo's autonomous actions remain Doggo-exclusive.
+   - Yōma-exclusive skills are not Dog-exclusive.
+   - Dog's autonomous actions remain Dog-exclusive.
 
    Does not:
    - Apply damage.
@@ -38,7 +38,7 @@ const MODULE_VERSION = "1.4.0";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
-    onmyoji: Object.freeze(["burn", "shield"]),
+    dosa: Object.freeze(["burn", "shield"]),
     mercenary: Object.freeze(["shoot", "grenade"]),
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
@@ -52,7 +52,7 @@ export const PLAYER_COMBAT_ACTIONS = Object.freeze({
 });
 
 export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
-    onmyoji: Object.freeze({
+    dosa: Object.freeze({
         occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
         purification: Object.freeze(["seal", "osmose", "transmog"])
     }),
@@ -81,7 +81,7 @@ export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
 
 export const ACTOR_IDS = Object.freeze({
     PLAYER: "player",
-    DOGGO: "doggo"
+    DOG: "dog"
 });
 
 /* =========================================================
@@ -91,11 +91,11 @@ export const ACTOR_IDS = Object.freeze({
 const PLAYER_DEFINITION = Object.freeze({
     id: ACTOR_IDS.PLAYER,
 
-    name: "Onmyoji",
+    name: "Dosa",
 
     type: "player",
 
-    class: "onmyoji",
+    class: "dosa",
 
     role: "occult_practitioner",
 
@@ -119,13 +119,13 @@ const PLAYER_DEFINITION = Object.freeze({
 });
 
 /* =========================================================
-   DOGGO DEFINITION
+   DOG DEFINITION
 ========================================================= */
 
-const DOGGO_DEFINITION = Object.freeze({
-    id: ACTOR_IDS.DOGGO,
+const DOG_DEFINITION = Object.freeze({
+    id: ACTOR_IDS.DOG,
 
-    name: "Doggo",
+    name: "Dog",
 
     type: "companion",
 
@@ -141,7 +141,7 @@ const DOGGO_DEFINITION = Object.freeze({
 
         /*
          * Commanded actions are skills the Player can
-         * direct Doggo to perform.
+         * direct Dog to perform.
          *
          * Gnash and Swipe belong to the shared Yōma skill
          * classification in SKILL_POOL.
@@ -152,7 +152,7 @@ const DOGGO_DEFINITION = Object.freeze({
         ]),
 
         /*
-         * Autonomous actions are exclusive to Doggo.
+         * Autonomous actions are exclusive to Dog.
          * They are not part of the shared Yōma skill pool.
          */
         autonomous: Object.freeze([
@@ -178,7 +178,7 @@ const DOGGO_DEFINITION = Object.freeze({
 
 const ACTOR_DEFINITIONS = Object.freeze({
     [ACTOR_IDS.PLAYER]: PLAYER_DEFINITION,
-    [ACTOR_IDS.DOGGO]: DOGGO_DEFINITION
+    [ACTOR_IDS.DOG]: DOG_DEFINITION
 });
 
 /* =========================================================
@@ -206,11 +206,11 @@ function assertGameState(gameState) {
     }
 
     if (
-        !gameState.doggo ||
-        typeof gameState.doggo !== "object"
+        !gameState.dog ||
+        typeof gameState.dog !== "object"
     ) {
         throw new TypeError(
-            "[XANADU] Doggo state is unavailable."
+            "[XANADU] Dog state is unavailable."
         );
     }
 }
@@ -245,7 +245,7 @@ export function isActorAvailable(actorId, gameState) {
         return actorState.hp > 0;
     }
 
-    if (actorId === ACTOR_IDS.DOGGO) {
+    if (actorId === ACTOR_IDS.DOG) {
         return (
             actorState.present === true &&
             actorState.hp > 0
@@ -308,8 +308,8 @@ export function getActorSkills(actorId, gameState) {
     }
 
     const acquiredSkills = [...new Set([
-        ...(Array.isArray(gameState.doggo.acquiredSkills) ? gameState.doggo.acquiredSkills : []),
-        ...(Array.isArray(gameState.doggo.spellbookSkills) ? gameState.doggo.spellbookSkills : [])
+        ...(Array.isArray(gameState.dog.acquiredSkills) ? gameState.dog.acquiredSkills : []),
+        ...(Array.isArray(gameState.dog.spellbookSkills) ? gameState.dog.spellbookSkills : [])
     ].filter(skillId => typeof skillId === "string" && skillId.trim()))];
 
     return {
@@ -381,8 +381,8 @@ export function getCombatActors(gameState) {
             gameState
         ),
 
-        doggo: getActor(
-            ACTOR_IDS.DOGGO,
+        dog: getActor(
+            ACTOR_IDS.DOG,
             gameState
         )
     });
