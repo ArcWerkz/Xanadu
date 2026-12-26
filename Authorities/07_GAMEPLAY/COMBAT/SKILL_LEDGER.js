@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.19
+ * Version: 1.0.20
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.19";
+const VERSION = "1.0.20";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -1211,7 +1211,27 @@ const DEFINITIONS = {
   },
 
 
-  brace: { id: "brace", name: "Brace", classification: "companion_ability", owner: { type: "companion", id: "dog" }, cost: { mp: 1 }, cooldownTurns: 2, target: "self", effect: { type: "aggro_redirect_and_fatal_survival", durationTurns: 2, fatalSurvivalChance: 0.4, survivalHP: 1, failedSurvivalTriggers: "swipe_then_hibernate" } },
+  embody: {
+    id: "embody",
+    name: "Embody",
+    classification: "companion_ability",
+    owner: { type: "companion", id: "dog" },
+    target: "self",
+    effect: {
+      type: "balance_attunement_until_dominance_shifts",
+      light: {
+        hpRestorationPerDogTurn: 1,
+        outgoingDamageBonus: { stat: "humanity", multiplier: 0.10 }
+      },
+      dark: {
+        outgoingDamageBonus: 1,
+        hpLossPerDogTurn: 1
+      },
+      neutral: "cannot_activate"
+    },
+    rulesStatus: "defined"
+  },
+    brace: { id: "brace", name: "Brace", classification: "companion_ability", owner: { type: "companion", id: "dog" }, cost: { mp: 1 }, cooldownTurns: 2, target: "self", effect: { type: "aggro_redirect_and_fatal_survival", durationTurns: 2, fatalSurvivalChance: 0.4, survivalHP: 1, failedSurvivalTriggers: "swipe_then_hibernate" } },
   awaken: { id: "awaken", name: "Awaken", classification: "discipline_ability", owner: { type: "discipline", classId: "dosa", id: "purification" }, target: "dog", condition: { dogHibernating: true, dogHPPercentAtLeast: 40 }, effect: { type: "end_hibernation", atFullHP: { forcedAbility: "roar", learnedSkillRequired: false, unblockable: true, cannotMiss: true, damage: { base: 2, addPlayerMissingHP: true }, enemyStunTurns: 2, playerStunTurns: 1 } } },
 
   regenerate: {
