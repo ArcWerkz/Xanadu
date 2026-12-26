@@ -3442,8 +3442,9 @@ function renderTurnMenu() {
         } else {
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
-            else if (classId === "gambler") addOption("TAKE COVER", "ability.take_cover");
-            else addOption("GUARD", "ability.guard");
+            else if (classId === "gambler") {
+                for (const skillId of PLAYER_COMBAT_ACTIONS.gambler || []) addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+            } else addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
             const brawlerConditions = brawlerParticipant?.conditions || [];
