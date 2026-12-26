@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.3
+   Version: 1.7.4
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -373,6 +373,8 @@ export function createWorldInstance(options = {}) {
         [MATERIAL_IDS.PILLAR]: []
     };
 
+    const floorTileMeshes = new Map();
+
     function registerMaterialTarget(mesh, materialId) {
         const targets = materialTargets[materialId];
 
@@ -429,7 +431,7 @@ export function createWorldInstance(options = {}) {
         );
 
         const terrain = worldTileByKey.get(key)?.terrain;
-        const materialId = terrain === "startRoom"
+        const materialId = ["startRoom", "safeRoom"].includes(terrain)
             ? MATERIAL_IDS.START_ROOM
             : MATERIAL_IDS.FLOOR;
 
@@ -450,6 +452,7 @@ export function createWorldInstance(options = {}) {
             tile,
             materialId
         );
+        floorTileMeshes.set(key, tile);
 
         world.add(tile);
     }
@@ -829,6 +832,68 @@ export function createWorldInstance(options = {}) {
         occupiedTiles.add(tileKey(x, z));
         chestPositions.push(Object.freeze({ chestId: id, x, z }));
         return chest;
+    }
+
+    function addObelisk(x, z, id) {
+        if (!Number.isInteger(x) || !Number.isInteger(z) || typeof id !== "string" || !id.trim()) {
+            throw new TypeError("[XANADU] Obelisk requires integer tile coordinates and an ID.");
+        }
+        const group = new THREE.Group();
+        group.name = "OBELISK_" + id;
+        const bone = new THREE.MeshStandardMaterial({ color: 0xc9bda4, roughness: 0.92 });
+        const wire = new THREE.MeshStandardMaterial({ color: 0x777d82, metalness: 0.82, roughness: 0.28 });
+        const stone = new THREE.MeshStandardMaterial({
+            color: 0x9ceaff, emissive: 0x32cfff, emissiveIntensity: 1.65,
+            roughness: 0.24, metalness: 0.18
+        });
+        const altar = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.58, 0.22, 8), bone);
+        altar.position.y = 0.11;
+        altar.castShadow = true;
+        altar.receiveShadow = true;
+        const obelisk = new THREE.Mesh(new THREE.ConeGeometry(0.38, 2.0, 4), stone);
+        obelisk.rotation.y = Math.PI / 4;
+        obelisk.position.y = 1.18;
+        obelisk.castShadow = true;
+        obelisk.receiveShadow = true;
+        const wireRing = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.025, 6, 32), wire);
+        wireRing.rotation.x = Math.PI / 2;
+        wireRing.position.y = 0.55;
+        const bonePosts = [];
+        for (let index = 0; index < 4; index++) {
+            const angle = index * Math.PI / 2 + Math.PI / 4;
+            const post = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.055, 0.82, 6), bone);
+            post.position.set(Math.cos(angle) * 0.43, 0.48, Math.sin(angle) * 0.43);
+            post.rotation.z = Math.cos(angle) * 0.16;
+            post.rotation.x = Math.sin(angle) * 0.16;
+            bonePosts.push(post);
+        }
+        const light = new THREE.PointLight(0x62dfff, 3.2, 7, 2);
+        light.position.y = 1.45;
+        group.add(altar, obelisk, wireRing, light, ...bonePosts);
+        group.position.set(x + 0.5, 0, z + 0.5);
+        world.add(group);
+        return group;
+    }
+
+    function setSafeRoomTiles(tiles, safe = true) {
+        if (!Array.isArray(tiles) || typeof safe !== "boolean") {
+            throw new TypeError("[XANADU] Safe-room updates require tile coordinates and a boolean state.");
+        }
+        let changed = 0;
+        for (const tile of tiles) {
+            if (!tile || !Number.isInteger(tile.x) || !Number.isInteger(tile.z)) continue;
+            const mesh = floorTileMeshes.get(tileKey(tile.x, tile.z));
+            if (!mesh) continue;
+            const from = safe ? MATERIAL_IDS.FLOOR : MATERIAL_IDS.START_ROOM;
+            const to = safe ? MATERIAL_IDS.START_ROOM : MATERIAL_IDS.FLOOR;
+            const source = materialTargets[from], destination = materialTargets[to];
+            const index = source.indexOf(mesh);
+            if (index >= 0) source.splice(index, 1);
+            if (!destination.includes(mesh)) destination.push(mesh);
+            mesh.userData.xanaduMaterialId = to;
+            changed++;
+        }
+        return changed;
     }
 
     function addMimicChest(x, z, id) {
@@ -1671,6 +1736,8 @@ export function createWorldInstance(options = {}) {
             }
             return addMimicChest(x, z, id);
         },
+        createObelisk(x, z, id) { return addObelisk(x, z, id); },
+        setSafeRoomTiles,
         unlockDoor(doorId, keyType) {
             if (typeof doorId !== "string" || typeof keyType !== "string") return false;
             const door = doorById.get(doorId);
