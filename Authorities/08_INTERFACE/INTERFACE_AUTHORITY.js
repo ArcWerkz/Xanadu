@@ -4774,7 +4774,7 @@ function renderSoulEtcherHomunculusArts(section) {
 
     if (processTargets.length) {
         section.appendChild(element("p", "xan-help-text",
-            processTargets.length + " enemy/enemies fully crystallized. Select Process and choose a target."));
+            processTargets.length + " enemy/enemies fully crystallized. Process resolves the first fully crystallized enemy unless an explicit target is supplied."));
     } else {
         section.appendChild(element("p", "xan-help-text",
             "Crystallize costs 2 MP. For the next two Player turns, each Shoot hit adds one Crystal stack to its target. Three stacks enable Process."));
