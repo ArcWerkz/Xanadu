@@ -5051,6 +5051,7 @@ function handleTurnPhaseChange(phase) {
         resolveDosaBalanceCapAtPlayerTurnStart();
         resolveDogGreatHuntAtPlayerTurnStart();
         resolveSoulEtcherPlayerTurnStart();
+        if (BATTLE_AUTHORITY.getState().phase !== "active") return;
     }
     if (activeTalkerEncounter) {
         if (phase?.phase === "player" && phase.activeActorId === "player") {
