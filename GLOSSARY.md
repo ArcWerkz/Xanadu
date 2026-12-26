@@ -237,3 +237,6 @@ These links point to the files that own the detailed rules or implementation. Th
 - Never infer runtime behavior from a dossier alone. Verify the current source path and effects before marking behavior implemented.
 - Keep the Linkback Index current when files are added, moved, renamed, or become the canonical owner of a subject.
 - Historical changelog entries remain historical; do not silently rewrite them to make old decisions appear current. Add a new entry describing corrections.
+
+
+- **Absorb (Soul Etcher):** the caster is the recipient of its 2-turn HP regeneration; a successful cast kills the selected living Companion and clears its active Companion slot through the established removal path.
