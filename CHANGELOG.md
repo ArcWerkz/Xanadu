@@ -1,3 +1,9 @@
+## 2026-12-26 — Correct Soul Etcher Absorb caster healing and Companion death
+
+- Kept Absorb's regeneration attached to its actual caster: the Player receives it when Soul Etcher casts Absorb, and the Organelle receives it when an Organelle auto-casts Absorb.
+- Fixed successful Absorb to run the existing Companion-slot cleanup after reducing its selected victim to 0 HP. This removes ordinary Companions, summoned Yōma, and Soul Etcher clones through their established removal paths instead of leaving defeated participants in the party roster.
+- Preserved the Medium Chance (40%) success roll, 1 HP per turn for 2 turns, and 2-damage failure penalty. CORE_ENTRY **1.9.87**. Static source inspection only; no in-game test is claimed.
+
 ## 2026-12-26 — Apply normal Companion death rules to Flesh clones
 
 - All Soul Etcher clone stages now use normal Companion death handling. Any clone reaching 0 HP is immediately removed from Battle Authority, which clears its actual Companion slot and mirrored Body Horror slot through the existing interface subscription.
