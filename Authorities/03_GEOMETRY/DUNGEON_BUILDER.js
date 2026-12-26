@@ -95,7 +95,7 @@ function parseMapImageData(imageData) {
             );
         }
         if (marker === "black") return;
-        if (marker === "corridor" || marker === "room" || marker === "startRoom" || marker === "water") {
+        if (marker === "corridor" || marker === "room" || marker === "startRoom" || marker === "safeRoom" || marker === "water") {
             throw new Error(
                 `[XANADU] Terrain color used as an edge marker at ${px},${py}.`
             );
@@ -206,6 +206,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
             ...(item.type === "chest" ? { accessoryType: item.accessoryType || "random", accessoryRarity: item.accessoryRarity || "random" } : {})
         });
     });
+    if (placements.filter(item => item.type === "obelisk").length > 1) throw new Error("[XANADU] Only one Obelisk may be placed on a floor.");
     let startPosition = null;
     if (data.startPosition != null) {
         const marker = data.startPosition;
