@@ -21,7 +21,7 @@ const BRAWLER_COMBAT_ACTIONS = Object.freeze(["stinger", "athletics"]);
 
 const DISCIPLINE_ABILITIES = Object.freeze({
     dosa: Object.freeze({
-        occultism: Object.freeze(["embalm", "fuse_tarots"]),
+        occultism: Object.freeze(["embalm"]),
         purification: Object.freeze(["purify", "osmose"])
     }),
     mercenary: Object.freeze({
