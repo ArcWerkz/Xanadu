@@ -10,8 +10,8 @@ import {
 } from "./PLAYER_ACTION_RESOLVER.js";
 
 import {
-    createOnmyojiSkillExecutor
-} from "./Classes/ONMYOJI/ONMYOJI_SKILL_EXECUTOR.js";
+    createDosaSkillExecutor
+} from "./Classes/DOSA/DOSA_SKILL_EXECUTOR.js";
 
 const PIPELINE_ID = "PLAYER_ACTION_PIPELINE";
 const PIPELINE_VERSION = "1.2.0";
@@ -23,21 +23,21 @@ function createPlayerActionPipeline(dependencies = {}) {
         revision: 0
     };
 
-    const onmyojiAuthority =
-        dependencies.onmyojiAuthority || null;
+    const dosaAuthority =
+        dependencies.dosaAuthority || null;
 
     const combatAuthority =
         dependencies.combatAuthority || null;
 
     const classAuthority = dependencies.classAuthority || null;
 
-    const onmyojiExecutor =
-        createOnmyojiSkillExecutor({
-            handlers: dependencies.onmyojiHandlers || {}
+    const dosaExecutor =
+        createDosaSkillExecutor({
+            handlers: dependencies.dosaHandlers || {}
         });
 
     const validator = createPlayerActionValidator({
-        onmyojiAuthority,
+        dosaAuthority,
         classAuthority,
         combatAuthority,
         gameStateAuthority: dependencies.gameStateAuthority,
@@ -47,8 +47,8 @@ function createPlayerActionPipeline(dependencies = {}) {
     });
 
     const resolver = createPlayerActionResolver({
-        onmyojiSkill: action =>
-            onmyojiExecutor.executeSkill(action),
+        dosaSkill: action =>
+            dosaExecutor.executeSkill(action),
 
         classSkill: dependencies.classSkill,
 
@@ -82,7 +82,7 @@ function createPlayerActionPipeline(dependencies = {}) {
 
             validator: validator.getStatus(),
             resolver: resolver.getStatus(),
-            onmyojiExecutor: onmyojiExecutor.getStatus(),
+            dosaExecutor: dosaExecutor.getStatus(),
             classAuthority: classAuthority?.getStatus?.() || null
         });
     }
@@ -153,9 +153,9 @@ function createPlayerActionPipeline(dependencies = {}) {
         }
 
         try {
-            if (!onmyojiAuthority) {
+            if (!dosaAuthority) {
                 throw new Error(
-                    "Onmyōji Combat Authority is required."
+                    "Dosa Combat Authority is required."
                 );
             }
 
@@ -174,11 +174,11 @@ function createPlayerActionPipeline(dependencies = {}) {
             }
 
             if (
-                typeof onmyojiAuthority.validateAction !==
+                typeof dosaAuthority.validateAction !==
                 "function"
             ) {
                 throw new Error(
-                    "Onmyōji Combat Authority must provide validateAction()."
+                    "Dosa Combat Authority must provide validateAction()."
                 );
             }
 
@@ -191,7 +191,7 @@ function createPlayerActionPipeline(dependencies = {}) {
                 );
             }
 
-            onmyojiExecutor.initialize();
+            dosaExecutor.initialize();
             classAuthority.initialize?.();
             validator.initialize();
             resolver.initialize();
@@ -205,7 +205,7 @@ function createPlayerActionPipeline(dependencies = {}) {
         } catch (error) {
             resolver.shutdown();
             validator.shutdown();
-            onmyojiExecutor.shutdown();
+            dosaExecutor.shutdown();
             classAuthority.shutdown?.();
 
             state.status = "failed";
@@ -228,7 +228,7 @@ function createPlayerActionPipeline(dependencies = {}) {
         }
 
         try {
-            onmyojiExecutor.start();
+            dosaExecutor.start();
             classAuthority.start?.();
             validator.start();
             resolver.start();
@@ -242,7 +242,7 @@ function createPlayerActionPipeline(dependencies = {}) {
         } catch (error) {
             resolver.shutdown();
             validator.shutdown();
-            onmyojiExecutor.shutdown();
+            dosaExecutor.shutdown();
             classAuthority.shutdown?.();
 
             state.status = "failed";
@@ -256,7 +256,7 @@ function createPlayerActionPipeline(dependencies = {}) {
     function shutdown() {
         resolver.shutdown();
         validator.shutdown();
-        onmyojiExecutor.shutdown();
+        dosaExecutor.shutdown();
         classAuthority.shutdown?.();
 
         state.status = "uninitialized";
@@ -281,7 +281,7 @@ function createPlayerActionPipeline(dependencies = {}) {
 
         getValidator: () => validator,
         getResolver: () => resolver,
-        getOnmyojiExecutor: () => onmyojiExecutor
+        getDosaExecutor: () => dosaExecutor
     });
 }
 
