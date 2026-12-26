@@ -186,6 +186,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | Bargain WIP | [Player class WIP reserve](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Retained as an unassigned, non-executable Player-class concept. |
 
 | Dog Companion, Forms, Brace, Hibernate, Infuse and Spellbook interactions | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md) | Canonical Dog Companion design and implementation status. |
+| Dog Brace and Great Hunt runtime | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md), [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), and [Combat Flow dossier](Authorities/07_GAMEPLAY/COMBAT/CombatFlow.md) | Reactive Swipe chance, Great Hunt reward rolls, Light/Dark reward selection, and next-Player-turn charge timing. |
 | Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
 | Brawler stance, Pummel, Stinger, Athletics, Counter, Malice | [Brawler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-BRAWLER.md) | Canonical Brawler design and implementation status. |
 | Retired and proposed Player class material | [Player WIP dossier](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Non-active concepts, including Transmog; not runtime authority. |
