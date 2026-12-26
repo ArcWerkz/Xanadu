@@ -1,0 +1,270 @@
+# World Branch Streaming Architecture Dossier
+
+**Status:** Proposed architecture / revisit reference  
+**Authority:** Design exploration only. This dossier does not authorize runtime implementation.  
+**Scope:** Loading independently developed Xanadu world areas from separate Git branches in the browser-based WebGL game hosted from GitHub.  
+**Core proposal:** Treat each major-area branch as a development sandbox and stream browser-readable world data directly from that branch when a transition marker requests it. Keep the executable and shared authorities on the stable game branch.
+
+## 1. Intent
+
+Xanadu may grow as a network of major areas, each developed independently. A map transition marker in one area can lead to a map and arrival point belonging to another area, even when that destination is maintained on a separate Git branch.
+
+The desired experience is:
+
+1. The player activates a transition marker.
+2. The marker identifies a destination world, map, and arrival marker.
+3. The running WebGL client resolves the destination world's published source revision.
+4. The browser retrieves only the required world data and assets.
+5. The runtime validates and loads the destination.
+6. The player arrives at the designated point.
+7. The source world's instance state is retained or saved so it can be restored later.
+
+The design goal is to avoid requiring a separate executable or a manually installed full-world package for every major area.
+
+## 2. Important distinction: Git branch versus runtime world
+
+A Git branch is a development and version-control boundary. It is not itself a runtime world format, a stable content API, or a streaming protocol.
+
+The recommended relationship is:
+
+- **Git branch:** authoring sandbox for a major area.
+- **World manifest:** machine-readable declaration of the world's identity, revision, maps, dependencies, and entry points.
+- **World data files:** browser-readable definitions and resources retrieved on demand.
+- **World Registry:** maps stable World IDs to approved revisions and source locations.
+- **World Streaming Authority:** retrieves, validates, and hands loaded data to existing runtime authorities.
+- **World Instance:** the live or saved state of a particular visit to a world.
+
+The game should request a stable World ID, not treat a branch name as permanent identity. Branch names can change or disappear; World IDs should not.
+
+## 3. Example repository arrangement
+
+One repository may contain the shared executable and multiple world branches:
+
+| Branch | Logical World ID | Purpose |
+|---|---|---|
+| `main` | `XANADU_CORE` | Stable browser game, shared authorities, transition/streaming infrastructure |
+| `world/main` | `MAINLAND` | Starting region |
+| `world/ruins` | `RUINS` | Ruins major area |
+| `world/wastes` | `WASTES` | Wastes major area |
+| `world/corporate` | `CORPORATE` | Corporate territory |
+
+These names are examples, not established branch names or a required repository migration.
+
+Each world branch should expose a predictable root, for example:
+
+```text
+Worlds/
+  manifest.json
+  Maps/
+  Objects/
+  Encounters/
+  Quests/
+  Data/
+  Assets/
+```
+
+The exact folder layout must be reconciled with Xanadu's existing map, object, quest, and asset formats before implementation. Do not duplicate shared authorities into every world branch unless a future design explicitly requires versioned world-specific behavior.
+
+## 4. Transition marker contract
+
+A transition marker should store logical destination information:
+
+| Field | Purpose |
+|---|---|
+| `transitionId` | Unique identity of this exit/connection |
+| `destinationWorldId` | Stable logical World ID, e.g. `RUINS` |
+| `destinationMapId` | Map to load within that world |
+| `arrivalMarkerId` | Exact destination arrival point |
+| `travelMode` | Optional transition behavior, if the game later needs it |
+| `requiredFlags` | Optional progression/eligibility conditions |
+| `fallback` | Optional safe fallback if the destination cannot load |
+
+The marker should not own Git credentials, raw URLs, branch parsing, download logic, or package validation. It submits a destination request to the transition authority.
+
+The World Registry resolves the stable World ID to a published revision and source manifest. This separation permits a destination to move from one development branch to another without editing every map marker that points to it.
+
+## 5. Resolving a branch safely
+
+### Preferred resolution
+
+Resolve the configured branch to a specific Git commit SHA before retrieving the world's files. Use that SHA for every file request in the load operation.
+
+This avoids a consistency problem where a branch advances between two requests and the browser accidentally combines a map from one revision with objects or encounter definitions from another.
+
+A possible public-content flow is:
+
+1. World Registry contains the repository, branch, and expected manifest path for a World ID.
+2. A resolver obtains the branch's current commit SHA through GitHub's repository API, or reads a published revision pointer maintained by the project.
+3. The client retrieves the manifest and all referenced files using that immutable commit SHA.
+4. The loader verifies schema, identity, required files, and compatible data versions before activation.
+
+A commit SHA is preferable to a moving branch URL for a complete load. A branch name is a convenient development selector; a commit SHA is the reproducible content revision.
+
+### Direct raw-content requests
+
+For public repository text/data files, the browser can request raw content directly, for example:
+
+```text
+https://raw.githubusercontent.com/OWNER/REPOSITORY/COMMIT_SHA/Worlds/Ruins/manifest.json
+```
+
+The commit SHA occupies the revision position. This avoids branch-name path ambiguity, particularly when branch names contain slashes.
+
+A browser request may look conceptually like:
+
+```js
+const response = await fetch(rawUrl);
+if (!response.ok) throw new Error(`World data request failed: ${response.status}`);
+const manifest = await response.json();
+```
+
+This is an architectural illustration, not a proposed production implementation. The actual loader must handle timeouts, aborts, malformed responses, unavailable files, CORS behavior, and GitHub service limits.
+
+## 6. What can be streamed directly
+
+Direct branch streaming is most suitable for browser-readable source data:
+
+- JSON manifests and configuration.
+- Map layouts and tile/room definitions.
+- Object placement and marker definitions.
+- Encounter and quest tables.
+- Text, dialogue, and localization.
+- Images, audio, and other ordinary static files, subject to size and browser support.
+- JavaScript modules only where the runtime deliberately supports dynamic module loading and trusts the source.
+
+A raw Git file is not automatically an instantiated game object. If Xanadu's map objects are represented by existing JavaScript factories, templates, or registered object definitions, the streamed data should reference those stable runtime definitions. It should not expect arbitrary downloaded JSON to create new executable behavior by itself.
+
+Dynamic executable code from a world branch is a substantially higher-risk capability than loading data. It should be excluded from the initial design. Keep shared code and authority logic in the stable executable; let world branches provide declarative data consumed by those authorities.
+
+Large or engine-specific binary content may need a different delivery mechanism later. This dossier does not assume every possible asset can be loaded as raw text.
+
+## 7. Runtime transition sequence
+
+1. **Request:** Transition marker submits World ID, Map ID, and Arrival Marker ID.
+2. **Validate request:** Confirm the destination is known and the player is eligible to use the transition.
+3. **Resolve revision:** World Registry selects an approved commit SHA for that World ID.
+4. **Check existing instance:** If the destination instance is already loaded or retained, determine whether it can be resumed without fetching all content again.
+5. **Fetch manifest:** Retrieve the destination manifest from the pinned revision.
+6. **Validate manifest:** Check schema version, world identity, compatible runtime/data version, required map, arrival marker, and declared dependencies.
+7. **Fetch dependencies:** Request only the files required for the destination map and its active systems. Parallelize independent requests where appropriate.
+8. **Prepare destination:** Build the destination map and required runtime objects without discarding the source world yet.
+9. **Commit transition:** Once destination preparation succeeds, persist source instance state, activate the destination, and place the player at the arrival marker.
+10. **Release source resources:** Unload source-only objects and release memory while retaining the state needed to resume that world.
+11. **Failure path:** If retrieval or validation fails, do not strand the player or destroy the source instance. Keep the player in the source world and present a recoverable transition failure.
+
+The exact point at which the source world is suspended, saved, or unloaded must be decided against Xanadu's existing world and gameplay-state lifecycle.
+
+## 8. Persistence and world-instance identity
+
+A world package and a world instance are different things.
+
+- **World ID:** permanent logical identity, such as `RUINS`.
+- **World revision:** immutable source commit or published content revision.
+- **World Instance ID:** identity of the player's particular generated/visited instance.
+- **Instance state:** mutable runtime progress, opened containers, defeated encounters, changed objects, local quest state, and other persistent changes.
+
+When a player leaves and returns, the intended behavior should normally be to restore the same World Instance ID and its saved state, rather than regenerate the area solely because the files were streamed again.
+
+A world update also needs an explicit compatibility policy. Loading a newer world revision into an old saved instance may require migration, a reset, or refusal. Never silently assume arbitrary revision changes are safe for existing instance state.
+
+## 9. Pros, cons, and weighted assessment
+
+Scores use a 1–5 scale: 5 is most favorable. For risk/complexity rows, 5 means the risk or burden is low. Weights total 100. Weighted score is `score × weight`; normalized total is out of 5.
+
+| Criterion | Weight | Direct branch streaming score | Assessment |
+|---|---:|---:|---|
+| Independent world development | 15 | 5 | Each major area can evolve in its own branch and be reviewed independently. |
+| No separate full-world installation | 12 | 5 | The browser can request only the files needed for a destination. |
+| Transition-driven loading | 12 | 5 | A marker can resolve a World ID, map, and arrival point on demand. |
+| Reproducibility / version pinning | 12 | 4 | Strong when every load pins one commit SHA; weak if clients follow a moving branch. |
+| Runtime simplicity | 10 | 3 | Requires registry, resolver, manifest validation, asynchronous loading, and failure handling. |
+| Network availability / latency | 10 | 2 | Transition depends on network access and GitHub availability; large or numerous requests can be slow. |
+| Hosting limits / service suitability | 8 | 2 | GitHub is source hosting, not a dedicated high-volume game-content CDN or streaming API. |
+| Security / trust boundary | 8 | 3 | Declarative public data is manageable; executing branch-supplied code is not recommended. |
+| Persistence / revision compatibility | 7 | 3 | Requires world-instance save data and an explicit content-update/migration policy. |
+| Operational cost | 6 | 5 | Public GitHub hosting can be inexpensive for a prototype, subject to service terms and usage limits. |
+| **Total** | **100** | **3.83 / 5** | **Promising for a prototype and modest public data; not yet proven as production content delivery.** |
+
+### Advantages
+
+- Each major area can be developed, tested, and reviewed independently.
+- A single stable WebGL executable can connect many independently authored worlds.
+- No need to clone or download an entire world before entering it.
+- Transition markers become data-driven links between world spaces.
+- Pinning commit SHAs makes a world load reproducible.
+- World authors can publish changes without changing the stable executable, provided the data schema remains compatible.
+
+### Disadvantages and risks
+
+- A branch is mutable; without commit pinning, one transition can retrieve inconsistent revisions.
+- GitHub availability, raw-content behavior, rate limits, and CORS must be tested from the actual hosted WebGL origin.
+- Many small requests can create latency and request overhead.
+- Browser HTTP caching may occur even when the game does not implement its own persistent cache. Avoiding an application-managed cache does not mean the browser or network has no cache.
+- GitHub is not designed as a dedicated game CDN. Usage, bandwidth, rate limits, and acceptable-use constraints must be checked before relying on it at scale.
+- Private repositories require authentication. Embedding a personal access token or other GitHub secret in a browser client is unsafe.
+- World data must remain compatible with the stable executable's schemas and registered runtime object types.
+- Arbitrary scripts from a world branch would let content authors change executable behavior and expand the security and debugging surface.
+- A world that has changed since a player's last visit may not match that player's saved instance state.
+
+## 10. Alternatives and comparison
+
+| Delivery model | Strength | Weakness | Current fit |
+|---|---|---|---|
+| Direct raw files from a pinned Git commit | Simplest way to prove branch-backed world loading; retrieves individual files | GitHub is not a dedicated CDN; request overhead and service limits | **Best prototype path** |
+| GitHub API branch/commit resolution + raw files | Separates branch selection from immutable content retrieval | API rate limits and an extra resolution step | **Good registry resolution path** |
+| Exported static world packages on a CDN/object host | Better control, caching, throughput, and production delivery | Requires publishing/export pipeline and hosted artifacts | **Likely production evolution** |
+| Full local installation | Reliable offline access after installation | Requires downloading/storing the world before play | Not the requested model |
+| Dynamic executable modules from each branch | Maximum per-world code independence | Security, compatibility, debugging, and versioning risk | **Do not use initially** |
+
+## 11. Recommended boundaries
+
+- Stable game branch owns the executable, shared authorities, World Registry, transition logic, manifest schema, and data validation.
+- World branches own their maps, placement data, local configuration, and declarative content.
+- Transition markers identify logical destinations; they do not contain Git transport details.
+- World Registry maps World IDs to approved source revisions.
+- Every load pins one immutable commit SHA.
+- World Streaming Authority retrieves and validates data but does not become gameplay authority.
+- Existing gameplay authorities continue to own gameplay decisions and effects.
+- World-specific data references registered object/system types; it does not silently introduce new executable authority code.
+- World Instance persistence is separate from the streamed source files.
+- No secrets are embedded in the WebGL client.
+
+## 12. Prototype plan for a future implementation pass
+
+Do not implement the entire world network at once. Prove the transport and transition contract with one small destination.
+
+1. Choose one existing test map and place its declarative data in a dedicated test world branch.
+2. Add a minimal manifest with World ID, schema version, map ID, and arrival marker IDs.
+3. Add a development-only registry entry mapping the test World ID to a branch and repository.
+4. Resolve the branch to a commit SHA.
+5. Fetch the manifest and map data from the pinned raw-content URL in the hosted WebGL browser.
+6. Validate and load the map through existing map/world authorities.
+7. Connect one transition marker from a source map to the test world.
+8. Test missing files, network interruption, invalid schema, incompatible version, and a branch advancing during a transition.
+9. Test browser caching and repeat visits, including whether a deliberate cache policy is needed.
+10. Only after the proof works, decide whether world instance persistence and remote binary assets need additional systems.
+
+Record actual browser-origin CORS behavior, request counts, payload sizes, cold-load time, warm-load time, and GitHub response behavior. Do not claim feasibility at production scale based only on a successful single-file fetch.
+
+## 13. Decisions still open
+
+- Whether worlds live as branches in the existing Xanadu repository or in separate repositories.
+- Whether the World Registry is compiled into the game, fetched from a stable location, or both.
+- Whether development builds follow a branch head while release builds pin approved commit SHAs.
+- The canonical manifest schema and data compatibility policy.
+- Which current map/object formats are already declarative and which depend on executable code.
+- Whether images/audio are fetched directly from GitHub or served elsewhere.
+- How much world state remains resident, is serialized, or is regenerated when leaving an area.
+- Whether a world revision update can migrate an existing instance.
+- What fallback should occur if the destination is unavailable.
+- Whether GitHub's public hosting characteristics and usage constraints are acceptable for the intended player population.
+
+## 14. Current conclusion
+
+**Recommended direction to revisit:** prototype direct browser retrieval of declarative world data from a dedicated world branch, pinned to a commit SHA, with a stable World Registry and transition marker contract.
+
+This supports the desired model: each major area is independently developed as a sandbox, and a transition marker streams the destination's data into the same running WebGL game.
+
+It does not require a separate full-world download package. It does require network retrieval, manifest/version discipline, and runtime loading logic. Browser or operating-system caching may still occur. GitHub should be treated as a convenient source for the prototype, not assumed to be the final high-scale content-delivery service.
+
+**Implementation status:** Not implemented. This dossier is a design proposal for future review.
