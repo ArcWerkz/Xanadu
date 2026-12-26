@@ -163,6 +163,22 @@ Do not describe a feature as implemented merely because it is visible in the int
 
 
 
+## Soul Etcher / Body Horror terms
+
+| Term | Canonical meaning / usage |
+|---|---|
+| **Soul Etcher Combat Actions** | Player Combat Actions: Shoot, Absorb, and Point. Split Off and Pound of Flesh Base Attack are automatic/passive effects, not Player Action Commands. |
+| **Absorb** | Soul Etcher Combat Action. Randomly targets one living Companion; Medium Chance (40%) to kill it. Success grants Soul Etcher +1 HP per turn for 2 turns; failure deals 2 damage to Soul Etcher. Costs 0 MP and requires a living Companion. No weakened-enemy modifier. |
+| **Point** | Soul Etcher Combat Action costing 2 Player HP. Living Companions each deal 1 damage to the selected enemy during the Player's turn. With no living Companions, an Organelle strikes for current Player HP / 2 and enters a Companion slot after the Player's turn, then follows normal Organelle rules. |
+| **Body Horror** | Soul Etcher Discipline built around a Player-HP Heart glyph and two living-clone growth slots. Clicking the Heart spends 1 Player HP to restore 1 HP to each living clone. The Heart is greyed out when no clones are present. |
+| **Split Off** | Body Horror passive that triggers at Player-turn start, sheds 1 Player HP, and creates a 1-HP Pound of Flesh. It costs no MP and is not an Action Command; the HP loss is reflected in the Heart. |
+| **Pound of Flesh** | 1-HP living flesh occupying a Companion slot for 2 turns. Its automatic Base Attack deals 1 damage and costs 1 HP. Wild Growth has a 40% Medium Chance once per turn to evolve it into Organelle. |
+| **Wild Growth** | Pound of Flesh evolution check: Medium Chance (40%) once per turn to become Organelle. |
+| **Organelle** | Clone stage starting at 2 HP with no MAX HP cap. Reaching this stage extends expiry by 1 turn. It has a 40% Medium Chance to draw aggression, a 65% High Chance to cast Absorb on its turn if another living Companion exists, and a 65% High Chance to evolve into Perfect Clone after gaining at least 3 HP. |
+| **Perfect Clone** | Persistent clone stage with 5 HP and no expiry condition. Genetic Hardening adds 1 damage per HP gained as Organelle above 3 HP. It has a 20% Low Chance to cast Shoot at Player-turn start. |
+| **Genetic Hardening** | Perfect Clone damage bonus: +1 damage for each HP gained while it was an Organelle above the 3-HP threshold. |
+| **Body Horror runtime status** | The Heart / clone-growth design supersedes the former low-health subsumption mechanic. The redesigned Discipline and its Soul Etcher Combat Actions are approved design only, not yet runtime-connected. |
+
 ## Gambler / 12 Chambers terms
 - **12 Chambers dice-pip glyphs:** Devil = 3; Empress = 4; Tower = 5; Judgement = 2; Hierophant = 6; Fool = 0 (blank face).
 
@@ -197,6 +213,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | Dog Companion, Forms, Brace, Hibernate, Infuse and Spellbook interactions | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md) | Canonical Dog Companion design, Combat Action placement, Hibernation status glyph, and implementation status. |
 | Dog Brace and Great Hunt runtime | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md), [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), and [Combat Flow dossier](Authorities/07_GAMEPLAY/COMBAT/CombatFlow.md) | Reactive Swipe chance, Great Hunt reward rolls, Light/Dark reward selection, and next-Player-turn charge timing. |
 | Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
+| Soul Etcher, Combat Actions, Body Horror clone growth | [Soul Etcher dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-SOUL-ETCHER.md) and [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Canonical Shoot / Absorb / Point list, Heart display, passive Split Off, and Pound of Flesh → Organelle → Perfect Clone design and status. |
 | Brawler stance, Pummel, Stinger, Athletics, Counter, Malice | [Brawler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-BRAWLER.md) | Canonical Brawler design and implementation status. |
 | Retired and proposed Player class material | [Player WIP dossier](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Non-active concepts, including Transmog; not runtime authority. |
 | Gambler class and 12 Chambers discipline | [Gambler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-GAMBLER.md) | Active Gambler class rules, Player Combat actions, and 12 Chambers. |
