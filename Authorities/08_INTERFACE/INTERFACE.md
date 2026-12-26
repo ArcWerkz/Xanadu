@@ -167,7 +167,7 @@ The Dosa Help catalogue mirrors the active Discipline catalogue: Occultism lists
 The Dog silhouette overlays three red eyes. The left and right eyes are positioned 3 px lower than their previous placement; the center eye retains its original position. The same offsets apply to the open/awake and closed/hibernating glyphs. Interface Authority version: **1.26.68**.
 
 
-## Soul Etcher Body Horror graphics — Interface Authority 1.26.72
+## Soul Etcher Body Horror graphics and Action Commands — Interface Authority 1.26.74
 
 The Soul Etcher Body Horror Discipline panel places a custom anatomical Heart SVG to the left of two clone-growth slots. The Heart fill is proportional to current Player HP / MAX HP and is greyed out and disabled when no living clones are present. Clicking it invokes the registered Body Horror Heart discipline action: spend 1 Player HP, restore 1 HP to each living clone, and consume the Player action. The two slots mirror actual Companion slots and show custom stage glyphs for Pound of Flesh, Organelle, and Perfect Clone, with live HP fill gauges, current HP, Organelle growth progress, and Perfect Clone Genetic Hardening. Non-clone Companions are shown as occupying the relevant slot. The shared Player Combat Action Commands list renders Soul Etcher Shoot, Absorb, and Point through the same class-ability loop used for Dosa Lantern and Mirror. Absorb is disabled without a living Companion; Point is disabled when Player HP is below its 3-HP requirement. Split Off is not shown as a command; its automatic HP loss is reflected in the Heart. Browser visual and pointer testing have not been performed.
 
