@@ -14,7 +14,7 @@ Mercenary combat actions include Shoot, shared Guard, conditional elemental shot
 
 ### Dog Discipline and recovery flow
 
-Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Each positive damage instance Dog takes while active has a 20% chance to trigger a free Swipe if he survives. With Light dominant, Dog restores 1 HP at turn end if he took no damage that turn. With Dark dominant, each enemy hit by Dog's Swipe has a 20% chance to be Frozen for 1 enemy turn. Brace does not redirect aggro, reduce damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Dog turn; reaching 50% MAX HP revives him and triggers an immediate free Swipe. If battle ends first, he recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives without an automatic action.
+Brace is selected only from Dog's Discipline tab. It costs 0 MP, has a 2-turn cooldown, and lasts 1 turn. Each positive damage instance Dog takes while active has a 40% chance to trigger a free Swipe if he survives. If that reactive Swipe deals damage, it has a 65% chance to trigger Great Hunt and a separate 65% chance to find a Mirror charge under Light dominance or a Lantern charge under Dark dominance at the next Player-turn start. Neutral balance gives no reward. The former Light healing and Dark Freeze effects are removed. Brace does not redirect aggro, reduce damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP. During combat, Dog cannot attack and recovers 25% MAX HP per Dog turn; reaching 50% MAX HP revives him and triggers an immediate free Swipe. If battle ends first, he recovers 1 HP per successful world movement step until he reaches 50% MAX HP and revives without an automatic action.
 
 
 ## Map-authored Stalker follow-up
@@ -194,7 +194,7 @@ Dog's other skill costs, bonus actions, and progression remain defined in the Do
 
 ### Dog's Discipline: Brace and Hibernate
 
-Brace is a 0-MP stance available only in Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. Each positive damage instance taken by Dog while active has a 20% chance to trigger an immediate free Swipe if he survives. Light dominance restores 1 HP at turn end if Dog took no damage; Dark dominance gives each enemy hit by Dog's Swipe a 20% chance to be Frozen for 1 enemy turn. It does not redirect aggro, reduce incoming damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP.
+Brace is a 0-MP stance available only in Dog's Discipline tab. It has a 2-turn cooldown and a 1-turn duration. Each positive damage instance taken by Dog while active has a 40% chance to trigger an immediate free Swipe if he survives. A damaging reactive Swipe has a 65% chance to trigger Great Hunt and a separate 65% chance to find a Mirror charge under Light dominance or a Lantern charge under Dark dominance at the next Player-turn start. Neutral balance gives no reward. The former Light healing and Dark Freeze effects are removed. It does not redirect aggro, reduce incoming damage, or prevent fatal damage; fatal damage enters Hibernate at 0 HP.
 
 Hibernate is automatic. Dog enters Hibernate when he reaches 0 HP, regardless of whether Brace is active. During combat, he cannot attack and recovers 25% MAX HP per Dog turn. At 50% MAX HP he immediately revives and uses Swipe without its normal HP cost. If battle ends before revival, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
 
@@ -303,7 +303,7 @@ The current source audit also flags unresolved catalogue drift: Hunter Hound is 
 
 ## Source discrepancies — 2026-12-24
 
-Current CORE, Skill Execution, Skill Ledger, and Interface now implement the reactive Brace rules (0 MP / 1 turn / 2-turn cooldown; 20% reactive Swipe; Light no-damage heal; Dark Swipe Freeze). Dog Guard and aggro/fatal-survival handling are retired. Cursed Pot payment remains 100 Gold per resolution.
+Current CORE, Skill Execution, Skill Ledger, and Interface implement Brace's 0-MP / 1-turn / 2-turn cooldown stance, 40% reactive Swipe, and two-stage Great Hunt reward. Dog Guard, Light healing, Dark Swipe Freeze, and aggro/fatal-survival handling are retired. Cursed Pot payment remains 100 Gold per resolution.
 
 
 ## Defeat reward narration flow
