@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.77";
+const AUTHORITY_VERSION = "1.26.78";
 
 const state = {
     status: "uninitialized",
@@ -4283,7 +4283,6 @@ function createInventoryCard(item) {
             item.skill.trim().length > 0
         ) {
             if (state.data.player?.class === "soul_etcher") {
-                body.appendChild(makeCommand("USE HOMUNCULUS ARTS", "ability.homunculus_arts:" + item.inventoryIndex));
             }
 
             const dogAbilities = Array.isArray(state.data.dog?.abilities)
@@ -6249,7 +6248,6 @@ function renderCharacterSelect() {
             ],
             disciplines: [
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-shard crystal Discipline: successful Shoot hits turn shards green; Crystallize stores Shoot hits as enemy Crystal stacks, while Prime arms the living Companion roster for an all-enemy detonation.", abilities: [
-                    ["Tarot Invocation", "Costs 1 Player HP. Uses the selected Tarot's stored Yōma skill through a temporary Homunculus actor, then destroys the Tarot use."],
                     ["Crystallize / Process", "Costs 2 MP. Opens a two-Player-turn window for Shoot hits, including automated Perfect Clone shots, to add up to 3 Crystal stacks to each enemy. A fully crystallized enemy can be Processed: instant death, then 3 HP healing to Player and each living Companion. One Player-turn cooldown after the window ends."],
                     ["Point // Crystal", "Consumes a fully stacked enemy Crystal. Checks living Companions in slot order: skips Perfect Clones, forces the next flesh clone's evolution, kills a non-Flesh Companion with no bonus, or heals Player 1 HP if both living slots are Perfect Clones."],
                     ["Prime / Detonate", "Prime sacrifices one Player turn and arms all living Companions, suppressing their actions except Perfect Clone Shoot. Detonate hits every enemy for active shards consumed + living Companions; each armed Companion has a 20% survival chance, and each survivor has a 65% chance to bond into a Perfect Clone."]
