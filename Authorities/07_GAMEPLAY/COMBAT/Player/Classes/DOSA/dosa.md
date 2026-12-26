@@ -39,7 +39,7 @@ Great Hunt can add extra encounter-local Lantern or Mirror charges at the start 
 
 - **Call / Dismiss** are shared Player abilities. Call costs exactly 3 MP, consumes no Talisman, and summons the Yōma stored in a Charm into an empty Companion slot.
 - **Fuse Tarots** is a shared Inventory function available to every Player outside battle. It consumes two different regular Tarots and creates one Lucky Tarot that retains one input skill at equal 50/50 odds. It is not a Dosa ability or an Occultism skill.
-- **Obelisk economy** is class-independent: Craft, Fuse, Distill, and Transmog are Talk NPC transactions, not Dosa abilities or Mystic Arts.
+- **Obelisk economy** is class-independent: Craft, Fuse, Distill, and Transmog are Talk NPC transactions, not Dosa abilities or Mystic Arts. See the [Obelisk Talk NPC dossier](../../../../TALK/Obelisk.md).
 - **FEED DOG** is available on Unstable Talisman Inventory items in a Dosa run with Dog present. It is not a Tarot action.
 - **Transmog** is WIP-only. It is not registered, selectable, or executable by Dosa or any other active Player class. The Obelisk's separate NPC Transmog is a world Talk service and does not reactivate the retired Dosa class ability.
 - **Bribe** belongs only to Gambler → Miser. Dosa does not own or expose Bribe.
