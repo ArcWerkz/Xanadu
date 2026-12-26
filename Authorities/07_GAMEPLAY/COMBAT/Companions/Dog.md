@@ -65,11 +65,11 @@ Pester grants Dog two additional action opportunities on the next turn. The pass
 
 ### Infuse — Form 10
 
-Unlocks the **INFUSE INTO DOG** Inventory action for Dosa runs. When Dog is present, alive, and has Infuse in his ability list, each Tarot or Lucky Tarot containing a valid Yōma skill can be selected individually. Infuse consumes one selected Tarot and adds its stored skill to Dog's acquired commanded skills. Gnash, Swipe, and skills Dog already knows are ineligible. Infuse does not restore HP or award GP; those are separate effects of **FEED DOG**.
+Unlocks the **INFUSE INTO DOG** Inventory action for Dosa runs. When Dog is present, alive, and has Infuse in his ability list, each Tarot or Lucky Tarot containing a valid Yōma skill can be selected individually. Infuse consumes one selected Tarot and adds its stored skill to Dog's acquired commanded skills. Gnash, Swipe, and skills Dog already knows are ineligible. Infuse does not restore HP or award GP. **FEED DOG** is an Unstable Talisman action.
 
 ### The Keenest Herald — Dog Form 5
 
-At Form 5, the **Transfer** transaction remains defined for Dosa runs while Dog is present. It can equip a physical Spellbook without READ acquisition, allows a choice among multiple Conditions (Melancholy offers **Befuddled** or **Confused**), and requires Yes/No confirmation before replacing an occupied slot. Yes destroys the previously equipped Spellbook and equips the incoming one; No preserves both. The Form 5 Transfer interface remains in Dog's Discipline. Only Fuse Tarots was moved to Mystic Arts → Occultism.
+At Form 5, the **Transfer** transaction remains defined for Dosa runs while Dog is present. It can equip a physical Spellbook without READ acquisition, allows a choice among multiple Conditions (Melancholy offers **Befuddled** or **Confused**), and requires Yes/No confirmation before replacing an occupied slot. Yes destroys the previously equipped Spellbook and equips the incoming one; No preserves both. The Form 5 Transfer interface remains in Dog's Discipline. Fuse Tarots is a shared Inventory function for all Players and is not part of Dog's Discipline.
 
 ### Shares Burden of Life — Form 15
 
@@ -116,7 +116,6 @@ While Dosa's Dark balance is greater than Light, Dog deals 1 additional damage p
 
 - A regular Tarot stores exactly one ability from the affected Yōma and a Lucky Tarot also stores exactly one skill.
 - **FEED DOG — Unstable Talisman:** consumes one Unstable Talisman. A living Dog restores 3 HP; if Dog is Hibernating, he immediately awakens at 50% MAX HP. Feeding grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. GP remains subject to Dog's current Form cap and evolution rules.
-- Tarot feeding remains a separate inventory action: a regular Tarot restores 1 HP and grants 1 GP; a Lucky Tarot restores 2 HP and grants 3 GP. Tarot feeding does not awaken a hibernating Dog.
 - **INFUSE INTO DOG** is unlocked at Form 10. It consumes one selected Tarot or Lucky Tarot and teaches its stored canonical Yōma skill, adding that skill to Dog's acquired commanded skills. Gnash, Swipe, and skills Dog already knows cannot be inherited.
 - Both actions operate on the selected Inventory item. Unstable Talisman feeding requires a Dosa run and Dog present; Dog may be alive or Hibernating. Infuse requires Dog alive and the Infuse ability in Dog's ability list. The state authority validates the item category and eligibility before consuming it.
 - GP awards from feeding are processed against the current form's cap. An award that reaches the cap evolves Dog once and does not carry overflow into the next form.
@@ -168,7 +167,7 @@ Dog's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma ski
 
 ## Spellbook Conditions and Transfer
 
-The Form 5 Transfer transaction remains in Gameplay State/CORE and is exposed through the Transfer interface in Dog's Discipline, with physical Spellbook equip, Condition choice, and Yes/No replacement rules retained. Dog's Discipline presents Brace, the live Hibernation recovery display, and Transfer. Fuse Tarots is separate and appears as a third button in Mystic Arts → Occultism, where it opens a compact two-slot fusion interface.
+The Form 5 Transfer transaction remains in Gameplay State/CORE and is exposed through the Transfer interface in Dog's Discipline, with physical Spellbook equip, Condition choice, and Yes/No replacement rules retained. Dog's Discipline presents Brace, the live Hibernation recovery display, and Transfer. Tarot fusion is available from the shared Inventory interface, independent of Player class.
 
 Condition effects currently recorded in the Skill Ledger:
 
