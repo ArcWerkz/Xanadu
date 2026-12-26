@@ -2,7 +2,7 @@
 - Replaced Embalm's legacy 30%-HP corpse-creation rule with a two-turn mark that deals 1 damage at each round end.
 - Any source that defeats an enemy while the mark is active now creates one Unstable Talisman at defeat resolution; normal combat loot is unchanged.
 - Removed Dosa's Burial Mound storage and Create Tarot conversion route. Unstable Talismans begin their five-successful-movement-step expiry after the battle ends.
-- Updated the Skill Ledger, Dosa actor discipline catalogue, Interface inventory/Discipline controls, and Player/Dosa dossiers. World-use outcomes for the Unstable Talisman remain the next runtime integration step.
+- Updated the Skill Ledger, Dosa actor discipline catalogue, Interface inventory/Discipline controls, and Player/Dosa dossiers. Added outside-battle Unstable Talisman use: Medium Chance (40%) Stalker ambush, Medium Chance (40%) restoring 2 HP and 2 MP to both Player and Dog, and Low Chance (20%) for no effect. The item is consumed on use.
 
 ## 2026-12-25 — Gambler Commitment and Sharpshooter bullet loading rules
 
