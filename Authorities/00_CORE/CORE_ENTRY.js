@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.66
+   Version: 1.9.67
 
    Responsibilities:
    - Register all runtime authorities.
@@ -995,10 +995,30 @@ function flushPendingEnemyRewards() {
     return messageCount;
 }
 
+function createUnstableTalismanFromEmbalm(enemy) {
+    const mark = (enemy?.conditions || []).find(condition =>
+        condition.type === "embalm_mark" && Number(condition.remainingTurns) > 0
+    );
+    if (!mark || mark.unstableTalismanCreated === true) return false;
+    GAME_STATE_AUTHORITY.addCollectionItem("inventory", {
+        category: "UNSTABLE_TALISMAN", type: "UNSTABLE_TALISMAN", itemType: "UNSTABLE_TALISMAN",
+        name: "Unstable Talisman", sourceYomaId: enemy.metadata?.yomaId || enemy.id,
+        sourceYomaName: enemy.name, expiryStepsRemaining: 5, expiryStartsAfterBattle: true
+    });
+    BATTLE_AUTHORITY.updateParticipant(enemy.id, {
+        conditions: (enemy.conditions || []).map(condition =>
+            condition === mark ? { ...condition, unstableTalismanCreated: true } : condition
+        )
+    });
+    logCombat(enemy.name + " left behind an Unstable Talisman.");
+    return true;
+}
+
 function recordEnemyDefeat(participantId) {
     if (recordedEnemyDefeats.has(participantId)) return;
     const enemy = BATTLE_AUTHORITY.getParticipant(participantId);
     if (!enemy || enemy.side !== "enemy" || enemy.vitals?.hp > 0) return;
+    createUnstableTalismanFromEmbalm(enemy);
     recordedEnemyDefeats.add(participantId);
     logCombat(`${enemy.name} was defeated.`);
     queueEnemyDefeatRewards(enemy);
@@ -1017,6 +1037,7 @@ function recordSkillDefeats(targets = []) {
 
 function recordConsumedEnemy(enemy, actorName = "Dog") {
     if (!enemy || recordedEnemyDefeats.has(enemy.id)) return;
+    createUnstableTalismanFromEmbalm(enemy);
     recordedEnemyDefeats.add(enemy.id);
     if (actorName !== "Player") markAccessoryCompanionKill();
     logCombat(`${enemy.name} was consumed by ${actorName}.`);
@@ -1032,32 +1053,34 @@ function getLivingParty() {
             participant.vitals?.targetable !== false && participant.metadata?.targetable !== false);
 }
 
-function storeBattleBurialMounds() {
-    for (const enemy of BATTLE_AUTHORITY.getParticipants("enemy")) {
-        if (enemy.vitals?.hp > 0) continue;
-        const burial = (enemy.conditions || []).find(condition =>
-            condition.type === "burial_sand" && condition.burialMoundStored !== true
-        );
-        if (!burial) continue;
-        const abilities = (enemy.abilities || []).map(entry =>
-            typeof entry === "string" ? entry : entry?.id
-        ).filter(skillId => typeof skillId === "string" && skillId.trim());
-        GAME_STATE_AUTHORITY.addCollectionItem("inventory", {
-            category: "BURIAL_MOUND",
-            type: "BURIAL_MOUND",
-            itemType: "BURIAL_MOUND",
-            name: "Burial Mound",
-            sourceYomaId: enemy.metadata?.yomaId || enemy.id,
-            sourceYomaName: enemy.name,
-            abilities
-        });
-        BATTLE_AUTHORITY.updateParticipant(enemy.id, {
-            conditions: (enemy.conditions || []).map(condition =>
-                condition === burial ? { ...condition, burialMoundStored: true } : condition
-            )
-        });
-        logCombat("A Burial Mound remains from " + enemy.name + " after the battle.");
+function activateUnstableTalismanExpiry() {
+    const inventory = GAME_STATE_AUTHORITY.getInventory();
+    let changed = false;
+    for (const item of inventory) {
+        if (String(item?.category || item?.type || item?.itemType || "").toUpperCase() !== "UNSTABLE_TALISMAN") continue;
+        if (item.expiryStartsAfterBattle !== true) continue;
+        item.expiryStartsAfterBattle = false;
+        changed = true;
     }
+    if (changed) GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+}
+
+function advanceUnstableTalismanExpiry() {
+    const inventory = GAME_STATE_AUTHORITY.getInventory();
+    let changed = false;
+    const next = [];
+    for (const item of inventory) {
+        if (String(item?.category || item?.type || item?.itemType || "").toUpperCase() !== "UNSTABLE_TALISMAN" ||
+            item.expiryStartsAfterBattle === true) {
+            next.push(item);
+            continue;
+        }
+        const remaining = Math.max(0, Number(item.expiryStepsRemaining ?? 5) - 1);
+        changed = true;
+        if (remaining > 0) next.push({ ...item, expiryStepsRemaining: remaining });
+        else GAME_STATE_AUTHORITY.addLog("The Unstable Talisman dissolved after five unused steps.", "exploration");
+    }
+    if (changed) GAME_STATE_AUTHORITY.replaceCollection("inventory", next);
 }
 
 function cleanupTemporarySubstitute() {
@@ -1087,7 +1110,7 @@ function finishBattleIfResolved() {
     if (!player || player.vitals?.hp <= 0) {
         cleanupTemporarySubstitute();
         resolveCharmDurabilityForBattle();
-        storeBattleBurialMounds();
+        activateUnstableTalismanExpiry();
         BATTLE_AUTHORITY.finishBattle({ outcome: "defeat", reason: "The Player was defeated." });
         logCombat("DEFEAT — the Player has fallen.");
         return true;
@@ -4187,13 +4210,17 @@ async function resolveRoundEffects() {
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 else if (condition.type === "vigilance") logCombat("Vigilance expired.");
             }
-            if (condition.type === "burial_sand" && participant.side === "enemy") {
+            if (condition.type === "embalm_mark" && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
                 if (current && current.vitals?.hp > 0) {
                     const damageResult = applyCombatDamage(participant.id, 1, null, false, false, "soul");
                     logCombat("Embalm dealt " + damageResult.damage + " damage to " + participant.name + ".");
-                    if (damageResult.remainingHP <= 0) logCombat(participant.name + " was defeated by Embalm.");
-                }
+                    if (damageResult.remainingHP > 0) {
+                        conditions = conditions.filter(item => item !== condition);
+                        if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
+                        else logCombat("Embalm expired on " + participant.name + ".");
+                    }
+                } else conditions = conditions.filter(item => item !== condition);
             }
             if (["burn", "phosphorous_burn", "grenade_burn", "dosa_lantern_burn"].includes(condition.type) && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
@@ -6047,6 +6074,7 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
 }
 
 function handlePlayerStep(playerState) {
+    advanceUnstableTalismanExpiry();
     const dogState = GAME_STATE_AUTHORITY.getDogState();
     if (dogState?.hibernating === true && BATTLE_AUTHORITY.getState().phase !== "active") {
         const maxHp = Math.max(1, Number(dogState.maxHp) || 1);
@@ -7200,62 +7228,22 @@ console.info(
                         const requestedTargetId = embalmMatch[1] || null;
                         const eligibleTargets = getLivingEnemies().filter(enemy =>
                             enemy.vitals.hp > 0 &&
-                            enemy.vitals.maxHp > 0 &&
-                            enemy.vitals.hp / enemy.vitals.maxHp <= 0.30 &&
-                            !(enemy.conditions || []).some(condition => condition.type === "burial_sand")
+                            !(enemy.conditions || []).some(condition => condition.type === "embalm_mark" && Number(condition.remainingTurns) > 0)
                         );
                         const target = requestedTargetId
                             ? eligibleTargets.find(enemy => enemy.id === requestedTargetId)
                             : eligibleTargets.length === 1 ? eligibleTargets[0] : null;
                         if (!target) throw new Error(eligibleTargets.length === 0
-                            ? "Embalm requires a living enemy at 30% HP or less."
+                            ? "Embalm requires a living enemy without an active Embalm mark."
                             : "Select an eligible Embalm target using occult.embalm.<participantId>.");
                         BATTLE_AUTHORITY.updateParticipant(target.id, {
                             conditions: [
                                 ...(target.conditions || []),
-                                { type: "burial_sand", sourceId: "player", damagePerTurn: 1, persistentUntilDeath: true, deliberateCorpseCreation: true, normalCombatLoot: "forfeited" }
+                                { type: "embalm_mark", sourceId: "player", damagePerTurn: 1, remainingTurns: 2, unstableTalismanOnDeath: true }
                             ]
                         });
-                        logCombat("Dosa embalmed " + target.name + " in burial sand. Normal combat loot is forfeited if it becomes a corpse.");
+                        logCombat("Dosa used Embalm on " + target.name + ". It will deal 1 damage per turn for 2 turns; a death from any source during that window leaves an Unstable Talisman.");
                         await TURN_AUTHORITY.completeAction("player");
-                        return;
-                    }
-
-                    const createTarotMatch = /^occult\.createTarot(?:\.(\d+))?$/.exec(command);
-                    if (createTarotMatch) {
-                        requirePlayerTurn();
-                        if (inBattle) throw new Error("Create Tarot can only convert a Burial Mound after battle.");
-                        const inventory = GAME_STATE_AUTHORITY.getInventory();
-                        const moundIndexes = inventory.map((item, index) => ({ item, index }))
-                            .filter(entry => String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "BURIAL_MOUND")
-                            .map(entry => entry.index);
-                        const requestedIndex = createTarotMatch[1] === undefined ? null : Number(createTarotMatch[1]);
-                        const moundIndex = requestedIndex === null
-                            ? moundIndexes.length === 1 ? moundIndexes[0] : null
-                            : requestedIndex;
-                        if (moundIndex === null) throw new Error(moundIndexes.length === 0
-                            ? "Create Tarot requires a Burial Mound in inventory."
-                            : "Select one Burial Mound by inventory index.");
-                        const mound = inventory[moundIndex];
-                        if (!mound || String(mound.category || mound.type || mound.itemType || "").toUpperCase() !== "BURIAL_MOUND") {
-                            throw new Error("Selected inventory item is not a Burial Mound.");
-                        }
-                        const abilities = Array.isArray(mound.abilities) ? mound.abilities : [];
-                        if (abilities.length === 0) throw new Error("This Burial Mound has no recorded Spell or Yōma ability to imprint.");
-                        const skill = abilities[Math.floor(Math.random() * abilities.length)];
-                        inventory.splice(moundIndex, 1);
-                        inventory.push({
-                            category: "TAROT",
-                            type: "TAROT",
-                            itemType: "TAROT",
-                            name: "Tarot",
-                            skill,
-                            sourceYomaId: mound.sourceYomaId || null,
-                            sourceYomaName: mound.sourceYomaName || "Unknown Yōma"
-                        });
-                        GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                        logCombat("Dosa created a Tarot from " + (mound.sourceYomaName || "the Burial Mound") + ": " + skill + ".");
-                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
