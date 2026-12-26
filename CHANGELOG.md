@@ -6,7 +6,7 @@
 - Implemented Process against a fully stacked enemy: instant defeat, stack consumption, and 3 HP healing to the Player and every living Companion.
 - Integrated the full-Crystal Point interaction: consume the selected target's stacks, skip Perfect Clones, force the next flesh-clone evolution, kill the first non-flesh Companion without a bonus, or heal the Player 1 HP if both living Companion slots are Perfect Clones. Preserved Point's existing cost and normal effects.
 - Implemented Prime as a one-Player-turn sacrifice that suppresses Companion actions until Detonate, except Perfect Clone Shoot. Detonate consumes all active shards, hits every enemy for active shards + living Companions, gives each Companion a 20% survival chance, and gives survivors a 65% chance to bond into Perfect Clones.
-- Added the Homunculus Arts crystal and two-state controls to the Discipline tab. CORE_ENTRY advanced to **1.9.96**; Interface Authority advanced to **1.26.76**. Updated the Soul Etcher and CORE dossiers and Glossary.
+- Added the Homunculus Arts crystal and two-state controls to the Discipline tab. CORE_ENTRY advanced to **1.9.97**; Interface Authority advanced to **1.26.76**. Updated the Soul Etcher and CORE dossiers and Glossary.
 - No browser visual or in-game combat test was performed.
 
 ## 2026-12-26 — Enforce Soul Etcher Absorb caster-owned recovery
