@@ -4626,6 +4626,9 @@ async function resolveRoundEffects() {
 }
 
 function handleTurnPhaseChange(phase) {
+    if (phase?.phase === "player" && phase.activeActorId === "player") {
+        resolveDogGreatHuntAtPlayerTurnStart();
+    }
     if (activeTalkerEncounter) {
         if (phase?.phase === "player" && phase.activeActorId === "player") {
             INTERFACE_AUTHORITY.setCombatTurn({
@@ -4647,7 +4650,6 @@ function handleTurnPhaseChange(phase) {
         }
     }
     if (phase?.phase === "player" && phase.activeActorId === "player") {
-        resolveDogGreatHuntAtPlayerTurnStart();
         INTERFACE_AUTHORITY.setCombatTurn({
             phase: "player",
             actorId: "player",
