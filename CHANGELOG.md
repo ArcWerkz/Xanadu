@@ -1,3 +1,10 @@
+## 2026-12-25 — Gambler Miser action controls
+
+- Replaced the always-visible Haggle/Bribe/Extort layout with a three-button glyph row in Haggle → Bribe → Extort order: open palm, waving hand, and pointing finger.
+- Bribe now opens a dedicated cost panel. Eligible targets are listed with three vertically stacked offer buttons (333, 666, 999 Gold); each button displays its cost and the category's base success chance, and is disabled when the Player cannot afford it.
+- Selecting an offer continues to use the existing Bribe command and runtime validation/payment/resolution. This is a presentation and interaction-flow change; Bribe mechanics are unchanged.
+- Interface Authority version: 1.26.42. Source-level syntax and UI structure checks only; no browser or in-game interaction test was run.
+
 ## 2026-12-25 — Gambler Bribe and Take Cover runtime implementation
 
 - Registered Bribe in Skill Pool, Gambler's Miser Discipline, and the executable discipline catalogue. The Miser interface now presents eligible Unit / Swarm / Stalker targets with 333 / 666 / 999 Gold offer controls.
