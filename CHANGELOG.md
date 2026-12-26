@@ -1,3 +1,13 @@
+## 2026-12-26 — Dosa balance cap and Dog Gnash interactions
+
+- Capped persistent Dosa Light and Dark balance independently at 5.
+- Added a Player-turn cap streak: when the same balance remains at 5 through two complete Player turns, Dosa takes 1 damage at the following Player-turn start and both balances reset to 0. Dropping below the cap or changing the capped side resets the streak.
+- Added Dosa-specific Dog Gnash interactions. Dark dominance consumes all Dark and has a 20% chance to land a second normal-damage hit without a second Dog HP cost. Light dominance consumes all Light and has a 20% chance to restore 1 Player HP when the initial Gnash deals damage. Balanced / Neutral Gnash remains unchanged and consumes no balance.
+- A failed Gnash execution that falls back to Swipe does not consume balance. The bonus Dark hit uses the Skill Execution Authority's free-HP-cost path.
+- Updated CORE, Skill Execution Authority, Skill Ledger, Interface Authority, Dog dossier, both Dosa dossiers, Combat Flow, Interface dossier, Glossary, and linkback index.
+- Runtime versions: CORE_ENTRY **1.9.77**; Skill Execution Authority **1.2.1**; Skill Ledger **1.0.26**; Interface Authority **1.26.63**.
+- Static syntax and targeted source assertions only; no browser or in-game test was performed.
+
 ## 2026-12-26 — World branch streaming architecture dossier
 
 - Added root-level `WORLD_BRANCH_STREAMING_DOSSIER.md` as a revisit reference for treating major-area Git branches as independent world-development sandboxes in Xanadu's GitHub-hosted browser/WebGL game.
