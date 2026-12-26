@@ -175,7 +175,7 @@ Do not describe a feature as implemented merely because it is visible in the int
 | **Gambler validator** | The privately prepared random glyph/chamber in Gambler's cylinder. It remains hidden until the Sharpshooter spin settles and is compared against the Sharpshooter landing. |
 
 | **Dosa balance cap / backlash** | Dosa Light and Dark each cap at 5. If either remains at its cap for two complete Player turns, Dosa takes 1 damage at the following Player-turn start and both balances reset to 0. |
-| **Dark Gnash** | Dosa Dog's Dark-dominant Gnash: consumes all Dark balance and has a 20% chance to land a second normal-damage hit without a second HP cost. |
+| **Dark Gnash** | Dosa Dog's Dark-dominant Gnash: consumes all Dark balance and has a 20% chance to land a second normal-damage hit without a second HP cost. CORE aggregates both hit records without mutating the immutable execution result. |
 | **Light Gnash** | Dosa Dog's Light-dominant Gnash: consumes all Light balance and has a 20% chance to restore 1 Player HP when the initial hit deals damage. |
 
 ## Linkback index — canonical files and authority
