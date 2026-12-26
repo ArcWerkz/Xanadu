@@ -483,11 +483,6 @@ export function createSkillExecutionAuthority(
                 console.info("[XANADU] Confused redirected a Player attack to a friendly Yōma.", target.id);
             }
         }
-        if (source?.side === "enemy" && target.side === "party" && target.id !== "dog") {
-            const dog = battleAuthority.getParticipant("dog");
-            const braceActive = (dog?.conditions || []).some(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0);
-            if (dog && Number(dog.vitals?.hp) > 0 && braceActive) target = dog;
-        }
         const currentHP = target.vitals.hp;
         const targetConditions = Array.isArray(target.conditions) ? target.conditions : [];
         const empress = target.id === "player" && source?.side === "enemy" &&
@@ -589,20 +584,6 @@ export function createSkillExecutionAuthority(
         let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
         let remainingHP = Math.max(0, currentHP - appliedDamage);
         let enteredDogHibernation = target.id === "dog" && remainingHP <= 0;
-        if (enteredDogHibernation && brace) {
-            const survivalChance = Number(getSkillRules("brace")?.effect?.fatalSurvivalChance) || 0.4;
-            if (Math.random() < survivalChance) {
-                remainingHP = 1;
-                appliedDamage = Math.max(0, currentHP - 1);
-                enteredDogHibernation = false;
-                console.info("[XANADU] Brace's Medium Chance succeeded: Dog survived a fatal blow at 1 HP.");
-            } else {
-                const counter = resolveSwipe("dog", { freeHpCost: true });
-                if (counter.success && typeof dependencies.onDogCounter === "function") {
-                    dependencies.onDogCounter(counter.targets);
-                }
-            }
-        }
         const actorUpdates = {
             hp: remainingHP,
             ...(enteredDogHibernation ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
