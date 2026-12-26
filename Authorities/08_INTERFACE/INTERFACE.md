@@ -198,3 +198,8 @@ Character Select omits the introductory description paragraph from both Soul Etc
 ## Soul Etcher in-game Discipline presentation — Interface Authority 1.26.80
 
 The in-game Homunculus Arts and Body Horror Discipline tabs no longer render their explanatory paragraph blocks. Homunculus Arts retains the live three-shard crystal display and Crystallize / Process and Prime / Detonate controls; Body Horror retains the live Heart and two clone-growth slots. No gameplay behavior, controls, or other classes are changed. Source-level verification only; no live in-game visual test has been performed.
+
+
+## Soul Etcher Body Horror vertical layout — Interface Authority 1.26.81
+
+The in-game Body Horror Discipline now presents the Heart as a large, centered glyph. Player health is overlaid on the Heart as a two-decimal normalized value (current HP divided by maximum HP; 1.00 represents full health), with no HP label. The two clone-growth slots are arranged side-by-side beneath the Heart, connected to it by a branching pair of visible wires. Existing Heart interaction, health-change / Absorb markers, clone stage details, and live slot occupancy remain intact. Source-level verification only; no live in-game visual test has been performed.
