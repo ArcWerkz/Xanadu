@@ -59,6 +59,9 @@ The shared Guard action's 1-damage cap must not be used to describe, explain, or
 | **Pummel** | A Brawler Player Action Command available in all stances, with stance-dependent costs and effects. |
 | **Stinger** | A Brawler class-sourced Combat Action in the Pugilism grouping. |
 | **Athletics** | A Brawler class-sourced Player Combat action requiring Neutral; it is not a Discipline Ability. |
+| **Take Cover** | Approved Gambler-only replacement for the shared Guard combat action: 40% chance to evade the next incoming Player damage instance, including DOT; 0 MP and 1-turn cooldown. On actual damage taken, its approved automatic response grants Coin Toss Tails' secondary escape effect and puts the normal Coin Toss skill on a 1-turn cooldown. Not yet implemented. |
+| **Bribe** | Approved Gambler Miser design that offers Gold-value holdings from Player inventory to make an eligible Unit, Swarm, or Stalker flee. Inventory-backed Gold representation and runtime execution are pending. |
+| **Bluff** | Former Gambler class ability, now WIP-only and not selectable or executable. |
 
 ## General gameplay verbs
 
@@ -144,6 +147,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
 | Brawler stance, Pummel, Stinger, Athletics, Counter, Malice | [Brawler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-BRAWLER.md) | Canonical Brawler design and implementation status. |
 | Retired and proposed Player class material | [Player WIP dossier](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Non-active concepts; not runtime authority. |
+| Gambler class and Miser / 12 Chambers disciplines | [Gambler dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-GAMBLER.md) | Active Gambler rules, approved pending designs, and runtime status. |
 | CORE runtime behavior | [CORE dossier](Authorities/00_CORE/CORE.md) | Runtime authority and gameplay effects implemented in CORE. |
 | Interface construction and presentation | [Interface dossier](Authorities/08_INTERFACE/INTERFACE.md) | UI structure and presentation contract. |
 | Player class action validation and class routing | [Player Class Combat Authority](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS_COMBAT_AUTHORITY.js) | Class eligibility and class-sourced action validation. |
