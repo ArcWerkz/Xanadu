@@ -3383,3 +3383,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Re-renders during an unfinished spin preserve the pending reveal state; the glyph is not shown before the matching spin completes.
 - CORE_ENTRY advanced to 1.9.62; Interface Authority advanced to 1.26.46. Updated CORE, Interface, and Gambler dossiers.
 - Source-level checks only; no browser visual or in-game animation test was performed.
+
+
+### 2026-12-25 — Smooth 12 Chambers cylinder rotation
+- Reworked the Sharpshooter cylinder as a rotating chamber face inside a fixed frame, with a stationary central axle pin layered above it.
+- Replaced the short single-ease spin with a 2.8-second three-revolution profile: sustained rotation followed by progressive deceleration and precise final alignment to the authoritative landing chamber.
+- Preserved the existing animation-completion event as the Gambler validator reveal gate; reduced-motion preferences shorten the animation without removing completion behavior.
+- Interface Authority advanced to 1.26.47; updated Interface and Gambler dossiers.
+- JavaScript syntax/source checks only; no browser visual or in-game animation test was performed.
