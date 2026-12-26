@@ -7,13 +7,13 @@ import {
 } from "../../PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "DOSA_COMBAT";
-const AUTHORITY_VERSION = "1.0.1";
+const AUTHORITY_VERSION = "1.0.2";
 
 const CLASS_ID = "dosa";
 
 const DOSA_ABILITIES = Object.freeze([
-    "burn",
-    "shield"
+    "lantern",
+    "mirror"
 ]);
 
 function createDosaCombatAuthority(dependencies = {}) {
