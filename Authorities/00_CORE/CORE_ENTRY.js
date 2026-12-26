@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.85
+   Version: 1.9.86
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1128,6 +1128,15 @@ function getSoulEtcherLivingCompanions(excludeId = null) {
     );
 }
 
+function removeSoulEtcherCloneOnDeath(participantId, reason = "was defeated") {
+    const participant = BATTLE_AUTHORITY.getParticipant(participantId);
+    if (!participant || participant.metadata?.soulEtcherClone !== true ||
+        Number(participant.vitals?.hp) > 0) return false;
+    BATTLE_AUTHORITY.removeParticipant(participantId);
+    logCombat(participant.name + " " + reason + ".");
+    return true;
+}
+
 function getSoulEtcherCloneParticipants() {
     return BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
         participant.metadata?.soulEtcherClone === true && Number(participant.vitals?.hp) > 0
@@ -1234,6 +1243,7 @@ function resolveSoulEtcherAbsorb(casterId, automatic = false) {
     const target = targets[Math.floor(Math.random() * targets.length)];
     if (Math.random() < MEDIUM_CHANCE) {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp: 0 } });
+        removeSoulEtcherCloneOnDeath(target.id, "died to Absorb");
         const latestCaster = BATTLE_AUTHORITY.getParticipant(casterId);
         BATTLE_AUTHORITY.updateParticipant(casterId, {
             conditions: [
@@ -1325,6 +1335,7 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         });
         logCombat("Pound of Flesh used its fallback Base Attack on " + target.name + ": " +
             damage.damage + " damage; it spent 1 HP.");
+        removeSoulEtcherCloneOnDeath(cloneId);
         if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
         return;
     }
@@ -3585,6 +3596,9 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (damage > 0 && brace) void resolveDogBraceDamageReaction({ targetId: "dog", damage, remainingHP: hp });
     } else {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp } });
+    }
+    if (target.metadata?.soulEtcherClone === true && hp <= 0) {
+        removeSoulEtcherCloneOnDeath(target.id);
     }
     if (dosaMirrorReflection > 0 && source?.side === "enemy" && source.vitals?.hp > 0) {
         const reflected = applyCombatDamage(source.id, dosaMirrorReflection, null, true, false, false);
