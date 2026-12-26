@@ -1168,7 +1168,6 @@ function findSoulEtcherFreeCompanionSlot() {
 function createSoulEtcherClone(stage, companionSlot, options = {}) {
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const encounterId = String(BATTLE_AUTHORITY.getState().encounterId || "encounter");
-    const pendingEntry = options.pendingEntry === true;
     const createdAfterPlayerTurn = options.createdAfterPlayerTurn === true;
     const stageData = {
         pound_of_flesh: { name: "Pound of Flesh", hp: 1, maxHp: 1, damage: 1, expiry: 2 },
@@ -1185,10 +1184,9 @@ function createSoulEtcherClone(stage, companionSlot, options = {}) {
         metadata: {
             soulEtcherClone: true, soulEtcherStage: stage, companionSlot,
             soulEtcherCreatedRound: round, soulEtcherCreatedAfterPlayerTurn: createdAfterPlayerTurn,
-            soulEtcherPendingEntry: pendingEntry,
             soulEtcherExpiryTurnsRemaining: options.expiryTurnsRemaining ?? stageData.expiry,
             organelleHpGained: 0, organellePeakHp: stageData.hp, geneticHardeningDamage: 0,
-            soulEtcherGrowthCheckedRound: pendingEntry ? round : null
+            soulEtcherGrowthCheckedRound: null
         }
     });
     return BATTLE_AUTHORITY.getParticipant(id);
@@ -1326,11 +1324,6 @@ function resolveSoulEtcherPlayerTurnStart() {
 async function resolveSoulEtcherCloneTurn(cloneId) {
     const clone = BATTLE_AUTHORITY.getParticipant(cloneId);
     if (!clone || clone.metadata?.soulEtcherClone !== true || Number(clone.vitals?.hp) <= 0) return;
-    if (clone.metadata.soulEtcherPendingEntry === true) {
-        BATTLE_AUTHORITY.updateParticipant(cloneId, { metadata: { ...clone.metadata, soulEtcherPendingEntry: false } });
-        logCombat(clone.name + " entered its Companion slot after Point and will act on its next Companion turn.");
-        return;
-    }
     const stage = clone.metadata.soulEtcherStage;
     if (stage === "pound_of_flesh") {
         const target = getLivingEnemies()[0];
