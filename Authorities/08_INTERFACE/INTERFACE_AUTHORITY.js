@@ -4430,6 +4430,8 @@ function renderDosaMysticArts(panel) {
     darkRow.appendChild(element("span", "", String(dark)));
     gauges.append(lightRow, darkRow);
     wheel.appendChild(gauges);
+    wheel.appendChild(element("p", "xan-help-text",
+        "Balance shifts reciprocally: gaining Light removes the same amount of Dark, and gaining Dark removes the same amount of Light. Equal values are Neutral. Each side is capped at 5; holding either at 5 for two complete Player turns causes 1 damage and resets both balances at the following Player-turn start."));
 
     const commands = element("div", "xan-dosa-command-row");
     const participant = state.combatParticipants.find(entry => entry.id === "player");
