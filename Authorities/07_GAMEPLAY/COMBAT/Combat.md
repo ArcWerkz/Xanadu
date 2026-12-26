@@ -155,15 +155,13 @@ The Player runtime connects the following class-specific actions:
 - Hunter: Shoot, Mark, conditional Shot Correction, and Poach; Hunt discipline (Bodyguard, Assault); Hound Companion abilities (Guard, Eat, Roar, Swipe, Revert), with Eat limited to human form.
 - Brawler: Pummel, Stinger, and Athletics are Player Combat actions; Roundhouse and Blitz are retired. The Stance Discipline tab owns Neutral / Guard / Killer status and Grit / Release / Grin controls; Release returns to Neutral and clears all ongoing Brawler conditions. Athletics is Neutral-only; Pugilism is not a separate tab.
 - Gambler: Shoot, Coin Toss; Miser (Haggle, Bribe, Extort); 12 Chambers. Take Cover is its Player Combat action in place of shared Guard. Bluff is WIP-only.
-- Soul Etcher: Shoot, Absorb, and Point Player Combat Actions; Crystalize and Substitute class abilities; Homunculus Arts and the Body Horror Heart / clone-growth Discipline.
+- Soul Etcher: Shoot, Absorb, and Point class Action Commands, presented in the same Player Combat menu as Dosa Lantern and Mirror; Homunculus Arts and the Body Horror Heart / clone-growth Discipline.
 - Player Spellbook Spells: Entice, Embolden, Enthrall, Vigilance, Inspired, Restore, Renew.
 - Dog: Subsume through the Yōma Skill Execution Authority, only in Dosa runs.
 
 Stinger resolves four independent 20% hit rolls. Its base damage starts at 1 and rises by 1 after each landed jab; each landed jab independently has a 40% double-damage roll and pierces enemy resistance. Extort selects 50/50 between a Tarot imprinted with one of the target's actual combat-assigned abilities and Gold calculated by the shared enemy size/category formula; its Charm roll is independent. 12 Chambers' specified cylinder model uses Gambler's one-revolution clockwise validator cylinder and the Sharpshooter's passively loaded, three-revolution opposite-spinning ghost cylinder. Only a matching final glyph triggers the chamber effect and half-current-HP explosion. All six chamber outcomes are defined. 
 
 Embalm now marks any living target for 2 turns and applies 1 damage at each round end. Any-source lethal damage during the mark creates one Unstable Talisman, while normal loot remains unchanged. The Unstable Talisman can trigger a Stalker ambush, restore 2 HP and 2 MP to Player and Dog, or have no effect; it expires after 5 successful movement steps after battle if unused. Burial Mound storage and Create Tarot are retired. Fuse Tarots is opened from the Occultism button alongside Embalm; the compact **FUSE TAROTS** interface retains the existing two-slot workflow: two regular Tarots are dragged from Inventory into separate slots, both are consumed, and one Lucky Tarot is produced with a random 50/50 choice between the stored skills.
-
-Substitute redirects incoming Player damage to a selected targetable Charm Yōma for 2 turns. The temporary Yōma does not take a normal Companion action and is removed at defeat or duration end. If it is defeated before the duration ends, Soul Etcher takes 1 HP and 1 MP damage.
 
 Abilities with incomplete rules remain registered but unavailable. See the Player dossier for the exact unresolved parameter list. This runtime list is not a claim that every catalogue entry executes.
 
