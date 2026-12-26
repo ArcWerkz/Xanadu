@@ -16,9 +16,13 @@ Dungeon Builder supports three related map data paths:
 
 The BMP parser accepts the established uncompressed 24-bit BI_RGB format with odd pixel dimensions of at least 9 by 9. The image dimensions encode a logical map of `(pixelWidth - 1) / 2` by `(pixelHeight - 1) / 2` cells. Terrain and edge colors are parsed separately; unknown/transparent pixels and invalid map dimensions are rejected.
 
-The current palette includes black, corridor gray, room brown, beige start-room terrain, blue water, green unlocked edges, red locked edges, and yellow Yōma wall edges. Authored placements and transitions are stored in sidecars rather than inferred from visual presentation.
+The current palette includes black, corridor gray, room brown, beige start-room terrain, light-pink Safe Room terrain (#F4B6D2), blue water, green unlocked edges, red locked edges, and yellow Yōma wall edges. Authored placements and transitions are stored in sidecars rather than inferred from visual presentation.
 
 The JSON sidecar format is `XANADU_DUNGEON_OBJECTS_V1`; the plain-text mapdata format is `XANADU_MAPDATA_V1`; the plain-text dungeon manifest format is `XANADU_DUNGEON_V1`. Parsers validate dimensions, placement coordinates/types/slots/directions, Player start placement, transition records, manifest floor ordering, floor naming, and transition consistency.
+
+### Obelisk Safe Room authoring
+
+The Dungeon Map Designer includes a light-pink `safeRoom` terrain and a centered `obelisk` room marker rendered as a black upward-facing triangle. The Obelisk marker must occupy a Safe Room tile; a floor may contain only one Obelisk. Dungeon Builder validates the marker and terrain in both JSON and plain-text mapdata sidecars. Safe Room terrain uses the same World Instance material target as the beige Player start room. The Obelisk is instantiated by CORE as a Talk NPC; its current room suppresses enemy encounter checks and clears Conditions on entry. On failed Transmog, runtime moves the Obelisk and transfers Safe Room terrain/material assignment to another eligible room on the same floor.
 
 ## Structural map behavior
 
