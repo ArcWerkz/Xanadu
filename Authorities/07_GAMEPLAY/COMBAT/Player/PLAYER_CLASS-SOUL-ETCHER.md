@@ -91,7 +91,7 @@ Additional skills may be learned into Homunculus Arts or Body Horror for a class
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
-- Shoot, Absorb, and Point are Soul Etcher class Action Commands. Crystalize and Substitute are not part of the redesigned class.
+- Shoot, Absorb, and Point are Soul Etcher class Action Commands.
 - Homunculus Arts and Body Horror belong to their respective subclass disciplines. Body Horror's Split Off is a passive, not an Action Command. The Heart is a Discipline control, not an entry in the Player Combat Actions list.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment; see the Charm Yōma dossier for Charm behavior and durability.
