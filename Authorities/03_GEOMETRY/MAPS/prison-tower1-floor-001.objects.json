@@ -142,105 +142,135 @@
       "z": 0,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 0,
       "z": 3,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 3,
       "z": 7,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 1,
       "z": 10,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 1,
       "z": 18,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 12,
       "z": 9,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 15,
       "z": 0,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 26,
       "z": 0,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 27,
       "z": 2,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 28,
       "z": 8,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 27,
       "z": 14,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 25,
       "z": 18,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 15,
       "z": 23,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 12,
       "z": 23,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 5,
       "z": 23,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 4,
@@ -962,6 +992,13 @@
       "slot": "edge",
       "direction": "S",
       "type": "torch"
+    },
+    {
+      "x": 2,
+      "z": 1,
+      "slot": "center",
+      "direction": null,
+      "type": "obelisk"
     }
   ],
   "transitions": [
@@ -970,30 +1007,33 @@
       "kind": "area",
       "x": 13,
       "z": 19,
+      "facing": "north",
       "x2": 13,
       "z2": 22,
-      "facing": "north",
-      "destination": null
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "area-2",
       "kind": "area",
       "x": 0,
       "z": 19,
+      "facing": "north",
       "x2": 0,
       "z2": 21,
-      "facing": "north",
-      "destination": null
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "area-3",
       "kind": "area",
       "x": 26,
       "z": 19,
+      "facing": "north",
       "x2": 29,
       "z2": 22,
-      "facing": "north",
-      "destination": null
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "up-12",
@@ -1001,7 +1041,10 @@
       "x": 0,
       "z": 23,
       "facing": "north",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "up-14",
@@ -1009,7 +1052,10 @@
       "x": 0,
       "z": 22,
       "facing": "north",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "up-19",
@@ -1017,6 +1063,8 @@
       "x": 29,
       "z": 10,
       "facing": "south",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "down-18"
     },
@@ -1026,6 +1074,8 @@
       "x": 29,
       "z": 11,
       "facing": "north",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "down-20"
     },
@@ -1035,6 +1085,8 @@
       "x": 30,
       "z": 2,
       "facing": "east",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "down-28"
     },
@@ -1044,6 +1096,8 @@
       "x": 29,
       "z": 2,
       "facing": "south",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "down-30"
     },
@@ -1053,6 +1107,8 @@
       "x": 15,
       "z": 19,
       "facing": "east",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "down-34"
     },
@@ -1062,6 +1118,8 @@
       "x": 14,
       "z": 19,
       "facing": "east",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "down-36"
     },
@@ -1071,6 +1129,8 @@
       "x": 13,
       "z": 19,
       "facing": "east",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "down-38"
     }

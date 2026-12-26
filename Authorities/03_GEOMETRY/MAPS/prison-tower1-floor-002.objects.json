@@ -104,84 +104,108 @@
       "z": 8,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 16,
       "z": 12,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 24,
       "z": 2,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 26,
       "z": 12,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 26,
       "z": 10,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 25,
       "z": 16,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 24,
       "z": 20,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 17,
       "z": 21,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 14,
       "z": 22,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 1,
       "z": 19,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 3,
       "z": 23,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 8,
       "z": 15,
       "slot": "center",
       "direction": null,
-      "type": "chest"
+      "type": "chest",
+      "accessoryType": "random",
+      "accessoryRarity": "random"
     },
     {
       "x": 3,
@@ -905,6 +929,8 @@
       "x": 0,
       "z": 23,
       "facing": "north",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "up-12"
     },
@@ -914,6 +940,8 @@
       "x": 0,
       "z": 22,
       "facing": "north",
+      "x2": null,
+      "z2": null,
       "destination": null,
       "generatedFrom": "up-14"
     },
@@ -922,20 +950,22 @@
       "kind": "area",
       "x": 10,
       "z": 4,
+      "facing": "north",
       "x2": 3,
       "z2": 19,
-      "facing": "north",
-      "destination": null
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "area-17",
       "kind": "area",
       "x": 9,
       "z": 17,
+      "facing": "north",
       "x2": 23,
       "z2": 18,
-      "facing": "north",
-      "destination": null
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "down-18",
@@ -943,7 +973,10 @@
       "x": 29,
       "z": 10,
       "facing": "south",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "down-20",
@@ -951,7 +984,10 @@
       "x": 29,
       "z": 11,
       "facing": "south",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "down-28",
@@ -959,7 +995,10 @@
       "x": 30,
       "z": 2,
       "facing": "east",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "down-30",
@@ -967,7 +1006,10 @@
       "x": 29,
       "z": 2,
       "facing": "east",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "down-34",
@@ -975,7 +1017,10 @@
       "x": 15,
       "z": 19,
       "facing": "east",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "down-36",
@@ -983,7 +1028,10 @@
       "x": 14,
       "z": 19,
       "facing": "east",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     },
     {
       "id": "down-38",
@@ -991,7 +1039,10 @@
       "x": 13,
       "z": 19,
       "facing": "east",
-      "destination": null
+      "x2": null,
+      "z2": null,
+      "destination": null,
+      "generatedFrom": null
     }
   ]
 }
