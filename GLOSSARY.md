@@ -60,7 +60,7 @@ The shared Guard action's 1-damage cap must not be used to describe, explain, or
 | **Stinger** | A Brawler class-sourced Combat Action in the Pugilism grouping. |
 | **Athletics** | A Brawler class-sourced Player Combat action requiring Neutral; it is not a Discipline Ability. |
 | **Take Cover** | Approved Gambler-only replacement for the shared Guard combat action: 40% chance to evade the next incoming Player damage instance, including DOT; 0 MP and 1-turn cooldown. On actual damage taken, its approved automatic response grants Coin Toss Tails' secondary escape effect and puts the normal Coin Toss skill on a 1-turn cooldown. Not yet implemented. |
-| **Bribe** | Approved Gambler Miser design that offers Gold from the Player's `player.gold` value to make an eligible Unit, Swarm, or Stalker flee. Inventory-backed Gold representation and runtime execution are pending. |
+| **Bribe** | Approved Gambler Miser design that offers Gold from the Player's `player.gold` value to make an eligible Unit, Swarm, or Stalker flee. Runtime executor integration is pending. |
 | **Bluff** | Former Gambler class ability, now WIP-only and not selectable or executable. |
 
 ## General gameplay verbs
