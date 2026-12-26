@@ -97,6 +97,11 @@ The Player has a standalone **Guard** ability, available independently of class.
 - **Purification — Osmose:** Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. While Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, Medium Chance (40%) deals 1 damage to a random enemy at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 - **Transmog:** Costs 1 MP; converts the selected Spellbook into one Talisman.
 
+### Dog commanded actions and Embody
+- **Gnash** and **Swipe** use their Yōma Ledger definitions and remain Dog's innate commanded attacks.
+- **Embody** is a Dog command action. It requires Light or Dark to dominate and remains active until that dominance shifts. Light restores 1 Dog HP per Dog turn and adds Player Humanity × 0.100 damage. Dark adds 1 damage and costs Dog 1 HP per Dog turn. The separate Dark-dominant Osmose bonus (Dog +1 damage / -1 incoming damage) remains active and stacks with Dark Embody.
+- Dog's Spellbook **Transfer** unlocks at Form 5 and remains in Dog's Discipline. Brace and automatic Hibernate remain available.
+
 ### Mercenary
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss. Normal Shoot is hidden while Bullet Arts rounds remain; it returns when the magazine is empty.
 - **Conditional Grenade:** Two consecutive successful Fire Shots load an Incendiary Grenade; two consecutive successful Ice Shots load a Stasis Grenade. Incendiary deals 3 immediate damage and 1 per turn for 2 turns. Stasis deals 4 immediate damage and drains 1 MP per turn for 3 turns. Four matching shots fully charge the grenade and double its damage. Launch costs 0 MP, affects all living enemies, empties the magazine, and locks Craft Bullet for the next 2 Player turns.
