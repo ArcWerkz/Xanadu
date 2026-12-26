@@ -1588,7 +1588,7 @@ function obeliskTransmog(spellbookIndex, tarotIndex) {
     if (!isPlainObject(book) || bookCategory !== "SPELLBOOK" || !getSpellbook(book.spellbookId)) {
         throw new TypeError("[XANADU] Transmog requires a physical Spellbook.");
     }
-    if (!isPlainObject(tarot) || !["TAROT", "LUCKY TAROT"].includes(tarotCategory) || !getSkill(String(tarot.skill || "").toLowerCase().replace(/[\s-]+/g, "_"))) {
+    if (!isPlainObject(tarot) || !["TAROT", "LUCKY TAROT"].includes(tarotCategory) || getSkill(String(tarot.skill || "").toLowerCase().replace(/[\s-]+/g, "_"))?.category !== SKILL_CATEGORIES.YOMA) {
         throw new TypeError("[XANADU] Transmog requires a Tarot or Lucky Tarot.");
     }
 
@@ -1986,6 +1986,7 @@ export {
     readSpellbook,
     equipDogSpellbook,
     getActiveSpellbookConditions,
+    clearAllConditions,
     resolveSpellbookMovementStep,
     advanceSpellbookConditionTurn,
     learnDogSpellbookSkill,
@@ -2005,6 +2006,10 @@ export {
     resolveCharmBattleUses,
     buyAccessory,
     addChestAccessory,
+    obeliskCraftTarot,
+    obeliskFuseTarot,
+    obeliskDistillTarot,
+    obeliskTransmog,
     equipAccessory,
     unequipAccessory,
     addLog,
