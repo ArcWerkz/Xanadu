@@ -4891,6 +4891,7 @@ function renderDog(panel) {
     const wolfFill = light > dark ? "#f1f0e9" : dark > light ? "#9562c6" : "#777777";
     const dogParticipant = state.combatParticipants.find(entry => entry.id === "dog");
     const embody = (dogParticipant?.conditions || []).find(condition => condition.type === "dog_embody");
+    const embodyStillDominant = embody && ((embody.dominance === "light" && light > dark) || (embody.dominance === "dark" && dark > light));
     const discipline = makeSection("DOG'S DISCIPLINE");
     const wolfHeader = element("div", "xan-hound-status-header");
     wolfHeader.appendChild(createHoundPortrait(false, Number(dog.hp) || 0, Number(dog.maxHp) || 1, "xan-dog-embody-portrait", wolfFill, "Dog"));
@@ -4898,7 +4899,7 @@ function renderDog(panel) {
     wolfCopy.appendChild(element("strong", "", "DOG // " + dominance));
     wolfCopy.appendChild(element("span", "", "HP // " + (Number(dog.hp) || 0) + " / " + (Number(dog.maxHp) || 1)));
     wolfCopy.appendChild(element("span", "", "MP // " + (Number(dog.mp) || 0) + " / " + (Number(dog.maxMp) || 1)));
-    wolfCopy.appendChild(element("span", "xan-hound-form-risk", embody ? "EMBODY ACTIVE // " + String(embody.dominance).toUpperCase() : "EMBODY // INACTIVE"));
+    wolfCopy.appendChild(element("span", "xan-hound-form-risk", embodyStillDominant ? "EMBODY ACTIVE // " + String(embody.dominance).toUpperCase() : "EMBODY // INACTIVE"));
     wolfHeader.appendChild(wolfCopy);
     discipline.appendChild(wolfHeader);
     const braceReady = state.activeCombatTurn?.kind === "dog" &&
