@@ -133,7 +133,7 @@ A risk-oriented combatant using deception, firearms, wagers, and chamber effects
 - **Shoot** — 0 cost; deals 1 damage, cannot be blocked, and does not miss.
 - **Coin Toss** — Cost: 5 Gold and 1 MP; 50/50 result lasts 2 turns.
   - **Heads:** Shoot gains +1 damage; each successful shot drains 1 HP.
-  - **Tails:** Retains its 50% secondary escape chance and does not impose a Shoot damage penalty. When Gambler actually takes damage, Take Cover automatically applies this Tails effect without a cast or extra Player action.
+  - **Tails:** Retains its 50% secondary escape chance and does not impose a Shoot damage penalty. Whenever Gambler actually takes positive damage, whether or not Take Cover was active, CORE automatically applies this Tails effect without a cast or extra Player action.
 - **Take Cover** — Gambler-only Player Combat action replacing shared Guard; 0 MP, Medium Chance (40%) to evade the next positive incoming damage instance, including DOT, and a 1-turn cooldown. It is consumed on the attempt whether the evade succeeds or fails. Whenever Gambler actually takes positive damage, whether or not Take Cover was active, CORE automatically applies Coin Toss Tails' secondary escape effect without a cast or extra Player action and puts the normal Coin Toss skill on a 1-turn cooldown, preventing another manual Coin Toss on the next Player turn.
 
 **Miser**
