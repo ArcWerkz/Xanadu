@@ -174,6 +174,10 @@ Do not describe a feature as implemented merely because it is visible in the int
 | **Tower / Judgement loading restriction** | Only these two glyphs are limited to one loaded round each at a time. The restriction does not apply to Devil, Empress, Hierophant, or Fool. |
 | **Gambler validator** | The privately prepared random glyph/chamber in Gambler's cylinder. It remains hidden until the Sharpshooter spin settles and is compared against the Sharpshooter landing. |
 
+| **Dosa balance cap / backlash** | Dosa Light and Dark each cap at 5. If either remains at its cap for two complete Player turns, Dosa takes 1 damage at the following Player-turn start and both balances reset to 0. |
+| **Dark Gnash** | Dosa Dog's Dark-dominant Gnash: consumes all Dark balance and has a 20% chance to land a second normal-damage hit without a second HP cost. |
+| **Light Gnash** | Dosa Dog's Light-dominant Gnash: consumes all Light balance and has a 20% chance to restore 1 Player HP when the initial hit deals damage. |
+
 ## Linkback index — canonical files and authority
 
 These links point to the files that own the detailed rules or implementation. This glossary summarizes terminology; it does not replace those sources.
@@ -189,6 +193,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | Dog Embody and Form 5 Transfer | [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md), and [Interface Authority](Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js) | Dog's balance attunement, wolf silhouette, and Form 5 Spellbook Transfer. |
 | Bargain WIP | [Player class WIP reserve](Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md) | Retained as an unassigned, non-executable Player-class concept. |
 
+| Dosa balance and Gnash interactions | [Dosa Player-class dossier](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS-DOSA.md), [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md), and [CORE dossier](Authorities/00_CORE/CORE.md) | Balance cap, backlash timing, dominant-balance Gnash consumption, double-hit chance, and healing chance. |
 | Dog Companion, Forms, Brace, Hibernate, Infuse and Spellbook interactions | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md) | Canonical Dog Companion design and implementation status. |
 | Dog Brace and Great Hunt runtime | [Dog dossier](Authorities/07_GAMEPLAY/COMBAT/Companions/Dog.md), [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), and [Combat Flow dossier](Authorities/07_GAMEPLAY/COMBAT/CombatFlow.md) | Reactive Swipe chance, Great Hunt reward rolls, Light/Dark reward selection, and next-Player-turn charge timing. |
 | Shared Player rules, abilities, stats, progression, equipment | [Player dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Player.md) | Player-wide rules and class-independent actions. |
