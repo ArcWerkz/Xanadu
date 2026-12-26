@@ -91,12 +91,11 @@ The Player has a standalone **Guard** ability, available independently of class.
 ### Dosa
 - **Lantern:** 3 uses per battle; deals 1 immediate damage and applies a 3-turn Burn. Each tick deals 1 plus Dog's current missing MAX HP; MIGHT scaling applies to the immediate hit and each tick.
 - **Mirror:** 2 uses per battle; protects against the next incoming enemy hit against Dosa or Dog by splitting damage in half and reflecting the other half. Dog's successful hits advance reflection strength x1 → x3 → x6.
-- **Occultism — Embalm:** Marks any living enemy for 2 turns and deals 1 damage at each round end. If any source kills the enemy during the mark, it leaves an Unstable Talisman; normal combat loot is unchanged.
+- **Occultism — Embalm:** Marks any living enemy for 2 turns and deals 1 damage at each round end. If any source kills the enemy during the mark, it leaves an Unstable Talisman; normal combat loot is unchanged. Embalm increases Dark balance by 2 and lowers Light by 1.
 - **Occultism — Fuse Tarots:** Dosa-exclusive Occultism action that opens a compact two-slot interface outside battle. It opens the existing **FUSE TAROTS** interface unchanged; drag two different regular Tarots from Inventory into the fusion slots; the preview shows both possible Lucky Tarot skills at equal 50/50 odds. **FUSE** consumes both inputs and creates one Lucky Tarot containing the randomly selected skill.
-- **Purification — Seal:** Requires at least 3 Player HP before casting; below that threshold it is rejected without consuming MP or starting cooldown. Retains the established 40% success chance (Medium Chance), all-current-MP cost, 3-turn cooldown, Boss/Swarm exclusions, Stalker eligibility, and 1-HP miss penalty.
-- **Osmose:** Established exchange of 1 HP for 1 MP.
-- **Transmog:** Established 1 MP cost; converts the selected Spellbook into one Talisman.
-
+- **Purification — Purify:** Costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes one additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1.
+- **Purification — Osmose:** Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. While Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, Medium Chance (40%) deals 1 damage to a random enemy at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
+- **Transmog:** Costs 1 MP; converts the selected Spellbook into one Talisman.
 
 ### Mercenary
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss. Normal Shoot is hidden while Bullet Arts rounds remain; it returns when the magazine is empty.
