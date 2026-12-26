@@ -54,7 +54,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 
 - Dog's Discipline presents **BRACE**, the Form 13 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and redirects all enemy aggro. Fatal damage during that active turn triggers Hibernate at 1 HP.
 - Hibernation status includes Dog's current HP, a wolf-silhouette portrait filled with bright purple, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
-- Mystic Arts → Occultism presents **EMBALM** and **FUSE TAROTS**. Fuse Tarots opens a compact two-slot fusion interface in the Occultism panel.
+- Mystic Arts presents the Light/Dark balance wheel with **EMBALM** (left, 파), **OSMOSE** (center, ☯), and **PURIFY** (right, 봉). Its beige spiral field shifts toward purple as Dark dominates, gold as Light dominates, and grey when the balance is Neutral. Separate Light and Dark gauges display their current values. **TRANSMOG** and **FUSE TAROTS** remain available as secondary Mystic Arts actions; Fuse Tarots opens its compact two-slot fusion interface.
 
 ## Hunter Combat actions and Hunt Collection
 
@@ -143,8 +143,8 @@ The Sharpshooter cylinder rotates as a chamber face around a stationary central 
 - The Gambler's concealed validator remains a question mark until the Sharpshooter spin completes; the reveal then uses the matching pip face. Gameplay state and resolution are unchanged.
 
 
-## Dosa and Dog identity routing — Interface Authority 1.26.50
+## Dosa and Dog identity routing — Interface Authority 1.26.52
 
 The Interface recognizes the Player class ID `dosa` and Companion actor/state ID `dog`. The Mystic Arts and Dog's Discipline panels, Dog's battle status, command routing, Companion turn controls, Tarot/Spellbook interactions, and recovery presentation consume the canonical names.
 
-The Dosa Player Combat menu presents **Lantern** and **Mirror** instead of shared Guard. It displays each command's remaining encounter charges (3 Lantern / 2 Mirror at battle start), disables exhausted commands, and disables Mirror while its next-hit protection is already armed. These counters are read from the active Player battle participant; the Interface does not create or spend charges. Interface Authority version: **1.26.50**.
+The Dosa Player Combat menu presents **Lantern** and **Mirror** instead of shared Guard. It displays each command's remaining encounter charges (3 Lantern / 2 Mirror at battle start), disables exhausted commands, and disables Mirror while its next-hit protection is already armed. These counters are read from the active Player battle participant; the Interface does not create or spend charges. The Mystic Arts wheel reads persistent Player Light/Dark balance from Gameplay State and only presents it; CORE owns all balance changes and dominance effects. Purify and Osmose are direct Purification commands, with their availability reflected by Mirror charges and Player resources. Interface Authority version: **1.26.52**.
