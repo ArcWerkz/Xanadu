@@ -7,6 +7,7 @@ import { getDoggoGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } fr
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
 import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
+import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
 const AUTHORITY_VERSION = "1.26.40";
@@ -3441,6 +3442,7 @@ function renderTurnMenu() {
         } else {
             const classId = String(state.data.player?.class || "onmyoji").toLowerCase();
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
+            else if (classId === "gambler") addOption("TAKE COVER", "ability.take_cover");
             else addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
