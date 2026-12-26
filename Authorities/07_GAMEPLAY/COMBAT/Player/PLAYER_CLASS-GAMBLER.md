@@ -43,7 +43,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Effect:** Reduces the Gambler's Class Ability skill costs by 50%.
 
 #### Bribe — approved design; runtime pending
-- **Offer:** Select an offer up to 999 Gold directly from the Player's existing `player.gold` value. Bribe does not use inventory items.
+- **Offer:** Select an offer up to 999 Gold directly from the Player's existing `player.gold` value, never exceeding the current balance. The offer is paid from that balance; Bribe does not use inventory items.
 - **Effect:** Chance to make the selected enemy flee. The resulting chance is scaled by the Player's current HP / maximum HP; lower current HP reduces success chance.
 - **Offer / target tiers:**
 
