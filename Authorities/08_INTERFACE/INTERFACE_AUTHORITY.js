@@ -4894,7 +4894,7 @@ function renderDog(panel) {
     const embodyStillDominant = embody && ((embody.dominance === "light" && light > dark) || (embody.dominance === "dark" && dark > light));
     const discipline = makeSection("DOG'S DISCIPLINE");
     const wolfHeader = element("div", "xan-hound-status-header");
-    wolfHeader.appendChild(createHoundPortrait(false, Number(dog.hp) || 0, Number(dog.maxHp) || 1, "xan-dog-embody-portrait", wolfFill, "Dog"));
+    wolfHeader.appendChild(createHoundPortrait(false, Number(dog.maxHp) || 1, Number(dog.maxHp) || 1, "xan-dog-embody-portrait", wolfFill, "Dog"));
     const wolfCopy = element("div", "xan-hound-status-copy");
     wolfCopy.appendChild(element("strong", "", "DOG // " + dominance));
     wolfCopy.appendChild(element("span", "", "HP // " + (Number(dog.hp) || 0) + " / " + (Number(dog.maxHp) || 1)));
@@ -4921,7 +4921,7 @@ function renderDog(panel) {
             : Math.max(0, revivalHp - currentHp);
         const status = makeSection("HIBERNATION");
         const header = element("div", "xan-hound-status-header");
-        header.appendChild(createHoundPortrait(false, currentHp, maxHp, "xan-hound-portrait xan-hibernate-portrait", wolfFill, "Hibernate"));
+        header.appendChild(createHoundPortrait(false, maxHp, maxHp, "xan-hound-portrait xan-hibernate-portrait", wolfFill, "Hibernate"));
         const copy = element("div", "xan-hound-status-copy");
         copy.appendChild(element("strong", "", "STUPOR"));
         copy.appendChild(element("span", "", "HP // " + currentHp + " / " + maxHp));
