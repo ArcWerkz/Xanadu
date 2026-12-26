@@ -10,11 +10,12 @@ import {
 } from "../SKILL_POOL.js";
 
 const AUTHORITY_ID = "DOG_COMBAT";
-const AUTHORITY_VERSION = "1.2.2";
+const AUTHORITY_VERSION = "1.2.3";
 
 const DOG_INNATE_SKILLS = Object.freeze([
     "gnash",
-    "swipe"
+    "swipe",
+    "embody"
 ]);
 
 const DOG_AUTONOMOUS_ACTIONS = Object.freeze([
@@ -194,8 +195,10 @@ function createDogCombatAuthority(dependencies = {}) {
         const isSpellbookSkill =
             skill.category === SKILL_CATEGORIES.SPELL &&
             getSpellbooksForSpell(skillId).length > 0;
+        const isDogCommandAction = skillId === "embody" &&
+            skill.category === SKILL_CATEGORIES.COMPANION && DOG_INNATE_SKILLS.includes(skillId);
 
-        if (!isYomaSkill && !isSpellbookSkill) {
+        if (!isYomaSkill && !isSpellbookSkill && !isDogCommandAction) {
             return {
                 valid: false,
                 reason: "Dog can only use assigned Yōma skills or learned Spellbook skills."
