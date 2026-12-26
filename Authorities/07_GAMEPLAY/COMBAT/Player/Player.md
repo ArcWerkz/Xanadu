@@ -63,14 +63,15 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 
 ### Disciplines
 **Occultism**
-- **Embalm** — Marks any living enemy for 2 turns and deals 1 damage at each round end. If any damage source kills the enemy while the mark is active, it leaves an Unstable Talisman. Normal combat loot is unchanged. The Talisman expires after 5 successful movement steps once the battle has ended.
-- **Fuse Tarots** — shared Inventory function for every Player class, outside battle only. Open the **FUSE TAROTS** interface from Inventory and drag two different regular Tarots with one stored skill each into the two fusion slots. The preview shows both possible stored skills at equal 50/50 odds. **FUSE** consumes both inputs and creates one Lucky Tarot containing the randomly selected skill. Lucky Tarots cannot be used as inputs. Tarots are no longer fed to Dog; Dog's FEED DOG action consumes Unstable Talismans.
+- **Embalm** — Marks any living enemy for 2 turns and deals 1 base damage plus SOUL at each round end. If any damage source kills the enemy while the mark is active, it leaves an Unstable Talisman. Normal combat loot is unchanged. The Talisman expires after 5 successful movement steps once the battle has ended.
 
 **Purification**
 - **Purify** — Costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1.
 - **Osmose** — Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. When Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. When Dark dominates, a 40% chance deals 1 damage to a random enemy at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
-- **Transmog** — Costs 1 MP and converts the selected Spellbook into one Talisman. Multiple Spellbooks are supported; the selected inventory item is the target.
 
+## Shared Inventory — Fuse Tarots
+
+Fuse Tarots is available to every Player class from Inventory, outside battle. Drag two different regular Tarots, each containing one stored skill, into the two fusion slots. The preview displays both possible skills at equal 50/50 odds. FUSE consumes both inputs and creates one Lucky Tarot containing the randomly selected skill. Lucky Tarots cannot be used as inputs. Fusion is not a Player Discipline ability.
 
 ## Dog defeat and recovery
 - Design rule: fatal damage during Brace's 1-turn active window triggers Hibernate at 1 HP. Runtime still uses the superseded 40% survival roll and Swipe-on-failure sequence; see the source discrepancy below.
@@ -231,7 +232,7 @@ The Player action pipeline validates and executes Player abilities, base Class A
 - **Lantern / Mirror** — Dosa class Action Commands. Lantern has 3 charges per battle, deals 1 immediate damage, and applies a 3-turn Burn that gains 1 damage per point of Dog's missing MAX HP at each tick. Mirror has 2 charges per battle and protects against the next incoming hit to Dosa or Dog, splitting the hit between damage received and reflected damage; Dog's successful hits advance reflection strength to x3 and x6.
 - **Purify** — Connected: costs 2 MP and 1 Mirror charge for a 20% instant-kill chance; a miss consumes one additional Mirror charge. Raises Light by 2 and lowers Dark by 1.
 - **Osmose** — Connected: costs 1 HP and 1 MP, restores 1 Lantern and 1 Mirror charge, and applies Light/Dark dominant effects. Dark dominance adds Dog's +1 outgoing / -1 incoming damage and a 40% random 1-damage Enemy-turn-start strike.
-- **Transmog** — Connected: costs 1 MP and converts the selected Spellbook into one Talisman.
+- **Fuse Tarots** — Connected through the shared Inventory route for all Player classes. It consumes two different regular Tarots with one skill each and creates one Lucky Tarot with equal 50/50 skill retention odds.
 - **Embalm** — Connected: marks any living enemy for 2 turns with `occult.embalm.<participantId>`, dealing 1 damage at each round end. If any damage source kills the enemy while marked, it leaves one Unstable Talisman. Normal combat loot is unchanged; the Talisman expires after 5 successful movement steps after battle.
 - **Call / Dismiss** — Shared Player ability. Call is available when a Charm is in inventory, requires an empty Companion slot, and consumes exactly 3 MP with no Talisman cost.
 - **Dog Brace / Hibernate** — Implemented in CORE and Skill Execution Authority. Brace costs 0 MP, lasts 1 turn, has a 2-turn cooldown, and draws all enemy aggro without reducing incoming damage. Fatal damage during that active turn triggers Hibernate at 1 HP. Dog recovers 25% MAX HP per Dog turn in combat or 1 HP per successful world step outside combat, reviving at 50% MAX HP. Combat revival triggers an immediate free Swipe; world revival does nothing special. The Discipline tab presents Brace, the live Hibernation recovery display, and Form 5 Transfer.
