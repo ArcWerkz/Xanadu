@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.4.1
+   Version: 1.4.2
 
    Responsibilities:
    - Define Player and Dog combat identities.
@@ -34,11 +34,11 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.4.1";
+const MODULE_VERSION = "1.4.2";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
-    dosa: Object.freeze(["burn", "shield"]),
+    dosa: Object.freeze(["lantern", "mirror"]),
     mercenary: Object.freeze(["shoot", "grenade"]),
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
