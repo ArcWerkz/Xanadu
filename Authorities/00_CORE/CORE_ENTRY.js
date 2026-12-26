@@ -589,7 +589,6 @@ const SKILL_EXECUTION_AUTHORITY =
                 if (hound) updateHound({ hp: hound.vitals.hp });
             }
         },
-        onDogCounter: targets => { recordSkillDefeats(targets); }
     });
 
 const CHARM_YOMA_AUTHORITY =
