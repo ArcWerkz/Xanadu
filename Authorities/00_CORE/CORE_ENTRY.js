@@ -1169,6 +1169,7 @@ function createSoulEtcherClone(stage, companionSlot, options = {}) {
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const encounterId = String(BATTLE_AUTHORITY.getState().encounterId || "encounter");
     const pendingEntry = options.pendingEntry === true;
+    const createdAfterPlayerTurn = options.createdAfterPlayerTurn === true;
     const stageData = {
         pound_of_flesh: { name: "Pound of Flesh", hp: 1, maxHp: 1, damage: 1, expiry: 2 },
         organelle: { name: "Organelle", hp: 2, damage: 1, expiry: 3 },
@@ -1183,7 +1184,7 @@ function createSoulEtcherClone(stage, companionSlot, options = {}) {
         abilities: [], conditions: [],
         metadata: {
             soulEtcherClone: true, soulEtcherStage: stage, companionSlot,
-            soulEtcherCreatedRound: round, soulEtcherCreatedAfterPlayerTurn: pendingEntry,
+            soulEtcherCreatedRound: round, soulEtcherCreatedAfterPlayerTurn: createdAfterPlayerTurn,
             soulEtcherPendingEntry: pendingEntry,
             soulEtcherExpiryTurnsRemaining: options.expiryTurnsRemaining ?? stageData.expiry,
             organelleHpGained: 0, organellePeakHp: stageData.hp, geneticHardeningDamage: 0,
@@ -3090,7 +3091,7 @@ async function executePlayerClassAbility(action) {
         }
         const slot = findSoulEtcherFreeCompanionSlot();
         if (!slot) throw new Error("Point cannot place an Organelle because both Companion slots are occupied.");
-        const organelle = createSoulEtcherClone("organelle", slot, { pendingEntry: true, expiryTurnsRemaining: 3 });
+        const organelle = createSoulEtcherClone("organelle", slot, { createdAfterPlayerTurn: true, expiryTurnsRemaining: 3 });
         const strikeDamage = Math.max(0, hp / 2);
         const strike = applyCombatDamage(targetId, strikeDamage, null, false, false, false);
         logCombat("Point generated an Organelle. It struck " + target.name + " for " + strike.damage +
