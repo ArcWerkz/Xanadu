@@ -52,7 +52,7 @@ The General Merchant offers all eight canonical physical Charms. Each offer rece
 | Herald | 3 Lucky Tarots | Breaks after being summoned in 10 battles |
 | Master | 5 Lucky Tarots | Does not break |
 
-A purchased physical Charm retains its rarity and remaining durability in Inventory. Onmyōji Call and Soul Etcher Substitute count as summons: repeated use of the same physical Charm within one encounter does not spend additional durability, and each marked Charm loses one use at battle completion. Inventory **Invoke** is available only for a Charm whose summoned Yōma profile defines an outside-combat effect; invoking consumes one durability use immediately, using the same durability accounting as a combat summon. A finite Charm at zero is removed from Inventory. Master Charms do not lose durability. Carrying a qualifying Charm without invoking it does not activate its outside-combat effect. Crafting consumes Tarots or Lucky Tarots, not Gold; this is separate from Call's in-battle cost.
+A purchased physical Charm retains its rarity and remaining durability in Inventory. Dosa Call and Soul Etcher Substitute count as summons: repeated use of the same physical Charm within one encounter does not spend additional durability, and each marked Charm loses one use at battle completion. Inventory **Invoke** is available only for a Charm whose summoned Yōma profile defines an outside-combat effect; invoking consumes one durability use immediately, using the same durability accounting as a combat summon. A finite Charm at zero is removed from Inventory. Master Charms do not lose durability. Carrying a qualifying Charm without invoking it does not activate its outside-combat effect. Crafting consumes Tarots or Lucky Tarots, not Gold; this is separate from Call's in-battle cost.
 
 A summoned Yōma is a battle participant, not a permanent party member. Battle cleanup removes the summoned participant; the physical Charm remains in Inventory unless its finite durability expires.
 
@@ -65,7 +65,7 @@ A summoned Yōma is a battle participant, not a permanent party member. Battle c
 - During the following Enemy turn, incoming damage to that Yōma is capped at 1 per hit. Guard expires at round end.
 - Guard is not an autonomous action.
 
-### Onmyōji — Call
+### Dosa — Call
 - Summons the Yōma stored in a physical Charm into an empty Companion slot.
 - Costs exactly 3 Player MP. No Talismans are required.
 - Requires an empty Companion slot.
@@ -123,12 +123,12 @@ When an ability deliberately creates a corpse from a Yōma, that target forfeits
 
 ## Spellbook Condition interaction
 
-While Dissonance is active, friendly Yōma Companions can have a 20% chance on their Companion turn to strike the Player for 1 damage. The Yōma dossier records Doggo, Hunter's Hound, and summoned Charm Yōma in scope; the Skill Ledger target is `companion_yoma`. A triggered attack consumes that Companion's action; an untriggered roll leaves its normal action available. Dissonance lasts 2 turns.
+While Dissonance is active, friendly Yōma Companions can have a 20% chance on their Companion turn to strike the Player for 1 damage. The Yōma dossier records Dog, Hunter's Hound, and summoned Charm Yōma in scope; the Skill Ledger target is `companion_yoma`. A triggered attack consumes that Companion's action; an untriggered roll leaves its normal action available. Dissonance lasts 2 turns.
 
 
 ## Source audit note — Dissonance scope
 
-The current Skill Ledger assigns Dissonance to `companion_yoma`. This dossier's earlier description limited the effect to summoned Charm Yōma, while the Yōma dossier describes all friendly Yōma Companions, including Doggo and Hunter's Hound. These statements are not reconciled; intended target scope requires confirmation before runtime or design changes.
+The current Skill Ledger assigns Dissonance to `companion_yoma`. This dossier's earlier description limited the effect to summoned Charm Yōma, while the Yōma dossier describes all friendly Yōma Companions, including Dog and Hunter's Hound. These statements are not reconciled; intended target scope requires confirmation before runtime or design changes.
 
 
 ## Source discrepancies — Cursed Pot and Dissonance
