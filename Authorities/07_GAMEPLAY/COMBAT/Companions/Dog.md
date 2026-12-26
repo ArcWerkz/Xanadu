@@ -104,6 +104,16 @@ Scratch Fleas is Dog's initial/Form 1 passive. At the start of Dog's companion s
 - **Scratch Fleas — Form 1:** Design-defined but not implemented. The current runtime does not contain its 20% turn-loss trigger or MP/HP restoration effect.
 - **Subsume:** Connected through the Yōma Skill Execution Authority. **Safeguard** is registered as Dog-exclusive access but has no execution handler and remains unavailable.
 
+## Dosa balance interaction — Gnash
+
+When Dog is commanded by Dosa, Gnash reacts to the current dominant balance:
+
+- **Dark dominant:** Gnash consumes all Dark balance and has a Low Chance (20%) to land a second hit. The second hit deals normal Gnash damage and does not charge Dog the 1 HP skill cost again.
+- **Light dominant:** Gnash consumes all Light balance. If the initial Gnash deals damage, a Low Chance (20%) restores 1 Player HP, up to maximum HP.
+- **Balanced / Neutral:** Gnash works normally, with its ordinary damage and HP cost; it consumes no balance and gains no bonus effect.
+
+A failed Gnash execution that falls back to Swipe does not consume Light or Dark. These are Dosa-specific Gnash interactions; the Yōma Ledger's base Gnash definition remains 2 damage and 1 Dog HP.
+
 ## Dosa Dark Balance interaction
 
 While Dosa's Dark balance is greater than Light, Dog deals 1 additional damage per damage instance and takes 1 less damage per incoming enemy hit. This is a live balance check, not a timed Dog Condition. Dark-dominant Osmose also has a Medium Chance (40%) to strike one random living enemy for 1 damage at the start of each Enemy turn. When Light dominates, Osmose instead restores 1 Dog HP and 1 Dog MP in addition to its 2 Player HP bonus.
