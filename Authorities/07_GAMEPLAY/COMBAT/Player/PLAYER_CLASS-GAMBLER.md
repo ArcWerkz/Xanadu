@@ -60,7 +60,7 @@ The detailed discipline rules and runtime path are maintained in the [canonical 
 - **Effect:** Reduces the Gambler's Class Ability skill costs by 50%.
 
 #### Bribe — implemented
-- **Offer:** Select an offer up to 999 Gold directly from the Player's existing `player.gold` value, never exceeding the current balance. The offer is paid from that balance; Bribe does not use inventory items.
+- **Offer:** Choose exactly 333, 666, or 999 Gold directly from the Player's existing `player.gold` value. The full selected offer must be affordable and is paid from that balance; Bribe does not use Inventory items.
 - **Effect:** Chance to make the selected enemy flee. The resulting chance is scaled by the Player's current HP / maximum HP; lower current HP reduces success chance.
 - **Offer / target tiers:**
 
