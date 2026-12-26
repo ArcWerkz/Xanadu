@@ -1,3 +1,9 @@
+## 2026-12-26 — Enlarge and anatomically detail Soul Etcher Heart
+
+- Enlarged the in-game Soul Etcher Body Horror Heart glyph from 156 px to 212 px within a 224 px interaction area.
+- Reworked the SVG toward an anatomical human heart, adding major vessels, ventricular contours, septum, and coronary vessels. Preserved the live proportional health fill, normalized decimal Player-health readout, disabled state, and health-change / Absorb markers. Clone slots and their branching wire connection remain beneath the Heart.
+- Interface Authority advanced to **1.26.82**. Source-level verification only; no live in-game visual test was performed.
+
 ## 2026-12-26 — Retire Tarot Invocation to WIP Player-class reserve
 
 - Removed Tarot Invocation from the active Soul Etcher Homunculus Arts Discipline. The active Discipline now exposes only the three-shard crystal, Crystallize / Process, Point's Crystal interaction, and Prime / Detonate.
