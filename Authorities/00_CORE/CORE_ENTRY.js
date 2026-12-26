@@ -4023,7 +4023,7 @@ async function runEnemyTurn(payload) {
                     ? (current.conditions || []).map(condition => condition === mercenaryFreeze ? { ...condition, remainingTurns } : condition)
                     : (current.conditions || []).filter(condition => condition !== mercenaryFreeze)
             });
-            logCombat(current.name + " was Frozen by Ice Shot and lost its action.");
+            logCombat(current.name + " was Frozen and lost its action.");
             continue;
         }
         const hiddenPotentialStun = (current.conditions || []).find(condition => condition.type === "hidden_potential_stun" && Number(condition.remainingTurns) > 0);
