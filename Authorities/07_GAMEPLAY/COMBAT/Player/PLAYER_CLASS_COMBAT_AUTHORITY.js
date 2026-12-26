@@ -6,10 +6,10 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.4.1";
+const AUTHORITY_VERSION = "1.4.2";
 
 const CLASS_ABILITIES = Object.freeze({
-    dosa: Object.freeze(["burn", "shield"]),
+    dosa: Object.freeze(["lantern", "mirror"]),
     mercenary: Object.freeze(["shoot", "grenade"]),
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
@@ -21,8 +21,8 @@ const BRAWLER_COMBAT_ACTIONS = Object.freeze(["stinger", "athletics"]);
 
 const DISCIPLINE_ABILITIES = Object.freeze({
     dosa: Object.freeze({
-        occultism: Object.freeze(["embalm", "create_tarot", "fuse_tarots"]),
-        purification: Object.freeze(["seal", "osmose", "transmog"])
+        occultism: Object.freeze(["embalm", "fuse_tarots"]),
+        purification: Object.freeze(["purify", "osmose", "transmog"])
     }),
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "sedative"]),
