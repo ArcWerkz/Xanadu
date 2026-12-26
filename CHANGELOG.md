@@ -2,6 +2,7 @@
 
 - Kept Absorb's success and failure effects on the caster only. The selected Companion is only the kill target and receives neither recovery nor the failure penalty.
 - Player recovery now starts from authoritative Gameplay State HP before synchronizing the resulting value to the Battle Authority Player participant, preventing a stale battle-participant HP snapshot from replacing the Player's actual HP during the recovery tick.
+- Fixed the recovery-duration decrement: Battle Authority returns cloned participant snapshots, so comparing condition objects by reference never matched. Recovery now decrements the condition by its type and caster ID, ensuring exactly two ticks rather than leaving the effect active indefinitely.
 - Recovery conditions are checked against their caster ID. Organelle recovery remains on that Organelle's own Companion turns; Player recovery remains on the Player's next two turn starts.
 - Made the success log name the caster explicitly instead of using an ambiguous pronoun. CORE_ENTRY advanced to **1.9.92**.
 - Updated CORE, Soul Etcher, and Glossary documentation. Source-level inspection and targeted assertions only; no live in-game test was performed.
