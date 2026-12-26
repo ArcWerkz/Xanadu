@@ -136,6 +136,8 @@ const SKILL_DEFINITIONS = [
     ----------------------------------------------------- */
 
     { id: "shoot", name: "Shoot", category: "class" },
+    { id: "purify", name: "Purify", category: "discipline" },
+    { id: "osmose", name: "Osmose", category: "discipline" },
     { id: "adrenaline", name: "Adrenaline", category: "discipline" },
     { id: "panacea", name: "Panacea", category: "discipline" },
     { id: "ironhide", name: "Ironhide", category: "discipline" },
