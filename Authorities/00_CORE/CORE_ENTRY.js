@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.72
+   Version: 1.9.73
 
    Responsibilities:
    - Register all runtime authorities.
@@ -7333,49 +7333,6 @@ console.info(
                         }
                         logCombat("Dosa used Osmose: sacrificed 1 HP and 1 MP to restore 1 Lantern charge and 1 Mirror charge.");
                         await TURN_AUTHORITY.completeAction("player");
-                        return;
-                    }
-
-                    if (command === "purification.transmog" ||
-                        command.startsWith("purification.transmog.")) {
-                        requirePlayerTurn();
-                        const current = GAME_STATE_AUTHORITY.getPlayerState();
-                        const transmogMpCost = getAccessoryAdjustedPlayerMpCost(1);
-                        if (current.mp < transmogMpCost) throw new Error("Transmog requires " + transmogMpCost + " MP.");
-                        const inventory = GAME_STATE_AUTHORITY.getInventory();
-                        const requestedIndex = command.startsWith("purification.transmog.")
-                            ? Number(command.slice("purification.transmog.".length))
-                            : null;
-                        let index;
-                        if (Number.isInteger(requestedIndex) && requestedIndex >= 0) {
-                            index = requestedIndex;
-                        } else {
-                            const spellbookIndexes = inventory
-                                .map((item, itemIndex) => ({ item, index: itemIndex }))
-                                .filter(entry =>
-                                    String(entry.item?.category || entry.item?.type || entry.item?.itemType || "").toUpperCase() === "SPELLBOOK"
-                                )
-                                .map(entry => entry.index);
-                            if (spellbookIndexes.length === 0) throw new Error("Transmog requires a Spellbook in inventory.");
-                            if (spellbookIndexes.length > 1) throw new Error("Transmog requires a selected Spellbook; multiple Spellbooks are in inventory.");
-                            index = spellbookIndexes[0];
-                        }
-                        const selected = inventory[index];
-                        if (!selected ||
-                            String(selected.category || selected.type || selected.itemType || "").toUpperCase() !== "SPELLBOOK") {
-                            throw new Error("Transmog requires the selected Spellbook to remain in inventory.");
-                        }
-                        const quantityKey = Number.isInteger(selected.quantity) ? "quantity" :
-                            Number.isInteger(selected.count) ? "count" : null;
-                        const quantity = quantityKey ? selected[quantityKey] : 1;
-                        if (quantity < 1) throw new Error("Selected Spellbook has no remaining quantity.");
-                        if (quantityKey && quantity > 1) inventory[index][quantityKey] = quantity - 1;
-                        else inventory.splice(index, 1);
-                        inventory.push({ category: "TALISMAN", type: "TALISMAN", itemType: "TALISMAN", name: "Talisman", quantity: 1 });
-                        GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
-                        GAME_STATE_AUTHORITY.updatePlayer({ mp: current.mp - transmogMpCost });
-                        logCombat("Dosa used Transmog: 1 Spellbook converted into 1 Talisman for " + transmogMpCost + " MP.");
-                        if (inBattle) await TURN_AUTHORITY.completeAction("player");
                         return;
                     }
 
