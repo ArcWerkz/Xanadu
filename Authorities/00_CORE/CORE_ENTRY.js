@@ -5210,13 +5210,75 @@ function relocateYamauba(record) {
     return false;
 }
 
+function relocateObelisk(record) {
+    if (!talkerMapData || !record?.model || record.talkerId !== "obelisk") return false;
+    const { roomTiles, componentByKey } = getRoomComponents(talkerMapData);
+    const currentKey = Math.floor(record.position.x) + "," + Math.floor(record.position.z);
+    const currentComponent = componentByKey.get(currentKey);
+    if (currentComponent == null) return false;
+    const oldRoomTiles = roomTiles.filter(tile => componentByKey.get(tile.x + "," + tile.z) === currentComponent);
+    const candidateComponents = [...new Set(roomTiles
+        .filter(tile => tile.terrain === "room" && componentByKey.get(tile.x + "," + tile.z) !== currentComponent)
+        .map(tile => componentByKey.get(tile.x + "," + tile.z)))];
+    for (let i = candidateComponents.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [candidateComponents[i], candidateComponents[j]] = [candidateComponents[j], candidateComponents[i]];
+    }
+    const previous = { x: record.model.position.x, y: record.model.position.y, z: record.model.position.z };
+    for (const component of candidateComponents) {
+        const candidates = roomTiles.filter(tile =>
+            tile.terrain === "room" && componentByKey.get(tile.x + "," + tile.z) === component
+        );
+        for (const tile of candidates) {
+            record.model.position.set(tile.x + 0.5, 0, tile.z + 0.5);
+            record.model.updateMatrixWorld(true);
+            if (!WORLD_AUTHORITY.isPlacementClear(record.model)) continue;
+            const newRoomTiles = roomTiles.filter(entry => componentByKey.get(entry.x + "," + entry.z) === component);
+            try {
+                WORLD_AUTHORITY.setSafeRoom(oldRoomTiles, false);
+                WORLD_AUTHORITY.setSafeRoom(newRoomTiles, true);
+            } catch (error) {
+                record.model.position.set(previous.x, previous.y, previous.z);
+                record.model.updateMatrixWorld(true);
+                console.error("[XANADU] Obelisk safe-room relocation failed.", error);
+                return false;
+            }
+            activeObeliskRooms.delete(record.safeRoomId);
+            talkerMapData = WORLD_AUTHORITY.getMapData();
+            activeMapRoomLookup = buildMapRoomLookup(talkerMapData);
+            const nextRoomId = activeMapRoomLookup.get(tile.x + "," + tile.z);
+            if (!nextRoomId) {
+                record.model.position.set(previous.x, previous.y, previous.z);
+                record.model.updateMatrixWorld(true);
+                return false;
+            }
+            record.safeRoomId = nextRoomId;
+            record.position = { x: tile.x, z: tile.z };
+            activeObeliskRooms.set(nextRoomId, { recordId: record.id, tiles: newRoomTiles });
+            WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, tile.x, tile.z);
+            lastObeliskRoomId = getMapRoomId(WORLD_AUTHORITY.getPlayerState());
+            Promise.resolve(RENDERING_AUTHORITY.applyWorldMaterials()).catch(error =>
+                console.error("[XANADU] Obelisk safe-room material refresh failed.", error)
+            );
+            GAME_STATE_AUTHORITY.addLog("The Obelisk's glow gutters. Its altar folds inward, then reappears in another room on this floor.", "interaction");
+            return true;
+        }
+    }
+    record.model.position.set(previous.x, previous.y, previous.z);
+    record.model.updateMatrixWorld(true);
+    GAME_STATE_AUTHORITY.addLog("The Obelisk's light fades, but no other clear room is available on this floor.", "system");
+    return false;
+}
+
 function finishTalkerEncounter(outcome) {
     const active = activeTalkerEncounter;
     if (!active) return false;
     const record = active.record;
     const name = getTalkerName(record);
 
-    if (outcome === "refused") {
+    if (record.talkerId === "obelisk") {
+        if (outcome !== "relocated") GAME_STATE_AUTHORITY.addLog("The Obelisk's glow recedes. Its altar remains silent.", "interaction");
+    } else if (outcome === "refused") {
         if (record.talkerId === "yamauba") {
             GAME_STATE_AUTHORITY.addLog(
                 'The Old Hag sneers, "Then keep your trinkets. You are as dull as you look."',
