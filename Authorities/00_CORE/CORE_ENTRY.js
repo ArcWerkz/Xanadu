@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.96
+   Version: 1.9.97
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1325,7 +1325,7 @@ function resolveSoulEtcherCrystallize(action) {
         vitals: { ...latest.vitals, mp: Number(player.mp) - 2 },
         metadata: {
             ...(latest.metadata || {}),
-            soulEtcherCrystallizeWindowEndRound: round + 2,
+            soulEtcherCrystallizeWindowEndRound: round + 1,
             soulEtcherCrystallizeCooldownTurnsRemaining: 0
         }
     });
