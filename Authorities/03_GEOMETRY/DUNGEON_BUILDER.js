@@ -233,6 +233,32 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         if (placements.some(item => enemySpawnMarkers.has(item.type) && safeRoomCells.has(item.x + "," + item.z))) {
             throw new Error("[XANADU] Enemy and Yōma key spawn markers cannot be placed in an Obelisk Safe Room.");
         }
+        if (placements.some(item => item.type === "obelisk")) {
+            const visited = new Set();
+            let relocationRoomFound = false;
+            for (const tile of roomTiles.values()) {
+                const startKey = tile.x + "," + tile.z;
+                if (visited.has(startKey)) continue;
+                const queue = [tile], component = [];
+                visited.add(startKey);
+                while (queue.length) {
+                    const current = queue.shift();
+                    component.push(current);
+                    for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                        const key = (current.x + dx) + "," + (current.z + dz);
+                        const neighbor = roomTiles.get(key);
+                        if (neighbor && !visited.has(key)) { visited.add(key); queue.push(neighbor); }
+                    }
+                }
+                if (component.some(entry => entry.terrain === "room") &&
+                    !component.some(entry => entry.terrain === "startRoom") &&
+                    !component.some(entry => safeRoomCells.has(entry.x + "," + entry.z))) {
+                    relocationRoomFound = true;
+                    break;
+                }
+            }
+            if (!relocationRoomFound) throw new Error("[XANADU] An Obelisk floor requires at least one other ordinary room for same-floor relocation.");
+        }
     }
     let startPosition = null;
     if (data.startPosition != null) {
