@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.78";
+const AUTHORITY_VERSION = "1.26.79";
 
 const state = {
     status: "uninitialized",
@@ -6280,7 +6280,7 @@ function renderCharacterSelect() {
     const disciplineMarkup = discipline => `
         <section class="xan-class-discipline">
             <h5>${discipline.id === "hound" ? "COMPANION // " : ""}${discipline.name}</h5>
-            <p>${discipline.description}</p>
+            ${selectedClass.id === "soul_etcher" ? "" : "<p>" + discipline.description + "</p>"}
             ${discipline.abilities.map(abilityMarkup).join("")}
         </section>`;
 
