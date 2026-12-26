@@ -374,6 +374,7 @@ export function createWorldInstance(options = {}) {
     };
 
     const floorTileMeshes = new Map();
+    const obeliskEffects = [];
 
     function registerMaterialTarget(mesh, materialId) {
         const targets = materialTargets[materialId];
@@ -869,7 +870,10 @@ export function createWorldInstance(options = {}) {
         }
         const light = new THREE.PointLight(0x62dfff, 3.2, 7, 2);
         light.position.y = 1.45;
-        group.add(altar, obelisk, wireRing, light, ...bonePosts);
+        const altarLight = new THREE.PointLight(0x8c6747, 0.32, 2.4, 2);
+        altarLight.position.y = 0.42;
+        group.add(altar, obelisk, wireRing, light, altarLight, ...bonePosts);
+        obeliskEffects.push({ material: stone, light, phase: (x * 0.71 + z * 0.37) % (Math.PI * 2) });
         group.position.set(x + 0.5, 0, z + 0.5);
         world.add(group);
         return group;
@@ -1597,6 +1601,11 @@ export function createWorldInstance(options = {}) {
 
         const frameTime = Number.isFinite(timestamp) ? timestamp : performance.now();
         updateMovementAnimation(frameTime); updateEyeReturn(frameTime);
+        for (const effect of obeliskEffects) {
+            const pulse = 0.5 + 0.5 * Math.sin(frameTime * 0.0017 + effect.phase);
+            effect.material.emissiveIntensity = 1.15 + pulse * 1.0;
+            effect.light.intensity = 2.4 + pulse * 1.4;
+        }
         renderer.render(scene, camera);
 
         animationFrame = requestAnimationFrame(render);
