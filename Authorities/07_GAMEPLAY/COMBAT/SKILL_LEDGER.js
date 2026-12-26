@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.25
+ * Version: 1.0.26
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.24";
+const VERSION = "1.0.26";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -991,6 +991,11 @@ const DEFINITIONS = {
     effect: {
       type: "damage",
       amount: 2
+    },
+    dosaDominance: {
+      dark: { consumeAllDark: true, secondHitChance: 0.20, secondHitHpCost: 0 },
+      light: { consumeAllLight: true, onDamagingHit: { healPlayerHpChance: 0.20, amount: 1 } },
+      neutral: { consumeBalance: false, effect: "normal_gnash" }
     }
   },
 
