@@ -6,6 +6,7 @@
 - Corrected the in-game Help class catalogue: Occultism now lists Embalm only; Purification lists Purify and Osmose; Fuse Tarots is described in the shared Inventory reference.
 - Reconciled Dosa, Player, Combat Flow, CORE, Interface, and root Glossary dossiers. Combat Flow now describes the live FEED DOG transaction rather than the retired Stalker / Player-and-Dog recovery lottery. Documented the current 1-or-3 GP award, 40% chance for 3 GP, HP/Hibernate behavior, eligibility, and five-step expiry.
 - Runtime catalogue versions: Combat Actors 1.4.7; Skill Ledger 1.0.22; Interface Authority 1.26.59. CORE_ENTRY remains 1.9.73; Gameplay State remains 1.5.12.
+- The audit also confirmed two unrelated discrepancies for follow-up: Dog Brace's approved 0-MP / 1-turn / Hibernate-at-1-HP design still differs from CORE's 1-MP / 2-turn / 40%-roll / Swipe-on-failure behavior; and the Skill Ledger still misclassifies shared Player Call under Dosa/Purification with obsolete 3-Talisman + all-MP costs. These are explicitly recorded in Combat Flow and were not changed in this pass.
 - Static syntax and source assertions only; no browser or in-game test was performed.
 
 ## 2026-12-25 — Retire Transmog to Player-class WIP
