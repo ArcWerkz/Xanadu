@@ -57,7 +57,7 @@ The payment label is derived from the product's configured resource:
 
 Inventory, Merchant, Session Status, Equipment, and the Options placeholder are accessed from a compact service tray in the top header, immediately to the right of the Xanadu title. Selecting a service opens its single shared display pane below the tray; selecting another service switches the pane, and selecting the active service or its close control collapses it. This is an accordion-style open/close interaction, not five permanently visible windows.
 
-The existing Inventory, Merchant (including the Old Hag shop mode), Equipment, and Session renderers are reused inside that pane. Their data, search/filter state, purchase commands, and equipment commands remain on their existing paths. The right sidebar retains Status, Abilities, Doggo, Occult, and Purification.
+The existing Inventory, Merchant (including the Old Hag shop mode), Equipment, and Session renderers are reused inside that pane. Their data, search/filter state, purchase commands, and equipment commands remain on their existing paths. The right sidebar retains Status, Abilities, Dog, Occult, and Purification.
 
 Options is currently a presentation placeholder and does not expose settings yet. The public `setPanel()` entry point accepts both the remaining sidebar panels and the service-tray panels; requesting `MERCHANT`, for example, opens the Merchant service pane.
 
@@ -104,9 +104,9 @@ At Gameplay State startup, each of the eight canonical Yōma Charm offers is ind
 
 Each acquired physical Charm stores its assigned rarity and its own remaining summoned-battle durability. The Merchant displays the session rarity, durability, and exact Tarot type/cost; its **PURCHASE** control is enabled only when the Player has enough of that Tarot category. The transaction consumes the required Tarot stacks and adds the Charm to Player inventory in one Gameplay State commit. It does not consume Gold.
 
-Durability is spent once after a battle in which that physical Charm was summoned. Onmyōji Call and Soul Etcher Substitute both count as summons; repeated use within the same encounter does not spend additional durability. A Charm with no remaining battles breaks and is removed from inventory after that battle. Master Charms are permanent.
+Durability is spent once after a battle in which that physical Charm was summoned. Dosa Call and Soul Etcher Substitute both count as summons; repeated use within the same encounter does not spend additional durability. A Charm with no remaining battles breaks and is removed from inventory after that battle. Master Charms are permanent.
 
-The crafting cost is separate from Onmyōji Call's in-battle cost of 3 MP. Call requires at least 3 MP, consumes exactly 3 MP, and requires no Talismans. Acquiring a Charm does not summon it or consume MP.
+The crafting cost is separate from Dosa Call's in-battle cost of 3 MP. Call requires at least 3 MP, consumes exactly 3 MP, and requires no Talismans. Acquiring a Charm does not summon it or consume MP.
 
 ### Purchase state
 
@@ -128,7 +128,7 @@ Spellbook and Charm product cards expose **PURCHASE** when their session offer i
 4. The required Tarot or Lucky Tarot stacks are consumed and one physical Charm is added to Player inventory with its rarity and durability in the same state commit.
 5. Core writes the acquisition result to the gameplay log.
 
-The catalogue offers remain present after acquisition; no finite stock, rotation, or refresh rule has been defined. Purchasing a Spellbook does not grant its contents; the physical book continues through Inventory READ / TRANSFER. Acquiring a Charm stores it for later summoning and does not trigger Onmyōji Call.
+The catalogue offers remain present after acquisition; no finite stock, rotation, or refresh rule has been defined. Purchasing a Spellbook does not grant its contents; the physical book continues through Inventory READ / TRANSFER. Acquiring a Charm stores it for later summoning and does not trigger Dosa Call.
 
 
 
