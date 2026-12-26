@@ -10,7 +10,7 @@ import {
 } from "../SKILL_POOL.js";
 
 const AUTHORITY_ID = "DOG_COMBAT";
-const AUTHORITY_VERSION = "1.2.3";
+const AUTHORITY_VERSION = "1.2.4";
 
 const DOG_INNATE_SKILLS = Object.freeze([
     "gnash",
@@ -201,7 +201,7 @@ function createDogCombatAuthority(dependencies = {}) {
         if (!isYomaSkill && !isSpellbookSkill && !isDogCommandAction) {
             return {
                 valid: false,
-                reason: "Dog can only use assigned Yōma skills or learned Spellbook skills."
+                reason: "Dog can only use innate commanded actions, assigned Yōma skills, or learned Spellbook skills."
             };
         }
 
