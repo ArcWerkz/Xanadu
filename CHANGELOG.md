@@ -1,3 +1,13 @@
+## 2026-12-26 — Soul Etcher class Action Command architecture correction
+
+- Rebuilt Soul Etcher's active class command set as **Shoot, Absorb, and Point**. They are registered as class abilities and appear in the shared Player Combat Action Commands list through the same renderer and class-sourced validation/execution route used by Dosa's Lantern and Mirror.
+- Removed the separate Soul Etcher combat-action registry entry and its special menu branch. No additional catalogue category, command dependency, or parallel action route remains.
+- Removed the obsolete class ability registrations, Skill Pool / Skill Ledger definitions, CORE executors, Charm-inventory command, damage interception, temporary participant handling, and lifecycle cleanup.
+- Preserved the existing Absorb and Point mechanics and their availability rules: Absorb requires a living Companion; Point requires at least 3 Player HP to pay its 2-HP cost.
+- Reconciled the Soul Etcher, shared Player, Combat, Combat Flow, CORE, Interface, and Glossary references. Character Select no longer presents a separate combat-action section for Soul Etcher.
+- Runtime versions: CORE_ENTRY **1.9.83**; Skill Pool **1.3.14**; Skill Ledger **1.0.30**; Combat Actors **1.4.10**; Player Class Combat Authority **1.4.5**; Interface Authority **1.26.74**.
+- JavaScript syntax checks passed for all six changed runtime modules. Targeted registry, class-validation, shared-menu, availability, and retired-registration assertions passed. No browser visual, pointer-interaction, or in-game combat test was performed.
+
 ## 2026-12-26 — Soul Etcher Body Horror runtime implementation
 - Registered Soul Etcher Shoot / Absorb / Point Player Combat Actions through Skill Pool, Skill Ledger, Combat Actors, Player Class Combat Authority, and the existing Player action pipeline.
 - Implemented Absorb's random living-Companion target, Medium Chance (40%) kill result, 2-turn caster HP regeneration, and 2-damage miss penalty. Removed the old weakened-enemy modifier.
