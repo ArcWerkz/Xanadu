@@ -131,3 +131,8 @@ The 12 Chambers Discipline presents two front-facing six-chamber cylinders, each
 ### Post-spin validator reveal — Interface Authority 1.26.46
 
 The Gambler cylinder retains the loaded question-mark bullet after activation. The Sharpshooter cylinder's three-revolution animation is the reveal gate: only its matching `animationend` event changes the Gambler bullet to the exact validator glyph supplied in CORE's landing record. The result remains concealed during the spin, including in accessible labels and title text. The Interface does not infer or reroll either cylinder result.
+
+
+### Sharpshooter cylinder mechanical rotation — Interface Authority 1.26.47
+
+The Sharpshooter cylinder rotates as a chamber face around a stationary central axle pin. The six chamber openings and loaded rounds rotate together beneath the fixed pin. The three counterclockwise revolutions use a 2.8-second motion profile: sustained rotation followed by progressively tighter deceleration and a precise final alignment to the CORE-selected landing chamber. The final landing and validator reveal remain synchronized to the cylinder animation's completion event. Reduced-motion preferences shorten the visual spin while preserving completion behavior.
