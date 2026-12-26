@@ -95,7 +95,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 - Canonical Player class ID: `dosa`.
 - Combat authority: `DOSA_COMBAT`, implemented by `Authorities/07_GAMEPLAY/COMBAT/Player/Classes/DOSA/DOSA_COMBAT_AUTHORITY.js`.
 - Class skill executor: `DOSA_SKILL_EXECUTOR`, implemented beside the combat authority.
-- Registered Dosa Action Commands: `lantern` and `mirror`.
+- Registered Dosa Action Commands: `lantern` and `mirror`; both are canonical entries in SKILL_POOL and SKILL_LEDGER and are available through Combat Authority's actor skill-access validation.
 - Encounter charge state is held on the active Player battle participant and initializes to 3 Lantern charges and 2 Mirror charges per battle.
 
 ## Runtime routing
