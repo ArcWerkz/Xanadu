@@ -3631,3 +3631,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Combat Authority now resolves Lantern and Mirror through its existing canonical registry and actor-access path. No bypass or special-case validation was added.
 - SKILL_POOL advanced to 1.3.9; SKILL_LEDGER to 1.0.17; Combat Actors to 1.4.3.
 - Static syntax checks passed for all three changed modules; seven targeted registration/access assertions passed.
+
+## 2026-12-26 — Soul Etcher Character Select Action Commands
+- Corrected the Soul Etcher Character Select catalogue: Crystalize and Substitute remain under **CLASS ABILITIES**, while Shoot, Absorb, and Point now appear under a separate **PLAYER COMBAT ACTIONS** heading, matching the Soul Etcher dossier.
+- Kept the existing in-combat command menu and runtime action classification unchanged; this closes the Character Select presentation omission without conflating class abilities and combat actions.
+- Interface Authority advanced to 1.26.73; updated the Interface dossier.
+- Source-level verification only; no browser visual or live in-game test was performed.
