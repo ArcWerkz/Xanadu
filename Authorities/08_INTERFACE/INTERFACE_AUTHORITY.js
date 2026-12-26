@@ -3806,16 +3806,7 @@ function renderTurnMenu() {
             else if (classId === "gambler") {
                 const actions = PLAYER_COMBAT_ACTIONS[classId] || [];
                 for (const skillId of actions) {
-                    const livingCompanions = state.combatParticipants.filter(participant =>
-                        participant.id !== "player" && Number(participant.vitals?.hp) > 0 &&
-                                    );
-                    addOption(
-                        skillId.replace(/_/g, " ").toUpperCase(),
-                        "ability." + skillId,
-                        false,
-                        (skillId === "absorb" && livingCompanions.length === 0) ||
-                        (skillId === "point" && Number(state.data.player?.hp) <= 2)
-                    );
+                    addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
                 }
             } else if (classId !== "dosa" && classId !== "soul_etcher") addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
@@ -3844,7 +3835,8 @@ function renderTurnMenu() {
                 if (classId === "mercenary" && skillId === "shoot" && bulletCount > 0) continue;
                 const poachUnavailable = classId === "hunter" && skillId === "poach" && hunterHideCount >= 9;
                 const livingCompanions = state.combatParticipants.filter(participant =>
-                    participant.id !== "player" && Number(participant.vitals?.hp) > 0
+                    participant.id !== "player" && participant.side === "party" &&
+                    Number(participant.vitals?.hp) > 0
                 );
                 const soulEtcherUnavailable = classId === "soul_etcher" && (
                     (skillId === "absorb" && livingCompanions.length === 0) ||
@@ -4550,7 +4542,7 @@ function createSoulEtcherStageGlyph(stage) {
 function renderSoulEtcherBodyHorror(section) {
     const player = state.data.player || {};
     const companions = state.combatParticipants.filter(participant =>
-        participant.id !== "player" && participant.side === "party" &&
+        participant.id !== "player" && participant.side === "party"
     );
     const clones = companions.filter(participant =>
         participant.metadata?.soulEtcherClone === true && Number(participant.vitals?.hp) > 0
