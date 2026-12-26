@@ -1,3 +1,11 @@
+## 2026-12-26 — Share Charm Call slot placement with Soul Etcher Split Off
+
+- Extracted the existing Charm Call vacant-Companion-slot selection into one CORE resolver and reused it for passive Split Off. Both now select the first available slot using the same `companionSlot` participant metadata.
+- Split Off retains its Soul Etcher-specific behavior: automatic Player-turn-start trigger, 1 HP cost with a 2-HP minimum, no Charm invocation, no MP or inventory cost, and no Player action consumption.
+- Pound of Flesh remains a normal Battle Authority Companion participant. The existing Interface Authority subscription continues to display it in the normal Companion slot and the mirrored Body Horror Discipline growth slot; its action remains scheduled for Companion phase.
+- Preserved Point's existing Soul Etcher-specific slot-selection behavior and left the Discipline renderer unchanged.
+- CORE_ENTRY advanced to **1.9.88**. Source-level inspection only; no browser or in-game test was performed.
+
 ## 2026-12-26 — Correct Soul Etcher Absorb caster healing and Companion death
 
 - Kept Absorb's regeneration attached to its actual caster: the Player receives it when Soul Etcher casts Absorb, and the Organelle receives it when an Organelle auto-casts Absorb.
