@@ -1,3 +1,7 @@
+## Gambler 12 Chambers loading and Commitment
+
+CORE_ENTRY owns the six Sharpshooter event-loading triggers and Gambler's Commitment passive. At the start of every Gambler Player turn, Commitment attempts to load one randomly selected glyph into a vacant Sharpshooter chamber, with a 20% Low Chance to attempt a second independently selected glyph. The six event triggers remain independent: Companion damage loads Devil; a missed Player Ability or Skill loads Empress; Player HP regeneration loads Tower; a single incoming Player damage instance of at least 3 loads Judgement; casting a Spellbook Spell loads Hierophant; and spending all remaining MP loads Fool. Only Tower and Judgement reject a duplicate while that glyph is already loaded; Devil, Empress, Hierophant, and Fool may repeat. All rounds use random vacant chambers, occupied chambers are never overwritten, and a full cylinder rejects further loads. CORE_ENTRY version: **1.9.63**.
+
 ## Chest accessory rewards
 
 CORE_ENTRY resolves an independent 20% accessory reward roll when a loot chest is opened. If a chest has either accessory property explicitly configured, the reward is guaranteed and any `random` property is resolved by Gameplay State. If both properties are `random`, the reward uses a 20% chance. Chest accessory rewards are added to Inventory with their rarity-based STAT bonus, random STAT, inscription, and slot-specific vitality bonuses. Existing Gold and Spellbook rolls are preserved. CORE_ENTRY version: **1.9.59**.
@@ -27,7 +31,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.58**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.63**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
