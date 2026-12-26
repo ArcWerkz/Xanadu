@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.74";
+const AUTHORITY_VERSION = "1.26.75";
 
 const state = {
     status: "uninitialized",
@@ -26,6 +26,10 @@ const state = {
     battle: null,
     unsubscribeBattle: null,
     combatParticipants: [],
+    soulEtcherAbsorbResult: null,
+    soulEtcherHeartFlash: null,
+    soulEtcherHeartFlashTimer: null,
+    lastSoulEtcherPlayerHp: null,
     activeCombatTurn: null,
     callSelectionSlot: null,
     activePanel: "ABILITIES",
@@ -3472,10 +3476,34 @@ function connectBattle(context) {
     const initial = battle.getState();
     state.combatParticipants = initial?.phase === "active" && Array.isArray(initial.participants)
         ? initial.participants.filter(participant => participant.side === "party") : [];
+    const initialPlayer = Array.isArray(initial?.participants)
+        ? initial.participants.find(participant => participant.id === "player") : null;
+    state.lastSoulEtcherPlayerHp = initialPlayer ? Number(initialPlayer.vitals?.hp) : null;
+    state.soulEtcherAbsorbResult = ["success", "failure"].includes(initialPlayer?.metadata?.soulEtcherAbsorbResult)
+        ? initialPlayer.metadata.soulEtcherAbsorbResult : null;
+    state.soulEtcherHeartFlash = null;
+    if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
+    state.soulEtcherHeartFlashTimer = null;
     state.deathScreenVisible = initial?.phase === "ended" && initial.result?.outcome === "defeat";
     state.unsubscribeBattle = battle.subscribe(snapshot => {
-        state.combatParticipants = snapshot?.phase === "active" && Array.isArray(snapshot.participants)
-            ? snapshot.participants.filter(participant => participant.side === "party") : [];
+        const participants = Array.isArray(snapshot?.participants) ? snapshot.participants : [];
+        const playerParticipant = participants.find(participant => participant.id === "player") || null;
+        const playerHp = playerParticipant ? Number(playerParticipant.vitals?.hp) : null;
+        if (Number.isFinite(playerHp) && Number.isFinite(state.lastSoulEtcherPlayerHp) &&
+            playerHp !== state.lastSoulEtcherPlayerHp) {
+            state.soulEtcherHeartFlash = playerHp < state.lastSoulEtcherPlayerHp ? "damage" : "heal";
+            if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
+            state.soulEtcherHeartFlashTimer = setTimeout(() => {
+                state.soulEtcherHeartFlash = null;
+                state.soulEtcherHeartFlashTimer = null;
+                render();
+            }, 700);
+        }
+        state.lastSoulEtcherPlayerHp = Number.isFinite(playerHp) ? playerHp : null;
+        state.soulEtcherAbsorbResult = ["success", "failure"].includes(playerParticipant?.metadata?.soulEtcherAbsorbResult)
+            ? playerParticipant.metadata.soulEtcherAbsorbResult : null;
+        state.combatParticipants = snapshot?.phase === "active"
+            ? participants.filter(participant => participant.side === "party") : [];
         state.deathScreenVisible = snapshot?.phase === "ended" && snapshot.result?.outcome === "defeat";
         render();
     });
@@ -4505,8 +4533,13 @@ function createSoulEtcherSvg(tag, attrs = {}) {
     return node;
 }
 
-function createSoulEtcherHeartGlyph(hp, maxHp, disabled) {
-    const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": "Anatomical heart representing Player HP" });
+function createSoulEtcherHeartGlyph(hp, maxHp, disabled, absorbResult = null, flash = null) {
+    const visibleMarker = flash === "damage" ? "failure"
+        : flash === "heal" ? "success"
+        : absorbResult;
+    const markerLabel = visibleMarker === "success" ? "Player health gained"
+        : visibleMarker === "failure" ? "Player health lost" : "No recent Absorb result";
+    const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": "Anatomical heart representing Player HP. " + markerLabel });
     const ratio = Math.max(0, Math.min(1, Number(maxHp) > 0 ? Number(hp) / Number(maxHp) : 0));
     const defs = createSoulEtcherSvg("defs");
     const clip = createSoulEtcherSvg("clipPath", { id: "soul-etcher-heart-clip" });
@@ -4517,6 +4550,22 @@ function createSoulEtcherHeartGlyph(hp, maxHp, disabled) {
     svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabled ? "#77736f" : "#4a3434", stroke: disabled ? "#999" : "#d6a0a0", "stroke-width": 3 }));
     svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabled ? "#77736f" : "#b92732", "clip-path": "url(#soul-etcher-heart-clip)" }));
     svg.appendChild(createSoulEtcherSvg("path", { d: "M48 18 C45 7 49 3 56 5 L63 9 L62 21 M68 19 C68 8 76 6 81 12 L83 21 M48 38 C39 43 34 54 37 63 M57 42 C66 48 69 57 66 66 M48 67 C52 73 57 77 62 79", fill: "none", stroke: disabled ? "#aaa" : "#e5a0a0", "stroke-width": 3, "stroke-linecap": "round" }));
+    if (visibleMarker) {
+        const isGain = visibleMarker === "success";
+        const marker = createSoulEtcherSvg("text", {
+            x: 13, y: 30, "text-anchor": "middle", "font-size": 29,
+            "font-weight": 900, fill: isGain ? "#050505" : "#ffffff",
+            stroke: isGain ? "#ffffff" : "#171313", "stroke-width": 1.2,
+            "paint-order": "stroke", "stroke-linejoin": "round",
+            "aria-label": isGain ? "Plus" : "Minus"
+        });
+        marker.textContent = isGain ? "+" : "−";
+        if (flash) marker.appendChild(createSoulEtcherSvg("animate", {
+            attributeName: "opacity", values: "1;0.15;1;0",
+            keyTimes: "0;0.25;0.65;1", dur: "700ms", fill: "freeze"
+        }));
+        svg.appendChild(marker);
+    }
     return svg;
 }
 
@@ -4566,7 +4615,7 @@ function renderSoulEtcherBodyHorror(section) {
     heart.style.flexShrink = "0";
     heart.style.minWidth = "104px";
     heart.style.padding = "8px";
-    const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0);
+    const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0, state.soulEtcherAbsorbResult, state.soulEtcherHeartFlash);
     heartGlyph.style.width = "76px";
     heartGlyph.style.height = "76px";
     heart.appendChild(heartGlyph);
@@ -7364,6 +7413,11 @@ function shutdown() {
     state.battle = null;
     state.world = null; state.eyeDrag = null;
     state.combatParticipants = [];
+    state.soulEtcherAbsorbResult = null;
+    state.soulEtcherHeartFlash = null;
+    if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
+    state.soulEtcherHeartFlashTimer = null;
+    state.lastSoulEtcherPlayerHp = null;
     state.activeCombatTurn = null;
 
     restoreWorldCanvas();
