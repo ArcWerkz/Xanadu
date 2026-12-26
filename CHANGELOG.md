@@ -1,3 +1,11 @@
+## 2026-12-25 — Unstable Talisman feeding
+
+- Replaced the Unstable Talisman's former Stalker / Player-and-Dog recovery lottery with the Inventory **FEED DOG** command.
+- Feeding a living Dog restores 3 HP. Feeding while Dog is Hibernating immediately ends Hibernate and restores Dog to 50% MAX HP.
+- Feeding grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. Dog's existing Form GP cap and evolution transaction apply.
+- Kept the five-successful-movement-step expiry after battle for unused Unstable Talismans. Tarot feeding remains a separate inventory interaction.
+- Updated CORE command routing, Gameplay State's atomic inventory/HP/GP transaction, Inventory UI, Skill Ledger, Dog and Dosa dossiers, and glossary.
+
 ## 2026-12-25 — Dog Embody, Balance Portrait, and Form 5 Transfer
 - Added Dog's commanded Embody action alongside Yōma Ledger Gnash and Swipe. Embody requires Light or Dark dominance and remains active until that dominance shifts. Light restores 1 Dog HP per Dog turn and adds Player Humanity × 0.100 damage; Dark adds 1 damage and costs Dog 1 HP per Dog turn.
 - Wired Embody through the canonical Skill Pool, Skill Ledger, Dog Combat Authority, Combat Actors access catalogue, CORE Dog command route, turn-start effect resolution, and shared damage resolver.
