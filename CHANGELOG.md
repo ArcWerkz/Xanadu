@@ -5,8 +5,9 @@
 - Implemented Body Horror's anatomical Heart / two SVG growth-slot display, Player HP tracking, 1-HP transfer to every living clone, and disabled grey Heart when no living clone exists.
 - Implemented passive Split Off; Pound of Flesh Base Attack / Wild Growth; Organelle expiry, aggression, automatic Absorb, and evolution; Perfect Clone persistence, Genetic Hardening, and automatic Shoot. Point-created Organelle participates in the Companion phase immediately following the Player turn and does not consume expiry during its creation round.
 - Extended Turn Authority Companion scheduling to include Soul Etcher clone participants. Removed the former Body Horror low-health subsumption handler, pending corpse condition, and deliberate corpse-creation rule.
-- Updated Soul Etcher, Player, Combat, Combat Flow, CORE, Interface, and Glossary dossiers. Versions: CORE_ENTRY 1.9.81; Skill Pool 1.3.13; Skill Ledger 1.0.28; Combat Actors 1.4.9; Player Class Combat Authority 1.4.4; Turn Authority 1.3.5; Interface Authority 1.26.71.
+- Updated Soul Etcher, Player, Combat, Combat Flow, CORE, Interface, and Glossary dossiers. Versions: CORE_ENTRY 1.9.82; Skill Pool 1.3.13; Skill Ledger 1.0.28; Combat Actors 1.4.9; Player Class Combat Authority 1.4.4; Turn Authority 1.3.5; Interface Authority 1.26.72.
 - Aligned the Absorb command's disabled state with runtime eligibility for all living Companions, including currently untargetable participants.
+- Prevented passive Split Off and the Heart transfer from reducing Soul Etcher to 0 HP: each requires at least 2 Player HP before its 1-HP transfer/shed.
 - Static JavaScript syntax and targeted source checks passed. No browser visual, pointer, or in-game combat test was performed.
 
 ## 2026-12-26 — Soul Etcher Body Horror and Combat Action redesign (design dossier)
