@@ -125,6 +125,10 @@ When Dog is an active party participant, the shared combat Inspect report includ
 
 Dog starts with 5/5 MP. Maximum MP is 5. Scratch Fleas restores 1 MP on the turn it triggers; MP cannot exceed the maximum.
 
+## Dosa Mirror interaction
+
+While Dosa has an available Mirror charge, each successful Dog hit against a living enemy advances Dosa's reflection strength from x1 to x3, then x6. The multiplier applies when the next incoming enemy hit against Dosa or Dog is split and reflected. This is a Dosa Action Command interaction; it does not change the damage or cost of Dog's own skills.
+
 ## Combat skills and costs
 
 Dog's commanded turn exposes his innate **Gnash** and **Swipe**, every Yōma skill he has acquired through Tarot inheritance, and every Spellbook skill he has learned. All currently available commanded skills are presented in the active Dog turn menu; the menu is not restricted to a fixed subset. Guard is a separate inherent Companion ability, not a Yōma skill.
