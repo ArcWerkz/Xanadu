@@ -136,6 +136,16 @@ A complete action path should be described in this order:
 
 Do not describe a feature as implemented merely because it is visible in the interface, registered in a catalogue, or documented. Trace the complete path and verify the gameplay effects.
 
+## Gambler / 12 Chambers terms
+
+| Term | Canonical meaning / usage |
+|---|---|
+| **12 Chambers** | Gambler Discipline using two six-chamber revolvers: the Gambler cylinder supplies a concealed validator; the Sharpshooter cylinder supplies event-loaded rounds and the final landing glyph. |
+| **Sharpshooter round** | A glyph-bearing bullet loaded into a randomly selected vacant chamber by a defined combat event or Commitment. Chamber position does not determine glyph identity. |
+| **Commitment** | Gambler's passive start-of-Player-turn loading effect: one random Sharpshooter round, with a 20% Low Chance for a second. |
+| **Tower / Judgement loading restriction** | Only these two glyphs are limited to one loaded round each at a time. The restriction does not apply to Devil, Empress, Hierophant, or Fool. |
+| **Gambler validator** | The privately prepared random glyph/chamber in Gambler's cylinder. It remains hidden until the Sharpshooter spin settles and is compared against the Sharpshooter landing. |
+
 ## Linkback index — canonical files and authority
 
 These links point to the files that own the detailed rules or implementation. This glossary summarizes terminology; it does not replace those sources.
