@@ -21,6 +21,11 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Scope:** Gambler replaces the shared Guard combat action with Take Cover. This is not the Brawler's Guard Stance and does not use Grit, the Counter gauge, or the Brawler damage gate.
 - **Damage-triggered passive:** Whenever Gambler actually takes positive damage, whether or not Take Cover was active, automatically apply Coin Toss's Tails secondary escape effect without casting Coin Toss or consuming another Player action. This automatic trigger places the normal Coin Toss skill on a 1-turn cooldown, preventing a passive defensive trigger followed by another Coin Toss roll on the Player's turn.
 - **Runtime:** Connected through the Player ability validator and executor. The shared damage resolver applies it to direct and DOT damage, including the Devil per-action tick, after Substitute / Hound interception and before the separate Vigilance evade roll. The effect is consumed on the next positive incoming damage attempt, whether its 40% evade roll succeeds or fails.
+- **All In / Double Down:** While Take Cover is active, an actual positive damage result queues **All In**; a successful Take Cover evade queues **Double Down**. The queued effect activates at the start of the next Player turn, not during the incoming damage resolution.
+  - **All In → Tower:** Applies Tower's existing effect: reduce incoming damage by 2 for 2 turns.
+  - **Double Down → Judgement:** Applies Judgement's existing effect: deal 1 immediate damage to every living enemy, then deal 1 damage per Player action for 3 turns.
+  - Each trigger has its own 2-turn prevention window after its effect activates. The same trigger cannot queue again during its two blocked Player turns. The cooldowns are independent.
+  - These are direct effect activations, not Sharpshooter ammunition loads. Existing Sharpshooter chamber-loading triggers and 12 Chambers remain unchanged.
 
 ## Class abilities
 
