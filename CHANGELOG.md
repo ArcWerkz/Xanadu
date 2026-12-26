@@ -1,3 +1,10 @@
+## 2026-12-26 — Adjust outer Dog silhouette eyes
+- Lowered the left and right red eyes on the Dog silhouette overlay by 3 px; the center eye remains unchanged.
+- Applied the same placement adjustment to both awake/open and hibernating/closed eye glyphs.
+- Interface Authority advanced to **1.26.68**. Updated Interface dossier.
+- Static JavaScript syntax and targeted source checks passed. No browser or in-game visual test was performed.
+
+
 ## 2026-12-26 — Fix immutable result handling in Dark Gnash
 - Fixed Dosa's Dark-dominant Gnash follow-up. Skill Execution Authority returns frozen result objects, so assigning the second hit into `result.targets` threw a read-only-property TypeError.
 - CORE now creates a new aggregate result containing both hit records and the second-hit marker. The second hit still uses normal Gnash damage without paying Dog's HP cost twice; Light Gnash and Neutral Gnash behavior are unchanged.
