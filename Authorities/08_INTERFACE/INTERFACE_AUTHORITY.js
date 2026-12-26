@@ -5720,7 +5720,7 @@ function renderCharacterSelect() {
                 { id: "occultism", name: "Occultism", description: "Corpse rites, enemy-skill harvesting, and Tarot crafting.", abilities: [
                     ["Embalm", "Marks any living enemy for 2 turns, dealing 1 damage at each round end. Any-source lethal damage during the mark leaves an Unstable Talisman; normal loot is unchanged."],
                     
-                    ["Fuse Tarots", "Occultism action; opens a compact two-slot fusion interface outside battle, with equal 50/50 odds."]
+                    ["Fuse Tarots", "Shared Inventory function for every Player; opens a two-slot fusion interface outside battle, with equal 50/50 odds."]
                 ]},
                 { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
                     ["Purify", "Consumes 2 MP and 1 Mirror charge for a 20% chance to instantly kill an enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1."],
