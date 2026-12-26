@@ -109,7 +109,7 @@ Use these verbs consistently in design, dossiers, interface text, and code comme
 | **Player** | The human-controlled protagonist and persistent Player record. Use “Player” as the proper gameplay role, not as a synonym for every combat actor. |
 | **Player class** | The selected class that determines class-specific abilities and Discipline access. |
 | **Player ability** | Broad umbrella only. When discussing implementation or eligibility, specify its actual category and source. |
-| **Shared Player ability** | A Player capability available independently of class, such as Inspect / Talk, shared Guard, and Call / Dismiss. |
+| **Shared Player ability** | A Player capability available independently of class, such as Inspect / Talk, shared Guard, and Call / Dismiss. Call is a 3 MP base-cost Charm summon with no Talisman cost. |
 | **Player Combat action** | A command presented for combat use. It may be shared or class-specific. |
 | **Player Action Command** | A specific action-source/catalogue category. Do not assume every Player Combat action uses this route. |
 | **Class-sourced action** | An action submitted under the current Player class identity and validated by the class combat authority. |
@@ -150,6 +150,7 @@ Do not describe a feature as implemented merely because it is visible in the int
 | **Purify** | Dosa Purification Discipline Ability. Costs 2 MP and 1 Mirror charge for a Low Chance (20%) to instantly kill one living enemy. A miss consumes one additional Mirror charge. Adds 2 Light and removes 1 Dark. |
 | **Osmose** | Dosa Purification Discipline Ability. Costs 1 HP and 1 MP and restores 1 Lantern and 1 Mirror charge. Light dominance adds 2 Player HP, 1 Dog HP, and 1 Dog MP. Dark dominance grants Dog +1 outgoing damage and -1 incoming damage, plus a Medium Chance (40%) to strike a random enemy for 1 damage at Enemy-turn start. |
 | **Dosa Light/Dark Balance** | Persistent Player-state values used by Dosa Mystic Arts. Embalm adds 2 Dark and removes 1 Light; Purify adds 2 Light and removes 1 Dark. The larger value is dominant; equal values are Neutral. |
+| **Dog Brace** | Dog's 0-MP, 1-turn reactive stance with a 2-turn cooldown. A positive damage instance has a 20% chance to trigger free Swipe if Dog survives; Light heals 1 HP if no damage is taken that turn; Dark gives each Swipe target a 20% chance to be Frozen for one enemy turn. It does not redirect aggro or prevent fatal damage. |
 | **Embody** | Dog's commanded balance-attunement action. While Light dominates, Dog restores 1 HP per Dog turn and gains additional damage equal to Player Humanity × 0.100. While Dark dominates, Dog gains +1 damage and loses 1 HP per Dog turn. The attunement ends when its dominance shifts. |
 | **Bargain** | Unassigned WIP Player-class concept. Not registered, selectable, or executable; mechanics remain undefined. |
 | **Transmog** | Former Dosa Purification concept: consume a selected Spellbook to create a Talisman. Retained only in the Player-class WIP reserve; not registered, selectable, or executable. |
