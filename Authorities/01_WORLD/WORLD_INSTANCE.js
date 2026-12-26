@@ -847,7 +847,7 @@ export function createWorldInstance(options = {}) {
             color: 0x9ceaff, emissive: 0x32cfff, emissiveIntensity: 1.65,
             roughness: 0.24, metalness: 0.18
         });
-        const altar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.34, 0.16, 8), bone);
+        const altar = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.31, 0.16, 8), bone);
         altar.position.set(-0.18, 0.08, 0.12);
         altar.castShadow = true;
         altar.receiveShadow = true;
@@ -860,7 +860,7 @@ export function createWorldInstance(options = {}) {
         obelisk.position.set(0.18, 0.97, -0.10);
         obelisk.castShadow = true;
         obelisk.receiveShadow = true;
-        const wireRing = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.018, 6, 32), wire);
+        const wireRing = new THREE.Mesh(new THREE.TorusGeometry(0.30, 0.018, 6, 32), wire);
         wireRing.rotation.x = Math.PI / 2;
         wireRing.position.set(-0.18, 0.42, 0.12);
         const bonePosts = [];
