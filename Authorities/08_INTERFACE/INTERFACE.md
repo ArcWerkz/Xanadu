@@ -193,3 +193,8 @@ Source update: Interface Authority 1.26.78. Source-level inspection only; no bro
 ## Soul Etcher Discipline description presentation — Interface Authority 1.26.79
 
 Character Select omits the introductory description paragraph from both Soul Etcher Discipline entries (Homunculus Arts and Body Horror). Their Discipline names and complete ability descriptions remain visible. Other Player classes retain their Discipline description paragraphs. This is a presentation-only change; in-combat Discipline panels and gameplay behavior are unchanged. Source-level verification only; no browser visual test was performed.
+
+
+## Soul Etcher in-game Discipline presentation — Interface Authority 1.26.80
+
+The in-game Homunculus Arts and Body Horror Discipline tabs no longer render their explanatory paragraph blocks. Homunculus Arts retains the live three-shard crystal display and Crystallize / Process and Prime / Detonate controls; Body Horror retains the live Heart and two clone-growth slots. No gameplay behavior, controls, or other classes are changed. Source-level verification only; no live in-game visual test has been performed.
