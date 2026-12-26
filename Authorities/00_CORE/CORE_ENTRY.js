@@ -2860,15 +2860,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
                 conditions: (latestPlayer.conditions || []).filter(condition => condition.type !== "hound_bodyguard")
             });
         }
-        const vigilance = targetConditions.find(condition =>
-            condition.type === "vigilance" && Number(condition.remainingTurns) > 0
-        );
-        if (vigilance && Math.random() < Number(vigilance.chancePerHit ?? 0.50)) {
-            logCombat("Vigilance dodged an incoming hit.");
-            return { damage: 0, remainingHP: target.vitals.hp, dodged: true };
-        }
-    }
-
     if (target.id === "player" && outgoingDamage > 0) {
         const takeCover = targetConditions.find(condition => condition.type === "gambler_take_cover");
         if (takeCover) {
@@ -2882,6 +2873,15 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
                 return { damage: 0, remainingHP: target.vitals.hp, dodged: true, takeCover: true };
             }
             logCombat("Take Cover failed: Gambler remained exposed to the incoming damage instance.");
+        }
+    }
+
+        const vigilance = targetConditions.find(condition =>
+            condition.type === "vigilance" && Number(condition.remainingTurns) > 0
+        );
+        if (vigilance && Math.random() < Number(vigilance.chancePerHit ?? 0.50)) {
+            logCombat("Vigilance dodged an incoming hit.");
+            return { damage: 0, remainingHP: target.vitals.hp, dodged: true };
         }
     }
 
