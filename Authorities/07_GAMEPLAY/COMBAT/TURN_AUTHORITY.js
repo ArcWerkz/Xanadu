@@ -7,7 +7,7 @@ const AUTHORITY_VERSION = "1.3.3";
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
     PLAYER: "player",
-    DOGGO: "doggo",
+    DOG: "dog",
     ENEMY: "enemy",
     ROUND_END: "round_end"
 });
@@ -32,7 +32,7 @@ function createTurnAuthority(dependencies = {}) {
 
     let callbacks = {
         onPlayerTurn: null,
-        onDoggoTurn: null,
+        onDogTurn: null,
         onEnemyTurn: null,
         onRoundEnd: null,
         onPhaseChange: null
@@ -80,7 +80,7 @@ function createTurnAuthority(dependencies = {}) {
         const hp = participant.vitals.hp;
 
         return (Number.isFinite(hp) && hp > 0) ||
-            (participant.id === "doggo" && (participant.conditions || []).some(condition => condition.type === "doggo_hibernating")) ||
+            (participant.id === "dog" && (participant.conditions || []).some(condition => condition.type === "dog_hibernating")) ||
             (participant.id === "hound" && participant.metadata?.humanForm === true);
     }
 
@@ -220,7 +220,7 @@ function createTurnAuthority(dependencies = {}) {
         return true;
     }
 
-    function beginDoggoPhase() {
+    function beginDogPhase() {
         if (!isBattleActive()) {
             resetTurnState();
             return false;
@@ -228,7 +228,7 @@ function createTurnAuthority(dependencies = {}) {
 
         const companions = getParticipants().filter(participant =>
             participant.side === "party" &&
-            (participant.id === "doggo" || participant.id === "hound" || participant.category === "unit") &&
+            (participant.id === "dog" || participant.id === "hound" || participant.category === "unit") &&
             isAlive(participant)
         );
 
@@ -241,18 +241,18 @@ function createTurnAuthority(dependencies = {}) {
         }
 
         const activeCompanion = companions.find(participant =>
-            participant.id === "doggo"
+            participant.id === "dog"
         ) || companions[0];
 
         setPhase(
-            TURN_PHASES.DOGGO,
+            TURN_PHASES.DOG,
             activeCompanion.id,
             companions.map(participant => participant.id),
             true
         );
 
         invokeCallback(
-            callbacks.onDoggoTurn,
+            callbacks.onDogTurn,
             {
                 round: state.round,
                 participant: clone(activeCompanion),
@@ -387,7 +387,7 @@ function createTurnAuthority(dependencies = {}) {
 
         if (
             state.phase !== TURN_PHASES.PLAYER &&
-            state.phase !== TURN_PHASES.DOGGO
+            state.phase !== TURN_PHASES.DOG
         ) {
             return false;
         }
@@ -430,11 +430,11 @@ function createTurnAuthority(dependencies = {}) {
                         return true;
                     }
                 }
-                const advanced = beginDoggoPhase();
+                const advanced = beginDogPhase();
                 return advanced || !isBattleActive();
             }
 
-            if (state.phase === TURN_PHASES.DOGGO) {
+            if (state.phase === TURN_PHASES.DOG) {
                 state.advancing = false;
                 const advanced = beginEnemyPhase();
                 return advanced || !isBattleActive();
@@ -467,7 +467,7 @@ function createTurnAuthority(dependencies = {}) {
             return completeAction(actorId);
         }
 
-        if (state.phase === TURN_PHASES.DOGGO) {
+        if (state.phase === TURN_PHASES.DOG) {
             return completeAction(actorId);
         }
 
@@ -520,8 +520,8 @@ function createTurnAuthority(dependencies = {}) {
                 callbacks.onPlayerTurn = dependencies.onPlayerTurn;
             }
 
-            if (typeof dependencies.onDoggoTurn === "function") {
-                callbacks.onDoggoTurn = dependencies.onDoggoTurn;
+            if (typeof dependencies.onDogTurn === "function") {
+                callbacks.onDogTurn = dependencies.onDogTurn;
             }
 
             if (typeof dependencies.onEnemyTurn === "function") {
@@ -639,8 +639,8 @@ function createTurnAuthority(dependencies = {}) {
         return state.phase === TURN_PHASES.PLAYER;
     }
 
-    function isDoggoTurn() {
-        return state.phase === TURN_PHASES.DOGGO;
+    function isDogTurn() {
+        return state.phase === TURN_PHASES.DOG;
     }
 
     function isEnemyTurn() {
@@ -683,7 +683,7 @@ function createTurnAuthority(dependencies = {}) {
 
         callbacks = {
             onPlayerTurn: null,
-            onDoggoTurn: null,
+            onDogTurn: null,
             onEnemyTurn: null,
             onRoundEnd: null,
             onPhaseChange: null
@@ -717,7 +717,7 @@ function createTurnAuthority(dependencies = {}) {
 
         isPlayerTurn,
         grantPlayerBonusAction,
-        isDoggoTurn,
+        isDogTurn,
         isEnemyTurn,
         isRoundEnd,
 
