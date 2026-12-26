@@ -41,6 +41,15 @@ This dossier holds Player-class abilities and discipline concepts removed from a
 - **Status:** Removed from the active command set and retained here as a WIP Player-class concept at the user's direction. It is not registered, selectable, or executable.
 - **Mechanics:** Not specified in this reserve entry. Do not infer costs, targets, success chances, or effects; retain the concept name until it is deliberately assigned and defined.
 
+## Unassigned Player-class concept
+
+### Transmog
+- **Former association:** Dosa Purification / Mystic Arts.
+- **Former cost:** 1 MP.
+- **Former target:** One selected Spellbook in Player Inventory.
+- **Former effect:** Consumes the selected Spellbook and creates one Talisman.
+- **Status:** Removed from active Player runtime at the user's direction and retained here as a WIP Player-class concept. It is not registered, selectable, or executable. No Player class currently owns it.
+
 ## Status boundary
 
 - This dossier is a design reserve, not a runtime catalogue.
