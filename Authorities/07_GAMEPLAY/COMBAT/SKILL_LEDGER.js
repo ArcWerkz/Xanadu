@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.28
+ * Version: 1.0.29
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -971,6 +971,7 @@ const DEFINITIONS = {
     classification: "class_ability",
     owner: { type: "class", id: "soul_etcher" },
     cost: { hp: 2 },
+    condition: { minimumActorHp: 3 },
     target: "single_enemy",
     effect: {
       type: "command_companions",
@@ -985,6 +986,7 @@ const DEFINITIONS = {
     classification: "discipline_ability",
     owner: { type: "discipline", classId: "soul_etcher", id: "body_horror" },
     cost: { hp: 1 },
+    condition: { minimumActorHp: 2, requiresLivingClone: true },
     target: "living_body_horror_clones",
     effect: {
       type: "transfer_player_hp",
