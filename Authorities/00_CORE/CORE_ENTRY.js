@@ -699,7 +699,7 @@ function publishGamblerCylinderState(cylinderState) {
         ? { glyph: cylinderState.validator.glyph, chamberIndex: cylinderState.validator.chamberIndex }
         : null;
     const lastLanding = cylinderState.lastLanding
-        ? { ...cylinderState.lastLanding }
+        ? { ...cylinderState.lastLanding, encounterId: cylinderState.encounterId }
         : null;
     if (
         JSON.stringify(participant.metadata?.gamblerCylinder) === JSON.stringify(slots) &&
