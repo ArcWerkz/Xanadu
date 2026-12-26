@@ -53,12 +53,6 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 - **Feed Dog:** Inventory FEED DOG consumes the Unstable Talisman. It grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. If Dog is alive, it restores 3 HP; if Dog is Hibernating, it immediately awakens at 50% MAX HP.
 - **In-game target command:** `occult.embalm.<participantId>`.
 
-#### Fuse Tarot
-- **Availability:** Outside battle.
-- **Input:** Two regular Tarots.
-- **Effect:** Consumes both inputs and creates one Lucky Tarot. It retains one of the two stored abilities, selected at random with equal 50/50 odds.
-
-Tarot feeding remains a separate Dog interaction, not a Mystic Art: a regular Tarot restores 1 HP and grants 1 GP; a Lucky Tarot restores 2 HP and grants 3 GP. HP restoration is capped at Dog's maximum HP.
 
 ### Purification
 
@@ -100,7 +94,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 |---|---|
 | Lantern / Mirror | Dosa class action pipeline and Dosa Skill Executor; registered, validated, routed, and executed |
 | Embalm | Occultism command route; two-turn mark, 1 damage per turn, any-source lethal Unstable Talisman drop |
-| Fuse Tarot | Inventory command outside battle; connected |
+| Fuse Tarots | Shared Inventory function for all Players outside battle; connected |
 | Purify | Purification command route; 2 MP + 1 Mirror charge, 20% instant-kill chance, miss consumes another Mirror charge |
 | Osmose / Transmog | Osmose restores Dosa Action Command charges and applies balance effects; Transmog retains its existing Spellbook conversion route |
 | Brace / Hibernate | Dog's Discipline tab; Brace is activated, Hibernate is automatic |
@@ -112,7 +106,7 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
 - Lantern and Mirror are Dosa's class Action Commands. Burn and Shield are retired as Dosa action IDs.
-- Embalm, Fuse Tarot, Purify, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification.
+- Embalm, Purify, Osmose, and Transmog are Mystic Arts belonging to Occultism or Purification. Fuse Tarots is a shared Inventory function available to every Player.
 - Learned Spellbook Spells are separate Player Spell actions.
 - Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. They do not alter Call / Dismiss.
 - MIGHT governs the Dosa's Class Ability damage, including Lantern; SOUL governs damage from Occultism and Purification Discipline Abilities.
