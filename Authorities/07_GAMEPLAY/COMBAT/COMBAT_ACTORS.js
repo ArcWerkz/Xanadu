@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.4.8
+   Version: 1.4.9
 
    Responsibilities:
    - Define Player and Dog combat identities.
@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.4.8";
+const MODULE_VERSION = "1.4.9";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -48,7 +48,8 @@ export const PLAYER_CLASS_ABILITIES = Object.freeze({
 
 export const PLAYER_COMBAT_ACTIONS = Object.freeze({
     brawler: Object.freeze(["pummel", "stinger", "athletics"]),
-    gambler: Object.freeze(["take_cover"])
+    gambler: Object.freeze(["take_cover"]),
+    soul_etcher: Object.freeze(["shoot", "absorb", "point"])
 });
 
 export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
@@ -70,7 +71,7 @@ export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
     }),
     soul_etcher: Object.freeze({
         homunculus_arts: Object.freeze(["homunculus_arts"]),
-        body_horror: Object.freeze(["body_horror"])
+        body_horror: Object.freeze(["body_horror_heart"])
     })
 });
 
@@ -283,11 +284,12 @@ export function getActorSkills(actorId, gameState) {
         const classAbilities = [
             ...(PLAYER_CLASS_ABILITIES[currentClass] ?? [])
         ];
+        const combatActions = [...(PLAYER_COMBAT_ACTIONS[currentClass] ?? [])];
         const disciplineGroups = PLAYER_DISCIPLINE_ABILITIES[currentClass] || {};
         const disciplineAbilities = [
             ...new Set(Object.values(disciplineGroups).flat())
         ];
-        const inherentAbilities = [...new Set([...classAbilities, ...disciplineAbilities])];
+        const inherentAbilities = [...new Set([...classAbilities, ...combatActions, ...disciplineAbilities])];
 
         const abilities = [...new Set([
             ...playerAbilities,
@@ -300,6 +302,7 @@ export function getActorSkills(actorId, gameState) {
             acquired: playerAbilities,
             player: playerAbilities,
             class: classAbilities,
+            combatActions,
             discipline: disciplineAbilities,
             disciplines: Object.fromEntries(
                 Object.entries(disciplineGroups).map(([disciplineId, skills]) => [disciplineId, [...skills]])
