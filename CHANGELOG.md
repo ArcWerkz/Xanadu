@@ -315,13 +315,13 @@
 ## 2026-12-25
 
 ### Extend Hope MP discount to direct Player commands
-- Applied Hope's active MP-cost reduction to direct Player command paths that bypass the standard action wrapper: Burn, Onmyōji Call, and Transmog. Costs are clamped at zero and their affordability checks use the adjusted cost.
+- Applied Hope's active MP-cost reduction to direct Player command paths that bypass the standard action wrapper: Burn, Dosa Call, and Transmog. Costs are clamped at zero and their affordability checks use the adjusted cost.
 - Bumped CORE_ENTRY to 1.9.34 and synchronized the CORE dossier. Static source checks only; no in-game combat testing was performed.
 
 ## 2026-12-25
 
 ### Ensure inscription regeneration reaches every Companion slot
-- Moved the Hope regeneration hook to the shared Companion-turn entry in CORE_ENTRY so manually controlled Doggo and Hound receive the same per-turn effect as autonomous Companion units.
+- Moved the Hope regeneration hook to the shared Companion-turn entry in CORE_ENTRY so manually controlled Dog and Hound receive the same per-turn effect as autonomous Companion units.
 - Bumped CORE_ENTRY to 1.9.33 and synchronized the CORE dossier. Static source checks only; no in-game combat testing was performed.
 
 ## 2026-12-25
@@ -360,7 +360,7 @@
 ### Defer enemy reward narration until the killing action completes
 - Reworked enemy defeat/consumption reward messaging into queued transactions. CORE still applies Gold, XP, progression, keys, and kill/session counters once at the point of defeat, but reward messages are emitted only after the action's own killshot narration.
 - Applied the flush boundary across Player actions, Companion actions, enemy turns, round-end damage/effects, battle completion, and the direct Seal command. Multi-target actions batch their defeat rewards until the full action narration is complete.
-- Preserved key/Gold/XP calculations, Cursed Mirror modifiers, loot-forfeiture behavior, level-up changes, and idempotent defeat tracking. Doggo Subsume follow-up messages remain after the reward messages.
+- Preserved key/Gold/XP calculations, Cursed Mirror modifiers, loot-forfeiture behavior, level-up changes, and idempotent defeat tracking. Dog Subsume follow-up messages remain after the reward messages.
 - CORE_ENTRY updated to 1.9.29. Updated CORE, Combat, Combat Flow, and root changelog. Static source checks only; no in-game test was performed.
 
 ## 2026-12-24
@@ -514,10 +514,10 @@
 - Rebuilt Dog's Discipline to present Brace, the Form 13 Transfer interface, and a live Hibernation recovery display. While hibernating, it shows Dog's current HP, a wolf-silhouette portrait filled with bright purple, and remaining combat turns or successful world movement steps until 50% MAX HP.
 - Moved Fuse Tarots out of Dog's Discipline and into Mystic Arts → Occultism as a third round-style button beside Embalm and Create Tarot. It opens a compact two-slot interface in the Occultism half of the Mystic Arts wheel, preserving the existing 50/50 fusion transaction.
 - Removed only Fuse Tarots from Dog's Discipline. Restored and retained the Form 13 Transfer interface in Dog's Discipline; its existing Gameplay State/CORE transaction remains unchanged.
-- Brace now costs 1 Doggo MP, has a two-turn cooldown and two-turn duration, and redirects all enemy aggro without reducing incoming damage. While active, it has a 40% Medium Chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves immediately before Hibernate.
-- Hibernate begins when Dog reaches 0 HP. In combat, Dog recovers 25% MAX HP per Doggo turn and revives at 50% MAX HP with an immediate free Swipe. Outside combat, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
-- Updated CORE, Skill Execution, Doggo Combat, Skill Ledger, Interface, Doggo, Combat, Combat Flow, Player, Gameplay State, and CORE dossiers.
-- Runtime versions: CORE_ENTRY 1.9.21; DOGGO_COMBAT_AUTHORITY 1.2.1; SKILL_EXECUTION_AUTHORITY 1.1.8; INTERFACE_AUTHORITY 1.26.5.
+- Brace now costs 1 Dog MP, has a two-turn cooldown and two-turn duration, and redirects all enemy aggro without reducing incoming damage. While active, it has a 40% Medium Chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves immediately before Hibernate.
+- Hibernate begins when Dog reaches 0 HP. In combat, Dog recovers 25% MAX HP per Dog turn and revives at 50% MAX HP with an immediate free Swipe. Outside combat, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
+- Updated CORE, Skill Execution, Dog Combat, Skill Ledger, Interface, Dog, Combat, Combat Flow, Player, Gameplay State, and CORE dossiers.
+- Runtime versions: CORE_ENTRY 1.9.21; Dog_COMBAT_AUTHORITY 1.2.1; SKILL_EXECUTION_AUTHORITY 1.1.8; INTERFACE_AUTHORITY 1.26.5.
 - Source-level JavaScript syntax checks and static interaction-path assertions passed; browser and in-game gameplay testing have not been performed.
 
 - Removed the active-battle restriction from Return to Main Menu; the session reset now clears an in-progress battle before returning to the menu.
@@ -532,14 +532,14 @@
 - Audio and Visual remain visible as disabled TBD entries; no unsupported settings were invented.
 - Interface Authority version: 1.26.4. Source syntax and interaction checks pending.
 
-## 2026-12-24 — Doggo fatal Hibernate, Brace counter, and recovery
+## 2026-12-24 — Dog fatal Hibernate, Brace counter, and recovery
 
 - Fatal damage or reaching 0 HP now always enters Hibernate; the obsolete 75% Brace survival roll and below-2-HP trigger are removed.
 - Brace remains a free Dog's Discipline ability with a two-turn cooldown and one-turn duration. It redirects enemy attacks and halves incoming damage. A fatal hit during Brace triggers Swipe before Hibernate. If Dog survives Brace expiration, he heals half the damage received during that Brace, rounded down.
-- During combat Hibernate restores 25% of MAX HP per Doggo turn. Dog cannot attack while hibernating; reaching 50% MAX HP immediately revives him and triggers a free Swipe.
+- During combat Hibernate restores 25% of MAX HP per Dog turn. Dog cannot attack while hibernating; reaching 50% MAX HP immediately revives him and triggers a free Swipe.
 - If combat ends before revival, Dog recovers 1 HP per successful world movement step. Reaching 50% MAX HP revives him outside combat without an automatic attack.
-- Battle and Turn Authorities retain a zero-HP hibernating Doggo as a recoverable Companion, including when a new encounter begins before his recovery is complete.
-- Updated CORE, Skill Execution, Battle, Turn, Doggo, Combat, Combat Flow, Player, and Gameplay State/CORE dossiers.
+- Battle and Turn Authorities retain a zero-HP hibernating Dog as a recoverable Companion, including when a new encounter begins before his recovery is complete.
+- Updated CORE, Skill Execution, Battle, Turn, Dog, Combat, Combat Flow, Player, and Gameplay State/CORE dossiers.
 - Runtime versions: CORE_ENTRY 1.9.20; BATTLE_AUTHORITY 1.1.1; TURN_AUTHORITY 1.3.2; SKILL_EXECUTION_AUTHORITY 1.1.7.
 - Static source assertions passed; browser and in-game gameplay tests have not been performed.
 
@@ -563,14 +563,14 @@
 
 ## 2026-12-24 — Dog's Discipline: Brace and Hibernate
 
-- Moved Brace out of Doggo's innate combat abilities and into the dedicated Dog's Discipline tab; added Hibernate there as an automatic Discipline trait. Neither appears in Doggo's combat skill menu.
+- Moved Brace out of Dog's innate combat abilities and into the dedicated Dog's Discipline tab; added Hibernate there as an automatic Discipline trait. Neither appears in Dog's combat skill menu.
 - Brace is free, has a two-turn cooldown and duration, redirects enemy attacks to Dog, halves incoming damage, and grants a 75% chance to survive a fatal hit at 1 HP.
 - Hibernate now triggers whenever Dog remains alive but falls below 2 HP, including when a skill's HP cost crosses the threshold. Dog skips two complete Companion turns without attacking or healing, then automatically awakens and uses Swipe without paying Swipe's normal HP cost.
 - Applied aggro redirection, damage reduction, fatal-survival roll, and Hibernate trigger to both CORE direct damage and Skill Execution damage paths. Updated enemy target selection so enemy actions prioritize Dog while Brace is active.
-- Removed the old Hibernation HP regeneration and manual Onmyōji Purification Awaken / Hidden Potential recovery loop.
-- Removed the obsolete Purification Awaken command and its class-catalogue entry; updated Onmyōji and Player references so the retired recovery route is no longer offered.
-- Updated Doggo Combat Authority, Gameplay State, CORE, Skill Execution, Interface, Doggo, Combat, Combat Flow, Player, and Gameplay State dossiers.
-- Runtime versions: CORE_ENTRY 1.9.17; DOGGO_COMBAT_AUTHORITY 1.2.0; GAME_STATE_AUTHORITY 1.5.4; SKILL_EXECUTION_AUTHORITY 1.1.6; INTERFACE_AUTHORITY 1.26.3.
+- Removed the old Hibernation HP regeneration and manual Dosa Purification Awaken / Hidden Potential recovery loop.
+- Removed the obsolete Purification Awaken command and its class-catalogue entry; updated Dosa and Player references so the retired recovery route is no longer offered.
+- Updated Dog Combat Authority, Gameplay State, CORE, Skill Execution, Interface, Dog, Combat, Combat Flow, Player, and Gameplay State dossiers.
+- Runtime versions: CORE_ENTRY 1.9.17; Dog_COMBAT_AUTHORITY 1.2.0; GAME_STATE_AUTHORITY 1.5.4; SKILL_EXECUTION_AUTHORITY 1.1.6; INTERFACE_AUTHORITY 1.26.3.
 - Source-level review and repository diff verification performed; browser and in-game gameplay testing were not performed.
 
 ## 2026-12-24 — Exploration Eye dossier synchronization
@@ -636,20 +636,20 @@
 - World Instance version: **1.6.4**.
 - Updated the World and Geometry runtime dossiers. Static source checks passed; browser and in-game visibility/movement testing remain to be performed.
 
-## 2026-12-24 — Doggo Brace, Hibernation, and Awaken runtime integration
+## 2026-12-24 — Dog Brace, Hibernation, and Awaken runtime integration
 
-- Implemented Doggo Brace as a free Companion stance with a two-turn cooldown and one-turn protection window. Fatal damage during the active window leaves Doggo at 1 HP and records persistent Hibernation in both CORE damage resolution and the shared Skill Execution Authority damage path.
-- Hibernation preserves Doggo's Form and passive effects, prevents active actions while allowing passive turn effects to resolve, and restores 1 HP per Doggo turn up to 50% maximum HP without automatically waking him. Onmyōji Purification Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unavoidable Roar for 2 damage plus the Player's missing HP to each living enemy, stuns enemies for two turns, and stuns the Player for one turn.
-- Fatal damage without Brace defeats Doggo at 0 HP. Removed the BARGAIN command, interface control, Help entry, and Skill Ledger rule. No automatic post-victory recovery was added; the planned map recovery room remains future work.
-- Added the conditional Awaken action to the Purification interface and Doggo Hibernation status to the Companion panel. Corrected the interface's disabled-state polarity so Brace and Awaken are enabled only when their requirements are met. Updated Doggo, Combat, CombatFlow, Player, Onmyōji class, all class-specific Player, Accessories, and Interface dossiers alongside the runtime and Help reference. Source-level checks passed; browser and in-game testing were not performed.
+- Implemented Dog Brace as a free Companion stance with a two-turn cooldown and one-turn protection window. Fatal damage during the active window leaves Dog at 1 HP and records persistent Hibernation in both CORE damage resolution and the shared Skill Execution Authority damage path.
+- Hibernation preserves Dog's Form and passive effects, prevents active actions while allowing passive turn effects to resolve, and restores 1 HP per Dog turn up to 50% maximum HP without automatically waking him. Dosa Purification Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unavoidable Roar for 2 damage plus the Player's missing HP to each living enemy, stuns enemies for two turns, and stuns the Player for one turn.
+- Fatal damage without Brace defeats Dog at 0 HP. Removed the BARGAIN command, interface control, Help entry, and Skill Ledger rule. No automatic post-victory recovery was added; the planned map recovery room remains future work.
+- Added the conditional Awaken action to the Purification interface and Dog Hibernation status to the Companion panel. Corrected the interface's disabled-state polarity so Brace and Awaken are enabled only when their requirements are met. Updated Dog, Combat, CombatFlow, Player, Dosa class, all class-specific Player, Accessories, and Interface dossiers alongside the runtime and Help reference. Source-level checks passed; browser and in-game testing were not performed.
 
-## 2026-12-24 — Doggo Brace, Hibernation, and Awaken rules
+## 2026-12-24 — Dog Brace, Hibernation, and Awaken rules
 
-- Updated the Doggo dossier with Brace (0 MP, 2-turn cooldown, 1-turn duration), fatal-damage interception at 1 HP, Hibernation behavior, and the Onmyōji Purification Awaken ability with its full-HP Hidden Potential effect.
-- Clarified the distinction between Brace-protected Hibernation and actual defeat at 0 HP. Hibernation preserves Doggo's Form and passives, prevents active attacks, and regenerates 1 HP per Doggo turn to 50% maximum HP without automatically waking him. Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unmissable Roar, deals 2 + the Player's missing HP to each living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn.
-- Removed the obsolete Doggo resurrection design from the Doggo and Player dossiers. Doggo remains defeated at 0 HP; victory does not restore him. The future map-based special recovery room remains undesigned.
+- Updated the Dog dossier with Brace (0 MP, 2-turn cooldown, 1-turn duration), fatal-damage interception at 1 HP, Hibernation behavior, and the Dosa Purification Awaken ability with its full-HP Hidden Potential effect.
+- Clarified the distinction between Brace-protected Hibernation and actual defeat at 0 HP. Hibernation preserves Dog's Form and passives, prevents active attacks, and regenerates 1 HP per Dog turn to 50% maximum HP without automatically waking him. Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unmissable Roar, deals 2 + the Player's missing HP to each living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn.
+- Removed the obsolete Dog resurrection design from the Dog and Player dossiers. Dog remains defeated at 0 HP; victory does not restore him. The future map-based special recovery room remains undesigned.
 - Synchronized the Combat and Combat Flow dossiers with the same defeat, Hibernation, and Awaken rules.
-- Runtime audit: Brace, Hibernation, and Awaken are not implemented in the current CORE, Gameplay State, Doggo Combat, Turn, or Skill Execution authorities. The legacy resurrection command remains in runtime and requires a separate implementation/removal pass. No runtime code or UI was changed in this documentation pass. No gameplay tests were run.
+- Runtime audit: Brace, Hibernation, and Awaken are not implemented in the current CORE, Gameplay State, Dog Combat, Turn, or Skill Execution authorities. The legacy resurrection command remains in runtime and requires a separate implementation/removal pass. No runtime code or UI was changed in this documentation pass. No gameplay tests were run.
 
 ## 2026-12-24 — Cursed Pot cost and curse timing revision
 
@@ -680,9 +680,9 @@
 
 ## 2026-12-24 — Remove automatic post-combat Companion recovery
 
-- Removed the victory-time recovery transaction for persistent Companions from CORE_ENTRY. Doggo and Hunter's Hound no longer return at 1 HP after a successful battle.
-- A persistent Companion defeated at 0 HP remains defeated after combat. Hunter's Hound's existing human-form Eat behavior while at 0 HP during an encounter is unchanged. Doggo's separate Brace/Hibernation and BARGAIN rules are not altered by this change.
-- Updated Combat, Combat Flow, Doggo, and Interface Help so the documented rules match the runtime.
+- Removed the victory-time recovery transaction for persistent Companions from CORE_ENTRY. Dog and Hunter's Hound no longer return at 1 HP after a successful battle.
+- A persistent Companion defeated at 0 HP remains defeated after combat. Hunter's Hound's existing human-form Eat behavior while at 0 HP during an encounter is unchanged. Dog's separate Brace/Hibernation and BARGAIN rules are not altered by this change.
+- Updated Combat, Combat Flow, Dog, and Interface Help so the documented rules match the runtime.
 - Recorded the intended replacement as future work: a special recovery room placed on the world map. Its identity, placement, access, and recovery behavior remain undesigned and unimplemented.
 - Source-level consistency checks only; no in-game battle or map-room test performed.
 
@@ -710,10 +710,10 @@
 
 ## 2026-12-24 — Dog's Discipline tab and Spellbook Transfer interface
 
-- Added a dedicated **DOG'S DISCIPLINE** sidebar tab for Onmyōji runs, separate from Dosa's **MYSTIC ARTS** tab.
+- Added a dedicated **DOG'S DISCIPLINE** sidebar tab for Dosa runs, separate from Dosa's **MYSTIC ARTS** tab.
 - Moved **FUSE TAROTS** under Dog's **TAROT SKILLS** section. The existing two-slot fusion layout, 50/50 skill preview, drag/drop behavior, and FUSE transaction remain unchanged; the former standalone panel route redirects to Dog's Discipline for compatibility.
 - Added Dog's **TRANSFER** Spellbook slot. It is visibly greyed out until Form 13. At Form 13, physical Spellbooks can be dragged from Inventory into the slot without prior READ acquisition. Multi-Condition books present a selection prompt; replacing an equipped book presents Yes/No confirmation. Yes consumes the incoming book and destroys the old equipped book; No preserves both. Removed the old Inventory Spellbook context-menu Transfer action so the Dog's Discipline slot is the single UI entry point.
-- Reused the existing Gameplay State equip transaction and CORE command protocol; no gameplay authority or transfer rules were duplicated. Updated the Doggo Help article, Doggo dossier, Combat Flow dossier, Interface dossier, and this changelog.
+- Reused the existing Gameplay State equip transaction and CORE command protocol; no gameplay authority or transfer rules were duplicated. Updated the Dog Help article, Dog dossier, Combat Flow dossier, Interface dossier, and this changelog.
 - Interface Authority version: 1.25.20. Source-level syntax and interaction-path checks only; no browser or in-game visual test performed.
 
 ## 2026-12-24 — Primary-stat damage scaling runtime integration
@@ -753,38 +753,38 @@
 
 ## 2026-12-23 — Companion victory recovery and Seal HP safeguard
 
-- On successful battle victory, a defeated persistent Companion (Doggo or Hunter's Hound) recovers at exactly 1 HP. This occurs after the battle is resolved as a victory and does not revive Companions during the encounter or after a party defeat.
+- On successful battle victory, a defeated persistent Companion (Dog or Hunter's Hound) recovers at exactly 1 HP. This occurs after the battle is resolved as a victory and does not revive Companions during the encounter or after a party defeat.
 - Summoned Charm Yōma are excluded; their survival and destruction continue to follow Charm rarity/durability rules. Explicit Companion destruction rules are also not overridden.
 - Seal now requires at least 3 Player HP before casting. Below 3 HP, the command is rejected before MP is consumed, cooldown is started, or a success/miss roll occurs. At 3 HP or above, the existing all-current-MP cost, 40% success chance, 3-turn cooldown, target exclusions, and 1-HP miss penalty remain unchanged.
-- Updated CORE Entry to 1.9.5 and Skill Ledger to 1.0.9. Updated Combat Flow, Combat, Player, Doggo, CORE, and this changelog.
+- Updated CORE Entry to 1.9.5 and Skill Ledger to 1.0.9. Updated Combat Flow, Combat, Player, Dog, CORE, and this changelog.
 - Source-level verification only; no full repository build, browser/in-game test, or deployment.
 
-## 2026-12-23 — Spellbook Condition timing and Doggo Discipline integration
+## 2026-12-23 — Spellbook Condition timing and Dog Discipline integration
 
 - Confused remains dormant after field READ acquisition and activates at the start of the next non-Talk combat encounter for its first 2 turns. READ during an active combat encounter activates it immediately; Talk encounters do not activate it.
 - Temperance restores 1 MP and advances the randomized encounter movement threshold twice as fast on each of 4 successful movement steps. This is threshold progress, not a separate per-step probability roll. It expires after step four or immediately when an encounter begins while active.
 - Replaced the former direct acquired-Condition Transfer route with a physical Spellbook equip transaction. READ acquisition is not required. A multi-Condition book returns explicit choices; Melancholy offers Befuddled or Confused, and the player equips exactly one.
-- An occupied Transfer slot pauses for explicit Yes/No confirmation. Yes consumes the incoming physical Spellbook and destroys/replaces the old equipped Spellbook; No preserves both. The transaction and CORE command protocol are connected. The visual Doggo Discipline tab, drag/drop interaction, and choice/replacement dialogs remain unimplemented.
+- An occupied Transfer slot pauses for explicit Yes/No confirmation. Yes consumes the incoming physical Spellbook and destroys/replaces the old equipped Spellbook; No preserves both. The transaction and CORE command protocol are connected. The visual Dog Discipline tab, drag/drop interaction, and choice/replacement dialogs remain unimplemented.
 - Runtime versions: Gameplay State 1.5.0; CORE Entry 1.9.4; Skill Ledger 1.0.8. World Authority remains 1.9.3; its existing encounter multiplier already advances threshold progress by the supplied multiplier.
-- Updated Doggo, Player, Combat, Combat Flow, Gameplay State, CORE, World, and all eight Spellbook dossiers that contain Conditions. Fuse Tarots retains its existing layout and behavior as a separate Doggo Discipline capability.
+- Updated Dog, Player, Combat, Combat Flow, Gameplay State, CORE, World, and all eight Spellbook dossiers that contain Conditions. Fuse Tarots retains its existing layout and behavior as a separate Dog Discipline capability.
 - Targeted transaction harness passed for Melancholy's two choices, one-Condition equip, Confused's pending combat activation, No cancellation, and Yes replacement/consumption. Extracted transaction and CORE command branches passed Node syntax checks. No full repository build, browser or in-game UI test was run; no deployment.
 
 ## 2026-12-23 — Spellbook Condition runtime integration
 
-- READ now activates a Condition immediately on the Player while retaining it in the acquired Condition collection. Defined movement-step and combat-turn durations advance in their corresponding contexts; expiry removes the Condition from the collection so it can be READ again. During battle, CORE refreshes the live Player and Doggo participant markers immediately after READ or Transfer.
-- Form 13 Transfer now moves only an already acquired Condition from the selected Spellbook into Doggo's single slot, removes it from the Player collection, preserves its remaining duration, retains the physical Spellbook, and replaces the previous slot occupant. The equipped passive contributes only while Doggo is present.
+- READ now activates a Condition immediately on the Player while retaining it in the acquired Condition collection. Defined movement-step and combat-turn durations advance in their corresponding contexts; expiry removes the Condition from the collection so it can be READ again. During battle, CORE refreshes the live Player and Dog participant markers immediately after READ or Transfer.
+- Form 13 Transfer now moves only an already acquired Condition from the selected Spellbook into Dog's single slot, removes it from the Player collection, preserves its remaining duration, retains the physical Spellbook, and replaces the previous slot occupant. The equipped passive contributes only while Dog is present.
 - Connected all nine Condition effects: Burned exploration/combat damage; Befuddled Class Ability restriction; Confused Medium Chance (40%) friendly-Yōma misdirection; Stalwart incoming damage reduction; Frenzied outgoing/incoming damage doubling; Dissonance's 20% Yōma Companion attack; Temperance MP restoration and doubled random-encounter threshold progress per movement step; Curse Word aggro and damage reduction; Silenced Spell/Discipline Skill restriction.
 - Wired movement effects through World Authority, condition durations and action restrictions through Gameplay State / Player Action Validator, and combat damage, targeting, and Companion-turn effects through CORE and Skill Execution.
-- Updated CORE, World, Gameplay State, Combat, Combat Flow, Player, Doggo, Yōma, Charm Yōma, and all nine Spellbook dossiers. Runtime versions were advanced for the touched authorities.
+- Updated CORE, World, Gameplay State, Combat, Combat Flow, Player, Dog, Yōma, Charm Yōma, and all nine Spellbook dossiers. Runtime versions were advanced for the touched authorities.
 - JavaScript syntax parsing passed for all eight modified runtime modules. No automated behavioral suite, browser test, or in-game test was run. No deployment.
 
 ## 2026-12-23 — Repository dossier audit (non-UI/UX scope)
 
 - Audited the repository's non-UI/UX authority, gameplay, companion, Yōma, Spellbook, and creature-generation documentation against current source/runtime ownership.
 - Created missing runtime/status dossiers for CORE, World, Spatial, Geometry, Rendering, Movement Input, Gameplay State, Asset, and Validation. The reserved Movement Input, Asset, and Validation directories currently have no standalone executable authority; their dossiers record the actual distributed ownership and explicitly mark those systems as not implemented.
-- Updated Combat and Player runtime coverage, the Charm Yōma and Doggo dossiers, the Yōma encounter dossier, and all nine individual Spellbook pages.
-- Brought dossiers forward to implemented code for the seven connected Player Spellbook Spells, Doggo Subsume, canonical Charm Yōma profiles and their connected runtime effects, and random-encounter/manifestation thresholds and pools.
-- Recorded code-ahead gaps and source discrepancies rather than inventing implementation: Doggo Scratch Fleas and Form 15 Shares Burden of Life remain design-only; Spellbook Condition passives remain unimplemented; Safeguard and several Player Spells remain unavailable; accessory six-offer/rareness/sale/pricing/inscription rules remain ahead of the current flat-price Common shop; Cursed Pot Gold cost, Spectre's outside-combat cloak, and Cursed Mirror double-kill Gold remain unimplemented.
+- Updated Combat and Player runtime coverage, the Charm Yōma and Dog dossiers, the Yōma encounter dossier, and all nine individual Spellbook pages.
+- Brought dossiers forward to implemented code for the seven connected Player Spellbook Spells, Dog Subsume, canonical Charm Yōma profiles and their connected runtime effects, and random-encounter/manifestation thresholds and pools.
+- Recorded code-ahead gaps and source discrepancies rather than inventing implementation: Dog Scratch Fleas and Form 15 Shares Burden of Life remain design-only; Spellbook Condition passives remain unimplemented; Safeguard and several Player Spells remain unavailable; accessory six-offer/rareness/sale/pricing/inscription rules remain ahead of the current flat-price Common shop; Cursed Pot Gold cost, Spectre's outside-combat cloak, and Cursed Mirror double-kill Gold remain unimplemented.
 - Recorded source metadata mismatches: World Authority comment header 1.9.1 vs exported version 1.9.0; Gameplay State header 1.3.7 vs exported version 1.3.8; Skill Pool header 1.3.2 vs exported version 1.3.0. Cursed Pot profile trigger metadata says combat-turn while CORE currently resolves it at round end.
 - UI/UX files and presentation changes were excluded. No runtime code was changed. Documentation/source inspection only; no browser, in-game, or automated runtime tests were run. No deployment.
 
@@ -795,7 +795,7 @@
 - Updated Hunter's Poach execution: when either the 40% Hide roll or independent 20% Spellbook roll succeeds, the selected target is immediately defeated.
 - Bosses and Stalkers are exempt from Poach's instant-kill effect; successful reward rolls still resolve normally against them.
 - If neither reward roll succeeds, the target survives and the existing Hunter next-turn forfeiture remains.
-- Normal enemy defeat handling is invoked for eligible kills, preserving key, Gold, experience, kill-count, session, and Doggo subsume processing.
+- Normal enemy defeat handling is invoked for eligible kills, preserving key, Gold, experience, kill-count, session, and Dog subsume processing.
 - Updated the Hunter, Player, Combat, and Combat Flow dossiers. CORE_ENTRY version: 1.9.2.
 - Source-level verification only; no browser or in-game combat test was run.
 
@@ -856,10 +856,10 @@
 
 ## 2026-12-23 — Inspect behavior and combat dossier synchronization
 
-- Synchronized the shared Inspect contract across Combat, Combat Flow, Player, Yōma, Doggo, and Charm Yōma dossiers.
+- Synchronized the shared Inspect contract across Combat, Combat Flow, Player, Yōma, Dog, and Charm Yōma dossiers.
 - Ordinary combat Inspect reports the Player, all active party members, and every enemy using readable injury descriptions and recognizable active effects. It exposes no numbers or internal/technical status terminology and consumes no action.
 - Talk Inspect repeats the Talker's exact stored offering and current mood without rerolling or changing the encounter. Specific Spellbook demands retain their exact name and canonical identity.
-- Clarified that Hound, Doggo, and summoned Charm Yōma are included in the shared party condition report. Corrected the Player dossier's Talk menu description to include the Old Hag-only Shop action.
+- Clarified that Hound, Dog, and summoned Charm Yōma are included in the shared party condition report. Corrected the Player dossier's Talk menu description to include the Old Hag-only Shop action.
 - Documentation-only synchronization; runtime behavior and authority versions were unchanged. No browser or in-game test was run.
 
 ## 2026-12-23 — Rename Hunter discipline tab to Hunt
@@ -1073,7 +1073,7 @@
 
 ### Combat dossier and runtime synchronization audit
 
-- Reconciled Doggo's Form 10 Infuse documentation with the connected **INFUSE INTO DOG** Inventory action: selected Tarot consumption, Onmyōji/Doggo eligibility, Yōma-skill validation, and acquired-skill registration.
+- Reconciled Dog's Form 10 Infuse documentation with the connected **INFUSE INTO DOG** Inventory action: selected Tarot consumption, Dosa/Dog eligibility, Yōma-skill validation, and acquired-skill registration.
 - Clarified that **FEED DOG** grants HP/GP while **INFUSE INTO DOG** teaches the stored skill; the two Tarot actions are separate.
 - Updated Combat Flow to record both item-specific Tarot routes and their defeat/eligibility guards.
 - Audited current Talk encounter Inspect / Give / Refuse / Attack routing, defeated-participant HP lock and Retry, Burial Mound / Create Tarot handling, Dog BARGAIN, and the 1.24.6 dimmed Dog HUD against live runtime. No additional runtime discrepancy requiring a code change was found in these areas.
@@ -1104,7 +1104,7 @@
 
 ### Burial Mound Tarot selection
 
-- Added an item-specific **CREATE TAROT** action to each Burial Mound in Inventory for the Onmyōji. Each card identifies its source Yōma and displays the abilities recorded in the mound.
+- Added an item-specific **CREATE TAROT** action to each Burial Mound in Inventory for the Dosa. Each card identifies its source Yōma and displays the abilities recorded in the mound.
 - The selected mound's inventory index is passed to the existing Create Tarot command. Multiple Burial Mounds can now be converted individually instead of the generic command failing without a selection.
 - Preserved the existing conversion rules, random ability selection, Tarot contents, and costs; no combat skill mechanics were changed.
 - Incremented Interface Authority to 1.24.4.
@@ -1131,18 +1131,18 @@
 
 ### Feed Dog disabled-state presentation
 
-- Feed Dog remains visible for an eligible Tarot while Doggo is present, but uses the native disabled/greyed-out button state when Doggo has 0 HP. The command-side and state-side defeat guards remain in place.
-- Updated the Doggo dossier to match the interface behavior.
+- Feed Dog remains visible for an eligible Tarot while Dog is present, but uses the native disabled/greyed-out button state when Dog has 0 HP. The command-side and state-side defeat guards remain in place.
+- Updated the Dog dossier to match the interface behavior.
 
 
 
-### Defeat lock, Doggo feeding restriction, and battle retry
+### Defeat lock, Dog feeding restriction, and battle retry
 
-- Feed Dog is hidden and rejected while Doggo is at 0 HP; Tarot feeding can no longer revive him.
-- Battle Authority prevents any participant at 0 HP from gaining HP through later participant updates. This covers the Player, Doggo, Hound, summoned Charm Yōma, and enemies. Hound's 0-HP human form remains present but cannot heal above 0 during battle.
-- Doggo no longer returns to full HP when Subsume ends if he has already been defeated. BARGAIN remains an out-of-battle revival and is rejected during an active battle.
+- Feed Dog is hidden and rejected while Dog is at 0 HP; Tarot feeding can no longer revive him.
+- Battle Authority prevents any participant at 0 HP from gaining HP through later participant updates. This covers the Player, Dog, Hound, summoned Charm Yōma, and enemies. Hound's 0-HP human form remains present but cannot heal above 0 during battle.
+- Dog no longer returns to full HP when Subsume ends if he has already been defeated. BARGAIN remains an out-of-battle revival and is rejected during an active battle.
 - Added a red skull **YOU DIED** screen with **Retry** and **Return to Main Menu**. Retry restores the original encounter roster, HP, MP, conditions, and metadata, clears battle-local defeat/cooldown state, and restarts the Player phase.
-- Updated Battle Authority to 1.1.0, Core Entry to 1.8.9, Gameplay State Authority to 1.3.4, and Interface Authority to 1.24.0; synchronized Doggo, Combat, and Combat Flow dossiers.
+- Updated Battle Authority to 1.1.0, Core Entry to 1.8.9, Gameplay State Authority to 1.3.4, and Interface Authority to 1.24.0; synchronized Dog, Combat, and Combat Flow dossiers.
 - Source-level verification only; no browser or in-game test was run.
 
 
@@ -1160,7 +1160,7 @@
 - Combat Inspect is documented as a live reassessment of the Player, active party, and every enemy, describing current injury severity and recognizable active effects without numerical values, internal status names, or technical design terminology. It remains informational and does not consume the Player action.
 - Talk Inspect repeats the exact stored demand and current mood. Specific Spellbook demands retain and expose both their exact display name and canonical Spellbook ID.
 - Core Entry now includes the current Talker mood label and canonical demand ID in the structured Interface encounter state, alongside the existing demand label/type and availability flag. Existing demand generation, validation, and encounter outcomes are unchanged.
-- Synchronized the Player, Combat, Combat Flow, Yōma, and Onmyōji dossiers.
+- Synchronized the Player, Combat, Combat Flow, Yōma, and Dosa dossiers.
 - Core Entry version: 1.8.16. Source-level verification only; no browser or in-game test was run.
 
 ### Talk encounter contextual Player Abilities
@@ -1193,20 +1193,20 @@
 ### Player Guard restored alongside inherent Companion Guard
 
 - Restored Guard as a standalone Player ability available independently of class. It uses the Player action and caps incoming damage at 1 per hit during the following Enemy turn, expiring at round end.
-- Kept Guard out of the shared Yōma Skill Pool. Doggo, Hunter's Hound, and every summoned Charm Yōma retain their separate inherent Companion Guard.
+- Kept Guard out of the shared Yōma Skill Pool. Dog, Hunter's Hound, and every summoned Charm Yōma retain their separate inherent Companion Guard.
 - Routed Player Guard through the Player ability action path, added it to every Player active-turn menu, and documented it as a Player ability in the Skill Ledger.
 - Updated Combat Actors with the Player's inherent Guard access and synchronized the Player, Combat, Combat Flow, and interface reference documentation.
 - Updated Core Entry to 1.8.6, Combat Actors to 1.2.2, and Skill Ledger to 1.0.3.
 - Source-level verification only; no browser or in-game test was run.
 
-### Doggo commanded skills and inherent Companion Guard
+### Dog commanded skills and inherent Companion Guard
 
-- Connected Doggo's active turn menu to his complete commanded loadout: innate Gnash and Swipe, all acquired Yōma skills, and all learned Spellbook skills. Removed the interface whitelist that hid acquired skills.
+- Connected Dog's active turn menu to his complete commanded loadout: innate Gnash and Swipe, all acquired Yōma skills, and all learned Spellbook skills. Removed the interface whitelist that hid acquired skills.
 - Updated the Dog sidebar command list to expose the same complete skill set.
 - Removed Guard from the shared Yōma Skill Pool and removed the Player's Guard action and Player-turn menu entries.
-- Reclassified Guard in the Skill Ledger as an inherent Companion ability. Doggo retains Guard as an inherent ability; every Charm Yōma receives Guard separately from its profile skill list.
+- Reclassified Guard in the Skill Ledger as an inherent Companion ability. Dog retains Guard as an inherent ability; every Charm Yōma receives Guard separately from its profile skill list.
 - Made Charm Yōma Guard selectable during that Yōma's own Companion slot while leaving its other profile skills informational and its existing automatic action behavior intact.
-- Synchronized Player, Doggo, Charm Yōma, Combat, Combat Flow, and Talker dossiers.
+- Synchronized Player, Dog, Charm Yōma, Combat, Combat Flow, and Talker dossiers.
 - Updated Core Entry to 1.8.5, Interface Authority to 1.21.0, Skill Pool to 1.3.1, Skill Ledger to 1.0.2, Charm Yōma Profile to 3.1.0, and Charm Yōma Participant Adapter to 3.1.0.
 - Source-level verification only; no browser or in-game test was run.
 
@@ -1265,10 +1265,10 @@
 
 
 
-### Class-specific combat runtime and Hound/Doggo authority
+### Class-specific combat runtime and Hound/Dog authority
 
-- Added active subclass selection to Character Select and exposed executable discipline actions through the unified Abilities panel. Onmyōji Occultism and Purification remain legacy direct-command routes but now require the selected discipline.
-- Restricted Doggo participation, commands, Tarot feeding, Infuse, Transfer, and Spellbook learning to Onmyōji runs. Non-Onmyōji party construction never adds Doggo.
+- Added active subclass selection to Character Select and exposed executable discipline actions through the unified Abilities panel. Dosa Occultism and Purification remain legacy direct-command routes but now require the selected discipline.
+- Restricted Dog participation, commands, Tarot feeding, Infuse, Transfer, and Spellbook learning to Dosa runs. Non-Dosa party construction never adds Dog.
 - Implemented Mercenary Grenade, Panacea, and Phosphorous; Hunter Mark and the Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach); Brawler stances and Wild Instinct; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
 - Added persistent Hunter Hound vitals under Player state without creating a Companion participant. Poach stores Hide in Inventory; the Merchant buys each Hide for 10 Gold.
 - Implemented Stinger's four random jabs (1 base + 1 hit bonus, 20% per jab, resistance pierce). Extort now derives Tarot skills from the target's actual combat-assigned abilities and Gold from the shared size/category reward formula, with a separate Charm roll.
@@ -1278,7 +1278,7 @@
 
 ### Character Select implementation and combat documentation alignment
 
-- Reconciled the Player, Combat, Combat Flow, hostile Yōma, Charm Yōma, and Onmyōji reference dossiers with the latest approved class and enemy-generation decisions.
+- Reconciled the Player, Combat, Combat Flow, hostile Yōma, Charm Yōma, and Dosa reference dossiers with the latest approved class and enemy-generation decisions.
 - Corrected shared Call / Dismiss classification and the exact 3 MP Call cost; removed the obsolete Talisman and all-current-MP cost.
 - Updated Mercenary Grenade, Panacea, and Phosphorous; Hunter Hound's 8 MP baseline, Eat, and Poach; Brawler stance gauges and ability timing; Gambler's three defining abilities, Haggle, Extort, and double-tumbler rules; and Soul Etcher's Crystalize, Substitute penalty, and Body Horror restoration.
 - Clarified that the consolidated Yōma dossier and `YOMA_ROSTER.js` are the canonical enemy references used by the creature-generation pipeline.
@@ -1290,17 +1290,17 @@
 
 ### Character Select Player class cards
 
-- Replaced the Character Select placeholder with six class reference cards: Onmyōji, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher.
+- Replaced the Character Select placeholder with six class reference cards: Dosa, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher.
 - Added each class identity, class abilities, subclass paths, ability costs/effects, and current runtime availability labels.
 - Added the shared Player combat framework: starting WIT / SOUL / HUMANITY / MIGHT values, stat responsibilities, level-up behavior, XP formula, and shared Inspect / Guard information.
 - Kept Character Select informational only; it does not change the active Player class or add a character-selection transaction.
 - Expanded the menu panel and added responsive class-card layouts for desktop, tablet, and mobile widths.
 - Incremented Interface Authority to 1.14.0. Source-level verification only; no browser or in-game visual test was run.
 
-### Onmyōji Call cost adjustment
+### Dosa Call cost adjustment
 
 - Changed Charm summoning to require and consume exactly 3 MP. Removed the 3-Talisman requirement and stopped draining all remaining Player MP.
-- Updated the Yōma Charm and Merchant dossiers. Doggo BARGAIN and other Talisman costs remain unchanged.
+- Updated the Yōma Charm and Merchant dossiers. Dog BARGAIN and other Talisman costs remain unchanged.
 
 ### Yōma Charm Merchant acquisition
 
@@ -1308,8 +1308,8 @@
 - Implemented the four Charm tiers: Apprentice (2 regular Tarots / 3 summoned battles), Novice (5 regular Tarots / 7 battles), Herald (3 Lucky Tarots / 10 battles), and Master (5 Lucky Tarots / does not break).
 - Enabled Merchant Charm purchases using the required Tarot category and quantity. Gameplay State atomically consumes Tarot stacks and adds a physical Charm carrying its rarity and durability.
 - Connected the Merchant storefront to display Charm rarity, durability, exact Tarot cost, and an affordability-gated PURCHASE action; Inventory also displays each acquired Charm's rarity and remaining summons.
-- Connected Core command routing for Charm acquisition and added summoned-battle durability tracking for Onmyōji Call and Soul Etcher Substitute. Durability decreases once when the battle ends; finite-durability Charms are removed after their final summoned battle.
-- Changed Onmyōji Call to a flat 3 MP cost; no Talismans are required and the Player retains any MP beyond the 3 spent.
+- Connected Core command routing for Charm acquisition and added summoned-battle durability tracking for Dosa Call and Soul Etcher Substitute. Durability decreases once when the battle ends; finite-durability Charms are removed after their final summoned battle.
+- Changed Dosa Call to a flat 3 MP cost; no Talismans are required and the Player retains any MP beyond the 3 spent.
 - Updated Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CharmYomas.md and Documentation/Merchant.md.
 - Incremented Gameplay State to 1.3.0, Core Entry to 1.8.0, and Interface Authority to 1.13.0.
 - Isolated Gameplay State smoke checks passed for session offer initialization, Tarot consumption, durability decrement/idempotence, and Master permanence. No browser, gameplay, or in-engine test was run.
@@ -1331,22 +1331,22 @@
 
 ### Status service navigation
 
-- Removed Status from the legacy sidebar navigation. Status and its expandable Session Status sub-menu are accessed through the header Service Panel; the sidebar now contains Abilities, Doggo, Occult, and Purification.
+- Removed Status from the legacy sidebar navigation. Status and its expandable Session Status sub-menu are accessed through the header Service Panel; the sidebar now contains Abilities, Dog, Occult, and Purification.
 - Kept `setPanel("STATUS")` and the legacy `setPanel("SESSION")` compatibility route directed to the header Status service.
 
 ## 2026-12-22
 
-### Onmyōji Shield, Tarot, and Doggo BARGAIN alignment
+### Dosa Shield, Tarot, and Dog BARGAIN alignment
 
 - Changed Shield to reduce incoming damage by 1 per hit for the entire party for 2 turns, while restoring 1 HP to the Player for 1 turn. Runtime now applies and expires the reduction on each living party participant.
 - Confirmed Fuse Tarots consumes two regular Tarots and creates a Lucky Tarot with one randomly retained input skill at equal 50/50 odds. Updated the Skill Ledger and dossiers to record the existing feed rewards: regular Tarot restores 1 HP and grants 1 GP; Lucky Tarot restores 2 HP and grants 3 GP.
-- Renamed Doggo's former CALL command to BARGAIN. When Doggo has 0 HP, the Player pays 50% of current HP, 1 Talisman, and 1 MP; Doggo revives at 50% maximum HP with full MP.
-- Kept Onmyōji's separate Charm Call unchanged: it summons a Charm's Yōma into an empty Companion slot for 3 Talismans and all current Player MP.
-- Updated the Onmyōji, Player, Doggo, and Skill Ledger records to distinguish Charm Call from Doggo BARGAIN.
+- Renamed Dog's former CALL command to BARGAIN. When Dog has 0 HP, the Player pays 50% of current HP, 1 Talisman, and 1 MP; Dog revives at 50% maximum HP with full MP.
+- Kept Dosa's separate Charm Call unchanged: it summons a Charm's Yōma into an empty Companion slot for 3 Talismans and all current Player MP.
+- Updated the Dosa, Player, Dog, and Skill Ledger records to distinguish Charm Call from Dog BARGAIN.
 
-### Onmyōji Seal — Medium Chance alignment
+### Dosa Seal — Medium Chance alignment
 
-- Corrected the Onmyōji class dossier to specify Seal's Medium Chance (40%) instant-kill probability.
+- Corrected the Dosa class dossier to specify Seal's Medium Chance (40%) instant-kill probability.
 - Made the runtime's 40% Seal success threshold explicit as `SEAL_SUCCESS_CHANCE` and used it for the legacy Purification command resolution.
 - Verified the Skill Ledger already specifies 0.40 (40%). Seal continues to consume all current MP, use a 3-turn cooldown, exclude Boss and Swarm Yōma while allowing Stalkers, and cost 1 HP on a miss.
 
@@ -1357,11 +1357,11 @@
 - Changed Worm Swarm from Large to Small; its Swarm-derived profile is now 2 HP / 2 damage.
 - Updated the canonical Yōma dossier and runtime roster. Existing Swarm category modifiers and skill assignments remain unchanged.
 
-### Doggo — Scratch Fleas regeneration
+### Dog — Scratch Fleas regeneration
 
-- Documented the independent 20% HP-restoration roll that occurs when the existing 20% Scratch Fleas turn-interruption trigger activates. A successful HP roll restores 1 HP, capped at Doggo's maximum; this is a 4% overall chance per Doggo turn.
-- Scratch Fleas continues to restore 1 MP on its trigger, capped at 5 MP, and still consumes Doggo's entire Companion slot, including Pester bonus actions.
-- Updated the Doggo and Combat Flow dossiers to record the passive's complete behavior.
+- Documented the independent 20% HP-restoration roll that occurs when the existing 20% Scratch Fleas turn-interruption trigger activates. A successful HP roll restores 1 HP, capped at Dog's maximum; this is a 4% overall chance per Dog turn.
+- Scratch Fleas continues to restore 1 MP on its trigger, capped at 5 MP, and still consumes Dog's entire Companion slot, including Pester bonus actions.
+- Updated the Dog and Combat Flow dossiers to record the passive's complete behavior.
 
 ### Talker encounters — shared turn integration
 
@@ -1463,17 +1463,17 @@
 - Substitute now summons a selected targetable Charm Yōma by Charm ID, redirects incoming Player damage to it for 2 turns, prevents it from taking a normal Companion action, and removes it on defeat, expiry, or battle end. The Charm item is retained.
 - Extended shared damage resolution so Adrenaline and Ironhide apply to both core combat damage and Yōma skill damage.
 - Completed Embalm's 1 damage-per-round-end effect until target death. Embalmed deaths forfeit normal combat loot and create a persistent Burial Mound in inventory when battle resolves.
-- Create Tarot now converts a selected Burial Mound into one Tarot containing one recorded fallen-Yōma ability. Fuse Tarots now consumes two regular Tarots and creates a Lucky Tarot with an equal random choice between their two stored skills. Existing Doggo Tarot feeding awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
+- Create Tarot now converts a selected Burial Mound into one Tarot containing one recorded fallen-Yōma ability. Fuse Tarots now consumes two regular Tarots and creates a Lucky Tarot with an equal random choice between their two stored skills. Existing Dog Tarot feeding awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
 - Added explicit target-selection command suffixes for Embalm, Seal, Adrenaline, Ironhide, and Substitute.
-- Kept Seal at the established 40% Medium Chance; did not apply the conflicting 20% value from the later outline. Removed an unspecified Shield cooldown. Kept Onmyōji Burn attached to its selected target rather than transferring the effect to another enemy if the first target dies.
+- Kept Seal at the established 40% Medium Chance; did not apply the conflicting 20% value from the later outline. Removed an unspecified Shield cooldown. Kept Dosa Burn attached to its selected target rather than transferring the effect to another enemy if the first target dies.
 - Corrected the Spell executor's fallback error string and kept incomplete or underspecified abilities unavailable, including Panacea (activation cost), Mark (active duration), Phosphorous (damage duration), Hound's MP payer, Stinger base damage, and the unresolved stance/chamber/Body Horror rules.
-- Updated the Player, Combat, Combat Flow, Yōma, Charm Yōma, and Doggo dossiers to reflect the implementation and remaining gaps.
-- Corrected Doggo's MP reference: Doggo starts with 6 MP, maximum MP is unspecified, and MP restoration is not implemented.
+- Updated the Player, Combat, Combat Flow, Yōma, Charm Yōma, and Dog dossiers to reflect the implementation and remaining gaps.
+- Corrected Dog's MP reference: Dog starts with 6 MP, maximum MP is unspecified, and MP restoration is not implemented.
 - Static JavaScript syntax parsing passed for the modified combat entry, class authority, skill executor, skill ledger, and Player action validator/resolver. No gameplay test suite or in-engine runtime test was available/run; behavior still requires in-game verification.
 
 ### Combat class and companion design guide
 
-- Updated the Player dossier with the supplied class and subclass rules for Onmyōji, Mercenary, Hunter/Hound, Brawler, Gambler, and Soul Etcher.
+- Updated the Player dossier with the supplied class and subclass rules for Dosa, Mercenary, Hunter/Hound, Brawler, Gambler, and Soul Etcher.
 - Preserved established rules where the new outline conflicted or omitted a previously defined effect: Seal remains 40% (Medium Chance); Osmose remains 1 HP for 1 MP; Transmog remains 1 MP to convert the selected Spellbook into one Talisman.
 - Added Mercenary Adrenaline's 0 cost / 2-turn cooldown, Panacea's Medium Chance (40%), Ironhide's 2 MP / 2-turn half-damage effect, and Diamond Rain's Low Chance (20%) double-damage rule.
 - Expanded the Yōma dossier with Hound's Poach ability and explicitly recorded the unresolved conflict between Hound's 0 MP baseline and the MP costs listed for Bodyguard and Assault.
@@ -1491,14 +1491,14 @@
 - Recorded Embolden's +1 damage for all friendly Companions on their next turn.
 - Recorded Vigilance's independent 50% dodge roll for every incoming hit during its 1-turn duration.
 - Recorded Inspired's +1 MP per turn and +1 damage for the same 2 turns.
-- Recorded Restore's 2 MP cost / 4 HP heal and Renew's consumption of one eligible friendly Yōma to restore 30% of Player maximum HP; Doggo and class-based Companions are excluded.
+- Recorded Restore's 2 MP cost / 4 HP heal and Renew's consumption of one eligible friendly Yōma to restore 30% of Player maximum HP; Dog and class-based Companions are excluded.
 - Updated the Player dossier with the defined Spellbook Spell catalogue and an explicit runtime-status boundary: acquisition is connected, but general Player Spellbook Spell combat execution is not yet connected.
 - These are documentation updates only; no Spellbook Spell runtime handlers were added in this change.
 
 
 ### Spellbook catalogue and Merchant corrections
 
-- Added Silenced to Writhing Tome while retaining Doggo-exclusive Subsume.
+- Added Silenced to Writhing Tome while retaining Dog-exclusive Subsume.
 - Replaced the incorrect Dissonance spell-restriction entry with its 20% Companion Yōma attack effect; added Silenced as the 2-turn Player Spell/Subclass Skill restriction.
 - Added canonical descriptions and structured rule metadata for all nine Spellbook Conditions.
 - Updated Merchant Spellbook contents and inventory Spellbook inspection to display Condition descriptions. Spell names now use Skill Ledger display names, preserving Quickstep spelling.
@@ -1509,13 +1509,13 @@
 Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement exploration, combat, XP, and Spellbook updates*.
 
 - Added size-based Player XP rewards for defeated Yōma: Small 2, Medium 4, Large 6, and X-Large 8 XP. An active living Cursed Mirror participant halves the award.
-- Defined Onmyōji's Seal: consumes all current MP, has a 3-turn cooldown and a 40% instant-kill chance, excludes Boss and Swarm targets, and costs the Player 1 HP on a miss.
-- Added Doggo's Form 3 Bite follow-up after positive direct Player damage to a living enemy. The follow-up is limited to a live Doggo participant at Form 3 or higher; damage-over-time and companion damage do not trigger it.
-- Gated Doggo's Pester response passive behind Form 5.
-- Added Guard as a player-selected ability for the Player, Doggo, and friendly Charm Yōma. Guard consumes the acting character's action and caps incoming damage at 1 per hit during the following enemy turn; it expires at round end.
+- Defined Dosa's Seal: consumes all current MP, has a 3-turn cooldown and a 40% instant-kill chance, excludes Boss and Swarm targets, and costs the Player 1 HP on a miss.
+- Added Dog's Form 3 Bite follow-up after positive direct Player damage to a living enemy. The follow-up is limited to a live Dog participant at Form 3 or higher; damage-over-time and companion damage do not trigger it.
+- Gated Dog's Pester response passive behind Form 5.
+- Added Guard as a player-selected ability for the Player, Dog, and friendly Charm Yōma. Guard consumes the acting character's action and caps incoming damage at 1 per hit during the following enemy turn; it expires at round end.
 - Changed the exploration back input (S / ArrowDown) to turn the Player around rather than move backward. Extended Inspect to scan one tile ahead and then two tiles ahead, nearest first.
-- Connected Spellbook READ: it uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, grants exactly one result, and consumes the book. Doggo-exclusive Spells are excluded; a book with no eligible result is retained.
-- Added Form 13 Onmyōji Transfer context action for Spellbooks with Conditions. It equips one listed Condition in Doggo's single persistent slot, replacing the prior Condition; the physical book is retained. The slot marker is attached to Doggo in battle only while he is present; Condition-specific passive execution remains outstanding.
+- Connected Spellbook READ: it uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, grants exactly one result, and consumes the book. Dog-exclusive Spells are excluded; a book with no eligible result is retained.
+- Added Form 13 Dosa Transfer context action for Spellbooks with Conditions. It equips one listed Condition in Dog's single persistent slot, replacing the prior Condition; the physical book is retained. The slot marker is attached to Dog in battle only while he is present; Condition-specific passive execution remains outstanding.
 - Preserved TRANSMOG: converts the selected Spellbook into one Talisman. Selected-item targeting supports inventories containing multiple Spellbooks.
 - Reconciled Merchant Spellbook entries with the nine-book canonical catalogue and corrected Spell/Condition assignments. Restored the currently defined Temperance, Dissonance, and Curse Word descriptions.
 
@@ -1523,24 +1523,24 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Files changed
 
-- `Authorities/00_CORE/CORE_ENTRY.js` — XP awards and level-ups, Doggo Bite/Pester gates, Seal resolution, and Spellbook Read/Transfer commands.
+- `Authorities/00_CORE/CORE_ENTRY.js` — XP awards and level-ups, Dog Bite/Pester gates, Seal resolution, and Spellbook Read/Transfer commands.
 - `Authorities/01_WORLD/WORLD_INSTANCE.js` — back-input turning and extended Inspect range.
 - `Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js` — Guard added to all eight Charm Yōma profiles.
 - `Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js` — Seal target exclusions and 40% instant-kill chance.
 - `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` — canonical Merchant Spellbook entries, READ / TRANSMOG / conditional TRANSFER context actions, and Player XP progress display.
 - `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — Spellbook Read/Transfer state operations and Player XP threshold/level-up progression.
-- `Authorities/07_GAMEPLAY/COMBAT/Player/Player.md` and `Companions/Doggo.md` — updated runtime, progression, and canonical Spellbook Condition records.
+- `Authorities/07_GAMEPLAY/COMBAT/Player/Player.md` and `Companions/Dog.md` — updated runtime, progression, and canonical Spellbook Condition records.
 - `Authorities/07_GAMEPLAY/COMBAT/Spellbooks/*.md` — documented canonical Condition effects on the corresponding Spellbook pages; added Silenced to Writhing Tome.
 
 
 ### Follow-up reference and design records
 
-- Recorded Player starting stats (WIT/SOUL/HUMANITY/MIGHT = 1), Doggo's 6/6 MP baseline and 1 MP per 2 turns restoration rule, 20% Scratch Fleas trigger, unique Boss random skill slots, and the continued doubling GP thresholds through Form 14.
-- Extended Gameplay State validation and Doggo GP caps through Form 15; initialized the Player's four stats and Doggo's MP pool.
+- Recorded Player starting stats (WIT/SOUL/HUMANITY/MIGHT = 1), Dog's 6/6 MP baseline and 1 MP per 2 turns restoration rule, 20% Scratch Fleas trigger, unique Boss random skill slots, and the continued doubling GP thresholds through Form 14.
+- Extended Gameplay State validation and Dog GP caps through Form 15; initialized the Player's four stats and Dog's MP pool.
 - Added unique, without-replacement Spellbook/Condition random slot assignment for manifestation Bosses.
-- Updated the Doggo dossier with the Condition effects already present in the Skill Ledger and the remaining undefined Conditions.
+- Updated the Dog dossier with the Condition effects already present in the Skill Ledger and the remaining undefined Conditions.
 
-- Expanded the Doggo dossier to the full 16-form model, recorded confirmed form/level passives and their effects, and marked unresolved GP thresholds and progression details without extrapolating them.
+- Expanded the Dog dossier to the full 16-form model, recorded confirmed form/level passives and their effects, and marked unresolved GP thresholds and progression details without extrapolating them.
 - Added the shared Guard definition to `SKILL_LEDGER.js`, covering its 1-damage-per-hit cap during the following enemy turn and round-end expiration.
 - Updated the Yōma dossier with the Boss/Swarm-only Seal exclusions, confirming Stalkers remain eligible, and recorded size-based XP rewards plus the Cursed Mirror penalty.
 - Updated the Player dossier with the current Seal and Spellbook inventory behavior, Player stat/level rules, additive accessory stat values, and both independent inscription families.
@@ -1625,7 +1625,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Moved Inventory, Merchant, Session Status, and Equipment out of the permanent sidebar navigation into a compact header service tray to the right of the Xanadu title.
 - Added an Options placeholder button. Selecting a service opens one shared display pane beneath the tray; selecting another switches the pane, and selecting the active button or close control collapses it.
-- Reused the existing Inventory, Merchant/Old Hag, Equipment, and Session renderers and preserved their existing data and command paths. The sidebar retains Status, Abilities, Doggo, Occult, and Purification.
+- Reused the existing Inventory, Merchant/Old Hag, Equipment, and Session renderers and preserved their existing data and command paths. The sidebar retains Status, Abilities, Dog, Occult, and Purification.
 - Changed item hover details to viewport-positioned overlays so they no longer extend the service pane's scrollable content or push purchase controls out of view.
 - Updated `Documentation/Merchant.md` with the service-tray layout and interaction model.
 - Source-level verification only; no browser or in-game visual test was run.
@@ -1649,7 +1649,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Status service and cursor-following item tooltips
 
-- Added Status to the header Service Panel tray. Status displays the existing Player / Doggo status, active conditions, and equipment summary.
+- Added Status to the header Service Panel tray. Status displays the existing Player / Dog status, active conditions, and equipment summary.
 - Added a bottom-left icon control within Status that expands or collapses Session Status in place as a nested sub-menu; it does not open a separate service window. Legacy programmatic SESSION selection opens Status with the sub-menu expanded.
 - Changed item tooltips to appear beside the pointer cursor, follow pointer movement, and flip sides near viewport edges.
 - Kept the Service Panel's existing bounded frame and content scrolling. Only item tooltips escape clipping: the active cursor-following tooltip is temporarily moved to the interface root and displayed above the panel as an overlay.
@@ -1701,11 +1701,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Source-level verification only; no browser or in-game visual test was run.
 
 
-### Doggo BARGAIN companion-slot visibility
+### Dog BARGAIN companion-slot visibility
 
 - Added an immediate **BARGAIN** control over Dog's Companion slot when his current HP reaches 0 or below.
 - The control overlays the dimmed Dog status without inheriting its reduced opacity; Dog's name and HP / MP / GP remain visible beneath it.
-- The control routes through the existing `doggo.bargain` command. Revival requirements and effects are unchanged.
+- The control routes through the existing `Dog.bargain` command. Revival requirements and effects are unchanged.
 - Incremented `INTERFACE_AUTHORITY.js` to version 1.24.7.
 - Updated the Player dossier to specify the slot-overlay presentation.
 - Source-level verification only; no browser or in-game visual test was run.
@@ -1716,7 +1716,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Removed the standalone **FUSE TAROTS** action from the Mystic Arts / Occultism command wheel while preserving Fuse Tarots as a Dosa-exclusive Occultism skill.
 - Added a Tarot Inventory selection flow: select one regular Tarot, then choose **FUSE WITH SELECTED** on a second regular Tarot. The item command submits both inventory indexes to Core.
 - Core now validates Dosa eligibility, out-of-battle use, distinct inventory entries, regular Tarot categories, and each Tarot's stored skill before consuming both and creating one Lucky Tarot.
-- Preserved the existing equal 50/50 choice between the two stored skills and the Lucky Tarot's existing Doggo feed rewards. Lucky Tarots cannot be selected as fusion inputs.
+- Preserved the existing equal 50/50 choice between the two stored skills and the Lucky Tarot's existing Dog feed rewards. Lucky Tarots cannot be selected as fusion inputs.
 - Updated the Skill Ledger and Player, Combat, and Combat Flow dossiers. Runtime versions: CORE_ENTRY 1.8.11; INTERFACE_AUTHORITY 1.24.8.
 - Source-level verification only; no browser or in-game test was run.
 
@@ -1916,7 +1916,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ## 2026-12-23 — Civilopedia-style Main Menu Help reference
 
 - Rebuilt Main Menu → Help as a browsable reference library inspired by the Civilization VI Civilopedia's information architecture: major category tabs, a topic index for the selected category, and a dedicated article pane.
-- Added six subject categories: Getting Started, Player, Combat, Companions, Exploration, and Items & Equipment, with focused articles covering Character Select, shared Player abilities, stats and level progression, class/discipline distinctions, turn order and action types, Inspect/Guard, defeat/retry, party Companions, Doggo, Hunter's Hound, summoned Charm Yōma, movement and encounters, world transitions, Talk encounters, Spellbooks, Charms, Tarots, Inventory, and Equipment.
+- Added six subject categories: Getting Started, Player, Combat, Companions, Exploration, and Items & Equipment, with focused articles covering Character Select, shared Player abilities, stats and level progression, class/discipline distinctions, turn order and action types, Inspect/Guard, defeat/retry, party Companions, Dog, Hunter's Hound, summoned Charm Yōma, movement and encounters, world transitions, Talk encounters, Spellbooks, Charms, Tarots, Inventory, and Equipment.
 - Kept the content grounded in current runtime rules and existing gameplay dossiers; Help is explanatory and does not become gameplay authority.
 - Added responsive category/index/article layout, article text escaping, and category/topic navigation. Interface Authority version: 1.25.17.
 - Updated the Interface, CORE, Player, Combat, Gameplay State, and World dossiers to document the Help structure and authority boundaries.
@@ -1950,10 +1950,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Rebuilt Dog's Discipline to present Brace, the Form 13 Transfer interface, and a live Hibernation recovery display. While hibernating, it shows Dog's current HP, a wolf-silhouette portrait filled with bright purple, and remaining combat turns or successful world movement steps until 50% MAX HP.
 - Moved Fuse Tarots out of Dog's Discipline and into Mystic Arts → Occultism as a third round-style button beside Embalm and Create Tarot. It opens a compact two-slot interface in the Occultism half of the Mystic Arts wheel, preserving the existing 50/50 fusion transaction.
 - Removed only Fuse Tarots from Dog's Discipline. Restored and retained the Form 13 Transfer interface in Dog's Discipline; its existing Gameplay State/CORE transaction remains unchanged.
-- Brace now costs 1 Doggo MP, has a two-turn cooldown and two-turn duration, and redirects all enemy aggro without reducing incoming damage. While active, it has a 40% Medium Chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves immediately before Hibernate.
-- Hibernate begins when Dog reaches 0 HP. In combat, Dog recovers 25% MAX HP per Doggo turn and revives at 50% MAX HP with an immediate free Swipe. Outside combat, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
-- Updated CORE, Skill Execution, Doggo Combat, Skill Ledger, Interface, Doggo, Combat, Combat Flow, Player, Gameplay State, and CORE dossiers.
-- Runtime versions: CORE_ENTRY 1.9.21; DOGGO_COMBAT_AUTHORITY 1.2.1; SKILL_EXECUTION_AUTHORITY 1.1.8; INTERFACE_AUTHORITY 1.26.5.
+- Brace now costs 1 Dog MP, has a two-turn cooldown and two-turn duration, and redirects all enemy aggro without reducing incoming damage. While active, it has a 40% Medium Chance to leave Dog at 1 HP after a fatal hit. If the check fails, Swipe resolves immediately before Hibernate.
+- Hibernate begins when Dog reaches 0 HP. In combat, Dog recovers 25% MAX HP per Dog turn and revives at 50% MAX HP with an immediate free Swipe. Outside combat, he recovers 1 HP per successful world movement step and revives at 50% MAX HP without an automatic action.
+- Updated CORE, Skill Execution, Dog Combat, Skill Ledger, Interface, Dog, Combat, Combat Flow, Player, Gameplay State, and CORE dossiers.
+- Runtime versions: CORE_ENTRY 1.9.21; Dog_COMBAT_AUTHORITY 1.2.1; SKILL_EXECUTION_AUTHORITY 1.1.8; INTERFACE_AUTHORITY 1.26.5.
 - Source-level JavaScript syntax checks and static interaction-path assertions passed; browser and in-game gameplay testing have not been performed.
 
 - Removed the active-battle restriction from Return to Main Menu; the session reset now clears an in-progress battle before returning to the menu.
@@ -1968,14 +1968,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Audio and Visual remain visible as disabled TBD entries; no unsupported settings were invented.
 - Interface Authority version: 1.26.4. Source syntax and interaction checks pending.
 
-## 2026-12-24 — Doggo fatal Hibernate, Brace counter, and recovery
+## 2026-12-24 — Dog fatal Hibernate, Brace counter, and recovery
 
 - Fatal damage or reaching 0 HP now always enters Hibernate; the obsolete 75% Brace survival roll and below-2-HP trigger are removed.
 - Brace remains a free Dog's Discipline ability with a two-turn cooldown and one-turn duration. It redirects enemy attacks and halves incoming damage. A fatal hit during Brace triggers Swipe before Hibernate. If Dog survives Brace expiration, he heals half the damage received during that Brace, rounded down.
-- During combat Hibernate restores 25% of MAX HP per Doggo turn. Dog cannot attack while hibernating; reaching 50% MAX HP immediately revives him and triggers a free Swipe.
+- During combat Hibernate restores 25% of MAX HP per Dog turn. Dog cannot attack while hibernating; reaching 50% MAX HP immediately revives him and triggers a free Swipe.
 - If combat ends before revival, Dog recovers 1 HP per successful world movement step. Reaching 50% MAX HP revives him outside combat without an automatic attack.
-- Battle and Turn Authorities retain a zero-HP hibernating Doggo as a recoverable Companion, including when a new encounter begins before his recovery is complete.
-- Updated CORE, Skill Execution, Battle, Turn, Doggo, Combat, Combat Flow, Player, and Gameplay State/CORE dossiers.
+- Battle and Turn Authorities retain a zero-HP hibernating Dog as a recoverable Companion, including when a new encounter begins before his recovery is complete.
+- Updated CORE, Skill Execution, Battle, Turn, Dog, Combat, Combat Flow, Player, and Gameplay State/CORE dossiers.
 - Runtime versions: CORE_ENTRY 1.9.20; BATTLE_AUTHORITY 1.1.1; TURN_AUTHORITY 1.3.2; SKILL_EXECUTION_AUTHORITY 1.1.7.
 - Static source assertions passed; browser and in-game gameplay tests have not been performed.
 
@@ -1999,14 +1999,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ## 2026-12-24 — Dog's Discipline: Brace and Hibernate
 
-- Moved Brace out of Doggo's innate combat abilities and into the dedicated Dog's Discipline tab; added Hibernate there as an automatic Discipline trait. Neither appears in Doggo's combat skill menu.
+- Moved Brace out of Dog's innate combat abilities and into the dedicated Dog's Discipline tab; added Hibernate there as an automatic Discipline trait. Neither appears in Dog's combat skill menu.
 - Brace is free, has a two-turn cooldown and duration, redirects enemy attacks to Dog, halves incoming damage, and grants a 75% chance to survive a fatal hit at 1 HP.
 - Hibernate now triggers whenever Dog remains alive but falls below 2 HP, including when a skill's HP cost crosses the threshold. Dog skips two complete Companion turns without attacking or healing, then automatically awakens and uses Swipe without paying Swipe's normal HP cost.
 - Applied aggro redirection, damage reduction, fatal-survival roll, and Hibernate trigger to both CORE direct damage and Skill Execution damage paths. Updated enemy target selection so enemy actions prioritize Dog while Brace is active.
-- Removed the old Hibernation HP regeneration and manual Onmyōji Purification Awaken / Hidden Potential recovery loop.
-- Removed the obsolete Purification Awaken command and its class-catalogue entry; updated Onmyōji and Player references so the retired recovery route is no longer offered.
-- Updated Doggo Combat Authority, Gameplay State, CORE, Skill Execution, Interface, Doggo, Combat, Combat Flow, Player, and Gameplay State dossiers.
-- Runtime versions: CORE_ENTRY 1.9.17; DOGGO_COMBAT_AUTHORITY 1.2.0; GAME_STATE_AUTHORITY 1.5.4; SKILL_EXECUTION_AUTHORITY 1.1.6; INTERFACE_AUTHORITY 1.26.3.
+- Removed the old Hibernation HP regeneration and manual Dosa Purification Awaken / Hidden Potential recovery loop.
+- Removed the obsolete Purification Awaken command and its class-catalogue entry; updated Dosa and Player references so the retired recovery route is no longer offered.
+- Updated Dog Combat Authority, Gameplay State, CORE, Skill Execution, Interface, Dog, Combat, Combat Flow, Player, and Gameplay State dossiers.
+- Runtime versions: CORE_ENTRY 1.9.17; Dog_COMBAT_AUTHORITY 1.2.0; GAME_STATE_AUTHORITY 1.5.4; SKILL_EXECUTION_AUTHORITY 1.1.6; INTERFACE_AUTHORITY 1.26.3.
 - Source-level review and repository diff verification performed; browser and in-game gameplay testing were not performed.
 
 ## 2026-12-24 — Exploration Eye dossier synchronization
@@ -2072,20 +2072,20 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - World Instance version: **1.6.4**.
 - Updated the World and Geometry runtime dossiers. Static source checks passed; browser and in-game visibility/movement testing remain to be performed.
 
-## 2026-12-24 — Doggo Brace, Hibernation, and Awaken runtime integration
+## 2026-12-24 — Dog Brace, Hibernation, and Awaken runtime integration
 
-- Implemented Doggo Brace as a free Companion stance with a two-turn cooldown and one-turn protection window. Fatal damage during the active window leaves Doggo at 1 HP and records persistent Hibernation in both CORE damage resolution and the shared Skill Execution Authority damage path.
-- Hibernation preserves Doggo's Form and passive effects, prevents active actions while allowing passive turn effects to resolve, and restores 1 HP per Doggo turn up to 50% maximum HP without automatically waking him. Onmyōji Purification Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unavoidable Roar for 2 damage plus the Player's missing HP to each living enemy, stuns enemies for two turns, and stuns the Player for one turn.
-- Fatal damage without Brace defeats Doggo at 0 HP. Removed the BARGAIN command, interface control, Help entry, and Skill Ledger rule. No automatic post-victory recovery was added; the planned map recovery room remains future work.
-- Added the conditional Awaken action to the Purification interface and Doggo Hibernation status to the Companion panel. Corrected the interface's disabled-state polarity so Brace and Awaken are enabled only when their requirements are met. Updated Doggo, Combat, CombatFlow, Player, Onmyōji class, all class-specific Player, Accessories, and Interface dossiers alongside the runtime and Help reference. Source-level checks passed; browser and in-game testing were not performed.
+- Implemented Dog Brace as a free Companion stance with a two-turn cooldown and one-turn protection window. Fatal damage during the active window leaves Dog at 1 HP and records persistent Hibernation in both CORE damage resolution and the shared Skill Execution Authority damage path.
+- Hibernation preserves Dog's Form and passive effects, prevents active actions while allowing passive turn effects to resolve, and restores 1 HP per Dog turn up to 50% maximum HP without automatically waking him. Dosa Purification Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unavoidable Roar for 2 damage plus the Player's missing HP to each living enemy, stuns enemies for two turns, and stuns the Player for one turn.
+- Fatal damage without Brace defeats Dog at 0 HP. Removed the BARGAIN command, interface control, Help entry, and Skill Ledger rule. No automatic post-victory recovery was added; the planned map recovery room remains future work.
+- Added the conditional Awaken action to the Purification interface and Dog Hibernation status to the Companion panel. Corrected the interface's disabled-state polarity so Brace and Awaken are enabled only when their requirements are met. Updated Dog, Combat, CombatFlow, Player, Dosa class, all class-specific Player, Accessories, and Interface dossiers alongside the runtime and Help reference. Source-level checks passed; browser and in-game testing were not performed.
 
-## 2026-12-24 — Doggo Brace, Hibernation, and Awaken rules
+## 2026-12-24 — Dog Brace, Hibernation, and Awaken rules
 
-- Updated the Doggo dossier with Brace (0 MP, 2-turn cooldown, 1-turn duration), fatal-damage interception at 1 HP, Hibernation behavior, and the Onmyōji Purification Awaken ability with its full-HP Hidden Potential effect.
-- Clarified the distinction between Brace-protected Hibernation and actual defeat at 0 HP. Hibernation preserves Doggo's Form and passives, prevents active attacks, and regenerates 1 HP per Doggo turn to 50% maximum HP without automatically waking him. Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unmissable Roar, deals 2 + the Player's missing HP to each living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn.
-- Removed the obsolete Doggo resurrection design from the Doggo and Player dossiers. Doggo remains defeated at 0 HP; victory does not restore him. The future map-based special recovery room remains undesigned.
+- Updated the Dog dossier with Brace (0 MP, 2-turn cooldown, 1-turn duration), fatal-damage interception at 1 HP, Hibernation behavior, and the Dosa Purification Awaken ability with its full-HP Hidden Potential effect.
+- Clarified the distinction between Brace-protected Hibernation and actual defeat at 0 HP. Hibernation preserves Dog's Form and passives, prevents active attacks, and regenerates 1 HP per Dog turn to 50% maximum HP without automatically waking him. Awaken requires at least 40% maximum HP; at full HP it forces an unblockable, unmissable Roar, deals 2 + the Player's missing HP to each living enemy, stuns enemies for 2 turns, and stuns the Player for 1 turn.
+- Removed the obsolete Dog resurrection design from the Dog and Player dossiers. Dog remains defeated at 0 HP; victory does not restore him. The future map-based special recovery room remains undesigned.
 - Synchronized the Combat and Combat Flow dossiers with the same defeat, Hibernation, and Awaken rules.
-- Runtime audit: Brace, Hibernation, and Awaken are not implemented in the current CORE, Gameplay State, Doggo Combat, Turn, or Skill Execution authorities. The legacy resurrection command remains in runtime and requires a separate implementation/removal pass. No runtime code or UI was changed in this documentation pass. No gameplay tests were run.
+- Runtime audit: Brace, Hibernation, and Awaken are not implemented in the current CORE, Gameplay State, Dog Combat, Turn, or Skill Execution authorities. The legacy resurrection command remains in runtime and requires a separate implementation/removal pass. No runtime code or UI was changed in this documentation pass. No gameplay tests were run.
 
 ## 2026-12-24 — Cursed Pot cost and curse timing revision
 
@@ -2116,9 +2116,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ## 2026-12-24 — Remove automatic post-combat Companion recovery
 
-- Removed the victory-time recovery transaction for persistent Companions from CORE_ENTRY. Doggo and Hunter's Hound no longer return at 1 HP after a successful battle.
-- A persistent Companion defeated at 0 HP remains defeated after combat. Hunter's Hound's existing human-form Eat behavior while at 0 HP during an encounter is unchanged. Doggo's separate Brace/Hibernation and BARGAIN rules are not altered by this change.
-- Updated Combat, Combat Flow, Doggo, and Interface Help so the documented rules match the runtime.
+- Removed the victory-time recovery transaction for persistent Companions from CORE_ENTRY. Dog and Hunter's Hound no longer return at 1 HP after a successful battle.
+- A persistent Companion defeated at 0 HP remains defeated after combat. Hunter's Hound's existing human-form Eat behavior while at 0 HP during an encounter is unchanged. Dog's separate Brace/Hibernation and BARGAIN rules are not altered by this change.
+- Updated Combat, Combat Flow, Dog, and Interface Help so the documented rules match the runtime.
 - Recorded the intended replacement as future work: a special recovery room placed on the world map. Its identity, placement, access, and recovery behavior remain undesigned and unimplemented.
 - Source-level consistency checks only; no in-game battle or map-room test performed.
 
@@ -2146,10 +2146,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ## 2026-12-24 — Dog's Discipline tab and Spellbook Transfer interface
 
-- Added a dedicated **DOG'S DISCIPLINE** sidebar tab for Onmyōji runs, separate from Dosa's **MYSTIC ARTS** tab.
+- Added a dedicated **DOG'S DISCIPLINE** sidebar tab for Dosa runs, separate from Dosa's **MYSTIC ARTS** tab.
 - Moved **FUSE TAROTS** under Dog's **TAROT SKILLS** section. The existing two-slot fusion layout, 50/50 skill preview, drag/drop behavior, and FUSE transaction remain unchanged; the former standalone panel route redirects to Dog's Discipline for compatibility.
 - Added Dog's **TRANSFER** Spellbook slot. It is visibly greyed out until Form 13. At Form 13, physical Spellbooks can be dragged from Inventory into the slot without prior READ acquisition. Multi-Condition books present a selection prompt; replacing an equipped book presents Yes/No confirmation. Yes consumes the incoming book and destroys the old equipped book; No preserves both. Removed the old Inventory Spellbook context-menu Transfer action so the Dog's Discipline slot is the single UI entry point.
-- Reused the existing Gameplay State equip transaction and CORE command protocol; no gameplay authority or transfer rules were duplicated. Updated the Doggo Help article, Doggo dossier, Combat Flow dossier, Interface dossier, and this changelog.
+- Reused the existing Gameplay State equip transaction and CORE command protocol; no gameplay authority or transfer rules were duplicated. Updated the Dog Help article, Dog dossier, Combat Flow dossier, Interface dossier, and this changelog.
 - Interface Authority version: 1.25.20. Source-level syntax and interaction-path checks only; no browser or in-game visual test performed.
 
 ## 2026-12-24 — Primary-stat damage scaling runtime integration
@@ -2189,38 +2189,38 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ## 2026-12-23 — Companion victory recovery and Seal HP safeguard
 
-- On successful battle victory, a defeated persistent Companion (Doggo or Hunter's Hound) recovers at exactly 1 HP. This occurs after the battle is resolved as a victory and does not revive Companions during the encounter or after a party defeat.
+- On successful battle victory, a defeated persistent Companion (Dog or Hunter's Hound) recovers at exactly 1 HP. This occurs after the battle is resolved as a victory and does not revive Companions during the encounter or after a party defeat.
 - Summoned Charm Yōma are excluded; their survival and destruction continue to follow Charm rarity/durability rules. Explicit Companion destruction rules are also not overridden.
 - Seal now requires at least 3 Player HP before casting. Below 3 HP, the command is rejected before MP is consumed, cooldown is started, or a success/miss roll occurs. At 3 HP or above, the existing all-current-MP cost, 40% success chance, 3-turn cooldown, target exclusions, and 1-HP miss penalty remain unchanged.
-- Updated CORE Entry to 1.9.5 and Skill Ledger to 1.0.9. Updated Combat Flow, Combat, Player, Doggo, CORE, and this changelog.
+- Updated CORE Entry to 1.9.5 and Skill Ledger to 1.0.9. Updated Combat Flow, Combat, Player, Dog, CORE, and this changelog.
 - Source-level verification only; no full repository build, browser/in-game test, or deployment.
 
-## 2026-12-23 — Spellbook Condition timing and Doggo Discipline integration
+## 2026-12-23 — Spellbook Condition timing and Dog Discipline integration
 
 - Confused remains dormant after field READ acquisition and activates at the start of the next non-Talk combat encounter for its first 2 turns. READ during an active combat encounter activates it immediately; Talk encounters do not activate it.
 - Temperance restores 1 MP and advances the randomized encounter movement threshold twice as fast on each of 4 successful movement steps. This is threshold progress, not a separate per-step probability roll. It expires after step four or immediately when an encounter begins while active.
 - Replaced the former direct acquired-Condition Transfer route with a physical Spellbook equip transaction. READ acquisition is not required. A multi-Condition book returns explicit choices; Melancholy offers Befuddled or Confused, and the player equips exactly one.
-- An occupied Transfer slot pauses for explicit Yes/No confirmation. Yes consumes the incoming physical Spellbook and destroys/replaces the old equipped Spellbook; No preserves both. The transaction and CORE command protocol are connected. The visual Doggo Discipline tab, drag/drop interaction, and choice/replacement dialogs remain unimplemented.
+- An occupied Transfer slot pauses for explicit Yes/No confirmation. Yes consumes the incoming physical Spellbook and destroys/replaces the old equipped Spellbook; No preserves both. The transaction and CORE command protocol are connected. The visual Dog Discipline tab, drag/drop interaction, and choice/replacement dialogs remain unimplemented.
 - Runtime versions: Gameplay State 1.5.0; CORE Entry 1.9.4; Skill Ledger 1.0.8. World Authority remains 1.9.3; its existing encounter multiplier already advances threshold progress by the supplied multiplier.
-- Updated Doggo, Player, Combat, Combat Flow, Gameplay State, CORE, World, and all eight Spellbook dossiers that contain Conditions. Fuse Tarots retains its existing layout and behavior as a separate Doggo Discipline capability.
+- Updated Dog, Player, Combat, Combat Flow, Gameplay State, CORE, World, and all eight Spellbook dossiers that contain Conditions. Fuse Tarots retains its existing layout and behavior as a separate Dog Discipline capability.
 - Targeted transaction harness passed for Melancholy's two choices, one-Condition equip, Confused's pending combat activation, No cancellation, and Yes replacement/consumption. Extracted transaction and CORE command branches passed Node syntax checks. No full repository build, browser or in-game UI test was run; no deployment.
 
 ## 2026-12-23 — Spellbook Condition runtime integration
 
-- READ now activates a Condition immediately on the Player while retaining it in the acquired Condition collection. Defined movement-step and combat-turn durations advance in their corresponding contexts; expiry removes the Condition from the collection so it can be READ again. During battle, CORE refreshes the live Player and Doggo participant markers immediately after READ or Transfer.
-- Form 13 Transfer now moves only an already acquired Condition from the selected Spellbook into Doggo's single slot, removes it from the Player collection, preserves its remaining duration, retains the physical Spellbook, and replaces the previous slot occupant. The equipped passive contributes only while Doggo is present.
+- READ now activates a Condition immediately on the Player while retaining it in the acquired Condition collection. Defined movement-step and combat-turn durations advance in their corresponding contexts; expiry removes the Condition from the collection so it can be READ again. During battle, CORE refreshes the live Player and Dog participant markers immediately after READ or Transfer.
+- Form 13 Transfer now moves only an already acquired Condition from the selected Spellbook into Dog's single slot, removes it from the Player collection, preserves its remaining duration, retains the physical Spellbook, and replaces the previous slot occupant. The equipped passive contributes only while Dog is present.
 - Connected all nine Condition effects: Burned exploration/combat damage; Befuddled Class Ability restriction; Confused Medium Chance (40%) friendly-Yōma misdirection; Stalwart incoming damage reduction; Frenzied outgoing/incoming damage doubling; Dissonance's 20% Yōma Companion attack; Temperance MP restoration and doubled random-encounter threshold progress per movement step; Curse Word aggro and damage reduction; Silenced Spell/Discipline Skill restriction.
 - Wired movement effects through World Authority, condition durations and action restrictions through Gameplay State / Player Action Validator, and combat damage, targeting, and Companion-turn effects through CORE and Skill Execution.
-- Updated CORE, World, Gameplay State, Combat, Combat Flow, Player, Doggo, Yōma, Charm Yōma, and all nine Spellbook dossiers. Runtime versions were advanced for the touched authorities.
+- Updated CORE, World, Gameplay State, Combat, Combat Flow, Player, Dog, Yōma, Charm Yōma, and all nine Spellbook dossiers. Runtime versions were advanced for the touched authorities.
 - JavaScript syntax parsing passed for all eight modified runtime modules. No automated behavioral suite, browser test, or in-game test was run. No deployment.
 
 ## 2026-12-23 — Repository dossier audit (non-UI/UX scope)
 
 - Audited the repository's non-UI/UX authority, gameplay, companion, Yōma, Spellbook, and creature-generation documentation against current source/runtime ownership.
 - Created missing runtime/status dossiers for CORE, World, Spatial, Geometry, Rendering, Movement Input, Gameplay State, Asset, and Validation. The reserved Movement Input, Asset, and Validation directories currently have no standalone executable authority; their dossiers record the actual distributed ownership and explicitly mark those systems as not implemented.
-- Updated Combat and Player runtime coverage, the Charm Yōma and Doggo dossiers, the Yōma encounter dossier, and all nine individual Spellbook pages.
-- Brought dossiers forward to implemented code for the seven connected Player Spellbook Spells, Doggo Subsume, canonical Charm Yōma profiles and their connected runtime effects, and random-encounter/manifestation thresholds and pools.
-- Recorded code-ahead gaps and source discrepancies rather than inventing implementation: Doggo Scratch Fleas and Form 15 Shares Burden of Life remain design-only; Spellbook Condition passives remain unimplemented; Safeguard and several Player Spells remain unavailable; accessory six-offer/rareness/sale/pricing/inscription rules remain ahead of the current flat-price Common shop; Cursed Pot Gold cost, Spectre's outside-combat cloak, and Cursed Mirror double-kill Gold remain unimplemented.
+- Updated Combat and Player runtime coverage, the Charm Yōma and Dog dossiers, the Yōma encounter dossier, and all nine individual Spellbook pages.
+- Brought dossiers forward to implemented code for the seven connected Player Spellbook Spells, Dog Subsume, canonical Charm Yōma profiles and their connected runtime effects, and random-encounter/manifestation thresholds and pools.
+- Recorded code-ahead gaps and source discrepancies rather than inventing implementation: Dog Scratch Fleas and Form 15 Shares Burden of Life remain design-only; Spellbook Condition passives remain unimplemented; Safeguard and several Player Spells remain unavailable; accessory six-offer/rareness/sale/pricing/inscription rules remain ahead of the current flat-price Common shop; Cursed Pot Gold cost, Spectre's outside-combat cloak, and Cursed Mirror double-kill Gold remain unimplemented.
 - Recorded source metadata mismatches: World Authority comment header 1.9.1 vs exported version 1.9.0; Gameplay State header 1.3.7 vs exported version 1.3.8; Skill Pool header 1.3.2 vs exported version 1.3.0. Cursed Pot profile trigger metadata says combat-turn while CORE currently resolves it at round end.
 - UI/UX files and presentation changes were excluded. No runtime code was changed. Documentation/source inspection only; no browser, in-game, or automated runtime tests were run. No deployment.
 
@@ -2231,7 +2231,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated Hunter's Poach execution: when either the 40% Hide roll or independent 20% Spellbook roll succeeds, the selected target is immediately defeated.
 - Bosses and Stalkers are exempt from Poach's instant-kill effect; successful reward rolls still resolve normally against them.
 - If neither reward roll succeeds, the target survives and the existing Hunter next-turn forfeiture remains.
-- Normal enemy defeat handling is invoked for eligible kills, preserving key, Gold, experience, kill-count, session, and Doggo subsume processing.
+- Normal enemy defeat handling is invoked for eligible kills, preserving key, Gold, experience, kill-count, session, and Dog subsume processing.
 - Updated the Hunter, Player, Combat, and Combat Flow dossiers. CORE_ENTRY version: 1.9.2.
 - Source-level verification only; no browser or in-game combat test was run.
 
@@ -2292,10 +2292,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ## 2026-12-23 — Inspect behavior and combat dossier synchronization
 
-- Synchronized the shared Inspect contract across Combat, Combat Flow, Player, Yōma, Doggo, and Charm Yōma dossiers.
+- Synchronized the shared Inspect contract across Combat, Combat Flow, Player, Yōma, Dog, and Charm Yōma dossiers.
 - Ordinary combat Inspect reports the Player, all active party members, and every enemy using readable injury descriptions and recognizable active effects. It exposes no numbers or internal/technical status terminology and consumes no action.
 - Talk Inspect repeats the Talker's exact stored offering and current mood without rerolling or changing the encounter. Specific Spellbook demands retain their exact name and canonical identity.
-- Clarified that Hound, Doggo, and summoned Charm Yōma are included in the shared party condition report. Corrected the Player dossier's Talk menu description to include the Old Hag-only Shop action.
+- Clarified that Hound, Dog, and summoned Charm Yōma are included in the shared party condition report. Corrected the Player dossier's Talk menu description to include the Old Hag-only Shop action.
 - Documentation-only synchronization; runtime behavior and authority versions were unchanged. No browser or in-game test was run.
 
 ## 2026-12-23 — Rename Hunter discipline tab to Hunt
@@ -2500,7 +2500,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Combat dossier and runtime synchronization audit
 
-- Reconciled Doggo's Form 10 Infuse documentation with the connected **INFUSE INTO DOG** Inventory action: selected Tarot consumption, Onmyōji/Doggo eligibility, Yōma-skill validation, and acquired-skill registration.
+- Reconciled Dog's Form 10 Infuse documentation with the connected **INFUSE INTO DOG** Inventory action: selected Tarot consumption, Dosa/Dog eligibility, Yōma-skill validation, and acquired-skill registration.
 - Clarified that **FEED DOG** grants HP/GP while **INFUSE INTO DOG** teaches the stored skill; the two Tarot actions are separate.
 - Updated Combat Flow to record both item-specific Tarot routes and their defeat/eligibility guards.
 - Audited current Talk encounter Inspect / Give / Refuse / Attack routing, defeated-participant HP lock and Retry, Burial Mound / Create Tarot handling, Dog BARGAIN, and the 1.24.6 dimmed Dog HUD against live runtime. No additional runtime discrepancy requiring a code change was found in these areas.
@@ -2531,7 +2531,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Burial Mound Tarot selection
 
-- Added an item-specific **CREATE TAROT** action to each Burial Mound in Inventory for the Onmyōji. Each card identifies its source Yōma and displays the abilities recorded in the mound.
+- Added an item-specific **CREATE TAROT** action to each Burial Mound in Inventory for the Dosa. Each card identifies its source Yōma and displays the abilities recorded in the mound.
 - The selected mound's inventory index is passed to the existing Create Tarot command. Multiple Burial Mounds can now be converted individually instead of the generic command failing without a selection.
 - Preserved the existing conversion rules, random ability selection, Tarot contents, and costs; no combat skill mechanics were changed.
 - Incremented Interface Authority to 1.24.4.
@@ -2558,18 +2558,18 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Feed Dog disabled-state presentation
 
-- Feed Dog remains visible for an eligible Tarot while Doggo is present, but uses the native disabled/greyed-out button state when Doggo has 0 HP. The command-side and state-side defeat guards remain in place.
-- Updated the Doggo dossier to match the interface behavior.
+- Feed Dog remains visible for an eligible Tarot while Dog is present, but uses the native disabled/greyed-out button state when Dog has 0 HP. The command-side and state-side defeat guards remain in place.
+- Updated the Dog dossier to match the interface behavior.
 
 
 
-### Defeat lock, Doggo feeding restriction, and battle retry
+### Defeat lock, Dog feeding restriction, and battle retry
 
-- Feed Dog is hidden and rejected while Doggo is at 0 HP; Tarot feeding can no longer revive him.
-- Battle Authority prevents any participant at 0 HP from gaining HP through later participant updates. This covers the Player, Doggo, Hound, summoned Charm Yōma, and enemies. Hound's 0-HP human form remains present but cannot heal above 0 during battle.
-- Doggo no longer returns to full HP when Subsume ends if he has already been defeated. BARGAIN remains an out-of-battle revival and is rejected during an active battle.
+- Feed Dog is hidden and rejected while Dog is at 0 HP; Tarot feeding can no longer revive him.
+- Battle Authority prevents any participant at 0 HP from gaining HP through later participant updates. This covers the Player, Dog, Hound, summoned Charm Yōma, and enemies. Hound's 0-HP human form remains present but cannot heal above 0 during battle.
+- Dog no longer returns to full HP when Subsume ends if he has already been defeated. BARGAIN remains an out-of-battle revival and is rejected during an active battle.
 - Added a red skull **YOU DIED** screen with **Retry** and **Return to Main Menu**. Retry restores the original encounter roster, HP, MP, conditions, and metadata, clears battle-local defeat/cooldown state, and restarts the Player phase.
-- Updated Battle Authority to 1.1.0, Core Entry to 1.8.9, Gameplay State Authority to 1.3.4, and Interface Authority to 1.24.0; synchronized Doggo, Combat, and Combat Flow dossiers.
+- Updated Battle Authority to 1.1.0, Core Entry to 1.8.9, Gameplay State Authority to 1.3.4, and Interface Authority to 1.24.0; synchronized Dog, Combat, and Combat Flow dossiers.
 - Source-level verification only; no browser or in-game test was run.
 
 
@@ -2587,7 +2587,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Combat Inspect is documented as a live reassessment of the Player, active party, and every enemy, describing current injury severity and recognizable active effects without numerical values, internal status names, or technical design terminology. It remains informational and does not consume the Player action.
 - Talk Inspect repeats the exact stored demand and current mood. Specific Spellbook demands retain and expose both their exact display name and canonical Spellbook ID.
 - Core Entry now includes the current Talker mood label and canonical demand ID in the structured Interface encounter state, alongside the existing demand label/type and availability flag. Existing demand generation, validation, and encounter outcomes are unchanged.
-- Synchronized the Player, Combat, Combat Flow, Yōma, and Onmyōji dossiers.
+- Synchronized the Player, Combat, Combat Flow, Yōma, and Dosa dossiers.
 - Core Entry version: 1.8.16. Source-level verification only; no browser or in-game test was run.
 
 ### Talk encounter contextual Player Abilities
@@ -2620,20 +2620,20 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ### Player Guard restored alongside inherent Companion Guard
 
 - Restored Guard as a standalone Player ability available independently of class. It uses the Player action and caps incoming damage at 1 per hit during the following Enemy turn, expiring at round end.
-- Kept Guard out of the shared Yōma Skill Pool. Doggo, Hunter's Hound, and every summoned Charm Yōma retain their separate inherent Companion Guard.
+- Kept Guard out of the shared Yōma Skill Pool. Dog, Hunter's Hound, and every summoned Charm Yōma retain their separate inherent Companion Guard.
 - Routed Player Guard through the Player ability action path, added it to every Player active-turn menu, and documented it as a Player ability in the Skill Ledger.
 - Updated Combat Actors with the Player's inherent Guard access and synchronized the Player, Combat, Combat Flow, and interface reference documentation.
 - Updated Core Entry to 1.8.6, Combat Actors to 1.2.2, and Skill Ledger to 1.0.3.
 - Source-level verification only; no browser or in-game test was run.
 
-### Doggo commanded skills and inherent Companion Guard
+### Dog commanded skills and inherent Companion Guard
 
-- Connected Doggo's active turn menu to his complete commanded loadout: innate Gnash and Swipe, all acquired Yōma skills, and all learned Spellbook skills. Removed the interface whitelist that hid acquired skills.
+- Connected Dog's active turn menu to his complete commanded loadout: innate Gnash and Swipe, all acquired Yōma skills, and all learned Spellbook skills. Removed the interface whitelist that hid acquired skills.
 - Updated the Dog sidebar command list to expose the same complete skill set.
 - Removed Guard from the shared Yōma Skill Pool and removed the Player's Guard action and Player-turn menu entries.
-- Reclassified Guard in the Skill Ledger as an inherent Companion ability. Doggo retains Guard as an inherent ability; every Charm Yōma receives Guard separately from its profile skill list.
+- Reclassified Guard in the Skill Ledger as an inherent Companion ability. Dog retains Guard as an inherent ability; every Charm Yōma receives Guard separately from its profile skill list.
 - Made Charm Yōma Guard selectable during that Yōma's own Companion slot while leaving its other profile skills informational and its existing automatic action behavior intact.
-- Synchronized Player, Doggo, Charm Yōma, Combat, Combat Flow, and Talker dossiers.
+- Synchronized Player, Dog, Charm Yōma, Combat, Combat Flow, and Talker dossiers.
 - Updated Core Entry to 1.8.5, Interface Authority to 1.21.0, Skill Pool to 1.3.1, Skill Ledger to 1.0.2, Charm Yōma Profile to 3.1.0, and Charm Yōma Participant Adapter to 3.1.0.
 - Source-level verification only; no browser or in-game test was run.
 
@@ -2692,10 +2692,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 
 
-### Class-specific combat runtime and Hound/Doggo authority
+### Class-specific combat runtime and Hound/Dog authority
 
-- Added active subclass selection to Character Select and exposed executable discipline actions through the unified Abilities panel. Onmyōji Occultism and Purification remain legacy direct-command routes but now require the selected discipline.
-- Restricted Doggo participation, commands, Tarot feeding, Infuse, Transfer, and Spellbook learning to Onmyōji runs. Non-Onmyōji party construction never adds Doggo.
+- Added active subclass selection to Character Select and exposed executable discipline actions through the unified Abilities panel. Dosa Occultism and Purification remain legacy direct-command routes but now require the selected discipline.
+- Restricted Dog participation, commands, Tarot feeding, Infuse, Transfer, and Spellbook learning to Dosa runs. Non-Dosa party construction never adds Dog.
 - Implemented Mercenary Grenade, Panacea, and Phosphorous; Hunter Mark and the Hound skill set (Eat, Bodyguard, Assault, Roar, Swipe, Poach); Brawler stances and Wild Instinct; Gambler Haggle, Extort, and 12 Chambers; Soul Etcher Homunculus Arts and Body Horror.
 - Added persistent Hunter Hound vitals under Player state without creating a Companion participant. Poach stores Hide in Inventory; the Merchant buys each Hide for 10 Gold.
 - Implemented Stinger's four random jabs (1 base + 1 hit bonus, 20% per jab, resistance pierce). Extort now derives Tarot skills from the target's actual combat-assigned abilities and Gold from the shared size/category reward formula, with a separate Charm roll.
@@ -2705,7 +2705,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Character Select implementation and combat documentation alignment
 
-- Reconciled the Player, Combat, Combat Flow, hostile Yōma, Charm Yōma, and Onmyōji reference dossiers with the latest approved class and enemy-generation decisions.
+- Reconciled the Player, Combat, Combat Flow, hostile Yōma, Charm Yōma, and Dosa reference dossiers with the latest approved class and enemy-generation decisions.
 - Corrected shared Call / Dismiss classification and the exact 3 MP Call cost; removed the obsolete Talisman and all-current-MP cost.
 - Updated Mercenary Grenade, Panacea, and Phosphorous; Hunter Hound's 8 MP baseline, Eat, and Poach; Brawler stance gauges and ability timing; Gambler's three defining abilities, Haggle, Extort, and double-tumbler rules; and Soul Etcher's Crystalize, Substitute penalty, and Body Horror restoration.
 - Clarified that the consolidated Yōma dossier and `YOMA_ROSTER.js` are the canonical enemy references used by the creature-generation pipeline.
@@ -2717,17 +2717,17 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Character Select Player class cards
 
-- Replaced the Character Select placeholder with six class reference cards: Onmyōji, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher.
+- Replaced the Character Select placeholder with six class reference cards: Dosa, Mercenary, Hunter, Brawler, Gambler, and Soul Etcher.
 - Added each class identity, class abilities, subclass paths, ability costs/effects, and current runtime availability labels.
 - Added the shared Player combat framework: starting WIT / SOUL / HUMANITY / MIGHT values, stat responsibilities, level-up behavior, XP formula, and shared Inspect / Guard information.
 - Kept Character Select informational only; it does not change the active Player class or add a character-selection transaction.
 - Expanded the menu panel and added responsive class-card layouts for desktop, tablet, and mobile widths.
 - Incremented Interface Authority to 1.14.0. Source-level verification only; no browser or in-game visual test was run.
 
-### Onmyōji Call cost adjustment
+### Dosa Call cost adjustment
 
 - Changed Charm summoning to require and consume exactly 3 MP. Removed the 3-Talisman requirement and stopped draining all remaining Player MP.
-- Updated the Yōma Charm and Merchant dossiers. Doggo BARGAIN and other Talisman costs remain unchanged.
+- Updated the Yōma Charm and Merchant dossiers. Dog BARGAIN and other Talisman costs remain unchanged.
 
 ### Yōma Charm Merchant acquisition
 
@@ -2735,8 +2735,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Implemented the four Charm tiers: Apprentice (2 regular Tarots / 3 summoned battles), Novice (5 regular Tarots / 7 battles), Herald (3 Lucky Tarots / 10 battles), and Master (5 Lucky Tarots / does not break).
 - Enabled Merchant Charm purchases using the required Tarot category and quantity. Gameplay State atomically consumes Tarot stacks and adds a physical Charm carrying its rarity and durability.
 - Connected the Merchant storefront to display Charm rarity, durability, exact Tarot cost, and an affordability-gated PURCHASE action; Inventory also displays each acquired Charm's rarity and remaining summons.
-- Connected Core command routing for Charm acquisition and added summoned-battle durability tracking for Onmyōji Call and Soul Etcher Substitute. Durability decreases once when the battle ends; finite-durability Charms are removed after their final summoned battle.
-- Changed Onmyōji Call to a flat 3 MP cost; no Talismans are required and the Player retains any MP beyond the 3 spent.
+- Connected Core command routing for Charm acquisition and added summoned-battle durability tracking for Dosa Call and Soul Etcher Substitute. Durability decreases once when the battle ends; finite-durability Charms are removed after their final summoned battle.
+- Changed Dosa Call to a flat 3 MP cost; no Talismans are required and the Player retains any MP beyond the 3 spent.
 - Updated Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CharmYomas.md and Documentation/Merchant.md.
 - Incremented Gameplay State to 1.3.0, Core Entry to 1.8.0, and Interface Authority to 1.13.0.
 - Isolated Gameplay State smoke checks passed for session offer initialization, Tarot consumption, durability decrement/idempotence, and Master permanence. No browser, gameplay, or in-engine test was run.
@@ -2758,22 +2758,22 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Status service navigation
 
-- Removed Status from the legacy sidebar navigation. Status and its expandable Session Status sub-menu are accessed through the header Service Panel; the sidebar now contains Abilities, Doggo, Occult, and Purification.
+- Removed Status from the legacy sidebar navigation. Status and its expandable Session Status sub-menu are accessed through the header Service Panel; the sidebar now contains Abilities, Dog, Occult, and Purification.
 - Kept `setPanel("STATUS")` and the legacy `setPanel("SESSION")` compatibility route directed to the header Status service.
 
 ## 2026-12-22
 
-### Onmyōji Shield, Tarot, and Doggo BARGAIN alignment
+### Dosa Shield, Tarot, and Dog BARGAIN alignment
 
 - Changed Shield to reduce incoming damage by 1 per hit for the entire party for 2 turns, while restoring 1 HP to the Player for 1 turn. Runtime now applies and expires the reduction on each living party participant.
 - Confirmed Fuse Tarots consumes two regular Tarots and creates a Lucky Tarot with one randomly retained input skill at equal 50/50 odds. Updated the Skill Ledger and dossiers to record the existing feed rewards: regular Tarot restores 1 HP and grants 1 GP; Lucky Tarot restores 2 HP and grants 3 GP.
-- Renamed Doggo's former CALL command to BARGAIN. When Doggo has 0 HP, the Player pays 50% of current HP, 1 Talisman, and 1 MP; Doggo revives at 50% maximum HP with full MP.
-- Kept Onmyōji's separate Charm Call unchanged: it summons a Charm's Yōma into an empty Companion slot for 3 Talismans and all current Player MP.
-- Updated the Onmyōji, Player, Doggo, and Skill Ledger records to distinguish Charm Call from Doggo BARGAIN.
+- Renamed Dog's former CALL command to BARGAIN. When Dog has 0 HP, the Player pays 50% of current HP, 1 Talisman, and 1 MP; Dog revives at 50% maximum HP with full MP.
+- Kept Dosa's separate Charm Call unchanged: it summons a Charm's Yōma into an empty Companion slot for 3 Talismans and all current Player MP.
+- Updated the Dosa, Player, Dog, and Skill Ledger records to distinguish Charm Call from Dog BARGAIN.
 
-### Onmyōji Seal — Medium Chance alignment
+### Dosa Seal — Medium Chance alignment
 
-- Corrected the Onmyōji class dossier to specify Seal's Medium Chance (40%) instant-kill probability.
+- Corrected the Dosa class dossier to specify Seal's Medium Chance (40%) instant-kill probability.
 - Made the runtime's 40% Seal success threshold explicit as `SEAL_SUCCESS_CHANCE` and used it for the legacy Purification command resolution.
 - Verified the Skill Ledger already specifies 0.40 (40%). Seal continues to consume all current MP, use a 3-turn cooldown, exclude Boss and Swarm Yōma while allowing Stalkers, and cost 1 HP on a miss.
 
@@ -2784,11 +2784,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Changed Worm Swarm from Large to Small; its Swarm-derived profile is now 2 HP / 2 damage.
 - Updated the canonical Yōma dossier and runtime roster. Existing Swarm category modifiers and skill assignments remain unchanged.
 
-### Doggo — Scratch Fleas regeneration
+### Dog — Scratch Fleas regeneration
 
-- Documented the independent 20% HP-restoration roll that occurs when the existing 20% Scratch Fleas turn-interruption trigger activates. A successful HP roll restores 1 HP, capped at Doggo's maximum; this is a 4% overall chance per Doggo turn.
-- Scratch Fleas continues to restore 1 MP on its trigger, capped at 5 MP, and still consumes Doggo's entire Companion slot, including Pester bonus actions.
-- Updated the Doggo and Combat Flow dossiers to record the passive's complete behavior.
+- Documented the independent 20% HP-restoration roll that occurs when the existing 20% Scratch Fleas turn-interruption trigger activates. A successful HP roll restores 1 HP, capped at Dog's maximum; this is a 4% overall chance per Dog turn.
+- Scratch Fleas continues to restore 1 MP on its trigger, capped at 5 MP, and still consumes Dog's entire Companion slot, including Pester bonus actions.
+- Updated the Dog and Combat Flow dossiers to record the passive's complete behavior.
 
 ### Talker encounters — shared turn integration
 
@@ -2890,17 +2890,17 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Substitute now summons a selected targetable Charm Yōma by Charm ID, redirects incoming Player damage to it for 2 turns, prevents it from taking a normal Companion action, and removes it on defeat, expiry, or battle end. The Charm item is retained.
 - Extended shared damage resolution so Adrenaline and Ironhide apply to both core combat damage and Yōma skill damage.
 - Completed Embalm's 1 damage-per-round-end effect until target death. Embalmed deaths forfeit normal combat loot and create a persistent Burial Mound in inventory when battle resolves.
-- Create Tarot now converts a selected Burial Mound into one Tarot containing one recorded fallen-Yōma ability. Fuse Tarots now consumes two regular Tarots and creates a Lucky Tarot with an equal random choice between their two stored skills. Existing Doggo Tarot feeding awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
+- Create Tarot now converts a selected Burial Mound into one Tarot containing one recorded fallen-Yōma ability. Fuse Tarots now consumes two regular Tarots and creates a Lucky Tarot with an equal random choice between their two stored skills. Existing Dog Tarot feeding awards 1 GP for a regular Tarot and 3 GP for a Lucky Tarot.
 - Added explicit target-selection command suffixes for Embalm, Seal, Adrenaline, Ironhide, and Substitute.
-- Kept Seal at the established 40% Medium Chance; did not apply the conflicting 20% value from the later outline. Removed an unspecified Shield cooldown. Kept Onmyōji Burn attached to its selected target rather than transferring the effect to another enemy if the first target dies.
+- Kept Seal at the established 40% Medium Chance; did not apply the conflicting 20% value from the later outline. Removed an unspecified Shield cooldown. Kept Dosa Burn attached to its selected target rather than transferring the effect to another enemy if the first target dies.
 - Corrected the Spell executor's fallback error string and kept incomplete or underspecified abilities unavailable, including Panacea (activation cost), Mark (active duration), Phosphorous (damage duration), Hound's MP payer, Stinger base damage, and the unresolved stance/chamber/Body Horror rules.
-- Updated the Player, Combat, Combat Flow, Yōma, Charm Yōma, and Doggo dossiers to reflect the implementation and remaining gaps.
-- Corrected Doggo's MP reference: Doggo starts with 6 MP, maximum MP is unspecified, and MP restoration is not implemented.
+- Updated the Player, Combat, Combat Flow, Yōma, Charm Yōma, and Dog dossiers to reflect the implementation and remaining gaps.
+- Corrected Dog's MP reference: Dog starts with 6 MP, maximum MP is unspecified, and MP restoration is not implemented.
 - Static JavaScript syntax parsing passed for the modified combat entry, class authority, skill executor, skill ledger, and Player action validator/resolver. No gameplay test suite or in-engine runtime test was available/run; behavior still requires in-game verification.
 
 ### Combat class and companion design guide
 
-- Updated the Player dossier with the supplied class and subclass rules for Onmyōji, Mercenary, Hunter/Hound, Brawler, Gambler, and Soul Etcher.
+- Updated the Player dossier with the supplied class and subclass rules for Dosa, Mercenary, Hunter/Hound, Brawler, Gambler, and Soul Etcher.
 - Preserved established rules where the new outline conflicted or omitted a previously defined effect: Seal remains 40% (Medium Chance); Osmose remains 1 HP for 1 MP; Transmog remains 1 MP to convert the selected Spellbook into one Talisman.
 - Added Mercenary Adrenaline's 0 cost / 2-turn cooldown, Panacea's Medium Chance (40%), Ironhide's 2 MP / 2-turn half-damage effect, and Diamond Rain's Low Chance (20%) double-damage rule.
 - Expanded the Yōma dossier with Hound's Poach ability and explicitly recorded the unresolved conflict between Hound's 0 MP baseline and the MP costs listed for Bodyguard and Assault.
@@ -2918,14 +2918,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Recorded Embolden's +1 damage for all friendly Companions on their next turn.
 - Recorded Vigilance's independent 50% dodge roll for every incoming hit during its 1-turn duration.
 - Recorded Inspired's +1 MP per turn and +1 damage for the same 2 turns.
-- Recorded Restore's 2 MP cost / 4 HP heal and Renew's consumption of one eligible friendly Yōma to restore 30% of Player maximum HP; Doggo and class-based Companions are excluded.
+- Recorded Restore's 2 MP cost / 4 HP heal and Renew's consumption of one eligible friendly Yōma to restore 30% of Player maximum HP; Dog and class-based Companions are excluded.
 - Updated the Player dossier with the defined Spellbook Spell catalogue and an explicit runtime-status boundary: acquisition is connected, but general Player Spellbook Spell combat execution is not yet connected.
 - These are documentation updates only; no Spellbook Spell runtime handlers were added in this change.
 
 
 ### Spellbook catalogue and Merchant corrections
 
-- Added Silenced to Writhing Tome while retaining Doggo-exclusive Subsume.
+- Added Silenced to Writhing Tome while retaining Dog-exclusive Subsume.
 - Replaced the incorrect Dissonance spell-restriction entry with its 20% Companion Yōma attack effect; added Silenced as the 2-turn Player Spell/Subclass Skill restriction.
 - Added canonical descriptions and structured rule metadata for all nine Spellbook Conditions.
 - Updated Merchant Spellbook contents and inventory Spellbook inspection to display Condition descriptions. Spell names now use Skill Ledger display names, preserving Quickstep spelling.
@@ -2936,13 +2936,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement exploration, combat, XP, and Spellbook updates*.
 
 - Added size-based Player XP rewards for defeated Yōma: Small 2, Medium 4, Large 6, and X-Large 8 XP. An active living Cursed Mirror participant halves the award.
-- Defined Onmyōji's Seal: consumes all current MP, has a 3-turn cooldown and a 40% instant-kill chance, excludes Boss and Swarm targets, and costs the Player 1 HP on a miss.
-- Added Doggo's Form 3 Bite follow-up after positive direct Player damage to a living enemy. The follow-up is limited to a live Doggo participant at Form 3 or higher; damage-over-time and companion damage do not trigger it.
-- Gated Doggo's Pester response passive behind Form 5.
-- Added Guard as a player-selected ability for the Player, Doggo, and friendly Charm Yōma. Guard consumes the acting character's action and caps incoming damage at 1 per hit during the following enemy turn; it expires at round end.
+- Defined Dosa's Seal: consumes all current MP, has a 3-turn cooldown and a 40% instant-kill chance, excludes Boss and Swarm targets, and costs the Player 1 HP on a miss.
+- Added Dog's Form 3 Bite follow-up after positive direct Player damage to a living enemy. The follow-up is limited to a live Dog participant at Form 3 or higher; damage-over-time and companion damage do not trigger it.
+- Gated Dog's Pester response passive behind Form 5.
+- Added Guard as a player-selected ability for the Player, Dog, and friendly Charm Yōma. Guard consumes the acting character's action and caps incoming damage at 1 per hit during the following enemy turn; it expires at round end.
 - Changed the exploration back input (S / ArrowDown) to turn the Player around rather than move backward. Extended Inspect to scan one tile ahead and then two tiles ahead, nearest first.
-- Connected Spellbook READ: it uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, grants exactly one result, and consumes the book. Doggo-exclusive Spells are excluded; a book with no eligible result is retained.
-- Added Form 13 Onmyōji Transfer context action for Spellbooks with Conditions. It equips one listed Condition in Doggo's single persistent slot, replacing the prior Condition; the physical book is retained. The slot marker is attached to Doggo in battle only while he is present; Condition-specific passive execution remains outstanding.
+- Connected Spellbook READ: it uniformly selects one unlearned Player-eligible Spell or unacquired Condition from the selected book, grants exactly one result, and consumes the book. Dog-exclusive Spells are excluded; a book with no eligible result is retained.
+- Added Form 13 Dosa Transfer context action for Spellbooks with Conditions. It equips one listed Condition in Dog's single persistent slot, replacing the prior Condition; the physical book is retained. The slot marker is attached to Dog in battle only while he is present; Condition-specific passive execution remains outstanding.
 - Preserved TRANSMOG: converts the selected Spellbook into one Talisman. Selected-item targeting supports inventories containing multiple Spellbooks.
 - Reconciled Merchant Spellbook entries with the nine-book canonical catalogue and corrected Spell/Condition assignments. Restored the currently defined Temperance, Dissonance, and Curse Word descriptions.
 
@@ -2950,24 +2950,24 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Files changed
 
-- `Authorities/00_CORE/CORE_ENTRY.js` — XP awards and level-ups, Doggo Bite/Pester gates, Seal resolution, and Spellbook Read/Transfer commands.
+- `Authorities/00_CORE/CORE_ENTRY.js` — XP awards and level-ups, Dog Bite/Pester gates, Seal resolution, and Spellbook Read/Transfer commands.
 - `Authorities/01_WORLD/WORLD_INSTANCE.js` — back-input turning and extended Inspect range.
 - `Authorities/07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js` — Guard added to all eight Charm Yōma profiles.
 - `Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js` — Seal target exclusions and 40% instant-kill chance.
 - `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` — canonical Merchant Spellbook entries, READ / TRANSMOG / conditional TRANSFER context actions, and Player XP progress display.
 - `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — Spellbook Read/Transfer state operations and Player XP threshold/level-up progression.
-- `Authorities/07_GAMEPLAY/COMBAT/Player/Player.md` and `Companions/Doggo.md` — updated runtime, progression, and canonical Spellbook Condition records.
+- `Authorities/07_GAMEPLAY/COMBAT/Player/Player.md` and `Companions/Dog.md` — updated runtime, progression, and canonical Spellbook Condition records.
 - `Authorities/07_GAMEPLAY/COMBAT/Spellbooks/*.md` — documented canonical Condition effects on the corresponding Spellbook pages; added Silenced to Writhing Tome.
 
 
 ### Follow-up reference and design records
 
-- Recorded Player starting stats (WIT/SOUL/HUMANITY/MIGHT = 1), Doggo's 6/6 MP baseline and 1 MP per 2 turns restoration rule, 20% Scratch Fleas trigger, unique Boss random skill slots, and the continued doubling GP thresholds through Form 14.
-- Extended Gameplay State validation and Doggo GP caps through Form 15; initialized the Player's four stats and Doggo's MP pool.
+- Recorded Player starting stats (WIT/SOUL/HUMANITY/MIGHT = 1), Dog's 6/6 MP baseline and 1 MP per 2 turns restoration rule, 20% Scratch Fleas trigger, unique Boss random skill slots, and the continued doubling GP thresholds through Form 14.
+- Extended Gameplay State validation and Dog GP caps through Form 15; initialized the Player's four stats and Dog's MP pool.
 - Added unique, without-replacement Spellbook/Condition random slot assignment for manifestation Bosses.
-- Updated the Doggo dossier with the Condition effects already present in the Skill Ledger and the remaining undefined Conditions.
+- Updated the Dog dossier with the Condition effects already present in the Skill Ledger and the remaining undefined Conditions.
 
-- Expanded the Doggo dossier to the full 16-form model, recorded confirmed form/level passives and their effects, and marked unresolved GP thresholds and progression details without extrapolating them.
+- Expanded the Dog dossier to the full 16-form model, recorded confirmed form/level passives and their effects, and marked unresolved GP thresholds and progression details without extrapolating them.
 - Added the shared Guard definition to `SKILL_LEDGER.js`, covering its 1-damage-per-hit cap during the following enemy turn and round-end expiration.
 - Updated the Yōma dossier with the Boss/Swarm-only Seal exclusions, confirming Stalkers remain eligible, and recorded size-based XP rewards plus the Cursed Mirror penalty.
 - Updated the Player dossier with the current Seal and Spellbook inventory behavior, Player stat/level rules, additive accessory stat values, and both independent inscription families.
@@ -3052,7 +3052,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Moved Inventory, Merchant, Session Status, and Equipment out of the permanent sidebar navigation into a compact header service tray to the right of the Xanadu title.
 - Added an Options placeholder button. Selecting a service opens one shared display pane beneath the tray; selecting another switches the pane, and selecting the active button or close control collapses it.
-- Reused the existing Inventory, Merchant/Old Hag, Equipment, and Session renderers and preserved their existing data and command paths. The sidebar retains Status, Abilities, Doggo, Occult, and Purification.
+- Reused the existing Inventory, Merchant/Old Hag, Equipment, and Session renderers and preserved their existing data and command paths. The sidebar retains Status, Abilities, Dog, Occult, and Purification.
 - Changed item hover details to viewport-positioned overlays so they no longer extend the service pane's scrollable content or push purchase controls out of view.
 - Updated `Documentation/Merchant.md` with the service-tray layout and interaction model.
 - Source-level verification only; no browser or in-game visual test was run.
@@ -3076,7 +3076,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 ### Status service and cursor-following item tooltips
 
-- Added Status to the header Service Panel tray. Status displays the existing Player / Doggo status, active conditions, and equipment summary.
+- Added Status to the header Service Panel tray. Status displays the existing Player / Dog status, active conditions, and equipment summary.
 - Added a bottom-left icon control within Status that expands or collapses Session Status in place as a nested sub-menu; it does not open a separate service window. Legacy programmatic SESSION selection opens Status with the sub-menu expanded.
 - Changed item tooltips to appear beside the pointer cursor, follow pointer movement, and flip sides near viewport edges.
 - Kept the Service Panel's existing bounded frame and content scrolling. Only item tooltips escape clipping: the active cursor-following tooltip is temporarily moved to the interface root and displayed above the panel as an overlay.
@@ -3128,11 +3128,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Source-level verification only; no browser or in-game visual test was run.
 
 
-### Doggo BARGAIN companion-slot visibility
+### Dog BARGAIN companion-slot visibility
 
 - Added an immediate **BARGAIN** control over Dog's Companion slot when his current HP reaches 0 or below.
 - The control overlays the dimmed Dog status without inheriting its reduced opacity; Dog's name and HP / MP / GP remain visible beneath it.
-- The control routes through the existing `doggo.bargain` command. Revival requirements and effects are unchanged.
+- The control routes through the existing `Dog.bargain` command. Revival requirements and effects are unchanged.
 - Incremented `INTERFACE_AUTHORITY.js` to version 1.24.7.
 - Updated the Player dossier to specify the slot-overlay presentation.
 - Source-level verification only; no browser or in-game visual test was run.
@@ -3143,7 +3143,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Removed the standalone **FUSE TAROTS** action from the Mystic Arts / Occultism command wheel while preserving Fuse Tarots as a Dosa-exclusive Occultism skill.
 - Added a Tarot Inventory selection flow: select one regular Tarot, then choose **FUSE WITH SELECTED** on a second regular Tarot. The item command submits both inventory indexes to Core.
 - Core now validates Dosa eligibility, out-of-battle use, distinct inventory entries, regular Tarot categories, and each Tarot's stored skill before consuming both and creating one Lucky Tarot.
-- Preserved the existing equal 50/50 choice between the two stored skills and the Lucky Tarot's existing Doggo feed rewards. Lucky Tarots cannot be selected as fusion inputs.
+- Preserved the existing equal 50/50 choice between the two stored skills and the Lucky Tarot's existing Dog feed rewards. Lucky Tarots cannot be selected as fusion inputs.
 - Updated the Skill Ledger and Player, Combat, and Combat Flow dossiers. Runtime versions: CORE_ENTRY 1.8.11; INTERFACE_AUTHORITY 1.24.8.
 - Source-level verification only; no browser or in-game test was run.
 
@@ -3343,7 +3343,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ## 2026-12-23 — Civilopedia-style Main Menu Help reference
 
 - Rebuilt Main Menu → Help as a browsable reference library inspired by the Civilization VI Civilopedia's information architecture: major category tabs, a topic index for the selected category, and a dedicated article pane.
-- Added six subject categories: Getting Started, Player, Combat, Companions, Exploration, and Items & Equipment, with focused articles covering Character Select, shared Player abilities, stats and level progression, class/discipline distinctions, turn order and action types, Inspect/Guard, defeat/retry, party Companions, Doggo, Hunter's Hound, summoned Charm Yōma, movement and encounters, world transitions, Talk encounters, Spellbooks, Charms, Tarots, Inventory, and Equipment.
+- Added six subject categories: Getting Started, Player, Combat, Companions, Exploration, and Items & Equipment, with focused articles covering Character Select, shared Player abilities, stats and level progression, class/discipline distinctions, turn order and action types, Inspect/Guard, defeat/retry, party Companions, Dog, Hunter's Hound, summoned Charm Yōma, movement and encounters, world transitions, Talk encounters, Spellbooks, Charms, Tarots, Inventory, and Equipment.
 - Kept the content grounded in current runtime rules and existing gameplay dossiers; Help is explanatory and does not become gameplay authority.
 - Added responsive category/index/article layout, article text escaping, and category/topic navigation. Interface Authority version: 1.25.17.
 - Updated the Interface, CORE, Player, Combat, Gameplay State, and World dossiers to document the Help structure and authority boundaries.
@@ -3362,8 +3362,8 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated the Charm Yōma dossier to reflect the current Mercenary Combat Stim pair (Adrenaline/Sedative) and marked retired Panacea/Ironhide as legacy registry residue. Updated CORE's Bullet Arts presentation boundary to include the Discipline tab as well as combat-turn presentation.
 - Recorded the unresolved Dissonance target-scope conflict between the Skill Ledger, Yōma dossier, and Charm Yōma dossier without inventing a resolution.
 
-- Corrected Doggo, Combat, and Combat Flow dossiers to the approved Brace design (0 MP, 2-turn cooldown, 1-turn active stance; fatal damage during the active turn triggers Hibernate at 1 HP). Corrected Cursed Pot's design payment to 100 Gold per combat-turn resolution. Runtime still implements the superseded values; these are explicitly recorded as discrepancies, not presented as completed gameplay changes.
-- Expanded the combat discrepancy register with the Onmyōji-specific executor dependency in the shared Player Action Pipeline and the remaining Mercenary registry/handler drift.
+- Corrected Dog, Combat, and Combat Flow dossiers to the approved Brace design (0 MP, 2-turn cooldown, 1-turn active stance; fatal damage during the active turn triggers Hibernate at 1 HP). Corrected Cursed Pot's design payment to 100 Gold per combat-turn resolution. Runtime still implements the superseded values; these are explicitly recorded as discrepancies, not presented as completed gameplay changes.
+- Expanded the combat discrepancy register with the Dosa-specific executor dependency in the shared Player Action Pipeline and the remaining Mercenary registry/handler drift.
 
 - Completed the cross-dossier correction for Brace in Player.md and CombatFlow.md and updated the Player Spellbook summary for Quickstep. Dissonance scope is now aligned between the Yōma and Charm Yōma dossiers with the current CORE Companion-turn predicate; it is no longer listed as an unresolved documentation conflict.
 
@@ -3371,13 +3371,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Updated the Mercenary class and Player presentation contracts to state that the rifle and four cartridge receptacles appear in the Bullet Arts Discipline tab as well as the combat menu.
 
-- Removed remaining stale Brace statements from the Player, Doggo, Combat, and Combat Flow dossiers. All now distinguish the approved 0-MP/1-turn/hibernate-at-1-HP design from the still-unmodified runtime's 1-MP/2-turn/40%-roll behavior.
+- Removed remaining stale Brace statements from the Player, Dog, Combat, and Combat Flow dossiers. All now distinguish the approved 0-MP/1-turn/hibernate-at-1-HP design from the still-unmodified runtime's 1-MP/2-turn/40%-roll behavior.
 
-- Updated Interface, Doggo, Combat Flow, and Player presentation text to consistently distinguish ordinary Hibernate entry at 0 HP from the approved Brace-triggered Hibernate at 1 HP. Clarified that Adrenaline activates on the Mercenary rather than targeting a friendly Companion.
+- Updated Interface, Dog, Combat Flow, and Player presentation text to consistently distinguish ordinary Hibernate entry at 0 HP from the approved Brace-triggered Hibernate at 1 HP. Clarified that Adrenaline activates on the Mercenary rather than targeting a friendly Companion.
 
-- Updated the Interface dossier's top-level Mercenary presentation description and Doggo recovery controls to match the separate Bullet Arts Discipline tab and approved Brace design.
+- Updated the Interface dossier's top-level Mercenary presentation description and Dog recovery controls to match the separate Bullet Arts Discipline tab and approved Brace design.
 
-- Added the remaining Player architecture discrepancy: Dosa's Occultism/Purification groups remain separate in the combat catalogues but are combined by an Onmyōji-specific interface branch into one Mystic Arts tab. The displayed Dosa design is retained; catalogue normalization remains an open source-structure issue.
+- Added the remaining Player architecture discrepancy: Dosa's Occultism/Purification groups remain separate in the combat catalogues but are combined by an Dosa-specific interface branch into one Mystic Arts tab. The displayed Dosa design is retained; catalogue normalization remains an open source-structure issue.
 
 
 ## 2026-12-25 — Conceal Gambler 12 Chambers validator glyph
