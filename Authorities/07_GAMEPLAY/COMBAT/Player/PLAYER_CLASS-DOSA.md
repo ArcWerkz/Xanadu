@@ -109,8 +109,9 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
 - Lantern and Mirror are Dosa's class Action Commands. Burn and Shield are retired as Dosa action IDs.
 - Embalm, Purify, and Osmose are Mystic Arts belonging to Occultism or Purification. Fuse Tarots is a shared Inventory function available to every Player and is not a Discipline ability.
-- Transmog is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md). It is absent from the active Player Class Combat Authority discipline catalogue.
+- Transmog is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md). It is absent from the active Player Class Combat Authority discipline catalogue. The Obelisk's separate NPC Transmog service is a world Talk action, not a Dosa class ability, and does not restore this retired class action.
 - Fuse Tarots is a shared Inventory function for every Player; it is not registered under Dosa / Occultism.
+- Tarot crafting, Lucky Tarot crafting, Tarot Distill, and NPC Transmog are Obelisk Talk services. Dosa does not own these transactions; the Obelisk replaces the removed class-side Tarot creation economy without restoring Dosa Tarot crafting.
 - **Active class catalogue:** Player Class Combat Authority 1.4.3 lists Dosa Occultism as Embalm only and Purification as Purify / Osmose only. Fuse Tarots and Transmog are not active Dosa Discipline entries.
 - Bribe belongs exclusively to Gambler → Miser and is not available to Dosa.
 - The canonical class-path summary is maintained in [Classes/DOSA/dosa.md](./Classes/DOSA/dosa.md).
