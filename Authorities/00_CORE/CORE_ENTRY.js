@@ -8065,9 +8065,7 @@ console.info(
                     actionId,
                     source: { type: "player", id: "player" },
                     targets: targetId ? [targetId] : [],
-                    parameters: actionId === "homunculus_arts"
-                        ? { inventoryIndex: Number(requestedValue), ...(targetId ? { targetId } : {}) }
-                        : targetId ? { targetId } : {}
+                    parameters: targetId ? { targetId } : {}
                 };
                 const result = await PLAYER_COMBAT_AUTHORITY.executeAction(action);
                 if (!result.success) logCombat("Spell rejected: " + (result.reason || "unknown error") + ".");
