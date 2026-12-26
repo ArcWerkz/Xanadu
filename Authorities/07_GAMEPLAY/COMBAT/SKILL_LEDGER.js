@@ -833,8 +833,8 @@ const DEFINITIONS = {
       maximumOffer: 999,
       successChanceByOfferAndCombatCategory: {
         333: { Unit: 0.40, Swarm: 0.20, Stalker: 0 },
-        666: { Unit: 0.65, Swarm: 0.40, Stalker: 0.20 },
-        999: { Unit: 1, Swarm: 0.65, Stalker: 0.20 }
+        666: { Unit: 0.75, Swarm: 0.40, Stalker: 0.20 },
+        999: { Unit: 1, Swarm: 0.75, Stalker: 0.20 }
       },
       chanceScale: "player_current_hp / player_max_hp",
       chargeOfferOnFailure: true,
