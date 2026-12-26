@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.16
+ * Version: 1.0.18
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
