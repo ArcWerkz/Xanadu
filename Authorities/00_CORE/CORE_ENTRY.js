@@ -1460,7 +1460,10 @@ function resolveSoulEtcherPrimeDetonate() {
         const latest = BATTLE_AUTHORITY.getParticipant(companion.id);
         if (!latest || Number(latest.vitals?.hp) <= 0) continue;
         if (Math.random() >= LOW_CHANCE) {
-            BATTLE_AUTHORITY.removeParticipant(companion.id);
+            BATTLE_AUTHORITY.updateParticipant(companion.id, {
+                vitals: { ...latest.vitals, hp: 0 }
+            });
+            getSoulEtcherSlotOccupants(true);
             logCombat(companion.name + " was consumed by the Detonation.");
             effects.push({ type: "detonation_companion_lost", actorId: companion.id });
             continue;
