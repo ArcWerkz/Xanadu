@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.2";
+const DUNGEON_BUILDER_VERSION = "1.5.3";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -32,6 +32,7 @@ const MAP_IMAGE_PALETTE = Object.freeze({
     "128,128,128": "corridor",
     "128,80,45": "room",
     "216,198,160": "startRoom",
+    "244,182,210": "safeRoom",
     "0,0,255": "water",
     "0,255,0": "unlocked",
     "255,0,0": "locked",
@@ -149,7 +150,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         throw new TypeError("[XANADU] Dungeon object sidecar has an invalid format or map size.");
     }
 
-    const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+    const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "obelisk", "bossMarker, "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
@@ -166,7 +167,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
                 north: "north", east: "east", south: "south", west: "west"
             })[item.direction] || item.direction
             : item.direction;
-        const centerType = ["chest", "oldHag", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
+        const centerType = ["chest", "oldHag", "obelisk", "bossMarker, "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "torch"
@@ -184,12 +185,17 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         } else if (item.accessoryType != null || item.accessoryRarity != null) {
             throw new TypeError("[XANADU] Accessory loot settings are valid only on chest placements.");
         }
+        if (item.type === "obelisk" && Array.isArray(mapTiles) && !mapTiles.some(tile =>
+            tile.x === item.x && tile.z === item.z && tile.terrain === "safeRoom"
+        )) {
+            throw new Error("[XANADU] Obelisk must be placed on light-pink safe-room terrain.");
+        }
         if (["bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type)) {
             const roomTile = Array.isArray(mapTiles) && mapTiles.some(tile =>
                 tile.x === item.x && tile.z === item.z && ["room", "startRoom"].includes(tile.terrain)
             );
             if (Array.isArray(mapTiles) && !roomTile) {
-                throw new Error(`[XANADU] ${item.type} must be placed inside room terrain.`);
+                throw new Error(`[XANADU] ${item.type} must be placed inside ordinary room terrain.`);
             }
         }
         const key = [item.x,item.z,item.slot,item.direction || "",item.type].join(",");
