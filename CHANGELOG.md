@@ -1,3 +1,11 @@
+## 2026-12-26 — Enforce Soul Etcher Absorb caster-owned recovery
+
+- Kept Absorb's success and failure effects on the caster only. The selected Companion is only the kill target and receives neither recovery nor the failure penalty.
+- Player recovery now starts from authoritative Gameplay State HP before synchronizing the resulting value to the Battle Authority Player participant, preventing a stale battle-participant HP snapshot from replacing the Player's actual HP during the recovery tick.
+- Recovery conditions are checked against their caster ID. Organelle recovery remains on that Organelle's own Companion turns; Player recovery remains on the Player's next two turn starts.
+- Made the success log name the caster explicitly instead of using an ambiguous pronoun. CORE_ENTRY advanced to **1.9.92**.
+- Updated CORE, Soul Etcher, and Glossary documentation. Source-level inspection and targeted assertions only; no live in-game test was performed.
+
 ## 2026-12-26 — Soul Etcher Split Off one-turn cooldown
 
 - A successful Split Off now sets its next eligible Player-turn round to the current round + 2, skipping the immediately following Player turn. Split Off may trigger again on the subsequent Player turn.
