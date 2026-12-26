@@ -1,3 +1,13 @@
+## 2026-12-25 — Tarot and Dosa catalogue audit / dossier reconciliation
+
+- Cross-checked the active Dosa catalogues, Skill Ledger, CORE handlers, Gameplay State transaction, Inventory UI, Help reference, and gameplay dossiers.
+- Found residual active catalogue records for **Fuse Tarots** under Dosa/Occultism and **Transmog** under Dosa/Purification, plus an obsolete Fuse Tarots ledger rule that still described Dog HP/GP rewards. Removed those entries: Fuse Tarots is exclusively a shared Inventory function, and Transmog is WIP-only.
+- Removed Embalm from the Skill Ledger's deliberate-corpse-creation list; its mark leaves an Unstable Talisman on any-source defeat without forfeiting normal loot.
+- Corrected the in-game Help class catalogue: Occultism now lists Embalm only; Purification lists Purify and Osmose; Fuse Tarots is described in the shared Inventory reference.
+- Reconciled Dosa, Player, Combat Flow, CORE, Interface, and root Glossary dossiers. Combat Flow now describes the live FEED DOG transaction rather than the retired Stalker / Player-and-Dog recovery lottery. Documented the current 1-or-3 GP award, 40% chance for 3 GP, HP/Hibernate behavior, eligibility, and five-step expiry.
+- Runtime catalogue versions: Combat Actors 1.4.7; Skill Ledger 1.0.22; Interface Authority 1.26.59. CORE_ENTRY remains 1.9.73; Gameplay State remains 1.5.12.
+- Static syntax and source assertions only; no browser or in-game test was performed.
+
 ## 2026-12-25 — Retire Transmog to Player-class WIP
 
 - Removed Transmog from the Dosa Mystic Arts wheel, Purification discipline panel, and Spellbook Inventory context actions.
