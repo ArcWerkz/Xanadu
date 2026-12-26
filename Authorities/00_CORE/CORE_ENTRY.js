@@ -6856,7 +6856,6 @@ console.info(
             const fuseTarotsMatch = /^inventory\.fuseTarots\.(\d+)\.(\d+)$/.exec(command);
             if (fuseTarotsMatch) {
                 try {
-                    const player = GAME_STATE_AUTHORITY.getPlayerState();
                     if (BATTLE_AUTHORITY.getStatus().active) throw new Error("Fuse Tarots can only be used outside battle.");
                     const firstIndex = Number(fuseTarotsMatch[1]);
                     const secondIndex = Number(fuseTarotsMatch[2]);
