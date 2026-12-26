@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.51";
+const AUTHORITY_VERSION = "1.26.52";
 
 const state = {
     status: "uninitialized",
@@ -4358,13 +4358,15 @@ function renderDosaMysticArts(panel) {
     const balance = state.data.player?.dosaBalance || { light: 0, dark: 0 };
     const light = Math.max(0, Number(balance.light) || 0);
     const dark = Math.max(0, Number(balance.dark) || 0);
-    const total = Math.max(1, light + dark);
-    const lightShare = light / total;
-    const darkShare = dark / total;
+    const scale = Math.max(1, light, dark);
+    const lightShare = light / scale;
+    const darkShare = dark / scale;
     const dominant = light > dark ? "LIGHT DOMINANT" : dark > light ? "DARK DOMINANT" : "NEUTRAL";
     const lightAlpha = Math.min(.82, .18 + lightShare * .64);
     const darkAlpha = Math.min(.82, .18 + darkShare * .64);
-    wheel.style.background = "linear-gradient(105deg, rgba(74,48,104," + darkAlpha + ") 0%, rgba(207,193,165,.94) 50%, rgba(218,177,91," + lightAlpha + ") 100%)";
+    wheel.style.background = light === dark
+        ? "linear-gradient(105deg, rgba(125,128,130,.72), rgba(204,202,194,.96), rgba(125,128,130,.72))"
+        : "linear-gradient(105deg, rgba(74,48,104," + darkAlpha + ") 0%, rgba(207,193,165,.94) 50%, rgba(218,177,91," + lightAlpha + ") 100%)";
 
     const gauges = element("div", "xan-dosa-balance");
     gauges.appendChild(element("div", "xan-dosa-balance-title", "BALANCE // " + dominant));
@@ -4390,7 +4392,6 @@ function renderDosaMysticArts(panel) {
     const commands = element("div", "xan-dosa-command-row");
     const participant = state.combatParticipants.find(entry => entry.id === "player");
     const commandState = (participant?.conditions || []).find(condition => condition.type === "dosa_command_state");
-    const dog = state.data.dog || {};
     const embalm = makeCommand("EMBALM", "occult.embalm");
     embalm.classList.add("xan-dosa-command-node");
     const embalmGlyph = element("span", "glyph", "파");
