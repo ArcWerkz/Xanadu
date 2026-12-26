@@ -133,6 +133,8 @@ const STALKER_AMBUSH_STEP_THRESHOLD = 11;
 const LOW_CHANCE = 0.20;
 const MEDIUM_CHANCE = 0.40;
 const HIGH_CHANCE = 0.65;
+// Bribe uses the Combat dossier's canonical High Chance tier (75%).
+const BRIBE_HIGH_CHANCE = 0.75;
 let activeStalkerMarkers = [];
 let activeMapRoomLookup = new Map();
 let lastStalkerRoomId = null;
@@ -1865,8 +1867,8 @@ async function executePlayerClassAbility(action) {
         const tier = goldOffer === 333
             ? { unit: MEDIUM_CHANCE, swarm: LOW_CHANCE, stalker: 0 }
             : goldOffer === 666
-                ? { unit: HIGH_CHANCE, swarm: MEDIUM_CHANCE, stalker: LOW_CHANCE }
-                : { unit: 1, swarm: HIGH_CHANCE, stalker: LOW_CHANCE };
+                ? { unit: BRIBE_HIGH_CHANCE, swarm: MEDIUM_CHANCE, stalker: LOW_CHANCE }
+                : { unit: 1, swarm: BRIBE_HIGH_CHANCE, stalker: LOW_CHANCE };
         const baseChance = tier[combatCategory];
         const successChance = baseChance * hpRatio;
         GAME_STATE_AUTHORITY.updatePlayer({ gold: playerState.gold - goldOffer });
