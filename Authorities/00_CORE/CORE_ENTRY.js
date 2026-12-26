@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.94
+   Version: 1.9.95
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1315,9 +1315,9 @@ function resolveSoulEtcherCrystallize(action) {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     const participant = BATTLE_AUTHORITY.getParticipant("player");
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
-    const readyRound = Number(participant?.metadata?.soulEtcherCrystallizeReadyRound) || 0;
+    const cooldownTurns = Number(participant?.metadata?.soulEtcherCrystallizeCooldownTurnsRemaining) || 0;
     if (isSoulEtcherCrystallizeWindowActive(participant)) throw new Error("Crystallize is already active.");
-    if (round < readyRound) throw new Error("Crystallize is on cooldown.");
+    if (cooldownTurns > 0) throw new Error("Crystallize is on cooldown for " + cooldownTurns + " more Player turn(s).");
     if (Number(player.mp) < 2) throw new Error("Crystallize requires 2 MP.");
     GAME_STATE_AUTHORITY.updatePlayer({ mp: Number(player.mp) - 2 });
     const latest = BATTLE_AUTHORITY.getParticipant("player");
@@ -1326,7 +1326,7 @@ function resolveSoulEtcherCrystallize(action) {
         metadata: {
             ...(latest.metadata || {}),
             soulEtcherCrystallizeWindowEndRound: round + 2,
-            soulEtcherCrystallizeReadyRound: round + 4
+            soulEtcherCrystallizeCooldownTurnsRemaining: 0
         }
     });
     logCombat("Soul Etcher opened a two-turn Crystallize window. Shoot hits can now apply Crystal stacks.");
@@ -1669,11 +1669,24 @@ function resolveSoulEtcherRoundEnd() {
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (player) {
-        const shards = getSoulEtcherCrystalShards(player);
+        const windowEndRound = Number(player.metadata?.soulEtcherCrystallizeWindowEndRound) || 0;
+        const cooldownTurns = Number(player.metadata?.soulEtcherCrystallizeCooldownTurnsRemaining) || 0;
+        if (windowEndRound > 0 && round >= windowEndRound) {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                metadata: { ...(player.metadata || {}), soulEtcherCrystallizeWindowEndRound: 0, soulEtcherCrystallizeCooldownTurnsRemaining: 1 }
+            });
+            logCombat("Crystallize window ended. Crystallize is on cooldown for the next Player turn.");
+        } else if (cooldownTurns > 0) {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                metadata: { ...(player.metadata || {}), soulEtcherCrystallizeCooldownTurnsRemaining: cooldownTurns - 1 }
+            });
+        }
+        const shards = getSoulEtcherCrystalShards(BATTLE_AUTHORITY.getParticipant("player"));
         const remainingShards = shards.filter(shard => Number(shard.createdRound) >= round);
         if (remainingShards.length !== shards.length) {
+            const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
             BATTLE_AUTHORITY.updateParticipant("player", {
-                metadata: { ...(player.metadata || {}), soulEtcherCrystalShards: remainingShards }
+                metadata: { ...(latestPlayer.metadata || {}), soulEtcherCrystalShards: remainingShards }
             });
             logCombat((shards.length - remainingShards.length) + " crystal shard(s) fell away after the next Player turn.");
         }
