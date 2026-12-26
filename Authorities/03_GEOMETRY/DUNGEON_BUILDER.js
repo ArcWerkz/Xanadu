@@ -167,7 +167,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
                 north: "north", east: "east", south: "south", west: "west"
             })[item.direction] || item.direction
             : item.direction;
-        const centerType = ["chest", "oldHag", "obelisk", "bossMarker, "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
+        const centerType = ["chest", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
             : item.type === "torch"
