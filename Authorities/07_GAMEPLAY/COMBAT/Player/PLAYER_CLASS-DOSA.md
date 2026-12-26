@@ -47,7 +47,7 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 
 #### Embalm
 - **Target:** Any living enemy without an active Embalm mark; there is no HP threshold.
-- **Effect:** Applies a two-turn mark that deals 1 damage at each round end.
+- **Effect:** Applies a two-turn mark that deals 1 base damage plus SOUL at each round end.
 - If the marked enemy is killed by damage from any source while the mark is active, it leaves one Unstable Talisman immediately. Normal combat loot is unchanged.
 - Embalm increases Dark balance by 2 and decreases Light by 1. The Unstable Talisman begins its five-successful-step expiry after the battle ends if unused. The former Stalker / Player-and-Dog recovery lottery is retired.
 - **Feed Dog:** Inventory FEED DOG consumes the Unstable Talisman. It grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. If Dog is alive, it restores 3 HP; if Dog is Hibernating, it immediately awakens at 50% MAX HP.
@@ -72,6 +72,10 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 
 
 
+## Shared Inventory — Fuse Tarots
+
+Fuse Tarots is available to every Player outside battle. It consumes two different regular Tarots, each holding one stored skill, and creates one Lucky Tarot retaining one of the two skills at equal 50/50 odds. Lucky Tarots cannot be used as fusion inputs. This function is not owned by Dosa or Occultism.
+
 ## Learned Mystic Arts
 
 Additional skills may be learned and added to a particular discipline for a class or individual Player. A learned Mystic Art remains part of that discipline; it does not become one of the Dosa's defining class abilities.
@@ -89,7 +93,7 @@ Additional skills may be learned and added to a particular discipline for a clas
 | Ability | Current route / status |
 |---|---|
 | Lantern / Mirror | Dosa class action pipeline and Dosa Skill Executor; registered, validated, routed, and executed |
-| Embalm | Occultism command route; two-turn mark, 1 damage per turn, any-source lethal Unstable Talisman drop |
+| Embalm | Occultism command route; two-turn mark, 1 base damage plus SOUL per round-end tick, any-source lethal Unstable Talisman drop |
 | Fuse Tarots | Shared Inventory function for all Players outside battle; connected |
 | Purify | Purification command route; 2 MP + 1 Mirror charge, 20% instant-kill chance, miss consumes another Mirror charge |
 | Osmose | Restores Dosa Action Command charges and applies balance effects |
@@ -102,7 +106,8 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
 - Lantern and Mirror are Dosa's class Action Commands. Burn and Shield are retired as Dosa action IDs.
-- Embalm, Purify, and Osmose are Mystic Arts belonging to Occultism or Purification. Fuse Tarots is a shared Inventory function available to every Player.
+- Embalm, Purify, and Osmose are Mystic Arts belonging to Occultism or Purification. Fuse Tarots is a shared Inventory function available to every Player and is not a Discipline ability.
+- Transmog is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md).
 - Learned Spellbook Spells are separate Player Spell actions.
 - Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. They do not alter Call / Dismiss.
 - MIGHT governs the Dosa's Class Ability damage, including Lantern; SOUL governs damage from Occultism and Purification Discipline Abilities.
