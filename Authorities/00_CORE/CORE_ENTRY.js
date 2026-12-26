@@ -3871,6 +3871,11 @@ async function resolveRoundEffects() {
                 if (condition.conditionId === "burned") {
                     const burnedDamage = Math.max(0, Number(getSkillRules("burned")?.effect?.combat?.damagePerTurn) || 0);
                     const damage = applyCombatDamage("player", burnedDamage);
+                    const latestPlayerConditions = BATTLE_AUTHORITY.getParticipant("player")?.conditions || [];
+                    conditions = [
+                        ...conditions.filter(item => !["gambler_take_cover", "coin_toss"].includes(item.type)),
+                        ...latestPlayerConditions.filter(item => ["gambler_take_cover", "coin_toss"].includes(item.type))
+                    ];
                     logCombat("Burned dealt " + damage.damage + " damage to the Player.");
                 }
                 const advanced = GAME_STATE_AUTHORITY.advanceSpellbookConditionTurn(condition.conditionId, condition.source || "player");
@@ -3909,7 +3914,7 @@ async function resolveRoundEffects() {
                 }
             }
         }
-        for (const condition of participant.conditions) {
+        for (const condition of conditions) {
             if (condition.type === "chamber_devil" && participant.id === "player") {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
