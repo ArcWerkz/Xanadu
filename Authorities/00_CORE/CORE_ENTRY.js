@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.88
+   Version: 1.9.89
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1344,6 +1344,16 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
     const stage = clone.metadata.soulEtcherStage;
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     if (stage === "pound_of_flesh") {
+        logCombat("Pound of Flesh passive Substantiate triggered.");
+        if (Math.random() < MEDIUM_CHANCE) {
+            const latest = BATTLE_AUTHORITY.getParticipant(cloneId);
+            if (latest) BATTLE_AUTHORITY.updateParticipant(cloneId, {
+                vitals: { ...latest.vitals, hp: 0 }
+            });
+            removeSoulEtcherCloneOnDeath(cloneId, "died when Substantiate failed");
+            return;
+        }
+        logCombat("Pound of Flesh survived its Medium Chance Substantiate check.");
         const growthWasAvailable = Number(clone.metadata.soulEtcherGrowthCheckedRound) !== round;
         if (growthWasAvailable) {
             const evolved = attemptSoulEtcherGrowth(cloneId, round);
