@@ -139,12 +139,12 @@ The Player has a standalone **Guard** ability, available independently of class.
 
 ### Soul Etcher
 - **Player Combat Actions — Shoot / Absorb / Point:** Shoot uses the existing 1-base-damage Shoot action. Absorb randomly selects one living Companion and has a Medium Chance (40%) to kill it; success grants the caster +1 HP at the start of each of its next 2 turns, while failure deals 2 damage to the caster. It costs 0 MP and has no weakened-enemy modifier. Point costs 2 Player HP; each living Companion deals exactly 1 damage to the selected enemy during the Player's turn. If no living Companions remain, Point generates an Organelle, which strikes for half the Player's current HP after the cost and enters a Companion slot after the Player turn.
-- **Body Horror Heart:** The Discipline UI shows an anatomical Heart tracking Player HP beside two clone-growth slots. Clicking the Heart spends 1 Player HP, restores 1 HP to every living clone, and consumes the Player action. The Heart is greyed out when no living clones are present.
+- **Body Horror Heart:** The Discipline UI shows an anatomical Heart tracking Player HP beside two clone-growth slots. Clicking the Heart spends 1 Player HP, restores 1 HP to every living clone, and consumes the Player action. The Heart is greyed out when no living clones are present and disabled if Soul Etcher has fewer than 2 HP to pay the transfer.
 - **Split Off:** Passive at Player-turn start. Sheds 1 Player HP and creates a 1-HP Pound of Flesh if a Companion slot is free. It is not an Action Command.
 - **Pound of Flesh:** Occupies a Companion slot for 2 turns. Its automatic Base Attack deals 1 damage and spends 1 HP. Wild Growth has a Medium Chance (40%) once per Player turn to evolve it into Organelle.
 - **Organelle:** Starts at 2 HP with no MAX HP cap; evolution from Pound of Flesh extends expiry by 1 turn. Medium Chance (40%) to draw enemy aggression; on its Companion turn, High Chance (65%) to cast Absorb if another living Companion exists. After gaining at least 3 HP as an Organelle, High Chance (65%) to evolve into Perfect Clone.
 - **Perfect Clone:** 5 HP and no expiry. Genetic Hardening adds 1 damage for each Organelle HP above 3 at evolution. Low Chance (20%) automatic Shoot at Player-turn start.
-- **Runtime path:** CORE_ENTRY 1.9.81, Skill Pool 1.3.13, Skill Ledger 1.0.28, Combat Actors 1.4.9, Player Class Combat Authority 1.4.4, Turn Authority 1.3.5, Interface Authority 1.26.71. The former low-health subsumption and deliberate corpse-creation behavior is retired.
+- **Runtime path:** CORE_ENTRY 1.9.82, Skill Pool 1.3.13, Skill Ledger 1.0.28, Combat Actors 1.4.9, Player Class Combat Authority 1.4.4, Turn Authority 1.3.5, Interface Authority 1.26.72. The former low-health subsumption and deliberate corpse-creation behavior is retired.
 
 ## Current executable coverage
 
