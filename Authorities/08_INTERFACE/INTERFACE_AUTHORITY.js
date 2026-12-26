@@ -456,7 +456,7 @@ function makeCommand(label, command, disabled = false) {
 const CATEGORY_ICON_GLYPHS = Object.freeze({
     ALL: "✧", ACCESSORY: "◯", SPELLBOOK: "▤", CHARMS: "◈", CHARM: "◈",
     TAROT: "▱", "LUCKY TAROT": "▱", TALISMAN: "符", TALISMANS: "符",
-    GOLD: "●", CURRENCY: "●", KEY: "⚿", BURIAL_MOUND: "▥", MATERIAL: "◆",
+    GOLD: "●", CURRENCY: "●", KEY: "⚿", MATERIAL: "◆",
     CONSUMABLE: "◌", OTHER: "✧"
 });
 
@@ -1414,7 +1414,6 @@ function createStyles() {
         .xan-shop-category[data-inventory-category="TALISMANS"]::before { content:"◉"; }
         .xan-shop-category[data-inventory-category="GOLD"]::before,
         .xan-shop-category[data-inventory-category="CURRENCY"]::before { content:"¤"; }
-        .xan-shop-category[data-inventory-category="BURIAL_MOUND"]::before { content:"▥"; }
         .xan-shop-category[data-inventory-category="MATERIAL"]::before { content:"◆"; }
         .xan-shop-category[data-inventory-category="CONSUMABLE"]::before { content:"◌"; }
 
@@ -4060,25 +4059,6 @@ function createInventoryCard(item) {
     if (item.description) body.appendChild(element(
         "div", "xan-product-description", item.description
     ));
-    if (item.category === "BURIAL_MOUND") {
-        if (item.sourceYomaName) {
-            body.appendChild(element("div", "xan-product-rarity", "SOURCE: " + item.sourceYomaName));
-        }
-        if (Array.isArray(item.abilities) && item.abilities.length) {
-            const recordedAbilities = element("ul", "xan-product-details");
-            for (const ability of item.abilities) {
-                recordedAbilities.appendChild(element(
-                    "li", "",
-                    String(ability).replace(/_/g, " ").replace(/\b\w/g, letter => letter.toUpperCase())
-                ));
-            }
-            body.appendChild(recordedAbilities);
-        }
-    }
-    if (String(item.category || "").toUpperCase() === "UNSTABLE_TALISMAN") {
-        body.appendChild(element("div", "xan-product-rarity", "DISSOLVES IN " + Math.max(0, Number(item.expiryStepsRemaining) || 5) + " STEPS"));
-        body.appendChild(makeCommand("USE", "inventory.useUnstableTalisman." + item.inventoryIndex));
-    }
     if (item.category === "CHARM" && item.rarity) {
         body.appendChild(element("div", "xan-product-rarity", "RARITY: " + item.rarity));
         if (Number.isInteger(item.battlesRemaining)) {
@@ -6002,7 +5982,7 @@ const HELP_LIBRARY = Object.freeze([
 { id:"COMPANIONS", label:"COMPANIONS", topics:[
 { id:"PARTY_SLOTS", title:"The Companion Party", intro:"The party interface reserves two Companion positions alongside the Player.", sections:[{title:"PARTY POSITIONS",paragraphs:["The Player slot is followed by Companion slot 1 and Companion slot 2. All three positions remain visible whether occupied or vacant. Class, Discipline, and Companion data fill these positions without changing their order."]},{title:"COMMANDS",paragraphs:["The active actor's slot is highlighted and its command menu appears beside that slot. Each Companion acts during the Companion phase according to its own turn and available abilities."]}]},
 { id:"CALL_DISMISS", title:"Calling and Dismissing Yōma", intro:"A physical Yōma Charm stores a Yōma that can be summoned into the party.", sections:[{title:"CALL",paragraphs:["Call is available when a Charm is in Inventory and a Companion slot is vacant. Select CALL on the desired vacant slot and choose a Charm. The summon costs exactly 3 Player MP and consumes no Talisman."]},{title:"DURABILITY",paragraphs:["A physical Charm loses one durability use per battle in which it is summoned, regardless of repeated summons during that same battle. Master Charms are permanent; finite Charms are removed when their remaining durability reaches zero after battle."]}]},
-{ id:"DOG", title:"Dog", intro:"Dog is the Dosa's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Dog's combat turn exposes Gnash, Swipe, Guard, acquired Yōma skills, and learned Spellbook skills. Brace is not a combat-turn skill; it appears only in Dog's Discipline tab."]},{title:"DOG'S DISCIPLINE",paragraphs:["Brace costs 1 MP, has a two-turn cooldown and two-turn duration, and draws all enemy aggro to Dog. While active, it has a Medium Chance (40%) to let Dog survive a fatal blow at 1 HP. If Hibernate begins while Brace is active, Dog uses Swipe immediately before entering Stupor. Hibernate begins when Dog reaches 0 HP. During combat he recovers 25% of maximum HP per Dog turn and immediately revives at 50% HP with a free Swipe. During world movement he recovers 1 HP per successful step and revives at 50% HP without an automatic action."]},{title:"AUTOMATIC HIBERNATE",paragraphs:["The former healing-and-manual-Awaken recovery loop is retired; the two-turn automatic Hibernate cycle replaces it."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Dog at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Discipline tab contains only Brace and live Hibernation status. Fuse Tarots is an Occultism button alongside Embalm and Create Tarot; it opens a compact two-slot fusion interface outside battle. Transfer is no longer presented in Dog's Discipline."]}]},
+{ id:"DOG", title:"Dog", intro:"Dog is the Dosa's persistent Companion and has his own progression, commanded actions, and a dedicated Discipline tab.", sections:[{title:"COMPANION TURN",paragraphs:["Dog's combat turn exposes Gnash, Swipe, Guard, acquired Yōma skills, and learned Spellbook skills. Brace is not a combat-turn skill; it appears only in Dog's Discipline tab."]},{title:"DOG'S DISCIPLINE",paragraphs:["Brace costs 1 MP, has a two-turn cooldown and two-turn duration, and draws all enemy aggro to Dog. While active, it has a Medium Chance (40%) to let Dog survive a fatal blow at 1 HP. If Hibernate begins while Brace is active, Dog uses Swipe immediately before entering Stupor. Hibernate begins when Dog reaches 0 HP. During combat he recovers 25% of maximum HP per Dog turn and immediately revives at 50% HP with a free Swipe. During world movement he recovers 1 HP per successful step and revives at 50% HP without an automatic action."]},{title:"AUTOMATIC HIBERNATE",paragraphs:["The former healing-and-manual-Awaken recovery loop is retired; the two-turn automatic Hibernate cycle replaces it."]},{title:"DEFEAT AND RECOVERY",paragraphs:["Fatal damage outside Brace defeats Dog at 0 HP. Victory does not restore him, and no resurrection command is available. A future map-placed special recovery room is planned; its rules are not yet designed."]},{title:"DOG'S DISCIPLINE",paragraphs:["The sidebar separates Dosa's MYSTIC ARTS from DOG'S DISCIPLINE. Dog's Discipline tab contains only Brace and live Hibernation status. Fuse Tarots is an Occultism action that opens a compact two-slot fusion interface outside battle. Transfer is no longer presented in Dog's Discipline."]}]},
  { id:"HOUND", title:"Hunter's Hound", intro:"Hound is Hunter's class Companion, a werebeast with wolf and human forms.", sections:[{title:"WOLF FORM",paragraphs:["Wolf form offers Guard, Roar, and Swipe. Wolf form cannot regenerate HP normally."]},{title:"HUMAN FORM",paragraphs:["At 0 HP Hound changes to human form. Human form offers Guard and Eat; Revert becomes available once Hound reaches 50% of maximum HP. Eat is human-form only and can restore Hound HP by leeching from a living enemy."]},{title:"HUNT IS HUNTER'S DISCIPLINE",paragraphs:["Bodyguard, Assault, and Poach belong to Hunter's Hunt discipline, not Hound's Companion skill set. On a successful battle victory, a defeated persistent Hound returns at 1 HP in human form."]}]},
 { id:"CHARM_YOMA", title:"Summoned Charm Yōma", intro:"A summoned Charm Yōma is a temporary battle participant created from a physical Charm.", sections:[{title:"SUMMONED PARTY MEMBER",paragraphs:["A summoned Yōma occupies a Companion slot and acts according to its established profile and runtime behavior. Its presence does not make it a permanent Companion record."]},{title:"CHARM AND SUMMON ARE DISTINCT",paragraphs:["The physical Charm remains in Inventory while its Yōma is summoned. Battle cleanup removes the temporary participant; Charm durability is resolved at battle completion. Charm Yōma are temporary summons and do not use persistent Companion recovery."]}]}
 ]},
