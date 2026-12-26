@@ -3833,7 +3833,16 @@ function renderTurnMenu() {
         } else {
             for (const skillId of uniqueSkills) {
                 const label = skillId.replace(/_/g, " ").toUpperCase();
-                if (turn.kind === "dog") addOption(label, "dog." + skillId);
+                if (turn.kind === "dog") {
+                    const balance = state.data.player?.dosaBalance || { light: 0, dark: 0 };
+                    const neutralBalance = Number(balance.light) === Number(balance.dark);
+                    const embodyActive = (turn.participant?.conditions || []).some(condition => condition.type === "dog_embody");
+                    const disabled = skillId === "embody" && (neutralBalance || embodyActive);
+                    const optionLabel = skillId === "embody" && !neutralBalance
+                        ? "EMBODY // " + (Number(balance.light) > Number(balance.dark) ? "LIGHT" : "DARK")
+                        : label;
+                    addOption(optionLabel, "dog." + skillId, false, disabled);
+                }
                 else if (turn.kind === "hound") {
                     const houndState = state.data.player?.hound || {};
                     const optionLabel = skillId === "revert" && Number(houndState.hp) >= Number(houndState.maxHp)
@@ -4910,7 +4919,7 @@ function renderDog(panel) {
             : Math.max(0, revivalHp - currentHp);
         const status = makeSection("HIBERNATION");
         const header = element("div", "xan-hound-status-header");
-        header.appendChild(createHoundPortrait(false, currentHp, maxHp, "xan-hound-portrait xan-hibernate-portrait", "#c12cff", "Hibernate"));
+        header.appendChild(createHoundPortrait(false, currentHp, maxHp, "xan-hound-portrait xan-hibernate-portrait", wolfFill, "Hibernate"));
         const copy = element("div", "xan-hound-status-copy");
         copy.appendChild(element("strong", "", "STUPOR"));
         copy.appendChild(element("span", "", "HP // " + currentHp + " / " + maxHp));
