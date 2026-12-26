@@ -101,7 +101,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
     disciplines: Object.freeze({
       homunculus_arts: Object.freeze({
         name: "Homunculus Arts",
-        abilities: Object.freeze(["homunculus_arts"])
+        abilities: Object.freeze(["homunculus_arts", "crystallize", "process", "prime_detonate"])
       }),
       body_horror: Object.freeze({
         name: "Body Horror",
