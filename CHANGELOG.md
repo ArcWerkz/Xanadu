@@ -1,3 +1,13 @@
+## 2026-12-25 — Gambler design reconciliation and Bribe offer source
+
+- Reconciled Gambler's active class catalogue in the dossiers: Bluff is moved to WIP; Shoot and ordinary Coin Toss remain active and unchanged.
+- Added the approved Miser Bribe design: the offer is selected directly from the existing Player `player.gold` value, capped at 999. No Gold inventory item, denomination, stack, or inventory-consumption model is required.
+- Bribe success tiers: 333 Gold (Unit 40%, Swarm 20%, Stalker 0%); 666 Gold (Unit 75%, Swarm 40%, Stalker 20%); 999 Gold (Unit 100%, Swarm 75%, Stalker 20%). Scale the resulting chance by Player current HP / maximum HP. Bosses and other categories are ineligible.
+- Recorded Take Cover as the approved Gambler replacement for shared Guard: 0 MP, 40% chance to evade the next incoming Player damage instance including DOT, 1-turn cooldown. If Gambler actually takes damage, its automatic response grants Coin Toss Tails' secondary escape effect without casting or consuming an extra Player action, and puts the normal Coin Toss skill on a 1-turn cooldown. This prevents a passive defensive trigger followed by another Coin Toss roll on the Player's turn.
+- Tails no longer carries the Shoot damage penalty in the approved design; its secondary escape effect is retained. Normal manually cast Coin Toss behavior remains otherwise unchanged.
+- No CORE or runtime files were modified. Bribe and Take Cover, including the automatic Coin Toss trigger and cooldown, remain design-only pending runtime executor and damage-resolution integration. They have not been exposed as executable actions.
+- Updated Gambler, WIP Player Classes, Combat, Combat Flow, Player, Interface, Glossary, and this changelog to distinguish approved design from verified runtime behavior.
+
 ## 2026-12-25 — Brawler Stance panel alignment
 
 - Replaced the Brawler Stance controls' generic two-column command grid with a dedicated three-column row matching the stance-indicator grid above it.
