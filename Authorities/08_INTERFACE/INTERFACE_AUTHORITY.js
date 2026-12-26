@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.84";
+const AUTHORITY_VERSION = "1.26.85";
 
 const state = {
     status: "uninitialized",
@@ -4561,55 +4561,19 @@ function createSoulEtcherSvg(tag, attrs = {}) {
     return node;
 }
 
-function createSoulEtcherHeartGlyph(hp, maxHp, disabled) {
-    const svg = createSoulEtcherSvg("svg", {
-        viewBox: "0 0 180 210", role: "img",
-        "aria-label": "Anatomical human heart"
-    });
-    svg.style.display = "block";
-    const ratio = Math.max(0, Math.min(1, Number(maxHp) > 0 ? Number(hp) / Number(maxHp) : 0));
-    const silhouette = "M91 196 C78 184 24 143 13 99 C3 61 22 35 52 39 C69 41 82 54 90 70 C98 48 116 32 139 37 C171 43 181 75 165 111 C148 150 111 181 91 196 Z";
-    const defs = createSoulEtcherSvg("defs");
-    const clip = createSoulEtcherSvg("clipPath", { id: "soul-etcher-heart-clip" });
-    clip.appendChild(createSoulEtcherSvg("path", { d: silhouette }));
-    defs.appendChild(clip);
-    svg.appendChild(defs);
-
-    const muscle = disabled ? "#77736f" : "#8f1e2d";
-    const muscleLight = disabled ? "#999" : "#d45d68";
-    const vessel = disabled ? "#8e8985" : "#a83d49";
-    const vesselHighlight = disabled ? "#b6b0ab" : "#ed9b9b";
-
-    // Great vessels: aortic arch, pulmonary trunk, vena cava, and pulmonary branches.
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M74 66 C68 44 66 20 76 11 C85 2 100 7 102 19 C104 31 97 45 99 66 M104 63 C112 42 131 27 145 34 C157 40 154 55 144 65 M69 67 C57 48 38 42 28 52 C18 62 26 77 43 85 M89 66 C85 48 87 34 94 24",
-        fill: "none", stroke: vessel, "stroke-width": 17, "stroke-linecap": "round", "stroke-linejoin": "round"
-    }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M78 15 C85 7 97 12 98 21 M109 59 C119 41 135 34 145 41 M29 58 C37 50 50 57 57 68",
-        fill: "none", stroke: vesselHighlight, "stroke-width": 3.5, "stroke-linecap": "round"
-    }));
-
-    // Broad myocardium with a tapered apex and distinct ventricles.
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: silhouette, fill: muscle, stroke: disabled ? "#aaa" : "#e08b91", "stroke-width": 4,
-        "stroke-linejoin": "round"
-    }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: silhouette, fill: disabled ? "#77736f" : "#bd293b",
-        "clip-path": "url(#soul-etcher-heart-clip)"
-    }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M91 77 C72 88 64 109 70 133 C75 154 85 176 91 190 C99 169 112 146 116 125 C121 103 109 84 91 77 Z",
-        fill: "none", stroke: vesselHighlight, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.9
-    }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M40 88 C55 76 72 78 84 91 M142 83 C126 75 111 80 99 93 M48 104 C60 98 68 103 73 114 M135 103 C123 97 116 103 112 115",
-        fill: "none", stroke: disabled ? "#aaa" : "#f0a0a4", "stroke-width": 3.5,
-        "stroke-linecap": "round", "stroke-linejoin": "round"
-    }));
-    return svg;
+function createSoulEtcherHeartImage() {
+    const image = element("img", "xan-soul-etcher-heart-image");
+    image.src = "https://upload.wikimedia.org/wikipedia/commons/1/10/Human_Heart_%28NIH_BioArt_228_-_630872%29.png";
+    image.alt = "Anatomical human heart";
+    image.decoding = "async";
+    image.draggable = false;
+    image.style.display = "block";
+    image.style.width = "100%";
+    image.style.height = "auto";
+    image.style.maxWidth = "100%";
+    return image;
 }
+
 function createSoulEtcherStageGlyph(stage) {
     const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": stage.replace(/_/g, " ") });
     const ink = stage === "perfect_clone" ? "#d7d0c5" : stage === "organelle" ? "#a9c9bb" : "#c97878";
@@ -4663,17 +4627,12 @@ function renderSoulEtcherBodyHorror(section) {
     heart.style.width = "min(100%, 360px)";
     heart.style.maxWidth = "100%";
     heart.style.minWidth = "0";
-    heart.style.aspectRatio = "6 / 7";
     heart.style.height = "auto";
     heart.style.padding = "0";
     heart.style.background = "transparent";
     heart.style.border = "0";
-    const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0);
-    heartGlyph.style.width = "100%";
-    heartGlyph.style.height = "100%";
-    heartGlyph.style.maxWidth = "100%";
-    heartGlyph.style.display = "block";
-    heart.appendChild(heartGlyph);
+    const heartImage = createSoulEtcherHeartImage();
+    heart.appendChild(heartImage);
     const visibleMarker = state.soulEtcherHeartFlash === "damage" ? "failure"
         : state.soulEtcherHeartFlash === "heal" ? "success"
         : state.soulEtcherAbsorbResult;
@@ -4692,7 +4651,7 @@ function renderSoulEtcherBodyHorror(section) {
         heart.appendChild(marker);
     }
     const hpRatio = Math.max(0, Math.min(1, Number(player.maxHp) > 0 ? Number(player.hp) / Number(player.maxHp) : 0));
-    const hpValue = element("span", "xan-soul-etcher-heart-vitals", hpRatio.toFixed(2));
+    const hpValue = element("div", "xan-soul-etcher-heart-vitals", hpRatio.toFixed(2));
     hpValue.style.position = "absolute";
     hpValue.style.left = "0";
     hpValue.style.right = "0";
