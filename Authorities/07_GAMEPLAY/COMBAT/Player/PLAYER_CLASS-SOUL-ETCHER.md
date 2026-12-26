@@ -23,8 +23,8 @@ These three commands are Soul Etcher's class Action Commands and appear in the s
 - **Target:** Randomly selects one living Companion other than the caster.
 - **Effect:** Attempts to overwhelm the selected Companion with masses of flesh and teeth.
 - **Success chance:** Medium Chance (40%) to kill the selected Companion.
-- **On success:** The caster gains 1 HP per turn for 2 turns. When the Player casts it, Soul Etcher is the caster; when an Organelle auto-casts it, that Organelle is the caster. The selected Companion is killed and removed through the normal Companion-slot cleanup, including summoned Yōma and Soul Etcher clones.
-- **On failure:** The caster takes 2 damage.
+- **On success:** The caster gains 1 HP at the start of each of its next 2 turns. When the Player casts it, Soul Etcher is the caster and Gameplay State is authoritative for the Player's recovered HP; when an Organelle auto-casts it, that Organelle is the caster and receives the recovery on its next 2 Companion turns. The selected Companion is only the kill target and receives no caster benefit. The target is removed through normal Companion-slot cleanup, including summoned Yōma and Soul Etcher clones.
+- **On failure:** The caster takes 2 damage; the selected Companion receives no caster penalty.
 - **Cost:** 0 MP.
 - **Requirement:** At least one living Companion.
 - There is no weakened-enemy condition or chance modifier.
