@@ -1,3 +1,11 @@
+## 2026-12-25 — Retire Transmog to Player-class WIP
+
+- Removed Transmog from the Dosa Mystic Arts wheel, Purification discipline panel, and Spellbook Inventory context actions.
+- Removed the CORE command handler that consumed a Spellbook, charged 1 MP, and created a Talisman. Transmog is no longer registered or executable in the active Player runtime.
+- Moved the former 1 MP Spellbook-to-Talisman concept into `Authorities/07_GAMEPLAY/COMBAT/Player/WIP_PLAYER_CLASSES.md` as an unassigned, non-executable Player-class concept.
+- Updated Dosa, Combat Flow, and Interface dossiers. CORE_ENTRY is now 1.9.73; Interface Authority is now 1.26.58.
+- Source-level syntax and routing checks only; no browser or in-game test was run.
+
 ## 2026-12-25 — Shared Tarot Inventory actions
 
 - Removed the obsolete FEED DOG action from regular and Lucky Tarots, along with its CORE command route and Gameplay State transaction. Dog's FEED DOG command remains attached to Unstable Talismans; INFUSE INTO DOG remains a separate Dosa/Dog capability.
