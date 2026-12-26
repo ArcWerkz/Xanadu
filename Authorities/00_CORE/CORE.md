@@ -31,7 +31,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.89**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.90**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
@@ -210,4 +210,4 @@ Body Horror's Split Off passive runs at Player-turn start when a Companion slot 
 
 ## Soul Etcher Absorb — Companion removal
 
-On a successful Absorb, CORE sets the selected living Companion to 0 HP and runs the existing Soul Etcher Companion-slot cleanup. This removes defeated ordinary Companions, summoned Yōma, and Soul Etcher clones through their established removal paths. The 2-turn, 1-HP-per-turn regeneration condition remains attached to the caster, whether that caster is the Player or an Organelle.
+On a successful Absorb, CORE sets the selected living Companion to 0 HP and runs the existing Soul Etcher Companion-slot cleanup. This removes defeated ordinary Companions, summoned Yōma, and Soul Etcher clones through their established removal paths. The 2-turn, 1-HP-per-turn regeneration condition remains attached to the caster, whether that caster is the Player or an Organelle. When the Player casts Absorb, CORE also records the outcome on the Player battle participant metadata as `soulEtcherAbsorbResult` (`success` or `failure`); automatic Organelle casts do not change the Player's result marker.
