@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.79
+   Version: 1.9.80
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1119,6 +1119,267 @@ function getLivingParty() {
     return BATTLE_AUTHORITY.getParticipants("party")
         .filter(participant => Number(participant.vitals?.hp) > 0 &&
             participant.vitals?.targetable !== false && participant.metadata?.targetable !== false);
+}
+
+function getSoulEtcherLivingCompanions(excludeId = null) {
+    return getLivingParty().filter(participant =>
+        participant.id !== "player" && participant.id !== excludeId &&
+        participant.metadata?.substituteOnly !== true
+    );
+}
+
+function getSoulEtcherCloneParticipants() {
+    return BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
+        participant.metadata?.soulEtcherClone === true && Number(participant.vitals?.hp) > 0
+    );
+}
+
+function getSoulEtcherSlotOccupants(clearDefeated = false) {
+    const slots = [null, null];
+    const participants = BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
+        participant.id !== "player" && participant.metadata?.substituteOnly !== true
+    );
+    for (const participant of participants) {
+        const declared = Number(participant.metadata?.companionSlot);
+        const slotIndex = Number.isInteger(declared) && declared >= 1 && declared <= 2
+            ? declared - 1
+            : participant.id === "dog" ? 0 : slots.findIndex(slot => slot === null);
+        if (slotIndex < 0 || slotIndex >= slots.length || slots[slotIndex]) continue;
+        if (Number(participant.vitals?.hp) <= 0 && clearDefeated) {
+            if (CHARM_YOMA_AUTHORITY.getRegisteredYomaById(participant.id)) {
+                CHARM_YOMA_AUTHORITY.removeSummonedYoma(participant.id);
+            } else {
+                BATTLE_AUTHORITY.removeParticipant(participant.id);
+            }
+            continue;
+        }
+        slots[slotIndex] = participant;
+    }
+    return slots;
+}
+
+function findSoulEtcherFreeCompanionSlot() {
+    const slots = getSoulEtcherSlotOccupants(true);
+    const index = slots.findIndex(slot => slot === null);
+    return index < 0 ? null : index + 1;
+}
+
+function createSoulEtcherClone(stage, companionSlot, options = {}) {
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    const encounterId = String(BATTLE_AUTHORITY.getState().encounterId || "encounter");
+    const pendingEntry = options.pendingEntry === true;
+    const stageData = {
+        pound_of_flesh: { name: "Pound of Flesh", hp: 1, maxHp: 1, damage: 1, expiry: 2 },
+        organelle: { name: "Organelle", hp: 2, damage: 1, expiry: 3 },
+        perfect_clone: { name: "Perfect Clone", hp: 5, maxHp: 5, damage: 1, expiry: null }
+    }[stage];
+    if (!stageData || ![1, 2].includes(companionSlot)) throw new Error("Invalid Soul Etcher clone stage or Companion slot.");
+    const id = "soul_etcher_clone_" + stage + "_" + encounterId + "_" + round + "_" + companionSlot + "_" + Date.now();
+    BATTLE_AUTHORITY.addParticipant({
+        id, name: stageData.name, side: "party", category: "companion",
+        sourceAuthority: "SOUL_ETCHER_BODY_HORROR",
+        vitals: { hp: stageData.hp, ...(stageData.maxHp ? { maxHp: stageData.maxHp } : {}), damage: stageData.damage },
+        abilities: [], conditions: [],
+        metadata: {
+            soulEtcherClone: true, soulEtcherStage: stage, companionSlot,
+            soulEtcherCreatedRound: round, soulEtcherCreatedAfterPlayerTurn: pendingEntry,
+            soulEtcherPendingEntry: pendingEntry,
+            soulEtcherExpiryTurnsRemaining: options.expiryTurnsRemaining ?? stageData.expiry,
+            organelleHpGained: 0, organellePeakHp: stageData.hp, geneticHardeningDamage: 0,
+            soulEtcherGrowthCheckedRound: pendingEntry ? round : null
+        }
+    });
+    return BATTLE_AUTHORITY.getParticipant(id);
+}
+
+function tickSoulEtcherAbsorbRegeneration(actorId) {
+    const actor = BATTLE_AUTHORITY.getParticipant(actorId);
+    const effect = (actor?.conditions || []).find(condition =>
+        condition.type === "soul_etcher_absorb_regen" && Number(condition.remainingTurns) > 0
+    );
+    if (!actor || !effect || Number(actor.vitals?.hp) <= 0) return false;
+    let hp = Number(actor.vitals.hp) || 0;
+    if (actorId === "player") {
+        const player = GAME_STATE_AUTHORITY.getPlayerState();
+        hp = Math.min(Number(player.maxHp) || hp, hp + 1);
+        GAME_STATE_AUTHORITY.updatePlayer({ hp });
+        const latest = BATTLE_AUTHORITY.getParticipant("player");
+        if (latest) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...latest.vitals, hp } });
+    } else {
+        hp += 1;
+        const latest = BATTLE_AUTHORITY.getParticipant(actorId);
+        const metadata = { ...latest.metadata };
+        if (metadata.soulEtcherStage === "organelle") {
+            metadata.organelleHpGained = Math.max(0, Number(metadata.organelleHpGained) || 0) + 1;
+            metadata.organellePeakHp = Math.max(Number(metadata.organellePeakHp) || 2, hp);
+        }
+        BATTLE_AUTHORITY.updateParticipant(actorId, {
+            vitals: { ...latest.vitals, hp, ...(latest.vitals.maxHp ? { maxHp: Math.max(latest.vitals.maxHp, hp) } : {}) },
+            metadata
+        });
+    }
+    const latest = BATTLE_AUTHORITY.getParticipant(actorId);
+    BATTLE_AUTHORITY.updateParticipant(actorId, {
+        conditions: (latest.conditions || []).map(condition => condition === effect
+            ? { ...condition, remainingTurns: Number(condition.remainingTurns) - 1 }
+            : condition).filter(condition => condition.type !== "soul_etcher_absorb_regen" || Number(condition.remainingTurns) > 0)
+    });
+    logCombat(actor.name + " recovered 1 HP from Absorb.");
+    return true;
+}
+
+function resolveSoulEtcherAbsorb(casterId, automatic = false) {
+    const caster = BATTLE_AUTHORITY.getParticipant(casterId);
+    const targets = getSoulEtcherLivingCompanions(casterId);
+    if (!caster || Number(caster.vitals?.hp) <= 0 || targets.length === 0) return false;
+    const target = targets[Math.floor(Math.random() * targets.length)];
+    if (Math.random() < MEDIUM_CHANCE) {
+        BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp: 0 } });
+        const latestCaster = BATTLE_AUTHORITY.getParticipant(casterId);
+        BATTLE_AUTHORITY.updateParticipant(casterId, {
+            conditions: [
+                ...(latestCaster.conditions || []).filter(condition => condition.type !== "soul_etcher_absorb_regen"),
+                { type: "soul_etcher_absorb_regen", sourceId: casterId, remainingTurns: 2, hpPerTurn: 1 }
+            ]
+        });
+        logCombat(caster.name + (automatic ? " automatically used" : " used") +
+            " Absorb and killed " + target.name + ". It will recover 1 HP per turn for 2 turns.");
+        return { success: true, targetId: target.id };
+    }
+    const damage = applyCombatDamage(casterId, 2, null, false, false, false);
+    logCombat(caster.name + " attempted Absorb but missed; " + damage.damage + " damage returned to the caster.");
+    return { success: false, targetId: target.id, damage: damage.damage };
+}
+
+function attemptSoulEtcherGrowth(cloneId, round) {
+    const clone = BATTLE_AUTHORITY.getParticipant(cloneId);
+    if (!clone || Number(clone.vitals?.hp) <= 0 || clone.metadata?.soulEtcherClone !== true) return false;
+    const stage = clone.metadata.soulEtcherStage;
+    if (stage === "pound_of_flesh" && Number(clone.metadata.soulEtcherGrowthCheckedRound) !== round) {
+        const metadata = { ...clone.metadata, soulEtcherGrowthCheckedRound: round };
+        if (Math.random() < MEDIUM_CHANCE) {
+            metadata.soulEtcherStage = "organelle";
+            metadata.soulEtcherExpiryTurnsRemaining = Math.max(0, Number(metadata.soulEtcherExpiryTurnsRemaining) || 2) + 1;
+            metadata.organelleHpGained = 0;
+            metadata.organellePeakHp = 2;
+            BATTLE_AUTHORITY.updateParticipant(cloneId, { name: "Organelle", vitals: { hp: 2, damage: 1 }, metadata });
+            logCombat("Pound of Flesh evolved into Organelle: 2 HP and 1 additional expiry turn.");
+            return true;
+        }
+        BATTLE_AUTHORITY.updateParticipant(cloneId, { metadata });
+        logCombat("Pound of Flesh failed its Medium Chance Wild Growth check.");
+        return false;
+    }
+    if (stage === "organelle" && Number(clone.metadata.organelleHpGained) >= 3) {
+        if (Math.random() < HIGH_CHANCE) {
+            const bonus = Math.max(0, (Number(clone.metadata.organellePeakHp) || Number(clone.vitals.hp) || 2) - 3);
+            BATTLE_AUTHORITY.updateParticipant(cloneId, {
+                name: "Perfect Clone", vitals: { hp: 5, maxHp: 5, damage: 1 + bonus },
+                metadata: { ...clone.metadata, soulEtcherStage: "perfect_clone", soulEtcherExpiryTurnsRemaining: null, geneticHardeningDamage: bonus }
+            });
+            logCombat("Organelle evolved into Perfect Clone. Genetic Hardening grants +" + bonus + " damage.");
+            return true;
+        }
+        logCombat("Organelle failed its High Chance Perfect Clone evolution check.");
+    }
+    return false;
+}
+
+function resolveSoulEtcherPlayerTurnStart() {
+    if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "soul_etcher") return;
+    if (BATTLE_AUTHORITY.getState().phase !== "active") return;
+    tickSoulEtcherAbsorbRegeneration("player");
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    for (const clone of getSoulEtcherCloneParticipants()) {
+        attemptSoulEtcherGrowth(clone.id, round);
+        const latest = BATTLE_AUTHORITY.getParticipant(clone.id);
+        if (latest?.metadata?.soulEtcherStage === "perfect_clone" && Math.random() < LOW_CHANCE) {
+            const enemies = getLivingEnemies();
+            if (enemies.length > 0) {
+                const target = enemies[Math.floor(Math.random() * enemies.length)];
+                const damage = applyCombatDamage(target.id, Number(latest.vitals?.damage) || 1, latest.id, false, false, false);
+                logCombat("Perfect Clone used its Low Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
+                if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
+            }
+        }
+    }
+    if (finishBattleIfResolved()) return;
+    const slot = findSoulEtcherFreeCompanionSlot();
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
+    if (slot && Number(player.hp) > 1) {
+        const hp = Math.max(0, Number(player.hp) - 1);
+        GAME_STATE_AUTHORITY.updatePlayer({ hp });
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
+        const flesh = createSoulEtcherClone("pound_of_flesh", slot);
+        logCombat("Split Off passively shed 1 HP and created Pound of Flesh in Companion slot " + slot + ".");
+        attemptSoulEtcherGrowth(flesh.id, round);
+    } else if (!slot) {
+        logCombat("Split Off did not trigger because both Companion slots are occupied.");
+    }
+    finishBattleIfResolved();
+}
+
+async function resolveSoulEtcherCloneTurn(cloneId) {
+    const clone = BATTLE_AUTHORITY.getParticipant(cloneId);
+    if (!clone || clone.metadata?.soulEtcherClone !== true || Number(clone.vitals?.hp) <= 0) return;
+    if (clone.metadata.soulEtcherPendingEntry === true) {
+        BATTLE_AUTHORITY.updateParticipant(cloneId, { metadata: { ...clone.metadata, soulEtcherPendingEntry: false } });
+        logCombat(clone.name + " entered its Companion slot after Point and will act on its next Companion turn.");
+        return;
+    }
+    const stage = clone.metadata.soulEtcherStage;
+    if (stage === "pound_of_flesh") {
+        const target = getLivingEnemies()[0];
+        if (!target) return;
+        const damage = applyCombatDamage(target.id, 1, cloneId, false, false, false);
+        const latest = BATTLE_AUTHORITY.getParticipant(cloneId);
+        if (latest) BATTLE_AUTHORITY.updateParticipant(cloneId, {
+            vitals: { ...latest.vitals, hp: Math.max(0, Number(latest.vitals.hp) - 1) }
+        });
+        logCombat("Pound of Flesh used its automatic Base Attack on " + target.name + ": " +
+            damage.damage + " damage; it spent 1 HP.");
+        if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
+        return;
+    }
+    if (stage === "organelle") {
+        tickSoulEtcherAbsorbRegeneration(cloneId);
+        const otherCompanions = getSoulEtcherLivingCompanions(cloneId);
+        if (otherCompanions.length > 0 && Math.random() < HIGH_CHANCE) {
+            resolveSoulEtcherAbsorb(cloneId, true);
+        } else {
+            logCombat("Organelle held position this turn.");
+        }
+    }
+}
+
+function resolveSoulEtcherRoundEnd() {
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    for (const clone of BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
+        participant.metadata?.soulEtcherClone === true
+    )) {
+        const metadata = { ...clone.metadata };
+        if (Number(clone.vitals?.hp) <= 0) {
+            BATTLE_AUTHORITY.removeParticipant(clone.id);
+            logCombat(clone.name + " was lost.");
+            continue;
+        }
+        if (metadata.soulEtcherCreatedAfterPlayerTurn === true &&
+            Number(metadata.soulEtcherCreatedRound) === round) {
+            metadata.soulEtcherCreatedAfterPlayerTurn = false;
+            BATTLE_AUTHORITY.updateParticipant(clone.id, { metadata });
+            continue;
+        }
+        if (metadata.soulEtcherStage === "perfect_clone" || metadata.soulEtcherExpiryTurnsRemaining === null) continue;
+        const remaining = Math.max(0, Number(metadata.soulEtcherExpiryTurnsRemaining) - 1);
+        if (remaining <= 0) {
+            BATTLE_AUTHORITY.removeParticipant(clone.id);
+            logCombat(clone.name + " dissolved when its Body Horror expiry ended.");
+        } else {
+            metadata.soulEtcherExpiryTurnsRemaining = remaining;
+            BATTLE_AUTHORITY.updateParticipant(clone.id, { metadata });
+        }
+    }
 }
 
 function activateUnstableTalismanExpiry() {
