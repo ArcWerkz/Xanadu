@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.62 -->
+<!-- Interface Authority version: 1.26.64 -->
 
 ## Brawler combat interface
 
@@ -82,6 +82,7 @@ The header **OPTIONS** service opens the shared Service Panel window. Its conten
 - Gameplay dossiers remain the detailed source of truth for stats, progression, combat, Companions, items, movement, and encounters.
 - Shared Player Abilities and Player Stats remain in Help rather than the Character Select lower-right information area.
 - Character Select retains the four starting stats inline with the class name and class title, beneath PLAYER CLASS//01.
+- Dosa Character Select presents exactly two Disciplines, **Mystic Arts** and **Dog**, matching the two peer tabs in the live Discipline sidebar. Occultism and Purification are shown as internal Mystic Arts branches, not separate Disciplines. Mystic Arts details include Embalm, Purify, Osmose, and the Light/Dark cap backlash; Dog details include Brace / Great Hunt, automatic Hibernate recovery, and Form 5 Spellbook Transfer.
 - During a summoned Charm Yōma's Companion slot, **END TURN** resolves its profile-defined automatic action; there is no **ACT** ability. **GUARD** remains a selectable alternative and consumes that Yōma's slot. Passive traits remain active without manual activation. Inventory exposes **INVOKE** only for Charms whose summoned Yōma profile defines an outside-combat effect; Invoke consumes one durability use.
 - During an Dosa run, the sidebar exposes separate **MYSTIC ARTS** and **DOG'S DISCIPLINE** tabs. Dog's Discipline presents the balance-colored wolf silhouette, Brace, the live Hibernation display, and the Form 5 Transfer interface. Fuse Tarots is not part of a discipline; it is available from Inventory for every Player outside battle.
 - The shared Inventory exposes Fuse Tarots outside battle, with two regular Tarot slots, a 50/50 Lucky Tarot preview, and a FUSE transaction. The Form 5 Spellbook Transfer interface remains in Dog's Discipline, including Condition selection and Yes/No replacement.
