@@ -141,3 +141,8 @@ The Sharpshooter cylinder rotates as a chamber face around a stationary central 
 ### 12 Chambers dice-pip round glyphs — Interface Authority 1.26.48
 - Both cylinder faces now render round identity as dice-style pips: Devil 3, Empress 4, Tower 5, Judgement 2, Hierophant 6, and Fool 0 (blank face).
 - The Gambler's concealed validator remains a question mark until the Sharpshooter spin completes; the reveal then uses the matching pip face. Gameplay state and resolution are unchanged.
+
+
+## Dosa and Dog identity routing — Interface Authority 1.26.49
+
+The Interface recognizes the Player class ID `dosa` and Companion actor/state ID `dog`. The Mystic Arts and Dog's Discipline panels, Dog's battle status, command routing, Companion turn controls, Tarot/Spellbook interactions, and recovery presentation now consume the canonical names. This is an identity and module-path migration only; no interface behavior or gameplay mechanics were redesigned.
