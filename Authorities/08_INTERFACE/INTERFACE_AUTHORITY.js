@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.86";
+const AUTHORITY_VERSION = "1.26.87";
 
 const state = {
     status: "uninitialized",
@@ -6430,15 +6430,16 @@ async function renderSelectedMapPreview(mapId) {
   if(!entry)throw new Error("Map is not present in the current map catalogue.");
   const bmp=await fetch(entry.bmp);if(!bmp.ok)throw new Error("Map image could not be loaded.");
   const map=parseMapBitmap(await bmp.arrayBuffer());
-  const memberships=[];
-  for(const dungeonId of (ledger.dungeons||[])){
-   const url=new URL("../03_GEOMETRY/MAPS/"+dungeonId+".dungeon",import.meta.url),response=await fetch(url);
-   if(response.status===404)continue;if(!response.ok)throw new Error("Dungeon manifest "+dungeonId+" could not be loaded.");
-   const manifest=parseDungeonManifestText(await response.text()),floor=manifest.floors.find(item=>item.mapId===mapId);
-   if(floor)memberships.push(floor);
+  let dungeonMembership=null;
+  if(entry.dungeonId){
+   const url=new URL("../03_GEOMETRY/MAPS/"+entry.dungeonId+".dungeon",import.meta.url),response=await fetch(url);
+   if(!response.ok)throw new Error("Dungeon manifest "+entry.dungeonId+" could not be loaded.");
+   const manifest=parseDungeonManifestText(await response.text());
+   if(manifest.id!==entry.dungeonId)throw new Error("Dungeon manifest ID does not match its catalogue entry.");
+   dungeonMembership=manifest.floors.find(item=>item.mapId===mapId)||null;
+   if(!dungeonMembership)throw new Error("Map is not present in its registered dungeon manifest.");
   }
-  if(memberships.length>1)throw new Error("Map belongs to multiple dungeon manifests.");
-  const sidecarFormat=memberships[0]?.sidecarFormat||"auto";
+  const sidecarFormat=dungeonMembership?.sidecarFormat||entry.sidecarFormat||"auto";
   let placements=[],startPosition=null,transitions=[];
   if(sidecarFormat!=="objects"&&entry.hasMapData&&entry.mapdata){
    const response=await fetch(entry.mapdata);if(!response.ok)throw new Error("Map data sidecar could not be loaded.");
