@@ -228,7 +228,7 @@ function createTurnAuthority(dependencies = {}) {
 
         const companions = getParticipants().filter(participant =>
             participant.side === "party" &&
-            (participant.id === "dog" || participant.id === "hound" || participant.category === "unit") &&
+            (participant.id === "dog" || participant.id === "hound" || participant.category === "unit" || participant.metadata?.soulEtcherClone === true) &&
             isAlive(participant)
         );
 
