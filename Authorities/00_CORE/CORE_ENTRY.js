@@ -645,6 +645,8 @@ async function resolveDogBraceDamageReaction({ targetId, damage, remainingHP }) 
             applyDogSwipeDarkFreeze(result.targets);
             const totalDamage = (result.targets || []).reduce((sum, entry) => sum + (Number(entry.damage) || 0), 0);
             logCombat("Brace reacted to damage with a Low Chance Swipe: " + totalDamage + " damage.");
+            flushPendingEnemyRewards();
+            finishBattleIfResolved();
         }
     } catch (error) {
         logCombat("Brace's reactive Swipe could not resolve: " + error.message);
