@@ -199,3 +199,10 @@ CORE_ENTRY routes `dog.brace` from Dog's Discipline. Brace costs 0 MP, has a 2-t
 ## Shared Player Call — Skill Ledger correction
 
 Call / Dismiss is a shared Player-level ability, not a Dosa Purification Discipline ability. The Charm Inventory route requires an empty Companion slot, summons the selected Charm Yōma, and consumes a base 3 MP without consuming Talismans or draining the Player's remaining MP. The Skill Ledger now records Call with Player ownership, `player_ability` classification, and `mp: 3`, with no Discipline assignment. Accessory MP-cost modifiers remain applied by the existing CORE cost helper. Skill Ledger version: **1.0.25**.
+
+
+## Soul Etcher Body Horror integration — CORE_ENTRY 1.9.80
+
+CORE resolves Soul Etcher's Shoot, Absorb, and Point through the existing Player class action pipeline. Absorb selects a random living Companion and applies its Medium Chance (40%) kill / caster regeneration or 2-damage failure result. Point spends 2 HP and either commands all living Companions to deal 1 flat damage each or creates an Organelle that strikes for half current Player HP after cost and joins a Companion slot after the Player turn.
+
+Body Horror's Split Off passive runs at Player-turn start when a Companion slot is available, subtracts 1 Player HP, and creates Pound of Flesh. CORE resolves Wild Growth, Base Attack, Organelle Absorb, Perfect Clone evolution, Genetic Hardening, automatic Shoot, and expiry. Turn Authority 1.3.5 includes Soul Etcher clones in Companion-phase scheduling. The former Body Horror subsumption / deliberate corpse-creation handler and its pending condition are removed. The runtime uses the existing Battle Authority participant and two Companion slots; no separate companion inventory or authority was introduced.
