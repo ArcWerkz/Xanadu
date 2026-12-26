@@ -713,6 +713,20 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
     seen.add(key);placements.set(key,item.type);
     if(item.type==="chest"&&(item.accessoryType!=null||item.accessoryRarity!=null))chestSettings.set(key,{accessoryType:item.accessoryType||"random",accessoryRarity:item.accessoryRarity||"random"});
   }
+  const safeRoomCells=new Set();
+  for(let index=0;index<mapCells.length;index++){
+    if(mapCells[index]!=="safeRoom"||safeRoomCells.has(index))continue;
+    const queue=[index];safeRoomCells.add(index);
+    while(queue.length){
+      const current=queue.shift(),x=current%mapWidth,z=Math.floor(current/mapWidth);
+      for(const [dx,dz] of [[0,-1],[1,0],[0,1],[-1,0]]){
+        const nx=x+dx,nz=z+dz;if(nx<0||nz<0||nx>=mapWidth||nz>=mapHeight)continue;
+        const nextIndex=nz*mapWidth+nx;
+        if(!safeRoomCells.has(nextIndex)&&["room","startRoom","safeRoom"].includes(mapCells[nextIndex])){safeRoomCells.add(nextIndex);queue.push(nextIndex);}
+      }
+    }
+  }
+  if(data.placements.some(item=>roomTypes.has(item.type)&&safeRoomCells.has(item.z*mapWidth+item.x)))throw new Error("Enemy and Yōma key spawn markers cannot be placed in an Obelisk Safe Room.");
   let startPosition=null;
   if(data.startPosition!=null){
     const p=data.startPosition;
