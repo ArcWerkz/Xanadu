@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.5.8
+   Version: 1.5.9
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -77,6 +77,7 @@ const INITIAL_STATE = {
     player: {
         name: "Dosa",
         class: "dosa",
+        dosaBalance: { light: 0, dark: 0 },
         hp: 10,
         maxHp: 10,
         mp: 5,
@@ -252,6 +253,11 @@ function validatePlayer(player) {
     assertNonNegativeNumber(player.experience, "Player experience");
     assertNonNegativeNumber(player.gold, "Player gold");
     assertNonNegativeNumber(player.kills, "Player kills");
+    if (player.dosaBalance !== undefined) {
+        assertObject(player.dosaBalance, "Dosa balance");
+        assertNonNegativeNumber(player.dosaBalance.light ?? 0, "Dosa Light balance");
+        assertNonNegativeNumber(player.dosaBalance.dark ?? 0, "Dosa Dark balance");
+    }
     assertObject(player.hound, "Hunter Hound state");
     validateVitals(player.hound, "Hunter Hound");
     assertNonNegativeNumber(player.hound.mp, "Hound MP");
@@ -407,6 +413,10 @@ function getEquippedAccessoryBonuses(equipment = data.equipment) {
 
 function getPlayerState() {
     const player = cloneData(data.player);
+    player.dosaBalance = {
+        light: Math.max(0, Number(player.dosaBalance?.light) || 0),
+        dark: Math.max(0, Number(player.dosaBalance?.dark) || 0)
+    };
     const bonuses = getEquippedAccessoryBonuses();
     for (const stat of Object.keys(bonuses.stats)) player.stats[stat] += bonuses.stats[stat];
     player.maxHp += bonuses.maxHp;
