@@ -159,7 +159,7 @@ The Gambler-only Haggle / Bribe / Extort discipline is documented in the [Miser 
   - **Fool:** Seals all abilities for 1 turn; the next Ability or Skill cast gains +3 damage.
 
 ## Soul Etcher
-A soul-energy combatant using Tarot techniques and the Body Horror living-flesh growth system.
+A soul-energy combatant who cultivates living flesh into persistent Companions through Body Horror and crystalline Homunculus Arts.
 
 **Action Commands**
 These class commands use the same Player Combat Action Commands list as Dosa's Lantern and Mirror.
