@@ -4202,10 +4202,10 @@ function renderDisciplineGroup(panel, disciplineId) {
         }
     } else if (currentClass === "gambler" && disciplineId === "miser") {
         const playerGold = Math.max(0, Number(state.data.player?.gold) || 0);
-        const commands = element("div", "xan-command-grid");
-        commands.appendChild(makeCommand("HAGGLE", "ability.haggle"));
-        commands.appendChild(makeCommand("EXTORT", "ability.extort"));
-        section.appendChild(commands);
+        const haggleCommands = element("div", "xan-command-grid");
+        haggleCommands.appendChild(makeCommand("HAGGLE", "ability.haggle"));
+        section.appendChild(haggleCommands);
+        section.appendChild(element("div", "xan-bullet-counter", "BRIBE // SELECT TARGET AND OFFER"));
         section.appendChild(element("div", "xan-bullet-counter", "AVAILABLE GOLD // " + playerGold));
         section.appendChild(element("p", "xan-help-text", "Bribe spends Gold directly from the Player's balance on both success and failure. Effective success chance is reduced by current HP / maximum HP."));
         const eligibleTargets = state.combatParticipants.filter(participant => {
@@ -4238,6 +4238,9 @@ function renderDisciplineGroup(panel, disciplineId) {
             targetGroup.appendChild(offers);
             section.appendChild(targetGroup);
         }
+        const extortCommands = element("div", "xan-command-grid");
+        extortCommands.appendChild(makeCommand("EXTORT", "ability.extort"));
+        section.appendChild(extortCommands);
     } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
         const discipline = element("div", "xan-gambler-discipline");
         discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
