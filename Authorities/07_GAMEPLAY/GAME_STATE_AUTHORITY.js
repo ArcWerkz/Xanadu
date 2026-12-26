@@ -793,6 +793,45 @@ function feedDogTarot(inventoryIndex) {
 }
 
 /*
+ * Feed one Unstable Talisman to Dog.
+ * Living Dog restores 3 HP; Hibernating Dog awakens at 50% MAX HP.
+ * The caller resolves the 1-or-3 GP chance.
+ */
+function feedDogUnstableTalisman(inventoryIndex, gpAward = 1) {
+    if (data.player.class !== "dosa" || data.dog.present !== true) throw new Error("[XANADU] Dog can only be fed during a Dosa run.");
+    if (!Number.isInteger(inventoryIndex) || inventoryIndex < 0 || inventoryIndex >= data.inventory.length) throw new RangeError("[XANADU] Unstable Talisman inventory selection is invalid.");
+    if (![1, 3].includes(gpAward)) throw new RangeError("[XANADU] Unstable Talisman feeding awards either 1 or 3 GP.");
+    const next = cloneData(data);
+    const item = next.inventory[inventoryIndex];
+    if (!isPlainObject(item) || String(item.category || item.type || item.itemType || "").trim().toUpperCase() !== "UNSTABLE_TALISMAN") throw new TypeError("[XANADU] Selected inventory item is not an Unstable Talisman.");
+    const dog = next.dog;
+    const revived = dog.hibernating === true;
+    if (Number(dog.hp) <= 0 && !revived) throw new Error("[XANADU] Dog is defeated and is not in Hibernate.");
+    const currentCap = getDogGpCap(dog.form);
+    const evolved = currentCap !== null && dog.gp + gpAward >= currentCap;
+    if (currentCap !== null) {
+        if (evolved) { dog.form += 1; dog.gp = 0; dog.maxHp += 2; }
+        else dog.gp = Math.min(currentCap, dog.gp + gpAward);
+    }
+    const hpBefore = Number(dog.hp) || 0;
+    if (revived) {
+        dog.hp = Math.ceil(dog.maxHp * 0.5);
+        dog.hibernating = false;
+        dog.hibernationTurnsRemaining = 0;
+    } else dog.hp = Math.min(dog.maxHp, dog.hp + 3);
+    const quantityKey = Number.isInteger(item.quantity) ? "quantity" : Number.isInteger(item.count) ? "count" : null;
+    const quantity = quantityKey ? item[quantityKey] : 1;
+    if (quantity < 1) throw new RangeError("[XANADU] Unstable Talisman quantity must be at least one.");
+    if (quantityKey && quantity > 1) item[quantityKey] = quantity - 1;
+    else next.inventory.splice(inventoryIndex, 1);
+    const pending = Array.isArray(dog.pendingSpellbookLearnings) ? [...dog.pendingSpellbookLearnings] : [];
+    if (evolved && [3, 5, 8].includes(dog.form)) pending.push(dog.form);
+    dog.pendingSpellbookLearnings = pending;
+    commit(next);
+    return Object.freeze({ item: cloneData(item), gpAward: currentCap === null ? 0 : gpAward, hpRestored: dog.hp - hpBefore, revived, evolved, form: dog.form, gp: dog.gp, gpCap: getDogGpCap(dog.form), state: getState() });
+}
+
+/*
  * Infuse exactly one Tarot into Dog.
  * Infuse must already be present in Dog's ability list.
  * Only canonical Yōma skills not already innate or acquired
@@ -1844,6 +1883,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     learnDogSpellbookSkill,
     getDogSpellbookLearningOptions,
     feedDogTarot,
+    feedDogUnstableTalisman,
     infuseDogTarot,
     getDogGpCap,
     updateSession,
@@ -1908,6 +1948,7 @@ export {
     learnDogSpellbookSkill,
     getDogSpellbookLearningOptions,
     feedDogTarot,
+    feedDogUnstableTalisman,
     infuseDogTarot,
     getDogGpCap,
     updateSession,
