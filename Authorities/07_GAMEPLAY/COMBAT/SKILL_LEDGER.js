@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.33
+ * Version: 1.0.34
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -918,6 +918,10 @@ const DEFINITIONS = {
       type: "shoot_crystal_application_window",
       durationPlayerTurns: 2,
       stacksPerShootHit: 1,
+      inactiveGenerationChance: 0.20,
+      activeGenerationChance: 1,
+      generationChanceRollScope: "per_successful_shoot_hit",
+      generatedStackAlsoFillsCrystalFacet: true,
       maximumStacksPerEnemy: 3,
       stacksPersistAfterWindow: true,
       cooldownTurnsAfterWindow: 1
