@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.5.10
+   Version: 1.5.11
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.10";
+const AUTHORITY_VERSION = "1.5.11";
 
 const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -1040,7 +1040,7 @@ function getDogSpellbookEquipOptions(inventoryIndex) {
     const selected = data.inventory[inventoryIndex];
     const category = String(selected?.category || selected?.type || selected?.itemType || "").toUpperCase();
     if (category !== "SPELLBOOK" || typeof selected.spellbookId !== "string") throw new TypeError("[XANADU] Selected item is not a physical Spellbook.");
-    if (data.dog.form < 13) throw new Error("[XANADU] Transfer unlocks at Dog Form 13.");
+    if (data.dog.form < 5) throw new Error("[XANADU] Transfer unlocks at Dog Form 5.");
     const book = getSpellbook(selected.spellbookId);
     if (!book) throw new Error("[XANADU] Selected Spellbook has no catalogue entry.");
     const options = (book.conditions || []).map(conditionId => {
