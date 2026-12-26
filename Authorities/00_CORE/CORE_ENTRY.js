@@ -6758,8 +6758,60 @@ console.info(
                 return;
             }
 
+            const unstableTalismanMatch = /^inventory\.useUnstableTalisman\.(\d+)$/.exec(command);
             const feedMatch = /^inventory\.feedTarot\.(\d+)$/.exec(command);
             const infuseMatch = /^inventory\.infuseTarot\.(\d+)$/.exec(command);
+            if (unstableTalismanMatch) {
+                try {
+                    if (BATTLE_AUTHORITY.getStatus().active) throw new Error("Unstable Talismans can only be used outside battle.");
+                    if (activeTalkerEncounter) throw new Error("Unstable Talismans cannot be used during a Talk encounter.");
+                    const inventoryIndex = Number(unstableTalismanMatch[1]);
+                    const inventory = GAME_STATE_AUTHORITY.getInventory();
+                    const talisman = inventory[inventoryIndex];
+                    if (!talisman || String(talisman.category || talisman.type || talisman.itemType || "").toUpperCase() !== "UNSTABLE_TALISMAN") {
+                        throw new Error("Selected inventory item is not an Unstable Talisman.");
+                    }
+                    inventory.splice(inventoryIndex, 1);
+                    GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+                    const roll = Math.random();
+                    if (roll < MEDIUM_CHANCE) {
+                        const stalkers = getYomaByCategory("Stalker");
+                        if (!stalkers.length) {
+                            GAME_STATE_AUTHORITY.addLog("The Unstable Talisman dissolved, but no Stalker could answer its call.", "exploration");
+                            return;
+                        }
+                        const playerPosition = WORLD_AUTHORITY.getPlayerState();
+                        const stalker = stalkers[Math.floor(Math.random() * stalkers.length)];
+                        const encounter = YOMA_MANIFESTATION_AUTHORITY.beginManifestationEncounter({
+                            id: "unstable-talisman-stalker-" + Date.now(),
+                            yomaId: stalker.id,
+                            position: { x: playerPosition.x + 0.5, z: playerPosition.z + 0.5 },
+                            metadata: { mapMarkerType: "unstableTalisman", sourceMarkerId: "unstable-talisman", stalkerAmbush: true }
+                        });
+                        GAME_STATE_AUTHORITY.addLog(encounter?.triggered
+                            ? "The Unstable Talisman called a Stalker into an ambush."
+                            : "The Unstable Talisman dissolved, but its call found no answer.", "exploration");
+                    } else if (roll < MEDIUM_CHANCE * 2) {
+                        const player = GAME_STATE_AUTHORITY.getPlayerState();
+                        const dog = GAME_STATE_AUTHORITY.getDogState();
+                        GAME_STATE_AUTHORITY.updatePlayer({
+                            hp: Math.min(player.maxHp, player.hp + 2),
+                            mp: Math.min(player.maxMp, player.mp + 2)
+                        });
+                        GAME_STATE_AUTHORITY.updateDog({
+                            hp: Math.min(dog.maxHp, dog.hp + 2),
+                            mp: Math.min(dog.maxMp, dog.mp + 2)
+                        });
+                        GAME_STATE_AUTHORITY.addLog("The Unstable Talisman restored 2 HP and 2 MP to the Player and Dog.", "exploration");
+                    } else {
+                        GAME_STATE_AUTHORITY.addLog("The Unstable Talisman dissolved without effect.", "exploration");
+                    }
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
+                return;
+            }
+
             const invokeCharmMatch = /^inventory\.invokeCharm\.(\d+)$/.exec(command);
             if (invokeCharmMatch) {
                 try {
