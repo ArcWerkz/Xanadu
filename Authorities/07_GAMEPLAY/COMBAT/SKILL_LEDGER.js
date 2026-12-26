@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.20";
+const VERSION = "1.0.22";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -32,11 +32,11 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
     disciplines: Object.freeze({
       occultism: Object.freeze({
         name: "Occultism",
-        abilities: Object.freeze(["embalm", "fuse_tarots"])
+        abilities: Object.freeze(["embalm"])
       }),
       purification: Object.freeze({
         name: "Purification",
-        abilities: Object.freeze(["purify", "osmose", "transmog", "call"])
+        abilities: Object.freeze(["purify", "osmose", "call"])
       })
     })
   }),
@@ -114,7 +114,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
 export const COMBAT_RULES = Object.freeze({
   deliberateCorpseCreation: Object.freeze({
     normalCombatLoot: "forfeited",
-    appliesTo: ["embalm", "body_horror"]
+    appliesTo: ["body_horror"]
   }),
   houndSkillSet: Object.freeze({
     ownerClass: "hunter",
@@ -308,29 +308,6 @@ const DEFINITIONS = {
     rulesStatus: "defined"
   },
 
-  fuse_tarots: {
-    id: "fuse_tarots",
-    name: "Fuse Tarots",
-    classification: "discipline_ability",
-    owner: { type: "class", id: "dosa" },
-    discipline: "occultism",
-    activation: "sidebar_fusion_menu_drag_and_drop",
-    availability: "outside_battle",
-    target: "two_tarots",
-    effect: {
-      type: "create_lucky_tarot",
-      output: {
-        skillCount: 1,
-        selection: "random_one_of_input_skills",
-        selectionChancePerInput: 0.5,
-        dogHpRestoration: 2,
-        dogGpValue: 3
-      },
-      regularTarotDogHpRestoration: 1,
-      regularTarotDogGpValue: 1
-    }
-  },
-
   purify: {
     id: "purify",
     name: "Purify",
@@ -369,26 +346,6 @@ const DEFINITIONS = {
       }
     },
     rulesStatus: "defined"
-  },
-
-  transmog: {
-    id: "transmog",
-    name: "Transmog",
-    classification: "discipline_ability",
-    owner: {
-      type: "class",
-      id: "dosa"
-    },
-    discipline: "purification",
-    cost: {
-      mp: 1
-    },
-    target: "spellbook",
-    effect: {
-      type: "convert_item",
-      from: "spellbook",
-      to: "talisman"
-    }
   },
 
   call: {
