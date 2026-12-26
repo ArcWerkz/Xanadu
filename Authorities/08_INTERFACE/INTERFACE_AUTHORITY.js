@@ -5212,7 +5212,6 @@ function renderDisciplineGroup(panel, disciplineId) {
     } else {
         const commands = element("div", "xan-command-grid");
         for (const skillId of skillIds) {
-            if (skillId === "homunculus_arts") continue;
             commands.appendChild(makeCommand(skillId.replace(/_/g, " ").toUpperCase(), legacyCommands[skillId] || "ability." + skillId));
         }
         section.appendChild(commands);
