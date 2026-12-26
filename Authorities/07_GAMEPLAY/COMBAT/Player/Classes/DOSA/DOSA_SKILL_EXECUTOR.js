@@ -2,7 +2,7 @@
 "use strict";
 
 const EXECUTOR_ID = "DOSA_SKILL_EXECUTOR";
-const EXECUTOR_VERSION = "1.0.0";
+const EXECUTOR_VERSION = "1.0.1";
 
 const CLASS_ID = "dosa";
 
