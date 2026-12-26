@@ -3775,3 +3775,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Removed the explanatory paragraph blocks from both in-game Soul Etcher Discipline tabs. Homunculus Arts retains its live crystal display and both control buttons; Body Horror retains its live Heart and clone-growth slots.
 - No gameplay behavior, controls, or other classes were changed. Interface Authority advanced to 1.26.80; updated the Interface dossier.
 - Static source verification only; no live in-game visual test was performed.
+
+
+## 2026-12-26 — Restructure Soul Etcher Body Horror tab
+- Enlarged and centered the Heart glyph; overlaid Player health as a normalized two-decimal value (1.00 = 100%) without an HP label.
+- Moved the two clone slots beneath the Heart and added branching wire connectors from the Heart to each slot. Existing interaction, feedback markers, clone details, and live occupancy remain intact.
+- Interface Authority advanced to 1.26.81; updated the Interface dossier. Static source verification only; no live in-game visual test was performed.
