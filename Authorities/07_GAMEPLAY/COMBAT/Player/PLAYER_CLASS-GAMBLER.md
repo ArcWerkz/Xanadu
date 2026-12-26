@@ -14,9 +14,13 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 ## Class abilities
 
-### Bluff
-- **Success chance:** Low (20%) to convince one enemy to leave.
-- **Failure:** Draws enemy aggro.
+### Take Cover — approved design; runtime pending
+- **Cost:** 0 MP.
+- **Effect:** Gambler has a Medium Chance (40%) to evade the next incoming damage instance against the Player, including damage over time.
+- **Duration / cooldown:** One eligible damage instance; 1-turn cooldown.
+- **Scope:** Gambler replaces the shared Guard combat action with Take Cover. This is not the Brawler's Guard Stance and does not use Grit, the Counter gauge, or the Brawler damage gate.
+- **Automatic Coin Toss response:** If Gambler actually takes damage, automatically apply Coin Toss's Tails secondary escape effect without casting Coin Toss or consuming another Player action. This automatic trigger places the normal Coin Toss skill on a 1-turn cooldown, preventing a passive defensive trigger followed by another Coin Toss roll on the Player's turn.
+- **Runtime status:** Design only. Damage interception, DOT coverage, trigger ordering, and Coin Toss cooldown enforcement require CORE changes and are not implemented in this documentation-only pass.
 
 ### Shoot
 - **Cost:** 0.
@@ -27,7 +31,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Duration:** 2 turns.
 - **Resolution:** 50/50 result.
   - **Heads:** Shoot gains +1 damage; each successful shot drains 1 HP.
-  - **Tails:** Shoot deals 0 damage; Bluff chance becomes 50%.
+  - **Tails:** Retains the secondary escape effect; it does not impose a Shoot damage penalty. The exact runtime consumer remains pending CORE implementation.
 
 ## Subclass disciplines
 
@@ -37,6 +41,20 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Cost:** 1 HP and 1 Gold.
 - **Duration:** 1 turn.
 - **Effect:** Reduces the Gambler's Class Ability skill costs by 50%.
+
+#### Bribe — approved design; runtime pending
+- **Offer:** Select up to 999 Gold-worth of value from the Player's inventory. Bribe must use inventory holdings for the offered amount; it must not read or deduct the separate `player.gold` wallet field.
+- **Effect:** Chance to make the selected enemy flee. The resulting chance is scaled by the Player's current HP / maximum HP; lower current HP reduces success chance.
+- **Offer / target tiers:**
+
+| Inventory offer | Unit | Swarm | Stalker |
+|---:|---:|---:|---:|
+| 333 | Medium (40%) | Low (20%) | 0% |
+| 666 | High (75%) | Medium (40%) | Low (20%) |
+| 999 | Inevitable (100%) | High (75%) | Low (20%) |
+
+- **Target restriction:** Bosses and categories other than Unit, Swarm, and Stalker are not eligible.
+- **Inventory dependency:** Current Gameplay State stores currency in `player.gold` and stores non-currency entries in `inventory`; no Gold-denomination/stack item schema currently exists. Bribe's inventory-backed offer cannot be executed until that item representation and its consumption path are defined.
 
 #### Extort
 - **Cost:** 3 MP.
@@ -80,15 +98,17 @@ Additional skills may be learned into Miser or 12 Chambers for a class or indivi
 
 ## Runtime status
 
-- **Shoot / Bluff / Coin Toss** — Connected.
-- **Haggle / Extort** — Connected.
+- **Shoot / Coin Toss** — Connected; ordinary Coin Toss behavior remains unchanged.
+- **Haggle / Extort** — Connected; existing behavior is unchanged.
+- **Bluff** — Moved to WIP; no longer an active Gambler ability.
+- **Bribe / Take Cover** — Approved design, not implemented. Both require runtime work; Bribe additionally requires an inventory-backed Gold item model.
 - **12 Chambers** — Connected to the two-cylinder combat model: event-loaded Sharpshooter chambers, random Gambler validator, three-revolution opposite-direction resolution, matching effects, and Hierophant bonus action. All six chamber outcomes are defined.
 
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
-- Bluff, Shoot, and Coin Toss are Gambler class abilities as currently recorded.
-- Haggle and Extort belong to Miser; 12 Chambers belongs to its namesake discipline.
+- Shoot and Coin Toss remain active Gambler class abilities. Bluff is retained only in WIP_PLAYER_CLASSES.md.
+- Haggle, Bribe, and Extort belong to Miser; Bribe is design-only pending an inventory-backed Gold representation and runtime executor. 12 Chambers belongs to its namesake discipline.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment.
 
