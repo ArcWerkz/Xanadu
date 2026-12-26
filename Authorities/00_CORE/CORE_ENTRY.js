@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.65
+   Version: 1.9.66
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1127,6 +1127,83 @@ function getExplicitActionTargetId(action) {
     if (typeof target === "string" && target.trim()) return target;
     if (target && typeof target.id === "string" && target.id.trim()) return target.id;
     return null;
+}
+
+function getDosaCommandState() {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    return (player?.conditions || []).find(condition => condition.type === "dosa_command_state") || null;
+}
+
+function updateDosaCommandState(patch = {}) {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player) throw new Error("Dosa command state is unavailable outside battle.");
+    const current = getDosaCommandState();
+    if (!current) throw new Error("Dosa command charges were not initialized for this battle.");
+    const next = { ...current, ...patch };
+    BATTLE_AUTHORITY.updateParticipant("player", {
+        conditions: [
+            ...(player.conditions || []).filter(condition => condition.type !== "dosa_command_state"),
+            next
+        ]
+    });
+    return next;
+}
+
+async function executeLantern(action) {
+    const commandState = getDosaCommandState();
+    if (!commandState) throw new Error("Lantern charges are only available in a Dosa battle.");
+    if (Number(commandState.lanternCharges) <= 0) throw new Error("No Lantern charges remain for this battle.");
+    const targetId = getActionTargetId(action);
+    const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
+    if (!target || target.side !== "enemy" || target.vitals?.hp <= 0) {
+        throw new Error("Lantern requires a living enemy target.");
+    }
+
+    updateDosaCommandState({ lanternCharges: Number(commandState.lanternCharges) - 1 });
+    const initialDamage = applyCombatDamage(targetId, 1, null, true, false, false);
+    const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
+    if (latestTarget && latestTarget.vitals?.hp > 0) {
+        BATTLE_AUTHORITY.updateParticipant(targetId, {
+            conditions: [
+                ...(latestTarget.conditions || []).filter(condition =>
+                    !(condition.type === "dosa_lantern_burn" && condition.sourceId === "player")
+                ),
+                { type: "dosa_lantern_burn", sourceId: "player", remainingTurns: 3 }
+            ]
+        });
+    }
+    logCombat("Dosa used Lantern on " + target.name + ": 1 immediate damage; Burn persists for 3 turns and scales with Dog's missing HP.");
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects: [
+            { type: "damage", targetId, amount: initialDamage.damage },
+            { type: "dosa_lantern_burn", targetId, durationTurns: 3, baseDamagePerTurn: 1, dogMissingHpBonus: 1 }
+        ],
+        resourceChanges: [{ resource: "lantern_charges", amount: -1 }]
+    };
+}
+
+async function executeMirror() {
+    const commandState = getDosaCommandState();
+    if (!commandState) throw new Error("Mirror charges are only available in a Dosa battle.");
+    if (Number(commandState.mirrorCharges) <= 0) throw new Error("No Mirror charges remain for this battle.");
+    if (commandState.mirrorArmed === true) throw new Error("Mirror is already prepared for the next incoming hit.");
+    const remainingCharges = Number(commandState.mirrorCharges) - 1;
+    const multiplier = Math.max(1, Number(commandState.reflectMultiplier) || 1);
+    updateDosaCommandState({
+        mirrorCharges: remainingCharges,
+        mirrorArmed: true,
+        armedReflectMultiplier: multiplier,
+        ...(remainingCharges <= 0 ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
+    });
+    logCombat("Dosa prepared Mirror: the next incoming hit against Dosa or Dog is halved and the other half is reflected at x" + multiplier + ".");
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects: [{ type: "dosa_mirror", target: "party", nextIncomingHit: true, damageReduction: 0.5, reflectMultiplier: multiplier }],
+        resourceChanges: [{ resource: "mirror_charges", amount: -1 }]
+    };
 }
 
 async function executeBurn(action) {
@@ -3086,6 +3163,23 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         : pierceResistance && target.side === "enemy" ? Math.max(0, outgoingDamage)
         : guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage)
         : killerMpRedirect ? 0 : mitigatedDamage;
+    let dosaMirrorReflection = 0;
+    let dosaMirrorMultiplier = 1;
+    if (target.side === "party" && source?.side === "enemy") {
+        const mirrorState = getDosaCommandState();
+        if (mirrorState?.mirrorArmed === true) {
+            const splitDamage = Math.max(0, damage) / 2;
+            damage = splitDamage;
+            dosaMirrorMultiplier = Math.max(1, Number(mirrorState.armedReflectMultiplier) || 1);
+            dosaMirrorReflection = splitDamage * dosaMirrorMultiplier;
+            const resetStrength = dosaMirrorMultiplier >= 6 || Number(mirrorState.mirrorCharges) <= 0;
+            updateDosaCommandState({
+                mirrorArmed: false,
+                armedReflectMultiplier: 1,
+                ...(resetStrength ? { reflectMultiplier: 1, successfulDogHits: 0 } : {})
+            });
+        }
+    }
     let hp = Math.max(0, target.vitals.hp - damage);
     if (killerMpRedirect) hp = target.vitals.hp;
     let enteredDogHibernation = target.id === "dog" && hp <= 0;
@@ -3141,6 +3235,21 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (enteredDogHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
     } else {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp } });
+    }
+    if (dosaMirrorReflection > 0 && source?.side === "enemy" && source.vitals?.hp > 0) {
+        const reflected = applyCombatDamage(source.id, dosaMirrorReflection, null, true, false, false);
+        logCombat("Mirror reflected " + reflected.damage + " damage at " + source.name + " (x" + dosaMirrorMultiplier + ").");
+    }
+    if (damage > 0 && source?.id === "dog" && target.side === "enemy") {
+        const mirrorState = getDosaCommandState();
+        if (mirrorState && Number(mirrorState.mirrorCharges) > 0) {
+            const nextMultiplier = Number(mirrorState.reflectMultiplier) >= 3 ? 6 : 3;
+            updateDosaCommandState({
+                reflectMultiplier: nextMultiplier,
+                successfulDogHits: Math.max(0, Number(mirrorState.successfulDogHits) || 0) + 1,
+                ...(mirrorState.mirrorArmed === true ? { armedReflectMultiplier: nextMultiplier } : {})
+            });
+        }
     }
     if (target.id === "player" && damage > 0 && gamblerTakeCoverOutcome === "exposed") {
         queueGamblerTakeCoverEffect("tower");
@@ -4151,19 +4260,29 @@ async function resolveRoundEffects() {
                     if (damageResult.remainingHP <= 0) logCombat(participant.name + " was defeated by Embalm.");
                 }
             }
-            if (["burn", "phosphorous_burn", "grenade_burn"].includes(condition.type) && participant.side === "enemy") {
+            if (["burn", "phosphorous_burn", "grenade_burn", "dosa_lantern_burn"].includes(condition.type) && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
                 if (!current || current.vitals.hp <= 0) continue;
-                const damageStat = condition.type === "phosphorous_burn" ? "soul" : "might";
-                const damageResult = applyCombatDamage(participant.id, condition.damagePerTurn || 1, null, false, false, damageStat);
+                let damageAmount = Number(condition.damagePerTurn) || 1;
+                let damageStat = condition.type === "phosphorous_burn" ? "soul" : "might";
+                if (condition.type === "dosa_lantern_burn") {
+                    const dog = BATTLE_AUTHORITY.getParticipant("dog");
+                    const missingDogHp = Math.max(0, Number(dog?.vitals?.maxHp || 0) - Number(dog?.vitals?.hp || 0));
+                    damageAmount = 1 + missingDogHp;
+                    damageStat = false;
+                }
+                const damageResult = applyCombatDamage(participant.id, damageAmount, null, false, false, damageStat);
                 const hp = damageResult.remainingHP;
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1 && hp > 0) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
                 BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
-                logCombat(`${condition.type === "phosphorous_burn" ? "Phosphorous" : condition.type === "grenade_burn" ? "Incendiary grenade" : "Burn"} dealt ${damageResult.damage} damage to ${participant.name}.`);
-                if (hp <= 0) logCombat(`${participant.name} was defeated by damage over time.`);
+                const sourceLabel = condition.type === "dosa_lantern_burn" ? "Lantern" :
+                    condition.type === "phosphorous_burn" ? "Phosphorous" :
+                    condition.type === "grenade_burn" ? "Incendiary grenade" : "Burn";
+                logCombat(sourceLabel + " dealt " + damageResult.damage + " damage to " + participant.name + ".");
+                if (hp <= 0) logCombat(participant.name + " was defeated by damage over time.");
             }
             if (condition.type === "mercenary_stasis" && participant.side === "enemy") {
                 const current = BATTLE_AUTHORITY.getParticipant(participant.id);
@@ -4579,14 +4698,14 @@ const PLAYER_ACTION_PIPELINE =
         combatAuthority: COMBAT_AUTHORITY,
         gameStateAuthority: GAME_STATE_AUTHORITY,
         dosaHandlers: {
-            burn: async action => {
+            lantern: async action => {
                 try {
-                    return await executeBurn(action);
+                    return await executeLantern(action);
                 } finally {
                     flushPendingEnemyRewards();
                 }
             },
-            shield: executeShield
+            mirror: executeMirror
         },
         validateAbility: action => ["guard", "pummel", "take_cover"].includes(action?.actionId) &&
             action?.source?.id === "player" &&
@@ -4647,16 +4766,28 @@ function getBattlePartyParticipants() {
             },
 
             abilities: [],
-            conditions: GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
-                type: "spellbook_condition",
-                conditionId: condition.id,
-                conditionName: condition.name,
-                spellbookId: condition.spellbookId,
-                source: condition.source,
-                sourceId: condition.source === "dog" ? "dog" : "player",
-                ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
-                ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
-            })),
+            conditions: [
+                ...GAME_STATE_AUTHORITY.getActiveSpellbookConditions().map(condition => ({
+                    type: "spellbook_condition",
+                    conditionId: condition.id,
+                    conditionName: condition.name,
+                    spellbookId: condition.spellbookId,
+                    source: condition.source,
+                    sourceId: condition.source === "dog" ? "dog" : "player",
+                    ...(Number.isInteger(condition.remainingTurns) ? { remainingTurns: condition.remainingTurns } : {}),
+                    ...(Number.isInteger(condition.remainingSteps) ? { remainingSteps: condition.remainingSteps } : {})
+                })),
+                ...(player.class === "dosa" ? [{
+                    type: "dosa_command_state",
+                    sourceId: "player",
+                    lanternCharges: 3,
+                    mirrorCharges: 2,
+                    mirrorArmed: false,
+                    armedReflectMultiplier: 1,
+                    reflectMultiplier: 1,
+                    successfulDogHits: 0
+                }] : [])
+            ],
 
             metadata: {
                 actorType: "player"
