@@ -82,6 +82,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   gambler: Object.freeze({
     name: "Gambler",
     abilities: Object.freeze(["shoot", "coin_toss"]),
+    combatActions: Object.freeze(["take_cover"]),
     disciplines: Object.freeze({
       miser: Object.freeze({
         name: "Miser",
@@ -778,6 +779,29 @@ const DEFINITIONS = {
       },
       tails: {
         bluffSuccessChance: 0.5
+      }
+    }
+  },
+
+  take_cover: {
+    id: "take_cover",
+    name: "Take Cover",
+    classification: "combat_action",
+    owner: { type: "class", id: "gambler" },
+    cost: { mp: 0 },
+    cooldownTurns: 1,
+    target: "self",
+    effect: {
+      type: "evade_next_damage_instance",
+      chance: 0.40,
+      includesDamageOverTime: true,
+      consumesOnAttempt: true,
+      onDamageTaken: {
+        skillId: "coin_toss",
+        outcome: "tails",
+        cast: false,
+        additionalPlayerAction: false,
+        normalSkillCooldownTurns: 1
       }
     }
   },
