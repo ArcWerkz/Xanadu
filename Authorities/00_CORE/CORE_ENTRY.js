@@ -3435,9 +3435,23 @@ function resolveDogEmbodyTurn() {
             logCombat("Light Embody restored 1 Dog HP.");
         }
     } else if (dominance === "dark") {
-        const result = applyCombatDamage("dog", 1, null, false, false, false);
+        const state = GAME_STATE_AUTHORITY.getDogState();
+        const hp = Math.max(0, Number(state.hp) - 1);
+        const enteredHibernate = hp <= 0;
+        GAME_STATE_AUTHORITY.updateDog({
+            hp,
+            ...(enteredHibernate ? { hibernating: true, hibernationTurnsRemaining: 2 } : {})
+        });
+        const latest = BATTLE_AUTHORITY.getParticipant("dog");
+        if (latest) BATTLE_AUTHORITY.updateParticipant("dog", {
+            vitals: { ...latest.vitals, hp },
+            conditions: [
+                ...(latest.conditions || []).filter(condition => !["brace_active", "dog_hibernating"].includes(condition.type)),
+                ...(enteredHibernate ? [{ type: "dog_hibernating", sourceId: "dog", remainingTurns: 2 }] : [])
+            ]
+        });
         logCombat("Dark Embody cost Dog 1 HP.");
-        if (result.remainingHP <= 0) logCombat("Dark Embody drove Dog into Hibernate.");
+        if (enteredHibernate) logCombat("Dark Embody drove Dog into Hibernate.");
     }
 }
 
