@@ -1,10 +1,10 @@
-# Onmyōji
+# Dosa
 
 The Dosa class dossier contains its class abilities and Mystic Arts disciplines. Both Occultism and Purification are included whenever Dosa is the selected Player class; neither is selected separately. Command behavior is documented here with the class that owns it; no separate command files are required.
 
 ## Player abilities
 
-These are shared Player capabilities, not Onmyōji class abilities:
+These are shared Player capabilities, not Dosa class abilities:
 
 - **Inspect / Talk** — General Player interaction ability shared by every class. During combat, Inspect reassesses the Player, active party, and every enemy in plain language without numerical values or technical status names. During Talk, it repeats the exact requested offering—including a named Spellbook when applicable—and the Talker's current mood.
 - **Guard** — General Player combat ability.
@@ -23,7 +23,7 @@ Call / Dismiss is independent of Dog's Discipline skills Brace and Hibernate.
 
 - **Embalm** — Targets an enemy at 30% HP or less. Deals 1 damage per turn. If the enemy dies to Embalm, a burial mound remains after battle. Normal combat loot is forfeited when Embalm deliberately creates the corpse.
 - **Create Tarot** — Transforms a burial mound into a Tarot containing one Spell or Yōma ability belonging to the fallen enemy. A Tarot possesses only one ability.
-- **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot randomly retains one of the two input skills, with each skill having an equal chance of selection. Feeding a regular Tarot restores 1 HP and grants Doggo 1 GP; feeding a Lucky Tarot restores 2 HP and grants Doggo 3 GP. HP restoration is capped at Doggo's maximum HP.
+- **Fuse Tarots** — Combines two Tarots into one Lucky Tarot. The Lucky Tarot randomly retains one of the two input skills, with each skill having an equal chance of selection. Feeding a regular Tarot restores 1 HP and grants Dog 1 GP; feeding a Lucky Tarot restores 2 HP and grants Dog 3 GP. HP restoration is capped at Dog's maximum HP.
 
 ### Purification
 
@@ -33,7 +33,7 @@ Call / Dismiss is independent of Dog's Discipline skills Brace and Hibernate.
 
 ## Runtime boundary
 
-Burn and Shield are class abilities under Player → Abilities, attributed to Onmyōji. Occultism and Purification are both disciplines within the Dosa class loadout. Both are available whenever Dosa is selected; there is no separate discipline selection. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
+Burn and Shield are class abilities under Player → Abilities, attributed to Dosa. Occultism and Purification are both disciplines within the Dosa class loadout. Both are available whenever Dosa is selected; there is no separate discipline selection. The commands and their rules are contained in this class dossier; the Skill Ledger remains authoritative for structured costs, cooldowns, targets, effects, and restrictions.
 
 Dog's **Brace** and **Hibernate** are Discipline skills shown only in Dog's Discipline tab. They are independent of shared Player **Call / Dismiss** abilities.
 
