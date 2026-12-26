@@ -69,7 +69,7 @@ export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
         twelve_chambers: Object.freeze(["twelve_chambers"])
     }),
     soul_etcher: Object.freeze({
-        homunculus_arts: Object.freeze(["homunculus_arts", "crystallize", "process", "prime_detonate"]),
+        homunculus_arts: Object.freeze(["crystallize", "process", "prime_detonate"]),
         body_horror: Object.freeze(["body_horror_heart"])
     })
 });
