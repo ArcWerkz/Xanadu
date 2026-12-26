@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.56";
+const AUTHORITY_VERSION = "1.26.57";
 
 const state = {
     status: "uninitialized",
@@ -4071,7 +4071,7 @@ function createInventoryCard(item) {
         card.title = item.inscription;
         card.setAttribute("aria-label", item.name + " — " + item.inscription);
     }
-    if (item.category === "TAROT" && state.data.player?.class === "dosa" && !isFusionBattleActive()) {
+    if (item.category === "TAROT" && !isFusionBattleActive() && !state.talkEncounter?.inventoryMode && !state.doorKeyInventoryMode) {
         card.draggable = true;
         card.dataset.fusionSourceIndex = String(item.inventoryIndex);
         if (state.fuseTarotSlots.includes(item.inventoryIndex)) card.classList.add("is-fusion-source");
@@ -4160,13 +4160,6 @@ function createInventoryCard(item) {
             typeof item.skill === "string" &&
             item.skill.trim().length > 0
         ) {
-            if (state.data.player?.class === "dosa" && state.data.dog?.present === true) {
-                body.appendChild(makeCommand(
-                    "FEED DOG",
-                    "inventory.feedTarot." + item.inventoryIndex,
-                    Number(state.data.dog?.hp) <= 0
-                ));
-            }
             if (state.data.player?.class === "soul_etcher") {
                 body.appendChild(makeCommand("USE HOMUNCULUS ARTS", "ability.homunculus_arts:" + item.inventoryIndex));
             }
@@ -4204,6 +4197,18 @@ function renderBag(panel) {
                 ? "Select the key that fits this locked door. Keys are reusable."
                 : "Items currently carried by the Player."));
     shop.appendChild(banner);
+
+    if (!state.talkEncounter?.inventoryMode && !state.doorKeyInventoryMode && !isFusionBattleActive()) {
+        shop.appendChild(makeCommand(
+            state.fuseTarotsOpen ? "CLOSE FUSE TAROTS" : "FUSE TAROTS",
+            "inventory.toggleFuseTarots"
+        ));
+        if (state.fuseTarotsOpen) {
+            const fusion = element("section", "xan-fusion-inline");
+            renderFuseTarots(fusion, true);
+            shop.appendChild(fusion);
+        }
+    }
 
     if (state.talkEncounter?.inventoryMode) {
         shop.appendChild(makeCommand("RETURN TO TALK", "talk.back"));
@@ -4429,14 +4434,7 @@ function renderDosaMysticArts(panel) {
 
     const secondary = element("div", "xan-dosa-secondary-arts");
     secondary.appendChild(makeCommand("TRANSMOG", "purification.transmog"));
-    const fuseTarots = makeCommand(state.fuseTarotsOpen ? "CLOSE FUSE TAROTS" : "FUSE TAROTS", "occult.fuseTarots");
-    secondary.appendChild(fuseTarots);
     wheel.appendChild(secondary);
-    if (state.fuseTarotsOpen) {
-        const fusion = element("section", "xan-fusion-inline");
-        renderFuseTarots(fusion, true);
-        wheel.appendChild(fusion);
-    }
     section.appendChild(wheel);
     panel.appendChild(section);
     renderKnownSpells(panel);
@@ -5061,16 +5059,7 @@ function renderOccult(panel) {
     const section = makeSection("OCCULTISM");
     const commands = element("div", "xan-command-grid");
     commands.appendChild(makeCommand("EMBALM", "occult.embalm"));
-        commands.appendChild(makeCommand(
-        state.fuseTarotsOpen ? "CLOSE FUSE TAROTS" : "FUSE TAROTS",
-        "occult.fuseTarots"
-    ));
-    section.appendChild(commands);
-    if (state.fuseTarotsOpen) {
-        const fusion = element("section", "xan-fusion-inline");
-        renderFuseTarots(fusion, true);
-        section.appendChild(fusion);
-    }
+        section.appendChild(commands);
     panel.appendChild(section);
 }
 
@@ -5621,8 +5610,6 @@ function renderPanel() {
     if (!state.root || !state.data) return;
     const classId = String(state.data.player?.class || "dosa").toLowerCase();
     if (classId !== "dosa") {
-        state.fuseTarotSlots = [null, null];
-        state.fuseTarotsOpen = false;
         state.pendingDogTransfer = null;
     }
     if (state.activePanel === "FUSE TAROTS") {
@@ -6085,7 +6072,7 @@ const HELP_LIBRARY = Object.freeze([
 { id:"ITEMS", label:"ITEMS & EQUIPMENT", topics:[
 { id:"SPELLBOOKS", title:"Spellbooks", intro:"Spellbooks are physical inventory items that can teach a Player Spell or activate a Condition.", sections:[{title:"READ",paragraphs:["READ checks the selected Spellbook for an available Player-eligible Spell or unacquired Condition, then randomly selects one valid outcome. Dog-exclusive Spells are not taught to the Player. The physical book is consumed only when a valid outcome exists; if no outcomes remain, the book is retained."]},{title:"CONDITIONS",paragraphs:["A Condition result activates on the Player and is recorded as acquired. Its defined movement-step or combat-turn duration advances in the appropriate context. Conditions expire according to their own rules and may then be acquired again."]}]},
 { id:"CHARMS", title:"Yōma Charms", intro:"A Charm is a physical item that stores a Yōma for summoning.", sections:[{title:"ACQUISITION",paragraphs:["Charms are acquired from the General Merchant using the Tarot category and quantity required by the offer. Each merchant offer receives a session-fixed rarity and crafting cost."]},{title:"RARITY AND DURABILITY",bullets:["Apprentice — 2 regular Tarots; 3 summoned battles.","Novice — 5 regular Tarots; 7 summoned battles.","Herald — 3 Lucky Tarots; 10 summoned battles.","Master — 5 Lucky Tarots; no finite durability."]},{title:"BATTLE USE",paragraphs:["Summoning marks the physical Charm for the current encounter. Repeated use of the same Charm in one battle does not spend additional durability. A finite Charm loses one use when that battle completes."]}]},
-{ id:"TAROTS", title:"Tarots and Lucky Tarots", intro:"Tarots are crafting materials and can preserve abilities recorded from defeated Yōma.", sections:[{title:"FUSE TAROTS",paragraphs:["Dosa can fuse two different regular Tarots outside battle into one Lucky Tarot. The preview shows both stored skills at equal 50/50 odds; fusion consumes both input Tarots. Lucky Tarots cannot be used as fusion inputs."]},{title:"OTHER USES",paragraphs:["Tarots and Lucky Tarots are also used to craft physical Yōma Charms according to each merchant offer's rarity and crafting cost."]}]},
+{ id:"TAROTS", title:"Tarots and Lucky Tarots", intro:"Tarots are crafting materials and can preserve abilities recorded from defeated Yōma.", sections:[{title:"FUSE TAROTS",paragraphs:["Any Player can fuse two different regular Tarots from Inventory outside battle into one Lucky Tarot. The preview shows both stored skills at equal 50/50 odds; fusion consumes both input Tarots. Lucky Tarots cannot be used as fusion inputs."]},{title:"OTHER USES",paragraphs:["Tarots and Lucky Tarots are also used to craft physical Yōma Charms according to each merchant offer's rarity and crafting cost."]}]},
 { id:"INVENTORY_EQUIPMENT", title:"Inventory and Equipment", intro:"Inventory stores physical items; Equipment stores items currently assigned to Player equipment slots.", sections:[{title:"INVENTORY",paragraphs:["Physical Spellbooks, Charms, Tarots, keys, and other acquired items are recorded as inventory entries. Item-specific actions operate on the selected item."]},{title:"EQUIPMENT",paragraphs:["Equipping moves an item from Inventory into a compatible Equipment slot. Unequipping returns it to Inventory. Equipped STAT and vitality bonuses are calculated from current equipment. The current accessory system supports two Ring positions and one position for each other defined accessory slot."]}]}
 ]}
 ]);
@@ -6512,7 +6499,7 @@ function handleClick(event) {
             renderPanel();
             return;
         }
-        if (command === "occult.fuseTarots") {
+        if (command === "inventory.toggleFuseTarots") {
             state.fuseTarotsOpen = !state.fuseTarotsOpen;
             renderPanel();
             return;
@@ -6635,7 +6622,7 @@ function handleFusionDrop(event) {
     if (!slot || !state.root.contains(slot)) return;
     event.preventDefault();
     slot.classList.remove("is-over");
-    if (isFusionBattleActive() || state.data.player?.class !== "dosa") return;
+    if (isFusionBattleActive()) return;
     const index = Number(event.dataTransfer?.getData("text/plain"));
     const item = getInventoryItems().find(candidate => candidate.inventoryIndex === index);
     const slotIndex = Number(slot.dataset.fuseSlot);
