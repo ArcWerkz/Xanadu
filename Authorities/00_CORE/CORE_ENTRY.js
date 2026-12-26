@@ -5550,8 +5550,92 @@ function inspectCombatConditions() {
     return true;
 }
 
+function handleObeliskTalkCommand(command) {
+    const active = activeTalkerEncounter;
+    if (!active || active.record.talkerId !== "obelisk") return false;
+    if (!TURN_AUTHORITY.isPlayerTurn()) return true;
+    const record = active.record;
+    if (command === "ability.inspect") {
+        GAME_STATE_AUTHORITY.addLog("The Obelisk is silent. Its surface glows from within, pulsing beside an altar of bone and wire.", "interaction");
+        return true;
+    }
+    if (command === "talk.obelisk.craft") {
+        try {
+            const result = GAME_STATE_AUTHORITY.obeliskCraftTarot();
+            GAME_STATE_AUTHORITY.addLog(
+                result.success
+                    ? "The Obelisk forms a Tarot: " + result.item.skill + ". 500 Gold spent."
+                    : "The Obelisk's light gutters. The Craft failed; 500 Gold was spent and nothing was produced.",
+                "resource"
+            );
+        } catch (error) { GAME_STATE_AUTHORITY.addLog(error.message, "resource"); }
+        return true;
+    }
+    if (command === "talk.obelisk.fuse") {
+        try {
+            const result = GAME_STATE_AUTHORITY.obeliskFuseTarot();
+            GAME_STATE_AUTHORITY.addLog(
+                result.success
+                    ? "The Obelisk fuses a Lucky Tarot carrying " + result.item.skill + ". 1,100 Gold spent."
+                    : "The Obelisk cannot stabilize the fusion. A regular Tarot carrying " + result.item.skill + " forms instead. 1,100 Gold spent.",
+                "resource"
+            );
+        } catch (error) { GAME_STATE_AUTHORITY.addLog(error.message, "resource"); }
+        return true;
+    }
+    if (command === "talk.obelisk.distill") {
+        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), shopMode: true, obeliskMode: "distill" });
+        INTERFACE_AUTHORITY.setPanel("MERCHANT");
+        return true;
+    }
+    if (command === "talk.obelisk.transmog") {
+        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), shopMode: true, obeliskMode: "transmog" });
+        INTERFACE_AUTHORITY.setPanel("MERCHANT");
+        return true;
+    }
+    if (command === "talk.obelisk.back") {
+        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+        INTERFACE_AUTHORITY.setPanel("ABILITIES");
+        return true;
+    }
+    const distillMatch = /^talk\.obelisk\.distill\.(\d+)$/.exec(command);
+    if (distillMatch) {
+        try {
+            const result = GAME_STATE_AUTHORITY.obeliskDistillTarot(Number(distillMatch[1]));
+            GAME_STATE_AUTHORITY.addLog(
+                "The Tarot dissolves into healing mist. Restored " + result.hpRestored + " HP and " + result.mpRestored + " MP.",
+                "resource"
+            );
+            INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+            INTERFACE_AUTHORITY.setPanel("ABILITIES");
+        } catch (error) { GAME_STATE_AUTHORITY.addLog(error.message, "resource"); }
+        return true;
+    }
+    const transmogMatch = /^talk\.obelisk\.transmog\.(\d+)\.(\d+)$/.exec(command);
+    if (transmogMatch) {
+        try {
+            const result = GAME_STATE_AUTHORITY.obeliskTransmog(Number(transmogMatch[1]), Number(transmogMatch[2]));
+            if (result.outcome === "accessory") {
+                GAME_STATE_AUTHORITY.addLog("The Obelisk transfigures the offerings into " + result.item.name + " (" + result.item.rarity + ").", "resource");
+            } else if (result.outcome === "spellbook") {
+                GAME_STATE_AUTHORITY.addLog("The Obelisk transfigures the offerings into a new Spellbook: " + result.item.name + ".", "resource");
+            } else {
+                GAME_STATE_AUTHORITY.addLog("The Transmog fails. The Obelisk closes its shop and relocates.", "interaction");
+                relocateObelisk(record);
+                finishTalkerEncounter("relocated");
+                return true;
+            }
+            INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+            INTERFACE_AUTHORITY.setPanel("ABILITIES");
+        } catch (error) { GAME_STATE_AUTHORITY.addLog(error.message, "resource"); }
+        return true;
+    }
+    return true;
+}
+
 function handleTalkerCommand(command) {
     if (!activeTalkerEncounter) return false;
+    if (activeTalkerEncounter.record.talkerId === "obelisk") return handleObeliskTalkCommand(command);
     if (command === "ability.inspect") {
         if (TURN_AUTHORITY.isPlayerTurn()) {
             const record = activeTalkerEncounter.record;
