@@ -1289,21 +1289,8 @@ function resolveSoulEtcherPlayerTurnStart() {
     if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "soul_etcher") return;
     if (BATTLE_AUTHORITY.getState().phase !== "active" || activeTalkerEncounter) return;
     tickSoulEtcherAbsorbRegeneration("player");
-    const round = Number(TURN_AUTHORITY.getState().round) || 1;
-    for (const clone of getSoulEtcherCloneParticipants()) {
-        attemptSoulEtcherGrowth(clone.id, round);
-        const latest = BATTLE_AUTHORITY.getParticipant(clone.id);
-        if (latest?.metadata?.soulEtcherStage === "perfect_clone" && Math.random() < LOW_CHANCE) {
-            const enemies = getLivingEnemies();
-            if (enemies.length > 0) {
-                const target = enemies[Math.floor(Math.random() * enemies.length)];
-                const damage = applyCombatDamage(target.id, Number(latest.vitals?.damage) || 1, null, false, false, false);
-                logCombat("Perfect Clone used its Low Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
-                if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
-            }
-        }
-    }
     if (finishBattleIfResolved()) return;
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const slot = findSoulEtcherFreeCompanionSlot();
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     if (slot && Number(player.hp) > 1) {
@@ -1312,8 +1299,7 @@ function resolveSoulEtcherPlayerTurnStart() {
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
         const flesh = createSoulEtcherClone("pound_of_flesh", slot);
-        logCombat("Split Off passively shed 1 HP and created Pound of Flesh in Companion slot " + slot + ".");
-        attemptSoulEtcherGrowth(flesh.id, round);
+        logCombat("Split Off passively shed 1 HP and immediately placed Pound of Flesh in Companion slot " + slot + ". It will act on its scheduled Companion turn.");
     } else if (!slot) {
         logCombat("Split Off did not trigger because both Companion slots are occupied.");
     }
@@ -1324,7 +1310,13 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
     const clone = BATTLE_AUTHORITY.getParticipant(cloneId);
     if (!clone || clone.metadata?.soulEtcherClone !== true || Number(clone.vitals?.hp) <= 0) return;
     const stage = clone.metadata.soulEtcherStage;
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
     if (stage === "pound_of_flesh") {
+        const growthWasAvailable = Number(clone.metadata.soulEtcherGrowthCheckedRound) !== round;
+        if (growthWasAvailable) {
+            const evolved = attemptSoulEtcherGrowth(cloneId, round);
+            if (evolved) return;
+        }
         const target = getLivingEnemies()[0];
         if (!target) return;
         const damage = applyCombatDamage(target.id, 1, null, false, false, false);
@@ -1332,19 +1324,37 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         if (latest) BATTLE_AUTHORITY.updateParticipant(cloneId, {
             vitals: { ...latest.vitals, hp: Math.max(0, Number(latest.vitals.hp) - 1) }
         });
-        logCombat("Pound of Flesh used its automatic Base Attack on " + target.name + ": " +
+        logCombat("Pound of Flesh used its fallback Base Attack on " + target.name + ": " +
             damage.damage + " damage; it spent 1 HP.");
         if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
         return;
     }
     if (stage === "organelle") {
         tickSoulEtcherAbsorbRegeneration(cloneId);
+        const growthEligible = Number(clone.metadata.organelleHpGained) >= 3;
+        if (growthEligible) {
+            attemptSoulEtcherGrowth(cloneId, round);
+            return;
+        }
         const otherCompanions = getSoulEtcherLivingCompanions(cloneId);
         if (otherCompanions.length > 0 && Math.random() < HIGH_CHANCE) {
             resolveSoulEtcherAbsorb(cloneId, true);
         } else {
             logCombat("Organelle held position this turn.");
         }
+        return;
+    }
+    if (stage === "perfect_clone") {
+        if (Math.random() >= LOW_CHANCE) {
+            logCombat("Perfect Clone did not trigger its Low Chance automatic Shoot this turn.");
+            return;
+        }
+        const enemies = getLivingEnemies();
+        if (enemies.length === 0) return;
+        const target = enemies[Math.floor(Math.random() * enemies.length)];
+        const damage = applyCombatDamage(target.id, Number(clone.vitals?.damage) || 1, null, false, false, false);
+        logCombat("Perfect Clone used its Low Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
+        if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
     }
 }
 
