@@ -170,3 +170,8 @@ The Dog silhouette overlays three red eyes. The left and right eyes are position
 ## Soul Etcher Body Horror graphics — Interface Authority 1.26.72
 
 The Soul Etcher Body Horror Discipline panel places a custom anatomical Heart SVG to the left of two clone-growth slots. The Heart fill is proportional to current Player HP / MAX HP and is greyed out and disabled when no living clones are present. Clicking it invokes the registered Body Horror Heart discipline action: spend 1 Player HP, restore 1 HP to each living clone, and consume the Player action. The two slots mirror actual Companion slots and show custom stage glyphs for Pound of Flesh, Organelle, and Perfect Clone, with live HP fill gauges, current HP, Organelle growth progress, and Perfect Clone Genetic Hardening. Non-clone Companions are shown as occupying the relevant slot. The Player Combat menu now exposes Soul Etcher Shoot, Absorb, and Point. Split Off is not shown as a command; its automatic HP loss is reflected in the Heart. Browser visual and pointer testing have not been performed.
+
+
+## Soul Etcher Character Select Action Commands — Interface Authority 1.26.73
+
+Character Select keeps Soul Etcher's **CLASS ABILITIES** (Crystalize and Substitute) distinct from its **PLAYER COMBAT ACTIONS** (Shoot, Absorb, and Point). The latter are sourced from the Soul Etcher dossier's combat-action definition and are displayed in their own catalogue section. This corrects the Character Select omission without reclassifying the combat actions as class abilities or changing the in-combat Player command menu. Source-level checks only; browser visual and in-game testing were not performed.
