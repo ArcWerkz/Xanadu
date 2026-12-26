@@ -290,7 +290,7 @@ These are audit findings, not new gameplay rules. Resolve the design/source auth
 
 ## Additional source discrepancies — 2026-12-24
 
-- **Brace:** dossier design is 0 MP / 2-turn cooldown / 1-turn duration, with fatal damage during the active turn triggering Hibernate at 1 HP. `SKILL_LEDGER.js` and `CORE_ENTRY.js` still specify 1 MP / 2 turns / 40% survival, with Swipe on failed survival.
+- **Brace:** Connected reactive stance. 0 MP, 2-turn cooldown, 1-turn duration. Each positive damage instance taken by Dog has a 20% chance to trigger a free Swipe if he survives. Light restores 1 HP if Dog takes no damage during the active turn; Dark gives each enemy hit by Dog's Swipe a 20% chance to be Frozen for 1 enemy turn. No aggro redirection, damage reduction, or fatal-hit protection. Fatal damage enters Hibernate at 0 HP.
 - **Cursed Pot:** dossier design is 100 Gold per combat-turn resolution. `CORE_ENTRY.js` still charges 1,000 Gold per resolution. The two-resolution/one-time-curse lifecycle remains otherwise documented.
 - **Mercenary registry drift:** current runtime handles Craft Bullet, Fire Shot, Ice Shot, and Sedative in `CORE_ENTRY.js` and lists them as executable in Player Class Combat Authority, but the Skill Ledger/Skill Pool still retain retired Mercenary definitions and do not provide corresponding current definitions for all four actions.
 - **Legacy handler residue:** `CORE_ENTRY.js` still contains branches for retired Mercenary actions. Current class validation no longer lists those actions, so they are legacy code paths rather than current class abilities.
