@@ -39,6 +39,14 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 ### Miser
 
+#### Miser controls — interface
+- The Miser tab presents three glyph buttons in one horizontal row, ordered **Haggle → Bribe → Extort**.
+- **Haggle:** upturned hand, palm facing upward.
+- **Bribe:** waving hand.
+- **Extort:** pointing finger.
+- Selecting **Bribe** opens a dedicated offer panel. For each eligible target, show three vertically stacked cost buttons: **333 Gold**, **666 Gold**, and **999 Gold**. Each button displays its cost and the target category's base success chance; disable an offer when the Player's current Gold is insufficient.
+- Selecting a cost submits the existing Bribe action for that target and offer. This panel changes presentation and selection flow only; it does not alter Bribe's runtime rules.
+
 #### Haggle
 - **Cost:** 1 HP and 1 Gold.
 - **Duration:** 1 turn.
