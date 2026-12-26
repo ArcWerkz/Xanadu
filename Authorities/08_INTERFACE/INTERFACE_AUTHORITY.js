@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.69";
+const AUTHORITY_VERSION = "1.26.70";
 
 const state = {
     status: "uninitialized",
@@ -4609,8 +4609,25 @@ function renderSoulEtcherBodyHorror(section) {
             glyph.style.height = "58px";
             card.appendChild(glyph);
             card.appendChild(element("strong", "xan-soul-etcher-stage", stage.replace(/_/g, " ").toUpperCase()));
-            card.appendChild(element("div", "xan-soul-etcher-clone-hp", "HP " + clone.vitals.hp +
-                (clone.vitals.maxHp ? "/" + clone.vitals.maxHp : " // NO MAX")));
+            const hp = Math.max(0, Number(clone.vitals.hp) || 0);
+            const hpBaseline = stage === "pound_of_flesh" ? 1 : 5;
+            const hpRatio = Math.max(0, Math.min(1, hp / hpBaseline));
+            const hpTrack = element("div", "xan-soul-etcher-clone-hp-track");
+            hpTrack.style.height = "6px";
+            hpTrack.style.width = "100%";
+            hpTrack.style.margin = "6px 0 3px";
+            hpTrack.style.background = "rgba(120,110,105,.25)";
+            hpTrack.style.borderRadius = "999px";
+            hpTrack.style.overflow = "hidden";
+            const hpFill = element("div", "xan-soul-etcher-clone-hp-fill");
+            hpFill.style.height = "100%";
+            hpFill.style.width = (hpRatio * 100) + "%";
+            hpFill.style.background = stage === "organelle" ? "#a9c9bb" : stage === "perfect_clone" ? "#d7d0c5" : "#c97878";
+            hpFill.style.borderRadius = "999px";
+            hpTrack.appendChild(hpFill);
+            card.appendChild(hpTrack);
+            card.appendChild(element("div", "xan-soul-etcher-clone-hp", "HP " + hp +
+                (stage === "organelle" ? " // NO MAX" : " // BASE " + hpBaseline)));
             if (stage === "organelle") card.appendChild(element("small", "xan-soul-etcher-growth", "GROWTH " +
                 Math.min(3, Number(clone.metadata.organelleHpGained) || 0) + "/3"));
             if (stage === "perfect_clone") card.appendChild(element("small", "xan-soul-etcher-growth", "HARDENING +" +
