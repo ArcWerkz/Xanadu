@@ -54,7 +54,7 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 | 999 | Inevitable (100%) | High (75%) | Low (20%) |
 
 - **Target restriction:** Bosses and categories other than Unit, Swarm, and Stalker are not eligible.
-- **Inventory dependency:** The Player's existing `player.gold` value is the offer source; no inventory item or denomination schema is required. Runtime execution remains pending CORE integration.
+- **Gold source:** The Player's existing `player.gold` value supplies the offer. No inventory item or denomination schema is involved. Runtime execution remains pending CORE integration.
 
 #### Extort
 - **Cost:** 3 MP.
