@@ -58,4 +58,4 @@ Great Hunt can add extra encounter-local Lantern or Mirror charges at the start 
 
 The generic Player Class Combat Authority's Dosa catalogue contains only Embalm under Occultism and Purify / Osmose under Purification. Fuse Tarots is not registered to Dosa; Transmog is absent from active class and discipline registration. Dosa's class Action Command authority remains limited to Lantern and Mirror.
 
-See [Player.md](../../Player.md), [Dosa Player-class dossier](../../PLAYER_CLASS-DOSA.md), [Player WIP reserve](../../WIP_PLAYER_CLASSES.md), and [Combat Flow](../../CombatFlow.md) for the broader rules and action lifecycle.
+See [Player.md](../../Player.md), [Dosa Player-class dossier](../../PLAYER_CLASS-DOSA.md), [Player WIP reserve](../../WIP_PLAYER_CLASSES.md), and [Combat Flow](../../../CombatFlow.md) for the broader rules and action lifecycle.
