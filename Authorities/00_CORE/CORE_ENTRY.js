@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.61
+   Version: 1.9.62
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2117,6 +2117,8 @@ async function executePlayerClassAbility(action) {
         cylinder.lastLanding = {
             chamberIndex: sharpshooterChamberIndex,
             glyph: sharpshooterGlyph,
+            validatorChamberIndex: gamblerChamberIndex,
+            validatorGlyph,
             spinSequence: cylinder.spinSequence
         };
         abilityCooldowns.set("twelve_chambers", round + 3);
