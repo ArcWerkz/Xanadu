@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.4.6";
+const AUTHORITY_VERSION = "1.4.7";
 
 const CLASS_ABILITIES = Object.freeze({
     dosa: Object.freeze(["lantern", "mirror"]),
