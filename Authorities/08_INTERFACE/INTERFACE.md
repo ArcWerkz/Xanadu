@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.40 -->
+<!-- Interface Authority version: 1.26.41 -->
 
 ## Brawler combat interface
 
