@@ -94,12 +94,14 @@ For each damage instance, the assigned primary stat is added to the base amount 
 ## Dosa class and discipline routes
 
 ### Class abilities
-- **Burn:** 1 MP, 2-turn cooldown; deals 1 damage immediately and 1 damage per turn for 2 turns. Both the initial hit and its damage-over-time ticks receive MIGHT.
-- **Shield:** heals 1 HP for 1 turn and reduces incoming damage by 1 for 2 turns.
+- **Lantern:** 3 charges per battle; deals 1 immediate MIGHT-scaled damage and applies a 3-turn Burn. Each tick adds 1 damage per point of Dog's currently missing MAX HP, then applies MIGHT scaling.
+- **Mirror:** 2 charges per battle; arms against the next incoming enemy hit to Dosa or Dog, splits that hit in half, and reflects the other half. Dog's successful hits advance reflection strength x1 → x3 → x6.
 
 ### Occultism
-- **Embalm:** marks any living enemy for 2 turns and applies 1 damage per turn, with SOUL added to each tick. If any damage source defeats the enemy during the active mark, it leaves one Unstable Talisman; normal combat loot is unchanged.
-- **Fuse Tarots:** Shared Inventory function for every Player, available outside battle. Open **FUSE TAROTS** from Inventory, then drag two different regular Tarots with one stored skill each into its fusion slots. The menu previews both possible Lucky Tarot skills at equal 50/50 odds; **FUSE** submits the selected inventory indexes to CORE, which consumes both inputs and creates one Lucky Tarot with the randomly selected skill. Lucky Tarots cannot be used as inputs.
+- **Embalm:** marks any living enemy without an active mark for 2 turns and applies 1 base damage plus SOUL at each round end. If any damage source defeats the enemy during the active mark, it leaves one Unstable Talisman; normal combat loot is unchanged.
+
+### Shared Inventory — Fuse Tarots
+- Available to every Player outside battle, not owned by Occultism or any other Discipline. Open **FUSE TAROTS** from Inventory and drag two different regular Tarots, each containing one stored skill, into the two slots. The preview shows both skills at equal 50/50 odds. **FUSE** submits the selected inventory indexes to CORE, consumes both inputs, and creates one Lucky Tarot with the randomly retained skill. Lucky Tarots cannot be inputs.
 
 ### Purification
 - **Purify:** costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes one additional Mirror charge. It raises Light balance by 2 and lowers Dark by 1.
@@ -132,13 +134,15 @@ Other enemy-targeted class actions use the selected/default enemy target route. 
 - Embalm marks any living enemy without an active mark using `occult.embalm.<participantId>`.
 - The mark lasts 2 turns and deals 1 damage at each round end, with SOUL scaling.
 - Any source that defeats the marked enemy during those 2 turns creates one Unstable Talisman at defeat resolution. Normal combat loot is not forfeited.
-- The Talisman can be used outside battle: Medium Chance (40%) for a Stalker ambush, Medium Chance (40%) to restore 2 HP and 2 MP to both Player and Dog, or Low Chance (20%) for no effect.
+- **FEED DOG** is available only on an Unstable Talisman during a Dosa run when Dog is present. It is an outside-battle Inventory action and is unavailable during a Talk encounter. Feeding a living Dog restores 3 HP; feeding a Hibernating Dog ends Hibernate and restores 50% MAX HP. A defeated Dog who is not Hibernating cannot be fed.
+- Feeding grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. The award uses Dog's current Form GP cap and evolution transaction; overflow does not carry into the next Form.
 - An unused Talisman dissolves after 5 successful movement steps after battle. Burial Mound storage and Create Tarot conversion are removed.
 
 
 ### Dog Tarot Inventory actions
 - Tarot cards are no longer fed to Dog. **FEED DOG** is available only on Unstable Talismans; it restores 3 HP to a living Dog or awakens a Hibernating Dog at 50% MAX HP, and grants 1 GP with a 40% chance to grant 3 GP instead.
-- **INFUSE INTO DOG** unlocks at Form 10. In an Dosa run, when Dog is present, alive, and has Infuse, the selected Tarot or Lucky Tarot is consumed and its stored canonical Yōma skill is added to Dog's acquired commanded skills. Gnash, Swipe, and already acquired skills are rejected. Infuse does not grant HP or GP.
+- **INFUSE INTO DOG** unlocks at Form 10. In a Dosa run, when Dog is present, alive, and has Infuse, the selected Tarot or Lucky Tarot is consumed and its stored canonical Yōma skill is added to Dog's acquired commanded skills. Gnash, Swipe, and already acquired skills are rejected. Infuse does not grant HP or GP.
+- **Transmog** is not an active action or Inventory route. Its former Spellbook-to-Talisman concept is retained only in [WIP_PLAYER_CLASSES.md](./Player/WIP_PLAYER_CLASSES.md).
 
 ### Substitute lifecycle
 - Soul Etcher selects a targetable Charm from Inventory by Charm ID.
