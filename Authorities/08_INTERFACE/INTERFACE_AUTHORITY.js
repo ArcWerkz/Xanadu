@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.50";
+const AUTHORITY_VERSION = "1.26.51";
 
 const state = {
     status: "uninitialized",
@@ -4109,14 +4109,6 @@ function createInventoryCard(item) {
             body.appendChild(makeCommand("OPEN", "inventory.openSpellbook." + item.inventoryIndex));
         }
 
-        if (item.category === "BURIAL_MOUND" &&
-            String(state.data.player?.class || "").toLowerCase() === "dosa") {
-            body.appendChild(makeCommand(
-                "CREATE TAROT",
-                "occult.createTarot." + item.inventoryIndex
-            ));
-        }
-
         if (String(item.category || "").toUpperCase() === "CHARM") {
             body.appendChild(makeCommand(
                 "CALL YŌMA",
@@ -4373,8 +4365,7 @@ function renderDosaMysticArts(panel) {
     occult.appendChild(element("h3", "xan-mystic-half-title", "OCCULTISM"));
     const occultNodes = element("div", "xan-mystic-nodes");
     for (const [label, command] of [
-        ["EMBALM", "occult.embalm"],
-        ["CREATE TAROT", "occult.createTarot"]
+        ["EMBALM", "occult.embalm"]
     ]) {
         const button = makeCommand(label, command);
         button.classList.add("xan-mystic-node");
@@ -4402,7 +4393,7 @@ function renderDisciplineGroup(panel, disciplineId) {
     const currentClass = String(state.data.player?.class || "dosa").toLowerCase();
     const skillIds = PLAYER_DISCIPLINE_ABILITIES[currentClass]?.[disciplineId] || [];
     const legacyCommands = {
-        embalm: "occult.embalm", create_tarot: "occult.createTarot",
+        embalm: "occult.embalm",
         seal: "purification.seal", osmose: "purification.osmose", transmog: "purification.transmog"
     };
     const section = makeSection("DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
