@@ -3799,3 +3799,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Enlarged the rendered Heart SVG to fill a responsive 360 px maximum-width, 6:7 aspect-ratio container. The container now flexes to the available panel width instead of imposing a fixed 284 px square, and the SVG scales with it.
 - Kept the separate HP text and + / − indicators, Heart interaction, and clone-slot wiring unchanged.
 - Interface Authority advanced to 1.26.84. Source-level verification only; no live in-game visual test was performed.
+
+
+## 2026-12-26 — Replace Soul Etcher Heart SVG with anatomical image
+- Removed the hand-drawn Heart SVG and replaced it with a high-resolution 1,207 × 1,694 NIH BioArt anatomical heart PNG (NIAID / Ryan Kissinger; public domain in the United States), hosted by Wikimedia Commons.
+- The image renders at its natural portrait aspect ratio, up to 360 px wide; the interaction container follows the image's intrinsic height instead of using a fixed square/aspect-ratio box.
+- Player health remains a separate HTML text element over the image. The + / − feedback remains separate HTML text; clone slots and wires are unchanged.
+- Interface Authority advanced to 1.26.85. Source-level verification only; no live in-game image-load or visual test was performed.
