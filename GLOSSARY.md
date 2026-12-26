@@ -119,8 +119,8 @@ Use these verbs consistently in design, dossiers, interface text, and code comme
 | **ABILITIES panel** | The general interface panel. Its contents do not redefine the underlying action category. |
 | **Companion** | A party actor that participates alongside the Player. A Companion is not the Player and does not use Player action terminology unless explicitly controlled through a Player command. |
 | **Yōma** | The game's creature/actor term. Specify hostile Yōma, summoned Charm Yōma, or Companion Yōma where the distinction matters. |
-| **Hound** | The Hunter's werebeast Companion. Keep distinct from Doggo. |
-| **Doggo / Dog** | The separate dog Companion and its associated Discipline/recovery systems. |
+| **Hound** | The Hunter's werebeast Companion. Keep distinct from Dog. |
+| **Dog / Dog** | The separate dog Companion and its associated Discipline/recovery systems. |
 
 ## Action and execution vocabulary
 
