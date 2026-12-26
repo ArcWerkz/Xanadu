@@ -109,7 +109,10 @@ Legacy direct-command handlers that complete the Player turn must not also reque
 - Inspect / Talk, Guard, and Call / Dismiss are Player abilities shared across classes.
 - Lantern and Mirror are Dosa's class Action Commands. Burn and Shield are retired as Dosa action IDs.
 - Embalm, Purify, and Osmose are Mystic Arts belonging to Occultism or Purification. Fuse Tarots is a shared Inventory function available to every Player and is not a Discipline ability.
-- Transmog is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md).
+- Transmog is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md). It is absent from the active Player Class Combat Authority discipline catalogue.
+- Fuse Tarots is a shared Inventory function for every Player; it is not registered under Dosa / Occultism.
+- Bribe belongs exclusively to Gambler → Miser and is not available to Dosa.
+- The canonical class-path summary is maintained in [Classes/DOSA/dosa.md](./Classes/DOSA/dosa.md).
 - Learned Spellbook Spells are separate Player Spell actions.
 - Brace and Hibernate belong to Dog's Discipline tab and are not Player Purification actions. Brace is the 0-MP reactive Light/Dark stance; it does not alter Call / Dismiss.
 - MIGHT governs the Dosa's Class Ability damage, including Lantern; SOUL governs damage from Occultism and Purification Discipline Abilities.
