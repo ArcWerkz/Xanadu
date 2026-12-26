@@ -229,7 +229,7 @@ Dissonance does not prevent Player spellcasting. Silenced is the Condition that 
 The Player action pipeline validates and executes Player abilities, base Class Abilities, Discipline Abilities, and learned Player Spellbook Spells. Some Dosa Occultism/Purification commands remain on their legacy direct-command route and complete their own Player turn.
 
 **Connected Dosa effects**
-- **Burn / Shield** — Connected through the Dosa class action pipeline. Burn costs 1 MP, has a 2-turn cooldown, deals 1 immediate damage and 1 damage per turn for 2 turns. Shield reduces incoming damage by 1 per hit for the entire party for 2 turns and restores 1 Player HP for 1 turn.
+- **Lantern / Mirror** — Dosa class Action Commands. Lantern has 3 charges per battle, deals 1 immediate damage, and applies a 3-turn Burn that gains 1 damage per point of Dog's missing MAX HP at each tick. Mirror has 2 charges per battle and protects against the next incoming hit to Dosa or Dog, splitting the hit between damage received and reflected damage; Dog's successful hits advance reflection strength to x3 and x6.
 - **Osmose** — Connected: exchanges 1 HP for 1 MP.
 - **Transmog** — Connected: costs 1 MP and converts the selected Spellbook into one Talisman.
 - **Embalm** — Connected: can be used on one eligible enemy at 30% HP or less with `occult.embalm.<participantId>`. Applies 1 damage at each round end until the enemy dies. Deliberate corpse creation forfeits normal combat loot. When battle ends, a persistent Burial Mound is added to inventory.
