@@ -8,7 +8,7 @@
    Authority: 07_GAMEPLAY / COMBAT
    File: COMBAT_ACTORS.js
 
-   Version: 1.4.9
+   Version: 1.4.10
 
    Responsibilities:
    - Define Player and Dog combat identities.
@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.4.9";
+const MODULE_VERSION = "1.4.10";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -43,13 +43,12 @@ export const PLAYER_CLASS_ABILITIES = Object.freeze({
     hunter: Object.freeze(["mark", "shot_correction", "shoot", "poach"]),
     brawler: Object.freeze([]),
     gambler: Object.freeze(["shoot", "coin_toss"]),
-    soul_etcher: Object.freeze(["crystalize", "substitute"])
+    soul_etcher: Object.freeze(["shoot", "absorb", "point"])
 });
 
 export const PLAYER_COMBAT_ACTIONS = Object.freeze({
     brawler: Object.freeze(["pummel", "stinger", "athletics"]),
-    gambler: Object.freeze(["take_cover"]),
-    soul_etcher: Object.freeze(["shoot", "absorb", "point"])
+    gambler: Object.freeze(["take_cover"])
 });
 
 export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
