@@ -4613,9 +4613,6 @@ async function resolveRoundEffects() {
             conditions.push({ ...brace, remainingTurns: remaining });
             BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
         } else {
-            const dogState = GAME_STATE_AUTHORITY.getDogState();
-            const balance = getDosaBalance();
-            const lightDominant = Number(balance.light) > Number(balance.dark);
             BATTLE_AUTHORITY.updateParticipant("dog", { conditions });
             logCombat("Dog's Brace expired.");
         }
