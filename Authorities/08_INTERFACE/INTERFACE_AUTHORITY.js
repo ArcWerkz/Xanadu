@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.42";
+const AUTHORITY_VERSION = "1.26.43";
 
 const state = {
     status: "uninitialized",
@@ -1997,20 +1997,98 @@ function createStyles() {
             gap: 10px;
         }
 
-        .xan-gambler-outcomes {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 5px;
+        .xan-gambler-cylinder-label {
+            color: var(--xan-muted);
+            font: 9px monospace;
+            letter-spacing: 2px;
+            text-align: center;
         }
 
-        .xan-gambler-outcome {
-            padding: 8px;
-            color: var(--xan-text);
-            background: var(--xan-panel-alt);
-            border: 1px solid var(--xan-border);
-            font: 9px monospace;
-            letter-spacing: 1px;
+        .xan-gambler-cylinder {
+            position: relative;
+            width: min(100%, 270px);
+            aspect-ratio: 1;
+            margin: 2px auto 8px;
+            border: 8px solid #5c5148;
+            border-radius: 50%;
+            background:
+                radial-gradient(circle at 50% 50%, #252126 0 13%, transparent 13.5%),
+                radial-gradient(circle at 50% 50%, #8d8172 0 17%, #3b3431 17.5% 21%, transparent 21.5%),
+                radial-gradient(circle at 35% 28%, #a79b8a, #62594f 48%, #282326 76%);
+            box-shadow:
+                inset 0 0 0 3px #c0ae91,
+                inset 0 0 0 8px #37302d,
+                inset 0 0 22px rgba(0,0,0,.85),
+                0 7px 18px rgba(0,0,0,.65);
+        }
+
+        .xan-gambler-cylinder::before {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border: 2px solid rgba(218,203,177,.55);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .xan-gambler-chamber {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24%;
+            aspect-ratio: 1;
+            border: 4px solid #b9aa91;
+            border-radius: 50%;
+            background: radial-gradient(circle, #09090b 0 57%, #282321 59% 72%, #756858 74% 100%);
+            box-shadow: inset 0 3px 9px rgba(0,0,0,.95), 0 1px 3px rgba(255,255,255,.2);
+            box-sizing: border-box;
+        }
+
+        .xan-gambler-chamber::after {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border: 1px solid rgba(207,190,161,.35);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+
+        .xan-gambler-chamber.is-loaded {
+            background: radial-gradient(circle, #3a3025 0 56%, #b18d4f 58% 72%, #786342 74% 100%);
+            box-shadow: inset 0 2px 7px rgba(0,0,0,.8), 0 0 9px rgba(207,164,91,.22);
+        }
+
+        .xan-gambler-round {
+            position: relative;
+            z-index: 1;
+            max-width: 90%;
+            color: #f0d9a7;
+            font: 700 clamp(6px, 2.1vw, 9px)/1 monospace;
+            letter-spacing: .3px;
             text-align: center;
+            text-shadow: 0 1px 2px #000;
+            overflow-wrap: anywhere;
+        }
+
+        .xan-gambler-cylinder-hub {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            display: grid;
+            place-items: center;
+            width: 16%;
+            aspect-ratio: 1;
+            transform: translate(-50%, -50%);
+            border: 3px solid #c0ae91;
+            border-radius: 50%;
+            color: #d8c7a9;
+            background: radial-gradient(circle, #38302d, #171517 72%);
+            box-shadow: 0 2px 8px rgba(0,0,0,.8);
+            font: 700 11px monospace;
+            pointer-events: none;
         }
 
         #xanadu-interface.xan-menu-active > .xan-party-strip,
@@ -4321,12 +4399,29 @@ function renderDisciplineGroup(panel, disciplineId) {
         }
     } else if (currentClass === "gambler" && disciplineId === "twelve_chambers") {
         const discipline = element("div", "xan-gambler-discipline");
+        discipline.appendChild(element("div", "xan-gambler-cylinder-label", "SHARPSHOOTER // SIX-CHAMBER CYLINDER"));
+        const participant = state.combatParticipants.find(entry => entry.id === "player");
+        const loadedSlots = participant?.metadata?.gamblerCylinder;
+        const slots = Array.isArray(loadedSlots) && loadedSlots.length === 6
+            ? loadedSlots
+            : Array(6).fill(null);
+        const cylinder = element("div", "xan-gambler-cylinder");
+        cylinder.setAttribute("role", "img");
+        cylinder.setAttribute("aria-label", "Front view of a six-chamber revolver cylinder. " +
+            slots.map((round, index) => "Chamber " + (index + 1) + ": " + (round?.glyph ? round.glyph : "empty")).join("; "));
+        slots.forEach((round, index) => {
+            const angle = index * 60;
+            const chamber = element("div", "xan-gambler-chamber" + (round?.glyph ? " is-loaded" : ""));
+            chamber.style.transform = "translate(-50%, -50%) rotate(" + angle + "deg) translateY(-" +
+                (cylinder.clientWidth ? Math.round(cylinder.clientWidth * 0.285) : 76) + "px) rotate(-" + angle + "deg)";
+            chamber.setAttribute("role", "img");
+            chamber.setAttribute("aria-label", "Chamber " + (index + 1) + (round?.glyph ? ", loaded with " + round.glyph : ", empty"));
+            if (round?.glyph) chamber.appendChild(element("span", "xan-gambler-round", round.glyph.toUpperCase()));
+            cylinder.appendChild(chamber);
+        });
+        cylinder.appendChild(element("div", "xan-gambler-cylinder-hub", "12"));
+        discipline.appendChild(cylinder);
         discipline.appendChild(makeCommand("ACTIVATE 12 CHAMBERS", "ability.twelve_chambers"));
-        const outcomes = element("div", "xan-gambler-outcomes");
-        for (const name of ["DEVIL", "EMPRESS", "TOWER", "JUDGEMENT", "HIEROPHANT", "FOOL"]) {
-            outcomes.appendChild(element("div", "xan-gambler-outcome", name));
-        }
-        discipline.appendChild(outcomes);
         section.appendChild(discipline);
     } else if (currentClass === "mercenary" && disciplineId === "combat_stim") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
