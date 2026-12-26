@@ -3769,3 +3769,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ## 2026-12-26 — Remove Soul Etcher Discipline placeholder descriptions
 - Character Select no longer displays the introductory description paragraphs for Soul Etcher's Homunculus Arts and Body Horror disciplines. Discipline names and their ability descriptions remain intact; other classes are unchanged.
 - Interface Authority advanced to 1.26.79; updated the Interface dossier. Presentation-only source change; no browser visual test was performed.
+
+
+## 2026-12-26 — Remove Soul Etcher in-game Discipline paragraphs
+- Removed the explanatory paragraph blocks from both in-game Soul Etcher Discipline tabs. Homunculus Arts retains its live crystal display and both control buttons; Body Horror retains its live Heart and clone-growth slots.
+- No gameplay behavior, controls, or other classes were changed. Interface Authority advanced to 1.26.80; updated the Interface dossier.
+- Static source verification only; no live in-game visual test was performed.
