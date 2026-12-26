@@ -1841,7 +1841,6 @@ export {
     advanceSpellbookConditionTurn,
     learnDogSpellbookSkill,
     getDogSpellbookLearningOptions,
-    feedDogTarot,
     feedDogUnstableTalisman,
     infuseDogTarot,
     getDogGpCap,
