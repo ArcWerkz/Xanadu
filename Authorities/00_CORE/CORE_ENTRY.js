@@ -1289,7 +1289,7 @@ function attemptSoulEtcherGrowth(cloneId, round) {
 
 function resolveSoulEtcherPlayerTurnStart() {
     if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "soul_etcher") return;
-    if (BATTLE_AUTHORITY.getState().phase !== "active") return;
+    if (BATTLE_AUTHORITY.getState().phase !== "active" || activeTalkerEncounter) return;
     tickSoulEtcherAbsorbRegeneration("player");
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     for (const clone of getSoulEtcherCloneParticipants()) {
@@ -1299,7 +1299,7 @@ function resolveSoulEtcherPlayerTurnStart() {
             const enemies = getLivingEnemies();
             if (enemies.length > 0) {
                 const target = enemies[Math.floor(Math.random() * enemies.length)];
-                const damage = applyCombatDamage(target.id, Number(latest.vitals?.damage) || 1, latest.id, false, false, false);
+                const damage = applyCombatDamage(target.id, Number(latest.vitals?.damage) || 1, null, false, false, false);
                 logCombat("Perfect Clone used its Low Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
                 if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
             }
@@ -1334,7 +1334,7 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
     if (stage === "pound_of_flesh") {
         const target = getLivingEnemies()[0];
         if (!target) return;
-        const damage = applyCombatDamage(target.id, 1, cloneId, false, false, false);
+        const damage = applyCombatDamage(target.id, 1, null, false, false, false);
         const latest = BATTLE_AUTHORITY.getParticipant(cloneId);
         if (latest) BATTLE_AUTHORITY.updateParticipant(cloneId, {
             vitals: { ...latest.vitals, hp: Math.max(0, Number(latest.vitals.hp) - 1) }
@@ -3078,7 +3078,7 @@ async function executePlayerClassAbility(action) {
             for (const companion of companions) {
                 const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
                 if (!latestTarget || Number(latestTarget.vitals?.hp) <= 0) break;
-                const damage = applyCombatDamage(targetId, 1, companion.id, false, false, false);
+                const damage = applyCombatDamage(targetId, 1, null, false, false, false);
                 effects.push({ type: "companion_point_attack", actorId: companion.id, targetId, damage: damage.damage });
                 logCombat("Point commanded " + companion.name + " to strike " + target.name + ": " + damage.damage + " damage.");
                 if (damage.remainingHP <= 0) {
@@ -3091,8 +3091,8 @@ async function executePlayerClassAbility(action) {
         const slot = findSoulEtcherFreeCompanionSlot();
         if (!slot) throw new Error("Point cannot place an Organelle because both Companion slots are occupied.");
         const organelle = createSoulEtcherClone("organelle", slot, { pendingEntry: true, expiryTurnsRemaining: 3 });
-        const strikeDamage = Math.max(1, Math.floor(hp / 2));
-        const strike = applyCombatDamage(targetId, strikeDamage, organelle.id, false, false, false);
+        const strikeDamage = Math.max(0, hp / 2);
+        const strike = applyCombatDamage(targetId, strikeDamage, null, false, false, false);
         logCombat("Point generated an Organelle. It struck " + target.name + " for " + strike.damage +
             " damage and will enter Companion slot " + slot + " after the Player turn.");
         if (strike.remainingHP <= 0) recordEnemyDefeat(targetId);
