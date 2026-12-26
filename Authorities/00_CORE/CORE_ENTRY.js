@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.81
+   Version: 1.9.82
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1307,7 +1307,7 @@ function resolveSoulEtcherPlayerTurnStart() {
     if (finishBattleIfResolved()) return;
     const slot = findSoulEtcherFreeCompanionSlot();
     const player = GAME_STATE_AUTHORITY.getPlayerState();
-    if (slot && Number(player.hp) > 0) {
+    if (slot && Number(player.hp) > 1) {
         const hp = Math.max(0, Number(player.hp) - 1);
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -3103,7 +3103,7 @@ async function executePlayerClassAbility(action) {
         const clones = getSoulEtcherCloneParticipants();
         if (clones.length === 0) throw new Error("The Heart can only pump HP into a living clone.");
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-        if (Number(playerState.hp) <= 0) throw new Error("A defeated Player cannot pump the Heart.");
+        if (Number(playerState.hp) <= 1) throw new Error("The Heart requires at least 2 Player HP.");
         const hp = Math.max(0, Number(playerState.hp) - 1);
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
