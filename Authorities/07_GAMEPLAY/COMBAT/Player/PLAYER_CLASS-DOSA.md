@@ -50,6 +50,7 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 - **Effect:** Applies a two-turn mark that deals 1 damage at each round end.
 - If the marked enemy is killed by damage from any source while the mark is active, it leaves one Unstable Talisman immediately. Normal combat loot is unchanged.
 - The Unstable Talisman begins its five-successful-step expiry after the battle ends.
+- **World use:** Consumes the item and independently resolves one outcome: Medium Chance (40%) to trigger a Stalker ambush; Medium Chance (40%) to restore 2 HP and 2 MP to both Player and Dog; or Low Chance (20%) for no effect.
 - **In-game target command:** `occult.embalm.<participantId>`.
 
 #### Fuse Tarot
