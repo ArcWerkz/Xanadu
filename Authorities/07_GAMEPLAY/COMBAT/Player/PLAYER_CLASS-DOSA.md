@@ -49,8 +49,8 @@ Mystic Arts contains two disciplines. Each discipline is the organizational home
 - **Target:** Any living enemy without an active Embalm mark; there is no HP threshold.
 - **Effect:** Applies a two-turn mark that deals 1 damage at each round end.
 - If the marked enemy is killed by damage from any source while the mark is active, it leaves one Unstable Talisman immediately. Normal combat loot is unchanged.
-- Embalm increases Dark balance by 2 and decreases Light by 1. The Unstable Talisman begins its five-successful-step expiry after the battle ends.
-- **World use:** Consumes the item and independently resolves one outcome: Medium Chance (40%) to trigger a Stalker ambush; Medium Chance (40%) to restore 2 HP and 2 MP to both Player and Dog; or Low Chance (20%) for no effect.
+- Embalm increases Dark balance by 2 and decreases Light by 1. The Unstable Talisman begins its five-successful-step expiry after the battle ends if unused. The former Stalker / Player-and-Dog recovery lottery is retired.
+- **Feed Dog:** Inventory FEED DOG consumes the Unstable Talisman. It grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. If Dog is alive, it restores 3 HP; if Dog is Hibernating, it immediately awakens at 50% MAX HP.
 - **In-game target command:** `occult.embalm.<participantId>`.
 
 #### Fuse Tarot
