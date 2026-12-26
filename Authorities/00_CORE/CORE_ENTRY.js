@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.95
+   Version: 1.9.96
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1659,7 +1659,7 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         }
         const target = enemies[Math.floor(Math.random() * enemies.length)];
         const damage = applyCombatDamage(target.id, Number(clone.vitals?.damage) || 1, null, false, false, false);
-        if (damage.damage > 0) addSoulEtcherShootCrystal(target.id, cloneId);
+        addSoulEtcherShootCrystal(target.id, cloneId);
         logCombat("Perfect Clone survived destabilization and used its High Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
         if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
     }
@@ -2600,7 +2600,7 @@ async function executePlayerClassAbility(action) {
         if (wager?.result === "heads") amount += 1;
 
         const damage = applyCombatDamage(targetId, amount, "player", false, false, "might");
-        if (classId === "soul_etcher" && damage.damage > 0) addSoulEtcherShootCrystal(targetId, "player");
+        if (classId === "soul_etcher") addSoulEtcherShootCrystal(targetId, "player");
         const phosphorous = (player?.conditions || []).find(condition => condition.type === "phosphorous_ready");
         if (phosphorous) {
             const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
@@ -3332,13 +3332,14 @@ async function executePlayerClassAbility(action) {
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) throw new Error("Point requires a living enemy target.");
+        const companionsBeforeCrystal = getSoulEtcherLivingCompanions();
         const crystalConsumed = resolveSoulEtcherPointCrystal(target);
         const companions = getSoulEtcherLivingCompanions();
         const hp = Number(playerState.hp) - 2;
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
-        if (companions.length > 0) {
+        if (companionsBeforeCrystal.length > 0) {
             const effects = [];
             for (const companion of companions) {
                 const latestTarget = BATTLE_AUTHORITY.getParticipant(targetId);
