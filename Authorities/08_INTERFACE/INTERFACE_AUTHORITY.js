@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.65";
+const AUTHORITY_VERSION = "1.26.66";
 
 const state = {
     status: "uninitialized",
@@ -3524,6 +3524,36 @@ function createHoundPortrait(humanForm, hp, maxHp, className = "xan-hound-portra
     return svg;
 }
 
+function createDogPortrait(hp, maxHp, hibernating = false, className = "xan-dog-portrait", fillColor = "#777777") {
+    const svg = createHoundPortrait(false, hp, maxHp, className, fillColor, "Dog");
+    const namespace = "http://www.w3.org/2000/svg";
+    const eyes = document.createElementNS(namespace, "g");
+    eyes.setAttribute("class", hibernating ? "xan-dog-eyes is-closed" : "xan-dog-eyes is-open");
+    eyes.setAttribute("aria-hidden", "true");
+    for (const x of [34, 50, 66]) {
+        const eye = document.createElementNS(namespace, "path");
+        eye.setAttribute("d", hibernating
+            ? `M${x-4} 43 Q${x} 46 ${x+4} 43`
+            : `M${x-4} 43 Q${x} 37 ${x+4} 43 Q${x} 48 ${x-4} 43 Z`);
+        eye.setAttribute("fill", hibernating ? "none" : "#e32636");
+        eye.setAttribute("stroke", "#e32636");
+        eye.setAttribute("stroke-width", hibernating ? "2.4" : "1");
+        eye.setAttribute("stroke-linecap", "round");
+        eyes.appendChild(eye);
+        if (!hibernating) {
+            const pupil = document.createElementNS(namespace, "circle");
+            pupil.setAttribute("cx", String(x));
+            pupil.setAttribute("cy", "42.5");
+            pupil.setAttribute("r", "1.45");
+            pupil.setAttribute("fill", "#160d0d");
+            eyes.appendChild(pupil);
+        }
+    }
+    svg.appendChild(eyes);
+    svg.setAttribute("aria-label", hibernating ? "Dog silhouette, hibernating, three closed red eyes" : "Dog silhouette, awake, three open red eyes");
+    return svg;
+}
+
 function setBar(container, value, maximum, className) {
     const percentage = maximum > 0
         ? Math.max(0, Math.min(100, (value / maximum) * 100))
@@ -3847,8 +3877,9 @@ function renderTurnMenu() {
             Array.isArray(turn.participant?.abilities) ? turn.participant.abilities : [];
         const uniqueSkills = [...new Set(skills.filter(skill =>
             typeof skill === "string" && skill.trim() &&
-            !(turn.kind === "dog" && ["brace", "hibernate"].includes(skill.toLowerCase()))
+            !(turn.kind === "dog" && skill.toLowerCase() === "hibernate")
         ))];
+        if (turn.kind === "dog" && !uniqueSkills.includes("brace")) uniqueSkills.push("brace");
         if (turn.kind === "automatic") {
             addOption("END TURN", "companion.end_turn");
         }
@@ -3863,10 +3894,13 @@ function renderTurnMenu() {
                     const dogCurrent = state.combatParticipants.find(participant => participant.id === "dog");
                     const embodyActive = (dogCurrent?.conditions || []).some(condition => condition.type === "dog_embody");
                     const disabled = skillId === "embody" && (neutralBalance || embodyActive);
+                    const braceDisabled = skillId === "brace" && (
+                        Number(state.data.dog?.hp) <= 0 || state.data.dog?.hibernating === true
+                    );
                     const optionLabel = skillId === "embody" && !neutralBalance
                         ? "EMBODY // " + (Number(balance.light) > Number(balance.dark) ? "LIGHT" : "DARK")
                         : label;
-                    addOption(optionLabel, "dog." + skillId, false, disabled);
+                    addOption(optionLabel, "dog." + skillId, false, disabled || braceDisabled);
                 }
                 else if (turn.kind === "hound") {
                     const houndState = state.data.player?.hound || {};
@@ -4917,7 +4951,7 @@ function renderDog(panel) {
     const embodyStillDominant = embody && ((embody.dominance === "light" && light > dark) || (embody.dominance === "dark" && dark > light));
     const discipline = makeSection("DOG'S DISCIPLINE");
     const wolfHeader = element("div", "xan-hound-status-header");
-    wolfHeader.appendChild(createHoundPortrait(false, Number(dog.maxHp) || 1, Number(dog.maxHp) || 1, "xan-dog-embody-portrait", wolfFill, "Dog"));
+    wolfHeader.appendChild(createDogPortrait(Number(dog.maxHp) || 1, Number(dog.maxHp) || 1, dog.hibernating === true, "xan-dog-embody-portrait", wolfFill));
     const wolfCopy = element("div", "xan-hound-status-copy");
     wolfCopy.appendChild(element("strong", "", "DOG // " + dominance));
     wolfCopy.appendChild(element("span", "", "HP // " + (Number(dog.hp) || 0) + " / " + (Number(dog.maxHp) || 1)));
@@ -4925,11 +4959,6 @@ function renderDog(panel) {
     wolfCopy.appendChild(element("span", "xan-hound-form-risk", embodyStillDominant ? "EMBODY ACTIVE // " + String(embody.dominance).toUpperCase() : "EMBODY // INACTIVE"));
     wolfHeader.appendChild(wolfCopy);
     discipline.appendChild(wolfHeader);
-    const braceReady = state.activeCombatTurn?.kind === "dog" &&
-        Number(dog.hp) > 0 && dog.hibernating !== true;
-    discipline.appendChild(makeCommand("BRACE", "dog.brace", !braceReady));
-    discipline.appendChild(element("p", "xan-help-text",
-        "Brace — 0 MP; 2-turn cooldown, 1-turn duration. Medium Chance to Swipe after taking damage if Dog survives. A damaging reactive Swipe has a High Chance to trigger Great Hunt, followed by a separate High Chance to find a Mirror under Light or a Lantern under Dark for the next Player turn."));
     panel.appendChild(discipline);
 
     if (dog.hibernating === true) {
@@ -4943,7 +4972,7 @@ function renderDog(panel) {
             : Math.max(0, revivalHp - currentHp);
         const status = makeSection("HIBERNATION");
         const header = element("div", "xan-hound-status-header");
-        header.appendChild(createHoundPortrait(false, maxHp, maxHp, "xan-hound-portrait xan-hibernate-portrait", wolfFill, "Hibernate"));
+        header.appendChild(createDogPortrait(maxHp, maxHp, true, "xan-hound-portrait xan-hibernate-portrait", wolfFill));
         const copy = element("div", "xan-hound-status-copy");
         copy.appendChild(element("strong", "", "STUPOR"));
         copy.appendChild(element("span", "", "HP // " + currentHp + " / " + maxHp));
