@@ -3489,7 +3489,7 @@ function connectBattle(context) {
         const participants = Array.isArray(snapshot?.participants) ? snapshot.participants : [];
         const playerParticipant = participants.find(participant => participant.id === "player") || null;
         const playerHp = playerParticipant ? Number(playerParticipant.vitals?.hp) : null;
-        if (Number.isFinite(playerHp) && Number.isFinite(state.lastSoulEtcherPlayerHp) &&
+        if (snapshot?.phase === "active" && Number.isFinite(playerHp) && Number.isFinite(state.lastSoulEtcherPlayerHp) &&
             playerHp !== state.lastSoulEtcherPlayerHp) {
             state.soulEtcherHeartFlash = playerHp < state.lastSoulEtcherPlayerHp ? "damage" : "heal";
             if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
