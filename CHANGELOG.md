@@ -3825,3 +3825,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Increased the anatomical Heart image and its interactive area from a 230 px to a 360 px maximum width, restoring the larger Discipline-tab presentation. The image keeps its intrinsic portrait aspect ratio.
 - Left the Homunculus Arts crystal artwork, health overlay / feedback, Heart action, clone slots, and every other Player class unchanged.
 - Interface Authority advanced to **1.26.88**. Source-level verification only; no browser visual or in-game rendering test was performed.
+
+## 2026-12-26 — Soul Etcher Discipline SVG construction parity
+- Replaced the Body Horror anatomical Heart PNG with the inline anatomical Heart SVG.
+- Matched the Heart's graphic wrapper construction to Homunculus Arts: centered flex-column wrapper, shared 5 px gap, and 230 px maximum graphic width.
+- Preserved the Heart command, disabled-state styling, normalized HP overlay, Absorb/health feedback markers, and clone wiring/slots.
+- Updated Interface Authority to 1.26.89 and documented the verified source behavior. No browser or in-game visual test was performed.
