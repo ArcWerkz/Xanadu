@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.20
+ * Version: 1.0.21
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -286,6 +286,24 @@ const DEFINITIONS = {
       durationTurns: 2,
       onDeathFromAnySource: "leave_unstable_talisman",
       normalCombatLoot: "unchanged"
+    },
+    rulesStatus: "defined"
+  },
+
+  unstable_talisman: {
+    id: "unstable_talisman",
+    name: "Unstable Talisman",
+    classification: "consumable",
+    owner: { type: "class", id: "dosa" },
+    activation: "inventory_feed_dog",
+    availability: "outside_battle",
+    effect: {
+      type: "feed_dog",
+      livingDog: { hpRestoration: 3 },
+      hibernatingDog: { endHibernate: true, restoreHpPercent: 50 },
+      gp: { default: 1, mediumChance: 0.4, mediumChanceAward: 3 },
+      expirySuccessfulMovementSteps: 5,
+      expiryStartsAfterBattle: true
     },
     rulesStatus: "defined"
   },
