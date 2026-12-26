@@ -48,7 +48,7 @@ This dossier holds Player-class abilities and discipline concepts removed from a
 - **Former cost:** 1 MP.
 - **Former target:** One selected Spellbook in Player Inventory.
 - **Former effect:** Consumes the selected Spellbook and creates one Talisman.
-- **Status:** Removed from active Player runtime at the user's direction and retained here as a WIP Player-class concept. It is not registered, selectable, or executable. No Player class currently owns it. The Obelisk's separate Talk-NPC Transmog service is not this class concept and does not change its WIP-only status.
+- **Status:** Removed from active Player runtime at the user's direction and retained here as a WIP Player-class concept. It is not registered, selectable, or executable. No Player class currently owns it. The Obelisk's separate Talk-NPC Transmog service is not this class concept and does not change its WIP-only status; see the [Obelisk dossier](../../TALK/Obelisk.md).
 
 ## Status boundary
 
