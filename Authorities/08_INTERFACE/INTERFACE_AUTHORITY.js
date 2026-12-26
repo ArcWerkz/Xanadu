@@ -4429,8 +4429,6 @@ function renderDosaMysticArts(panel) {
     commands.appendChild(purify);
     wheel.appendChild(commands);
 
-    const secondary = element("div", "xan-dosa-secondary-arts");
-    wheel.appendChild(secondary);
     section.appendChild(wheel);
     panel.appendChild(section);
     renderKnownSpells(panel);
@@ -5717,7 +5715,7 @@ function renderCharacterSelect() {
                     
                     ["Fuse Tarots", "Shared Inventory function for every Player; opens a two-slot fusion interface outside battle, with equal 50/50 odds."]
                 ]},
-                { id: "purification", name: "Purification", description: "Resource exchange, item conversion, and sealing.", abilities: [
+                { id: "purification", name: "Purification", description: "Resource exchange and sealing.", abilities: [
                     ["Purify", "Consumes 2 MP and 1 Mirror charge for a 20% chance to instantly kill an enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1."],
                     ["Osmose", "Sacrifices 1 HP and 1 MP to restore 1 Lantern and 1 Mirror charge. While Light dominates, also restores 2 Player HP, 1 Dog HP, and 1 Dog MP. While Dark dominates, Dog deals +1 and takes 1 less damage; a 40% chance strikes a random enemy for 1 damage at enemy-turn start."],
                 ]}
