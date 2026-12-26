@@ -212,4 +212,4 @@ Physical Spellbook records can be added to Player inventory through `addSpellboo
 
 ## Brace implementation status
 
-Brace's current runtime matches the active design: 0 MP, 2-turn cooldown, 1-turn duration, 20% reactive Swipe after positive damage if Dog survives, Light's no-damage 1 HP recovery, and Dark's 20% per-target Swipe Freeze for one enemy turn. Dog Guard and the old aggro/fatal-survival behavior are retired.
+Brace's current runtime matches the active design: 0 MP, 2-turn cooldown, 1-turn duration, 40% reactive Swipe after positive damage if Dog survives, and a damaging reactive Swipe can trigger Great Hunt (65% trigger chance, then a separate 65% chance to find a Mirror charge under Light or a Lantern charge under Dark at the next Player-turn start). The former Light heal and Dark Freeze effects are retired. Dog Guard and the old aggro/fatal-survival behavior are retired.
