@@ -4567,21 +4567,47 @@ function createSoulEtcherHeartGlyph(hp, maxHp, disabled, absorbResult = null, fl
         : absorbResult;
     const markerLabel = visibleMarker === "success" ? "Player health gained"
         : visibleMarker === "failure" ? "Player health lost" : "No recent Absorb result";
-    const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": "Anatomical heart representing Player HP. " + markerLabel });
+    const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 120 140", role: "img", "aria-label": "Anatomical human heart representing Player HP. " + markerLabel });
     const ratio = Math.max(0, Math.min(1, Number(maxHp) > 0 ? Number(hp) / Number(maxHp) : 0));
     const defs = createSoulEtcherSvg("defs");
     const clip = createSoulEtcherSvg("clipPath", { id: "soul-etcher-heart-clip" });
-    clip.appendChild(createSoulEtcherSvg("rect", { x: 0, y: 100 - ratio * 100, width: 100, height: ratio * 100 }));
+    clip.appendChild(createSoulEtcherSvg("path", { d: "M60 130 C48 119 13 91 10 62 C7 36 25 22 44 29 C52 32 57 39 60 47 C66 34 77 26 90 29 C111 34 117 56 105 79 C94 101 72 121 60 130 Z" }));
     defs.appendChild(clip);
     svg.appendChild(defs);
-    const silhouette = "M50 91 C43 83 12 62 12 39 C12 22 24 12 39 17 C45 20 49 26 51 32 C56 20 66 13 78 18 C93 24 96 39 89 54 C81 70 61 84 50 91 Z";
-    svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabled ? "#77736f" : "#4a3434", stroke: disabled ? "#999" : "#d6a0a0", "stroke-width": 3 }));
+
+    const disabledFill = disabled ? "#77736f" : "#76212d";
+    const vessel = disabled ? "#aaa" : "#bd6268";
+    const vesselLight = disabled ? "#c4c0bd" : "#e59a9b";
+    const silhouette = "M60 130 C48 119 13 91 10 62 C7 36 25 22 44 29 C52 32 57 39 60 47 C66 34 77 26 90 29 C111 34 117 56 105 79 C94 101 72 121 60 130 Z";
+
+    // Major vessels rise behind the myocardium.
+    svg.appendChild(createSoulEtcherSvg("path", {
+        d: "M48 43 C43 29 43 16 49 9 C55 3 65 5 68 12 C72 20 67 30 66 42 M70 39 C77 27 91 22 100 29 C106 34 105 43 99 48 M45 43 C34 32 24 32 20 39 C16 46 22 53 31 56",
+        fill: "none", stroke: disabled ? "#999" : "#8d343e", "stroke-width": 11, "stroke-linecap": "round", "stroke-linejoin": "round"
+    }));
+    svg.appendChild(createSoulEtcherSvg("path", {
+        d: "M49 10 C55 5 64 7 67 13 M72 39 C80 29 91 26 98 32",
+        fill: "none", stroke: vesselLight, "stroke-width": 2.5, "stroke-linecap": "round"
+    }));
+
+    // Myocardium and its live health fill.
+    svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabledFill, stroke: disabled ? "#999" : "#d6a0a0", "stroke-width": 3.5 }));
     svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabled ? "#77736f" : "#b92732", "clip-path": "url(#soul-etcher-heart-clip)" }));
-    svg.appendChild(createSoulEtcherSvg("path", { d: "M48 18 C45 7 49 3 56 5 L63 9 L62 21 M68 19 C68 8 76 6 81 12 L83 21 M48 38 C39 43 34 54 37 63 M57 42 C66 48 69 57 66 66 M48 67 C52 73 57 77 62 79", fill: "none", stroke: disabled ? "#aaa" : "#e5a0a0", "stroke-width": 3, "stroke-linecap": "round" }));
+
+    // Ventricular contours, septum, and coronary vessels.
+    svg.appendChild(createSoulEtcherSvg("path", {
+        d: "M59 49 C48 58 43 73 47 89 C50 103 57 116 60 124 M63 49 C77 56 86 70 83 87 C81 101 70 116 60 124 M30 53 C38 48 47 50 54 57 M89 51 C81 47 72 50 66 57",
+        fill: "none", stroke: vesselLight, "stroke-width": 3, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.9
+    }));
+    svg.appendChild(createSoulEtcherSvg("path", {
+        d: "M59 53 C50 48 43 43 38 37 M59 54 C68 47 76 43 83 39 M42 41 L34 48 M78 43 L88 49 M59 55 L55 68 M68 55 L73 66",
+        fill: "none", stroke: disabled ? "#aaa" : "#f0b0ad", "stroke-width": 2.4, "stroke-linecap": "round", "stroke-linejoin": "round"
+    }));
+
     if (visibleMarker) {
         const isGain = visibleMarker === "success";
         const marker = createSoulEtcherSvg("text", {
-            x: 13, y: 30, "text-anchor": "middle", "font-size": 29,
+            x: 18, y: 42, "text-anchor": "middle", "font-size": 27,
             "font-weight": 900, fill: isGain ? "#050505" : "#ffffff",
             stroke: isGain ? "#ffffff" : "#171313", "stroke-width": 1.2,
             "paint-order": "stroke", "stroke-linejoin": "round",
@@ -4596,7 +4622,6 @@ function createSoulEtcherHeartGlyph(hp, maxHp, disabled, absorbResult = null, fl
     }
     return svg;
 }
-
 function createSoulEtcherStageGlyph(stage) {
     const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": stage.replace(/_/g, " ") });
     const ink = stage === "perfect_clone" ? "#d7d0c5" : stage === "organelle" ? "#a9c9bb" : "#c97878";
@@ -4647,23 +4672,23 @@ function renderSoulEtcherBodyHorror(section) {
     heart.style.alignItems = "center";
     heart.style.justifyContent = "center";
     heart.style.flexShrink = "0";
-    heart.style.width = "168px";
-    heart.style.height = "168px";
+    heart.style.width = "224px";
+    heart.style.height = "224px";
     heart.style.padding = "0";
     heart.style.background = "transparent";
     heart.style.border = "0";
     const heartGlyph = createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0, state.soulEtcherAbsorbResult, state.soulEtcherHeartFlash);
-    heartGlyph.style.width = "156px";
-    heartGlyph.style.height = "156px";
+    heartGlyph.style.width = "212px";
+    heartGlyph.style.height = "212px";
     heart.appendChild(heartGlyph);
     const hpRatio = Math.max(0, Math.min(1, Number(player.maxHp) > 0 ? Number(player.hp) / Number(player.maxHp) : 0));
     const hpValue = element("span", "xan-soul-etcher-heart-vitals", hpRatio.toFixed(2));
     hpValue.style.position = "absolute";
     hpValue.style.left = "0";
     hpValue.style.right = "0";
-    hpValue.style.top = "62%";
+    hpValue.style.top = "63%";
     hpValue.style.textAlign = "center";
-    hpValue.style.fontSize = "20px";
+    hpValue.style.fontSize = "22px";
     hpValue.style.fontWeight = "800";
     hpValue.style.lineHeight = "1";
     hpValue.style.color = "#fff";
