@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.45";
+const AUTHORITY_VERSION = "1.26.46";
 
 const state = {
     status: "uninitialized",
@@ -59,6 +59,7 @@ const state = {
     minimapSuppressClick: false,
     disciplineSidebarExpanded: false,
     gamblerBribeMenuOpen: false,
+    gamblerRevealedSpinKey: "",
     eventLogDrag: null,
     eventLogSuppressClick: false,
     talkEncounter: null,
@@ -4490,7 +4491,8 @@ function renderDisciplineGroup(panel, disciplineId) {
         const spinKey = lastLanding
             ? String(lastLanding.encounterId || "") + ":" + spinSequence
             : "";
-        if (spinSequence > 0 && spinKey !== state.gamblerLastSpinKey) {
+        const spinPendingReveal = spinSequence > 0 && spinKey !== state.gamblerRevealedSpinKey;
+        if (spinPendingReveal) {
             sharpshooterCylinder.classList.add("is-spinning");
             state.gamblerLastSpinKey = spinKey;
         }
@@ -4512,15 +4514,23 @@ function renderDisciplineGroup(panel, disciplineId) {
         sharpshooterUnit.appendChild(sharpshooterCylinder);
         stage.appendChild(sharpshooterUnit);
 
+        const resultValidator = !validator && Number.isInteger(lastLanding?.validatorChamberIndex) &&
+            typeof lastLanding?.validatorGlyph === "string"
+            ? { chamberIndex: lastLanding.validatorChamberIndex, glyph: lastLanding.validatorGlyph }
+            : null;
+        const displayValidator = validator || resultValidator;
+        const revealResult = Boolean(resultValidator && spinKey === state.gamblerRevealedSpinKey);
         const gamblerUnit = element("div", "xan-gambler-cylinder-unit is-gambler");
         gamblerUnit.appendChild(element("div", "xan-gambler-cylinder-label", "GAMBLER"));
         const gamblerCylinder = element("div", "xan-gambler-cylinder");
         gamblerCylinder.setAttribute("role", "group");
         gamblerCylinder.setAttribute("aria-label", "Gambler validator cylinder.");
+        let validatorGlyphNode = null;
         for (let index = 0; index < 6; index += 1) {
             const angle = index * Math.PI / 3;
-            const isValidator = Boolean(validator && validator.chamberIndex === index);
-            const chamber = isValidator
+            const isValidator = Boolean(displayValidator && displayValidator.chamberIndex === index);
+            const canActivate = Boolean(validator && isValidator);
+            const chamber = canActivate
                 ? makeCommand("", "ability.twelve_chambers", false)
                 : element("div", "xan-gambler-chamber");
             chamber.classList.add("xan-gambler-chamber");
@@ -4528,21 +4538,48 @@ function renderDisciplineGroup(panel, disciplineId) {
             chamber.style.left = (50 + Math.sin(angle) * 28.5) + "%";
             chamber.style.top = (50 - Math.cos(angle) * 28.5) + "%";
             chamber.style.transform = "translate(-50%, -50%)";
-            chamber.setAttribute("aria-label", isValidator
+            chamber.setAttribute("aria-label", canActivate
                 ? "Ready: click the unknown bullet to fire 12 Chambers."
-                : "Empty Gambler chamber " + (index + 1));
+                : isValidator && revealResult
+                    ? "Revealed Gambler pick: " + displayValidator.glyph.toUpperCase() + "."
+                    : isValidator
+                        ? "Gambler pick concealed until the Sharpshooter cylinder stops."
+                        : "Empty Gambler chamber " + (index + 1));
             if (isValidator) {
-                chamber.appendChild(element("span", "xan-gambler-round", "?"));
-                chamber.title = "Fire 12 Chambers";
+                validatorGlyphNode = element("span", "xan-gambler-round",
+                    revealResult ? displayValidator.glyph.toUpperCase() : "?");
+                chamber.appendChild(validatorGlyphNode);
+                if (canActivate) chamber.title = "Fire 12 Chambers";
+                else if (revealResult) chamber.title = "Gambler pick: " + displayValidator.glyph.toUpperCase();
             }
             gamblerCylinder.appendChild(chamber);
         }
         gamblerCylinder.appendChild(element("div", "xan-gambler-cylinder-hub", "G"));
         gamblerUnit.appendChild(gamblerCylinder);
         stage.appendChild(gamblerUnit);
+        const gamblerStatus = element("div", "xan-gambler-cylinder-status",
+            validator ? "READY // CLICK THE LOADED BULLET" :
+                resultValidator ? (revealResult
+                    ? "REVEALED // " + resultValidator.glyph.toUpperCase()
+                    : "SPINNING // PICK CONCEALED") :
+                    "RELOADING // CYLINDER NOT READY");
+        if (spinPendingReveal && resultValidator) {
+            sharpshooterCylinder.addEventListener("animationend", event => {
+                if (event.target !== sharpshooterCylinder ||
+                    event.animationName !== "xan-gambler-cylinder-spin") return;
+                state.gamblerRevealedSpinKey = spinKey;
+                if (validatorGlyphNode) validatorGlyphNode.textContent = resultValidator.glyph.toUpperCase();
+                const resultBullet = gamblerCylinder.querySelector(".xan-gambler-validator-bullet");
+                if (resultBullet) {
+                    resultBullet.setAttribute("aria-label",
+                        "Revealed Gambler pick: " + resultValidator.glyph.toUpperCase() + ".");
+                    resultBullet.title = "Gambler pick: " + resultValidator.glyph.toUpperCase();
+                }
+                gamblerStatus.textContent = "REVEALED // " + resultValidator.glyph.toUpperCase();
+            }, { once: true });
+        }
         discipline.appendChild(stage);
-        discipline.appendChild(element("div", "xan-gambler-cylinder-status",
-            validator ? "READY // CLICK THE LOADED BULLET" : "RELOADING // CYLINDER NOT READY"));
+        discipline.appendChild(gamblerStatus);
         section.appendChild(discipline);
     } else if (currentClass === "mercenary" && disciplineId === "combat_stim") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
