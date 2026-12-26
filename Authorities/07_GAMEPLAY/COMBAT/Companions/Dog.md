@@ -108,16 +108,17 @@ Scratch Fleas is Dog's initial/Form 1 passive. At the start of Dog's companion s
 
 While Dosa's Dark balance is greater than Light, Dog deals 1 additional damage per damage instance and takes 1 less damage per incoming enemy hit. This is a live balance check, not a timed Dog Condition. Dark-dominant Osmose also has a Medium Chance (40%) to strike one random living enemy for 1 damage at the start of each Enemy turn. When Light dominates, Osmose instead restores 1 Dog HP and 1 Dog MP in addition to its 2 Player HP bonus.
 
-## Defeat and Tarot feeding
+## Defeat and feeding
 
 **Feed Dog** remains unavailable while Dog is at 0 HP; the Gameplay State handler rejects feeding while defeated. Subsume does not restore a defeated Dog. Without Brace, fatal damage enters Hibernate at 0 HP. During Brace's active turn, fatal damage triggers Hibernate at 1 HP under the approved design; current runtime still implements the superseded 40% survival roll and failure-triggered Swipe. If battle ends before he reaches 50% MAX HP, Dog remains hibernating and recovers 1 HP per successful world movement step until he revives at 50% MAX HP without an automatic action. The Form 15 Shares Burden of Life sacrifice remains a separate permanent-destruction exception.
 
-## Tarot feeding and Infuse
+## Feeding and Infuse
 
 - A regular Tarot stores exactly one ability from the affected Yōma and a Lucky Tarot also stores exactly one skill.
-- **FEED DOG** consumes one Tarot: a regular Tarot restores 1 HP and grants +1 GP; a Lucky Tarot restores 2 HP and grants +3 GP. HP restoration is capped at Dog's maximum HP. Feeding does not teach the stored skill.
+- **FEED DOG — Unstable Talisman:** consumes one Unstable Talisman. A living Dog restores 3 HP; if Dog is Hibernating, he immediately awakens at 50% MAX HP. Feeding grants 1 GP, with a Medium Chance (40%) to grant 3 GP instead. GP remains subject to Dog's current Form cap and evolution rules.
+- Tarot feeding remains a separate inventory action: a regular Tarot restores 1 HP and grants 1 GP; a Lucky Tarot restores 2 HP and grants 3 GP. Tarot feeding does not awaken a hibernating Dog.
 - **INFUSE INTO DOG** is unlocked at Form 10. It consumes one selected Tarot or Lucky Tarot and teaches its stored canonical Yōma skill, adding that skill to Dog's acquired commanded skills. Gnash, Swipe, and skills Dog already knows cannot be inherited.
-- Both actions operate on the selected Inventory item. Infuse requires an Dosa run, Dog present and above 0 HP, and the Infuse ability in Dog's ability list. The state authority validates the Tarot category, skill eligibility, and selection before consuming it.
+- Both actions operate on the selected Inventory item. Unstable Talisman feeding requires a Dosa run and Dog present; Dog may be alive or Hibernating. Infuse requires Dog alive and the Infuse ability in Dog's ability list. The state authority validates the item category and eligibility before consuming it.
 - GP awards from feeding are processed against the current form's cap. An award that reaches the cap evolves Dog once and does not carry overflow into the next form.
 
 ## Inspect coverage
