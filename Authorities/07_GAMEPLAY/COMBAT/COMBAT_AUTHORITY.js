@@ -12,7 +12,7 @@
 
    Responsibilities:
    - Connect combat to Gameplay State Authority.
-   - Initialize Player and Doggo combat actors.
+   - Initialize Player and Dog combat actors.
    - Resolve actor skill availability.
    - Distinguish inherent, acquired, commanded,
      autonomous, and shared skills.
@@ -28,7 +28,7 @@
    - Skill categories do not impose actor restrictions.
 
    Does not:
-   - Own persistent Player or Doggo statistics.
+   - Own persistent Player or Dog statistics.
    - Define skill costs or effects.
    - Apply damage.
    - Manage enemy encounters.
@@ -87,7 +87,7 @@ function assertGameplayAuthority(gameplay) {
     const requiredMethods = [
         "getState",
         "getPlayerState",
-        "getDoggoState",
+        "getDogState",
         "subscribe"
     ];
 
@@ -162,13 +162,13 @@ function getPlayer() {
     );
 }
 
-function getDoggo() {
+function getDog() {
     assertReady();
 
     const gameState = state.gameplay.getState();
 
     return getActor(
-        ACTOR_IDS.DOGGO,
+        ACTOR_IDS.DOG,
         gameState
     );
 }
@@ -258,8 +258,8 @@ function getAvailableSkills(actorId) {
             }
 
             if (
-                actorId !== ACTOR_IDS.DOGGO &&
-                SKILL_POOL.getDoggoExclusiveSpells().includes(skillId)
+                actorId !== ACTOR_IDS.DOG &&
+                SKILL_POOL.getDogExclusiveSpells().includes(skillId)
             ) {
                 continue;
             }
@@ -407,8 +407,8 @@ function getCombatReadiness() {
         gameState
     );
 
-    const doggoAvailable = isActorAvailable(
-        ACTOR_IDS.DOGGO,
+    const dogAvailable = isActorAvailable(
+        ACTOR_IDS.DOG,
         gameState
     );
 
@@ -420,9 +420,9 @@ function getCombatReadiness() {
             skills: getAvailableSkills(ACTOR_IDS.PLAYER)
         }),
 
-        doggo: Object.freeze({
-            available: doggoAvailable,
-            skills: getAvailableSkills(ACTOR_IDS.DOGGO)
+        dog: Object.freeze({
+            available: dogAvailable,
+            skills: getAvailableSkills(ACTOR_IDS.DOG)
         })
     });
 }
@@ -586,7 +586,7 @@ export const COMBAT_AUTHORITY = Object.freeze({
 
     getActors,
     getPlayer,
-    getDoggo,
+    getDog,
     getActorStatus,
 
     getAvailableSkills,
@@ -607,7 +607,7 @@ export {
 
     getActors,
     getPlayer,
-    getDoggo,
+    getDog,
     getActorStatus,
 
     getAvailableSkills,
