@@ -22,7 +22,7 @@ The JSON sidecar format is `XANADU_DUNGEON_OBJECTS_V1`; the plain-text mapdata f
 
 ### Obelisk Safe Room authoring
 
-The Dungeon Map Designer includes a light-pink `safeRoom` terrain and a centered `obelisk` room marker rendered as a black upward-facing triangle. The Obelisk marker must occupy a Safe Room tile; a floor may contain only one Obelisk. Dungeon Builder validates the marker and terrain in both JSON and plain-text mapdata sidecars. Safe Room terrain uses the same World Instance material target as the beige Player start room. The Obelisk is instantiated by CORE as a Talk NPC; its current room suppresses enemy encounter checks and clears Conditions on entry. On failed Transmog, runtime moves the Obelisk and transfers Safe Room terrain/material assignment to another eligible room on the same floor.
+The Dungeon Map Designer includes a light-pink `safeRoom` terrain and a centered `obelisk` room marker rendered as a black upward-facing triangle. The Obelisk marker must occupy a Safe Room tile; a floor may contain only one Obelisk and must include another eligible ordinary room for same-floor relocation. Dungeon Builder validates the marker and terrain in both JSON and plain-text mapdata sidecars. Safe Room terrain uses the same World Instance material target as the beige Player start room. The Obelisk is instantiated by CORE as a Talk NPC; its current room suppresses enemy encounter checks and clears Conditions on entry. On failed Transmog, runtime moves the Obelisk and transfers Safe Room terrain/material assignment to another eligible room on the same floor.
 
 ## Structural map behavior
 
