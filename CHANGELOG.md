@@ -1,3 +1,11 @@
+## 2026-12-26 — Pound of Flesh Substantiate passive
+
+- Added **Substantiate** as a passive resolved at the start of Pound of Flesh's own Companion turn.
+- Substantiate has a Medium Chance (40%) to kill Pound of Flesh. On death, the clone is removed immediately through existing normal Companion death handling and its turn ends.
+- If Pound of Flesh survives, it proceeds to its existing Medium Chance (40%) Wild Growth attempt. If Wild Growth fails, the existing 1-damage Base Attack and 1-HP cost remain unchanged.
+- Updated the Soul Etcher dossier, CORE dossier, glossary, and changelog. CORE_ENTRY advanced to **1.9.89**.
+- Source-level verification only; no in-game test was performed.
+
 ## 2026-12-26 — Share Charm Call slot placement with Soul Etcher Split Off
 
 - Extracted the existing Charm Call vacant-Companion-slot selection into one CORE resolver and reused it for passive Split Off. Both now select the first available slot using the same `companionSlot` participant metadata.
