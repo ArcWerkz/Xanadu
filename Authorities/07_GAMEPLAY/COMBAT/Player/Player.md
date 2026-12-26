@@ -68,6 +68,7 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 **Purification**
 - **Purify** — Costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1.
 - **Osmose** — Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. When Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. When Dark dominates, a 40% chance deals 1 damage to a random enemy at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
+- **Transmog** is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md).
 
 ## Shared Inventory — Fuse Tarots
 
