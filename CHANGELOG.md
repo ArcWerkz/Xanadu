@@ -3756,5 +3756,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ## 2026-12-26 — Clarify Soul Etcher Crystal generation
 - Clarified the Homunculus Arts Crystal rule across the Soul Etcher dossier, shared Player reference, Interface reference, and root Glossary: each successful Player Shoot or automated Perfect Clone Shoot hit has a Low Chance to generate one Crystal stack while Crystallize is inactive; while Crystallize is active, each successful hit guarantees one stack.
 - Confirmed Crystallize remains an active 2-MP Discipline cast, not a passive. Its two-Player-turn window upgrades Crystal generation to guaranteed application; existing enemy Crystal stacks persist after the window closes.
-- Kept the runtime record honest: current CORE source still fills a facet on every successful Shoot hit and applies enemy stacks only during the active window. The inactive Low Chance rule is documented as approved behavior but is not yet implemented in CORE.
-- Documentation-only update; no gameplay source was changed and no browser or in-game test was performed.
+- At the time of this documentation clarification, CORE still used unconditional facet growth outside the active window; that implementation gap is corrected in the subsequent same-day runtime update below.
+
+
+## 2026-12-26 — Implement Soul Etcher Crystal generation chance
+- Updated CORE_ENTRY to roll the canonical Low Chance (20%) for each successful Soul Etcher Player Shoot and automated Perfect Clone Shoot while Crystallize is inactive. During Crystallize's active window, each successful hit generates one Crystal stack without a chance roll.
+- A successful generation fills one available crystal facet (up to three) and adds one Crystal stack to the struck living enemy (up to three). A Shoot that deals no damage does not trigger Crystal generation. The same helper serves Player and Perfect Clone Shoot.
+- Updated Skill Ledger's Crystallize effect metadata to record the inactive 20% chance, active guaranteed generation, per-successful-hit roll scope, and facet generation.
+- Updated Soul Etcher and shared Player dossiers, Interface reference, and Glossary to match the implemented behavior. CORE_ENTRY is now 1.9.99; Skill Ledger is 1.0.34.
+- Static source inspection only; no browser or in-game combat test has been performed.
