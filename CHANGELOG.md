@@ -1,3 +1,12 @@
+## 2026-12-25 — Gambler paired 12 Chambers cylinders and bullet activation
+
+- Reduced both cylinder displays to two-thirds of the previous size and arranged them diagonally: Gambler upper-right, Sharpshooter lower-left.
+- CORE now prepares a random Gambler validator chamber and glyph when 12 Chambers becomes ready. The loaded bullet is displayed in the Gambler cylinder and is the activation control; the separate ACTIVATE button is removed.
+- Clicking the displayed bullet consumes that prepared validator and runs the existing 12 Chambers resolution. CORE publishes the actual Sharpshooter landing chamber/glyph and spin sequence; the Sharpshooter cylinder animates three revolutions and settles on the resolved chamber.
+- Preserved the existing random landing, empty-chamber mismatch, glyph match, established chamber effects, explosion, and Sharpshooter event-loading mechanics.
+- CORE_ENTRY advanced to 1.9.61; Interface Authority advanced to 1.26.44. Updated CORE, Interface, and Gambler dossiers.
+- Source-level integration inspection only; no browser visual or in-game battle test was run.
+
 ## 2026-12-25 — Gambler 12 Chambers live cylinder UI
 
 - Replaced the six-name outcome grid in the 12 Chambers Discipline with a front-facing six-chamber cylinder: six circular, recessed cartridge-base openings arranged radially around a center hub.
