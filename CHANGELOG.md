@@ -1,3 +1,9 @@
+## 2026-12-26 — Redraw Soul Etcher anatomical Heart glyph
+
+- Replaced the prior Heart illustration with a larger anatomical silhouette featuring the great vessels, broad myocardium, ventricular separation, and coronary surface detail.
+- The 272 px glyph occupies a 284 px interaction area, larger than either individual clone slot. Removed the HP readout from the SVG; the normalized two-decimal value is a separate HTML text element. Health gain / loss feedback is a separate + / − indicator.
+- Preserved live health fill, disabled state, Heart action, and clone-slot wiring. Interface Authority advanced to **1.26.83**. Source-level verification only; no live in-game visual test was performed.
+
 ## 2026-12-26 — Enlarge and anatomically detail Soul Etcher Heart
 
 - Enlarged the in-game Soul Etcher Body Horror Heart glyph from 156 px to 212 px within a 224 px interaction area.
