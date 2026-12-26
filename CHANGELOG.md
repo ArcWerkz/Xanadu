@@ -1,3 +1,10 @@
+## 2026-12-26 — Homunculus Arts Skill Ledger and duration alignment
+
+- Added declarative Skill Ledger records for Crystallize, Process, and Prime / Detonate, including their costs, target contracts, window/cooldown rules, healing, shard consumption, area damage, and Companion outcome chances. Skill Ledger advanced to **1.0.31**.
+- Corrected Crystallize's round boundary so its two-Player-turn application window covers the activation Player turn and the immediately following Player turn, rather than three inclusive Player turns. The existing one-Player-turn cooldown begins after the window closes.
+- CORE_ENTRY advanced to **1.9.97**. Updated the CORE, Soul Etcher, and Combat / Combat Flow dossiers to record the verified route and exact timing.
+- Source-level checks only; no browser visual or live in-game combat test was performed.
+
 ## 2026-12-26 — Implement Soul Etcher Homunculus Arts
 
 - Registered Crystallize, Process, and Prime / Detonate as executable Homunculus Arts Discipline abilities through the existing Player class action validation and execution route; retained the existing Tarot invocation.
