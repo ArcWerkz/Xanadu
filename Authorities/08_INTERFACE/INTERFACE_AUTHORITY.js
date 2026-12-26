@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.68";
+const AUTHORITY_VERSION = "1.26.69";
 
 const state = {
     status: "uninitialized",
@@ -3803,8 +3803,22 @@ function renderTurnMenu() {
         } else {
             const classId = String(state.data.player?.class || "dosa").toLowerCase();
             if (classId === "brawler") addOption("PUMMEL", "ability.pummel");
-            else if (classId === "gambler") {
-                for (const skillId of PLAYER_COMBAT_ACTIONS.gambler || []) addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+            else if (classId === "gambler" || classId === "soul_etcher") {
+                const actions = PLAYER_COMBAT_ACTIONS[classId] || [];
+                for (const skillId of actions) {
+                    const livingCompanions = state.combatParticipants.filter(participant =>
+                        participant.id !== "player" && Number(participant.vitals?.hp) > 0 &&
+                        participant.metadata?.substituteOnly !== true &&
+                        participant.vitals?.targetable !== false && participant.metadata?.targetable !== false
+                    );
+                    addOption(
+                        skillId.replace(/_/g, " ").toUpperCase(),
+                        "ability." + skillId,
+                        false,
+                        (skillId === "absorb" && livingCompanions.length === 0) ||
+                        (skillId === "point" && Number(state.data.player?.hp) <= 2)
+                    );
+                }
             } else if (classId !== "dosa") addOption("GUARD", "ability.guard");
             const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
             const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
@@ -4493,6 +4507,110 @@ function renderDosaMysticArts(panel) {
     renderKnownSpells(panel);
 }
 
+function createSoulEtcherSvg(tag, attrs = {}) {
+    const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, String(value));
+    return node;
+}
+
+function createSoulEtcherHeartGlyph(hp, maxHp, disabled) {
+    const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": "Anatomical heart representing Player HP" });
+    const ratio = Math.max(0, Math.min(1, Number(maxHp) > 0 ? Number(hp) / Number(maxHp) : 0));
+    const defs = createSoulEtcherSvg("defs");
+    const clip = createSoulEtcherSvg("clipPath", { id: "soul-etcher-heart-clip" });
+    clip.appendChild(createSoulEtcherSvg("rect", { x: 0, y: 100 - ratio * 100, width: 100, height: ratio * 100 }));
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+    const silhouette = "M50 91 C43 83 12 62 12 39 C12 22 24 12 39 17 C45 20 49 26 51 32 C56 20 66 13 78 18 C93 24 96 39 89 54 C81 70 61 84 50 91 Z";
+    svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabled ? "#77736f" : "#4a3434", stroke: disabled ? "#999" : "#d6a0a0", "stroke-width": 3 }));
+    svg.appendChild(createSoulEtcherSvg("path", { d: silhouette, fill: disabled ? "#77736f" : "#b92732", "clip-path": "url(#soul-etcher-heart-clip)" }));
+    svg.appendChild(createSoulEtcherSvg("path", { d: "M48 18 C45 7 49 3 56 5 L63 9 L62 21 M68 19 C68 8 76 6 81 12 L83 21 M48 38 C39 43 34 54 37 63 M57 42 C66 48 69 57 66 66 M48 67 C52 73 57 77 62 79", fill: "none", stroke: disabled ? "#aaa" : "#e5a0a0", "stroke-width": 3, "stroke-linecap": "round" }));
+    return svg;
+}
+
+function createSoulEtcherStageGlyph(stage) {
+    const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": stage.replace(/_/g, " ") });
+    const ink = stage === "perfect_clone" ? "#d7d0c5" : stage === "organelle" ? "#a9c9bb" : "#c97878";
+    if (stage === "pound_of_flesh") {
+        svg.appendChild(createSoulEtcherSvg("path", { d: "M50 9 C62 17 78 15 85 32 C96 55 79 83 56 90 C34 97 12 78 14 55 C16 38 29 29 34 16 C40 20 45 19 50 9 Z", fill: "#8e3540", stroke: ink, "stroke-width": 4 }));
+        svg.appendChild(createSoulEtcherSvg("path", { d: "M33 50 C41 39 57 39 67 51 C58 63 43 66 33 50 Z", fill: "#d98d8d", stroke: ink, "stroke-width": 3 }));
+    } else if (stage === "organelle") {
+        svg.appendChild(createSoulEtcherSvg("circle", { cx: 50, cy: 50, r: 38, fill: "#293b3a", stroke: ink, "stroke-width": 5 }));
+        svg.appendChild(createSoulEtcherSvg("circle", { cx: 50, cy: 50, r: 15, fill: "#b85d75", stroke: "#e9b7c2", "stroke-width": 4 }));
+        svg.appendChild(createSoulEtcherSvg("path", { d: "M24 32 Q40 18 56 27 M68 63 Q57 79 39 72", fill: "none", stroke: ink, "stroke-width": 4, "stroke-linecap": "round" }));
+        for (const [x,y] of [[27,59],[69,34],[61,75]]) svg.appendChild(createSoulEtcherSvg("circle", { cx:x, cy:y, r:4, fill: "#e7a1aa" }));
+    } else {
+        svg.appendChild(createSoulEtcherSvg("path", { d: "M50 10 C39 10 32 19 32 31 C32 42 39 49 50 49 C61 49 68 42 68 31 C68 19 61 10 50 10 Z M23 88 C24 64 34 55 50 55 C66 55 76 64 77 88 Z", fill: "#d7d0c5", stroke: ink, "stroke-width": 4 }));
+        svg.appendChild(createSoulEtcherSvg("path", { d: "M43 29 Q50 24 57 29 M44 38 Q50 42 56 38", fill: "none", stroke: "#6e2936", "stroke-width": 3, "stroke-linecap": "round" }));
+        svg.appendChild(createSoulEtcherSvg("path", { d: "M50 55 L50 86 M37 66 L50 74 L63 66", fill: "none", stroke: "#7e3e49", "stroke-width": 3 }));
+    }
+    return svg;
+}
+
+function renderSoulEtcherBodyHorror(section) {
+    const player = state.data.player || {};
+    const companions = state.combatParticipants.filter(participant =>
+        participant.id !== "player" && participant.side === "party" &&
+        participant.metadata?.substituteOnly !== true
+    );
+    const clones = companions.filter(participant =>
+        participant.metadata?.soulEtcherClone === true && Number(participant.vitals?.hp) > 0
+    );
+    const bySlot = new Map(clones.map(clone => [Number(clone.metadata.companionSlot), clone]));
+    const heart = makeCommand("", "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 0);
+    heart.classList.add("xan-soul-etcher-heart");
+    heart.appendChild(createSoulEtcherHeartGlyph(player.hp, player.maxHp, clones.length === 0));
+    heart.appendChild(element("span", "xan-soul-etcher-heart-vitals", "HP " + player.hp + "/" + player.maxHp));
+    heart.setAttribute("aria-label", "Transfer 1 Player HP to every living clone");
+    heart.title = "Transfer 1 Player HP to every living clone";
+    const layout = element("div", "xan-soul-etcher-body-horror");
+    layout.style.display = "flex";
+    layout.style.alignItems = "center";
+    layout.style.gap = "14px";
+    layout.appendChild(heart);
+    const slots = element("div", "xan-soul-etcher-clone-slots");
+    slots.style.display = "grid";
+    slots.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
+    slots.style.gap = "10px";
+    slots.style.flex = "1";
+    for (let index = 1; index <= 2; index += 1) {
+        const clone = bySlot.get(index);
+        const occupant = companions.find(participant => Number(participant.metadata?.companionSlot) === index);
+        const card = element("div", "xan-soul-etcher-clone-slot" + (clone ? " is-occupied" : " is-empty"));
+        card.style.border = "1px solid rgba(190,160,145,.35)";
+        card.style.borderRadius = "8px";
+        card.style.padding = "8px";
+        card.style.textAlign = "center";
+        card.style.minWidth = "0";
+        if (clone) {
+            const stage = clone.metadata.soulEtcherStage || "pound_of_flesh";
+            const glyph = createSoulEtcherStageGlyph(stage);
+            glyph.style.width = "58px";
+            glyph.style.height = "58px";
+            card.appendChild(glyph);
+            card.appendChild(element("strong", "xan-soul-etcher-stage", stage.replace(/_/g, " ").toUpperCase()));
+            card.appendChild(element("div", "xan-soul-etcher-clone-hp", "HP " + clone.vitals.hp +
+                (clone.vitals.maxHp ? "/" + clone.vitals.maxHp : " // NO MAX")));
+            if (stage === "organelle") card.appendChild(element("small", "xan-soul-etcher-growth", "GROWTH " +
+                Math.min(3, Number(clone.metadata.organelleHpGained) || 0) + "/3"));
+            if (stage === "perfect_clone") card.appendChild(element("small", "xan-soul-etcher-growth", "HARDENING +" +
+                (Number(clone.metadata.geneticHardeningDamage) || 0) + " DMG"));
+        } else {
+            const empty = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": occupant ? "Companion occupies this slot" : "Empty clone slot" });
+            empty.style.width = "58px";
+            empty.style.height = "58px";
+            empty.appendChild(createSoulEtcherSvg("circle", { cx:50, cy:50, r:34, fill:"none", stroke:"#716c67", "stroke-width":4, "stroke-dasharray":"7 7" }));
+            card.appendChild(empty);
+            card.appendChild(element("strong", "", occupant ? "OCCUPIED" : "EMPTY"));
+            card.appendChild(element("div", "", occupant ? occupant.name : "CLONE SLOT " + index));
+        }
+        slots.appendChild(card);
+    }
+    layout.appendChild(slots);
+    section.appendChild(layout);
+    section.appendChild(element("p", "xan-help-text", "The Heart tracks Player HP. Each living clone occupies a normal Companion slot; the two growth slots mirror its stage and HP. Split Off is automatic and does not appear in the Action Command list."));
+}
+
 function renderDisciplineGroup(panel, disciplineId) {
     const currentClass = String(state.data.player?.class || "dosa").toLowerCase();
     const skillIds = PLAYER_DISCIPLINE_ABILITIES[currentClass]?.[disciplineId] || [];
@@ -4501,7 +4619,9 @@ function renderDisciplineGroup(panel, disciplineId) {
         purify: "purification.purify", osmose: "purification.osmose"
     };
     const section = makeSection("DISCIPLINE // " + (disciplineId === "stance" ? "STANCE" : disciplineId.replace(/_/g, " ").toUpperCase()));
-    if (currentClass === "brawler" && disciplineId === "stance") {
+    if (currentClass === "soul_etcher" && disciplineId === "body_horror") {
+        renderSoulEtcherBodyHorror(section);
+    } else if (currentClass === "brawler" && disciplineId === "stance") {
         const participant = state.combatParticipants.find(entry => entry.id === "player");
         const conditions = participant?.conditions || [];
         const stance = conditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
@@ -5913,8 +6033,8 @@ function renderCharacterSelect() {
         },
         {
             id: "soul_etcher", name: "Soul Etcher",
-            role: "Soul-energy combatant // Charm and Tarot techniques",
-            description: "A supernatural fighter who weaponizes condensed soul energy, substitutes a Charm Yōma into danger, casts Tarot skills through Yōma techniques, and subsumes weakened beings.",
+            role: "Soul-energy combatant // living-flesh cultivation",
+            description: "A supernatural fighter who weaponizes condensed soul energy, substitutes a Charm Yōma, casts Tarot skills through Yōma techniques, and cultivates living flesh into persistent clones.",
             abilities: [
                 ["Crystalize", "Deals 1 damage. After a target takes three Crystalize hits, the third-hit sequence deals 2 damage to all enemies."],
                 ["Substitute", "Summons a Charm Yōma to take incoming damage in Soul Etcher's place for 2 turns. If killed early, Soul Etcher takes 1 HP and 1 MP damage; the Charm item is not consumed."]
@@ -5923,8 +6043,12 @@ function renderCharacterSelect() {
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "Uses stored enemy techniques through Tarot vessels.", abilities: [
                     ["Homunculus Arts", "1 HP. Uses Tarot skills as a Yōma would; the Tarot is destroyed after use."]
                 ]},
-                { id: "body_horror", name: "Body Horror", description: "Consumes weakened supernatural beings to regenerate.", abilities: [
-                    ["Body Horror", "At 30% HP or less, subsumes a Charm Yōma or enemy Yōma, restoring 4 HP and 2 MP. The target becomes a corpse after 2 turns."]
+                { id: "body_horror", name: "Body Horror", description: "A living-flesh cultivation system represented by a Player-HP Heart and two clone-growth slots.", abilities: [
+                    ["Split Off", "Passive at Player-turn start: sheds 1 Player HP to create a 1-HP Pound of Flesh. Not an Action Command."],
+                    ["Pound of Flesh", "1 HP; automatic Base Attack deals 1 damage and costs 1 HP. Medium Chance (40%) Wild Growth once per Player turn evolves it into Organelle."],
+                    ["Organelle", "Starts at 2 HP with no MAX HP cap. +1 expiry turn; Medium Chance (40%) to draw aggression; High Chance (65%) to Absorb another living Companion on its turn. After gaining 3 HP, High Chance (65%) to evolve into Perfect Clone."],
+                    ["Perfect Clone", "5 HP, no expiry. Genetic Hardening adds 1 damage per Organelle HP above 3. Low Chance (20%) automatic Shoot at Player-turn start."],
+                    ["Heart", "Click to spend 1 Player HP and restore 1 HP to every living clone. Greyed out with no living clones."]
                 ]}
             ]
         }
