@@ -4753,9 +4753,13 @@ function renderSoulEtcherHomunculusArts(section) {
     commands.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
     commands.style.gap = "12px";
     const crystallizeId = processTargets.length ? "ability.process" : "ability.crystallize";
-    const crystallizeLabel = processTargets.length ? "PROCESS" : "CRYSTALLIZE";
+    const windowActive = Number(metadata.soulEtcherCrystallizeWindowEndRound) > 0;
+    const cooldownTurns = Number(metadata.soulEtcherCrystallizeCooldownTurnsRemaining) || 0;
+    const crystallizeLabel = processTargets.length ? "PROCESS" :
+        windowActive ? "CRYSTALLIZE // ACTIVE" :
+        cooldownTurns > 0 ? "CRYSTALLIZE // COOLDOWN" : "CRYSTALLIZE";
     const crystallizeButton = makeCommand(crystallizeLabel, crystallizeId,
-        !processTargets.length && Number(state.data.player?.mp) < 2);
+        !processTargets.length && (Number(state.data.player?.mp) < 2 || windowActive || cooldownTurns > 0));
     crystallizeButton.classList.add("xan-homunculus-command");
     crystallizeButton.prepend(createHomunculusArtsButtonGlyph());
     commands.appendChild(crystallizeButton);
