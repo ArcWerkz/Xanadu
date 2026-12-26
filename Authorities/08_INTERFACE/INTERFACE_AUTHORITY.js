@@ -5314,13 +5314,14 @@ function renderCharacterSelect() {
             role: "Risk specialist // deception and firearms",
             description: "A volatile combatant who manipulates enemy behavior, wagers resources for temporary advantages, and channels chance through a rotating chamber.",
             abilities: [
-                ["Bluff", "Low Chance (20%) to convince one enemy to leave; failure draws enemy aggro."],
+                ["Take Cover", "0 MP; Medium Chance (40%) to evade the next incoming damage instance against the Player, including DOT. 1-turn cooldown. If Gambler actually takes damage, automatically applies Coin Toss Tails' secondary escape effect without a cast or extra Player action and puts the normal Coin Toss skill on a 1-turn cooldown."],
                 ["Shoot", "0 cost; deals 1 damage, cannot be blocked, and never misses."],
-                ["Coin Toss", "5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot +1 damage and each successful shot drains 1 HP. Tails: Shoot deals 0 damage and Bluff chance becomes 50%."]
+                ["Coin Toss", "5 Gold and 1 MP; result lasts 2 turns. Heads: Shoot +1 damage and each successful shot drains 1 HP. Tails: retains its 50% secondary escape chance; no Shoot damage penalty."]
             ],
             disciplines: [
                 { id: "miser", name: "Miser", description: "Turns bargaining and desperation into combat leverage.", abilities: [
                     ["Haggle", "1 HP and 1 Gold; lasts 1 turn and halves Gambler Class Ability costs."],
+                    ["Bribe", "Offer 333 / 666 / 999 Gold directly from the Player's current Gold balance. Unit: 40% / 65% / 100%; Swarm: 20% / 40% / 65%; Stalker: 0% / 20% / 20%. Success chance scales by current HP / maximum HP. Bosses and other targets are ineligible."],
                     ["Extort", "3 MP. At 30% HP or less: Medium Chance to extort Tarot or Gold per enemy ledger and size; Low Chance to extort a Yōma Charm."]
                 ]},
                 { id: "twelve_chambers", name: "12 Chambers", description: "A double-tumbler weapon: the ghost gun spins opposite the actual gun. Both must match for the effect; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP.", abilities: [
@@ -5332,7 +5333,7 @@ function renderCharacterSelect() {
                     ["Fool", "Seals all abilities for 1 turn; the next ability cast gains +3 damage."]
                 ]}
             ],
-            note: "Gambler intentionally has three defining Class Abilities. Six of the twelve chamber outcomes are currently specified."
+            note: "Gambler has Shoot and Coin Toss as Class Abilities; Take Cover replaces shared Guard. Bluff is WIP-only. Six of the twelve chamber outcomes are currently specified."
         },
         {
             id: "soul_etcher", name: "Soul Etcher",
