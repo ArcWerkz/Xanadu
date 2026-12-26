@@ -1,13 +1,13 @@
 ## 2026-12-25 — Reactive Dog Brace and shared Call ledger correction
 
-- Replaced Dog's former Guard action with the redesigned **Brace** stance. Dog Guard's innate access and `dog.guard` command route are removed; generic Player Guard and Hunter's Hound Guard remain separate.
+- Replaced Dog's former Guard action with the redesigned **Brace** stance. Dog Guard's innate access, `dog.guard` command route, and shared Guard companion access are removed; generic Player Guard, Hunter's Hound Guard, and friendly Charm Yōma Guard remain separate.
 - Brace now costs **0 MP**, has a **2-turn cooldown**, and lasts **1 turn**. While active, each positive damage instance Dog takes has a **Low Chance (20%)** to trigger an immediate free Swipe if Dog survives.
 - With **Light dominant**, Brace restores 1 Dog HP at turn end only if Dog took no damage during the active turn. With **Dark dominant**, each enemy hit by Dog's Swipe has a **Low Chance (20%)** to receive the existing Frozen condition for one enemy turn.
 - Removed Brace's old enemy-aggro redirection, fatal-survival roll, 1-HP interception, and Swipe-on-failure behavior. Fatal damage now enters Hibernate at 0 HP regardless of Brace.
 - Wired Brace's damage reaction through CORE's direct damage resolver and Skill Execution Authority's damage callback. Dark Freeze applies to both commanded Swipe and Brace-triggered Swipe.
 - Corrected Skill Ledger Call: it is now a shared `player_ability`, owned by Player, with a 3 MP base cost and no Talisman cost or Dosa/Purification assignment. Removed Call from the Dosa Purification hierarchy and corrected CORE's stale error text.
 - Updated Dog, Player, Dosa, Combat, Combat Flow, CORE, Interface, and Glossary references. Combat Flow's Brace and Call audit discrepancies are now marked resolved.
-- Runtime versions: CORE_ENTRY 1.9.74; Skill Execution Authority 1.2.0; Skill Ledger 1.0.23; Dog Combat Authority 1.2.5; Combat Actors 1.4.8; Interface Authority 1.26.60.
+- Runtime versions: CORE_ENTRY 1.9.74; Skill Execution Authority 1.2.0; Skill Ledger 1.0.24; Dog Combat Authority 1.2.5; Combat Actors 1.4.8; Interface Authority 1.26.60.
 - Static syntax and source assertions only; no browser or in-game test was performed.
 
 ## 2026-12-25 — Tarot and Dosa catalogue audit / dossier reconciliation
