@@ -1,3 +1,11 @@
+## 2026-12-25 — Dog Embody, Balance Portrait, and Form 5 Transfer
+- Added Dog's commanded Embody action alongside Yōma Ledger Gnash and Swipe. Embody requires Light or Dark dominance and remains active until that dominance shifts. Light restores 1 Dog HP per Dog turn and adds Player Humanity × 0.100 damage; Dark adds 1 damage and costs Dog 1 HP per Dog turn.
+- Wired Embody through the canonical Skill Pool, Skill Ledger, Dog Combat Authority, Combat Actors access catalogue, CORE Dog command route, turn-start effect resolution, and shared damage resolver.
+- Redesigned Dog's Discipline header with a wolf silhouette: neutral grey, Dark purple, Light white. Brace and automatic Hibernation remain available.
+- Moved Dog Spellbook Transfer unlock from Form 13 to Form 5 in Gameplay State and Interface; condition selection and replacement confirmation remain unchanged.
+- Moved Bargain to the Player-class WIP reserve as an unassigned, non-executable concept; no runtime registration remains.
+- Updated Dog, Interface, WIP Player Classes, and Glossary dossiers/linkbacks. Static syntax checks are required; no in-game Dog turn test has been performed.
+
 ## 2026-12-25 — Dosa Purify, Osmose, and Light/Dark Balance
 - Replaced the legacy Purification Seal command with Purify: 2 MP + 1 Mirror charge, Low Chance (20%) instant kill; a miss consumes one additional Mirror charge. Success uses the shared enemy-defeat/reward transaction.
 - Reworked Osmose to sacrifice 1 HP and 1 MP and restore 1 Lantern and 1 Mirror charge, capped at 3 and 2 per battle.
