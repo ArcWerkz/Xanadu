@@ -91,6 +91,20 @@ The selected Player class determines eligibility for its class abilities and all
 
 For each damage instance, the assigned primary stat is added to the base amount before existing outgoing modifiers: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. CORE applies MIGHT to Player Class Ability damage and SOUL to Player Discipline Ability damage; CORE and Skill Execution Authority apply HUMANITY to Companion-origin attacks and skills. The category is carried through redirects, multi-hit/area hits, and supported damage-over-time ticks, so the contribution is applied once per hit/tick. WIT is reserved for Player Spell damage; none of the currently connected Player Spellbook Spells deals direct damage, so that category has no live damage-producing route yet.
 
+### Gambler — Miser Bribe
+
+Bribe is an executable Gambler → Miser Discipline Ability, not a shared Player ability or a Gambler Class Ability. The Miser row remains Haggle → Bribe → Extort. Bribe opens a target-and-offer panel and submits the selected target ID with one exact offer: 333, 666, or 999 Gold.
+
+| Offer | Unit | Swarm | Stalker |
+|---:|---:|---:|---:|
+| 333 Gold | 40% | 20% | 0% |
+| 666 Gold | 75% | 40% | 20% |
+| 999 Gold | 100% | 75% | 20% |
+
+These are base chances. CORE multiplies the selected base chance by Player current HP / maximum HP. The Player pays the full selected offer from the existing `player.gold` balance before the roll, on both success and failure. The offer must be fully affordable. Success removes a living, targetable Unit / Swarm / Stalker Yōma participant from the encounter; it is a departure, not a defeat or a normal kill-reward event. Bosses, other categories, non-enemies, defeated targets, and untargetable participants are rejected.
+
+The UI's vertical offer buttons display the base chance and are disabled when the current Gold balance cannot cover the offer. CORE constructs a class-sourced Player Ability action; Player Combat Authority enforces the active Player turn and target contract; Player Action Validator delegates class validation to Player Class Combat Authority; the class authority confirms executable Miser ownership; CORE_ENTRY applies payment and resolution. Skill Pool and Skill Ledger provide the registered identity and declarative rule record. Haggle and Extort retain their existing behavior. See the [canonical Miser path dossier](Player/Classes/GAMBLER/miser.md).
+
 ## Dosa class and discipline routes
 
 ### Class abilities
