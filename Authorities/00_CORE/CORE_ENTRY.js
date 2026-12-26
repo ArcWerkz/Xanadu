@@ -1334,7 +1334,10 @@ function resolveSoulEtcherCrystallize(action) {
 }
 
 function resolveSoulEtcherProcess(action) {
-    const targetId = getActionTargetId(action);
+    const explicitTargetId = getExplicitActionTargetId(action);
+    const targetId = explicitTargetId || getLivingEnemies().find(enemy =>
+        (enemy.conditions || []).some(condition => condition.type === "soul_etcher_crystal" && Number(condition.stacks) >= 3)
+    )?.id || null;
     const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
     const crystal = (target?.conditions || []).find(condition => condition.type === "soul_etcher_crystal");
     if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0 || Number(crystal?.stacks) < 3) {
