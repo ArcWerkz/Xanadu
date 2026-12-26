@@ -34,7 +34,7 @@
    ========================================================= */
 
 const MODULE_ID = "COMBAT_ACTORS";
-const MODULE_VERSION = "1.4.6";
+const MODULE_VERSION = "1.4.7";
 
 /* Current class abilities are shared by combat access and the interface. */
 export const PLAYER_CLASS_ABILITIES = Object.freeze({
@@ -53,8 +53,8 @@ export const PLAYER_COMBAT_ACTIONS = Object.freeze({
 
 export const PLAYER_DISCIPLINE_ABILITIES = Object.freeze({
     dosa: Object.freeze({
-        occultism: Object.freeze(["embalm", "fuse_tarots"]),
-        purification: Object.freeze(["purify", "osmose", "transmog"])
+        occultism: Object.freeze(["embalm"]),
+        purification: Object.freeze(["purify", "osmose"])
     }),
     mercenary: Object.freeze({
         combat_stim: Object.freeze(["adrenaline", "sedative"]),
