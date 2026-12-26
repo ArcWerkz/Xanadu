@@ -353,10 +353,10 @@ export function createBattleAuthority() {
         }
 
         const safeUpdates = clone(updates);
-        const doggoRecoveringFromHibernate = participantId === "doggo" &&
-            (current.conditions || []).some(condition => condition.type === "doggo_hibernating") &&
+        const dogRecoveringFromHibernate = participantId === "dog" &&
+            (current.conditions || []).some(condition => condition.type === "dog_hibernating") &&
             Number(safeUpdates.vitals?.hp) > 0;
-        if (safeUpdates.vitals && current.vitals && Number(current.vitals.hp) <= 0 && !doggoRecoveringFromHibernate) {
+        if (safeUpdates.vitals && current.vitals && Number(current.vitals.hp) <= 0 && !dogRecoveringFromHibernate) {
             safeUpdates.vitals = { ...current.vitals, ...safeUpdates.vitals, hp: 0 };
         }
         const updated = normalizeParticipant({ ...current, ...safeUpdates, id: current.id });
