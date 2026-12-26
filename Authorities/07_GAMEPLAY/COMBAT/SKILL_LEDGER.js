@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.14
+ * Version: 1.0.15
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.14";
+const VERSION = "1.0.15";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -83,6 +83,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
     name: "Gambler",
     abilities: Object.freeze(["shoot", "coin_toss"]),
     combatActions: Object.freeze(["take_cover"]),
+    passiveEffects: Object.freeze(["coin_toss_on_damage"]),
     disciplines: Object.freeze({
       miser: Object.freeze({
         name: "Miser",
@@ -163,7 +164,8 @@ export const SKILL_CLASSIFICATIONS = Object.freeze({
   ONMYOJI: "onmyoji",
   YOMA: "yoma",
   AUTONOMOUS: "autonomous",
-  SPELL: "spell"
+  SPELL: "spell",
+  CLASS_PASSIVE: "class_passive"
 });
 
 /* =========================================================
@@ -795,14 +797,27 @@ const DEFINITIONS = {
       type: "evade_next_damage_instance",
       chance: 0.40,
       includesDamageOverTime: true,
-      consumesOnAttempt: true,
-      onDamageTaken: {
-        skillId: "coin_toss",
-        outcome: "tails",
-        cast: false,
-        additionalPlayerAction: false,
-        normalSkillCooldownTurns: 1
-      }
+      consumesOnAttempt: true
+    }
+  },
+
+  coin_toss_on_damage: {
+    id: "coin_toss_on_damage",
+    name: "Coin Toss — Damage Response",
+    classification: "class_passive",
+    owner: { type: "class", id: "gambler" },
+    trigger: {
+      type: "positive_player_damage_applied",
+      minimumDamage: 1
+    },
+    effect: {
+      type: "apply_coin_toss_result",
+      result: "tails",
+      bluffSuccessChance: 0.5,
+      durationTurns: 2,
+      cast: false,
+      additionalPlayerAction: false,
+      normalSkillCooldown: { skillId: "coin_toss", turns: 1 }
     }
   },
 
