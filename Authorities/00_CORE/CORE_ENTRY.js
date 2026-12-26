@@ -3319,7 +3319,7 @@ async function executePlayerClassAbility(action) {
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) throw new Error("Point requires a living enemy target.");
-        resolveSoulEtcherPointCrystal(target);
+        const crystalConsumed = resolveSoulEtcherPointCrystal(target);
         const companions = getSoulEtcherLivingCompanions();
         const hp = Number(playerState.hp) - 2;
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
