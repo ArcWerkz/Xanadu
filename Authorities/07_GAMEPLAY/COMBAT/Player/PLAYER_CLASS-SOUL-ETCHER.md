@@ -1,6 +1,6 @@
 # PLAYER CLASS DOSSIER — SOUL ETCHER
 
-A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and subsumption.
+A soul-energy combatant using Charm Yōma substitution, Tarot techniques, and the Body Horror discipline's living-flesh growth system.
 
 ## Player abilities
 
@@ -25,6 +25,28 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 - **Early death penalty:** If the summoned Yōma is killed before the duration ends, Soul Etcher takes 1 HP damage and 1 MP damage.
 - **Runtime selection:** Select a targetable Charm Yōma by Charm ID using `ability.substitute:<charmId>`. The Charm item itself is not consumed.
 
+## Player Combat Actions
+
+The Soul Etcher Combat Actions list contains:
+
+### Shoot
+- The standard Player Shoot action.
+
+### Absorb
+- **Target:** Randomly selects one living Companion.
+- **Effect:** Attempts to overwhelm the selected Companion with masses of flesh and teeth.
+- **Success chance:** Medium Chance (40%) to kill the selected Companion.
+- **On success:** Soul Etcher gains 1 HP per turn for 2 turns.
+- **On failure:** Soul Etcher takes 2 damage.
+- **Cost:** 0 MP.
+- **Requirement:** At least one living Companion.
+- There is no weakened-enemy condition or chance modifier.
+
+### Point
+- **With living Companions:** Commands every living Companion to immediately attack the selected enemy during the Player's turn. Each living Companion deals 1 damage.
+- **Without living Companions:** Soul Etcher spends 2 HP; an Organelle is generated to strike the selected enemy for damage equal to the Player's current HP divided by 2. The generated Organelle is placed into a Companion slot after the Player's turn and then follows the normal Organelle growth, behavior, and expiry rules.
+- **Cost:** 2 Player HP.
+
 ## Subclass disciplines
 
 ### Homunculus Arts
@@ -36,10 +58,39 @@ Call / Dismiss is not a class ability or subclass discipline skill. It remains i
 
 ### Body Horror
 
-#### Body Horror
-- **Target:** A Charm Yōma or enemy Yōma at 30% HP or less.
-- **Effect:** Subsumes the target and regenerates Soul Etcher by 4 HP and 2 MP.
-- **Aftereffect:** The target becomes a corpse after 2 turns.
+Body Horror is a living-flesh cultivation Discipline. Its interface is a heart glyph to the left of two growth slots.
+
+#### Heart and growth-slot display
+- The heart glyph represents Soul Etcher's current HP and updates whenever Player HP is lost or restored.
+- The two slots represent the HP and growth stage of up to two living flesh clones. Each occupied slot displays a stage glyph for Pound of Flesh, Organelle, or Perfect Clone.
+- Clicking the heart transfers 1 HP from Soul Etcher to each living clone, regardless of its current growth stage. With only one living clone, that clone receives the 1 HP.
+- The heart is greyed out when no living clones are present.
+- Passive Split Off HP loss is reflected by the heart; Split Off is not an Action Command.
+
+#### Split Off — passive
+- Automatically triggers at the start of the Player's turn.
+- Sheds 1 Player HP and creates one living Pound of Flesh with 1 HP.
+- Costs 0 MP and does not appear in the Player Action Command list.
+- The Pound of Flesh occupies one Companion slot for 2 turns, then dissolves unless it evolves.
+
+#### Pound of Flesh
+- **HP:** 1.
+- **Base Attack:** Automatically strikes an enemy for 1 damage, spending 1 HP. This is an automatic event, not a displayed Action Command.
+- **Wild Growth:** Once per turn, has a Medium Chance (40%) to evolve into an Organelle.
+- **Expiry:** Occupies a Companion slot for 2 turns before dissolving if it has not evolved.
+
+#### Organelle
+- **Starting HP:** 2; has no MAX HP cap.
+- **Expiry:** Reaching Organelle stage extends the clone's expiry by 1 turn.
+- **Aggression:** Medium Chance (40%) to draw enemy aggression.
+- **Absorb behaviour:** If another living Companion is present, High Chance (65%) to cast Absorb on its turn.
+- **Evolution:** After gaining at least 3 HP, has a High Chance (65%) to evolve into a Perfect Clone.
+
+#### Perfect Clone
+- **HP:** 5.
+- **Persistence:** Removes the clone's expiry condition.
+- **Genetic Hardening:** Gains +1 damage for every HP gained as an Organelle above 3 HP.
+- **Shoot:** Has a Low Chance (20%) to cast Shoot at the start of the Player's turn.
 
 ## Learned discipline skills
 
@@ -50,12 +101,12 @@ Additional skills may be learned into Homunculus Arts or Body Horror for a class
 - **Crystalize** — Connected. Each use deals 1 damage; after the target has taken three Crystalize hits, the third-hit sequence deals 2 damage to all living enemies.
 - **Substitute** — Connected. A selected targetable Charm Yōma takes incoming damage in the Player's place for 2 turns and is removed when the duration ends. The Charm item is not consumed; if the summoned Yōma dies early, Soul Etcher takes 1 HP and 1 MP damage.
 - **Homunculus Arts** — Connected; costs 1 Player HP and requires a selected Tarot containing a Yōma skill. A temporary Homunculus actor executes the stored skill, then the Tarot is destroyed.
-- **Body Horror** — Connected; targets a living enemy Yōma or summoned Charm Yōma at 30% HP or less, restores up to 4 Player HP and 2 Player MP, makes the target untargetable, and turns it into a corpse after 2 turns. Deliberate enemy corpse creation forfeits normal combat loot.
+- **Body Horror** — The approved design is the Heart / two growth-slot interface, passive Split Off, and Pound of Flesh → Organelle → Perfect Clone lifecycle described above. This redesign is not yet runtime-connected; the former low-health subsumption behavior is legacy and is superseded by this design.
 ## Class boundaries and source references
 
 - Inspect / Talk, Guard, and Call / Dismiss are shared Player abilities.
 - Crystalize and Substitute are Soul Etcher class abilities.
-- Homunculus Arts and Body Horror skills belong to their respective subclass disciplines.
+- Homunculus Arts and Body Horror belong to their respective subclass disciplines. Body Horror's Split Off is a passive, not an Action Command.
 - Learned Spellbook Spells remain separate Player Spell actions.
 - See [Player.md](./Player.md) for shared Player rules, Spellbook data, stats, progression, and equipment; see the Charm Yōma dossier for Charm behavior and durability.
 
