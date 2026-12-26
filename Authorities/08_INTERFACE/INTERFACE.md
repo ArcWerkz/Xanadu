@@ -53,7 +53,7 @@ The reference is available from the Main Menu before a run. Category and topic n
 ## Dog recovery controls
 
 - Dog's Discipline presents the balance-colored wolf silhouette, **BRACE**, the Form 5 **TRANSFER** interface, and—while Dog is hibernating—a live recovery display. Brace costs 0 MP, has a 2-turn cooldown and 1-turn duration, and redirects all enemy aggro. Fatal damage during that active turn triggers Hibernate at 1 HP.
-- Hibernation status includes Dog's current HP, a wolf-silhouette portrait filled with bright purple, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
+- Hibernation status includes Dog's current HP, the balance-colored wolf silhouette, and the remaining combat turns or successful world movement steps until Dog reaches 50% MAX HP. Combat revival triggers Swipe; world revival has no automatic action. No manual Awaken / Hidden Potential control is presented.
 - Mystic Arts presents the Light/Dark balance wheel with **EMBALM** (left, 파), **OSMOSE** (center, ☯), and **PURIFY** (right, 봉). Its beige spiral field shifts toward purple as Dark dominates, gold as Light dominates, and grey when the balance is Neutral. Separate Light and Dark gauges display their current values. **TRANSMOG** and **FUSE TAROTS** remain available as secondary Mystic Arts actions; Fuse Tarots opens its compact two-slot fusion interface.
 
 ## Hunter Combat actions and Hunt Collection
@@ -81,7 +81,7 @@ The header **OPTIONS** service opens the shared Service Panel window. Its conten
 - The legacy Fuse Tarots route opens Mystic Arts with the fusion interface expanded. The Form 5 Spellbook Transfer interface remains in Dog's Discipline, including Condition selection and Yes/No replacement. Only Fuse Tarots was moved out of Dog's tab.
 - Inspecting a closed locked door displays its existing description in a Yes/No prompt. Yes opens Inventory restricted to KEY items, each with a **USE KEY** action; No is handled by CORE and turns the Player away from the door. The Interface does not validate key compatibility or unlock doors itself. A successful matching-key unlock consumes and destroys the selected key; wrong keys remain in Inventory.
 - Article text is escaped before insertion into the Help article pane.
-- Interface Authority version: **1.26.18**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
+- Interface Authority version: **1.26.53**. The key-only door inventory also classifies legacy key records by canonical key name even when their category/type metadata is incomplete.
 
 ## Verification
 
