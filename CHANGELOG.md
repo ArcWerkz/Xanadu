@@ -4,7 +4,7 @@
 - Equal Light and Dark values are Neutral; the greater value determines dominance.
 - Routed all positive gains through one CORE helper: Lantern +1 Dark / -1 Light; Mirror +1 Light / -1 Dark; Embalm +2 Dark / -2 Light; Purify +2 Light / -2 Dark.
 - Kept explicit balance spending separate: Dark/Light Gnash consumption and the cap backlash reset still consume/reset values rather than generating the opposing balance.
-- Updated Skill Ledger on-cast metadata, Dosa Character Select and Interface descriptions, CORE/Dosa/Combat Flow dossiers, glossary, and changelog.
+- Updated Skill Ledger on-cast metadata, Dosa Character Select, live Mystic Arts tab help text, CORE/Dosa/Combat/Combat Flow/Dog dossiers, Interface dossier, glossary, and changelog.
 - Runtime versions: CORE_ENTRY **1.9.78**; Skill Ledger **1.0.27**; Interface Authority **1.26.65**.
 - Static syntax and targeted source checks only; no browser or in-game balance test was performed.
 
