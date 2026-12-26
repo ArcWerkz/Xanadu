@@ -137,6 +137,7 @@ const COLORS = Object.freeze({
   corridor: "#808080",
   room: "#80502D",
   startRoom: "#D8C6A0",
+  safeRoom: "#F4B6D2",
   water: "#0000FF",
   unlocked: "#00FF00",
   locked: "#FF0000",
@@ -147,6 +148,7 @@ const TERRAIN = [
   ["corridor","Grey · corridor"],
   ["room","Brown · room"],
   ["startRoom","Beige · player start room"],
+  ["safeRoom","Light pink · Obelisk safe room"],
   ["water","Blue · water"]
 ];
 const EDGES = [
@@ -159,6 +161,7 @@ const OBJECTS = [
   ["chest","#ffffff","White · chest (center)"],
   ["pillar","#d8c6a0","Beige · pillar (edge/corner)"],
   ["oldHag","#9b59d0","Purple · Old Hag (center)"],
+  ["obelisk","#000000","Black Triangle · Obelisk (safe room)"],
   ["bossMarker","#d83a3a","Red · Boss Marker (room)"],
   ["stalkerSpawnMarker","#a84fce","Violet · Stalker Spawn (room)"],
   ["stalkerMimicChestMarker","#c17bd1","Lilac · Stalker Mimic Chest (room)"],
@@ -173,7 +176,8 @@ const ROOM_MARKERS = [
   ["stalkerMimicChestMarker","#c17bd1","Stalker (Mimic Chest)"],
   ["rustyKey","#b56c35","Rusty Key"],
   ["silverKey","#c5cbd2","Silver Key"],
-  ["bossKey","#e1b82e","Boss Key"]
+  ["bossKey","#e1b82e","Boss Key"],
+  ["obelisk","#000000","Obelisk"]
 ];
 const CELL = 24;
 const canvas = document.getElementById("map");
@@ -223,7 +227,7 @@ function restore(){
   if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
-const TOOL_TIPS={black:"Paint the map boundary or an impassable black cell.",corridor:"Paint walkable grey corridor terrain.",room:"Paint brown room terrain. Room markers and keys can be placed on room cells.",startRoom:"Paint beige start-room terrain. Player Position must be placed on this terrain.",water:"Paint blue water terrain.",unlocked:"Mark an open green door edge.",locked:"Mark a red locked-door edge. Door width determines its required key.",yoma:"Mark a yellow wall Yōma edge.",torch:"Place a torch on the nearest tile edge.",chest:"Place a chest at the center of a tile.",pillar:"Place a pillar on the nearest tile edge or corner.",oldHag:"Place an Old Hag at the center of a tile.",playerStart:"Set the Player Position on a beige start-room tile.",bossMarker:"Place a Boss encounter marker on brown room or beige start-room terrain.",stalkerSpawnMarker:"Place a Stalker spawn marker on brown room or beige start-room terrain.",rustyKey:"Place a Rusty Key loot marker in a room. A Yōma in that room carries the key.",silverKey:"Place a Silver Key loot marker in a room. A Yōma in that room carries the key.",bossKey:"Place a Boss Key loot marker in a room. A Yōma in that room carries the key.",areaTransition:"Click portal tile 1, then portal tile 2. Contact with either tile transports the Player to the other, regardless of approach direction.",upStairs:"Stamp one tile-sized UP staircase. Drag across tiles or click an orthogonally adjacent tile to extend the run; each tile creates a matching DN stair below.",downStairs:"Stamp one tile-sized DN staircase. Drag across tiles or click an orthogonally adjacent tile to extend the run; each tile creates a matching UP stair above.",moveTransition:"Move the transition selected in the Transition Registry."};
+const TOOL_TIPS={black:"Paint the map boundary or an impassable black cell.",corridor:"Paint walkable grey corridor terrain.",room:"Paint brown room terrain. Room markers and keys can be placed on room cells.",startRoom:"Paint beige start-room terrain. Player Position must be placed on this terrain.",safeRoom:"Paint light-pink safe-room terrain. The Obelisk must be placed inside this room; enemies do not spawn here.",water:"Paint blue water terrain.",unlocked:"Mark an open green door edge.",locked:"Mark a red locked-door edge. Door width determines its required key.",yoma:"Mark a yellow wall Yōma edge.",torch:"Place a torch on the nearest tile edge.",chest:"Place a chest at the center of a tile.",pillar:"Place a pillar on the nearest tile edge or corner.",oldHag:"Place an Old Hag at the center of a tile.",obelisk:"Place the Obelisk at the center of a light-pink safe-room tile.",playerStart:"Set the Player Position on a beige start-room tile.",bossMarker:"Place a Boss encounter marker on brown room or beige start-room terrain.",stalkerSpawnMarker:"Place a Stalker spawn marker on brown room or beige start-room terrain.",rustyKey:"Place a Rusty Key loot marker in a room. A Yōma in that room carries the key.",silverKey:"Place a Silver Key loot marker in a room. A Yōma in that room carries the key.",bossKey:"Place a Boss Key loot marker in a room. A Yōma in that room carries the key.",areaTransition:"Click portal tile 1, then portal tile 2. Contact with either tile transports the Player to the other, regardless of approach direction.",upStairs:"Stamp one tile-sized UP staircase. Drag across tiles or click an orthogonally adjacent tile to extend the run; each tile creates a matching DN stair below.",downStairs:"Stamp one tile-sized DN staircase. Drag across tiles or click an orthogonally adjacent tile to extend the run; each tile creates a matching UP stair above.",moveTransition:"Move the transition selected in the Transition Registry."};
 function makePalette(target,items,kind){
   const root=document.getElementById(target);
   for(const [id,label] of items){
@@ -262,7 +266,7 @@ function makeMarkerPalette(){
   activateTool(player,"playerStart","marker");root.appendChild(player);
   for(const [id,color,label] of ROOM_MARKERS){
     const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip=TOOL_TIPS[id]||label;
-    const icon=(id==="bossMarker"||id==="stalkerSpawnMarker")?skullIcon(color):'<span class="swatch" style="background:'+color+'"></span>';
+    const icon=id==="obelisk"?'<svg class="markerSkull" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 L22 21 H2 Z" fill="#000000" stroke="#f4b6d2" stroke-width="1.5"/></svg>':(id==="bossMarker"||id==="stalkerSpawnMarker")?skullIcon(color):'<span class="swatch" style="background:'+color+'"></span>';
     b.innerHTML=icon+'<span>'+label+'</span>';
     activateTool(b,id,"marker");root.appendChild(b);
   }
@@ -372,7 +376,8 @@ function render(){
   for(const [k,type] of placements){
     const [x,y,slot,side]=k.split(",");const px=Number(x)*CELL,py=Number(y)*CELL;
     ctx.fillStyle=OBJECTS.find(o=>o[0]===type)?.[1]||"#fff";ctx.strokeStyle="#111";ctx.lineWidth=1;
-    if(slot==="center"&&(type==="bossMarker"||type==="stalkerSpawnMarker")){
+    if(slot==="center"&&type==="obelisk"){const cx=px+CELL/2,cy=py+CELL/2;ctx.save();ctx.fillStyle="#000000";ctx.strokeStyle="#f4b6d2";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx,cy-9);ctx.lineTo(cx+8,cy+7);ctx.lineTo(cx-8,cy+7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
+    else if(slot==="center"&&(type==="bossMarker"||type==="stalkerSpawnMarker")){
       const cx=px+CELL/2,cy=py+CELL/2,scale=.72;
       ctx.save();ctx.translate(cx,cy);ctx.scale(scale,scale);
       ctx.fillStyle=type==="bossMarker"?"#d83a3a":"#a84fce";ctx.strokeStyle="#17120f";ctx.lineWidth=1.5;
@@ -416,7 +421,7 @@ function pointerCell(event){
   return {x,y,side:distances[0][0],edgeDistance:distances[0][1],corner:corners[0][0],cornerDistance:corners[0][1]};
 }
 function placementAt(event){const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height,px=(event.clientX-r.left)*sx,py=(event.clientY-r.top)*sy;for(const [key] of [...placements.entries()].reverse()){const [xs,zs,slot,side]=key.split(","),x=Number(xs),z=Number(zs),left=x*CELL,top=z*CELL,cx=left+CELL/2,cy=top+CELL/2;let hit=false;if(slot==="center")hit=Math.hypot(px-cx,py-cy)<=10;else if(slot==="corner"){const tx=left+(side.includes("E")?CELL:0),ty=top+(side.includes("S")?CELL:0);hit=Math.hypot(px-tx,py-ty)<=7;}else if(slot==="edge"){if(side==="N"||side==="S"){const ey=top+(side==="N"?2:CELL-2);hit=Math.abs(py-ey)<=6&&Math.abs(px-cx)<=8;}else{const ex=left+(side==="W"?2:CELL-2);hit=Math.abs(px-ex)<=6&&Math.abs(py-cy)<=8;}}if(hit)return key;}return null;}
-function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);selectDrag.key=nextKey;selectedPlacementKey=nextKey;render();}
+function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(type==="obelisk"&&cells[keyCell(p.x,p.y)]!=="safeRoom"||["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);selectDrag.key=nextKey;selectedPlacementKey=nextKey;render();}
 function rotateSelectedPlacement(){if(!selectedPlacementKey||!placements.has(selectedPlacementKey))return;const [x,z,slot,side,type]=selectedPlacementKey.split(",");let nextSide=side;if(type==="torch"||type==="pillar"){const edge={N:"E",E:"S",S:"W",W:"N"},corner={NW:"NE",NE:"SE",SE:"SW",SW:"NW"};nextSide=slot==="corner"?corner[side]:edge[side];if(!nextSide)return;}else{document.getElementById("status").textContent="Centered objects and room markers have no directional orientation.";return;}snapshot();const nextKey=[x,z,slot,nextSide,type].join(",");const value=placements.get(selectedPlacementKey);placements.delete(selectedPlacementKey);placements.set(nextKey,value);selectedPlacementKey=nextKey;render();}
 function addStairTile(x,z,kind,facing){if((kind==="up"&&activeFloorIndex===floorLayers.length-1)||(kind==="down"&&activeFloorIndex===0)){document.getElementById("status").textContent=kind==="up"?"UP Stairs require a floor below.":"DN Stairs require a floor above.";return false;}if([...transitions.values()].some(t=>t.x===x&&t.z===z)){document.getElementById("status").textContent="A transition already occupies this tile.";return false;}const id=kind+"-"+(transitionSerial++);transitions.set(id,{id,kind,x,z,facing,destination:null});const target=floorLayers[activeFloorIndex+(kind==="up"?1:-1)],otherKind=kind==="up"?"down":"up",otherId=otherKind+"-"+(transitionSerial++);target.transitions.set(otherId,{id:otherId,kind:otherKind,x,z,facing,destination:null,generatedFrom:id});selectedTransitionId=id;return true;}
 function stampStairPath(from,to,kind,facing){let x=from.x,z=from.z,changed=false;while(x!==to.x||z!==to.z){if(x!==to.x)x+=Math.sign(to.x-x);else z+=Math.sign(to.z-z);changed=addStairTile(x,z,kind,facing)||changed;}return changed;}
@@ -471,8 +476,8 @@ function applyAt(event){
       }
       startPosition={x:p.x,z:p.y,direction:startPosition?.direction||0};
     }else{
-      if(!["room","startRoom"].includes(cells[keyCell(p.x,p.y)])){
-        document.getElementById("status").textContent="Room markers must be placed on brown room terrain.";
+      if(active==="obelisk" ? cells[keyCell(p.x,p.y)]!=="safeRoom" : !["room","startRoom"].includes(cells[keyCell(p.x,p.y)])){
+        document.getElementById("status").textContent=active==="obelisk"?"The Obelisk must be placed on light-pink safe-room terrain.":"Room markers must be placed on brown room terrain.";
         return;
       }
       const markerKey=[p.x,p.y,"center","",active].join(",");
@@ -650,7 +655,7 @@ function decodeLocalBitmap(buffer){
     const i=offset+sourceY*stride+x*3;
     return bytes[i+2]+","+bytes[i+1]+","+bytes[i];
   };
-  const terrainByColor={"0,0,0":"black","128,128,128":"corridor","128,80,45":"room","216,198,160":"startRoom","0,0,255":"water"};
+  const terrainByColor={"0,0,0":"black","128,128,128":"corridor","128,80,45":"room","216,198,160":"startRoom","244,182,210":"safeRoom","0,0,255":"water"};
   const edgeByColor={"0,0,0":null,"0,255,0":"unlocked","255,0,0":"locked","255,255,0":"yoma"};
   const w=(pixelWidth-1)/2,h=(pixelHeight-1)/2,nextCells=new Array(w*h),nextEdges=new Map();
   for(let z=0;z<h;z++)for(let x=0;x<w;x++){
@@ -677,10 +682,10 @@ function decodeLocalBitmap(buffer){
 
 function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   if(!data||data.format!=="XANADU_DUNGEON_OBJECTS_V1"||data.width!==mapWidth||data.height!==mapHeight||!Array.isArray(data.placements))throw new Error("JSON sidecar format or dimensions do not match the BMP.");
-  const types=new Set(["torch","chest","pillar","oldHag","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
+  const types=new Set(["torch","chest","pillar","oldHag","obelisk","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   const placements=new Map(),chestSettings=new Map(),seen=new Set();
   const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
-  const centerTypes=new Set(["chest","oldHag",...roomTypes]);
+  const centerTypes=new Set(["chest","oldHag","obelisk",...roomTypes]);
   const edgeDirections=new Set(["N","E","S","W","north","east","south","west"]);
   const cornerDirections=new Set(["NW","NE","SW","SE"]);
   for(let i=0;i<data.placements.length;i++){
@@ -695,7 +700,8 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
     }else if(item.type==="pillar"){
       if(!((item.slot==="edge"&&edgeDirections.has(direction))||(item.slot==="corner"&&cornerDirections.has(direction))))throw new Error("Pillar placements must use a valid edge or corner.");
     }
-    if(roomTypes.has(item.type)&&!["room","startRoom"].includes(mapCells[item.z*mapWidth+item.x]))throw new Error("Room markers must be placed on room terrain.");
+    if(roomTypes.has(item.type)&&!["room","startRoom"].includes(mapCells[item.z*mapWidth+item.x]))throw new Error("Room markers must be placed on ordinary room terrain.");
+    if(item.type==="obelisk"&&mapCells[item.z*mapWidth+item.x]!=="safeRoom")throw new Error("Obelisk must be placed on light-pink safe-room terrain.");
     const accessoryTypes=new Set(["random","head_face","ring","earring","brooch","amulet"]),accessoryRarities=new Set(["random","Common","Rare","Brilliant","Prismatic","Ancestral"]);
     if(item.type==="chest"){
       if(item.accessoryType!=null&&!accessoryTypes.has(item.accessoryType))throw new Error("Chest accessory type is invalid.");
@@ -732,7 +738,7 @@ function downloadText(name,text,type){
 function encodeFloorBmp(floor){
   const w=floor.width,h=floor.height,bw=2*w+1,bh=2*h+1,stride=Math.floor((bw*3+3)/4)*4,pixelBytes=stride*bh,buffer=new ArrayBuffer(54+pixelBytes),view=new DataView(buffer),bytes=new Uint8Array(buffer);
   view.setUint8(0,0x42);view.setUint8(1,0x4D);view.setUint32(2,54+pixelBytes,true);view.setUint32(10,54,true);view.setUint32(14,40,true);view.setInt32(18,bw,true);view.setInt32(22,bh,true);view.setUint16(26,1,true);view.setUint16(28,24,true);view.setUint32(30,0,true);view.setUint32(34,pixelBytes,true);view.setInt32(38,2835,true);view.setInt32(42,2835,true);
-  const rgb={black:[0,0,0],corridor:[128,128,128],room:[128,80,45],startRoom:[216,198,160],water:[0,0,255],unlocked:[0,255,0],locked:[255,0,0],yoma:[255,255,0]};
+  const rgb={black:[0,0,0],corridor:[128,128,128],room:[128,80,45],startRoom:[216,198,160],safeRoom:[244,182,210],water:[0,0,255],unlocked:[0,255,0],locked:[255,0,0],yoma:[255,255,0]};
   const put=(x,y,id)=>{const i=54+(bh-1-y)*stride+x*3,c=rgb[id];bytes[i]=c[2];bytes[i+1]=c[1];bytes[i+2]=c[0];};
   for(let y=0;y<h;y++)for(let x=0;x<w;x++)put(2*x+1,2*y+1,floor.cells[y*w+x]);
   for(const [key,type] of floor.edges){const [x,y,side]=key.split(",");const px=2*Number(x)+1,py=2*Number(y)+1;if(side==="N")put(px,py-1,type);if(side==="S")put(px,py+1,type);if(side==="W")put(px-1,py,type);if(side==="E")put(px+1,py,type);}
