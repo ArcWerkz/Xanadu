@@ -54,7 +54,7 @@ The six categories are:
 
 The reference is available from the Main Menu before a run. Category and topic navigation replace the article in place. The Help screen uses a dedicated expanded menu-panel layout rather than the narrow default Main Menu panel. Category tabs remain in a horizontal strip across the top (with horizontal scrolling when needed); the selected category's entries stay in a vertically scrollable left sidebar; the selected article occupies the independently scrollable main pane. The Help panel and its navigation controls explicitly retain pointer interaction. The two-column sidebar/article structure is retained on narrow screens with compact sizing.
 
-- Dosa Light and Dark balances each cap at 5. Remaining at either cap for two complete Player turns causes 1 damage at the following Player-turn start and resets both balances. Dog's Gnash consumes the dominant balance: Dark grants a 20% second hit; Light grants a 20% chance to restore 1 Player HP on a damaging hit.
+- Dosa Light and Dark are opposing balances, clamped from 0 to 5. Gaining an amount on one side subtracts the same amount from the other; equal values are Neutral. Remaining at either cap for two complete Player turns causes 1 damage at the following Player-turn start and resets both balances. Dog's Gnash consumes the dominant balance: Dark grants a 20% second hit; Light grants a 20% chance to restore 1 Player HP on a damaging hit.
 
 ## Dog recovery controls
 
@@ -154,7 +154,7 @@ The Sharpshooter cylinder rotates as a chamber face around a stationary central 
 
 The Interface recognizes the Player class ID `dosa` and Companion actor/state ID `dog`. The Mystic Arts and Dog's Discipline panels, Dog's battle status, command routing, Companion turn controls, Tarot/Spellbook interactions, and recovery presentation consume the canonical names.
 
-The Dosa Player Combat menu presents **Lantern** and **Mirror** instead of shared Guard. It displays each command's remaining encounter charges (3 Lantern / 2 Mirror at battle start), disables exhausted commands, and disables Mirror while its next-hit protection is already armed. These counters are read from the active Player battle participant; the Interface does not create or spend charges. The Mystic Arts wheel reads persistent Player Light/Dark balance from Gameplay State and only presents it; CORE owns all balance changes and dominance effects. Purify and Osmose are direct Purification commands, with their availability reflected by Mirror charges and Player resources. Interface Authority version: **1.26.61**.
+The Dosa Player Combat menu presents **Lantern** and **Mirror** instead of shared Guard. It displays each command's remaining encounter charges (3 Lantern / 2 Mirror at battle start), disables exhausted commands, and disables Mirror while its next-hit protection is already armed. These counters are read from the active Player battle participant; the Interface does not create or spend charges. The Mystic Arts wheel reads persistent Player Light/Dark balance from Gameplay State and only presents it; CORE owns all balance changes and dominance effects. Every gain shifts the opposing value down by the same amount, and equal values display Neutral. Purify and Osmose are direct Purification commands, with their availability reflected by Mirror charges and Player resources. Interface Authority version: **1.26.61**.
 
 
 ## Dosa Help and shared Inventory actions — Interface Authority 1.26.59
