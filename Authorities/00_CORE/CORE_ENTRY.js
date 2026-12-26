@@ -953,8 +953,8 @@ function finishBattleIfResolved() {
         cleanupTemporarySubstitute();
         resolveCharmDurabilityForBattle();
         storeBattleBurialMounds();
-        BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "All hostile Yōma defeated." });
-        logCombat("VICTORY — all hostile Yōma defeated.");
+        BATTLE_AUTHORITY.finishBattle({ outcome: "victory", reason: "No hostile Yōma remain." });
+        logCombat("VICTORY — no hostile Yōma remain.");
         return true;
     }
     if (getLivingParty().length === 0) {
