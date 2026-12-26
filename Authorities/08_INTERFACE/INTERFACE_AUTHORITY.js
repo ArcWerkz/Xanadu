@@ -5416,10 +5416,6 @@ function isFusionBattleActive() {
 }
 
 function renderFuseTarots(panel, compact = false) {
-    if (state.data.player?.class !== "dosa") {
-        panel.appendChild(element("p", "xan-help-text", "Fuse Tarots is exclusive to Dosa."));
-        return;
-    }
     if (isFusionBattleActive()) {
         panel.appendChild(element("p", "xan-help-text", "Fuse Tarots is available outside battle only."));
         return;
