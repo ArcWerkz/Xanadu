@@ -172,3 +172,12 @@ Fuse Tarots is a shared Inventory function, not a Dosa ability or Occultism Disc
 FEED DOG is attached only to Unstable Talismans and requires a Dosa run with Dog present. CORE rejects use during battle or a Talk encounter. Gameplay State validates the selected item category and Dog's state, consumes one Talisman, restores 3 HP to a living Dog or ends Hibernate and restores 50% MAX HP, and applies the caller-supplied GP award. CORE supplies 1 GP by default, with a Medium Chance (40%) to award 3 GP instead; Dog's current Form cap and evolution transaction apply. A defeated Dog who is not Hibernating cannot be fed. Unused Talismans expire after five successful movement steps following the battle.
 
 The former Tarot FEED DOG action and the former Create Tarot / Burial Mound conversion route are absent. Transmog has no active CORE command handler or active Player catalogue entry; its former Spellbook-to-Talisman concept is retained only in the Player-class WIP reserve. CORE_ENTRY version: **1.9.73**.
+
+
+## Dog Brace — reactive Light/Dark stance
+
+CORE_ENTRY routes `dog.brace` from Dog's Discipline. Brace costs 0 MP, has a 2-turn cooldown, and applies a 1-turn condition. It does not redirect enemy targeting, reduce incoming damage, or intercept fatal damage. Each positive damage instance Dog takes while active has a Low Chance (20%) to trigger an immediate free Swipe if Dog survives. At the end of the active turn, Light dominance restores 1 HP only if Dog took no damage during that turn. Under Dark dominance, each enemy hit by Dog's Swipe has a Low Chance (20%) to receive the existing `mercenary_freeze` condition for one enemy turn. These reactions are wired through both CORE's direct damage resolver and Skill Execution Authority's damage callback. Dog's former Guard action and Brace's previous aggro/fatal-survival behavior are removed. CORE_ENTRY version: **1.9.74**.
+
+## Shared Player Call — Skill Ledger correction
+
+Call / Dismiss is a shared Player-level ability, not a Dosa Purification Discipline ability. The Charm Inventory route requires an empty Companion slot, summons the selected Charm Yōma, and consumes a base 3 MP without consuming Talismans or draining the Player's remaining MP. The Skill Ledger now records Call with Player ownership, `player_ability` classification, and `mp: 3`, with no Discipline assignment. Accessory MP-cost modifiers remain applied by the existing CORE cost helper. Skill Ledger version: **1.0.23**.
