@@ -1,3 +1,11 @@
+## 2026-12-26 — ZIP-based, automatically discovered XMAP
+
+- Replaced the proprietary XMAP DEFLATE container with a standard ZIP archive containing `dungeon.json`. The payload retains the dungeon identity, ordered floor IDs, terrain BMP data, and complete per-floor mapdata.
+- Dungeon Map Designer now exports exactly one `.xmap` file. It no longer requires a companion manifest or loose floor files.
+- CORE discovers `.xmap` files from the MAPS repository directory through the GitHub Contents API, validates each archive, and registers its floors automatically without catalogue edits.
+- CORE loads the selected floor directly from its archive. Geometry Authority loads the same archive as a dungeon bundle for floor transitions and stair-pair validation; legacy BMP and manifest paths remain available.
+- Verification: JavaScript syntax checks passed for CORE, Geometry Authority, Dungeon Builder, and the Designer inline script. ZIP writer/reader round-trip passed, including CRC validation. Full browser download and in-game transition testing remain outstanding.
+
 ## 2026-12-26 — Versioned XMAP dungeon archive
 
 - Added the version 1 `.xmap` single-file archive: a DEFLATE-compressed container preserving every floor's BMP terrain and complete `XANADU_MAPDATA_V1` data.
