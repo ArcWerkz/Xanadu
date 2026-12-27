@@ -1477,7 +1477,7 @@ export function createWorldInstance(options = {}) {
     let eyeLookYaw = 0, eyeLookPitch = 0, eyeLookEngaged = false, eyeReturnAnimation = null;
     const eyeRaycaster = new THREE.Raycaster();
     function applyCameraLook() { camera.rotation.order = "YXZ"; camera.rotation.y = renderedDirectionYaw - eyeLookYaw * Math.PI / 180; camera.rotation.x = eyeLookPitch * Math.PI / 180; }
-    function beginEyeLook() { if (movementLocked || movementAnimation || eyeReturnAnimation) return false; eyeLookEngaged = true; return true; }
+    function beginEyeLook() { if (movementLocked || movementAnimation || turnAnimation || eyeReturnAnimation) return false; eyeLookEngaged = true; return true; }
     function setEyeLookOffset(yawDegrees, pitchDegrees) {
         if (!eyeLookEngaged || movementLocked || !Number.isFinite(yawDegrees) || !Number.isFinite(pitchDegrees)) return false;
         eyeLookYaw = Math.max(-EYE_MAX_YAW_DEGREES, Math.min(EYE_MAX_YAW_DEGREES, yawDegrees)); eyeLookPitch = Math.max(-EYE_MAX_PITCH_DEGREES, Math.min(EYE_MAX_PITCH_DEGREES, pitchDegrees)); eyeReturnAnimation = null; applyCameraLook(); return getEyeLookState();
@@ -1832,7 +1832,7 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     function moveForward(distance) {
-        if (movementLocked || movementAnimation || eyeLookEngaged) {
+        if (movementLocked || movementAnimation || turnAnimation || eyeLookEngaged) {
             return false;
         }
 
