@@ -1,3 +1,8 @@
+## Eye acquisition and action handoff — runtime implementation
+
+The Eye's existing pointer-held free-look and movement lock remain unchanged. A separate acquisition ring fills over 1,000 ms while the held Eye remains on an eligible target. Release commits the target and returns the Eye to rest; the Interface exposes the target-specific action. Acquisition does not create a successful movement step or alter keyboard mappings.
+
+
 ## Eye acquisition and action handoff — design extension
 
 The Eye retains its existing pointer-held free-look and movement lock. While the held Eye remains aimed at an eligible registered target, a separate tick-ring progressively fills. Releasing after completion commits the target and returns the Eye to its resting position; the Interface then exposes the target-specific action button. Pressing that button invokes the interaction. This is not a movement input and does not create a successful world step. The Eye glyph and existing keyboard mappings are unchanged.
