@@ -6933,7 +6933,6 @@ function activateMapContent(mapData, persistence = null) {
                 targetZ = run.direction === "south" ? z + 1 : z - 1;
             }
             edges.push(edge);
-            WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, true);
             const targetId = "talker-inspect-" + instanceId + "-" + offset;
             const reverseDirection = {
                 north: "south", east: "west", south: "north", west: "east"
@@ -6943,7 +6942,7 @@ function activateMapContent(mapData, persistence = null) {
                 { id: targetId + "-reverse", x: edge.x, z: edge.z, direction: reverseDirection }
             );
         }
-        spawnTalkerInstance({
+        const record = spawnTalkerInstance({
             instanceId, talkerId: "nurikabe",
             position: { x: Math.floor(position.x), z: Math.floor(position.z) },
             inspectTargets,
@@ -6954,6 +6953,11 @@ function activateMapContent(mapData, persistence = null) {
                 scale: { x: length / 1.65, y: 1, z: 1 }
             })
         });
+        if (record) {
+            for (const edge of edges) {
+                WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, true);
+            }
+        }
     });
 
     if (nurikabeRuns.length > 0) {
