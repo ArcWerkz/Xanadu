@@ -274,4 +274,4 @@ These links point to the files that own the detailed rules or implementation. Th
 - **Absorb (Soul Etcher):** the caster is the recipient of its 2-turn HP regeneration; a successful cast kills the selected living Companion and clears its active Companion slot through the established removal path.
 
 
-- **Soul Etcher Heart ratio:** the Body Horror Heart's normalized HP display, formatted from 0.00 (empty) to 1.00 (full). Its numeric readout and clipped blood fill use the same current-HP / maximum-HP ratio.
+- **Soul Etcher Heart ratio:** the Body Horror Heart's normalized HP display, formatted to six decimal places from 0.000000 (empty) to 1.000000 (full). The first four decimal places form the primary readout; a smaller two-digit micro value supplies the final two places. Both and the clipped blood fill use the same current-HP / maximum-HP ratio.
