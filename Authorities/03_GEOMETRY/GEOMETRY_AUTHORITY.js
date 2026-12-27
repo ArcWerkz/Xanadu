@@ -342,11 +342,11 @@ async function loadDungeon(dungeonId) {
 
     const archiveUrl = new URL(`./MAPS/${dungeonId}.xmap`, import.meta.url);
     const directArchiveResponse = await fetch(archiveUrl);
-    let manifest;
+    let manifest, discoveredArchive = null;
     if (directArchiveResponse.ok) {
-        const archive = await state.builder.parseXmapBuffer(await directArchiveResponse.arrayBuffer());
-        if (archive.id !== dungeonId) throw new Error("[XANADU] XMAP archive ID does not match its filename.");
-        manifest = Object.freeze({ id: archive.id, floorCount: archive.floorCount, xmap: dungeonId + ".xmap" });
+        discoveredArchive = await state.builder.parseXmapBuffer(await directArchiveResponse.arrayBuffer());
+        if (discoveredArchive.id !== dungeonId) throw new Error("[XANADU] XMAP archive ID does not match its filename.");
+        manifest = Object.freeze({ id: discoveredArchive.id, floorCount: discoveredArchive.floorCount, xmap: dungeonId + ".xmap" });
     } else if (directArchiveResponse.status === 404) {
         const manifestUrl = new URL(`./MAPS/${dungeonId}.dungeon`, import.meta.url);
         const response = await fetch(manifestUrl);
@@ -360,11 +360,11 @@ async function loadDungeon(dungeonId) {
 
     if (manifest.xmap) {
         const archiveUrl = new URL(`./MAPS/${manifest.xmap}`, import.meta.url);
-        const archiveResponse = await fetch(archiveUrl);
-        if (!archiveResponse.ok) {
-            throw new Error(`[XANADU] XMAP archive "${manifest.xmap}" could not be loaded (HTTP ${archiveResponse.status}).`);
-        }
-        const archive = await state.builder.parseXmapBuffer(await archiveResponse.arrayBuffer());
+        const archive = discoveredArchive || await (async () => {
+            const archiveResponse = await fetch(archiveUrl);
+            if (!archiveResponse.ok) throw new Error(`[XANADU] XMAP archive "${manifest.xmap}" could not be loaded (HTTP ${archiveResponse.status}).`);
+            return state.builder.parseXmapBuffer(await archiveResponse.arrayBuffer());
+        })();
         if (archive.id !== manifest.id || archive.floorCount !== manifest.floorCount) {
             throw new Error("[XANADU] XMAP archive identity or floor count does not match its manifest.");
         }
