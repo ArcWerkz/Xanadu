@@ -6490,7 +6490,7 @@ function renderMapSelect() {
                     </label>
                 </section>
             </div>`
-            : `<div class="xan-map-select-empty">No BMP maps were discovered in the MAPS folder.</div>`}
+            : `<div class="xan-map-select-empty">No maps were discovered in the MAPS folder.</div>`}
         <div class="xan-map-select-actions">
             <button class="xan-menu-button" type="button" data-menu-action="START" ${!confirmed ? "disabled" : ""}><span>START GAME</span><span>${confirmed ? selectedEntry.id.toUpperCase() : "CONFIRM MAP FIRST"}</span></button>
             <button class="xan-menu-button" type="button" data-menu-action="CHARACTER"><span>CHANGE CHARACTER</span><span>←</span></button>
