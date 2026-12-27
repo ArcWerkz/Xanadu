@@ -6585,7 +6585,7 @@ function handleTalkerCommand(command) {
    BATTLE FORMATION POSITION RESOLVER
    ========================================================= */
 
-function resolveBattleEnemyPosition(formationPosition) {
+function resolveBattleEnemyPosition(formationPosition, enemy, index, reservedFootprints = []) {
     const player = WORLD_AUTHORITY.getPlayerState();
 
     if (!player) {
@@ -6619,21 +6619,22 @@ function resolveBattleEnemyPosition(formationPosition) {
         -localPosition.x * sine +
         localPosition.z * cosine;
 
-    return {
-        position: {
-            x: player.x + 0.5 + worldOffsetX,
-            y: localPosition.y,
-            z: player.z + 0.5 + worldOffsetZ
-        },
-
-        rotation: {
-            x: formationPosition.rotation?.x ?? 0,
-            y: yaw + (formationPosition.rotation?.y ?? 0),
-            z: formationPosition.rotation?.z ?? 0
-        },
-
-        scale: formationPosition.scale ?? 1
+    const position = { x: player.x + 0.5 + worldOffsetX, y: localPosition.y, z: player.z + 0.5 + worldOffsetZ };
+    const rotation = {
+        x: formationPosition.rotation?.x ?? 0,
+        y: yaw + (formationPosition.rotation?.y ?? 0),
+        z: formationPosition.rotation?.z ?? 0
     };
+    const dimensions = formationPosition.dimensions;
+    if (!dimensions || !Number.isFinite(dimensions.width) || !Number.isFinite(dimensions.depth))
+        throw new Error("Yōma formation is missing size-derived footprint dimensions.");
+    const validation = WORLD_AUTHORITY.validateYomaFootprint(
+        position, dimensions.width, dimensions.depth, rotation.y, reservedFootprints
+    );
+    if (!validation.valid) {
+        throw new Error(`Yōma ${enemy?.yomaId || enemy?.participantId || index} cannot fit at formation slot ${formationPosition.slot?.row || "?"}:${formationPosition.slot?.column || "?"} (${validation.reason}).`);
+    }
+    return { position, rotation, scale: formationPosition.scale ?? 1, footprint: validation };
 }
 
 function rebindActiveWorld(mapData, playerPosition, persistence, dungeonBundle, floorIndex) {
