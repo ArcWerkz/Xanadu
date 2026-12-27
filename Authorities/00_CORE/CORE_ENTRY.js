@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.123
+   Version: 1.9.124
 
    Responsibilities:
    - Register all runtime authorities.
@@ -8452,15 +8452,29 @@ console.info(
                     if (restoredPlayer) {
                         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                         if (Number(playerState.hp) !== Number(restoredPlayer.vitals.hp) ||
-                            Number(playerState.mp) !== Number(restoredPlayer.vitals.mp)) {
-                            throw new Error("Retry restored Player vitals do not match the encounter snapshot.");
+                            Number(playerState.maxHp) !== Number(restoredPlayer.vitals.maxHp) ||
+                            Number(playerState.mp) !== Number(restoredPlayer.vitals.mp) ||
+                            Number(playerState.maxMp) !== Number(restoredPlayer.vitals.maxMp)) {
+                            throw new Error("Retry restored Player HP/MP vitals do not match the encounter snapshot.");
                         }
                     }
-                    if (restoredDog && Number(GAME_STATE_AUTHORITY.getDogState().hp) !== Number(restoredDog.vitals.hp)) {
-                        throw new Error("Retry restored Dog HP does not match the encounter snapshot.");
+                    if (restoredDog) {
+                        const dogState = GAME_STATE_AUTHORITY.getDogState();
+                        if (Number(dogState.hp) !== Number(restoredDog.vitals.hp) ||
+                            Number(dogState.maxHp) !== Number(restoredDog.vitals.maxHp) ||
+                            Number(dogState.gp) !== Number(restoredDog.vitals.gp)) {
+                            throw new Error("Retry restored Dog vitals do not match the encounter snapshot.");
+                        }
                     }
-                    if (restoredHound && Number(GAME_STATE_AUTHORITY.getPlayerState().hound?.hp) !== Number(restoredHound.vitals.hp)) {
-                        throw new Error("Retry restored Hound HP does not match the encounter snapshot.");
+                    if (restoredHound) {
+                        const houndState = GAME_STATE_AUTHORITY.getPlayerState().hound;
+                        if (Number(houndState?.hp) !== Number(restoredHound.vitals.hp) ||
+                            Number(houndState?.maxHp) !== Number(restoredHound.vitals.maxHp) ||
+                            Number(houndState?.mp) !== Number(restoredHound.vitals.mp) ||
+                            Number(houndState?.maxMp) !== Number(restoredHound.vitals.maxMp) ||
+                            (houndState?.hp <= 0 || houndState?.humanForm === true) !== (restoredHound.metadata?.humanForm === true)) {
+                            throw new Error("Retry restored Hound vitals do not match the encounter snapshot.");
+                        }
                     }
                     GAME_STATE_AUTHORITY.addLog("Battle restarted from its original encounter and Player-state snapshot.", "combat");
                 } catch (error) {
