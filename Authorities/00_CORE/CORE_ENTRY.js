@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.108
+   Version: 1.9.109
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1271,6 +1271,23 @@ function removeSoulEtcherCloneOnDeath(participantId, reason = "was defeated") {
     return true;
 }
 
+function resolveSoulEtcherSubstitution(incomingDamage) {
+    if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "soul_etcher" ||
+        Number(incomingDamage) <= 0) return null;
+    const candidates = getSoulEtcherCloneParticipants()
+        .filter(clone => ["pound_of_flesh", "organelle"].includes(clone.metadata?.soulEtcherStage))
+        .sort((a, b) => (Number(a.metadata?.companionSlot) || 99) - (Number(b.metadata?.companionSlot) || 99));
+    for (const clone of candidates) {
+        if (Math.random() >= MEDIUM_CHANCE) continue;
+        const latest = BATTLE_AUTHORITY.getParticipant(clone.id);
+        if (!latest) continue;
+        BATTLE_AUTHORITY.updateParticipant(clone.id, { vitals: { ...latest.vitals, hp: 0 } });
+        removeSoulEtcherCloneOnDeath(clone.id, "sacrificed itself through Substitution and absorbed the Player's damage");
+        return { actorId: clone.id, damage: Number(incomingDamage) };
+    }
+    return null;
+}
+
 function getSoulEtcherCloneParticipants() {
     return BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
         participant.metadata?.soulEtcherClone === true && Number(participant.vitals?.hp) > 0
@@ -1331,6 +1348,7 @@ function createSoulEtcherClone(stage, companionSlot, options = {}) {
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const encounterId = String(BATTLE_AUTHORITY.getState().encounterId || "encounter");
     const createdAfterPlayerTurn = options.createdAfterPlayerTurn === true;
+    const bioResilienceBonusHp = Math.max(0, Number(options.bioResilienceBonusHp) || 0);
     const stageData = {
         pound_of_flesh: { name: "Pound of Flesh", hp: 1, maxHp: 1, damage: 1, expiry: 2 },
         organelle: { name: "Organelle", hp: 2, damage: 1, expiry: 3 },
@@ -1341,14 +1359,21 @@ function createSoulEtcherClone(stage, companionSlot, options = {}) {
     BATTLE_AUTHORITY.addParticipant({
         id, name: stageData.name, side: "party", category: "companion",
         sourceAuthority: "SOUL_ETCHER_BODY_HORROR",
-        vitals: { hp: stageData.hp, ...(stageData.maxHp ? { maxHp: stageData.maxHp } : {}), damage: stageData.damage },
-        abilities: [], conditions: [],
+        vitals: { hp: stageData.hp + bioResilienceBonusHp, ...(stageData.maxHp ? { maxHp: stageData.maxHp } : {}), damage: stageData.damage },
+        abilities: [],
+        conditions: bioResilienceBonusHp > 0
+            ? [{ type: "bio_resilience", sourceId: "player", bonusHp: bioResilienceBonusHp, remainingTurns: 1 }]
+            : [],
         metadata: {
             soulEtcherClone: true, soulEtcherStage: stage, companionSlot,
             soulEtcherCreatedRound: round, soulEtcherCreatedAfterPlayerTurn: createdAfterPlayerTurn,
             soulEtcherExpiryTurnsRemaining: options.expiryTurnsRemaining ?? stageData.expiry,
             organelleHpGained: 0, organellePeakHp: stageData.hp, geneticHardeningDamage: 0,
-            soulEtcherGrowthCheckedRound: null
+            soulEtcherGrowthCheckedRound: null,
+            ...(bioResilienceBonusHp > 0 ? {
+                soulEtcherBioResilienceHpRemaining: bioResilienceBonusHp,
+                soulEtcherBioResilienceExpiresRound: round + 1
+            } : {})
         }
     });
     return BATTLE_AUTHORITY.getParticipant(id);
@@ -1416,6 +1441,17 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player) return null;
     const crystallizeActive = isSoulEtcherCrystallizeWindowActive(player);
+    const target = BATTLE_AUTHORITY.getParticipant(targetId);
+    if (crystallizeActive && target && target.side === "enemy" && Number(target.vitals?.hp) > 0 &&
+        Math.random() < MEDIUM_CHANCE) {
+        BATTLE_AUTHORITY.updateParticipant(targetId, {
+            conditions: [
+                ...(target.conditions || []).filter(condition => condition.type !== "soul_etcher_stun"),
+                { type: "soul_etcher_stun", sourceId: sourceId || "player", remainingTurns: 1 }
+            ]
+        });
+        logCombat(target.name + " was Stunned by Crystallize and will lose its next action.");
+    }
     if (!crystallizeActive && Math.random() >= LOW_CHANCE) {
         return { shardCount: getSoulEtcherCrystalShards(player).length, stacks: 0, generated: false, chance: LOW_CHANCE };
     }
@@ -1430,7 +1466,6 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
         logCombat("The Homunculus crystal formed a green shard (" + shards.length + "/3).");
     }
 
-    const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) {
         return { shardCount: shards.length, stacks: 0, generated: true, chance: crystallizeActive ? 1 : LOW_CHANCE };
     }
@@ -1507,7 +1542,7 @@ function resolveSoulEtcherProcess(action) {
     return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_process", targetId, playerHpRestored: playerHp - Number(player.hp), companions: healed }], resourceChanges: [] };
 }
 
-function forceSoulEtcherEvolution(companion) {
+function forceSoulEtcherEvolution(companion, sourceLabel = "Point consumed the Crystal") {
     const latest = BATTLE_AUTHORITY.getParticipant(companion.id);
     if (!latest || latest.metadata?.soulEtcherClone !== true) return false;
     const stage = latest.metadata.soulEtcherStage;
@@ -1518,7 +1553,7 @@ function forceSoulEtcherEvolution(companion) {
             organelleHpGained: 0, organellePeakHp: 2, geneticHardeningDamage: 0
         };
         BATTLE_AUTHORITY.updateParticipant(latest.id, { name: "Organelle", vitals: { hp: 2, damage: 1 }, metadata });
-        logCombat("Point consumed the Crystal to force Pound of Flesh into Organelle.");
+        logCombat(sourceLabel + " to force Pound of Flesh into Organelle.");
         return true;
     }
     if (stage === "organelle") {
@@ -1527,7 +1562,7 @@ function forceSoulEtcherEvolution(companion) {
             name: "Perfect Clone", vitals: { hp: 5, maxHp: 5, damage: 1 + bonus },
             metadata: { ...latest.metadata, soulEtcherStage: "perfect_clone", soulEtcherExpiryTurnsRemaining: null, geneticHardeningDamage: bonus }
         });
-        logCombat("Point consumed the Crystal to force Organelle into Perfect Clone.");
+        logCombat(sourceLabel + " to force Organelle into Perfect Clone.");
         return true;
     }
     return false;
@@ -1708,6 +1743,25 @@ function attemptSoulEtcherGrowth(cloneId, round) {
     return false;
 }
 
+function expireSoulEtcherBioResilience(round) {
+    for (const clone of getSoulEtcherCloneParticipants()) {
+        const expiresRound = Number(clone.metadata?.soulEtcherBioResilienceExpiresRound) || 0;
+        if (!expiresRound || round < expiresRound) continue;
+        const remainingBonusHp = Math.max(0, Number(clone.metadata?.soulEtcherBioResilienceHpRemaining) || 0);
+        const hp = Math.max(0, Number(clone.vitals?.hp) - remainingBonusHp);
+        const metadata = { ...clone.metadata };
+        delete metadata.soulEtcherBioResilienceHpRemaining;
+        delete metadata.soulEtcherBioResilienceExpiresRound;
+        BATTLE_AUTHORITY.updateParticipant(clone.id, {
+            vitals: { ...clone.vitals, hp },
+            metadata,
+            conditions: (clone.conditions || []).filter(condition => condition.type !== "bio_resilience")
+        });
+        logCombat(clone.name + " lost " + remainingBonusHp + " remaining temporary Bio Resilience HP.");
+        if (hp <= 0) removeSoulEtcherCloneOnDeath(clone.id, "dissolved when Bio Resilience expired");
+    }
+}
+
 function resolveSoulEtcherPlayerTurnStart() {
     if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "soul_etcher") return;
     if (BATTLE_AUTHORITY.getState().phase !== "active" || activeTalkerEncounter) return;
@@ -1716,13 +1770,20 @@ function resolveSoulEtcherPlayerTurnStart() {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    expireSoulEtcherBioResilience(round);
     const nextSplitOffRound = Number(currentPlayer?.metadata?.soulEtcherSplitOffReadyRound) || 0;
     if (round < nextSplitOffRound) {
         logCombat("Split Off is on cooldown for this Player turn.");
     } else {
         const slot = findSoulEtcherSplitOffSlot();
-        if (!slot) {
-            logCombat("Split Off did not trigger because both Companion slots are occupied.");
+        const nextEvolution = !slot
+            ? getSoulEtcherLivingCompanions().sort((a, b) =>
+                (Number(a.metadata?.companionSlot) || 99) - (Number(b.metadata?.companionSlot) || 99)
+            ).find(companion => companion.metadata?.soulEtcherClone === true &&
+                ["pound_of_flesh", "organelle"].includes(companion.metadata?.soulEtcherStage))
+            : null;
+        if (!slot && !nextEvolution) {
+            logCombat("Split Off could not trigger: both Companion slots are occupied and no flesh clone can evolve further.");
         } else if (!Number.isFinite(Number(player?.hp)) || Number(player.hp) <= 1) {
             logCombat("Split Off did not trigger because Soul Etcher needs at least 2 HP.");
         } else {
@@ -1733,8 +1794,13 @@ function resolveSoulEtcherPlayerTurnStart() {
                 vitals: { ...latestPlayer.vitals, hp },
                 metadata: { ...(latestPlayer.metadata || {}), soulEtcherSplitOffReadyRound: round + 2 }
             });
-            createSoulEtcherClone("pound_of_flesh", slot);
-            logCombat("Split Off passively shed 1 HP and immediately placed Pound of Flesh in Companion slot " + slot + ". It will act on its scheduled Companion turn. Split Off is unavailable for the next Player turn.");
+            if (slot) {
+                createSoulEtcherClone("pound_of_flesh", slot);
+                logCombat("Split Off passively shed 1 HP and immediately placed Pound of Flesh in Companion slot " + slot + ". It will act on its scheduled Companion turn. Split Off is unavailable for the next Player turn.");
+            } else {
+                forceSoulEtcherEvolution(nextEvolution, "Split Off");
+                logCombat("Split Off passively shed 1 HP and forced the next eligible Companion in slot order to evolve by one stage. Split Off is unavailable for the next Player turn.");
+            }
         }
     }
     finishBattleIfResolved();
@@ -1761,17 +1827,7 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
             const evolved = attemptSoulEtcherGrowth(cloneId, round);
             if (evolved) return;
         }
-        const target = getLivingEnemies()[0];
-        if (!target) return;
-        const damage = applyCombatDamage(target.id, 1, null, false, false, false);
-        const latest = BATTLE_AUTHORITY.getParticipant(cloneId);
-        if (latest) BATTLE_AUTHORITY.updateParticipant(cloneId, {
-            vitals: { ...latest.vitals, hp: Math.max(0, Number(latest.vitals.hp) - 1) }
-        });
-        logCombat("Pound of Flesh used its fallback Base Attack on " + target.name + ": " +
-            damage.damage + " damage; it spent 1 HP.");
-        removeSoulEtcherCloneOnDeath(cloneId);
-        if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
+        logCombat("Pound of Flesh survived Substantiate but did not evolve. It remains at 1 HP and takes no attack action.");
         return;
     }
     if (stage === "organelle") {
@@ -3456,7 +3512,11 @@ async function executePlayerClassAbility(action) {
         }
         const slot = findSoulEtcherFreeCompanionSlot();
         if (!slot) throw new Error("Point cannot place an Organelle because both Companion slots are occupied.");
-        const organelle = createSoulEtcherClone("organelle", slot, { createdAfterPlayerTurn: true, expiryTurnsRemaining: 3 });
+        const organelle = createSoulEtcherClone("organelle", slot, {
+            createdAfterPlayerTurn: true,
+            expiryTurnsRemaining: 3,
+            bioResilienceBonusHp: hp * 0.5
+        });
         const strikeDamage = Math.max(0, hp / 2);
         const strike = applyCombatDamage(targetId, strikeDamage, null, false, false, false);
         logCombat("Point generated an Organelle. It struck " + target.name + " for " + strike.damage +
@@ -3987,6 +4047,13 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             });
         }
     }
+    if (target.id === "player" && damage > 0) {
+        const substitution = resolveSoulEtcherSubstitution(damage);
+        if (substitution) {
+            logCombat("Substitution redirected " + substitution.damage + " incoming damage to " + BATTLE_AUTHORITY.getParticipant(substitution.actorId)?.name + ".");
+            return { damage: 0, remainingHP: target.vitals.hp, redirected: true, substitution: true, substituteId: substitution.actorId };
+        }
+    }
     let hp = Math.max(0, target.vitals.hp - damage);
     if (killerMpRedirect) hp = target.vitals.hp;
     let enteredDogHibernation = target.id === "dog" && hp <= 0;
@@ -4026,7 +4093,19 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (enteredDogHibernation) logCombat("Dog took fatal damage and entered Hibernate.");
         if (damage > 0 && brace) void resolveDogBraceDamageReaction({ targetId: "dog", damage, remainingHP: hp });
     } else {
-        BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp } });
+        const bioResilienceRemaining = Math.max(0, Number(target.metadata?.soulEtcherBioResilienceHpRemaining) || 0);
+        const bioResilienceSpent = Math.min(bioResilienceRemaining, Math.max(0, Number(damage) || 0));
+        const metadata = bioResilienceRemaining > 0
+            ? { ...target.metadata, soulEtcherBioResilienceHpRemaining: bioResilienceRemaining - bioResilienceSpent }
+            : target.metadata;
+        const conditions = bioResilienceRemaining > 0 && bioResilienceRemaining - bioResilienceSpent <= 0
+            ? targetConditions.filter(condition => condition.type !== "bio_resilience")
+            : targetConditions;
+        BATTLE_AUTHORITY.updateParticipant(target.id, {
+            vitals: { ...target.vitals, hp },
+            ...(metadata ? { metadata } : {}),
+            ...(conditions !== targetConditions ? { conditions } : {})
+        });
     }
     if (target.metadata?.soulEtcherClone === true && hp <= 0) {
         removeSoulEtcherCloneOnDeath(target.id);
@@ -4849,6 +4928,14 @@ async function runEnemyTurn(payload) {
                     : (current.conditions || []).filter(condition => condition !== mercenaryFreeze)
             });
             logCombat(current.name + " was Frozen and lost its action.");
+            continue;
+        }
+        const soulEtcherStun = (current.conditions || []).find(condition => condition.type === "soul_etcher_stun" && Number(condition.remainingTurns) > 0);
+        if (soulEtcherStun) {
+            BATTLE_AUTHORITY.updateParticipant(current.id, {
+                conditions: (current.conditions || []).filter(condition => condition !== soulEtcherStun)
+            });
+            logCombat(current.name + " was Stunned by Crystallize and lost its action.");
             continue;
         }
         const hiddenPotentialStun = (current.conditions || []).find(condition => condition.type === "hidden_potential_stun" && Number(condition.remainingTurns) > 0);
