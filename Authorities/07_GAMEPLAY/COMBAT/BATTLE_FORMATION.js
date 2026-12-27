@@ -157,32 +157,36 @@ function calculateFormation(enemies, options = {}) {
         if (!row.length) throw new Error("Battle Formation could not place the next Yōma.");
         rowGroups.push({ enemies: row, width });
     }
-    const positions = []; let maximumFormationWidth = 0, maximumFormationHeight = 0;
-    let depthCursor = Math.abs(baseDepth);
+    const positions = []; let maximumFormationWidth = 0, maximumFormationHeight = 0, maximumFormationDepth = 0;
+    const depthSign = baseDepth < 0 ? -1 : 1;
+    let rowFront = null;
     for (let rowIndex = 0; rowIndex < rowGroups.length; rowIndex += 1) {
         const group = rowGroups[rowIndex];
         maximumFormationWidth = Math.max(maximumFormationWidth, group.width);
         const rowDepth = Math.max(...group.enemies.map(enemy => enemy.dimensions.depth * enemy.scale));
+        if (rowFront === null) rowFront = baseDepth - depthSign * rowDepth / 2;
         let currentX = -group.width / 2;
         for (let column = 0; column < group.enemies.length; column += 1) {
             const enemy = group.enemies[column], width = enemy.dimensions.width * enemy.scale;
             const height = enemy.dimensions.height * enemy.scale, depth = enemy.dimensions.depth * enemy.scale;
+            const z = rowFront + depthSign * depth / 2;
             positions.push({
                 id: enemy.id, name: enemy.name, size: enemy.size,
                 slot: { row: rowIndex + 1, column: column + 1, index: positions.length },
-                position: { x: currentX + width / 2, y: floorHeight, z: -(depthCursor + depth / 2) },
+                position: { x: currentX + width / 2, y: floorHeight, z },
                 rotation: { x: 0, y: Math.PI, z: 0 },
                 scale: enemy.scale, dimensions: { width, height, depth }
             });
             maximumFormationHeight = Math.max(maximumFormationHeight, height);
+            maximumFormationDepth = Math.max(maximumFormationDepth, Math.abs(z) + depth / 2);
             currentX += width + horizontalSpacing;
         }
-        depthCursor += rowDepth + depthSpacing;
+        rowFront += depthSign * (rowDepth + depthSpacing);
     }
     return {
         enemyCount: enemies.length, rowCount: rowGroups.length,
         columnCount: Math.max(...rowGroups.map(group => group.enemies.length)), positions,
-        bounds: { width: maximumFormationWidth, height: maximumFormationHeight, depth: depthCursor - depthSpacing }
+        bounds: { width: maximumFormationWidth, height: maximumFormationHeight, depth: maximumFormationDepth }
     };
 }
 
