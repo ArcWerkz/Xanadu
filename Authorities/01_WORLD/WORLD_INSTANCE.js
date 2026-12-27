@@ -1030,6 +1030,8 @@ export function createWorldInstance(options = {}) {
                 const observationType = ({falseDoor:"false_door",boobyTrappedDoor:"booby_trapped_door",magicallySealedDoor:"magically_sealed_door"})[deceptionState] || "locked_door";
                 const observationLabel = ({falseDoor:"False Door",boobyTrappedDoor:"Booby Trapped Door",magicallySealedDoor:"Magically Sealed Door"})[deceptionState] || (door.unlocked ? "Unlocked door" : "Locked door");
                 registerObservationTarget({ id: door.id, type: observationType, object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: observationLabel, metadata:{doorId:door.id,deceptionState,doorClass}, describe: () => door.opened ? "The doorway stands open." : deceptionState==="falseDoor" ? "A deceptive doorway conceals its true nature." : deceptionState==="boobyTrappedDoor" ? "The door is trapped. It may open cleanly or become blocked when picked." : deceptionState==="magicallySealedDoor" ? "A magical seal resists the doorway." : door.unlocked ? "An unlocked door stands closed." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
+                if(deceptionState==="falseDoor"){const outline=new THREE.BoxHelper(mesh,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);}
+
                 const direction = group.direction;
                 const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
                 const delta = { north: [0,-1], east: [1,0], south: [0,1], west: [-1,0] }[direction];
@@ -1054,13 +1056,13 @@ export function createWorldInstance(options = {}) {
                     };
                     registerInspectableTarget({
                         id: mesh.name + "-inspect-forward-" + start,
-                        type: "locked_door",
+                        type: observationType,
                         x: x + delta[0], z: z + delta[1], direction,
-                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, unlocked: door.unlocked, opened: door.opened })
+                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, unlocked: door.unlocked, opened: door.opened, deceptionState })
                     });
                     registerInspectableTarget({
                         id: mesh.name + "-inspect-reverse-" + start,
-                        type: "locked_door",
+                        type: observationType,
                         x, z, direction: opposite,
                         inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, unlocked: door.unlocked, opened: door.opened })
                     });
@@ -1112,7 +1114,8 @@ export function createWorldInstance(options = {}) {
         chestById.set(id,chestState);
         const deceptionState=getDeception("p:"+x+","+z+",center,,chest");
         registerObservationTarget({id:"loot_chest_"+id,type:deceptionState==="boobyTrappedChest"?"booby_trapped_chest":"loot_chest",object:chest,x,z,label:deceptionState==="boobyTrappedChest"?"Booby Trapped Chest":"Chest",metadata:{chestId:id,deceptionState},describe:()=>chestState.empty?"A cube cluster rests inert on the floor.":deceptionState==="boobyTrappedChest"?"A suspicious chest waits to be disarmed.":"A floating cluster of small green-lit cubes turns slowly in the air."});
-        registerInspectableTarget({id:"loot_chest_"+id,type:"loot_chest",x,z,inspect(){
+        registerInspectableTarget({id:"loot_chest_"+id,type:deceptionState==="boobyTrappedChest"?"booby_trapped_chest":"loot_chest",x,z,inspect(){
+            if(deceptionState==="boobyTrappedChest")return {message:"A booby-trapped instance chest must be disarmed with the Eye."};
             if(chestState.opened)return {opened:false,alreadyOpened:true,roomId:id,accessoryType:lootSettings.accessoryType||"random",accessoryRarity:lootSettings.accessoryRarity||"random"};
             chestState.opened=true; chestState.empty=true; chestState.glow.intensity=0;
             return {opened:true,alreadyOpened:false,roomId:id,accessoryType:lootSettings.accessoryType||"random",accessoryRarity:lootSettings.accessoryRarity||"random"};
@@ -1239,7 +1242,7 @@ export function createWorldInstance(options = {}) {
         const flame=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,8),new THREE.MeshBasicMaterial({color:0xffc76a}));flame.position.y=0.36;group.add(flame);
         const light=new THREE.PointLight(0xffb85c,0.55,2.2,2);light.position.y=0.4;group.add(light);group.position.set(x+0.5,0,z+0.5);world.add(group);
         const candleId="candle_"+id,candleState={group,flame,light,x,z,extinguished:false,deceptionState};
-        if(deceptionState==="falseCandle")registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>"A candle burns with an unnatural stillness. It appears to be a switch."});
+        if(deceptionState==="falseCandle"){const outline=new THREE.BoxHelper(group,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>"A candle burns with an unnatural stillness. It appears to be a switch."});}
         return candleState;
     }
     const candleById=new Map();
@@ -1247,6 +1250,14 @@ export function createWorldInstance(options = {}) {
         const deceptionState=getDeception("p:"+placement.x+","+placement.z+",center,,candle");
         const candleInstanceId = "map_" + placement.x + "_" + placement.z;
         candleById.set("candle_" + candleInstanceId, addCandle(placement.x, placement.z, candleInstanceId, deceptionState));
+    }
+
+    for(const entry of mapData?.deceptions||[])if(entry.state==="falseWall"&&entry.target.startsWith("w:")){
+        const [x,z]=entry.target.slice(2).split(",").map(Number);
+        if(!Number.isInteger(x)||!Number.isInteger(z))continue;
+        const targetMesh=new THREE.Mesh(new THREE.BoxGeometry(0.82,2.4,0.10),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+        targetMesh.position.set(x+0.5,1.2,z+0.5);targetMesh.name="FALSE_WALL_TARGET_"+x+"_"+z;world.add(targetMesh);
+        registerObservationTarget({id:"false_wall_"+x+"_"+z,type:"false_wall",object:targetMesh,x,z,label:"False Wall",metadata:{x,z},describe:()=>"The wall surface feels subtly out of place."});
     }
 
     /* -----------------------------------------------------
