@@ -4,7 +4,7 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.14.1**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.5**.
+World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.6**.
 
 ## World Instance
 
@@ -26,7 +26,8 @@ World Authority:
 
 - Initializes, starts, shuts down, and replaces the active World Instance.
 - Exposes active map data through `getMapData()`.
-- Exposes `getPersistentState()` and `restorePersistentState()` for map-local unlocked-door and opened-chest state during World Instance replacement.
+- Exposes `getPersistentState()` and `restorePersistentState()` for map-local unlocked/opened-door and opened-chest state during World Instance replacement.
+- Exposes `unlockDoor(doorId, keyType)` and `openDoor(doorId)` as separate operations. Unlocking preserves the closed door model and collision; opening hides the model and removes its movement obstacle.
 - Exposes Player/world state and movement, turning, and walkability operations.
 - Connects successful movement to Gameplay session records and encounter checks, including the optional encounter-step modifier hook.
 - Connects Battle Authority state to the exploration movement lock.
