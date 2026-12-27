@@ -626,7 +626,7 @@ async function parseXmapBuffer(buffer) {
     const architecturalProfile = payload.architecturalProfile == null
         ? Object.freeze({ wallHeight: floors[0].wallHeight ?? 3 })
         : (() => { const wallHeight = payload.architecturalProfile.wallHeight; if (!Number.isInteger(wallHeight) || wallHeight < 1 || wallHeight > 20) throw new TypeError("[XANADU] XMAP architectural profile is invalid."); return Object.freeze({ wallHeight }); })();
-    const profiledFloors = floors.map(floor => Object.freeze({ ...floor, architecturalProfile, wallHeight: architecturalProfile.wallHeight }));
+    const profiledFloors = floors.map(floor => Object.freeze({ ...floor, architecturalProfile }));
     return Object.freeze({ format: "XANADU_XMAP_V1", id: payload.id, architecturalProfile, floorCount: profiledFloors.length, floors: Object.freeze(profiledFloors) });
 }
 
@@ -1016,7 +1016,7 @@ function createDungeonBuilder(options = {}) {
                 ...(placement.type === "chest" ? { accessoryType: placement.accessoryType || "random", accessoryRarity: placement.accessoryRarity || "random" } : {})
             }))
             : [];
-        plan.wallHeight = planOptions.wallHeight ?? mapData.architecturalProfile?.wallHeight ?? mapData.wallHeight ?? plan.wallHeight;
+        plan.wallHeight = planOptions.wallHeight ?? mapData.wallHeight ?? mapData.architecturalProfile?.wallHeight ?? plan.wallHeight;
         if (!Number.isInteger(plan.wallHeight) || plan.wallHeight < 1 || plan.wallHeight > 20) throw new RangeError("[XANADU] Authored wall height must be a whole number from 1 to 20.");
         plan.profileWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).filter(wall => wall.kind !== "segment").map(wall => ({ x: wall.x, z: wall.z, profile: wall.profile, tileSize: plan.tileSize, height: plan.wallHeight, thickness: plan.wallThickness }));
         plan.lineSegmentWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).filter(wall => wall.kind === "segment").map(wall => ({ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, height: plan.wallHeight, thickness: plan.wallThickness }));
