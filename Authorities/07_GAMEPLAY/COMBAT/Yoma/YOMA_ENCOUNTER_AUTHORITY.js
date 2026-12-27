@@ -24,7 +24,7 @@ import {
 } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_ENCOUNTER";
-const AUTHORITY_VERSION = "1.4.0";
+const AUTHORITY_VERSION = "1.4.1";
 
 /*
  * Ordinary random encounter pool.
@@ -184,46 +184,53 @@ export function createYomaEncounterAuthority(options = {}) {
     const SIZE_RANK = Object.freeze({ Small: 1, Medium: 2, Large: 3, "X-Large": 4 });
 
     const FORMATION_TEMPLATES = Object.freeze([
-        Object.freeze({ id: 1, slots: Object.freeze(["Unit", "Unit", "Swarm"]), rows: Object.freeze([2, 1]) }),
-        Object.freeze({ id: 2, slots: Object.freeze(["Swarm", "Swarm"]), rows: Object.freeze([2]) }),
-        Object.freeze({ id: 3, slots: Object.freeze(["Unit", "Unit", "Unit"]), rows: Object.freeze([2, 1]) }),
-        Object.freeze({ id: 4, slots: Object.freeze(["Swarm", "Unit"]), rows: Object.freeze([2]) }),
-        Object.freeze({ id: 5, slots: Object.freeze(["Unit", "Unit"]), rows: Object.freeze([2]) }),
-        Object.freeze({ id: 6, slots: Object.freeze(["Unit"]), rows: Object.freeze([1]) })
+        Object.freeze({ id: 1, weight: 30, slots: Object.freeze(["Unit", "Unit", "Swarm"]), rows: Object.freeze([2, 1]) }),
+        Object.freeze({ id: 2, weight: 40, slots: Object.freeze(["Swarm", "Swarm"]), rows: Object.freeze([2]) }),
+        Object.freeze({ id: 3, weight: 50, slots: Object.freeze(["Unit", "Unit", "Unit"]), rows: Object.freeze([2, 1]) }),
+        Object.freeze({ id: 4, weight: 70, slots: Object.freeze(["Swarm", "Unit"]), rows: Object.freeze([2]) }),
+        Object.freeze({ id: 5, weight: 60, slots: Object.freeze(["Unit", "Unit"]), rows: Object.freeze([2]) }),
+        Object.freeze({ id: 6, weight: 90, slots: Object.freeze(["Unit"]), rows: Object.freeze([1]) })
     ]);
 
     function selectRandomYomaGroup() {
         const room = typeof battleRoomProvider === "function" ? battleRoomProvider() : null;
         const maximumCount = 3;
-        if (!room || !Number.isFinite(room.perpendicularSpan) || !Number.isFinite(room.occupancyBudget)) {
-            const selected = selectRandomYoma();
-            return { enemies: [selected], room: null, formationPattern: 6 };
-        }
-
-        const maximumRank = SIZE_RANK[room.maxSize] || SIZE_RANK.Medium;
         const eligibleByCategory = {
             Unit: RANDOM_ENCOUNTER_POOL.filter(id => {
                 const definition = getYomaDefinition(id);
-                return definition?.combatCategory === "Unit" && (SIZE_RANK[definition.size] || 99) <= maximumRank;
+                return definition?.combatCategory === "Unit" && (SIZE_RANK[definition.size] || 99) <= (SIZE_RANK[room?.maxSize] || SIZE_RANK.Medium);
             }).map(id => ({ id, definition: getYomaDefinition(id) })),
             Swarm: RANDOM_ENCOUNTER_POOL.filter(id => {
                 const definition = getYomaDefinition(id);
-                return definition?.combatCategory === "Swarm" && (SIZE_RANK[definition.size] || 99) <= maximumRank;
+                return definition?.combatCategory === "Swarm" && (SIZE_RANK[definition.size] || 99) <= (SIZE_RANK[room?.maxSize] || SIZE_RANK.Medium);
             }).map(id => ({ id, definition: getYomaDefinition(id) }))
         };
 
-        const shuffledTemplates = [...FORMATION_TEMPLATES].sort(() => random() - 0.5);
-        for (const template of shuffledTemplates) {
-            if (template.slots.length > maximumCount) continue;
+        // Without usable room geometry, retain the single-Unit encounter fallback.
+        if (!room || !Number.isFinite(room.perpendicularSpan) || !Number.isFinite(room.occupancyBudget) || !Number.isFinite(room.forwardDepth)) {
+            const units = eligibleByCategory.Unit.length
+                ? eligibleByCategory.Unit
+                : RANDOM_ENCOUNTER_POOL.map(id => ({ id, definition: getYomaDefinition(id) })).filter(entry => entry.definition?.combatCategory === "Unit");
+            const selected = units.length
+                ? units[randomInteger(0, units.length - 1, random)]
+                : selectRandomYoma();
+            return { enemies: [selected], room: null, formationPattern: 6 };
+        }
+
+        const sizeDepth = { Small: 0.8, Medium: 1.3, Large: 2, "X-Large": 3 };
+        const viableSelections = [];
+
+        for (const template of FORMATION_TEMPLATES) {
+            if (template.slots.length > maximumCount || template.rows.length > 2 || Math.max(...template.rows) > 2) continue;
             if (template.slots.some(category => !eligibleByCategory[category]?.length)) continue;
 
             const enemies = template.slots.map(category => {
                 const candidates = eligibleByCategory[category];
                 return candidates[randomInteger(0, candidates.length - 1, random)];
             });
+
             const rowWidths = [];
             const rowDepths = [];
-            const sizeDepth = { Small: 0.8, Medium: 1.3, Large: 2, "X-Large": 3 };
             let occupancy = 0;
             let cursor = 0;
             for (const rowCount of template.rows) {
@@ -240,23 +247,40 @@ export function createYomaEncounterAuthority(options = {}) {
                 rowWidths.push(width);
                 rowDepths.push(depth);
             }
+
             const maxWidth = Math.max(...rowWidths);
             const requiredDepth = rowDepths.reduce((sum, value) => sum + value, 0) + Math.max(0, rowDepths.length - 1) * 0.18 + 0.2;
             if (maxWidth > room.perpendicularSpan - 0.2) continue;
             if (requiredDepth > room.forwardDepth + 1e-8) continue;
             if (occupancy > room.occupancyBudget) continue;
 
-            return {
-                enemies,
-                room,
-                formationPattern: template.id
-            };
+            viableSelections.push({ template, enemies });
         }
 
-        const fallback = eligibleByCategory.Unit.length
-            ? eligibleByCategory.Unit[randomInteger(0, eligibleByCategory.Unit.length - 1, random)]
-            : selectRandomYoma();
-        return { enemies: [fallback], room, formationPattern: 6 };
+        if (!viableSelections.length) {
+            const units = eligibleByCategory.Unit;
+            const fallback = units.length
+                ? units[randomInteger(0, units.length - 1, random)]
+                : selectRandomYoma();
+            return { enemies: [fallback], room, formationPattern: 6 };
+        }
+
+        const totalWeight = viableSelections.reduce((sum, entry) => sum + entry.template.weight, 0);
+        let roll = random() * totalWeight;
+        let selected = viableSelections[viableSelections.length - 1];
+        for (const entry of viableSelections) {
+            roll -= entry.template.weight;
+            if (roll < 0) {
+                selected = entry;
+                break;
+            }
+        }
+
+        return {
+            enemies: selected.enemies,
+            room,
+            formationPattern: selected.template.id
+        };
     }
 
     function getPartyParticipants() {
