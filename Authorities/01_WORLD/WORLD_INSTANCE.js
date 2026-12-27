@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.7
+   Version: 1.7.8
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -377,6 +377,7 @@ export function createWorldInstance(options = {}) {
     const floorTileMeshes = new Map();
     const obeliskEffects = [];
     const voidMaterials = [];
+    let voidSurfaceMaterial = null;
 
     function registerMaterialTarget(mesh, materialId) {
         const targets = materialTargets[materialId];
@@ -509,6 +510,7 @@ export function createWorldInstance(options = {}) {
         texture.needsUpdate = true;
         const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.94, side: THREE.DoubleSide });
         voidMaterials.push(material);
+        voidSurfaceMaterial = material;
 
         const byKey = new Map(voidTiles.map(tile => [tileKey(tile.x, tile.z), tile]));
         const visited = new Set();
@@ -559,36 +561,59 @@ export function createWorldInstance(options = {}) {
         }
         world.add(surfaces);
 
-        const voidKeys = new Set(byKey.keys());
-        const edges = new THREE.Group();
-        edges.name = "WORLD_VOID_DROP_FACES";
-        const directions = [
-            { dx: 0, dz: -1, side: "north" },
-            { dx: 1, dz: 0, side: "east" },
-            { dx: 0, dz: 1, side: "south" },
-            { dx: -1, dz: 0, side: "west" }
-        ];
-        for (const tile of worldTiles) {
-            for (const direction of directions) {
-                if (!voidKeys.has(tileKey(tile.x + direction.dx, tile.z + direction.dz))) continue;
-                const horizontal = direction.side === "north" || direction.side === "south";
-                const face = new THREE.Mesh(
-                    new THREE.BoxGeometry(horizontal ? 1 : edgeThickness, depth, horizontal ? edgeThickness : 1),
-                    material
-                );
-                const x = tile.x + 0.5 + direction.dx * 0.5;
-                const z = tile.z + 0.5 + direction.dz * 0.5;
-                face.position.set(x, -depth / 2, z);
-                face.name = "VOID_DROP_FACE_" + tile.x + "_" + tile.z + "_" + direction.side;
-                face.castShadow = true;
-                face.receiveShadow = true;
-                edges.add(face);
-            }
-        }
-        world.add(edges);
+        // Exposed floor edges are constructed once below, using this material
+        // on floor-to-void faces so the selected void gradient remains continuous.
     }
 
     buildVoidGeometry();
+
+    /* -----------------------------------------------------
+       EXPOSED FLOOR SIDE FACES
+       ----------------------------------------------------- */
+
+    const floorSideDepth = Math.max(0.12, Number(mapData?.voidSettings?.voidDepth ?? 2));
+    const floorSideThickness = Math.max(0.01, Number(mapData?.voidSettings?.voidEdgeThickness ?? 0.04));
+    const voidTileKeys = new Set((mapData?.voids || []).map(tile => tileKey(tile.x, tile.z)));
+    const floorSideFaces = new THREE.Group();
+    floorSideFaces.name = "WORLD_FLOOR_EXPOSED_SIDE_FACES";
+    const floorSideDirections = [
+        { dx: 0, dz: -1, side: "north" },
+        { dx: 1, dz: 0, side: "east" },
+        { dx: 0, dz: 1, side: "south" },
+        { dx: -1, dz: 0, side: "west" }
+    ];
+    for (const tile of worldTiles) {
+        const key = tileKey(tile.x, tile.z);
+        const topTile = floorTileMeshes.get(key);
+        const sideMaterial = topTile?.material || materials.floorA;
+        for (const direction of floorSideDirections) {
+            const neighborKey = tileKey(tile.x + direction.dx, tile.z + direction.dz);
+            if (worldFloorSet.has(neighborKey)) continue;
+
+            const horizontal = direction.side === "north" || direction.side === "south";
+            const faceMaterial = voidTileKeys.has(neighborKey) && voidSurfaceMaterial
+                ? voidSurfaceMaterial
+                : sideMaterial;
+            const face = new THREE.Mesh(
+                new THREE.BoxGeometry(
+                    horizontal ? 1 : floorSideThickness,
+                    floorSideDepth,
+                    horizontal ? floorSideThickness : 1
+                ),
+                faceMaterial
+            );
+            face.position.set(
+                tile.x + 0.5 + direction.dx * 0.5,
+                -floorSideDepth / 2,
+                tile.z + 0.5 + direction.dz * 0.5
+            );
+            face.name = "FLOOR_SIDE_FACE_" + tile.x + "_" + tile.z + "_" + direction.side;
+            face.castShadow = true;
+            face.receiveShadow = true;
+            floorSideFaces.add(face);
+        }
+    }
+    world.add(floorSideFaces);
 
     /* -----------------------------------------------------
        WALL CONSTRUCTION
@@ -602,33 +627,89 @@ export function createWorldInstance(options = {}) {
     const wallHeight = Number(mapData?.wallHeight ?? 3);
     const wallThickness = 0.18;
 
-    function addAuthoredWallSegment(x1, z1, x2, z2, label) {
+    // Door edges and wall runs share the same grid-edge coordinates.
+    // Reserve authored door openings before constructing wall spans.
+    const doorOpeningEdges = new Map();
+    for (const edge of mapData?.edges || []) {
+        if (edge.type !== "locked" && edge.type !== "unlocked") continue;
+        const direction = String(edge.direction || "").toLowerCase();
+        const horizontal = direction === "north" || direction === "south";
+        if (!horizontal && direction !== "east" && direction !== "west") continue;
+        const axis = horizontal ? "horizontal" : "vertical";
+        const fixed = direction === "north" ? edge.z : direction === "south" ? edge.z + 1 :
+            direction === "west" ? edge.x : edge.x + 1;
+        const start = horizontal ? edge.x : edge.z;
+        const key = axis + ":" + fixed;
+        if (!doorOpeningEdges.has(key)) doorOpeningEdges.set(key, []);
+        doorOpeningEdges.get(key).push([start, start + 1]);
+    }
+
+    function addWallSpan(x1, z1, x2, z2, label) {
         const dx = x2 - x1;
         const dz = z2 - z1;
         const length = Math.hypot(dx, dz);
         if (length <= 0) return;
-
         const position = new THREE.Vector3(
             (x1 + x2) / 2,
             wallHeight / 2,
             (z1 + z2) / 2
         );
-        const geometry = createWorldBoxGeometry(
-            length,
-            wallHeight,
-            wallThickness,
-            position
-        );
+        const geometry = createWorldBoxGeometry(length, wallHeight, wallThickness, position);
         const wall = new THREE.Mesh(geometry, materials.wall);
         wall.name = label;
         wall.position.copy(position);
         wall.rotation.y = -Math.atan2(dz, dx);
         wall.castShadow = true;
         wall.receiveShadow = true;
-
         registerMaterialTarget(wall, MATERIAL_IDS.WALL);
         world.add(wall);
         placementObstacles.push(wall);
+    }
+
+    function addAuthoredWallSegment(x1, z1, x2, z2, label) {
+        const dx = x2 - x1;
+        const dz = z2 - z1;
+        const horizontal = Math.abs(dz) < 1e-6;
+        const vertical = Math.abs(dx) < 1e-6;
+        if (!horizontal && !vertical) {
+            addWallSpan(x1, z1, x2, z2, label);
+            return;
+        }
+        const axis = horizontal ? "horizontal" : "vertical";
+        const fixed = horizontal ? z1 : x1;
+        const coordinateStart = horizontal ? x1 : z1;
+        const coordinateEnd = horizontal ? x2 : z2;
+        const low = Math.min(coordinateStart, coordinateEnd);
+        const high = Math.max(coordinateStart, coordinateEnd);
+        const openings = (doorOpeningEdges.get(axis + ":" + fixed) || [])
+            .map(([start, end]) => [Math.max(low, start), Math.min(high, end)])
+            .filter(([start, end]) => end - start > 1e-6)
+            .sort((a, b) => a[0] - b[0]);
+        let cursor = low;
+        let spanIndex = 0;
+        for (const [openingStart, openingEnd] of openings) {
+            if (openingStart > cursor + 1e-6) {
+                const a = cursor, b = openingStart;
+                addWallSpan(
+                    horizontal ? a : fixed,
+                    horizontal ? fixed : a,
+                    horizontal ? b : fixed,
+                    horizontal ? fixed : b,
+                    label + "_SPAN_" + spanIndex++
+                );
+            }
+            cursor = Math.max(cursor, openingEnd);
+        }
+        if (cursor < high - 1e-6) {
+            addWallSpan(
+                horizontal ? cursor : fixed,
+                horizontal ? fixed : cursor,
+                horizontal ? high : fixed,
+                horizontal ? fixed : high,
+                label + "_SPAN_" + spanIndex
+            );
+        }
+        if (!openings.length) addWallSpan(x1, z1, x2, z2, label);
     }
 
     for (const [index, wall] of (mapData?.walls || []).entries()) {
@@ -816,17 +897,46 @@ export function createWorldInstance(options = {}) {
                 const width = run.length;
                 const doorClass = width === 1 ? "single" : width === 2 ? "double" : "grand";
                 const keyType = group.edgeType === "locked" ? (width === 1 ? "rusty" : width === 2 ? "silver" : "boss") : null;
+                const frameDepth = wallThickness;
+                const jambWidth = 0.16;
+                const headerHeight = Math.min(0.18, wallHeight * 0.2);
+                const doorHeight = Math.max(0.5, wallHeight - headerHeight);
+                const centerAlong = run[0] + width / 2;
+                const centerX = group.axis === "horizontal" ? centerAlong : group.fixed;
+                const centerZ = group.axis === "horizontal" ? group.fixed : centerAlong;
+
+                const addDoorFramePart = (partWidth, partHeight, partDepth, x, y, z, suffix) => {
+                    const frame = new THREE.Mesh(
+                        new THREE.BoxGeometry(partWidth, partHeight, partDepth),
+                        materials.wall
+                    );
+                    frame.name = "DOOR_FRAME_" + group.axis + "_" + group.fixed + "_" + run[0] + "_" + suffix;
+                    frame.position.set(x, y, z);
+                    frame.castShadow = true;
+                    frame.receiveShadow = true;
+                    registerMaterialTarget(frame, MATERIAL_IDS.WALL);
+                    world.add(frame);
+                    placementObstacles.push(frame);
+                };
+
+                if (group.axis === "horizontal") {
+                    addDoorFramePart(jambWidth, wallHeight, frameDepth, run[0] + jambWidth / 2, wallHeight / 2, group.fixed, "LEFT_JAMB");
+                    addDoorFramePart(jambWidth, wallHeight, frameDepth, run[0] + width - jambWidth / 2, wallHeight / 2, group.fixed, "RIGHT_JAMB");
+                    addDoorFramePart(width, headerHeight, frameDepth, centerX, wallHeight - headerHeight / 2, group.fixed, "HEADER");
+                } else {
+                    addDoorFramePart(frameDepth, wallHeight, jambWidth, group.fixed, wallHeight / 2, run[0] + jambWidth / 2, "NORTH_JAMB");
+                    addDoorFramePart(frameDepth, wallHeight, jambWidth, group.fixed, wallHeight / 2, run[0] + width - jambWidth / 2, "SOUTH_JAMB");
+                    addDoorFramePart(frameDepth, headerHeight, width, group.fixed, wallHeight - headerHeight / 2, centerZ, "HEADER");
+                }
+
                 const thickness = 0.14;
+                const panelWidth = Math.max(0.25, width - jambWidth * 2);
                 const geometry = group.axis === "horizontal"
-                    ? new THREE.BoxGeometry(width, 3.0, thickness)
-                    : new THREE.BoxGeometry(thickness, 3.0, width);
+                    ? new THREE.BoxGeometry(panelWidth, doorHeight, thickness)
+                    : new THREE.BoxGeometry(thickness, doorHeight, panelWidth);
                 const mesh = new THREE.Mesh(geometry, material);
                 mesh.name = group.edgeType.toUpperCase() + "_" + doorClass.toUpperCase() + "_DOOR_" + group.axis + "_" + group.fixed + "_" + run[0];
-                mesh.position.set(
-                    group.axis === "horizontal" ? run[0] + width / 2 : group.fixed,
-                    1.5,
-                    group.axis === "horizontal" ? group.fixed : run[0] + width / 2
-                );
+                mesh.position.set(centerX, doorHeight / 2, centerZ);
                 mesh.castShadow = true;
                 mesh.receiveShadow = true;
                 world.add(mesh);
