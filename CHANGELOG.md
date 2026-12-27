@@ -3853,7 +3853,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ## 2026-12-26 — Black void elevation and gradient materials
 
 - Decoded black BMP cells into explicit void cells and planned lower surfaces at configurable `voidDepth` (default 2 world units).
-- Added floor-to-void vertical drop faces while preserving ordinary perimeter walls at the map boundary. Void depth and edge thickness are independent of standard wall dimensions.
+- Added continuous meshes for connected void regions and floor-to-void vertical drop faces while preserving ordinary perimeter walls at the map boundary. Void depth and edge thickness are independent of standard wall dimensions.
 - Added five reusable gradient materials: Black (default), Sky (blue to white), Earth (green to dark brown), Stone (white to gray), and Blood (black to blood red). Select with the `voidMaterial` build option.
 - Rendering only; collision, falling, traversal, and death behavior remain undefined. Geometry Authority 1.6.2, Dungeon Builder 1.5.5, Architecture 1.1.0.
 - Source-level verification only; no live browser or in-game visual test was performed.
