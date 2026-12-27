@@ -618,7 +618,8 @@ async function parseXmapBuffer(buffer) {
         const bitmap = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
         const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles);
-        if (record.role && sidecar.role && record.role !== sidecar.role) throw new TypeError("[XANADU] XMAP floor role metadata does not match its mapdata.");\n        return Object.freeze({ ...map, id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, floorIndex: index, floorCount: payload.floors.length,
+        if (record.role && sidecar.role && record.role !== sidecar.role) throw new TypeError("[XANADU] XMAP floor role metadata does not match its mapdata.");
+        return Object.freeze({ ...map, id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, floorIndex: index, floorCount: payload.floors.length,
             placements: sidecar.placements, walls: sidecar.walls, startPosition: sidecar.startPosition,
             transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight });
     });
@@ -662,7 +663,15 @@ function parseMapDataText(text, mapTiles = null) {
             if (parts.length !== 5 && parts.length !== 7) throw new Error("[XANADU] Placement record requires x|z|slot|direction|type and optional accessory type and rarity.");
             const [x, z, slot, direction, type, accessoryType, accessoryRarity] = parts;
             placements.push({ x: Number(x), z: Number(z), slot, direction: direction || null, type, ...(parts.length === 7 ? { accessoryType, accessoryRarity } : {}) });
-        } else if (key === "role") {\n            if (roleSeen || !["dungeon", "battleMap"].includes(value)) throw new Error("[XANADU] Invalid or duplicate map role.");\n            role = value; roleSeen = true;\n        } else if (key === "battlePlayer") {\n            if (battlePosition) throw new Error("[XANADU] Mapdata may contain only one Battle Player record.");\n            const parts = value.split("|");\n            if (parts.length !== 3) throw new Error("[XANADU] Battle Player record requires x|z|direction.");\n            battlePosition = { x: Number(parts[0]), z: Number(parts[1]), direction: Number(parts[2]) };\n        } else if (key === "start") {
+        } else if (key === "role") {
+            if (roleSeen || !["dungeon", "battleMap"].includes(value)) throw new Error("[XANADU] Invalid or duplicate map role.");
+            role = value; roleSeen = true;
+        } else if (key === "battlePlayer") {
+            if (battlePosition) throw new Error("[XANADU] Mapdata may contain only one Battle Player record.");
+            const parts = value.split("|");
+            if (parts.length !== 3) throw new Error("[XANADU] Battle Player record requires x|z|direction.");
+            battlePosition = { x: Number(parts[0]), z: Number(parts[1]), direction: Number(parts[2]) };
+        } else if (key === "start") {
             if (startPosition) throw new Error("[XANADU] Mapdata may contain only one Player start record.");
             const parts = value.split("|");
             if (parts.length !== 3) throw new Error("[XANADU] Start record requires x|z|direction.");
@@ -709,7 +718,9 @@ function parseMapDataText(text, mapTiles = null) {
         },
         wallHeight: values.has("wallHeight") ? Number(values.get("wallHeight")) : 3
     }, width, height, mapTiles);
-    if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");\n    if (role === "battleMap" && startPosition) throw new Error("[XANADU] Battle Maps cannot contain an exploration Player start.");\n    const ids = new Set();
+    if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");
+    if (role === "battleMap" && startPosition) throw new Error("[XANADU] Battle Maps cannot contain an exploration Player start.");
+    const ids = new Set();
     const validKinds = new Set(["area", "up", "down"]);
     const validDirections = new Set(["north", "east", "south", "west"]);
     for (const transition of transitions) {
