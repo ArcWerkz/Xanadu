@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.113
+   Version: 1.9.114
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4574,13 +4574,6 @@ async function continueCompanionTurn() {
             const houndHumanForm = current?.id === "hound" && getHoundState().humanForm;
             const hibernatingDog = current?.id === "dog" && GAME_STATE_AUTHORITY.getDogState().hibernating === true;
             if (!current || (current.vitals?.hp <= 0 && !houndHumanForm && !hibernatingDog)) {
-                turn.index += 1;
-                continue;
-            }
-            const primedPlayer = BATTLE_AUTHORITY.getParticipant("player");
-            if (primedPlayer?.metadata?.soulEtcherPrimed === true &&
-                !(current.metadata?.soulEtcherClone === true && current.metadata?.soulEtcherStage === "perfect_clone")) {
-                logCombat(current.name + " was held in reserve by Homunculus Arts Prime.");
                 turn.index += 1;
                 continue;
             }
