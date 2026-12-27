@@ -1,3 +1,11 @@
+## 2026-12-26 — Dungeon Map Designer line-segment walls and authored height
+
+- Added **Line Segment** wall mode. Two clicks define distinct tile-center endpoints; the editor previews the pending line, and the resulting continuous wall is independent of the four preset tile profiles.
+- Added per-floor wall height with a live cross-section preview, synchronized slider, and numeric input restricted to whole values from 1–20 world units. The default is 3.
+- Persisted line segments and wall height through undo, floor switching, resizing, JSON sidecars, and mapdata sidecars. Legacy sidecars without the new fields remain valid and default to height 3.
+- Dungeon Builder validates segment endpoints and height; Architecture builds continuous wall meshes using the authored height and existing wall thickness. Dungeon Builder 1.5.7, Architecture 1.1.1, Geometry Authority 1.6.4.
+- Source-level verification only; browser pointer/slider interaction and in-game rendering tests remain outstanding.
+
 ## 2026-12-26 — Soul Etcher polygonal Body Horror Heart
 
 - Replaced the anatomical Heart SVG with a polygonal heart constructed using the same SVG polygon syntax as the Homunculus Arts green crystal, including an angular silhouette and internal facets.
