@@ -391,7 +391,7 @@ function render(){
   for(let x=0;x<=width;x++){ctx.moveTo(x*CELL+.5,0);ctx.lineTo(x*CELL+.5,height*CELL);}
   for(let y=0;y<=height;y++){ctx.moveTo(0,y*CELL+.5);ctx.lineTo(width*CELL,y*CELL+.5);}
   ctx.stroke();
-  for(const [k,wall] of walls){if(wall?.kind==="segment"){ctx.save();ctx.strokeStyle="#e2e6eb";ctx.lineWidth=4;ctx.lineCap="square";ctx.shadowColor="#111";ctx.shadowBlur=2;ctx.beginPath();ctx.moveTo((wall.x1+.5)*CELL,(wall.z1+.5)*CELL);ctx.lineTo((wall.x2+.5)*CELL,(wall.z2+.5)*CELL);ctx.stroke();ctx.restore();}else{const [x,z]=k.split(",").map(Number);drawWallProfile(x,z,wall);}}if(wallSegmentPreview?.points?.length){ctx.save();ctx.strokeStyle="#8fc8ff";ctx.lineWidth=4;ctx.lineCap="square";ctx.lineJoin="round";ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(wallSegmentPreview.points[0].x*CELL,wallSegmentPreview.points[0].z*CELL);for(let i=1;i<wallSegmentPreview.points.length;i++)ctx.lineTo(wallSegmentPreview.points[i].x*CELL,wallSegmentPreview.points[i].z*CELL);ctx.stroke();ctx.restore();}
+  for(const [k,wall] of walls){if(wall?.kind==="segment"){ctx.save();ctx.strokeStyle="#ff8a24";ctx.lineWidth=4;ctx.lineCap="square";ctx.shadowColor="#111";ctx.shadowBlur=2;ctx.beginPath();ctx.moveTo((wall.x1+.5)*CELL,(wall.z1+.5)*CELL);ctx.lineTo((wall.x2+.5)*CELL,(wall.z2+.5)*CELL);ctx.stroke();ctx.restore();}else{const [x,z]=k.split(",").map(Number);drawWallProfile(x,z,wall);}}if(wallSegmentPreview?.points?.length){ctx.save();ctx.strokeStyle="#ff8a24";ctx.lineWidth=4;ctx.lineCap="square";ctx.lineJoin="round";ctx.setLineDash([6,4]);ctx.beginPath();ctx.moveTo(wallSegmentPreview.points[0].x*CELL,wallSegmentPreview.points[0].z*CELL);for(let i=1;i<wallSegmentPreview.points.length;i++)ctx.lineTo(wallSegmentPreview.points[i].x*CELL,wallSegmentPreview.points[i].z*CELL);ctx.stroke();ctx.restore();}
   for(const [k,color] of edges){
     const [x,y,side]=k.split(",");
     const px=Number(x)*CELL,py=Number(y)*CELL;
@@ -416,7 +416,7 @@ function render(){
   if(battlePosition){const cx=(battlePosition.x+.5)*CELL,cy=(battlePosition.z+.5)*CELL,radius=CELL*.34;ctx.save();ctx.translate(cx,cy);ctx.rotate((battlePosition.direction||0)*Math.PI/2);ctx.fillStyle="#fff1c7";ctx.strokeStyle="#6b4b00";ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(0,-radius*1.45);ctx.lineTo(radius*.9,radius);ctx.lineTo(0,radius*.55);ctx.lineTo(-radius*.9,radius);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();drawFacingHandle(cx,cy,battlePosition.direction||0);}
   for(const [k,type] of placements){
     const [x,y,slot,side]=k.split(",");const px=Number(x)*CELL,py=Number(y)*CELL;
-    ctx.fillStyle=OBJECTS.find(o=>o[0]===type)?.[1]||"#fff";ctx.strokeStyle="#111";ctx.lineWidth=1;
+    ctx.fillStyle=OBJECTS.find(o=>o[0]===type)?.[1]||"#fff";ctx.strokeStyle=type==="torch"?"#ff8a24":"#111";ctx.lineWidth=type==="torch"?2:1;
     if(slot==="center"&&type==="obelisk"){const cx=px+CELL/2,cy=py+CELL/2;ctx.save();ctx.fillStyle="#000000";ctx.strokeStyle="#f4b6d2";ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(cx,cy-9);ctx.lineTo(cx+8,cy+7);ctx.lineTo(cx-8,cy+7);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();}
     else if(slot==="center"&&(type==="bossMarker"||type==="stalkerSpawnMarker")){
       const cx=px+CELL/2,cy=py+CELL/2,scale=.72;
