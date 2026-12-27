@@ -598,7 +598,7 @@ function applyAt(event){
     }
     if(!target&&state==="falseWall"&&walls.has(p.x+","+p.y))target="w:"+p.x+","+p.y;
     if(!target){document.getElementById("status").textContent="No compatible base object under the Falsifier Tool. False Candle requires a candle, Booby Trapped Chest requires a chest, door states require a door edge, and False Wall requires a wall profile.";return;}
-    snapshot();deceptions.set(target,state);render();document.getElementById("status").textContent=state+" assigned.";
+    deceptions.set(target,state);render();document.getElementById("status").textContent=state+" assigned.";
     return;
   }
   if(mode==="select")return;
