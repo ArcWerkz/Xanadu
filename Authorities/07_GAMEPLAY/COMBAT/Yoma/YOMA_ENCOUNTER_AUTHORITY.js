@@ -223,6 +223,7 @@ export function createYomaEncounterAuthority(options = {}) {
             });
             const rowWidths = [];
             const rowDepths = [];
+            const sizeDepth = { Small: 0.8, Medium: 1.3, Large: 2, "X-Large": 3 };
             let occupancy = 0;
             let cursor = 0;
             for (const rowCount of template.rows) {
@@ -233,7 +234,7 @@ export function createYomaEncounterAuthority(options = {}) {
                     const size = enemy.definition.size;
                     const footprint = SIZE_OCCUPANCY[size] || SIZE_OCCUPANCY.Medium;
                     width += footprint.width + (column ? 0.18 : 0);
-                    depth = Math.max(depth, SIZE_OCCUPANCY[size]?.depth || footprint.width);
+                    depth = Math.max(depth, sizeDepth[size] || 1.3);
                     occupancy += footprint.tiles;
                 }
                 rowWidths.push(width);
