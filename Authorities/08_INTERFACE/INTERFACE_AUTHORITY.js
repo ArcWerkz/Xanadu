@@ -3211,7 +3211,7 @@ function createInterface(mount) {
         </aside>
 
         <section class="xan-party-strip" data-role="party-slots" aria-label="Party status slots">
-            <button class="xan-inspect-button" type="button" data-command="ability.inspect">INSPECT</button>
+            <button class="xan-inspect-button" type="button" data-command="ability.inspect" data-role="interaction-button">INSPECT</button>
             <section class="xan-party-card" data-party-slot="player"></section>
             <section class="xan-party-card" data-party-slot="companion-1"></section>
             <section class="xan-party-card" data-party-slot="companion-2"></section>
@@ -7306,6 +7306,15 @@ function setDoorPrompt(prompt = null) {
     return state.doorPrompt ? { ...state.doorPrompt } : null;
 }
 
+function setInteractionButtonMode(mode = "INSPECT") {
+    const label = ["OPEN", "TALK"].includes(String(mode).toUpperCase())
+        ? String(mode).toUpperCase()
+        : "INSPECT";
+    const button = state.root?.querySelector('[data-role="interaction-button"]');
+    if (button) button.textContent = label;
+    return label;
+}
+
 function openDoorKeyInventory() {
     state.doorKeyInventoryMode = true;
     state.inventoryCategory = "KEY";
@@ -7760,6 +7769,7 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     getPanel,
     setTalkEncounter,
     setDoorPrompt,
+    setInteractionButtonMode,
     openDoorKeyInventory,
     closeDoorKeyInventory,
     setCombatTurn,
