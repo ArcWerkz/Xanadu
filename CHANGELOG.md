@@ -4027,3 +4027,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Extended the normalized Body Horror Heart readout from two to six decimal places. The main mechanical counter displays four decimal places, followed by a smaller two-digit micro value representing the final two places (for example, 0.4625 with micro 46 represents 0.462546).
 - The primary and micro values are formatted from the same clamped HP ratio that drives the red blood fill. The micro value remains inside the existing unframed clickable Heart transfer control.
 - Interface Authority advanced to **1.26.94**. Source-level verification only; no browser visual or in-game rendering test was performed.
+
+- Map selection now resolves XMAP thumbnails through the archive ID and uses the archive's explicitly designated Preview Floor. If no persistent snapshot exists yet, the selector generates and caches it before displaying the thumbnail; every floor entry in the archive shares that same map thumbnail.
