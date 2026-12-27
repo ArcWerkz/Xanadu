@@ -157,7 +157,7 @@ The Dungeon Map Designer supports 1–32 independent floor layers. Set the floor
 
 ### Export
 
-Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata sidecar. It also downloads two manifests:
+Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata sidecar. Authored wall profiles, line segments, and per-floor wall height are retained in both sidecar variants. It also downloads two manifests:
 - The dungeon-ID .dungeon manifest references each floor's .mapdata sidecar.
 - The dungeon-ID-legacy .dungeon manifest references each floor's .objects.json sidecar.
 
@@ -223,7 +223,11 @@ The Designer's **Walls · top-down profiles** group adds a wall layer independen
 
 Choose a 1×1 brush for one segment, 3×3 for nine segments, or 5×5 for twenty-five segments. Drag to paint continuously. **Subtract** removes one wall segment per tile while dragging; it does not erase terrain, edge markings, or placements. Painting a profile over an occupied wall tile replaces that tile's prior profile.
 
-Wall profiles are saved in the existing sidecars, not in BMP terrain pixels. JSON uses optional `walls` entries with `x`, `z`, and `profile`; mapdata uses `wall=x|z|profile`. Existing sidecars without wall records remain compatible. Runtime Architecture uses the existing wall-height and wall-thickness settings.
+Wall profiles are saved in the existing sidecars, not in BMP terrain pixels. JSON uses optional `walls` entries with `x`, `z`, and `profile`; mapdata uses `wall=x|z|profile`. Existing sidecars without wall records remain compatible.
+
+The **Line Segment** mode adds continuous walls between two clicked tile-center endpoints. JSON stores these in the same `walls` array as `{ "kind": "segment", "x1": 3, "z1": 4, "x2": 9, "z2": 7 }`; mapdata stores `wallSegment=3|4|9|7`. Both coordinates are integer logical-cell positions and both endpoints must be distinct and in bounds.
+
+Wall height is authored per floor and shared by profile and line-segment walls. The Designer provides a live cross-section preview, a 1–20 slider, and a whole-number input. JSON stores `wallHeight` at the root; mapdata stores `wallHeight=<integer>`. Old sidecars default to 3 world units. Runtime Architecture uses the authored height and the existing wall-thickness setting.
 
 Black terrain cells are decoded as void cells and rendered below floor elevation. Their lower surface uses the selected Architecture void gradient (default `black`); the available presets are `black`, `sky`, `earth`, `stone`, and `blood`. `voidDepth` controls the lower surface elevation (default 2 world units), and `voidEdgeThickness` controls drop-face thickness (default 0.04 world units); both are independent of normal wall dimensions. Cardinally connected void cells are rendered as continuous surface regions so the gradient does not restart at every tile. The selected gradient is applied to those lower surfaces and their vertical drop faces. Floor-to-void boundaries receive vertical drop faces; outer map boundaries retain their normal perimeter walls. The Map Designer exposes the complete configuration in **Map Settings → Void Geometry**: all five material presets, void depth, and drop-face thickness. Values are stored per floor, included in both `.mapdata` and `.objects.json` exports, restored on import, and used by Geometry Authority when building the map. Explicit runtime build options can override saved values. This remains presentation geometry only and does not define collision, falling, traversal, or death behavior.
 
