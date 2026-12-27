@@ -8438,6 +8438,7 @@ console.info(
                                 marker.mimicTriggered = true;
                                 marker.ambushTriggered = true;
                                 marker.armed = false;
+                                WORLD_AUTHORITY.setChestEmpty(marker.id);
                                 GAME_STATE_AUTHORITY.addLog("The chest snaps open. Something inside lunges at you!", "exploration");
                             } else {
                                 GAME_STATE_AUTHORITY.addLog("The chest remains motionless.", "exploration");
