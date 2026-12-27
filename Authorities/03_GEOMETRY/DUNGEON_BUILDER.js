@@ -626,7 +626,6 @@ async function parseXmapBuffer(buffer) {
     const architecturalProfile = payload.architecturalProfile == null
         ? Object.freeze({ wallHeight: floors[0].wallHeight ?? 3 })
         : (() => { const wallHeight = payload.architecturalProfile.wallHeight; if (!Number.isInteger(wallHeight) || wallHeight < 1 || wallHeight > 20) throw new TypeError("[XANADU] XMAP architectural profile is invalid."); return Object.freeze({ wallHeight }); })();
-    if (floors.filter(floor => floor.role === "previewFloor").length !== 1) throw new Error("[XANADU] XMAP must designate exactly one Preview Floor.");
     const profiledFloors = floors.map(floor => Object.freeze({ ...floor, architecturalProfile }));
     return Object.freeze({ format: "XANADU_XMAP_V1", id: payload.id, architecturalProfile, floorCount: profiledFloors.length, floors: Object.freeze(profiledFloors) });
 }
