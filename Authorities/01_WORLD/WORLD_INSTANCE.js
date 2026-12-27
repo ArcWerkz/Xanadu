@@ -843,7 +843,7 @@ export function createWorldInstance(options = {}) {
        AUTHORED PREVIEW OBJECT MARKERS
        ----------------------------------------------------- */
 
-    if (mapData) {
+    if (mapData && previewOnly) {
         const markerColors = {
             bossMarker: 0xb72f39,
             oldHag: 0x8750b7,
@@ -2218,8 +2218,9 @@ export function createWorldInstance(options = {}) {
             }
 
             scene.traverse(object => {
-                if (object.geometry) {
-                    object.geometry.dispose();
+                if (object.geometry) object.geometry.dispose();
+                if (object.userData?.xanaduPreviewOwnedMaterial && object.material) {
+                    for (const material of Array.isArray(object.material) ? object.material : [object.material]) material?.dispose?.();
                 }
             });
 
