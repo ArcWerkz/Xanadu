@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.100";
+const AUTHORITY_VERSION = "1.26.101";
 
 const xmapPreviewTasks = new Map();
 
@@ -6387,7 +6387,7 @@ function renderCharacterSelect() {
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-facet Player Crystal system. Successful Shoot hits are the only source of Player facets and also apply temporary Enemy Crystal Stacks for Stun buildup.", abilities: [
                     ["Crystallize / Process", "Costs 2 MP. Opens a two-Player-turn window: successful Player and automated Perfect Clone Shoot hits generate Player Crystal Facets and apply Enemy Crystal Stacks, each capped at 3. During the window, each hit adds 10 percentage points to the target's cumulative Stun chance; successful Stun resets that chance. Enemy Crystal Stacks and Stun buildup expire two turns after their latest application. Process instantly kills an enemy with 3 Enemy Crystal Stacks and heals Player and each living Companion by 3 HP. One Player-turn cooldown after the window ends."],
                     ["Point // Crystal", "When targeting an enemy with 3 Enemy Crystal Stacks, Point clears the Player's accumulated Crystal Facets but preserves the enemy's Stacks. It then checks living Companions in slot order: skips Perfect Clones, forces the next flesh clone's evolution, kills a non-Flesh Companion with no bonus, or heals Player 1 HP if both living slots are Perfect Clones."],
-                    ["Prime / Detonate", "Prime costs 2 MP and does not consume the Player turn. It grants all living Companions +1 damage on their next Companion turn only; a Primed Companion killed before Detonate deals 1 damage to its attacker. On the next Player turn, Detonate requires at least one Player Crystal Facet and hits every enemy for Player facets consumed + surviving Primed Companions. Each survivor has a 20% chance to survive the explosion and a 65% chance to bond into a Perfect Clone."]
+                    ["Prime / Detonate", "Prime costs 2 MP and does not consume the Player turn. Living Companions keep their normal actions and gain +1 damage on their next Companion turn only; a Primed Companion killed before Detonate deals 1 damage to its attacker. On the next Player turn, Detonate requires at least one Player Crystal Facet and hits every enemy for Player facets consumed + surviving Primed Companions. Each survivor has a 20% chance to survive the explosion and a 65% chance to bond into a Perfect Clone."]
                 ]},
                 { id: "body_horror", name: "Body Horror", description: "A living-flesh cultivation system represented by a Player-HP Heart and two clone-growth slots.", abilities: [
                     ["Split Off", "Passive at Player-turn start: sheds 1 Player HP to create a 1-HP Pound of Flesh. Not an Action Command."],
