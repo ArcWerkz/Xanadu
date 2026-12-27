@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.119
+   Version: 1.9.120
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1295,14 +1295,14 @@ function resolveSoulEtcherSubstitution(incomingDamage, attackerId = null) {
         const latest = BATTLE_AUTHORITY.getParticipant(clone.id);
         if (!latest) continue;
         BATTLE_AUTHORITY.updateParticipant(clone.id, { vitals: { ...latest.vitals, hp: 0 } });
-        resolveSoulEtcherPrimedCompanionDeath(clone.id, attackerId);
+        resolveSoulEtcherPrimedCompanionDeath(clone.id, attackerId, "Substitution");
         removeSoulEtcherCloneOnDeath(clone.id, "sacrificed itself through Substitution and absorbed the Player's damage");
         return { actorId: clone.id, actorName: clone.name, damage: Number(incomingDamage) };
     }
     return null;
 }
 
-function resolveSoulEtcherPrimedCompanionDeath(targetId, attackerId = null) {
+function resolveSoulEtcherPrimedCompanionDeath(targetId, attackerId = null, trigger = "death") {
     const primeOwner = BATTLE_AUTHORITY.getParticipant("player");
     const primedIds = Array.isArray(primeOwner?.metadata?.soulEtcherPrimedCompanionIds)
         ? primeOwner.metadata.soulEtcherPrimedCompanionIds
@@ -1321,7 +1321,9 @@ function resolveSoulEtcherPrimedCompanionDeath(targetId, attackerId = null) {
     BATTLE_AUTHORITY.updateParticipant(targetId, { metadata: nextMetadata });
     if (canRetaliate) {
         const retaliation = applyCombatDamage(attacker.id, 1, null, true, false, false);
-        logCombat(target.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + attacker.name + ".");
+        logCombat(trigger === "Substitution"
+            ? target.name + " detonated through Substitution while Primed, dealing " + retaliation.damage + " damage to " + attacker.name + "."
+            : target.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + attacker.name + ".");
         if (attacker.side === "enemy" && retaliation.remainingHP !== null && retaliation.remainingHP <= 0) {
             recordEnemyDefeat(attacker.id);
         }
