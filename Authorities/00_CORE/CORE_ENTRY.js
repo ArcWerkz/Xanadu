@@ -7785,7 +7785,9 @@ console.info(
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
-            await generateXmapSnapshots(xmapArchives);
+            const geometryAuthority = runtime.getAuthority("geometry");
+            const materialAuthority = geometryAuthority?.getMaterialAuthority?.();
+            await generateXmapSnapshots(xmapArchives, materialAuthority);
         }
 
         if (startingMap.dungeonId) {

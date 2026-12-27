@@ -178,7 +178,25 @@ export async function getCachedXmapSnapshot(mapId) {
     return records[0]?.blob || null;
 }
 
-export async function generateXmapSnapshots(archives) {
+async function applySnapshotMaterials(instance, materialAuthority) {
+    if (!materialAuthority ||
+        typeof materialAuthority.loadMaterial !== "function" ||
+        typeof materialAuthority.applyMaterial !== "function") {
+        throw new Error("[XANADU] Snapshot rendering requires the active Material Authority.");
+    }
+    const targets = instance.getMaterialTargets();
+    for (const materialId of ["MAT-FLOOR-001", "MAT-FLOOR-START-001", "MAT-WALL-001", "MAT-PILLAR-001"]) {
+        const meshes = targets?.[materialId];
+        if (!Array.isArray(meshes)) throw new Error("[XANADU] Snapshot material targets are unavailable for " + materialId + ".");
+        if (!meshes.length) continue;
+        await materialAuthority.loadMaterial(materialId);
+        for (const mesh of meshes) {
+            if (mesh) await materialAuthority.applyMaterial(mesh, materialId);
+        }
+    }
+}
+
+export async function generateXmapSnapshots(archives, materialAuthority = null) {
     if (!(archives instanceof Map)) throw new TypeError("[XANADU] XMAP snapshot generation requires the decoded archive registry.");
     const results = [];
     for (const [dungeonId, archive] of archives) {
@@ -203,6 +221,7 @@ export async function generateXmapSnapshots(archives) {
                     previewWidth: WIDTH,
                     previewHeight: HEIGHT
                 });
+                await applySnapshotMaterials(instance, materialAuthority);
                 const camera = selectRoomCamera(floor);
                 const blob = await instance.renderSnapshot(camera);
                 await writeRecord({

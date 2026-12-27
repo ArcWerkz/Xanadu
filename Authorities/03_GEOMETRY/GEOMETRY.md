@@ -101,6 +101,7 @@ Geometry does not own combat, enemy selection, Yōma generation, Player progress
 
 - `GEOMETRY_AUTHORITY.js`
 - `DUNGEON_BUILDER.js`
+- `MAP_SNAPSHOT_CACHE.js`
 - `ARCHITECTURE.js`
 - `04_MATERIAL/MATERIAL_AUTHORITY.js`
 - `04_MATERIAL/MATERIAL_REGISTRY.js`
