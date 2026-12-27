@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.8
+   Version: 1.7.9
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -723,11 +723,15 @@ export function createWorldInstance(options = {}) {
 
     for (const [index, wall] of (mapData?.walls || []).entries()) {
         if (wall.kind === "segment") {
+            // Smart Trace stores grid-boundary points in the Designer's
+            // tile-center coordinate space (grid intersections are -0.5).
+            // Translate both axes into the runtime floor grid before door
+            // interval matching and wall construction.
             addAuthoredWallSegment(
-                wall.x1,
-                wall.z1,
-                wall.x2,
-                wall.z2,
+                wall.x1 + 0.5,
+                wall.z1 + 0.5,
+                wall.x2 + 0.5,
+                wall.z2 + 0.5,
                 `AUTHORED_WALL_SEGMENT_${index}`
             );
             continue;
