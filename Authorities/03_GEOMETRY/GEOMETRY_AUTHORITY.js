@@ -286,11 +286,13 @@ async function loadMap(mapId, options = {}) {
         throw new Error(`[XANADU] Manifest requires JSON sidecar for "${mapId}", but it could not be loaded (HTTP ${objectResponse.status}).`);
     }
     let placements = Object.freeze([]);
+    let walls = Object.freeze([]);
     let startPosition = null;
     let transitions = Object.freeze([]);
     if (mapdataResponse.ok) {
         const parsed = state.builder.parseMapDataText(await mapdataResponse.text(), mapData.tiles);
         placements = parsed.placements;
+        walls = parsed.walls || Object.freeze([]);
         startPosition = parsed.startPosition;
         transitions = parsed.transitions;
     } else if (mapdataResponse.status !== 404) {
@@ -303,6 +305,7 @@ async function loadMap(mapId, options = {}) {
             mapData.tiles
         );
         placements = objectData.placements;
+        walls = objectData.walls || Object.freeze([]);
         startPosition = objectData.startPosition;
         transitions = objectData.transitions || Object.freeze([]);
     } else if (objectResponse && objectResponse.status !== 404) {
@@ -311,6 +314,7 @@ async function loadMap(mapId, options = {}) {
     return Object.freeze({
         ...mapData,
         placements,
+        walls,
         startPosition,
         transitions,
         id: mapId,
