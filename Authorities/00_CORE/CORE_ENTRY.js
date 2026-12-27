@@ -6744,10 +6744,21 @@ function prepareBattleMapForEncounter(encounter) {
 
     const battleMap = dungeonBundle.floors[battleFloorIndex];
     const arrival = battleMap.battlePosition;
+    const arrivalTile = arrival && battleMap.tiles.find(tile => tile.x === arrival.x && tile.z === arrival.z);
     if (!arrival || !Number.isInteger(arrival.x) || !Number.isInteger(arrival.z) ||
         !Number.isInteger(arrival.direction) || arrival.direction < 0 || arrival.direction > 3 ||
-        !battleMap.tiles.some(tile => tile.x === arrival.x && tile.z === arrival.z && ["battleRoom", "bossRoom"].includes(tile.terrain))) {
-        throw new Error("[XANADU] The authored Battle Map requires a valid Battle Player marker on a floor tile.");
+        !arrivalTile || !["battleRoom", "bossRoom"].includes(arrivalTile.terrain)) {
+        throw new Error("[XANADU] The authored Battle Map requires a valid Battle Player marker on Battle Room or Boss Room terrain.");
+    }
+    const roomProfile = getBattleRoomRegion(battleMap.tiles, arrival);
+    const encounterYoma = getYomaDefinition(encounter?.metadata?.yomaId);
+    if (encounterYoma?.category === "Boss" && arrivalTile.terrain !== "bossRoom") {
+        throw new Error("[XANADU] Boss encounters require the authored red Boss Room.");
+    }
+    const sizeRanks = { Small: 1, Medium: 2, Large: 3, "X-Large": 4 };
+    const roomRank = sizeRanks[roomProfile?.maxSize] || 0;
+    if (encounterYoma?.size && (sizeRanks[encounterYoma.size] || 99) > roomRank) {
+        throw new Error("[XANADU] The authored Battle Room is too small for " + encounterYoma.name + ".");
     }
 
     const persistence = captureMapPersistence(explorationMap);
