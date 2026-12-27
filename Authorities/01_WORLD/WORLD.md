@@ -4,7 +4,7 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.7**.
+World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.8**.
 
 ## World Instance
 
@@ -15,6 +15,10 @@ A successful movement step records one Gameplay session step, resolves active Sp
 ### Floor, wall, and void rendering
 
 Floor terrain never implies a wall. The World Instance renders floor surfaces as open platforms; it does not generate perimeter walls around exposed floor edges. Walls exist only when the map explicitly authors them in its independent wall layer (profile walls or line segments). Selecting any floor terrain type does not change this rule. Unauthored edges remain open, allowing sightlines across separate platforms and over platform edges.
+
+Exposed floor edges receive vertical side faces extending from floor level to the configured void depth (default 2 world units). Internal edges shared by adjacent floor tiles remain hidden. Floor-to-void side faces use the selected void gradient; other exposed platform sides use the floor material. This is presentation geometry and does not change collision or traversal.
+
+Door edges (`locked` and `unlocked`) define architectural openings on the same grid-edge coordinate system as authored wall segments. Runtime reserves those intervals when constructing collinear wall runs, then builds two jambs and a header around each opening. The door panel is inset within that frame and sized from the configured wall height. Opening a door hides only the panel; the architectural frame remains.
 
 Black map cells are explicit recessed voids, not black floor paint. Their lower surfaces render at the configured negative elevation (default 2 world units below floor level). A vertical drop face is rendered only along a floor-to-void boundary. This gives the player a visible physical drop when looking over a platform edge; void depth is independent of wall height. The void is not enclosed by an automatically generated perimeter wall.
 

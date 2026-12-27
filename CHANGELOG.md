@@ -1442,6 +1442,13 @@
 
 # Changelog
 
+## 2026-12-27 — Aligned doorway architecture and exposed floor depth
+- Advanced World Instance to **1.7.8**.
+- Door edge records now reserve structural openings in collinear authored wall runs. Runtime builds aligned jambs and headers around each opening, with the door panel inset and sized against the configured wall height; opening the door leaves its frame intact.
+- Exposed floor-tile edges now render vertical side faces from floor elevation to the configured void depth. Shared edges between floor tiles remain hidden; floor-to-void faces use the selected void gradient, and other exposed platform sides use the floor material. No automatic perimeter walls were restored.
+- Updated World, Geometry, and MAPS dossiers to document the runtime contract. JavaScript syntax validation passed; live browser/in-game visual verification remains outstanding.
+
+
 ## 2026-12-26 — Remove Mystic Arts balance placeholder paragraph
 
 - Removed the explanatory balance paragraph from the live Dosa Mystic Arts Discipline panel. The balance wheel, Light/Dark gauges, and commands remain unchanged.
