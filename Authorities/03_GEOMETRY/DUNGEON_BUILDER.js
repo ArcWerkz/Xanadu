@@ -553,7 +553,7 @@ function parseMapDataText(text, mapTiles = null) {
             });
         } else if (["width", "height", "voidDepth", "voidEdgeThickness", "voidMaterial"].includes(key)) {
             if (values.has(key)) throw new Error("[XANADU] Duplicate mapdata field: " + key);
-            values.set(key, Number(value));
+            values.set(key, key === "voidMaterial" ? value : Number(value));
         } else {
             throw new Error("[XANADU] Unknown mapdata record: " + key);
         }
