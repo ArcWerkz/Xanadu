@@ -48,6 +48,7 @@ const MAP_IMAGE_PALETTE = Object.freeze({
     "216,198,160": "startRoom",
     "244,182,210": "safeRoom",
     "192,0,0": "bossRoom",
+    "255,255,0": "battleRoom",
     "0,0,255": "water",
     "0,255,0": "unlocked",
     "255,0,0": "locked",
@@ -113,7 +114,7 @@ function parseMapImageData(imageData) {
             );
         }
         if (marker === "black") return;
-        if (marker === "corridor" || marker === "room" || marker === "startRoom" || marker === "safeRoom" || marker === "water" || marker === "bossRoom") {
+        if (marker === "corridor" || marker === "room" || marker === "startRoom" || marker === "safeRoom" || marker === "water" || marker === "battleRoom" || marker === "bossRoom") {
             throw new Error(
                 `[XANADU] Terrain color used as an edge marker at ${px},${py}.`
             );
