@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.5.12
+   Version: 1.5.13
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.12";
+const AUTHORITY_VERSION = "1.5.13";
 
 const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -522,6 +522,15 @@ function updateState(patch) {
     mergeObject(next, patch);
 
     return commit(next);
+}
+
+function restoreSnapshot(snapshot, options = {}) {
+    assertObject(snapshot, "Gameplay state snapshot");
+    const restored = cloneData(snapshot);
+    if (options.preserveLog === true) {
+        restored.log = cloneData(data.log);
+    }
+    return commit(restored);
 }
 
 function updatePlayer(patch) {
@@ -1908,6 +1917,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     getMerchantInventory,
 
     updateState,
+    restoreSnapshot,
     updatePlayer,
     updateDog,
     awardDogGp,
@@ -1977,6 +1987,7 @@ export {
     getSession,
     getMerchantInventory,
     updateState,
+    restoreSnapshot,
     updatePlayer,
     updateDog,
     awardDogGp,
