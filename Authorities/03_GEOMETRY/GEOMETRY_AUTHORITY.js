@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.6.3";
+const AUTHORITY_VERSION = "1.6.4";
 
 const state = {
     status: "uninitialized",
@@ -290,6 +290,7 @@ async function loadMap(mapId, options = {}) {
     let startPosition = null;
     let transitions = Object.freeze([]);
     let voidSettings = Object.freeze({ voidDepth: 2, voidEdgeThickness: 0.04, voidMaterial: "black" });
+    let wallHeight = 3;
     if (mapdataResponse.ok) {
         const parsed = state.builder.parseMapDataText(await mapdataResponse.text(), mapData.tiles);
         placements = parsed.placements;
@@ -297,6 +298,7 @@ async function loadMap(mapId, options = {}) {
         startPosition = parsed.startPosition;
         transitions = parsed.transitions;
         voidSettings = parsed.voidSettings || voidSettings;
+        wallHeight = parsed.wallHeight ?? wallHeight;
     } else if (mapdataResponse.status !== 404) {
         throw new Error(`[XANADU] Map data for "${mapId}" could not be loaded (HTTP ${mapdataResponse.status}).`);
     } else if (objectResponse?.ok) {
@@ -311,6 +313,7 @@ async function loadMap(mapId, options = {}) {
         startPosition = objectData.startPosition;
         transitions = objectData.transitions || Object.freeze([]);
         voidSettings = objectData.voidSettings || voidSettings;
+        wallHeight = objectData.wallHeight ?? wallHeight;
     } else if (objectResponse && objectResponse.status !== 404) {
         throw new Error(`[XANADU] Map object data for "${mapId}" could not be loaded (HTTP ${objectResponse.status}).`);
     }
@@ -321,6 +324,7 @@ async function loadMap(mapId, options = {}) {
         startPosition,
         transitions,
         voidSettings,
+        wallHeight,
         id: mapId,
         source: mapUrl.href,
         objectSource: objectResponse?.ok ? objectUrl.href : null,
@@ -414,7 +418,7 @@ async function buildMap(mapId, options = {}) {
     }
 
     const mapData = await loadMap(mapId);
-    const buildOptions = { ...mapData.voidSettings, ...options };
+    const buildOptions = { ...mapData.voidSettings, wallHeight: mapData.wallHeight ?? 3, ...options };
     const plan = state.builder.buildMapPlan(mapData, buildOptions);
     const result = state.architecture.build(plan, buildOptions);
 
