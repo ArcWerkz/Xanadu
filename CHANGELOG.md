@@ -4036,3 +4036,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Extended the normalized Body Horror Heart readout from two to six decimal places. The main mechanical counter displays four decimal places, followed by a smaller two-digit micro value representing the final two places (for example, 0.4625 with micro 46 represents 0.462546).
 - The primary and micro values are formatted from the same clamped HP ratio that drives the red blood fill. The micro value remains inside the existing unframed clickable Heart transfer control.
 - Interface Authority advanced to **1.26.94**. Source-level verification only; no browser visual or in-game rendering test was performed.
+
+
+## 2026-12-27 — Revise Soul Etcher Prime / Detonate and Crystal lifetimes
+
+- Reworked Prime to cost 2 MP without consuming the Player turn. It arms all living Companions for +1 damage on their next Companion turn only; a Primed Companion killed before Detonate deals 1 damage to its attacker.
+- Prime remains in its primed state through the Companion phase. Detonate becomes available on the next Player turn, requires at least one Player Crystal Facet, and deals **Player Crystal Facets consumed + surviving Primed Companions** to every living enemy. Only Companions that survived their Primed turn count toward the explosion. Existing 20% Companion survival and 65% survivor-to-Perfect-Clone bonding rolls are preserved.
+- Separated Player Crystal Facets from enemy Crystal Stacks throughout runtime rules and presentation. Successful Player / Perfect Clone Shoot hits are the only source of Player facets. Enemy Crystal Stacks and their accumulated Stun buildup expire two turns after their latest application.
+- Corrected Point's full-Crystal interaction: when targeting an enemy with three Enemy Crystal Stacks, Point clears the Player's accumulated facets and preserves the enemy's Stacks before applying its existing Companion slot-order effect.
+- Updated CORE_ENTRY to 1.9.112, Skill Ledger to 1.0.35, and Interface Authority to 1.26.99. Updated Soul Etcher, Player, Combat, CombatFlow, Interface, Glossary, and this changelog.
+- Static source and documentation checks only; no live browser or in-game combat test was performed.
