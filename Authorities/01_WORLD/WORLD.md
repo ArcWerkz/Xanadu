@@ -4,7 +4,7 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.14.0**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.4**.
+World Authority reports runtime version **1.14.1**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.5**.
 
 ## World Instance
 
@@ -45,9 +45,9 @@ Session reset returns the Player to the resolved initial position and facing. Th
 
 ## Active world replacement
 
-`replaceWorld(mapData, playerPosition)` replaces the active map/world while retaining World Authority as the stable access point. CORE coordinates the broader transition transaction: movement lock, old map-bound content cleanup, world replacement, dependent authority rebinding, destination placement, and registration of destination map content.
+`replaceWorld(mapData, playerPosition, persistentState)` replaces the active map/world while retaining World Authority as the stable access point. CORE coordinates the broader transition transaction: movement lock, outgoing map-state capture, old map-bound content cleanup, world replacement, dependent authority rebinding, destination state restoration, destination placement, and registration of destination map content.
 
-Map-local manifestation progress and room key-drop queues are not persisted independently across leaving and revisiting a map; authored content is recreated when that map is loaded again. Gameplay State and session counters are not reset by ordinary map replacement.
+CORE maintains a session map-persistence ledger keyed by map ID. Leaving a map captures its runtime map data, opened-door IDs, opened-chest IDs, remaining room key-drop queues, Stalker room-step/ambush state, and map Talker state. Returning to that map restores those records before exploration resumes. This preserves unlocked doors, opened/looted chests, consumed room-key markers, Stalker progress and mimic hints, Talker positions/demands, and defeated Nurikabe barriers. Runtime map edits such as Safe Room relocation are retained with the map data snapshot. State is isolated by map ID, so changes on one floor or location do not leak into another. Same-map portal pairs do not rebuild the World and therefore retain live state without a snapshot/restore cycle. Gameplay State and session encounter counters are not reset by ordinary map replacement. The ledger is session-scoped; it is not a disk-save implementation.
 
 The World Map minimap consumes the active map data exposed by World Authority, not the startup map asset. Its synchronization is part of the separate interface implementation and is intentionally not detailed here.
 
@@ -81,7 +81,7 @@ Red-edge door runs remain blocking until the Player explicitly selects the match
 - Movement services: `../02_SPATIAL/SPATIAL.md`
 - Encounter rules and Yōma roster: `../07_GAMEPLAY/COMBAT/Yoma/Yoma.md`
 
-This dossier describes current source behavior; it does not add map persistence or new transition semantics.
+This dossier describes current source behavior and the session-scoped map persistence contract.
 
 
 ## Main Menu Help — Exploration reference
