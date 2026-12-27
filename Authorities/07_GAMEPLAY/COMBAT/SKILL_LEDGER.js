@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.34
+ * Version: 1.0.35
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.32";
+const VERSION = "1.0.35";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -927,8 +927,11 @@ const DEFINITIONS = {
       stunChanceStacksOnTarget: true,
       tripleDamageAtCrystalCapacity: true,
       tripleDamageMultiplier: 3,
-      tripleDamageConsumesAllCrystalStacks: true,
-      clearAllCrystalStacksOnWindowExpiry: true,
+      tripleDamageConsumesAllPlayerCrystalFacets: true,
+      clearAllEnemyCrystalStacksOnWindowExpiry: true,
+      clearPlayerCrystalFacetsOnWindowExpiry: true,
+      enemyCrystalStackDurationTurns: 2,
+      enemyStunChanceDurationTurns: 2,
       stacksPersistAfterWindow: false,
       cooldownTurnsAfterWindow: 1
     }
@@ -958,20 +961,23 @@ const DEFINITIONS = {
     name: "Prime / Detonate",
     classification: "discipline_ability",
     owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
-    cost: { mp: 0 },
+    cost: { mp: 2 },
     target: "state_dependent",
     effect: {
       type: "prime_companions_or_detonate",
       prime: {
-        consumesPlayerTurn: true,
+        consumesPlayerTurn: false,
         armsAllLivingCompanions: true,
-        suppressesCompanionActions: true,
-        perfectCloneShootException: true
+        companionDamageBonus: 1,
+        companionDamageBonusDuration: "their_next_companion_turn",
+        killedWhilePrimed: { retaliationDamage: 1, target: "attacker" }
       },
       detonate: {
+        available: "next_player_turn_after_primed_companion_turn",
         target: "all_living_enemies",
-        damage: "activeCrystalShardsConsumed + livingCompanions",
-        consumesAllActiveCrystalShards: true,
+        requiresPlayerCrystalFacets: 1,
+        damage: "playerCrystalFacetsConsumed + survivingPrimedCompanions",
+        consumesAllPlayerCrystalFacets: true,
         companionSurvivalChance: 0.20,
         survivorBondingChance: 0.65,
         bondingResult: "perfect_clone"
@@ -1005,6 +1011,12 @@ const DEFINITIONS = {
     effect: {
       type: "command_companions",
       damagePerLivingCompanion: 1,
+      fullCrystalTarget: "enemy_with_3_crystal_stacks",
+      fullCrystalInteraction: {
+        clearPlayerCrystalFacets: true,
+        preserveTargetEnemyCrystalStacks: true,
+        companionResolution: "existing_slot_order_evolution_or_replacement_effect"
+      },
       noLivingCompanions: { summon: "organelle", strikeDamage: "current_player_hp_after_cost_divided_by_2", enterCompanionSlotAfterPlayerTurn: true }
     }
   },
