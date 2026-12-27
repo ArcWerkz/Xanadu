@@ -489,6 +489,13 @@ function parseDungeonManifestText(text) {
     const fields = new Map();
     const floors = [];
     for (const line of lines) {
+        if (line.startsWith("xmap=")) {
+            if (fields.has("xmap")) throw new Error("[XANADU] Dungeon manifest may reference only one XMAP file.");
+            const file = line.slice(5).trim();
+            if (!/^[A-Za-z0-9_-]+\\.xmap$/.test(file)) throw new Error("[XANADU] Invalid XMAP filename in dungeon manifest.");
+            fields.set("xmap", file);
+            continue;
+        }
         if (line.startsWith("floor=")) {
             const parts = line.slice(6).split("|");
             if (parts.length !== 4) throw new Error("[XANADU] Each floor entry requires index, map ID, BMP, and sidecar filename.");
@@ -513,6 +520,12 @@ function parseDungeonManifestText(text) {
     if (!id || !/^[A-Za-z0-9_-]+$/.test(id) || !Number.isInteger(floorCount) || floorCount < 1 || floorCount > 256) {
         throw new Error("[XANADU] Dungeon manifest requires a valid id and floorCount from 1 to 256.");
     }
+    if (fields.has("xmap")) {
+        if (floors.length || floorCount > 32 || fields.get("xmap") !== id + ".xmap") {
+            throw new Error("[XANADU] XMAP manifests must reference <dungeon-id>.xmap and cannot mix external floor entries.");
+        }
+        return Object.freeze({ format: "XANADU_DUNGEON_V1", id, floorCount, xmap: fields.get("xmap"), floors: Object.freeze([]) });
+    }
     floors.sort((a, b) => a.index - b.index);
     if (floors.length !== floorCount || floors.some((floor, index) => floor.index !== index)) {
         throw new Error("[XANADU] Dungeon floor entries must cover every index from 0 through floorCount - 1 exactly once.");
@@ -532,7 +545,7 @@ async function parseXmapBuffer(buffer) {
     }
     const bytes = new Uint8Array(buffer);
     if (new TextDecoder().decode(bytes.subarray(0, 10)) !== XMAP_MAGIC || bytes[10] !== 1 ||
-        bytes[11] !== 0 || bytes[12] !== 0 || bytes[13] !== 0) {
+        bytes[11] !== 0) {
         throw new TypeError("[XANADU] Unsupported XMAP signature, version, or flags.");
     }
     const view = new DataView(buffer);
