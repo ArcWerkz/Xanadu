@@ -136,3 +136,8 @@ This class uses the shared Player interface process: Character Select selects th
 Character Select presents Soul Etcher as one selectable Player class. Its class card includes the starting stat profile, Shoot / Absorb / Point Action Commands, and both peer Disciplines. Homunculus Arts includes the three-shard crystal, Crystallize / Process, Point's Crystal consumption and Companion selection, and Prime / Detonate. Body Horror remains a separate Discipline with its Heart and clone-growth presentation. Character Select is informational beyond class selection; no individual Discipline is selected separately.
 
 The shared Character Select window is sized to the available viewport and does not expose an internal scroll region. Its fixed bottom navigation places RETURN TO MAIN MENU at bottom-left and CONTINUE TO MAP SELECT at bottom-right. The class selector, starting stats, class actions, and all Discipline descriptions remain within the visible window.
+
+
+## Body Horror Heart health display
+
+The polygonal Heart is a live Player-health meter: its red blood fill scales with current HP relative to maximum HP. A white mechanical-counter readout (current / maximum) is overlaid without a surrounding border or frame. Clicking the readout invokes the existing Heart transfer action, distributing 1 Player HP to each living clone. The Heart graphic itself is not a click target.
