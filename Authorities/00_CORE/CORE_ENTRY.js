@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.101
+   Version: 1.9.102
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5699,7 +5699,7 @@ function getTalkerDemandLabel(demand) {
 }
 
 function getTalkerName(record) {
-    return record.talkerId === "yamauba" ? "Old Hag" : record.talkerId === "obelisk" ? "Obelisk" : "Nurikabe";
+    return record.talkerId === "door" ? "Door" : record.talkerId === "yamauba" ? "Old Hag" : record.talkerId === "obelisk" ? "Obelisk" : "Nurikabe";
 }
 
 function getCanonicalTarotSkill(item) {
@@ -5760,6 +5760,7 @@ function getTalkInterfaceState(optionsVisible = false, inventoryMode = false) {
         inventoryMode,
         talkerName: getTalkerName(record),
         talkerId: record.talkerId,
+        doorId: record.talkerId === "door" ? record.doorId : null,
         demandLabel: record.demand ? getTalkerDemandLabel(record.demand) : null,
         demandType: record.demand?.type || null,
         demandId: record.demand?.spellbookId || null,
@@ -5990,6 +5991,29 @@ function finishTalkerEncounter(outcome) {
     activeTalkerEncounter = null;
     INTERFACE_AUTHORITY.setTalkEncounter(null);
     return true;
+}
+
+function beginDoorEncounter(doorId, doorClass) {
+    if (!doorId || activeTalkerEncounter || BATTLE_AUTHORITY.getStatus().active) return false;
+    const record = { id: doorId, talkerId: "door", doorId, doorClass };
+    const encounterId = "talk-door-" + doorId + "-" + Date.now();
+    activeTalkerEncounter = { encounterId, record };
+    try {
+        BATTLE_AUTHORITY.beginBattle({
+            encounterId,
+            source: "scripted",
+            metadata: { encounterType: "talk", talkerId: "door", doorId },
+            participants: [
+                ...getBattlePartyParticipants(),
+                { id: "talker-" + doorId, name: "Door", side: "enemy", category: "talker", sourceAuthority: "DOOR_INTERACTION", abilities: [], conditions: [], metadata: { encounterType: "talk", talkerId: "door", doorId } }
+            ]
+        });
+        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+        return true;
+    } catch (error) {
+        activeTalkerEncounter = null;
+        throw error;
+    }
 }
 
 function beginTalkerEncounter(talkerId) {
@@ -6286,6 +6310,18 @@ function handleObeliskTalkCommand(command) {
 
 function handleTalkerCommand(command) {
     if (!activeTalkerEncounter) return false;
+    if (activeTalkerEncounter.record.talkerId === "door") {
+        if (command !== "talk.door.open") return true;
+        if (!TURN_AUTHORITY.isPlayerTurn()) return true;
+        const door = activeTalkerEncounter.record;
+        if (!WORLD_AUTHORITY.openDoor(door.doorId)) {
+            GAME_STATE_AUTHORITY.addLog("The door cannot be opened from this side.", "interaction");
+            return true;
+        }
+        GAME_STATE_AUTHORITY.addLog("You open the " + (door.doorClass || "door") + " and pass through.", "interaction");
+        finishTalkerEncounter("opened");
+        return true;
+    }
     if (activeTalkerEncounter.record.talkerId === "obelisk") return handleObeliskTalkCommand(command);
     if (command === "ability.inspect") {
         if (TURN_AUTHORITY.isPlayerTurn()) {
@@ -7672,7 +7708,8 @@ console.info(
                     GAME_STATE_AUTHORITY.removeCollectionItem("inventory", inventoryIndex);
                     pendingDoorUnlock = null;
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
-                    GAME_STATE_AUTHORITY.addLog("The matching key turns. The " + openedClass + " door opens, and the key is destroyed.", "interaction");
+                    GAME_STATE_AUTHORITY.addLog("The matching key turns. The " + openedClass + " door is now unlocked; inspect it to open it.", "interaction");
+                    beginDoorEncounter(pendingDoorUnlock?.doorId, openedClass);
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
                 }
@@ -7978,6 +8015,12 @@ console.info(
                     if (inspection.target.type === "locked_door") {
                         if (inspection.result?.opened === true) {
                             GAME_STATE_AUTHORITY.addLog(inspection.result.message || "The door stands open.", "interaction");
+                            return;
+                        }
+                        if (inspection.result?.unlocked === true) {
+                            if (!beginDoorEncounter(inspection.result?.doorId, inspection.result?.doorClass)) {
+                                GAME_STATE_AUTHORITY.addLog("The unlocked door cannot be opened right now.", "interaction");
+                            }
                             return;
                         }
                         pendingDoorUnlock = {
