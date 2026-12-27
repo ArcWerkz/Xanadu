@@ -1,3 +1,14 @@
+## 2026-12-27 — Exploration Eye acquisition and deceptive-object dossiers
+
+- Documented the Eye hold-to-acquire tick-ring and release-to-commit interaction while preserving the existing Eye glyph and camera look/recenter behavior.
+- Added the dedicated action labels DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL; recorded the eligible target set, outlines, and Event Log acquisition feedback.
+- Distinguished the special Booby Trapped Chest instance from ordinary loot chests. Its reward roll selects Tarot, Yōma Charm, or 2,000–5,000 Gold; the Medium Chance reward and Medium Chance 1-damage checks remain separate.
+- Recorded False Candle / False Door association limits (75 tiles, maximum one floor difference), multi-candle requirements, the no-door room event, Booby Trapped Door outcomes, and Magically Sealed Door MP/risk rules.
+- Added the one-tile black open-square Falsifier Tool and dropdown state-selection contract to Geometry and MAPS documentation.
+- Updated the CORE, World, Interface, Geometry, MAPS, and Glossary dossiers. Documentation/design update only: no runtime source, authority versions, or serialized map-data contracts were changed. Runtime implementation remains pending.
+- Probability outcomes not fully specified by the design remain unassigned; no missing outcome or percentage was invented.
+
+
 ## 2026-12-27 — Soul Etcher evolution odds and Crystallize resolution
 
 - Pound of Flesh now makes its High Chance (65%) Wild Growth evolution attempt immediately after surviving its 40% Substantiate check on its own Companion turn. A failed attempt leaves it alive at 1 HP without an attack action.
