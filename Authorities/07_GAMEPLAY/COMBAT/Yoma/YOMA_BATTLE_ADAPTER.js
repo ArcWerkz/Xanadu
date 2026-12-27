@@ -134,7 +134,7 @@ export function createYomaBattleAdapter() {
             });
     }
 
-    function resolveInstancePosition(formationPosition, enemy, index) {
+    function resolveInstancePosition(formationPosition, enemy, index, reservedFootprints = []) {
         if (typeof positionResolver !== "function") {
             throw new Error(
                 "Yōma battle positioning requires a configured position resolver."
@@ -144,7 +144,8 @@ export function createYomaBattleAdapter() {
         const resolved = positionResolver(
             clone(formationPosition),
             clone(enemy),
-            index
+            index,
+            clone(reservedFootprints)
         );
 
         if (!resolved || typeof resolved !== "object") {
@@ -190,7 +191,8 @@ export function createYomaBattleAdapter() {
         return {
             position: { ...position },
             rotation: { ...rotation },
-            scale
+            scale,
+            footprint: resolved.footprint ? clone(resolved.footprint) : null
         };
     }
 
@@ -278,40 +280,29 @@ export function createYomaBattleAdapter() {
                 );
             }
 
+            // Validate every complete footprint before instantiating any model.
+            const placements = [];
+            const reservedFootprints = [];
+            for (let index = 0; index < enemies.length; index += 1) {
+                const enemy = enemies[index], formationPosition = formation.positions[index];
+                const transform = resolveInstancePosition(formationPosition, enemy, index, reservedFootprints);
+                placements.push({ enemy, formationPosition, transform });
+                if (transform.footprint) reservedFootprints.push(transform.footprint);
+            }
             const created = [];
-
             try {
-                for (let index = 0; index < enemies.length; index += 1) {
-                    const enemy = enemies[index];
-                    const formationPosition = formation.positions[index];
-
-                    const transform = resolveInstancePosition(
-                        formationPosition,
-                        enemy,
-                        index
-                    );
-
-                    const instanceId =
-                        `battle-${snapshot.encounterId}-${enemy.participantId}`;
-
-                    const instance = instanceAuthority.createYomaInstance(
-                        enemy.yomaId,
-                        {
-                            instanceId,
-                            position: transform.position,
-                            rotation: transform.rotation,
-                            scale: transform.scale
-                        }
-                    );
-
+                for (const { enemy, formationPosition, transform } of placements) {
+                    const instanceId = `battle-${snapshot.encounterId}-${enemy.participantId}`;
+                    instanceAuthority.createYomaInstance(enemy.yomaId, {
+                        instanceId, position: transform.position,
+                        rotation: transform.rotation, scale: transform.scale
+                    });
                     const record = {
-                        instanceId,
-                        participantId: enemy.participantId,
-                        yomaId: enemy.yomaId,
-                        name: enemy.name,
+                        instanceId, participantId: enemy.participantId,
+                        yomaId: enemy.yomaId, name: enemy.name, size: enemy.size,
+                        footprintTiles: transform.footprint?.tiles ?? [],
                         formationSlot: clone(formationPosition.slot)
                     };
-
                     created.push(record);
                     activeInstances.set(instanceId, record);
                 }
