@@ -1,3 +1,13 @@
+## 2026-12-27 — Soul Etcher Substitution, Split Off evolution, Crystallize Stun, and Bio Resilience
+
+- Removed Pound of Flesh's fallback Basic Attack. A failed Wild Growth attempt now leaves it alive at 1 HP with no attack action.
+- Added 40% Substitution to Pound of Flesh and Organelle: each eligible clone can sacrifice itself to absorb an incoming Player damage instance. Perfect Clone is excluded.
+- Split Off now force-evolves the next eligible Soul Etcher flesh clone in Companion slot order by one stage when both Companion slots are occupied.
+- While Crystallize is active, successful Shoot hits independently have a 40% chance to Stun the struck enemy for its next action, alongside existing guaranteed Crystal generation.
+- Point-generated Organelles receive Bio Resilience: temporary HP equal to 50% of the Player's post-cost HP, without subtracting that HP from the Player. Unspent bonus HP expires at the next Player turn; damage consumes the temporary HP before it expires.
+- CORE_ENTRY advanced to **1.9.109**. Updated the Soul Etcher dossier and glossary.
+- Source-level verification only; no in-game combat test was performed.
+
 ## 2026-12-27 — Obelisk Inspect menu and tabbed shop
 
 - Obelisk Inspect now presents only Shop and Leave. Leave ends the Talk encounter; Shop opens a four-tab exchange for Craft, Fuse, Distill, and Transmog.
