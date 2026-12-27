@@ -1,3 +1,14 @@
+## Falsifier Tool and deceptive object states — design contract
+
+The planned Falsifier Tool is a one-tile authoring control shown as a black open square. Placing it over an eligible map object converts that object to the deceptive state selected in its dropdown. The dropdown makes the intended door/object state explicit rather than relying on ambiguous automatic interpretation.
+
+Current named states: False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, and Magically Sealed Door. False Wall and False Door are preserved as separate labels pending an explicit definition of their relationship. The tool does not itself resolve gameplay interactions.
+
+False Candle / False Door associations are constrained to 75 tiles maximum and no more than one floor difference. Multiple candles can be required for one door; if multiple doors are in range, requirements are rolled per door. Runtime World / CORE authorities own association resolution and interaction outcomes.
+
+This is a design contract; no new map sidecar fields or runtime serialization behavior are established by this entry.
+
+
 # XMAP archives
 
 A dungeon is published as **one ZIP-based `.xmap` file**. Export it from Dungeon Map Designer and place that single file in this directory. The archive contains `dungeon.json`, which holds the dungeon ID, every ordered floor, BMP terrain data, and each floor's complete mapdata (placements, walls, Player start, Preview Floor role and Preview Player camera pose, void settings, and transitions). Exactly one floor must be designated as `previewFloor` and contain one walkable `previewPlayer` marker when exporting new archives. Existing pre-contract XMAP files still decode for gameplay, but their map-selection snapshot remains unavailable until they are imported into the Designer and re-exported with the new designation.
