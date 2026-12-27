@@ -6907,7 +6907,7 @@ function handleClick(event) {
     }
     const doorAction = target.closest("[data-door-action]");
     if (doorAction && state.root.contains(doorAction)) {
-        emitCommand(doorAction.dataset.doorAction === "YES" ? "door.confirmUseKey" : "door.decline");
+        emitCommand(doorAction.dataset.doorCommand || (doorAction.dataset.doorAction === "YES" ? "door.confirmUseKey" : "door.decline"));
         return;
     }
     const mapToggle=target.closest("[data-minimap-toggle]");
@@ -7443,16 +7443,20 @@ function renderDoorPrompt() {
     overlay.setAttribute("aria-label", "Locked door");
     clear(overlay);
     const card = element("div", "xan-door-prompt-card");
-    card.appendChild(element("div", "xan-door-prompt-kicker", "LOCKED DOOR"));
+    card.appendChild(element("div", "xan-door-prompt-kicker", state.doorPrompt.kicker || "LOCKED DOOR"));
     card.appendChild(element("div", "xan-door-prompt-message", state.doorPrompt.message || "A locked door blocks the way."));
     card.appendChild(element("div", "xan-door-prompt-question", state.doorPrompt.question || "Use a key?"));
     const actions = element("div", "xan-door-prompt-actions");
     const yes = element("button", "", "YES");
     yes.type = "button";
+    yes.textContent = state.doorPrompt.yesLabel || "YES";
     yes.dataset.doorAction = "YES";
+    yes.dataset.doorCommand = state.doorPrompt.yesCommand || "door.confirmUseKey";
     const no = element("button", "", "NO");
     no.type = "button";
+    no.textContent = state.doorPrompt.noLabel || "NO";
     no.dataset.doorAction = "NO";
+    no.dataset.doorCommand = state.doorPrompt.noCommand || "door.decline";
     actions.append(yes, no);
     card.appendChild(actions);
     overlay.appendChild(card);
