@@ -1,3 +1,8 @@
+## Exploration interaction boundary — design extension
+
+The Eye acquisition ring and deceptive-object interactions are exploration-only. The Eye remains unavailable during active battle and Talk phases; DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL are not combat actions. Combat targeting, turn order, and battle action flow are unchanged.
+
+
 ## Accessory inscription combat effects
 
 Equipped accessories resolve their generated inscription only while its suffix condition is active. Player-family inscriptions: Only restores 1 Player HP at the start of each Player turn; Eternally reduces incoming Player damage by 1 per hit; Madly adds 2 Player damage. Companion-family inscriptions: Remembrance adds 1 Companion damage and subtracts 1 Player damage; Dream adds 2 Companion damage and 1 Player damage; Hope restores 1 HP to each living Companion at the start of its turn and reduces Player MP costs by 1. Suffixes govern activation: Yours is at or below 50% Player HP; For You means all Companions are dead or desummoned; With You means combat rounds 1–2; Of The Day means strictly below 50% Player HP; For A Time means the Player turn immediately after a Companion kill; For Now means a Companion is exactly at 50% HP. Multiple active matching inscriptions stack. Unequipping removes the effect immediately.
