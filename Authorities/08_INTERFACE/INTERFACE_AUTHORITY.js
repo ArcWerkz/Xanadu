@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.89";
+const AUTHORITY_VERSION = "1.26.90";
 
 const state = {
     status: "uninitialized",
@@ -4564,44 +4564,32 @@ function createSoulEtcherSvg(tag, attrs = {}) {
 function createSoulEtcherHeartGlyph(disabled) {
     const svg = createSoulEtcherSvg("svg", {
         viewBox: "0 0 180 210", role: "img",
-        "aria-label": "Anatomical human heart"
+        "aria-label": "Polygonal heart"
     });
     svg.style.width = "min(100%, 230px)";
     svg.style.height = "auto";
     svg.style.display = "block";
-    const silhouette = "M91 196 C78 184 24 143 13 99 C3 61 22 35 52 39 C69 41 82 54 90 70 C98 48 116 32 139 37 C171 43 181 75 165 111 C148 150 111 181 91 196 Z";
-    const defs = createSoulEtcherSvg("defs");
-    const clip = createSoulEtcherSvg("clipPath", { id: "soul-etcher-heart-clip" });
-    clip.appendChild(createSoulEtcherSvg("path", { d: silhouette }));
-    defs.appendChild(clip);
-    svg.appendChild(defs);
-    const vessel = disabled ? "#8e8985" : "#a83d49";
-    const vesselHighlight = disabled ? "#b6b0ab" : "#ed9b9b";
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M74 66 C68 44 66 20 76 11 C85 2 100 7 102 19 C104 31 97 45 99 66 M104 63 C112 42 131 27 145 34 C157 40 154 55 144 65 M69 67 C57 48 38 42 28 52 C18 62 26 77 43 85 M89 66 C85 48 87 34 94 24",
-        fill: "none", stroke: vessel, "stroke-width": 17, "stroke-linecap": "round", "stroke-linejoin": "round"
+    const ink = disabled ? "#aaa" : "#e08b91";
+    const base = disabled ? "#77736f" : "#8f1e2d";
+    const facets = [
+        { points: "18,75 43,48 68,48 90,76 67,105", fill: disabled ? "#8c8884" : "#bd293b" },
+        { points: "43,48 68,48 90,76 90,119 67,105", fill: disabled ? "#77736f" : "#a92335" },
+        { points: "112,48 137,48 162,75 113,105 90,76", fill: disabled ? "#8c8884" : "#d84a56" },
+        { points: "90,76 113,105 90,183 67,105", fill: disabled ? "#696561" : "#741827" },
+        { points: "18,75 67,105 90,183 48,148 27,116", fill: disabled ? "#77736f" : "#9e2434" },
+        { points: "162,75 153,116 132,148 90,183 113,105", fill: disabled ? "#8c8884" : "#b92b3d" }
+    ];
+    svg.appendChild(createSoulEtcherSvg("polygon", {
+        points: "90,196 70,179 49,160 31,139 17,115 9,91 13,69 25,51 43,40 62,40 78,48 90,64 102,48 118,40 137,40 155,51 167,69 171,91 163,115 149,139 131,160 110,179",
+        fill: base, stroke: ink, "stroke-width": 4, "stroke-linejoin": "round"
     }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M78 15 C85 7 97 12 98 21 M109 59 C119 41 135 34 145 41 M29 58 C37 50 50 57 57 68",
-        fill: "none", stroke: vesselHighlight, "stroke-width": 3.5, "stroke-linecap": "round"
-    }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: silhouette, fill: disabled ? "#77736f" : "#8f1e2d",
-        stroke: disabled ? "#aaa" : "#e08b91", "stroke-width": 4, "stroke-linejoin": "round"
-    }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: silhouette, fill: disabled ? "#77736f" : "#bd293b",
-        "clip-path": "url(#soul-etcher-heart-clip)"
-    }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M91 77 C72 88 64 109 70 133 C75 154 85 176 91 190 C99 169 112 146 116 125 C121 103 109 84 91 77 Z",
-        fill: "none", stroke: vesselHighlight, "stroke-width": 4, "stroke-linecap": "round", "stroke-linejoin": "round", opacity: 0.9
-    }));
-    svg.appendChild(createSoulEtcherSvg("path", {
-        d: "M40 88 C55 76 72 78 84 91 M142 83 C126 75 111 80 99 93 M48 104 C60 98 68 103 73 114 M135 103 C123 97 116 103 112 115",
-        fill: "none", stroke: disabled ? "#aaa" : "#f0a0a4", "stroke-width": 3.5,
-        "stroke-linecap": "round", "stroke-linejoin": "round"
-    }));
+    for (const facet of facets) {
+        svg.appendChild(createSoulEtcherSvg("polygon", {
+            points: facet.points, fill: facet.fill,
+            stroke: disabled ? "#aaa" : "#e08b91",
+            "stroke-width": 1.5, "stroke-linejoin": "round"
+        }));
+    }
     return svg;
 }
 
