@@ -1959,12 +1959,16 @@ export function createWorldInstance(options = {}) {
         for(const chestState of chestById.values()){
             if(chestState.empty){
                 if(!chestState.settled){
-                    chestState.chest.position.y=Math.max(chestState.floorY,chestState.chest.position.y-0.85/60);
+                    const deltaSeconds=chestState.lastFrameTime===null?0:Math.min(0.05,Math.max(0,(frameTime-chestState.lastFrameTime)/1000));
+                    chestState.lastFrameTime=frameTime;
+                    chestState.chest.position.y=Math.max(chestState.floorY,chestState.chest.position.y-0.85*deltaSeconds);
                     if(chestState.chest.position.y<=chestState.floorY){chestState.chest.position.y=chestState.floorY;chestState.settled=true;}
                 }
                 chestState.glow.intensity=0; continue;
             }
-            chestState.cluster.rotation.y+=0.0022*chestState.spinDirection;
+            const deltaSeconds=chestState.lastFrameTime===null?0:Math.min(0.05,Math.max(0,(frameTime-chestState.lastFrameTime)/1000));
+            chestState.lastFrameTime=frameTime;
+            chestState.cluster.rotation.y+=0.13*deltaSeconds*chestState.spinDirection;
             chestState.chest.position.y=1.38+Math.sin(elapsedSeconds*0.8+chestState.floatPhase)*0.055;
             chestState.glow.intensity=0.38+0.08*Math.sin(elapsedSeconds*1.2+chestState.floatPhase);
         }
