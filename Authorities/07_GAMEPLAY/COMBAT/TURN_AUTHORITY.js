@@ -405,8 +405,8 @@ function createTurnAuthority(dependencies = {}) {
 
         // Player actions require a living Player. A Companion can be
         // defeated or removed by its own scheduled action (for example,
-        // Pound of Flesh's fallback attack, Organelle's failed Absorb, or
-        // Perfect Clone destabilization); that completed action must still
+        // Organelle's failed Absorb or Perfect Clone destabilization); that
+        // completed action must still
         // advance the phase rather than strand the encounter.
         if (state.phase === TURN_PHASES.PLAYER && !getLivingParticipant(actorId)) {
             setError(
