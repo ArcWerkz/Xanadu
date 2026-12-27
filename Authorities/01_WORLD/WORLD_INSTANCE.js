@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.5
+   Version: 1.7.6
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -661,7 +661,7 @@ export function createWorldInstance(options = {}) {
     function buildLockedDoors() {
         const groups = new Map();
         for (const edge of mapData?.edges || []) {
-            if (edge.type !== "locked") continue;
+            if (edge.type !== "locked" && edge.type !== "unlocked") continue;
             const direction = String(edge.direction || "").toLowerCase();
             const horizontal = direction === "north" || direction === "south";
             if (!horizontal && direction !== "east" && direction !== "west") continue;
@@ -669,8 +669,8 @@ export function createWorldInstance(options = {}) {
             const fixed = direction === "north" ? edge.z : direction === "south" ? edge.z + 1 :
                 direction === "west" ? edge.x : edge.x + 1;
             const start = horizontal ? edge.x : edge.z;
-            const groupKey = axis + ":" + fixed;
-            if (!groups.has(groupKey)) groups.set(groupKey, { axis, fixed, direction, starts: [] });
+            const groupKey = edge.type + ":" + axis + ":" + fixed;
+            if (!groups.has(groupKey)) groups.set(groupKey, { axis, fixed, direction, edgeType: edge.type, starts: [] });
             groups.get(groupKey).starts.push(start);
         }
 
@@ -683,13 +683,13 @@ export function createWorldInstance(options = {}) {
                 if (!run.length) return;
                 const width = run.length;
                 const doorClass = width === 1 ? "single" : width === 2 ? "double" : "grand";
-                const keyType = width === 1 ? "rusty" : width === 2 ? "silver" : "boss";
+                const keyType = group.edgeType === "locked" ? (width === 1 ? "rusty" : width === 2 ? "silver" : "boss") : null;
                 const thickness = 0.14;
                 const geometry = group.axis === "horizontal"
                     ? new THREE.BoxGeometry(width, 3.0, thickness)
                     : new THREE.BoxGeometry(thickness, 3.0, width);
                 const mesh = new THREE.Mesh(geometry, material);
-                mesh.name = "LOCKED_" + doorClass.toUpperCase() + "_DOOR_" + group.axis + "_" + group.fixed + "_" + run[0];
+                mesh.name = group.edgeType.toUpperCase() + "_" + doorClass.toUpperCase() + "_DOOR_" + group.axis + "_" + group.fixed + "_" + run[0];
                 mesh.position.set(
                     group.axis === "horizontal" ? run[0] + width / 2 : group.fixed,
                     1.5,
@@ -700,7 +700,7 @@ export function createWorldInstance(options = {}) {
                 world.add(mesh);
                 placementObstacles.push(mesh);
 
-                const door = { id: mesh.name, mesh, width, doorClass, keyType, opened: false };
+                const door = { id: mesh.name, mesh, width, doorClass, keyType, unlocked: group.edgeType === "unlocked", opened: false };
                 doorById.set(door.id, door);
                 registerObservationTarget({ id: door.id, type: "locked_door", object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: "Locked door", describe: () => door.opened ? "The doorway stands open." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
                 const direction = group.direction;
@@ -720,6 +720,7 @@ export function createWorldInstance(options = {}) {
 
                     const inspectMessage = () => {
                         if (door.opened) return "The " + doorClass + " door stands open.";
+                        if (door.unlocked) return "The " + doorClass + " door is unlocked and ready to open.";
                         const description = doorClass === "single" ? "A narrow doorway" :
                             doorClass === "double" ? "A broad pair of doors" : "An immense, towering doorway";
                         return description + " blocks the way. A menacing presence stirs beyond it.";
@@ -728,7 +729,7 @@ export function createWorldInstance(options = {}) {
                         id: mesh.name + "-inspect-forward-" + start,
                         type: "locked_door",
                         x: x + delta[0], z: z + delta[1], direction,
-                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, opened: door.opened })
+                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, unlocked: door.unlocked, opened: door.opened })
                     });
                     registerInspectableTarget({
                         id: mesh.name + "-inspect-reverse-" + start,
@@ -1758,7 +1759,14 @@ export function createWorldInstance(options = {}) {
         unlockDoor(doorId, keyType) {
             if (typeof doorId !== "string" || typeof keyType !== "string") return false;
             const door = doorById.get(doorId);
-            if (!door || door.opened || door.keyType !== keyType) return false;
+            if (!door || door.unlocked || door.opened || door.keyType !== keyType) return false;
+            door.unlocked = true;
+            return true;
+        },
+        openDoor(doorId) {
+            if (typeof doorId !== "string") return false;
+            const door = doorById.get(doorId);
+            if (!door || !door.unlocked || door.opened) return false;
             door.opened = true;
             door.mesh.visible = false;
             const obstacleIndex = placementObstacles.indexOf(door.mesh);
@@ -1767,17 +1775,27 @@ export function createWorldInstance(options = {}) {
         },
         getPersistentState() {
             return Object.freeze({
+                unlockedDoors: Object.freeze([...doorById.values()].filter(door => door.unlocked).map(door => door.id)),
                 openedDoors: Object.freeze([...doorById.values()].filter(door => door.opened).map(door => door.id)),
                 openedChests: Object.freeze([...chestById.entries()].filter(([, chest]) => chest.opened).map(([id]) => id))
             });
         },
         restorePersistentState(persistentState = null) {
             if (!persistentState || typeof persistentState !== "object") return false;
+            const unlockedDoors = new Set([
+                ...(Array.isArray(persistentState.unlockedDoors) ? persistentState.unlockedDoors : []),
+                ...(Array.isArray(persistentState.openedDoors) ? persistentState.openedDoors : [])
+            ]);
             const openedDoors = new Set(Array.isArray(persistentState.openedDoors) ? persistentState.openedDoors : []);
             const openedChests = new Set(Array.isArray(persistentState.openedChests) ? persistentState.openedChests : []);
+            for (const id of unlockedDoors) {
+                const door = doorById.get(id);
+                if (door) door.unlocked = true;
+            }
             for (const id of openedDoors) {
                 const door = doorById.get(id);
                 if (!door) continue;
+                door.unlocked = true;
                 door.opened = true;
                 door.mesh.visible = false;
                 const obstacleIndex = placementObstacles.indexOf(door.mesh);
