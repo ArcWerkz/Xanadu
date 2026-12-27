@@ -1,3 +1,10 @@
+## Falsifier Tool and deceptive map states — implemented
+
+The Dungeon Map Designer provides a one-tile black open-square Falsifier Tool and a dropdown for False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, and Magically Sealed Door. The tool applies the chosen state to a compatible existing object/edge/wall profile. The authored base object remains in the map data; the additional state is stored independently.
+
+XMAP mapdata stores each state as deception=target|state; JSON object sidecars may provide a deceptions array of {target,state} records. Dungeon Builder validates and carries the states into each floor's decoded map data. Runtime World and CORE resolve the state. DUNGEON_BUILDER version: **1.7.2**.
+
+
 ## Falsifier Tool and deceptive object states — design contract
 
 The planned Falsifier Tool is a one-tile authoring control shown as a black open square. Placing it over an eligible map object converts that object to the deceptive state selected in its dropdown. The dropdown makes the intended door/object state explicit rather than relying on ambiguous automatic interpretation.
