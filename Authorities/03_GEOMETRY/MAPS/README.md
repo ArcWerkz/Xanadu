@@ -1,3 +1,13 @@
+# XMAP archives
+
+A dungeon is published as **one ZIP-based `.xmap` file**. Export it from Dungeon Map Designer and place that single file in this directory. The archive contains `dungeon.json`, which holds the dungeon ID, every ordered floor, BMP terrain data, and each floor's complete mapdata (placements, walls, player start, void settings, and transitions).
+
+- No `.dungeon` manifest, loose BMP, JSON sidecar, or catalogue edit is required.
+- CORE discovers `.xmap` files in this repository's MAPS directory through the GitHub Contents API, parses their archive metadata, and registers every floor automatically.
+- Geometry Authority loads the archive directly for floor changes and validates/generates paired stair transitions.
+- The archive uses standard ZIP storage and can be opened by ordinary ZIP tools. The `.xmap` extension identifies its role to Xanadu.
+- Legacy BMP maps, sidecars, manifests, and catalogue entries continue to use the existing loading path.
+
 # Dungeon Map Catalogue
 
 Place authored `.xmap` dungeon archives and their `.dungeon` manifests in this directory. Legacy 24-bit BMP maps with `.mapdata` or `.objects.json` sidecars remain supported.
