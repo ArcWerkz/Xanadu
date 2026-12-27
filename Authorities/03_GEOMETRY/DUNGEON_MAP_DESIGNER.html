@@ -587,7 +587,7 @@ function applyAt(event){
     const next=active==="erase"?"black":active;if(cells[i]!==next&&floorLayers[activeFloorIndex]?.role==="battleMap"&&floorLayers[activeFloorIndex]?.battleFloorSize&&floorLayers[activeFloorIndex].battleFloorSize!=="free"){floorLayers[activeFloorIndex].battleFloorSize="free";updateBattleFloorControls();}if(floorLayers[activeFloorIndex]?.role==="battleMap"&&(next==="battleRoom"||next==="bossRoom"))floorLayers[activeFloorIndex].battleFloorType=next;
     if(cells[i]!==next){
       cells[i]=next;
-      if(startPosition&&startPosition.x===p.x&&startPosition.z===p.y&&next!=="startRoom")startPosition=null;if(previewPosition&&previewPosition.x===p.x&&previewPosition.z===p.y&&!["room","startRoom","safeRoom","corridor"].includes(next))previewPosition=null;if(battlePosition&&battlePosition.x===p.x&&battlePosition.z===p.y&&next!=="battleRoom")battlePosition=null;
+      if(startPosition&&startPosition.x===p.x&&startPosition.z===p.y&&next!=="startRoom")startPosition=null;if(previewPosition&&previewPosition.x===p.x&&previewPosition.z===p.y&&!["room","startRoom","safeRoom","corridor"].includes(next))previewPosition=null;if(battlePosition&&battlePosition.x===p.x&&battlePosition.z===p.y&&!["battleRoom","bossRoom"].includes(next))battlePosition=null;
       render();
     }
   }else if(mode==="edge"){
