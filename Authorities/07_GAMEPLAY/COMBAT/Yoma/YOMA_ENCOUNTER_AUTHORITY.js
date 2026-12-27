@@ -24,7 +24,7 @@ import {
 } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_ENCOUNTER";
-const AUTHORITY_VERSION = "1.3.0";
+const AUTHORITY_VERSION = "1.4.0";
 
 /*
  * Ordinary random encounter pool.
@@ -183,24 +183,79 @@ export function createYomaEncounterAuthority(options = {}) {
     });
     const SIZE_RANK = Object.freeze({ Small: 1, Medium: 2, Large: 3, "X-Large": 4 });
 
+    const FORMATION_TEMPLATES = Object.freeze([
+        Object.freeze({ id: 1, slots: Object.freeze(["Unit", "Unit", "Swarm"]), rows: Object.freeze([2, 1]) }),
+        Object.freeze({ id: 2, slots: Object.freeze(["Swarm", "Swarm"]), rows: Object.freeze([2]) }),
+        Object.freeze({ id: 3, slots: Object.freeze(["Unit", "Unit", "Unit"]), rows: Object.freeze([2, 1]) }),
+        Object.freeze({ id: 4, slots: Object.freeze(["Swarm", "Unit"]), rows: Object.freeze([2]) }),
+        Object.freeze({ id: 5, slots: Object.freeze(["Unit", "Unit"]), rows: Object.freeze([2]) }),
+        Object.freeze({ id: 6, slots: Object.freeze(["Unit"]), rows: Object.freeze([1]) })
+    ]);
+
     function selectRandomYomaGroup() {
         const room = typeof battleRoomProvider === "function" ? battleRoomProvider() : null;
+        const maximumCount = 3;
         if (!room || !Number.isFinite(room.perpendicularSpan) || !Number.isFinite(room.occupancyBudget)) {
-            return { enemies: [selectRandomYoma()], room: null };
+            const selected = selectRandomYoma();
+            return { enemies: [selected], room: null, formationPattern: 6 };
         }
+
         const maximumRank = SIZE_RANK[room.maxSize] || SIZE_RANK.Medium;
-        const eligible = RANDOM_ENCOUNTER_POOL.map(id => ({ id, definition: getYomaDefinition(id) }))
-            .filter(entry => entry.definition && (SIZE_RANK[entry.definition.size] || 99) <= maximumRank);
-        if (!eligible.length) return { enemies: [selectRandomYoma()], room };
-        const sizes = [...new Set(eligible.map(entry => entry.definition.size))];
-        const chosenSize = sizes[randomInteger(0, sizes.length - 1, random)];
-        const candidates = eligible.filter(entry => entry.definition.size === chosenSize);
-        const footprint = SIZE_OCCUPANCY[chosenSize] || SIZE_OCCUPANCY.Medium;
-        const columns = Math.floor((room.perpendicularSpan - 0.2 + 0.18) / (footprint.width + 0.18));
-        const occupancyCount = Math.floor(room.occupancyBudget / footprint.tiles);
-        const count = Math.max(1, Math.min(6, columns, occupancyCount));
-        const enemies = Array.from({ length: count }, () => candidates[randomInteger(0, candidates.length - 1, random)]);
-        return { enemies, room };
+        const eligibleByCategory = {
+            Unit: RANDOM_ENCOUNTER_POOL.filter(id => {
+                const definition = getYomaDefinition(id);
+                return definition?.combatCategory === "Unit" && (SIZE_RANK[definition.size] || 99) <= maximumRank;
+            }).map(id => ({ id, definition: getYomaDefinition(id) })),
+            Swarm: RANDOM_ENCOUNTER_POOL.filter(id => {
+                const definition = getYomaDefinition(id);
+                return definition?.combatCategory === "Swarm" && (SIZE_RANK[definition.size] || 99) <= maximumRank;
+            }).map(id => ({ id, definition: getYomaDefinition(id) }))
+        };
+
+        const shuffledTemplates = [...FORMATION_TEMPLATES].sort(() => random() - 0.5);
+        for (const template of shuffledTemplates) {
+            if (template.slots.length > maximumCount) continue;
+            if (template.slots.some(category => !eligibleByCategory[category]?.length)) continue;
+
+            const enemies = template.slots.map(category => {
+                const candidates = eligibleByCategory[category];
+                return candidates[randomInteger(0, candidates.length - 1, random)];
+            });
+            const rowWidths = [];
+            const rowDepths = [];
+            let occupancy = 0;
+            let cursor = 0;
+            for (const rowCount of template.rows) {
+                let width = 0;
+                let depth = 0;
+                for (let column = 0; column < rowCount; column += 1) {
+                    const enemy = enemies[cursor++];
+                    const size = enemy.definition.size;
+                    const footprint = SIZE_OCCUPANCY[size] || SIZE_OCCUPANCY.Medium;
+                    width += footprint.width + (column ? 0.18 : 0);
+                    depth = Math.max(depth, SIZE_OCCUPANCY[size]?.depth || footprint.width);
+                    occupancy += footprint.tiles;
+                }
+                rowWidths.push(width);
+                rowDepths.push(depth);
+            }
+            const maxWidth = Math.max(...rowWidths);
+            const requiredDepth = rowDepths.reduce((sum, value) => sum + value, 0) + Math.max(0, rowDepths.length - 1) * 0.18 + 0.2;
+            if (maxWidth > room.perpendicularSpan - 0.2) continue;
+            if (requiredDepth > room.forwardDepth + 1e-8) continue;
+            if (occupancy > room.occupancyBudget) continue;
+
+            return {
+                enemies,
+                room,
+                formationPattern: template.id
+            };
+        }
+
+        const fallback = eligibleByCategory.Unit.length
+            ? eligibleByCategory.Unit[randomInteger(0, eligibleByCategory.Unit.length - 1, random)]
+            : selectRandomYoma();
+        return { enemies: [fallback], room, formationPattern: 6 };
     }
 
     function getPartyParticipants() {
@@ -284,6 +339,7 @@ export function createYomaEncounterAuthority(options = {}) {
                 encounterType: "random-yoma",
                 encounterNumber,
                 yomaId: selectedYomas[0].id,
+                formationPattern: selection.formationPattern,
                 yomaIds: selectedYomas.map(entry => entry.id),
                 battleRoomTileCount: selection.room?.tileCount ?? null
             },
@@ -299,6 +355,7 @@ export function createYomaEncounterAuthority(options = {}) {
             yomaName: selectedYomas[0].definition.name,
             yomaIds: selectedYomas.map(entry => entry.id),
             yomaNames: selectedYomas.map(entry => entry.definition.name),
+            formationPattern: selection.formationPattern,
             encounterNumber,
             source: "random"
         };
