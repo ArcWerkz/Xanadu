@@ -1,3 +1,12 @@
+## Eye target acquisition and action routing — Interface Authority 1.26.103
+
+The existing Eye glyph is unchanged. A separate radial tick-ring appears around it while the Player holds the Eye over an eligible registered target. Acquisition completes after 1,000 ms of continuous target lock; losing the target resets progress. Completion appends the target description and action instruction to the Event Log. Releasing after completion snaps the Eye back through the existing camera recenter lifecycle and changes the interaction button from INSPECT to the acquired target's action. The button routes the committed target identity to CORE.
+
+Dedicated labels: Booby Trapped Chest — **DISARM**; Booby Trapped Door — **LOCKPICK**; False Candle — **EXTINGUISH**; False Door — **DEMOLISH**; Magically Sealed Door — **DISPEL**. Other eligible targets use **INTERACT**. False Doors and False Candles receive a separate outline. The Eye is unavailable during Combat and Talk; normal Inspect and door/key interaction remain available and unchanged.
+
+Interface Authority: **1.26.103**. Runtime UI implementation.
+
+
 ## Exploration Eye acquisition and object actions — design contract
 
 The Eye interaction layer extends the existing free-floating Eye without changing its glyph, silhouette, resting position, cardinal readout, or established camera look/recenter behavior. A separate acquisition ring surrounds the Eye; its tick marks progressively fill while the held Eye remains aimed at an eligible registered target. Once acquisition completes, releasing the Eye commits the target, returns the Eye to its resting position, and changes the action button from **INSPECT** to the target-specific action. Pressing that button dispatches the target's interaction through CORE and the owning gameplay/world authority. The ring is separate UI and must not be drawn into or substituted for the existing Eye glyph.
