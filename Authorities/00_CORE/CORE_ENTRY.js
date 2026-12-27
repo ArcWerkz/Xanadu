@@ -144,6 +144,7 @@ let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
 let activeBattleWorldContext = null;
 let activeBattleRoomTileKeys = null;
+let activeBattleRoomTiles = null;
 let stalkerEncounterNumber = 0;
 
 function createRoomKeyLootProvider(mapData, persistentQueues = null) {
@@ -6625,7 +6626,7 @@ function getBattleRoomProfile() {
 function resolveBattleFormationOptions(snapshot, enemies) {
     const mapData = WORLD_AUTHORITY.getMapData(), player = WORLD_AUTHORITY.getPlayerState();
     const room = getBattleRoomRegion(mapData?.tiles, player);
-    if (!room) { activeBattleRoomTileKeys = null; return {}; }
+    if (!room) { activeBattleRoomTileKeys = null; activeBattleRoomTiles = null; return {}; }
     const ranks = { Small: 1, Medium: 2, Large: 3, "X-Large": 4 };
     const roomRank = ranks[room.maxSize] || 1;
     const dimensions = { Small: { depth: 0.8 }, Medium: { depth: 1.3 }, Large: { depth: 2 }, "X-Large": { depth: 3 } };
@@ -6634,7 +6635,8 @@ function resolveBattleFormationOptions(snapshot, enemies) {
     if ((ranks[largest] || 99) > roomRank) throw new RangeError("Battle Room is too small for " + largest + " Yōma; minimum room span is " + (largest === "Medium" ? 5 : largest === "Large" ? 7 : 9) + " tiles.");
     const maximumDepth = Math.max(...enemies.map(enemy => dimensions[enemy.size]?.depth || dimensions.Medium.depth));
     if (room.forwardDepth < maximumDepth + 0.2) throw new RangeError("Battle Room has insufficient clear depth in front of the Battle Player for the selected Yōma.");
-    activeBattleRoomTileKeys = new Set(room.tiles.map(tile => tile.x + "," + tile.z));
+    activeBattleRoomTiles = room.tiles.map(tile => ({ x: tile.x, z: tile.z }));
+    activeBattleRoomTileKeys = new Set(activeBattleRoomTiles.map(tile => tile.x + "," + tile.z));
     return {
         maximumColumns: 12,
         maximumRows: 1,
@@ -6688,16 +6690,24 @@ function resolveBattleEnemyPosition(formationPosition, enemy, index, reservedFoo
     const dimensions = formationPosition.dimensions;
     if (!dimensions || !Number.isFinite(dimensions.width) || !Number.isFinite(dimensions.depth))
         throw new Error("Yōma formation is missing size-derived footprint dimensions.");
-    const validation = WORLD_AUTHORITY.validateYomaFootprint(
-        position, dimensions.width, dimensions.depth, rotation.y, reservedFootprints
-    );
-    if (!validation.valid) {
-        throw new Error(`Yōma ${enemy?.yomaId || enemy?.participantId || index} cannot fit at formation slot ${formationPosition.slot?.row || "?"}:${formationPosition.slot?.column || "?"} (${validation.reason}).`);
+    const isInsideBattleRoom = footprint => !activeBattleRoomTileKeys || footprint.tiles.every(key => activeBattleRoomTileKeys.has(key));
+    let resolvedPosition = position;
+    let validation = WORLD_AUTHORITY.validateYomaFootprint(resolvedPosition, dimensions.width, dimensions.depth, rotation.y, reservedFootprints);
+    if ((!validation.valid || !isInsideBattleRoom(validation)) && Array.isArray(activeBattleRoomTiles)) {
+        const forward = [{ x: 0, z: -1 }, { x: 1, z: 0 }, { x: 0, z: 1 }, { x: -1, z: 0 }][player.direction];
+        const minimumForward = Math.max(dimensions.width, dimensions.depth) / 2 + 0.2;
+        const candidates = activeBattleRoomTiles.map(tile => ({ x: tile.x + 0.5, y: localPosition.y, z: tile.z + 0.5 }))
+            .filter(candidate => (candidate.x - (player.x + 0.5)) * forward.x + (candidate.z - (player.z + 0.5)) * forward.z >= minimumForward)
+            .sort((a, b) => (a.x - position.x) ** 2 + (a.z - position.z) ** 2 - ((b.x - position.x) ** 2 + (b.z - position.z) ** 2));
+        for (const candidate of candidates) {
+            const attempt = WORLD_AUTHORITY.validateYomaFootprint(candidate, dimensions.width, dimensions.depth, rotation.y, reservedFootprints);
+            if (attempt.valid && isInsideBattleRoom(attempt)) { resolvedPosition = candidate; validation = attempt; break; }
+        }
     }
-    if (activeBattleRoomTileKeys && validation.tiles.some(key => !activeBattleRoomTileKeys.has(key))) {
-        throw new Error(`Yōma ${enemy?.yomaId || enemy?.participantId || index} extends beyond the authored Battle Room footprint.`);
+    if (!validation.valid || !isInsideBattleRoom(validation)) {
+        throw new Error(`Yōma ${enemy?.yomaId || enemy?.participantId || index} cannot fit at formation slot ${formationPosition.slot?.row || "?"}:${formationPosition.slot?.column || "?"} inside the authored Battle Room (${validation.reason || "outside-battle-room"}).`);
     }
-    return { position, rotation, scale: formationPosition.scale ?? 1, footprint: validation };
+    return { position: resolvedPosition, rotation, scale: formationPosition.scale ?? 1, footprint: validation };
 }
 
 function rebindActiveWorld(mapData, playerPosition, persistence, dungeonBundle, floorIndex) {
@@ -6789,6 +6799,7 @@ function prepareBattleMapForEncounter(encounter) {
                 previousFloorIndex
             );
             activeBattleRoomTileKeys = null;
+            activeBattleRoomTiles = null;
             WORLD_AUTHORITY.setMovementLocked(false);
             const materialTask = RENDERING_AUTHORITY.applyWorldMaterials();
             Promise.resolve(materialTask).catch(restoreError => {
@@ -6821,6 +6832,7 @@ function restoreExplorationAfterBattle() {
         );
         activeBattleWorldContext = null;
         activeBattleRoomTileKeys = null;
+        activeBattleRoomTiles = null;
         WORLD_AUTHORITY.setMovementLocked(false);
 
         const materialTask = RENDERING_AUTHORITY.applyWorldMaterials();
