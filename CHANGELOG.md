@@ -3850,6 +3850,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Preserved the Heart command, disabled-state styling, normalized HP overlay, Absorb/health feedback markers, and clone wiring/slots.
 - Updated Interface Authority to 1.26.89 and documented the verified source behavior. No browser or in-game visual test was performed.
 
+## 2026-12-26 — Black void elevation and gradient materials
+
+- Decoded black BMP cells into explicit void cells and planned lower surfaces at configurable `voidDepth` (default 2 world units).
+- Added floor-to-void vertical drop faces while preserving ordinary perimeter walls at the map boundary. Void depth and edge thickness are independent of standard wall dimensions.
+- Added five reusable gradient materials: Black (default), Sky (blue to white), Earth (green to dark brown), Stone (white to gray), and Blood (black to blood red). Select with the `voidMaterial` build option.
+- Rendering only; collision, falling, traversal, and death behavior remain undefined. Geometry Authority 1.6.2, Dungeon Builder 1.5.5, Architecture 1.1.0.
+- Source-level verification only; no live browser or in-game visual test was performed.
+
 ## 2026-12-26 — Dungeon Map Designer collapsible Toolbox
 
 - Reorganized Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions into individually expandable/collapsible bordered sections stacked vertically in the Toolbox. Sections start expanded and maintain independent disclosure state.
