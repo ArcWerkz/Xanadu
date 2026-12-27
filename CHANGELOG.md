@@ -1,3 +1,10 @@
+## 2026-12-26 — Dungeon Map Designer void geometry controls
+
+- Added a per-floor **Void Geometry** section to Map Settings with all five gradients (Black, Sky, Earth, Stone, Blood), void depth, and drop-face thickness, including a live gradient swatch and contextual tooltips.
+- Persisted the three settings through undo, floor switching, new floors, JSON sidecars, and mapdata sidecars; imports restore each floor's settings. Existing sidecars remain compatible and default to Black / 2 / 0.04.
+- Geometry Authority applies saved sidecar settings when building a map; explicit runtime options override them. Builder 1.5.6 and Geometry Authority 1.6.3.
+- Source-level verification only; no browser interaction or in-game rendering test was performed.
+
 ## 2026-12-26 — Dungeon Map Designer authored wall profiles
 
 - Added an independent top-down wall layer with slash, backslash, left-bracket, and right-bracket profiles.
