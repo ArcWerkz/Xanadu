@@ -150,6 +150,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         throw new TypeError("[XANADU] Dungeon object sidecar has an invalid format or map size.");
     }
 
+    if (data.walls != null && !Array.isArray(data.walls)) throw new TypeError("[XANADU] Dungeon object sidecar walls must be an array.");
     const wallProfiles = new Set(["slash", "backslash", "leftBracket", "rightBracket"]);
     const walls = (Array.isArray(data.walls) ? data.walls : []).map((wall, index) => {
         if (!wall || !Number.isInteger(wall.x) || !Number.isInteger(wall.z) || wall.x < 0 || wall.z < 0 || wall.x >= mapWidth || wall.z >= mapHeight || !wallProfiles.has(wall.profile)) throw new Error(`[XANADU] Invalid wall profile at entry ${index}.`);
