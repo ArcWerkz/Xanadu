@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.120
+   Version: 1.9.121
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1437,12 +1437,12 @@ function tickSoulEtcherAbsorbRegeneration(actorId) {
         // Gameplay State is authoritative for Player HP. Do not derive the
         // recovery from a potentially stale Battle participant snapshot.
         const player = GAME_STATE_AUTHORITY.getPlayerState();
-        const currentHp = Number(player?.hp);
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        const currentHp = Number(currentPlayer?.vitals?.hp);
         if (!Number.isFinite(currentHp)) return false;
-        hp = Math.min(Number(player.maxHp) || currentHp, currentHp + 1);
+        hp = Math.min(Number(player?.maxHp) || currentHp, currentHp + 1);
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
-        const latest = BATTLE_AUTHORITY.getParticipant("player");
-        if (latest) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...latest.vitals, hp } });
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
     } else {
         hp = (Number(actor.vitals.hp) || 0) + 1;
         const latest = BATTLE_AUTHORITY.getParticipant(actorId);
@@ -1637,7 +1637,10 @@ function resolveSoulEtcherProcess(action) {
     });
     recordEnemyDefeat(targetId);
     const player = GAME_STATE_AUTHORITY.getPlayerState();
-    const playerHp = Math.min(Number(player.maxHp) || Number(player.hp), Number(player.hp) + 3);
+    const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+    const currentHp = Number(currentPlayer?.vitals?.hp ?? player?.hp);
+    const maxHp = Number(player?.maxHp) || currentHp;
+    const playerHp = Math.min(maxHp, currentHp + 3);
     syncSoulEtcherPlayerHp(playerHp);
     const healed = [];
     for (const companion of getSoulEtcherLivingCompanions()) {
@@ -1651,7 +1654,7 @@ function resolveSoulEtcherProcess(action) {
     }
     logCombat("Process destroyed " + target.name + ". Healing mist restored 3 HP to Soul Etcher and each living Companion.");
     finishBattleIfResolved();
-    return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_process", targetId, playerHpRestored: playerHp - Number(player.hp), companions: healed }], resourceChanges: [] };
+    return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_process", targetId, playerHpRestored: playerHp - currentHp, companions: healed }], resourceChanges: [] };
 }
 
 function forceSoulEtcherEvolution(companion, sourceLabel = "Point cleared the Player's Crystal facets") {
@@ -1709,7 +1712,10 @@ function resolveSoulEtcherPointCrystal(target) {
         companion.metadata?.soulEtcherClone === true && companion.metadata?.soulEtcherStage === "perfect_clone"
     )) {
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-        syncSoulEtcherPlayerHp(Math.min(Number(playerState.maxHp) || Number(playerState.hp), Number(playerState.hp) + 1));
+        const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+        const currentHp = Number(currentPlayer?.vitals?.hp ?? playerState?.hp);
+        const maxHp = Number(playerState?.maxHp) || currentHp;
+        syncSoulEtcherPlayerHp(Math.min(maxHp, currentHp + 1));
         logCombat("Point cleared the Player's Crystal facets. Both Companions were Perfect Clones; Soul Etcher recovered 1 HP instead.");
         return true;
     }
@@ -1954,8 +1960,8 @@ function resolveSoulEtcherPlayerTurnStart() {
     if (BATTLE_AUTHORITY.getState().phase !== "active" || activeTalkerEncounter) return;
     tickSoulEtcherAbsorbRegeneration("player");
     if (finishBattleIfResolved()) return;
-    const player = GAME_STATE_AUTHORITY.getPlayerState();
     const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+    const player = GAME_STATE_AUTHORITY.getPlayerState();
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     if (currentPlayer?.metadata?.soulEtcherPrimed === true &&
         currentPlayer.metadata?.soulEtcherDetonateReady !== true &&
@@ -1979,10 +1985,10 @@ function resolveSoulEtcherPlayerTurnStart() {
             : null;
         if (!slot && !nextEvolution) {
             logCombat("Split Off could not trigger: both Companion slots are occupied and no flesh clone can evolve further.");
-        } else if (!Number.isFinite(Number(player?.hp)) || Number(player.hp) <= 1) {
+        } else if (!Number.isFinite(Number(currentPlayer?.vitals?.hp)) || Number(currentPlayer.vitals.hp) <= 1) {
             logCombat("Split Off did not trigger because Soul Etcher needs at least 2 HP.");
         } else {
-            const hp = Number(player.hp) - 1;
+            const hp = Number(currentPlayer.vitals.hp) - 1;
             GAME_STATE_AUTHORITY.updatePlayer({ hp });
             const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
             if (latestPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
@@ -3704,17 +3710,20 @@ async function executePlayerClassAbility(action) {
     if (skillId === "point") {
         if (classId !== "soul_etcher") throw new Error("Point is only available to the Soul Etcher.");
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-        if (Number(playerState.hp) <= 2) throw new Error("Point requires at least 3 Player HP.");
+        const playerVitals = BATTLE_AUTHORITY.getParticipant("player")?.vitals;
+        const currentHp = Number(playerVitals?.hp ?? playerState.hp);
+        if (!Number.isFinite(currentHp) || currentHp <= 2) throw new Error("Point requires at least 3 Player HP.");
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) throw new Error("Point requires a living enemy target.");
         const companionsBeforeCrystal = getSoulEtcherLivingCompanions();
         const pointCrystalInteraction = resolveSoulEtcherPointCrystal(target);
         const companions = getSoulEtcherLivingCompanions();
-        const hp = Number(playerState.hp) - 2;
-        GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
+        const hp = Number(currentPlayer?.vitals?.hp) - 2;
+        if (!currentPlayer || !Number.isFinite(hp) || hp < 0) throw new Error("Point requires at least 3 current Player HP.");
+        GAME_STATE_AUTHORITY.updatePlayer({ hp });
+        BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
         if (companionsBeforeCrystal.length > 0) {
             const effects = [];
             for (const companion of companions) {
@@ -3754,7 +3763,8 @@ async function executePlayerClassAbility(action) {
         if (classId !== "soul_etcher") throw new Error("The Body Horror Heart is only available to the Soul Etcher.");
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (Number(playerState.hp) <= 1) throw new Error("The Heart requires at least 2 Player HP.");
+        const currentHp = Number(currentPlayer?.vitals?.hp);
+        if (!currentPlayer || !Number.isFinite(currentHp) || currentHp <= 1) throw new Error("The Heart requires at least 2 current Player HP.");
         const round = Number(TURN_AUTHORITY.getState().round) || 1;
         if (Number(currentPlayer?.metadata?.soulEtcherHeartCastRound) === round) {
             throw new Error("The Heart can only be used once per Player turn.");
@@ -3766,9 +3776,9 @@ async function executePlayerClassAbility(action) {
             if (!slot) throw new Error("The Heart cannot create an Organelle because no Companion slot is available.");
             organelle = createSoulEtcherClone("organelle", slot);
         }
-        const hp = Number(playerState.hp) - 1;
+        const hp = currentHp - 1;
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
-        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+        BATTLE_AUTHORITY.updateParticipant("player", {
             vitals: { ...currentPlayer.vitals, hp },
             metadata: { ...(currentPlayer.metadata || {}), soulEtcherHeartCastRound: round }
         });
