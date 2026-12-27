@@ -394,12 +394,12 @@ async function loadDungeon(dungeonId) {
                 return generated.length ? Object.freeze({ ...floor, transitions: Object.freeze([...floor.transitions, ...generated]) }) : floor;
             });
             return Object.freeze({
-                manifest, floors: Object.freeze(completed), source: manifestUrl.href,
+                manifest, floors: Object.freeze(completed), source: discoveredArchive ? archiveUrl.href : manifestUrl.href,
                 archiveSource: archiveUrl.href, generatedStairCounterparts: validation.generatedCounterparts.length
             });
         }
         return Object.freeze({
-            manifest, floors: Object.freeze(archiveFloors), source: manifestUrl.href,
+            manifest, floors: Object.freeze(archiveFloors), source: discoveredArchive ? archiveUrl.href : manifestUrl.href,
             archiveSource: archiveUrl.href, generatedStairCounterparts: 0
         });
     }
