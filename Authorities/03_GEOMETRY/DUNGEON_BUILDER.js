@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.6.0";
+const DUNGEON_BUILDER_VERSION = "1.7.0";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -535,33 +535,75 @@ function parseDungeonManifestText(text) {
     return Object.freeze({ format: "XANADU_DUNGEON_V1", id, floorCount, floors: Object.freeze(floors) });
 }
 
-const XMAP_MAGIC = "XANADUXMAP";
-const XMAP_HEADER_SIZE = 16;
 const XMAP_MAX_PAYLOAD = 64 * 1024 * 1024;
+const XMAP_ARCHIVE_ENTRY = "dungeon.json";
+
+function crc32(bytes) {
+    let crc = 0xffffffff;
+    for (const byte of bytes) {
+        crc ^= byte;
+        for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
+    }
+    return (crc ^ 0xffffffff) >>> 0;
+}
+
+function zipStore(entries) {
+    const encoder = new TextEncoder(), local = [], central = [];
+    let offset = 0;
+    for (const entry of entries) {
+        const name = encoder.encode(entry.name), data = entry.data instanceof Uint8Array ? entry.data : encoder.encode(entry.data);
+        if (name.length > 65535 || data.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP ZIP entry exceeds format limits.");
+        const crc = crc32(data), header = new Uint8Array(30 + name.length), view = new DataView(header.buffer);
+        view.setUint32(0, 0x04034b50, true); view.setUint16(4, 20, true); view.setUint16(6, 0, true);
+        view.setUint16(8, 0, true); view.setUint32(14, crc, true); view.setUint32(18, data.length, true); view.setUint32(22, data.length, true);
+        view.setUint16(26, name.length, true); header.set(name, 30); local.push(header, data);
+        const dir = new Uint8Array(46 + name.length), dv = new DataView(dir.buffer);
+        dv.setUint32(0, 0x02014b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 20, true);
+        dv.setUint16(8, 0, true); dv.setUint16(10, 0, true); dv.setUint32(16, crc, true);
+        dv.setUint32(20, data.length, true); dv.setUint32(24, data.length, true); dv.setUint16(28, name.length, true);
+        dv.setUint32(42, offset, true); dir.set(name, 46); central.push(dir);
+        offset += header.length + data.length;
+    }
+    const centralLength = central.reduce((n, part) => n + part.length, 0), count = entries.length;
+    const end = new Uint8Array(22), ev = new DataView(end.buffer);
+    ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, count, true); ev.setUint16(10, count, true);
+    ev.setUint32(12, centralLength, true); ev.setUint32(16, offset, true);
+    const total = offset + centralLength + end.length, output = new Uint8Array(total);
+    let cursor = 0; for (const part of [...local, ...central, end]) { output.set(part, cursor); cursor += part.length; }
+    return output.buffer;
+}
+
+function unzipStoredEntry(buffer, wantedName) {
+    if (!(buffer instanceof ArrayBuffer) || buffer.byteLength < 22) throw new TypeError("[XANADU] XMAP ZIP archive is truncated.");
+    const bytes = new Uint8Array(buffer), view = new DataView(buffer);
+    let end = -1;
+    for (let p = Math.max(0, bytes.length - 65557); p <= bytes.length - 22; p++) {
+        if (view.getUint32(p, true) === 0x06054b50) end = p;
+    }
+    if (end < 0) throw new TypeError("[XANADU] XMAP is not a valid ZIP archive.");
+    const count = view.getUint16(end + 10, true), directorySize = view.getUint32(end + 12, true), directoryOffset = view.getUint32(end + 16, true);
+    if (directoryOffset + directorySize > end) throw new Error("[XANADU] XMAP ZIP directory is invalid.");
+    const decoder = new TextDecoder(); let p = directoryOffset;
+    for (let i = 0; i < count; i++) {
+        if (view.getUint32(p, true) !== 0x02014b50) throw new Error("[XANADU] XMAP ZIP directory entry is invalid.");
+        const method = view.getUint16(p + 10, true), crc = view.getUint32(p + 16, true), size = view.getUint32(p + 24, true);
+        const nameLength = view.getUint16(p + 28, true), extraLength = view.getUint16(p + 30, true), commentLength = view.getUint16(p + 32, true);
+        const name = decoder.decode(bytes.subarray(p + 46, p + 46 + nameLength)), localOffset = view.getUint32(p + 42, true);
+        if (name === wantedName) {
+            if (method !== 0 || view.getUint32(localOffset, true) !== 0x04034b50) throw new Error("[XANADU] XMAP ZIP entry must use standard uncompressed ZIP storage.");
+            const localName = view.getUint16(localOffset + 26, true), localExtra = view.getUint16(localOffset + 28, true);
+            const start = localOffset + 30 + localName + localExtra, data = bytes.slice(start, start + size);
+            if (data.length !== size || crc32(data) !== crc) throw new Error("[XANADU] XMAP ZIP entry failed its CRC check.");
+            return data;
+        }
+        p += 46 + nameLength + extraLength + commentLength;
+    }
+    throw new Error("[XANADU] XMAP archive is missing " + wantedName + ".");
+}
 
 async function parseXmapBuffer(buffer) {
-    if (!(buffer instanceof ArrayBuffer) || buffer.byteLength <= XMAP_HEADER_SIZE) {
-        throw new TypeError("[XANADU] XMAP file is truncated.");
-    }
-    const bytes = new Uint8Array(buffer);
-    if (new TextDecoder().decode(bytes.subarray(0, 10)) !== XMAP_MAGIC || bytes[10] !== 1 ||
-        bytes[11] !== 0) {
-        throw new TypeError("[XANADU] Unsupported XMAP signature, version, or flags.");
-    }
-    const view = new DataView(buffer);
-    const expectedLength = view.getUint32(12, true);
-    if (!expectedLength || expectedLength > XMAP_MAX_PAYLOAD) {
-        throw new RangeError("[XANADU] XMAP payload length is invalid.");
-    }
-    if (typeof DecompressionStream !== "function") {
-        throw new Error("[XANADU] This browser does not support XMAP decompression.");
-    }
-    const compressed = bytes.subarray(XMAP_HEADER_SIZE);
-    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate"));
-    const payloadBytes = new Uint8Array(await new Response(stream).arrayBuffer());
-    if (payloadBytes.byteLength !== expectedLength) {
-        throw new Error("[XANADU] XMAP payload length does not match its header.");
-    }
+    const payloadBytes = unzipStoredEntry(buffer, XMAP_ARCHIVE_ENTRY);
+    if (!payloadBytes.length || payloadBytes.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP payload length is invalid.");
     const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
     if (!payload || payload.format !== "XANADU_XMAP_V1" || payload.version !== 1 ||
         typeof payload.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(payload.id) ||
@@ -571,70 +613,32 @@ async function parseXmapBuffer(buffer) {
     const floors = payload.floors.map((record, index) => {
         if (!record || record.index !== index || typeof record.id !== "string" ||
             !/^[A-Za-z0-9_-]+$/.test(record.id) || typeof record.bitmap !== "string" ||
-            typeof record.mapdata !== "string") {
-            throw new TypeError("[XANADU] XMAP floor record " + index + " is invalid.");
-        }
-        let binary;
-        try { binary = atob(record.bitmap); } catch (_) {
-            throw new TypeError("[XANADU] XMAP floor bitmap is not valid base64.");
-        }
+            typeof record.mapdata !== "string") throw new TypeError("[XANADU] XMAP floor record " + index + " is invalid.");
+        let binary; try { binary = atob(record.bitmap); } catch (_) { throw new TypeError("[XANADU] XMAP floor bitmap is not valid base64."); }
         const bitmap = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
-        const map = parseMapBitmap(bitmap.buffer);
-        const sidecar = parseMapDataText(record.mapdata, map.tiles);
-        return Object.freeze({
-            ...map, id: record.id, floorIndex: index, floorCount: payload.floors.length,
-            placements: sidecar.placements, walls: sidecar.walls,
-            startPosition: sidecar.startPosition, transitions: sidecar.transitions,
-            voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight
-        });
+        const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles);
+        return Object.freeze({ ...map, id: record.id, floorIndex: index, floorCount: payload.floors.length,
+            placements: sidecar.placements, walls: sidecar.walls, startPosition: sidecar.startPosition,
+            transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight });
     });
-    return Object.freeze({
-        format: "XANADU_XMAP_V1", id: payload.id, floorCount: floors.length,
-        floors: Object.freeze(floors)
-    });
+    return Object.freeze({ format: "XANADU_XMAP_V1", id: payload.id, floorCount: floors.length, floors: Object.freeze(floors) });
 }
 
 async function encodeXmapBuffer(id, floors) {
-    if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id) ||
-        !Array.isArray(floors) || floors.length < 1 || floors.length > 32) {
+    if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id) || !Array.isArray(floors) || floors.length < 1 || floors.length > 32)
         throw new TypeError("[XANADU] XMAP requires a valid ID and 1–32 floors.");
-    }
-    const payloadObject = {
-        format: "XANADU_XMAP_V1",
-        version: 1,
-        id,
-        floors: floors.map((floor, index) => {
-            if (!floor || !(floor.bitmap instanceof ArrayBuffer) || typeof floor.mapdata !== "string" ||
-                typeof floor.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(floor.id)) {
-                throw new TypeError("[XANADU] XMAP floor " + index + " requires a valid ID, BMP buffer, and mapdata text.");
-            }
-            const bytes = new Uint8Array(floor.bitmap);
-            let binary = "";
-            for (let offset = 0; offset < bytes.length; offset += 0x8000) {
-                binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
-            }
-            return { index, id: floor.id, bitmap: btoa(binary), mapdata: floor.mapdata };
-        })
-    };
+    const payloadObject = { format: "XANADU_XMAP_V1", version: 1, id, floors: floors.map((floor, index) => {
+        if (!floor || !(floor.bitmap instanceof ArrayBuffer) || typeof floor.mapdata !== "string" ||
+            typeof floor.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(floor.id))
+            throw new TypeError("[XANADU] XMAP floor " + index + " requires a valid ID, BMP buffer, and mapdata text.");
+        const bytes = new Uint8Array(floor.bitmap); let binary = "";
+        for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
+        return { index, id: floor.id, bitmap: btoa(binary), mapdata: floor.mapdata };
+    }) };
     const payload = new TextEncoder().encode(JSON.stringify(payloadObject));
-    if (!payload.length || payload.length > XMAP_MAX_PAYLOAD) {
-        throw new RangeError("[XANADU] XMAP payload exceeds the 64 MiB uncompressed limit.");
-    }
-    if (typeof CompressionStream !== "function") {
-        throw new Error("[XANADU] This browser does not support XMAP compression.");
-    }
-    const stream = new Blob([payload]).stream().pipeThrough(new CompressionStream("deflate"));
-    const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
-    const output = new Uint8Array(XMAP_HEADER_SIZE + compressed.length);
-    output.set(new TextEncoder().encode(XMAP_MAGIC), 0);
-    output[10] = 1;
-    output[11] = 0;
-    output[12] = 0;
-    output[13] = 0;
-    new DataView(output.buffer).setUint32(12, payload.length, true);
-    output.set(compressed, XMAP_HEADER_SIZE);
-    return output.buffer;
+    if (!payload.length || payload.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP payload exceeds the 64 MiB limit.");
+    return zipStore([{ name: XMAP_ARCHIVE_ENTRY, data: payload }]);
 }
 
 function parseMapDataText(text, mapTiles = null) {
