@@ -5,7 +5,7 @@
   "startPosition": {
     "x": 16,
     "z": 6,
-    "direction": 0
+    "direction": 1
   },
   "placements": [
     {
@@ -1827,6 +1827,34 @@
       "slot": "center",
       "direction": null,
       "type": "chest"
+    },
+    {
+      "x": 30,
+      "z": 2,
+      "slot": "center",
+      "direction": null,
+      "type": "bossMarker"
+    },
+    {
+      "x": 3,
+      "z": 5,
+      "slot": "center",
+      "direction": null,
+      "type": "bossKey"
+    },
+    {
+      "x": 7,
+      "z": 17,
+      "slot": "center",
+      "direction": null,
+      "type": "rustyKey"
+    },
+    {
+      "x": 26,
+      "z": 12,
+      "slot": "center",
+      "direction": null,
+      "type": "stalkerSpawnMarker"
     }
   ]
 }
