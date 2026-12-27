@@ -1,3 +1,10 @@
+## 2026-12-27 — Soul Etcher Heart overheal and special Split Off
+
+- Heart now costs 1 Player HP and overheals every living Companion by 1 HP, without a maximum-HP cap.
+- Heart can be used once per Player turn and does not consume the Player's turn. If no Companion is present, its special Split Off creates an Organelle in a free Companion slot.
+- The Heart remains enabled with no Companion present when Soul Etcher has at least 2 HP. CORE_ENTRY advanced to **1.9.110**.
+- Source-level verification only; no in-game combat test was performed.
+
 ## 2026-12-27 — Soul Etcher Substitution, Split Off evolution, Crystallize Stun, and Bio Resilience
 
 - Removed Pound of Flesh's fallback Basic Attack. A failed Wild Growth attempt now leaves it alive at 1 HP with no attack action.
