@@ -8520,9 +8520,9 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
-            const eyeAcquire=/^eye\\.acquire:(.+)$/.exec(command);
+            const eyeAcquire=/^eye\.acquire:(.+)$/.exec(command);
             if(eyeAcquire){const target=WORLD_AUTHORITY.getWorld()?.getObservationTarget?.(eyeAcquire[1]);if(target){const action=getEyeActionForType(target.type);GAME_STATE_AUTHORITY.addLog(target.message+" Action: "+action+". Hold the Eye until its acquisition ring completes, then release to commit.","interaction");}return;}
-            const eyeAction=/^eye\\.action:(.+):([A-Z]+)$/.exec(command);
+            const eyeAction=/^eye\.action:(.+):([A-Z]+)$/.exec(command);
             if(eyeAction){resolveEyeTargetAction(eyeAction[1],eyeAction[2]);return;}
             if(command==="deception.confirm"){resolveDeceptivePrompt(true);return;}
             if(command==="deception.decline"){resolveDeceptivePrompt(false);return;}
