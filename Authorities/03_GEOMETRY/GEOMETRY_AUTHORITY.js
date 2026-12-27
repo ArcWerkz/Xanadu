@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.6.2";
+const AUTHORITY_VERSION = "1.6.3";
 
 const state = {
     status: "uninitialized",
@@ -289,12 +289,14 @@ async function loadMap(mapId, options = {}) {
     let walls = Object.freeze([]);
     let startPosition = null;
     let transitions = Object.freeze([]);
+    let voidSettings = Object.freeze({ voidDepth: 2, voidEdgeThickness: 0.04, voidMaterial: "black" });
     if (mapdataResponse.ok) {
         const parsed = state.builder.parseMapDataText(await mapdataResponse.text(), mapData.tiles);
         placements = parsed.placements;
         walls = parsed.walls || Object.freeze([]);
         startPosition = parsed.startPosition;
         transitions = parsed.transitions;
+        voidSettings = parsed.voidSettings || voidSettings;
     } else if (mapdataResponse.status !== 404) {
         throw new Error(`[XANADU] Map data for "${mapId}" could not be loaded (HTTP ${mapdataResponse.status}).`);
     } else if (objectResponse?.ok) {
@@ -308,6 +310,7 @@ async function loadMap(mapId, options = {}) {
         walls = objectData.walls || Object.freeze([]);
         startPosition = objectData.startPosition;
         transitions = objectData.transitions || Object.freeze([]);
+        voidSettings = objectData.voidSettings || voidSettings;
     } else if (objectResponse && objectResponse.status !== 404) {
         throw new Error(`[XANADU] Map object data for "${mapId}" could not be loaded (HTTP ${objectResponse.status}).`);
     }
@@ -317,6 +320,7 @@ async function loadMap(mapId, options = {}) {
         walls,
         startPosition,
         transitions,
+        voidSettings,
         id: mapId,
         source: mapUrl.href,
         objectSource: objectResponse?.ok ? objectUrl.href : null,
@@ -410,8 +414,9 @@ async function buildMap(mapId, options = {}) {
     }
 
     const mapData = await loadMap(mapId);
-    const plan = state.builder.buildMapPlan(mapData, options);
-    const result = state.architecture.build(plan, options);
+    const buildOptions = { ...mapData.voidSettings, ...options };
+    const plan = state.builder.buildMapPlan(mapData, buildOptions);
+    const result = state.architecture.build(plan, buildOptions);
 
     for (const warning of plan.warnings || []) {
         console.warn(
