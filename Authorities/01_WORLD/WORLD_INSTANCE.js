@@ -1111,7 +1111,7 @@ export function createWorldInstance(options = {}) {
         const cluster=createChestCluster(chestMaterials.cluster); chest.add(cluster);
         const glow=new THREE.PointLight(0x4caa59,0.48,2.6,2); chest.add(glow);
         chest.position.set(x+0.5,1.38,z+0.5); world.add(chest); placementObstacles.push(chest);
-        const chestState={opened:false,empty:false,chest,cluster,glow,spinDirection:1,floatPhase:Math.random()*Math.PI*2,floorY:0.42,settled:false,lastFrameTime:null};
+        const chestState={opened:false,empty:false,chest,cluster,glow,x,z,spinDirection:1,floatPhase:Math.random()*Math.PI*2,floorY:0.42,settled:false,lastFrameTime:null};
         chestById.set(id,chestState);
         const deceptionState=getDeception("p:"+x+","+z+",center,,chest");
         registerObservationTarget({id:"loot_chest_"+id,type:deceptionState==="boobyTrappedChest"?"booby_trapped_chest":"loot_chest",object:chest,x,z,label:deceptionState==="boobyTrappedChest"?"Booby Trapped Chest":"Chest",metadata:{chestId:id,deceptionState},describe:()=>chestState.empty?"A cube cluster rests inert on the floor.":deceptionState==="boobyTrappedChest"?"A suspicious chest waits to be disarmed.":"A floating cluster of small green-lit cubes turns slowly in the air."});
@@ -2196,7 +2196,7 @@ export function createWorldInstance(options = {}) {
         getCandleState(id) { const candle=candleById.get(id);return candle?Object.freeze({id,extinguished:candle.extinguished,x:candle.x,z:candle.z,deceptionState:candle.deceptionState}):null; },
         inspectTarget(id) { const target=inspectableTargets.get(id);if(!target)return Object.freeze({success:false,reason:"That object cannot be inspected."});return Object.freeze({success:true,target:Object.freeze({id:target.id,type:target.type,x:target.x,z:target.z}),result:target.inspect()}); },
         extinguishCandle(id) { const candle=candleById.get(id); if(!candle||candle.extinguished)return false;candle.extinguished=true;candle.flame.visible=false;candle.light.intensity=0;return true; },
-        destroyChest(id) { const chest=chestById.get(id);if(!chest)return false;world.remove(chest.chest);const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);chestById.delete(id);return true; },
+        destroyChest(id) { const chest=chestById.get(id);if(!chest)return false;world.remove(chest.chest);const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);occupiedTiles.delete(tileKey(chest.x,chest.z));removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);chestById.delete(id);return true; },
         setDoorDamaged(id) { const door=doorById.get(id);if(!door||door.opened||door.damaged)return false;door.damaged=true;door.mesh.material=materials.wall;return true; },
         dispelDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
         demolishDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
