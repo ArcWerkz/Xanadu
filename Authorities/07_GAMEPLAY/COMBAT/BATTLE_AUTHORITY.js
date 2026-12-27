@@ -191,6 +191,7 @@ function createInitialState() {
 export function createBattleAuthority() {
     let state = createInitialState();
     let initialEncounter = null;
+    let beforeBattleStartHandler = null;
     let context = null;
     let initialized = false;
     let started = false;
@@ -270,6 +271,9 @@ export function createBattleAuthority() {
         }
 
         const encounter = validateEncounter(encounterInput);
+        if (beforeBattleStartHandler) {
+            beforeBattleStartHandler(clone(encounter));
+        }
         initialEncounter = clone(encounter);
 
         state = {
@@ -444,6 +448,17 @@ export function createBattleAuthority() {
         return getSnapshot();
     }
 
+    function setBeforeBattleStartHandler(handler) {
+        if (handler !== null && typeof handler !== "function") {
+            throw new TypeError("Before-battle-start handler must be a function or null.");
+        }
+        if (state.phase !== "idle" && state.phase !== "ended") {
+            throw new Error("Before-battle-start handler cannot change during a battle.");
+        }
+        beforeBattleStartHandler = handler;
+        return Boolean(beforeBattleStartHandler);
+    }
+
     function subscribe(callback) {
         if (typeof callback !== "function") {
             throw new TypeError("Subscriber must be a function.");
@@ -490,6 +505,7 @@ export function createBattleAuthority() {
         started = false;
         initialized = false;
         context = null;
+        beforeBattleStartHandler = null;
 
         console.info("[XANADU] Battle Authority shut down.");
     }
@@ -511,6 +527,7 @@ export function createBattleAuthority() {
         getParticipants,
         finishBattle,
         resetBattle,
+        setBeforeBattleStartHandler,
 
         subscribe,
 
