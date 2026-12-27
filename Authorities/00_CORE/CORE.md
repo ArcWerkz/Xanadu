@@ -1,3 +1,31 @@
+## Exploration Eye interactions and deceptive-object resolution — design contract
+
+CORE is the orchestration point for completed Eye interactions. Interface Authority owns the hold-to-acquire ring, Event Log presentation, and action label; World Instance supplies the Eye raycast/target identity; World Authority owns world-object registration and world state. CORE validates and dispatches the completed action to the owning world/gameplay transaction. The Eye glyph and existing camera look/recenter behavior are unchanged. Acquisition completes only after the held Eye remains over an eligible target until the separate tick-ring fills; releasing commits the target and returns the Eye to rest.
+
+Dedicated action routing:
+- Booby Trapped Chest — **DISARM**.
+- Booby Trapped Door — **LOCKPICK**.
+- False Candle — **EXTINGUISH**.
+- False Door — **DEMOLISH**.
+- Magically Sealed Door — **DISPEL**.
+- Other eligible NPCs/world objects — **INTERACT**, unless their own action contract defines a dedicated verb.
+
+The special Booby Trapped Chest is distinct from an ordinary loot chest. DISARM presents Yes / No. Yes makes a Medium Chance reward roll and a separate Medium Chance 1-damage roll; after resolution the special chest is destroyed. A successful reward roll selects one random reward from Tarot, Yōma Charm, or 2,000–5,000 Gold. No turns the Player 180 degrees and closes the interaction. This reward table must not replace or modify normal chest loot, including ordinary chests created by False Candle room events.
+
+False Candle association and room-event rules:
+- False Candles can be associated with False Doors within 75 tiles and no more than one floor difference.
+- Multiple candles may be required for one door; all assigned candles must be extinguished. If multiple doors are in range, candle requirements are rolled per door association.
+- With no associated door, extinguishing a False Candle rolls the specified room outcomes: Low Chance normal chest spawn, Low Chance Stalker draw, or Medium Chance nothing.
+- If a False Door has no associated candles, DEMOLISH destroys the deceptive wall/door structure.
+- The distinction between False Door and False Wall remains unresolved; CORE must not silently collapse the terms.
+
+Booby Trapped Door LOCKPICK presents Yes / No. Yes has a Medium Chance to open unharmed and a Medium Chance to damage the door, leaving it blocked. No turns the Player 180 degrees and closes the interaction.
+
+Magically Sealed Door DISPEL costs 1 MP per attempt. Medium Chance opens the door and disables the seal; Low Chance deals 1 Player damage and fails; Low Chance adds 1 MP to the cost on success (2 MP total).
+
+CORE_ENTRY version: 1.9.124. This is a documentation/design contract; runtime implementation is pending.
+
+
 ## XMAP room snapshot generation — CORE_ENTRY 1.9.111
 
 At game launch, CORE retains the decoded XMAP archives in the runtime asset registry and runs the map snapshot cache before the player enters map selection. Every floor in every discovered XMAP archive is processed. Existing snapshots are reused when the floor-content fingerprint and snapshot renderer version match; changed map data or a changed snapshot version causes regeneration. Snapshot generation is isolated from the active World Instance and does not alter the selected starting map. Legacy BMP maps are not sent through this pipeline and retain the existing decoded 2D preview. Persistent snapshots are stored as WebP Blobs in IndexedDB.
