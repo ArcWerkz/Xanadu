@@ -82,7 +82,8 @@ import {
     parseMapBitmap,
     parseMapObjectData,
     parseMapDataText,
-    parseDungeonManifestText
+    parseDungeonManifestText,
+    parseXmapBuffer
 } from "../03_GEOMETRY/DUNGEON_BUILDER.js";
 
 import RENDERING_AUTHORITY
@@ -446,7 +447,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
             typeof record.id !== "string" ||
             !/^[A-Za-z0-9_-]+$/.test(record.id) ||
             mapIds.has(record.id) ||
-            !["auto", "mapdata", "objects", "none"].includes(record.sidecarFormat) ||
+            !["auto", "mapdata", "objects", "none", "xmap"].includes(record.sidecarFormat) ||
             !(record.dungeonId === null || typeof record.dungeonId === "string")
         ) {
             throw new Error("[XANADU] Map catalogue contains an invalid or duplicate map entry.");
@@ -505,6 +506,14 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     const selectedEntry = entries.find(entry => entry.id === mapId);
     let dungeonMembership = null;
+    let decoded;
+    let placements = Object.freeze([]);
+    let startPosition = null;
+    let transitions = Object.freeze([]);
+    let sourceUrl = null;
+    let objectSource = null;
+    let mapdataSource = null;
+
     if (selectedEntry.dungeonId) {
         const manifestUrl = new URL(
             "../03_GEOMETRY/MAPS/" + selectedEntry.dungeonId + ".dungeon",
@@ -521,65 +530,97 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         if (manifest.id !== selectedEntry.dungeonId) {
             throw new Error('[XANADU] Dungeon manifest ID does not match its filename: "' + selectedEntry.dungeonId + '".');
         }
-        const floor = manifest.floors.find(entry => entry.mapId === mapId);
-        if (!floor) {
-            throw new Error('[XANADU] Map "' + mapId + '" is not present in its registered dungeon manifest.');
+
+        if (manifest.xmap) {
+            if (selectedEntry.sidecarFormat !== "xmap") {
+                throw new Error('[XANADU] Map "' + mapId + '" belongs to an XMAP dungeon but its catalogue entry is not marked xmap.');
+            }
+            const archiveUrl = new URL("../03_GEOMETRY/MAPS/" + manifest.xmap, import.meta.url);
+            const archiveResponse = await fetch(archiveUrl);
+            if (!archiveResponse.ok) {
+                throw new Error('[XANADU] XMAP archive "' + manifest.xmap + '" could not be loaded (HTTP ' + archiveResponse.status + ").");
+            }
+            const archive = await parseXmapBuffer(await archiveResponse.arrayBuffer());
+            if (archive.id !== manifest.id || archive.floorCount !== manifest.floorCount) {
+                throw new Error("[XANADU] XMAP archive identity or floor count does not match its manifest.");
+            }
+            decoded = archive.floors.find(floor => floor.id === mapId);
+            if (!decoded) {
+                throw new Error('[XANADU] Map "' + mapId + '" is not present in its registered XMAP archive.');
+            }
+            if (!Array.isArray(decoded.tiles) || decoded.tiles.length === 0) {
+                throw new Error('[XANADU] Selected world map "' + mapId + '" contains no walkable terrain.');
+            }
+            placements = decoded.placements || Object.freeze([]);
+            startPosition = decoded.startPosition || null;
+            transitions = decoded.transitions || Object.freeze([]);
+            sourceUrl = archiveUrl.href;
+            mapdataSource = archiveUrl.href;
+            dungeonMembership = {
+                manifest,
+                floor: { index: decoded.floorIndex, mapId, sidecarFormat: "xmap" }
+            };
+        } else {
+            const floor = manifest.floors.find(entry => entry.mapId === mapId);
+            if (!floor) {
+                throw new Error('[XANADU] Map "' + mapId + '" is not present in its registered dungeon manifest.');
+            }
+            dungeonMembership = { manifest, floor };
         }
-        dungeonMembership = { manifest, floor };
+    } else if (selectedEntry.sidecarFormat === "xmap") {
+        throw new Error('[XANADU] XMAP catalogue entry "' + mapId + '" must declare its dungeon ID.');
     }
 
-    const mapUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".bmp", import.meta.url);
-    const mapResponse = await fetch(mapUrl);
-
-    if (!mapResponse.ok) {
-        throw new Error(
-            '[XANADU] Selected world map "' + mapId +
-            '" could not be loaded (HTTP ' + mapResponse.status + ")."
-        );
-    }
-
-    const decoded = parseMapBitmap(await mapResponse.arrayBuffer());
-
-    if (!Array.isArray(decoded.tiles) || decoded.tiles.length === 0) {
-        throw new Error(
-            '[XANADU] Selected world map "' + mapId + '" contains no walkable terrain.'
-        );
-    }
-
-    const sidecarFormat = dungeonMembership?.floor.sidecarFormat || selectedEntry.sidecarFormat;
-    const mapdataUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".mapdata", import.meta.url);
-    const objectUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".objects.json", import.meta.url);
-    const mapdataResponse = sidecarFormat === "objects" || sidecarFormat === "none"
-        ? { ok: false, status: 404 }
-        : await fetch(mapdataUrl);
-    const objectResponse = sidecarFormat === "mapdata" || sidecarFormat === "none"
-        ? null
-        : mapdataResponse.ok
+    if (!decoded) {
+        const mapUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".bmp", import.meta.url);
+        const mapResponse = await fetch(mapUrl);
+        if (!mapResponse.ok) {
+            throw new Error(
+                '[XANADU] Selected world map "' + mapId +
+                '" could not be loaded (HTTP ' + mapResponse.status + ")."
+            );
+        }
+        decoded = parseMapBitmap(await mapResponse.arrayBuffer());
+        if (!Array.isArray(decoded.tiles) || decoded.tiles.length === 0) {
+            throw new Error(
+                '[XANADU] Selected world map "' + mapId + '" contains no walkable terrain.'
+            );
+        }
+        sourceUrl = mapUrl.href;
+        const sidecarFormat = dungeonMembership?.floor.sidecarFormat || selectedEntry.sidecarFormat;
+        const mapdataUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".mapdata", import.meta.url);
+        const objectUrl = new URL("../03_GEOMETRY/MAPS/" + mapId + ".objects.json", import.meta.url);
+        const mapdataResponse = sidecarFormat === "objects" || sidecarFormat === "none"
+            ? { ok: false, status: 404 }
+            : await fetch(mapdataUrl);
+        const objectResponse = sidecarFormat === "mapdata" || sidecarFormat === "none"
             ? null
-            : await fetch(objectUrl);
-    if (sidecarFormat === "mapdata" && !mapdataResponse.ok) {
-        throw new Error('[XANADU] Map catalogue requires mapdata sidecar for "' + mapId + '" (HTTP ' + mapdataResponse.status + ").");
-    }
-    if (sidecarFormat === "objects" && !objectResponse?.ok) {
-        throw new Error('[XANADU] Map catalogue requires JSON sidecar for "' + mapId + '" (HTTP ' + (objectResponse?.status ?? 404) + ").");
-    }
-    let placements = Object.freeze([]);
-    let startPosition = null;
-    let transitions = Object.freeze([]);
-    if (mapdataResponse.ok) {
-        const parsed = parseMapDataText(await mapdataResponse.text(), decoded.tiles);
-        placements = parsed.placements;
-        startPosition = parsed.startPosition;
-        transitions = parsed.transitions;
-    } else if (mapdataResponse.status !== 404) {
-        throw new Error('[XANADU] Map data for "' + mapId + '" could not be loaded (HTTP ' + mapdataResponse.status + ").");
-    } else if (objectResponse?.ok) {
-        const objectData = parseMapObjectData(await objectResponse.json(), decoded.width, decoded.height, decoded.tiles);
-        placements = objectData.placements;
-        startPosition = objectData.startPosition;
-        transitions = objectData.transitions || Object.freeze([]);
-    } else if (objectResponse && objectResponse.status !== 404) {
-        throw new Error('[XANADU] Map object data for "' + mapId + '" could not be loaded (HTTP ' + objectResponse.status + ").");
+            : mapdataResponse.ok
+                ? null
+                : await fetch(objectUrl);
+        if (sidecarFormat === "mapdata" && !mapdataResponse.ok) {
+            throw new Error('[XANADU] Map catalogue requires mapdata sidecar for "' + mapId + '" (HTTP ' + mapdataResponse.status + ").");
+        }
+        if (sidecarFormat === "objects" && !objectResponse?.ok) {
+            throw new Error('[XANADU] Map catalogue requires JSON sidecar for "' + mapId + '" (HTTP ' + (objectResponse?.status ?? 404) + ").");
+        }
+        if (mapdataResponse.ok) {
+            const parsed = parseMapDataText(await mapdataResponse.text(), decoded.tiles);
+            placements = parsed.placements;
+            startPosition = parsed.startPosition;
+            transitions = parsed.transitions;
+            mapdataSource = mapdataUrl.href;
+        } else if (mapdataResponse.status !== 404) {
+            throw new Error('[XANADU] Map data for "' + mapId + '" could not be loaded (HTTP ' + mapdataResponse.status + ").");
+        } else if (objectResponse?.ok) {
+            const objectData = parseMapObjectData(await objectResponse.json(), decoded.width, decoded.height, decoded.tiles);
+            placements = objectData.placements;
+            startPosition = objectData.startPosition;
+            transitions = objectData.transitions || Object.freeze([]);
+            objectSource = objectUrl.href;
+        } else if (objectResponse && objectResponse.status !== 404) {
+            throw new Error('[XANADU] Map object data for "' + mapId + '" could not be loaded (HTTP ' + objectResponse.status + ").");
+        }
     }
 
     const mapAsset = Object.freeze({
@@ -588,9 +629,9 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         startPosition,
         transitions,
         id: mapId,
-        source: mapUrl.href,
-        objectSource: objectResponse?.ok ? objectUrl.href : null,
-        mapdataSource: mapdataResponse.ok ? mapdataUrl.href : null,
+        source: sourceUrl,
+        objectSource,
+        mapdataSource,
         dungeonId: dungeonMembership?.manifest.id || null,
         floorIndex: dungeonMembership?.floor.index ?? null,
         floorCount: dungeonMembership?.manifest.floorCount ?? null
