@@ -20,8 +20,6 @@ async function ensureXmapPreviewSnapshot(entry) {
     if (typeof archiveId !== "string" || !archiveId) {
         throw new Error("XMAP map entry is missing its archive ID.");
     }
-    const cached = await getCachedXmapSnapshot(archiveId);
-    if (cached) return cached;
     if (xmapPreviewTasks.has(archiveId)) return xmapPreviewTasks.get(archiveId);
 
     const task = (async () => {
@@ -37,9 +35,12 @@ async function ensureXmapPreviewSnapshot(entry) {
         }
         if (archive.id !== archiveId) throw new Error("XMAP archive ID does not match its map catalogue entry.");
         const materialAuthority = runtime?.getAuthority?.("geometry")?.getMaterialAuthority?.();
-        await generateXmapSnapshots(new Map([[archive.id, archive]]), materialAuthority);
+        const [generation] = await generateXmapSnapshots(new Map([[archive.id, archive]]), materialAuthority);
+        if (!generation || generation.status === "failed") {
+            throw new Error(generation?.error || "The designated Preview Floor thumbnail could not be generated.");
+        }
         const snapshot = await getCachedXmapSnapshot(archive.id);
-        if (!snapshot) throw new Error("The designated Preview Floor thumbnail could not be generated.");
+        if (!snapshot) throw new Error("The designated Preview Floor thumbnail could not be retrieved.");
         return snapshot;
     })();
     xmapPreviewTasks.set(archiveId, task);
