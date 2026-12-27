@@ -3,7 +3,7 @@
 - Replaced automatic connected-room snapshot camera selection with an explicit authoring contract: exactly one `Preview Floor` per XMAP and one walkable `Preview Player` marker carrying cardinal facing.
 - The Preview Floor remains a normal map floor; its complete terrain, authored walls, edge markings, transitions, and placements feed the snapshot renderer. Boss Markers render their generated Boss Yōma model in the preview.
 - Added the Designer's cyan Preview Player placement/facing controls and a temporary Preview pane. It renders current editor state and is discarded on close; it does not write to the persistent cache.
-- CORE generates/reuses one persistent IndexedDB snapshot per XMAP, keyed by dungeon ID, using the designated Preview Floor and Preview Player camera pose. The Main Menu selector now resolves every floor entry through that archive ID (not the individual floor ID) and generates/caches the thumbnail on demand if it is not present yet. Snapshot cache version is 1.1.0.
+- CORE generates/reuses one persistent IndexedDB snapshot per XMAP, keyed by dungeon ID, using the designated Preview Floor and Preview Player camera pose. The Main Menu selector now resolves every floor entry through that archive ID (not the individual floor ID) and generates/caches the thumbnail on demand if it is not present yet. Snapshot cache version is 1.1.0. Interface Authority advanced to 1.26.98.
 - Dungeon Builder advanced to 1.7.1; World Instance advanced to 1.7.12. Updated Geometry, World, and MAPS documentation.
 - Static source review only; browser WebGL, temporary preview disposal, cache regeneration, and Main Menu visual tests remain outstanding.
 
