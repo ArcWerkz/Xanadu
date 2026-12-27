@@ -1,3 +1,15 @@
+## Exploration interaction and deceptive-object terms
+
+- **Eye acquisition ring** — A separate tick-mark ring around the existing Eye glyph. It fills while the held Eye remains aimed at an eligible target; completion followed by release commits the target and exposes its action. It does not replace or modify the Eye glyph.
+- **Falsifier Tool** — Planned one-tile authoring control, represented by a black open square, that converts an eligible authored object into the deceptive state selected from its dropdown.
+- **False Wall** — A deceptive wall/hidden-entrance target eligible for Eye acquisition. Its exact mapping to the separately named False Door remains unresolved.
+- **False Door** — Deceptive door target with the **DEMOLISH** action and possible False Candle switch associations. Kept distinct from False Wall pending explicit clarification.
+- **False Candle** — Special candle switch associated with a False Door; **EXTINGUISH** resolves its door requirement or, without a door, a room event. Ordinary non-special candles are not Eye targets.
+- **Booby Trapped Chest** — Special instance chest using **DISARM**. Its successful reward roll selects Tarot, Yōma Charm, or 2,000–5,000 Gold; it is not an ordinary loot chest.
+- **Booby Trapped Door** — Door using **LOCKPICK** and a Yes / No risk prompt.
+- **Magically Sealed Door** — Door using **DISPEL**, with a 1 MP base attempt cost and the specified success/failure/additional-cost chances.
+
+
 # Xanadu Terminology Glossary & Linkback Index
 
 **Status:** Living project reference  
