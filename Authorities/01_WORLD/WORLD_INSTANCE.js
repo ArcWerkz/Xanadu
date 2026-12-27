@@ -1086,7 +1086,7 @@ export function createWorldInstance(options = {}) {
     }
 
     function createChestCluster(material) {
-        const cluster = new THREE.Group(), cubeSize = 0.16, spacing = 0.075;
+        const cluster = new THREE.Group(), cubeSize = 0.21, spacing = 0.105;
         for (let ix=0;ix<3;ix++) for(let iy=0;iy<3;iy++) for(let iz=0;iz<3;iz++) {
             const cube=new THREE.Mesh(new THREE.BoxGeometry(cubeSize,cubeSize,cubeSize),material);
             cube.position.set((ix-1)*(cubeSize+spacing),(iy-1)*(cubeSize+spacing),(iz-1)*(cubeSize+spacing));
