@@ -1030,7 +1030,7 @@ export function createWorldInstance(options = {}) {
                 const observationType = ({falseDoor:"false_door",boobyTrappedDoor:"booby_trapped_door",magicallySealedDoor:"magically_sealed_door"})[deceptionState] || "locked_door";
                 const observationLabel = ({falseDoor:"False Door",boobyTrappedDoor:"Booby Trapped Door",magicallySealedDoor:"Magically Sealed Door"})[deceptionState] || (door.unlocked ? "Unlocked door" : "Locked door");
                 registerObservationTarget({ id: door.id, type: observationType, object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: observationLabel, metadata:{doorId:door.id,deceptionState,doorClass,keyType:door.keyType,unlocked:door.unlocked}, describe: () => door.opened ? "The doorway stands open." : deceptionState==="falseDoor" ? "A deceptive doorway conceals its true nature." : deceptionState==="boobyTrappedDoor" ? "The door is trapped. It may open cleanly or become blocked when picked." : deceptionState==="magicallySealedDoor" ? "A magical seal resists the doorway." : door.unlocked ? "An unlocked door stands closed." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
-                if(deceptionState==="falseDoor"){const outline=new THREE.BoxHelper(mesh,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);}
+                if(deceptionState==="falseDoor"){const outline=new THREE.BoxHelper(mesh,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);door.outline=outline;}
 
                 const direction = group.direction;
                 const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
@@ -2195,7 +2195,7 @@ export function createWorldInstance(options = {}) {
         getCandleState(id) { const candle=candleById.get(id);return candle?Object.freeze({id,extinguished:candle.extinguished,x:candle.x,z:candle.z,deceptionState:candle.deceptionState}):null; },
         inspectTarget(id) { const target=inspectableTargets.get(id);if(!target)return Object.freeze({success:false,reason:"That object cannot be inspected."});return Object.freeze({success:true,target:Object.freeze({id:target.id,type:target.type,x:target.x,z:target.z}),result:target.inspect()}); },
         extinguishCandle(id) { const candle=candleById.get(id); if(!candle||candle.extinguished)return false;candle.extinguished=true;candle.flame.visible=false;candle.light.intensity=0;return true; },
-        destroyChest(id) { const chest=chestById.get(id);if(!chest)return false;world.remove(chest.chest);const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);chestById.delete(id);return true; },
+        destroyChest(id) { const chest=chestById.get(id);if(!chest)return false;world.remove(chest.chest);const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);chestById.delete(id);return true; },
         setDoorDamaged(id) { const door=doorById.get(id);if(!door||door.opened||door.damaged)return false;door.damaged=true;door.mesh.material=materials.wall;return true; },
         dispelDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
         demolishDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
@@ -2225,6 +2225,7 @@ export function createWorldInstance(options = {}) {
             if (!door || !door.unlocked || door.opened || door.damaged) return false;
             door.opened = true;
             door.mesh.visible = false;
+            if(door.outline)door.outline.visible=false;
             const obstacleIndex = placementObstacles.indexOf(door.mesh);
             if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
             return true;
@@ -2254,6 +2255,7 @@ export function createWorldInstance(options = {}) {
                 door.unlocked = true;
                 door.opened = true;
                 door.mesh.visible = false;
+                if(door.outline)door.outline.visible=false;
                 const obstacleIndex = placementObstacles.indexOf(door.mesh);
                 if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
             }
