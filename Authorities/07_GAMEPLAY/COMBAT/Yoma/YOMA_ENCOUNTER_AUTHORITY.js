@@ -80,6 +80,7 @@ export function createYomaEncounterAuthority(options = {}) {
 
     let partyProvider = null;
     let enemyMetadataProvider = null;
+    let battleRoomProvider = null;
 
     const subscribers = new Set();
 
@@ -173,6 +174,34 @@ export function createYomaEncounterAuthority(options = {}) {
         };
     }
 
+    const SIZE_OCCUPANCY = Object.freeze({
+        Small: Object.freeze({ width: 0.9, tiles: 1 }),
+        Medium: Object.freeze({ width: 1.5, tiles: 4 }),
+        Large: Object.freeze({ width: 2.4, tiles: 6 }),
+        "X-Large": Object.freeze({ width: 3.8, tiles: 12 })
+    });
+    const SIZE_RANK = Object.freeze({ Small: 1, Medium: 2, Large: 3, "X-Large": 4 });
+
+    function selectRandomYomaGroup() {
+        const room = typeof battleRoomProvider === "function" ? battleRoomProvider() : null;
+        if (!room || !Number.isFinite(room.perpendicularSpan) || !Number.isFinite(room.occupancyBudget)) {
+            return { enemies: [selectRandomYoma()], room: null };
+        }
+        const maximumRank = SIZE_RANK[room.maxSize] || SIZE_RANK.Medium;
+        const eligible = RANDOM_ENCOUNTER_POOL.map(id => ({ id, definition: getYomaDefinition(id) }))
+            .filter(entry => entry.definition && (SIZE_RANK[entry.definition.size] || 99) <= maximumRank);
+        if (!eligible.length) return { enemies: [selectRandomYoma()], room };
+        const sizes = [...new Set(eligible.map(entry => entry.definition.size))];
+        const chosenSize = sizes[randomInteger(0, sizes.length - 1, random)];
+        const candidates = eligible.filter(entry => entry.definition.size === chosenSize);
+        const footprint = SIZE_OCCUPANCY[chosenSize] || SIZE_OCCUPANCY.Medium;
+        const columns = Math.floor((room.perpendicularSpan - 0.2 + 0.18) / (footprint.width + 0.18));
+        const occupancyCount = Math.floor(room.occupancyBudget / footprint.tiles);
+        const count = Math.max(1, Math.min(6, columns, occupancyCount));
+        const enemies = Array.from({ length: count }, () => candidates[randomInteger(0, candidates.length - 1, random)]);
+        return { enemies, room };
+    }
+
     function getPartyParticipants() {
         if (typeof partyProvider !== "function") {
             throw new Error(
@@ -213,38 +242,39 @@ export function createYomaEncounterAuthority(options = {}) {
         }
 
         const partyParticipants = getPartyParticipants();
-        const selectedYoma = selectRandomYoma();
+        const selection = selectRandomYomaGroup();
+        const selectedYomas = selection.enemies;
 
         encounterNumber += 1;
 
         const encounterId =
             `yoma-random-${encounterNumber}`;
 
-        const combatProfile = getYomaCombatProfile(selectedYoma.id);
-
         const enemyMetadata = typeof enemyMetadataProvider === "function"
             ? enemyMetadataProvider() || {}
             : {};
-
-        const enemyParticipant = {
-            id: `enemy-${encounterNumber}-${selectedYoma.id}`,
-            name: selectedYoma.definition.name,
-            side: "enemy",
-            category: "yoma",
-            sourceAuthority: AUTHORITY_ID,
-            vitals: combatProfile.vitals,
-            abilities: combatProfile.abilities,
-            conditions: [],
-            metadata: {
-                yomaId: selectedYoma.id,
-                yomaCategory: selectedYoma.definition.category,
-                combatCategory: combatProfile.combatCategory,
-                yomaSize: combatProfile.size,
-                randomSkillSlots: combatProfile.randomSkillSlots,
-                encounterType: "random",
-                ...enemyMetadata
-            }
-        };
+        const enemyParticipants = selectedYomas.map((selectedYoma, index) => {
+            const combatProfile = getYomaCombatProfile(selectedYoma.id);
+            return {
+                id: "enemy-" + encounterNumber + "-" + (index + 1) + "-" + selectedYoma.id,
+                name: selectedYoma.definition.name,
+                side: "enemy",
+                category: "yoma",
+                sourceAuthority: AUTHORITY_ID,
+                vitals: combatProfile.vitals,
+                abilities: combatProfile.abilities,
+                conditions: [],
+                metadata: {
+                    yomaId: selectedYoma.id,
+                    yomaCategory: selectedYoma.definition.category,
+                    combatCategory: combatProfile.combatCategory,
+                    yomaSize: combatProfile.size,
+                    randomSkillSlots: combatProfile.randomSkillSlots,
+                    encounterType: "random",
+                    ...enemyMetadata
+                }
+            };
+        });
 
         const battleSnapshot = battleAuthority.beginBattle({
             encounterId,
@@ -252,18 +282,21 @@ export function createYomaEncounterAuthority(options = {}) {
             metadata: {
                 encounterType: "random-yoma",
                 encounterNumber,
-                yomaId: selectedYoma.id
+                yomaId: selectedYomas[0].id,
+                yomaIds: selectedYomas.map(entry => entry.id),
+                battleRoomTileCount: selection.room?.tileCount ?? null
             },
             participants: [
                 ...partyParticipants,
-                enemyParticipant
+                ...enemyParticipants
             ]
         });
 
         lastEncounter = {
             encounterId,
-            yomaId: selectedYoma.id,
-            yomaName: selectedYoma.definition.name,
+            yomaId: selectedYomas[0].id,
+            yomaIds: selectedYomas.map(entry => entry.id),
+            yomaNames: selectedYomas.map(entry => entry.definition.name),
             encounterNumber,
             source: "random"
         };
@@ -336,6 +369,12 @@ export function createYomaEncounterAuthority(options = {}) {
 
             throw error;
         }
+    }
+
+    function setBattleRoomProvider(provider) {
+        if (typeof provider !== "function") throw new TypeError("Battle Room provider must be a function.");
+        battleRoomProvider = provider;
+        return true;
     }
 
     function setEnemyMetadataProvider(provider) {
@@ -459,6 +498,7 @@ export function createYomaEncounterAuthority(options = {}) {
         battleAuthority = null;
         partyProvider = null;
         enemyMetadataProvider = null;
+        battleRoomProvider = null;
 
         movementSteps = 0;
         currentThreshold = null;
@@ -486,6 +526,7 @@ export function createYomaEncounterAuthority(options = {}) {
         recordMovementStep,
         setPartyProvider,
         setEnemyMetadataProvider,
+        setBattleRoomProvider,
         setStepRange,
         resetEncounterCounter,
 
