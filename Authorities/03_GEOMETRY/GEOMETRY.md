@@ -106,3 +106,7 @@ Geometry does not own combat, enemy selection, Yōma generation, Player progress
 ## Authored chest accessory loot
 
 Map-authored Chest placements may specify an accessory type (`head_face`, `ring`, `earring`, `brooch`, or `amulet`) and rarity (`Common`, `Rare`, `Brilliant`, `Prismatic`, or `Ancestral`). Either setting may be `random`. The settings are retained in decoded map placements and passed to the World Instance chest interaction. Old sidecars without these optional properties remain valid.
+
+## Dungeon Map Designer Toolbox presentation
+
+The left Toolbox groups Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions into independent, vertically stacked disclosure sections. Each section can be expanded or collapsed separately; all are expanded on initial load. Tool and control guidance is surfaced through contextual tooltips instead of persistent explanatory paragraphs in the Toolbox. This is editor presentation only and does not alter map data or runtime geometry.
