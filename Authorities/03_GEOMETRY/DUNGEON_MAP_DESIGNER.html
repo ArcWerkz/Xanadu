@@ -199,7 +199,7 @@ let dungeonBaseName = "dungeon-map";
 let cells = new Array(width*height).fill("black");
 let edges = new Map();
 let walls = new Map();
-let wallBrushSize = 1, wallSubtract = false;
+let wallBrushSize = 1, wallSubtract = false, wallStrokeLast = null;
 let placements = new Map();
 let chestSettings = new Map();
 let startPosition = null;
@@ -441,7 +441,7 @@ function addStairTile(x,z,kind,facing){if((kind==="up"&&activeFloorIndex===floor
 function stampStairPath(from,to,kind,facing){let x=from.x,z=from.z,changed=false;while(x!==to.x||z!==to.z){if(x!==to.x)x+=Math.sign(to.x-x);else z+=Math.sign(to.z-z);changed=addStairTile(x,z,kind,facing)||changed;}return changed;}
 function applyAt(event){
   const p=pointerCell(event);
-  if(mode==="wall"){const size=wallSubtract?1:wallBrushSize,offset=Math.floor(size/2);let changed=false;for(let dz=0;dz<size;dz++)for(let dx=0;dx<size;dx++){const x=p.x+dx-offset,z=p.y+dz-offset;if(x<0||z<0||x>=width||z>=height)continue;const key=x+","+z;if(wallSubtract){if(walls.delete(key))changed=true;}else if(walls.get(key)!==active){walls.set(key,active);changed=true;}}if(changed)render();return;}
+  if(mode==="wall"){const size=wallSubtract?1:wallBrushSize,offset=Math.floor(size/2),centers=[];if(wallStrokeLast){let x=wallStrokeLast.x,z=wallStrokeLast.z;const dx=Math.abs(p.x-x),sx=x<p.x?1:-1,dz=-Math.abs(p.y-z),sz=z<p.y?1:-1;let error=dx+dz;while(true){centers.push({x,z});if(x===p.x&&z===p.y)break;const twice=2*error;if(twice>=dz){error+=dz;x+=sx;}if(twice<=dx){error+=dx;z+=sz;}}}else centers.push({x:p.x,z:p.y});let changed=false;for(const center of centers)for(let dy=0;dy<size;dy++)for(let dx=0;dx<size;dx++){const x=center.x+dx-offset,z=center.z+dy-offset;if(x<0||z<0||x>=width||z>=height)continue;const key=x+","+z;if(wallSubtract){if(walls.delete(key))changed=true;}else if(walls.get(key)!==active){walls.set(key,active);changed=true;}}wallStrokeLast={x:p.x,z:p.y};if(changed)render();return;}
   if(mode==="transition"){
     if(event.type==="pointermove"){
       if((active==="upStairs"||active==="downStairs")&&stairStrokeLast){const end={x:p.x,z:p.y};const changed=stampStairPath(stairStrokeLast,end,active==="upStairs"?"up":"down",transitions.get(selectedTransitionId)?.facing||"north");stairStrokeLast=end;if(changed)render();}
@@ -521,8 +521,8 @@ canvas.addEventListener("pointerdown",e=>{
   snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
 });
 canvas.addEventListener("pointermove",e=>{if(facingDrag&&e.pointerId===facingDrag.pointerId){updateFacingFromPointer(e);return;}if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
-canvas.addEventListener("pointerup",()=>{painting=false;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}});
-canvas.addEventListener("pointercancel",()=>{painting=false;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}panning=false;panPointerId=null;scroll.style.cursor="grab";});
+canvas.addEventListener("pointerup",()=>{painting=false;wallStrokeLast=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}});
+canvas.addEventListener("pointercancel",()=>{painting=false;wallStrokeLast=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}panning=false;panPointerId=null;scroll.style.cursor="grab";});
 canvas.addEventListener("dblclick",e=>{if(mode!=="select")return;const hit=placementAt(e);if(!hit)return;selectedPlacementKey=hit;rotateSelectedPlacement();});
 scroll.addEventListener("pointerdown",e=>{if(panning||!(e.button===1||(e.button===0&&spaceDown)))return;e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);});
 scroll.addEventListener("pointermove",e=>{if(!panning||e.pointerId!==panPointerId)return;viewX+=e.clientX-panLast.x;viewY+=e.clientY-panLast.y;panLast={x:e.clientX,y:e.clientY};syncCanvasView();});
@@ -553,7 +553,7 @@ document.getElementById("rotateStart").addEventListener("click",()=>{
   snapshot();startPosition.direction=((startPosition.direction||0)+1)%4;render();
 });
 window.addEventListener("keyup",event=>{if(event.code==="Space"){spaceDown=false;if(!panning)scroll.style.cursor="grab";}});
-window.addEventListener("blur",()=>{spaceDown=false;panning=false;painting=false;scroll.style.cursor="grab";});
+window.addEventListener("blur",()=>{spaceDown=false;panning=false;painting=false;wallStrokeLast=null;scroll.style.cursor="grab";});
 window.addEventListener("resize",()=>fitView());
 document.getElementById("zoomIn").addEventListener("click",()=>zoomCenter(viewZoom*1.2));
 document.getElementById("zoomOut").addEventListener("click",()=>zoomCenter(viewZoom/1.2));
