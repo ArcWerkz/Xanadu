@@ -1,3 +1,24 @@
+## Exploration Eye acquisition and object actions — design contract
+
+The Eye interaction layer extends the existing free-floating Eye without changing its glyph, silhouette, resting position, cardinal readout, or established camera look/recenter behavior. A separate acquisition ring surrounds the Eye; its tick marks progressively fill while the held Eye remains aimed at an eligible registered target. Once acquisition completes, releasing the Eye commits the target, returns the Eye to its resting position, and changes the action button from **INSPECT** to the target-specific action. Pressing that button dispatches the target's interaction through CORE and the owning gameplay/world authority. The ring is separate UI and must not be drawn into or substituted for the existing Eye glyph.
+
+Eligible targets are False Walls, False Candles, Booby Trapped Chests, Booby Trapped Doors, Magically Sealed Doors, all NPCs, and world objects other than ordinary walls, floors, and ordinary non-special candles. False Doors and False Candles receive an outline. The Event Log receives the acquired object's information and interaction instructions when acquisition completes. Ordinary Inspect behavior, Talk, doors, chests, and the existing Eye free-look must remain intact.
+
+The committed action labels are **DISARM** (Booby Trapped Chest), **LOCKPICK** (Booby Trapped Door), **EXTINGUISH** (False Candle), **DEMOLISH** (False Door), and **DISPEL** (Magically Sealed Door). Targets without a dedicated verb use **INTERACT**. The Eye snaps back/recenters after release as it does under the existing look lifecycle.
+
+Booby Trapped Chest is a special instance chest, not a normal loot chest. On Yes, it makes a Medium Chance reward roll and a separate Medium Chance 1-damage roll, then is destroyed after resolution. A successful reward roll selects one random reward: Tarot, Yōma Charm, or 2,000–5,000 Gold. On No, the Player turns 180 degrees and the interaction closes. This special reward table does not apply to ordinary chests, including normal chests spawned by a False Candle room event.
+
+Booby Trapped Door presents Yes / No after LOCKPICK. Yes has a Medium Chance to open the door unharmed and a Medium Chance to damage the door, leaving it blocked. No turns the Player 180 degrees and closes the interaction.
+
+Extinguishing a False Candle associated with a False Door contributes to that door's candle requirements. When no associated door exists, the room event has a Low Chance to spawn a normal chest, a Low Chance to draw a Stalker, and a Medium Chance to do nothing. These are the currently specified outcomes; no additional outcome is assigned here.
+
+DISPEL on a Magically Sealed Door costs 1 MP per attempt. The attempt has a Medium Chance to open the door and disable its seal, a Low Chance to deal 1 damage to the Player and fail, and a Low Chance to charge 1 additional MP on success (2 MP total for that success). The additional-MP roll applies only to a successful attempt.
+
+False Door / False Wall naming is intentionally retained as authored: the exact mapping between a False Door and the hidden entrance created by a False Wall remains unresolved. Do not silently merge them into one object state.
+
+Interface Authority: 1.26.98. This is a documentation/design contract; runtime implementation is pending.
+
+
 ## Format-specific map-selection previews — Interface Authority 1.26.98
 
 The Main Menu map selector chooses its preview renderer from the selected catalogue entry's sidecarFormat. Every XMAP floor entry resolves the thumbnail by its parent archive's dungeon ID, not by the selected floor ID. The snapshot depicts the archive's one explicitly designated `previewFloor`, viewed from its authored `previewPlayer` position and facing. Interface retrieves the persisted WebP Blob from MAP_SNAPSHOT_CACHE.js; if no snapshot exists yet, it generates and caches the designated Preview Floor snapshot before drawing it into the preview canvas. It does not request a BMP for an XMAP floor. Legacy BMP and manifest-backed entries retain the existing decoded 2D logical-map canvas, including terrain, edge markings, placements, Player start, and transitions. No new legacy preview renderer or legacy asset requirement is introduced.
