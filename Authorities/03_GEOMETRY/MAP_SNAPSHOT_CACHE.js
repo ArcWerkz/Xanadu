@@ -227,6 +227,9 @@ export async function generateXmapSnapshots(archives, materialAuthority = null) 
                 results.push({ mapId: dungeonId, status: "cached" });
                 continue;
             }
+            for (const previousFloor of archive.floors) {
+                if (previousFloor?.id && previousFloor.id !== dungeonId) await pruneMapRecords(previousFloor.id, null);
+            }
             await pruneMapRecords(dungeonId, key);
             const canvas = document.createElement("canvas");
             canvas.width = WIDTH;
