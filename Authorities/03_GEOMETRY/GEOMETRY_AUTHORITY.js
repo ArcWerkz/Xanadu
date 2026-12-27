@@ -10,7 +10,7 @@ import {
 } from "./04_MATERIAL/MATERIAL_RESOURCES.js";
 
 const AUTHORITY_ID = "GEOMETRY";
-const AUTHORITY_VERSION = "1.6.5";
+const AUTHORITY_VERSION = "1.6.6";
 
 const state = {
     status: "uninitialized",
@@ -340,16 +340,23 @@ async function loadDungeon(dungeonId) {
         throw new Error("[XANADU] Geometry Builder is unavailable.");
     }
 
+    const archiveUrl = new URL(`./MAPS/${dungeonId}.xmap`, import.meta.url);
+    const directArchiveResponse = await fetch(archiveUrl);
+    let manifest;
+    if (directArchiveResponse.ok) {
+        const archive = await state.builder.parseXmapBuffer(await directArchiveResponse.arrayBuffer());
+        if (archive.id !== dungeonId) throw new Error("[XANADU] XMAP archive ID does not match its filename.");
+        manifest = Object.freeze({ id: archive.id, floorCount: archive.floorCount, xmap: dungeonId + ".xmap" });
+    } else if (directArchiveResponse.status === 404) {
+        const manifestUrl = new URL(`./MAPS/${dungeonId}.dungeon`, import.meta.url);
+        const response = await fetch(manifestUrl);
+        if (!response.ok) throw new Error(`[XANADU] Dungeon "${dungeonId}" could not be loaded (HTTP ${response.status}).`);
+        manifest = state.builder.parseDungeonManifestText(await response.text());
+        if (manifest.id !== dungeonId) throw new Error("[XANADU] Dungeon manifest ID does not match its filename.");
+    } else {
+        throw new Error(`[XANADU] XMAP archive "${dungeonId}" could not be loaded (HTTP ${directArchiveResponse.status}).`);
+    }
     const manifestUrl = new URL(`./MAPS/${dungeonId}.dungeon`, import.meta.url);
-    const response = await fetch(manifestUrl);
-    if (!response.ok) {
-        throw new Error(`[XANADU] Dungeon "${dungeonId}" could not be loaded (HTTP ${response.status}).`);
-    }
-
-    const manifest = state.builder.parseDungeonManifestText(await response.text());
-    if (manifest.id !== dungeonId) {
-        throw new Error("[XANADU] Dungeon manifest ID does not match its filename.");
-    }
 
     if (manifest.xmap) {
         const archiveUrl = new URL(`./MAPS/${manifest.xmap}`, import.meta.url);
