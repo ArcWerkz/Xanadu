@@ -635,6 +635,7 @@ async function encodeXmapBuffer(id, floors, architecturalProfile = { wallHeight:
     if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id) || !Array.isArray(floors) || floors.length < 1 || floors.length > 32)
         throw new TypeError("[XANADU] XMAP requires a valid ID and 1–32 floors.");
     if (!architecturalProfile || !Number.isInteger(architecturalProfile.wallHeight) || architecturalProfile.wallHeight < 1 || architecturalProfile.wallHeight > 20) throw new TypeError("[XANADU] XMAP architectural profile requires wallHeight from 1 to 20.");
+    if (floors.filter(floor => floor?.role === "previewFloor").length !== 1) throw new TypeError("[XANADU] XMAP requires exactly one Preview Floor.");
     const payloadObject = { format: "XANADU_XMAP_V1", version: 1, id, architecturalProfile: { wallHeight: architecturalProfile.wallHeight }, floors: floors.map((floor, index) => {
         if (!floor || !(floor.bitmap instanceof ArrayBuffer) || typeof floor.mapdata !== "string" ||
             typeof floor.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(floor.id))
