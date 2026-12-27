@@ -88,6 +88,42 @@ function selectPreviewCamera(floor) {
     return { position, target };
 }
 
+export async function attachPreviewBossModels(instance, floor) {
+    const bossMarkers = (floor?.placements || []).filter(item => item.type === "bossMarker" && item.slot === "center");
+    if (!bossMarkers.length) return 0;
+    const [{ getYomaModelTemplate }, { getYomaByCategory }] = await Promise.all([
+        import("../07_GAMEPLAY/COMBAT/Yoma/YOMA_GENERATOR.js"),
+        import("../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js")
+    ]);
+    const candidates = getYomaByCategory("Boss");
+    let template = null;
+    for (const candidate of candidates) {
+        try {
+            template = getYomaModelTemplate(candidate.id);
+            if (template) break;
+        } catch (_) {}
+    }
+    if (!template) throw new Error("[XANADU] No generated Boss Yōma model is available for the Preview Floor.");
+    const root = instance.getWorldRoot();
+    for (const marker of [...root.children]) {
+        if (marker.name?.startsWith("AUTHORED_BOSSMARKER_")) root.remove(marker);
+    }
+    for (const placement of bossMarkers) {
+        const model = template.clone(true);
+        model.traverse(object => {
+            if (!object.isMesh) return;
+            if (object.geometry) object.geometry = object.geometry.clone();
+            if (Array.isArray(object.material)) object.material = object.material.map(material => material.clone());
+            else if (object.material) object.material = object.material.clone();
+        });
+        model.name = "PREVIEW_BOSS_" + placement.x + "_" + placement.z;
+        model.position.set(placement.x + 0.5, 0, placement.z + 0.5);
+        model.updateMatrixWorld(true);
+        root.add(model);
+    }
+    return bossMarkers.length;
+}
+
 async function readRecord(key) {
     const database = await openDatabase();
     return new Promise((resolve, reject) => {
@@ -202,6 +238,7 @@ export async function generateXmapSnapshots(archives, materialAuthority = null) 
                 previewHeight: HEIGHT
             });
             await applySnapshotMaterials(instance, materialAuthority);
+            await attachPreviewBossModels(instance, floor);
             const camera = selectPreviewCamera(floor);
             const blob = await instance.renderSnapshot(camera);
             await writeRecord({
