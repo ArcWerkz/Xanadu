@@ -471,12 +471,9 @@ function snapWallTrace(event){
   const px=Math.max(0,Math.min(canvas.width,(event.clientX-rect.left)*sx));
   const py=Math.max(0,Math.min(canvas.height,(event.clientY-rect.top)*sy));
   const gx=Math.max(0,Math.min(width,px/CELL)),gz=Math.max(0,Math.min(height,py/CELL));
-  const ix=Math.round(gx),iz=Math.round(gz);
-  const pointDistance=Math.hypot((gx-ix)*CELL,(gz-iz)*CELL);
-  if(pointDistance<=11)return {x:ix,z:iz,axis:"point"};
-  const verticalDistance=Math.abs(gx-ix)*CELL,horizontalDistance=Math.abs(gz-iz)*CELL;
-  if(verticalDistance<=horizontalDistance)return {x:ix,z:gz,axis:"vertical"};
-  return {x:gx,z:iz,axis:"horizontal"};
+  // Trace anchors always land on grid intersections. commitWallTrace subdivides
+  // each orthogonal run into full, one-cell-edge wall segments.
+  return {x:Math.round(gx),z:Math.round(gz),axis:"point"};
 }
 function appendWallTracePoint(next){
   const points=wallSegmentPreview?.points;if(!points?.length)return;
