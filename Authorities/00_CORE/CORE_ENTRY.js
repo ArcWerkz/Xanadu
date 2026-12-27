@@ -6826,6 +6826,13 @@ function activateMapContent(mapData, persistence = null) {
 function restoreMapContentPersistence(persistence) {
     if (!persistence || typeof persistence !== "object") return false;
 
+    for (const saved of persistence.manifestations || []) {
+        const current = YOMA_MANIFESTATION_AUTHORITY.getManifestation(saved.id);
+        if (!current) continue;
+        YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(saved.id, saved.active === true && saved.triggered !== true);
+        if (saved.triggered === true) YOMA_INSTANCE_AUTHORITY.removeYomaInstance(saved.id);
+    }
+
     const markerStates = new Map((persistence.stalkerMarkers || []).map(marker => [marker.id, marker]));
     for (const marker of activeStalkerMarkers) {
         const saved = markerStates.get(marker.id);
@@ -7067,6 +7074,14 @@ function captureMapPersistence(mapData) {
         mapData: WORLD_AUTHORITY.getMapData() || mapData,
         worldState: WORLD_AUTHORITY.getPersistentState(),
         keyLootQueues: roomKeyLootProvider?.getPersistentState?.() || null,
+        manifestations: Object.freeze(YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
+            includeInactive: true,
+            includeTriggered: true
+        }).filter(record => record.id.startsWith("map-" + mapData.id + "-")).map(record => Object.freeze({
+            id: record.id,
+            active: record.active,
+            triggered: record.triggered
+        }))),
         stalkerMarkers: Object.freeze(activeStalkerMarkers.map(marker => Object.freeze({
             ...marker,
             position: marker.position ? Object.freeze({ ...marker.position }) : null
