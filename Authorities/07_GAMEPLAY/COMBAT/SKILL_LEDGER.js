@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.35
+ * Version: 1.0.36
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.35";
+const VERSION = "1.0.36";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -947,7 +947,7 @@ const DEFINITIONS = {
     effect: {
       type: "crystal_execution_and_healing_mist",
       instantKill: true,
-      consumesCrystalStacks: true,
+      consumesEnemyCrystalStacks: true,
       healingMist: {
         playerHp: 3,
         eachLivingCompanionHp: 3,
