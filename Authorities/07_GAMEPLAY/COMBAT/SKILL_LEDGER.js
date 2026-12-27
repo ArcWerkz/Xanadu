@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.36
+ * Version: 1.0.37
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -22,7 +22,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.36";
+const VERSION = "1.0.37";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -968,6 +968,7 @@ const DEFINITIONS = {
       prime: {
         consumesPlayerTurn: false,
         armsAllLivingCompanions: true,
+        preservesNormalCompanionActions: true,
         companionDamageBonus: 1,
         companionDamageBonusDuration: "their_next_companion_turn",
         killedWhilePrimed: { retaliationDamage: 1, target: "attacker" }
