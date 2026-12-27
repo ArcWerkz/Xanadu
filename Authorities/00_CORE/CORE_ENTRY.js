@@ -513,6 +513,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     let sourceUrl = null;
     let objectSource = null;
     let mapdataSource = null;
+    let archiveSource = null;
 
     if (selectedEntry.dungeonId) {
         const manifestUrl = new URL(
@@ -555,7 +556,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
             startPosition = decoded.startPosition || null;
             transitions = decoded.transitions || Object.freeze([]);
             sourceUrl = archiveUrl.href;
-            mapdataSource = archiveUrl.href;
+            archiveSource = archiveUrl.href;
             dungeonMembership = {
                 manifest,
                 floor: { index: decoded.floorIndex, mapId, sidecarFormat: "xmap" }
@@ -632,6 +633,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         source: sourceUrl,
         objectSource,
         mapdataSource,
+        archiveSource,
         dungeonId: dungeonMembership?.manifest.id || null,
         floorIndex: dungeonMembership?.floor.index ?? null,
         floorCount: dungeonMembership?.manifest.floorCount ?? null
