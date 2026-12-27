@@ -1,3 +1,8 @@
+## Exploration interaction boundary — design extension
+
+The Eye's hold-to-acquire ring and object-specific action routing operate only during exploration. The Eye remains unavailable throughout active battle and Talk phases. The new DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL interactions do not add or alter any combat phase, target, or action.
+
+
 ## Accessory inscription flow
 
 Gameplay State rolls and stores the inscription family, prefix, and suffix when an accessory is purchased. CORE reads equipped inscriptions at damage resolution and turn boundaries: outgoing Player/Companion damage and incoming Player damage are modified centrally; Only heals at Player-turn entry; Hope heals each Companion at that Companion-turn entry and discounts Player action MP costs in the Player action wrapper. Companion kills arm For A Time for the next Player turn. All conditions are checked against current combat state. The Equipment service renders the Path of Exile-inspired six-slot silhouette (Head / Face top, two Rings centered beneath, Earring/Brooch/Amulet in the lower row). Hovering an accessory shows only its inscription phrase, never its effect text.
