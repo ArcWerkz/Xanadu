@@ -1,3 +1,12 @@
+## 2026-12-26 — Versioned XMAP dungeon archive
+
+- Added the version 1 `.xmap` single-file archive: a DEFLATE-compressed container preserving every floor's BMP terrain and complete `XANADU_MAPDATA_V1` data.
+- Extended `.dungeon` manifests with an optional `xmap=<dungeon-id>.xmap` reference. Archive identity, floor count, floor order, and floor records are validated before use.
+- Added XMAP encode/decode APIs to Dungeon Builder and archive loading to Geometry Authority.
+- Updated CORE map registration so XMAP-backed floor IDs can be selected and loaded without separate BMP or sidecar requests. Catalogue entries use `sidecarFormat: "xmap"` and retain their dungeon ID.
+- Updated the Dungeon Map Designer to import `.xmap` directly or a matching `.dungeon` + `.xmap` pair, and to export the archive plus manifest.
+- Kept legacy BMP + `.mapdata` and `.objects.json` loading intact. Designer export continues to provide legacy BMP, sidecar, and legacy-manifest files for migration.
+- Builder, Geometry Authority, CORE, and map catalogue documentation updated. Builder, Geometry, CORE, and designer JavaScript syntax checks passed; legacy and XMAP manifest parser checks passed. Full browser compression/decompression and in-game runtime tests remain outstanding.
 ## 2026-12-26 — Authored top-down wall profiles
 
 - Added an independent wall layer to the Dungeon Map Designer, separate from BMP floor terrain and edge markings.
