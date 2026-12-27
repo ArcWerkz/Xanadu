@@ -7454,12 +7454,12 @@ function resolveEyeTargetAction(targetId,action) {
     if(action==="DISARM"&&target.type==="booby_trapped_chest"){
         pendingDeceptivePrompt={kind:"booby_trapped_chest",target};
         INTERFACE_AUTHORITY.setDoorPrompt({kicker:"BOOBY TRAPPED CHEST",message:"A suspicious chest waits beneath the Eye.",question:"Attempt to disarm it?",yesCommand:"deception.confirm",noCommand:"deception.decline"});
-        return;
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="LOCKPICK"&&target.type==="booby_trapped_door"){
         pendingDeceptivePrompt={kind:"booby_trapped_door",target};
         INTERFACE_AUTHORITY.setDoorPrompt({kicker:"BOOBY TRAPPED DOOR",message:"The lock may yield cleanly, or the door may become blocked.",question:"Attempt to lockpick it?",yesCommand:"deception.confirm",noCommand:"deception.decline"});
-        return;
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="DISPEL"&&target.type==="magically_sealed_door"){
         const player=GAME_STATE_AUTHORITY.getPlayerState();
@@ -7496,6 +7496,36 @@ function resolveEyeTargetAction(targetId,action) {
         }
         if(world.demolishDoor(doorId))GAME_STATE_AUTHORITY.addLog(required.length?"The false door opens after its candle switches are extinguished.":"You demolish the false door, exposing the passage.","interaction");
         else GAME_STATE_AUTHORITY.addLog("The false door cannot be demolished from here.","interaction");
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
+    }
+    if(action==="INTERACT"&&target.type==="loot_chest"){
+        const inspection=world.inspectTarget(target.id);
+        if(!inspection.success){GAME_STATE_AUTHORITY.addLog(inspection.reason||"The chest cannot be opened.","exploration");return;}
+        if(inspection.result?.alreadyOpened){GAME_STATE_AUTHORITY.addLog("The chest has already been opened.","exploration");return;}
+        if(inspection.result?.opened!==true){GAME_STATE_AUTHORITY.addLog("The chest could not be opened.","interaction");return;}
+        const gold=Math.floor(Math.random()*991)+10,player=GAME_STATE_AUTHORITY.getPlayerState();
+        GAME_STATE_AUTHORITY.updatePlayer({gold:player.gold+gold});
+        let spellbookName=null;
+        if(Math.random()<0.40){const spellbooks=getAllSpellbooks();if(spellbooks.length){const spellbook=spellbooks[Math.floor(Math.random()*spellbooks.length)];GAME_STATE_AUTHORITY.addSpellbookToInventory(spellbook.id);spellbookName=spellbook.name;}}
+        let accessoryItem=null;const accessoryType=inspection.result.accessoryType||"random",accessoryRarity=inspection.result.accessoryRarity||"random";
+        if(accessoryType!=="random"||accessoryRarity!=="random"||Math.random()<0.20){accessoryItem=GAME_STATE_AUTHORITY.addChestAccessory(accessoryType,accessoryRarity).item;}
+        GAME_STATE_AUTHORITY.incrementSession("chestsOpened",1);
+        const lootSummary=["+"+gold+" Gold",spellbookName?spellbookName+" Spellbook":null,accessoryItem?accessoryItem.rarity+" "+accessoryItem.name:null].filter(Boolean);
+        GAME_STATE_AUTHORITY.addLog("Opened chest: "+lootSummary.join(" and ")+".","exploration");
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
+    }
+    if(action==="INTERACT"&&target.type==="locked_door"){
+        const doorId=target.metadata?.doorId,doorClass=target.metadata?.doorClass||"door";
+        if(!doorId){GAME_STATE_AUTHORITY.addLog("The inspected door has no door identity.","system");return;}
+        if(!target.metadata?.unlocked){
+            const inventory=GAME_STATE_AUTHORITY.getInventory(),keyIndex=inventory.findIndex(item=>GAME_STATE_AUTHORITY.getInventoryKeyType(item)===target.metadata?.keyType);
+            if(keyIndex<0){WORLD_AUTHORITY.turn(2);GAME_STATE_AUTHORITY.addLog("You're missing the matching key.","interaction");return;}
+            if(!WORLD_AUTHORITY.unlockDoor(doorId,target.metadata.keyType)){GAME_STATE_AUTHORITY.addLog("The matching key cannot unlock this door.","interaction");return;}
+            GAME_STATE_AUTHORITY.removeCollectionItem("inventory",keyIndex);
+            GAME_STATE_AUTHORITY.addLog("The matching key is consumed. The "+doorClass+" door is unlocked.","interaction");
+        }
+        if(WORLD_AUTHORITY.openDoor(doorId))GAME_STATE_AUTHORITY.addLog("You open the "+doorClass+" door.","interaction");
+        else GAME_STATE_AUTHORITY.addLog("The "+doorClass+" door cannot be opened.","interaction");
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="INTERACT"&&target.metadata?.talkerId){
