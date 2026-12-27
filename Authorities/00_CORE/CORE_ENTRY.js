@@ -7337,7 +7337,7 @@ function spawnTalkerInstance({
     };
     talkerRecords.set(instanceId, record);
     const eyeTargetId="talker-eye-"+instanceId;
-    WORLD_AUTHORITY.registerObservationTarget({id:eyeTargetId,type:"talker",object:model,x:position.x,z:position.z,label:getTalkerName(talkerId),metadata:{talkerId:instanceId},describe:()=>getTalkerName(talkerId)+" is here. Hold the Eye to acquire this character."});
+    WORLD_AUTHORITY.registerObservationTarget({id:eyeTargetId,type:"talker",object:model,x:position.x,z:position.z,label:getTalkerName({talkerId}),metadata:{talkerId:instanceId},describe:()=>getTalkerName({talkerId})+" is here. Hold the Eye to acquire this character."});
     record.eyeObservationId=eyeTargetId;
     for (const target of inspectTargets) {
         WORLD_AUTHORITY.registerInspectableTarget({
@@ -7404,7 +7404,7 @@ function drawFalseCandleStalker(target) {
     const roomId=activeMapRoomLookup.get(target.x+","+target.z);
     if(!roomId||!candidates.length){GAME_STATE_AUTHORITY.addLog("The candle gutters out. Nothing answers the call.","exploration");return false;}
     const yoma=candidates[Math.floor(Math.random()*candidates.length)];
-    const marker={id:"false-candle-stalker-"+(++stalkerEncounterNumber),mapId:WORLD_AUTHORITY.getMapData()?.id||"map",yomaId:yoma.id,position:{x:target.x,z:target.z},roomId,mimic:false,armed:false,ambushTriggered:false,mimicTriggered:false};
+    const marker={id:"false-candle-stalker-"+(++stalkerEncounterNumber),index:stalkerEncounterNumber,mapId:WORLD_AUTHORITY.getMapData()?.id||"map",yomaId:yoma.id,position:{x:target.x,z:target.z},roomId,mimic:false,armed:false,ambushTriggered:false,mimicTriggered:false};
     try{return beginStalkerEncounter(marker,WORLD_AUTHORITY.getPlayerState(),"false-candle");}
     catch(error){console.error("[XANADU] False Candle Stalker draw failed.",error);return false;}
 }
@@ -7421,8 +7421,8 @@ function awardSpecialChestLoot() {
         const yomas=["Unit","Swarm","Stalker","Boss"].flatMap(category=>getYomaByCategory(category));
         const candidates=yomas.flatMap(yoma=>(Array.isArray(yoma.skills)?yoma.skills:[]).map(skill=>({yoma,skill:typeof skill==="string"?skill:skill?.id}))).filter(entry=>typeof entry.skill==="string"&&entry.skill);
         if(candidates.length){const chosen=candidates[Math.floor(Math.random()*candidates.length)];GAME_STATE_AUTHORITY.addCollectionItem("inventory",{category:"TAROT",type:"TAROT",itemType:"TAROT",name:"Tarot",skill:chosen.skill,sourceYomaId:chosen.yoma.id,sourceYomaName:chosen.yoma.name});GAME_STATE_AUTHORITY.addLog("The chest yields a Tarot carrying "+chosen.skill+".","exploration");return;}
-    }else if(reward===1&&CHARM_PROFILES.length){
-        const charm=CHARM_PROFILES[Math.floor(Math.random()*CHARM_PROFILES.length)];
+    }else if(reward===1&&Object.keys(CHARM_PROFILES).length){
+        const charmProfiles=Object.values(CHARM_PROFILES);const charm=charmProfiles[Math.floor(Math.random()*charmProfiles.length)];
         GAME_STATE_AUTHORITY.addCollectionItem("inventory",{id:"booby-chest-charm-"+Date.now(),category:"CHARM",type:"CHARM",itemType:"CHARM",charmId:charm.id,name:charm.name,rarity:"Novice",battlesRemaining:7,battlesSummoned:0});
         GAME_STATE_AUTHORITY.addLog("The chest yields a Yōma Charm: "+charm.name+".","exploration");return;
     }
