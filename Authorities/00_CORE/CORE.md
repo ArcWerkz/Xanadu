@@ -31,7 +31,7 @@ The CORE directory contains three distinct responsibilities:
 
 The bootstrap resolves authority dependencies before initialization and starts registered authorities in dependency order. Runtime state, registered authorities, configuration, and assets are exposed through the runtime API. Shutdown is handled through the same lifecycle registry.
 
-CORE Entry currently reports version **1.9.101**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
+CORE Entry currently reports version **1.9.102**. It registers and connects Gameplay State, World, Spatial, Geometry, Rendering, Battle, Combat, Turn, skill execution, target validation, Yōma encounter/manifestation/instance systems, Charm Yōma, and the Player action authorities. Interface integration is outside this dossier's UI/UX scope.
 
 ## World and map integration
 
@@ -227,3 +227,6 @@ Prime consumes the Player turn, marks all living Companions as armed, and suppre
 ## Character Select presentation contract — Interface Authority 1.26.78
 
 Character Select is an Interface Authority presentation of the selected Player class catalogue. It displays class identity, starting stats, class abilities / Player Combat actions, and all Disciplines belonging to that class; Disciplines are not independently selected. Soul Etcher's Homunculus Arts entry includes the three-shard crystal / Crystallize / Process / Point / Prime-Detonate rules. Tarot Invocation is WIP-only and is not registered or executable. The Character Select layout is viewport-fitted without an internal vertical scroll region. Its footer anchors RETURN TO MAIN MENU bottom-left and CONTINUE TO MAP SELECT bottom-right. This is presentation only; it does not change CORE class selection, action validation, or gameplay authority.
+
+
+CORE coordinates Player-facing door interaction. Red locked-edge doors and green unlocked-edge doors both instantiate inspectable door models. A matching key is consumed to change a locked door to unlocked/closed; the Player then uses the door's Talk menu **OPEN** action. Authored green unlocked doors enter the same Talk menu directly on inspection. Opening removes the physical door obstacle. Door state is retained by the per-map persistence ledger.
