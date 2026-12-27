@@ -1,6 +1,6 @@
 ## Format-specific map-selection previews — Interface Authority 1.26.97
 
-The Main Menu map selector chooses its preview renderer from the selected catalogue entry's sidecarFormat. XMAP entries display the persisted WebP room snapshot generated during game startup; Interface retrieves the cached Blob from MAP_SNAPSHOT_CACHE.js and draws it into the preview canvas. It does not request a BMP for an XMAP floor. Legacy BMP and manifest-backed entries retain the existing decoded 2D logical-map canvas, including terrain, edge markings, placements, Player start, and transitions. No new legacy preview renderer or legacy asset requirement is introduced.
+The Main Menu map selector chooses its preview renderer from the selected catalogue entry's sidecarFormat. Every XMAP floor entry resolves the thumbnail by its parent archive's dungeon ID, not by the selected floor ID. The snapshot depicts the archive's one explicitly designated `previewFloor`, viewed from its authored `previewPlayer` position and facing. Interface retrieves the persisted WebP Blob from MAP_SNAPSHOT_CACHE.js; if no snapshot exists yet, it generates and caches the designated Preview Floor snapshot before drawing it into the preview canvas. It does not request a BMP for an XMAP floor. Legacy BMP and manifest-backed entries retain the existing decoded 2D logical-map canvas, including terrain, edge markings, placements, Player start, and transitions. No new legacy preview renderer or legacy asset requirement is introduced.
 
 ## Unlocked door Talk action — Interface Authority 1.26.96
 
