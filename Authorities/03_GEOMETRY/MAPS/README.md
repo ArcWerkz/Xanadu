@@ -5,7 +5,7 @@ Place authored `.xmap` dungeon archives and their `.dungeon` manifests in this d
 - Filename without extension is the runtime map ID.
 - Example file: `crypt_001.bmp`
 - Runtime request: `GEOMETRY_AUTHORITY.buildMap("crypt_001")`
-- `catalogue.json` is the runtime map registry. CORE loads this small same-origin JSON file once at startup; it does not call the GitHub Contents API or scan the repository directory. Each map entry declares its ID, sidecar format (`mapdata`, `objects`, `auto`, or `none`), and optional dungeon ID. The catalogue also lists all dungeon manifest IDs.
+- `catalogue.json` is the runtime map registry. CORE loads this small same-origin JSON file once at startup; it does not call the GitHub Contents API or scan the repository directory. Each map entry declares its ID, sidecar format (`mapdata`, `objects`, `auto`, `none`, or `xmap`), and optional dungeon ID. XMAP floor entries use `sidecarFormat: "xmap"` and must reference their containing dungeon ID. The catalogue also lists all dungeon manifest IDs.
 - When publishing a map, add its BMP ID and sidecar format to `catalogue.json`; add its dungeon ID and map-to-dungeon assignment when it belongs to a `.dungeon` bundle. The runtime validates the selected map against its manifest and fetches only that map's manifest, rather than requesting every dungeon manifest serially.
 - CORE registers the catalogue as the session `mapLedger`; the Main Menu map selector reads that ledger.
 - The main menu's **SELECT MAP // DEBUG** action reads the runtime ledger. A sidebar lists available map IDs; selecting one decodes its BMP through the shared Dungeon Builder parser and renders a logical tile preview. The preview also overlays sidecar placements, Player start position, and authored transitions when present; manifest-declared sidecar formats are honored. It is not a raw BMP image. The separate confirmation checkbox must be checked before **START GAME** is enabled.
@@ -23,6 +23,9 @@ The Main Menu map selector uses the shared `DUNGEON_BUILDER` parsing functions t
 - The sidecar is optional. If omitted, terrain and edge markings load from the BMP and object placements/Player Position start empty.
 - After editing, enter only the **First map name** in the **Export Map** footer and click **EXPORT MAP**. That first basename establishes the dungeon ID and floor naming convention; every later floor BMP, `.objects.json`, `.mapdata`, and manifest reference is generated automatically. A trailing `-floor-N` or `_floor_N` preserves its separator, digit width, and starting number; otherwise multi-floor names use `-floor-001`, `-floor-002`, and so on. Keep each generated floor BMP with its matching sidecars and the `.dungeon` manifest.
 - Export is local-only; it does not upload, commit, or overwrite files in the repository. Replace/add the matching pair in this folder when ready to publish.
+
+
+For an XMAP dungeon, register each floor ID in `maps` with `sidecarFormat: "xmap"` and its shared `dungeonId`, then add that dungeon ID to `dungeons`. For example: `{ "id": "crypt-floor-001", "sidecarFormat": "xmap", "dungeonId": "crypt" }`. The runtime resolves the floor from `crypt.dungeon` and `crypt.xmap`; it does not request separate BMP or sidecar files for those entries.
 
 ## XMAP archive format
 
