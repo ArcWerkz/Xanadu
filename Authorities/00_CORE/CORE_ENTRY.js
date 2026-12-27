@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.114
+   Version: 1.9.115
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1717,7 +1717,7 @@ function resolveSoulEtcherPrimeDetonate() {
                 }
             });
         }
-        logCombat("Soul Etcher spent 2 MP to Prime all living Companions. Each gains +1 damage for its upcoming Companion turn; a Primed Companion killed before Detonate deals 1 damage to its attacker.");
+        logCombat("Soul Etcher spent 2 MP to Prime all living Companions. Their normal actions remain available and each gains +1 damage for its upcoming Companion turn; a Primed Companion killed before Detonate deals 1 damage to its attacker.");
         return {
             outcome: "success",
             turnConsumed: false,
