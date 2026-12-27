@@ -417,7 +417,7 @@ async function loadDungeon(dungeonId) {
     }));
 
     const architecturalProfile = Object.freeze({ wallHeight: floors[0]?.wallHeight ?? 3 });
-    floors = floors.map(floor => Object.freeze({ ...floor, role: floor.role || "dungeon", instanceMode: floor.instanceMode || "shared", architecturalProfile, wallHeight: architecturalProfile.wallHeight }));
+    floors = floors.map(floor => Object.freeze({ ...floor, role: floor.role || "dungeon", instanceMode: floor.instanceMode || "shared", architecturalProfile }));
     const validation = state.builder.validateDungeonFloorTransitions(
         floors.map((floor, index) => ({
             index,
@@ -484,7 +484,7 @@ async function buildDungeonFloor(dungeonId, floorIndex, options = {}) {
 
     const buildOptions = {
         ...floor.voidSettings,
-        wallHeight: floor.architecturalProfile?.wallHeight ?? dungeon.architecturalProfile?.wallHeight ?? floor.wallHeight ?? 3,
+        wallHeight: floor.wallHeight ?? floor.architecturalProfile?.wallHeight ?? dungeon.architecturalProfile?.wallHeight ?? 3,
         ...options
     };
     const plan = state.builder.buildMapPlan(floor, buildOptions);
