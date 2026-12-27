@@ -1702,7 +1702,7 @@ export function createWorldInstance(options = {}) {
     // Authority by CORE_ENTRY after the runtime authorities have started.
     // The Obelisk is constructed through this instance API by CORE_ENTRY and
     // World Authority; its Safe Room floor targets share the Player start-room material.
-    // Locked doors are constructed from red edge runs; green edges remain open passages.
+    // Red locked and green unlocked edge runs both construct physical door models.
     const unsupportedPlacements = (mapData?.edges || [])
         .filter(edge => !["yoma", "locked", "unlocked"].includes(edge.type))
         .map(edge => ({ type: edge.type }));
