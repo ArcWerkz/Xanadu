@@ -894,7 +894,7 @@ function createDungeonBuilder(options = {}) {
         plan.placementCount = plan.placements.length;
         plan.transitions = Array.isArray(mapData.transitions) ? mapData.transitions : [];
 
-        // Door runs are generated from consecutive red edge markers.
+        // Door runs are generated from consecutive red locked and green unlocked edge markers.
         // Yellow wall Yōma runs and room-sidecar markers are consumed by CORE.
         const unsupportedPlacements = edgePlacements.filter(
             placement => !["yoma", "locked", "unlocked"].includes(placement.objectType)
