@@ -1,3 +1,27 @@
+## Deceptive world objects and Eye interaction — design contract
+
+World Instance owns the Eye's center-ray observation and target identity; World Authority owns stable world-object registration and world-state operations. CORE coordinates the interaction transaction and calls the owning gameplay authority. Interface Authority owns only the acquisition presentation, Event Log display, and action-button routing. The Eye's existing glyph remains unchanged; its acquisition tick-ring is a separate Interface element.
+
+The eligible Eye target set includes False Walls, False Candles, Booby Trapped Chests, Booby Trapped Doors, Magically Sealed Doors, all NPCs, and world objects other than ordinary walls, floors, and ordinary non-special candles. False Doors and False Candles are outlined. Acquisition requires holding the Eye over the target until the separate ring fills; release commits the acquired target, returns the Eye to rest, and exposes its action. Existing Eye camera recentering, movement lock, and ordinary Inspect/Talk behavior remain separate.
+
+False Candle / False Door association rules:
+- A candle may act as a switch for a False Door when it is within 75 tiles and no more than one floor difference from the corresponding door.
+- If there are more candles than doors, a door may require multiple candle switches. If multiple candles are in range of a door, every candle assigned to that door must be extinguished before it opens.
+- If multiple doors are in range, candle requirements are rolled for the door associations; do not assume a fixed one-to-one mapping.
+- If no candles are in range, DEMOLISH destroys the deceptive wall/door structure.
+- The exact naming relationship between False Door and False Wall remains unresolved; preserve both terms until the design explicitly maps them.
+
+A False Candle with no associated door resolves a room event when extinguished: Low Chance to spawn a normal chest in the room, Low Chance to draw a Stalker, or Medium Chance to do nothing. The spawned chest is an ordinary chest and uses ordinary chest behavior; it is not the special Booby Trapped Chest instance.
+
+A Booby Trapped Chest is a special instance chest. Its DISARM prompt offers Yes / No. Yes resolves a Medium Chance reward roll and a separate Medium Chance chance to take 1 damage, then destroys the special chest. A successful reward roll grants one random Tarot, Yōma Charm, or 2,000–5,000 Gold. No turns the Player 180 degrees and closes the interaction. Ordinary loot chests retain their existing loot rules.
+
+A Booby Trapped Door uses LOCKPICK and a Yes / No prompt. Yes has a Medium Chance to open it unharmed and a Medium Chance to damage it, leaving it blocked. No turns the Player 180 degrees and closes the interaction.
+
+A Magically Sealed Door uses DISPEL. Each attempt costs 1 MP. Medium Chance opens the door and disables the seal; Low Chance deals 1 damage and fails; Low Chance charges an additional 1 MP on success.
+
+World Authority: 1.14.2. World Instance: 1.7.13. This is a documentation/design contract; runtime implementation is pending.
+
+
 # WORLD Runtime Dossier
 
 ## Scope and ownership
