@@ -7504,9 +7504,9 @@ function resolveEyeTargetAction(targetId,action) {
         extinguishedFalseCandles.add(candleId);
         const doorKeys=falseCandleDoorLinks.get(candleId)||[];
         if(doorKeys.length){
-            let opened=0,waiting=0;
-            for(const doorKey of doorKeys){const required=falseDoorSwitches.get(doorKey)||[];const complete=required.length>0&&required.every(id=>extinguishedFalseCandles.has(id));const doorId=falseDoorWorldIds.get(doorKey);if(complete&&doorId){if(world.demolishDoor(doorId))opened++;}else if(!complete)waiting++;}
-            GAME_STATE_AUTHORITY.addLog(opened?"The extinguished candle releases a hidden door.": "The candle goes dark. Other linked candles must also be extinguished.", "interaction");
+            let opened=0,waiting=0,remoteReady=0;
+            for(const doorKey of doorKeys){const required=falseDoorSwitches.get(doorKey)||[];const complete=required.length>0&&required.every(id=>extinguishedFalseCandles.has(id));const doorId=falseDoorWorldIds.get(doorKey);if(complete&&doorId){if(world.demolishDoor(doorId))opened++;}else if(complete)remoteReady++;else waiting++;}
+            GAME_STATE_AUTHORITY.addLog(opened?"The extinguished candle releases a hidden door.":remoteReady?"The linked switches are satisfied; a hidden door on another floor is released when reached.":"The candle goes dark. Other linked candles must also be extinguished.", "interaction");
             if(waiting)GAME_STATE_AUTHORITY.addLog(waiting+" linked door(s) still await their switches.","exploration");
         }else resolveFalseCandleEvent(target);
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
