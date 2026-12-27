@@ -1249,7 +1249,7 @@ export function createWorldInstance(options = {}) {
     const candleById=new Map();
     if(mapData)for(const placement of mapData.placements||[])if(placement.type==="candle"&&placement.slot==="center"){
         const deceptionState=getDeception("p:"+placement.x+","+placement.z+",center,,candle");
-        const candleInstanceId = "map_" + placement.x + "_" + placement.z;
+        const candleInstanceId = "map_" + (mapData.id || "map") + "_" + placement.x + "_" + placement.z;
         candleById.set("candle_" + candleInstanceId, addCandle(placement.x, placement.z, candleInstanceId, deceptionState));
     }
 
