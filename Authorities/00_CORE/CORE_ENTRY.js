@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.109
+   Version: 1.9.110
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3532,33 +3532,59 @@ async function executePlayerClassAbility(action) {
 
     if (skillId === "body_horror_heart") {
         if (classId !== "soul_etcher") throw new Error("The Body Horror Heart is only available to the Soul Etcher.");
-        const clones = getSoulEtcherCloneParticipants();
-        if (clones.length === 0) throw new Error("The Heart can only pump HP into a living clone.");
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-        if (Number(playerState.hp) <= 1) throw new Error("The Heart requires at least 2 Player HP.");
-        const hp = Math.max(0, Number(playerState.hp) - 1);
-        GAME_STATE_AUTHORITY.updatePlayer({ hp });
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
+        if (Number(playerState.hp) <= 1) throw new Error("The Heart requires at least 2 Player HP.");
+        const round = Number(TURN_AUTHORITY.getState().round) || 1;
+        if (Number(currentPlayer?.metadata?.soulEtcherHeartCastRound) === round) {
+            throw new Error("The Heart can only be used once per Player turn.");
+        }
+        const companions = getSoulEtcherLivingCompanions();
+        let organelle = null;
+        if (companions.length === 0) {
+            const slot = findSoulEtcherFreeCompanionSlot();
+            if (!slot) throw new Error("The Heart cannot create an Organelle because no Companion slot is available.");
+            organelle = createSoulEtcherClone("organelle", slot);
+        }
+        const hp = Number(playerState.hp) - 1;
+        GAME_STATE_AUTHORITY.updatePlayer({ hp });
+        if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...currentPlayer.vitals, hp },
+            metadata: { ...(currentPlayer.metadata || {}), soulEtcherHeartCastRound: round }
+        });
         const healed = [];
-        for (const clone of clones) {
-            const latest = BATTLE_AUTHORITY.getParticipant(clone.id);
+        for (const companion of companions) {
+            const latest = BATTLE_AUTHORITY.getParticipant(companion.id);
             if (!latest || Number(latest.vitals?.hp) <= 0) continue;
             const nextHp = Number(latest.vitals.hp) + 1;
             const metadata = { ...latest.metadata };
-            if (metadata.soulEtcherStage === "organelle") {
+            if (metadata.soulEtcherClone === true && metadata.soulEtcherStage === "organelle") {
                 metadata.organelleHpGained = Math.max(0, Number(metadata.organelleHpGained) || 0) + 1;
                 metadata.organellePeakHp = Math.max(Number(metadata.organellePeakHp) || 2, nextHp);
             }
-            BATTLE_AUTHORITY.updateParticipant(clone.id, {
+            BATTLE_AUTHORITY.updateParticipant(companion.id, {
                 vitals: { ...latest.vitals, hp: nextHp },
                 metadata
             });
-            healed.push({ targetId: clone.id, amount: 1, hp: nextHp });
+            healed.push({ targetId: companion.id, amount: 1, hp: nextHp });
         }
-        logCombat("Body Horror Heart transferred 1 Player HP to " + healed.length + " living clone" + (healed.length === 1 ? "" : "s") + ".");
+        if (organelle) {
+            logCombat("Body Horror Heart spent 1 Player HP and triggered Split Off, creating an Organelle in Companion slot " + organelle.metadata.companionSlot + ".");
+        } else {
+            logCombat("Body Horror Heart spent 1 Player HP and overhealed " + healed.length + " living Companion" + (healed.length === 1 ? "" : "s") + " by 1 HP each.");
+        }
         finishBattleIfResolved();
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "body_horror_heart_transfer", playerHpCost: 1, clones: healed }], resourceChanges: [{ resource: "hp", amount: -1 }] };
+        return {
+            outcome: "success",
+            turnConsumed: false,
+            effects: [{
+                type: organelle ? "body_horror_heart_split_off" : "body_horror_heart_overheal",
+                playerHpCost: 1,
+                organelleId: organelle?.id || null,
+                companions: healed
+            }],
+            resourceChanges: [{ resource: "hp", amount: -1 }]
+        };
     }
 
     if (skillId === "salpeter") {
