@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.14.1";
+const AUTHORITY_VERSION = "1.14.2";
 
 const state = {
     status: "uninitialized",
@@ -445,6 +445,7 @@ function initialize(context = {}) {
             "registerInspectableTarget",
             "updateInspectableTarget",
             "unlockDoor",
+            "openDoor",
             "getPersistentState",
             "restorePersistentState",
             "removeInspectableTarget",
@@ -713,6 +714,10 @@ function unlockDoor(doorId, keyType) {
     return requireWorld().unlockDoor(doorId, keyType);
 }
 
+function openDoor(doorId) {
+    return requireWorld().openDoor(doorId);
+}
+
 function getPersistentState() {
     return requireWorld().getPersistentState();
 }
@@ -899,6 +904,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     inspect,
     beginEyeLook, registerObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
     unlockDoor,
+    openDoor,
     getPersistentState,
     restorePersistentState,
     setYomaEdgeBlocked,
