@@ -141,3 +141,7 @@ The shared Character Select window is sized to the available viewport and does n
 ## Body Horror Heart health display
 
 The polygonal Heart is a live Player-health meter: its red blood fill scales with current HP relative to maximum HP. A white mechanical-counter readout (current / maximum) is overlaid without a surrounding border or frame. Clicking the readout invokes the existing Heart transfer action, distributing 1 Player HP to each living clone. The Heart graphic itself is not a click target.
+
+## Body Horror Heart rendering parity
+
+The Heart is rendered as a styled inline SVG element using the same direct-child SVG pattern as the Homunculus Arts green crystal. It uses a responsive 230 px maximum width and intrinsic portrait aspect ratio; the HP meter fill, overlaid clickable current / maximum readout, feedback markers, and clone-slot wiring remain layered in the same Heart wrapper. The SVG is not converted to a CSS background image.
