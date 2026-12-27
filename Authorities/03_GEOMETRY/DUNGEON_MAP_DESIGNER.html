@@ -588,6 +588,19 @@ function applyAt(event){
     if(adjacent)stampStairPath(lastStairStamp,{x:p.x,z:p.y},kind,facing);else addStairTile(p.x,p.y,kind,facing);
     stairStrokeLast={x:p.x,z:p.y};render();return;
   }
+  if(mode==="falsifier"){
+    const state=document.getElementById("falsifierState").value;let target=null;
+    const hit=placementAt(event),hitType=hit?placements.get(hit):null;
+    if(hit&&state==="boobyTrappedChest"&&hitType==="chest")target="p:"+hit;
+    if(hit&&state==="falseCandle"&&hitType==="candle")target="p:"+hit;
+    if(!target&&["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(state)){
+      const ek=edgeKey(p.x,p.y,p.side);if(edges.has(ek)&&(edges.get(ek)==="locked"||edges.get(ek)==="unlocked"))target="e:"+ek;
+    }
+    if(!target&&state==="falseWall"&&walls.has(p.x+","+p.y))target="w:"+p.x+","+p.y;
+    if(!target){document.getElementById("status").textContent="No compatible base object under the Falsifier Tool. False Candle requires a candle, Booby Trapped Chest requires a chest, door states require a door edge, and False Wall requires a wall profile.";return;}
+    snapshot();deceptions.set(target,state);render();document.getElementById("status").textContent=state+" assigned.";
+    return;
+  }
   if(mode==="select")return;
   if(mode==="terrain"){
     const i=keyCell(p.x,p.y);
@@ -862,11 +875,11 @@ function decodeLocalBitmap(buffer){
 
 function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   if(!data||data.format!=="XANADU_DUNGEON_OBJECTS_V1"||data.width!==mapWidth||data.height!==mapHeight||!Array.isArray(data.placements))throw new Error("JSON sidecar format or dimensions do not match the BMP.");
-  const types=new Set(["torch","chest","pillar","oldHag","obelisk","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
+  const types=new Set(["torch","candle","chest","pillar","oldHag","obelisk","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   if(data.placements.filter(item=>item.type==="obelisk").length>1)throw new Error("Only one Obelisk may be placed on a floor.");
   const placements=new Map(),chestSettings=new Map(),walls=new Map(),seen=new Set();
   const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
-  const centerTypes=new Set(["chest","oldHag","obelisk",...roomTypes]);
+  const centerTypes=new Set(["candle","chest","oldHag","obelisk",...roomTypes]);
   const edgeDirections=new Set(["N","E","S","W","north","east","south","west"]);
   const cornerDirections=new Set(["NW","NE","SW","SE"]);
   for(let i=0;i<data.placements.length;i++){
@@ -878,6 +891,8 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
       if(item.slot!=="center"||direction)throw new Error("Room markers, chests, and Old Hag placements must be centered.");
     }else if(item.type==="torch"){
       if(item.slot!=="edge"||!edgeDirections.has(direction))throw new Error("Torch placements must use a valid edge.");
+    }else if(item.type==="candle"){
+      if(item.slot!=="center"||direction)throw new Error("Candle placements must be centered.");
     }else if(item.type==="pillar"){
       if(!((item.slot==="edge"&&edgeDirections.has(direction))||(item.slot==="corner"&&cornerDirections.has(direction))))throw new Error("Pillar placements must use a valid edge or corner.");
     }
@@ -945,7 +960,7 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   }
   const settings=data.voidSettings||{};const voidSettings={voidDepth:settings.voidDepth==null?2:Number(settings.voidDepth),voidEdgeThickness:settings.voidEdgeThickness==null?0.04:Number(settings.voidEdgeThickness),voidMaterial:settings.voidMaterial||"black"};if(!Number.isFinite(voidSettings.voidDepth)||voidSettings.voidDepth<=0||voidSettings.voidDepth>100||!Number.isFinite(voidSettings.voidEdgeThickness)||voidSettings.voidEdgeThickness<=0||voidSettings.voidEdgeThickness>1||!["black","sky","earth","stone","blood"].includes(voidSettings.voidMaterial))throw new Error("Void geometry settings are invalid.");
   const wallHeight=data.wallHeight==null?3:Number(data.wallHeight);if(!Number.isInteger(wallHeight)||wallHeight<1||wallHeight>20)throw new Error("Wall height must be a whole number from 1 to 20.");
-  const deceptions=new Map();for(const entry of data.deceptions||[]){if(!entry||typeof entry.target!=="string"||!["falseWall","falseDoor","falseCandle","boobyTrappedChest","boobyTrappedDoor","magicallySealedDoor"].includes(entry.state)||deceptions.has(entry.target))throw new Error("Invalid deceptive object state.");deceptions.set(entry.target,entry.state);}
+  const deceptions=new Map();for(const entry of data.deceptions||[]){if(!entry||typeof entry.target!=="string"||!["falseWall","falseDoor","falseCandle","boobyTrappedChest","boobyTrappedDoor","magicallySealedDoor"].includes(entry.state)||deceptions.has(entry.target))throw new Error("Invalid deceptive object state.");const target=entry.target;if(entry.state==="boobyTrappedChest"&&!target.startsWith("p:"))throw new Error("Booby Trapped Chest must target a placement.");if(entry.state==="falseCandle"&&!target.startsWith("p:"))throw new Error("False Candle must target a placement.");if(["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(entry.state)&&!target.startsWith("e:"))throw new Error("Door states must target an edge.");if(entry.state==="falseWall"&&!target.startsWith("w:"))throw new Error("False Wall must target a wall profile.");deceptions.set(target,entry.state);}
   return {placements,chestSettings,walls,deceptions,startPosition,transitions:new Map(transitionItems.map(t=>[t.id,t])),voidSettings,wallHeight};
 }
 
