@@ -255,7 +255,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | **Entry Point** | An authored location through which the Player enters or activates a transition/object. An entry point is not automatically directional; its activation contract determines whether a facing handle is appropriate. |
 | **Area Portal Pair** | Two linked, omnidirectional transition endpoints. Contact with either endpoint activates travel to the other (or its assigned destination) regardless of approach direction; it does not require facing. |
 | **Stair Counterpart** | The UP/DN transition at the same coordinates on the adjacent floor. Its cardinal facing is synchronized with its paired stair. |
-| **Mounting Slot Direction** | The edge/corner slot used to position a Torch or Pillar in a tile. It is placement metadata, not a cardinal facing or entry direction. |
+| **Mounting Slot Direction** | The edge/corner slot used to position a Torch or Pillar in a tile. It is placement metadata, not a cardinal facing or entry direction. |\n| **Void Cell** | A black BMP map cell decoded separately from walkable floor tiles. It receives a lower visual surface and floor-facing drop edges; it does not, by itself, define collision, falling, traversal, or death behavior. |\n| **Void Gradient** | One of Architecture\u2019s five reusable materials for lower void surfaces: Black (default), Sky, Earth, Stone, or Blood. The selected preset is a rendering choice, not gameplay state. |
 
 ## Maintenance and change-control rules
 
