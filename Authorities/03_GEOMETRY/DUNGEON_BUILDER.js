@@ -1,7 +1,21 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.5";
+const DUNGEON_BUILDER_VERSION = "1.5.6";
+const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
+
+function normalizeVoidSettings(settings = {}) {
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) throw new TypeError("[XANADU] Void settings must be an object.");
+    const normalized = {
+        voidDepth: settings.voidDepth == null ? 2 : Number(settings.voidDepth),
+        voidEdgeThickness: settings.voidEdgeThickness == null ? 0.04 : Number(settings.voidEdgeThickness),
+        voidMaterial: settings.voidMaterial == null ? "black" : settings.voidMaterial
+    };
+    if (!Number.isFinite(normalized.voidDepth) || normalized.voidDepth <= 0 || normalized.voidDepth > 100) throw new RangeError("[XANADU] Void depth must be greater than 0 and no more than 100 world units.");
+    if (!Number.isFinite(normalized.voidEdgeThickness) || normalized.voidEdgeThickness <= 0 || normalized.voidEdgeThickness > 1) throw new RangeError("[XANADU] Void edge thickness must be greater than 0 and no more than 1 world unit.");
+    if (!VOID_MATERIAL_IDS.has(normalized.voidMaterial)) throw new TypeError("[XANADU] Void material must be black, sky, earth, stone, or blood.");
+    return Object.freeze(normalized);
+}
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -344,7 +358,8 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         placements: Object.freeze(placements),
         walls: Object.freeze(walls),
         startPosition,
-        transitions: Object.freeze(normalizedTransitions)
+        transitions: Object.freeze(normalizedTransitions),
+        voidSettings: normalizeVoidSettings(data.voidSettings)
     });
 }
 
@@ -536,7 +551,7 @@ function parseMapDataText(text, mapTiles = null) {
                     : { mapId: destinationMap || null, floor: destinationFloor === "" ? null : Number(destinationFloor), transitionId: destinationTransition || null },
                 generatedFrom: generatedFrom || null
             });
-        } else if (["width", "height"].includes(key)) {
+        } else if (["width", "height", "voidDepth", "voidEdgeThickness", "voidMaterial"].includes(key)) {
             if (values.has(key)) throw new Error("[XANADU] Duplicate mapdata field: " + key);
             values.set(key, Number(value));
         } else {
@@ -549,7 +564,12 @@ function parseMapDataText(text, mapTiles = null) {
     }
     const legacy = parseMapObjectData({
         format: "XANADU_DUNGEON_OBJECTS_V1", width, height,
-        placements, walls, startPosition
+        placements, walls, startPosition,
+        voidSettings: {
+            voidDepth: values.has("voidDepth") ? Number(values.get("voidDepth")) : undefined,
+            voidEdgeThickness: values.has("voidEdgeThickness") ? Number(values.get("voidEdgeThickness")) : undefined,
+            voidMaterial: values.get("voidMaterial")
+        }
     }, width, height, mapTiles);
     const ids = new Set();
     const validKinds = new Set(["area", "up", "down"]);
@@ -585,7 +605,8 @@ function parseMapDataText(text, mapTiles = null) {
     return Object.freeze({
         format: "XANADU_MAPDATA_V1", width, height,
         placements: legacy.placements, walls: legacy.walls, startPosition: legacy.startPosition,
-        transitions: Object.freeze(transitions)
+        transitions: Object.freeze(transitions),
+        voidSettings: legacy.voidSettings
     });
 }
 
