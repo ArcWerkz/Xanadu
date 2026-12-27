@@ -1245,7 +1245,8 @@ export function createWorldInstance(options = {}) {
     const candleById=new Map();
     if(mapData)for(const placement of mapData.placements||[])if(placement.type==="candle"&&placement.slot==="center"){
         const deceptionState=getDeception("p:"+placement.x+","+placement.z+",center,,candle");
-        candleById.set("candle_"+` + "`map_${placement.x}_${placement.z}`" + `,addCandle(placement.x,placement.z,` + "`map_${placement.x}_${placement.z}`" + `,deceptionState));
+        const candleInstanceId = "map_" + placement.x + "_" + placement.z;
+        candleById.set("candle_" + candleInstanceId, addCandle(placement.x, placement.z, candleInstanceId, deceptionState));
     }
 
     /* -----------------------------------------------------
