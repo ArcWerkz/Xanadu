@@ -164,6 +164,10 @@ Do not describe a feature as implemented merely because it is visible in the int
 
 
 
+## Soul Etcher Heart
+
+The Body Horror Heart costs 1 Player HP, overheals every living Companion by 1 HP beyond its maximum, and does not consume the Player's turn. It can be used once per Player turn. If no Companion is present, it triggers a special Split Off that creates an Organelle.
+
 ## Soul Etcher / Body Horror terms
 
 | Term | Canonical meaning / usage |
