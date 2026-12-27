@@ -217,7 +217,7 @@ The original five-field placement record remains valid and defaults both setting
 The Designer's **Walls · top-down profiles** group adds a wall layer independent of floor terrain and edge markings. Select one of the four top-down profiles:
 
 - `/` — diagonal from lower-left to upper-right.
-- `\\` — diagonal from upper-left to lower-right.
+- `\` — diagonal from upper-left to lower-right.
 - `[` — three-sided return open to the right.
 - `]` — three-sided return open to the left.
 
