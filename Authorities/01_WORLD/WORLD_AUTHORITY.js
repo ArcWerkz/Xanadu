@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.14.0
+   Version: 1.14.1
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.14.0";
+const AUTHORITY_VERSION = "1.14.1";
 
 const state = {
     status: "uninitialized",
@@ -445,6 +445,8 @@ function initialize(context = {}) {
             "registerInspectableTarget",
             "updateInspectableTarget",
             "unlockDoor",
+            "getPersistentState",
+            "restorePersistentState",
             "removeInspectableTarget",
             "setYomaEdgeBlocked",
             "isPlacementClear",
@@ -559,7 +561,7 @@ function setEncounterStepModifier(handler) {
     return Boolean(state.encounterStepModifier);
 }
 
-function replaceWorld(mapData, playerPosition = null) {
+function replaceWorld(mapData, playerPosition = null, persistentState = null) {
     if (state.status !== "started") {
         throw new Error("[XANADU] World replacement requires a started World Authority.");
     }
@@ -587,6 +589,7 @@ function replaceWorld(mapData, playerPosition = null) {
             playerPosition: destinationPosition
         });
         state.instance = next;
+        if (persistentState) next.restorePersistentState(persistentState);
         state.mapData = mapData;
         state.instance.setMovementLocked(previousLock);
         state.movementLocked = previousLock;
@@ -708,6 +711,14 @@ function getEyeObservation() { if (state.movementLocked) return Object.freeze({ 
 
 function unlockDoor(doorId, keyType) {
     return requireWorld().unlockDoor(doorId, keyType);
+}
+
+function getPersistentState() {
+    return requireWorld().getPersistentState();
+}
+
+function restorePersistentState(persistentState) {
+    return requireWorld().restorePersistentState(persistentState);
 }
 
 function setYomaEdgeBlocked(x, z, direction, blocked = true) {
@@ -888,6 +899,8 @@ export const WORLD_AUTHORITY = Object.freeze({
     inspect,
     beginEyeLook, registerObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
     unlockDoor,
+    getPersistentState,
+    restorePersistentState,
     setYomaEdgeBlocked,
     isPlacementClear,
     createMimicChest,
