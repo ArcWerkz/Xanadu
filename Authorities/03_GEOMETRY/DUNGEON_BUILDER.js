@@ -635,14 +635,18 @@ async function encodeXmapBuffer(id, floors, architecturalProfile = { wallHeight:
     if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id) || !Array.isArray(floors) || floors.length < 1 || floors.length > 32)
         throw new TypeError("[XANADU] XMAP requires a valid ID and 1–32 floors.");
     if (!architecturalProfile || !Number.isInteger(architecturalProfile.wallHeight) || architecturalProfile.wallHeight < 1 || architecturalProfile.wallHeight > 20) throw new TypeError("[XANADU] XMAP architectural profile requires wallHeight from 1 to 20.");
-    if (floors.filter(floor => floor?.role === "previewFloor").length !== 1) throw new TypeError("[XANADU] XMAP requires exactly one Preview Floor.");
+    if (floors.filter(floor => floor?.role === "previewFloor" || /(?:^|\\n)role=previewFloor(?:\\r?$)/m.test(floor?.mapdata || "")).length !== 1) throw new TypeError("[XANADU] XMAP requires exactly one Preview Floor.");
     const payloadObject = { format: "XANADU_XMAP_V1", version: 1, id, architecturalProfile: { wallHeight: architecturalProfile.wallHeight }, floors: floors.map((floor, index) => {
         if (!floor || !(floor.bitmap instanceof ArrayBuffer) || typeof floor.mapdata !== "string" ||
             typeof floor.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(floor.id))
             throw new TypeError("[XANADU] XMAP floor " + index + " requires a valid ID, BMP buffer, and mapdata text.");
+        const decodedMap = parseMapBitmap(floor.bitmap);
+        const sidecar = parseMapDataText(floor.mapdata, decodedMap.tiles);
+        const role = floor.role || sidecar.role || "dungeon";
+        if (role !== sidecar.role || (role === "previewFloor") !== !!sidecar.previewPosition) throw new TypeError("[XANADU] XMAP floor role and Preview Player sidecar data must agree.");
         const bytes = new Uint8Array(floor.bitmap); let binary = "";
         for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
-        return { index, id: floor.id, role: floor.role || "dungeon", instanceMode: floor.instanceMode === "unique" ? "unique" : "shared", bitmap: btoa(binary), mapdata: floor.mapdata };
+        return { index, id: floor.id, role, instanceMode: floor.instanceMode === "unique" ? "unique" : "shared", bitmap: btoa(binary), mapdata: floor.mapdata };
     }) };
     const payload = new TextEncoder().encode(JSON.stringify(payloadObject));
     if (!payload.length || payload.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP payload exceeds the 64 MiB limit.");
