@@ -247,3 +247,8 @@ Homunculus Arts and Body Horror now use the same centered, content-sized graphic
 ## Soul Etcher polygonal Heart glyph — Interface Authority 1.26.90
 
 Replaced the anatomical Body Horror Heart artwork with a polygonal heart built from SVG polygons, mirroring the same `createSoulEtcherSvg("polygon", { points, fill, stroke, "stroke-width", "stroke-linejoin" })` construction used by the Homunculus Arts green crystal. The angular heart silhouette and internal facets use the existing active red palette and disabled grey palette. The interactive Heart control, normalized Player-HP overlay, Absorb / health-change result markers, responsive sizing, and clone-slot wiring are unchanged. Source-level verification only; no browser visual or in-game rendering test has been performed.
+
+
+## Soul Etcher live Heart meter and HP transfer control — Interface Authority 1.26.91
+
+The Body Horror polygonal Heart is rendered as a background image whose clipped red blood fill rises and falls with the Player's current HP / maximum HP ratio. The white mechanical-counter readout displays current HP as current / maximum and is itself the only clickable Heart control; it transfers 1 Player HP to each living clone through the existing ability.body_horror_heart route. The readout has no border, frame, panel, or button surface. The Heart remains visible with no living clones, while the readout is disabled when transfer is unavailable. Absorb / health-change feedback markers and clone-slot wiring remain intact. Source-level verification only; no browser visual or in-game rendering test has been performed.
