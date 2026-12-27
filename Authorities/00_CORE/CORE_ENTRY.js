@@ -7618,6 +7618,12 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
 
 function handlePlayerStep(playerState) {
     advanceUnstableTalismanExpiry();
+    const nearbyInteraction = WORLD_AUTHORITY.inspect();
+    INTERFACE_AUTHORITY.setInteractionButtonMode(
+        nearbyInteraction.success && nearbyInteraction.target.type === "locked_door" ? "OPEN" :
+        nearbyInteraction.success && nearbyInteraction.target.type === "talker" ? "TALK" :
+        "INSPECT"
+    );
     const dogState = GAME_STATE_AUTHORITY.getDogState();
     if (dogState?.hibernating === true && BATTLE_AUTHORITY.getState().phase !== "active") {
         const maxHp = Math.max(1, Number(dogState.maxHp) || 1);
@@ -8447,26 +8453,33 @@ console.info(
                             GAME_STATE_AUTHORITY.addLog(inspection.result.message || "The door stands open.", "interaction");
                             return;
                         }
-                        if (inspection.result?.unlocked === true) {
-                            if (!beginDoorEncounter(inspection.result?.doorId, inspection.result?.doorClass)) {
-                                GAME_STATE_AUTHORITY.addLog("The unlocked door cannot be opened right now.", "interaction");
+                        const doorId = inspection.result?.doorId;
+                        const doorClass = inspection.result?.doorClass || "door";
+                        if (!doorId) throw new Error("The inspected door has no door ID.");
+                        if (inspection.result?.unlocked !== true) {
+                            const requiredKey = inspection.result?.keyType;
+                            const inventory = GAME_STATE_AUTHORITY.getInventory();
+                            const keyIndex = inventory.findIndex(item =>
+                                GAME_STATE_AUTHORITY.getInventoryKeyType(item) === requiredKey
+                            );
+                            if (keyIndex < 0) {
+                                WORLD_AUTHORITY.turn(2);
+                                const requiredName = { rusty: "Rusty", silver: "Silver", boss: "Boss" }[requiredKey] || "matching";
+                                GAME_STATE_AUTHORITY.addLog("You're missing the " + requiredName + " key.", "interaction");
+                                return;
                             }
+                            const keyName = { rusty: "Rusty", silver: "Silver", boss: "Boss" }[requiredKey] || "matching";
+                            if (!WORLD_AUTHORITY.unlockDoor(doorId, requiredKey)) {
+                                throw new Error("The door could not be unlocked with that key.");
+                            }
+                            GAME_STATE_AUTHORITY.removeCollectionItem("inventory", keyIndex);
+                            GAME_STATE_AUTHORITY.addLog("You used " + keyName + " key. It was destroyed.", "interaction");
+                        }
+                        if (!WORLD_AUTHORITY.openDoor(doorId)) {
+                            GAME_STATE_AUTHORITY.addLog("The " + doorClass + " door cannot be opened from this side.", "interaction");
                             return;
                         }
-                        pendingDoorUnlock = {
-                            doorId: inspection.result?.doorId,
-                            requiredKey: inspection.result?.keyType,
-                            doorClass: inspection.result?.doorClass
-                        };
-                        if (!pendingDoorUnlock.doorId || !pendingDoorUnlock.requiredKey) {
-                            pendingDoorUnlock = null;
-                            throw new Error("The inspected door is missing its key requirement.");
-                        }
-                        GAME_STATE_AUTHORITY.addLog(inspection.result?.message || "A locked door blocks the way.", "interaction");
-                        INTERFACE_AUTHORITY.setDoorPrompt({
-                            message: inspection.result?.message || "A locked door blocks the way.",
-                            question: "Would you like to use a key?"
-                        });
+                        GAME_STATE_AUTHORITY.addLog("You open the " + doorClass + " door.", "interaction");
                         return;
                     }
                     if (inspection.target.type !== "loot_chest") {
