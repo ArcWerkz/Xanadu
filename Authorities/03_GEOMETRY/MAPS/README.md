@@ -210,3 +210,19 @@ The JSON object sidecar stores `accessoryType` and `accessoryRarity` on Chest pl
 `placement=x|z|slot|direction|chest|accessoryType|accessoryRarity`
 
 The original five-field placement record remains valid and defaults both settings to Random. These properties are chest-only; non-Chest placements containing either property are rejected.
+
+
+## Authored wall profiles
+
+The Designer's **Walls · top-down profiles** group adds a wall layer independent of floor terrain and edge markings. Select one of the four top-down profiles:
+
+- `/` — diagonal from lower-left to upper-right.
+- `\\` — diagonal from upper-left to lower-right.
+- `[` — three-sided return open to the right.
+- `]` — three-sided return open to the left.
+
+Choose a 1×1 brush for one segment, 3×3 for nine segments, or 5×5 for twenty-five segments. Drag to paint continuously. **Subtract** removes one wall segment per tile while dragging; it does not erase terrain, edge markings, or placements. Painting a profile over an occupied wall tile replaces that tile's prior profile.
+
+Wall profiles are saved in the existing sidecars, not in BMP terrain pixels. JSON uses optional `walls` entries with `x`, `z`, and `profile`; mapdata uses `wall=x|z|profile`. Existing sidecars without wall records remain compatible. Runtime Architecture uses the existing wall-height and wall-thickness settings.
+
+Black terrain has not been redefined by this wall-authoring change. Void/fall behavior and its parameters remain pending a separate design decision.
