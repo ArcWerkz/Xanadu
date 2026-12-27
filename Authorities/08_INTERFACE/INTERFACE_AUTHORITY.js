@@ -25,13 +25,19 @@ async function ensureXmapPreviewSnapshot(entry) {
     if (xmapPreviewTasks.has(archiveId)) return xmapPreviewTasks.get(archiveId);
 
     const task = (async () => {
-        const archiveUrl = entry.archiveUrl ||
-            new URL("../03_GEOMETRY/MAPS/" + archiveId + ".xmap", import.meta.url).href;
-        const response = await fetch(archiveUrl);
-        if (!response.ok) throw new Error("XMAP archive could not be loaded for its Preview Floor thumbnail.");
-        const archive = await parseXmapBuffer(await response.arrayBuffer());
+        const runtime = window.XANADU_RUNTIME;
+        const archives = runtime?.getAsset?.("xmapArchives");
+        let archive = archives instanceof Map ? archives.get(archiveId) : null;
+        if (!archive) {
+            const archiveUrl = entry.archiveUrl ||
+                new URL("../03_GEOMETRY/MAPS/" + archiveId + ".xmap", import.meta.url).href;
+            const response = await fetch(archiveUrl);
+            if (!response.ok) throw new Error("XMAP archive could not be loaded for its Preview Floor thumbnail.");
+            archive = await parseXmapBuffer(await response.arrayBuffer());
+        }
         if (archive.id !== archiveId) throw new Error("XMAP archive ID does not match its map catalogue entry.");
-        await generateXmapSnapshots(new Map([[archive.id, archive]]));
+        const materialAuthority = runtime?.getAuthority?.("geometry")?.getMaterialAuthority?.();
+        await generateXmapSnapshots(new Map([[archive.id, archive]]), materialAuthority);
         const snapshot = await getCachedXmapSnapshot(archive.id);
         if (!snapshot) throw new Error("The designated Preview Floor thumbnail could not be generated.");
         return snapshot;
