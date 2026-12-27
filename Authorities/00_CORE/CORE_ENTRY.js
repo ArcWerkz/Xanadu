@@ -6761,6 +6761,41 @@ function connectBattleSystems(runtime) {
    RUNTIME STARTUP
    ========================================================= */
 
+
+function spawnTalkerInstance({
+    instanceId, talkerId, position, createModel,
+    demand = getTalkerDemand(talkerId),
+    inspectTargetId = null, inspectTargets = [],
+    recordFields = {}, isPlacementValid = null, onPlacementRejected = null
+}) {
+    const model = createModel();
+    if (!model) return null;
+    if (typeof isPlacementValid === "function" && !isPlacementValid(model)) {
+        if (typeof onPlacementRejected === "function") onPlacementRejected(model);
+        return null;
+    }
+    const record = {
+        id: instanceId, talkerId, model, demand, position, inspectTargetId,
+        inspectTargetIds: inspectTargets.map(target => target.id),
+        edges: [], ...recordFields
+    };
+    talkerRecords.set(instanceId, record);
+    for (const target of inspectTargets) {
+        WORLD_AUTHORITY.registerInspectableTarget({
+            id: target.id, type: "talker", x: target.x, z: target.z,
+            ...(target.direction ? { direction: target.direction } : {}),
+            inspect: () => ({ talkerId: instanceId })
+        });
+    }
+    if (inspectTargetId) {
+        WORLD_AUTHORITY.registerInspectableTarget({
+            id: inspectTargetId, type: "talker", x: position.x, z: position.z,
+            inspect: () => ({ talkerId: instanceId })
+        });
+    }
+    return record;
+}
+
 function activateMapContent(mapData, persistence = null) {
     if (!mapData || typeof mapData.id !== "string") {
         throw new TypeError("[XANADU] Map content activation requires decoded map data.");
@@ -6788,34 +6823,19 @@ function activateMapContent(mapData, persistence = null) {
         }
 
         const instanceId = "map-" + mapData.id + "-old-hag-" + (index + 1);
-        const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance("yamauba", {
-            instanceId,
-            position: { x: placement.x + 0.5, y: 0, z: placement.z + 0.5 }
-        });
-
-        if (!WORLD_AUTHORITY.isPlacementClear(model)) {
-            YOMA_INSTANCE_AUTHORITY.removeYomaInstance(instanceId);
-            console.warn("[XANADU] Old Hag placement rejected: occupied wall, pillar, or chest geometry.", placement);
-            return;
-        }
-
-        const record = {
-            id: instanceId,
-            talkerId: "yamauba",
-            model,
-            demand: getTalkerDemand("yamauba"),
+        spawnTalkerInstance({
+            instanceId, talkerId: "yamauba",
             position: { x: placement.x, z: placement.z },
             inspectTargetId: "talker-inspect-" + instanceId,
-            inspectTargetIds: [],
-            edges: []
-        };
-        talkerRecords.set(instanceId, record);
-        WORLD_AUTHORITY.registerInspectableTarget({
-            id: record.inspectTargetId,
-            type: "talker",
-            x: placement.x,
-            z: placement.z,
-            inspect: () => ({ talkerId: instanceId })
+            createModel: () => YOMA_INSTANCE_AUTHORITY.createYomaInstance("yamauba", {
+                instanceId,
+                position: { x: placement.x + 0.5, y: 0, z: placement.z + 0.5 }
+            }),
+            isPlacementValid: model => WORLD_AUTHORITY.isPlacementClear(model),
+            onPlacementRejected: () => {
+                YOMA_INSTANCE_AUTHORITY.removeYomaInstance(instanceId);
+                console.warn("[XANADU] Old Hag placement rejected: occupied wall, pillar, or chest geometry.", placement);
+            }
         });
     });
 
@@ -6838,23 +6858,19 @@ function activateMapContent(mapData, persistence = null) {
             return;
         }
         const instanceId = "map-" + mapData.id + "-obelisk-" + (index + 1);
-        // The authored Obelisk tile is authoritative. Its altar is a fixed Talk NPC,
-        // not a blocking placement; generic obstacle bounds can overlap adjacent
-        // wall/door geometry and incorrectly suppress an otherwise valid Safe Room spawn.
-        const model = WORLD_AUTHORITY.createObelisk(placement.x, placement.z, instanceId);
-        const record = {
-            id: instanceId, talkerId: "obelisk", model, demand: null,
+        const record = spawnTalkerInstance({
+            instanceId, talkerId: "obelisk",
             position: { x: placement.x, z: placement.z },
-            safeRoomId: roomId, inspectTargetId: "talker-inspect-" + instanceId,
-            inspectTargetIds: [], edges: []
-        };
-        talkerRecords.set(instanceId, record);
-        activeObeliskRooms.set(roomId, { recordId: instanceId, tiles: roomTiles });
-        WORLD_AUTHORITY.registerInspectableTarget({
-            id: record.inspectTargetId, type: "talker",
-            x: placement.x, z: placement.z,
-            inspect: () => ({ talkerId: instanceId })
+            demand: null,
+            inspectTargetId: "talker-inspect-" + instanceId,
+            recordFields: { safeRoomId: roomId },
+            // The authored Obelisk tile is authoritative. Its altar is a fixed Talk NPC,
+            // not a blocking placement; generic obstacle bounds can overlap adjacent
+            // wall/door geometry and incorrectly suppress an otherwise valid Safe Room spawn.
+            createModel: () => WORLD_AUTHORITY.createObelisk(placement.x, placement.z, instanceId)
         });
+        if (!record) return;
+        activeObeliskRooms.set(roomId, { recordId: instanceId, tiles: roomTiles });
     });
     if (obeliskPlacements.length > 0) {
         console.info("[XANADU] Obelisk Talk NPCs and safe rooms registered.", {
@@ -6897,15 +6913,8 @@ function activateMapContent(mapData, persistence = null) {
             ? (run.direction === "north" ? 0 : Math.PI)
             : (run.direction === "west" ? Math.PI / 2 : -Math.PI / 2);
         const instanceId = "map-" + mapData.id + "-nurikabe-" + (index + 1);
-        const model = YOMA_INSTANCE_AUTHORITY.createYomaInstance("nurikabe", {
-            instanceId,
-            position,
-            rotation: { x: 0, y: rotationY, z: 0 },
-            scale: { x: length / 1.65, y: 1, z: 1 }
-        });
-
         const edges = [];
-        const inspectTargetIds = [];
+        const inspectTargets = [];
         for (let offset = 0; offset < length; offset++) {
             let edge;
             let targetX;
@@ -6927,41 +6936,23 @@ function activateMapContent(mapData, persistence = null) {
             WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, true);
             const targetId = "talker-inspect-" + instanceId + "-" + offset;
             const reverseDirection = {
-                north: "south",
-                east: "west",
-                south: "north",
-                west: "east"
+                north: "south", east: "west", south: "north", west: "east"
             }[run.direction];
-            const forwardTargetId = targetId + "-forward";
-            const reverseTargetId = targetId + "-reverse";
-            inspectTargetIds.push(forwardTargetId, reverseTargetId);
-            WORLD_AUTHORITY.registerInspectableTarget({
-                id: forwardTargetId,
-                type: "talker",
-                x: targetX,
-                z: targetZ,
-                direction: run.direction,
-                inspect: () => ({ talkerId: instanceId })
-            });
-            WORLD_AUTHORITY.registerInspectableTarget({
-                id: reverseTargetId,
-                type: "talker",
-                x: edge.x,
-                z: edge.z,
-                direction: reverseDirection,
-                inspect: () => ({ talkerId: instanceId })
-            });
+            inspectTargets.push(
+                { id: targetId + "-forward", x: targetX, z: targetZ, direction: run.direction },
+                { id: targetId + "-reverse", x: edge.x, z: edge.z, direction: reverseDirection }
+            );
         }
-
-        talkerRecords.set(instanceId, {
-            id: instanceId,
-            talkerId: "nurikabe",
-            model,
-            demand: getTalkerDemand("nurikabe"),
+        spawnTalkerInstance({
+            instanceId, talkerId: "nurikabe",
             position: { x: Math.floor(position.x), z: Math.floor(position.z) },
-            inspectTargetId: null,
-            inspectTargetIds,
-            edges
+            inspectTargets,
+            recordFields: { edges },
+            createModel: () => YOMA_INSTANCE_AUTHORITY.createYomaInstance("nurikabe", {
+                instanceId, position,
+                rotation: { x: 0, y: rotationY, z: 0 },
+                scale: { x: length / 1.65, y: 1, z: 1 }
+            })
         });
     });
 
