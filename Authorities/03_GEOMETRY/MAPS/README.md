@@ -146,7 +146,7 @@ The Designer imports and exports these manifests and sidecars, provides floor la
 - Map-local Yōma, manifestation progress, and room key-drop assignments are not persisted between visits; authored map content is recreated when revisiting.
 - If one side of a generated stair pair is absent from a manifest, Geometry creates the missing counterpart at load time. Invalid UP/DN placement at the dungeon's outermost floors is rejected.
 
-CORE resolves the selected BMP's manifest membership at startup and loads that full bundle when present. Other destination manifests are loaded on demand.
+For legacy BMP maps, CORE resolves manifest membership at startup and loads the full bundle when present. Other legacy destination manifests are loaded on demand. ZIP-based `.xmap` archives bypass the catalogue and manifest workflow.
 
 
 ## Dungeon floor Designer workflow (2026-12-23)
@@ -170,7 +170,7 @@ The Dungeon Map Designer supports 1–32 independent floor layers. Set the floor
 
 ### Export
 
-Export downloads every floor's BMP, legacy JSON sidecar, and plain-text mapdata sidecar. Authored wall profiles, line segments, and per-floor wall height are retained in both sidecar variants. It also downloads two manifests:
+Legacy manifest exports can still be used for compatibility and migration. The primary Export Map action now downloads one ZIP-based `.xmap` archive containing every floor's BMP terrain and complete mapdata, including authored wall profiles, line segments, wall height, placements, player start, and transitions. No separate files are needed to publish an XMAP.
 - The dungeon-ID .dungeon manifest references each floor's .mapdata sidecar.
 - The dungeon-ID-legacy .dungeon manifest references each floor's .objects.json sidecar.
 
