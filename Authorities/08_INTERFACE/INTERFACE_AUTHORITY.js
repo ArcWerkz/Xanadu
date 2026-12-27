@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.99";
+const AUTHORITY_VERSION = "1.26.100";
 
 const xmapPreviewTasks = new Map();
 
@@ -4908,7 +4908,7 @@ function renderSoulEtcherHomunculusArts(section) {
     crystal.style.alignItems = "center";
     crystal.style.gap = "5px";
     crystal.appendChild(createHomunculusArtsCrystal(shards.length));
-    crystal.appendChild(element("strong", "xan-bullet-counter", "ACTIVE SHARDS // " + shards.length + " / 3"));
+    crystal.appendChild(element("strong", "xan-bullet-counter", "PLAYER FACETS // " + shards.length + " / 3"));
     section.appendChild(crystal);
 
     const commands = element("div", "xan-homunculus-command-grid");
@@ -6384,10 +6384,10 @@ function renderCharacterSelect() {
                 ["Point", "Costs 2 Player HP and requires at least 3 HP. Commands every living Companion to deal exactly 1 damage to the selected enemy during the Player turn. If no living Companion exists, creates an Organelle that strikes for half the Player's HP after the cost, then joins a Companion slot after the Player turn."]
             ],
             disciplines: [
-                { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-shard crystal Discipline: successful Shoot hits turn shards green; Crystallize stores Shoot hits as enemy Crystal stacks, while Prime arms the living Companion roster for an all-enemy detonation.", abilities: [
-                    ["Crystallize / Process", "Costs 2 MP. Opens a two-Player-turn window for Shoot hits, including automated Perfect Clone shots, to add up to 3 Crystal stacks to each enemy. A fully crystallized enemy can be Processed: instant death, then 3 HP healing to Player and each living Companion. One Player-turn cooldown after the window ends."],
-                    ["Point // Crystal", "Consumes a fully stacked enemy Crystal. Checks living Companions in slot order: skips Perfect Clones, forces the next flesh clone's evolution, kills a non-Flesh Companion with no bonus, or heals Player 1 HP if both living slots are Perfect Clones."],
-                    ["Prime / Detonate", "Prime sacrifices one Player turn and arms all living Companions, suppressing their actions except Perfect Clone Shoot. Detonate hits every enemy for active shards consumed + living Companions; each armed Companion has a 20% survival chance, and each survivor has a 65% chance to bond into a Perfect Clone."]
+                { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-facet Player Crystal system. Successful Shoot hits are the only source of Player facets and also apply temporary Enemy Crystal Stacks for Stun buildup.", abilities: [
+                    ["Crystallize / Process", "Costs 2 MP. Opens a two-Player-turn window: successful Player and automated Perfect Clone Shoot hits generate Player Crystal Facets and apply Enemy Crystal Stacks, each capped at 3. During the window, each hit adds 10 percentage points to the target's cumulative Stun chance; successful Stun resets that chance. Enemy Crystal Stacks and Stun buildup expire two turns after their latest application. Process instantly kills an enemy with 3 Enemy Crystal Stacks and heals Player and each living Companion by 3 HP. One Player-turn cooldown after the window ends."],
+                    ["Point // Crystal", "When targeting an enemy with 3 Enemy Crystal Stacks, Point clears the Player's accumulated Crystal Facets but preserves the enemy's Stacks. It then checks living Companions in slot order: skips Perfect Clones, forces the next flesh clone's evolution, kills a non-Flesh Companion with no bonus, or heals Player 1 HP if both living slots are Perfect Clones."],
+                    ["Prime / Detonate", "Prime costs 2 MP and does not consume the Player turn. It grants all living Companions +1 damage on their next Companion turn only; a Primed Companion killed before Detonate deals 1 damage to its attacker. On the next Player turn, Detonate requires at least one Player Crystal Facet and hits every enemy for Player facets consumed + surviving Primed Companions. Each survivor has a 20% chance to survive the explosion and a 65% chance to bond into a Perfect Clone."]
                 ]},
                 { id: "body_horror", name: "Body Horror", description: "A living-flesh cultivation system represented by a Player-HP Heart and two clone-growth slots.", abilities: [
                     ["Split Off", "Passive at Player-turn start: sheds 1 Player HP to create a 1-HP Pound of Flesh. Not an Action Command."],
