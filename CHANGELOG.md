@@ -3907,3 +3907,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The Heart retains its polygon silhouette and facets, clipped red blood fill driven by current / maximum Player HP, white unframed clickable HP counter, feedback markers, and clone-slot wiring. SVG width is responsive up to 230 px and its intrinsic viewBox controls height.
 - No gameplay action, transfer routing, clone behavior, or other class Discipline tab was changed. Interface Authority advanced to **1.26.92**.
 - Source-level verification only; browser visual and in-game rendering tests remain outstanding.
+
+
+## 2026-12-26 — Normalize Body Horror Heart HP readout
+
+- Changed the Heart counter from current / maximum HP to a two-decimal normalized ratio: **1.00 = 100% HP**, **0.50 = 50% HP**, and **0.00 = 0% HP**.
+- The counter and clipped red blood fill now use the same finite, clamped current-HP / maximum-HP ratio; invalid or non-positive maximum HP displays 0.00.
+- Preserved the clickable transfer action, accessible actual HP values, and percentage description. Interface Authority advanced to **1.26.93**.
+- Source-level verification only; no browser visual or in-game rendering test has been performed.
