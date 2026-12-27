@@ -70,6 +70,7 @@ export function createYomaBattleAdapter() {
     let processing = false;
 
     let positionResolver = null;
+    let formationOptionsResolver = null;
 
     let activeEncounterId = null;
     let activeInstances = new Map();
@@ -88,6 +89,8 @@ export function createYomaBattleAdapter() {
             instanceConnected: Boolean(instanceAuthority),
             positionResolverConfigured:
                 typeof positionResolver === "function",
+            formationOptionsResolverConfigured:
+                typeof formationOptionsResolver === "function",
             activeEncounterId,
             activeInstanceCount: activeInstances.size,
             activeInstances: Array.from(activeInstances.values())
@@ -261,14 +264,16 @@ export function createYomaBattleAdapter() {
                 );
             }
 
-            const formation = formationAuthority.calculate(
-                enemies.map(enemy => ({
-                    id: enemy.participantId,
-                    name: enemy.name,
-                    size: enemy.size,
-                    scale: enemy.scale
-                }))
-            );
+            const formationEnemies = enemies.map(enemy => ({
+                id: enemy.participantId,
+                name: enemy.name,
+                size: enemy.size,
+                scale: enemy.scale
+            }));
+            const formationOptions = typeof formationOptionsResolver === "function"
+                ? formationOptionsResolver(clone(snapshot), clone(enemies)) || {}
+                : {};
+            const formation = formationAuthority.calculate(formationEnemies, formationOptions);
 
             if (
                 !formation ||
@@ -371,6 +376,13 @@ export function createYomaBattleAdapter() {
                 "[XANADU] Yōma battle instances cleared."
             );
         }
+    }
+
+    function setFormationOptionsResolver(resolver) {
+        if (typeof resolver !== "function") throw new TypeError("Formation options resolver must be a function.");
+        if (activeInstances.size > 0) throw new Error("Formation options resolver cannot change during an active Yōma battle.");
+        formationOptionsResolver = resolver;
+        return true;
     }
 
     function setPositionResolver(resolver) {
@@ -477,6 +489,7 @@ export function createYomaBattleAdapter() {
         instanceAuthority = null;
 
         positionResolver = null;
+        formationOptionsResolver = null;
 
         processing = false;
         started = false;
@@ -498,6 +511,7 @@ export function createYomaBattleAdapter() {
         shutdown,
 
         setPositionResolver,
+        setFormationOptionsResolver,
         instantiateBattleEnemies,
         removeActiveInstances,
 
@@ -520,6 +534,9 @@ export const shutdown = (...args) =>
 
 export const setPositionResolver = (...args) =>
     YOMA_BATTLE_ADAPTER.setPositionResolver(...args);
+
+export const setFormationOptionsResolver = (...args) =>
+    YOMA_BATTLE_ADAPTER.setFormationOptionsResolver(...args);
 
 export const instantiateBattleEnemies = (...args) =>
     YOMA_BATTLE_ADAPTER.instantiateBattleEnemies(...args);
