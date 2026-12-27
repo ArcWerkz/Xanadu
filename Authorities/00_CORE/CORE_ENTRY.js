@@ -497,13 +497,14 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }
     entries.sort((a, b) => a.id.localeCompare(b.id));
 
-    const dungeonIds = [...new Set([...catalogue.dungeons, ...discoveredDungeonIds])];
+    const catalogueDungeonIds = [...new Set(catalogue.dungeons)];
     if (
-        dungeonIds.length !== catalogue.dungeons.length ||
-        dungeonIds.some(id => typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id))
+        catalogueDungeonIds.length !== catalogue.dungeons.length ||
+        catalogue.dungeons.some(id => typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id))
     ) {
         throw new Error("[XANADU] Map catalogue contains invalid or duplicate dungeon IDs.");
     }
+    const dungeonIds = [...new Set([...catalogueDungeonIds, ...discoveredDungeonIds])];
     if (entries.some(entry => entry.dungeonId !== null && !dungeonIds.includes(entry.dungeonId))) {
         throw new Error("[XANADU] Map catalogue references an unknown dungeon.");
     }
@@ -525,7 +526,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     let mapId;
     if (requestedMapId !== null && requestedMapId !== "") {
         if (!mapLedger.maps.includes(requestedMapId)) {
-            throw new Error('[XANADU] Requested map "' + requestedMapId + '" was not found in the MAPS catalogue.');
+            throw new Error('[XANADU] Requested map "' + requestedMapId + '" was not found in the MAPS directory.');
         }
         mapId = requestedMapId;
     } else {
