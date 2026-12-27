@@ -6296,7 +6296,7 @@ function handleObeliskTalkCommand(command) {
         INTERFACE_AUTHORITY.setPanel("ABILITIES");
         return true;
     }
-    const shopTabMatch = /^talk\\.obelisk\\.tab\\.(craft|fuse|distill|transmog)$/.exec(command);
+    const shopTabMatch = /^talk\.obelisk\.tab\.(craft|fuse|distill|transmog)$/.exec(command);
     if (shopTabMatch) {
         INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), obeliskMenu: false, shopMode: true, obeliskMode: shopTabMatch[1] });
         INTERFACE_AUTHORITY.setPanel("MERCHANT");
