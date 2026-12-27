@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.9";
+const DUNGEON_BUILDER_VERSION = "1.6.0";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
