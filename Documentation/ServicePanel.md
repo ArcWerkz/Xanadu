@@ -1,3 +1,8 @@
+## Exploration Eye acquisition and interaction controls
+
+The existing Eye drag/free-look control remains unchanged. Holding the Eye over an eligible target fills a separate tick-ring over 1,000 ms; release commits the target, returns the Eye to rest, and changes the interaction button to the target's action. This is unavailable during active Combat and Talk.
+
+
 ## Exploration Eye interaction extension
 
 The Controls reference continues to describe the existing Eye drag/free-look input. During exploration, holding the Eye over an eligible target fills a separate acquisition tick-ring; release after completion commits the target, returns the Eye to its resting position, and changes the action button to the object's verb. The existing Eye glyph is unchanged. This acquisition/action interaction is unavailable during active Combat and Talk encounters.
