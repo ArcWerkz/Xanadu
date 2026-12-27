@@ -107,7 +107,9 @@ function parseMapImageData(imageData) {
 
     const edges = [];
     function readEdge(px, py, x, z, direction) {
-        const marker = colorAt(px, py);
+        let marker = colorAt(px, py);
+        // Backward compatibility: yellow edge pixels were legacy wall Yōma markers.
+        if (marker === "battleRoom") marker = "yoma";
         if (!marker) {
             throw new Error(
                 `[XANADU] Unknown edge color at image pixel ${px},${py}.`
