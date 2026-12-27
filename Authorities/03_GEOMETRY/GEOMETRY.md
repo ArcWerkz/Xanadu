@@ -37,6 +37,20 @@ The Dungeon Map Designer includes a light-pink `safeRoom` terrain and a centered
 
 Geometry validates and produces structural plans. World Instance constructs and owns the active world-space scene and objects; CORE coordinates map transition lifecycle and content registration.
 
+## Dungeon Map Designer directional editing
+
+The standalone Dungeon Map Designer owns the editor interaction for authored facing; this is not a Geometry runtime transform or a new gameplay authority.
+
+- Any authored object whose data contract requires a cardinal facing or a directional entry/arrival side is eligible for the shared red-arrow handle. The current map data model's facing-sensitive objects are UP and DN stair transitions.
+- Select a stair in the Transition Registry. A compact red arrow appears on that selected stair; click-dragging the arrow snaps to North, East, South, or West. The larger invisible hit area improves pointer access without enlarging the visible glyph or obscuring neighboring tiles.
+- The handle changes only the existing transition `facing` field. It does not change tile coordinates, endpoint coordinates, placement slot, object position, scale, or any other transform. Undo records the facing edit.
+- The generated stair counterpart on the adjacent floor receives the same facing. The facing remains part of the existing JSON and mapdata transition records; no sidecar migration or new orientation field is introduced.
+- New stairs default to North. The Transition Registry reports the selected stair's current facing; the former Facing dropdown is removed.
+- Area Portal Pair endpoints are entry points but intentionally omnidirectional: either endpoint activates on contact from any approach direction. They therefore do not display a facing arrow and do not gain a facing requirement.
+- Torch and Pillar placement `direction` identifies their edge/corner mounting slot, not a cardinal entry/facing requirement. Their existing placement behavior is distinct from stair facing and is not altered by the stair handle.
+
+The eligibility rule is semantic rather than tied to a visual category: if a future map object introduces a real directional facing or directional entry side, it should use the same editor handle rather than adding another facing dropdown.
+
 ## Architecture construction
 
 `ARCHITECTURE.js` builds wall/floor groups from geometry descriptors and adds/removes generated groups from the supplied Three.js scene. Geometry Authority owns the architecture builder instance, not the World scene itself.
@@ -57,7 +71,7 @@ The current registry includes floor, start-room floor, wall, and pillar material
 
 ## Current boundaries
 
-Geometry does not own combat, enemy selection, Yōma generation, Player progression, or UI/UX. The Map Designer's presentation and editing controls are excluded from this dossier; only the parser, data formats, validation, and runtime geometry contracts are recorded here.
+Geometry does not own combat, enemy selection, Yōma generation, Player progression, or UI/UX. The Map Designer remains an editor rather than a runtime authority. Its directional-handle interaction is documented here where it directly edits the existing authored transition contract; unrelated workspace presentation details remain in the Map catalogue workflow documentation.
 
 ## Source files
 
