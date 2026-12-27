@@ -77,7 +77,7 @@ Each logical tile can contain one authored top-down wall profile: `slash` (lower
 
 The **Line Segment** mode creates a continuous straight wall between two clicked tile centers. Its endpoints are integer map-cell coordinates and it is independent of the four preset profiles. The editor previews the pending segment before the second endpoint is committed.
 
-The wall-height control is per floor and applies to all authored profile and line-segment walls on that floor. Its default is 3 world units; accepted values are whole numbers from 1 through 20. The numeric field and slider stay synchronized, and the cross-section preview updates live while scrubbing. Legacy sidecars without an authored height retain the default of 3.
+The wall-height control is per floor and applies to perimeter walls as well as authored profile and line-segment walls on that floor. Its default is 3 world units; accepted values are whole numbers from 1 through 20. The numeric field and slider stay synchronized, and the cross-section preview updates live while scrubbing. Legacy sidecars without an authored height retain the default of 3.
 
 JSON sidecars store profile entries as `{x, z, profile}` and line segments as `{kind: "segment", x1, z1, x2, z2}` inside the existing `walls` array, with `wallHeight` at the sidecar root. Mapdata uses `wall=x|z|profile`, `wallSegment=x1|z1|x2|z2`, and `wallHeight=<integer>` records. Dungeon Builder validates bounds, endpoint distinction, profile names, and whole-number height, then passes separate profile-wall and line-segment descriptors to Architecture. Architecture constructs both using the authored height and existing wall thickness.
 
