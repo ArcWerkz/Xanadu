@@ -3,7 +3,7 @@
 - Green `unlocked` edge runs now instantiate physical door models, matching the inspectable door treatment used by red `locked` edge runs. Both register inspect targets on both sides.
 - Door state is now explicit: locked → unlocked/closed → opened. A matching key unlocks and consumes the key but leaves the door physically closed. Inspecting an unlocked door opens a **TALK // DOOR** menu with one action: **OPEN**. The same action is available for authored green-edge unlocked doors.
 - Opening hides the door model and removes its movement obstacle. Per-map persistence now records unlocked doors separately from opened doors, preserving both states across transitions.
-- CORE_ENTRY advanced to 1.9.102; World Authority to 1.14.2; World Instance to 1.7.6; Interface Authority to 1.26.95. Static JavaScript syntax checks passed; browser and in-game interaction testing remain outstanding.
+- CORE_ENTRY advanced to 1.9.102; World Authority to 1.14.2; World Instance to 1.7.6; Dungeon Builder to 1.5.9; Interface Authority to 1.26.95. Static JavaScript syntax checks passed; browser and in-game interaction testing remain outstanding.
 
 ## 2026-12-26 — Map room persistence across floor and location transitions
 
