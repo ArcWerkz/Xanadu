@@ -26,6 +26,7 @@ World Authority:
 
 - Initializes, starts, shuts down, and replaces the active World Instance.
 - Exposes active map data through `getMapData()`.
+- Exposes `getPersistentState()` and `restorePersistentState()` for map-local unlocked-door and opened-chest state during World Instance replacement.
 - Exposes Player/world state and movement, turning, and walkability operations.
 - Connects successful movement to Gameplay session records and encounter checks, including the optional encounter-step modifier hook.
 - Connects Battle Authority state to the exploration movement lock.
