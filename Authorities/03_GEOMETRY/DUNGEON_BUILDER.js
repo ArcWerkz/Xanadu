@@ -52,7 +52,6 @@ const MAP_IMAGE_PALETTE = Object.freeze({
     "0,0,255": "water",
     "0,255,0": "unlocked",
     "255,0,0": "locked",
-    "255,255,0": "yoma"
 });
 
 function parseMapImageData(imageData) {
@@ -107,7 +106,9 @@ function parseMapImageData(imageData) {
 
     const edges = [];
     function readEdge(px, py, x, z, direction) {
-        const marker = colorAt(px, py);
+        let marker = colorAt(px, py);
+        // Yellow denotes Battle Room at tile centers and the legacy Yōma marker on edges.
+        if (marker === "battleRoom") marker = "yoma";
         if (!marker) {
             throw new Error(
                 `[XANADU] Unknown edge color at image pixel ${px},${py}.`
