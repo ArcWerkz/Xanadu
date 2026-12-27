@@ -1630,7 +1630,7 @@ function forceSoulEtcherEvolution(companion, sourceLabel = "Point consumed the C
             soulEtcherOrganelleEvolutionPending: true
         };
         BATTLE_AUTHORITY.updateParticipant(latest.id, { name: "Organelle", vitals: { hp: 2, damage: 1 }, metadata });
-        logCombat(sourceLabel === "Split Off" ? "Split Off forced Pound of Flesh into Organelle." : "Point consumed the Crystal to force Pound of Flesh into Organelle.");
+        logCombat(sourceLabel === "Split Off" ? "Split Off forced Pound of Flesh into Organelle." : "Point cleared the Player's Crystal facets and forced Pound of Flesh into Organelle.");
         return true;
     }
     if (stage === "organelle") {
@@ -1639,7 +1639,7 @@ function forceSoulEtcherEvolution(companion, sourceLabel = "Point consumed the C
             name: "Perfect Clone", vitals: { hp: 5, maxHp: 5, damage: 1 + bonus },
             metadata: { ...latest.metadata, soulEtcherStage: "perfect_clone", soulEtcherExpiryTurnsRemaining: null, geneticHardeningDamage: bonus }
         });
-        logCombat(sourceLabel === "Split Off" ? "Split Off forced Organelle into Perfect Clone." : "Point consumed the Crystal to force Organelle into Perfect Clone.");
+        logCombat(sourceLabel === "Split Off" ? "Split Off forced Organelle into Perfect Clone." : "Point cleared the Player's Crystal facets and forced Organelle into Perfect Clone.");
         return true;
     }
     return false;
