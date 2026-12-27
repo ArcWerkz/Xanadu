@@ -226,3 +226,7 @@ Choose a 1×1 brush for one segment, 3×3 for nine segments, or 5×5 for twenty-
 Wall profiles are saved in the existing sidecars, not in BMP terrain pixels. JSON uses optional `walls` entries with `x`, `z`, and `profile`; mapdata uses `wall=x|z|profile`. Existing sidecars without wall records remain compatible. Runtime Architecture uses the existing wall-height and wall-thickness settings.
 
 Black terrain has not been redefined by this wall-authoring change. Void/fall behavior and its parameters remain pending a separate design decision.
+
+## Designer Toolbox layout
+
+The Toolbox presents Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions as separate stacked, bordered sections. Each section has an independent disclosure header and can be expanded or collapsed without changing the state or contents of other sections. Sections start expanded. Tool-specific guidance is provided through contextual tooltips on the relevant controls and tools rather than persistent explanatory paragraphs in the Toolbox.
