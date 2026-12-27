@@ -493,7 +493,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
             // the archive exists. Fall back to the Contents API's raw media type.
             if (!archiveBuffer && typeof item.url === "string") {
                 const apiResponse = await fetch(item.url, {
-                    headers: { Accept: "application/vnd.github.raw" }
+                    headers: { Accept: "application/vnd.github.raw+json" }
                 });
                 if (apiResponse.ok) archiveBuffer = await apiResponse.arrayBuffer();
                 else {
