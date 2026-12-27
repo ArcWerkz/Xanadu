@@ -940,7 +940,7 @@ document.getElementById("export").addEventListener("click",async()=>{
   status.textContent="Building XMAP archive…";
   try{
     const archive=await encodeLocalXmap(exportId,floorLayers,naming);
-    const archiveBlob=new Blob([archive],{type:"application/vnd.xanadu.xmap"});
+    const archiveBlob=new Blob([archive],{type:"application/zip"});
     const archiveUrl=URL.createObjectURL(archiveBlob);
     const archiveLink=document.createElement("a");
     archiveLink.href=archiveUrl;
