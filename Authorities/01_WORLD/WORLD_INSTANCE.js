@@ -702,7 +702,7 @@ export function createWorldInstance(options = {}) {
 
                 const door = { id: mesh.name, mesh, width, doorClass, keyType, unlocked: group.edgeType === "unlocked", opened: false };
                 doorById.set(door.id, door);
-                registerObservationTarget({ id: door.id, type: "locked_door", object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: "Locked door", describe: () => door.opened ? "The doorway stands open." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
+                registerObservationTarget({ id: door.id, type: "locked_door", object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: door.unlocked ? "Unlocked door" : "Locked door", describe: () => door.opened ? "The doorway stands open." : door.unlocked ? "An unlocked door stands closed." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
                 const direction = group.direction;
                 const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
                 const delta = { north: [0,-1], east: [1,0], south: [0,1], west: [-1,0] }[direction];
@@ -735,7 +735,7 @@ export function createWorldInstance(options = {}) {
                         id: mesh.name + "-inspect-reverse-" + start,
                         type: "locked_door",
                         x, z, direction: opposite,
-                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, opened: door.opened })
+                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, unlocked: door.unlocked, opened: door.opened })
                     });
                 }
                 run = [];
