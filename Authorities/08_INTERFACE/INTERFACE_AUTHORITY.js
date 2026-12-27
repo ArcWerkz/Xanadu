@@ -3828,7 +3828,8 @@ function renderTurnMenu() {
     options.replaceChildren();
     const participantName = turn.actorId === "dog" ? "DOG" :
         turn.participant?.name || turn.actorId.toUpperCase();
-    heading.textContent = turn.kind === "player" && state.talkEncounter?.active ? "TALK // PLAYER ABILITIES" :
+    heading.textContent = turn.kind === "player" && state.talkEncounter?.active && state.talkEncounter.talkerId === "door" ? "TALK // DOOR" :
+        turn.kind === "player" && state.talkEncounter?.active ? "TALK // PLAYER ABILITIES" :
         turn.kind === "player" ? "PLAYER COMMANDS" :
         turn.kind === "dog" ? "DOG COMMANDS" :
         turn.kind === "hound" ? "HOUND COMMANDS" :
