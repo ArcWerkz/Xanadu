@@ -247,8 +247,8 @@ These links point to the files that own the detailed rules or implementation. Th
 
 | Term | Canonical meaning / usage |
 |---|---|
-| **Facing** | The cardinal direction an authored transition or object requires for its directional behavior. It is separate from tile coordinates, placement slot, and world transform. |
-| **Directional Handle** | The compact red, on-map editor control used to change an authored object's cardinal facing. It is shown for a selected facing-sensitive object and snaps to North, East, South, or West. It edits authored facing data only; it does not move, scale, or transform the object. |
+| **Facing** | The cardinal direction an authored Player Position, transition, or object requires for its directional behavior. It is separate from tile coordinates, placement slot, and world transform. |
+| **Directional Handle** | The compact red, on-map editor control used to change an authored element's cardinal facing. Player Position shows its handle while authored; a selected facing-sensitive transition (currently UP/DN stairs) shows its handle when selected. It snaps to North, East, South, or West and edits authored direction data only; it does not move, scale, or transform the object. |
 | **Entry Point** | An authored location through which the Player enters or activates a transition/object. An entry point is not automatically directional; its activation contract determines whether a facing handle is appropriate. |
 | **Area Portal Pair** | Two linked, omnidirectional transition endpoints. Contact with either endpoint activates travel to the other (or its assigned destination) regardless of approach direction; it does not require facing. |
 | **Stair Counterpart** | The UP/DN transition at the same coordinates on the adjacent floor. Its cardinal facing is synchronized with its paired stair. |
