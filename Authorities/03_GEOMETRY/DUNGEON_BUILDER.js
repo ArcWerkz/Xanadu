@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.1";
+const DUNGEON_BUILDER_VERSION = "1.7.2";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -642,7 +642,7 @@ async function parseXmapBuffer(buffer) {
         const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles);
         if (record.role && sidecar.role && record.role !== sidecar.role) throw new TypeError("[XANADU] XMAP floor role metadata does not match its mapdata.");
         return Object.freeze({ ...map, id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, battleFloorSize: sidecar.battleFloorSize, battleFloorType: sidecar.battleFloorType, previewPosition: sidecar.previewPosition, floorIndex: index, floorCount: payload.floors.length,
-            placements: sidecar.placements, walls: sidecar.walls, startPosition: sidecar.startPosition,
+            placements: sidecar.placements, walls: sidecar.walls, deceptions: sidecar.deceptions, startPosition: sidecar.startPosition,
             transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight });
     });
     const architecturalProfile = payload.architecturalProfile == null
@@ -678,7 +678,7 @@ function parseMapDataText(text, mapTiles = null) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
-    const values = new Map(), placements = [], transitions = [], walls = [];
+    const values = new Map(), placements = [], transitions = [], walls = [], deceptions = [];
     let startPosition = null, battlePosition = null, previewPosition = null, role = "dungeon", roleSeen = false, battleFloorSize = "free", battleFloorSizeSeen = false, battleFloorType = "battleRoom", battleFloorTypeSeen = false;
     for (const line of lines) {
         const split = line.indexOf("=");
@@ -714,6 +714,10 @@ function parseMapDataText(text, mapTiles = null) {
             const parts = value.split("|");
             if (parts.length !== 3) throw new Error("[XANADU] Start record requires x|z|direction.");
             startPosition = { x: Number(parts[0]), z: Number(parts[1]), direction: Number(parts[2]) };
+        } else if (key === "deception") {
+            const parts=value.split("|");
+            if(parts.length!==2)throw new Error("[XANADU] Deception record requires target|state.");
+            deceptions.push({target:parts[0],state:parts[1]});
         } else if (key === "wall") {
             const parts = value.split("|");
             if (parts.length !== 3) throw new Error("[XANADU] Wall record requires x|z|profile.");
@@ -748,7 +752,7 @@ function parseMapDataText(text, mapTiles = null) {
     }
     const legacy = parseMapObjectData({
         format: "XANADU_DUNGEON_OBJECTS_V1", width, height,
-        placements, walls, startPosition,
+        placements, walls, deceptions, startPosition,
         voidSettings: {
             voidDepth: values.has("voidDepth") ? Number(values.get("voidDepth")) : undefined,
             voidEdgeThickness: values.has("voidEdgeThickness") ? Number(values.get("voidEdgeThickness")) : undefined,
@@ -803,7 +807,7 @@ function parseMapDataText(text, mapTiles = null) {
     }
     return Object.freeze({
         format: "XANADU_MAPDATA_V1", width, height, role, battleFloorSize, battleFloorType, battlePosition: battlePosition ? Object.freeze(battlePosition) : null, previewPosition: previewPosition ? Object.freeze(previewPosition) : null,
-        placements: legacy.placements, walls: legacy.walls, startPosition: legacy.startPosition,
+        placements: legacy.placements, walls: legacy.walls, deceptions: legacy.deceptions, startPosition: legacy.startPosition,
         transitions: Object.freeze(transitions),
         voidSettings: legacy.voidSettings,
         wallHeight: legacy.wallHeight
