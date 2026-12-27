@@ -1101,7 +1101,7 @@ export function createWorldInstance(options = {}) {
         const cluster=createChestCluster(chestMaterials.cluster); chest.add(cluster);
         const glow=new THREE.PointLight(0x4caa59,0.48,2.6,2); chest.add(glow);
         chest.position.set(x+0.5,1.38,z+0.5); world.add(chest); placementObstacles.push(chest);
-        const chestState={opened:false,empty:false,chest,cluster,glow,spinDirection:1,floatPhase:Math.random()*Math.PI*2,floorY:0.36,settled:false};
+        const chestState={opened:false,empty:false,chest,cluster,glow,spinDirection:1,floatPhase:Math.random()*Math.PI*2,floorY:0.42,settled:false,lastFrameTime:null};
         chestById.set(id,chestState);
         registerObservationTarget({id:"loot_chest_"+id,type:"loot_chest",object:chest,x,z,label:"Chest",describe:()=>chestState.empty?"A cube cluster rests inert on the floor.":"A floating cluster of small green-lit cubes turns slowly in the air."});
         registerInspectableTarget({id:"loot_chest_"+id,type:"loot_chest",x,z,inspect(){
