@@ -247,3 +247,10 @@ Black terrain cells are decoded as void cells and rendered below floor elevation
 ## Designer Toolbox layout
 
 The Toolbox presents Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions as separate stacked, bordered sections. Each section has an independent disclosure header and can be expanded or collapsed without changing the state or contents of other sections. Sections start expanded. Tool-specific guidance is provided through contextual tooltips on the relevant controls and tools rather than persistent explanatory paragraphs in the Toolbox.
+
+
+## Runtime floor, wall, and void behavior
+
+Terrain paints floor surfaces only; choosing a floor tile never creates walls. The World Instance leaves every unauthored floor edge open, so platforms remain visually open to adjacent platforms and the recessed void. Physical walls appear only when explicitly drawn in the Designer's independent wall layer (profile walls or Smart Trace / line segments). The per-floor wall-height setting controls those authored walls only.
+
+Black BMP cells are recessed void space, not black floor tiles. Their surfaces render below floor level using the per-floor void depth (default 2 world units). Vertical drop faces appear at floor-to-void boundaries, allowing the player to look over an open platform edge and see down into the lower void. No perimeter wall is generated around the platform.
