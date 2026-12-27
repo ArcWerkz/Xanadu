@@ -8025,12 +8025,11 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
         GEOMETRY_AUTHORITY.rebindWorld(world);
         RENDERING_AUTHORITY.rebindWorld();
         YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(world.getWorldRoot());
+        activeDungeonBundle = dungeonBundle;
+        activeDungeonFloorIndex = floorIndex;
         activateMapContent(destinationMap, destinationPersistence);
         restoreMapContentPersistence(destinationPersistence);
         await RENDERING_AUTHORITY.applyWorldMaterials();
-
-        activeDungeonBundle = dungeonBundle;
-        activeDungeonFloorIndex = floorIndex;
         WORLD_AUTHORITY.setMovementLocked(false);
 
         console.info("[XANADU] Active world transition completed.", {
