@@ -1,3 +1,8 @@
+## Eye acquisition target boundary — runtime implementation
+
+Eye acquisition remains camera-only and does not alter Player coordinates, Grid, Collision, Movement, or successful-step accounting. Interface holds the Eye over a registered World target for 1,000 ms, fills the separate tick-ring, and commits the target on release. False Candle / False Door switch links use a 75-tile maximum and at most one floor difference. Extinguished switch state is retained across floor transitions during the active run.
+
+
 ## Eye acquisition target boundary — design extension
 
 The Eye's existing center-ray, line-of-sight, and camera-only movement boundary remain intact. The target registry is extended for exploration interactions: False Walls, False Candles, Booby Trapped Chests, Booby Trapped Doors, Magically Sealed Doors, all NPCs, and world objects other than ordinary walls, floors, and ordinary non-special candles. False Doors and False Candles are outlined. Holding the Eye on an eligible target fills a separate Interface tick-ring; releasing after completion commits the target and routes its interaction. This does not move the Player, create a movement step, or change grid/collision authority.
