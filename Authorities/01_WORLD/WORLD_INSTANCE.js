@@ -1776,7 +1776,14 @@ export function createWorldInstance(options = {}) {
         if(!tiles.length)return Object.freeze({valid:false,reason:"footprint-covers-no-floor",tiles:[]});
         // Clear authored pillar/door geometry as well as floor coverage.
         world.updateMatrixWorld(true);
-        const bounds={minX:Math.min(...corners.map(p=>p.x)),maxX:Math.max(...corners.map(p=>p.x)),minZ:Math.min(...corners.map(p=>p.z)),maxZ:Math.max(...corners.map(p=>p.z))};
+        // Floor coordinates are map-local; obstacle bounds are transformed
+        // through the translated world root. Compare in the same coordinate space.
+        const bounds={
+            minX:Math.min(...corners.map(p=>p.x))+world.position.x,
+            maxX:Math.max(...corners.map(p=>p.x))+world.position.x,
+            minZ:Math.min(...corners.map(p=>p.z))+world.position.z,
+            maxZ:Math.max(...corners.map(p=>p.z))+world.position.z
+        };
         for(const obstacle of placementObstacles){
             obstacle.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(obstacle);
             if(!box.isEmpty()&&bounds.maxX>box.min.x+1e-8&&bounds.minX<box.max.x-1e-8&&bounds.maxZ>box.min.z+1e-8&&bounds.minZ<box.max.z-1e-8)
