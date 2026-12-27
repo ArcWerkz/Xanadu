@@ -366,6 +366,7 @@ export function createWorldInstance(options = {}) {
     }
 
     const materials = createMaterials();
+    const authoredMarkerMaterials = [];
 
     /* -----------------------------------------------------
        MATERIAL TARGET REGISTRY
@@ -835,6 +836,33 @@ export function createWorldInstance(options = {}) {
                 [room.minX + 2, room.maxZ - 2]
             ];
             for (const [x, z] of positions) addPillar(x, z);
+        }
+    }
+
+    /* -----------------------------------------------------
+       AUTHORED BOSS ENCOUNTER MARKERS
+       ----------------------------------------------------- */
+
+    if (mapData) {
+        const bossMaterial = new THREE.MeshStandardMaterial({ color: 0xb72f39, roughness: 0.48, metalness: 0.12, emissive: 0x300609, emissiveIntensity: 0.35 });
+        authoredMarkerMaterials.push(bossMaterial);
+        for (const placement of mapData.placements || []) {
+            if (placement.type !== "bossMarker" || placement.slot !== "center") continue;
+            const marker = new THREE.Group();
+            marker.name = "BOSS_ENCOUNTER_MARKER_" + placement.x + "_" + placement.z;
+            const skull = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), bossMaterial);
+            skull.scale.set(1, 0.88, 0.72);
+            skull.position.y = 0.78;
+            marker.add(skull);
+            const hornGeometry = new THREE.ConeGeometry(0.105, 0.34, 7);
+            for (const side of [-1, 1]) {
+                const horn = new THREE.Mesh(hornGeometry, bossMaterial);
+                horn.position.set(side * 0.22, 1.02, 0);
+                horn.rotation.z = side * -0.48;
+                marker.add(horn);
+            }
+            marker.position.set(placement.x + 0.5, 0, placement.z + 0.5);
+            world.add(marker);
         }
     }
 
@@ -2165,6 +2193,7 @@ export function createWorldInstance(options = {}) {
             }
 
             for (const material of doorMaterials) material.dispose();
+            for (const material of authoredMarkerMaterials) material.dispose();
 
             for (const material of transitionMaterials) {
                 material.dispose();
