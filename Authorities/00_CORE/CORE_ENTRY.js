@@ -6778,10 +6778,6 @@ function activateMapContent(mapData, persistence = null) {
 
     const obeliskPlacements = (mapData.placements || []).filter(placement => placement.type === "obelisk");
     obeliskPlacements.forEach((placement, index) => {
-        const roomId = activeMapRoomLookup.get(placement.x + "," + placement.z);
-        const roomTiles = (mapData.tiles || []).filter(tile =>
-            roomId && activeMapRoomLookup.get(tile.x + "," + tile.z) === roomId
-        );
         const tile = mapData.tiles.find(entry => entry.x === placement.x && entry.z === placement.z);
         const terrain = String(tile?.terrain || "").toLowerCase();
         if (!tile || !["room", "corridor", "startroom", "saferoom"].includes(terrain)) {
@@ -6798,7 +6794,7 @@ function activateMapContent(mapData, persistence = null) {
         });
     });
     if (obeliskPlacements.length > 0) {
-        console.info("[XANADU] Obelisk Talk NPCs and safe rooms registered.", {
+        console.info("[XANADU] Obelisk Talk NPCs registered.", {
             mapId: mapData.id,
             count: [...talkerRecords.values()].filter(record => record.talkerId === "obelisk").length
         });
