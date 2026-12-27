@@ -1283,7 +1283,7 @@ function resolveSoulEtcherSubstitution(incomingDamage) {
         if (!latest) continue;
         BATTLE_AUTHORITY.updateParticipant(clone.id, { vitals: { ...latest.vitals, hp: 0 } });
         removeSoulEtcherCloneOnDeath(clone.id, "sacrificed itself through Substitution and absorbed the Player's damage");
-        return { actorId: clone.id, damage: Number(incomingDamage) };
+        return { actorId: clone.id, actorName: clone.name, damage: Number(incomingDamage) };
     }
     return null;
 }
@@ -1553,7 +1553,7 @@ function forceSoulEtcherEvolution(companion, sourceLabel = "Point consumed the C
             organelleHpGained: 0, organellePeakHp: 2, geneticHardeningDamage: 0
         };
         BATTLE_AUTHORITY.updateParticipant(latest.id, { name: "Organelle", vitals: { hp: 2, damage: 1 }, metadata });
-        logCombat(sourceLabel + " to force Pound of Flesh into Organelle.");
+        logCombat(sourceLabel === "Split Off" ? "Split Off forced Pound of Flesh into Organelle." : "Point consumed the Crystal to force Pound of Flesh into Organelle.");
         return true;
     }
     if (stage === "organelle") {
@@ -1562,7 +1562,7 @@ function forceSoulEtcherEvolution(companion, sourceLabel = "Point consumed the C
             name: "Perfect Clone", vitals: { hp: 5, maxHp: 5, damage: 1 + bonus },
             metadata: { ...latest.metadata, soulEtcherStage: "perfect_clone", soulEtcherExpiryTurnsRemaining: null, geneticHardeningDamage: bonus }
         });
-        logCombat(sourceLabel + " to force Organelle into Perfect Clone.");
+        logCombat(sourceLabel === "Split Off" ? "Split Off forced Organelle into Perfect Clone." : "Point consumed the Crystal to force Organelle into Perfect Clone.");
         return true;
     }
     return false;
@@ -4050,7 +4050,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (target.id === "player" && damage > 0) {
         const substitution = resolveSoulEtcherSubstitution(damage);
         if (substitution) {
-            logCombat("Substitution redirected " + substitution.damage + " incoming damage to " + BATTLE_AUTHORITY.getParticipant(substitution.actorId)?.name + ".");
+            logCombat("Substitution redirected " + substitution.damage + " incoming damage to " + substitution.actorName + ".");
             return { damage: 0, remainingHP: target.vitals.hp, redirected: true, substitution: true, substituteId: substitution.actorId };
         }
     }
