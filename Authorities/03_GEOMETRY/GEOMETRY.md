@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.2**. The Dungeon Builder reports **1.5.5**; Architecture reports **1.1.0**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.3**. The Dungeon Builder reports **1.5.6**; Architecture reports **1.1.0**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -18,7 +18,7 @@ The BMP parser accepts the established uncompressed 24-bit BI_RGB format with od
 
 The current palette includes black, corridor gray, room brown, beige start-room terrain, light-pink Safe Room terrain (#F4B6D2), blue water, green unlocked edges, red locked edges, and yellow Yōma wall edges. Authored placements and transitions are stored in sidecars rather than inferred from visual presentation.
 
-The JSON sidecar format is `XANADU_DUNGEON_OBJECTS_V1`; the plain-text mapdata format is `XANADU_MAPDATA_V1`; the plain-text dungeon manifest format is `XANADU_DUNGEON_V1`. Parsers validate dimensions, placement coordinates/types/slots/directions, Player start placement, transition records, manifest floor ordering, floor naming, and transition consistency.
+The JSON sidecar format is `XANADU_DUNGEON_OBJECTS_V1`; the plain-text mapdata format is `XANADU_MAPDATA_V1`; the plain-text dungeon manifest format is `XANADU_DUNGEON_V1`. Both sidecar formats persist per-floor `voidSettings` (`voidDepth`, `voidEdgeThickness`, and `voidMaterial`), with defaults of 2, 0.04, and `black`. Older sidecars without these fields remain compatible. Parsers validate dimensions, placement coordinates/types/slots/directions, Player start placement, transition records, manifest floor ordering, floor naming, and transition consistency.
 
 ### Obelisk Safe Room authoring
 
@@ -86,7 +86,7 @@ JSON sidecars store optional `walls` entries as `{x, z, profile}`. Mapdata sidec
 
 Black BMP cell centers are decoded into explicit void cells rather than discarded. Dungeon Builder keeps void cells separate from walkable floor tiles, places their surfaces at a configurable negative elevation (`voidDepth`, default 2 world units), and creates a vertical drop face only where a floor tile borders a void cell. Ordinary outer-boundary walls remain unchanged. Void depth (`voidDepth`, default 2 world units) and drop-face thickness (`voidEdgeThickness`, default 0.04 world units) are independent of normal wall height and thickness.
 
-Architecture merges cardinally connected void cells into continuous lower surface meshes, with one gradient spanning each connected region rather than restarting at every tile. Separate drop-face meshes close floor-to-void boundaries. The selected gradient is applied to both the lower surface and its vertical drop faces. The default material collection contains five reusable gradients: Black (default), Sky (blue to white), Earth (green to dark brown), Stone (white to gray), and Blood (black to blood red). Select a preset with the `voidMaterial` build option; all five are constructed and owned by Architecture. This is visual geometry only: void collision, falling, traversal, and death behavior remain undefined. Authored profile walls retain their existing behavior.
+Architecture merges cardinally connected void cells into continuous lower surface meshes, with one gradient spanning each connected region rather than restarting at every tile. Separate drop-face meshes close floor-to-void boundaries. The selected gradient is applied to both the lower surface and its vertical drop faces. The default material collection contains five reusable gradients: Black (default), Sky (blue to white), Earth (green to dark brown), Stone (white to gray), and Blood (black to blood red). Select a preset with the `voidMaterial` build option; all five are constructed and owned by Architecture. The Map Designer exposes all three settings in its per-floor **Void Geometry** panel and exports/imports them in both JSON and mapdata sidecars; Geometry Authority applies persisted map settings by default, while explicit build options override them. This is visual geometry only: void collision, falling, traversal, and death behavior remain undefined. Authored profile walls retain their existing behavior.
 
 ## Current boundaries
 
