@@ -1483,7 +1483,7 @@ function closeSoulEtcherCrystallizeWindow(reason) {
 function resolveSoulEtcherTripleShot(targetId, baseDamage, sourceId, damageStat = null) {
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player || getSoulEtcherCrystalShards(player).length < 3) return null;
-    const damage = applyCombatDamage(targetId, Number(baseDamage) * 3, sourceId, false, false, damageStat);
+    const damage = applyCombatDamage(targetId, Number(baseDamage), sourceId, false, false, damageStat, false, 3);
     closeSoulEtcherCrystallizeWindow("The Homunculus crystal reached capacity. The next Shoot dealt triple damage.");
     return damage;
 }
@@ -3945,7 +3945,7 @@ function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
     return result;
 }
 
-function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false, pierceResistance = false, damageStat = null, ignoreBrawlerOutgoing = false) {
+function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressWildInstinct = false, pierceResistance = false, damageStat = null, ignoreBrawlerOutgoing = false, damageMultiplier = 1) {
     let target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || !Number.isFinite(target.vitals?.hp) || target.vitals.hp <= 0) {
         return { damage: 0, remainingHP: target?.vitals?.hp ?? null };
@@ -4032,6 +4032,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
     if (source && source.side === "party" && source.id !== "player" && target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) outgoingDamage += 1;
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
+    outgoingDamage *= Math.max(1, Number(damageMultiplier) || 1);
     if (target.id === "player") {
         const houndGuard = targetConditions.find(condition => condition.type === "hound_bodyguard");
         if (houndGuard) {
