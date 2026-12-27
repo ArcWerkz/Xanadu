@@ -610,6 +610,15 @@ export function createWorldInstance(options = {}) {
             face.name = "FLOOR_SIDE_FACE_" + tile.x + "_" + tile.z + "_" + direction.side;
             face.castShadow = true;
             face.receiveShadow = true;
+            if (faceMaterial === sideMaterial) {
+                const terrain = worldTileByKey.get(key)?.terrain;
+                registerMaterialTarget(
+                    face,
+                    ["startRoom", "safeRoom"].includes(terrain)
+                        ? MATERIAL_IDS.START_ROOM
+                        : MATERIAL_IDS.FLOOR
+                );
+            }
             floorSideFaces.add(face);
         }
     }
