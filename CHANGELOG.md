@@ -1,3 +1,10 @@
+## 2026-12-27 — Align runtime walls to Dungeon Map Designer grid
+
+- Corrected the coordinate-origin mismatch for authored Smart Trace/manual line-segment walls. The Designer stores grid-boundary endpoints in tile-center coordinates; World Instance now adds +0.5 to X and Z before constructing wall geometry and matching door openings.
+- Wall centerlines now resolve to the same cell sides and grid intersections shown in the Designer. Profile walls remain tile-relative and are unchanged; saved map data is not rewritten.
+- World Instance advanced to **1.7.9**. Updated World, Geometry, and MAPS dossiers.
+- Source syntax and coordinate-contract checks performed; no live browser or in-game visual test was performed.
+
 ## 2026-12-27 — Open platform floors and authored-only walls
 
 - Removed automatic perimeter-wall generation from World Instance. Floor terrain now renders as open platform surfaces regardless of terrain type; walls are created only from explicitly authored profile or line-segment wall records.
