@@ -143,7 +143,7 @@ let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
 let stalkerEncounterNumber = 0;
 
-function createRoomKeyLootProvider(mapData) {
+function createRoomKeyLootProvider(mapData, persistentQueues = null) {
     const roomCells = new Map();
     const tileByKey = new Map((mapData.tiles || []).map(tile => [tile.x + "," + tile.z, tile]));
     const visited = new Set();
@@ -181,12 +181,21 @@ function createRoomKeyLootProvider(mapData) {
         keyQueues.get(roomId).push(keyType);
     }
 
-    return position => {
+    if (persistentQueues && typeof persistentQueues === "object") {
+        for (const [roomId, values] of Object.entries(persistentQueues)) {
+            if (keyQueues.has(roomId) && Array.isArray(values)) keyQueues.set(roomId, values.filter(value => ["rusty", "silver", "boss"].includes(value)));
+        }
+    }
+    const provider = position => {
         if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return null;
         const roomId = roomCells.get(Math.floor(position.x) + "," + Math.floor(position.z));
         const queue = roomId ? keyQueues.get(roomId) : null;
         return queue?.length ? queue.shift() : null;
     };
+    provider.getPersistentState = () => Object.freeze(Object.fromEntries(
+        [...keyQueues.entries()].map(([roomId, queue]) => [roomId, Object.freeze([...queue])])
+    ));
+    return provider;
 }
 
 
@@ -6602,7 +6611,7 @@ function activateMapContent(mapData, persistence = null) {
         throw new TypeError("[XANADU] Map content activation requires decoded map data.");
     }
 
-    roomKeyLootProvider = createRoomKeyLootProvider(mapData);
+    roomKeyLootProvider = createRoomKeyLootProvider(mapData, persistence?.keyLootQueues || null);
     INTERFACE_AUTHORITY.setTalkEncounter(null);
     talkerMapData = mapData;
     talkerRecords.clear();
@@ -7057,6 +7066,7 @@ function captureMapPersistence(mapData) {
     return Object.freeze({
         mapData: WORLD_AUTHORITY.getMapData() || mapData,
         worldState: WORLD_AUTHORITY.getPersistentState(),
+        keyLootQueues: roomKeyLootProvider?.getPersistentState?.() || null,
         stalkerMarkers: Object.freeze(activeStalkerMarkers.map(marker => Object.freeze({
             ...marker,
             position: marker.position ? Object.freeze({ ...marker.position }) : null
