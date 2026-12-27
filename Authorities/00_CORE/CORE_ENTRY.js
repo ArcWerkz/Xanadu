@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.118
+   Version: 1.9.119
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1936,20 +1936,11 @@ function expireSoulEtcherBioResilience(round) {
         const metadata = { ...clone.metadata };
         delete metadata.soulEtcherBioResilienceHpRemaining;
         delete metadata.soulEtcherBioResilienceExpiresRound;
-        const bioResilienceExpiredPerfectClone =
-            clone.metadata?.soulEtcherStage === "perfect_clone" && remainingBonusHp > 0;
-
         BATTLE_AUTHORITY.updateParticipant(clone.id, {
-            vitals: { ...clone.vitals, hp: bioResilienceExpiredPerfectClone ? 0 : hp },
+            vitals: { ...clone.vitals, hp },
             metadata,
             conditions: (clone.conditions || []).filter(condition => condition.type !== "bio_resilience")
         });
-
-        if (bioResilienceExpiredPerfectClone) {
-            logCombat(clone.name + " dissolved when its temporary Bio Resilience expired.");
-            removeSoulEtcherCloneOnDeath(clone.id, "dissolved when Bio Resilience expired");
-            continue;
-        }
 
         logCombat(clone.name + " lost " + remainingBonusHp + " remaining temporary Bio Resilience HP.");
         if (hp <= 0) removeSoulEtcherCloneOnDeath(clone.id, "dissolved when Bio Resilience expired");
