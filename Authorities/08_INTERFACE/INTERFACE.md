@@ -1,4 +1,4 @@
-## Format-specific map-selection previews — Interface Authority 1.26.97
+## Format-specific map-selection previews — Interface Authority 1.26.98
 
 The Main Menu map selector chooses its preview renderer from the selected catalogue entry's sidecarFormat. Every XMAP floor entry resolves the thumbnail by its parent archive's dungeon ID, not by the selected floor ID. The snapshot depicts the archive's one explicitly designated `previewFloor`, viewed from its authored `previewPlayer` position and facing. Interface retrieves the persisted WebP Blob from MAP_SNAPSHOT_CACHE.js; if no snapshot exists yet, it generates and caches the designated Preview Floor snapshot before drawing it into the preview canvas. It does not request a BMP for an XMAP floor. Legacy BMP and manifest-backed entries retain the existing decoded 2D logical-map canvas, including terrain, edge markings, placements, Player start, and transitions. No new legacy preview renderer or legacy asset requirement is introduced.
 
@@ -6,7 +6,7 @@ The Main Menu map selector chooses its preview renderer from the selected catalo
 
 When CORE begins a door Talk encounter, the Player command menu is titled **TALK // DOOR** and presents one action: **OPEN**. This is the same menu path for authored green-edge unlocked doors and red-edge doors unlocked with a matching key. Locked doors continue using the existing key prompt and key-only Inventory selection; the OPEN action is not offered until the door is unlocked. Interface Authority only renders and routes the command; CORE and World Authority own the interaction and door state.
 
-<!-- Interface Authority version: 1.26.97 -->
+<!-- Interface Authority version: 1.26.98 -->
 
 ## Brawler combat interface
 
