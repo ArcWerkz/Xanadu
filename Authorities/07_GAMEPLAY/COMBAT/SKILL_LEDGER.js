@@ -923,7 +923,13 @@ const DEFINITIONS = {
       generationChanceRollScope: "per_successful_shoot_hit",
       generatedStackAlsoFillsCrystalFacet: true,
       maximumStacksPerEnemy: 3,
-      stacksPersistAfterWindow: true,
+      stunChancePerSuccessfulHit: 0.10,
+      stunChanceStacksOnTarget: true,
+      tripleDamageAtCrystalCapacity: true,
+      tripleDamageMultiplier: 3,
+      tripleDamageConsumesAllCrystalStacks: true,
+      clearAllCrystalStacksOnWindowExpiry: true,
+      stacksPersistAfterWindow: false,
       cooldownTurnsAfterWindow: 1
     }
   },
