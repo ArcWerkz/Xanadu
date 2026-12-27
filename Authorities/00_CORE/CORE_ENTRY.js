@@ -142,6 +142,7 @@ let activeMapRoomLookup = new Map();
 let lastStalkerRoomId = null;
 let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
+let activeBattleWorldContext = null;
 let stalkerEncounterNumber = 0;
 
 function createRoomKeyLootProvider(mapData, persistentQueues = null) {
@@ -6635,6 +6636,144 @@ function resolveBattleEnemyPosition(formationPosition) {
     };
 }
 
+function rebindActiveWorld(mapData, playerPosition, persistence, dungeonBundle, floorIndex) {
+    WORLD_AUTHORITY.replaceWorld(mapData, playerPosition, persistence?.worldState || null);
+    const world = WORLD_AUTHORITY.getWorld();
+    SPATIAL_AUTHORITY.rebindWorld(world);
+    GEOMETRY_AUTHORITY.rebindWorld(world);
+    RENDERING_AUTHORITY.rebindWorld();
+    YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(world.getWorldRoot());
+    activateMapContent(mapData, persistence);
+    restoreMapContentPersistence(persistence);
+    activeDungeonBundle = dungeonBundle;
+    activeDungeonFloorIndex = floorIndex;
+    return world;
+}
+
+function prepareBattleMapForEncounter(encounter) {
+    if (encounter?.metadata?.encounterType === "talk") return false;
+    if (activeBattleWorldContext) {
+        throw new Error("[XANADU] A Battle Map transition is already active.");
+    }
+
+    const explorationMap = WORLD_AUTHORITY.getMapData();
+    const explorationPlayer = { ...WORLD_AUTHORITY.getPlayerState() };
+    const dungeonBundle = activeDungeonBundle;
+    if (!explorationMap || !dungeonBundle || !Array.isArray(dungeonBundle.floors)) {
+        return false;
+    }
+
+    const battleFloorIndex = dungeonBundle.floors.findIndex(floor =>
+        floor.role === "battleMap"
+    );
+    if (battleFloorIndex < 0) return false;
+
+    const battleMap = dungeonBundle.floors[battleFloorIndex];
+    const arrival = battleMap.battlePosition;
+    if (!arrival || !Number.isInteger(arrival.x) || !Number.isInteger(arrival.z) ||
+        !Number.isInteger(arrival.direction) || arrival.direction < 0 || arrival.direction > 3 ||
+        !battleMap.tiles.some(tile => tile.x === arrival.x && tile.z === arrival.z)) {
+        throw new Error("[XANADU] The authored Battle Map requires a valid Battle Player marker on a floor tile.");
+    }
+
+    const persistence = captureMapPersistence(explorationMap);
+    const previousFloorIndex = activeDungeonFloorIndex;
+    const sourceRoomId = getMapRoomId(explorationPlayer);
+    WORLD_AUTHORITY.setMovementLocked(true);
+
+    try {
+        mapPersistenceLedger.set(explorationMap.id, persistence);
+        clearMapContent(explorationMap.id);
+        rebindActiveWorld(
+            battleMap,
+            { x: arrival.x, z: arrival.z, direction: arrival.direction },
+            null,
+            dungeonBundle,
+            battleFloorIndex
+        );
+
+        activeBattleWorldContext = {
+            explorationMap,
+            explorationPlayer,
+            persistence,
+            dungeonBundle,
+            floorIndex: previousFloorIndex,
+            battleMapId: battleMap.id,
+            sourceRoomId
+        };
+
+        const materialTask = RENDERING_AUTHORITY.applyWorldMaterials();
+        Promise.resolve(materialTask).catch(error => {
+            console.error("[XANADU] Battle Map material application failed.", error);
+        });
+
+        console.info("[XANADU] Battle Map entered before combat manifestation.", {
+            encounterId: encounter.encounterId,
+            from: explorationMap.id,
+            to: battleMap.id,
+            arrival: WORLD_AUTHORITY.getPlayerState()
+        });
+        return true;
+    } catch (error) {
+        try {
+            clearMapContent(battleMap.id);
+            rebindActiveWorld(
+                explorationMap,
+                explorationPlayer,
+                persistence,
+                dungeonBundle,
+                previousFloorIndex
+            );
+            WORLD_AUTHORITY.setMovementLocked(false);
+            const materialTask = RENDERING_AUTHORITY.applyWorldMaterials();
+            Promise.resolve(materialTask).catch(restoreError => {
+                console.error("[XANADU] Exploration material restoration failed.", restoreError);
+            });
+        } catch (restoreError) {
+            WORLD_AUTHORITY.setMovementLocked(true);
+            throw new AggregateError(
+                [error, restoreError],
+                "[XANADU] Battle Map entry failed and exploration could not be restored."
+            );
+        }
+        throw error;
+    }
+}
+
+function restoreExplorationAfterBattle() {
+    const context = activeBattleWorldContext;
+    if (!context) return false;
+
+    WORLD_AUTHORITY.setMovementLocked(true);
+    try {
+        clearMapContent(context.battleMapId);
+        rebindActiveWorld(
+            context.explorationMap,
+            context.explorationPlayer,
+            context.persistence,
+            context.dungeonBundle,
+            context.floorIndex
+        );
+        activeBattleWorldContext = null;
+        WORLD_AUTHORITY.setMovementLocked(false);
+
+        const materialTask = RENDERING_AUTHORITY.applyWorldMaterials();
+        Promise.resolve(materialTask).catch(error => {
+            console.error("[XANADU] Exploration material restoration failed.", error);
+        });
+
+        console.info("[XANADU] Exploration floor restored after battle.", {
+            mapId: context.explorationMap.id,
+            player: WORLD_AUTHORITY.getPlayerState()
+        });
+        return true;
+    } catch (error) {
+        WORLD_AUTHORITY.setMovementLocked(true);
+        console.error("[XANADU] Could not restore exploration after battle.", error);
+        throw error;
+    }
+}
+
 
 /* =========================================================
    ENCOUNTER SYSTEM CONNECTION
@@ -6684,6 +6823,11 @@ function connectBattleSystems(runtime) {
         );
     }
 
+    if (typeof battle.setBeforeBattleStartHandler !== "function") {
+        throw new Error("Battle Authority does not expose its pre-start lifecycle hook.");
+    }
+    battle.setBeforeBattleStartHandler(prepareBattleMapForEncounter);
+
     randomEncounter.setPartyProvider(
         getBattlePartyParticipants
     );
@@ -6718,7 +6862,7 @@ function connectBattleSystems(runtime) {
             loggedEncounterId = snapshot.encounterId;
             const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
             const sourceMarker = activeStalkerMarkers.find(marker => marker.id === snapshot.metadata?.sourceMarkerId);
-            activeBattleRoomId = sourceMarker?.roomId || getMapRoomId(WORLD_AUTHORITY.getPlayerState());
+            activeBattleRoomId = sourceMarker?.roomId || activeBattleWorldContext?.sourceRoomId || getMapRoomId(WORLD_AUTHORITY.getPlayerState());
             activeBattleIsStalkerFollowUp = snapshot.metadata?.stalkerFollowUp === true;
             if (!isTalkEncounter) {
                 flushPendingEnemyRewards(); recordedEnemyDefeats.clear();
@@ -6770,6 +6914,10 @@ function connectBattleSystems(runtime) {
             const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
             const endedRoomId = activeBattleRoomId;
             const wasStalkerFollowUp = activeBattleIsStalkerFollowUp;
+            if (!isTalkEncounter) {
+                try { restoreExplorationAfterBattle(); }
+                catch (error) { console.error("[XANADU] Battle ended without a successful exploration-floor restore.", error); }
+            }
             if (!isTalkEncounter) {
                 CHARM_YOMA_AUTHORITY.clearRegistrations();
                 abilityCooldowns.clear();
