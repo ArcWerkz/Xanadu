@@ -928,26 +928,26 @@ document.getElementById("export").addEventListener("click",async()=>{
   try{naming=getDungeonNaming(document.getElementById("dungeonName").value);}catch(error){alert(error.message);return;}
   const exportId=floorLayers.length===1?naming.firstName:naming.id;
   dungeonBaseName=exportId;
-  const manifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length],legacyManifest=["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length];
-  floorLayers.forEach((floor,index)=>{
-    const id=getFloorMapId(naming,index,floorLayers.length);
-    const bmpName=id+".bmp",objectsName=id+".objects.json",mapdataName=id+".mapdata";
-    const bmpUrl=URL.createObjectURL(encodeFloorBmp(floor));const bmpLink=document.createElement("a");bmpLink.href=bmpUrl;bmpLink.download=bmpName;bmpLink.click();setTimeout(()=>URL.revokeObjectURL(bmpUrl),1000);
-    const placementData={format:"XANADU_DUNGEON_OBJECTS_V1",width:floor.width,height:floor.height,wallHeight:floor.wallHeight??3,voidSettings:{...(floor.voidSettings||{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"})},startPosition:floor.startPosition?{...floor.startPosition}:null,placements:[...floor.placements.entries()].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");const settings=floor.chestSettings?.get(key);return {x:Number(x),z:Number(z),slot,direction:direction||null,type,...(type==="chest"?{accessoryType:settings?.accessoryType||"random",accessoryRarity:settings?.accessoryRarity||"random"}:{})};}),transitions:[...floor.transitions.values()],walls:[...(floor.walls||[])].map(([key,wall])=>wall?.kind==="segment"?{kind:"segment",x1:wall.x1,z1:wall.z1,x2:wall.x2,z2:wall.z2}:{x:Number(key.split(",")[0]),z:Number(key.split(",")[1]),profile:wall})};
-    downloadText(objectsName,JSON.stringify(placementData,null,2),"application/json");
-    downloadText(mapdataName,floorMapData(floor),"text/plain");
-    manifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+mapdataName);
-    legacyManifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+objectsName);
-  });
+  const status=document.getElementById("status");
+  status.textContent="Building XMAP archive…";
   try{
     const archive=await encodeLocalXmap(exportId,floorLayers,naming);
-    const archiveUrl=URL.createObjectURL(new Blob([archive],{type:"application/vnd.xanadu.xmap"}));const archiveLink=document.createElement("a");archiveLink.href=archiveUrl;archiveLink.download=exportId+".xmap";archiveLink.click();setTimeout(()=>URL.revokeObjectURL(archiveUrl),1000);
-    downloadText(exportId+".dungeon",["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length,"xmap="+exportId+".xmap"].join("\n")+"\n","text/plain");
-    downloadText(exportId+"-legacy.dungeon",legacyManifest.join("\n")+"\n","text/plain");
-    document.getElementById("status").textContent="Exported "+floorLayers.length+" floor(s) as a compressed .xmap archive, plus legacy BMP/sidecars and manifest.";
-  }catch(error){alert("Could not export XMAP: "+(error&&error.message?error.message:String(error)));}
-
-});
+    const archiveBlob=new Blob([archive],{type:"application/vnd.xanadu.xmap"});
+    const archiveUrl=URL.createObjectURL(archiveBlob);
+    const archiveLink=document.createElement("a");
+    archiveLink.href=archiveUrl;
+    archiveLink.download=exportId+".xmap";
+    archiveLink.style.display="none";
+    document.body.appendChild(archiveLink);
+    archiveLink.click();
+    archiveLink.remove();
+    setTimeout(()=>URL.revokeObjectURL(archiveUrl),60000);
+    status.textContent="Exported "+exportId+".xmap ("+floorLayers.length+" floor(s)).";
+  }catch(error){
+    status.textContent="XMAP export failed.";
+    alert("Could not export XMAP: "+(error&&error.message?error.message:String(error)));
+  }
+});;
 floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,walls,placements,chestSettings,startPosition,voidSettings,wallHeight,transitions})];writeVoidSettingsControls();writeWallHeightControls();populateFloorSelect();
 render();
 requestAnimationFrame(fitView);
