@@ -470,6 +470,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     }).sort((a, b) => a.id.localeCompare(b.id));
 
     const discoveredDungeonIds = [];
+    const discoveredArchives = new Map();
     const mapsDirectoryApi = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=main";
     const directoryResponse = await fetch(mapsDirectoryApi, { headers: { Accept: "application/vnd.github+json" } });
     if (directoryResponse.ok) {
@@ -483,6 +484,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
             const archive = await parseXmapBuffer(await archiveResponse.arrayBuffer());
             if (archive.id !== archiveId) throw new Error('[XANADU] XMAP filename does not match its internal dungeon ID: "' + item.name + '".');
             discoveredDungeonIds.push(archive.id);
+            discoveredArchives.set(archive.id, archive);
             for (const floor of archive.floors) {
                 if (mapIds.has(floor.id)) throw new Error('[XANADU] XMAP floor ID "' + floor.id + '" conflicts with another registered map.');
                 mapIds.add(floor.id);
@@ -545,10 +547,8 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     let archiveSource = null;
 
     if (selectedEntry.archiveUrl) {
-        const archiveResponse = await fetch(selectedEntry.archiveUrl);
-        if (!archiveResponse.ok) throw new Error('[XANADU] XMAP archive "' + selectedEntry.dungeonId + '" could not be loaded (HTTP ' + archiveResponse.status + ").");
-        const archive = await parseXmapBuffer(await archiveResponse.arrayBuffer());
-        if (archive.id !== selectedEntry.dungeonId) throw new Error("[XANADU] XMAP archive identity does not match its filename.");
+        const archive = discoveredArchives.get(selectedEntry.dungeonId);
+        if (!archive || archive.id !== selectedEntry.dungeonId) throw new Error("[XANADU] Discovered XMAP archive is unavailable or has a mismatched identity.");
         decoded = archive.floors.find(floor => floor.id === mapId);
         if (!decoded) throw new Error('[XANADU] Map "' + mapId + '" is not present in its XMAP archive.');
         if (!Array.isArray(decoded.tiles) || decoded.tiles.length === 0) throw new Error('[XANADU] Selected world map "' + mapId + '" contains no walkable terrain.');
