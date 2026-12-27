@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.111
+   Version: 1.9.112
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1495,7 +1495,11 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
     const crystallizeActive = isSoulEtcherCrystallizeWindowActive(player);
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (crystallizeActive && target && target.side === "enemy" && Number(target.vitals?.hp) > 0) {
-        const previousStunChance = (target.conditions || []).find(condition => condition.type === "soul_etcher_stun_chance");
+        const round = Number(TURN_AUTHORITY.getState().round) || 1;
+        const previousStunChance = (target.conditions || []).find(condition =>
+            condition.type === "soul_etcher_stun_chance" &&
+            Number(condition.expiresRound) > round
+        );
         const stunStacks = Math.max(0, Number(previousStunChance?.stacks) || 0) + 1;
         const stunChance = Math.min(1, stunStacks * 0.10);
         if (Math.random() < stunChance) {
@@ -1513,7 +1517,7 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
             BATTLE_AUTHORITY.updateParticipant(targetId, {
                 conditions: [
                     ...(target.conditions || []).filter(condition => condition.type !== "soul_etcher_stun_chance"),
-                    { type: "soul_etcher_stun_chance", sourceId: "player", stacks: stunStacks }
+                    { type: "soul_etcher_stun_chance", sourceId: "player", stacks: stunStacks, expiresRound: round + 2 }
                 ]
             });
             logCombat(target.name + " resisted Crystallize's stun (" + Math.round(stunChance * 100) + "% chance); its next-hit chance increased.");
@@ -1536,12 +1540,16 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
     if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) {
         return { shardCount: shards.length, stacks: 0, generated: true, chance: crystallizeActive ? 1 : LOW_CHANCE };
     }
-    const previous = (target.conditions || []).find(condition => condition.type === "soul_etcher_crystal");
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    const previous = (target.conditions || []).find(condition =>
+        condition.type === "soul_etcher_crystal" &&
+        Number(condition.expiresRound) > round
+    );
     const stacks = Math.min(3, Math.max(0, Number(previous?.stacks) || 0) + 1);
     BATTLE_AUTHORITY.updateParticipant(targetId, {
         conditions: [
             ...(target.conditions || []).filter(condition => condition.type !== "soul_etcher_crystal"),
-            { type: "soul_etcher_crystal", sourceId: "player", stacks }
+            { type: "soul_etcher_crystal", sourceId: "player", stacks, expiresRound: round + 2 }
         ]
     });
     logCombat(target.name + " gained Crystal (" + stacks + "/3) from " + (sourceId === "player" ? "Shoot" : "Perfect Clone Shoot") + ".");
@@ -1642,9 +1650,11 @@ function resolveSoulEtcherPointCrystal(target) {
         condition.type === "soul_etcher_crystal" && Number(condition.stacks) >= 3
     );
     if (!crystal) return false;
-    BATTLE_AUTHORITY.updateParticipant(target.id, {
-        conditions: (target.conditions || []).filter(condition => condition.type !== "soul_etcher_crystal")
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (player) BATTLE_AUTHORITY.updateParticipant("player", {
+        metadata: { ...(player.metadata || {}), soulEtcherCrystalShards: [] }
     });
+    logCombat("Point cleared the Player's accumulated Crystal facets. The enemy's Crystal Stacks remain until they expire or are otherwise resolved.");
     const companions = getSoulEtcherLivingCompanions().sort((a, b) =>
         (Number(a.metadata?.companionSlot) || 99) - (Number(b.metadata?.companionSlot) || 99)
     );
@@ -1654,45 +1664,103 @@ function resolveSoulEtcherPointCrystal(target) {
         const latest = BATTLE_AUTHORITY.getParticipant(next.id);
         if (latest) BATTLE_AUTHORITY.updateParticipant(next.id, { vitals: { ...latest.vitals, hp: 0 } });
         getSoulEtcherSlotOccupants(true);
-        logCombat("Point consumed the full Crystal. " + next.name + " was destroyed without an evolution bonus.");
+        logCombat("Point's Crystal interaction destroyed " + next.name + " without an evolution bonus.");
         return true;
     }
-    if (next && forceSoulEtcherEvolution(next)) return true;
+    if (next && forceSoulEtcherEvolution(next, "Point cleared the Player's Crystal facets")) return true;
     if (companions.length === 2 && companions.every(companion =>
         companion.metadata?.soulEtcherClone === true && companion.metadata?.soulEtcherStage === "perfect_clone"
     )) {
-        const player = GAME_STATE_AUTHORITY.getPlayerState();
-        syncSoulEtcherPlayerHp(Math.min(Number(player.maxHp) || Number(player.hp), Number(player.hp) + 1));
-        logCombat("Point consumed the full Crystal. Both Companions were Perfect Clones; Soul Etcher recovered 1 HP instead.");
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        syncSoulEtcherPlayerHp(Math.min(Number(playerState.maxHp) || Number(playerState.hp), Number(playerState.hp) + 1));
+        logCombat("Point cleared the Player's Crystal facets. Both Companions were Perfect Clones; Soul Etcher recovered 1 HP instead.");
         return true;
     }
-    logCombat("Point consumed the full Crystal, but no eligible Companion remained to receive its effect.");
+    logCombat("Point cleared the Player's Crystal facets, but no eligible Companion remained to receive its effect.");
     return true;
 }
 
 function resolveSoulEtcherPrimeDetonate() {
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player) throw new Error("Soul Etcher is unavailable.");
-    const primed = player.metadata?.soulEtcherPrimed === true;
+    const metadata = player.metadata || {};
+    const primed = metadata.soulEtcherPrimed === true;
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+
     if (!primed) {
         const companions = getSoulEtcherLivingCompanions();
-        const shards = getSoulEtcherCrystalShards(player);
-        if (!companions.length && !shards.length) throw new Error("Prime requires at least one living Companion or active crystal shard.");
+        if (companions.length === 0) throw new Error("Prime requires at least one living Companion.");
+        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+        if (Number(playerState.mp) < 2) throw new Error("Prime requires 2 MP.");
+        const remainingMp = Number(playerState.mp) - 2;
+        const companionIds = companions.map(companion => companion.id);
+        GAME_STATE_AUTHORITY.updatePlayer({ mp: remainingMp });
+        const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
         BATTLE_AUTHORITY.updateParticipant("player", {
-            metadata: { ...(player.metadata || {}), soulEtcherPrimed: true, soulEtcherPrimedRound: Number(TURN_AUTHORITY.getState().round) || 1 }
+            vitals: { ...latestPlayer.vitals, mp: remainingMp },
+            metadata: {
+                ...(latestPlayer.metadata || {}),
+                soulEtcherPrimed: true,
+                soulEtcherPrimedRound: round,
+                soulEtcherDetonateReady: false,
+                soulEtcherPrimedCompanionIds: companionIds
+            }
         });
-        logCombat("Soul Etcher primed all living Companions. Their actions are suppressed until Detonate; Perfect Clones may still Shoot.");
-        return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_primed", companions: companions.map(entry => entry.id) }], resourceChanges: [] };
+        for (const companion of companions) {
+            const latest = BATTLE_AUTHORITY.getParticipant(companion.id);
+            if (!latest) continue;
+            BATTLE_AUTHORITY.updateParticipant(companion.id, {
+                metadata: {
+                    ...(latest.metadata || {}),
+                    soulEtcherPrimeDamageBonusRound: round,
+                    soulEtcherPrimeDeathDetonated: false
+                }
+            });
+        }
+        logCombat("Soul Etcher spent 2 MP to Prime all living Companions. Each gains +1 damage for its upcoming Companion turn; a Primed Companion killed before Detonate deals 1 damage to its attacker.");
+        return {
+            outcome: "success",
+            turnConsumed: false,
+            effects: [{ type: "soul_etcher_primed", companions: companionIds, companionDamageBonus: 1, duration: "next_companion_turn" }],
+            resourceChanges: [{ resource: "mp", amount: -2 }]
+        };
+    }
+
+    if (metadata.soulEtcherDetonateReady !== true) {
+        throw new Error("Detonate becomes available on the Player turn after the Primed Companions complete their turn.");
     }
     const enemies = getLivingEnemies();
     if (!enemies.length) throw new Error("Detonate requires at least one living enemy.");
-    const companions = getSoulEtcherLivingCompanions();
     const shards = getSoulEtcherCrystalShards(player);
+    if (shards.length < 1) throw new Error("Detonate requires at least one Player Crystal facet.");
+    const primedIds = Array.isArray(metadata.soulEtcherPrimedCompanionIds)
+        ? metadata.soulEtcherPrimedCompanionIds
+        : [];
+    const companions = primedIds
+        .map(id => BATTLE_AUTHORITY.getParticipant(id))
+        .filter(companion => companion && Number(companion.vitals?.hp) > 0);
     const damageAmount = shards.length + companions.length;
+
     const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
     BATTLE_AUTHORITY.updateParticipant("player", {
-        metadata: { ...(latestPlayer.metadata || {}), soulEtcherPrimed: false, soulEtcherPrimedRound: null, soulEtcherCrystalShards: [] }
+        metadata: {
+            ...(latestPlayer.metadata || {}),
+            soulEtcherPrimed: false,
+            soulEtcherPrimedRound: null,
+            soulEtcherDetonateReady: false,
+            soulEtcherPrimedCompanionIds: [],
+            soulEtcherCrystalShards: []
+        }
     });
+    for (const companion of companions) {
+        const latest = BATTLE_AUTHORITY.getParticipant(companion.id);
+        if (!latest) continue;
+        const nextMetadata = { ...(latest.metadata || {}) };
+        delete nextMetadata.soulEtcherPrimeDamageBonusRound;
+        delete nextMetadata.soulEtcherPrimeDeathDetonated;
+        BATTLE_AUTHORITY.updateParticipant(companion.id, { metadata: nextMetadata });
+    }
+
     const effects = [];
     for (const enemy of enemies) {
         const latest = BATTLE_AUTHORITY.getParticipant(enemy.id);
@@ -1736,10 +1804,15 @@ function resolveSoulEtcherPrimeDetonate() {
             effects.push({ type: "detonation_survivor", actorId: companion.id });
         }
     }
-    logCombat("Detonation consumed " + shards.length + " active shard(s) and " + companions.length +
-        " living Companion(s), dealing " + damageAmount + " damage to every enemy.");
+    logCombat("Detonation consumed " + shards.length + " Player Crystal facet(s) and " + companions.length +
+        " surviving Primed Companion(s), dealing " + damageAmount + " damage to every enemy.");
     finishBattleIfResolved();
-    return { outcome: "success", turnConsumed: true, effects, resourceChanges: [{ resource: "crystal_shards", amount: -shards.length }] };
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects,
+        resourceChanges: [{ resource: "crystal_facets", amount: -shards.length }]
+    };
 }
 
 function resolveSoulEtcherAbsorb(casterId, automatic = false) {
@@ -1842,6 +1915,14 @@ function resolveSoulEtcherPlayerTurnStart() {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    if (currentPlayer?.metadata?.soulEtcherPrimed === true &&
+        currentPlayer.metadata?.soulEtcherDetonateReady !== true &&
+        round > Number(currentPlayer.metadata?.soulEtcherPrimedRound)) {
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            metadata: { ...(currentPlayer.metadata || {}), soulEtcherDetonateReady: true }
+        });
+        logCombat("The Primed Companions completed their turn. Detonate is now available.");
+    }
     expireSoulEtcherBioResilience(round);
     const nextSplitOffRound = Number(currentPlayer?.metadata?.soulEtcherSplitOffReadyRound) || 0;
     if (round < nextSplitOffRound) {
@@ -1958,6 +2039,31 @@ function resolveSoulEtcherRoundEnd() {
                     soulEtcherCrystallizeCooldownStartedRound: 0
                 }
             });
+        }
+    }
+    for (const participant of BATTLE_AUTHORITY.getParticipants()) {
+        const currentConditions = Array.isArray(participant.conditions) ? participant.conditions : [];
+        const expiredCrystalConditions = currentConditions.filter(condition =>
+            ["soul_etcher_crystal", "soul_etcher_stun_chance"].includes(condition.type) &&
+            Number(condition.expiresRound) > 0 && Number(condition.expiresRound) <= round
+        );
+        const nextConditions = currentConditions.filter(condition => !expiredCrystalConditions.includes(condition));
+        const latest = BATTLE_AUTHORITY.getParticipant(participant.id);
+        const nextMetadata = { ...(latest?.metadata || {}) };
+        let metadataChanged = false;
+        if (Number(nextMetadata.soulEtcherPrimeDamageBonusRound) > 0 &&
+            Number(nextMetadata.soulEtcherPrimeDamageBonusRound) <= round) {
+            delete nextMetadata.soulEtcherPrimeDamageBonusRound;
+            metadataChanged = true;
+        }
+        if (expiredCrystalConditions.length || metadataChanged) {
+            BATTLE_AUTHORITY.updateParticipant(participant.id, {
+                ...(expiredCrystalConditions.length ? { conditions: nextConditions } : {}),
+                ...(metadataChanged ? { metadata: nextMetadata } : {})
+            });
+            if (expiredCrystalConditions.length) {
+                logCombat(participant.name + "'s enemy Crystal Stacks / Stun buildup expired after 2 turns.");
+            }
         }
     }
     for (const clone of BATTLE_AUTHORITY.getParticipants("party").filter(participant =>
@@ -4015,6 +4121,11 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (condition.type === "adrenaline" && (condition.classAbilitiesOnly !== true || resolvingPlayerClassAbility)) outgoingDamage += Number(condition.damageBonus) || 0;
         if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
     }
+    const currentCombatRound = Number(TURN_AUTHORITY.getState().round) || 1;
+    if (source?.side === "party" && source.id !== "player" && TURN_AUTHORITY.isDogTurn() &&
+        Number(source.metadata?.soulEtcherPrimeDamageBonusRound) === currentCombatRound) {
+        outgoingDamage += 1;
+    }
     const dosaPlayerState = GAME_STATE_AUTHORITY.getPlayerState();
     const dosaBalance = dosaPlayerState.dosaBalance || {};
     const dosaDarkDominant = String(dosaPlayerState.class || "").toLowerCase() === "dosa" &&
@@ -4202,6 +4313,26 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             ...(metadata ? { metadata } : {}),
             ...(conditions !== targetConditions ? { conditions } : {})
         });
+    }
+    if (hp <= 0 && target.side === "party" && target.id !== "player" && source &&
+        source.id !== target.id) {
+        const primeOwner = BATTLE_AUTHORITY.getParticipant("player");
+        const primedIds = Array.isArray(primeOwner?.metadata?.soulEtcherPrimedCompanionIds)
+            ? primeOwner.metadata.soulEtcherPrimedCompanionIds
+            : [];
+        if (primeOwner?.metadata?.soulEtcherPrimed === true &&
+            primedIds.includes(target.id) &&
+            target.metadata?.soulEtcherPrimeDeathDetonated !== true) {
+            const latestTarget = BATTLE_AUTHORITY.getParticipant(target.id);
+            if (latestTarget) BATTLE_AUTHORITY.updateParticipant(target.id, {
+                metadata: { ...(latestTarget.metadata || {}), soulEtcherPrimeDeathDetonated: true }
+            });
+            const retaliation = applyCombatDamage(source.id, 1, target.id, true, false, false);
+            logCombat(target.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + source.name + ".");
+            if (source.side === "enemy" && retaliation.remainingHP !== null && retaliation.remainingHP <= 0) {
+                recordEnemyDefeat(source.id);
+            }
+        }
     }
     if (target.metadata?.soulEtcherClone === true && hp <= 0) {
         removeSoulEtcherCloneOnDeath(target.id);
