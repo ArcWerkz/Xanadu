@@ -3849,3 +3849,9 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Matched the Heart's graphic wrapper construction to Homunculus Arts: centered flex-column wrapper, shared 5 px gap, and 230 px maximum graphic width.
 - Preserved the Heart command, disabled-state styling, normalized HP overlay, Absorb/health feedback markers, and clone wiring/slots.
 - Updated Interface Authority to 1.26.89 and documented the verified source behavior. No browser or in-game visual test was performed.
+
+## 2026-12-26 — Dungeon Map Designer collapsible Toolbox
+
+- Reorganized Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions into individually expandable/collapsible bordered sections stacked vertically in the Toolbox. Sections start expanded and maintain independent disclosure state.
+- Removed the persistent wall-tool instruction paragraph; brush and subtract guidance now appears as contextual tooltips on the relevant controls. Existing tool buttons retain their contextual tooltips.
+- Presentation-only change. Map authoring, wall data, and runtime behavior are unchanged. No browser visual or interaction test was performed.
