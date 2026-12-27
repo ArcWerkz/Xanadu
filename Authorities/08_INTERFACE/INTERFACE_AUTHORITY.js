@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.101";
+const AUTHORITY_VERSION = "1.26.102";
 
 const xmapPreviewTasks = new Map();
 
@@ -3554,11 +3554,18 @@ function connectBattle(context) {
     if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
     state.soulEtcherHeartFlashTimer = null;
     state.deathScreenVisible = initial?.phase === "ended" && initial.result?.outcome === "defeat";
-    state.unsubscribeBattle = battle.subscribe(snapshot => {
+    state.unsubscribeBattle = battle.subscribe((snapshot, eventType) => {
         const participants = Array.isArray(snapshot?.participants) ? snapshot.participants : [];
         const playerParticipant = participants.find(participant => participant.id === "player") || null;
         const playerHp = playerParticipant ? Number(playerParticipant.vitals?.hp) : null;
-        if (snapshot?.phase === "active" && Number.isFinite(playerHp) && Number.isFinite(state.lastSoulEtcherPlayerHp) &&
+        const battleRestarted = eventType === "battle-initializing" || eventType === "battle-started";
+        if (battleRestarted) {
+            state.soulEtcherHeartFlash = null;
+            if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
+            state.soulEtcherHeartFlashTimer = null;
+            state.lastSoulEtcherPlayerHp = Number.isFinite(playerHp) ? playerHp : null;
+        }
+        if (!battleRestarted && snapshot?.phase === "active" && Number.isFinite(playerHp) && Number.isFinite(state.lastSoulEtcherPlayerHp) &&
             playerHp !== state.lastSoulEtcherPlayerHp) {
             state.soulEtcherHeartFlash = playerHp < state.lastSoulEtcherPlayerHp ? "damage" : "heal";
             if (state.soulEtcherHeartFlashTimer !== null) clearTimeout(state.soulEtcherHeartFlashTimer);
@@ -3944,7 +3951,7 @@ function renderTurnMenu() {
                 );
                 const soulEtcherUnavailable = classId === "soul_etcher" && (
                     (skillId === "absorb" && livingCompanions.length === 0) ||
-                    (skillId === "point" && Number(state.data.player?.hp) <= 2)
+                    (skillId === "point" && Number(brawlerParticipant?.vitals?.hp ?? state.data.player?.hp) <= 2)
                 );
                 const dosaChargeCount = skillId === "lantern"
                     ? Math.max(0, Number(dosaCommandState?.lanternCharges) || 0)
@@ -4700,8 +4707,12 @@ function renderSoulEtcherBodyHorror(section) {
     heartDisplay.style.flexDirection = "column";
     heartDisplay.style.alignItems = "center";
     heartDisplay.style.gap = "5px";
-    const currentHp = Number.isFinite(Number(player.hp)) ? Math.max(0, Number(player.hp)) : 0;
-    const maxHp = Number.isFinite(Number(player.maxHp)) ? Math.max(0, Number(player.maxHp)) : 0;
+    const playerParticipant = state.combatParticipants.find(participant => participant.id === "player") || null;
+    const playerVitals = playerParticipant?.vitals || player;
+    const currentHp = Number.isFinite(Number(playerVitals.hp)) ? Math.max(0, Number(playerVitals.hp)) : 0;
+    const accessoryBonuses = getEquipmentBonuses();
+    const maxHpBase = Number(player.maxHp ?? playerVitals.maxHp);
+    const maxHp = Number.isFinite(maxHpBase) ? Math.max(0, maxHpBase + accessoryBonuses.maxHp) : 0;
     const hpRatio = maxHp > 0 ? Math.max(0, Math.min(1, currentHp / maxHp)) : 0;
     const heart = element("div", "xan-soul-etcher-heart");
     heart.style.position = "relative";
