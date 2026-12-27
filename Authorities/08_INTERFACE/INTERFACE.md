@@ -1,8 +1,8 @@
-## Unlocked door Talk action — Interface Authority 1.26.95
+## Unlocked door Talk action — Interface Authority 1.26.96
 
 When CORE begins a door Talk encounter, the Player command menu is titled **TALK // DOOR** and presents one action: **OPEN**. This is the same menu path for authored green-edge unlocked doors and red-edge doors unlocked with a matching key. Locked doors continue using the existing key prompt and key-only Inventory selection; the OPEN action is not offered until the door is unlocked. Interface Authority only renders and routes the command; CORE and World Authority own the interaction and door state.
 
-<!-- Interface Authority version: 1.26.95 -->
+<!-- Interface Authority version: 1.26.96 -->
 
 ## Brawler combat interface
 
@@ -92,7 +92,7 @@ The header **OPTIONS** service opens the shared Service Panel window. Its conten
 - The shared Inventory exposes Fuse Tarots outside battle, with two regular Tarot slots, a 50/50 Lucky Tarot preview, and a FUSE transaction. The Form 5 Spellbook Transfer interface remains in Dog's Discipline, including Condition selection and Yes/No replacement.
 - Inspecting a locked red-edge door displays its description in a Yes/No key-use prompt. Yes opens Inventory restricted to KEY items, each with a **USE KEY** action; No is handled by CORE and turns the Player away from the door. The Interface does not validate key compatibility or change door state. CORE consumes a matching key and unlocks the door without opening it; wrong keys remain in Inventory. Inspecting an already-unlocked green-edge or key-unlocked red-edge door starts the shared Talk encounter. Its heading is **TALK // DOOR**, and its sole action is **OPEN**. The Interface only presents/routes that action; CORE and World Authority perform the state change.
 - Article text is escaped before insertion into the Help article pane.
-- Interface Authority version: **1.26.95**. The key-only door Inventory continues to classify legacy key records by canonical key name even when their category/type metadata is incomplete.
+- Interface Authority version: **1.26.96**. The key-only door Inventory continues to classify legacy key records by canonical key name even when their category/type metadata is incomplete.
 
 ## Verification
 
