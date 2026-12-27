@@ -3937,3 +3937,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Extended the normalized Body Horror Heart readout from two to six decimal places. The main mechanical counter displays four decimal places, followed by a smaller two-digit micro value representing the final two places (for example, 0.4625 with micro 46 represents 0.462546).
 - The primary and micro values are formatted from the same clamped HP ratio that drives the red blood fill. The micro value remains inside the existing unframed clickable Heart transfer control.
 - Interface Authority advanced to **1.26.94**. Source-level verification only; no browser visual or in-game rendering test was performed.
+
+
+## 2026-12-26 — Reconcile physical door lifecycle documentation
+
+- Reconciled the World, CORE, Interface, Geometry, and map-authoring dossiers with the implemented door state model: `locked` → `unlocked/closed` → `opened`.
+- Green `unlocked` edge runs and red `locked` edge runs both instantiate physical, inspectable doors. Green doors begin unlocked/closed; red doors require a matching Rusty, Silver, or Boss Key, which is consumed on successful unlock.
+- Unlocking leaves the door physically closed. Both door types use the same **TALK // DOOR** encounter and **OPEN** action; opening hides the model and removes its movement obstacle.
+- Documented separate per-map persistence for unlocked and opened door states, and clarified the root Glossary linkback.
+- Runtime versions: CORE_ENTRY **1.9.102**; World Authority **1.14.2**; World Instance **1.7.6**; Interface Authority **1.26.95**; Geometry Authority **1.6.4**; Dungeon Builder **1.5.9**. Documentation-only reconciliation; no runtime code changed and no browser/in-game test was performed.
