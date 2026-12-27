@@ -4691,7 +4691,7 @@ function renderSoulEtcherBodyHorror(section) {
     }
     const hpPrecision = hpRatio.toFixed(6);
     const hpValue = makeCommand("", 
-        "ability.body_horror_heart", clones.length === 0 || currentHp <= 1);
+        "ability.body_horror_heart", currentHp <= 1);
     hpValue.appendChild(document.createTextNode(hpPrecision.slice(0, 6)));
     const hpMicro = element("span", "xan-soul-etcher-heart-micro", "." + hpPrecision.slice(6));
     hpMicro.style.fontSize = "10px";
