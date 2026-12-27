@@ -352,6 +352,7 @@ export function createWorldInstance(options = {}) {
     );
     const doorRecords = new Map();
     const doorById = new Map();
+    const chestById = new Map();
     const doorMaterials = [];
     const placementObstacles = [];
     const activeRooms = mapData ? [] : ROOMS;
@@ -812,18 +813,19 @@ export function createWorldInstance(options = {}) {
         world.add(chest);
         placementObstacles.push(chest);
 
-        let opened = false;
-        registerObservationTarget({ id: "loot_chest_" + id, type: "loot_chest", object: chest, x, z, label: "Chest", describe: () => opened ? "The chest stands open. Its contents have been disturbed." : "A wooden chest sits here, its lid closed." });
+        const chestState = { opened: false, lid };
+        chestById.set(id, chestState);
+        registerObservationTarget({ id: "loot_chest_" + id, type: "loot_chest", object: chest, x, z, label: "Chest", describe: () => chestState.opened ? "The chest stands open. Its contents have been disturbed." : "A wooden chest sits here, its lid closed." });
         registerInspectableTarget({
             id: "loot_chest_" + id,
             type: "loot_chest",
             x,
             z,
             inspect() {
-                if (opened) return { opened: false, alreadyOpened: true, roomId: id,
+                if (chestState.opened) return { opened: false, alreadyOpened: true, roomId: id,
                     accessoryType: lootSettings.accessoryType || "random",
                     accessoryRarity: lootSettings.accessoryRarity || "random" };
-                opened = true;
+                chestState.opened = true;
                 lid.rotation.x = -Math.PI / 2;
                 return { opened: true, alreadyOpened: false, roomId: id,
                     accessoryType: lootSettings.accessoryType || "random",
@@ -1761,6 +1763,32 @@ export function createWorldInstance(options = {}) {
             door.mesh.visible = false;
             const obstacleIndex = placementObstacles.indexOf(door.mesh);
             if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
+            return true;
+        },
+        getPersistentState() {
+            return Object.freeze({
+                openedDoors: Object.freeze([...doorById.values()].filter(door => door.opened).map(door => door.id)),
+                openedChests: Object.freeze([...chestById.entries()].filter(([, chest]) => chest.opened).map(([id]) => id))
+            });
+        },
+        restorePersistentState(persistentState = null) {
+            if (!persistentState || typeof persistentState !== "object") return false;
+            const openedDoors = new Set(Array.isArray(persistentState.openedDoors) ? persistentState.openedDoors : []);
+            const openedChests = new Set(Array.isArray(persistentState.openedChests) ? persistentState.openedChests : []);
+            for (const id of openedDoors) {
+                const door = doorById.get(id);
+                if (!door) continue;
+                door.opened = true;
+                door.mesh.visible = false;
+                const obstacleIndex = placementObstacles.indexOf(door.mesh);
+                if (obstacleIndex >= 0) placementObstacles.splice(obstacleIndex, 1);
+            }
+            for (const id of openedChests) {
+                const chest = chestById.get(id);
+                if (!chest) continue;
+                chest.opened = true;
+                chest.lid.rotation.x = -Math.PI / 2;
+            }
             return true;
         },
 
