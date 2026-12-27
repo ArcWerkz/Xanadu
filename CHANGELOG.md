@@ -1,3 +1,11 @@
+## 2026-12-26 — Dungeon Map Designer directional handles
+
+- Replaced the transition Facing dropdown with a small red arrow on the selected UP/DN stair. Dragging snaps to the four cardinal directions and updates the stair's existing facing data without moving or transforming the object.
+- Synchronized the facing edit to the stair counterpart on the adjacent floor. Adjacent stair stamping inherits the edited facing; new independent stairs default North.
+- Kept Area Portal Pairs omnidirectional; their endpoints do not display a facing handle.
+- Updated the Geometry dossier, map-authoring guide, Geometry changelog, and root glossary/linkback index. BMP, JSON sidecar, mapdata, and runtime contracts remain unchanged.
+- JavaScript syntax validation passed. Browser visual, pointer interaction, undo, and in-game stair traversal tests remain outstanding.
+
 ## 2026-12-26 — Optimize startup map detection
 
 - Replaced the GitHub Contents API directory scan with the small same-origin `Authorities/03_GEOMETRY/MAPS/catalogue.json` registry. Startup no longer depends on GitHub API rate limits or directory-listing requests.
