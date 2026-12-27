@@ -150,6 +150,13 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         throw new TypeError("[XANADU] Dungeon object sidecar has an invalid format or map size.");
     }
 
+    const wallProfiles = new Set(["slash", "backslash", "leftBracket", "rightBracket"]);
+    const walls = (Array.isArray(data.walls) ? data.walls : []).map((wall, index) => {
+        if (!wall || !Number.isInteger(wall.x) || !Number.isInteger(wall.z) || wall.x < 0 || wall.z < 0 || wall.x >= mapWidth || wall.z >= mapHeight || !wallProfiles.has(wall.profile)) throw new Error(`[XANADU] Invalid wall profile at entry ${index}.`);
+        return Object.freeze({ x: wall.x, z: wall.z, profile: wall.profile });
+    });
+    if (new Set(walls.map(wall => tileKey(wall.x, wall.z))).size !== walls.length) throw new Error("[XANADU] Dungeon object sidecar contains duplicate wall segments.");
+
     const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
@@ -330,6 +337,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     });
     return Object.freeze({
         placements: Object.freeze(placements),
+        walls: Object.freeze(walls),
         startPosition,
         transitions: Object.freeze(normalizedTransitions)
     });
@@ -488,7 +496,7 @@ function parseMapDataText(text, mapTiles = null) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
-    const values = new Map(), placements = [], transitions = [];
+    const values = new Map(), placements = [], transitions = [], walls = [];
     let startPosition = null;
     for (const line of lines) {
         const split = line.indexOf("=");
@@ -505,6 +513,10 @@ function parseMapDataText(text, mapTiles = null) {
             const parts = value.split("|");
             if (parts.length !== 3) throw new Error("[XANADU] Start record requires x|z|direction.");
             startPosition = { x: Number(parts[0]), z: Number(parts[1]), direction: Number(parts[2]) };
+        } else if (key === "wall") {
+            const parts = value.split("|");
+            if (parts.length !== 3) throw new Error("[XANADU] Wall record requires x|z|profile.");
+            walls.push({ x: Number(parts[0]), z: Number(parts[1]), profile: parts[2] });
         } else if (key === "transition") {
             const parts = value.split("|");
             if (parts.length !== 10 && parts.length !== 11) throw new Error("[XANADU] Transition record requires ten fields plus optional generated-from ID.");
@@ -531,7 +543,7 @@ function parseMapDataText(text, mapTiles = null) {
     }
     const legacy = parseMapObjectData({
         format: "XANADU_DUNGEON_OBJECTS_V1", width, height,
-        placements, startPosition
+        placements, walls, startPosition
     }, width, height, mapTiles);
     const ids = new Set();
     const validKinds = new Set(["area", "up", "down"]);
@@ -566,7 +578,7 @@ function parseMapDataText(text, mapTiles = null) {
     }
     return Object.freeze({
         format: "XANADU_MAPDATA_V1", width, height,
-        placements: legacy.placements, startPosition: legacy.startPosition,
+        placements: legacy.placements, walls: legacy.walls, startPosition: legacy.startPosition,
         transitions: Object.freeze(transitions)
     });
 }
@@ -736,6 +748,7 @@ function createDungeonBuilder(options = {}) {
             wallCount: walls.length,
             floors,
             walls,
+            profileWalls: [],
             createdAt: Date.now()
         };
 
@@ -780,6 +793,7 @@ function createDungeonBuilder(options = {}) {
                 ...(placement.type === "chest" ? { accessoryType: placement.accessoryType || "random", accessoryRarity: placement.accessoryRarity || "random" } : {})
             }))
             : [];
+        plan.profileWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).map(wall => ({ x: wall.x, z: wall.z, profile: wall.profile, tileSize: plan.tileSize, height: configuration.wallHeight, thickness: configuration.wallThickness }));
         plan.placements = [...edgePlacements, ...objectPlacements];
         plan.doors = buildDoorRuns(mapData.edges);
         plan.mapId = mapData.id || null;
