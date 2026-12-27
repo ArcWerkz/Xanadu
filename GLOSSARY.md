@@ -1,3 +1,14 @@
+## Exploration Eye and deceptive-object runtime terms
+
+- **Eye acquisition ring** — Separate tick-mark UI around the unchanged Eye glyph. It fills after 1,000 ms of continuous target lock; release commits the target and exposes its action.
+- **Falsifier Tool** — One-tile black open-square map-authoring tool with a dropdown for deceptive object states.
+- **False Candle** — Special candle switch; EXTINGUISH opens linked False Doors when all assigned switches are extinguished, or rolls a room event when unlinked.
+- **False Door** — Deceptive door edge; DEMOLISH opens it after its linked switches are extinguished, or immediately if no candle is associated.
+- **Booby Trapped Chest** — Special instance chest using DISARM; its Medium Chance reward is Tarot, Yōma Charm, or 2,000–5,000 Gold, with a separate Medium Chance 1-damage check.
+- **Booby Trapped Door** — Door using LOCKPICK and a Yes / No risk prompt.
+- **Magically Sealed Door** — Door using DISPEL; 1 MP per attempt with the specified success, damage, and surcharge chances.
+
+
 ## Exploration interaction and deceptive-object terms
 
 - **Eye acquisition ring** — A separate tick-mark ring around the existing Eye glyph. It fills while the held Eye remains aimed at an eligible target; completion followed by release commits the target and exposes its action. It does not replace or modify the Eye glyph.
