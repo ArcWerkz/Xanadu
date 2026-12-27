@@ -116,9 +116,13 @@ function parseMapImageData(imageData) {
             );
         }
         if (marker === "black") return;
-        if (marker === "corridor" || marker === "room" || marker === "startRoom" || marker === "safeRoom" || marker === "water" || marker === "battleRoom" || marker === "bossRoom") {
+        // Terrain colors in edge pixels mean "no explicit edge marker".
+        // The edge channel is independent from tile terrain; only recognized
+        // edge markers (Yōma, locked, unlocked) create edge placements.
+        if (["corridor", "room", "startRoom", "safeRoom", "water", "bossRoom"].includes(marker)) return;
+        if (marker !== "yoma" && marker !== "locked" && marker !== "unlocked") {
             throw new Error(
-                `[XANADU] Terrain color used as an edge marker at ${px},${py}.`
+                `[XANADU] Unsupported edge marker at image pixel ${px},${py}.`
             );
         }
         edges.push({ x, z, direction, type: marker });
