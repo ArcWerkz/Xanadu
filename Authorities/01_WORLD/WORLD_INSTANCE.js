@@ -594,73 +594,74 @@ export function createWorldInstance(options = {}) {
        WALL CONSTRUCTION
        ----------------------------------------------------- */
 
-    const wallHeight = 3.5;
+    /*
+     * Walls are authored geometry, not an automatic consequence of
+     * a floor boundary. Open edges remain open so platforms and recessed
+     * voids stay visible across the world.
+     */
+    const wallHeight = Number(mapData?.wallHeight ?? 3);
     const wallThickness = 0.18;
 
-    const directions = [
-        { x: 0, z: -1, side: "north" },
-        { x: 1, z: 0, side: "east" },
-        { x: 0, z: 1, side: "south" },
-        { x: -1, z: 0, side: "west" }
-    ];
+    function addAuthoredWallSegment(x1, z1, x2, z2, label) {
+        const dx = x2 - x1;
+        const dz = z2 - z1;
+        const length = Math.hypot(dx, dz);
+        if (length <= 0) return;
 
-    for (const key of worldFloorSet) {
-        const [x, z] = key.split(",").map(Number);
+        const position = new THREE.Vector3(
+            (x1 + x2) / 2,
+            wallHeight / 2,
+            (z1 + z2) / 2
+        );
+        const geometry = createWorldBoxGeometry(
+            length,
+            wallHeight,
+            wallThickness,
+            position
+        );
+        const wall = new THREE.Mesh(geometry, materials.wall);
+        wall.name = label;
+        wall.position.copy(position);
+        wall.rotation.y = -Math.atan2(dz, dx);
+        wall.castShadow = true;
+        wall.receiveShadow = true;
 
-        for (const direction of directions) {
-            const nx = x + direction.x;
-            const nz = z + direction.z;
+        registerMaterialTarget(wall, MATERIAL_IDS.WALL);
+        world.add(wall);
+        placementObstacles.push(wall);
+    }
 
-            if (worldFloorSet.has(tileKey(nx, nz))) {
-                continue;
-            }
-
-            if (mapEdgeSet.has(
-                tileKey(x, z) + "," + direction.side
-            )) {
-                continue;
-            }
-
-            const horizontal =
-                direction.side === "north" ||
-                direction.side === "south";
-
-            const width = horizontal ? 1 : wallThickness;
-            const depth = horizontal ? wallThickness : 1;
-
-            const position = new THREE.Vector3(
-                x + 0.5 + direction.x * 0.5,
-                wallHeight / 2,
-                z + 0.5 + direction.z * 0.5
+    for (const [index, wall] of (mapData?.walls || []).entries()) {
+        if (wall.kind === "segment") {
+            addAuthoredWallSegment(
+                wall.x1,
+                wall.z1,
+                wall.x2,
+                wall.z2,
+                `AUTHORED_WALL_SEGMENT_${index}`
             );
+            continue;
+        }
 
-            const geometry = createWorldBoxGeometry(
-                width,
-                wallHeight,
-                depth,
-                position
+        const x = wall.x;
+        const z = wall.z;
+        const profiles = {
+            slash: [[0.125, 0.875], [0.875, 0.125]],
+            backslash: [[0.125, 0.125], [0.875, 0.875]],
+            leftBracket: [[0.72, 0.125], [0.28, 0.125], [0.28, 0.875], [0.72, 0.875]],
+            rightBracket: [[0.28, 0.125], [0.72, 0.125], [0.72, 0.875], [0.28, 0.875]]
+        };
+        const points = profiles[wall.profile];
+        if (!points) continue;
+
+        for (let point = 0; point < points.length - 1; point++) {
+            addAuthoredWallSegment(
+                x + points[point][0],
+                z + points[point][1],
+                x + points[point + 1][0],
+                z + points[point + 1][1],
+                `AUTHORED_WALL_${wall.profile.toUpperCase()}_${x}_${z}_${point}`
             );
-
-            const wall = new THREE.Mesh(
-                geometry,
-                materials.wall
-            );
-
-            wall.name =
-                `WALL_${direction.side.toUpperCase()}_${x}_${z}`;
-
-            wall.position.copy(position);
-
-            wall.castShadow = true;
-            wall.receiveShadow = true;
-
-            registerMaterialTarget(
-                wall,
-                MATERIAL_IDS.WALL
-            );
-
-            world.add(wall);
-            placementObstacles.push(wall);
         }
     }
 
