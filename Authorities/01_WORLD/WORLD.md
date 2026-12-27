@@ -4,11 +4,11 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.11**.
+World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.12**.
 
 ## Isolated map snapshot rendering
 
-World Instance supports an opt-in previewOnly construction mode for XMAP map snapshots. It builds the same Three.js world geometry from decoded floor data on a detached canvas, applies the shared Material Authority materials, and renders without registering global keyboard/resize listeners or starting the live exploration render loop. renderSnapshot() accepts a camera pose, renders one frame, and returns an encoded WebP Blob. Preview instances are shut down and their WebGL contexts released after capture; they never replace or move the active Player camera. The snapshot cache selects a representative connected room component and places a first-person camera inside it.
+World Instance supports an opt-in previewOnly construction mode for XMAP snapshots and Designer previews. It builds Three.js world geometry from the designated floor on a detached canvas, applies shared Material Authority materials in the runtime cache path, and renders without registering global keyboard/resize listeners or starting the live exploration render loop. `renderSnapshot()` accepts a camera pose, renders one frame, and returns an encoded WebP Blob. Preview-only instances render authored encounter/object markers; the snapshot workflow attaches cloned Boss Yōma model geometry without sharing disposable mesh resources with the live world. Preview instances are shut down and their WebGL contexts released after capture; they never replace or move the active Player camera. The Preview Player supplies the camera tile and cardinal facing.
 
 ## World Instance
 
