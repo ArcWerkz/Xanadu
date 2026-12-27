@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.116
+   Version: 1.9.117
 
    Responsibilities:
    - Register all runtime authorities.
@@ -750,27 +750,10 @@ const SKILL_EXECUTION_AUTHORITY =
                 if (attacker?.side === "party" && attacker.id !== "player") markAccessoryCompanionKill();
             }
             if (targetSide === "party" && targetId !== "player" && damage > 0) loadSharpshooterRound("devil");
-            if (targetSide === "party" && targetId !== "player" && remainingHP <= 0 && sourceActorId) {
-                const primeOwner = BATTLE_AUTHORITY.getParticipant("player");
-                const primedIds = Array.isArray(primeOwner?.metadata?.soulEtcherPrimedCompanionIds)
-                    ? primeOwner.metadata.soulEtcherPrimedCompanionIds
-                    : [];
-                const primedCompanion = BATTLE_AUTHORITY.getParticipant(targetId);
-                const attacker = BATTLE_AUTHORITY.getParticipant(sourceActorId);
-                if (primeOwner?.metadata?.soulEtcherPrimed === true &&
-                    primedIds.includes(targetId) &&
-                    primedCompanion?.metadata?.soulEtcherPrimeDeathDetonated !== true &&
-                    attacker && Number(attacker.vitals?.hp) > 0 && attacker.id !== targetId) {
-                    BATTLE_AUTHORITY.updateParticipant(targetId, {
-                        metadata: { ...(primedCompanion.metadata || {}), soulEtcherPrimeDeathDetonated: true }
-                    });
-                    const retaliation = applyCombatDamage(attacker.id, 1, null, true, false, false);
-                    logCombat(primedCompanion.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + attacker.name + ".");
-                    if (attacker.side === "enemy" && retaliation.remainingHP !== null && retaliation.remainingHP <= 0) {
-                        recordEnemyDefeat(attacker.id);
-                        finishBattleIfResolved();
-                    }
-                }
+            if (targetSide === "party" && targetId !== "player" && remainingHP <= 0) {
+                resolveSoulEtcherPrimedCompanionDeath(targetId, sourceActorId);
+                const deadCompanion = BATTLE_AUTHORITY.getParticipant(targetId);
+                if (deadCompanion?.metadata?.soulEtcherClone === true) removeSoulEtcherCloneOnDeath(targetId);
             }
             if (targetId === "dog" && damage > 0) void resolveDogBraceDamageReaction({ targetId, damage, remainingHP });
             if (targetId === "player" && damage >= 3) loadSharpshooterRound("judgement");
@@ -1301,7 +1284,7 @@ function removeSoulEtcherCloneOnDeath(participantId, reason = "was defeated") {
     return true;
 }
 
-function resolveSoulEtcherSubstitution(incomingDamage) {
+function resolveSoulEtcherSubstitution(incomingDamage, attackerId = null) {
     if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "soul_etcher" ||
         Number(incomingDamage) <= 0) return null;
     const candidates = getSoulEtcherCloneParticipants()
@@ -1312,10 +1295,39 @@ function resolveSoulEtcherSubstitution(incomingDamage) {
         const latest = BATTLE_AUTHORITY.getParticipant(clone.id);
         if (!latest) continue;
         BATTLE_AUTHORITY.updateParticipant(clone.id, { vitals: { ...latest.vitals, hp: 0 } });
+        resolveSoulEtcherPrimedCompanionDeath(clone.id, attackerId);
         removeSoulEtcherCloneOnDeath(clone.id, "sacrificed itself through Substitution and absorbed the Player's damage");
         return { actorId: clone.id, actorName: clone.name, damage: Number(incomingDamage) };
     }
     return null;
+}
+
+function resolveSoulEtcherPrimedCompanionDeath(targetId, attackerId = null) {
+    const primeOwner = BATTLE_AUTHORITY.getParticipant("player");
+    const primedIds = Array.isArray(primeOwner?.metadata?.soulEtcherPrimedCompanionIds)
+        ? primeOwner.metadata.soulEtcherPrimedCompanionIds
+        : [];
+    if (primeOwner?.metadata?.soulEtcherPrimed !== true || !primedIds.includes(targetId)) return false;
+    const target = BATTLE_AUTHORITY.getParticipant(targetId);
+    if (!target) return false;
+    const attacker = attackerId ? BATTLE_AUTHORITY.getParticipant(attackerId) : null;
+    const canRetaliate = attacker && Number(attacker.vitals?.hp) > 0 &&
+        attacker.id !== targetId && target.metadata?.soulEtcherPrimeDeathDetonated !== true;
+    const nextMetadata = {
+        ...(target.metadata || {}),
+        soulEtcherPrimeDied: true,
+        ...(canRetaliate ? { soulEtcherPrimeDeathDetonated: true } : {})
+    };
+    BATTLE_AUTHORITY.updateParticipant(targetId, { metadata: nextMetadata });
+    if (canRetaliate) {
+        const retaliation = applyCombatDamage(attacker.id, 1, null, true, false, false);
+        logCombat(target.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + attacker.name + ".");
+        if (attacker.side === "enemy" && retaliation.remainingHP !== null && retaliation.remainingHP <= 0) {
+            recordEnemyDefeat(attacker.id);
+        }
+        if (retaliation.remainingHP !== null && retaliation.remainingHP <= 0) finishBattleIfResolved();
+    }
+    return true;
 }
 
 function getSoulEtcherCloneParticipants() {
@@ -1685,6 +1697,7 @@ function resolveSoulEtcherPointCrystal(target) {
     if (next && next.metadata?.soulEtcherClone !== true) {
         const latest = BATTLE_AUTHORITY.getParticipant(next.id);
         if (latest) BATTLE_AUTHORITY.updateParticipant(next.id, { vitals: { ...latest.vitals, hp: 0 } });
+        resolveSoulEtcherPrimedCompanionDeath(next.id, "player");
         getSoulEtcherSlotOccupants(true);
         logCombat("Point's Crystal interaction destroyed " + next.name + " without an evolution bonus.");
         return true;
@@ -1735,7 +1748,8 @@ function resolveSoulEtcherPrimeDetonate() {
                 metadata: {
                     ...(latest.metadata || {}),
                     soulEtcherPrimeDamageBonusRound: round,
-                    soulEtcherPrimeDeathDetonated: false
+                    soulEtcherPrimeDeathDetonated: false,
+                    soulEtcherPrimeDied: false
                 }
             });
         }
@@ -1760,7 +1774,8 @@ function resolveSoulEtcherPrimeDetonate() {
         : [];
     const companions = primedIds
         .map(id => BATTLE_AUTHORITY.getParticipant(id))
-        .filter(companion => companion && Number(companion.vitals?.hp) > 0);
+        .filter(companion => companion && Number(companion.vitals?.hp) > 0 &&
+            companion.metadata?.soulEtcherPrimeDied !== true);
     const damageAmount = shards.length + companions.length;
 
     const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -1774,13 +1789,14 @@ function resolveSoulEtcherPrimeDetonate() {
             soulEtcherCrystalShards: []
         }
     });
-    for (const companion of companions) {
-        const latest = BATTLE_AUTHORITY.getParticipant(companion.id);
+    for (const companionId of primedIds) {
+        const latest = BATTLE_AUTHORITY.getParticipant(companionId);
         if (!latest) continue;
         const nextMetadata = { ...(latest.metadata || {}) };
         delete nextMetadata.soulEtcherPrimeDamageBonusRound;
         delete nextMetadata.soulEtcherPrimeDeathDetonated;
-        BATTLE_AUTHORITY.updateParticipant(companion.id, { metadata: nextMetadata });
+        delete nextMetadata.soulEtcherPrimeDied;
+        BATTLE_AUTHORITY.updateParticipant(companionId, { metadata: nextMetadata });
     }
 
     const effects = [];
@@ -1844,6 +1860,7 @@ function resolveSoulEtcherAbsorb(casterId, automatic = false) {
     const target = targets[Math.floor(Math.random() * targets.length)];
     if (Math.random() < MEDIUM_CHANCE) {
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp: 0 } });
+        resolveSoulEtcherPrimedCompanionDeath(target.id, casterId);
         getSoulEtcherSlotOccupants(true);
         logCombat(target.name + " was killed by Absorb.");
         const latestCaster = BATTLE_AUTHORITY.getParticipant(casterId);
@@ -1993,6 +2010,7 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
             if (latest) BATTLE_AUTHORITY.updateParticipant(cloneId, {
                 vitals: { ...latest.vitals, hp: 0 }
             });
+            resolveSoulEtcherPrimedCompanionDeath(cloneId);
             removeSoulEtcherCloneOnDeath(cloneId, "died when Substantiate failed");
             return;
         }
@@ -4279,7 +4297,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         }
     }
     if (target.id === "player" && damage > 0) {
-        const substitution = resolveSoulEtcherSubstitution(damage);
+        const substitution = resolveSoulEtcherSubstitution(damage, sourceActorId);
         if (substitution) {
             logCombat("Substitution redirected " + substitution.damage + " incoming damage to " + substitution.actorName + ".");
             return { damage: 0, remainingHP: target.vitals.hp, redirected: true, substitution: true, substituteId: substitution.actorId };
@@ -4338,26 +4356,8 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             ...(conditions !== targetConditions ? { conditions } : {})
         });
     }
-    if (hp <= 0 && target.side === "party" && target.id !== "player" && source &&
-        Number(source.vitals?.hp) > 0 && source.id !== target.id) {
-        const primeOwner = BATTLE_AUTHORITY.getParticipant("player");
-        const primedIds = Array.isArray(primeOwner?.metadata?.soulEtcherPrimedCompanionIds)
-            ? primeOwner.metadata.soulEtcherPrimedCompanionIds
-            : [];
-        if (primeOwner?.metadata?.soulEtcherPrimed === true &&
-            primedIds.includes(target.id) &&
-            target.metadata?.soulEtcherPrimeDeathDetonated !== true) {
-            const latestTarget = BATTLE_AUTHORITY.getParticipant(target.id);
-            if (latestTarget) BATTLE_AUTHORITY.updateParticipant(target.id, {
-                metadata: { ...(latestTarget.metadata || {}), soulEtcherPrimeDeathDetonated: true }
-            });
-            const retaliation = applyCombatDamage(source.id, 1, null, true, false, false);
-            logCombat(target.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + source.name + ".");
-            if (source.side === "enemy" && retaliation.remainingHP !== null && retaliation.remainingHP <= 0) {
-                recordEnemyDefeat(source.id);
-                finishBattleIfResolved();
-            }
-        }
+    if (hp <= 0 && target.side === "party" && target.id !== "player") {
+        resolveSoulEtcherPrimedCompanionDeath(target.id, source?.id || null);
     }
     if (target.metadata?.soulEtcherClone === true && hp <= 0) {
         removeSoulEtcherCloneOnDeath(target.id);
