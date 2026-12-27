@@ -206,7 +206,7 @@ function createArchitecture(scene, options = {}) {
         return mesh;
     }
 
-    function createVoidEdge(descriptor) {
+    function createVoidEdge(descriptor, material) {
         const horizontal = descriptor.direction === "north" || descriptor.direction === "south";
         const mesh = new THREE.Mesh(
             new THREE.BoxGeometry(
@@ -214,7 +214,7 @@ function createArchitecture(scene, options = {}) {
                 descriptor.height,
                 horizontal ? descriptor.thickness : descriptor.width
             ),
-            wallMaterial
+            material
         );
         mesh.position.set(descriptor.x, -descriptor.height / 2, descriptor.z);
         mesh.castShadow = configuration.castShadow;
@@ -256,7 +256,7 @@ function createArchitecture(scene, options = {}) {
         group.name = "XANADU_GENERATED_ARCHITECTURE";
 
         for (const descriptor of plan.voids || []) group.add(createVoidSurface(descriptor, voidMaterial));
-        for (const descriptor of plan.voidEdges || []) group.add(createVoidEdge(descriptor));
+        for (const descriptor of plan.voidEdges || []) group.add(createVoidEdge(descriptor, voidMaterial));
 
         if (includeFloors && Array.isArray(plan.floors)) {
             for (const descriptor of plan.floors) {
