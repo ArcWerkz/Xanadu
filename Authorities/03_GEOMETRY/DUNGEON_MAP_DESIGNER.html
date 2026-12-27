@@ -669,37 +669,45 @@ function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
   return {...restored,wallHeight:parsedWallHeight,transitions:new Map(transitions.map(t=>[t.id,t]))};
 }
 
+function xmapCrc32(bytes){let crc=0xffffffff;for(const byte of bytes){crc^=byte;for(let bit=0;bit<8;bit++)crc=(crc>>>1)^(crc&1?0xedb88320:0);}return (crc^0xffffffff)>>>0;}
+function encodeXmapZip(name,data){
+  const encoder=new TextEncoder(),fileName=encoder.encode(name),crc=xmapCrc32(data),local=new Uint8Array(30+fileName.length),lv=new DataView(local.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0,true);lv.setUint16(8,0,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,fileName.length,true);local.set(fileName,30);
+  const central=new Uint8Array(46+fileName.length),cv=new DataView(central.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0,true);cv.setUint16(10,0,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,fileName.length,true);central.set(fileName,46);
+  const end=new Uint8Array(22),ev=new DataView(end.buffer);ev.setUint32(0,0x06054b50,true);ev.setUint16(8,1,true);ev.setUint16(10,1,true);ev.setUint32(12,central.length,true);ev.setUint32(16,local.length+data.length,true);
+  const output=new Uint8Array(local.length+data.length+central.length+end.length);let p=0;for(const part of [local,data,central,end]){output.set(part,p);p+=part.length;}return output.buffer;
+}
 async function decodeLocalXmap(file){
-  const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer);
-  if(buffer.byteLength<=16||new TextDecoder().decode(bytes.subarray(0,10))!=="XANADUXMAP"||bytes[10]!==1||bytes[11]!==0)throw new Error("Unsupported or truncated XMAP file.");
-  const expected=new DataView(buffer).getUint32(12,true);if(!expected||expected>64*1024*1024)throw new Error("XMAP payload length is invalid.");
-  if(typeof DecompressionStream!=="function")throw new Error("This browser does not support XMAP decompression.");
-  const stream=new Blob([bytes.subarray(16)]).stream().pipeThrough(new DecompressionStream("deflate"));
-  const raw=new Uint8Array(await new Response(stream).arrayBuffer());if(raw.length!==expected)throw new Error("XMAP payload length mismatch.");
-  const payload=JSON.parse(new TextDecoder().decode(raw));
+  const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer),view=new DataView(buffer);let end=-1;
+  for(let p=Math.max(0,bytes.length-65557);p<=bytes.length-22;p++)if(view.getUint32(p,true)===0x06054b50)end=p;
+  if(end<0)throw new Error("XMAP is not a valid ZIP archive.");
+  const count=view.getUint16(end+10,true),size=view.getUint32(end+12,true),offset=view.getUint32(end+16,true);if(offset+size>end)throw new Error("XMAP ZIP directory is invalid.");
+  let p=offset,raw=null;const decoder=new TextDecoder();
+  for(let i=0;i<count;i++){if(view.getUint32(p,true)!==0x02014b50)throw new Error("XMAP ZIP directory entry is invalid.");
+    const method=view.getUint16(p+10,true),crc=view.getUint32(p+16,true),length=view.getUint32(p+24,true),nl=view.getUint16(p+28,true),el=view.getUint16(p+30,true),cl=view.getUint16(p+32,true),name=decoder.decode(bytes.subarray(p+46,p+46+nl)),lo=view.getUint32(p+42,true);
+    if(name==="dungeon.json"){if(method!==0||view.getUint32(lo,true)!==0x04034b50)throw new Error("XMAP must use standard ZIP storage.");const start=lo+30+view.getUint16(lo+26,true)+view.getUint16(lo+28,true);raw=bytes.slice(start,start+length);if(raw.length!==length||xmapCrc32(raw)!==crc)throw new Error("XMAP archive CRC check failed.");break;}p+=46+nl+el+cl;
+  }
+  if(!raw)throw new Error("XMAP archive is missing dungeon.json.");
+  const payload=JSON.parse(decoder.decode(raw));
   if(!payload||payload.format!=="XANADU_XMAP_V1"||payload.version!==1||!/^[A-Za-z0-9_-]+$/.test(payload.id)||!Array.isArray(payload.floors)||payload.floors.length<1||payload.floors.length>32)throw new Error("XMAP metadata is invalid.");
-  const floors=payload.floors.map((entry,index)=>{
-    if(!entry||entry.index!==index||!/^[A-Za-z0-9_-]+$/.test(entry.id)||typeof entry.bitmap!=="string"||typeof entry.mapdata!=="string")throw new Error("XMAP floor record is invalid.");
+  const floors=payload.floors.map((entry,index)=>{if(!entry||entry.index!==index||!/^[A-Za-z0-9_-]+$/.test(entry.id)||typeof entry.bitmap!=="string"||typeof entry.mapdata!=="string")throw new Error("XMAP floor record is invalid.");
     const binary=atob(entry.bitmap),bmp=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bmp[i]=binary.charCodeAt(i);
     const decoded=decodeLocalBitmap(bmp.buffer),restored=parseLocalMapData(entry.mapdata,decoded.width,decoded.height,decoded.cells);
     return {width:decoded.width,height:decoded.height,mapBaseName:entry.id,cells:decoded.cells,edges:decoded.edges,walls:restored.walls||new Map(),placements:restored.placements,chestSettings:restored.chestSettings||new Map(),startPosition:restored.startPosition,transitions:restored.transitions||new Map(),voidSettings:restored.voidSettings||{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},wallHeight:restored.wallHeight??3};
-  });
-  return {id:payload.id,floors};
+  });return {id:payload.id,floors};
 }
 async function encodeLocalXmap(id,floors,naming=getDungeonNaming(id)){
   if(!/^[A-Za-z0-9_-]+$/.test(id)||!Array.isArray(floors)||floors.length<1||floors.length>32)throw new Error("XMAP requires a valid ID and 1–32 floors.");
   const payload={format:"XANADU_XMAP_V1",version:1,id,floors:[]};
-  for(let index=0;index<floors.length;index++){
-    const floor=floors[index],bytes=new Uint8Array(await encodeFloorBmp(floor).arrayBuffer());let binary="";
+  for(let index=0;index<floors.length;index++){const floor=floors[index],bytes=new Uint8Array(await encodeFloorBmp(floor).arrayBuffer());let binary="";
     for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
     payload.floors.push({index,id:getFloorMapId(naming,index,floors.length),bitmap:btoa(binary),mapdata:floorMapData(floor)});
   }
-  const raw=new TextEncoder().encode(JSON.stringify(payload));if(!raw.length||raw.length>64*1024*1024)throw new Error("XMAP exceeds the 64 MiB uncompressed limit.");
-  if(typeof CompressionStream!=="function")throw new Error("This browser does not support XMAP compression.");
-  const compressed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
-  const output=new Uint8Array(16+compressed.length);output.set(new TextEncoder().encode("XANADUXMAP"),0);output[10]=1;output[11]=0;new DataView(output.buffer).setUint32(12,raw.length,true);output.set(compressed,16);
-  return output.buffer;
+  const raw=new TextEncoder().encode(JSON.stringify(payload));if(!raw.length||raw.length>64*1024*1024)throw new Error("XMAP exceeds the 64 MiB archive limit.");
+  return encodeXmapZip("dungeon.json",raw);
 }
+
 function parseLocalDungeonManifest(text){
   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
   if(lines.shift()!=="XANADU_DUNGEON_V1")throw new Error("Unsupported dungeon manifest header.");
