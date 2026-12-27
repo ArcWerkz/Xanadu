@@ -1,3 +1,10 @@
+## 2026-12-27 — Obelisk Inspect menu and tabbed shop
+
+- Obelisk Inspect now presents only Shop and Leave. Leave ends the Talk encounter; Shop opens a four-tab exchange for Craft, Fuse, Distill, and Transmog.
+- Craft and Fuse retain their existing transaction authorities; Distill and Transmog retain their existing inventory selection and outcomes.
+- CORE_ENTRY advanced to 1.9.108. Interface navigation uses the existing Merchant panel.
+- Source-level checks only; no browser or in-game interaction test was performed.
+
 ## 2026-12-27 — Make Mimic Chests interactive Stalker triggers
 
 - Mimic Chest models now register an inspect target distinct from ordinary loot chests.
