@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.4";
+const DUNGEON_BUILDER_VERSION = "1.5.5";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
@@ -72,6 +72,7 @@ function parseMapImageData(imageData) {
     }
 
     const tiles = [];
+    const voids = [];
     for (let z = 0; z < height; z++) {
         for (let x = 0; x < width; x++) {
             const terrain = colorAt(2 * x + 1, 2 * z + 1);
@@ -80,7 +81,9 @@ function parseMapImageData(imageData) {
                     `[XANADU] Unknown terrain color at map cell ${x},${z}.`
                 );
             }
-            if (terrain !== "black") {
+            if (terrain === "black") {
+                voids.push({ x, z });
+            } else {
                 tiles.push({ x, z, terrain });
             }
         }
@@ -138,6 +141,7 @@ function parseMapImageData(imageData) {
         width,
         height,
         tiles: Object.freeze(tiles),
+        voids: Object.freeze(voids),
         edges: Object.freeze(edges)
     });
 }
@@ -660,7 +664,9 @@ function createDungeonBuilder(options = {}) {
         tileSize: 1,
         wallHeight: 3,
         wallThickness: 0.18,
-        floorThickness: 0.08
+        floorThickness: 0.08,
+        voidDepth: 2,
+        voidEdgeThickness: 0.04
     };
 
     const configuration = Object.freeze({
@@ -692,9 +698,31 @@ function createDungeonBuilder(options = {}) {
             ...configuration,
             ...planOptions
         };
+        const voidTiles = Array.isArray(planOptions.voidTiles)
+            ? planOptions.voidTiles.map(normalizeTile)
+            : [];
+        const voidKeys = new Set(voidTiles.map(tile => tileKey(tile.x, tile.z)));
+        if (voidKeys.size !== voidTiles.length) {
+            throw new Error("[XANADU] Dungeon layout contains duplicate void cells.");
+        }
+        if (voidTiles.some(tile => occupied.has(tileKey(tile.x, tile.z)))) {
+            throw new Error("[XANADU] A dungeon cell cannot contain both floor and void geometry.");
+        }
+        if (!Number.isFinite(settings.voidDepth) || settings.voidDepth <= 0 ||
+            !Number.isFinite(settings.voidEdgeThickness) || settings.voidEdgeThickness <= 0) {
+            throw new TypeError("[XANADU] Void depth and edge thickness must be positive numbers.");
+        }
 
         const floors = [];
+        const voids = voidTiles.map(tile => ({
+            type: "void",
+            x: tile.x,
+            z: tile.z,
+            size: settings.tileSize,
+            depth: settings.voidDepth
+        }));
         const walls = [];
+        const voidEdges = [];
 
         for (const tile of tiles) {
             floors.push({
@@ -729,17 +757,31 @@ function createDungeonBuilder(options = {}) {
                     x -= settings.tileSize / 2;
                 }
 
-                walls.push({
-                    type: "wall",
-                    direction: direction.name,
-                    x,
-                    z,
-                    tileX: tile.x,
-                    tileZ: tile.z,
-                    width: settings.tileSize,
-                    height: settings.wallHeight,
-                    thickness: settings.wallThickness
-                });
+                if (voidKeys.has(neighborKey)) {
+                    voidEdges.push({
+                        type: "void-edge",
+                        direction: direction.name,
+                        x,
+                        z,
+                        tileX: tile.x,
+                        tileZ: tile.z,
+                        width: settings.tileSize,
+                        height: settings.voidDepth,
+                        thickness: settings.voidEdgeThickness
+                    });
+                } else {
+                    walls.push({
+                        type: "wall",
+                        direction: direction.name,
+                        x,
+                        z,
+                        tileX: tile.x,
+                        tileZ: tile.z,
+                        width: settings.tileSize,
+                        height: settings.wallHeight,
+                        thickness: settings.wallThickness
+                    });
+                }
             }
         }
 
@@ -748,9 +790,14 @@ function createDungeonBuilder(options = {}) {
             tileSize: settings.tileSize,
             wallHeight: settings.wallHeight,
             wallThickness: settings.wallThickness,
+            voidDepth: settings.voidDepth,
             floorCount: floors.length,
             wallCount: walls.length,
+            voidCount: voids.length,
+            voidEdgeCount: voidEdges.length,
             floors,
+            voids,
+            voidEdges,
             walls,
             profileWalls: [],
             createdAt: Date.now()
@@ -772,7 +819,7 @@ function createDungeonBuilder(options = {}) {
             throw new TypeError("[XANADU] Dungeon Builder requires decoded Xanadu map data.");
         }
 
-        const plan = buildPlan(mapData.tiles, planOptions);
+        const plan = buildPlan(mapData.tiles, { ...planOptions, voidTiles: mapData.voids || [] });
         const edgeKeys = new Set(
             mapData.edges.map(edge => `${edge.x},${edge.z},${edge.direction}`)
         );
