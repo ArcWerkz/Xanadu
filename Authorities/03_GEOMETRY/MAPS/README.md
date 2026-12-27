@@ -52,7 +52,7 @@ After a non-Talk battle resolves in a room containing a Stalker marker, runtime 
 The standalone Designer uses a compact, desktop-first workspace:
 
 - The top application bar contains Undo, Eraser, object erase, Player Position rotation/removal, Clear Map, and Export Map actions.
-- The left **Toolbox** keeps Terrain, Edge Markings, Room Markers, and Objects available beside the map.
+- The left **Toolbox** keeps Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions available beside the map.
 - The central viewport displays the map against a neutral checkerboard work surface. The canvas fits the available viewport while preserving pixelated rendering and direct painting coordinates.
 - **SETTINGS** opens one horizontally collapsible sidebar over the map viewport. It contains vertical, independently collapsible **DOCUMENT**, **FLOORS**, and **TRANSITIONS** sections. Document dimensions, floor count/selection, and transition destination controls live inside their respective sections. Facing is edited with on-map red arrows, not a sidebar dropdown: Player Position shows its arrow whenever authored, and the selected UP/DN stair shows its arrow when selected. The **Import Map** and **Export Map** controls are grouped horizontally in the workspace footer.
 - The desktop layout is sized to the browser window. Properties and import/export controls wrap into additional rows as needed instead of creating horizontal scrollbars; the map canvas remains clipped to its viewport. Narrow screens use a responsive fallback layout with vertical page scrolling only.
