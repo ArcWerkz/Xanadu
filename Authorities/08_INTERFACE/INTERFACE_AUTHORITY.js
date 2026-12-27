@@ -60,6 +60,8 @@ const state = {
     worldCanvas: null,
     world: null,
     eyeDrag: null,
+    eyeAcquisition: null,
+    pendingEyeTarget: null,
     gameplay: null,
     unsubscribeGameplay: null,
     battle: null,
@@ -649,6 +651,8 @@ function createStyles() {
         .xan-eye-control { position:relative; width:48px; height:48px; display:grid; place-items:center; padding:0; color:#e2c58f; background:radial-gradient(circle,rgba(52,43,29,.98),rgba(12,12,11,.98) 72%); border:2px solid #b9965c; border-radius:50%; box-shadow:inset 0 0 0 3px rgba(0,0,0,.7),0 0 12px rgba(0,0,0,.9); transform:translate(var(--eye-x,0px),var(--eye-y,0px)); transition:transform 420ms cubic-bezier(.18,1.45,.42,1),border-color 120ms ease,box-shadow 120ms ease; pointer-events:auto; cursor:grab; touch-action:none; }
         .xan-eye-control svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
         .xan-eye-control:hover,.xan-eye-control.is-dragging { color:#fff0c9; border-color:#f0d6a0; box-shadow:inset 0 0 0 3px rgba(0,0,0,.7),0 0 17px rgba(210,170,100,.5); } .xan-eye-control.is-dragging { cursor:grabbing; transition:none; }
+        .xan-eye-acquisition { position:absolute; z-index:0; left:50%; top:24px; width:70px; height:70px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; background:conic-gradient(from -90deg,#f0d6a0 calc(var(--eye-progress,0)*1turn),rgba(240,214,160,.12) 0),repeating-conic-gradient(from -90deg,rgba(240,214,160,.7) 0deg 2deg,transparent 2deg 15deg); mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px)); }
+        .xan-eye-acquisition[hidden] { display:none!important; }
         .xan-eye-direction { min-width:14px; color:#f0d6a0; font:bold 11px/1 monospace; text-align:center; text-shadow:0 2px 5px #000; }
         .xan-eye-tooltip { position:absolute; top:66px; left:50%; width:max-content; max-width:260px; padding:5px 9px; color:#dfd0b2; background:rgba(8,8,7,.92); border:1px solid rgba(194,154,84,.48); font:10px/1.35 monospace; text-align:center; transform:translateX(-50%); }
         .xan-eye-tooltip[hidden],.xan-compass[hidden] { display:none!important; } #xanadu-interface.xan-menu-active > .xan-compass { display:none; }
@@ -3162,6 +3166,7 @@ function createInterface(mount) {
         </header>
 
         <section class="xan-compass" data-role="compass" aria-label="Exploration Eye">
+            <div class="xan-eye-acquisition" data-role="eye-acquisition" hidden aria-hidden="true"></div>
             <button class="xan-eye-control" type="button" data-eye-control aria-label="Grab Eye for free-look" title="Grab Eye for free-look"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 16s4.5-8 13-8 13 8 13 8-4.5 8-13 8S3 16 3 16Z"/><circle cx="16" cy="16" r="4.5"/><circle cx="16" cy="16" r="1.5" fill="currentColor" stroke="none"/></svg></button>
             <span class="xan-eye-direction" data-role="compass-bearing" aria-label="Current cardinal direction">N</span>
             <div class="xan-eye-tooltip" data-role="eye-tooltip" aria-live="off" hidden></div>
@@ -3363,6 +3368,12 @@ function runMinimapFrame() {
 }
 
 function isBattleActive() { const phase=state.battle?.getState?.()?.phase; return Boolean(phase && phase!=="idle" && phase!=="ended"); }
+const EYE_ACQUISITION_DURATION_MS = 1000;
+const EYE_ACTIONS = Object.freeze({
+    booby_trapped_chest:"DISARM", booby_trapped_door:"LOCKPICK",
+    false_candle:"EXTINGUISH", false_door:"DEMOLISH",
+    magically_sealed_door:"DISPEL"
+});
 function updateCompassFrame() {
     const compass=state.root?.querySelector('[data-role="compass"]'); if(!compass||!state.world)return;
     const unavailable=state.menuActive||isBattleActive(); compass.hidden=unavailable; if(unavailable){if(state.eyeDrag)endEyeDrag();return;}
@@ -3370,14 +3381,38 @@ function updateCompassFrame() {
     if(look&&bearing) bearing.textContent=["N","E","S","W"][Math.round(look.headingDegrees/90)%4];
     const observation=state.world.getEyeObservation?.(),tooltip=compass.querySelector('[data-role="eye-tooltip"]');
     if(tooltip){const visible=Boolean(observation?.available&&observation?.found&&observation?.message);tooltip.hidden=!visible;if(visible)tooltip.textContent=observation.message;}
+    const ring=compass.querySelector('[data-role="eye-acquisition"]');
+    if(state.eyeDrag&&observation?.available&&observation?.found&&EYE_ACTIONS[observation.type]||state.eyeDrag&&observation?.available&&observation?.found){
+        const now=performance.now(),id=observation.id;
+        if(!state.eyeAcquisition||state.eyeAcquisition.id!==id)state.eyeAcquisition={id,type:observation.type,startedAt:now,complete:false};
+        const progress=Math.min(1,(now-state.eyeAcquisition.startedAt)/EYE_ACQUISITION_DURATION_MS);
+        if(ring){ring.hidden=false;ring.style.setProperty("--eye-progress",String(progress));}
+        if(progress>=1&&!state.eyeAcquisition.complete){
+            state.eyeAcquisition.complete=true;
+            state.eyeDrag.acquired={id,type:observation.type,action:EYE_ACTIONS[observation.type]||"INTERACT",message:observation.message,label:observation.label};
+            emitCommand("eye.acquire:"+id);
+        }
+    }else{
+        state.eyeAcquisition=null;
+        if(ring){ring.hidden=true;ring.style.setProperty("--eye-progress","0");}
+    }
 }
 function beginEyeDrag(event) {
     if(event.button!==0||isBattleActive()||state.menuActive||!state.world)return;
     const button=event.target instanceof Element?event.target.closest("[data-eye-control]"):null;if(!button||!state.root?.contains(button)||!state.world.beginEyeLook?.())return;
-    state.eyeDrag={pointerId:event.pointerId,button,startX:event.clientX,startY:event.clientY};button.classList.add("is-dragging");button.style.setProperty("--eye-x","0px");button.style.setProperty("--eye-y","0px");button.setPointerCapture?.(event.pointerId);event.preventDefault();event.stopPropagation();
+    state.pendingEyeTarget=null;state.eyeAcquisition=null;setInteractionButtonMode("INSPECT");
+    state.eyeDrag={pointerId:event.pointerId,button,startX:event.clientX,startY:event.clientY,acquired:null};button.classList.add("is-dragging");button.style.setProperty("--eye-x","0px");button.style.setProperty("--eye-y","0px");button.setPointerCapture?.(event.pointerId);event.preventDefault();event.stopPropagation();
 }
 function moveEyeDrag(event) {const drag=state.eyeDrag;if(!drag||event.pointerId!==drag.pointerId)return;const dx=Math.max(-42,Math.min(42,event.clientX-drag.startX)),dy=Math.max(-42,Math.min(42,event.clientY-drag.startY));drag.button.style.setProperty("--eye-x",dx+"px");drag.button.style.setProperty("--eye-y",dy+"px");state.world.setEyeLookOffset(dx/42*30,-dy/42*45);event.preventDefault();}
-function endEyeDrag(event=null) {const drag=state.eyeDrag;if(!drag||(event&&event.pointerId!==undefined&&event.pointerId!==drag.pointerId))return;state.eyeDrag=null;drag.button.classList.remove("is-dragging");drag.button.style.setProperty("--eye-x","0px");drag.button.style.setProperty("--eye-y","0px");state.world?.releaseEyeLook?.();}
+function endEyeDrag(event=null) {
+    const drag=state.eyeDrag;if(!drag||(event&&event.pointerId!==undefined&&event.pointerId!==drag.pointerId))return;
+    state.eyeDrag=null;drag.button.classList.remove("is-dragging");drag.button.style.setProperty("--eye-x","0px");drag.button.style.setProperty("--eye-y","0px");
+    const ring=state.root?.querySelector('[data-role="eye-acquisition"]');if(ring){ring.hidden=true;ring.style.setProperty("--eye-progress","0");}
+    state.pendingEyeTarget=drag.acquired||null;
+    if(state.pendingEyeTarget)setInteractionButtonMode(state.pendingEyeTarget.action,state.pendingEyeTarget);
+    else setInteractionButtonMode("INSPECT");
+    state.eyeAcquisition=null;state.world?.releaseEyeLook?.();
+}
 
 function beginMinimapDrag(event) {
     if(event.button!==0||event.target.closest("input,[data-minimap-toggle]"))return;
@@ -7321,12 +7356,12 @@ function setDoorPrompt(prompt = null) {
     return state.doorPrompt ? { ...state.doorPrompt } : null;
 }
 
-function setInteractionButtonMode(mode = "INSPECT") {
-    const label = ["OPEN", "TALK"].includes(String(mode).toUpperCase())
-        ? String(mode).toUpperCase()
-        : "INSPECT";
-    const button = state.root?.querySelector('[data-role="interaction-button"]');
-    if (button) button.textContent = label;
+function setInteractionButtonMode(mode = "INSPECT", target = null) {
+    const requested=String(mode).toUpperCase();
+    const label=["OPEN","TALK","DISARM","LOCKPICK","EXTINGUISH","DEMOLISH","DISPEL","INTERACT"].includes(requested)?requested:"INSPECT";
+    const button=state.root?.querySelector('[data-role="interaction-button"]');
+    if(button){button.textContent=label;button.dataset.command=target?.id?"eye.action:"+target.id+":"+label:"ability.inspect";}
+    if(target)state.pendingEyeTarget={...target};else if(label==="INSPECT")state.pendingEyeTarget=null;
     return label;
 }
 
