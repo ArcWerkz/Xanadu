@@ -474,9 +474,12 @@ function appendWallTracePoint(next){
   const points=wallSegmentPreview?.points;if(!points?.length)return;
   const previous=points[points.length-1],same=(a,b)=>Math.abs(a.x-b.x)<0.0001&&Math.abs(a.z-b.z)<0.0001;
   if(same(previous,next))return;
-  if(previous.axis===next.axis&&next.axis!=="point"){points[points.length-1]={...next};return;}
+  if(previous.axis==="vertical"&&next.axis==="vertical"&&Math.abs(previous.x-next.x)<0.0001){points[points.length-1]={...next};return;}
+  if(previous.axis==="horizontal"&&next.axis==="horizontal"&&Math.abs(previous.z-next.z)<0.0001){points[points.length-1]={...next};return;}
   let corner=null;
-  if(previous.axis==="vertical"&&next.axis==="horizontal")corner={x:previous.x,z:next.z,axis:"point"};
+  if(previous.axis==="vertical"&&next.axis==="vertical")corner={x:next.x,z:previous.z,axis:"point"};
+  else if(previous.axis==="horizontal"&&next.axis==="horizontal")corner={x:previous.x,z:next.z,axis:"point"};
+  else if(previous.axis==="vertical"&&next.axis==="horizontal")corner={x:previous.x,z:next.z,axis:"point"};
   else if(previous.axis==="horizontal"&&next.axis==="vertical")corner={x:next.x,z:previous.z,axis:"point"};
   else if(previous.axis==="point"&&next.axis==="vertical"&&Math.abs(previous.x-next.x)>0.0001)corner={x:next.x,z:previous.z,axis:"point"};
   else if(previous.axis==="point"&&next.axis==="horizontal"&&Math.abs(previous.z-next.z)>0.0001)corner={x:previous.x,z:next.z,axis:"point"};
