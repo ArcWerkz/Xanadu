@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.91";
+const AUTHORITY_VERSION = "1.26.92";
 
 const state = {
     status: "uninitialized",
@@ -4567,6 +4567,10 @@ function createSoulEtcherHeartGlyph(hpRatio) {
         viewBox: "0 0 180 210", role: "img",
         "aria-label": "Polygonal heart with blood level at " + Math.round(ratio * 100) + " percent"
     });
+    // Match the Homunculus Arts crystal: render a styled inline SVG, not a CSS background image.
+    svg.style.width = "min(100%, 230px)";
+    svg.style.height = "auto";
+    svg.style.display = "block";
     const defs = createSoulEtcherSvg("defs");
     const clip = createSoulEtcherSvg("clipPath", { id: "soul-etcher-heart-clip" });
     clip.appendChild(createSoulEtcherSvg("polygon", {
@@ -4658,11 +4662,7 @@ function renderSoulEtcherBodyHorror(section) {
     heart.style.width = "min(100%, 230px)";
     heart.style.maxWidth = "230px";
     heart.style.minWidth = "0";
-    heart.style.aspectRatio = "6 / 7";
-    heart.style.backgroundImage = 'url("' + "data:image/svg+xml," + encodeURIComponent(createSoulEtcherHeartGlyph(hpRatio).outerHTML) + '")';
-    heart.style.backgroundPosition = "center";
-    heart.style.backgroundRepeat = "no-repeat";
-    heart.style.backgroundSize = "contain";
+    heart.appendChild(createSoulEtcherHeartGlyph(hpRatio));
     const visibleMarker = state.soulEtcherHeartFlash === "damage" ? "failure"
         : state.soulEtcherHeartFlash === "heal" ? "success"
         : state.soulEtcherAbsorbResult;
