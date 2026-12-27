@@ -258,7 +258,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | **Stair Counterpart** | The UP/DN transition at the same coordinates on the adjacent floor. Its cardinal facing is synchronized with its paired stair. |
 | **Mounting Slot Direction** | The edge/corner slot used to position a Torch or Pillar in a tile. It is placement metadata, not a cardinal facing or entry direction. |
 | **Void Cell** | A black BMP map cell decoded separately from walkable floor tiles. It receives a lower visual surface and floor-facing drop edges; it does not, by itself, define collision, falling, traversal, or death behavior. |
-| **Void Gradient** | One of Architecture\u2019s five reusable materials for lower void surfaces: Black (default), Sky, Earth, Stone, or Blood. The selected preset is a rendering choice, not gameplay state. |
+| **Void Gradient** | One of Architecture\u2019s five reusable materials for lower void surfaces: Black (default), Sky, Earth, Stone, or Blood. The Map Designer exposes the presets alongside per-floor void depth and drop-face thickness; these are rendering choices, not gameplay state. |
 
 ## Maintenance and change-control rules
 
