@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.105
+   Version: 1.9.106
 
    Responsibilities:
    - Register all runtime authorities.
@@ -123,8 +123,6 @@ let talkerMapData = null;
 const talkerRecords = new Map();
 const mapPersistenceLedger = new Map();
 let activeTalkerEncounter = null;
-const activeObeliskRooms = new Map();
-let lastObeliskRoomId = null;
 let pendingDoorUnlock = null;
 let roomKeyLootProvider = null;
 let activeDungeonBundle = null;
@@ -216,7 +214,7 @@ function buildMapRoomLookup(mapData) {
             for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
                 const x = current.x + dx, z = current.z + dz;
                 const key = x + "," + z;
-                if (lookup.has(key) || !["room", "startRoom", "safeRoom"].includes(String(tiles.get(key)?.terrain || "").toLowerCase())) continue;
+                if (lookup.has(key) || !["room", "startroom", "saferoom"].includes(String(tiles.get(key)?.terrain || "").toLowerCase())) continue;
                 lookup.set(key, roomId);
                 queue.push({ x, z });
             }
@@ -250,29 +248,16 @@ function beginStalkerEncounter(marker, playerState, triggerType) {
     return false;
 }
 
-function processObeliskRoomEntry(playerState) {
+function isSafeRoom(playerState) {
     const roomId = getMapRoomId(playerState);
-    const hasObelisk = Boolean(roomId && activeObeliskRooms.has(roomId));
-    const hasSafeTerrain = Boolean(roomId && (talkerMapData?.tiles || []).some(tile =>
+    return Boolean(roomId && (talkerMapData?.tiles || []).some(tile =>
         tile.terrain === "safeRoom" && activeMapRoomLookup.get(tile.x + "," + tile.z) === roomId
     ));
-    const safe = hasObelisk || hasSafeTerrain;
-    if (hasObelisk && roomId !== lastObeliskRoomId) {
-        const result = GAME_STATE_AUTHORITY.clearAllConditions();
-        GAME_STATE_AUTHORITY.addLog(
-            result.count > 0
-                ? "The Obelisk's light washes over you. All Conditions have been removed."
-                : "The Obelisk's light passes over you. No Conditions remain to cleanse.",
-            "system"
-        );
-    }
-    lastObeliskRoomId = roomId;
-    return safe;
 }
 
 function processStalkerRoomStep(playerState) {
     const roomId = getMapRoomId(playerState);
-    if (processObeliskRoomEntry(playerState)) {
+    if (isSafeRoom(playerState)) {
         lastStalkerRoomId = roomId;
         return true;
     }
@@ -5932,7 +5917,7 @@ function getRoomComponents(mapData, includeSpecialRooms = false) {
     return { roomTiles, componentByKey };
 }
 
-function relocateYamauba(record) {
+function relocateTalkerToAnotherRoom(record, successMessage, failureMessage) {
     if (!talkerMapData || !record?.model) return false;
     const { roomTiles, componentByKey } = getRoomComponents(talkerMapData);
     if (roomTiles.length === 0) return false;
@@ -5955,93 +5940,40 @@ function relocateYamauba(record) {
     }
 
     for (const tile of candidates) {
+        const occupiedByTalker = [...talkerRecords.values()].some(other =>
+            other.id !== record.id && other.position?.x === tile.x && other.position?.z === tile.z
+        );
+        if (occupiedByTalker) continue;
         record.model.position.set(tile.x + 0.5, 0, tile.z + 0.5);
         record.model.updateMatrixWorld(true);
         if (!WORLD_AUTHORITY.isPlacementClear(record.model)) continue;
         record.position = { x: tile.x, z: tile.z };
         WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, tile.x, tile.z);
-        GAME_STATE_AUTHORITY.addLog(
-            "The Old Hag reappears in another room. Her demand has not changed.",
-            "interaction"
-        );
+        GAME_STATE_AUTHORITY.addLog(successMessage, "interaction");
         return true;
     }
 
     record.model.position.set(previous.x, previous.y, previous.z);
     record.model.updateMatrixWorld(true);
-    GAME_STATE_AUTHORITY.addLog(
-        "The Old Hag vanishes, but no clear room elsewhere on this floor is available.",
-        "system"
-    );
+    GAME_STATE_AUTHORITY.addLog(failureMessage, "system");
     return false;
 }
 
+function relocateYamauba(record) {
+    return relocateTalkerToAnotherRoom(
+        record,
+        "The Old Hag reappears in another room. Her demand has not changed.",
+        "The Old Hag vanishes, but no clear room elsewhere on this floor is available."
+    );
+}
+
 function relocateObelisk(record) {
-    if (!talkerMapData || !record?.model || record.talkerId !== "obelisk") return false;
-    const { roomTiles, componentByKey } = getRoomComponents(talkerMapData, true);
-    const currentKey = Math.floor(record.position.x) + "," + Math.floor(record.position.z);
-    const currentComponent = componentByKey.get(currentKey);
-    if (currentComponent == null) return false;
-    const oldRoomTiles = roomTiles.filter(tile => tile.terrain !== "startRoom" && componentByKey.get(tile.x + "," + tile.z) === currentComponent);
-    const candidateComponents = [...new Set(roomTiles
-        .filter(tile => tile.terrain === "room" && componentByKey.get(tile.x + "," + tile.z) !== currentComponent)
-        .map(tile => componentByKey.get(tile.x + "," + tile.z)))]
-        .filter(component => !roomTiles.some(tile =>
-            componentByKey.get(tile.x + "," + tile.z) === component && tile.terrain === "startRoom"
-        ));
-    for (let i = candidateComponents.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [candidateComponents[i], candidateComponents[j]] = [candidateComponents[j], candidateComponents[i]];
-    }
-    const previous = { x: record.model.position.x, y: record.model.position.y, z: record.model.position.z };
-    for (const component of candidateComponents) {
-        const candidates = roomTiles.filter(tile =>
-            tile.terrain === "room" && componentByKey.get(tile.x + "," + tile.z) === component
-        );
-        for (const tile of candidates) {
-            const occupiedByTalker = [...talkerRecords.values()].some(other =>
-                other.id !== record.id && other.position?.x === tile.x && other.position?.z === tile.z
-            );
-            if (occupiedByTalker) continue;
-            record.model.position.set(tile.x + 0.5, 0, tile.z + 0.5);
-            record.model.updateMatrixWorld(true);
-            if (!WORLD_AUTHORITY.isPlacementClear(record.model)) continue;
-            const newRoomTiles = roomTiles.filter(entry => componentByKey.get(entry.x + "," + entry.z) === component);
-            try {
-                WORLD_AUTHORITY.setSafeRoom(oldRoomTiles, false);
-                WORLD_AUTHORITY.setSafeRoom(newRoomTiles, true);
-            } catch (error) {
-                record.model.position.set(previous.x, previous.y, previous.z);
-                record.model.updateMatrixWorld(true);
-                console.error("[XANADU] Obelisk safe-room relocation failed.", error);
-                return false;
-            }
-            activeObeliskRooms.delete(record.safeRoomId);
-            WORLD_AUTHORITY.updateObeliskPlacement(record.position.x, record.position.z, tile.x, tile.z);
-            talkerMapData = WORLD_AUTHORITY.getMapData();
-            activeMapRoomLookup = buildMapRoomLookup(talkerMapData);
-            const nextRoomId = activeMapRoomLookup.get(tile.x + "," + tile.z);
-            if (!nextRoomId) {
-                record.model.position.set(previous.x, previous.y, previous.z);
-                record.model.updateMatrixWorld(true);
-                return false;
-            }
-            record.safeRoomId = nextRoomId;
-            record.position = { x: tile.x, z: tile.z };
-            activeObeliskRooms.set(nextRoomId, { recordId: record.id, tiles: newRoomTiles });
-            WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, tile.x, tile.z);
-            lastObeliskRoomId = getMapRoomId(WORLD_AUTHORITY.getPlayerState());
-            Promise.resolve(RENDERING_AUTHORITY.applyWorldMaterials()).catch(error =>
-                console.error("[XANADU] Obelisk safe-room material refresh failed.", error)
-            );
-            GAME_STATE_AUTHORITY.addLog("The Obelisk's glow gutters. Its altar folds inward, then reappears in another room on this floor.", "interaction");
-            return true;
-        }
-    }
-    record.model.position.set(previous.x, previous.y, previous.z);
-    record.model.updateMatrixWorld(true);
-    GAME_STATE_AUTHORITY.addLog("The Obelisk's light fades, but no other clear room is available on this floor.", "system");
-    return false;
+    if (record?.talkerId !== "obelisk") return false;
+    return relocateTalkerToAnotherRoom(
+        record,
+        "The Obelisk folds inward, then reappears in another room on this floor.",
+        "The Obelisk's light fades, but no clear room elsewhere on this floor is available."
+    );
 }
 
 function finishTalkerEncounter(outcome) {
@@ -6806,8 +6738,6 @@ function activateMapContent(mapData, persistence = null) {
     talkerMapData = mapData;
     talkerRecords.clear();
     activeTalkerEncounter = null;
-    activeObeliskRooms.clear();
-    lastObeliskRoomId = null;
     activeMapRoomLookup = buildMapRoomLookup(mapData);
     const oldHagPlacements = mapData.placements
         .filter(placement => placement.type === "oldHag");
@@ -6853,31 +6783,25 @@ function activateMapContent(mapData, persistence = null) {
             roomId && activeMapRoomLookup.get(tile.x + "," + tile.z) === roomId
         );
         const tile = mapData.tiles.find(entry => entry.x === placement.x && entry.z === placement.z);
-        if (!tile || tile.terrain !== "safeRoom" || !roomId || roomTiles.length === 0) {
-            console.warn("[XANADU] Obelisk placement rejected: it must occupy a registered light-pink safe room.", placement);
+        const terrain = String(tile?.terrain || "").toLowerCase();
+        if (!tile || !["room", "corridor", "startroom", "saferoom"].includes(terrain)) {
+            console.warn("[XANADU] Obelisk placement rejected: marker is not on valid floor terrain.", placement);
             return;
         }
         const instanceId = "map-" + mapData.id + "-obelisk-" + (index + 1);
-        const record = spawnTalkerInstance({
+        spawnTalkerInstance({
             instanceId, talkerId: "obelisk",
             position: { x: placement.x, z: placement.z },
             demand: null,
             inspectTargetId: "talker-inspect-" + instanceId,
-            recordFields: { safeRoomId: roomId },
-            // The authored Obelisk tile is authoritative. Its altar is a fixed Talk NPC,
-            // not a blocking placement; generic obstacle bounds can overlap adjacent
-            // wall/door geometry and incorrectly suppress an otherwise valid Safe Room spawn.
             createModel: () => WORLD_AUTHORITY.createObelisk(placement.x, placement.z, instanceId)
         });
-        if (!record) return;
-        activeObeliskRooms.set(roomId, { recordId: instanceId, tiles: roomTiles });
     });
     if (obeliskPlacements.length > 0) {
         console.info("[XANADU] Obelisk Talk NPCs and safe rooms registered.", {
             mapId: mapData.id,
             count: [...talkerRecords.values()].filter(record => record.talkerId === "obelisk").length
         });
-        processObeliskRoomEntry(WORLD_AUTHORITY.getPlayerState());
     }
 
     const bossMarkers = (mapData.placements || []).filter(placement => placement.type === "bossMarker");
@@ -7380,8 +7304,7 @@ function handlePlayerStep(playerState) {
             const destination = await resolveTransitionDestination(transition, mapData, playerState);
             if (destination.mapData.id === mapData.id) {
                 WORLD_AUTHORITY.setPlayerPosition(destination.playerPosition);
-                processObeliskRoomEntry(WORLD_AUTHORITY.getPlayerState());
-                WORLD_AUTHORITY.setMovementLocked(false);
+                        WORLD_AUTHORITY.setMovementLocked(false);
             } else {
                 await replaceActiveWorld(
                     destination.mapData,
