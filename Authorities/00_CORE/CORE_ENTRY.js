@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.112
+   Version: 1.9.113
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1477,7 +1477,7 @@ function closeSoulEtcherCrystallizeWindow(reason) {
         }
     });
     clearSoulEtcherCrystalStacks();
-    logCombat(reason + " All Crystal stacks were cleared; Crystallize entered its normal cooldown.");
+    logCombat(reason + " All Enemy Crystal Stacks, accumulated Stun buildup, and Player Crystal Facets were cleared; Crystallize entered its normal cooldown.");
 }
 
 function resolveSoulEtcherTripleShot(targetId, baseDamage, sourceId, damageStat = null) {
@@ -1534,7 +1534,7 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
         BATTLE_AUTHORITY.updateParticipant("player", {
             metadata: { ...(player.metadata || {}), soulEtcherCrystalShards: shards }
         });
-        logCombat("The Homunculus crystal formed a green shard (" + shards.length + "/3).");
+        logCombat("The Player Crystal gained a facet (" + shards.length + "/3).");
     }
 
     if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) {
@@ -1552,7 +1552,7 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
             { type: "soul_etcher_crystal", sourceId: "player", stacks, expiresRound: round + 2 }
         ]
     });
-    logCombat(target.name + " gained Crystal (" + stacks + "/3) from " + (sourceId === "player" ? "Shoot" : "Perfect Clone Shoot") + ".");
+    logCombat(target.name + " gained an Enemy Crystal Stack (" + stacks + "/3) from " + (sourceId === "player" ? "Shoot" : "Perfect Clone Shoot") + ".");
     return { shardCount: shards.length, stacks, generated: true, chance: crystallizeActive ? 1 : LOW_CHANCE };
 }
 
@@ -1581,7 +1581,7 @@ function resolveSoulEtcherCrystallize(action) {
             soulEtcherCrystallizeCooldownStartedRound: 0
         }
     });
-    logCombat("Soul Etcher opened a two-turn Crystallize window. Shoot hits can now apply Crystal stacks.");
+    logCombat("Soul Etcher opened a two-turn Crystallize window. Successful Shoot hits can now generate Player facets and apply Enemy Crystal Stacks.");
     return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_crystallize", durationPlayerTurns: 2 }], resourceChanges: [{ resource: "mp", amount: -2 }] };
 }
 
