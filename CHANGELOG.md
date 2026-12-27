@@ -3915,3 +3915,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The counter and clipped red blood fill now use the same finite, clamped current-HP / maximum-HP ratio; invalid or non-positive maximum HP displays 0.00.
 - Preserved the clickable transfer action, accessible actual HP values, and percentage description. Interface Authority advanced to **1.26.93**.
 - Source-level verification only; no browser visual or in-game rendering test has been performed.
+
+
+## 2026-12-26 — Extend Soul Etcher Heart HP readout precision
+
+- Extended the normalized Body Horror Heart readout from two to six decimal places. The main mechanical counter displays four decimal places, followed by a smaller two-digit micro value representing the final two places (for example, 0.4625 with micro 46 represents 0.462546).
+- The primary and micro values are formatted from the same clamped HP ratio that drives the red blood fill. The micro value remains inside the existing unframed clickable Heart transfer control.
+- Interface Authority advanced to **1.26.94**. Source-level verification only; no browser visual or in-game rendering test was performed.
