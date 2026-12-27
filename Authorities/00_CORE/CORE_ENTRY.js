@@ -7389,7 +7389,7 @@ function getEyeActionForType(type) {
 function spawnFalseCandleRoomChest(target) {
     const map=WORLD_AUTHORITY.getMapData(),roomId=activeMapRoomLookup.get(target.x+","+target.z);
     if(!roomId||!map)return false;
-    const candidates=(map.tiles||[]).filter(tile=>activeMapRoomLookup.get(tile.x+","+tile.z)===roomId&&tile.x!==target.x&&tile.z!==target.z);
+    const candidates=(map.tiles||[]).filter(tile=>activeMapRoomLookup.get(tile.x+","+tile.z)===roomId&&(tile.x!==target.x||tile.z!==target.z));
     for(const tile of candidates.sort(()=>Math.random()-0.5)){
         const id="false-candle-chest-"+map.id+"-"+tile.x+"-"+tile.z+"-"+Date.now();
         if(WORLD_AUTHORITY.getWorld()?.spawnNormalChest?.(tile.x,tile.z,id)){
