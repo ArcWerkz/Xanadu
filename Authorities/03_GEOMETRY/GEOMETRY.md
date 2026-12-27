@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.0**. The Dungeon Builder reports **1.5.3**; Architecture reports **1.0.0**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.1**. The Dungeon Builder reports **1.5.4**; Architecture reports **1.0.1**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -68,6 +68,23 @@ Material Authority coordinates Material Registry, Session Cache, and Material Pr
 - Rendering Authority applies the resulting materials to registered World meshes.
 
 The current registry includes floor, start-room floor, wall, and pillar material identities. The floor and wall source sets have repository texture assets; start-room texture input remains unset and uses the standard floor fallback.
+
+## Authored wall profiles
+
+The Dungeon Map Designer keeps floor terrain, edge markings, and authored wall profiles as separate layers. The wall layer is independent of BMP terrain colors and is retained in the existing `.objects.json` and `.mapdata` sidecars; older sidecars without wall records remain valid.
+
+Each logical tile can contain one authored top-down wall profile:
+
+- `slash` — diagonal from lower-left to upper-right.
+- `backslash` — diagonal from upper-left to lower-right.
+- `leftBracket` — three-sided return open to the right.
+- `rightBracket` — three-sided return open to the left.
+
+The Designer provides 1×1, 3×3 (9-segment), and 5×5 (25-segment) paint brushes. Subtract removes the wall profile under each dragged tile without changing terrain, edge markings, or placements. Repainting a tile replaces its existing profile.
+
+JSON sidecars store optional `walls` entries as `{x, z, profile}`. Mapdata sidecars store `wall=x|z|profile` records. Dungeon Builder validates bounds, profile names, and duplicate tile entries, then passes profile geometry to Architecture. Architecture constructs the wall segments using the existing `wallHeight` and `wallThickness` runtime settings; no separate wall-height or wall-thickness authoring controls are introduced.
+
+This change does not redefine black terrain. Black cells continue to represent the existing absent-floor/boundary state; their fall, void, and death parameters are intentionally deferred for a separate design decision. Authored profile walls do not change floor-cell terrain or the existing automatically generated perimeter-wall behavior.
 
 ## Current boundaries
 
