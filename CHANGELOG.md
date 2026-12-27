@@ -1,3 +1,12 @@
+## 2026-12-27 — Runtime-generated XMAP room snapshots
+
+- CORE retains decoded XMAP archives and generates a first-person room snapshot for every archive floor during game startup.
+- World Instance gained an isolated preview-only rendering mode: it builds real floor geometry on a detached canvas, renders one camera frame, and returns a WebP Blob without touching the active world or Player camera.
+- Added persistent IndexedDB snapshot caching with content fingerprints and a renderer-version key. Existing valid snapshots are reused; changed map data or snapshot version causes regeneration.
+- The Main Menu displays cached 3D snapshots for XMAP floors. Legacy map files retain the existing decoded 2D preview system unchanged.
+- Updated CORE, World, Geometry, Interface, and MAPS dossiers. World Instance advanced to 1.7.11; CORE_ENTRY to 1.9.111; Interface Authority to 1.26.97; snapshot cache version is 1.0.0.
+- Static source review only; browser WebGL capture, IndexedDB persistence/reload, and UI verification remain outstanding.
+
 ## 2026-12-27 — Soul Etcher Heart overheal and special Split Off
 
 - Heart now costs 1 Player HP and overheals every living Companion by 1 HP, without a maximum-HP cap.

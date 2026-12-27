@@ -1,3 +1,11 @@
+## 2026-12-27 — Runtime-generated XMAP room snapshots
+
+- Added an isolated World Instance preview mode that builds decoded XMAP floor geometry without moving the live Player camera, registering global input/resize listeners, or starting the exploration render loop.
+- Added MAP_SNAPSHOT_CACHE.js: game startup processes every floor in every discovered XMAP archive, selects the largest connected room, positions a first-person camera inside it, and stores a 960×540 WebP snapshot in IndexedDB.
+- Cache identity includes map content and snapshot version. Matching snapshots are reused; content/version changes regenerate the image. Superseded snapshots for a floor are pruned after replacement.
+- The map selector displays cached XMAP snapshots. Legacy BMP/sidecar previews continue to use the existing decoded 2D renderer unchanged.
+- Static source review only. Browser WebGL rendering, IndexedDB persistence across reloads, cache invalidation, and map-selector visual behavior still require live browser verification.
+
 ## 2026-12-26 — ZIP-based, automatically discovered XMAP
 
 - Replaced the proprietary XMAP DEFLATE container with a standard ZIP archive containing `dungeon.json`. The payload retains the dungeon identity, ordered floor IDs, terrain BMP data, and complete per-floor mapdata.

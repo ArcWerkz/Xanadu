@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.110
+   Version: 1.9.111
 
    Responsibilities:
    - Register all runtime authorities.
@@ -91,6 +91,8 @@ import RENDERING_AUTHORITY
 
 import INTERFACE_AUTHORITY
     from "../08_INTERFACE/INTERFACE_AUTHORITY.js";
+
+import { generateXmapSnapshots } from "../03_GEOMETRY/MAP_SNAPSHOT_CACHE.js";
 
 import {
     createPlayerCombatAuthority
@@ -535,6 +537,7 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     runtime.registerAsset("mapLedger", mapLedger);
     runtime.registerAsset("mapCatalogue", mapLedger);
+    runtime.registerAsset("xmapArchives", discoveredArchives);
 
     let mapId;
     if (requestedMapId !== null && requestedMapId !== "") {
@@ -7779,6 +7782,11 @@ console.info(
         console.info(
             "[XANADU] Runtime startup completed."
         );
+
+        const xmapArchives = runtime.getAsset("xmapArchives");
+        if (xmapArchives instanceof Map && xmapArchives.size) {
+            await generateXmapSnapshots(xmapArchives);
+        }
 
         if (startingMap.dungeonId) {
             activeDungeonBundle = await loadDungeonBundle(startingMap.dungeonId);

@@ -1,8 +1,12 @@
+## Format-specific map-selection previews — Interface Authority 1.26.97
+
+The Main Menu map selector chooses its preview renderer from the selected catalogue entry's sidecarFormat. XMAP entries display the persisted WebP room snapshot generated during game startup; Interface retrieves the cached Blob from MAP_SNAPSHOT_CACHE.js and draws it into the preview canvas. It does not request a BMP for an XMAP floor. Legacy BMP and manifest-backed entries retain the existing decoded 2D logical-map canvas, including terrain, edge markings, placements, Player start, and transitions. No new legacy preview renderer or legacy asset requirement is introduced.
+
 ## Unlocked door Talk action — Interface Authority 1.26.96
 
 When CORE begins a door Talk encounter, the Player command menu is titled **TALK // DOOR** and presents one action: **OPEN**. This is the same menu path for authored green-edge unlocked doors and red-edge doors unlocked with a matching key. Locked doors continue using the existing key prompt and key-only Inventory selection; the OPEN action is not offered until the door is unlocked. Interface Authority only renders and routes the command; CORE and World Authority own the interaction and door state.
 
-<!-- Interface Authority version: 1.26.96 -->
+<!-- Interface Authority version: 1.26.97 -->
 
 ## Brawler combat interface
 

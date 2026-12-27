@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.10
+   Version: 1.7.11
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -268,6 +268,9 @@ export function createWorldInstance(options = {}) {
         );
     }
 
+    const previewOnly = options.previewOnly === true;
+    const previewWidth = Math.max(320, Math.floor(Number(options.previewWidth) || 960));
+    const previewHeight = Math.max(180, Math.floor(Number(options.previewHeight) || 540));
     const scene = new THREE.Scene();
 
     scene.background = new THREE.Color(0x08090b);
@@ -275,7 +278,7 @@ export function createWorldInstance(options = {}) {
 
     const camera = new THREE.PerspectiveCamera(
         72,
-        window.innerWidth / window.innerHeight,
+        (previewOnly ? previewWidth / previewHeight : window.innerWidth / window.innerHeight),
         0.05,
         100
     );
@@ -289,12 +292,12 @@ export function createWorldInstance(options = {}) {
     });
 
     renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, 2)
+        previewOnly ? 1 : Math.min(window.devicePixelRatio || 1, 2)
     );
 
     renderer.setSize(
-        window.innerWidth,
-        window.innerHeight,
+        previewOnly ? previewWidth : window.innerWidth,
+        previewOnly ? previewHeight : window.innerHeight,
         false
     );
 
@@ -1838,7 +1841,7 @@ export function createWorldInstance(options = {}) {
         }
     }
 
-    window.addEventListener("keydown", handleKeyDown);
+    if (!previewOnly) window.addEventListener("keydown", handleKeyDown);
 
     /* -----------------------------------------------------
        RESIZE
@@ -1858,7 +1861,7 @@ export function createWorldInstance(options = {}) {
         );
     }
 
-    window.addEventListener("resize", handleResize);
+    if (!previewOnly) window.addEventListener("resize", handleResize);
 
     /* -----------------------------------------------------
        RENDER LOOP
@@ -1868,7 +1871,7 @@ export function createWorldInstance(options = {}) {
     let running = true;
 
     function render(timestamp) {
-        if (!running) return;
+        if (!running || previewOnly) return;
 
         const frameTime = Number.isFinite(timestamp) ? timestamp : performance.now();
         updateMovementAnimation(frameTime); updateEyeReturn(frameTime);
@@ -1882,7 +1885,7 @@ export function createWorldInstance(options = {}) {
         animationFrame = requestAnimationFrame(render);
     }
 
-    render();
+    if (!previewOnly) render();
 
     /* -----------------------------------------------------
        MATERIAL TARGET ACCESS
@@ -1991,6 +1994,20 @@ export function createWorldInstance(options = {}) {
         scene,
         camera,
         renderer,
+
+        renderSnapshot(pose = {}) {
+            if (!previewOnly) throw new Error("[XANADU] Snapshot rendering is available only on isolated preview instances.");
+            const position = pose.position || { x: 0.5, y: 1.65, z: 0.5 };
+            const target = pose.target || { x: position.x, y: position.y, z: position.z - 1 };
+            camera.position.set(Number(position.x), Number(position.y), Number(position.z));
+            camera.lookAt(Number(target.x), Number(target.y), Number(target.z));
+            camera.aspect = previewWidth / previewHeight;
+            camera.updateProjectionMatrix();
+            renderer.render(scene, camera);
+            return new Promise((resolve, reject) => {
+                canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("[XANADU] Snapshot canvas could not encode an image.")), "image/webp", 0.88);
+            });
+        },
 
         getWorldRoot() {
             return world;
@@ -2122,15 +2139,10 @@ export function createWorldInstance(options = {}) {
 
             cancelAnimationFrame(animationFrame);
 
-            window.removeEventListener(
-                "keydown",
-                handleKeyDown
-            );
-
-            window.removeEventListener(
-                "resize",
-                handleResize
-            );
+            if (!previewOnly) {
+                window.removeEventListener("keydown", handleKeyDown);
+                window.removeEventListener("resize", handleResize);
+            }
 
             scene.traverse(object => {
                 if (object.geometry) {
@@ -2158,6 +2170,7 @@ export function createWorldInstance(options = {}) {
             }
 
             renderer.dispose();
+            if (previewOnly) renderer.forceContextLoss();
 
             console.info(
                 "[XANADU] World instance shut down."

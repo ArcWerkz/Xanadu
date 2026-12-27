@@ -3,6 +3,7 @@
 
 import { PLAYER_CLASS_ABILITIES, PLAYER_COMBAT_ACTIONS, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 import { parseMapBitmap, parseMapDataText, parseMapObjectData, parseDungeonManifestText } from "../03_GEOMETRY/DUNGEON_BUILDER.js";
+import { getCachedXmapSnapshot } from "../03_GEOMETRY/MAP_SNAPSHOT_CACHE.js";
 import { getDogGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
@@ -2649,6 +2650,7 @@ function createStyles() {
         .xan-map-preview-title { color:#e0d4bd; font:13px Georgia,serif; letter-spacing:1px; }
         .xan-map-preview-stage { display:flex; align-items:center; justify-content:center; min-height:230px; flex:1; background:#050505; border:1px solid rgba(112,99,76,.42); }
         .xan-map-select-preview { display:block; width:100%; height:auto; max-height:390px; object-fit:contain; image-rendering:pixelated; image-rendering:crisp-edges; }
+        .xan-map-select-preview.is-rendered-snapshot { image-rendering:auto; }
         .xan-map-preview-empty { color:#bdb19c; font:11px monospace; }
         .xan-map-confirm { display:flex; align-items:center; gap:9px; padding:10px; color:#d8cfbd; background:rgba(35,29,19,.72); border:1px solid rgba(194,154,84,.55); font:11px monospace; cursor:pointer; }
         .xan-map-confirm input { width:17px; height:17px; accent-color:#c29a54; }
@@ -6503,6 +6505,17 @@ async function renderSelectedMapPreview(mapId) {
  try{
   const ledger=window.XANADU_RUNTIME?.getAsset?.("mapLedger")||window.XANADU_RUNTIME?.getAsset?.("mapCatalogue"),entry=ledger?.entries?.find(item=>item.id===mapId);
   if(!entry)throw new Error("Map is not present in the current map catalogue.");
+  if(entry.sidecarFormat==="xmap"){
+   const snapshot=await getCachedXmapSnapshot(mapId);
+   if(!snapshot)throw new Error("XMAP room snapshot is not available yet.");
+   const image=await createImageBitmap(snapshot);
+   canvas.width=image.width;canvas.height=image.height;canvas.classList.add("is-rendered-snapshot");
+   const snapshotContext=canvas.getContext("2d");
+   if(!snapshotContext)throw new Error("XMAP snapshot canvas is unavailable.");
+   snapshotContext.drawImage(image,0,0);image.close();
+   canvas.setAttribute("aria-label",mapId+" generated room snapshot");
+   return;
+  }
   const bmp=await fetch(entry.bmp);if(!bmp.ok)throw new Error("Map image could not be loaded.");
   const map=parseMapBitmap(await bmp.arrayBuffer());
   let dungeonMembership=null;

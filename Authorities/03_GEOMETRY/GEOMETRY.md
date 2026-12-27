@@ -6,6 +6,14 @@ Geometry Authority coordinates map parsing, structural planning, architecture co
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
+## XMAP runtime room snapshots
+
+CORE discovers and decodes XMAP archives during game launch, then invokes MAP_SNAPSHOT_CACHE.js for every floor in each discovered archive. The cache constructs an isolated World Instance in preview-only mode, selects the largest connected room component (including authored start/safe rooms), places a first-person camera near the room's south edge facing its center, and captures one 960×540 WebP frame. The capture uses the World Instance's decoded map geometry and authored placements rather than an exposed image file.
+
+Snapshots are stored persistently as WebP Blobs in IndexedDB (xanadu-map-snapshots). Cache identity includes dungeon/floor IDs, a SHA-256 fingerprint of the relevant floor data (with a deterministic fallback), and snapshot version 1.0.0. Matching records are reused; changed floor content or a bumped snapshot version triggers regeneration. Old records for the same floor are pruned after a replacement is stored. The Main Menu map selector displays the cached camera snapshot for XMAP entries. Legacy BMP, .mapdata, .objects.json, and .dungeon entries continue through the existing logical 2D canvas preview path unchanged.
+
+The snapshot renderer is deliberately isolated: it does not move the active camera, alter Player state, attach preview geometry to the live scene, or start an exploration render loop. MAP_SNAPSHOT_CACHE.js owns persistence and generation orchestration; WORLD_INSTANCE.js owns the one-frame render operation.
+
 ## Map inputs and parser contracts
 
 Dungeon Builder supports three related map data paths:
