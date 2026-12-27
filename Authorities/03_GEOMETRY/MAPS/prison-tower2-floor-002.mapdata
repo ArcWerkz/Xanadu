@@ -1,0 +1,6 @@
+XANADU_MAPDATA_V1
+width=32
+height=24
+transition=down-2|down|21|19|north||||||up-1
+transition=area-3|area|21|10|north|12|18||||
+transition=up-5|up|27|21|east||||||down-4

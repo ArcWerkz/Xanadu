@@ -1,0 +1,39 @@
+{
+  "format": "XANADU_DUNGEON_OBJECTS_V1",
+  "width": 32,
+  "height": 24,
+  "startPosition": {
+    "x": 3,
+    "z": 2,
+    "direction": 1
+  },
+  "placements": [
+    {
+      "x": 23,
+      "z": 3,
+      "slot": "center",
+      "direction": null,
+      "type": "obelisk"
+    }
+  ],
+  "transitions": [
+    {
+      "id": "up-1",
+      "kind": "up",
+      "x": 21,
+      "z": 19,
+      "facing": "north",
+      "destination": null
+    },
+    {
+      "id": "area-6",
+      "kind": "area",
+      "x": 23,
+      "z": 3,
+      "x2": 12,
+      "z2": 9,
+      "facing": "north",
+      "destination": null
+    }
+  ]
+}

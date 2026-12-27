@@ -1,0 +1,17 @@
+{
+  "format": "XANADU_DUNGEON_OBJECTS_V1",
+  "width": 32,
+  "height": 24,
+  "startPosition": null,
+  "placements": [],
+  "transitions": [
+    {
+      "id": "down-4",
+      "kind": "down",
+      "x": 27,
+      "z": 21,
+      "facing": "east",
+      "destination": null
+    }
+  ]
+}

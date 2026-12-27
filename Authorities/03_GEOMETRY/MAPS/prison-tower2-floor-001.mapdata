@@ -1,0 +1,7 @@
+XANADU_MAPDATA_V1
+width=32
+height=24
+start=3|2|1
+placement=23|3|center||obelisk
+transition=up-1|up|21|19|north||||||
+transition=area-6|area|23|3|north|12|9||||
