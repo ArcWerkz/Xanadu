@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.7";
+const DUNGEON_BUILDER_VERSION = "1.5.8";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -173,7 +173,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     const walls = (Array.isArray(data.walls) ? data.walls : []).map((wall, index) => {
         if (wall?.kind === "segment") {
             const coordinates = [wall.x1, wall.z1, wall.x2, wall.z2];
-            if (!coordinates.every(Number.isInteger) || wall.x1 < 0 || wall.z1 < 0 || wall.x2 < 0 || wall.z2 < 0 || wall.x1 >= mapWidth || wall.x2 >= mapWidth || wall.z1 >= mapHeight || wall.z2 >= mapHeight || (wall.x1 === wall.x2 && wall.z1 === wall.z2)) throw new Error(`[XANADU] Invalid line segment wall at entry ${index}.`);
+            if (!coordinates.every(Number.isFinite) || [wall.x1, wall.x2].some(x => x < -0.5 || x > mapWidth - 0.5) || [wall.z1, wall.z2].some(z => z < -0.5 || z > mapHeight - 0.5) || (wall.x1 === wall.x2 && wall.z1 === wall.z2)) throw new Error(`[XANADU] Invalid line segment wall at entry ${index}.`);
             return Object.freeze({ kind: "segment", x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 });
         }
         if (!wall || !Number.isInteger(wall.x) || !Number.isInteger(wall.z) || wall.x < 0 || wall.z < 0 || wall.x >= mapWidth || wall.z >= mapHeight || !wallProfiles.has(wall.profile)) throw new Error(`[XANADU] Invalid wall profile at entry ${index}.`);
