@@ -241,7 +241,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | Player class action validation and class routing | [Player Class Combat Authority](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS_COMBAT_AUTHORITY.js) | Class eligibility and class-sourced action validation. |
 | Player combat actor catalogue | [Combat Actors](Authorities/07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js) | Player action and Discipline registries. |
 | Skill classification and declared rules | [Skill Ledger](Authorities/07_GAMEPLAY/COMBAT/SKILL_LEDGER.js) | Skill ownership, classification, costs, targets, and declared effects. |
-| Interface implementation | [Interface Authority](Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js) | Actual Player/Discipline/Combat menu rendering and UI command wiring. |
+| Interface implementation | [Interface Authority](Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js) | Actual Player/Discipline/Combat menu rendering and UI command wiring, including Soul Etcher Body Horror's inline Heart SVG matched to the Homunculus Arts crystal rendering pattern. |
 | World branch streaming | [World Branch Streaming Architecture dossier](WORLD_BRANCH_STREAMING_DOSSIER.md) | Proposed browser/WebGL loading of declarative world data from independently developed Git branches, including transition markers, World Registry, commit pinning, streaming lifecycle, trade-offs, and prototype plan. |
 | Repository change history | [CHANGELOG](CHANGELOG.md) | Chronological record of implementation and documentation changes. |
 
