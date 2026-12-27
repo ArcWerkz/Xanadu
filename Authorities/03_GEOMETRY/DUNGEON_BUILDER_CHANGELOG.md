@@ -1,3 +1,12 @@
+## 2026-12-27 — Authored Preview Floor and temporary Designer render
+
+- Added the `previewFloor` role to the Dungeon Map Designer. An exported XMAP must contain exactly one Preview Floor and exactly one `previewPlayer=x|z|direction` marker on walkable terrain; the Preview Player is distinct from the ordinary Player start and carries the camera's cardinal facing.
+- Added the cyan Preview Player marker tool, on-map facing handle, clockwise rotation control, Shift+R shortcut, and clear control. The marker persists through floor switching, undo/history, mapdata serialization, and XMAP import/export.
+- Added a temporary Designer Preview pane that renders the current Preview Floor through an isolated preview-only World Instance. Re-rendering reads current editor state; closing the pane shuts down the renderer and revokes the temporary image URL. This workflow does not write to IndexedDB or the XMAP archive.
+- Runtime XMAP snapshot generation now processes one designated Preview Floor per archive, renders its authored floor geometry and placements, attaches generated Boss Yōma model clones at Boss Markers, and uses the Preview Player tile/facing as the camera pose. Persistent IndexedDB caching and the Main Menu lookup by XMAP dungeon ID remain in place; cache version advanced to 1.1.0.
+- Dungeon Builder now parses and validates Preview Floor roles, Preview Player records, walkable placement, and one-per-XMAP cardinality. Dungeon Builder advanced to 1.7.1; World Instance advanced to 1.7.12.
+- Static source review only. Browser Designer rendering, WebGL Boss model cloning, runtime cache regeneration, and Main Menu display still require live browser/in-game verification.
+
 ## 2026-12-27 — Runtime-generated XMAP room snapshots
 
 - Added an isolated World Instance preview mode that builds decoded XMAP floor geometry without moving the live Player camera, registering global input/resize listeners, or starting the exploration render loop.
