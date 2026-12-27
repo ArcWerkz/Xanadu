@@ -796,6 +796,7 @@ function createDungeonBuilder(options = {}) {
             }))
             : [];
         plan.profileWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).map(wall => ({ x: wall.x, z: wall.z, profile: wall.profile, tileSize: plan.tileSize, height: plan.wallHeight, thickness: plan.wallThickness }));
+        plan.wallCount = plan.walls.length + plan.profileWalls.length;
         plan.placements = [...edgePlacements, ...objectPlacements];
         plan.doors = buildDoorRuns(mapData.edges);
         plan.mapId = mapData.id || null;
