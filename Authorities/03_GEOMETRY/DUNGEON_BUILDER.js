@@ -613,7 +613,7 @@ async function parseXmapBuffer(buffer) {
     const floors = payload.floors.map((record, index) => {
         if (!record || record.index !== index || typeof record.id !== "string" ||
             !/^[A-Za-z0-9_-]+$/.test(record.id) || typeof record.bitmap !== "string" ||
-            typeof record.mapdata !== "string" || (record.role != null && !["dungeon","battleMap"].includes(record.role)) || (record.instanceMode != null && !["shared","unique"].includes(record.instanceMode))) throw new TypeError("[XANADU] XMAP floor record " + index + " is invalid.");
+            typeof record.mapdata !== "string" || (record.role != null && !["dungeon","battleMap","previewFloor"].includes(record.role)) || (record.instanceMode != null && !["shared","unique"].includes(record.instanceMode))) throw new TypeError("[XANADU] XMAP floor record " + index + " is invalid.");
         let binary; try { binary = atob(record.bitmap); } catch (_) { throw new TypeError("[XANADU] XMAP floor bitmap is not valid base64."); }
         const bitmap = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
@@ -626,6 +626,7 @@ async function parseXmapBuffer(buffer) {
     const architecturalProfile = payload.architecturalProfile == null
         ? Object.freeze({ wallHeight: floors[0].wallHeight ?? 3 })
         : (() => { const wallHeight = payload.architecturalProfile.wallHeight; if (!Number.isInteger(wallHeight) || wallHeight < 1 || wallHeight > 20) throw new TypeError("[XANADU] XMAP architectural profile is invalid."); return Object.freeze({ wallHeight }); })();
+    if (floors.filter(floor => floor.role === "previewFloor").length !== 1) throw new Error("[XANADU] XMAP must designate exactly one Preview Floor.");
     const profiledFloors = floors.map(floor => Object.freeze({ ...floor, architecturalProfile }));
     return Object.freeze({ format: "XANADU_XMAP_V1", id: payload.id, architecturalProfile, floorCount: profiledFloors.length, floors: Object.freeze(profiledFloors) });
 }
@@ -652,7 +653,7 @@ function parseMapDataText(text, mapTiles = null) {
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
     const values = new Map(), placements = [], transitions = [], walls = [];
-    let startPosition = null, battlePosition = null, role = "dungeon", roleSeen = false;
+    let startPosition = null, battlePosition = null, previewPosition = null, role = "dungeon", roleSeen = false;
     for (const line of lines) {
         const split = line.indexOf("=");
         if (split < 1) throw new Error("[XANADU] Invalid mapdata record: " + line);
@@ -664,8 +665,13 @@ function parseMapDataText(text, mapTiles = null) {
             const [x, z, slot, direction, type, accessoryType, accessoryRarity] = parts;
             placements.push({ x: Number(x), z: Number(z), slot, direction: direction || null, type, ...(parts.length === 7 ? { accessoryType, accessoryRarity } : {}) });
         } else if (key === "role") {
-            if (roleSeen || !["dungeon", "battleMap"].includes(value)) throw new Error("[XANADU] Invalid or duplicate map role.");
+            if (roleSeen || !["dungeon", "battleMap", "previewFloor"].includes(value)) throw new Error("[XANADU] Invalid or duplicate map role.");
             role = value; roleSeen = true;
+        } else if (key === "previewPlayer") {
+            if (previewPosition) throw new Error("[XANADU] Mapdata may contain only one Preview Player record.");
+            const parts = value.split("|");
+            if (parts.length !== 3) throw new Error("[XANADU] Preview Player record requires x|z|direction.");
+            previewPosition = { x: Number(parts[0]), z: Number(parts[1]), direction: Number(parts[2]) };
         } else if (key === "battlePlayer") {
             if (battlePosition) throw new Error("[XANADU] Mapdata may contain only one Battle Player record.");
             const parts = value.split("|");
@@ -720,6 +726,8 @@ function parseMapDataText(text, mapTiles = null) {
     }, width, height, mapTiles);
     if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");
     if (role === "battleMap" && startPosition) throw new Error("[XANADU] Battle Maps cannot contain an exploration Player start.");
+    if ((role === "previewFloor") !== !!previewPosition) throw new Error("[XANADU] Exactly one Preview Floor must contain exactly one Preview Player.");
+    if (previewPosition && (!Number.isInteger(previewPosition.x) || !Number.isInteger(previewPosition.z) || !Number.isInteger(previewPosition.direction) || previewPosition.x < 0 || previewPosition.z < 0 || previewPosition.x >= width || previewPosition.z >= height || previewPosition.direction < 0 || previewPosition.direction > 3 || !mapTiles?.some(tile => tile.x === previewPosition.x && tile.z === previewPosition.z))) throw new Error("[XANADU] Preview Player must face a walkable tile inside the Preview Floor.");
     const ids = new Set();
     const validKinds = new Set(["area", "up", "down"]);
     const validDirections = new Set(["north", "east", "south", "west"]);
@@ -752,7 +760,7 @@ function parseMapDataText(text, mapTiles = null) {
         Object.freeze(transition);
     }
     return Object.freeze({
-        format: "XANADU_MAPDATA_V1", width, height, role, battlePosition: battlePosition ? Object.freeze(battlePosition) : null,
+        format: "XANADU_MAPDATA_V1", width, height, role, battlePosition: battlePosition ? Object.freeze(battlePosition) : null, previewPosition: previewPosition ? Object.freeze(previewPosition) : null,
         placements: legacy.placements, walls: legacy.walls, startPosition: legacy.startPosition,
         transitions: Object.freeze(transitions),
         voidSettings: legacy.voidSettings,
