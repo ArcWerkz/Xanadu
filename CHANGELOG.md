@@ -1,3 +1,10 @@
+## 2026-12-26 — Dungeon Map Designer Smart Trace wall authoring
+
+- Replaced the two-click tile-center Line Segment interaction with **Smart Trace**: press and drag along snapped grid intersections and horizontal/vertical tile edges, then release to commit a connected boundary path.
+- The live preview follows snapped geometry only. Orientation changes join at shared grid intersections, producing orthogonal wall runs suitable for outlining rooms. Existing wall profiles, subtract behavior, per-floor height, and wall rendering remain intact.
+- Smart-traced runs persist through the existing JSON `walls` array and `wallSegment` mapdata records. Segment coordinates now accept finite positions along the map's outer-edge coordinate range while preserving compatibility with existing integer tile-center segments. Dungeon Builder advanced to 1.5.8; Architecture remains 1.1.1.
+- Source-level verification only; browser pointer interaction and in-game visual rendering remain outstanding.
+
 ## 2026-12-26 — Dungeon Map Designer line-segment walls and authored height
 
 - Added **Line Segment** wall mode. Two clicks define distinct tile-center endpoints; the editor previews the pending line, and the resulting continuous wall is independent of the four preset tile profiles.
