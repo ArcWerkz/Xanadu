@@ -460,7 +460,7 @@ function parseMapBitmap(buffer) {
  *   start=<x>|<z>|<direction-0-3>
  *   placement=<x>|<z>|<slot>|<direction-or-empty>|<type>[|<accessory-type>|<accessory-rarity>]
  *   wall=<x>|<z>|<slash|backslash|leftBracket|rightBracket>
- *   wallSegment=<x1>|<z1>|<x2>|<z2> (tile-center endpoints)
+ *   wallSegment=<x1>|<z1>|<x2>|<z2> (finite tile-center world coordinates, including snapped map-boundary points)
  *   wallHeight=<whole-world-units-1-to-20>
  *   transition=<id>|<area|up|down>|<x>|<z>|<facing>|<x2>|<z2>|<destination-map>|<destination-floor>|<destination-transition>
  *
@@ -549,7 +549,7 @@ function parseMapDataText(text, mapTiles = null) {
             walls.push({ x: Number(parts[0]), z: Number(parts[1]), profile: parts[2] });
         } else if (key === "wallSegment") {
             const parts = value.split("|");
-            if (parts.length !== 4) throw new Error("[XANADU] Wall segment record requires x1|z1|x2|z2 tile-center coordinates.");
+            if (parts.length !== 4) throw new Error("[XANADU] Wall segment record requires x1|z1|x2|z2 finite map-boundary coordinates.");
             walls.push({ kind: "segment", x1: Number(parts[0]), z1: Number(parts[1]), x2: Number(parts[2]), z2: Number(parts[3]) });
         } else if (key === "transition") {
             const parts = value.split("|");
