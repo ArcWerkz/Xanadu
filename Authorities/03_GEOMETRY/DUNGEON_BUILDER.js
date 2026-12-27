@@ -492,7 +492,7 @@ function parseDungeonManifestText(text) {
         if (line.startsWith("xmap=")) {
             if (fields.has("xmap")) throw new Error("[XANADU] Dungeon manifest may reference only one XMAP file.");
             const file = line.slice(5).trim();
-            if (!/^[A-Za-z0-9_-]+\\.xmap$/.test(file)) throw new Error("[XANADU] Invalid XMAP filename in dungeon manifest.");
+            if (!/^[A-Za-z0-9_-]+\.xmap$/.test(file)) throw new Error("[XANADU] Invalid XMAP filename in dungeon manifest.");
             fields.set("xmap", file);
             continue;
         }
