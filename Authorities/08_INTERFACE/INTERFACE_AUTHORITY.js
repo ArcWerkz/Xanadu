@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.98";
+const AUTHORITY_VERSION = "1.26.99";
 
 const xmapPreviewTasks = new Map();
 
@@ -4928,8 +4928,12 @@ function renderSoulEtcherHomunculusArts(section) {
     commands.appendChild(crystallizeButton);
 
     const primed = metadata.soulEtcherPrimed === true;
-    const primeButton = makeCommand(primed ? "DETONATE" : "PRIME", "ability.prime_detonate",
-        !primed && companions.length === 0 && shards.length === 0 || primed && enemies.length === 0);
+    const detonateReady = primed && metadata.soulEtcherDetonateReady === true;
+    const primeLabel = detonateReady ? "DETONATE" : primed ? "PRIMED" : "PRIME";
+    const primeDisabled = primed
+        ? !detonateReady || shards.length < 1 || enemies.length === 0
+        : companions.length === 0 || Number(state.data.player?.mp) < 2;
+    const primeButton = makeCommand(primeLabel, "ability.prime_detonate", primeDisabled);
     primeButton.classList.add("xan-homunculus-command");
     primeButton.prepend(createHomunculusArtsButtonGlyph());
     commands.appendChild(primeButton);
