@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.12
+   Version: 1.7.13
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1466,12 +1466,17 @@ export function createWorldInstance(options = {}) {
         ...(requestedPlayerPosition || initialPlayerPosition)
     };
 
-    const MOVEMENT_ANIMATION_DURATION_MS = 120;
+    const MOVEMENT_ANIMATION_DURATION_MS = 380;
+    const TURN_ANIMATION_DURATION_MS = 230;
+    const HALF_TURN_ANIMATION_DURATION_MS = 360;
     const EYE_RETURN_DURATION_MS = 260;
     const EYE_MAX_YAW_DEGREES = 30, EYE_MAX_PITCH_DEGREES = 45;
-    let movementAnimation = null, eyeLookYaw = 0, eyeLookPitch = 0, eyeLookEngaged = false, eyeReturnAnimation = null;
+    const CAMERA_REST_HEIGHT = 1.65;
+    let movementAnimation = null, turnAnimation = null;
+    let renderedDirectionYaw = -player.direction * Math.PI / 2;
+    let eyeLookYaw = 0, eyeLookPitch = 0, eyeLookEngaged = false, eyeReturnAnimation = null;
     const eyeRaycaster = new THREE.Raycaster();
-    function applyCameraLook() { camera.rotation.order = "YXZ"; camera.rotation.y = -player.direction * Math.PI / 2 - eyeLookYaw * Math.PI / 180; camera.rotation.x = eyeLookPitch * Math.PI / 180; }
+    function applyCameraLook() { camera.rotation.order = "YXZ"; camera.rotation.y = renderedDirectionYaw - eyeLookYaw * Math.PI / 180; camera.rotation.x = eyeLookPitch * Math.PI / 180; }
     function beginEyeLook() { if (movementLocked || movementAnimation || eyeReturnAnimation) return false; eyeLookEngaged = true; return true; }
     function setEyeLookOffset(yawDegrees, pitchDegrees) {
         if (!eyeLookEngaged || movementLocked || !Number.isFinite(yawDegrees) || !Number.isFinite(pitchDegrees)) return false;
@@ -1513,30 +1518,46 @@ export function createWorldInstance(options = {}) {
     }
 
     function updateMovementAnimation(timestamp) {
-        if (!movementAnimation) return;
-
-        if (movementAnimation.startedAt === null) {
-            movementAnimation.startedAt = timestamp;
+        if (!movementAnimation) {
+            camera.position.set(0, CAMERA_REST_HEIGHT, 0);
+            camera.rotation.z = 0;
+            return;
         }
 
+        if (movementAnimation.startedAt === null) movementAnimation.startedAt = timestamp;
         const elapsed = Math.max(0, timestamp - movementAnimation.startedAt);
         const progress = Math.min(1, elapsed / MOVEMENT_ANIMATION_DURATION_MS);
         const eased = progress * progress * (3 - 2 * progress);
+        const stridePhase = progress * Math.PI * 2;
+        const bob = Math.sin(stridePhase) * 0.035;
+        const sway = Math.sin(stridePhase) * 0.018;
 
-        world.position.x =
-            movementAnimation.fromX +
-            (movementAnimation.toX - movementAnimation.fromX) * eased;
-        world.position.z =
-            movementAnimation.fromZ +
-            (movementAnimation.toZ - movementAnimation.fromZ) * eased;
+        world.position.x = movementAnimation.fromX + (movementAnimation.toX - movementAnimation.fromX) * eased;
+        world.position.z = movementAnimation.fromZ + (movementAnimation.toZ - movementAnimation.fromZ) * eased;
+        camera.position.set(sway, CAMERA_REST_HEIGHT + bob, 0);
+        camera.rotation.z = -Math.sin(stridePhase) * 0.009;
 
         if (progress >= 1) {
-            world.position.set(
-                movementAnimation.toX,
-                0,
-                movementAnimation.toZ
-            );
+            world.position.set(movementAnimation.toX, 0, movementAnimation.toZ);
+            camera.position.set(0, CAMERA_REST_HEIGHT, 0);
+            camera.rotation.z = 0;
             movementAnimation = null;
+        }
+    }
+
+    function updateTurnAnimation(timestamp) {
+        if (!turnAnimation) return;
+        if (turnAnimation.startedAt === null) turnAnimation.startedAt = timestamp;
+        const progress = Math.min(1, Math.max(0, timestamp - turnAnimation.startedAt) / turnAnimation.duration);
+        const eased = progress < 0.5
+            ? 4 * progress * progress * progress
+            : 1 - Math.pow(-2 * progress + 2, 3) / 2;
+        renderedDirectionYaw = turnAnimation.fromYaw + (turnAnimation.toYaw - turnAnimation.fromYaw) * eased;
+        applyCameraLook();
+        if (progress >= 1) {
+            renderedDirectionYaw = turnAnimation.toYaw;
+            turnAnimation = null;
+            applyCameraLook();
         }
     }
 
@@ -1555,21 +1576,25 @@ export function createWorldInstance(options = {}) {
             throw new RangeError("[XANADU] Player destination is not an available floor tile.");
         }
 
-        movementAnimation = null;
+        movementAnimation = null; turnAnimation = null;
         eyeLookYaw = 0; eyeLookPitch = 0; eyeLookEngaged = false; eyeReturnAnimation = null;
         Object.assign(player, {
             x: position.x,
             z: position.z,
             direction: position.direction
         });
+        renderedDirectionYaw = -player.direction * Math.PI / 2;
+        camera.position.set(0, CAMERA_REST_HEIGHT, 0); camera.rotation.z = 0;
         syncWorldPosition();
         return Object.freeze({ ...player });
     }
 
     function resetPlayerPosition() {
-        movementAnimation = null;
+        movementAnimation = null; turnAnimation = null;
         eyeLookYaw = 0; eyeLookPitch = 0; eyeLookEngaged = false; eyeReturnAnimation = null;
         Object.assign(player, initialPlayerPosition);
+        renderedDirectionYaw = -player.direction * Math.PI / 2;
+        camera.position.set(0, CAMERA_REST_HEIGHT, 0); camera.rotation.z = 0;
         syncWorldPosition();
         return Object.freeze({ ...player });
     }
@@ -1858,15 +1883,26 @@ export function createWorldInstance(options = {}) {
     }
 
     function turn(amount) {
-        if (movementLocked || movementAnimation || eyeLookEngaged) {
+        if (movementLocked || movementAnimation || turnAnimation || eyeLookEngaged || !Number.isInteger(amount)) {
             return false;
         }
 
-        player.direction =
-            (player.direction + amount + 4) % 4;
+        const normalizedAmount = ((amount % 4) + 4) % 4;
+        if (normalizedAmount === 0) return false;
+        let signedSteps = amount;
+        if (normalizedAmount === 2) signedSteps = Math.random() < 0.5 ? -2 : 2;
+        else if (normalizedAmount === 3) signedSteps = -1;
+        else signedSteps = 1;
 
-        syncWorldPosition();
-
+        const fromYaw = renderedDirectionYaw;
+        player.direction = (player.direction + normalizedAmount) % 4;
+        const yawDelta = -signedSteps * Math.PI / 2;
+        turnAnimation = {
+            fromYaw,
+            toYaw: fromYaw + yawDelta,
+            duration: normalizedAmount === 2 ? HALF_TURN_ANIMATION_DURATION_MS : TURN_ANIMATION_DURATION_MS,
+            startedAt: null
+        };
         return true;
     }
 
@@ -1889,7 +1925,7 @@ export function createWorldInstance(options = {}) {
             event.preventDefault();
         }
 
-        if (movementLocked || movementAnimation) {
+        if (movementLocked || movementAnimation || turnAnimation) {
             return;
         }
 
@@ -1949,7 +1985,7 @@ export function createWorldInstance(options = {}) {
         if (!running || previewOnly) return;
 
         const frameTime = Number.isFinite(timestamp) ? timestamp : performance.now();
-        updateMovementAnimation(frameTime); updateEyeReturn(frameTime);
+        updateMovementAnimation(frameTime); updateTurnAnimation(frameTime); updateEyeReturn(frameTime);
         for (const effect of obeliskEffects) {
             const pulse = 0.5 + 0.5 * Math.sin(frameTime * 0.0017 + effect.phase);
             effect.material.emissiveIntensity = 1.15 + pulse * 1.0;
