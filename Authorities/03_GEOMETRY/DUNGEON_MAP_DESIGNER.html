@@ -710,7 +710,8 @@ async function decodeLocalXmap(file){
     const decoded=decodeLocalBitmap(bmp.buffer),restored=parseLocalMapData(entry.mapdata,decoded.width,decoded.height,decoded.cells);
     return {width:decoded.width,height:decoded.height,mapBaseName:entry.id,role:restored.role||entry.role||"dungeon",instanceMode:entry.instanceMode==="unique"?"unique":"shared",cells:decoded.cells,edges:decoded.edges,walls:restored.walls||new Map(),placements:restored.placements,chestSettings:restored.chestSettings||new Map(),startPosition:restored.startPosition,battlePosition:restored.battlePosition||null,transitions:restored.transitions||new Map(),voidSettings:restored.voidSettings||{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},wallHeight:restored.wallHeight??3};
   });const profile=payload.architecturalProfile&&Number.isInteger(payload.architecturalProfile.wallHeight)&&payload.architecturalProfile.wallHeight>=1&&payload.architecturalProfile.wallHeight<=20?{wallHeight:payload.architecturalProfile.wallHeight}:{wallHeight:floors[0]?.wallHeight??3};
-  for(const floor of floors)floor.wallHeight=profile.wallHeight;\n  return {id:payload.id,architecturalProfile:profile,floors};
+  for(const floor of floors)floor.wallHeight=profile.wallHeight;
+  return {id:payload.id,architecturalProfile:profile,floors};
 }
 async function encodeLocalXmap(id,floors,naming=getDungeonNaming(id)){
   if(!/^[A-Za-z0-9_-]+$/.test(id)||!Array.isArray(floors)||floors.length<1||floors.length>32)throw new Error("XMAP requires a valid ID and 1–32 floors.");
