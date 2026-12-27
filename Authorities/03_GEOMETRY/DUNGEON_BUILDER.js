@@ -47,6 +47,7 @@ const MAP_IMAGE_PALETTE = Object.freeze({
     "128,80,45": "room",
     "216,198,160": "startRoom",
     "244,182,210": "safeRoom",
+    "192,0,0": "bossRoom",
     "0,0,255": "water",
     "0,255,0": "unlocked",
     "255,0,0": "locked",
@@ -112,7 +113,7 @@ function parseMapImageData(imageData) {
             );
         }
         if (marker === "black") return;
-        if (marker === "corridor" || marker === "room" || marker === "startRoom" || marker === "safeRoom" || marker === "water") {
+        if (marker === "corridor" || marker === "room" || marker === "startRoom" || marker === "safeRoom" || marker === "water" || marker === "bossRoom") {
             throw new Error(
                 `[XANADU] Terrain color used as an edge marker at ${px},${py}.`
             );
@@ -619,7 +620,7 @@ async function parseXmapBuffer(buffer) {
         for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
         const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles);
         if (record.role && sidecar.role && record.role !== sidecar.role) throw new TypeError("[XANADU] XMAP floor role metadata does not match its mapdata.");
-        return Object.freeze({ ...map, id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, previewPosition: sidecar.previewPosition, floorIndex: index, floorCount: payload.floors.length,
+        return Object.freeze({ ...map, id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, battleFloorSize: sidecar.battleFloorSize, battleFloorType: sidecar.battleFloorType, previewPosition: sidecar.previewPosition, floorIndex: index, floorCount: payload.floors.length,
             placements: sidecar.placements, walls: sidecar.walls, startPosition: sidecar.startPosition,
             transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight });
     });
@@ -657,7 +658,7 @@ function parseMapDataText(text, mapTiles = null) {
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
     const values = new Map(), placements = [], transitions = [], walls = [];
-    let startPosition = null, battlePosition = null, previewPosition = null, role = "dungeon", roleSeen = false;
+    let startPosition = null, battlePosition = null, previewPosition = null, role = "dungeon", roleSeen = false, battleFloorSize = "free", battleFloorSizeSeen = false, battleFloorType = "battleRoom", battleFloorTypeSeen = false;
     for (const line of lines) {
         const split = line.indexOf("=");
         if (split < 1) throw new Error("[XANADU] Invalid mapdata record: " + line);
@@ -671,6 +672,12 @@ function parseMapDataText(text, mapTiles = null) {
         } else if (key === "role") {
             if (roleSeen || !["dungeon", "battleMap", "previewFloor"].includes(value)) throw new Error("[XANADU] Invalid or duplicate map role.");
             role = value; roleSeen = true;
+        } else if (key === "battleFloorSize") {
+            if (battleFloorSizeSeen || !["free", "3", "5", "7", "9", "11"].includes(value)) throw new Error("[XANADU] Invalid or duplicate Battle Floor size.");
+            battleFloorSizeSeen = true; battleFloorSize = value;
+        } else if (key === "battleFloorType") {
+            if (battleFloorTypeSeen || !["battleRoom", "bossRoom"].includes(value)) throw new Error("[XANADU] Invalid or duplicate Battle Floor type.");
+            battleFloorTypeSeen = true; battleFloorType = value;
         } else if (key === "previewPlayer") {
             if (previewPosition) throw new Error("[XANADU] Mapdata may contain only one Preview Player record.");
             const parts = value.split("|");
@@ -728,7 +735,15 @@ function parseMapDataText(text, mapTiles = null) {
         },
         wallHeight: values.has("wallHeight") ? Number(values.get("wallHeight")) : 3
     }, width, height, mapTiles);
+    if (role !== "battleMap" && (battlePosition || battleFloorSizeSeen || battleFloorTypeSeen)) throw new Error("[XANADU] Battle Floor metadata requires a Battle Map floor.");
     if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");
+    if (battlePosition && Array.isArray(mapTiles) && !mapTiles.some(tile => tile.x === battlePosition.x && tile.z === battlePosition.z && ["battleRoom", "bossRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Player must stand on Battle Room or Boss Room terrain.");
+    if (role === "battleMap" && battleFloorSize !== "free") {
+        const size = Number(battleFloorSize), roomTiles = (mapTiles || []).filter(tile => tile.terrain === battleFloorType);
+        if (roomTiles.length !== size * size) throw new Error("[XANADU] Battle Floor preset does not match its saved tile footprint.");
+        const xs = roomTiles.map(tile => tile.x), zs = roomTiles.map(tile => tile.z);
+        if (Math.max(...xs) - Math.min(...xs) + 1 !== size || Math.max(...zs) - Math.min(...zs) + 1 !== size) throw new Error("[XANADU] Battle Floor preset must remain a complete square.");
+    }
     if (role === "battleMap" && startPosition) throw new Error("[XANADU] Battle Maps cannot contain an exploration Player start.");
     if ((role === "previewFloor") !== !!previewPosition) throw new Error("[XANADU] Exactly one Preview Floor must contain exactly one Preview Player.");
     const previewTile = previewPosition ? mapTiles?.find(tile => tile.x === previewPosition.x && tile.z === previewPosition.z) : null;
@@ -765,7 +780,7 @@ function parseMapDataText(text, mapTiles = null) {
         Object.freeze(transition);
     }
     return Object.freeze({
-        format: "XANADU_MAPDATA_V1", width, height, role, battlePosition: battlePosition ? Object.freeze(battlePosition) : null, previewPosition: previewPosition ? Object.freeze(previewPosition) : null,
+        format: "XANADU_MAPDATA_V1", width, height, role, battleFloorSize, battleFloorType, battlePosition: battlePosition ? Object.freeze(battlePosition) : null, previewPosition: previewPosition ? Object.freeze(previewPosition) : null,
         placements: legacy.placements, walls: legacy.walls, startPosition: legacy.startPosition,
         transitions: Object.freeze(transitions),
         voidSettings: legacy.voidSettings,
