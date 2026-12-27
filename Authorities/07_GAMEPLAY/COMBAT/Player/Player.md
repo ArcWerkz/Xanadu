@@ -1,3 +1,8 @@
+## Exploration Eye acquisition — runtime implementation
+
+The Eye retains its existing glyph, cardinal readout, constrained camera look, and spring return. Holding it over an eligible registered object fills a separate acquisition tick-ring over 1,000 ms. Completion logs the target description and action instructions; release commits the target and exposes its action button. This does not change Player facing or movement-step accounting. The Eye remains unavailable in active combat/Talk.
+
+
 ## Exploration Eye interaction extension
 
 The Eye remains a free-floating exploration control with its existing glyph, cardinal readout, constrained camera look, and spring return. Its registered target set now includes False Walls, False Candles, Booby Trapped Chests, Booby Trapped Doors, Magically Sealed Doors, all NPCs, and other world objects except ordinary walls, floors, and ordinary non-special candles. A separate tick-ring fills while the held Eye remains over an eligible target. Releasing after completion commits the target, returns the Eye to rest, and exposes its action button. The Event Log receives the object's information and interaction instructions. This does not change Player movement facing or count as a movement step. The Eye remains unavailable in active combat/Talk.
