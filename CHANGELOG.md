@@ -4,7 +4,7 @@
 - Door state is now explicit: locked → unlocked/closed → opened. A matching key unlocks and consumes the key but leaves the door physically closed. Inspecting an unlocked door opens a **TALK // DOOR** menu with one action: **OPEN**. The same action is available for authored green-edge unlocked doors.
 - Opening hides the door model and removes its movement obstacle. Per-map persistence now records unlocked doors separately from opened doors, preserving both states across transitions.
 - Reconciled the CORE, World, Gameplay State, Interface, Geometry, and map-authoring dossiers, plus the root Glossary and Linkback Index, with the implemented lifecycle and key-consumption behavior.
-- CORE_ENTRY advanced to 1.9.102; World Authority to 1.14.2; World Instance to 1.7.6; Dungeon Builder to 1.5.9; Interface Authority to 1.26.95. Static JavaScript syntax checks passed; browser and in-game interaction testing remain outstanding.
+- CORE_ENTRY is 1.9.102; World Authority is 1.14.2; World Instance is 1.7.6; Dungeon Builder is 1.5.9; Interface Authority advanced to 1.26.96. Corrected the KEY-only Inventory instruction to state that matching keys are consumed on unlock, and corrected stale source comments that described green edges as open passages. Static JavaScript syntax checks passed for the earlier door implementation; this follow-up was source-reviewed but not browser/in-game tested.
 
 ## 2026-12-26 — Map room persistence across floor and location transitions
 
