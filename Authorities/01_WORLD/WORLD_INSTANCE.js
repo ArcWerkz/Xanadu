@@ -812,6 +812,7 @@ export function createWorldInstance(options = {}) {
         registerMaterialTarget(pillar, MATERIAL_IDS.PILLAR);
         world.add(pillar);
         placementObstacles.push(pillar);
+        registerObservationTarget({id:pillar.name,type:"pillar",object:pillar,x,z,label:"Pillar",metadata:{slot,direction},describe:()=>"A stone pillar stands here."});
 
         if (slot === "center") occupiedTiles.add(tileKey(x, z));
     }
