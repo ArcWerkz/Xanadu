@@ -5765,7 +5765,7 @@ function getTalkInterfaceState(optionsVisible = false, inventoryMode = false) {
         demandType: record.demand?.type || null,
         demandId: record.demand?.spellbookId || null,
         moodLabel: getTalkerMood(record),
-        hasRequestedItem: record.talkerId === "obelisk" ? false : hasTalkItem(record)
+        hasRequestedItem: record.talkerId === "obelisk" || record.talkerId === "door" ? false : hasTalkItem(record)
     };
 }
 
