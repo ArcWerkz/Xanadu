@@ -41,9 +41,9 @@ Geometry validates and produces structural plans. World Instance constructs and 
 
 The standalone Dungeon Map Designer owns the editor interaction for authored facing; this is not a Geometry runtime transform or a new gameplay authority.
 
-- Any authored object whose data contract requires a cardinal facing or a directional entry/arrival side is eligible for the shared red-arrow handle. The current map data model's facing-sensitive objects are UP and DN stair transitions.
+- Any authored object whose data contract requires a cardinal facing or a directional entry/arrival side is eligible for the shared red-arrow handle. The current map data model's facing-sensitive authored elements are Player Position and UP/DN stair transitions.
 - Select a stair in the Transition Registry. A compact red arrow appears on that selected stair; click-dragging the arrow snaps to North, East, South, or West. The larger invisible hit area improves pointer access without enlarging the visible glyph or obscuring neighboring tiles.
-- The handle changes only the existing transition `facing` field. It does not change tile coordinates, endpoint coordinates, placement slot, object position, scale, or any other transform. Undo records the facing edit.
+- Each handle changes only the existing authored direction field (`startPosition.direction` or transition `facing`). It does not change tile coordinates, endpoint coordinates, placement slot, object position, scale, or any other transform. Undo records the direction edit.
 - The generated stair counterpart on the adjacent floor receives the same facing. The facing remains part of the existing JSON and mapdata transition records; no sidecar migration or new orientation field is introduced.
 - New stairs default to North. The Transition Registry reports the selected stair's current facing; the former Facing dropdown is removed.
 - Area Portal Pair endpoints are entry points but intentionally omnidirectional: either endpoint activates on contact from any approach direction. They therefore do not display a facing arrow and do not gain a facing requirement.
