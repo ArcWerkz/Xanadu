@@ -1786,7 +1786,12 @@ export function createWorldInstance(options = {}) {
         };
         for(const obstacle of placementObstacles){
             obstacle.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(obstacle);
-            if(!box.isEmpty()&&bounds.maxX>box.min.x+1e-8&&bounds.minX<box.max.x-1e-8&&bounds.maxZ>box.min.z+1e-8&&bounds.minZ<box.max.z-1e-8)
+            if(box.isEmpty())continue;
+            const obstacleCorners=[
+                {x:box.min.x,z:box.min.z},{x:box.max.x,z:box.min.z},
+                {x:box.max.x,z:box.max.z},{x:box.min.x,z:box.max.z}
+            ];
+            if(!separated(corners,obstacleCorners,axes))
                 return Object.freeze({valid:false,reason:"footprint-intersects-obstacle",tiles:Object.freeze(tiles)});
         }
         for(const reserved of reservedFootprints){
