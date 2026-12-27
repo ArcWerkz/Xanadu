@@ -451,6 +451,7 @@ function initialize(context = {}) {
             "removeInspectableTarget",
             "setYomaEdgeBlocked",
             "isPlacementClear",
+            "validateYomaFootprint",
             "inspect",
             "setMovementLocked",
             "isMovementLocked",
@@ -734,6 +735,10 @@ function isPlacementClear(object) {
     return requireWorld().isPlacementClear(object);
 }
 
+function validateYomaFootprint(center, width, depth, yaw, reservedFootprints = []) {
+    return requireWorld().validateYomaFootprint(center, width, depth, yaw, reservedFootprints);
+}
+
 function createMimicChest(x, z, id) {
     return requireWorld().createMimicChest(x, z, id);
 }
@@ -909,6 +914,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     restorePersistentState,
     setYomaEdgeBlocked,
     isPlacementClear,
+    validateYomaFootprint,
     createMimicChest,
     createObelisk,
     setSafeRoom,
@@ -955,6 +961,7 @@ export {
     beginEyeLook, registerObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
     setYomaEdgeBlocked,
     isPlacementClear,
+    validateYomaFootprint,
 
     setMovementLocked,
     isMovementLocked,
