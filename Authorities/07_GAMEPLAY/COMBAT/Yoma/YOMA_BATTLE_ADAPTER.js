@@ -22,7 +22,7 @@
 import { getYomaDefinition } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_BATTLE_ADAPTER";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.3.0";
 
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
@@ -262,6 +262,10 @@ export function createYomaBattleAdapter() {
                 throw new Error(
                     "Active battle contains no recognized Yōma enemies."
                 );
+            }
+
+            if (enemies.length > 3) {
+                throw new RangeError("Yōma battle formations are limited to three enemies.");
             }
 
             const formationEnemies = enemies.map(enemy => ({
