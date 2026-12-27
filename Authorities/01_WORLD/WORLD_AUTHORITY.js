@@ -446,6 +446,7 @@ function initialize(context = {}) {
             "updateInspectableTarget",
             "unlockDoor",
             "openDoor",
+            "setChestEmpty",
             "getPersistentState",
             "restorePersistentState",
             "removeInspectableTarget",
@@ -718,6 +719,9 @@ function unlockDoor(doorId, keyType) {
 function openDoor(doorId) {
     return requireWorld().openDoor(doorId);
 }
+function setChestEmpty(id) {
+    return requireWorld().setChestEmpty(id);
+}
 
 function getPersistentState() {
     return requireWorld().getPersistentState();
@@ -910,6 +914,7 @@ export const WORLD_AUTHORITY = Object.freeze({
     beginEyeLook, registerObservationTarget, removeObservationTarget, setEyeLookOffset, releaseEyeLook, getEyeLookState, getEyeObservation,
     unlockDoor,
     openDoor,
+    setChestEmpty,
     getPersistentState,
     restorePersistentState,
     setYomaEdgeBlocked,
