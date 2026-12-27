@@ -1,3 +1,15 @@
+## 2026-12-27 — Falsifier Tool and Exploration Eye interaction implementation
+
+- Added the Dungeon Map Designer's one-tile black open-square Falsifier Tool, deceptive-state dropdown, candle placement, target outlines, undo/resize/floor persistence, and XMAP deception=target|state serialization.
+- Extended Dungeon Builder sidecar parsing and validation for False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, and Magically Sealed Door states.
+- Added World registration and lookup for deceptive chests/doors/candles/walls, normal candles excluded from Eye targets, outlines for False Doors and False Candles, and world operations for extinguishing, chest destruction, door damage, dispel, demolition, and normal chest spawning.
+- Implemented the Eye's separate 1,000 ms acquisition ring, Event Log acquisition feedback, release-to-commit behavior, and dynamic INSPECT / INTERACT / DISARM / LOCKPICK / EXTINGUISH / DEMOLISH / DISPEL button routing.
+- Implemented special chest rewards and trap damage, booby-door Yes/No outcomes, sealed-door MP and damage outcomes, False Candle room events, and False Candle / False Door switch associations across floors with a maximum 75-tile range and one-floor difference.
+- Updated CORE, World, Interface, Geometry, MAPS, Spatial, Rendering, Movement Input, Combat, Player, Game State, Yōma, Service Panel, and Glossary dossiers.
+- Runtime versions: CORE_ENTRY **1.9.125**; World Instance **1.7.14**; Interface Authority **1.26.103**; Dungeon Builder **1.7.2**.
+- Source-level implementation and repository verification only. No browser gameplay or designer UI session was run.
+
+
 ## 2026-12-27 — Exploration Eye acquisition and deceptive-object dossiers
 
 - Documented the Eye hold-to-acquire tick-ring and release-to-commit interaction while preserving the existing Eye glyph and camera look/recenter behavior.
