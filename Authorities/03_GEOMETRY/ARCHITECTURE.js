@@ -192,18 +192,89 @@ function createArchitecture(scene, options = {}) {
         return mesh;
     }
 
-    function createVoidSurface(descriptor, material) {
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(descriptor.size, descriptor.size), material);
-        mesh.rotation.x = -Math.PI / 2;
-        mesh.position.set(descriptor.x, -descriptor.depth, descriptor.z);
-        mesh.receiveShadow = configuration.receiveShadow;
-        mesh.userData = {
-            xanaduType: "architecture-void-surface",
-            material: material.name,
-            tileX: descriptor.x,
-            tileZ: descriptor.z
-        };
-        return mesh;
+    function createVoidSurfaces(descriptors, material) {
+        const group = new THREE.Group();
+        group.name = "XANADU_VOID_REGION_SURFACES";
+        const byKey = new Map(descriptors.map(tile => [tile.x + "," + tile.z, tile]));
+        const visited = new Set();
+
+        for (const start of descriptors) {
+            const startKey = start.x + "," + start.z;
+            if (visited.has(startKey)) continue;
+
+            const queue = [start];
+            const cells = [];
+            visited.add(startKey);
+            while (queue.length) {
+                const current = queue.shift();
+                cells.push(current);
+                for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
+                    const key = (current.x + dx) + "," + (current.z + dz);
+                    const neighbor = byKey.get(key);
+                    if (neighbor && !visited.has(key)) {
+                        visited.add(key);
+                        queue.push(neighbor);
+                    }
+                }
+            }
+
+            const minX = Math.min(...cells.map(cell => cell.x));
+            const maxX = Math.max(...cells.map(cell => cell.x));
+            const minZ = Math.min(...cells.map(cell => cell.z));
+            const maxZ = Math.max(...cells.map(cell => cell.z));
+            const spanX = Math.max(1, maxX - minX + 1);
+            const spanZ = Math.max(1, maxZ - minZ + 1);
+            const positions = [];
+            const uvs = [];
+
+            for (const cell of cells) {
+                const half = cell.size / 2;
+                const left = cell.x - half;
+                const right = cell.x + half;
+                const north = cell.z - half;
+                const south = cell.z + half;
+                const u0 = (cell.x - minX) / spanX;
+                const u1 = (cell.x + 1 - minX) / spanX;
+                const v0 = (cell.z - minZ) / spanZ;
+                const v1 = (cell.z + 1 - minZ) / spanZ;
+
+                positions.push(
+                    left, -cell.depth, north,
+                    left, -cell.depth, south,
+                    right, -cell.depth, north,
+                    right, -cell.depth, north,
+                    left, -cell.depth, south,
+                    right, -cell.depth, south
+                );
+                uvs.push(
+                    u0, v0,
+                    u0, v1,
+                    u1, v0,
+                    u1, v0,
+                    u0, v1,
+                    u1, v1
+                );
+            }
+
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+            geometry.computeVertexNormals();
+
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.receiveShadow = configuration.receiveShadow;
+            mesh.userData = {
+                xanaduType: "architecture-void-surface",
+                material: material.name,
+                tileCount: cells.length,
+                minTileX: minX,
+                maxTileX: maxX,
+                minTileZ: minZ,
+                maxTileZ: maxZ
+            };
+            group.add(mesh);
+        }
+        return group;
     }
 
     function createVoidEdge(descriptor, material) {
@@ -255,7 +326,7 @@ function createArchitecture(scene, options = {}) {
 
         group.name = "XANADU_GENERATED_ARCHITECTURE";
 
-        for (const descriptor of plan.voids || []) group.add(createVoidSurface(descriptor, voidMaterial));
+        if (plan.voids?.length) group.add(createVoidSurfaces(plan.voids, voidMaterial));
         for (const descriptor of plan.voidEdges || []) group.add(createVoidEdge(descriptor, voidMaterial));
 
         if (includeFloors && Array.isArray(plan.floors)) {
