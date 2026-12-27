@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.90";
+const AUTHORITY_VERSION = "1.26.91";
 
 const state = {
     status: "uninitialized",
@@ -4561,38 +4561,46 @@ function createSoulEtcherSvg(tag, attrs = {}) {
     return node;
 }
 
-function createSoulEtcherHeartGlyph(disabled) {
+function createSoulEtcherHeartGlyph(hpRatio) {
+    const ratio = Math.max(0, Math.min(1, Number(hpRatio) || 0));
     const svg = createSoulEtcherSvg("svg", {
         viewBox: "0 0 180 210", role: "img",
-        "aria-label": "Polygonal heart"
+        "aria-label": "Polygonal heart with blood level at " + Math.round(ratio * 100) + " percent"
     });
-    svg.style.width = "min(100%, 230px)";
-    svg.style.height = "auto";
-    svg.style.display = "block";
-    const ink = disabled ? "#aaa" : "#e08b91";
-    const base = disabled ? "#77736f" : "#8f1e2d";
-    const facets = [
-        { points: "18,75 43,48 68,48 90,76 67,105", fill: disabled ? "#8c8884" : "#bd293b" },
-        { points: "43,48 68,48 90,76 90,119 67,105", fill: disabled ? "#77736f" : "#a92335" },
-        { points: "112,48 137,48 162,75 113,105 90,76", fill: disabled ? "#8c8884" : "#d84a56" },
-        { points: "90,76 113,105 90,183 67,105", fill: disabled ? "#696561" : "#741827" },
-        { points: "18,75 67,105 90,183 48,148 27,116", fill: disabled ? "#77736f" : "#9e2434" },
-        { points: "162,75 153,116 132,148 90,183 113,105", fill: disabled ? "#8c8884" : "#b92b3d" }
-    ];
-    svg.appendChild(createSoulEtcherSvg("polygon", {
-        points: "90,196 70,179 49,160 31,139 17,115 9,91 13,69 25,51 43,40 62,40 78,48 90,64 102,48 118,40 137,40 155,51 167,69 171,91 163,115 149,139 131,160 110,179",
-        fill: base, stroke: ink, "stroke-width": 4, "stroke-linejoin": "round"
+    const defs = createSoulEtcherSvg("defs");
+    const clip = createSoulEtcherSvg("clipPath", { id: "soul-etcher-heart-clip" });
+    clip.appendChild(createSoulEtcherSvg("polygon", {
+        points: "90,196 70,179 49,160 31,139 17,115 9,91 13,69 25,51 43,40 62,40 78,48 90,64 102,48 118,40 137,40 155,51 167,69 171,91 163,115 149,139 131,160 110,179"
     }));
-    for (const facet of facets) {
+    defs.appendChild(clip);
+    svg.appendChild(defs);
+    const outline = "90,196 70,179 49,160 31,139 17,115 9,91 13,69 25,51 43,40 62,40 78,48 90,64 102,48 118,40 137,40 155,51 167,69 171,91 163,115 149,139 131,160 110,179";
+    svg.appendChild(createSoulEtcherSvg("polygon", {
+        points: outline, fill: "#292322", stroke: "#d49a9b",
+        "stroke-width": 4, "stroke-linejoin": "round"
+    }));
+    const bloodHeight = 156 * ratio;
+    svg.appendChild(createSoulEtcherSvg("rect", {
+        x: 0, y: 196 - bloodHeight, width: 180, height: bloodHeight,
+        fill: "#a7192d", "clip-path": "url(#soul-etcher-heart-clip)"
+    }));
+    const facets = [
+        "18,75 43,48 68,48 90,76 67,105",
+        "43,48 68,48 90,76 90,119 67,105",
+        "112,48 137,48 162,75 113,105 90,76",
+        "90,76 113,105 90,183 67,105",
+        "18,75 67,105 90,183 48,148 27,116",
+        "162,75 153,116 132,148 90,183 113,105"
+    ];
+    for (const points of facets) {
         svg.appendChild(createSoulEtcherSvg("polygon", {
-            points: facet.points, fill: facet.fill,
-            stroke: disabled ? "#aaa" : "#e08b91",
-            "stroke-width": 1.5, "stroke-linejoin": "round"
+            points, fill: "rgba(255,220,220,.055)",
+            stroke: "rgba(238,174,178,.58)", "stroke-width": 1.5,
+            "stroke-linejoin": "round"
         }));
     }
     return svg;
 }
-
 function createSoulEtcherStageGlyph(stage) {
     const svg = createSoulEtcherSvg("svg", { viewBox: "0 0 100 100", role: "img", "aria-label": stage.replace(/_/g, " ") });
     const ink = stage === "perfect_clone" ? "#d7d0c5" : stage === "organelle" ? "#a9c9bb" : "#c97878";
@@ -4641,27 +4649,20 @@ function renderSoulEtcherBodyHorror(section) {
     heartDisplay.style.flexDirection = "column";
     heartDisplay.style.alignItems = "center";
     heartDisplay.style.gap = "5px";
-    const heart = makeCommand("", "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 1);
-    heart.classList.add("xan-soul-etcher-heart");
+    const hpRatio = Math.max(0, Math.min(1, Number(player.maxHp) > 0 ? Number(player.hp) / Number(player.maxHp) : 0));
+    const heart = element("div", "xan-soul-etcher-heart");
     heart.style.position = "relative";
-    heart.style.display = "flex";
-    heart.style.alignItems = "center";
-    heart.style.justifyContent = "center";
+    heart.style.display = "grid";
+    heart.style.placeItems = "center";
     heart.style.flex = "0 1 230px";
     heart.style.width = "min(100%, 230px)";
     heart.style.maxWidth = "230px";
     heart.style.minWidth = "0";
     heart.style.aspectRatio = "6 / 7";
-    heart.style.height = "auto";
-    heart.style.padding = "0";
-    heart.style.background = "transparent";
-    heart.style.border = "0";
-    const heartGlyph = createSoulEtcherHeartGlyph(clones.length === 0);
-    heartGlyph.style.width = "100%";
-    heartGlyph.style.height = "100%";
-    heartGlyph.style.maxWidth = "100%";
-    heartGlyph.style.display = "block";
-    heart.appendChild(heartGlyph);
+    heart.style.backgroundImage = 'url("' + "data:image/svg+xml," + encodeURIComponent(createSoulEtcherHeartGlyph(hpRatio).outerHTML) + '")';
+    heart.style.backgroundPosition = "center";
+    heart.style.backgroundRepeat = "no-repeat";
+    heart.style.backgroundSize = "contain";
     const visibleMarker = state.soulEtcherHeartFlash === "damage" ? "failure"
         : state.soulEtcherHeartFlash === "heal" ? "success"
         : state.soulEtcherAbsorbResult;
@@ -4673,28 +4674,43 @@ function renderSoulEtcherBodyHorror(section) {
         marker.style.fontSize = "34px";
         marker.style.fontWeight = "900";
         marker.style.lineHeight = "1";
-        marker.style.color = visibleMarker === "success" ? "#050505" : "#ffffff";
-        marker.style.textShadow = visibleMarker === "success" ? "0 0 3px #fff" : "0 1px 3px #171313";
+        marker.style.color = "#ffffff";
+        marker.style.textShadow = "0 1px 3px #171313, 0 0 4px #171313";
         marker.style.pointerEvents = "none";
         if (state.soulEtcherHeartFlash) marker.style.animation = "soul-etcher-heart-result 700ms ease-out forwards";
         heart.appendChild(marker);
     }
-    const hpRatio = Math.max(0, Math.min(1, Number(player.maxHp) > 0 ? Number(player.hp) / Number(player.maxHp) : 0));
-    const hpValue = element("div", "xan-soul-etcher-heart-vitals", hpRatio.toFixed(2));
+    const hpValue = makeCommand(String(Math.max(0, Number(player.hp) || 0)) + " / " + String(Math.max(0, Number(player.maxHp) || 0)),
+        "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 1);
+    hpValue.classList.add("xan-soul-etcher-heart-vitals");
     hpValue.style.position = "absolute";
     hpValue.style.left = "0";
     hpValue.style.right = "0";
     hpValue.style.top = "63%";
-    hpValue.style.textAlign = "center";
-    hpValue.style.fontSize = "22px";
-    hpValue.style.fontWeight = "800";
+    hpValue.style.width = "100%";
+    hpValue.style.padding = "0";
+    hpValue.style.margin = "0";
+    hpValue.style.border = "0";
+    hpValue.style.borderRadius = "0";
+    hpValue.style.background = "transparent";
+    hpValue.style.boxShadow = "none";
+    hpValue.style.color = "#ffffff";
+    hpValue.style.fontFamily = "'Roboto Mono', 'Share Tech Mono', 'Courier New', monospace";
+    hpValue.style.fontSize = "21px";
+    hpValue.style.fontWeight = "700";
+    hpValue.style.fontVariantNumeric = "tabular-nums";
+    hpValue.style.letterSpacing = "1.5px";
     hpValue.style.lineHeight = "1";
-    hpValue.style.color = "#fff";
-    hpValue.style.textShadow = "0 1px 3px #160d0d, 0 0 4px #160d0d";
-    hpValue.style.pointerEvents = "none";
+    hpValue.style.textAlign = "center";
+    hpValue.style.textShadow = "0 1px 3px #160d0d, 0 0 5px #160d0d";
+    hpValue.style.cursor = hpValue.disabled ? "default" : "pointer";
+    hpValue.style.outline = "none";
+    hpValue.style.appearance = "none";
+    hpValue.style.pointerEvents = "auto";
+    hpValue.setAttribute("aria-label", "Transfer 1 Player HP to every living clone. Player health " +
+        String(Math.max(0, Number(player.hp) || 0)) + " of " + String(Math.max(0, Number(player.maxHp) || 0)));
+    hpValue.title = "Transfer 1 Player HP to every living clone";
     heart.appendChild(hpValue);
-    heart.setAttribute("aria-label", "Transfer 1 Player HP to every living clone. Player health " + hpRatio.toFixed(2));
-    heart.title = "Transfer 1 Player HP to every living clone";
     heartDisplay.appendChild(heart);
     layout.appendChild(heartDisplay);
 
