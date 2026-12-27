@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.106
+   Version: 1.9.107
 
    Responsibilities:
    - Register all runtime authorities.
@@ -8042,6 +8042,33 @@ console.info(
                     }
                     if (!inspection.success) {
                         GAME_STATE_AUTHORITY.addLog(inspection.reason || "There is nothing to inspect.", "exploration");
+                        return;
+                    }
+                    if (inspection.target.type === "stalker_mimic_chest") {
+                        const marker = activeStalkerMarkers.find(entry =>
+                            entry.id === inspection.result?.markerId && entry.mimic
+                        );
+                        if (!marker) {
+                            GAME_STATE_AUTHORITY.addLog("The chest no longer responds.", "exploration");
+                            return;
+                        }
+                        if (marker.mimicTriggered || marker.ambushTriggered) {
+                            GAME_STATE_AUTHORITY.addLog("The chest has already fallen still.", "exploration");
+                            return;
+                        }
+                        try {
+                            if (beginStalkerEncounter(marker, WORLD_AUTHORITY.getPlayerState(), "mimic-chest")) {
+                                marker.mimicTriggered = true;
+                                marker.ambushTriggered = true;
+                                marker.armed = false;
+                                GAME_STATE_AUTHORITY.addLog("The chest snaps open. Something inside lunges at you!", "exploration");
+                            } else {
+                                GAME_STATE_AUTHORITY.addLog("The chest remains motionless.", "exploration");
+                            }
+                        } catch (error) {
+                            GAME_STATE_AUTHORITY.addLog("The chest stirs, but the encounter cannot begin.", "system");
+                            console.error("[XANADU] Mimic Chest encounter could not begin.", error);
+                        }
                         return;
                     }
                     if (inspection.target.type === "locked_door") {
