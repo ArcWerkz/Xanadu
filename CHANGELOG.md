@@ -1,3 +1,9 @@
+## 2026-12-26 — Soul Etcher polygonal Body Horror Heart
+
+- Replaced the anatomical Heart SVG with a polygonal heart constructed using the same SVG polygon syntax as the Homunculus Arts green crystal, including an angular silhouette and internal facets.
+- Retained the active red and disabled grey states, Heart interaction, HP overlay, Absorb / health-change markers, and clone-growth layout.
+- Interface Authority advanced to 1.26.90. Source-level verification only; no browser visual or in-game rendering test was performed.
+
 ## 2026-12-26 — Dungeon Map Designer void geometry controls
 
 - Added a per-floor **Void Geometry** section to Map Settings with all five gradients (Black, Sky, Earth, Stone, Blood), void depth, and drop-face thickness, including a live gradient swatch and contextual tooltips.
