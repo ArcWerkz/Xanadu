@@ -2,17 +2,17 @@
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.0**; Architecture reports **1.1.1**. World Instance reports **1.7.8**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.1**; Architecture reports **1.1.1**. World Instance reports **1.7.12**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
 ## XMAP runtime room snapshots
 
-CORE discovers and decodes XMAP archives during game launch, then invokes MAP_SNAPSHOT_CACHE.js for every floor in each discovered archive. The cache constructs an isolated World Instance in preview-only mode, selects the largest connected room component (including authored start/safe rooms), places a first-person camera near the room's south edge facing its center, and captures one 960×540 WebP frame. The capture uses the World Instance's decoded map geometry and authored placements rather than an exposed image file.
+CORE discovers and decodes XMAP archives during game launch, then invokes MAP_SNAPSHOT_CACHE.js once per discovered archive. Each XMAP must designate exactly one `previewFloor` and one `previewPlayer` position. The cache constructs an isolated World Instance in preview-only mode, builds the entire designated floor and its authored placements, attaches the generated Boss Yōma model for each Boss Marker, and captures one 960×540 WebP frame from the Preview Player's authored tile and cardinal facing.
 
-Snapshots are stored persistently as WebP Blobs in IndexedDB (xanadu-map-snapshots). Cache identity includes dungeon/floor IDs, a SHA-256 fingerprint of the relevant floor data (with a deterministic fallback), and snapshot version 1.0.0. Matching records are reused; changed floor content or a bumped snapshot version triggers regeneration. Old records for the same floor are pruned after a replacement is stored. The Main Menu map selector displays the cached camera snapshot for XMAP entries. Legacy BMP, .mapdata, .objects.json, and .dungeon entries continue through the existing logical 2D canvas preview path unchanged.
+Snapshots are stored persistently as WebP Blobs in IndexedDB (xanadu-map-snapshots), keyed by the XMAP dungeon ID. Cache identity includes the designated Preview Floor ID, its complete render data, Preview Player coordinates/facing, and snapshot version 1.1.0. Matching records are reused; changed floor content, camera pose, or a bumped snapshot version triggers regeneration. The Main Menu map selector continues to retrieve the cached image by the XMAP dungeon ID. Legacy BMP, .mapdata, .objects.json, and .dungeon entries continue through the existing logical 2D canvas preview path unchanged.
 
-The snapshot renderer is deliberately isolated: it does not move the active camera, alter Player state, attach preview geometry to the live scene, or start an exploration render loop. MAP_SNAPSHOT_CACHE.js owns persistence and generation orchestration; WORLD_INSTANCE.js owns the one-frame render operation.
+The snapshot renderer is deliberately isolated: it does not move the active camera, alter Player state, attach preview geometry to the live scene, or start an exploration render loop. MAP_SNAPSHOT_CACHE.js owns persistent generation and cache access; WORLD_INSTANCE.js owns the one-frame render operation. The Designer's Preview control is a separate, temporary render of the current unsaved editor state; it does not call the cache writer, and closing it releases the WebGL instance and temporary image URL.
 
 ## Map inputs and parser contracts
 
@@ -31,6 +31,12 @@ The JSON sidecar format is `XANADU_DUNGEON_OBJECTS_V1`; the plain-text mapdata f
 ### Obelisk Safe Room authoring
 
 The Dungeon Map Designer includes a light-pink `safeRoom` terrain and a centered `obelisk` room marker rendered as a black upward-facing triangle. The Obelisk marker must occupy a Safe Room tile; a floor may contain only one Obelisk and must include another eligible ordinary room for same-floor relocation. Dungeon Builder validates the marker and terrain in both JSON and plain-text mapdata sidecars. Safe Room terrain uses the same World Instance material target as the beige Player start room. The Obelisk is instantiated by CORE as a Talk NPC; its current room suppresses enemy encounter checks and clears Conditions on entry. On failed Transmog, runtime moves the Obelisk and transfers Safe Room terrain/material assignment to another eligible room on the same floor.
+
+## Preview Floor authoring contract
+
+Every exported XMAP contains exactly one floor with role `previewFloor`. That floor remains an ordinary playable floor with its normal terrain, wall profiles, edge markings, transitions, and object placements. It also contains exactly one `previewPlayer=x|z|direction` record on walkable terrain. Preview Player is distinct from the exploration Player start and supplies the first-person camera position and cardinal facing for both the Designer render and the in-game cached thumbnail. Other floors cannot contain a Preview Player. Dungeon Builder validates the role, marker, walkable tile, direction, and single-floor cardinality when decoding or encoding XMAP data.
+
+The Designer's **PREVIEW** action renders the current Preview Floor configuration in a temporary pane. Re-rendering uses current edits. Closing the pane discards the image and shuts down the isolated preview renderer; nothing is written to IndexedDB or the XMAP archive until the author exports the map.
 
 ## Structural map behavior
 
