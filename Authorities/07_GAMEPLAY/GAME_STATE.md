@@ -1,3 +1,8 @@
+## Deceptive chest rewards and exploration interaction transaction
+
+CORE awards the special Booby Trapped Chest reward through the existing Inventory and Player Gold authorities. A successful Medium Chance reward check grants one Tarot, one Yōma Charm, or 2,000–5,000 Gold. The independent Medium Chance trap check removes 1 Player HP. The special instance chest is destroyed after Yes resolution; ordinary loot chest reward logic is unchanged. False Candle-spawned chests use ordinary chest behavior. No new persistent Gameplay State field or API was added; switch persistence is held by CORE for the active run.
+
+
 ## Exploration object interactions — transaction boundary
 
 Eye observation descriptions remain read-only World data; the new action that follows acquisition is a separate CORE-dispatched transaction. Gameplay State remains authoritative for Player inventory and Gold changes. A successful special Booby Trapped Chest reward roll grants exactly one random reward category: Tarot, Yōma Charm, or 2,000–5,000 Gold. The special chest's reward table is not the normal loot-chest table. The reward and 1-damage chances are separate Medium Chance checks; the special chest is destroyed after the Yes resolution. Normal chests spawned by False Candle room events continue to use ordinary chest behavior. This is a design contract; no new Gameplay State API or serialized field is established here.
