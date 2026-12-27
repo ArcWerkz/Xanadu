@@ -840,26 +840,70 @@ export function createWorldInstance(options = {}) {
     }
 
     /* -----------------------------------------------------
-       AUTHORED BOSS ENCOUNTER MARKERS
+       AUTHORED PREVIEW OBJECT MARKERS
        ----------------------------------------------------- */
 
     if (mapData) {
-        const bossMaterial = new THREE.MeshStandardMaterial({ color: 0xb72f39, roughness: 0.48, metalness: 0.12, emissive: 0x300609, emissiveIntensity: 0.35 });
-        authoredMarkerMaterials.push(bossMaterial);
+        const markerColors = {
+            bossMarker: 0xb72f39,
+            oldHag: 0x8750b7,
+            stalkerSpawnMarker: 0xa84fce,
+            stalkerMimicChestMarker: 0xc17bd1,
+            rustyKey: 0xb56c35,
+            silverKey: 0xc5cbd2,
+            bossKey: 0xe1b82e,
+            obelisk: 0x17191d
+        };
+        const markerMaterials = new Map();
+        const markerMaterial = type => {
+            if (!markerMaterials.has(type)) {
+                const material = new THREE.MeshStandardMaterial({
+                    color: markerColors[type],
+                    roughness: 0.5,
+                    metalness: type.toLowerCase().includes("key") ? 0.68 : 0.12,
+                    emissive: markerColors[type],
+                    emissiveIntensity: type === "bossMarker" ? 0.18 : 0.06
+                });
+                markerMaterials.set(type, material);
+                authoredMarkerMaterials.push(material);
+            }
+            return markerMaterials.get(type);
+        };
+        const addMarkerPart = (group, geometry, material, x, y, z, scale = null) => {
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.position.set(x, y, z);
+            if (scale) mesh.scale.set(scale[0], scale[1], scale[2]);
+            group.add(mesh);
+        };
         for (const placement of mapData.placements || []) {
-            if (placement.type !== "bossMarker" || placement.slot !== "center") continue;
+            const type = placement.type;
+            if (!Object.prototype.hasOwnProperty.call(markerColors, type) || placement.slot !== "center") continue;
+            const material = markerMaterial(type);
             const marker = new THREE.Group();
-            marker.name = "BOSS_ENCOUNTER_MARKER_" + placement.x + "_" + placement.z;
-            const skull = new THREE.Mesh(new THREE.SphereGeometry(0.28, 12, 10), bossMaterial);
-            skull.scale.set(1, 0.88, 0.72);
-            skull.position.y = 0.78;
-            marker.add(skull);
-            const hornGeometry = new THREE.ConeGeometry(0.105, 0.34, 7);
-            for (const side of [-1, 1]) {
-                const horn = new THREE.Mesh(hornGeometry, bossMaterial);
-                horn.position.set(side * 0.22, 1.02, 0);
-                horn.rotation.z = side * -0.48;
-                marker.add(horn);
+            marker.name = "AUTHORED_" + type.toUpperCase() + "_" + placement.x + "_" + placement.z;
+            if (type === "bossMarker") {
+                addMarkerPart(marker, new THREE.SphereGeometry(0.28, 12, 10), material, 0, 0.78, 0, [1, 0.88, 0.72]);
+                const horns = new THREE.ConeGeometry(0.105, 0.34, 7);
+                for (const side of [-1, 1]) {
+                    const horn = new THREE.Mesh(horns, material);
+                    horn.position.set(side * 0.22, 1.02, 0);
+                    horn.rotation.z = side * -0.48;
+                    marker.add(horn);
+                }
+            } else if (type === "obelisk") {
+                addMarkerPart(marker, new THREE.ConeGeometry(0.34, 1.35, 4), material, 0, 0.68, 0);
+            } else if (type === "oldHag") {
+                addMarkerPart(marker, new THREE.CylinderGeometry(0.2, 0.28, 0.62, 8), material, 0, 0.38, 0);
+                addMarkerPart(marker, new THREE.SphereGeometry(0.19, 10, 8), material, 0, 0.84, 0);
+            } else if (type === "stalkerSpawnMarker") {
+                addMarkerPart(marker, new THREE.OctahedronGeometry(0.38, 0), material, 0, 0.55, 0);
+            } else if (type === "stalkerMimicChestMarker") {
+                addMarkerPart(marker, new THREE.BoxGeometry(0.48, 0.34, 0.42), material, 0, 0.28, 0);
+                addMarkerPart(marker, new THREE.BoxGeometry(0.5, 0.12, 0.44), material, 0, 0.51, 0);
+            } else {
+                addMarkerPart(marker, new THREE.TorusGeometry(0.14, 0.045, 6, 12), material, 0, 0.82, 0);
+                addMarkerPart(marker, new THREE.BoxGeometry(0.07, 0.5, 0.07), material, 0.16, 0.55, 0);
+                addMarkerPart(marker, new THREE.BoxGeometry(0.16, 0.07, 0.07), material, 0.22, 0.34, 0);
             }
             marker.position.set(placement.x + 0.5, 0, placement.z + 0.5);
             world.add(marker);
