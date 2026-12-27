@@ -1,3 +1,13 @@
+## 2026-12-26 — Dungeon Map Designer authored wall profiles
+
+- Added an independent top-down wall layer with slash, backslash, left-bracket, and right-bracket profiles.
+- Added 1×1, 3×3 (9-segment), and 5×5 (25-segment) paint brushes plus drag-to-subtract.
+- Persisted wall profiles through undo, resizing, floor changes, JSON sidecars, and mapdata sidecars. Existing sidecars remain compatible.
+- Dungeon Builder validates and plans authored wall profiles; Architecture creates their geometry using existing runtime wall-height and wall-thickness settings.
+- Left black terrain and all void/fall/death behavior unchanged pending separate parameter design.
+- Dungeon Builder advanced to 1.5.4, Architecture to 1.0.1, and Geometry Authority to 1.6.1.
+- Source-level verification only; browser visual and in-game tests remain outstanding.
+
 ## 2026-12-26 — Dungeon Map Designer directional handles
 
 - Replaced the transition Facing dropdown with shared on-map red-arrow handles: Player Position's arrow is always visible while authored, and a selected UP/DN stair displays its arrow. Dragging snaps to the four cardinal directions and updates only the existing direction field without moving or transforming the object.
