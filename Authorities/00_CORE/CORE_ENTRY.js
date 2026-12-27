@@ -143,6 +143,7 @@ let lastStalkerRoomId = null;
 let activeBattleRoomId = null;
 let activeBattleIsStalkerFollowUp = false;
 let activeBattleWorldContext = null;
+let activeBattleRoomTileKeys = null;
 let stalkerEncounterNumber = 0;
 
 function createRoomKeyLootProvider(mapData, persistentQueues = null) {
@@ -6585,6 +6586,64 @@ function handleTalkerCommand(command) {
    BATTLE FORMATION POSITION RESOLVER
    ========================================================= */
 
+function getBattleRoomRegion(tiles, player) {
+    if (!Array.isArray(tiles) || !player) return null;
+    const tileMap = new Map(tiles.map(tile => [tile.x + "," + tile.z, tile]));
+    const start = tileMap.get(Math.floor(player.x) + "," + Math.floor(player.z));
+    if (!start || !["battleRoom", "bossRoom"].includes(start.terrain)) return null;
+    const visited = new Set(), queue = [{ x: start.x, z: start.z }], region = [];
+    visited.add(start.x + "," + start.z);
+    while (queue.length) {
+        const current = queue.shift(), tile = tileMap.get(current.x + "," + current.z);
+        if (tile) region.push(tile);
+        for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+            const x = current.x + dx, z = current.z + dz, key = x + "," + z, next = tileMap.get(key);
+            if (next && next.terrain === start.terrain && !visited.has(key)) { visited.add(key); queue.push({ x, z }); }
+        }
+    }
+    if (!region.length) return null;
+    const xs = region.map(tile => tile.x), zs = region.map(tile => tile.z);
+    const bounds = { minX: Math.min(...xs), maxX: Math.max(...xs), minZ: Math.min(...zs), maxZ: Math.max(...zs) };
+    const spanX = bounds.maxX - bounds.minX + 1, spanZ = bounds.maxZ - bounds.minZ + 1;
+    const direction = player.direction;
+    const perpendicularSpan = direction === 0 || direction === 2 ? spanX : spanZ;
+    const forwardDepth = direction === 0 ? player.z - bounds.minZ + 0.5
+        : direction === 1 ? bounds.maxX - player.x + 0.5
+        : direction === 2 ? bounds.maxZ - player.z + 0.5
+        : player.x - bounds.minX + 0.5;
+    const minimumSpan = Math.min(spanX, spanZ);
+    const maxSize = minimumSpan >= 9 ? "X-Large" : minimumSpan >= 7 ? "Large" : minimumSpan >= 5 ? "Medium" : "Small";
+    return { tiles: region, bounds, spanX, spanZ, perpendicularSpan, forwardDepth, tileCount: region.length, occupancyBudget: Math.max(1, Math.floor((region.length - 1) * 0.5)), maxSize, roomType: start.terrain };
+}
+
+function getBattleRoomProfile() {
+    const floor = activeDungeonBundle?.floors?.find(entry => entry.role === "battleMap");
+    if (!floor?.battlePosition) return null;
+    return getBattleRoomRegion(floor.tiles, floor.battlePosition);
+}
+
+function resolveBattleFormationOptions(snapshot, enemies) {
+    const mapData = WORLD_AUTHORITY.getMapData(), player = WORLD_AUTHORITY.getPlayerState();
+    const room = getBattleRoomRegion(mapData?.tiles, player);
+    if (!room) { activeBattleRoomTileKeys = null; return {}; }
+    const ranks = { Small: 1, Medium: 2, Large: 3, "X-Large": 4 };
+    const roomRank = ranks[room.maxSize] || 1;
+    const dimensions = { Small: { depth: 0.8 }, Medium: { depth: 1.3 }, Large: { depth: 2 }, "X-Large": { depth: 3 } };
+    const largest = enemies.reduce((size, enemy) => (ranks[enemy.size] || 99) > (ranks[size] || 0) ? enemy.size : size, "Small");
+    if ((ranks[largest] || 99) > roomRank) throw new RangeError("Battle Room is too small for " + largest + " Yōma; minimum room span is " + (largest === "Medium" ? 5 : largest === "Large" ? 7 : 9) + " tiles.");
+    const maximumDepth = Math.max(...enemies.map(enemy => dimensions[enemy.size]?.depth || dimensions.Medium.depth));
+    if (room.forwardDepth < maximumDepth + 0.2) throw new RangeError("Battle Room has insufficient clear depth in front of the Battle Player for the selected Yōma.");
+    activeBattleRoomTileKeys = new Set(room.tiles.map(tile => tile.x + "," + tile.z));
+    return {
+        maximumColumns: 12,
+        maximumRows: 1,
+        maximumWidth: Math.max(0.5, room.perpendicularSpan - 0.2),
+        horizontalSpacing: 0.18,
+        depthSpacing: 0.18,
+        baseDepth: -(room.forwardDepth / 2)
+    };
+}
+
 function resolveBattleEnemyPosition(formationPosition, enemy, index, reservedFootprints = []) {
     const player = WORLD_AUTHORITY.getPlayerState();
 
@@ -6634,6 +6693,9 @@ function resolveBattleEnemyPosition(formationPosition, enemy, index, reservedFoo
     if (!validation.valid) {
         throw new Error(`Yōma ${enemy?.yomaId || enemy?.participantId || index} cannot fit at formation slot ${formationPosition.slot?.row || "?"}:${formationPosition.slot?.column || "?"} (${validation.reason}).`);
     }
+    if (activeBattleRoomTileKeys && validation.tiles.some(key => !activeBattleRoomTileKeys.has(key))) {
+        throw new Error(`Yōma ${enemy?.yomaId || enemy?.participantId || index} extends beyond the authored Battle Room footprint.`);
+    }
     return { position, rotation, scale: formationPosition.scale ?? 1, footprint: validation };
 }
 
@@ -6673,7 +6735,7 @@ function prepareBattleMapForEncounter(encounter) {
     const arrival = battleMap.battlePosition;
     if (!arrival || !Number.isInteger(arrival.x) || !Number.isInteger(arrival.z) ||
         !Number.isInteger(arrival.direction) || arrival.direction < 0 || arrival.direction > 3 ||
-        !battleMap.tiles.some(tile => tile.x === arrival.x && tile.z === arrival.z)) {
+        !battleMap.tiles.some(tile => tile.x === arrival.x && tile.z === arrival.z && ["battleRoom", "bossRoom"].includes(tile.terrain))) {
         throw new Error("[XANADU] The authored Battle Map requires a valid Battle Player marker on a floor tile.");
     }
 
@@ -6725,6 +6787,7 @@ function prepareBattleMapForEncounter(encounter) {
                 dungeonBundle,
                 previousFloorIndex
             );
+            activeBattleRoomTileKeys = null;
             WORLD_AUTHORITY.setMovementLocked(false);
             const materialTask = RENDERING_AUTHORITY.applyWorldMaterials();
             Promise.resolve(materialTask).catch(restoreError => {
@@ -6756,6 +6819,7 @@ function restoreExplorationAfterBattle() {
             context.floorIndex
         );
         activeBattleWorldContext = null;
+        activeBattleRoomTileKeys = null;
         WORLD_AUTHORITY.setMovementLocked(false);
 
         const materialTask = RENDERING_AUTHORITY.applyWorldMaterials();
@@ -6801,6 +6865,7 @@ function connectBattleSystems(runtime) {
 
     if (
         typeof randomEncounter.setPartyProvider !== "function" ||
+        typeof randomEncounter.setBattleRoomProvider !== "function" ||
         typeof manifestation.setPartyProvider !== "function"
     ) {
         throw new Error(
@@ -6832,6 +6897,7 @@ function connectBattleSystems(runtime) {
     randomEncounter.setPartyProvider(
         getBattlePartyParticipants
     );
+    randomEncounter.setBattleRoomProvider(getBattleRoomProfile);
 
     randomEncounter.setEnemyMetadataProvider(() => {
         const keyType = roomKeyLootProvider?.(world.getPlayerState());
@@ -6850,6 +6916,7 @@ function connectBattleSystems(runtime) {
     YOMA_BATTLE_ADAPTER.setPositionResolver(
         resolveBattleEnemyPosition
     );
+    YOMA_BATTLE_ADAPTER.setFormationOptionsResolver(resolveBattleFormationOptions);
 
     world.connectEncounterSystems({
         battle,
