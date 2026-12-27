@@ -746,11 +746,6 @@ async function decodeManifestFloor(entry,bmpFile,sidecarFile){
 }
 
 document.getElementById("loadMap").addEventListener("click",async()=>{
-  const bmpFiles=[...document.getElementById("loadBmp").files];
-  const sidecarFiles=[...document.getElementById("loadObjects").files];
-  const dungeonFiles=[...document.getElementById("loadDungeon").files];
-  const dungeonFile=dungeonFiles.find(file=>file.name.toLowerCase().endsWith(".dungeon"))||dungeonFiles.find(file=>file.name.toLowerCase().endsWith(".xmap"));
-  ifdocument.getElementById("loadMap").addEventListener("click",async()=>{
   const dungeonFile=document.getElementById("loadDungeon").files[0];
   if(!dungeonFile){alert("Choose an .xmap archive to open.");return;}
   if(!dungeonFile.name.toLowerCase().endsWith(".xmap")){alert("Dungeon Map Designer now opens .xmap archives only.");return;}
