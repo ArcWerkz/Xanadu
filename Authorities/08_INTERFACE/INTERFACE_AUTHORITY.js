@@ -2,8 +2,8 @@
 "use strict";
 
 import { PLAYER_CLASS_ABILITIES, PLAYER_COMBAT_ACTIONS, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
-import { parseMapBitmap, parseMapDataText, parseMapObjectData, parseDungeonManifestText } from "../03_GEOMETRY/DUNGEON_BUILDER.js";
-import { getCachedXmapSnapshot } from "../03_GEOMETRY/MAP_SNAPSHOT_CACHE.js";
+import { parseMapBitmap, parseMapDataText, parseMapObjectData, parseDungeonManifestText, parseXmapBuffer } from "../03_GEOMETRY/DUNGEON_BUILDER.js";
+import { getCachedXmapSnapshot, generateXmapSnapshots } from "../03_GEOMETRY/MAP_SNAPSHOT_CACHE.js";
 import { getDogGpCap, getPlayerExperienceToNextLevel, getInventoryKeyType } from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
 import { getSpellbook } from "../07_GAMEPLAY/COMBAT/SPELLBOOK_CATALOGUE.js";
 import { getSkillRules } from "../07_GAMEPLAY/COMBAT/SKILL_LEDGER.js";
@@ -11,7 +11,38 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.96";
+const AUTHORITY_VERSION = "1.26.97";
+
+const xmapPreviewTasks = new Map();
+
+async function ensureXmapPreviewSnapshot(entry) {
+    const archiveId = entry?.dungeonId;
+    if (typeof archiveId !== "string" || !archiveId) {
+        throw new Error("XMAP map entry is missing its archive ID.");
+    }
+    const cached = await getCachedXmapSnapshot(archiveId);
+    if (cached) return cached;
+    if (xmapPreviewTasks.has(archiveId)) return xmapPreviewTasks.get(archiveId);
+
+    const task = (async () => {
+        const archiveUrl = entry.archiveUrl ||
+            new URL("../03_GEOMETRY/MAPS/" + archiveId + ".xmap", import.meta.url).href;
+        const response = await fetch(archiveUrl);
+        if (!response.ok) throw new Error("XMAP archive could not be loaded for its Preview Floor thumbnail.");
+        const archive = await parseXmapBuffer(await response.arrayBuffer());
+        if (archive.id !== archiveId) throw new Error("XMAP archive ID does not match its map catalogue entry.");
+        await generateXmapSnapshots(new Map([[archive.id, archive]]));
+        const snapshot = await getCachedXmapSnapshot(archive.id);
+        if (!snapshot) throw new Error("The designated Preview Floor thumbnail could not be generated.");
+        return snapshot;
+    })();
+    xmapPreviewTasks.set(archiveId, task);
+    try {
+        return await task;
+    } finally {
+        if (xmapPreviewTasks.get(archiveId) === task) xmapPreviewTasks.delete(archiveId);
+    }
+}
 
 const state = {
     status: "uninitialized",
@@ -6506,14 +6537,14 @@ async function renderSelectedMapPreview(mapId) {
   const ledger=window.XANADU_RUNTIME?.getAsset?.("mapLedger")||window.XANADU_RUNTIME?.getAsset?.("mapCatalogue"),entry=ledger?.entries?.find(item=>item.id===mapId);
   if(!entry)throw new Error("Map is not present in the current map catalogue.");
   if(entry.sidecarFormat==="xmap"){
-   const snapshot=await getCachedXmapSnapshot(mapId);
-   if(!snapshot)throw new Error("XMAP room snapshot is not available yet.");
+   const snapshot=await ensureXmapPreviewSnapshot(entry);
+   if(state.menuScreen!=="MAP"||state.menuSelectedMapId!==mapId||!canvas.isConnected)return;
    const image=await createImageBitmap(snapshot);
    canvas.width=image.width;canvas.height=image.height;canvas.classList.add("is-rendered-snapshot");
    const snapshotContext=canvas.getContext("2d");
-   if(!snapshotContext)throw new Error("XMAP snapshot canvas is unavailable.");
+   if(!snapshotContext){image.close();throw new Error("XMAP Preview Floor thumbnail canvas is unavailable.");}
    snapshotContext.drawImage(image,0,0);image.close();
-   canvas.setAttribute("aria-label",mapId+" generated room snapshot");
+   canvas.setAttribute("aria-label",mapId+" map thumbnail from designated Preview Floor");
    return;
   }
   const bmp=await fetch(entry.bmp);if(!bmp.ok)throw new Error("Map image could not be loaded.");
