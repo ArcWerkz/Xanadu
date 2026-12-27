@@ -1,3 +1,14 @@
+## Falsifier Tool — deceptive object authoring contract
+
+The Falsifier Tool is an authoring/editor control, not a gameplay authority. Its visual is a black open square with a one-tile footprint. Placing it over an eligible authored object converts that object into the selected deceptive/trick state. A dropdown selects the state to apply so door-state variants remain explicit and unambiguous.
+
+The named deceptive states covered by the current design are False Wall / False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, and Magically Sealed Door. False Door and False Wall remain separately named until their exact relationship is clarified. The tool must not infer or silently substitute one for the other.
+
+False Candle / False Door association constraints are runtime design rules carried by the authored objects: a corresponding candle may be no more than 75 tiles from its door and no more than one floor difference away. Multiple candles may be assigned to a door; when multiple doors are in range, the required candle associations are rolled per door. The authoring tool selects and records deceptive states; runtime authorities remain responsible for validating associations and resolving interactions.
+
+This is a design contract; implementation and serialized map-data representation are pending.
+
+
 # GEOMETRY Runtime Dossier
 
 ## Scope and authority
