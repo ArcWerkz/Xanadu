@@ -225,7 +225,7 @@ Choose a 1×1 brush for one segment, 3×3 for nine segments, or 5×5 for twenty-
 
 Wall profiles are saved in the existing sidecars, not in BMP terrain pixels. JSON uses optional `walls` entries with `x`, `z`, and `profile`; mapdata uses `wall=x|z|profile`. Existing sidecars without wall records remain compatible. Runtime Architecture uses the existing wall-height and wall-thickness settings.
 
-Black terrain has not been redefined by this wall-authoring change. Void/fall behavior and its parameters remain pending a separate design decision.
+Black terrain cells are decoded as void cells and rendered below floor elevation. Their lower surface uses the selected Architecture void gradient (default `black`); the available presets are `black`, `sky`, `earth`, `stone`, and `blood`. `voidDepth` controls the lower surface elevation (default 2 world units), independently of normal wall height and thickness. Floor-to-void boundaries receive vertical drop faces; outer map boundaries retain their normal perimeter walls. This remains presentation geometry only and does not define collision, falling, traversal, or death behavior.
 
 ## Designer Toolbox layout
 
