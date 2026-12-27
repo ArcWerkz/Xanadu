@@ -468,6 +468,47 @@ async function loadDungeon(dungeonId) {
     });
 }
 
+async function buildDungeonFloor(dungeonId, floorIndex, options = {}) {
+    if (!Number.isInteger(floorIndex) || floorIndex < 0) {
+        throw new RangeError("[XANADU] Dungeon floor index must be a non-negative integer.");
+    }
+    if (!state.builder || !state.architecture) {
+        throw new Error("[XANADU] Geometry systems are unavailable.");
+    }
+
+    const dungeon = await loadDungeon(dungeonId);
+    const floor = dungeon.floors[floorIndex];
+    if (!floor) {
+        throw new RangeError("[XANADU] Dungeon floor index is outside the loaded dungeon.");
+    }
+
+    const buildOptions = {
+        ...floor.voidSettings,
+        wallHeight: floor.architecturalProfile?.wallHeight ?? dungeon.architecturalProfile?.wallHeight ?? floor.wallHeight ?? 3,
+        ...options
+    };
+    const plan = state.builder.buildMapPlan(floor, buildOptions);
+    const result = state.architecture.build(plan, buildOptions);
+
+    for (const warning of plan.warnings || []) {
+        console.warn(
+            `[XANADU] Dungeon "${dungeonId}" floor ${floorIndex + 1} soft warning: ${warning.message}`,
+            warning
+        );
+    }
+
+    return Object.freeze({
+        dungeon,
+        map: floor,
+        instanceMode: floor.instanceMode || "shared",
+        role: floor.role || "dungeon",
+        architecturalProfile: dungeon.architecturalProfile || floor.architecturalProfile,
+        plan,
+        warnings: plan.warnings || Object.freeze([]),
+        ...result
+    });
+}
+
 async function buildMap(mapId, options = {}) {
     if (!state.builder || !state.architecture) {
         throw new Error("[XANADU] Geometry systems are unavailable.");
@@ -582,6 +623,7 @@ const GEOMETRY_AUTHORITY = Object.freeze({
     loadMap,
     loadDungeon,
     buildMap,
+    buildDungeonFloor,
     getSystems,
     getBuilder,
     getArchitecture,
