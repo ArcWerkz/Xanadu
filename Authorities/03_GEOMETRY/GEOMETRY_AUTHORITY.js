@@ -351,6 +351,52 @@ async function loadDungeon(dungeonId) {
         throw new Error("[XANADU] Dungeon manifest ID does not match its filename.");
     }
 
+    if (manifest.xmap) {
+        const archiveUrl = new URL(`./MAPS/${manifest.xmap}`, import.meta.url);
+        const archiveResponse = await fetch(archiveUrl);
+        if (!archiveResponse.ok) {
+            throw new Error(`[XANADU] XMAP archive "${manifest.xmap}" could not be loaded (HTTP ${archiveResponse.status}).`);
+        }
+        const archive = await state.builder.parseXmapBuffer(await archiveResponse.arrayBuffer());
+        if (archive.id !== manifest.id || archive.floorCount !== manifest.floorCount) {
+            throw new Error("[XANADU] XMAP archive identity or floor count does not match its manifest.");
+        }
+        const archiveFloors = archive.floors.map((floor, index) => Object.freeze({
+            ...floor, dungeonId: manifest.id, floorIndex: index, floorCount: manifest.floorCount,
+            source: archiveUrl.href, objectSource: null, mapdataSource: archiveUrl.href
+        }));
+        const validation = state.builder.validateDungeonFloorTransitions(
+            archiveFloors.map((floor, index) => ({ index, transitions: floor.transitions }))
+        );
+        if (validation.generatedCounterparts.length) {
+            const generatedByFloor = new Map();
+            for (const counterpart of validation.generatedCounterparts) {
+                if (!generatedByFloor.has(counterpart.floor)) generatedByFloor.set(counterpart.floor, []);
+                const existingIds = new Set(archiveFloors[counterpart.floor].transitions.map(item => item.id));
+                let id = "generated-" + counterpart.generatedFrom + "-" + counterpart.kind;
+                let suffix = 1;
+                while (existingIds.has(id)) id = "generated-" + counterpart.generatedFrom + "-" + counterpart.kind + "-" + suffix++;
+                generatedByFloor.get(counterpart.floor).push(Object.freeze({
+                    id, kind: counterpart.kind, x: counterpart.x, z: counterpart.z,
+                    facing: counterpart.facing, x2: null, z2: null, destination: null,
+                    generatedFrom: counterpart.generatedFrom
+                }));
+            }
+            const completed = archiveFloors.map((floor, index) => {
+                const generated = generatedByFloor.get(index) || [];
+                return generated.length ? Object.freeze({ ...floor, transitions: Object.freeze([...floor.transitions, ...generated]) }) : floor;
+            });
+            return Object.freeze({
+                manifest, floors: Object.freeze(completed), source: manifestUrl.href,
+                archiveSource: archiveUrl.href, generatedStairCounterparts: validation.generatedCounterparts.length
+            });
+        }
+        return Object.freeze({
+            manifest, floors: Object.freeze(archiveFloors), source: manifestUrl.href,
+            archiveSource: archiveUrl.href, generatedStairCounterparts: 0
+        });
+    }
+
     let floors = await Promise.all(manifest.floors.map(async floor => {
         const map = await loadMap(floor.mapId, {
             sidecarFormat: floor.sidecarFormat
