@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.1**. The Dungeon Builder reports **1.5.4**; Architecture reports **1.0.1**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.2**. The Dungeon Builder reports **1.5.5**; Architecture reports **1.1.0**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -84,7 +84,7 @@ The Designer provides 1×1, 3×3 (9-segment), and 5×5 (25-segment) paint brushe
 
 JSON sidecars store optional `walls` entries as `{x, z, profile}`. Mapdata sidecars store `wall=x|z|profile` records. Dungeon Builder validates bounds, profile names, and duplicate tile entries, then passes profile geometry to Architecture. Architecture constructs the wall segments using the existing `wallHeight` and `wallThickness` runtime settings; no separate wall-height or wall-thickness authoring controls are introduced.
 
-This change does not redefine black terrain. Black cells continue to represent the existing absent-floor/boundary state; their fall, void, and death parameters are intentionally deferred for a separate design decision. Authored profile walls do not change floor-cell terrain or the existing automatically generated perimeter-wall behavior.
+Black BMP cell centers are decoded into explicit void cells rather than discarded. Dungeon Builder keeps void cells separate from walkable floor tiles, places their surfaces at a configurable negative elevation (`voidDepth`, default 2 world units), and creates a vertical drop face only where a floor tile borders a void cell. Ordinary outer-boundary walls remain unchanged. Void depth and drop-face thickness are independent of normal wall height and thickness.\n\nArchitecture renders each void cell as a lower horizontal surface and uses a separate drop-face mesh at floor-to-void boundaries. The default material collection contains five reusable gradients: Black (default), Sky (blue to white), Earth (green to dark brown), Stone (white to gray), and Blood (black to blood red). Select a preset with the `voidMaterial` build option; all five are constructed and owned by Architecture. This is visual geometry only: void collision, falling, traversal, and death behavior remain undefined. Authored profile walls retain their existing behavior.
 
 ## Current boundaries
 
