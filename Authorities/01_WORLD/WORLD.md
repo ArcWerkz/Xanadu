@@ -26,14 +26,14 @@ World Authority:
 
 - Initializes, starts, shuts down, and replaces the active World Instance.
 - Exposes active map data through `getMapData()`.
-- Exposes `getPersistentState()` and `restorePersistentState()` for map-local unlocked/opened-door and opened-chest state during World Instance replacement.
+- Exposes `getPersistentState()` and `restorePersistentState()` for map-local unlocked-door, opened-door, and opened-chest state during World Instance replacement.
 - Exposes `unlockDoor(doorId, keyType)` and `openDoor(doorId)` as separate operations. Unlocking preserves the closed door model and collision; opening hides the model and removes its movement obstacle.
 - Exposes Player/world state and movement, turning, and walkability operations.
 - Connects successful movement to Gameplay session records and encounter checks, including the optional encounter-step modifier hook.
 - Connects Battle Authority state to the exploration movement lock.
 - Coordinates random encounter and map manifestation checks through their dedicated authorities.
 - Registers, updates, removes, and inspects world inspectable targets.
-- Opens a registered locked door only through the explicit `unlockDoor(doorId, keyType)` operation after CORE validates the selected carried key.
+- Separates door unlocking from opening: `unlockDoor(doorId, keyType)` changes a locked door to unlocked/closed after CORE validates and consumes the matching key; `openDoor(doorId)` opens an unlocked door after the Player selects OPEN in its Talk menu.
 - Exposes Yōma-edge blocking, placement-clearance checks, creation of decorative Mimic Chest props, floor count, and material-target information.
 - Exposes the current world root for controlled attachment by other authorities.
 
@@ -49,7 +49,7 @@ Session reset returns the Player to the resolved initial position and facing. Th
 
 `replaceWorld(mapData, playerPosition, persistentState)` replaces the active map/world while retaining World Authority as the stable access point. CORE coordinates the broader transition transaction: movement lock, outgoing map-state capture, old map-bound content cleanup, world replacement, dependent authority rebinding, destination state restoration, destination placement, and registration of destination map content.
 
-CORE maintains a session map-persistence ledger keyed by map ID. Leaving a map captures its runtime map data, opened-door IDs, opened-chest IDs, remaining room key-drop queues, Boss manifestation activation/trigger state, Stalker room-step/ambush state, and map Talker state. Returning to that map restores those records before exploration resumes. This preserves unlocked doors, opened/looted chests, consumed room-key markers, Stalker progress and mimic hints, Talker positions/demands, and defeated Nurikabe barriers. Runtime map edits such as Safe Room relocation are retained with the map data snapshot. State is isolated by map ID, so changes on one floor or location do not leak into another. Same-map portal pairs do not rebuild the World and therefore retain live state without a snapshot/restore cycle. Gameplay State and session encounter counters are not reset by ordinary map replacement. The ledger is session-scoped; it is not a disk-save implementation.
+CORE maintains a session map-persistence ledger keyed by map ID. Leaving a map captures its runtime map data, unlocked-door IDs, opened-door IDs, opened-chest IDs, remaining room key-drop queues, Boss manifestation activation/trigger state, Stalker room-step/ambush state, and map Talker state. Returning to that map restores those records before exploration resumes. This preserves both unlocked/closed and opened doors, opened/looted chests, consumed room-key markers, Stalker progress and mimic hints, Talker positions/demands, and defeated Nurikabe barriers. Runtime map edits such as Safe Room relocation are retained with the map data snapshot. State is isolated by map ID, so changes on one floor or location do not leak into another. Same-map portal pairs do not rebuild the World and therefore retain live state without a snapshot/restore cycle. Gameplay State and session encounter counters are not reset by ordinary map replacement. The ledger is session-scoped; it is not a disk-save implementation.
 
 The World Map minimap consumes the active map data exposed by World Authority, not the startup map asset. Its synchronization is part of the separate interface implementation and is intentionally not detailed here.
 
@@ -71,9 +71,9 @@ World Authority locks exploration movement during battle and unlocks it when the
 
 World Authority provides a stable inspection target registry and delegates each target's inspection description. It also exposes checks for object placement clearance and Yōma wall-edge blockers. Talker and map-object records are coordinated by CORE and the relevant gameplay/geometry authorities. World Instance can place a non-interactive Mimic Chest prop through World Authority; it uses the established chest model but is not registered as a loot chest or inspectable target.
 
-## Locked door interaction
+## Door interaction
 
-Red-edge door runs remain blocking until the Player explicitly selects the matching key. Inspect targets are registered on both sides of each door and return its identity, width class, and required key type. Inspecting a closed door presents the existing descriptive text and asks whether to use a key. Yes opens Inventory in key-only selection mode; CORE validates the selected item through Gameplay State's canonical key resolver and asks World Authority to unlock that exact door. A matching key is reusable and is never consumed. A wrong key leaves the door closed and remains in Inventory. No turns the Player 180 degrees away from the door. Walking into a closed door never attempts or performs an unlock.
+Both red `locked` edge runs and green `unlocked` edge runs instantiate physical, blocking, inspectable door models. One edge segment creates a single door, two create a double door, and three or more create a grand door. Green-edge doors begin unlocked and closed. Red-edge doors begin locked and closed and require the matching Rusty, Silver, or Boss Key. Inspect targets are registered on both sides and report door identity, width class, key requirement, and current unlocked/opened state. For a locked door, CORE presents the key-use prompt and opens KEY-only Inventory. A matching key is consumed and changes the door to unlocked/closed; a wrong key is retained and leaves the door locked. Both authored green doors and key-unlocked red doors then use the same Talk encounter, titled **TALK // DOOR**, with **OPEN** as its action. Opening hides the model and removes its movement obstacle. Walking into a closed door never unlocks or opens it. Door unlocked and opened states are persisted separately in the session-scoped per-map ledger.
 
 ## Source boundaries
 
