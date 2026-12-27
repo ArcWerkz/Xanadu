@@ -559,7 +559,7 @@ function applyAt(event){
   const p=pointerCell(event);
   if(mode==="wall"&&wallSubtract&&(event.type==="pointerdown"||event.type==="pointermove")){const rect=canvas.getBoundingClientRect(),sx=canvas.width/rect.width,sy=canvas.height/rect.height,px=(event.clientX-rect.left)*sx,py=(event.clientY-rect.top)*sy;let hit=null,best=7;for(const [key,wall] of walls){if(wall?.kind!=="segment")continue;const x1=(wall.x1+.5)*CELL,y1=(wall.z1+.5)*CELL,x2=(wall.x2+.5)*CELL,y2=(wall.z2+.5)*CELL,dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy))),distance=Math.hypot(px-(x1+t*dx),py-(y1+t*dy));if(distance<best){best=distance;hit=key;}}if(hit){walls.delete(hit);render();return;}}
   if(mode==="wall"&&active==="lineSegment"){if(event.type==="pointerdown"){const point=snapWallTrace(event),edge=pointerCell(event);wallSegmentStart={...point};wallSegmentPreview={points:[point],click:{x:edge.x,z:edge.y,side:edge.side},pointerStart:{x:event.clientX,y:event.clientY},moved:false};}else if(event.type==="pointermove"&&wallSegmentPreview){if(!wallSegmentPreview.moved&&Math.hypot(event.clientX-wallSegmentPreview.pointerStart.x,event.clientY-wallSegmentPreview.pointerStart.y)>3)wallSegmentPreview.moved=true;if(wallSegmentPreview.moved){appendWallTracePoint(snapWallTrace(event));render();}}return;}
-  if(mode==="wall"){const size=wallSubtract?1:wallBrushSize,offset=Math.floor(size/2),centers=[];if(wallStrokeLast){let x=wallStrokeLast.x,z=wallStrokeLast.z;const dx=Math.abs(p.x-x),sx=x<p.x?1:-1,dz=-Math.abs(p.y-z),sz=z<p.y?1:-1;let error=dx+dz;while(true){centers.push({x,z});if(x===p.x&&z===p.y)break;const twice=2*error;if(twice>=dz){error+=dz;x+=sx;}if(twice<=dx){error+=dx;z+=sz;}}}else centers.push({x:p.x,z:p.y});let changed=false;for(const center of centers)for(let dy=0;dy<size;dy++)for(let dx=0;dx<size;dx++){const x=center.x+dx-offset,z=center.z+dy-offset;if(x<0||z<0||x>=width||z>=height)continue;const key=x+","+z;if(wallSubtract){if(walls.delete(key))changed=true;}else if(walls.get(key)!==active){walls.set(key,active);changed=true;}}wallStrokeLast={x:p.x,z:p.y};if(changed)render();return;}
+  if(mode==="wall"){const size=wallSubtract?1:wallBrushSize,offset=Math.floor(size/2),centers=[];if(wallStrokeLast){let x=wallStrokeLast.x,z=wallStrokeLast.z;const dx=Math.abs(p.x-x),sx=x<p.x?1:-1,dz=-Math.abs(p.y-z),sz=z<p.y?1:-1;let error=dx+dz;while(true){centers.push({x,z});if(x===p.x&&z===p.y)break;const twice=2*error;if(twice>=dz){error+=dz;x+=sx;}if(twice<=dx){error+=dx;z+=sz;}}}else centers.push({x:p.x,z:p.y});let changed=false;for(const center of centers)for(let dy=0;dy<size;dy++)for(let dx=0;dx<size;dx++){const x=center.x+dx-offset,z=center.z+dy-offset;if(x<0||z<0||x>=width||z>=height)continue;const key=x+","+z;if(wallSubtract){if(walls.delete(key))changed=true;deceptions.delete("w:"+key);}else if(walls.get(key)!==active){walls.set(key,active);changed=true;}}wallStrokeLast={x:p.x,z:p.y};if(changed)render();return;}
   if(mode==="transition"){
     if(event.type==="pointermove"){
       if((active==="upStairs"||active==="downStairs")&&stairStrokeLast){const end={x:p.x,z:p.y};const changed=stampStairPath(stairStrokeLast,end,active==="upStairs"?"up":"down",transitions.get(selectedTransitionId)?.facing||"north");stairStrokeLast=end;if(changed)render();}
@@ -612,7 +612,7 @@ function applyAt(event){
     }
   }else if(mode==="edge"){
     const k=edgeKey(p.x,p.y,p.side);
-    if(active==="erase")edges.delete(k);else edges.set(k,active);
+    if(active==="erase"){edges.delete(k);deceptions.delete("e:"+k);}else edges.set(k,active);
     render();
   }else if(mode==="marker"){
     if(active==="battlePlayer"){if((floorLayers[activeFloorIndex]?.role||"dungeon")!=="battleMap"||!["battleRoom","bossRoom"].includes(cells[keyCell(p.x,p.y)])){document.getElementById("status").textContent="Select a Battle Map floor and paint a yellow Battle Room or red Boss Room tile before placing the Battle Player.";return;}battlePosition={x:p.x,z:p.y,direction:battlePosition?.direction||0};}
@@ -641,7 +641,7 @@ function applyAt(event){
     }else if(active==="torch"){slot="edge";side=p.side;}
     const k=[p.x,p.y,slot,side,active].join(",");
     if(active==="erase"){
-      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y){placements.delete(key);chestSettings.delete(key);if(selectedPlacementKey===key)selectedPlacementKey=null;}}
+      for(const key of [...placements.keys()]){const parts=key.split(",");if(Number(parts[0])===p.x&&Number(parts[1])===p.y){placements.delete(key);chestSettings.delete(key);deceptions.delete("p:"+key);if(selectedPlacementKey===key)selectedPlacementKey=null;}}
       for(const t of [...transitions.values()])if((t.x===p.x&&t.z===p.y)||(t.kind==="area"&&t.x2===p.x&&t.z2===p.y))deleteTransition(t.id);
     }else placements.set(k,active);
     render();
@@ -649,7 +649,7 @@ function applyAt(event){
 }
 canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
-  if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=mode==="select"?placementAt(e):null,transitionHit=transitionAt(e);if(hit||transitionHit){snapshot();if(hit){chestSettings.delete(hit);placements.delete(hit);deceptions.delete("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);render();}return;}
+  if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=mode==="select"?placementAt(e):null,transitionHit=transitionAt(e);if(hit||transitionHit){snapshot();if(hit){chestSettings.delete(hit);deceptions.delete("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);render();}return;}
   if(e.button!==0)return;e.preventDefault();
   const facingTarget=facingHandleHit(e);if(facingTarget){snapshot();facingDrag={pointerId:e.pointerId,...facingTarget};canvas.setPointerCapture(e.pointerId);return;}
   if(mode==="select"){selectedPlacementKey=placementAt(e);const transitionId=selectedPlacementKey?null:transitionAt(e);if(transitionId)selectedTransitionId=transitionId;selectDrag=selectedPlacementKey?{pointerId:e.pointerId,key:selectedPlacementKey,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:transitionId?{pointerId:e.pointerId,transitionId,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:null;render();canvas.setPointerCapture(e.pointerId);return;}
