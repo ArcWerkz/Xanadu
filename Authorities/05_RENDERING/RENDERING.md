@@ -1,3 +1,8 @@
+## Deceptive-object visual states — design extension
+
+False Doors and False Candles receive a visible outline so their special status is readable in exploration. The Eye's acquisition tick-ring is separate Interface UI and must not alter, replace, or be rendered as part of the existing Eye glyph. The existing Eye model, cardinal readout, camera look limits, and recenter behavior remain unchanged. No other object materials or rendering behavior are implied by this design entry.
+
+
 # RENDERING Runtime Dossier
 
 ## Scope and authority
