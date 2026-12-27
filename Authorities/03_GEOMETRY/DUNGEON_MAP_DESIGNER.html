@@ -240,7 +240,7 @@ function makePalette(target,items,kind){
     b.dataset.tip=TOOL_TIPS[id]||label;
     b.innerHTML='<span class="swatch" style="background:'+COLORS[id]+'"></span><span>'+label+'</span>';
     b.addEventListener("click",()=>{
-      const hadPending=!!transitionPending;transitionPending=null;if(active!==id||mode!==kind)lastStairStamp=null;active=id;mode=kind;
+      const hadPending=!!transitionPending;transitionPending=null;wallSubtract=false;document.getElementById("wallSubtract").setAttribute("aria-pressed","false");if(active!==id||mode!==kind)lastStairStamp=null;active=id;mode=kind;
       document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
       b.classList.add("active");
       updateStatus();if(hadPending)render();
@@ -257,7 +257,7 @@ document.getElementById("wallBrush").addEventListener("change",e=>{wallBrushSize
 document.getElementById("wallSubtract").addEventListener("click",()=>{mode="wall";wallSubtract=!wallSubtract;document.getElementById("wallSubtract").setAttribute("aria-pressed",String(wallSubtract));document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 function activateTool(button,id,kind){
   button.addEventListener("click",()=>{
-    const hadPending=!!transitionPending;if(kind!=="transition"||id!=="areaTransition")transitionPending=null;
+    const hadPending=!!transitionPending;if(kind!=="transition"||id!=="areaTransition")transitionPending=null;wallSubtract=false;document.getElementById("wallSubtract").setAttribute("aria-pressed","false");
     active=id;mode=kind;
     document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
     button.classList.add("active");updateStatus();if(hadPending&&transitionPending===null)render();
@@ -546,7 +546,7 @@ document.getElementById("resize").addEventListener("click",()=>{
   if(startPosition&&(startPosition.x>=w||startPosition.z>=h))startPosition=null;
   width=w;height=h;cells=next;edges=nextEdges;walls=nextWalls;placements=nextPlacements;chestSettings=nextChestSettings;for(const [id,t] of [...transitions])if(t.x>=w||t.z>=h||(t.kind==="area"&&(t.x2>=w||t.z2>=h))){transitions.delete(id);if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [otherId,other] of floor.transitions)if(other.generatedFrom===id)floor.transitions.delete(otherId);}}render();fitView();
 });
-document.getElementById("eraseObject").addEventListener("click",()=>{selectedPlacementKey=null;active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
+document.getElementById("eraseObject").addEventListener("click",()=>{selectedPlacementKey=null;wallSubtract=false;document.getElementById("wallSubtract").setAttribute("aria-pressed","false");active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 document.getElementById("eraseStart").addEventListener("click",()=>{snapshot();startPosition=null;render();});
 document.getElementById("rotateStart").addEventListener("click",()=>{
   if(!startPosition){document.getElementById("status").textContent="Place Player Position before rotating it.";return;}
@@ -571,7 +571,7 @@ window.addEventListener("keydown",event=>{
   }
 });
 document.getElementById("erase").addEventListener("click",()=>{
-  transitionPending=null;active="erase";mode="edge";
+  transitionPending=null;wallSubtract=false;document.getElementById("wallSubtract").setAttribute("aria-pressed","false");active="erase";mode="edge";
   document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
   updateStatus();
 });
