@@ -1,3 +1,9 @@
+## 2026-12-27 — Make Mimic Chests interactive Stalker triggers
+
+- Mimic Chest models now register an inspect target distinct from ordinary loot chests.
+- Inspecting a Mimic Chest starts its assigned Stalker manifestation encounter through the existing encounter authority. The interaction consumes that marker's room ambush to prevent a duplicate trigger; untouched Mimic Chests retain the documented 11-step room ambush.
+- Updated the Yōma and Map dossiers and advanced CORE_ENTRY to **1.9.107** and WORLD_INSTANCE to **1.7.10**.
+
 ## 2026-12-27 — Restore dungeon-test manifest and Obelisk parity
 
 - Corrected the registered `dungeon-test.dungeon` and `dungeon-test1.dungeon` manifests to match their catalogue IDs and existing floor asset filenames.
