@@ -1745,6 +1745,53 @@ export function createWorldInstance(options = {}) {
             !isBlockedByDoor(x, z);
     }
 
+    function validateYomaFootprint(center, width, depth, yaw, reservedFootprints = []) {
+        if (!center || !Number.isFinite(center.x) || !Number.isFinite(center.z) ||
+            !Number.isFinite(width) || width <= 0 || !Number.isFinite(depth) || depth <= 0 ||
+            !Number.isFinite(yaw) || !Array.isArray(reservedFootprints)) {
+            return Object.freeze({ valid: false, reason: "invalid-footprint", tiles: [] });
+        }
+        const cosine=Math.cos(yaw), sine=Math.sin(yaw), hw=width/2, hd=depth/2;
+        const corners=[[-hw,-hd],[hw,-hd],[hw,hd],[-hw,hd]].map(([x,z])=>({
+            x:center.x+x*cosine+z*sine, z:center.z-x*sine+z*cosine
+        }));
+        const axes=[{x:1,z:0},{x:0,z:1}];
+        for(let i=0;i<4;i++){const a=corners[i],b=corners[(i+1)%4];axes.push({x:-(b.z-a.z),z:b.x-a.x});}
+        const project=(points,axis)=>points.map(p=>p.x*axis.x+p.z*axis.z);
+        const separated=(a,b,allAxes)=>allAxes.some(axis=>{
+            const pa=project(a,axis),pb=project(b,axis);
+            return Math.max(...pa)<=Math.min(...pb)+1e-8||Math.max(...pb)<=Math.min(...pa)+1e-8;
+        });
+        const tiles=[];
+        const minX=Math.floor(Math.min(...corners.map(p=>p.x))+1e-8),maxX=Math.floor(Math.max(...corners.map(p=>p.x))-1e-8);
+        const minZ=Math.floor(Math.min(...corners.map(p=>p.z))+1e-8),maxZ=Math.floor(Math.max(...corners.map(p=>p.z))-1e-8);
+        for(let x=minX;x<=maxX;x++)for(let z=minZ;z<=maxZ;z++){
+            const square=[{x,z},{x:x+1,z},{x:x+1,z:z+1},{x,z:z+1}];
+            if(separated(corners,square,axes))continue;
+            const key=tileKey(x,z);
+            if(!worldFloorSet.has(key))return Object.freeze({valid:false,reason:"footprint-over-void",tiles:Object.freeze(tiles)});
+            if(occupiedTiles.has(key))return Object.freeze({valid:false,reason:"footprint-over-occupied-tile",tiles:Object.freeze(tiles)});
+            tiles.push(key);
+        }
+        if(!tiles.length)return Object.freeze({valid:false,reason:"footprint-covers-no-floor",tiles:[]});
+        // Clear authored pillar/door geometry as well as floor coverage.
+        world.updateMatrixWorld(true);
+        const bounds={minX:Math.min(...corners.map(p=>p.x)),maxX:Math.max(...corners.map(p=>p.x)),minZ:Math.min(...corners.map(p=>p.z)),maxZ:Math.max(...corners.map(p=>p.z))};
+        for(const obstacle of placementObstacles){
+            obstacle.updateMatrixWorld(true);const box=new THREE.Box3().setFromObject(obstacle);
+            if(!box.isEmpty()&&bounds.maxX>box.min.x+1e-8&&bounds.minX<box.max.x-1e-8&&bounds.maxZ>box.min.z+1e-8&&bounds.minZ<box.max.z-1e-8)
+                return Object.freeze({valid:false,reason:"footprint-intersects-obstacle",tiles:Object.freeze(tiles)});
+        }
+        for(const reserved of reservedFootprints){
+            if(!reserved||!Array.isArray(reserved.corners))continue;
+            const otherAxes=[{x:1,z:0},{x:0,z:1}];
+            for(let i=0;i<reserved.corners.length;i++){const a=reserved.corners[i],b=reserved.corners[(i+1)%reserved.corners.length];otherAxes.push({x:-(b.z-a.z),z:b.x-a.x});}
+            if(!separated(corners,reserved.corners,[...axes,...otherAxes]))
+                return Object.freeze({valid:false,reason:"footprint-overlaps-another-yoma",tiles:Object.freeze(tiles)});
+        }
+        return Object.freeze({valid:true,reason:null,tiles:Object.freeze(tiles),corners:Object.freeze(corners.map(p=>Object.freeze({...p}))),center:Object.freeze({x:center.x,z:center.z}),width,depth,yaw});
+    }
+
     function inspect() {
         const vectors = [
             { x: 0, z: -1 }, { x: 1, z: 0 },
@@ -2167,6 +2214,7 @@ export function createWorldInstance(options = {}) {
         removeInspectableTarget,
         setYomaEdgeBlocked,
         isPlacementClear,
+        validateYomaFootprint,
         moveForward,
         turn,
         isWalkable,
