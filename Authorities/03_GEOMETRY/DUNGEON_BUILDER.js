@@ -522,6 +522,107 @@ function parseDungeonManifestText(text) {
     return Object.freeze({ format: "XANADU_DUNGEON_V1", id, floorCount, floors: Object.freeze(floors) });
 }
 
+const XMAP_MAGIC = "XANADUXMAP";
+const XMAP_HEADER_SIZE = 16;
+const XMAP_MAX_PAYLOAD = 64 * 1024 * 1024;
+
+async function parseXmapBuffer(buffer) {
+    if (!(buffer instanceof ArrayBuffer) || buffer.byteLength <= XMAP_HEADER_SIZE) {
+        throw new TypeError("[XANADU] XMAP file is truncated.");
+    }
+    const bytes = new Uint8Array(buffer);
+    if (new TextDecoder().decode(bytes.subarray(0, 10)) !== XMAP_MAGIC || bytes[10] !== 1 ||
+        bytes[11] !== 0 || bytes[12] !== 0 || bytes[13] !== 0) {
+        throw new TypeError("[XANADU] Unsupported XMAP signature, version, or flags.");
+    }
+    const view = new DataView(buffer);
+    const expectedLength = view.getUint32(12, true);
+    if (!expectedLength || expectedLength > XMAP_MAX_PAYLOAD) {
+        throw new RangeError("[XANADU] XMAP payload length is invalid.");
+    }
+    if (typeof DecompressionStream !== "function") {
+        throw new Error("[XANADU] This browser does not support XMAP decompression.");
+    }
+    const compressed = bytes.subarray(XMAP_HEADER_SIZE);
+    const stream = new Blob([compressed]).stream().pipeThrough(new DecompressionStream("deflate"));
+    const payloadBytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    if (payloadBytes.byteLength !== expectedLength) {
+        throw new Error("[XANADU] XMAP payload length does not match its header.");
+    }
+    const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
+    if (!payload || payload.format !== "XANADU_XMAP_V1" || payload.version !== 1 ||
+        typeof payload.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(payload.id) ||
+        !Array.isArray(payload.floors) || payload.floors.length < 1 || payload.floors.length > 32) {
+        throw new TypeError("[XANADU] XMAP payload metadata is invalid.");
+    }
+    const floors = payload.floors.map((record, index) => {
+        if (!record || record.index !== index || typeof record.id !== "string" ||
+            !/^[A-Za-z0-9_-]+$/.test(record.id) || typeof record.bitmap !== "string" ||
+            typeof record.mapdata !== "string") {
+            throw new TypeError("[XANADU] XMAP floor record " + index + " is invalid.");
+        }
+        let binary;
+        try { binary = atob(record.bitmap); } catch (_) {
+            throw new TypeError("[XANADU] XMAP floor bitmap is not valid base64.");
+        }
+        const bitmap = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
+        const map = parseMapBitmap(bitmap.buffer);
+        const sidecar = parseMapDataText(record.mapdata, map.tiles);
+        return Object.freeze({
+            ...map, id: record.id, placements: sidecar.placements, walls: sidecar.walls,
+            startPosition: sidecar.startPosition, transitions: sidecar.transitions,
+            voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight
+        });
+    });
+    return Object.freeze({
+        format: "XANADU_XMAP_V1", id: payload.id, floorCount: floors.length,
+        floors: Object.freeze(floors)
+    });
+}
+
+async function encodeXmapBuffer(id, floors) {
+    if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id) ||
+        !Array.isArray(floors) || floors.length < 1 || floors.length > 32) {
+        throw new TypeError("[XANADU] XMAP requires a valid ID and 1–32 floors.");
+    }
+    const payloadObject = {
+        format: "XANADU_XMAP_V1",
+        version: 1,
+        id,
+        floors: floors.map((floor, index) => {
+            if (!floor || !(floor.bitmap instanceof ArrayBuffer) || typeof floor.mapdata !== "string" ||
+                typeof floor.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(floor.id)) {
+                throw new TypeError("[XANADU] XMAP floor " + index + " requires a valid ID, BMP buffer, and mapdata text.");
+            }
+            const bytes = new Uint8Array(floor.bitmap);
+            let binary = "";
+            for (let offset = 0; offset < bytes.length; offset += 0x8000) {
+                binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
+            }
+            return { index, id: floor.id, bitmap: btoa(binary), mapdata: floor.mapdata };
+        })
+    };
+    const payload = new TextEncoder().encode(JSON.stringify(payloadObject));
+    if (!payload.length || payload.length > XMAP_MAX_PAYLOAD) {
+        throw new RangeError("[XANADU] XMAP payload exceeds the 64 MiB uncompressed limit.");
+    }
+    if (typeof CompressionStream !== "function") {
+        throw new Error("[XANADU] This browser does not support XMAP compression.");
+    }
+    const stream = new Blob([payload]).stream().pipeThrough(new CompressionStream("deflate"));
+    const compressed = new Uint8Array(await new Response(stream).arrayBuffer());
+    const output = new Uint8Array(XMAP_HEADER_SIZE + compressed.length);
+    output.set(new TextEncoder().encode(XMAP_MAGIC), 0);
+    output[10] = 1;
+    output[11] = 0;
+    output[12] = 0;
+    output[13] = 0;
+    new DataView(output.buffer).setUint32(12, payload.length, true);
+    output.set(compressed, XMAP_HEADER_SIZE);
+    return output.buffer;
+}
+
 function parseMapDataText(text, mapTiles = null) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
@@ -947,6 +1048,8 @@ function createDungeonBuilder(options = {}) {
         parseMapObjectData,
         parseMapDataText,
         parseDungeonManifestText,
+        parseXmapBuffer,
+        encodeXmapBuffer,
         validateDungeonFloorTransitions,
         buildDoorRuns,
         getLastPlan,
@@ -963,6 +1066,8 @@ const DUNGEON_BUILDER = Object.freeze({
     parseMapObjectData,
     parseMapDataText,
     parseDungeonManifestText,
+    parseXmapBuffer,
+    encodeXmapBuffer,
     validateDungeonFloorTransitions,
     buildDoorRuns
 });
@@ -976,6 +1081,8 @@ export {
     parseMapObjectData,
     parseMapDataText,
     parseDungeonManifestText,
+    parseXmapBuffer,
+    encodeXmapBuffer,
     validateDungeonFloorTransitions,
     buildDoorRuns,
     DUNGEON_BUILDER
