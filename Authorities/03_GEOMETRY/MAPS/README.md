@@ -1,6 +1,6 @@
 # XMAP archives
 
-A dungeon is published as **one ZIP-based `.xmap` file**. Export it from Dungeon Map Designer and place that single file in this directory. The archive contains `dungeon.json`, which holds the dungeon ID, every ordered floor, BMP terrain data, and each floor's complete mapdata (placements, walls, Player start, Preview Floor role and Preview Player camera pose, void settings, and transitions). Exactly one floor must be designated as `previewFloor` and contain one walkable `previewPlayer` marker.
+A dungeon is published as **one ZIP-based `.xmap` file**. Export it from Dungeon Map Designer and place that single file in this directory. The archive contains `dungeon.json`, which holds the dungeon ID, every ordered floor, BMP terrain data, and each floor's complete mapdata (placements, walls, Player start, Preview Floor role and Preview Player camera pose, void settings, and transitions). Exactly one floor must be designated as `previewFloor` and contain one walkable `previewPlayer` marker when exporting new archives. Existing pre-contract XMAP files still decode for gameplay, but their map-selection snapshot remains unavailable until they are imported into the Designer and re-exported with the new designation.
 
 - No `.dungeon` manifest, loose BMP, JSON sidecar, or catalogue edit is required.
 - CORE discovers `.xmap` files in this repository's MAPS directory through the GitHub Contents API, parses their archive metadata, and registers every floor automatically.
