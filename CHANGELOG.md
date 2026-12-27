@@ -2,7 +2,7 @@
 
 - Added a session-scoped persistence ledger keyed by map ID. CORE captures each outgoing map's runtime map data and restores the destination map's saved state when revisited.
 - World Instance now serializes opened locked doors and opened chests; World Authority carries that state through world replacement. Unlocked doors remain non-blocking, and looted chests remain visibly open without repeating their reward interaction.
-- Preserved remaining room key-drop queues, Stalker room-step/ambush and mimic-hint progress, Talker positions/demands, defeated Nurikabe barriers, and runtime map-data edits such as Obelisk Safe Room relocation.
+- Preserved remaining room key-drop queues, Boss manifestation activation/trigger state, Stalker room-step/ambush and mimic-hint progress, Talker positions/demands, defeated Nurikabe barriers, and runtime map-data edits such as Obelisk Safe Room relocation.
 - State is isolated per map/floor. Same-map portal travel remains in-place. This is session persistence across transitions, not disk-save persistence.
 - CORE_ENTRY advanced to 1.9.101; World Authority to 1.14.1; World Instance to 1.7.5. Static JavaScript syntax checks passed; browser and in-game transition testing remain outstanding.
 
