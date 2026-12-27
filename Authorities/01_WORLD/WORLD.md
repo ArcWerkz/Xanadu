@@ -4,13 +4,19 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.6**.
+World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.7**.
 
 ## World Instance
 
 `WORLD_INSTANCE.js` owns the Three.js scene, camera, renderer, render loop, world geometry, world-space UV coordinates, material-target registration, exploration movement lock, and the underlying keyboard movement/turn handling.
 
 A successful movement step records one Gameplay session step, resolves active Spellbook movement effects, applies the optional encounter-step modifier, and invokes the configured step callback before random-encounter and manifestation checks. The Player's logical tile and successful-step effects update immediately, while the rendered World translates between tile centers over 120 ms with a smooth ease-in/ease-out. Movement and turning input are ignored until that visual step completes; the destination is snapped exactly at the end. Direct position handoffs and session resets cancel any in-flight visual interpolation and snap to their authoritative destination. Encounter modifiers multiply together: Temperance advances threshold progress twice as fast, while Spectre's active field protection advances it at one quarter rate. Spectre's counter consumes one of its six steps on each successful movement step only. Blocked movement and turning do not record a step. Movement and turning are blocked while a battle is active.
+
+### Floor, wall, and void rendering
+
+Floor terrain never implies a wall. The World Instance renders floor surfaces as open platforms; it does not generate perimeter walls around exposed floor edges. Walls exist only when the map explicitly authors them in its independent wall layer (profile walls or line segments). Selecting any floor terrain type does not change this rule. Unauthored edges remain open, allowing sightlines across separate platforms and over platform edges.
+
+Black map cells are explicit recessed voids, not black floor paint. Their lower surfaces render at the configured negative elevation (default 2 world units below floor level). A vertical drop face is rendered only along a floor-to-void boundary. This gives the player a visible physical drop when looking over a platform edge; void depth is independent of wall height. The void is not enclosed by an automatically generated perimeter wall.
 
 World Instance exposes controlled access to the world root and material targets. Other authorities may attach their own objects through the world-root contract; they do not take ownership of the World Instance.
 
