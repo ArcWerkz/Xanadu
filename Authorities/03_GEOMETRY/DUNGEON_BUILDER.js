@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.6";
+const DUNGEON_BUILDER_VERSION = "1.5.7";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -171,10 +171,16 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     if (data.walls != null && !Array.isArray(data.walls)) throw new TypeError("[XANADU] Dungeon object sidecar walls must be an array.");
     const wallProfiles = new Set(["slash", "backslash", "leftBracket", "rightBracket"]);
     const walls = (Array.isArray(data.walls) ? data.walls : []).map((wall, index) => {
+        if (wall?.kind === "segment") {
+            const coordinates = [wall.x1, wall.z1, wall.x2, wall.z2];
+            if (!coordinates.every(Number.isInteger) || wall.x1 < 0 || wall.z1 < 0 || wall.x2 < 0 || wall.z2 < 0 || wall.x1 >= mapWidth || wall.x2 >= mapWidth || wall.z1 >= mapHeight || wall.z2 >= mapHeight || (wall.x1 === wall.x2 && wall.z1 === wall.z2)) throw new Error(`[XANADU] Invalid line segment wall at entry ${index}.`);
+            return Object.freeze({ kind: "segment", x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2 });
+        }
         if (!wall || !Number.isInteger(wall.x) || !Number.isInteger(wall.z) || wall.x < 0 || wall.z < 0 || wall.x >= mapWidth || wall.z >= mapHeight || !wallProfiles.has(wall.profile)) throw new Error(`[XANADU] Invalid wall profile at entry ${index}.`);
         return Object.freeze({ x: wall.x, z: wall.z, profile: wall.profile });
     });
-    if (new Set(walls.map(wall => tileKey(wall.x, wall.z))).size !== walls.length) throw new Error("[XANADU] Dungeon object sidecar contains duplicate wall segments.");
+    const profileKeys = walls.filter(wall => wall.kind !== "segment").map(wall => tileKey(wall.x, wall.z));
+    if (new Set(profileKeys).size !== profileKeys.length) throw new Error("[XANADU] Dungeon object sidecar contains duplicate wall profiles.");
 
     const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
@@ -359,7 +365,8 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         walls: Object.freeze(walls),
         startPosition,
         transitions: Object.freeze(normalizedTransitions),
-        voidSettings: normalizeVoidSettings(data.voidSettings)
+        voidSettings: normalizeVoidSettings(data.voidSettings),
+        wallHeight: data.wallHeight == null ? 3 : (() => { const value = Number(data.wallHeight); if (!Number.isInteger(value) || value < 1 || value > 20) throw new RangeError("[XANADU] Authored wall height must be a whole number from 1 to 20."); return value; })()
     });
 }
 
@@ -453,6 +460,8 @@ function parseMapBitmap(buffer) {
  *   start=<x>|<z>|<direction-0-3>
  *   placement=<x>|<z>|<slot>|<direction-or-empty>|<type>[|<accessory-type>|<accessory-rarity>]
  *   wall=<x>|<z>|<slash|backslash|leftBracket|rightBracket>
+ *   wallSegment=<x1>|<z1>|<x2>|<z2> (tile-center endpoints)
+ *   wallHeight=<whole-world-units-1-to-20>
  *   transition=<id>|<area|up|down>|<x>|<z>|<facing>|<x2>|<z2>|<destination-map>|<destination-floor>|<destination-transition>
  *
  * A transition destination is optional. Area transitions may be one-way.
@@ -538,6 +547,10 @@ function parseMapDataText(text, mapTiles = null) {
             const parts = value.split("|");
             if (parts.length !== 3) throw new Error("[XANADU] Wall record requires x|z|profile.");
             walls.push({ x: Number(parts[0]), z: Number(parts[1]), profile: parts[2] });
+        } else if (key === "wallSegment") {
+            const parts = value.split("|");
+            if (parts.length !== 4) throw new Error("[XANADU] Wall segment record requires x1|z1|x2|z2 tile-center coordinates.");
+            walls.push({ kind: "segment", x1: Number(parts[0]), z1: Number(parts[1]), x2: Number(parts[2]), z2: Number(parts[3]) });
         } else if (key === "transition") {
             const parts = value.split("|");
             if (parts.length !== 10 && parts.length !== 11) throw new Error("[XANADU] Transition record requires ten fields plus optional generated-from ID.");
@@ -551,7 +564,7 @@ function parseMapDataText(text, mapTiles = null) {
                     : { mapId: destinationMap || null, floor: destinationFloor === "" ? null : Number(destinationFloor), transitionId: destinationTransition || null },
                 generatedFrom: generatedFrom || null
             });
-        } else if (["width", "height", "voidDepth", "voidEdgeThickness", "voidMaterial"].includes(key)) {
+        } else if (["width", "height", "voidDepth", "voidEdgeThickness", "voidMaterial", "wallHeight"].includes(key)) {
             if (values.has(key)) throw new Error("[XANADU] Duplicate mapdata field: " + key);
             values.set(key, key === "voidMaterial" ? value : Number(value));
         } else {
@@ -569,7 +582,8 @@ function parseMapDataText(text, mapTiles = null) {
             voidDepth: values.has("voidDepth") ? Number(values.get("voidDepth")) : undefined,
             voidEdgeThickness: values.has("voidEdgeThickness") ? Number(values.get("voidEdgeThickness")) : undefined,
             voidMaterial: values.get("voidMaterial")
-        }
+        },
+        wallHeight: values.has("wallHeight") ? Number(values.get("wallHeight")) : 3
     }, width, height, mapTiles);
     const ids = new Set();
     const validKinds = new Set(["area", "up", "down"]);
@@ -606,7 +620,8 @@ function parseMapDataText(text, mapTiles = null) {
         format: "XANADU_MAPDATA_V1", width, height,
         placements: legacy.placements, walls: legacy.walls, startPosition: legacy.startPosition,
         transitions: Object.freeze(transitions),
-        voidSettings: legacy.voidSettings
+        voidSettings: legacy.voidSettings,
+        wallHeight: legacy.wallHeight
     });
 }
 
@@ -865,8 +880,11 @@ function createDungeonBuilder(options = {}) {
                 ...(placement.type === "chest" ? { accessoryType: placement.accessoryType || "random", accessoryRarity: placement.accessoryRarity || "random" } : {})
             }))
             : [];
-        plan.profileWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).map(wall => ({ x: wall.x, z: wall.z, profile: wall.profile, tileSize: plan.tileSize, height: plan.wallHeight, thickness: plan.wallThickness }));
-        plan.wallCount = plan.walls.length + plan.profileWalls.length;
+        plan.wallHeight = planOptions.wallHeight ?? mapData.wallHeight ?? plan.wallHeight;
+        if (!Number.isInteger(plan.wallHeight) || plan.wallHeight < 1 || plan.wallHeight > 20) throw new RangeError("[XANADU] Authored wall height must be a whole number from 1 to 20.");
+        plan.profileWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).filter(wall => wall.kind !== "segment").map(wall => ({ x: wall.x, z: wall.z, profile: wall.profile, tileSize: plan.tileSize, height: plan.wallHeight, thickness: plan.wallThickness }));
+        plan.lineSegmentWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).filter(wall => wall.kind === "segment").map(wall => ({ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, height: plan.wallHeight, thickness: plan.wallThickness }));
+        plan.wallCount = plan.walls.length + plan.profileWalls.length + plan.lineSegmentWalls.length;
         plan.placements = [...edgePlacements, ...objectPlacements];
         plan.doors = buildDoorRuns(mapData.edges);
         plan.mapId = mapData.id || null;
