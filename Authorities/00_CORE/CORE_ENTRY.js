@@ -7705,11 +7705,12 @@ console.info(
                         throw new Error("The door could not be unlocked with that key.");
                     }
                     const openedClass = pendingDoorUnlock.doorClass;
+                    const unlockedDoorId = pendingDoorUnlock.doorId;
                     GAME_STATE_AUTHORITY.removeCollectionItem("inventory", inventoryIndex);
                     pendingDoorUnlock = null;
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
-                    GAME_STATE_AUTHORITY.addLog("The matching key turns. The " + openedClass + " door is now unlocked; inspect it to open it.", "interaction");
-                    beginDoorEncounter(pendingDoorUnlock?.doorId, openedClass);
+                    GAME_STATE_AUTHORITY.addLog("The matching key turns. The " + openedClass + " door is now unlocked; choose OPEN.", "interaction");
+                    beginDoorEncounter(unlockedDoorId, openedClass);
                 } catch (error) {
                     GAME_STATE_AUTHORITY.addLog(error.message, "system");
                 }
