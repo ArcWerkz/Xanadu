@@ -5773,6 +5773,10 @@ function handleTalkerPlayerTurn() {
     const active = activeTalkerEncounter;
     if (!active) return;
     const record = active.record;
+    if (record.talkerId === "door") {
+        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+        return;
+    }
     if (record.talkerId === "obelisk") {
         GAME_STATE_AUTHORITY.addLog("The Obelisk remains silent. Its glow pulses beside the bone-and-wire altar.", "interaction");
         INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
