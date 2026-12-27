@@ -1,3 +1,8 @@
+## Exploration deceptive-object interaction boundary
+
+The Eye acquisition ring and deceptive-object actions are exploration-only. The Eye remains unavailable during active battle and Talk phases; DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL do not create combat actions or alter battle targeting, turn order, or combat resolution.
+
+
 ## Exploration interaction boundary — design extension
 
 The Eye acquisition ring and deceptive-object interactions are exploration-only. The Eye remains unavailable during active battle and Talk phases; DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL are not combat actions. Combat targeting, turn order, and battle action flow are unchanged.
