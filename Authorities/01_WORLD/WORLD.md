@@ -4,7 +4,7 @@
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.8**.
+World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.9**.
 
 ## World Instance
 
@@ -17,6 +17,8 @@ A successful movement step records one Gameplay session step, resolves active Sp
 Floor terrain never implies a wall. The World Instance renders floor surfaces as open platforms; it does not generate perimeter walls around exposed floor edges. Walls exist only when the map explicitly authors them in its independent wall layer (profile walls or line segments). Selecting any floor terrain type does not change this rule. Unauthored edges remain open, allowing sightlines across separate platforms and over platform edges.
 
 Exposed floor edges receive vertical side faces extending from floor level to the configured void depth (default 2 world units). Internal edges shared by adjacent floor tiles remain hidden. Floor-to-void side faces use the selected void gradient; other exposed platform sides use the floor material. This is presentation geometry and does not change collision or traversal.
+
+Smart Trace and authored line-segment wall endpoints are stored in the Dungeon Map Designer's tile-center coordinate space. Runtime translates both endpoint axes by +0.5 before geometry construction and door-opening matching, placing the wall centerline on the exact grid intersections and cell sides shown in the Designer. Profile-wall coordinates remain tile-relative and are not shifted.
 
 Door edges (`locked` and `unlocked`) define architectural openings on the same grid-edge coordinate system as authored wall segments. Runtime reserves those intervals when constructing collinear wall runs, then builds two jambs and a header around each opening. The door panel is inset within that frame and sized from the configured wall height. Opening a door hides only the panel; the architectural frame remains.
 
