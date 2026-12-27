@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.88 -->
+<!-- Interface Authority version: 1.26.90 -->
 
 ## Brawler combat interface
 
@@ -242,3 +242,8 @@ The anatomical Heart artwork and its interactive hit area now render up to 360 p
 ## Soul Etcher Discipline SVG construction parity — Interface Authority 1.26.89
 
 Homunculus Arts and Body Horror now use the same centered, content-sized graphic wrapper construction (`xan-homunculus-crystal-display`): a flex column, centered alignment, and 5 px internal gap. Both primary graphics are inline SVGs rather than mixed SVG/PNG formats. The Body Horror anatomical Heart is restored as an inline SVG with its native 180 × 210 viewBox, preserving its portrait proportions; it is hosted by the interactive Heart command so the normalized Player-HP overlay, Absorb result marker, disabled state, and action routing remain intact. The Heart graphic uses the same 230 px maximum width as the Homunculus crystal. Clone wiring and slot presentation are unchanged. Source-level verification only; no browser visual or in-game rendering test has been performed.
+
+
+## Soul Etcher polygonal Heart glyph — Interface Authority 1.26.90
+
+Replaced the anatomical Body Horror Heart artwork with a polygonal heart built from SVG polygons, mirroring the same `createSoulEtcherSvg("polygon", { points, fill, stroke, "stroke-width", "stroke-linejoin" })` construction used by the Homunculus Arts green crystal. The angular heart silhouette and internal facets use the existing active red palette and disabled grey palette. The interactive Heart control, normalized Player-HP overlay, Absorb / health-change result markers, responsive sizing, and clone-slot wiring are unchanged. Source-level verification only; no browser visual or in-game rendering test has been performed.
