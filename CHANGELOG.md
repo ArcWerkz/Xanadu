@@ -3,6 +3,7 @@
 - Green `unlocked` edge runs now instantiate physical door models, matching the inspectable door treatment used by red `locked` edge runs. Both register inspect targets on both sides.
 - Door state is now explicit: locked → unlocked/closed → opened. A matching key unlocks and consumes the key but leaves the door physically closed. Inspecting an unlocked door opens a **TALK // DOOR** menu with one action: **OPEN**. The same action is available for authored green-edge unlocked doors.
 - Opening hides the door model and removes its movement obstacle. Per-map persistence now records unlocked doors separately from opened doors, preserving both states across transitions.
+- Reconciled the CORE, World, Gameplay State, Interface, Geometry, and map-authoring dossiers, plus the root Glossary and Linkback Index, with the implemented lifecycle and key-consumption behavior.
 - CORE_ENTRY advanced to 1.9.102; World Authority to 1.14.2; World Instance to 1.7.6; Dungeon Builder to 1.5.9; Interface Authority to 1.26.95. Static JavaScript syntax checks passed; browser and in-game interaction testing remain outstanding.
 
 ## 2026-12-26 — Map room persistence across floor and location transitions
@@ -3937,12 +3938,3 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Extended the normalized Body Horror Heart readout from two to six decimal places. The main mechanical counter displays four decimal places, followed by a smaller two-digit micro value representing the final two places (for example, 0.4625 with micro 46 represents 0.462546).
 - The primary and micro values are formatted from the same clamped HP ratio that drives the red blood fill. The micro value remains inside the existing unframed clickable Heart transfer control.
 - Interface Authority advanced to **1.26.94**. Source-level verification only; no browser visual or in-game rendering test was performed.
-
-
-## 2026-12-26 — Reconcile physical door lifecycle documentation
-
-- Reconciled the World, CORE, Interface, Geometry, and map-authoring dossiers with the implemented door state model: `locked` → `unlocked/closed` → `opened`.
-- Green `unlocked` edge runs and red `locked` edge runs both instantiate physical, inspectable doors. Green doors begin unlocked/closed; red doors require a matching Rusty, Silver, or Boss Key, which is consumed on successful unlock.
-- Unlocking leaves the door physically closed. Both door types use the same **TALK // DOOR** encounter and **OPEN** action; opening hides the model and removes its movement obstacle.
-- Documented separate per-map persistence for unlocked and opened door states, and clarified the root Glossary linkback.
-- Runtime versions: CORE_ENTRY **1.9.102**; World Authority **1.14.2**; World Instance **1.7.6**; Interface Authority **1.26.95**; Geometry Authority **1.6.4**; Dungeon Builder **1.5.9**. Documentation-only reconciliation; no runtime code changed and no browser/in-game test was performed.
