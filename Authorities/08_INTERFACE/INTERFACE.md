@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.92 -->
+<!-- Interface Authority version: 1.26.93 -->
 
 ## Brawler combat interface
 
@@ -256,3 +256,8 @@ The Body Horror polygonal Heart is rendered as a background image whose clipped 
 ## Soul Etcher Body Horror inline Heart rendering — Interface Authority 1.26.92
 
 Changed the Body Horror Heart to follow the Homunculus Arts crystal's actual SVG rendering pattern: the Heart is now a styled inline SVG child of the centered Discipline graphic wrapper, rather than an SVG serialized into a CSS background image. Its SVG width is constrained to the same 230 px maximum and remains responsive, with its native 180:210 viewBox ratio determining height. The clipped red blood fill, polygon facets, white unframed current / maximum HP command overlay, result markers, Heart action route, and clone-slot wiring are preserved. Source-level verification only; browser visual and in-game rendering tests remain outstanding.
+
+
+## Soul Etcher normalized Heart HP readout — Interface Authority 1.26.93
+
+The Body Horror Heart's white mechanical-counter readout now displays the normalized Player HP ratio as a two-decimal value from 0.00 to 1.00, where 1.00 represents 100% HP. The displayed value and clipped red blood fill use the same clamped current-HP / maximum-HP ratio, so both track proportionally together. A missing or non-positive maximum HP resolves to 0.00. The readout remains the unframed clickable Heart transfer control; its accessible label retains the actual current and maximum HP values and percentage.
