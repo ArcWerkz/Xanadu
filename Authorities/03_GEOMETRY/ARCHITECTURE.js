@@ -205,8 +205,8 @@ function createArchitecture(scene, options = {}) {
             const queue = [start];
             const cells = [];
             visited.add(startKey);
-            while (queue.length) {
-                const current = queue.shift();
+            for (let queueIndex = 0; queueIndex < queue.length; queueIndex++) {
+                const current = queue[queueIndex];
                 cells.push(current);
                 for (const [dx, dz] of [[0, -1], [1, 0], [0, 1], [-1, 0]]) {
                     const key = (current.x + dx) + "," + (current.z + dz);
@@ -218,10 +218,13 @@ function createArchitecture(scene, options = {}) {
                 }
             }
 
-            const minX = Math.min(...cells.map(cell => cell.x));
-            const maxX = Math.max(...cells.map(cell => cell.x));
-            const minZ = Math.min(...cells.map(cell => cell.z));
-            const maxZ = Math.max(...cells.map(cell => cell.z));
+            let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity;
+            for (const cell of cells) {
+                minX = Math.min(minX, cell.x);
+                maxX = Math.max(maxX, cell.x);
+                minZ = Math.min(minZ, cell.z);
+                maxZ = Math.max(maxZ, cell.z);
+            }
             const spanX = Math.max(1, maxX - minX + 1);
             const spanZ = Math.max(1, maxZ - minZ + 1);
             const positions = [];
