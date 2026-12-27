@@ -376,6 +376,7 @@ export function createWorldInstance(options = {}) {
 
     const floorTileMeshes = new Map();
     const obeliskEffects = [];
+    const voidMaterials = [];
 
     function registerMaterialTarget(mesh, materialId) {
         const targets = materialTargets[materialId];
@@ -458,6 +459,136 @@ export function createWorldInstance(options = {}) {
 
         world.add(tile);
     }
+
+    /* -----------------------------------------------------
+       LOWER VOID GEOMETRY
+       ----------------------------------------------------- */
+
+    function buildVoidGeometry() {
+        const voidTiles = Array.isArray(mapData?.voids) ? mapData.voids : [];
+        if (!voidTiles.length) return;
+        const settings = mapData.voidSettings || {};
+        const depth = Number(settings.voidDepth ?? 2);
+        const edgeThickness = Number(settings.voidEdgeThickness ?? 0.04);
+        const presets = {
+            black: [[0, "#111318"], [1, "#000000"]],
+            sky: [[0, "#318BCB"], [1, "#F7FCFF"]],
+            earth: [[0, "#4E9B45"], [1, "#38251B"]],
+            stone: [[0, "#FFFFFF"], [1, "#777777"]],
+            blood: [[0, "#080808"], [1, "#8B0000"]]
+        };
+        const stops = presets[settings.voidMaterial || "black"] || presets.black;
+        const textureHeight = 256;
+        const pixels = new Uint8Array(textureHeight * 4);
+        const parsedStops = stops.map(([position, color]) => ({
+            position,
+            color: [parseInt(color.slice(1, 3), 16), parseInt(color.slice(3, 5), 16), parseInt(color.slice(5, 7), 16)]
+        }));
+        for (let row = 0; row < textureHeight; row++) {
+            const t = row / (textureHeight - 1);
+            let upper = parsedStops[0], lower = parsedStops[parsedStops.length - 1];
+            for (let index = 0; index < parsedStops.length - 1; index++) {
+                if (t >= parsedStops[index].position && t <= parsedStops[index + 1].position) {
+                    upper = parsedStops[index];
+                    lower = parsedStops[index + 1];
+                    break;
+                }
+            }
+            const blend = Math.max(0, Math.min(1, (t - upper.position) / (lower.position - upper.position || 1)));
+            for (let channel = 0; channel < 3; channel++) {
+                pixels[row * 4 + channel] = Math.round(upper.color[channel] + (lower.color[channel] - upper.color[channel]) * blend);
+            }
+            pixels[row * 4 + 3] = 255;
+        }
+        const texture = new THREE.DataTexture(pixels, 1, textureHeight, THREE.RGBAFormat);
+        texture.magFilter = THREE.LinearFilter;
+        texture.minFilter = THREE.LinearFilter;
+        texture.wrapS = THREE.ClampToEdgeWrapping;
+        texture.wrapT = THREE.ClampToEdgeWrapping;
+        texture.colorSpace = THREE.SRGBColorSpace;
+        texture.needsUpdate = true;
+        const material = new THREE.MeshStandardMaterial({ map: texture, roughness: 0.94, side: THREE.DoubleSide });
+        voidMaterials.push(material);
+
+        const byKey = new Map(voidTiles.map(tile => [tileKey(tile.x, tile.z), tile]));
+        const visited = new Set();
+        const surfaces = new THREE.Group();
+        surfaces.name = "WORLD_VOID_LOWER_SURFACES";
+        for (const start of voidTiles) {
+            const startKey = tileKey(start.x, start.z);
+            if (visited.has(startKey)) continue;
+            const queue = [start], region = [];
+            visited.add(startKey);
+            for (let index = 0; index < queue.length; index++) {
+                const current = queue[index];
+                region.push(current);
+                for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                    const key = tileKey(current.x + dx, current.z + dz);
+                    const neighbor = byKey.get(key);
+                    if (neighbor && !visited.has(key)) {
+                        visited.add(key);
+                        queue.push(neighbor);
+                    }
+                }
+            }
+            const minX = Math.min(...region.map(tile => tile.x));
+            const maxX = Math.max(...region.map(tile => tile.x));
+            const minZ = Math.min(...region.map(tile => tile.z));
+            const maxZ = Math.max(...region.map(tile => tile.z));
+            const spanX = Math.max(1, maxX - minX + 1);
+            const spanZ = Math.max(1, maxZ - minZ + 1);
+            const positions = [], uvs = [];
+            for (const tile of region) {
+                const left = tile.x, right = tile.x + 1, north = tile.z, south = tile.z + 1;
+                const u0 = (tile.x - minX) / spanX, u1 = (tile.x + 1 - minX) / spanX;
+                const v0 = (tile.z - minZ) / spanZ, v1 = (tile.z + 1 - minZ) / spanZ;
+                positions.push(
+                    left, -depth, north, left, -depth, south, right, -depth, north,
+                    right, -depth, north, left, -depth, south, right, -depth, south
+                );
+                uvs.push(u0,v0, u0,v1, u1,v0, u1,v0, u0,v1, u1,v1);
+            }
+            const geometry = new THREE.BufferGeometry();
+            geometry.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+            geometry.setAttribute("uv", new THREE.Float32BufferAttribute(uvs, 2));
+            geometry.computeVertexNormals();
+            const mesh = new THREE.Mesh(geometry, material);
+            mesh.name = "VOID_REGION_" + surfaces.children.length;
+            mesh.receiveShadow = true;
+            surfaces.add(mesh);
+        }
+        world.add(surfaces);
+
+        const voidKeys = new Set(byKey.keys());
+        const edges = new THREE.Group();
+        edges.name = "WORLD_VOID_DROP_FACES";
+        const directions = [
+            { dx: 0, dz: -1, side: "north" },
+            { dx: 1, dz: 0, side: "east" },
+            { dx: 0, dz: 1, side: "south" },
+            { dx: -1, dz: 0, side: "west" }
+        ];
+        for (const tile of worldTiles) {
+            for (const direction of directions) {
+                if (!voidKeys.has(tileKey(tile.x + direction.dx, tile.z + direction.dz))) continue;
+                const horizontal = direction.side === "north" || direction.side === "south";
+                const face = new THREE.Mesh(
+                    new THREE.BoxGeometry(horizontal ? 1 : edgeThickness, depth, horizontal ? edgeThickness : 1),
+                    material
+                );
+                const x = tile.x + 0.5 + direction.dx * 0.5;
+                const z = tile.z + 0.5 + direction.dz * 0.5;
+                face.position.set(x, -depth / 2, z);
+                face.name = "VOID_DROP_FACE_" + tile.x + "_" + tile.z + "_" + direction.side;
+                face.castShadow = true;
+                face.receiveShadow = true;
+                edges.add(face);
+            }
+        }
+        world.add(edges);
+    }
+
+    buildVoidGeometry();
 
     /* -----------------------------------------------------
        WALL CONSTRUCTION
@@ -1875,6 +2006,11 @@ export function createWorldInstance(options = {}) {
             });
 
             for (const material of Object.values(materials)) {
+                material.dispose();
+            }
+
+            for (const material of voidMaterials) {
+                material.map?.dispose();
                 material.dispose();
             }
 
