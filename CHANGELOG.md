@@ -3899,3 +3899,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Replaced the normalized decimal with a white mechanical-counter readout showing current / maximum HP. The text itself is the clickable HP-transfer control; the heart artwork is not clickable.
 - Removed the button frame, border, and background from the readout. Preserved the existing transfer command, disabled conditions, health/Absorb feedback, and clone-slot presentation.
 - Interface Authority advanced to **1.26.91**. Source-level verification only; no browser visual or in-game rendering test was performed.
+
+
+## 2026-12-26 — Correct Body Horror Heart SVG rendering
+
+- Changed the Heart from an SVG serialized into a CSS background image to a styled inline SVG element, matching the Homunculus Arts green crystal's direct SVG rendering pattern.
+- The Heart retains its polygon silhouette and facets, clipped red blood fill driven by current / maximum Player HP, white unframed clickable HP counter, feedback markers, and clone-slot wiring. SVG width is responsive up to 230 px and its intrinsic viewBox controls height.
+- No gameplay action, transfer routing, clone behavior, or other class Discipline tab was changed. Interface Authority advanced to **1.26.92**.
+- Source-level verification only; browser visual and in-game rendering tests remain outstanding.
