@@ -1,3 +1,9 @@
+## 2026-12-27 — Fix normalized map room lookup
+
+- Corrected the accepted terrain values in CORE's case-normalized room-component lookup. The lookup now correctly recognizes `room`, `startRoom`, and `safeRoom` after lowercasing, allowing Obelisk Safe Room placements to resolve their room ID and proceed through the shared Talk NPC spawn path.
+- CORE_ENTRY advanced to **1.9.105**.
+- Source-level comparison verified; no browser or in-game runtime test was performed.
+
 ## 2026-12-27 — Unify Talk NPC spawn registration
 
 - Routed the Old Hag, Obelisk, and Nurikabe through one CORE spawn-and-registration helper. Their model factories, placement rules, Safe Room bookkeeping, and Nurikabe edge/inspection geometry remain specific to each NPC.
