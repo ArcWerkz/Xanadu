@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.93";
+const AUTHORITY_VERSION = "1.26.94";
 
 const state = {
     status: "uninitialized",
@@ -4682,8 +4682,17 @@ function renderSoulEtcherBodyHorror(section) {
         if (state.soulEtcherHeartFlash) marker.style.animation = "soul-etcher-heart-result 700ms ease-out forwards";
         heart.appendChild(marker);
     }
-    const hpValue = makeCommand(hpRatio.toFixed(2),
+    const hpPrecision = hpRatio.toFixed(6);
+    const hpValue = makeCommand("", 
         "ability.body_horror_heart", clones.length === 0 || currentHp <= 1);
+    hpValue.appendChild(document.createTextNode(hpPrecision.slice(0, 6)));
+    const hpMicro = element("span", "xan-soul-etcher-heart-micro", "." + hpPrecision.slice(6));
+    hpMicro.style.fontSize = "10px";
+    hpMicro.style.fontWeight = "600";
+    hpMicro.style.letterSpacing = "0.5px";
+    hpMicro.style.verticalAlign = "super";
+    hpMicro.style.marginLeft = "1px";
+    hpValue.appendChild(hpMicro);
     hpValue.classList.add("xan-soul-etcher-heart-vitals");
     hpValue.style.position = "absolute";
     hpValue.style.left = "0";
