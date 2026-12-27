@@ -150,3 +150,8 @@ The Heart is rendered as a styled inline SVG element using the same direct-child
 ## Body Horror Heart HP ratio display
 
 The Heart's white counter displays current Player HP divided by maximum Player HP as a normalized decimal from 0.00 to 1.00; 1.00 represents full health. The number and red blood fill share the same clamped ratio, ensuring they remain proportional. The accessible label provides the underlying current / maximum HP and percentage. The counter remains the clickable HP-transfer control.
+
+
+## Body Horror Heart six-decimal HP precision
+
+The normalized Heart ratio is displayed to six decimal places: four primary digits followed by a smaller two-digit micro value. Together, the two visual parts represent one six-decimal normalized ratio (for example, 0.4625 with micro value 46 represents 0.462546). The blood fill and both readout parts derive from the same clamped Player HP / maximum HP ratio. The combined display remains the clickable HP-transfer control.
