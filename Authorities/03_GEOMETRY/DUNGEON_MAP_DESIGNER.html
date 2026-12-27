@@ -89,7 +89,7 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
         <label data-tip="Thickness of the vertical face between a floor tile and adjacent void. Allowed range: greater than 0 to 1 world unit.">Drop-face thickness<input id="voidEdgeThickness" type="number" min="0.01" max="1" step="0.01" value="0.04"></label>
       </div></details></aside><canvas id="map" aria-label="Dungeon map pixel editor"></canvas></div>
     <footer id="workspaceFooter" aria-label="Map import and export">
-      <div class="footerGroup"><h2>IMPORT MAP</h2><label data-tip="Optional .dungeon manifest or single-file .xmap dungeon archive.">Dungeon manifest<input id="loadDungeon" type="file" accept=".dungeon,.xmap,text/plain"></label><label data-tip="Select the terrain image files named by a legacy manifest, or one BMP for a standalone map.">Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp" multiple></label><label data-tip="Select matching .objects.json or .mapdata sidecars for legacy BMP maps.">Placements · sidecar<input id="loadObjects" type="file" accept=".json,.mapdata,application/json,text/plain" multiple></label><button class="action" id="loadMap" data-tip="Validate and load the selected dungeon manifest, BMP map(s), and sidecar(s). The current editor state changes only after validation succeeds.">LOAD SELECTED FILES</button></div>
+      <div class="footerGroup"><h2>IMPORT MAP</h2><label data-tip="Optional .dungeon manifest or single-file .xmap dungeon archive.">Dungeon manifest<input id="loadDungeon" type="file" accept=".dungeon,.xmap,text/plain" multiple></label><label data-tip="Select the terrain image files named by a legacy manifest, or one BMP for a standalone map.">Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp" multiple></label><label data-tip="Select matching .objects.json or .mapdata sidecars for legacy BMP maps.">Placements · sidecar<input id="loadObjects" type="file" accept=".json,.mapdata,application/json,text/plain" multiple></label><button class="action" id="loadMap" data-tip="Validate and load the selected dungeon manifest, BMP map(s), and sidecar(s). The current editor state changes only after validation succeeds.">LOAD SELECTED FILES</button></div>
       <div class="footerGroup"><h2>EXPORT MAP</h2><label data-tip="Name only the first map. Its suffix establishes the floor sequence; all later BMP and sidecar names are generated automatically.">First map name<input id="dungeonName" value="dungeon-map" placeholder="dungeon-name"></label><button class="action primary" id="export" data-tip="Export a compressed single-file .xmap archive and its .dungeon manifest, plus legacy BMP and sidecars.">EXPORT MAP</button></div>
     </footer>
   </div>
@@ -699,12 +699,17 @@ async function encodeLocalXmap(id,floors){
 function parseLocalDungeonManifest(text){
   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
   if(lines.shift()!=="XANADU_DUNGEON_V1")throw new Error("Unsupported dungeon manifest header.");
-  let id=null,count=null;const floors=[];
-  for(const line of lines){if(line.startsWith("floor=")){const p=line.slice(6).split("|");if(p.length!==4)throw new Error("Invalid floor manifest entry.");const index=Number(p[0]),mapId=p[1],bitmap=p[2],sidecar=p[3];if(!Number.isInteger(index)||index<0||!/^[A-Za-z0-9_-]+$/.test(mapId)||bitmap!==mapId+".bmp"||![mapId+".objects.json",mapId+".mapdata"].includes(sidecar))throw new Error("Invalid floor manifest reference.");floors.push({index,mapId,bitmap,sidecar});}else{const p=line.indexOf("=");if(p<1)throw new Error("Invalid manifest field.");const k=line.slice(0,p),v=line.slice(p+1);if(k==="id"&&!id)id=v;else if(k==="floorCount"&&count===null)count=Number(v);else throw new Error("Unknown or duplicate manifest field: "+k);}}
-  if(!id||!/^[A-Za-z0-9_-]+$/.test(id)||!Number.isInteger(count)||count<1||count>32||floors.length!==count)throw new Error("Manifest requires a valid ID and 1–32 complete floor entries.");
+  let id=null,count=null,xmap=null;const floors=[];
+  for(const line of lines){
+    if(line.startsWith("floor=")){const p=line.slice(6).split("|");if(p.length!==4)throw new Error("Invalid floor manifest entry.");const index=Number(p[0]),mapId=p[1],bitmap=p[2],sidecar=p[3];if(!Number.isInteger(index)||index<0||!/^[A-Za-z0-9_-]+$/.test(mapId)||bitmap!==mapId+".bmp"||![mapId+".objects.json",mapId+".mapdata"].includes(sidecar))throw new Error("Invalid floor manifest reference.");floors.push({index,mapId,bitmap,sidecar});}
+    else{const p=line.indexOf("=");if(p<1)throw new Error("Invalid manifest field.");const k=line.slice(0,p),v=line.slice(p+1);if(k==="id"&&id===null)id=v;else if(k==="floorCount"&&count===null)count=Number(v);else if(k==="xmap"&&xmap===null)xmap=v;else throw new Error("Unknown or duplicate manifest field: "+k);}
+  }
+  if(!id||!/^[A-Za-z0-9_-]+$/.test(id)||!Number.isInteger(count)||count<1||count>32)throw new Error("Manifest requires a valid ID and 1–32 floors.");
+  if(xmap!==null){if(xmap!==id+".xmap"||floors.length)throw new Error("XMAP manifest must reference its matching archive and cannot mix floor entries.");return {id,floorCount:count,xmap,floors:[]};}
+  if(floors.length!==count)throw new Error("Manifest must contain every floor.");
   floors.sort((a,b)=>a.index-b.index);if(floors.some((f,i)=>f.index!==i)||new Set(floors.map(f=>f.mapId)).size!==floors.length)throw new Error("Floor entries must be unique and ordered from 0 through floorCount - 1.");
   validateFloorNaming(id,floors);
-  return {id,floors};
+  return {id,floorCount:count,floors};
 }
 async function decodeManifestFloor(entry,bmpFile,sidecarFile){
   const decoded=decodeLocalBitmap(await bmpFile.arrayBuffer());let restored={placements:new Map(),chestSettings:new Map(),walls:new Map(),startPosition:null,transitions:new Map()};
@@ -715,7 +720,8 @@ async function decodeManifestFloor(entry,bmpFile,sidecarFile){
 document.getElementById("loadMap").addEventListener("click",async()=>{
   const bmpFiles=[...document.getElementById("loadBmp").files];
   const sidecarFiles=[...document.getElementById("loadObjects").files];
-  const dungeonFile=document.getElementById("loadDungeon").files[0];
+  const dungeonFiles=[...document.getElementById("loadDungeon").files];
+  const dungeonFile=dungeonFiles.find(file=>file.name.toLowerCase().endsWith(".dungeon"))||dungeonFiles.find(file=>file.name.toLowerCase().endsWith(".xmap"));
   if(dungeonFile){
     try{
       let manifest,nextFloors;
@@ -723,7 +729,15 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
         manifest=await decodeLocalXmap(dungeonFile);nextFloors=manifest.floors;
       }else{
         manifest=parseLocalDungeonManifest(await dungeonFile.text());nextFloors=[];
-        for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}
+        if(manifest.xmap){
+          const archiveFile=dungeonFiles.find(file=>file.name===manifest.xmap);
+          if(!archiveFile)throw new Error("Select both the .dungeon manifest and its matching archive: "+manifest.xmap);
+          const archive=await decodeLocalXmap(archiveFile);
+          if(archive.id!==manifest.id||archive.floors.length!==manifest.floorCount)throw new Error("XMAP archive identity or floor count does not match its manifest.");
+          nextFloors=archive.floors;
+        }else{
+          for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}
+        }
       }
       snapshot();floorLayers=nextFloors;activeFloorIndex=0;mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("dungeonName").value=manifest.id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("status").textContent="Loaded "+(dungeonFile.name.toLowerCase().endsWith(".xmap")?".xmap archive ":"dungeon ")+manifest.id+" · "+floorLayers.length+" floor(s)";return;
     }catch(error){alert("Could not load dungeon: "+(error&&error.message?error.message:String(error)));return;}
