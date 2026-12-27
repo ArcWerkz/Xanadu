@@ -265,7 +265,7 @@ function makeWallPalette(){const root=document.getElementById("wallPalette");for
 makeWallPalette();
 document.getElementById("wallLineMode").addEventListener("click",()=>{mode="wall";active="lineSegment";wallSegmentStart=null;wallSegmentPreview=null;wallSubtract=false;document.getElementById("wallSubtract").setAttribute("aria-pressed","false");document.getElementById("wallLineMode").setAttribute("aria-pressed","true");document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 document.getElementById("wallBrush").addEventListener("change",e=>{wallBrushSize=Number(e.target.value);updateStatus();});
-document.getElementById("wallSubtract").addEventListener("click",()=>{mode="wall";active="corridor";wallSegmentStart=null;wallSegmentPreview=null;document.getElementById("wallLineMode").setAttribute("aria-pressed","false");wallSubtract=!wallSubtract;document.getElementById("wallSubtract").setAttribute("aria-pressed",String(wallSubtract));document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
+document.getElementById("wallSubtract").addEventListener("click",()=>{mode="wall";if(active==="lineSegment")active="slash";wallSegmentStart=null;wallSegmentPreview=null;document.getElementById("wallLineMode").setAttribute("aria-pressed","false");wallSubtract=!wallSubtract;document.getElementById("wallSubtract").setAttribute("aria-pressed",String(wallSubtract));document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 function activateTool(button,id,kind){
   button.addEventListener("click",()=>{
     const hadPending=!!transitionPending;if(kind!=="transition"||id!=="areaTransition")transitionPending=null;wallSubtract=false;wallSegmentStart=null;wallSegmentPreview=null;document.getElementById("wallLineMode").setAttribute("aria-pressed","false");document.getElementById("wallSubtract").setAttribute("aria-pressed","false");
@@ -460,6 +460,7 @@ function addStairTile(x,z,kind,facing){if((kind==="up"&&activeFloorIndex===floor
 function stampStairPath(from,to,kind,facing){let x=from.x,z=from.z,changed=false;while(x!==to.x||z!==to.z){if(x!==to.x)x+=Math.sign(to.x-x);else z+=Math.sign(to.z-z);changed=addStairTile(x,z,kind,facing)||changed;}return changed;}
 function applyAt(event){
   const p=pointerCell(event);
+  if(mode==="wall"&&wallSubtract&&event.type==="pointerdown"){const rect=canvas.getBoundingClientRect(),sx=canvas.width/rect.width,sy=canvas.height/rect.height,px=(event.clientX-rect.left)*sx,py=(event.clientY-rect.top)*sy;let hit=null,best=7;for(const [key,wall] of walls){if(wall?.kind!=="segment")continue;const x1=(wall.x1+.5)*CELL,y1=(wall.z1+.5)*CELL,x2=(wall.x2+.5)*CELL,y2=(wall.z2+.5)*CELL,dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy))),distance=Math.hypot(px-(x1+t*dx),py-(y1+t*dy));if(distance<best){best=distance;hit=key;}}if(hit){walls.delete(hit);render();return;}}
   if(mode==="wall"&&active==="lineSegment"){if(event.type==="pointermove"&&wallSegmentStart){wallSegmentPreview={x1:wallSegmentStart.x,z1:wallSegmentStart.z,x2:p.x,z2:p.y};render();}else if(event.type==="pointerdown"){if(!wallSegmentStart){wallSegmentStart={x:p.x,z:p.y};wallSegmentPreview={x1:p.x,z1:p.y,x2:p.x,z2:p.y};}else if(wallSegmentStart.x!==p.x||wallSegmentStart.z!==p.y){const id="segment-"+(wallSegmentSerial++);walls.set(id,{kind:"segment",x1:wallSegmentStart.x,z1:wallSegmentStart.z,x2:p.x,z2:p.y});wallSegmentStart=null;wallSegmentPreview=null;}else{wallSegmentStart=null;wallSegmentPreview=null;}render();}return;}
   if(mode==="wall"){const size=wallSubtract?1:wallBrushSize,offset=Math.floor(size/2),centers=[];if(wallStrokeLast){let x=wallStrokeLast.x,z=wallStrokeLast.z;const dx=Math.abs(p.x-x),sx=x<p.x?1:-1,dz=-Math.abs(p.y-z),sz=z<p.y?1:-1;let error=dx+dz;while(true){centers.push({x,z});if(x===p.x&&z===p.y)break;const twice=2*error;if(twice>=dz){error+=dz;x+=sx;}if(twice<=dx){error+=dx;z+=sz;}}}else centers.push({x:p.x,z:p.y});let changed=false;for(const center of centers)for(let dy=0;dy<size;dy++)for(let dx=0;dx<size;dx++){const x=center.x+dx-offset,z=center.z+dy-offset;if(x<0||z<0||x>=width||z>=height)continue;const key=x+","+z;if(wallSubtract){if(walls.delete(key))changed=true;}else if(walls.get(key)!==active){walls.set(key,active);changed=true;}}wallStrokeLast={x:p.x,z:p.y};if(changed)render();return;}
   if(mode==="transition"){
@@ -606,9 +607,9 @@ document.getElementById("assignDestination").addEventListener("click",()=>{if(!f
 function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
   if(lines.shift()!=="XANADU_MAPDATA_V1")throw new Error("Unsupported mapdata header.");
-  let w=null,h=null,start=null,parsedWallHeight=3;const placements=[],transitions=[],wallItems=[],voidValues={};
+  let w=null,h=null,start=null,parsedWallHeight=3,wallHeightSeen=false;const placements=[],transitions=[],wallItems=[],voidValues={};
   for(const line of lines){const i=line.indexOf("=");if(i<1)throw new Error("Invalid mapdata record.");const key=line.slice(0,i),v=line.slice(i+1),p=v.split("|");
-    if(key==="width")w=Number(v);else if(key==="height")h=Number(v);else if(key==="wallHeight")parsedWallHeight=Number(v);else if(["voidDepth","voidEdgeThickness","voidMaterial"].includes(key)){if(Object.prototype.hasOwnProperty.call(voidValues,key))throw new Error("Duplicate void setting: "+key);voidValues[key]=key==="voidMaterial"?v:Number(v);}
+    if(key==="width")w=Number(v);else if(key==="height")h=Number(v);else if(key==="wallHeight"){if(wallHeightSeen)throw new Error("Duplicate wallHeight setting.");wallHeightSeen=true;parsedWallHeight=Number(v);}else if(["voidDepth","voidEdgeThickness","voidMaterial"].includes(key)){if(Object.prototype.hasOwnProperty.call(voidValues,key))throw new Error("Duplicate void setting: "+key);voidValues[key]=key==="voidMaterial"?v:Number(v);}
     else if(key==="start"){if(p.length!==3||start)throw new Error("Invalid or duplicate Player start.");start={x:Number(p[0]),z:Number(p[1]),direction:Number(p[2])};}
     else if(key==="placement"){if(p.length!==5&&p.length!==7)throw new Error("Invalid placement record.");placements.push({x:Number(p[0]),z:Number(p[1]),slot:p[2],direction:p[3]||null,type:p[4],...(p.length===7?{accessoryType:p[5],accessoryRarity:p[6]}:{})});}
     else if(key==="wall"){if(p.length!==3)throw new Error("Invalid wall profile record.");wallItems.push({x:Number(p[0]),z:Number(p[1]),profile:p[2]});}
@@ -654,15 +655,15 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
   }
   try{
     const decoded=decodeLocalBitmap(await bmpFile.arrayBuffer());
-    let nextPlacements=new Map(),nextChestSettings=new Map(),nextWalls=new Map(),nextStart=null,nextTransitions=new Map(),nextVoidSettings={voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"};
+    let nextPlacements=new Map(),nextChestSettings=new Map(),nextWalls=new Map(),nextStart=null,nextTransitions=new Map(),nextVoidSettings={voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},nextWallHeight=3;
     if(objectsFile){
       const raw=await objectsFile.text();
       const restored=objectsFile.name.endsWith(".mapdata")?parseLocalMapData(raw,decoded.width,decoded.height,decoded.cells):validateLocalSidecar(JSON.parse(raw),decoded.width,decoded.height,decoded.cells);
-      nextPlacements=restored.placements;nextChestSettings=restored.chestSettings||new Map();nextWalls=restored.walls||new Map();nextStart=restored.startPosition;nextTransitions=restored.transitions||new Map();nextVoidSettings=restored.voidSettings||nextVoidSettings;
+      nextPlacements=restored.placements;nextChestSettings=restored.chestSettings||new Map();nextWalls=restored.walls||new Map();nextStart=restored.startPosition;nextTransitions=restored.transitions||new Map();nextVoidSettings=restored.voidSettings||nextVoidSettings;nextWallHeight=restored.wallHeight??3;
     }
     snapshot();
     width=decoded.width;height=decoded.height;cells=decoded.cells;
-    edges=decoded.edges;walls=nextWalls;placements=nextPlacements;chestSettings=nextChestSettings;startPosition=nextStart;transitions=nextTransitions;voidSettings=nextVoidSettings;writeVoidSettingsControls();
+    edges=decoded.edges;walls=nextWalls;placements=nextPlacements;chestSettings=nextChestSettings;startPosition=nextStart;transitions=nextTransitions;voidSettings=nextVoidSettings;wallHeight=nextWallHeight;writeVoidSettingsControls();writeWallHeightControls();
     mapBaseName=baseName;dungeonBaseName=baseName;document.getElementById("dungeonName").value=baseName;
     document.getElementById("width").value=width;
     document.getElementById("height").value=height;syncActiveFloor();render();document.getElementById("status").textContent="Loaded "+baseName+" · "+width+" × "+height+" cells"+(objectsFile?" · matching sidecar restored":" · no sidecar selected");fitView();
