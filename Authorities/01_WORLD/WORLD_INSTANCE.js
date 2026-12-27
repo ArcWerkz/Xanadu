@@ -915,19 +915,8 @@ export function createWorldInstance(options = {}) {
        ----------------------------------------------------- */
 
     const chestMaterials = {
-        wood: new THREE.MeshStandardMaterial({
-            color: 0x49301f,
-            roughness: 0.82
-        }),
-        lid: new THREE.MeshStandardMaterial({
-            color: 0x65452b,
-            roughness: 0.78
-        }),
-        iron: new THREE.MeshStandardMaterial({
-            color: 0x77736b,
-            metalness: 0.72,
-            roughness: 0.42
-        })
+        cluster: new THREE.MeshStandardMaterial({ color: 0x52634a, roughness: 0.48, metalness: 0.18, emissive: 0x18351c, emissiveIntensity: 0.42 }),
+        mimic: new THREE.MeshStandardMaterial({ color: 0x59456c, roughness: 0.48, metalness: 0.18, emissive: 0x301044, emissiveIntensity: 0.42 })
     };
 
     const chestPositions = [];
@@ -938,235 +927,35 @@ export function createWorldInstance(options = {}) {
     function registerObservationTarget({ id, type, object, x, z, label, describe }) {
         if (typeof id !== "string" || !id.trim() || !(object instanceof THREE.Object3D) || !Number.isInteger(x) || !Number.isInteger(z) || typeof label !== "string" || typeof describe !== "function") throw new TypeError("[XANADU] Observation targets require an ID, Object3D, grid position, label, and description provider.");
         if (observationTargets.has(object) || observationTargetById.has(id)) throw new Error("[XANADU] Duplicate observation target: " + id);
-        object.userData.xanaduObservationId = id;
         const record = { id, type, object, x, z, label, describe };
-        observationTargets.set(object, record); observationTargetById.set(id, object); return id;
-    }
-    function removeObservationTarget(id) {
-        const object = observationTargetById.get(id); if (!object) return false;
-        observationTargetById.delete(id); return observationTargets.delete(object);
+        observationTargets.set(object, record); observationTargetById.set(id, record); return record;
     }
 
-    function registerInspectableTarget({ id, type = "event", x, z, direction = null, inspect }) {
-        if (typeof id !== "string" || !id.trim() || !Number.isInteger(x) ||
-            !Number.isInteger(z) || typeof inspect !== "function" ||
-            (direction !== null && !["north", "east", "south", "west"].includes(direction))) {
-            throw new TypeError("[XANADU] Inspectable targets require an ID, integer grid position, optional cardinal facing, and inspect handler.");
+    function createChestCluster(material) {
+        const cluster = new THREE.Group(); const cubeSize = 0.16; const spacing = 0.075;
+        for (let ix = 0; ix < 3; ix++) for (let iy = 0; iy < 3; iy++) for (let iz = 0; iz < 3; iz++) {
+            const cube = new THREE.Mesh(new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize), material);
+            cube.position.set((ix - 1) * (cubeSize + spacing), (iy - 1) * (cubeSize + spacing), (iz - 1) * (cubeSize + spacing));
+            cube.castShadow = true; cube.receiveShadow = true; cluster.add(cube);
         }
-        if (inspectableTargets.has(id)) {
-            throw new Error("[XANADU] Duplicate inspectable target: " + id);
-        }
-        inspectableTargets.set(id, { id, type, x, z, direction, inspect });
-        return id;
-    }
-
-    function buildLockedDoors() {
-        const groups = new Map();
-        for (const edge of mapData?.edges || []) {
-            if (edge.type !== "locked" && edge.type !== "unlocked") continue;
-            const direction = String(edge.direction || "").toLowerCase();
-            const horizontal = direction === "north" || direction === "south";
-            if (!horizontal && direction !== "east" && direction !== "west") continue;
-            const axis = horizontal ? "horizontal" : "vertical";
-            const fixed = direction === "north" ? edge.z : direction === "south" ? edge.z + 1 :
-                direction === "west" ? edge.x : edge.x + 1;
-            const start = horizontal ? edge.x : edge.z;
-            const groupKey = edge.type + ":" + axis + ":" + fixed;
-            if (!groups.has(groupKey)) groups.set(groupKey, { axis, fixed, direction, edgeType: edge.type, starts: [] });
-            groups.get(groupKey).starts.push(start);
-        }
-
-        const material = new THREE.MeshStandardMaterial({ color: 0x3b2118, roughness: 0.88, metalness: 0.08 });
-        doorMaterials.push(material);
-        for (const group of groups.values()) {
-            const starts = [...new Set(group.starts)].sort((a,b) => a-b);
-            let run = [];
-            const createRun = () => {
-                if (!run.length) return;
-                const width = run.length;
-                const doorClass = width === 1 ? "single" : width === 2 ? "double" : "grand";
-                const keyType = group.edgeType === "locked" ? (width === 1 ? "rusty" : width === 2 ? "silver" : "boss") : null;
-                const frameDepth = wallThickness;
-                const jambWidth = 0.16;
-                const headerHeight = Math.min(0.18, wallHeight * 0.2);
-                const doorHeight = Math.max(0.5, wallHeight - headerHeight);
-                const centerAlong = run[0] + width / 2;
-                const centerX = group.axis === "horizontal" ? centerAlong : group.fixed;
-                const centerZ = group.axis === "horizontal" ? group.fixed : centerAlong;
-
-                const addDoorFramePart = (partWidth, partHeight, partDepth, x, y, z, suffix) => {
-                    const frame = new THREE.Mesh(
-                        new THREE.BoxGeometry(partWidth, partHeight, partDepth),
-                        materials.wall
-                    );
-                    frame.name = "DOOR_FRAME_" + group.axis + "_" + group.fixed + "_" + run[0] + "_" + suffix;
-                    frame.position.set(x, y, z);
-                    frame.castShadow = true;
-                    frame.receiveShadow = true;
-                    registerMaterialTarget(frame, MATERIAL_IDS.WALL);
-                    world.add(frame);
-                    placementObstacles.push(frame);
-                };
-
-                if (group.axis === "horizontal") {
-                    addDoorFramePart(jambWidth, wallHeight, frameDepth, run[0] + jambWidth / 2, wallHeight / 2, group.fixed, "LEFT_JAMB");
-                    addDoorFramePart(jambWidth, wallHeight, frameDepth, run[0] + width - jambWidth / 2, wallHeight / 2, group.fixed, "RIGHT_JAMB");
-                    addDoorFramePart(width, headerHeight, frameDepth, centerX, wallHeight - headerHeight / 2, group.fixed, "HEADER");
-                } else {
-                    addDoorFramePart(frameDepth, wallHeight, jambWidth, group.fixed, wallHeight / 2, run[0] + jambWidth / 2, "NORTH_JAMB");
-                    addDoorFramePart(frameDepth, wallHeight, jambWidth, group.fixed, wallHeight / 2, run[0] + width - jambWidth / 2, "SOUTH_JAMB");
-                    addDoorFramePart(frameDepth, headerHeight, width, group.fixed, wallHeight - headerHeight / 2, centerZ, "HEADER");
-                }
-
-                const thickness = 0.14;
-                const panelWidth = Math.max(0.25, width - jambWidth * 2);
-                const geometry = group.axis === "horizontal"
-                    ? new THREE.BoxGeometry(panelWidth, doorHeight, thickness)
-                    : new THREE.BoxGeometry(thickness, doorHeight, panelWidth);
-                const mesh = new THREE.Mesh(geometry, material);
-                mesh.name = group.edgeType.toUpperCase() + "_" + doorClass.toUpperCase() + "_DOOR_" + group.axis + "_" + group.fixed + "_" + run[0];
-                mesh.position.set(centerX, doorHeight / 2, centerZ);
-                mesh.castShadow = true;
-                mesh.receiveShadow = true;
-                world.add(mesh);
-                placementObstacles.push(mesh);
-
-                const door = { id: mesh.name, mesh, width, doorClass, keyType, unlocked: group.edgeType === "unlocked", opened: false };
-                doorById.set(door.id, door);
-                registerObservationTarget({ id: door.id, type: "locked_door", object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: door.unlocked ? "Unlocked door" : "Locked door", describe: () => door.opened ? "The doorway stands open." : door.unlocked ? "An unlocked door stands closed." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
-                const direction = group.direction;
-                const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
-                const delta = { north: [0,-1], east: [1,0], south: [0,1], west: [-1,0] }[direction];
-                for (const start of run) {
-                    let x, z;
-                    if (group.axis === "horizontal") {
-                        x = start;
-                        z = direction === "north" ? group.fixed : group.fixed - 1;
-                    } else {
-                        x = direction === "west" ? group.fixed : group.fixed - 1;
-                        z = start;
-                    }
-                    doorRecords.set(tileKey(x,z) + "," + direction, door);
-                    doorRecords.set(tileKey(x + delta[0],z + delta[1]) + "," + opposite, door);
-
-                    const inspectMessage = () => {
-                        if (door.opened) return "The " + doorClass + " door stands open.";
-                        if (door.unlocked) return "The " + doorClass + " door is unlocked and ready to open.";
-                        const description = doorClass === "single" ? "A narrow doorway" :
-                            doorClass === "double" ? "A broad pair of doors" : "An immense, towering doorway";
-                        return description + " blocks the way. A menacing presence stirs beyond it.";
-                    };
-                    registerInspectableTarget({
-                        id: mesh.name + "-inspect-forward-" + start,
-                        type: "locked_door",
-                        x: x + delta[0], z: z + delta[1], direction,
-                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, unlocked: door.unlocked, opened: door.opened })
-                    });
-                    registerInspectableTarget({
-                        id: mesh.name + "-inspect-reverse-" + start,
-                        type: "locked_door",
-                        x, z, direction: opposite,
-                        inspect: () => ({ message: inspectMessage(), doorId: door.id, doorClass, keyType: door.keyType, unlocked: door.unlocked, opened: door.opened })
-                    });
-                }
-                run = [];
-            };
-            for (const start of starts) {
-                if (run.length && start !== run[run.length - 1] + 1) createRun();
-                run.push(start);
-            }
-            createRun();
-        }
-    }
-
-    buildLockedDoors();
-
-    function updateInspectableTarget(id, x, z) {
-        if (!Number.isInteger(x) || !Number.isInteger(z)) {
-            throw new TypeError("[XANADU] Inspectable target updates require integer grid coordinates.");
-        }
-        const target = inspectableTargets.get(id);
-        if (!target) return false;
-        target.x = x;
-        target.z = z;
-        return true;
-    }
-
-    function removeInspectableTarget(id) {
-        return inspectableTargets.delete(id);
+        return cluster;
     }
 
     function addChest(x, z, id, lootSettings = {}) {
-        if (occupiedTiles.has(tileKey(x, z))) {
-            throw new Error(
-                `[XANADU] Loot chest position ${id} is obstructed.`
-            );
-        }
-
-        const chest = new THREE.Group();
-        chest.name = `LOOT_CHEST_${id}`;
-
-        const base = new THREE.Mesh(
-            new THREE.BoxGeometry(0.78, 0.48, 0.62),
-            chestMaterials.wood
-        );
-        base.position.y = 0.27;
-        base.castShadow = true;
-        base.receiveShadow = true;
-
-        const lid = new THREE.Mesh(
-            new THREE.BoxGeometry(0.82, 0.18, 0.66),
-            chestMaterials.lid
-        );
-        lid.position.y = 0.59;
-        lid.castShadow = true;
-        lid.receiveShadow = true;
-
-        const lowerBand = new THREE.Mesh(
-            new THREE.BoxGeometry(0.8, 0.055, 0.64),
-            chestMaterials.iron
-        );
-        lowerBand.position.y = 0.12;
-
-        const upperBand = new THREE.Mesh(
-            new THREE.BoxGeometry(0.84, 0.055, 0.68),
-            chestMaterials.iron
-        );
-        upperBand.position.y = 0.48;
-
-        const latch = new THREE.Mesh(
-            new THREE.BoxGeometry(0.12, 0.16, 0.035),
-            chestMaterials.iron
-        );
-        latch.position.set(0, 0.43, 0.34);
-
-        chest.add(base, lid, lowerBand, upperBand, latch);
-        chest.position.set(x + 0.5, 0, z + 0.5);
-        world.add(chest);
-        placementObstacles.push(chest);
-
-        const chestState = { opened: false, lid };
+        if (occupiedTiles.has(tileKey(x, z))) throw new Error(`[XANADU] Loot chest position ${id} is obstructed.`);
+        const chest = new THREE.Group(); chest.name = `LOOT_CHEST_${id}`;
+        const cluster = createChestCluster(chestMaterials.cluster); chest.add(cluster);
+        const glow = new THREE.PointLight(0x4caa59, 0.48, 2.6, 2); chest.add(glow);
+        chest.position.set(x + 0.5, 1.38, z + 0.5); world.add(chest); placementObstacles.push(chest);
+        const chestState = { opened: false, empty: false, chest, cluster, glow, spinDirection: 1, floatPhase: Math.random() * Math.PI * 2, floorY: 0.36, settled: false };
         chestById.set(id, chestState);
-        registerObservationTarget({ id: "loot_chest_" + id, type: "loot_chest", object: chest, x, z, label: "Chest", describe: () => chestState.opened ? "The chest stands open. Its contents have been disturbed." : "A wooden chest sits here, its lid closed." });
-        registerInspectableTarget({
-            id: "loot_chest_" + id,
-            type: "loot_chest",
-            x,
-            z,
-            inspect() {
-                if (chestState.opened) return { opened: false, alreadyOpened: true, roomId: id,
-                    accessoryType: lootSettings.accessoryType || "random",
-                    accessoryRarity: lootSettings.accessoryRarity || "random" };
-                chestState.opened = true;
-                lid.rotation.x = -Math.PI / 2;
-                return { opened: true, alreadyOpened: false, roomId: id,
-                    accessoryType: lootSettings.accessoryType || "random",
-                    accessoryRarity: lootSettings.accessoryRarity || "random" };
-            }
-        });
-        occupiedTiles.add(tileKey(x, z));
-        chestPositions.push(Object.freeze({ chestId: id, x, z }));
-        return chest;
+        registerObservationTarget({ id: "loot_chest_" + id, type: "loot_chest", object: chest, x, z, label: "Chest", describe: () => chestState.empty ? "A cube cluster rests inert on the floor." : "A floating cluster of small green-lit cubes turns slowly in the air." });
+        registerInspectableTarget({ id: "loot_chest_" + id, type: "loot_chest", x, z, inspect() {
+            if (chestState.opened) return { opened: false, alreadyOpened: true, roomId: id, accessoryType: lootSettings.accessoryType || "random", accessoryRarity: lootSettings.accessoryRarity || "random" };
+            chestState.opened = true; chestState.empty = true; chestState.glow.intensity = 0;
+            return { opened: true, alreadyOpened: false, roomId: id, accessoryType: lootSettings.accessoryType || "random", accessoryRarity: lootSettings.accessoryRarity || "random" };
+        } });
+        occupiedTiles.add(tileKey(x, z)); chestPositions.push(Object.freeze({ chestId: id, x, z })); return chest;
     }
 
     function addObelisk(x, z, id) {
@@ -1254,8 +1043,12 @@ export function createWorldInstance(options = {}) {
         const chestRecordIndex = chestPositions.findIndex(record => record.chestId === id);
         if (chestRecordIndex >= 0) chestPositions.splice(chestRecordIndex, 1);
         chest.userData.xanaduMimicChest = true;
-        chest.rotation.y = 0.035;
-        chest.scale.set(1.02, 1, 0.98);
+        const chestState = chestById.get(id);
+        if (chestState) {
+            chestState.spinDirection = -1;
+            chestState.cluster.traverse(object => { if (object.isMesh) object.material = chestMaterials.mimic; });
+            chestState.glow.color.setHex(0x9b55d1);
+        }
         return chest;
     }
 
@@ -2012,6 +1805,20 @@ export function createWorldInstance(options = {}) {
             effect.material.emissiveIntensity = 1.15 + pulse * 1.0;
             effect.light.intensity = 2.4 + pulse * 1.4;
         }
+        const elapsedSeconds = frameTime * 0.001;
+        for (const chestState of chestById.values()) {
+            if (chestState.empty) {
+                if (!chestState.settled) {
+                    chestState.chest.position.y = Math.max(chestState.floorY, chestState.chest.position.y - 0.85 / 60);
+                    if (chestState.chest.position.y <= chestState.floorY) { chestState.chest.position.y = chestState.floorY; chestState.settled = true; }
+                }
+                chestState.glow.intensity = 0;
+                continue;
+            }
+            chestState.cluster.rotation.y += 0.0022 * chestState.spinDirection;
+            chestState.chest.position.y = 1.38 + Math.sin(elapsedSeconds * 0.8 + chestState.floatPhase) * 0.055;
+            chestState.glow.intensity = 0.38 + 0.08 * Math.sin(elapsedSeconds * 1.2 + chestState.floatPhase);
+        }
         renderer.render(scene, camera);
 
         animationFrame = requestAnimationFrame(render);
@@ -2167,6 +1974,12 @@ export function createWorldInstance(options = {}) {
             }
             return addMimicChest(x, z, id);
         },
+        setChestEmpty(id) {
+            const chest = chestById.get(id);
+            if (!chest) return false;
+            chest.opened = true; chest.empty = true; chest.glow.intensity = 0;
+            return true;
+        },
         createObelisk(x, z, id) { return addObelisk(x, z, id); },
         setSafeRoomTiles,
         unlockDoor(doorId, keyType) {
@@ -2218,7 +2031,10 @@ export function createWorldInstance(options = {}) {
                 const chest = chestById.get(id);
                 if (!chest) continue;
                 chest.opened = true;
-                chest.lid.rotation.x = -Math.PI / 2;
+                chest.empty = true;
+                chest.glow.intensity = 0;
+                chest.chest.position.y = chest.floorY;
+                chest.settled = true;
             }
             return true;
         },
