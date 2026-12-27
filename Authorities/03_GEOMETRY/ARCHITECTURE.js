@@ -4,7 +4,7 @@
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 
-const ARCHITECTURE_VERSION = "1.1.0";
+const ARCHITECTURE_VERSION = "1.1.1";
 
 const VOID_MATERIAL_PRESETS = Object.freeze([
     Object.freeze({ id: "black", label: "Black", stops: Object.freeze([[0, "#111318"], [1, "#000000"]]) }),
@@ -166,6 +166,19 @@ function createArchitecture(scene, options = {}) {
         }
         group.name = "XANADU_WALL_PROFILE_" + descriptor.profile.toUpperCase();
         return group;
+    }
+
+    function createLineSegmentWall(descriptor) {
+        const x1 = descriptor.x1, z1 = descriptor.z1, x2 = descriptor.x2, z2 = descriptor.z2;
+        const dx = x2 - x1, dz = z2 - z1, length = Math.hypot(dx, dz);
+        if (!Number.isFinite(length) || length <= 0) throw new TypeError("[XANADU] Architecture received an invalid line segment wall.");
+        const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, descriptor.height, descriptor.thickness), wallMaterial);
+        mesh.position.set((x1 + x2) / 2, descriptor.height / 2, (z1 + z2) / 2);
+        mesh.rotation.y = -Math.atan2(dz, dx);
+        mesh.castShadow = configuration.castShadow;
+        mesh.receiveShadow = configuration.receiveShadow;
+        mesh.userData = { xanaduType: "architecture-wall-line-segment", x1, z1, x2, z2 };
+        return mesh;
     }
 
     function createFloor(descriptor) {
@@ -345,14 +358,17 @@ function createArchitecture(scene, options = {}) {
         for (const descriptor of profileWalls) {
             group.add(createProfileWall(descriptor));
         }
+        const lineSegmentWalls = Array.isArray(plan.lineSegmentWalls) ? plan.lineSegmentWalls : [];
+        for (const descriptor of lineSegmentWalls) group.add(createLineSegmentWall(descriptor));
 
         scene.add(group);
         state.groups.push(group);
 
         return Object.freeze({
             group,
-            wallCount: plan.walls.length + profileWalls.length,
+            wallCount: plan.walls.length + profileWalls.length + lineSegmentWalls.length,
             profileWallCount: profileWalls.length,
+            lineSegmentWallCount: lineSegmentWalls.length,
             floorCount: includeFloors ? plan.floors.length : 0,
             voidCount: (plan.voids || []).length,
             voidEdgeCount: (plan.voidEdges || []).length,
