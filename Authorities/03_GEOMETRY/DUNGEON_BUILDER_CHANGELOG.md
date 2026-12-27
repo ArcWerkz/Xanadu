@@ -1,3 +1,12 @@
+## 2026-12-26 — On-map directional facing handles
+
+- Replaced the Transitions sidebar Facing dropdown with shared on-map red-arrow handles: Player Position's arrow is always visible while authored, and a selected UP/DN stair displays its arrow.
+- The arrow is click-dragged and snaps to the four cardinal directions. Its visible glyph stays within the stair tile; the larger hit area is interaction-only.
+- Facing edits change only the existing transition `facing` field. Tile coordinates, paired endpoint coordinates, and object transforms are untouched. The generated or authored stair counterpart on the adjacent floor receives the same facing.
+- New stairs default to North. Area Portal Pairs remain omnidirectional and do not show a facing handle because either endpoint activates from any approach direction.
+- Updated the Geometry dossier, Map catalogue authoring workflow, and root terminology/linkback index. Existing JSON and mapdata formats remain unchanged.
+- JavaScript syntax validation passed. Browser visual, pointer interaction, undo, and in-game stair traversal tests were not performed.
+
 ## 2026-12-26 — Obelisk map object and Safe Room terrain
 
 - Added light-pink `safeRoom` terrain to the BMP palette and parser (RGB 244, 182, 210 / #F4B6D2).

@@ -32,10 +32,24 @@ The Dungeon Map Designer includes a light-pink `safeRoom` terrain and a centered
 - Consecutive red locked-edge segments are grouped into doors: one segment is single, two are double, and three or more are grand/triple. The matching key is checked by World Authority/Gameplay State and remains in Inventory after opening.
 - Yellow Yōma wall-edge segments are grouped into continuous collinear Nurikabe runs. Gaps and changes in line/direction split runs.
 - Dungeon manifests preserve explicit floor order and can mix JSON and mapdata sidecars across floors.
-- Stair counterparts are derived from adjacent floor indexes and matching coordinates. Area Transitions use authored line geometry, facing, and optional destination map/floor/transition assignment.
+- Stair counterparts are derived from adjacent floor indexes and matching coordinates; UP/DN stairs share one cardinal facing. Area Transitions store two distinct endpoint tiles and an optional destination map/floor/transition assignment. They are omnidirectional and activate from either endpoint regardless of approach direction.
 - World Instance renders a purple, passable cylinder at every authored transition point: one point for each stair transition and both endpoints for each Area Transition. Each marker has a 0.8-unit diameter within its 1-unit tile and spans the 3.5-unit room height from floor to ceiling boundary. Markers remain visual-only and do not block movement. Runtime staircases occupy a 1×1×1 tile volume. Three graduated treads each use one-third of the tile's run, with paired banisters on both sides; UP remains blue and DN remains green. Stair assemblies are passable and do not alter transition pairing or activation.
 
 Geometry validates and produces structural plans. World Instance constructs and owns the active world-space scene and objects; CORE coordinates map transition lifecycle and content registration.
+
+## Dungeon Map Designer directional editing
+
+The standalone Dungeon Map Designer owns the editor interaction for authored facing; this is not a Geometry runtime transform or a new gameplay authority.
+
+- Any authored object whose data contract requires a cardinal facing or a directional entry/arrival side is eligible for the shared red-arrow handle. The current map data model's facing-sensitive authored elements are Player Position and UP/DN stair transitions.
+- Select a stair in the Transition Registry. A compact red arrow appears on that selected stair; click-dragging the arrow snaps to North, East, South, or West. The larger invisible hit area improves pointer access without enlarging the visible glyph or obscuring neighboring tiles.
+- Each handle changes only the existing authored direction field (`startPosition.direction` or transition `facing`). It does not change tile coordinates, endpoint coordinates, placement slot, object position, scale, or any other transform. Undo records the direction edit.
+- The generated stair counterpart on the adjacent floor receives the same facing. The facing remains part of the existing JSON and mapdata transition records; no sidecar migration or new orientation field is introduced.
+- New stairs default to North. The Transition Registry reports the selected stair's current facing; the former Facing dropdown is removed.
+- Area Portal Pair endpoints are entry points but intentionally omnidirectional: either endpoint activates on contact from any approach direction. They therefore do not display a facing arrow and do not gain a facing requirement.
+- Torch and Pillar placement `direction` identifies their edge/corner mounting slot, not a cardinal entry/facing requirement. Their existing placement behavior is distinct from stair facing and is not altered by the stair handle.
+
+The eligibility rule is semantic rather than tied to a visual category: if a future map object introduces a real directional facing or directional entry side, it should use the same editor handle rather than adding another facing dropdown.
 
 ## Architecture construction
 
@@ -57,7 +71,7 @@ The current registry includes floor, start-room floor, wall, and pillar material
 
 ## Current boundaries
 
-Geometry does not own combat, enemy selection, Yōma generation, Player progression, or UI/UX. The Map Designer's presentation and editing controls are excluded from this dossier; only the parser, data formats, validation, and runtime geometry contracts are recorded here.
+Geometry does not own combat, enemy selection, Yōma generation, Player progression, or UI/UX. The Map Designer remains an editor rather than a runtime authority. Its directional-handle interaction is documented here where it directly edits the existing authored transition contract; unrelated workspace presentation details remain in the Map catalogue workflow documentation.
 
 ## Source files
 

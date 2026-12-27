@@ -233,6 +233,7 @@ These links point to the files that own the detailed rules or implementation. Th
 | Gambler Miser discipline and Bribe runtime | [Miser path dossier](Authorities/07_GAMEPLAY/COMBAT/Player/Classes/GAMBLER/miser.md), [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), [Player Class Combat Authority](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS_COMBAT_AUTHORITY.js), and [Interface Authority](Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js) | Haggle / Bribe / Extort ownership, Bribe offers and chance tiers, payment, target eligibility, action routing, and Miser controls. |
 | CORE runtime behavior | [CORE dossier](Authorities/00_CORE/CORE.md) | Runtime authority and gameplay effects implemented in CORE. |
 | Map catalogue and startup discovery | [Map catalogue](Authorities/03_GEOMETRY/MAPS/README.md), [catalogue.json](Authorities/03_GEOMETRY/MAPS/catalogue.json), [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), and [CORE dossier](Authorities/00_CORE/CORE.md) | Explicit map IDs, sidecar formats, dungeon membership, and session mapLedger registration; avoids GitHub API directory scans. |
+| Dungeon Map Designer and directional facing authoring | [Geometry dossier](Authorities/03_GEOMETRY/GEOMETRY.md), [Map catalogue and authoring workflow](Authorities/03_GEOMETRY/MAPS/README.md), and [Designer implementation](Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html) | Cardinal stair facing, draggable on-map handle, adjacent-floor pair synchronization, and omnidirectional Area Portal distinction. |
 | Obelisk Talk NPC and Safe Room | [Obelisk dossier](Authorities/07_GAMEPLAY/TALK/Obelisk.md), [CORE runtime](Authorities/00_CORE/CORE_ENTRY.js), [Gameplay State](Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js), [World](Authorities/01_WORLD/WORLD.md), and [Map catalogue](Authorities/03_GEOMETRY/MAPS/README.md) | Talk actions, Tarot economy replacement, Condition cleansing, encounter suppression, map object placement, and Safe Room relocation. |
 | Interface construction and presentation | [Interface dossier](Authorities/08_INTERFACE/INTERFACE.md) | UI structure and presentation contract. |
 | Player class action validation and class routing | [Player Class Combat Authority](Authorities/07_GAMEPLAY/COMBAT/Player/PLAYER_CLASS_COMBAT_AUTHORITY.js) | Class eligibility and class-sourced action validation. |
@@ -241,6 +242,17 @@ These links point to the files that own the detailed rules or implementation. Th
 | Interface implementation | [Interface Authority](Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js) | Actual Player/Discipline/Combat menu rendering and UI command wiring. |
 | World branch streaming | [World Branch Streaming Architecture dossier](WORLD_BRANCH_STREAMING_DOSSIER.md) | Proposed browser/WebGL loading of declarative world data from independently developed Git branches, including transition markers, World Registry, commit pinning, streaming lifecycle, trade-offs, and prototype plan. |
 | Repository change history | [CHANGELOG](CHANGELOG.md) | Chronological record of implementation and documentation changes. |
+
+## Geometry and map-authoring terms
+
+| Term | Canonical meaning / usage |
+|---|---|
+| **Facing** | The cardinal direction an authored Player Position, transition, or object requires for its directional behavior. It is separate from tile coordinates, placement slot, and world transform. |
+| **Directional Handle** | The compact red, on-map editor control used to change an authored element's cardinal facing. Player Position shows its handle while authored; a selected facing-sensitive transition (currently UP/DN stairs) shows its handle when selected. It snaps to North, East, South, or West and edits authored direction data only; it does not move, scale, or transform the object. |
+| **Entry Point** | An authored location through which the Player enters or activates a transition/object. An entry point is not automatically directional; its activation contract determines whether a facing handle is appropriate. |
+| **Area Portal Pair** | Two linked, omnidirectional transition endpoints. Contact with either endpoint activates travel to the other (or its assigned destination) regardless of approach direction; it does not require facing. |
+| **Stair Counterpart** | The UP/DN transition at the same coordinates on the adjacent floor. Its cardinal facing is synchronized with its paired stair. |
+| **Mounting Slot Direction** | The edge/corner slot used to position a Torch or Pillar in a tile. It is placement metadata, not a cardinal facing or entry direction. |
 
 ## Maintenance and change-control rules
 
