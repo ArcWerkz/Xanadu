@@ -3850,10 +3850,14 @@ function renderTurnMenu() {
             if (state.talkEncounter.talkerId === "door") {
                 addOption("OPEN", "talk.door.open");
             } else if (state.talkEncounter.talkerId === "obelisk") {
-                addOption("CRAFT", "talk.obelisk.craft", false, Number(state.data.player?.gold) < 500);
-                addOption("FUSE", "talk.obelisk.fuse", false, Number(state.data.player?.gold) < 1100);
-                addOption("DISTILL", "talk.obelisk.distill");
-                addOption("TRANSMOG", "talk.obelisk.transmog");
+                if (state.talkEncounter.shopMode) {
+                    // Shop navigation and transactions are rendered in the Merchant panel.
+                } else if (state.talkEncounter.obeliskMenu) {
+                    addOption("SHOP", "talk.obelisk.shop");
+                    addOption("LEAVE", "talk.obelisk.leave");
+                } else {
+                    addOption("INSPECT", "ability.inspect");
+                }
             } else {
                 addOption("GIVE", "talk.giveItem");
                 addOption("REFUSE", "talk.refuse");
@@ -5686,14 +5690,26 @@ function renderObeliskShop(panel) {
     balance.appendChild(element("strong", "", String(state.data.player?.gold || 0) + " G"));
     shop.appendChild(balance);
 
-    const actions = element("div", "xan-ability-row");
-    actions.appendChild(makeCommand("CRAFT // 500 G", "talk.obelisk.craft", Number(state.data.player?.gold) < 500));
-    actions.appendChild(makeCommand("FUSE // 1,100 G", "talk.obelisk.fuse", Number(state.data.player?.gold) < 1100));
-    actions.appendChild(makeCommand("DISTILL", "talk.obelisk.distill"));
-    actions.appendChild(makeCommand("TRANSMOG", "talk.obelisk.transmog"));
-    shop.appendChild(actions);
+    const tabs = element("div", "xan-shop-categories");
+    for (const [label, mode] of [["CRAFT", "craft"], ["FUSE", "fuse"], ["DISTILL", "distill"], ["TRANSMOG", "transmog"]]) {
+        const button = makeCommand(label, "talk.obelisk.tab." + mode);
+        button.classList.add("xan-shop-category");
+        if ((state.talkEncounter?.obeliskMode || "craft") === mode) button.classList.add("active");
+        tabs.appendChild(button);
+    }
+    shop.appendChild(tabs);
 
-    if (state.talkEncounter?.obeliskMode === "distill") {
+    if (state.talkEncounter?.obeliskMode === "craft") {
+        const section = makeSection("CRAFT // 500 G");
+        section.appendChild(element("p", "xan-help-text", "Create one Tarot using the Obelisk's existing crafting transaction."));
+        section.appendChild(makeCommand("CRAFT TAROT // 500 G", "talk.obelisk.craft", Number(state.data.player?.gold) < 500));
+        shop.appendChild(section);
+    } else if (state.talkEncounter?.obeliskMode === "fuse") {
+        const section = makeSection("FUSE // 1,100 G");
+        section.appendChild(element("p", "xan-help-text", "Fuse through the Obelisk's existing Tarot fusion transaction."));
+        section.appendChild(makeCommand("FUSE TAROT // 1,100 G", "talk.obelisk.fuse", Number(state.data.player?.gold) < 1100));
+        shop.appendChild(section);
+    } else if (state.talkEncounter?.obeliskMode === "distill") {
         const section = makeSection("DISTILL // TAROT TO HEALING MIST");
         section.appendChild(element("p", "xan-help-text", "Consume one Tarot or Lucky Tarot. Restore up to 4 HP and 4 MP."));
         const items = getInventoryItems().filter(item => ["TAROT", "LUCKY TAROT"].includes(item.category));
