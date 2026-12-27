@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.115
+   Version: 1.9.116
 
    Responsibilities:
    - Register all runtime authorities.
@@ -742,12 +742,36 @@ const SKILL_EXECUTION_AUTHORITY =
         battleAuthority: BATTLE_AUTHORITY,
         gameStateAuthority: GAME_STATE_AUTHORITY,
         getAccessoryInscriptionModifiers,
+        getCurrentRound: () => Number(TURN_AUTHORITY.getState().round) || 1,
+        isCompanionTurn: () => TURN_AUTHORITY.isDogTurn(),
         onDamage: ({ targetId, targetSide, damage, sourceActorId, remainingHP }) => {
             if (targetSide === "enemy" && remainingHP <= 0) {
                 const attacker = sourceActorId ? BATTLE_AUTHORITY.getParticipant(sourceActorId) : null;
                 if (attacker?.side === "party" && attacker.id !== "player") markAccessoryCompanionKill();
             }
             if (targetSide === "party" && targetId !== "player" && damage > 0) loadSharpshooterRound("devil");
+            if (targetSide === "party" && targetId !== "player" && remainingHP <= 0 && sourceActorId) {
+                const primeOwner = BATTLE_AUTHORITY.getParticipant("player");
+                const primedIds = Array.isArray(primeOwner?.metadata?.soulEtcherPrimedCompanionIds)
+                    ? primeOwner.metadata.soulEtcherPrimedCompanionIds
+                    : [];
+                const primedCompanion = BATTLE_AUTHORITY.getParticipant(targetId);
+                const attacker = BATTLE_AUTHORITY.getParticipant(sourceActorId);
+                if (primeOwner?.metadata?.soulEtcherPrimed === true &&
+                    primedIds.includes(targetId) &&
+                    primedCompanion?.metadata?.soulEtcherPrimeDeathDetonated !== true &&
+                    attacker && Number(attacker.vitals?.hp) > 0 && attacker.id !== targetId) {
+                    BATTLE_AUTHORITY.updateParticipant(targetId, {
+                        metadata: { ...(primedCompanion.metadata || {}), soulEtcherPrimeDeathDetonated: true }
+                    });
+                    const retaliation = applyCombatDamage(attacker.id, 1, null, true, false, false);
+                    logCombat(primedCompanion.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + attacker.name + ".");
+                    if (attacker.side === "enemy" && retaliation.remainingHP !== null && retaliation.remainingHP <= 0) {
+                        recordEnemyDefeat(attacker.id);
+                        finishBattleIfResolved();
+                    }
+                }
+            }
             if (targetId === "dog" && damage > 0) void resolveDogBraceDamageReaction({ targetId, damage, remainingHP });
             if (targetId === "player" && damage >= 3) loadSharpshooterRound("judgement");
             if (targetId === "hound" && targetSide === "party") {
@@ -4121,11 +4145,6 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (condition.type === "adrenaline" && (condition.classAbilitiesOnly !== true || resolvingPlayerClassAbility)) outgoingDamage += Number(condition.damageBonus) || 0;
         if (condition.type === "subsume_frenzy") outgoingDamage *= Number(condition.damageMultiplier) || 2;
     }
-    const currentCombatRound = Number(TURN_AUTHORITY.getState().round) || 1;
-    if (source?.side === "party" && source.id !== "player" && TURN_AUTHORITY.isDogTurn() &&
-        Number(source.metadata?.soulEtcherPrimeDamageBonusRound) === currentCombatRound) {
-        outgoingDamage += 1;
-    }
     const dosaPlayerState = GAME_STATE_AUTHORITY.getPlayerState();
     const dosaBalance = dosaPlayerState.dosaBalance || {};
     const dosaDarkDominant = String(dosaPlayerState.class || "").toLowerCase() === "dosa" &&
@@ -4143,6 +4162,11 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
     if (source?.side === "party" && source.id !== "player" && sadFluteActive) outgoingDamage *= 2;
     if (source && source.side === "party" && source.id !== "player" && target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) outgoingDamage += 1;
     if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
+    const currentCombatRound = Number(TURN_AUTHORITY.getState().round) || 1;
+    if (source?.side === "party" && source.id !== "player" && TURN_AUTHORITY.isDogTurn() &&
+        Number(source.metadata?.soulEtcherPrimeDamageBonusRound) === currentCombatRound) {
+        outgoingDamage += 1;
+    }
     outgoingDamage *= Math.max(1, Number(damageMultiplier) || 1);
     if (target.id === "player") {
         const houndGuard = targetConditions.find(condition => condition.type === "hound_bodyguard");
