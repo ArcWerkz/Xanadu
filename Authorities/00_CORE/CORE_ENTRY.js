@@ -1618,7 +1618,7 @@ function resolveSoulEtcherProcess(action) {
     return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_process", targetId, playerHpRestored: playerHp - Number(player.hp), companions: healed }], resourceChanges: [] };
 }
 
-function forceSoulEtcherEvolution(companion, sourceLabel = "Point consumed the Crystal") {
+function forceSoulEtcherEvolution(companion, sourceLabel = "Point cleared the Player's Crystal facets") {
     const latest = BATTLE_AUTHORITY.getParticipant(companion.id);
     if (!latest || latest.metadata?.soulEtcherClone !== true) return false;
     const stage = latest.metadata.soulEtcherStage;
@@ -3666,7 +3666,7 @@ async function executePlayerClassAbility(action) {
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) throw new Error("Point requires a living enemy target.");
         const companionsBeforeCrystal = getSoulEtcherLivingCompanions();
-        const crystalConsumed = resolveSoulEtcherPointCrystal(target);
+        const pointCrystalInteraction = resolveSoulEtcherPointCrystal(target);
         const companions = getSoulEtcherLivingCompanions();
         const hp = Number(playerState.hp) - 2;
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
@@ -3685,7 +3685,7 @@ async function executePlayerClassAbility(action) {
                     break;
                 }
             }
-            return { outcome: "success", turnConsumed: true, effects: [...(crystalConsumed ? [{ type: "soul_etcher_point_crystal", targetId }] : []), ...effects], resourceChanges: [{ resource: "hp", amount: -2 }] };
+            return { outcome: "success", turnConsumed: true, effects: [...(pointCrystalInteraction ? [{ type: "soul_etcher_point_crystal", targetId }] : []), ...effects], resourceChanges: [{ resource: "hp", amount: -2 }] };
         }
         const slot = findSoulEtcherFreeCompanionSlot();
         if (!slot) throw new Error("Point cannot place an Organelle because both Companion slots are occupied.");
@@ -4329,7 +4329,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             if (latestTarget) BATTLE_AUTHORITY.updateParticipant(target.id, {
                 metadata: { ...(latestTarget.metadata || {}), soulEtcherPrimeDeathDetonated: true }
             });
-            const retaliation = applyCombatDamage(source.id, 1, target.id, true, false, false);
+            const retaliation = applyCombatDamage(source.id, 1, null, true, false, false);
             logCombat(target.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + source.name + ".");
             if (source.side === "enemy" && retaliation.remainingHP !== null && retaliation.remainingHP <= 0) {
                 recordEnemyDefeat(source.id);
