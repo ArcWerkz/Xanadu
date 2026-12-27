@@ -7465,12 +7465,13 @@ function resolveEyeTargetAction(targetId,action) {
         const player=GAME_STATE_AUTHORITY.getPlayerState();
         if(player.mp<1){GAME_STATE_AUTHORITY.addLog("Dispel requires 1 MP.","interaction");return;}
         GAME_STATE_AUTHORITY.updatePlayer({mp:player.mp-1});
-        if(Math.random()<MEDIUM_CHANCE){
+        const attemptRoll=Math.random();
+        if(attemptRoll<MEDIUM_CHANCE){
             const afterCost=GAME_STATE_AUTHORITY.getPlayerState();let surcharge=false;
             if(Math.random()<LOW_CHANCE&&afterCost.mp>0){GAME_STATE_AUTHORITY.updatePlayer({mp:afterCost.mp-1});surcharge=true;}
             if(world.dispelDoor(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The seal breaks and the door opens."+(surcharge?" The attempt consumes an additional 1 MP.":""),"interaction");
             else GAME_STATE_AUTHORITY.addLog("The seal fades, but the door cannot open.","interaction");
-        }else if(Math.random()<LOW_CHANCE){
+        }else if(attemptRoll<MEDIUM_CHANCE+LOW_CHANCE){
             const afterCost=GAME_STATE_AUTHORITY.getPlayerState();GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,afterCost.hp-1)});
             GAME_STATE_AUTHORITY.addLog("The dispel fails and the seal lashes back for 1 damage.","interaction");
         }else GAME_STATE_AUTHORITY.addLog("The dispel fails. The seal remains.","interaction");
