@@ -479,9 +479,35 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
             const archiveId = item.name.slice(0, -5);
             if (!/^[A-Za-z0-9_-]+$/.test(archiveId)) continue;
             const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/main/Authorities/03_GEOMETRY/MAPS/" + item.name;
-            const archiveResponse = await fetch(archiveUrl);
-            if (!archiveResponse.ok) throw new Error('[XANADU] Discovered XMAP "' + item.name + '" could not be loaded (HTTP ' + archiveResponse.status + ").");
-            const archive = await parseXmapBuffer(await archiveResponse.arrayBuffer());
+            let archiveBuffer = null;
+            let rawFailure = null;
+            try {
+                const archiveResponse = await fetch(archiveUrl);
+                if (archiveResponse.ok) archiveBuffer = await archiveResponse.arrayBuffer();
+                else rawFailure = "HTTP " + archiveResponse.status;
+            } catch (error) {
+                rawFailure = error?.message || String(error);
+            }
+
+            // GitHub's raw-content host can return transient 5xx responses even when
+            // the archive exists. Fall back to the Contents API's raw media type.
+            if (!archiveBuffer && typeof item.url === "string") {
+                const apiResponse = await fetch(item.url, {
+                    headers: { Accept: "application/vnd.github.raw" }
+                });
+                if (apiResponse.ok) archiveBuffer = await apiResponse.arrayBuffer();
+                else {
+                    throw new Error('[XANADU] Discovered XMAP "' + item.name +
+                        '" could not be loaded (raw content: ' + rawFailure +
+                        "; GitHub Contents API: HTTP " + apiResponse.status + ").");
+                }
+            }
+            if (!archiveBuffer) {
+                throw new Error('[XANADU] Discovered XMAP "' + item.name +
+                    '" could not be loaded (raw content: ' + rawFailure +
+                    "; no GitHub API fallback URL was available).");
+            }
+            const archive = await parseXmapBuffer(archiveBuffer);
             if (archive.id !== archiveId) throw new Error('[XANADU] XMAP filename does not match its internal dungeon ID: "' + item.name + '".');
             discoveredDungeonIds.push(archive.id);
             discoveredArchives.set(archive.id, archive);
