@@ -1,3 +1,9 @@
+## 2026-12-27 — Unify Talk NPC spawn registration
+
+- Routed the Old Hag, Obelisk, and Nurikabe through one CORE spawn-and-registration helper. Their model factories, placement rules, Safe Room bookkeeping, and Nurikabe edge/inspection geometry remain specific to each NPC.
+- Centralized Talk record creation and inspect-target registration so all three enter the same shared Talk lifecycle. CORE_ENTRY advanced to **1.9.104**.
+- Source reviewed; no browser or in-game runtime test was performed.
+
 ## 2026-12-27 — Align runtime walls to Dungeon Map Designer grid
 
 - Corrected the coordinate-origin mismatch for authored Smart Trace/manual line-segment walls. The Designer stores grid-boundary endpoints in tile-center coordinates; World Instance now adds +0.5 to X and Z before constructing wall geometry and matching door openings.
