@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.5.3";
+const DUNGEON_BUILDER_VERSION = "1.5.4";
 
 const DIRECTIONS = Object.freeze([
     { name: "north", dx: 0, dz: -1 },
