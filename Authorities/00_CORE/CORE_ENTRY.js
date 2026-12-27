@@ -469,7 +469,35 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
         });
     }).sort((a, b) => a.id.localeCompare(b.id));
 
-    const dungeonIds = [...new Set(catalogue.dungeons)];
+    const discoveredDungeonIds = [];
+    const mapsDirectoryApi = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=main";
+    const directoryResponse = await fetch(mapsDirectoryApi, { headers: { Accept: "application/vnd.github+json" } });
+    if (directoryResponse.ok) {
+        const directoryItems = await directoryResponse.json();
+        for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
+            const archiveId = item.name.slice(0, -5);
+            if (!/^[A-Za-z0-9_-]+$/.test(archiveId)) continue;
+            const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/main/Authorities/03_GEOMETRY/MAPS/" + item.name;
+            const archiveResponse = await fetch(archiveUrl);
+            if (!archiveResponse.ok) throw new Error('[XANADU] Discovered XMAP "' + item.name + '" could not be loaded (HTTP ' + archiveResponse.status + ").");
+            const archive = await parseXmapBuffer(await archiveResponse.arrayBuffer());
+            if (archive.id !== archiveId) throw new Error('[XANADU] XMAP filename does not match its internal dungeon ID: "' + item.name + '".');
+            discoveredDungeonIds.push(archive.id);
+            for (const floor of archive.floors) {
+                if (mapIds.has(floor.id)) throw new Error('[XANADU] XMAP floor ID "' + floor.id + '" conflicts with another registered map.');
+                mapIds.add(floor.id);
+                entries.push(Object.freeze({
+                    id: floor.id, bmp: null, objects: null, mapdata: null, sidecarFormat: "xmap",
+                    dungeonId: archive.id, archiveUrl, hasObjectData: false, hasMapData: false
+                }));
+            }
+        }
+    } else {
+        console.warn("[XANADU] XMAP directory discovery unavailable (HTTP " + directoryResponse.status + "); loading legacy catalogue maps only.");
+    }
+    entries.sort((a, b) => a.id.localeCompare(b.id));
+
+    const dungeonIds = [...new Set([...catalogue.dungeons, ...discoveredDungeonIds])];
     if (
         dungeonIds.length !== catalogue.dungeons.length ||
         dungeonIds.some(id => typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id))
@@ -515,7 +543,24 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
     let mapdataSource = null;
     let archiveSource = null;
 
-    if (selectedEntry.dungeonId) {
+    if (selectedEntry.archiveUrl) {
+        const archiveResponse = await fetch(selectedEntry.archiveUrl);
+        if (!archiveResponse.ok) throw new Error('[XANADU] XMAP archive "' + selectedEntry.dungeonId + '" could not be loaded (HTTP ' + archiveResponse.status + ").");
+        const archive = await parseXmapBuffer(await archiveResponse.arrayBuffer());
+        if (archive.id !== selectedEntry.dungeonId) throw new Error("[XANADU] XMAP archive identity does not match its filename.");
+        decoded = archive.floors.find(floor => floor.id === mapId);
+        if (!decoded) throw new Error('[XANADU] Map "' + mapId + '" is not present in its XMAP archive.');
+        if (!Array.isArray(decoded.tiles) || decoded.tiles.length === 0) throw new Error('[XANADU] Selected world map "' + mapId + '" contains no walkable terrain.');
+        placements = decoded.placements || Object.freeze([]);
+        startPosition = decoded.startPosition || null;
+        transitions = decoded.transitions || Object.freeze([]);
+        sourceUrl = selectedEntry.archiveUrl;
+        archiveSource = selectedEntry.archiveUrl;
+        dungeonMembership = {
+            manifest: { id: archive.id, floorCount: archive.floorCount, floors: archive.floors.map((floor, index) => ({ index, mapId: floor.id, sidecarFormat: "xmap" })) },
+            floor: { index: decoded.floorIndex, mapId, sidecarFormat: "xmap" }
+        };
+    } else if (selectedEntry.dungeonId) {
         const manifestUrl = new URL(
             "../03_GEOMETRY/MAPS/" + selectedEntry.dungeonId + ".dungeon",
             import.meta.url
