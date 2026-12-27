@@ -755,6 +755,7 @@ function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
     if(!relocationRoomFound)throw new Error("An Obelisk floor requires at least one other ordinary room for same-floor relocation.");
   }
   let startPosition=null;
+  if(data.walls!=null&&!Array.isArray(data.walls))throw new Error("JSON sidecar walls must be an array.");
   const validWallProfiles=new Set(["slash","backslash","leftBracket","rightBracket"]);for(let i=0;i<(data.walls||[]).length;i++){const wall=data.walls[i];if(!wall||!Number.isInteger(wall.x)||!Number.isInteger(wall.z)||wall.x<0||wall.z<0||wall.x>=mapWidth||wall.z>=mapHeight||!validWallProfiles.has(wall.profile))throw new Error("Invalid wall profile at entry "+i+".");const key=wall.x+","+wall.z;if(walls.has(key))throw new Error("JSON sidecar contains duplicate wall segments.");walls.set(key,wall.profile);}
    if(data.startPosition!=null){
     const p=data.startPosition;
