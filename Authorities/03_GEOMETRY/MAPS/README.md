@@ -1,6 +1,6 @@
 # Dungeon Map Catalogue
 
-Place authored, uncompressed 24-bit BMP maps in this directory.
+Place authored `.xmap` dungeon archives and their `.dungeon` manifests in this directory. Legacy 24-bit BMP maps with `.mapdata` or `.objects.json` sidecars remain supported.
 
 - Filename without extension is the runtime map ID.
 - Example file: `crypt_001.bmp`
@@ -24,6 +24,15 @@ The Main Menu map selector uses the shared `DUNGEON_BUILDER` parsing functions t
 - After editing, enter only the **First map name** in the **Export Map** footer and click **EXPORT MAP**. That first basename establishes the dungeon ID and floor naming convention; every later floor BMP, `.objects.json`, `.mapdata`, and manifest reference is generated automatically. A trailing `-floor-N` or `_floor_N` preserves its separator, digit width, and starting number; otherwise multi-floor names use `-floor-001`, `-floor-002`, and so on. Keep each generated floor BMP with its matching sidecars and the `.dungeon` manifest.
 - Export is local-only; it does not upload, commit, or overwrite files in the repository. Replace/add the matching pair in this folder when ready to publish.
 
+## XMAP archive format
+
+The preferred published dungeon format is a paired `.dungeon` manifest and `.xmap` archive.
+
+- The `.xmap` file is a single-file, versioned, DEFLATE-compressed container holding every floor's BMP terrain image and complete `XANADU_MAPDATA_V1` sidecar text. Floor order, floor IDs, object placements, wall profiles, Player start position, void settings, wall height, and transitions are preserved.
+- The `.dungeon` manifest retains the existing `XANADU_DUNGEON_V1` header and `id=` / `floorCount=` fields, and adds `xmap=<dungeon-id>.xmap`. The archive ID and floor count are validated against the manifest before use.
+- The Dungeon Map Designer imports either an `.xmap` directly or both the matching `.dungeon` manifest and `.xmap` archive. Its export produces the archive and manifest, while also retaining legacy BMP, JSON sidecar, mapdata sidecar, and legacy manifest downloads for migration.
+- Runtime loading continues to accept existing manifests with per-floor BMP plus `.mapdata` or `.objects.json` sidecars. No legacy map or manifest conversion is required.
+- XMAP version 1 supports 1–32 floors and a maximum 64 MiB uncompressed payload. The archive uses a fixed signature/version header followed by a DEFLATE stream; unsupported versions, invalid lengths, malformed floor records, and mismatched manifest metadata are rejected.
 ## BMP requirements
 
 - Windows BMP, 24-bit BI_RGB, uncompressed.
