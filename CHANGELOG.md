@@ -1,6 +1,6 @@
 ## 2026-12-27 — Restore dungeon-test manifest and Obelisk parity
 
-- Corrected `dungeon-test.dungeon` to identify itself as `dungeon-test` and reference its three existing `dungeon-test-floor-001/002/003` map assets.
+- Corrected the registered `dungeon-test.dungeon` and `dungeon-test1.dungeon` manifests to match their catalogue IDs and existing floor asset filenames.
 - Removed the Obelisk's Safe Room placement requirement and its automatic room-entry condition-cleansing / enemy-suppression coupling. Obelisk remains an authored Talk NPC using the shared Talk spawn and registration path.
 - Safe Room terrain alone suppresses Stalker room encounters. Obelisk relocation now shares the Old Hag's room-relocation routine and does not change room terrain.
 - Corrected the normalized room-neighbor terrain comparison and advanced CORE_ENTRY to **1.9.106**.
