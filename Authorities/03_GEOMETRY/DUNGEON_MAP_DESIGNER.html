@@ -682,13 +682,13 @@ async function decodeLocalXmap(file){
   });
   return {id:payload.id,floors};
 }
-async function encodeLocalXmap(id,floors){
+async function encodeLocalXmap(id,floors,naming=getDungeonNaming(id)){
   if(!/^[A-Za-z0-9_-]+$/.test(id)||!Array.isArray(floors)||floors.length<1||floors.length>32)throw new Error("XMAP requires a valid ID and 1–32 floors.");
   const payload={format:"XANADU_XMAP_V1",version:1,id,floors:[]};
   for(let index=0;index<floors.length;index++){
     const floor=floors[index],bytes=new Uint8Array(await encodeFloorBmp(floor).arrayBuffer());let binary="";
     for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
-    payload.floors.push({index,id:getFloorMapId(getDungeonNaming(id),index,floors.length),bitmap:btoa(binary),mapdata:floorMapData(floor)});
+    payload.floors.push({index,id:getFloorMapId(naming,index,floors.length),bitmap:btoa(binary),mapdata:floorMapData(floor)});
   }
   const raw=new TextEncoder().encode(JSON.stringify(payload));if(!raw.length||raw.length>64*1024*1024)throw new Error("XMAP exceeds the 64 MiB uncompressed limit.");
   if(typeof CompressionStream!=="function")throw new Error("This browser does not support XMAP compression.");
@@ -918,7 +918,7 @@ function floorMapData(floor){
   for(const t of floor.transitions.values()){const d=t.destination||{};lines.push("transition="+[t.id,t.kind,t.x,t.z,t.facing||"north",t.x2??"",t.z2??"",d.mapId||"",d.floor??"",d.transitionId||"",t.generatedFrom||""].join("|"));}
   return lines.join("\n")+"\n";
 }
-document.getElementById("export").addEventListener("click",()=>{
+document.getElementById("export").addEventListener("click",async()=>{
   syncActiveFloor();
   let naming;
   try{naming=getDungeonNaming(document.getElementById("dungeonName").value);}catch(error){alert(error.message);return;}
@@ -936,7 +936,7 @@ document.getElementById("export").addEventListener("click",()=>{
     legacyManifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+objectsName);
   });
   try{
-    const archive=await encodeLocalXmap(exportId,floorLayers);
+    const archive=await encodeLocalXmap(exportId,floorLayers,naming);
     const archiveUrl=URL.createObjectURL(new Blob([archive],{type:"application/vnd.xanadu.xmap"}));const archiveLink=document.createElement("a");archiveLink.href=archiveUrl;archiveLink.download=exportId+".xmap";archiveLink.click();setTimeout(()=>URL.revokeObjectURL(archiveUrl),1000);
     downloadText(exportId+".dungeon",["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length,"xmap="+exportId+".xmap"].join("\n")+"\n","text/plain");
     downloadText(exportId+"-legacy.dungeon",legacyManifest.join("\n")+"\n","text/plain");
