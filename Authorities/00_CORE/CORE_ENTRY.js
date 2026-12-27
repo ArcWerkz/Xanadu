@@ -1492,10 +1492,10 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
     if (String(GAME_STATE_AUTHORITY.getPlayerState()?.class || "").toLowerCase() !== "soul_etcher") return null;
     const player = BATTLE_AUTHORITY.getParticipant("player");
     if (!player) return null;
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const crystallizeActive = isSoulEtcherCrystallizeWindowActive(player);
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (crystallizeActive && target && target.side === "enemy" && Number(target.vitals?.hp) > 0) {
-        const round = Number(TURN_AUTHORITY.getState().round) || 1;
         const previousStunChance = (target.conditions || []).find(condition =>
             condition.type === "soul_etcher_stun_chance" &&
             Number(condition.expiresRound) > round
@@ -1527,7 +1527,6 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
         return { shardCount: getSoulEtcherCrystalShards(player).length, stacks: 0, generated: false, chance: LOW_CHANCE };
     }
 
-    const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const shards = getSoulEtcherCrystalShards(player);
     if (shards.length < 3) {
         shards.push({ createdRound: round, sourceId: sourceId || "player" });
@@ -1540,7 +1539,6 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
     if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) {
         return { shardCount: shards.length, stacks: 0, generated: true, chance: crystallizeActive ? 1 : LOW_CHANCE };
     }
-    const round = Number(TURN_AUTHORITY.getState().round) || 1;
     const previous = (target.conditions || []).find(condition =>
         condition.type === "soul_etcher_crystal" &&
         Number(condition.expiresRound) > round
