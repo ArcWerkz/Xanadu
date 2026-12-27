@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.107
+   Version: 1.9.108
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6282,6 +6282,24 @@ function handleObeliskTalkCommand(command) {
     const record = active.record;
     if (command === "ability.inspect") {
         GAME_STATE_AUTHORITY.addLog("The Obelisk is silent. Its surface glows from within, pulsing beside an altar of bone and wire.", "interaction");
+        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), obeliskMenu: true, shopMode: false });
+        INTERFACE_AUTHORITY.setPanel("ABILITIES");
+        return true;
+    }
+    if (command === "talk.obelisk.shop") {
+        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), obeliskMenu: false, shopMode: true, obeliskMode: "craft" });
+        INTERFACE_AUTHORITY.setPanel("MERCHANT");
+        return true;
+    }
+    if (command === "talk.obelisk.leave") {
+        finishTalkerEncounter("left");
+        INTERFACE_AUTHORITY.setPanel("ABILITIES");
+        return true;
+    }
+    const shopTabMatch = /^talk\\.obelisk\\.tab\\.(craft|fuse|distill|transmog)$/.exec(command);
+    if (shopTabMatch) {
+        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), obeliskMenu: false, shopMode: true, obeliskMode: shopTabMatch[1] });
+        INTERFACE_AUTHORITY.setPanel("MERCHANT");
         return true;
     }
     if (command === "talk.obelisk.craft") {
@@ -6308,18 +6326,8 @@ function handleObeliskTalkCommand(command) {
         } catch (error) { GAME_STATE_AUTHORITY.addLog(error.message, "resource"); }
         return true;
     }
-    if (command === "talk.obelisk.distill") {
-        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), shopMode: true, obeliskMode: "distill" });
-        INTERFACE_AUTHORITY.setPanel("MERCHANT");
-        return true;
-    }
-    if (command === "talk.obelisk.transmog") {
-        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), shopMode: true, obeliskMode: "transmog" });
-        INTERFACE_AUTHORITY.setPanel("MERCHANT");
-        return true;
-    }
     if (command === "talk.obelisk.back") {
-        INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
+        INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), obeliskMenu: true, shopMode: false });
         INTERFACE_AUTHORITY.setPanel("ABILITIES");
         return true;
     }
