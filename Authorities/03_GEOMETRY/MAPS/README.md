@@ -42,7 +42,7 @@ The companion `.objects.json` sidecar stores room placements independently of BM
 - **Stalker (Mimic Chest)** is an alternate Stalker room marker. It uses the same 11-step ambush and also displays a decorative, non-interactive chest model; first room entry adds an uncanny but non-threatening Event Log hint.
 - **Rusty Key**, **Silver Key**, and **Boss Key** are tile-centered room or start-room placements. Each marker assigns one corresponding key to one Yōma that spawns in that room; the defeated carrier drops the key.
 - Red `locked` edge runs and green `unlocked` edge runs both instantiate physical door models. One consecutive red edge is a single door (Rusty Key), two are a double door (Silver Key), and three or more form the triple/grand class (Boss Key). Green doors begin unlocked and closed; inspect them and choose **OPEN** from the Talk menu. Red doors require their matching key to become unlocked/closed, then use the same **OPEN** action. Yellow edges remain Nurikabe walls.
-- Keys are retained after opening a matching door. A door opens on the first successful passage attempt by a Player carrying its matching key.
+- A matching Rusty, Silver, or Boss Key is consumed when it unlocks a red-edge door. Unlocking leaves the physical door closed; inspect the now-unlocked door and choose **OPEN** from its Talk menu. Green-edge doors start unlocked and closed and use the same **OPEN** action. Walking into a door never opens it automatically.
 
 
 After a non-Talk battle resolves in a room containing a Stalker marker, runtime independently rolls Low Chance (20%) for an immediate Stalker follow-up. This is separate from the room-step ambush and cannot recursively chain from the follow-up battle.
