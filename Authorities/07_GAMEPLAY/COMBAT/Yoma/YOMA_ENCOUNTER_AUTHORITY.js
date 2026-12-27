@@ -272,7 +272,7 @@ export function createYomaEncounterAuthority(options = {}) {
                     yomaSize: combatProfile.size,
                     randomSkillSlots: combatProfile.randomSkillSlots,
                     encounterType: "random",
-                    ...enemyMetadata
+                    ...(index === 0 ? enemyMetadata : {})
                 }
             };
         });
