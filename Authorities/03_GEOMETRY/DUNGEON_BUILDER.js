@@ -744,6 +744,8 @@ function createDungeonBuilder(options = {}) {
         const plan = {
             version: DUNGEON_BUILDER_VERSION,
             tileSize: settings.tileSize,
+            wallHeight: settings.wallHeight,
+            wallThickness: settings.wallThickness,
             floorCount: floors.length,
             wallCount: walls.length,
             floors,
@@ -793,7 +795,7 @@ function createDungeonBuilder(options = {}) {
                 ...(placement.type === "chest" ? { accessoryType: placement.accessoryType || "random", accessoryRarity: placement.accessoryRarity || "random" } : {})
             }))
             : [];
-        plan.profileWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).map(wall => ({ x: wall.x, z: wall.z, profile: wall.profile, tileSize: plan.tileSize, height: configuration.wallHeight, thickness: configuration.wallThickness }));
+        plan.profileWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).map(wall => ({ x: wall.x, z: wall.z, profile: wall.profile, tileSize: plan.tileSize, height: plan.wallHeight, thickness: plan.wallThickness }));
         plan.placements = [...edgePlacements, ...objectPlacements];
         plan.doors = buildDoorRuns(mapData.edges);
         plan.mapId = mapData.id || null;
