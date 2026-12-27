@@ -190,7 +190,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     const profileKeys = walls.filter(wall => wall.kind !== "segment").map(wall => tileKey(wall.x, wall.z));
     if (new Set(profileKeys).size !== profileKeys.length) throw new Error("[XANADU] Dungeon object sidecar contains duplicate wall profiles.");
 
-    const validTypes = new Set(["torch", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
+    const validTypes = new Set(["torch", "candle", "chest", "pillar", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"]);
     const validSlots = new Set(["center", "edge", "corner"]);
     const validDirections = new Set(["north", "east", "south", "west", "NW", "NE", "SW", "SE"]);
     const seen = new Set();
@@ -207,12 +207,14 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
                 north: "north", east: "east", south: "south", west: "west"
             })[item.direction] || item.direction
             : item.direction;
-        const centerType = ["chest", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
+        const centerType = ["candle", "chest", "oldHag", "obelisk", "bossMarker", "stalkerSpawnMarker", "stalkerMimicChestMarker", "rustyKey", "silverKey", "bossKey"].includes(item.type);
         const validSlot = centerType
             ? item.slot === "center" && item.direction == null
-            : item.type === "torch"
-                ? item.slot === "edge" && ["north","east","south","west"].includes(normalizedDirection)
-                : (item.slot === "edge" && ["north","east","south","west"].includes(normalizedDirection)) ||
+            : item.type === "candle"
+                ? item.slot === "center" && item.direction == null
+                : item.type === "torch"
+                    ? item.slot === "edge" && ["north","east","south","west"].includes(normalizedDirection)
+                    : (item.slot === "edge" && ["north","east","south","west"].includes(normalizedDirection)) ||
                   (item.slot === "corner" && ["NW","NE","SW","SE"].includes(normalizedDirection));
         if (!validSlot) {
             throw new TypeError(`[XANADU] Invalid slot for ${item.type} placement at index ${index}.`);
@@ -315,6 +317,17 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         }
         startPosition = Object.freeze({ x: marker.x, z: marker.z, direction: marker.direction ?? 0 });
     }
+    const validDeceptionStates = new Set(["falseWall","falseDoor","falseCandle","boobyTrappedChest","boobyTrappedDoor","magicallySealedDoor"]);
+    const deceptions = (Array.isArray(data.deceptions) ? data.deceptions : []).map((entry,index) => {
+        if (!entry || typeof entry.target !== "string" || !validDeceptionStates.has(entry.state)) throw new TypeError("[XANADU] Invalid deceptive object state at entry " + index + ".");
+        const target = entry.target;
+        if (entry.state === "boobyTrappedChest" && !target.startsWith("p:")) throw new TypeError("[XANADU] Booby Trapped Chest must target a placement.");
+        if (entry.state === "falseCandle" && !target.startsWith("p:")) throw new TypeError("[XANADU] False Candle must target a placement.");
+        if (["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(entry.state) && !target.startsWith("e:")) throw new TypeError("[XANADU] Door states must target a door edge.");
+        if (entry.state === "falseWall" && !target.startsWith("w:")) throw new TypeError("[XANADU] False Wall must target a wall profile.");
+        return Object.freeze({ target, state: entry.state });
+    });
+    if (new Set(deceptions.map(entry=>entry.target)).size !== deceptions.length) throw new Error("[XANADU] Duplicate deceptive object target.");
     const transitions = data.transitions == null ? [] : data.transitions;
     if (!Array.isArray(transitions)) {
         throw new TypeError("[XANADU] Dungeon transitions must be an array when provided.");
@@ -371,6 +384,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     return Object.freeze({
         placements: Object.freeze(placements),
         walls: Object.freeze(walls),
+        deceptions: Object.freeze(deceptions),
         startPosition,
         transitions: Object.freeze(normalizedTransitions),
         voidSettings: normalizeVoidSettings(data.voidSettings),
