@@ -1,3 +1,8 @@
+## False Candle Stalker draw — runtime implementation
+
+When a False Candle has no assigned False Door switch, extinguishing it has a Low Chance to spawn a normal room chest, a Low Chance to draw a Stalker, and a Medium Chance to do nothing. The Stalker draw starts the existing Stalker manifestation encounter path directly; it does not alter the room-step ambush or post-battle follow-up rules.
+
+
 ## False Candle Stalker event — design extension
 
 When a False Candle has no associated False Door, extinguishing it resolves a room event. One specified outcome is a Low Chance to draw a Stalker. This is an exploration-triggered Stalker event; it does not change the existing Stalker marker's room-step ambush, post-battle follow-up, or encounter lifecycle rules. The other specified no-door outcomes are a Low Chance to spawn a normal chest and a Medium Chance to do nothing. Any unassigned probability remains unspecified.
