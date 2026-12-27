@@ -1,3 +1,8 @@
+## Exploration deceptive-object interaction boundary
+
+Eye hold-to-acquire and target-specific actions run only during exploration. The Eye remains unavailable during active battle and Talk phases. DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL do not add or alter combat phases, participants, or turn flow.
+
+
 ## Exploration interaction boundary — design extension
 
 The Eye's hold-to-acquire ring and object-specific action routing operate only during exploration. The Eye remains unavailable throughout active battle and Talk phases. The new DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL interactions do not add or alter any combat phase, target, or action.
