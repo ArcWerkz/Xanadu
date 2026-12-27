@@ -120,6 +120,7 @@ import {
 
 let talkerMapData = null;
 const talkerRecords = new Map();
+const mapPersistenceLedger = new Map();
 let activeTalkerEncounter = null;
 const activeObeliskRooms = new Map();
 let lastObeliskRoomId = null;
@@ -6596,7 +6597,7 @@ function connectBattleSystems(runtime) {
    RUNTIME STARTUP
    ========================================================= */
 
-function activateMapContent(mapData) {
+function activateMapContent(mapData, persistence = null) {
     if (!mapData || typeof mapData.id !== "string") {
         throw new TypeError("[XANADU] Map content activation requires decoded map data.");
     }
@@ -6813,6 +6814,40 @@ function activateMapContent(mapData) {
 }
 
 
+function restoreMapContentPersistence(persistence) {
+    if (!persistence || typeof persistence !== "object") return false;
+
+    const markerStates = new Map((persistence.stalkerMarkers || []).map(marker => [marker.id, marker]));
+    for (const marker of activeStalkerMarkers) {
+        const saved = markerStates.get(marker.id);
+        if (!saved) continue;
+        Object.assign(marker, saved, {
+            position: saved.position ? { ...saved.position } : { ...marker.position }
+        });
+    }
+
+    const savedTalkers = new Map((persistence.talkers || []).map(record => [record.id, record]));
+    for (const record of [...talkerRecords.values()]) {
+        const saved = savedTalkers.get(record.id);
+        if (record.talkerId === "nurikabe" && !saved) {
+            for (const edge of record.edges || []) WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, false);
+            for (const targetId of record.inspectTargetIds || []) WORLD_AUTHORITY.removeInspectableTarget(targetId);
+            YOMA_INSTANCE_AUTHORITY.removeYomaInstance(record.id);
+            talkerRecords.delete(record.id);
+            continue;
+        }
+        if (!saved) continue;
+        if (saved.demand) record.demand = { ...saved.demand };
+        if (saved.position && record.talkerId !== "nurikabe") {
+            record.position = { ...saved.position };
+            record.model?.position.set(saved.position.x + 0.5, 0, saved.position.z + 0.5);
+            record.model?.updateMatrixWorld(true);
+            if (record.inspectTargetId) WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, saved.position.x, saved.position.z);
+        }
+    }
+    return true;
+}
+
 function clearMapContent(mapId) {
     YOMA_INSTANCE_AUTHORITY.clearYomaInstances();
     activeStalkerMarkers = [];
@@ -7018,6 +7053,23 @@ async function resolveTransitionDestination(transition, currentMap, currentPlaye
     };
 }
 
+function captureMapPersistence(mapData) {
+    return Object.freeze({
+        mapData: WORLD_AUTHORITY.getMapData() || mapData,
+        worldState: WORLD_AUTHORITY.getPersistentState(),
+        stalkerMarkers: Object.freeze(activeStalkerMarkers.map(marker => Object.freeze({
+            ...marker,
+            position: marker.position ? Object.freeze({ ...marker.position }) : null
+        }))),
+        talkers: Object.freeze([...talkerRecords.values()].map(record => Object.freeze({
+            id: record.id,
+            talkerId: record.talkerId,
+            position: record.position ? Object.freeze({ ...record.position }) : null,
+            demand: record.demand ? Object.freeze({ ...record.demand }) : null
+        })))
+    });
+}
+
 async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null, floorIndex = null) {
     const battleState = BATTLE_AUTHORITY.getState();
     if (battleState.phase !== "idle" && battleState.phase !== "ended") {
@@ -7033,19 +7085,25 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
     const previousFloorIndex = activeDungeonFloorIndex;
     if (!previousMap) throw new Error("The current World map data is unavailable.");
 
+    const previousPersistence = captureMapPersistence(previousMap);
+    mapPersistenceLedger.set(previousMap.id, previousPersistence);
+    const destinationPersistence = mapPersistenceLedger.get(mapData.id) || null;
+    const destinationMap = destinationPersistence?.mapData || mapData;
+
     WORLD_AUTHORITY.setMovementLocked(true);
     let replacementAttempted = false;
 
     try {
         clearMapContent(previousMap.id);
         replacementAttempted = true;
-        WORLD_AUTHORITY.replaceWorld(mapData, playerPosition);
+        WORLD_AUTHORITY.replaceWorld(destinationMap, playerPosition, destinationPersistence?.worldState || null);
         const world = WORLD_AUTHORITY.getWorld();
         SPATIAL_AUTHORITY.rebindWorld(world);
         GEOMETRY_AUTHORITY.rebindWorld(world);
         RENDERING_AUTHORITY.rebindWorld();
         YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(world.getWorldRoot());
-        activateMapContent(mapData);
+        activateMapContent(destinationMap, destinationPersistence);
+        restoreMapContentPersistence(destinationPersistence);
         await RENDERING_AUTHORITY.applyWorldMaterials();
 
         activeDungeonBundle = dungeonBundle;
@@ -7054,7 +7112,7 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
 
         console.info("[XANADU] Active world transition completed.", {
             from: previousMap.id,
-            to: mapData.id,
+            to: destinationMap.id,
             dungeonId: dungeonBundle?.manifest.id || null,
             floorIndex,
             player: WORLD_AUTHORITY.getPlayerState()
@@ -7064,7 +7122,8 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
         if (!replacementAttempted) {
             try {
                 clearMapContent(previousMap.id);
-                activateMapContent(previousMap);
+                activateMapContent(previousMap, previousPersistence);
+                restoreMapContentPersistence(previousPersistence);
                 WORLD_AUTHORITY.setMovementLocked(false);
             } catch (restoreContentError) {
                 WORLD_AUTHORITY.setMovementLocked(true);
@@ -7077,13 +7136,14 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
         }
         try {
             clearMapContent(mapData?.id);
-            WORLD_AUTHORITY.replaceWorld(previousMap, previousPosition);
+            WORLD_AUTHORITY.replaceWorld(previousMap, previousPosition, previousPersistence.worldState);
             const restoredWorld = WORLD_AUTHORITY.getWorld();
             SPATIAL_AUTHORITY.rebindWorld(restoredWorld);
             GEOMETRY_AUTHORITY.rebindWorld(restoredWorld);
             RENDERING_AUTHORITY.rebindWorld();
             YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(restoredWorld.getWorldRoot());
-            activateMapContent(previousMap);
+            activateMapContent(previousMap, previousPersistence);
+            restoreMapContentPersistence(previousPersistence);
             await RENDERING_AUTHORITY.applyWorldMaterials();
             activeDungeonBundle = previousDungeonBundle;
             activeDungeonFloorIndex = previousFloorIndex;
