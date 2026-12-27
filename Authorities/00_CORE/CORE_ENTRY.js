@@ -2014,8 +2014,10 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         }
         const target = enemies[Math.floor(Math.random() * enemies.length)];
         const baseDamage = Number(clone.vitals?.damage) || 1;
-        const tripleShot = resolveSoulEtcherTripleShot(target.id, baseDamage, null, null);
-        const damage = tripleShot || applyCombatDamage(target.id, baseDamage, null, false, false, false);
+        const primeDamageBonus = Number(clone.metadata?.soulEtcherPrimeDamageBonusRound) === round ? 1 : 0;
+        const shotDamage = baseDamage + primeDamageBonus;
+        const tripleShot = resolveSoulEtcherTripleShot(target.id, shotDamage, null, null);
+        const damage = tripleShot || applyCombatDamage(target.id, shotDamage, null, false, false, false);
         if (damage.damage > 0 && !tripleShot) addSoulEtcherShootCrystal(target.id, cloneId);
         logCombat("Perfect Clone survived destabilization and used its High Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
         if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
@@ -4315,7 +4317,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         });
     }
     if (hp <= 0 && target.side === "party" && target.id !== "player" && source &&
-        source.id !== target.id) {
+        Number(source.vitals?.hp) > 0 && source.id !== target.id) {
         const primeOwner = BATTLE_AUTHORITY.getParticipant("player");
         const primedIds = Array.isArray(primeOwner?.metadata?.soulEtcherPrimedCompanionIds)
             ? primeOwner.metadata.soulEtcherPrimedCompanionIds
@@ -4331,6 +4333,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             logCombat(target.name + " detonated while Primed, dealing " + retaliation.damage + " damage to " + source.name + ".");
             if (source.side === "enemy" && retaliation.remainingHP !== null && retaliation.remainingHP <= 0) {
                 recordEnemyDefeat(source.id);
+                finishBattleIfResolved();
             }
         }
     }
