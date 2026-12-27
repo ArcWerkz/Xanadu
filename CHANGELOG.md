@@ -1,3 +1,12 @@
+## 2026-12-27 — Soul Etcher evolution odds and Crystallize resolution
+
+- Pound of Flesh now makes its High Chance (65%) Wild Growth evolution attempt immediately after surviving its 40% Substantiate check on its own Companion turn. A failed attempt leaves it alive at 1 HP without an attack action.
+- Organelle now makes one High Chance (65%) Perfect Clone evolution attempt on its next scheduled Companion turn after becoming an Organelle, regardless of HP gained. Evolution takes priority over Absorb for that turn; a failed attempt returns it to normal Organelle behavior.
+- Crystallize's two-turn window now adds a cumulative +10 percentage points to the struck enemy's Stun chance on each successful Shoot hit; a successful Stun resets that enemy's accumulated chance.
+- At three filled crystal facets, the next Player or Perfect Clone Shoot deals triple damage, then clears all enemy Crystal stacks, accumulated Stun chances, and facets and starts the one-Player-turn cooldown. If the window expires before capacity, it clears those stacks/facets and starts the same cooldown without a triple-damage shot.
+- Updated the Soul Etcher, Player, Combat, Combat Flow, and Glossary references to match runtime behavior. No interface presentation changes were made.
+- Source-level documentation reconciliation only; no live in-game combat test was performed.
+
 ## 2026-12-27 — Authored XMAP Preview Floor and Preview Player
 
 - Replaced automatic connected-room snapshot camera selection with an explicit authoring contract: exactly one `Preview Floor` per XMAP and one walkable `Preview Player` marker carrying cardinal facing.
