@@ -205,7 +205,7 @@ function buildMapRoomLookup(mapData) {
     const lookup = new Map();
     let roomNumber = 0;
     for (const tile of mapData.tiles || []) {
-        if (!["room", "startRoom", "safeRoom"].includes(String(tile.terrain || "").toLowerCase())) continue;
+        if (!["room", "startroom", "saferoom"].includes(String(tile.terrain || "").toLowerCase())) continue;
         const startKey = tile.x + "," + tile.z;
         if (lookup.has(startKey)) continue;
         const roomId = "room-" + (++roomNumber);
