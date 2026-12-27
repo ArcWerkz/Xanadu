@@ -3846,7 +3846,9 @@ function renderTurnMenu() {
 
     if (turn.kind === "player") {
         if (state.talkEncounter?.active) {
-            if (state.talkEncounter.talkerId === "obelisk") {
+            if (state.talkEncounter.talkerId === "door") {
+                addOption("OPEN", "talk.door.open");
+            } else if (state.talkEncounter.talkerId === "obelisk") {
                 addOption("CRAFT", "talk.obelisk.craft", false, Number(state.data.player?.gold) < 500);
                 addOption("FUSE", "talk.obelisk.fuse", false, Number(state.data.player?.gold) < 1100);
                 addOption("DISTILL", "talk.obelisk.distill");
