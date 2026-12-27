@@ -82,6 +82,33 @@ function createArchitecture(scene, options = {}) {
         return mesh;
     }
 
+    function createProfileWall(descriptor) {
+        const group = new THREE.Group();
+        const half = descriptor.tileSize / 2;
+        const profiles = {
+            slash: [[-half, half], [half, -half]],
+            backslash: [[-half, -half], [half, half]],
+            leftBracket: [[half * 0.5, -half], [-half * 0.5, -half], [-half * 0.5, half], [half * 0.5, half]],
+            rightBracket: [[-half * 0.5, -half], [half * 0.5, -half], [half * 0.5, half], [-half * 0.5, half]]
+        };
+        const points = profiles[descriptor.profile];
+        if (!points) throw new TypeError("[XANADU] Architecture received an unknown wall profile.");
+        for (let index = 0; index < points.length - 1; index++) {
+            const [x1, z1] = points[index], [x2, z2] = points[index + 1];
+            const dx = x2 - x1, dz = z2 - z1;
+            const length = Math.hypot(dx, dz);
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(length, descriptor.height, descriptor.thickness), wallMaterial);
+            mesh.position.set(descriptor.x + (x1 + x2) / 2, descriptor.height / 2, descriptor.z + (z1 + z2) / 2);
+            mesh.rotation.y = -Math.atan2(dz, dx);
+            mesh.castShadow = configuration.castShadow;
+            mesh.receiveShadow = configuration.receiveShadow;
+            mesh.userData = { xanaduType: "architecture-wall-profile", profile: descriptor.profile, tileX: descriptor.x, tileZ: descriptor.z };
+            group.add(mesh);
+        }
+        group.name = "XANADU_WALL_PROFILE_" + descriptor.profile.toUpperCase();
+        return group;
+    }
+
     function createFloor(descriptor) {
         const geometry = new THREE.BoxGeometry(
             descriptor.size,
@@ -136,13 +163,18 @@ function createArchitecture(scene, options = {}) {
         for (const descriptor of plan.walls) {
             group.add(createWall(descriptor));
         }
+        const profileWalls = Array.isArray(plan.profileWalls) ? plan.profileWalls : [];
+        for (const descriptor of profileWalls) {
+            group.add(createProfileWall(descriptor));
+        }
 
         scene.add(group);
         state.groups.push(group);
 
         return Object.freeze({
             group,
-            wallCount: plan.walls.length,
+            wallCount: plan.walls.length + profileWalls.length,
+            profileWallCount: profileWalls.length,
             floorCount: includeFloors ? plan.floors.length : 0
         });
     }
