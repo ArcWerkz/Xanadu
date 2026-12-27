@@ -20,7 +20,7 @@ Exposed floor edges receive vertical side faces extending from floor level to th
 
 Door edges (`locked` and `unlocked`) define architectural openings on the same grid-edge coordinate system as authored wall segments. Runtime reserves those intervals when constructing collinear wall runs, then builds two jambs and a header around each opening. The door panel is inset within that frame and sized from the configured wall height. Opening a door hides only the panel; the architectural frame remains.
 
-Black map cells are explicit recessed voids, not black floor paint. Their lower surfaces render at the configured negative elevation (default 2 world units below floor level). A vertical drop face is rendered only along a floor-to-void boundary. This gives the player a visible physical drop when looking over a platform edge; void depth is independent of wall height. The void is not enclosed by an automatically generated perimeter wall.
+Black map cells are explicit recessed voids, not black floor paint. Their lower surfaces render at the configured negative elevation (default 2 world units below floor level). Exposed floor-tile sides extend down to that elevation wherever no neighboring floor tile exists. Floor-to-void side faces use the selected void gradient; other exposed platform sides use the floor material. Void depth is independent of wall height, and the void is not enclosed by automatically generated perimeter walls.
 
 World Instance exposes controlled access to the world root and material targets. Other authorities may attach their own objects through the world-root contract; they do not take ownership of the World Instance.
 

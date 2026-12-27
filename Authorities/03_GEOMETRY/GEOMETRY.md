@@ -2,7 +2,7 @@
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.0**; Architecture reports **1.1.1**. World Instance reports **1.7.7**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.0**; Architecture reports **1.1.1**. World Instance reports **1.7.8**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -53,7 +53,7 @@ The eligibility rule is semantic rather than tied to a visual category: if a fut
 
 ## Architecture construction
 
-`ARCHITECTURE.js` builds authored architecture geometry such as connected recessed-void surfaces and floor-to-void drop faces. The active World Instance owns floor rendering and authored wall rendering. It does not generate perimeter walls from exposed floor boundaries.
+`ARCHITECTURE.js` builds connected recessed-void surfaces. The active World Instance owns floor rendering, exposed floor side faces, authored wall rendering, and doorway frames. Door-edge intervals are shared with collinear authored wall runs so openings remain aligned. It does not generate perimeter walls from exposed floor boundaries.
 
 ## Material pipeline
 
