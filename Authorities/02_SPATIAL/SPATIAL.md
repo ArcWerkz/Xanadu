@@ -1,3 +1,10 @@
+## Eye acquisition target boundary — design extension
+
+The Eye's existing center-ray, line-of-sight, and camera-only movement boundary remain intact. The target registry is extended for exploration interactions: False Walls, False Candles, Booby Trapped Chests, Booby Trapped Doors, Magically Sealed Doors, all NPCs, and world objects other than ordinary walls, floors, and ordinary non-special candles. False Doors and False Candles are outlined. Holding the Eye on an eligible target fills a separate Interface tick-ring; releasing after completion commits the target and routes its interaction. This does not move the Player, create a movement step, or change grid/collision authority.
+
+False Candle / False Door association uses a maximum 75-tile range and no more than one floor difference. Multiple candles may be required for one door; when multiple doors are in range, candle requirements are rolled per door. False Door and False Wall remain separate names pending clarification.
+
+
 # SPATIAL Runtime Dossier
 
 ## Scope and authority
