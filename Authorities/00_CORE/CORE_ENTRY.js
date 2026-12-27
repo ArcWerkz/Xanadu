@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.104
+   Version: 1.9.105
 
    Responsibilities:
    - Register all runtime authorities.
