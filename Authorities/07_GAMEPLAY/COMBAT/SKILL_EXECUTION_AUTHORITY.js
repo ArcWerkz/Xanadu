@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.2.1
+ * Version: 1.2.2
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -38,7 +38,7 @@ import { getSkill } from "./SKILL_POOL.js";
 import { getSkillRules } from "./SKILL_LEDGER.js";
 
 const AUTHORITY_ID = "SKILL_EXECUTION";
-const AUTHORITY_VERSION = "1.1.9";
+const AUTHORITY_VERSION = "1.1.10";
 
 const EXECUTABLE_SKILLS = new Set([
     "gnash",
@@ -545,6 +545,14 @@ export function createSkillExecutionAuthority(
         }
         if (source?.side === "party" && source.id !== "player" &&
             target.side === "enemy" && targetConditions.some(condition => condition.type === "mark")) {
+            outgoingDamage += 1;
+        }
+        const currentRound = typeof dependencies.getCurrentRound === "function"
+            ? Number(dependencies.getCurrentRound())
+            : null;
+        if (source?.side === "party" && source.id !== "player" &&
+            typeof dependencies.isCompanionTurn === "function" && dependencies.isCompanionTurn() &&
+            Number(source.metadata?.soulEtcherPrimeDamageBonusRound) === currentRound) {
             outgoingDamage += 1;
         }
         if (source?.id === "player" && sourceConditions.some(condition => condition.type === "spellbook_condition" && condition.conditionId === "frenzied")) outgoingDamage *= Number(getSkillRules("frenzied")?.effect?.outgoingDamageMultiplier) || 1;
