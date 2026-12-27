@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.90 -->
+<!-- Interface Authority version: 1.26.92 -->
 
 ## Brawler combat interface
 
@@ -252,3 +252,7 @@ Replaced the anatomical Body Horror Heart artwork with a polygonal heart built f
 ## Soul Etcher live Heart meter and HP transfer control — Interface Authority 1.26.91
 
 The Body Horror polygonal Heart is rendered as a background image whose clipped red blood fill rises and falls with the Player's current HP / maximum HP ratio. The white mechanical-counter readout displays current HP as current / maximum and is itself the only clickable Heart control; it transfers 1 Player HP to each living clone through the existing ability.body_horror_heart route. The readout has no border, frame, panel, or button surface. The Heart remains visible with no living clones, while the readout is disabled when transfer is unavailable. Absorb / health-change feedback markers and clone-slot wiring remain intact. Source-level verification only; no browser visual or in-game rendering test has been performed.
+
+## Soul Etcher Body Horror inline Heart rendering — Interface Authority 1.26.92
+
+Changed the Body Horror Heart to follow the Homunculus Arts crystal's actual SVG rendering pattern: the Heart is now a styled inline SVG child of the centered Discipline graphic wrapper, rather than an SVG serialized into a CSS background image. Its SVG width is constrained to the same 230 px maximum and remains responsive, with its native 180:210 viewBox ratio determining height. The clipped red blood fill, polygon facets, white unframed current / maximum HP command overlay, result markers, Heart action route, and clone-slot wiring are preserved. Source-level verification only; browser visual and in-game rendering tests remain outstanding.
