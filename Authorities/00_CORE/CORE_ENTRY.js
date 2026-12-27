@@ -6812,12 +6812,10 @@ function activateMapContent(mapData, persistence = null) {
             return;
         }
         const instanceId = "map-" + mapData.id + "-obelisk-" + (index + 1);
+        // The authored Obelisk tile is authoritative. Its altar is a fixed Talk NPC,
+        // not a blocking placement; generic obstacle bounds can overlap adjacent
+        // wall/door geometry and incorrectly suppress an otherwise valid Safe Room spawn.
         const model = WORLD_AUTHORITY.createObelisk(placement.x, placement.z, instanceId);
-        if (!WORLD_AUTHORITY.isPlacementClear(model)) {
-            model.parent?.remove(model);
-            console.warn("[XANADU] Obelisk placement rejected: altar geometry is obstructed.", placement);
-            return;
-        }
         const record = {
             id: instanceId, talkerId: "obelisk", model, demand: null,
             position: { x: placement.x, z: placement.z },
