@@ -3,7 +3,7 @@
 - Replaced automatic connected-room snapshot camera selection with an explicit authoring contract: exactly one `Preview Floor` per XMAP and one walkable `Preview Player` marker carrying cardinal facing.
 - The Preview Floor remains a normal map floor; its complete terrain, authored walls, edge markings, transitions, and placements feed the snapshot renderer. Boss Markers render their generated Boss Yōma model in the preview.
 - Added the Designer's cyan Preview Player placement/facing controls and a temporary Preview pane. It renders current editor state and is discarded on close; it does not write to the persistent cache.
-- The in-game loader and Main Menu lookup remain unchanged. At game launch CORE generates/reuses one persistent IndexedDB snapshot per XMAP, keyed by dungeon ID, using the designated floor and camera pose. Snapshot cache version is 1.1.0.
+- CORE generates/reuses one persistent IndexedDB snapshot per XMAP, keyed by dungeon ID, using the designated Preview Floor and Preview Player camera pose. The Main Menu selector now resolves every floor entry through that archive ID (not the individual floor ID) and generates/caches the thumbnail on demand if it is not present yet. Snapshot cache version is 1.1.0.
 - Dungeon Builder advanced to 1.7.1; World Instance advanced to 1.7.12. Updated Geometry, World, and MAPS documentation.
 - Static source review only; browser WebGL, temporary preview disposal, cache regeneration, and Main Menu visual tests remain outstanding.
 
@@ -4027,5 +4027,3 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Extended the normalized Body Horror Heart readout from two to six decimal places. The main mechanical counter displays four decimal places, followed by a smaller two-digit micro value representing the final two places (for example, 0.4625 with micro 46 represents 0.462546).
 - The primary and micro values are formatted from the same clamped HP ratio that drives the red blood fill. The micro value remains inside the existing unframed clickable Heart transfer control.
 - Interface Authority advanced to **1.26.94**. Source-level verification only; no browser visual or in-game rendering test was performed.
-
-- Map selection now resolves XMAP thumbnails through the archive ID and uses the archive's explicitly designated Preview Floor. If no persistent snapshot exists yet, the selector generates and caches it before displaying the thumbnail; every floor entry in the archive shares that same map thumbnail.
