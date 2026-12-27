@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.92";
+const AUTHORITY_VERSION = "1.26.93";
 
 const state = {
     status: "uninitialized",
@@ -4653,7 +4653,9 @@ function renderSoulEtcherBodyHorror(section) {
     heartDisplay.style.flexDirection = "column";
     heartDisplay.style.alignItems = "center";
     heartDisplay.style.gap = "5px";
-    const hpRatio = Math.max(0, Math.min(1, Number(player.maxHp) > 0 ? Number(player.hp) / Number(player.maxHp) : 0));
+    const currentHp = Number.isFinite(Number(player.hp)) ? Math.max(0, Number(player.hp)) : 0;
+    const maxHp = Number.isFinite(Number(player.maxHp)) ? Math.max(0, Number(player.maxHp)) : 0;
+    const hpRatio = maxHp > 0 ? Math.max(0, Math.min(1, currentHp / maxHp)) : 0;
     const heart = element("div", "xan-soul-etcher-heart");
     heart.style.position = "relative";
     heart.style.display = "grid";
@@ -4680,8 +4682,8 @@ function renderSoulEtcherBodyHorror(section) {
         if (state.soulEtcherHeartFlash) marker.style.animation = "soul-etcher-heart-result 700ms ease-out forwards";
         heart.appendChild(marker);
     }
-    const hpValue = makeCommand(String(Math.max(0, Number(player.hp) || 0)) + " / " + String(Math.max(0, Number(player.maxHp) || 0)),
-        "ability.body_horror_heart", clones.length === 0 || Number(player.hp) <= 1);
+    const hpValue = makeCommand(hpRatio.toFixed(2),
+        "ability.body_horror_heart", clones.length === 0 || currentHp <= 1);
     hpValue.classList.add("xan-soul-etcher-heart-vitals");
     hpValue.style.position = "absolute";
     hpValue.style.left = "0";
@@ -4708,7 +4710,7 @@ function renderSoulEtcherBodyHorror(section) {
     hpValue.style.appearance = "none";
     hpValue.style.pointerEvents = "auto";
     hpValue.setAttribute("aria-label", "Transfer 1 Player HP to every living clone. Player health " +
-        String(Math.max(0, Number(player.hp) || 0)) + " of " + String(Math.max(0, Number(player.maxHp) || 0)));
+        String(currentHp) + " of " + String(maxHp) + " (" + (hpRatio * 100).toFixed(1) + " percent)");
     hpValue.title = "Transfer 1 Player HP to every living clone";
     heart.appendChild(hpValue);
     heartDisplay.appendChild(heart);
