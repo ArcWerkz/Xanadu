@@ -644,6 +644,7 @@ export {
     loadMap,
     loadDungeon,
     buildMap,
+    buildDungeonFloor,
     getSystems,
     getBuilder,
     getArchitecture,
