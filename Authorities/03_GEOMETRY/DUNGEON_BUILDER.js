@@ -583,7 +583,8 @@ async function parseXmapBuffer(buffer) {
         const map = parseMapBitmap(bitmap.buffer);
         const sidecar = parseMapDataText(record.mapdata, map.tiles);
         return Object.freeze({
-            ...map, id: record.id, placements: sidecar.placements, walls: sidecar.walls,
+            ...map, id: record.id, floorIndex: index, floorCount: payload.floors.length,
+            placements: sidecar.placements, walls: sidecar.walls,
             startPosition: sidecar.startPosition, transitions: sidecar.transitions,
             voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight
         });
