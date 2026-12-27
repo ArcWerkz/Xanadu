@@ -705,11 +705,11 @@ async function decodeLocalXmap(file){
   if(!raw)throw new Error("XMAP archive is missing dungeon.json.");
   const payload=JSON.parse(decoder.decode(raw));
   if(!payload||payload.format!=="XANADU_XMAP_V1"||payload.version!==1||!/^[A-Za-z0-9_-]+$/.test(payload.id)||!Array.isArray(payload.floors)||payload.floors.length<1||payload.floors.length>32)throw new Error("XMAP metadata is invalid.");
-  const floors=payload.floors.map((entry,index)=>{if(!entry||entry.index!==index||!/^[A-Za-z0-9_-]+$/.test(entry.id)||typeof entry.bitmap!=="string"||typeof entry.mapdata!=="string")throw new Error("XMAP floor record is invalid.");
+  const floors=payload.floors.map((entry,index)=>{if(!entry||entry.index!==index||!/^[A-Za-z0-9_-]+$/.test(entry.id)||typeof entry.bitmap!=="string"||typeof entry.mapdata!=="string"||(entry.role!=null&&!["dungeon","battleMap"].includes(entry.role))||(entry.instanceMode!=null&&!["shared","unique"].includes(entry.instanceMode)))throw new Error("XMAP floor record is invalid.");
     const binary=atob(entry.bitmap),bmp=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bmp[i]=binary.charCodeAt(i);
     const decoded=decodeLocalBitmap(bmp.buffer),restored=parseLocalMapData(entry.mapdata,decoded.width,decoded.height,decoded.cells);
     return {width:decoded.width,height:decoded.height,mapBaseName:entry.id,role:restored.role||entry.role||"dungeon",instanceMode:entry.instanceMode==="unique"?"unique":"shared",cells:decoded.cells,edges:decoded.edges,walls:restored.walls||new Map(),placements:restored.placements,chestSettings:restored.chestSettings||new Map(),startPosition:restored.startPosition,battlePosition:restored.battlePosition||null,transitions:restored.transitions||new Map(),voidSettings:restored.voidSettings||{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},wallHeight:restored.wallHeight??3};
-  });const profile=payload.architecturalProfile&&Number.isInteger(payload.architecturalProfile.wallHeight)&&payload.architecturalProfile.wallHeight>=1&&payload.architecturalProfile.wallHeight<=20?{wallHeight:payload.architecturalProfile.wallHeight}:{wallHeight:floors[0]?.wallHeight??3};
+  });const profile=payload.architecturalProfile==null?{wallHeight:floors[0]?.wallHeight??3}:typeof payload.architecturalProfile==="object"&&Number.isInteger(payload.architecturalProfile.wallHeight)&&payload.architecturalProfile.wallHeight>=1&&payload.architecturalProfile.wallHeight<=20?{wallHeight:payload.architecturalProfile.wallHeight}:null;if(!profile)throw new Error("XMAP architectural profile is invalid.");
   for(const floor of floors)floor.wallHeight=profile.wallHeight;
   return {id:payload.id,architecturalProfile:profile,floors};
 }
