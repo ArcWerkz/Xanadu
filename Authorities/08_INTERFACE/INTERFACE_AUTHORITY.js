@@ -10,7 +10,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.95";
+const AUTHORITY_VERSION = "1.26.96";
 
 const state = {
     status: "uninitialized",
@@ -4318,7 +4318,7 @@ function renderBag(panel) {
         state.talkEncounter?.inventoryMode
             ? "Requested: " + state.talkEncounter.demandLabel + ". Select the exact requested item."
             : state.doorKeyInventoryMode
-                ? "Select the key that fits this locked door. Keys are reusable."
+                ? "Select the matching key. A key is consumed when it unlocks the door."
                 : "Items currently carried by the Player."));
     shop.appendChild(banner);
 
