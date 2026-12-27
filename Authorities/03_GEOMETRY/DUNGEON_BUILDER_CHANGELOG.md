@@ -1,6 +1,6 @@
 ## 2026-12-26 — On-map directional facing handles
 
-- Replaced the Transitions sidebar Facing dropdown with a compact red arrow shown on the selected UP/DN stair.
+- Replaced the Transitions sidebar Facing dropdown with shared on-map red-arrow handles: Player Position's arrow is always visible while authored, and a selected UP/DN stair displays its arrow.
 - The arrow is click-dragged and snaps to the four cardinal directions. Its visible glyph stays within the stair tile; the larger hit area is interaction-only.
 - Facing edits change only the existing transition `facing` field. Tile coordinates, paired endpoint coordinates, and object transforms are untouched. The generated or authored stair counterpart on the adjacent floor receives the same facing.
 - New stairs default to North. Area Portal Pairs remain omnidirectional and do not show a facing handle because either endpoint activates from any approach direction.
