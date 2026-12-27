@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.122
+   Version: 1.9.123
 
    Responsibilities:
    - Register all runtime authorities.
@@ -777,6 +777,26 @@ let hunterPoachSkipNextPlayerTurn = false;
 let hunterShotCorrection = null;
 let mercenarySedativeSkipNextPlayerTurn = false;
 let resolvingPlayerClassAbility = false;
+let encounterPersistenceSnapshot = null;
+
+function resetEncounterRuntimeState() {
+    abilityCooldowns.clear();
+    recordedEnemyDefeats.clear();
+    pendingEnemyRewardTransactions.length = 0;
+    dogBonusActions = 0;
+    spectreProtectionStepsRemaining = 0;
+    hunterPoachSkipNextPlayerTurn = false;
+    hunterShotCorrection = null;
+    mercenarySedativeSkipNextPlayerTurn = false;
+    resolvingPlayerClassAbility = false;
+    gamblerCylinderState = null;
+    gamblerTakeCoverTriggerState = null;
+    companionTurnState = null;
+    accessoryCompanionKillRound = null;
+    accessoryCompanionKillEncounterId = null;
+    accessoryPlayerHealKey = null;
+    accessoryCompanionHealKeys.clear();
+}
 
 function logCombat(message) {
     GAME_STATE_AUTHORITY.addLog(message, "combat");
@@ -7174,6 +7194,15 @@ function connectBattleSystems(runtime) {
 
     let loggedEncounterId = null;
     battle.subscribe(snapshot => {
+        if (snapshot?.phase === "initializing" && snapshot.encounterId) {
+            if (!encounterPersistenceSnapshot || encounterPersistenceSnapshot.encounterId !== snapshot.encounterId) {
+                encounterPersistenceSnapshot = {
+                    encounterId: snapshot.encounterId,
+                    state: GAME_STATE_AUTHORITY.getState()
+                };
+            }
+            resetEncounterRuntimeState();
+        }
         if (snapshot?.phase === "active" && snapshot.encounterId !== loggedEncounterId) {
             loggedEncounterId = snapshot.encounterId;
             const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
@@ -7228,6 +7257,9 @@ function connectBattleSystems(runtime) {
             }
         } else if (snapshot?.phase === "ended" && loggedEncounterId) {
             const isTalkEncounter = snapshot.metadata?.encounterType === "talk";
+            if (snapshot.result?.outcome === "victory" && encounterPersistenceSnapshot?.encounterId === snapshot.encounterId) {
+                encounterPersistenceSnapshot = null;
+            }
             const endedRoomId = activeBattleRoomId;
             const wasStalkerFollowUp = activeBattleIsStalkerFollowUp;
             if (!isTalkEncounter) {
@@ -8407,18 +8439,33 @@ console.info(
             }
             if (command === "battle.retry") {
                 try {
-                    flushPendingEnemyRewards();
+                    const endedBattle = BATTLE_AUTHORITY.getState();
+                    if (!encounterPersistenceSnapshot || encounterPersistenceSnapshot.encounterId !== endedBattle.encounterId) {
+                        throw new Error("The original encounter persistence snapshot is unavailable.");
+                    }
+                    GAME_STATE_AUTHORITY.restoreSnapshot(encounterPersistenceSnapshot.state, { preserveLog: true });
+                    resetEncounterRuntimeState();
                     const restarted = BATTLE_AUTHORITY.retryBattle();
-                    recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions = 0;
-                    hunterPoachSkipNextPlayerTurn = false; hunterShotCorrection = null; mercenarySedativeSkipNextPlayerTurn = false; gamblerCylinderState = null; companionTurnState = null;
-                    const p = restarted.participants.find(x => x.id === "player");
-                    if (p) GAME_STATE_AUTHORITY.updatePlayer({hp:p.vitals.hp,maxHp:p.vitals.maxHp,mp:p.vitals.mp,maxMp:p.vitals.maxMp});
-                    const d = restarted.participants.find(x => x.id === "dog");
-                    if (d) GAME_STATE_AUTHORITY.updateDog({hp:d.vitals.hp,maxHp:d.vitals.maxHp,mp:d.vitals.mp,maxMp:d.vitals.maxMp});
-                    const h = restarted.participants.find(x => x.id === "hound");
-                    if (h) { const ps=GAME_STATE_AUTHORITY.getPlayerState(); GAME_STATE_AUTHORITY.updatePlayer({hound:{...ps.hound,hp:h.vitals.hp,maxHp:h.vitals.maxHp,mp:h.vitals.mp,maxMp:h.vitals.maxMp,humanForm:h.metadata?.humanForm===true}}); }
-                    GAME_STATE_AUTHORITY.addLog("Battle restarted from its original starting state.","combat");
-                } catch (error) { GAME_STATE_AUTHORITY.addLog(error.message,"system"); }
+                    const restoredPlayer = restarted.participants.find(x => x.id === "player");
+                    const restoredDog = restarted.participants.find(x => x.id === "dog");
+                    const restoredHound = restarted.participants.find(x => x.id === "hound");
+                    if (restoredPlayer) {
+                        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                        if (Number(playerState.hp) !== Number(restoredPlayer.vitals.hp) ||
+                            Number(playerState.mp) !== Number(restoredPlayer.vitals.mp)) {
+                            throw new Error("Retry restored Player vitals do not match the encounter snapshot.");
+                        }
+                    }
+                    if (restoredDog && Number(GAME_STATE_AUTHORITY.getDogState().hp) !== Number(restoredDog.vitals.hp)) {
+                        throw new Error("Retry restored Dog HP does not match the encounter snapshot.");
+                    }
+                    if (restoredHound && Number(GAME_STATE_AUTHORITY.getPlayerState().hound?.hp) !== Number(restoredHound.vitals.hp)) {
+                        throw new Error("Retry restored Hound HP does not match the encounter snapshot.");
+                    }
+                    GAME_STATE_AUTHORITY.addLog("Battle restarted from its original encounter and Player-state snapshot.", "combat");
+                } catch (error) {
+                    GAME_STATE_AUTHORITY.addLog(error.message, "system");
+                }
                 return;
             }
             if (handleTalkerCommand(command)) return;
