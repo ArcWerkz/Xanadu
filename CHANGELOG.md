@@ -1,3 +1,11 @@
+## 2026-12-27 — Open platform floors and authored-only walls
+
+- Removed automatic perimeter-wall generation from World Instance. Floor terrain now renders as open platform surfaces regardless of terrain type; walls are created only from explicitly authored profile or line-segment wall records.
+- Unauthored floor edges remain open, preserving sightlines to adjacent platforms and down into recessed void space. The per-floor wall-height setting applies only to authored walls.
+- Retained physical void depth: black map cells render lower surfaces at the configured negative elevation (default 2 world units), with vertical drop faces only where floor meets void. No enclosing perimeter wall is generated.
+- Updated the World and Geometry runtime dossiers and MAPS authoring guide. World Instance advanced to **1.7.7**; World Authority remains **1.14.2**, Geometry Authority **1.6.6**, Dungeon Builder **1.7.0**, and Architecture **1.1.1**.
+- World Instance JavaScript syntax validation passed. Live browser/in-game visual verification of open sightlines, platform edges, and recessed depth remains outstanding.
+
 ## 2026-12-26 — Unlocked door models and OPEN Talk action
 
 - Green `unlocked` edge runs now instantiate physical door models, matching the inspectable door treatment used by red `locked` edge runs. Both register inspect targets on both sides.
