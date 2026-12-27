@@ -129,6 +129,10 @@ let pendingDoorUnlock = null;
 let pendingDeceptivePrompt = null;
 const falseDoorSwitches = new Map();
 const falseCandleDoorLinks = new Map();
+const falseDoorWorldIds = new Map();
+const falseDoorKeyById = new Map();
+const falseDoorRequirementLedger = new Map();
+const extinguishedFalseCandles = new Set();
 let roomKeyLootProvider = null;
 let activeDungeonBundle = null;
 let activeDungeonFloorIndex = null;
@@ -6965,10 +6969,10 @@ function rebindActiveWorld(mapData, playerPosition, persistence, dungeonBundle, 
     GEOMETRY_AUTHORITY.rebindWorld(world);
     RENDERING_AUTHORITY.rebindWorld();
     YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(world.getWorldRoot());
-    activateMapContent(mapData, persistence);
-    restoreMapContentPersistence(persistence);
     activeDungeonBundle = dungeonBundle;
     activeDungeonFloorIndex = floorIndex;
+    activateMapContent(mapData, persistence);
+    restoreMapContentPersistence(persistence);
     return world;
 }
 
@@ -7356,31 +7360,47 @@ function spawnTalkerInstance({
 }
 
 function buildFalseCandleAssociations(mapData) {
-    falseDoorSwitches.clear(); falseCandleDoorLinks.clear();
+    falseDoorSwitches.clear(); falseCandleDoorLinks.clear(); falseDoorWorldIds.clear(); falseDoorKeyById.clear();
     const world=WORLD_AUTHORITY.getWorld();
-    const doorEntries=(mapData.deceptions||[]).filter(entry=>entry.state==="falseDoor"&&entry.target.startsWith("e:"));
-    const candleEntries=(mapData.deceptions||[]).filter(entry=>entry.state==="falseCandle"&&entry.target.startsWith("p:"));
-    const doors=[];
-    for(const entry of doorEntries){
-        const [x,z,side]=entry.target.slice(2).split(",");
-        const door=world?.getDoorAtEdge?.(Number(x),Number(z),side);
-        if(door?.id)doors.push({id:door.id,x:Number(x),z:Number(z)});
-    }
-    const candles=candleEntries.map(entry=>{
-        const [x,z]=entry.target.slice(2).split(",");
-        return {id:"candle_map_"+Number(x)+"_"+Number(z),x:Number(x),z:Number(z)};
-    });
-    for(const door of doors){
-        const candidates=candles.filter(candle=>Math.hypot(candle.x-door.x,candle.z-door.z)<=75);
-        if(!candidates.length){falseDoorSwitches.set(door.id,[]);continue;}
-        let required=candidates;
-        if(doors.length>1){
-            const minimum=candles.length>doors.length?2:1;
-            const count=Math.min(candidates.length,minimum+Math.floor(Math.random()*Math.max(1,candidates.length-minimum+1)));
-            required=[...candidates].sort(()=>Math.random()-0.5).slice(0,count);
+    const floors=Array.isArray(activeDungeonBundle?.floors)&&activeDungeonBundle.floors.length
+        ? activeDungeonBundle.floors.map((floor,index)=>({floor,index}))
+        : [{floor:mapData,index:0}];
+    const doors=[],candles=[];
+    for(const {floor,index} of floors){
+        const floorId=floor.id||mapData.id, floorIndex=Number.isInteger(floor.floorIndex)?floor.floorIndex:index;
+        for(const entry of floor.deceptions||[])if(entry.state==="falseDoor"&&entry.target.startsWith("e:")){
+            const [x,z,side]=entry.target.slice(2).split(",");
+            doors.push({key:floorId+"|"+entry.target.slice(2),floorId,floorIndex,x:Number(x),z:Number(z),side});
         }
-        falseDoorSwitches.set(door.id,required.map(candle=>candle.id));
-        for(const candle of required){if(!falseCandleDoorLinks.has(candle.id))falseCandleDoorLinks.set(candle.id,[]);falseCandleDoorLinks.get(candle.id).push(door.id);}
+        for(const entry of floor.deceptions||[])if(entry.state==="falseCandle"&&entry.target.startsWith("p:")){
+            const [x,z]=entry.target.slice(2).split(",");
+            candles.push({id:"candle_map_"+floorId+"_"+Number(x)+"_"+Number(z),floorId,floorIndex,x:Number(x),z:Number(z)});
+        }
+    }
+    for(const door of doors){
+        const candidates=candles.filter(candle=>Math.abs(candle.floorIndex-door.floorIndex)<=1&&Math.hypot(candle.x-door.x,candle.z-door.z)<=75);
+        const overlappingDoors=doors.filter(other=>other.key!==door.key&&candidates.some(candle=>Math.abs(candle.floorIndex-other.floorIndex)<=1&&Math.hypot(candle.x-other.x,candle.z-other.z)<=75));
+        const ledgerKey=(activeDungeonBundle?.manifest?.id||mapData.id)+":"+door.key;
+        let required=falseDoorRequirementLedger.get(ledgerKey);
+        if(!required){
+            if(overlappingDoors.length===0)required=candidates.map(candle=>candle.id);
+            else if(candidates.length){
+                const minimum=candles.length>doors.length?2:1;
+                const count=Math.min(candidates.length,minimum+Math.floor(Math.random()*Math.max(1,candidates.length-minimum+1)));
+                required=[...candidates].sort(()=>Math.random()-0.5).slice(0,count).map(candle=>candle.id);
+            }else required=[];
+            falseDoorRequirementLedger.set(ledgerKey,required);
+        }
+        falseDoorSwitches.set(door.key,required);
+        for(const candleId of required){if(!falseCandleDoorLinks.has(candleId))falseCandleDoorLinks.set(candleId,[]);falseCandleDoorLinks.get(candleId).push(door.key);}
+        if(door.floorId===mapData.id){
+            const liveDoor=world?.getDoorAtEdge?.(door.x,door.z,door.side);
+            if(liveDoor?.id){falseDoorWorldIds.set(door.key,liveDoor.id);falseDoorKeyById.set(liveDoor.id,door.key);}
+        }
+    }
+    for(const [doorKey,doorId] of falseDoorWorldIds){
+        const required=falseDoorSwitches.get(doorKey)||[];
+        if(required.length&&required.every(candleId=>extinguishedFalseCandles.has(candleId)))world?.demolishDoor?.(doorId);
     }
 }
 function getEyeActionForType(type) {
@@ -7480,19 +7500,20 @@ function resolveEyeTargetAction(targetId,action) {
     if(action==="EXTINGUISH"&&target.type==="false_candle"){
         const candleId=target.metadata?.candleId;
         if(!world.extinguishCandle(candleId)){GAME_STATE_AUTHORITY.addLog("The candle is already extinguished.","exploration");return;}
-        const doorIds=falseCandleDoorLinks.get(candleId)||[];
-        if(doorIds.length){
+        extinguishedFalseCandles.add(candleId);
+        const doorKeys=falseCandleDoorLinks.get(candleId)||[];
+        if(doorKeys.length){
             let opened=0,waiting=0;
-            for(const doorId of doorIds){const required=falseDoorSwitches.get(doorId)||[];const complete=required.length>0&&required.every(id=>world.getCandleState(id)?.extinguished===true);if(complete){if(world.demolishDoor(doorId))opened++;}else waiting++;}
+            for(const doorKey of doorKeys){const required=falseDoorSwitches.get(doorKey)||[];const complete=required.length>0&&required.every(id=>extinguishedFalseCandles.has(id));const doorId=falseDoorWorldIds.get(doorKey);if(complete&&doorId){if(world.demolishDoor(doorId))opened++;}else if(!complete)waiting++;}
             GAME_STATE_AUTHORITY.addLog(opened?"The extinguished candle releases a hidden door.": "The candle goes dark. Other linked candles must also be extinguished.", "interaction");
             if(waiting)GAME_STATE_AUTHORITY.addLog(waiting+" linked door(s) still await their switches.","exploration");
         }else resolveFalseCandleEvent(target);
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="DEMOLISH"&&target.type==="false_door"){
-        const doorId=target.metadata?.doorId,required=falseDoorSwitches.get(doorId)||[];
+        const doorId=target.metadata?.doorId,doorKey=falseDoorKeyById.get(doorId),required=doorKey?(falseDoorSwitches.get(doorKey)||[]):[];
         if(required.length){
-            const complete=required.every(id=>world.getCandleState(id)?.extinguished===true);
+            const complete=required.every(id=>extinguishedFalseCandles.has(id));
             if(!complete){GAME_STATE_AUTHORITY.addLog("The false door is controlled by its linked candles. Extinguish every required candle first.","interaction");return;}
         }
         if(world.demolishDoor(doorId))GAME_STATE_AUTHORITY.addLog(required.length?"The false door opens after its candle switches are extinguished.":"You demolish the false door, exposing the passage.","interaction");
