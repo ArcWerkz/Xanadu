@@ -145,3 +145,8 @@ The polygonal Heart is a live Player-health meter: its red blood fill scales wit
 ## Body Horror Heart rendering parity
 
 The Heart is rendered as a styled inline SVG element using the same direct-child SVG pattern as the Homunculus Arts green crystal. It uses a responsive 230 px maximum width and intrinsic portrait aspect ratio; the HP meter fill, overlaid clickable current / maximum readout, feedback markers, and clone-slot wiring remain layered in the same Heart wrapper. The SVG is not converted to a CSS background image.
+
+
+## Body Horror Heart HP ratio display
+
+The Heart's white counter displays current Player HP divided by maximum Player HP as a normalized decimal from 0.00 to 1.00; 1.00 represents full health. The number and red blood fill share the same clamped ratio, ensuring they remain proportional. The accessible label provides the underlying current / maximum HP and percentage. The counter remains the clickable HP-transfer control.
