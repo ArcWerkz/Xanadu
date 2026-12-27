@@ -36,23 +36,6 @@ function openDatabase() {
     return databasePromise;
 }
 
-function transact(mode, operation) {
-    return openDatabase().then(database => new Promise((resolve, reject) => {
-        const transaction = database.transaction(STORE_NAME, mode);
-        const store = transaction.objectStore(STORE_NAME);
-        let result;
-        try {
-            result = operation(store);
-        } catch (error) {
-            reject(error);
-            return;
-        }
-        transaction.oncomplete = () => resolve(result?.result);
-        transaction.onerror = () => reject(transaction.error || new Error("[XANADU] Map snapshot transaction failed."));
-        transaction.onabort = () => reject(transaction.error || new Error("[XANADU] Map snapshot transaction was aborted."));
-    }));
-}
-
 function stableMapPayload(floor) {
     return JSON.stringify({
         snapshotVersion: MAP_SNAPSHOT_VERSION,
@@ -140,6 +123,29 @@ async function readRecord(key) {
     });
 }
 
+async function recordsForMap(mapId) {
+    const database = await openDatabase();
+    return new Promise((resolve, reject) => {
+        const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).index("mapId").getAll(mapId);
+        request.onsuccess = () => resolve(request.result || []);
+        request.onerror = () => reject(request.error || new Error("[XANADU] Map snapshot index could not be read."));
+    });
+}
+
+async function pruneMapRecords(mapId, keepKey) {
+    const records = await recordsForMap(mapId);
+    const staleKeys = records.filter(item => item.key !== keepKey).map(item => item.key);
+    if (!staleKeys.length) return;
+    const database = await openDatabase();
+    await new Promise((resolve, reject) => {
+        const transaction = database.transaction(STORE_NAME, "readwrite");
+        const store = transaction.objectStore(STORE_NAME);
+        staleKeys.forEach(key => store.delete(key));
+        transaction.oncomplete = resolve;
+        transaction.onerror = () => reject(transaction.error || new Error("[XANADU] Stale map snapshots could not be removed."));
+    });
+}
+
 async function writeRecord(record) {
     const database = await openDatabase();
     await new Promise((resolve, reject) => {
@@ -149,21 +155,7 @@ async function writeRecord(record) {
         transaction.onerror = () => reject(transaction.error || new Error("[XANADU] Map snapshot could not be stored."));
         transaction.onabort = () => reject(transaction.error || new Error("[XANADU] Map snapshot storage was aborted."));
     });
-    const records = await new Promise((resolve, reject) => {
-        const request = database.transaction(STORE_NAME, "readonly").objectStore(STORE_NAME).index("mapId").getAll(record.mapId);
-        request.onsuccess = () => resolve(request.result || []);
-        request.onerror = () => reject(request.error);
-    });
-    const staleKeys = records.filter(item => item.key !== record.key).map(item => item.key);
-    if (staleKeys.length) {
-        await new Promise((resolve, reject) => {
-            const transaction = database.transaction(STORE_NAME, "readwrite");
-            const store = transaction.objectStore(STORE_NAME);
-            staleKeys.forEach(key => store.delete(key));
-            transaction.oncomplete = resolve;
-            transaction.onerror = () => reject(transaction.error);
-        });
-    }
+    await pruneMapRecords(record.mapId, record.key);
 }
 
 export async function getCachedXmapSnapshot(mapId) {
@@ -211,6 +203,9 @@ export async function generateXmapSnapshots(archives, materialAuthority = null) 
                     results.push({ mapId: floor.id, status: "cached" });
                     continue;
                 }
+                // Remove obsolete captures before rendering so a failed refresh
+                // can never make the selector display a snapshot of old map data.
+                await pruneMapRecords(floor.id, key);
                 const canvas = document.createElement("canvas");
                 canvas.width = WIDTH;
                 canvas.height = HEIGHT;
