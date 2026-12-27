@@ -24,7 +24,7 @@ import {
 } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_ENCOUNTER";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.3.0";
 
 /*
  * Ordinary random encounter pool.
@@ -99,8 +99,9 @@ export function createYomaEncounterAuthority(options = {}) {
             maximumSteps,
             encounterNumber,
             lastEncounter: lastEncounter
-                ? { ...lastEncounter }
+                ? { ...lastEncounter, yomaIds: [...(lastEncounter.yomaIds || [])], yomaNames: [...(lastEncounter.yomaNames || [])] }
                 : null,
+            battleRoomProviderConfigured: typeof battleRoomProvider === "function",
             lastError
         };
     }
@@ -295,6 +296,7 @@ export function createYomaEncounterAuthority(options = {}) {
         lastEncounter = {
             encounterId,
             yomaId: selectedYomas[0].id,
+            yomaName: selectedYomas[0].definition.name,
             yomaIds: selectedYomas.map(entry => entry.id),
             yomaNames: selectedYomas.map(entry => entry.definition.name),
             encounterNumber,
