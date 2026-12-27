@@ -1,4 +1,4 @@
-<!-- Interface Authority version: 1.26.93 -->
+<!-- Interface Authority version: 1.26.94 -->
 
 ## Brawler combat interface
 
@@ -261,3 +261,8 @@ Changed the Body Horror Heart to follow the Homunculus Arts crystal's actual SVG
 ## Soul Etcher normalized Heart HP readout — Interface Authority 1.26.93
 
 The Body Horror Heart's white mechanical-counter readout now displays the normalized Player HP ratio as a two-decimal value from 0.00 to 1.00, where 1.00 represents 100% HP. The displayed value and clipped red blood fill use the same clamped current-HP / maximum-HP ratio, so both track proportionally together. A missing or non-positive maximum HP resolves to 0.00. The readout remains the unframed clickable Heart transfer control; its accessible label retains the actual current and maximum HP values and percentage.
+
+
+## Soul Etcher Heart six-decimal HP readout — Interface Authority 1.26.94
+
+The Body Horror Heart's normalized HP readout now carries six decimal places of precision. The primary counter displays the first four decimal places (for example, 0.4625); a smaller superscript micro value displays the remaining two digits (46), representing the same six-decimal ratio (0.462546). Both portions are formatted from the same clamped current-HP / maximum-HP ratio that drives the blood fill. The micro value is part of the same unframed clickable Heart transfer control; the accessible label continues to announce actual HP and percentage.
