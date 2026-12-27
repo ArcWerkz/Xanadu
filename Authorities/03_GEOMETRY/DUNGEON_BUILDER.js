@@ -652,7 +652,7 @@ function validateDungeonFloorTransitions(floors) {
 function buildDoorRuns(edges = []) {
     const groups = new Map();
     for (const edge of edges) {
-        if (edge.type !== "locked") continue;
+        if (edge.type !== "locked" && edge.type !== "unlocked") continue;
         const direction = String(edge.direction || "").toLowerCase();
         const horizontal = direction === "north" || direction === "south";
         if (!horizontal && direction !== "east" && direction !== "west") continue;
@@ -660,8 +660,8 @@ function buildDoorRuns(edges = []) {
         const fixed = direction === "north" ? edge.z : direction === "south" ? edge.z + 1 :
             direction === "west" ? edge.x : edge.x + 1;
         const start = horizontal ? edge.x : edge.z;
-        const key = axis + ":" + fixed;
-        if (!groups.has(key)) groups.set(key, { axis, fixed, direction, starts: [] });
+        const key = edge.type + ":" + axis + ":" + fixed;
+        if (!groups.has(key)) groups.set(key, { axis, fixed, direction, edgeType: edge.type, starts: [] });
         groups.get(key).starts.push(start);
     }
     const doors = [];
@@ -675,7 +675,8 @@ function buildDoorRuns(edges = []) {
                 axis: group.axis, fixed: group.fixed, direction: group.direction,
                 start: run[0], width,
                 doorClass: width === 1 ? "single" : width === 2 ? "double" : "grand",
-                keyType: width === 1 ? "rusty" : width === 2 ? "silver" : "boss",
+                keyType: group.edgeType === "locked" ? (width === 1 ? "rusty" : width === 2 ? "silver" : "boss") : null,
+                unlocked: group.edgeType === "unlocked",
                 segments: Object.freeze([...run])
             }));
             run = [];
