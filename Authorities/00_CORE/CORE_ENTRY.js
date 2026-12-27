@@ -126,6 +126,9 @@ const talkerRecords = new Map();
 const mapPersistenceLedger = new Map();
 let activeTalkerEncounter = null;
 let pendingDoorUnlock = null;
+let pendingDeceptivePrompt = null;
+const falseDoorSwitches = new Map();
+const falseCandleDoorLinks = new Map();
 let roomKeyLootProvider = null;
 let activeDungeonBundle = null;
 let activeDungeonFloorIndex = null;
@@ -297,6 +300,7 @@ function processStalkerRoomStep(playerState) {
 
 function buildStalkerMarkers(mapData) {
     activeMapRoomLookup = buildMapRoomLookup(mapData);
+    buildFalseCandleAssociations(mapData);
     activeStalkerMarkers = [];
     lastStalkerRoomId = null;
     const pool = new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
@@ -7332,6 +7336,9 @@ function spawnTalkerInstance({
         edges: [], ...recordFields
     };
     talkerRecords.set(instanceId, record);
+    const eyeTargetId="talker-eye-"+instanceId;
+    WORLD_AUTHORITY.registerObservationTarget({id:eyeTargetId,type:"talker",object:model,x:position.x,z:position.z,label:getTalkerName(talkerId),metadata:{talkerId:instanceId},describe:()=>getTalkerName(talkerId)+" is here. Hold the Eye to acquire this character."});
+    record.eyeObservationId=eyeTargetId;
     for (const target of inspectTargets) {
         WORLD_AUTHORITY.registerInspectableTarget({
             id: target.id, type: "talker", x: target.x, z: target.z,
@@ -7346,6 +7353,157 @@ function spawnTalkerInstance({
         });
     }
     return record;
+}
+
+function buildFalseCandleAssociations(mapData) {
+    falseDoorSwitches.clear(); falseCandleDoorLinks.clear();
+    const world=WORLD_AUTHORITY.getWorld();
+    const doorEntries=(mapData.deceptions||[]).filter(entry=>entry.state==="falseDoor"&&entry.target.startsWith("e:"));
+    const candleEntries=(mapData.deceptions||[]).filter(entry=>entry.state==="falseCandle"&&entry.target.startsWith("p:"));
+    const doors=[];
+    for(const entry of doorEntries){
+        const [x,z,side]=entry.target.slice(2).split(",");
+        const door=world?.getDoorAtEdge?.(Number(x),Number(z),side);
+        if(door?.id)doors.push({id:door.id,x:Number(x),z:Number(z)});
+    }
+    const candles=candleEntries.map(entry=>{
+        const [x,z]=entry.target.slice(2).split(",");
+        return {id:"candle_map_"+Number(x)+"_"+Number(z),x:Number(x),z:Number(z)};
+    });
+    for(const door of doors){
+        const candidates=candles.filter(candle=>Math.hypot(candle.x-door.x,candle.z-door.z)<=75);
+        if(!candidates.length){falseDoorSwitches.set(door.id,[]);continue;}
+        let required=candidates;
+        if(doors.length>1){
+            const minimum=candles.length>doors.length?2:1;
+            const count=Math.min(candidates.length,minimum+Math.floor(Math.random()*Math.max(1,candidates.length-minimum+1)));
+            required=[...candidates].sort(()=>Math.random()-0.5).slice(0,count);
+        }
+        falseDoorSwitches.set(door.id,required.map(candle=>candle.id));
+        for(const candle of required){if(!falseCandleDoorLinks.has(candle.id))falseCandleDoorLinks.set(candle.id,[]);falseCandleDoorLinks.get(candle.id).push(door.id);}
+    }
+}
+function getEyeActionForType(type) {
+    return ({booby_trapped_chest:"DISARM",booby_trapped_door:"LOCKPICK",false_candle:"EXTINGUISH",false_door:"DEMOLISH",magically_sealed_door:"DISPEL"})[type]||"INTERACT";
+}
+function spawnFalseCandleRoomChest(target) {
+    const map=WORLD_AUTHORITY.getMapData(),roomId=activeMapRoomLookup.get(target.x+","+target.z);
+    if(!roomId||!map)return false;
+    const candidates=(map.tiles||[]).filter(tile=>activeMapRoomLookup.get(tile.x+","+tile.z)===roomId&&tile.x!==target.x&&tile.z!==target.z);
+    for(const tile of candidates.sort(()=>Math.random()-0.5)){
+        const id="false-candle-chest-"+map.id+"-"+tile.x+"-"+tile.z+"-"+Date.now();
+        if(WORLD_AUTHORITY.getWorld()?.spawnNormalChest?.(tile.x,tile.z,id)){
+            GAME_STATE_AUTHORITY.addLog("The extinguished candle reveals an ordinary chest in the room.","exploration");return true;
+        }
+    }
+    GAME_STATE_AUTHORITY.addLog("The candle's effect is felt, but no clear floor space can hold a chest.","exploration");return false;
+}
+function drawFalseCandleStalker(target) {
+    const pool=new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
+    const candidates=getYomaByCategory("Stalker").filter(yoma=>pool.has(yoma.id));
+    const roomId=activeMapRoomLookup.get(target.x+","+target.z);
+    if(!roomId||!candidates.length){GAME_STATE_AUTHORITY.addLog("The candle gutters out. Nothing answers the call.","exploration");return false;}
+    const yoma=candidates[Math.floor(Math.random()*candidates.length)];
+    const marker={id:"false-candle-stalker-"+(++stalkerEncounterNumber),mapId:WORLD_AUTHORITY.getMapData()?.id||"map",yomaId:yoma.id,position:{x:target.x,z:target.z},roomId,mimic:false,armed:false,ambushTriggered:false,mimicTriggered:false};
+    try{return beginStalkerEncounter(marker,WORLD_AUTHORITY.getPlayerState(),"false-candle");}
+    catch(error){console.error("[XANADU] False Candle Stalker draw failed.",error);return false;}
+}
+function resolveFalseCandleEvent(target) {
+    const roll=Math.random();
+    if(roll<LOW_CHANCE){spawnFalseCandleRoomChest(target);return;}
+    if(roll<LOW_CHANCE*2){drawFalseCandleStalker(target);return;}
+    if(roll<LOW_CHANCE*2+MEDIUM_CHANCE){GAME_STATE_AUTHORITY.addLog("The candle goes dark. Nothing else happens.","exploration");return;}
+    GAME_STATE_AUTHORITY.addLog("The candle goes dark, but its effect is unclear.","exploration");
+}
+function awardSpecialChestLoot() {
+    const reward=Math.floor(Math.random()*3);
+    if(reward===0){
+        const yomas=["Unit","Swarm","Stalker","Boss"].flatMap(category=>getYomaByCategory(category));
+        const candidates=yomas.flatMap(yoma=>(Array.isArray(yoma.skills)?yoma.skills:[]).map(skill=>({yoma,skill:typeof skill==="string"?skill:skill?.id}))).filter(entry=>typeof entry.skill==="string"&&entry.skill);
+        if(candidates.length){const chosen=candidates[Math.floor(Math.random()*candidates.length)];GAME_STATE_AUTHORITY.addCollectionItem("inventory",{category:"TAROT",type:"TAROT",itemType:"TAROT",name:"Tarot",skill:chosen.skill,sourceYomaId:chosen.yoma.id,sourceYomaName:chosen.yoma.name});GAME_STATE_AUTHORITY.addLog("The chest yields a Tarot carrying "+chosen.skill+".","exploration");return;}
+    }else if(reward===1&&CHARM_PROFILES.length){
+        const charm=CHARM_PROFILES[Math.floor(Math.random()*CHARM_PROFILES.length)];
+        GAME_STATE_AUTHORITY.addCollectionItem("inventory",{id:"booby-chest-charm-"+Date.now(),category:"CHARM",type:"CHARM",itemType:"CHARM",charmId:charm.id,name:charm.name,rarity:"Novice",battlesRemaining:7,battlesSummoned:0});
+        GAME_STATE_AUTHORITY.addLog("The chest yields a Yōma Charm: "+charm.name+".","exploration");return;
+    }
+    const gold=2000+Math.floor(Math.random()*3001),player=GAME_STATE_AUTHORITY.getPlayerState();
+    GAME_STATE_AUTHORITY.updatePlayer({gold:player.gold+gold});
+    GAME_STATE_AUTHORITY.addLog("The chest yields "+gold.toLocaleString("en-US")+" Gold.","exploration");
+}
+function resolveDeceptivePrompt(accepted) {
+    const pending=pendingDeceptivePrompt;pendingDeceptivePrompt=null;INTERFACE_AUTHORITY.setDoorPrompt(null);
+    if(!pending)return;
+    const world=WORLD_AUTHORITY.getWorld(),target=pending.target;
+    if(!accepted){WORLD_AUTHORITY.turn(2);GAME_STATE_AUTHORITY.addLog("You turn away from the "+pending.kind.replaceAll("_"," ")+".","interaction");INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;}
+    if(pending.kind==="booby_trapped_chest"){
+        if(Math.random()<MEDIUM_CHANCE)awardSpecialChestLoot();
+        if(Math.random()<MEDIUM_CHANCE){const player=GAME_STATE_AUTHORITY.getPlayerState();GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,player.hp-1)});GAME_STATE_AUTHORITY.addLog("The chest trap deals 1 damage.","interaction");}
+        world?.destroyChest?.(target.metadata?.chestId);
+        GAME_STATE_AUTHORITY.addLog("The special chest is destroyed.","exploration");
+    }else if(pending.kind==="booby_trapped_door"){
+        const roll=Math.random();
+        if(roll<MEDIUM_CHANCE){if(world?.dispelDoor?.(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The trapped door opens without harming you.","interaction");else GAME_STATE_AUTHORITY.addLog("The door resists the lockpick.","interaction");}
+        else if(roll<MEDIUM_CHANCE*2){world?.setDoorDamaged?.(target.metadata?.doorId);GAME_STATE_AUTHORITY.addLog("The lockpick damages the door. It is now blocked.","interaction");}
+        else GAME_STATE_AUTHORITY.addLog("The lockpick catches, but the door does not yield.","interaction");
+    }
+    INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
+}
+function resolveEyeTargetAction(targetId,action) {
+    const world=WORLD_AUTHORITY.getWorld(),target=world?.getObservationTarget?.(targetId);
+    if(!target){GAME_STATE_AUTHORITY.addLog("That object is no longer available.","exploration");INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;}
+    if(action==="DISARM"&&target.type==="booby_trapped_chest"){
+        pendingDeceptivePrompt={kind:"booby_trapped_chest",target};
+        INTERFACE_AUTHORITY.setDoorPrompt({kicker:"BOOBY TRAPPED CHEST",message:"A suspicious chest waits beneath the Eye.",question:"Attempt to disarm it?",yesCommand:"deception.confirm",noCommand:"deception.decline"});
+        return;
+    }
+    if(action==="LOCKPICK"&&target.type==="booby_trapped_door"){
+        pendingDeceptivePrompt={kind:"booby_trapped_door",target};
+        INTERFACE_AUTHORITY.setDoorPrompt({kicker:"BOOBY TRAPPED DOOR",message:"The lock may yield cleanly, or the door may become blocked.",question:"Attempt to lockpick it?",yesCommand:"deception.confirm",noCommand:"deception.decline"});
+        return;
+    }
+    if(action==="DISPEL"&&target.type==="magically_sealed_door"){
+        const player=GAME_STATE_AUTHORITY.getPlayerState();
+        if(player.mp<1){GAME_STATE_AUTHORITY.addLog("Dispel requires 1 MP.","interaction");return;}
+        GAME_STATE_AUTHORITY.updatePlayer({mp:player.mp-1});
+        if(Math.random()<MEDIUM_CHANCE){
+            const afterCost=GAME_STATE_AUTHORITY.getPlayerState();let surcharge=false;
+            if(Math.random()<LOW_CHANCE&&afterCost.mp>0){GAME_STATE_AUTHORITY.updatePlayer({mp:afterCost.mp-1});surcharge=true;}
+            if(world.dispelDoor(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The seal breaks and the door opens."+(surcharge?" The attempt consumes an additional 1 MP.":""),"interaction");
+            else GAME_STATE_AUTHORITY.addLog("The seal fades, but the door cannot open.","interaction");
+        }else if(Math.random()<LOW_CHANCE){
+            const afterCost=GAME_STATE_AUTHORITY.getPlayerState();GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,afterCost.hp-1)});
+            GAME_STATE_AUTHORITY.addLog("The dispel fails and the seal lashes back for 1 damage.","interaction");
+        }else GAME_STATE_AUTHORITY.addLog("The dispel fails. The seal remains.","interaction");
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
+    }
+    if(action==="EXTINGUISH"&&target.type==="false_candle"){
+        const candleId=target.metadata?.candleId;
+        if(!world.extinguishCandle(candleId)){GAME_STATE_AUTHORITY.addLog("The candle is already extinguished.","exploration");return;}
+        const doorIds=falseCandleDoorLinks.get(candleId)||[];
+        if(doorIds.length){
+            let opened=0,waiting=0;
+            for(const doorId of doorIds){const required=falseDoorSwitches.get(doorId)||[];const complete=required.length>0&&required.every(id=>world.getCandleState(id)?.extinguished===true);if(complete){if(world.demolishDoor(doorId))opened++;}else waiting++;}
+            GAME_STATE_AUTHORITY.addLog(opened?"The extinguished candle releases a hidden door.": "The candle goes dark. Other linked candles must also be extinguished.", "interaction");
+            if(waiting)GAME_STATE_AUTHORITY.addLog(waiting+" linked door(s) still await their switches.","exploration");
+        }else resolveFalseCandleEvent(target);
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
+    }
+    if(action==="DEMOLISH"&&target.type==="false_door"){
+        const doorId=target.metadata?.doorId,required=falseDoorSwitches.get(doorId)||[];
+        if(required.length){
+            const complete=required.every(id=>world.getCandleState(id)?.extinguished===true);
+            if(!complete){GAME_STATE_AUTHORITY.addLog("The false door is controlled by its linked candles. Extinguish every required candle first.","interaction");return;}
+        }
+        if(world.demolishDoor(doorId))GAME_STATE_AUTHORITY.addLog(required.length?"The false door opens after its candle switches are extinguished.":"You demolish the false door, exposing the passage.","interaction");
+        else GAME_STATE_AUTHORITY.addLog("The false door cannot be demolished from here.","interaction");
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
+    }
+    if(action==="INTERACT"&&target.metadata?.talkerId){
+        if(!beginTalkerEncounter(target.metadata.talkerId))GAME_STATE_AUTHORITY.addLog("That character cannot be engaged right now.","interaction");
+        INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
+    }
+    GAME_STATE_AUTHORITY.addLog(target.message||("You interact with "+target.label+"."),"interaction");
+    INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
 }
 
 function activateMapContent(mapData, persistence = null) {
@@ -8331,6 +8489,12 @@ console.info(
            ================================================= */
 
         INTERFACE_AUTHORITY.onCommand(async ({ command }) => {
+            const eyeAcquire=/^eye\\.acquire:(.+)$/.exec(command);
+            if(eyeAcquire){const target=WORLD_AUTHORITY.getWorld()?.getObservationTarget?.(eyeAcquire[1]);if(target){const action=getEyeActionForType(target.type);GAME_STATE_AUTHORITY.addLog(target.message+" Action: "+action+". Hold the Eye until its acquisition ring completes, then release to commit.","interaction");}return;}
+            const eyeAction=/^eye\\.action:(.+):([A-Z]+)$/.exec(command);
+            if(eyeAction){resolveEyeTargetAction(eyeAction[1],eyeAction[2]);return;}
+            if(command==="deception.confirm"){resolveDeceptivePrompt(true);return;}
+            if(command==="deception.decline"){resolveDeceptivePrompt(false);return;}
             if (command === "door.confirmUseKey") {
                 if (!pendingDoorUnlock) return;
                 INTERFACE_AUTHORITY.setDoorPrompt(null);
