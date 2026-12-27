@@ -540,7 +540,7 @@ canvas.addEventListener("pointerdown",e=>{
   if(mode==="select"){selectedPlacementKey=placementAt(e);selectDrag=selectedPlacementKey?{pointerId:e.pointerId,key:selectedPlacementKey,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:null;render();canvas.setPointerCapture(e.pointerId);return;}
   snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
 });
-canvas.addEventListener("pointermove",e=>{if(facingDrag&&e.pointerId===facingDrag.pointerId){updateFacingFromPointer(e);return;}if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
+canvas.addEventListener("pointermove",e=>{if(facingDrag&&e.pointerId===facingDrag.pointerId){updateFacingFromPointer(e);return;}if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}moveSelectedPlacement(e);}return;}if(!painting||panning){if(!panning&&mode==="wall"&&active==="lineSegment"&&wallSegmentStart)applyAt(e);return;}applyAt(e);});
 canvas.addEventListener("pointerup",()=>{painting=false;wallStrokeLast=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}});
 canvas.addEventListener("pointercancel",()=>{painting=false;wallStrokeLast=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}panning=false;panPointerId=null;scroll.style.cursor="grab";});
 canvas.addEventListener("dblclick",e=>{if(mode!=="select")return;const hit=placementAt(e);if(!hit)return;selectedPlacementKey=hit;rotateSelectedPlacement();});
@@ -566,7 +566,7 @@ document.getElementById("resize").addEventListener("click",()=>{
   if(startPosition&&(startPosition.x>=w||startPosition.z>=h))startPosition=null;
   width=w;height=h;cells=next;edges=nextEdges;walls=nextWalls;placements=nextPlacements;chestSettings=nextChestSettings;for(const [id,t] of [...transitions])if(t.x>=w||t.z>=h||(t.kind==="area"&&(t.x2>=w||t.z2>=h))){transitions.delete(id);if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [otherId,other] of floor.transitions)if(other.generatedFrom===id)floor.transitions.delete(otherId);}}render();fitView();
 });
-document.getElementById("eraseObject").addEventListener("click",()=>{selectedPlacementKey=null;wallSubtract=false;document.getElementById("wallSubtract").setAttribute("aria-pressed","false");active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
+document.getElementById("eraseObject").addEventListener("click",()=>{selectedPlacementKey=null;wallSubtract=false;wallSegmentStart=null;wallSegmentPreview=null;document.getElementById("wallLineMode").setAttribute("aria-pressed","false");document.getElementById("wallSubtract").setAttribute("aria-pressed","false");active="erase";mode="object";document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));updateStatus();});
 document.getElementById("eraseStart").addEventListener("click",()=>{snapshot();startPosition=null;render();});
 document.getElementById("rotateStart").addEventListener("click",()=>{
   if(!startPosition){document.getElementById("status").textContent="Place Player Position before rotating it.";return;}
@@ -591,12 +591,12 @@ window.addEventListener("keydown",event=>{
   }
 });
 document.getElementById("erase").addEventListener("click",()=>{
-  transitionPending=null;wallSubtract=false;document.getElementById("wallSubtract").setAttribute("aria-pressed","false");active="erase";mode="edge";
+  transitionPending=null;wallSubtract=false;wallSegmentStart=null;wallSegmentPreview=null;document.getElementById("wallLineMode").setAttribute("aria-pressed","false");document.getElementById("wallSubtract").setAttribute("aria-pressed","false");active="erase";mode="edge";
   document.querySelectorAll(".tool").forEach(x=>x.classList.remove("active"));
   updateStatus();
 });
 document.getElementById("clear").addEventListener("click",()=>{
-  snapshot();cells.fill("black");edges.clear();walls.clear();placements.clear();chestSettings.clear();selectedPlacementKey=null;startPosition=null;const removed=[...transitions.values()];for(const t of removed){if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [id,other] of floor.transitions)if(other.generatedFrom===t.id)floor.transitions.delete(id);}}transitions.clear();render();
+  snapshot();cells.fill("black");edges.clear();walls.clear();wallSegmentStart=null;wallSegmentPreview=null;placements.clear();chestSettings.clear();selectedPlacementKey=null;startPosition=null;const removed=[...transitions.values()];for(const t of removed){if(t.generatedFrom){const origin=findTransition(t.generatedFrom);if(origin)floorLayers[origin.floor].transitions.delete(origin.transition.id);}else{for(const floor of floorLayers)for(const [id,other] of floor.transitions)if(other.generatedFrom===t.id)floor.transitions.delete(id);}}transitions.clear();render();
 });
 document.getElementById("undo").addEventListener("click",restore);
 document.getElementById("dungeonName").addEventListener("input",e=>{dungeonBaseName=e.target.value.trim();});
