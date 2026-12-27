@@ -394,12 +394,12 @@ async function loadDungeon(dungeonId) {
                 return generated.length ? Object.freeze({ ...floor, transitions: Object.freeze([...floor.transitions, ...generated]) }) : floor;
             });
             return Object.freeze({
-                manifest, floors: Object.freeze(completed), source: discoveredArchive ? archiveUrl.href : manifestUrl.href,
+                manifest, architecturalProfile: archive.architecturalProfile, floors: Object.freeze(completed), source: discoveredArchive ? archiveUrl.href : manifestUrl.href,
                 archiveSource: archiveUrl.href, generatedStairCounterparts: validation.generatedCounterparts.length
             });
         }
         return Object.freeze({
-            manifest, floors: Object.freeze(archiveFloors), source: discoveredArchive ? archiveUrl.href : manifestUrl.href,
+            manifest, architecturalProfile: archive.architecturalProfile, floors: Object.freeze(archiveFloors), source: discoveredArchive ? archiveUrl.href : manifestUrl.href,
             archiveSource: archiveUrl.href, generatedStairCounterparts: 0
         });
     }
@@ -416,6 +416,8 @@ async function loadDungeon(dungeonId) {
         });
     }));
 
+    const architecturalProfile = Object.freeze({ wallHeight: floors[0]?.wallHeight ?? 3 });
+    floors = floors.map(floor => Object.freeze({ ...floor, role: floor.role || "dungeon", instanceMode: floor.instanceMode || "shared", architecturalProfile, wallHeight: architecturalProfile.wallHeight }));
     const validation = state.builder.validateDungeonFloorTransitions(
         floors.map((floor, index) => ({
             index,
@@ -459,6 +461,7 @@ async function loadDungeon(dungeonId) {
 
     return Object.freeze({
         manifest,
+        architecturalProfile,
         floors: Object.freeze(floors),
         source: manifestUrl.href,
         generatedStairCounterparts: validation.generatedCounterparts.length
