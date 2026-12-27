@@ -433,6 +433,7 @@ function parseMapBitmap(buffer) {
  *   height=<cells>
  *   start=<x>|<z>|<direction-0-3>
  *   placement=<x>|<z>|<slot>|<direction-or-empty>|<type>[|<accessory-type>|<accessory-rarity>]
+ *   wall=<x>|<z>|<slash|backslash|leftBracket|rightBracket>
  *   transition=<id>|<area|up|down>|<x>|<z>|<facing>|<x2>|<z2>|<destination-map>|<destination-floor>|<destination-transition>
  *
  * A transition destination is optional. Area transitions may be one-way.
