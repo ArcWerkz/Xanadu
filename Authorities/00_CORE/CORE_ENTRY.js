@@ -6629,6 +6629,7 @@ function resolveBattleFormationOptions(snapshot, enemies) {
     const ranks = { Small: 1, Medium: 2, Large: 3, "X-Large": 4 };
     const roomRank = ranks[room.maxSize] || 1;
     const dimensions = { Small: { depth: 0.8 }, Medium: { depth: 1.3 }, Large: { depth: 2 }, "X-Large": { depth: 3 } };
+    if (enemies.some(enemy => getYomaDefinition(enemy.yomaId)?.category === "Boss") && room.roomType !== "bossRoom") throw new Error("Boss Yōma require the authored red Boss Room terrain.");
     const largest = enemies.reduce((size, enemy) => (ranks[enemy.size] || 99) > (ranks[size] || 0) ? enemy.size : size, "Small");
     if ((ranks[largest] || 99) > roomRank) throw new RangeError("Battle Room is too small for " + largest + " Yōma; minimum room span is " + (largest === "Medium" ? 5 : largest === "Large" ? 7 : 9) + " tiles.");
     const maximumDepth = Math.max(...enemies.map(enemy => dimensions[enemy.size]?.depth || dimensions.Medium.depth));
