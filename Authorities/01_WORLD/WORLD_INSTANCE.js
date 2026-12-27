@@ -288,7 +288,8 @@ export function createWorldInstance(options = {}) {
     const renderer = new THREE.WebGLRenderer({
         canvas,
         antialias: true,
-        alpha: false
+        alpha: false,
+        preserveDrawingBuffer: previewOnly
     });
 
     renderer.setPixelRatio(

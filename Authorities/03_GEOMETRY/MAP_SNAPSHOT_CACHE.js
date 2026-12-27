@@ -190,6 +190,14 @@ async function applySnapshotMaterials(instance, materialAuthority) {
 
 export async function generateXmapSnapshots(archives, materialAuthority = null) {
     if (!(archives instanceof Map)) throw new TypeError("[XANADU] XMAP snapshot generation requires the decoded archive registry.");
+    if (globalThis.navigator?.storage?.persist) {
+        try {
+            const persisted = await navigator.storage.persist();
+            if (!persisted) console.warn("[XANADU] Browser storage is not marked persistent; snapshots remain in IndexedDB but may be cleared by browser storage management.");
+        } catch (error) {
+            console.warn("[XANADU] Persistent browser storage could not be requested:", error);
+        }
+    }
     const results = [];
     for (const [dungeonId, archive] of archives) {
         if (!archive || archive.id !== dungeonId || !Array.isArray(archive.floors)) continue;
