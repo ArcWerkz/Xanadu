@@ -1,3 +1,8 @@
+## Deceptive-object outlines and Eye acquisition ring — runtime implementation
+
+False Doors and False Candles receive a world-space outline. The Eye acquisition tick-ring is separate Interface UI and does not alter, replace, or render as part of the Eye glyph. Existing Eye geometry, cardinal readout, camera look limits, and recenter behavior remain unchanged.
+
+
 ## Deceptive-object visual states — design extension
 
 False Doors and False Candles receive a visible outline so their special status is readable in exploration. The Eye's acquisition tick-ring is separate Interface UI and must not alter, replace, or be rendered as part of the existing Eye glyph. The existing Eye model, cardinal readout, camera look limits, and recenter behavior remain unchanged. No other object materials or rendering behavior are implied by this design entry.
