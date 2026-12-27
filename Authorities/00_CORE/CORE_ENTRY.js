@@ -6638,8 +6638,8 @@ function resolveBattleFormationOptions(snapshot, enemies) {
     activeBattleRoomTiles = room.tiles.map(tile => ({ x: tile.x, z: tile.z }));
     activeBattleRoomTileKeys = new Set(activeBattleRoomTiles.map(tile => tile.x + "," + tile.z));
     return {
-        maximumColumns: 12,
-        maximumRows: 1,
+        maximumColumns: 2,
+        maximumRows: 2,
         maximumWidth: Math.max(0.5, room.perpendicularSpan - 0.2),
         horizontalSpacing: 0.18,
         depthSpacing: 0.18,
