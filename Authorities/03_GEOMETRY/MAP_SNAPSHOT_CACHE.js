@@ -115,6 +115,7 @@ export async function attachPreviewBossModels(instance, floor) {
             if (object.geometry) object.geometry = object.geometry.clone();
             if (Array.isArray(object.material)) object.material = object.material.map(material => material.clone());
             else if (object.material) object.material = object.material.clone();
+            object.userData.xanaduPreviewOwnedMaterial = true;
         });
         model.name = "PREVIEW_BOSS_" + placement.x + "_" + placement.z;
         model.position.set(placement.x + 0.5, 0, placement.z + 0.5);
