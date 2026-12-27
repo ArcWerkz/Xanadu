@@ -89,8 +89,8 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
         <label data-tip="Thickness of the vertical face between a floor tile and adjacent void. Allowed range: greater than 0 to 1 world unit.">Drop-face thickness<input id="voidEdgeThickness" type="number" min="0.01" max="1" step="0.01" value="0.04"></label>
       </div></details></aside><canvas id="map" aria-label="Dungeon map pixel editor"></canvas></div>
     <footer id="workspaceFooter" aria-label="Map import and export">
-      <div class="footerGroup"><h2>IMPORT MAP</h2><label data-tip="Optional .dungeon manifest describing a multi-floor dungeon and its map files.">Dungeon manifest<input id="loadDungeon" type="file" accept=".dungeon,text/plain"></label><label data-tip="Select the terrain image files named by the manifest, or one BMP for a standalone map.">Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp" multiple></label><label data-tip="Select matching .objects.json or .mapdata placement sidecars.">Placements · sidecar<input id="loadObjects" type="file" accept=".json,.mapdata,application/json,text/plain" multiple></label><button class="action" id="loadMap" data-tip="Validate and load the selected dungeon manifest, BMP map(s), and sidecar(s). The current editor state changes only after validation succeeds.">LOAD SELECTED FILES</button></div>
-      <div class="footerGroup"><h2>EXPORT MAP</h2><label data-tip="Name only the first map. Its suffix establishes the floor sequence; all later BMP and sidecar names are generated automatically.">First map name<input id="dungeonName" value="dungeon-map" placeholder="dungeon-name"></label><button class="action primary" id="export" data-tip="Export all floors with automatically generated matching BMP, JSON, mapdata, and manifest filenames.">EXPORT MAP</button></div>
+      <div class="footerGroup"><h2>IMPORT MAP</h2><label data-tip="Optional .dungeon manifest or single-file .xmap dungeon archive.">Dungeon manifest<input id="loadDungeon" type="file" accept=".dungeon,.xmap,text/plain"></label><label data-tip="Select the terrain image files named by a legacy manifest, or one BMP for a standalone map.">Terrain image · BMP<input id="loadBmp" type="file" accept=".bmp,image/bmp" multiple></label><label data-tip="Select matching .objects.json or .mapdata sidecars for legacy BMP maps.">Placements · sidecar<input id="loadObjects" type="file" accept=".json,.mapdata,application/json,text/plain" multiple></label><button class="action" id="loadMap" data-tip="Validate and load the selected dungeon manifest, BMP map(s), and sidecar(s). The current editor state changes only after validation succeeds.">LOAD SELECTED FILES</button></div>
+      <div class="footerGroup"><h2>EXPORT MAP</h2><label data-tip="Name only the first map. Its suffix establishes the floor sequence; all later BMP and sidecar names are generated automatically.">First map name<input id="dungeonName" value="dungeon-map" placeholder="dungeon-name"></label><button class="action primary" id="export" data-tip="Export a compressed single-file .xmap archive and its .dungeon manifest, plus legacy BMP and sidecars.">EXPORT MAP</button></div>
     </footer>
   </div>
   <aside id="propertyDock" aria-label="Selected object properties">
@@ -665,6 +665,37 @@ function parseLocalMapData(text,mapWidth,mapHeight,mapCells){
   return {...restored,wallHeight:parsedWallHeight,transitions:new Map(transitions.map(t=>[t.id,t]))};
 }
 
+async function decodeLocalXmap(file){
+  const buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer);
+  if(buffer.byteLength<=16||new TextDecoder().decode(bytes.subarray(0,10))!=="XANADUXMAP"||bytes[10]!==1||bytes[11]!==0)throw new Error("Unsupported or truncated XMAP file.");
+  const expected=new DataView(buffer).getUint32(12,true);if(!expected||expected>64*1024*1024)throw new Error("XMAP payload length is invalid.");
+  if(typeof DecompressionStream!=="function")throw new Error("This browser does not support XMAP decompression.");
+  const stream=new Blob([bytes.subarray(16)]).stream().pipeThrough(new DecompressionStream("deflate"));
+  const raw=new Uint8Array(await new Response(stream).arrayBuffer());if(raw.length!==expected)throw new Error("XMAP payload length mismatch.");
+  const payload=JSON.parse(new TextDecoder().decode(raw));
+  if(!payload||payload.format!=="XANADU_XMAP_V1"||payload.version!==1||!/^[A-Za-z0-9_-]+$/.test(payload.id)||!Array.isArray(payload.floors)||payload.floors.length<1||payload.floors.length>32)throw new Error("XMAP metadata is invalid.");
+  const floors=payload.floors.map((entry,index)=>{
+    if(!entry||entry.index!==index||!/^[A-Za-z0-9_-]+$/.test(entry.id)||typeof entry.bitmap!=="string"||typeof entry.mapdata!=="string")throw new Error("XMAP floor record is invalid.");
+    const binary=atob(entry.bitmap),bmp=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bmp[i]=binary.charCodeAt(i);
+    const decoded=decodeLocalBitmap(bmp.buffer),restored=parseLocalMapData(entry.mapdata,decoded.width,decoded.height,decoded.cells);
+    return {width:decoded.width,height:decoded.height,mapBaseName:entry.id,cells:decoded.cells,edges:decoded.edges,walls:restored.walls||new Map(),placements:restored.placements,chestSettings:restored.chestSettings||new Map(),startPosition:restored.startPosition,transitions:restored.transitions||new Map(),voidSettings:restored.voidSettings||{voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"},wallHeight:restored.wallHeight??3};
+  });
+  return {id:payload.id,floors};
+}
+async function encodeLocalXmap(id,floors){
+  if(!/^[A-Za-z0-9_-]+$/.test(id)||!Array.isArray(floors)||floors.length<1||floors.length>32)throw new Error("XMAP requires a valid ID and 1–32 floors.");
+  const payload={format:"XANADU_XMAP_V1",version:1,id,floors:[]};
+  for(let index=0;index<floors.length;index++){
+    const floor=floors[index],bytes=new Uint8Array(await encodeFloorBmp(floor).arrayBuffer());let binary="";
+    for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,Math.min(offset+0x8000,bytes.length)));
+    payload.floors.push({index,id:getFloorMapId(getDungeonNaming(id),index,floors.length),bitmap:btoa(binary),mapdata:floorMapData(floor)});
+  }
+  const raw=new TextEncoder().encode(JSON.stringify(payload));if(!raw.length||raw.length>64*1024*1024)throw new Error("XMAP exceeds the 64 MiB uncompressed limit.");
+  if(typeof CompressionStream!=="function")throw new Error("This browser does not support XMAP compression.");
+  const compressed=new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate"))).arrayBuffer());
+  const output=new Uint8Array(16+compressed.length);output.set(new TextEncoder().encode("XANADUXMAP"),0);output[10]=1;output[11]=0;new DataView(output.buffer).setUint32(12,raw.length,true);output.set(compressed,16);
+  return output.buffer;
+}
 function parseLocalDungeonManifest(text){
   const lines=text.split(/\r?\n/).map(x=>x.trim()).filter(x=>x&&!x.startsWith("#"));
   if(lines.shift()!=="XANADU_DUNGEON_V1")throw new Error("Unsupported dungeon manifest header.");
@@ -686,7 +717,16 @@ document.getElementById("loadMap").addEventListener("click",async()=>{
   const sidecarFiles=[...document.getElementById("loadObjects").files];
   const dungeonFile=document.getElementById("loadDungeon").files[0];
   if(dungeonFile){
-    try{const manifest=parseLocalDungeonManifest(await dungeonFile.text());const nextFloors=[];for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}snapshot();floorLayers=nextFloors;activeFloorIndex=0;mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("dungeonName").value=manifest.id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("status").textContent="Loaded dungeon "+manifest.id+" · "+floorLayers.length+" floor(s)";return;}catch(error){alert("Could not load dungeon: "+(error&&error.message?error.message:String(error)));return;}
+    try{
+      let manifest,nextFloors;
+      if(dungeonFile.name.toLowerCase().endsWith(".xmap")){
+        manifest=await decodeLocalXmap(dungeonFile);nextFloors=manifest.floors;
+      }else{
+        manifest=parseLocalDungeonManifest(await dungeonFile.text());nextFloors=[];
+        for(const entry of manifest.floors){const bmp=bmpFiles.find(file=>file.name===entry.bitmap),sidecar=sidecarFiles.find(file=>file.name===entry.sidecar);if(!bmp)throw new Error("Missing floor bitmap: "+entry.bitmap);if(!sidecar)throw new Error("Missing floor sidecar: "+entry.sidecar);nextFloors.push(await decodeManifestFloor(entry,bmp,sidecar));}
+      }
+      snapshot();floorLayers=nextFloors;activeFloorIndex=0;mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("dungeonName").value=manifest.id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=manifest.id;dungeonBaseName=manifest.id;document.getElementById("status").textContent="Loaded "+(dungeonFile.name.toLowerCase().endsWith(".xmap")?".xmap archive ":"dungeon ")+manifest.id+" · "+floorLayers.length+" floor(s)";return;
+    }catch(error){alert("Could not load dungeon: "+(error&&error.message?error.message:String(error)));return;}
   }
   const bmpFile=bmpFiles[0],objectsFile=sidecarFiles[0];
   if(!bmpFile){alert("Choose a BMP map file or dungeon manifest first.");return;}
@@ -881,9 +921,14 @@ document.getElementById("export").addEventListener("click",()=>{
     manifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+mapdataName);
     legacyManifest.push("floor="+index+"|"+id+"|"+bmpName+"|"+objectsName);
   });
-  downloadText(exportId+".dungeon",manifest.join("\n")+"\n","text/plain");
-  downloadText(exportId+"-legacy.dungeon",legacyManifest.join("\n")+"\n","text/plain");
-  document.getElementById("status").textContent="Exported "+floorLayers.length+" floor(s), legacy JSON sidecars, mapdata sidecars, and dungeon manifest.";
+  try{
+    const archive=await encodeLocalXmap(exportId,floorLayers);
+    const archiveUrl=URL.createObjectURL(new Blob([archive],{type:"application/vnd.xanadu.xmap"}));const archiveLink=document.createElement("a");archiveLink.href=archiveUrl;archiveLink.download=exportId+".xmap";archiveLink.click();setTimeout(()=>URL.revokeObjectURL(archiveUrl),1000);
+    downloadText(exportId+".dungeon",["XANADU_DUNGEON_V1","id="+exportId,"floorCount="+floorLayers.length,"xmap="+exportId+".xmap"].join("\n")+"\n","text/plain");
+    downloadText(exportId+"-legacy.dungeon",legacyManifest.join("\n")+"\n","text/plain");
+    document.getElementById("status").textContent="Exported "+floorLayers.length+" floor(s) as a compressed .xmap archive, plus legacy BMP/sidecars and manifest.";
+  }catch(error){alert("Could not export XMAP: "+(error&&error.message?error.message:String(error)));}
+
 });
 floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,walls,placements,chestSettings,startPosition,voidSettings,wallHeight,transitions})];writeVoidSettingsControls();writeWallHeightControls();populateFloorSelect();
 render();
