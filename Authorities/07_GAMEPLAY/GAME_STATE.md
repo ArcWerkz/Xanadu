@@ -32,7 +32,7 @@ Dog GP is capped by the current form's progression table; awards that reach a ca
 
 ## Inventory and Spellbooks
 
-Gameplay State stores physical inventory records. It provides canonical key recognition through `getInventoryKeyType(item)`, using the declared key type or normalized exact key name. The carried key count and `hasKey()` use the same resolver. CORE also uses this resolver to validate the exact Inventory item selected for a locked door. After World Authority confirms a successful unlock, CORE removes that exact Inventory record through `removeCollectionItem`; wrong keys and cancelled selections are retained. Every dungeon key is single-use and destroyed after successfully opening a door.
+Gameplay State stores physical inventory records. It provides canonical key recognition through `getInventoryKeyType(item)`, using the declared key type or normalized exact key name. The carried key count and `hasKey()` use the same resolver. CORE also uses this resolver to validate the exact Inventory item selected for a locked door. After World Authority confirms that the selected key successfully changes the door from locked to unlocked/closed, CORE removes that exact Inventory record through `removeCollectionItem`; wrong keys and cancelled selections are retained. Every dungeon key is single-use and consumed on successful unlock. Unlocking does not open the door; the Player opens it separately through the door Talk menu's **OPEN** action.
 
 Spellbook READ:
 - Validates the selected inventory item and canonical Spellbook ID.
