@@ -499,36 +499,34 @@ function appendWallTracePoint(next){
 }
 function commitWallTrace(){
   const points=wallSegmentPreview?.points||[],segments=[],occupied=new Set();
-  const edgeKey=(x1,z1,x2,z2)=>{
-    const a=(Math.round(x1*10000)/10000)+","+(Math.round(z1*10000)/10000);
-    const b=(Math.round(x2*10000)/10000)+","+(Math.round(z2*10000)/10000);
-    return a<b?a+"|"+b:b+"|"+a;
-  };
-  const reserveSegment=(wall,target)=>{
+  const clean=n=>Math.round(n*10000)/10000;
+  const edgeKey=(axis,line,index)=>axis+"|"+clean(line)+"|"+index;
+  const reserveSegment=wall=>{
     const x1=wall.x1+.5,z1=wall.z1+.5,x2=wall.x2+.5,z2=wall.z2+.5;
     const dx=x2-x1,dz=z2-z1;
-    if(Math.abs(dx)>0.0001&&Math.abs(dz)>0.0001)return;
-    const length=Math.max(Math.abs(dx),Math.abs(dz));
-    if(length<0.0001)return;
-    const steps=Math.ceil(length-0.0001),sx=dx/length,sz=dz/length;
-    for(let step=0;step<steps;step++){
-      const ax=x1+sx*step,az=z1+sz*step,bx=x1+sx*Math.min(step+1,length),bz=z1+sz*Math.min(step+1,length);
-      target.add(edgeKey(ax,az,bx,bz));
+    if((Math.abs(dx)>0.0001&&Math.abs(dz)>0.0001)||(Math.abs(dx)<0.0001&&Math.abs(dz)<0.0001))return;
+    const horizontal=Math.abs(dz)<0.0001,axis=horizontal?"h":"v";
+    const line=horizontal?z1:x1,start=horizontal?x1:z1,end=horizontal?x2:z2;
+    const low=Math.min(start,end),high=Math.max(start,end);
+    for(let index=Math.floor(low);index<Math.ceil(high-0.0001);index++){
+      if(high>index+0.0001&&low<index+1-0.0001)occupied.add(edgeKey(axis,line,index));
     }
   };
-  for(const wall of walls.values())if(wall?.kind==="segment")reserveSegment(wall,occupied);
+  for(const wall of walls.values())if(wall?.kind==="segment")reserveSegment(wall);
   for(let i=1;i<points.length;i++){
     const a=points[i-1],b=points[i],dx=b.x-a.x,dz=b.z-a.z;
     if(Math.abs(dx)<0.0001&&Math.abs(dz)<0.0001)continue;
     if(Math.abs(dx)>0.0001&&Math.abs(dz)>0.0001)continue;
-    const length=Math.max(Math.abs(dx),Math.abs(dz)),steps=Math.ceil(length-0.0001);
-    const sx=dx/length,sz=dz/length;
-    for(let step=0;step<steps;step++){
-      const ax=a.x+sx*step,az=a.z+sz*step,bx=a.x+sx*Math.min(step+1,length),bz=a.z+sz*Math.min(step+1,length);
-      const key=edgeKey(ax,az,bx,bz);
-      if(occupied.has(key))continue;
+    const horizontal=Math.abs(dz)<0.0001,axis=horizontal?"h":"v";
+    const line=horizontal?a.z:a.x,start=horizontal?a.x:a.z,end=horizontal?b.x:b.z;
+    const direction=end>=start?1:-1,low=Math.min(start,end),high=Math.max(start,end);
+    for(let index=Math.floor(low);index<high-0.0001;index++){
+      const from=Math.max(low,index),to=Math.min(high,index+1),key=edgeKey(axis,line,index);
+      if(to-from<=0.0001||occupied.has(key))continue;
+      segments.push(horizontal
+        ?{kind:"segment",x1:(direction>0?from:to)-.5,z1:line-.5,x2:(direction>0?to:from)-.5,z2:line-.5}
+        :{kind:"segment",x1:line-.5,z1:(direction>0?from:to)-.5,x2:line-.5,z2:(direction>0?to:from)-.5});
       occupied.add(key);
-      segments.push({kind:"segment",x1:ax-.5,z1:az-.5,x2:bx-.5,z2:bz-.5});
     }
   }
   if(segments.length){snapshot();for(const segment of segments){let id="segment-"+(wallSegmentSerial++);while(walls.has(id))id="segment-"+(wallSegmentSerial++);walls.set(id,segment);}}
