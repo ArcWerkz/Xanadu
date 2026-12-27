@@ -133,172 +133,56 @@ function calculateRowCount(enemyCount, columns) {
     return Math.ceil(enemyCount / columns);
 }
 
-function calculateRowWidth(enemies, spacing, maximumWidth) {
-    if (enemies.length === 0) return 0;
-
-    const totalEnemyWidth = enemies.reduce(
-        (sum, enemy) =>
-            sum + enemy.dimensions.width * enemy.scale,
-        0
-    );
-
-    const totalSpacing = Math.max(0, enemies.length - 1) * spacing;
-
-    return Math.min(
-        maximumWidth,
-        totalEnemyWidth + totalSpacing
-    );
-}
-
 function calculateFormation(enemies, options = {}) {
-    if (!Array.isArray(enemies)) {
-        throw new TypeError("Formation enemies must be an array.");
+    if (!Array.isArray(enemies)) throw new TypeError("Formation enemies must be an array.");
+    if (!enemies.length) return { enemyCount: 0, rowCount: 0, columnCount: 0, positions: [], bounds: { width: 0, height: 0, depth: 0 } };
+    const maximumColumns = isFiniteNumber(options.maximumColumns) ? clamp(Math.floor(options.maximumColumns), 1, 12) : DEFAULTS.maximumColumns;
+    const horizontalSpacing = isPositiveNumber(options.horizontalSpacing) ? options.horizontalSpacing : DEFAULTS.horizontalSpacing;
+    const depthSpacing = isPositiveNumber(options.depthSpacing) ? options.depthSpacing : DEFAULTS.depthSpacing;
+    const baseDepth = isFiniteNumber(options.baseDepth) ? options.baseDepth : DEFAULTS.baseDepth;
+    const floorHeight = isFiniteNumber(options.floorHeight) ? options.floorHeight : DEFAULTS.floorHeight;
+    const maximumWidth = isPositiveNumber(options.maximumWidth) ? options.maximumWidth : DEFAULTS.maximumWidth;
+    // Pack by real scaled widths; never cap reported width while models spill beyond it.
+    const rowGroups = [];
+    let cursor = 0;
+    while (cursor < enemies.length) {
+        const row = []; let width = 0;
+        while (cursor < enemies.length && row.length < maximumColumns) {
+            const enemy = enemies[cursor], enemyWidth = enemy.dimensions.width * enemy.scale;
+            const nextWidth = width + (row.length ? horizontalSpacing : 0) + enemyWidth;
+            if (row.length && nextWidth > maximumWidth + 1e-8) break;
+            if (!row.length && enemyWidth > maximumWidth + 1e-8) throw new RangeError(`Yōma ${enemy.id} exceeds maximum formation width.`);
+            row.push(enemy); width = nextWidth; cursor += 1;
+        }
+        if (!row.length) throw new Error("Battle Formation could not place the next Yōma.");
+        rowGroups.push({ enemies: row, width });
     }
-
-    if (enemies.length === 0) {
-        return {
-            enemyCount: 0,
-            rowCount: 0,
-            columnCount: 0,
-            positions: [],
-            bounds: {
-                width: 0,
-                height: 0,
-                depth: 0
-            }
-        };
-    }
-
-    const maximumColumns = isFiniteNumber(options.maximumColumns)
-        ? clamp(Math.floor(options.maximumColumns), 1, 12)
-        : DEFAULTS.maximumColumns;
-
-    const horizontalSpacing = isPositiveNumber(options.horizontalSpacing)
-        ? options.horizontalSpacing
-        : DEFAULTS.horizontalSpacing;
-
-    const depthSpacing = isPositiveNumber(options.depthSpacing)
-        ? options.depthSpacing
-        : DEFAULTS.depthSpacing;
-
-    const baseDepth = isFiniteNumber(options.baseDepth)
-        ? options.baseDepth
-        : DEFAULTS.baseDepth;
-
-    const floorHeight = isFiniteNumber(options.floorHeight)
-        ? options.floorHeight
-        : DEFAULTS.floorHeight;
-
-    const maximumWidth = isPositiveNumber(options.maximumWidth)
-        ? options.maximumWidth
-        : DEFAULTS.maximumWidth;
-
-    const columns = calculateColumnCount(
-        enemies.length,
-        maximumColumns
-    );
-
-    const rows = calculateRowCount(
-        enemies.length,
-        columns
-    );
-
-    const positions = [];
-
-    let maximumFormationWidth = 0;
-    let maximumFormationHeight = 0;
-    let maximumFormationDepth = 0;
-
-    for (let row = 0; row < rows; row += 1) {
-        const rowStart = row * columns;
-        const rowEnemies = enemies.slice(
-            rowStart,
-            rowStart + columns
-        );
-
-        const rowWidth = calculateRowWidth(
-            rowEnemies,
-            horizontalSpacing,
-            maximumWidth
-        );
-
-        maximumFormationWidth = Math.max(
-            maximumFormationWidth,
-            rowWidth
-        );
-
-        let currentX = -rowWidth / 2;
-
-        for (let column = 0; column < rowEnemies.length; column += 1) {
-            const enemy = rowEnemies[column];
-
-            const width = enemy.dimensions.width * enemy.scale;
-            const height = enemy.dimensions.height * enemy.scale;
-            const depth = enemy.dimensions.depth * enemy.scale;
-
-            const x = currentX + width / 2;
-            const z = baseDepth - row * (
-                depth + depthSpacing
-            );
-
+    const positions = []; let maximumFormationWidth = 0, maximumFormationHeight = 0;
+    let depthCursor = Math.abs(baseDepth);
+    for (let rowIndex = 0; rowIndex < rowGroups.length; rowIndex += 1) {
+        const group = rowGroups[rowIndex];
+        maximumFormationWidth = Math.max(maximumFormationWidth, group.width);
+        const rowDepth = Math.max(...group.enemies.map(enemy => enemy.dimensions.depth * enemy.scale));
+        let currentX = -group.width / 2;
+        for (let column = 0; column < group.enemies.length; column += 1) {
+            const enemy = group.enemies[column], width = enemy.dimensions.width * enemy.scale;
+            const height = enemy.dimensions.height * enemy.scale, depth = enemy.dimensions.depth * enemy.scale;
             positions.push({
-                id: enemy.id,
-                name: enemy.name,
-                size: enemy.size,
-
-                slot: {
-                    row: row + 1,
-                    column: column + 1,
-                    index: positions.length
-                },
-
-                position: {
-                    x,
-                    y: floorHeight,
-                    z
-                },
-
-                rotation: {
-                    x: 0,
-                    y: Math.PI,
-                    z: 0
-                },
-
-                scale: enemy.scale,
-
-                dimensions: {
-                    width,
-                    height,
-                    depth
-                }
+                id: enemy.id, name: enemy.name, size: enemy.size,
+                slot: { row: rowIndex + 1, column: column + 1, index: positions.length },
+                position: { x: currentX + width / 2, y: floorHeight, z: -(depthCursor + depth / 2) },
+                rotation: { x: 0, y: Math.PI, z: 0 },
+                scale: enemy.scale, dimensions: { width, height, depth }
             });
-
-            maximumFormationHeight = Math.max(
-                maximumFormationHeight,
-                height
-            );
-
-            maximumFormationDepth = Math.max(
-                maximumFormationDepth,
-                Math.abs(z) + depth / 2
-            );
-
+            maximumFormationHeight = Math.max(maximumFormationHeight, height);
             currentX += width + horizontalSpacing;
         }
+        depthCursor += rowDepth + depthSpacing;
     }
-
     return {
-        enemyCount: enemies.length,
-        rowCount: rows,
-        columnCount: columns,
-
-        positions,
-
-        bounds: {
-            width: maximumFormationWidth,
-            height: maximumFormationHeight,
-            depth: maximumFormationDepth
-        }
+        enemyCount: enemies.length, rowCount: rowGroups.length,
+        columnCount: Math.max(...rowGroups.map(group => group.enemies.length)), positions,
+        bounds: { width: maximumFormationWidth, height: maximumFormationHeight, depth: depthCursor - depthSpacing }
     };
 }
 
