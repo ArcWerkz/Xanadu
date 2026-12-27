@@ -53,7 +53,7 @@ The eligibility rule is semantic rather than tied to a visual category: if a fut
 
 ## Architecture construction
 
-`ARCHITECTURE.js` builds wall/floor groups from geometry descriptors and adds/removes generated groups from the supplied Three.js scene. Geometry Authority owns the architecture builder instance, not the World scene itself.
+`ARCHITECTURE.js` builds perimeter walls, authored profile walls, continuous line-segment walls, and floor groups from geometry descriptors, then adds/removes generated groups from the supplied Three.js scene. Geometry Authority owns the architecture builder instance, not the World scene itself.
 
 ## Material pipeline
 
@@ -69,20 +69,17 @@ Material Authority coordinates Material Registry, Session Cache, and Material Pr
 
 The current registry includes floor, start-room floor, wall, and pillar material identities. The floor and wall source sets have repository texture assets; start-room texture input remains unset and uses the standard floor fallback.
 
-## Authored wall profiles
+## Authored wall geometry
 
-The Dungeon Map Designer keeps floor terrain, edge markings, and authored wall profiles as separate layers. The wall layer is independent of BMP terrain colors and is retained in the existing `.objects.json` and `.mapdata` sidecars; older sidecars without wall records remain valid.
+The Dungeon Map Designer keeps floor terrain, edge markings, and authored wall geometry as separate layers. Wall data is independent of BMP terrain colors and remains compatible with older `.objects.json` and `.mapdata` sidecars that omit wall records.
 
-Each logical tile can contain one authored top-down wall profile:
+Each logical tile can contain one authored top-down wall profile: `slash` (lower-left to upper-right), `backslash` (upper-left to lower-right), `leftBracket` (three-sided return open right), or `rightBracket` (three-sided return open left). The 1×1, 3×3, and 5×5 brushes paint profiles continuously; Subtract removes profiles without changing terrain, edges, or placements.
 
-- `slash` — diagonal from lower-left to upper-right.
-- `backslash` — diagonal from upper-left to lower-right.
-- `leftBracket` — three-sided return open to the right.
-- `rightBracket` — three-sided return open to the left.
+The **Line Segment** mode creates a continuous straight wall between two clicked tile centers. Its endpoints are integer map-cell coordinates and it is independent of the four preset profiles. The editor previews the pending segment before the second endpoint is committed.
 
-The Designer provides 1×1, 3×3 (9-segment), and 5×5 (25-segment) paint brushes. Subtract removes the wall profile under each dragged tile without changing terrain, edge markings, or placements. Repainting a tile replaces its existing profile.
+The wall-height control is per floor and applies to all authored profile and line-segment walls on that floor. Its default is 3 world units; accepted values are whole numbers from 1 through 20. The numeric field and slider stay synchronized, and the cross-section preview updates live while scrubbing. Legacy sidecars without an authored height retain the default of 3.
 
-JSON sidecars store optional `walls` entries as `{x, z, profile}`. Mapdata sidecars store `wall=x|z|profile` records. Dungeon Builder validates bounds, profile names, and duplicate tile entries, then passes profile geometry to Architecture. Architecture constructs the wall segments using the existing `wallHeight` and `wallThickness` runtime settings; no separate wall-height or wall-thickness authoring controls are introduced.
+JSON sidecars store profile entries as `{x, z, profile}` and line segments as `{kind: "segment", x1, z1, x2, z2}` inside the existing `walls` array, with `wallHeight` at the sidecar root. Mapdata uses `wall=x|z|profile`, `wallSegment=x1|z1|x2|z2`, and `wallHeight=<integer>` records. Dungeon Builder validates bounds, endpoint distinction, profile names, and whole-number height, then passes separate profile-wall and line-segment descriptors to Architecture. Architecture constructs both using the authored height and existing wall thickness.
 
 Black BMP cell centers are decoded into explicit void cells rather than discarded. Dungeon Builder keeps void cells separate from walkable floor tiles, places their surfaces at a configurable negative elevation (`voidDepth`, default 2 world units), and creates a vertical drop face only where a floor tile borders a void cell. Ordinary outer-boundary walls remain unchanged. Void depth (`voidDepth`, default 2 world units) and drop-face thickness (`voidEdgeThickness`, default 0.04 world units) are independent of normal wall height and thickness.
 
