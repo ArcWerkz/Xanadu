@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.121
+   Version: 1.9.122
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1434,8 +1434,8 @@ function tickSoulEtcherAbsorbRegeneration(actorId) {
     if (!actor || !effect || Number(actor.vitals?.hp) <= 0) return false;
     let hp;
     if (actorId === "player") {
-        // Gameplay State is authoritative for Player HP. Do not derive the
-        // recovery from a potentially stale Battle participant snapshot.
+        // Battle participant vitals are authoritative during combat.
+        // Gameplay State mirrors the resulting HP for persistence outside battle.
         const player = GAME_STATE_AUTHORITY.getPlayerState();
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         const currentHp = Number(currentPlayer?.vitals?.hp);
@@ -1961,7 +1961,6 @@ function resolveSoulEtcherPlayerTurnStart() {
     tickSoulEtcherAbsorbRegeneration("player");
     if (finishBattleIfResolved()) return;
     const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-    const player = GAME_STATE_AUTHORITY.getPlayerState();
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
     if (currentPlayer?.metadata?.soulEtcherPrimed === true &&
         currentPlayer.metadata?.soulEtcherDetonateReady !== true &&
@@ -3761,7 +3760,6 @@ async function executePlayerClassAbility(action) {
 
     if (skillId === "body_horror_heart") {
         if (classId !== "soul_etcher") throw new Error("The Body Horror Heart is only available to the Soul Etcher.");
-        const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
         const currentHp = Number(currentPlayer?.vitals?.hp);
         if (!currentPlayer || !Number.isFinite(currentHp) || currentHp <= 1) throw new Error("The Heart requires at least 2 current Player HP.");
