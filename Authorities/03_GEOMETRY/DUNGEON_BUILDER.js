@@ -738,8 +738,8 @@ function parseMapDataText(text, mapTiles = null) {
     if (role !== "battleMap" && (battlePosition || battleFloorSizeSeen || battleFloorTypeSeen)) throw new Error("[XANADU] Battle Floor metadata requires a Battle Map floor.");
     if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");
     if (battlePosition && Array.isArray(mapTiles) && !mapTiles.some(tile => tile.x === battlePosition.x && tile.z === battlePosition.z && ["battleRoom", "bossRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Player must stand on Battle Room or Boss Room terrain.");
-    if (role === "battleMap" && battleFloorSize !== "free") {
-        const size = Number(battleFloorSize), roomTiles = (mapTiles || []).filter(tile => tile.terrain === battleFloorType);
+    if (role === "battleMap" && battleFloorSize !== "free" && Array.isArray(mapTiles)) {
+        const size = Number(battleFloorSize), roomTiles = mapTiles.filter(tile => tile.terrain === battleFloorType);
         if (roomTiles.length !== size * size) throw new Error("[XANADU] Battle Floor preset does not match its saved tile footprint.");
         const xs = roomTiles.map(tile => tile.x), zs = roomTiles.map(tile => tile.z);
         if (Math.max(...xs) - Math.min(...xs) + 1 !== size || Math.max(...zs) - Math.min(...zs) + 1 !== size) throw new Error("[XANADU] Battle Floor preset must remain a complete square.");
