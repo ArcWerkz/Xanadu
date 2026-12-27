@@ -3884,3 +3884,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Reorganized Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions into individually expandable/collapsible bordered sections stacked vertically in the Toolbox. Sections start expanded and maintain independent disclosure state.
 - Removed the persistent wall-tool instruction paragraph; brush and subtract guidance now appears as contextual tooltips on the relevant controls. Existing tool buttons retain their contextual tooltips.
 - Presentation-only change. Map authoring, wall data, and runtime behavior are unchanged. No browser visual or interaction test was performed.
+
+
+## 2026-12-26 — Soul Etcher live Heart health meter
+
+- Converted the polygonal Body Horror Heart into a background-image meter with a clipped red blood fill that tracks current Player HP relative to maximum HP.
+- Replaced the normalized decimal with a white mechanical-counter readout showing current / maximum HP. The text itself is the clickable HP-transfer control; the heart artwork is not clickable.
+- Removed the button frame, border, and background from the readout. Preserved the existing transfer command, disabled conditions, health/Absorb feedback, and clone-slot presentation.
+- Interface Authority advanced to **1.26.91**. Source-level verification only; no browser visual or in-game rendering test was performed.
