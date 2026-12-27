@@ -613,28 +613,33 @@ async function parseXmapBuffer(buffer) {
     const floors = payload.floors.map((record, index) => {
         if (!record || record.index !== index || typeof record.id !== "string" ||
             !/^[A-Za-z0-9_-]+$/.test(record.id) || typeof record.bitmap !== "string" ||
-            typeof record.mapdata !== "string") throw new TypeError("[XANADU] XMAP floor record " + index + " is invalid.");
+            typeof record.mapdata !== "string" || (record.role != null && !["dungeon","battleMap"].includes(record.role)) || (record.instanceMode != null && !["shared","unique"].includes(record.instanceMode))) throw new TypeError("[XANADU] XMAP floor record " + index + " is invalid.");
         let binary; try { binary = atob(record.bitmap); } catch (_) { throw new TypeError("[XANADU] XMAP floor bitmap is not valid base64."); }
         const bitmap = new Uint8Array(binary.length);
         for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
         const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles);
-        return Object.freeze({ ...map, id: record.id, floorIndex: index, floorCount: payload.floors.length,
+        return Object.freeze({ ...map, id: record.id, role: record.role || "dungeon", instanceMode: record.instanceMode || "shared", floorIndex: index, floorCount: payload.floors.length,
             placements: sidecar.placements, walls: sidecar.walls, startPosition: sidecar.startPosition,
             transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight });
     });
-    return Object.freeze({ format: "XANADU_XMAP_V1", id: payload.id, floorCount: floors.length, floors: Object.freeze(floors) });
+    const architecturalProfile = payload.architecturalProfile == null
+        ? Object.freeze({ wallHeight: floors[0].wallHeight ?? 3 })
+        : (() => { const wallHeight = payload.architecturalProfile.wallHeight; if (!Number.isInteger(wallHeight) || wallHeight < 1 || wallHeight > 20) throw new TypeError("[XANADU] XMAP architectural profile is invalid."); return Object.freeze({ wallHeight }); })();
+    const profiledFloors = floors.map(floor => Object.freeze({ ...floor, architecturalProfile, wallHeight: architecturalProfile.wallHeight }));
+    return Object.freeze({ format: "XANADU_XMAP_V1", id: payload.id, architecturalProfile, floorCount: profiledFloors.length, floors: Object.freeze(profiledFloors) });
 }
 
-async function encodeXmapBuffer(id, floors) {
+async function encodeXmapBuffer(id, floors, architecturalProfile = { wallHeight: 3 }) {
     if (typeof id !== "string" || !/^[A-Za-z0-9_-]+$/.test(id) || !Array.isArray(floors) || floors.length < 1 || floors.length > 32)
         throw new TypeError("[XANADU] XMAP requires a valid ID and 1–32 floors.");
-    const payloadObject = { format: "XANADU_XMAP_V1", version: 1, id, floors: floors.map((floor, index) => {
+    if (!architecturalProfile || !Number.isInteger(architecturalProfile.wallHeight) || architecturalProfile.wallHeight < 1 || architecturalProfile.wallHeight > 20) throw new TypeError("[XANADU] XMAP architectural profile requires wallHeight from 1 to 20.");
+    const payloadObject = { format: "XANADU_XMAP_V1", version: 1, id, architecturalProfile: { wallHeight: architecturalProfile.wallHeight }, floors: floors.map((floor, index) => {
         if (!floor || !(floor.bitmap instanceof ArrayBuffer) || typeof floor.mapdata !== "string" ||
             typeof floor.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(floor.id))
             throw new TypeError("[XANADU] XMAP floor " + index + " requires a valid ID, BMP buffer, and mapdata text.");
         const bytes = new Uint8Array(floor.bitmap); let binary = "";
         for (let offset = 0; offset < bytes.length; offset += 0x8000) binary += String.fromCharCode(...bytes.subarray(offset, Math.min(offset + 0x8000, bytes.length)));
-        return { index, id: floor.id, bitmap: btoa(binary), mapdata: floor.mapdata };
+        return { index, id: floor.id, role: floor.role || "dungeon", instanceMode: floor.instanceMode === "unique" ? "unique" : "shared", bitmap: btoa(binary), mapdata: floor.mapdata };
     }) };
     const payload = new TextEncoder().encode(JSON.stringify(payloadObject));
     if (!payload.length || payload.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP payload exceeds the 64 MiB limit.");
@@ -1000,7 +1005,7 @@ function createDungeonBuilder(options = {}) {
                 ...(placement.type === "chest" ? { accessoryType: placement.accessoryType || "random", accessoryRarity: placement.accessoryRarity || "random" } : {})
             }))
             : [];
-        plan.wallHeight = planOptions.wallHeight ?? mapData.wallHeight ?? plan.wallHeight;
+        plan.wallHeight = planOptions.wallHeight ?? mapData.architecturalProfile?.wallHeight ?? mapData.wallHeight ?? plan.wallHeight;
         if (!Number.isInteger(plan.wallHeight) || plan.wallHeight < 1 || plan.wallHeight > 20) throw new RangeError("[XANADU] Authored wall height must be a whole number from 1 to 20.");
         plan.profileWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).filter(wall => wall.kind !== "segment").map(wall => ({ x: wall.x, z: wall.z, profile: wall.profile, tileSize: plan.tileSize, height: plan.wallHeight, thickness: plan.wallThickness }));
         plan.lineSegmentWalls = (Array.isArray(mapData.walls) ? mapData.walls : []).filter(wall => wall.kind === "segment").map(wall => ({ x1: wall.x1, z1: wall.z1, x2: wall.x2, z2: wall.z2, height: plan.wallHeight, thickness: plan.wallThickness }));
