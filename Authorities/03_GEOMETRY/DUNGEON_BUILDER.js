@@ -619,7 +619,7 @@ async function parseXmapBuffer(buffer) {
         for (let i = 0; i < binary.length; i++) bitmap[i] = binary.charCodeAt(i);
         const map = parseMapBitmap(bitmap.buffer), sidecar = parseMapDataText(record.mapdata, map.tiles);
         if (record.role && sidecar.role && record.role !== sidecar.role) throw new TypeError("[XANADU] XMAP floor role metadata does not match its mapdata.");
-        return Object.freeze({ ...map, id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, floorIndex: index, floorCount: payload.floors.length,
+        return Object.freeze({ ...map, id: record.id, role: record.role || sidecar.role || "dungeon", instanceMode: record.instanceMode || "shared", battlePosition: sidecar.battlePosition, previewPosition: sidecar.previewPosition, floorIndex: index, floorCount: payload.floors.length,
             placements: sidecar.placements, walls: sidecar.walls, startPosition: sidecar.startPosition,
             transitions: sidecar.transitions, voidSettings: sidecar.voidSettings, wallHeight: sidecar.wallHeight });
     });
