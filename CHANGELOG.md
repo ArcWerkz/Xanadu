@@ -1,3 +1,9 @@
+## 2026-12-28 — Add root persistence ownership catalog
+
+- Added root `Persistence_Catalog.md`, indexing the seven persistence sections and their owning authorities/categories, method responsibilities, ownership boundaries, Battle checkpoint rule, and remaining implementation areas.
+- Recorded Gameplay and Hostile as connected on the sandbox branch; World, Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party, and Battle remain outstanding.
+- The catalog assigns responsibilities without inventing method signatures, creating authorities, moving state, or changing gameplay behavior.
+
 ## 2026-12-28 — Identify the test sandbox in the game UI
 
 - Added a persistent, non-interactive **TEST SANDBOX** label to the Interface Authority root, identifying **PERFORMANCE / GARBAGE-COLLECTION**.
