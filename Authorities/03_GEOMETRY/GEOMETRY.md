@@ -20,7 +20,7 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.1**; Architecture reports **1.1.1**. World Instance reports **1.7.12**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.2**; Architecture reports **1.1.1**. World Instance reports **1.7.14**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
