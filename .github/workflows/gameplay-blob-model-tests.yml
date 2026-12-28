@@ -6,6 +6,8 @@ on:
     branches:
       - Performance/garbage-collection
     paths:
+      - "Authorities/00_CORE/SESSION_SEED.js"
+      - "Authorities/00_CORE/CORE_ENTRY.js"
       - "Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js"
