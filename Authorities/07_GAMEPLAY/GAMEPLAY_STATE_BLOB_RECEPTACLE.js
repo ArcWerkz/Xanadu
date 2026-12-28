@@ -413,7 +413,14 @@ export function createGameplayStateBlobReceptacle({
             throw new Error("[XANADU] Gameplay snapshot would be normalized or rejected; live state was untouched.");
         }
 
-        authority.restoreSnapshot(cloneJson(stagedPayload, "Live restore payload"), { preserveLog: false });
+        const restoreOperationId = idFactory("op");
+        const restoreEventId = idFactory("event");
+        authority.restoreSnapshot(cloneJson(stagedPayload, "Live restore payload"), {
+            preserveLog: false,
+            sourceBlobToken: blobToken,
+            operationId: restoreOperationId,
+            eventId: restoreEventId
+        });
         const livePayload = cloneJson(authority.getState(), "Restored Gameplay state");
         const liveHash = await hashPayload(livePayload);
         if (liveHash !== blob.payloadHash) {
@@ -427,7 +434,12 @@ export function createGameplayStateBlobReceptacle({
             retained = await captureCommittedState({
                 revision: restoredRevision,
                 payload: livePayload,
-                operation: { method: "restoreSnapshot", arguments: { sourceBlobToken: blobToken } }
+                operation: {
+                    method: "restoreSnapshot",
+                    operationId: restoreOperationId,
+                    eventId: restoreEventId,
+                    arguments: { sourceBlobToken: blobToken, preserveLog: false }
+                }
             });
         } catch (error) {
             retentionError = String(error?.message || error);
