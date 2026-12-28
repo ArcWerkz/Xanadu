@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.14";
+const AUTHORITY_VERSION = "1.3.15";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -147,7 +147,7 @@ function createTurnAuthority(dependencies = {}) {
         if (side === "party" && state.phase !== TURN_PHASES.DOG) return false;
         if (side === "enemy" && state.phase !== TURN_PHASES.ENEMY) return false;
         const consumed = consumePressTurnActionInternal(side);
-        if (consumed) state.revision += 1;
+        if (consumed) publish();
         return consumed;
     }
 
