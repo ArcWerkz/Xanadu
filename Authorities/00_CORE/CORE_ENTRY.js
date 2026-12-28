@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.148
+   Version: 1.9.149
 
    Responsibilities:
    - Register all runtime authorities.
@@ -21,7 +21,7 @@
 
 import "./BOOTSTRAP.js";
 
-import { ensureSessionSeed, plantSessionSeed }
+import { ensureSessionSeed, plantSessionSeed, getSessionSeed }
     from "./SESSION_SEED.js";
 
 // Reuse the active run identity across browser reloads.
@@ -32,6 +32,9 @@ import CORE_AUTHORITY
 
 import GAME_STATE_AUTHORITY
     from "../07_GAMEPLAY/GAME_STATE_AUTHORITY.js";
+
+import { createGameplayBlobRuntime }
+    from "../07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js";
 
 import { PLAYER_CLASS_ABILITIES }
     from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
@@ -127,6 +130,7 @@ import {
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 
+let gameplayBlobRuntime = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
 const mapPersistenceLedger = new Map();
@@ -159,6 +163,42 @@ let activeBattleWorldContext = null;
 let activeBattleRoomTileKeys = null;
 let activeBattleRoomTiles = null;
 let stalkerEncounterNumber = 0;
+
+function startGameplayBlobCapture() {
+    const sessionId = getSessionSeed();
+    if (!sessionId) {
+        console.error("[XANADU] Gameplay persistence was not started because the canonical session seed is missing.");
+        return null;
+    }
+
+    const previous = gameplayBlobRuntime;
+    if (previous) {
+        // close() unsubscribes synchronously before awaiting any queued writes.
+        previous.close().catch(error => {
+            console.error("[XANADU] Previous Gameplay blob capture did not close cleanly.", error);
+        });
+    }
+
+    gameplayBlobRuntime = createGameplayBlobRuntime({
+        authority: GAME_STATE_AUTHORITY,
+        sessionId,
+        captureInitialState: true,
+        onError: (error, context) => {
+            console.error("[XANADU] Gameplay persistence is unavailable or a capture failed.", context, error);
+        }
+    });
+
+    if (!gameplayBlobRuntime.enabled) {
+        console.warn("[XANADU] Gameplay persistence is disabled for this session.", gameplayBlobRuntime.error);
+        return gameplayBlobRuntime;
+    }
+
+    console.info("[XANADU] Gameplay blob capture connected.", {
+        sessionId,
+        authorityVersion: GAME_STATE_AUTHORITY.version
+    });
+    return gameplayBlobRuntime;
+}
 
 function createRoomKeyLootProvider(mapData, persistentQueues = null) {
     const roomCells = new Map();
@@ -9086,6 +9126,9 @@ console.info(
             "[XANADU] Runtime startup completed."
         );
 
+        // Gameplay is initialized now; capture its initial committed baseline.
+        startGameplayBlobCapture();
+
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
             const geometryAuthority = runtime.getAuthority("geometry");
@@ -9198,8 +9241,14 @@ console.info(
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
                     INTERFACE_AUTHORITY.setTalkEncounter(null);
+                    if (gameplayBlobRuntime) {
+                        gameplayBlobRuntime.close().catch(error => console.error("[XANADU] Gameplay capture close failed during run reset.", error));
+                        gameplayBlobRuntime = null;
+                    }
                     GAME_STATE_AUTHORITY.resetSession();
-                    plantSessionSeed(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
+                    plantSessionSeed();
+                    startGameplayBlobCapture();
+                    startGameplayBlobCapture(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
                     CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions=0;
