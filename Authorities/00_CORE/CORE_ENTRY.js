@@ -426,11 +426,15 @@ function createRoomKeyLootProvider(mapData, persistentQueues = null) {
         if (!position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return null;
         const roomId = roomCells.get(Math.floor(position.x) + "," + Math.floor(position.z));
         const queue = roomId ? keyQueues.get(roomId) : null;
-        return queue?.length ? queue.shift() : null;
+        if (!queue?.length) return null;
+        const value = queue.shift();
+        WORLD_AUTHORITY.setWorldRuntimeRecord("roomKeyLootQueues", provider.getPersistentState());
+        return value;
     };
     provider.getPersistentState = () => Object.freeze(Object.fromEntries(
         [...keyQueues.entries()].map(([roomId, queue]) => [roomId, Object.freeze([...queue])])
     ));
+    WORLD_AUTHORITY.setWorldRuntimeRecord("roomKeyLootQueues", provider.getPersistentState());
     return provider;
 }
 
@@ -8105,6 +8109,7 @@ function buildFalseCandleAssociations(mapData) {
                 required=[...candidates].sort(()=>Math.random()-0.5).slice(0,count).map(candle=>candle.id);
             }else required=[];
             falseDoorRequirementLedger.set(ledgerKey,required);
+            WORLD_AUTHORITY.setWorldRuntimeRecord("falseDoorRequirementLedger", [...falseDoorRequirementLedger.entries()].map(([key, value]) => ({ key, value: [...value] })));
         }
         falseDoorSwitches.set(door.key,required);
         for(const candleId of required){if(!falseCandleDoorLinks.has(candleId))falseCandleDoorLinks.set(candleId,[]);falseCandleDoorLinks.get(candleId).push(door.key);}
@@ -8297,7 +8302,7 @@ function resolveEyeTargetAction(targetId,action) {
         const doorKeys=falseCandleDoorLinks.get(candleId)||[];
         if(doorKeys.length){
             let opened=0,waiting=0,remoteReady=0;
-            for(const doorKey of doorKeys){const required=falseDoorSwitches.get(doorKey)||[];const complete=required.length>0&&required.every(id=>extinguishedFalseCandles.has(id));const doorId=falseDoorWorldIds.get(doorKey);if(complete&&doorId){if(world.demolishDoor(doorId))opened++;}else if(complete)remoteReady++;else waiting++;}
+            for(const doorKey of doorKeys){const required=falseDoorSwitches.get(doorKey)||[];const complete=required.length>0&&required.every(id=>extinguishedFalseCandles.has(id));const doorId=falseDoorWorldIds.get(doorKey);if(complete&&doorId){if(WORLD_AUTHORITY.demolishDoor(doorId))opened++;}else if(complete)remoteReady++;else waiting++;}
             GAME_STATE_AUTHORITY.addLog(opened?"The extinguished candle releases a hidden door.":remoteReady?"The linked switches are satisfied; a hidden door on another floor is released when reached.":"The candle goes dark. Other linked candles must also be extinguished.", "interaction");
             if(waiting)GAME_STATE_AUTHORITY.addLog(waiting+" linked door(s) still await their switches.","exploration");
         }else resolveFalseCandleEvent(target);
@@ -8316,16 +8321,16 @@ function resolveEyeTargetAction(targetId,action) {
             {id:"failed",chance:1-MEDIUM_CHANCE*2,polarity:"neutral"}
         ]);
         if(outcome==="open"){
-            if(world.dispelDoor(doorId))GAME_STATE_AUTHORITY.addLog("The false door opens.","interaction");
+            if(WORLD_AUTHORITY.dispelDoor(doorId))GAME_STATE_AUTHORITY.addLog("The false door opens.","interaction");
             else GAME_STATE_AUTHORITY.addLog("The false door resists the lockpick.","interaction");
         }else if(outcome==="damaged"){
-            world.setDoorDamaged(doorId);
+            WORLD_AUTHORITY.setDoorDamaged(doorId);
             GAME_STATE_AUTHORITY.addLog("The false door is damaged and becomes impassable.","interaction");
         }else GAME_STATE_AUTHORITY.addLog("The lockpick fails. The false door remains closed.","interaction");
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="DEMOLISH"&&target.type==="false_wall"){
-        if(world.destroyFalseWall(target.id))GAME_STATE_AUTHORITY.addLog("You demolish the false wall, exposing the passage.","interaction");
+        if(WORLD_AUTHORITY.destroyFalseWall(target.id))GAME_STATE_AUTHORITY.addLog("You demolish the false wall, exposing the passage.","interaction");
         else GAME_STATE_AUTHORITY.addLog("The false wall cannot be demolished from here.","interaction");
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
