@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.8";
+const AUTHORITY_VERSION = "1.3.9";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -211,6 +211,11 @@ function createTurnAuthority(dependencies = {}) {
         return spent;
     }
 
+    function consumePressTurn(side, count = 1) {
+        if (!isBattleActive() || isTalkEncounter()) return 0;
+        return spendPressTurns(side, count);
+    }
+
     function beginPlayerPhase() {
         if (!isBattleActive()) {
             resetTurnState();
@@ -274,9 +279,8 @@ function createTurnAuthority(dependencies = {}) {
             return beginEnemyPhase();
         }
 
-        // The party pool is shared: Player and every eligible Companion
-        // each begin the round with one action icon.
-        spendPressTurns("party", companions.length);
+        // Companion icons are consumed individually as each living
+        // Companion reaches its slot in the shared Party phase.
 
         const activeCompanion = companions.find(participant =>
             participant.id === "dog"
@@ -792,6 +796,7 @@ function createTurnAuthority(dependencies = {}) {
 
         isPlayerTurn,
         grantPlayerBonusAction,
+        consumePressTurn,
         isDogTurn,
         isEnemyTurn,
         isRoundEnd,
