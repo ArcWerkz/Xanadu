@@ -7382,7 +7382,7 @@ function setInteractionButtonMode(mode = "INSPECT", target = null) {
     const requested=String(mode).toUpperCase();
     const label=["OPEN","TALK","DISARM","LOCKPICK","EXTINGUISH","DEMOLISH","DISPEL","INTERACT"].includes(requested)?requested:"INSPECT";
     const button=state.root?.querySelector('[data-role="interaction-button"]');
-    if(button){button.textContent=label;button.dataset.command=target?.id?"eye.action:"+target.id+":"+label:"ability.inspect";}
+    if(button){button.textContent=label;button.dataset.command=target?.id?"eye.action:"+target.id+":"+label:"ability.inspect";button.setAttribute("aria-label",label);button.title=label;}
     if(target)state.pendingEyeTarget={...target};else if(label==="INSPECT")state.pendingEyeTarget=null;
     return label;
 }
