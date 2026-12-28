@@ -233,3 +233,8 @@ The current Skill Ledger defines Dissonance with target `companion_yoma` and a 2
 Negative conditions applied to hostile Yōma advance on the Yōma-turn / round-resolution clock, not on Player turns. Their existing damage, action suppression, and target-bound behavior remain unchanged. Enemy Crystal Stacks and accumulated Crystallize Stun chance retain their explicit two-turn expiry and are not folded into the general condition clock.
 
 Hostile Split Off copies use a separate utility-turn lifetime: each copy loses one duration count after completing its own turn and is removed when that count reaches zero. This is distinct from Soul Etcher's Body Horror Split Off passive, which creates or evolves flesh Companions. Runtime: CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, Skill Ledger **1.0.41**.
+
+
+## Enemy Press Turn action boundary
+
+When a hostile Yōma's scheduled Enemy action begins, one icon is consumed from the shared Enemy Press Turn pool before its attack or skill resolves. One action consumes one icon regardless of the number of targets affected. Turn Authority publishes the changed pool immediately; phase progression does not charge the same action again.
