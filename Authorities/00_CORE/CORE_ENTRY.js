@@ -133,7 +133,7 @@ import {
 let gameplayBlobRuntime = null;\nlet hostileBlobRuntime = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
-const mapPersistenceLedger = new Map();
+const mapPersistenceLedger = new Map();\nconst hostileMapPersistenceLedger = new Map();
 let activeTalkerEncounter = null;
 let pendingDoorUnlock = null;
 let pendingDeceptivePrompt = null;
@@ -8452,6 +8452,44 @@ function activateMapContent(mapData, persistence = null) {
 }
 
 
+function captureHostileMapPersistence(mapData) {
+    if (!mapData?.id) return null;
+    const prefix = "map-" + mapData.id + "-";
+    const snapshot = {
+        mapId: mapData.id,
+        manifestations: YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
+            includeInactive: true,
+            includeTriggered: true
+        }).filter(record => record.id.startsWith(prefix)),
+        stalkerMarkers: activeStalkerMarkers.map(marker => ({
+            ...marker,
+            position: marker.position ? { ...marker.position } : null
+        }))
+    };
+    hostileMapPersistenceLedger.set(mapData.id, structuredClone(snapshot));
+    return snapshot;
+}
+
+function restoreHostileMapPersistence(mapId) {
+    if (!mapId) return false;
+    const saved = hostileMapPersistenceLedger.get(mapId);
+    if (!saved) return false;
+    const prefix = "map-" + mapId + "-";
+    const current = YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
+        includeInactive: true,
+        includeTriggered: true
+    });
+    const retained = current.filter(record => !record.id.startsWith(prefix));
+    const restored = [...retained, ...saved.manifestations];
+    const state = YOMA_MANIFESTATION_AUTHORITY.getState();
+    YOMA_MANIFESTATION_AUTHORITY.restoreSnapshot({
+        manifestations: restored,
+        lastTriggeredManifestation: state.lastTriggeredManifestation
+    });
+    activeStalkerMarkers = structuredClone(saved.stalkerMarkers);
+    return true;
+}
+
 function restoreMapContentPersistence(persistence) {
     if (!persistence || typeof persistence !== "object") return false;
     for(const candleId of persistence.extinguishedFalseCandles||[])extinguishedFalseCandles.add(candleId);
@@ -8700,23 +8738,12 @@ async function resolveTransitionDestination(transition, currentMap, currentPlaye
 }
 
 function captureMapPersistence(mapData) {
+    captureHostileMapPersistence(mapData);
     return Object.freeze({
         mapData: WORLD_AUTHORITY.getMapData() || mapData,
         worldState: WORLD_AUTHORITY.getPersistentState(),
         extinguishedFalseCandles: Object.freeze([...extinguishedFalseCandles].filter(id=>id.startsWith("candle_map_"+mapData.id+"_"))),
         keyLootQueues: roomKeyLootProvider?.getPersistentState?.() || null,
-        manifestations: Object.freeze(YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
-            includeInactive: true,
-            includeTriggered: true
-        }).filter(record => record.id.startsWith("map-" + mapData.id + "-")).map(record => Object.freeze({
-            id: record.id,
-            active: record.active,
-            triggered: record.triggered
-        }))),
-        stalkerMarkers: Object.freeze(activeStalkerMarkers.map(marker => Object.freeze({
-            ...marker,
-            position: marker.position ? Object.freeze({ ...marker.position }) : null
-        }))),
         talkers: Object.freeze([...talkerRecords.values()].map(record => Object.freeze({
             id: record.id,
             talkerId: record.talkerId,
