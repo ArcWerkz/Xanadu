@@ -30,3 +30,11 @@ jobs:
 
       - name: Run Gameplay blob model tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs
+
+      - name: Set up browser test dependencies
+        run: |
+          npm install --no-save playwright
+          npx playwright install --with-deps chromium
+
+      - name: Run real-browser IndexedDB integration test
+        run: node --experimental-default-type=module Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.browser.test.mjs
