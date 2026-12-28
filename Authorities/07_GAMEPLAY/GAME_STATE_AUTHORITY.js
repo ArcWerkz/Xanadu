@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.5.13
+   Version: 1.5.14
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.13";
+const AUTHORITY_VERSION = "1.5.14";
 
 const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -78,10 +78,10 @@ const INITIAL_STATE = {
         name: "Dosa",
         class: "dosa",
         dosaBalance: { light: 0, dark: 0 },
-        hp: 10,
-        maxHp: 10,
-        mp: 5,
-        maxMp: 5,
+        hp: 11,
+        maxHp: 11,
+        mp: 5.1,
+        maxMp: 5.1,
         level: 1,
         experience: 0,
         stats: {
@@ -222,27 +222,25 @@ function assertNonNegativeNumber(value, label) {
     }
 }
 
-function validateVitals(section, label) {
-    assertNonNegativeNumber(section.hp, `${label} HP`);
-    assertNonNegativeNumber(section.maxHp, `${label} maximum HP`);
-
-    if (section.hp > section.maxHp) {
-        throw new RangeError(
-            `[XANADU] ${label} HP cannot exceed maximum HP.`
-        );
+function validateVitals(section, label, effectiveMaxHp = section.maxHp) {
+    assertNonNegativeNumber(section.hp, label + " HP");
+    assertNonNegativeNumber(section.maxHp, label + " maximum HP");
+    if (section.hp > effectiveMaxHp) {
+        throw new RangeError("[XANADU] " + label + " HP cannot exceed maximum HP.");
     }
 }
 
-function validatePlayer(player) {
-    validateVitals(player, "Player");
-
+function validatePlayer(player, equipment = data.equipment) {
+    const accessoryBonuses = getEquippedAccessoryBonuses(equipment);
+    const effectiveMaxHp = player.maxHp + accessoryBonuses.maxHp + accessoryBonuses.stats.soul;
+    const effectiveMaxMp = player.maxMp + accessoryBonuses.maxMp +
+        (Math.floor((player.stats.wit + accessoryBonuses.stats.wit) / 2) - Math.floor(player.stats.wit / 2)) +
+        accessoryBonuses.stats.soul * 0.1;
+    validateVitals(player, "Player", effectiveMaxHp);
     assertNonNegativeNumber(player.mp, "Player MP");
     assertNonNegativeNumber(player.maxMp, "Player maximum MP");
-
-    if (player.mp > player.maxMp) {
-        throw new RangeError(
-            "[XANADU] Player MP cannot exceed maximum MP."
-        );
+    if (player.mp > effectiveMaxMp) {
+        throw new RangeError("[XANADU] Player MP cannot exceed maximum MP.");
     }
 
     assertNonNegativeNumber(player.level, "Player level");
@@ -315,7 +313,7 @@ function validateState(next) {
     assertObject(next.session, "Session state");
     assertObject(next.merchant, "Merchant state");
 
-    validatePlayer(next.player);
+    validatePlayer(next.player, next.equipment);
     validateDog(next.dog);
 
     for (const key of [
@@ -417,10 +415,13 @@ function getPlayerState() {
         light: Math.max(0, Number(player.dosaBalance?.light) || 0),
         dark: Math.max(0, Number(player.dosaBalance?.dark) || 0)
     };
+    const baseWit = Number(player.stats.wit) || 0;
     const bonuses = getEquippedAccessoryBonuses();
     for (const stat of Object.keys(bonuses.stats)) player.stats[stat] += bonuses.stats[stat];
-    player.maxHp += bonuses.maxHp;
-    player.maxMp += bonuses.maxMp;
+    player.maxHp += bonuses.maxHp + bonuses.stats.soul;
+    player.maxMp += bonuses.maxMp +
+        (Math.floor(player.stats.wit / 2) - Math.floor(baseWit / 2)) +
+        bonuses.stats.soul * 0.1;
     player.hp = Math.min(player.hp, player.maxHp);
     player.mp = Math.min(player.mp, player.maxMp);
     return player;
@@ -855,7 +856,11 @@ function awardPlayerExperience(amount = 0) {
 
         const stat = statKeys[Math.floor(Math.random() * statKeys.length)];
         const increase = 1 + Math.floor(Math.random() * 3);
+        const previousWit = Number(player.stats.wit) || 0;
         player.stats[stat] += increase;
+        if (stat === "soul") player.maxHp += increase;
+        if (stat === "wit") player.maxMp += Math.floor(player.stats.wit / 2) - Math.floor(previousWit / 2);
+        if (stat === "soul") player.maxMp += increase * 0.1;
         statIncreases.push({ stat, amount: increase, level: player.level });
 
         const hpIncrease = Math.random() < 0.5 ? 1 : 3;
