@@ -871,3 +871,12 @@ This is a standalone model, not yet a performance optimization to the active com
 
 Before runtime integration, the next required work is to provide an isolated Gameplay Authority factory and a narrow commit adapter that supplies the committed payload, revision, and operation metadata without adding redundant full-state clones. Integration must then be measured against the Section One baseline.
 
+
+
+### F.10.1 Identity and occurrence metadata clarification
+
+The implemented token is version-scoped: `gameplay:v<authority-version>:sha256:<payload-hash>`. The payload hash is calculated from the canonical Gameplay payload; the Authority version is part of the token namespace so identical payload bytes from incompatible Authority versions do not resolve to one another.
+
+Revision, session, parent-token, operation, event, and timestamp data belong to revision/operation records rather than the immutable content payload. Reusing a blob therefore does not reuse or overwrite the identity of a later commit occurrence.
+
+The IndexedDB schema is at database version **2**. The upgrade removes the earlier unique `payloadHash` index because payload hashes may legitimately recur across Authority-version namespaces.
