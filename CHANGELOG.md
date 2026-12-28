@@ -4286,3 +4286,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Added Node and real-browser IndexedDB diagnostics and extended the existing workflow to run both Gameplay and Hostile suites.
 - Added explicit capture hooks for CORE-owned stalker progression at successful exploration-step processing, safe-room transitions, marker registration, mimic activation, and map persistence boundaries. Hostile owner snapshots are captured synchronously at each commit boundary so queued writes do not collapse intermediate committed states.
 - Added owner-authority validation/restore tests, manifestation allocator continuity checks, adapter commit-boundary/no-op tests, corrupted-blob and failed-write diagnostics, and real-browser IndexedDB diagnostics. No Battle persistence, Logs applet/UI, automatic reload restore, pruning, or measured GC/frame-time benchmark is claimed.
+
+
+## 2026-12-28 — Update Persistence Model dossier ownership and implementation status
+
+- Updated `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md` (the Persistence Model dossier; not the root `Persistence_Catalog.md`) with the canonical ownership assignments for Gameplay, World, Hostile, Battle, Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party.
+- Clarified that Gameplay remains the unchanged global state record; CORE_ENTRY is orchestration only; and Hostile hands active combat ownership to Battle.
+- Reconciled the dossier's current implementation boundary: Gameplay and Hostile capture models are connected; World, Battle, and the three Runtime interaction owners still require their own persistence integrations. Logs access, retention/GC, and measured performance benchmarks remain outstanding.
+- Documentation-only update. No runtime authority, code, or root `Persistence_Catalog.md` was changed.
