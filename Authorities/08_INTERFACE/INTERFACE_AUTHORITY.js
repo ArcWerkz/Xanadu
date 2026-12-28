@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.109";
+const AUTHORITY_VERSION = "1.26.110";
 
 const xmapPreviewTasks = new Map();
 
@@ -6302,6 +6302,28 @@ function renderPanelContent(panel, panelName) {
     }
 }
 
+function closeServiceTray() {
+    if (!state.serviceTrayOpen) return false;
+    state.serviceTrayOpen = false;
+    if (state.root) renderPanel();
+    return true;
+}
+
+function handleServiceTrayDocumentClick(event) {
+    if (!state.serviceTrayOpen || !(event.target instanceof Element)) return;
+    if (event.target.closest(".xan-header, [data-service-gear]")) return;
+    closeServiceTray();
+}
+
+function handleServiceTrayMovementKey(event) {
+    if (!state.serviceTrayOpen || state.menuActive || event.defaultPrevented || event.repeat) return;
+    const target = event.target;
+    if (target instanceof Element && target.closest("input, textarea, select, [contenteditable='true']")) return;
+    if (["KeyW", "KeyA", "KeyS", "KeyD", "ArrowUp", "ArrowLeft", "ArrowDown", "ArrowRight"].includes(event.code)) {
+        closeServiceTray();
+    }
+}
+
 function renderServicePane() {
     const pane = state.root.querySelector('[data-role="service-pane"]');
     const content = state.root.querySelector('[data-role="service-content"]');
@@ -6420,6 +6442,7 @@ function addLog(text, type = "system") {
    ========================================================= */
 
 function emitCommand(command) {
+    closeServiceTray();
     const detail = {
         command,
         panel: getPanel(),
@@ -7676,6 +7699,8 @@ function initialize(context = {}) {
         const changeHandler = event => handleChange(event);
         const productContextLayoutHandler = () => positionProductContext();
         const productContextDocumentClickHandler = event => handleProductContextDocumentClick(event);
+        const serviceTrayDocumentClickHandler = event => handleServiceTrayDocumentClick(event);
+        const serviceTrayMovementKeyHandler = event => handleServiceTrayMovementKey(event);
         const turnMenuLayoutHandler = () => renderTurnMenu();
 
         state.root.addEventListener("click", clickHandler);
@@ -7688,6 +7713,8 @@ function initialize(context = {}) {
         state.root.addEventListener("input", inputHandler);
         state.root.addEventListener("change", changeHandler);
         document.addEventListener("click", productContextDocumentClickHandler);
+        document.addEventListener("click", serviceTrayDocumentClickHandler);
+        document.addEventListener("keydown", serviceTrayMovementKeyHandler);
         document.addEventListener("scroll", productContextLayoutHandler, true);
         window.addEventListener("resize", productContextLayoutHandler);
         const minimapDragStart = event => beginMinimapDrag(event);
@@ -7732,6 +7759,8 @@ function initialize(context = {}) {
                 type: "click",
                 handler: productContextDocumentClickHandler
             },
+            { target: document, type: "click", handler: serviceTrayDocumentClickHandler },
+            { target: document, type: "keydown", handler: serviceTrayMovementKeyHandler },
             {
                 target: document,
                 type: "scroll",
