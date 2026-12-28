@@ -2,7 +2,7 @@
 /*
  * XANADU — SKILL EXECUTION AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/SKILL_EXECUTION_AUTHORITY.js
- * Version: 1.2.2
+ * Version: 1.2.3
  *
  * PURPOSE
  * Executes defined combat skill effects.
@@ -198,9 +198,27 @@ export function createSkillExecutionAuthority(
     }
 
     function getPlayerDamageStatBonus(statKey) {
-        const player = getPersistentActor("player");
-        const stat = Number(player?.stats?.[statKey]);
-        return Number.isFinite(stat) ? stat * 0.10 : 0;
+        const player = typeof gameStateAuthority.getPlayerState === "function" ? gameStateAuthority.getPlayerState() : getPersistentActor("player");
+        const stats = player?.stats || {};
+        const wit = Math.max(0, Number(stats.wit) || 0);
+        const soul = Math.max(0, Number(stats.soul) || 0);
+        const might = Math.max(0, Number(stats.might) || 0);
+        switch (String(statKey || "").toLowerCase()) {
+            case "wit":
+            case "spell": return wit * 0.5;
+            case "soul":
+            case "discipline": return wit * 0.5 + might * 0.20;
+            case "might":
+            case "class": return might * 0.25;
+            case "companion": return soul * 0.25;
+            default: return 0;
+        }
+    }
+
+    function getPlayerAilmentEvasionChance() {
+        const player = typeof gameStateAuthority.getPlayerState === "function" ? gameStateAuthority.getPlayerState() : getPersistentActor("player");
+        const humanity = Math.max(0, Number(player?.stats?.humanity) || 0);
+        return Math.min(1, Math.floor(humanity / 5) * 0.03);
     }
 
     function getActorVitals(actorId, participant) {
@@ -531,7 +549,7 @@ export function createSkillExecutionAuthority(
             : {};
         outgoingDamage += Number(accessoryModifiers.outgoingDamageBonus) || 0;
         if (source?.side === "party" && source.id !== "player") {
-            outgoingDamage += getPlayerDamageStatBonus("humanity");
+            outgoingDamage += getPlayerDamageStatBonus("companion");
             const sadFluteActive = battleAuthority.getParticipants("party").some(participant =>
                 participant.metadata?.profileId === "sad_flute"
             );
@@ -588,8 +606,12 @@ export function createSkillExecutionAuthority(
             multiplier * (ironhide?.incomingDamageMultiplier ?? 1) *
             (spellbookFrenzied ? Number(getSkillRules("frenzied")?.effect?.incomingDamageMultiplier) || 1 : 1) *
             (spellbookCurseWord ? Number(getSkillRules("curse_word")?.effect?.incomingDamageMultiplier) || 1 : 1);
+        const playerMight = target.id === "player"
+            ? Math.max(0, Number((typeof gameStateAuthority.getPlayerState === "function" ? gameStateAuthority.getPlayerState() : getPersistentActor("player"))?.stats?.might) || 0)
+            : 0;
+        const afterPlayerStatReduction = mitigatedDamage * (1 - Math.min(1, playerMight * 0.0001));
         const brace = target.id === "dog" ? targetConditions.find(condition => condition.type === "brace_active" && Number(condition.remainingTurns) > 0) : null;
-        let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, mitigatedDamage) : mitigatedDamage;
+        let appliedDamage = guard ? Math.min(guard.maxIncomingDamage || 1, afterPlayerStatReduction) : afterPlayerStatReduction;
         let remainingHP = Math.max(0, currentHP - appliedDamage);
         let enteredDogHibernation = target.id === "dog" && remainingHP <= 0;
         const actorUpdates = {
@@ -851,25 +873,26 @@ export function createSkillExecutionAuthority(
             target.vitals?.hp > 0
         );
         const successful = Math.random() < rules.effect.chance;
+        const targetResults = [];
         if (successful) {
             for (const target of targets) {
-                const conditions = [...(target.conditions || []).filter(condition =>
-                    condition.type !== "roar_stagger"
-                ), {
-                    type: "roar_stagger",
-                    sourceId: actorId,
-                    // Roar is applied during the enemy phase. The extra
-                    // boundary count preserves its full duration through
-                    // the following party phase before round-end expiry.
-                    remainingTurns: rules.effect.durationTurns + 1
+                const evasionChance = target.id === "player" ? getPlayerAilmentEvasionChance() : 0;
+                if (evasionChance > 0 && Math.random() < evasionChance) {
+                    targetResults.push({ targetId: target.id, damage: 0, remainingHP: target.vitals.hp, ailmentEvaded: true, evasionChance });
+                    continue;
+                }
+                const conditions = [...(target.conditions || []).filter(condition => condition.type !== "roar_stagger"), {
+                    type: "roar_stagger", sourceId: actorId, remainingTurns: rules.effect.durationTurns + 1
                 }];
                 battleAuthority.updateParticipant(target.id, { conditions });
+                targetResults.push({ targetId: target.id, damage: 0, remainingHP: target.vitals.hp });
             }
+        } else {
+            targetResults.push(...targets.map(target => ({ targetId: target.id, damage: 0, remainingHP: target.vitals.hp })));
         }
         return createResult(true, {
             skillId, actorId, outcome: successful ? "success" : "miss",
-            targets: targets.map(target => ({ targetId: target.id, damage: 0, remainingHP: target.vitals.hp })),
-            chance: rules.effect.chance,
+            targets: targetResults, chance: rules.effect.chance,
             cost: { hp: rules.cost.hp }
         });
     }
