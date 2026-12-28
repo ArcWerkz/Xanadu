@@ -1,5 +1,5 @@
-# Focused regression checks for the Section One Gameplay persistence model.
-name: Gameplay and Hostile Blob Model Tests
+# Focused regression checks for owner-scoped persistence models.
+name: Gameplay, Hostile, and World Blob Model Tests
 
 on:
   push:
@@ -14,6 +14,12 @@ on:
       - "Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.browser.test.mjs"
+      - "Authorities/01_WORLD/WORLD_AUTHORITY.js"
+      - "Authorities/01_WORLD/WORLD_INSTANCE.js"
+      - "Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.js"
+      - "Authorities/01_WORLD/WORLD_BLOB_COMMIT_ADAPTER.js"
+      - "Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.test.mjs"
+      - "Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.browser.test.mjs"
       - "Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.js"
       - "Authorities/07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js"
       - "Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.test.mjs"
@@ -40,6 +46,10 @@ jobs:
 
       - name: Check Hostile source syntax
         run: |
+          node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_AUTHORITY.js
+          node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_INSTANCE.js
+          node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.js
+          node --experimental-default-type=module --check Authorities/01_WORLD/WORLD_BLOB_COMMIT_ADAPTER.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js
@@ -53,6 +63,9 @@ jobs:
       - name: Run Hostile blob model tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.test.mjs
 
+      - name: Run World blob model tests
+        run: node --experimental-default-type=module --test Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.test.mjs
+
       - name: Set up browser test dependencies
         run: |
           npm install --no-save playwright
@@ -63,3 +76,6 @@ jobs:
 
       - name: Run real-browser Hostile IndexedDB integration test
         run: node --experimental-default-type=module Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.browser.test.mjs
+
+      - name: Run real-browser World IndexedDB integration test
+        run: node --experimental-default-type=module Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.browser.test.mjs
