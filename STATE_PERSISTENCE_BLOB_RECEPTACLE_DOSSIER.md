@@ -946,7 +946,7 @@ Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the s
 - Authorities/07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js: subscribes to the existing Yōma Encounter and Yōma Manifestation state owners, serializes capture work, captures a session baseline, and isolates persistence errors from gameplay.
 - YOMA_ENCOUNTER_AUTHORITY.js **1.4.2**: non-mutating validateSnapshot() and owner-mediated restoreSnapshot() for movement threshold/counter and last encounter state.
 - YOMA_MANIFESTATION_AUTHORITY.js **1.3.1**: non-mutating validateSnapshot() and owner-mediated restoreSnapshot() for complete manifestation records, last-triggered metadata, and the next generated-ID allocator value.
-- CORE_ENTRY.js **1.9.153**: connects Hostile capture to the canonical SESSION_SEED session ID after runtime startup and after each explicit fresh-session reset. The composite payload contains encounter state, manifestation state, map ID, stalker marker state, and stalker encounter counter. A read/restore bridge is exposed as window.XANADU_HOSTILE_PERSISTENCE.
+- CORE_ENTRY.js **1.9.154**: connects Hostile capture to the canonical SESSION_SEED session ID after runtime startup and after each explicit fresh-session reset. The composite payload contains encounter state, manifestation state, map ID, stalker marker state, and stalker encounter counter. A read/restore bridge is exposed as window.XANADU_HOSTILE_PERSISTENCE.
 - CORE_ENTRY.js maintains a separate in-memory Hostile map-state ledger. captureMapPersistence() now retains World state and Talker state only; manifestation and stalker progress are captured/restored through the separate Hostile ledger. This keeps World and Hostile payload ownership distinct while preserving map transition behavior.
 
 ### Capture and restore boundaries
@@ -960,7 +960,7 @@ Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the s
 
 ### Diagnostics
 
-- Node tests cover content deduplication with distinct event IDs, exact payload retrieval, exact restore, rejection of normalization before apply, and invalid cyclic/non-finite payloads.
+- Node tests cover content deduplication with distinct event IDs, exact payload retrieval, exact restore, rejection of normalization before apply, invalid cyclic/non-finite payloads, corrupted stored payloads, failed writes, source-owner restoration, allocator continuity, synchronous adapter capture, and no-op suppression.
 - Playwright/Chromium browser integration covers real IndexedDB capture ordering, deduplication, reinitialization/reload-style retrieval, parent linkage, and exact restore.
 - The existing Gameplay model tests remain in the same workflow and continue to run alongside Hostile diagnostics.
 - No heap/GC/frame-time benchmark is claimed. Hostile payload serialization remains proportional to the retained Hostile payload size.
