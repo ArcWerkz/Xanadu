@@ -25,3 +25,6 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 - **Embolden** — Connected; grants all living friendly Companions +1 damage during their next turn.
 - **Burned** — Connected; deals 1 Player damage per successful exploration step for 3 steps and 1 damage at round end for 3 combat turns.
 
+## Runtime duration clock
+
+Burned is a negative condition on the Player and its combat duration advances after the Player completes a turn; its exploration duration remains measured in successful movement steps. Embolden remains a next-Companion-turn effect, not a Player-round duration. Entice remains target-bound until the affected Yōma dies.
