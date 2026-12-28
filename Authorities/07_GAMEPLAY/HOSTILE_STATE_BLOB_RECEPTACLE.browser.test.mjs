@@ -55,7 +55,7 @@ try {
         const coreSource = await coreResponse.text();
         const encounterSource = await encounterResponse.text();
         const manifestationSource = await manifestationResponse.text();
-        const mapCapture = coreSource.match(/function captureMapPersistence\\(mapData\\) \\{[\\s\\S]*?\\n\\}/)?.[0] || "";
+        const mapCapture = coreSource.match(/function captureMapPersistence\(mapData\) \{[\s\S]*?\n\}/)?.[0] || "";
         if (!coreSource.includes("restoreHostileBlobExact") ||
             !coreSource.includes("YOMA_ENCOUNTER_AUTHORITY.validateSnapshot") ||
             !coreSource.includes("YOMA_MANIFESTATION_AUTHORITY.validateSnapshot") ||
