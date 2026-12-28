@@ -38,6 +38,34 @@ test("Hostile exact restore validates before applying and verifies the resulting
     assert.notEqual(restored.restoreEventId, captured.event.eventId);
 });
 
+test("Hostile exact restore reports verified live restoration when its history write fails", async () => {
+    const base = createMemoryHostileBlobStorage();
+    let failWrites = false;
+    const storage = {
+        getBlob: token => base.getBlob(token),
+        getLatest: sessionId => base.getLatest(sessionId),
+        getEvent: eventId => base.getEvent(eventId),
+        commit: input => failWrites
+            ? Promise.reject(new Error("restore history unavailable"))
+            : base.commit(input)
+    };
+    const receptacle = createHostileStateBlobReceptacle({ storage, sessionId: "restore-retention-session" });
+    const source = { encounter: { movementSteps: 4 }, manifestations: [], stalkers: [] };
+    const captured = await receptacle.captureCommitted(source);
+    let live = { encounter: { movementSteps: 0 }, manifestations: [], stalkers: [] };
+    failWrites = true;
+    const result = await receptacle.restoreExact(captured.blobToken, {
+        validate: async value => structuredClone(value),
+        apply: async value => { live = structuredClone(value); return true; },
+        read: async () => structuredClone(live)
+    });
+    assert.equal(result.restored, true);
+    assert.equal(result.restoreEventRetained, false);
+    assert.equal(result.restoreEventId, null);
+    assert.match(result.persistenceError, /history unavailable/);
+    assert.deepEqual(live, source);
+});
+
 test("Hostile restore rejects normalization before live state is touched", async () => {
     const receptacle = createHostileStateBlobReceptacle({ storage: createMemoryHostileBlobStorage(), sessionId: "invalid-restore-session" });
     const captured = await receptacle.captureCommitted({ state: { value: 3 } });
