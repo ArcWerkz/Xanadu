@@ -1,7 +1,7 @@
 # Xanadu — Interaction State Persistence and Blob Receptacle
 
 **Document type:** Architecture dossier  
-**Status:** Proposed architecture consolidated from design discussion; not an implementation specification  
+**Status:** Architecture dossier with canonical ownership assignments and implementation status; historical design notes are retained and superseded where explicitly stated below.  
 **Branch:** `Performance/garbage-collection`  
 **Scope:** Interaction-triggered state retention, event records, battle/world checkpoints, blob deduplication, Logs applet, restoration, and performance boundaries.
 
@@ -134,6 +134,30 @@ Initial conceptual categories:
 These are record categories, not necessarily a requirement to create one independent physical storage service per category. The storage backend and exact partitioning remain undecided.
 
 Records should identify the authority/category that owns the state. Cross-category references may be included where one event affects or needs to inspect multiple state domains.
+
+
+### 5.1 Canonical persistence ownership model
+
+The following assignments are the authoritative ownership boundaries for Xanadu persistence. They supersede the earlier illustrative four-category table above wherever the two differ.
+
+| Owner / category | Canonical responsibility | Boundary |
+|---|---|---|
+| **Gameplay** | The existing global state record. | Remains unchanged and is not split into smaller persistence owners. Persistence observes successful commits; it does not become a gameplay authority or mutate live state during capture. |
+| **World** | All non-living field objects and encounter starts that lead to NPC conversations. | Owns field-object state and those encounter-start records. It does not own dialogue state or active combat. |
+| **Hostile** | All bosses and stalkers, plus encounter starts that lead to combat. | A persistence category spanning existing owners and CORE-owned hostile progression; it is not a new gameplay Authority. It does not own active Battle state. |
+| **Battle** | Participant Log, Turn Order Registry, and Eliminative slot mechanics. | Receives the combat handoff from Hostile and owns the active battle session, participant records, turn order, and slot mechanics. |
+| **Runtime_Talk** | Dialogue state and results. | Owns talk interaction state; World owns only the field encounter start that leads into the conversation. |
+| **Runtime_Inspect** | Results of Inspect usage. | Owns Inspect result state; it does not take ownership of the inspected field object. |
+| **Runtime_Notification_Party** | Party interactions, including Dog's Feed item command, and inventory interactions that change inventory amounts or contents. | Owns the interaction/notification result for those party and inventory operations; the underlying global Gameplay record remains intact. |
+
+**Orchestration boundary:** `CORE_ENTRY` coordinates startup, routing, and handoffs. It is not a persistence state owner.
+
+**Hostile-to-Battle handoff:** Hostile owns the encounter start that leads to combat. Once combat begins, Battle owns the active session and its Participant Log, Turn Order Registry, and Eliminative slot mechanics. Hostile must not absorb those Battle records.
+
+**Runtime separation:** Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party remain distinct owners. Do not merge them into World, Gameplay, or a generic Runtime bucket.
+
+**Session identity:** All categories participating in one run use the canonical Gameplay run/session ID established by the session seed. A browser tab or runtime instance ID is not a substitute.
+
 
 ## 6. Immutable blob payloads and tokens
 
@@ -976,3 +1000,37 @@ Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the s
 - The Logs applet/UI is not implemented by this pass. The read/restore API is exposed for integration, but no new always-visible UI control was added.
 - Automated restore on page reload is intentionally not enabled. A caller must explicitly select and restore a retained token.
 - IndexedDB transaction failure handling prevents an event reference from being committed without its blob. No retention pruning or garbage collection is implemented.
+
+
+## 10.10 Canonical owner assignment and current implementation boundary — 2026-12-28
+
+This section records the user's canonical ownership model and is authoritative over earlier conceptual category examples in this dossier.
+
+### Canonical ownership
+
+- **Gameplay:** remains the existing global state record, unchanged and unsplit.
+- **World:** owns all non-living field objects and encounter starts leading to NPC conversations.
+- **Hostile:** owns bosses, stalkers, and encounter starts leading to combat.
+- **Battle:** owns the active battle session, Participant Log, Turn Order Registry, and Eliminative slot mechanics after the Hostile-to-Battle handoff.
+- **Runtime_Talk:** owns dialogue state/results.
+- **Runtime_Inspect:** owns Inspect results.
+- **Runtime_Notification_Party:** owns Party interactions (including Dog's Feed item command) and inventory interactions that change inventory amounts or contents.
+- **CORE_ENTRY:** orchestration only; it is not a state owner.
+
+### Implemented versus outstanding
+
+- **Gameplay:** canonical session identity and runtime blob capture are connected. Exact-state capture/restore model and browser integration tests exist. Automatic reload restoration is not enabled.
+- **Hostile:** capture and exact-restore model are connected to runtime startup and fresh-session reset. Encounter, manifestation, map identity, and stalker progression are included. Allocator continuity and post-restore history-retention failure behavior are covered.
+- **World:** persistence ownership is assigned, but a complete World-owned durable capture/restore integration is not yet established by the implemented Gameplay and Hostile models.
+- **Battle:** separate persistence model remains outstanding. Its scope is the active battle session and the three named Battle records; it must not be folded into Hostile.
+- **Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party:** ownership is assigned; dedicated persistence capture/restore integrations remain outstanding.
+- **Logs access/interface, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks:** remain outstanding. No implementation or performance result is implied by this ownership update.
+
+### Capture and restore invariants
+
+- Persistence observes successful owner commits; it does not decide gameplay outcomes or mutate live state during capture.
+- Capture failure must remain isolated from gameplay actions and startup.
+- Restore must validate through the owning authority and apply through its supported owner API.
+- A Hostile restore does not restore Battle state. A Gameplay restore does not overwrite World field objects or Runtime interaction state.
+- A checkpoint occurrence remains distinct even when its immutable payload is deduplicated against another occurrence.
+- Battle creates a silent checkpoint at each player-turn opening, with a unique checkpoint identity and relevant battle/participant state. Identical payload content may reuse a blob.
