@@ -159,13 +159,30 @@ test("typed canonical encoding distinguishes undefined from absent properties", 
     assert.notEqual(withUndefined.blobToken, absent.blobToken);
 });
 
+test("canonical encoding preserves sparse array slots and negative zero", async () => {
+    const receptacle = makeReceptacle();
+    const payload = makeState(11);
+    payload.values = new Array(2);
+    payload.values[1] = -0;
+    const captured = await receptacle.captureCommittedState({
+        revision: 1,
+        payload,
+        operation: { method: "commit" }
+    });
+    const restored = (await receptacle.readBlob(captured.blobToken)).payload;
+
+    assert.equal(Object.prototype.hasOwnProperty.call(restored.values, 0), false);
+    assert.equal(Object.prototype.hasOwnProperty.call(restored.values, 1), true);
+    assert.equal(Object.is(restored.values[1], -0), true);
+});
+
 test("rejects a corrupted stored payload during retrieval", async () => {
     const baseStorage = createMemoryGameplayBlobStorage();
     const storage = {
         ...baseStorage,
         async getBlob(token) {
             const blob = await baseStorage.getBlob(token);
-            if (blob) blob.payload.player.hp = 99;
+            if (blob) blob.payloadEncoding = "tampered";
             return blob;
         }
     };
