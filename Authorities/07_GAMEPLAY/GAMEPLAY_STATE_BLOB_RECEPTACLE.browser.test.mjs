@@ -234,14 +234,6 @@ try {
             worldObjectsUnchanged: true
         }
     };
-            captureSequences: [first.captureSequence, second.captureSequence, duplicate.captureSequence],
-            deduplicated: !duplicate.blobStored,
-            latestCaptureSequence: latest.captureSequence,
-            payloadRecovered: true,
-            operationRecovered: true,
-            parentLinkRecovered: true,
-            priorBlobRetained: true
-        };
     });
     assert.deepEqual(result.captureSequences, [1, 2, 3]);
     assert.equal(result.deduplicated, true);
