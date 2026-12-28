@@ -858,9 +858,20 @@ function decodeLocalBitmap(buffer){
   }
   const readEdge=(x,z,side,px,py)=>{
     const color=rgbAt(px,py);
-    if(!Object.prototype.hasOwnProperty.call(edgeByColor,color))throw new Error("Unknown edge color at map edge "+x+","+z+".");
-    const type=edgeByColor[color];
-    if(type)nextEdges.set(edgeKey(x,z,side),type);
+    // Match the runtime builder's legacy edge interpretation:
+    // yellow edge pixels remain legacy Yōma markers, while other recognized
+    // terrain colors in the edge channel mean no explicit edge marker.
+    if(color==="255,255,0"){
+      nextEdges.set(edgeKey(x,z,side),"yoma");
+      return;
+    }
+    if(Object.prototype.hasOwnProperty.call(edgeByColor,color)){
+      const type=edgeByColor[color];
+      if(type)nextEdges.set(edgeKey(x,z,side),type);
+      return;
+    }
+    if(Object.prototype.hasOwnProperty.call(terrainByColor,color))return;
+    throw new Error("Unknown edge color at map edge "+x+","+z+".");
   };
   for(let x=0;x<w;x++)readEdge(x,0,"N",2*x+1,0);
   for(let z=0;z<h;z++)for(let x=0;x<w;x++){
