@@ -1,4 +1,4 @@
-## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.127
+## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.126
 
 CORE resolves the target committed by the Interface after the Eye acquisition ring completes. Acquisition writes the live object description and action instructions to the Event Log. Dedicated actions are DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL; other eligible targets use INTERACT. Normal chest loot, matching-key door opening, and Talker initiation remain routed through their existing gameplay paths.
 
