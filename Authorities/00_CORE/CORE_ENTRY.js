@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.136
+   Version: 1.9.137
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1446,17 +1446,21 @@ function createSoulEtcherClone(stage, companionSlot, options = {}) {
     const encounterId = String(BATTLE_AUTHORITY.getState().encounterId || "encounter");
     const createdAfterPlayerTurn = options.createdAfterPlayerTurn === true;
     const bioResilienceBonusHp = Math.max(0, Number(options.bioResilienceBonusHp) || 0);
+    const playerMaxHp = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState().maxHp) || 0);
     const stageData = {
-        pound_of_flesh: { name: "Pound of Flesh", hp: 1, maxHp: 1, damage: 1, expiry: 2 },
-        organelle: { name: "Organelle", hp: 2, damage: 1, expiry: 3 },
+        pound_of_flesh: { name: "Pound of Flesh", hp: playerMaxHp * 0.3, damage: 1, expiry: 2 },
+        organelle: { name: "Organelle", hp: playerMaxHp * 0.6, damage: 1, expiry: 3 },
         perfect_clone: { name: "Perfect Clone", hp: 5, maxHp: 5, damage: 1, expiry: null }
     }[stage];
     if (!stageData || ![1, 2].includes(companionSlot)) throw new Error("Invalid Soul Etcher clone stage or Companion slot.");
+    const startingHp = options.baseHpOverride === undefined
+        ? stageData.hp
+        : Math.max(0, Number(options.baseHpOverride) || 0);
     const id = "soul_etcher_clone_" + stage + "_" + encounterId + "_" + round + "_" + companionSlot + "_" + Date.now();
     BATTLE_AUTHORITY.addParticipant({
         id, name: stageData.name, side: "party", category: "companion",
         sourceAuthority: "SOUL_ETCHER_BODY_HORROR",
-        vitals: { hp: stageData.hp + bioResilienceBonusHp, ...(stageData.maxHp ? { maxHp: stageData.maxHp } : {}), damage: stageData.damage },
+        vitals: { hp: startingHp + bioResilienceBonusHp, ...(stageData.maxHp ? { maxHp: stageData.maxHp } : {}), damage: stageData.damage },
         abilities: [],
         conditions: bioResilienceBonusHp > 0
             ? [{ type: "bio_resilience", sourceId: "player", bonusHp: bioResilienceBonusHp, remainingTurns: 1 }]
@@ -1465,7 +1469,7 @@ function createSoulEtcherClone(stage, companionSlot, options = {}) {
             soulEtcherClone: true, soulEtcherStage: stage, companionSlot,
             soulEtcherCreatedRound: round, soulEtcherCreatedAfterPlayerTurn: createdAfterPlayerTurn,
             soulEtcherExpiryTurnsRemaining: options.expiryTurnsRemaining ?? stageData.expiry,
-            organelleHpGained: 0, organellePeakHp: stageData.hp, geneticHardeningDamage: 0,
+            organelleHpGained: 0, organellePeakHp: startingHp, geneticHardeningDamage: 0,
             soulEtcherGrowthCheckedRound: null,
             soulEtcherOrganelleEvolutionPending: stage === "organelle",
             ...(bioResilienceBonusHp > 0 ? {
@@ -1752,7 +1756,8 @@ function forceSoulEtcherEvolution(companion, sourceLabel = "Point cleared the Pl
     const stage = latest.metadata.soulEtcherStage;
     if (stage === "pound_of_flesh") {
         const inheritedHp = Math.max(0, Number(latest.vitals?.hp) || 0);
-        const organelleHp = 2 + inheritedHp;
+        const organelleBaseHp = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState().maxHp) || 0) * 0.6;
+        const organelleHp = organelleBaseHp + inheritedHp;
         const round = Number(TURN_AUTHORITY.getState().round) || 1;
         const metadata = {
             ...latest.metadata, soulEtcherStage: "organelle",
@@ -2018,7 +2023,8 @@ function attemptSoulEtcherGrowth(cloneId, round) {
             metadata.soulEtcherExpiryTurnsRemaining = Math.max(0, Number(metadata.soulEtcherExpiryTurnsRemaining) || 2) + 1;
             metadata.organelleHpGained = 0;
             const inheritedHp = Math.max(0, Number(clone.vitals?.hp) || 0);
-            const organelleHp = 2 + inheritedHp;
+            const organelleBaseHp = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState().maxHp) || 0) * 0.6;
+        const organelleHp = organelleBaseHp + inheritedHp;
             metadata.organellePeakHp = organelleHp;
             metadata.soulEtcherBioResilienceHpRemaining = inheritedHp;
             metadata.soulEtcherBioResilienceExpiresRound = round + 1;
@@ -3917,6 +3923,7 @@ async function executePlayerClassAbility(action) {
         const slot = findSoulEtcherFreeCompanionSlot();
         if (!slot) throw new Error("Point cannot place an Organelle because both Companion slots are occupied.");
         const organelle = createSoulEtcherClone("organelle", slot, {
+            baseHpOverride: 2,
             createdAfterPlayerTurn: true,
             expiryTurnsRemaining: 3,
             bioResilienceBonusHp: hp * 0.5
