@@ -1244,7 +1244,7 @@ export function createWorldInstance(options = {}) {
         const flame=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,8),new THREE.MeshBasicMaterial({color:0xffc76a}));flame.position.y=0.36;group.add(flame);
         const light=new THREE.PointLight(0xffb85c,0.55,2.2,2);light.position.y=0.4;group.add(light);group.position.set(x+0.5,0,z+0.5);world.add(group);
         const candleId="candle_"+id,candleState={group,flame,light,x,z,extinguished:false,deceptionState};
-        if(deceptionState==="falseCandle"){const bounds=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x+0.5,0.45,z+0.5),new THREE.Vector3(0.82,0.9,0.82));const outline=new THREE.Box3Helper(bounds,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>"A candle burns with an unnatural stillness. It appears to be a switch."});}
+        if(deceptionState==="falseCandle"){const bounds=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x+0.5,0.45,z+0.5),new THREE.Vector3(0.82,0.9,0.82));const outline=new THREE.Box3Helper(bounds,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>candleState.extinguished?"The false candle is extinguished. Its switch has been triggered.":"A candle burns with an unnatural stillness. It appears to be a switch."});}
         return candleState;
     }
     const candleById=new Map();
