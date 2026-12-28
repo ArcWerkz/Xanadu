@@ -1,3 +1,15 @@
+## 2026-12-28 — Revise Player primary-stat contributions
+
+- Replaced the legacy +0.10-per-point category-only damage formula in the current Player, Combat, Gameplay State, CORE, and six Player-class dossier specifications with the defined WIT, SOUL, HUMANITY, and MIGHT contributions.
+- WIT now contributes +0.5 Spell damage and +0.5 Discipline damage per point, plus +1 MAX MP per complete 2 WIT.
+- SOUL now contributes +1 MAX HP, +0.1 MAX MP, and +0.25 Companion damage per point.
+- HUMANITY now contributes +3 percentage points to ailment evasion per 5 points and +0.01% to favorable event outcomes per point.
+- MIGHT now contributes +0.25 Class Ability damage, +0.20 Discipline damage, and +0.01% general damage reduction per point.
+- Documented additive stacking of WIT and MIGHT for Discipline damage, and distinguished stat-derived MAX HP / MAX MP from existing random per-level resource gains.
+- Updated the root Glossary. All Player classes retain the documented baseline of 1 in each stat; no class-specific starting allocations were assigned.
+- Documentation only. CORE_ENTRY and Skill Execution Authority still use the legacy +0.10-per-point damage calculation; runtime implementation is pending.
+
+
 ## 2026-12-28 — Room-local feathered glow for all false items
 
 - Replaced the hard-edged hint boxes on False Candles and False Doors with a restrained beige multi-ring contour and soft radial glow.
