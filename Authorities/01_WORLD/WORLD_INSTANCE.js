@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.20
+   Version: 1.7.21
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -804,9 +804,74 @@ export function createWorldInstance(options = {}) {
         }
         return null;
     }
+    let hintGlowTexture = null;
+    function getHintGlowTexture() {
+        if (hintGlowTexture) return hintGlowTexture;
+        const canvas = document.createElement("canvas");
+        canvas.width = 128;
+        canvas.height = 128;
+        const context = canvas.getContext("2d");
+        const gradient = context.createRadialGradient(64, 64, 8, 64, 64, 62);
+        gradient.addColorStop(0, "rgba(232,215,181,0.42)");
+        gradient.addColorStop(0.42, "rgba(232,215,181,0.20)");
+        gradient.addColorStop(1, "rgba(232,215,181,0)");
+        context.fillStyle = gradient;
+        context.fillRect(0, 0, 128, 128);
+        hintGlowTexture = new THREE.CanvasTexture(canvas);
+        hintGlowTexture.colorSpace = THREE.SRGBColorSpace;
+        return hintGlowTexture;
+    }
+    function addHintOutline(object, x, z) {
+        const bounds = new THREE.Box3().setFromObject(object);
+        if (bounds.isEmpty()) return;
+        const size = bounds.getSize(new THREE.Vector3());
+        const center = bounds.getCenter(new THREE.Vector3());
+        const rings = [
+            { expand: 0.035, opacity: 0.20 },
+            { expand: 0.10, opacity: 0.075 },
+            { expand: 0.19, opacity: 0.025 }
+        ];
+        const outlines = rings.map(({ expand, opacity }, index) => {
+            const expanded = bounds.clone().expandByScalar(expand);
+            const outline = new THREE.Box3Helper(expanded, 0xe8d7b5);
+            outline.material.transparent = true;
+            outline.material.opacity = opacity;
+            outline.material.depthTest = false;
+            outline.material.depthWrite = false;
+            outline.renderOrder = 10 + index;
+            world.add(outline);
+            return outline;
+        });
+        const glow = new THREE.Sprite(new THREE.SpriteMaterial({
+            map: getHintGlowTexture(),
+            color: 0xe8d7b5,
+            transparent: true,
+            opacity: 0.22,
+            depthTest: false,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending
+        }));
+        glow.position.copy(center);
+        glow.scale.set(
+            Math.max(size.x, size.z, 0.55) * 1.9,
+            Math.max(size.y, 0.65) * 1.25,
+            1
+        );
+        glow.renderOrder = 9;
+        world.add(glow);
+        hintOutlineRecords.push({
+            outlines,
+            glow,
+            roomId: getHintRoomId(x, z)
+        });
+    }
     function refreshHintOutlines() {
         const roomId = getHintRoomId(player.x, player.z);
-        for (const record of hintOutlineRecords) record.outline.visible = Boolean(roomId && roomId === record.roomId);
+        for (const record of hintOutlineRecords) {
+            const visible = Boolean(roomId && roomId === record.roomId);
+            for (const outline of record.outlines) outline.visible = visible;
+            record.glow.visible = visible;
+        }
     }
 
     const occupiedTiles = new Set();
@@ -1070,7 +1135,7 @@ export function createWorldInstance(options = {}) {
                 const observationType = ({falseDoor:"false_door",boobyTrappedDoor:"booby_trapped_door",magicallySealedDoor:"magically_sealed_door"})[deceptionState] || "locked_door";
                 const observationLabel = ({falseDoor:"False Door",boobyTrappedDoor:"Booby Trapped Door",magicallySealedDoor:"Magically Sealed Door"})[deceptionState] || (door.unlocked ? "Unlocked door" : "Locked door");
                 registerObservationTarget({ id: door.id, type: observationType, object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: observationLabel, metadata:{doorId:door.id,deceptionState,doorClass,keyType:door.keyType,unlocked:door.unlocked}, describe: () => door.opened ? "The doorway stands open." : door.damaged ? "The door has been damaged and is now blocked." : deceptionState==="falseDoor" ? "A deceptive doorway conceals its true nature." : deceptionState==="boobyTrappedDoor" ? "The door is trapped. It may open cleanly or become blocked when picked." : deceptionState==="magicallySealedDoor" ? "A magical seal resists the doorway." : door.unlocked ? "An unlocked door stands closed." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
-                if(deceptionState==="falseDoor"){const outline=new THREE.BoxHelper(mesh,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);door.outline=outline;hintOutlineRecords.push({outline,roomId:getHintRoomId(mesh.position.x,mesh.position.z)});}
+                if(["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(deceptionState)) addHintOutline(mesh, Math.floor(mesh.position.x), Math.floor(mesh.position.z));
 
                 const direction = group.direction;
                 const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
@@ -1164,6 +1229,7 @@ export function createWorldInstance(options = {}) {
         chestById.set(id,chestState);
         const deceptionState=getDeception("p:"+x+","+z+",center,,chest");
         registerObservationTarget({id:"loot_chest_"+id,type:deceptionState==="boobyTrappedChest"?"booby_trapped_chest":"loot_chest",object:chest,x,z,label:deceptionState==="boobyTrappedChest"?"Booby Trapped Chest":"Chest",metadata:{chestId:id,deceptionState},describe:()=>chestState.empty?"A cube cluster rests inert on the floor.":deceptionState==="boobyTrappedChest"?"A suspicious chest waits to be disarmed.":"A floating cluster of small green-lit cubes turns slowly in the air."});
+        if(deceptionState==="boobyTrappedChest") addHintOutline(chest, x, z);
         registerInspectableTarget({id:"loot_chest_"+id,type:deceptionState==="boobyTrappedChest"?"booby_trapped_chest":"loot_chest",x,z,inspect(){
             if(deceptionState==="boobyTrappedChest")return {message:"A booby-trapped instance chest must be disarmed with the Eye."};
             if(chestState.opened)return {opened:false,alreadyOpened:true,roomId:id,accessoryType:lootSettings.accessoryType||"random",accessoryRarity:lootSettings.accessoryRarity||"random"};
@@ -1293,7 +1359,7 @@ export function createWorldInstance(options = {}) {
         const flame=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,8),new THREE.MeshBasicMaterial({color:0xffc76a}));flame.position.y=0.36;group.add(flame);
         const light=new THREE.PointLight(0xffb85c,0.55,2.2,2);light.position.y=0.4;group.add(light);group.position.set(x+0.5,0,z+0.5);world.add(group);
         const candleId="candle_"+id,candleState={group,flame,light,x,z,extinguished:false,deceptionState};
-        if(deceptionState==="falseCandle"){const bounds=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x+0.5,0.45,z+0.5),new THREE.Vector3(0.82,0.9,0.82));const outline=new THREE.Box3Helper(bounds,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);hintOutlineRecords.push({outline,roomId:getHintRoomId(x,z)});registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>candleState.extinguished?"The false candle is extinguished. Its switch has been triggered.":"A candle burns with an unnatural stillness. It appears to be a switch."});}
+        if(deceptionState==="falseCandle"){addHintOutline(group,x,z);registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>candleState.extinguished?"The false candle is extinguished. Its switch has been triggered.":"A candle burns with an unnatural stillness. It appears to be a switch."});}
         return candleState;
     }
     const candleById=new Map();
@@ -1309,6 +1375,7 @@ export function createWorldInstance(options = {}) {
         const targetMesh=new THREE.Mesh(new THREE.BoxGeometry(0.82,2.4,0.10),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
         targetMesh.position.set(x+0.5,1.2,z+0.5);targetMesh.name="FALSE_WALL_TARGET_"+x+"_"+z;world.add(targetMesh);
         registerObservationTarget({id:"false_wall_"+x+"_"+z,type:"false_wall",object:targetMesh,x,z,label:"False Wall",metadata:{x,z},describe:()=>"The wall surface feels subtly out of place."});
+        addHintOutline(targetMesh,x,z);
     }
     for(const entry of mapData?.deceptions||[])if(entry.state==="falseWall"&&entry.target.startsWith("ws:")){
         const coords=entry.target.slice(3).split(",").map(Number);if(coords.length!==4||!coords.every(Number.isFinite))continue;
@@ -1316,7 +1383,9 @@ export function createWorldInstance(options = {}) {
         const horizontal=Math.abs(z2-z1)<0.0001,length=Math.hypot(x2-x1,z2-z1);
         const targetMesh=new THREE.Mesh(new THREE.BoxGeometry(horizontal?length:0.10,2.4,horizontal?0.10:length),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
         targetMesh.position.set(midX,1.2,midZ);targetMesh.name="FALSE_WALL_SEGMENT_TARGET_"+coords.join("_");world.add(targetMesh);
-        registerObservationTarget({id:"false_wall_segment_"+coords.join("_"),type:"false_wall",object:targetMesh,x:Math.max(0,Math.min(mapData.width-1,Math.floor(midX))),z:Math.max(0,Math.min(mapData.height-1,Math.floor(midZ))),label:"False Wall",metadata:{x1,z1,x2,z2},describe:()=>"The wall surface feels subtly out of place."});
+        const hintX=Math.max(0,Math.min(mapData.width-1,Math.floor(midX))),hintZ=Math.max(0,Math.min(mapData.height-1,Math.floor(midZ)));
+        registerObservationTarget({id:"false_wall_segment_"+coords.join("_"),type:"false_wall",object:targetMesh,x:hintX,z:hintZ,label:"False Wall",metadata:{x1,z1,x2,z2},describe:()=>"The wall surface feels subtly out of place."});
+        addHintOutline(targetMesh,hintX,hintZ);
     }
 
     /* -----------------------------------------------------
