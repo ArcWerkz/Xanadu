@@ -514,8 +514,8 @@ function createTurnAuthority(dependencies = {}) {
         }
 
         if (state.phase === TURN_PHASES.PLAYER && !isTalkEncounter()) {
-            if (!state.playerActionConsumed && !consumePressTurnActionInternal("party")) {
-                setError("Player action completed without an available Party Press Turn.");
+            if (!state.playerActionConsumed) {
+                setError("Player action completion rejected: its Party Press Turn icon was not consumed at action start.");
                 publish();
                 return false;
             }
