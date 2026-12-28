@@ -719,7 +719,13 @@ export const resetEncounterCounter = (...args) =>
 export const subscribe = (...args) =>
     YOMA_ENCOUNTER_AUTHORITY.subscribe(...args);
 
-export const validateSnapshot = (...args) =>\n    YOMA_ENCOUNTER_AUTHORITY.validateSnapshot(...args);\n\nexport const restoreSnapshot = (...args) =>\n    YOMA_ENCOUNTER_AUTHORITY.restoreSnapshot(...args);\n\nexport const getState = (...args) =>
+export const validateSnapshot = (...args) =>
+    YOMA_ENCOUNTER_AUTHORITY.validateSnapshot(...args);
+
+export const restoreSnapshot = (...args) =>
+    YOMA_ENCOUNTER_AUTHORITY.restoreSnapshot(...args);
+
+export const getState = (...args) =>
     YOMA_ENCOUNTER_AUTHORITY.getState(...args);
 
 export const getStatus = (...args) =>
