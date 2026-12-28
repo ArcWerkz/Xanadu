@@ -5427,7 +5427,7 @@ function resolvePlayerRoundStartDurations() {
             if (!playerRoundTypes.has(condition.type) || !Number.isFinite(Number(condition.remainingTurns))) continue;
             if (condition.type === "brawler_athletics" &&
                 round <= Number(condition.createdRound ?? -1)) continue;
-            if (condition.type === "inspired" && participant.id === "player") {
+            if (condition.type === "inspired" && participant.id === "player" && false) {
                 const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                 const nextMp = Math.min(playerState.maxMp, playerState.mp + (Number(condition.mpPerTurn) || 1));
                 if (nextMp > playerState.mp) {
@@ -5544,7 +5544,7 @@ async function resolveRoundEffects() {
                     logCombat("Dog's Brace expired.");
                 }
             }
-            if (condition.type === "spellbook_condition" && participant.id === "player" && Number(condition.remainingTurns) > 0) {
+            if (condition.type === "spellbook_condition" && participant.id === "player" && false && Number(condition.remainingTurns) > 0) {
                 if (condition.conditionId === "burned") {
                     const burnedDamage = Math.max(0, Number(getSkillRules("burned")?.effect?.combat?.damagePerTurn) || 0);
                     const damage = applyCombatDamage("player", burnedDamage);
@@ -5584,7 +5584,7 @@ async function resolveRoundEffects() {
                     }
                 }
             }
-            if (condition.type === "roar_stagger" || condition.type === "reflex") {
+            if (condition.type === "roar_stagger" && participant.id !== "player") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
@@ -5592,7 +5592,7 @@ async function resolveRoundEffects() {
             }
         }
         for (const condition of conditions) {
-            if (condition.type === "chamber_devil" && participant.id === "player") {
+            if (condition.type === "chamber_devil" && participant.id === "player" && false) {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
                 else logCombat("Devil's two-turn effect expired.");
@@ -5603,15 +5603,15 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
                 } else logCombat("Judgement's three-turn effect expired on " + participant.name + ".");
             }
-            if (["chamber_empress", "chamber_tower", "chamber_fool_seal"].includes(condition.type)) {
+            if (["chamber_empress", "chamber_tower", "chamber_fool_seal"].includes(condition.type) && participant.side !== "party") {
                 conditions = conditions.filter(item => item !== condition);
                 if (Number(condition.remainingTurns) > 1) conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
             }
-            if (condition.type === "haggle" && participant.id === "player") {
+            if (condition.type === "haggle" && participant.id === "player" && false) {
                 conditions = conditions.filter(item => item !== condition);
                 logCombat("Haggle expired.");
             }
-            if (condition.type === "coin_toss") {
+            if (condition.type === "coin_toss" && participant.side !== "party") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
@@ -5639,7 +5639,7 @@ async function resolveRoundEffects() {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
             }
-            if (["vigilance", "embolden", "adrenaline", "ironhide"].includes(condition.type) && condition.remainingTurns > 0) {
+            if (["vigilance", "embolden", "adrenaline", "ironhide"].includes(condition.type) && condition.remainingTurns > 0 && participant.side !== "party") {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 else if (condition.type === "vigilance") logCombat("Vigilance expired.");
@@ -5695,7 +5695,7 @@ async function resolveRoundEffects() {
                 });
                 logCombat("Stasis grenade drained " + Math.min(mpBefore, mpBefore - mpAfter) + " MP from " + participant.name + ".");
             }
-            if (condition.type === "shield") {
+            if (condition.type === "shield" && participant.side !== "party") {
                 if (participant.id === "player" && Number(condition.recoveryRemainingTurns) > 0) {
                     const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                     const healed = Math.min(condition.recoveryPerTurn || 1, playerState.maxHp - playerState.hp);
@@ -5718,7 +5718,7 @@ async function resolveRoundEffects() {
                     });
                 }
             }
-            if (condition.type === "guard" && participant.side === "party") {
+            if (condition.type === "guard" && participant.side === "party" && false) {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
@@ -5763,7 +5763,7 @@ async function resolveRoundEffects() {
         } else {
             const currentRound = TURN_AUTHORITY.getState().round;
             const next = conditions.map(condition => {
-                if (["brawler_guard_cooldown", "brawler_athletics"].includes(condition.type) &&
+                if (["brawler_guard_cooldown"].includes(condition.type) &&
                     Number(condition.remainingTurns) > 0 && currentRound > Number(condition.createdRound ?? -1)) {
                     return { ...condition, remainingTurns: Number(condition.remainingTurns) - 1 };
                 }
