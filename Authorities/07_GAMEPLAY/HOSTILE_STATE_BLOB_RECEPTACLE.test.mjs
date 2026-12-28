@@ -2,6 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { webcrypto } from "node:crypto";
 import { createHostileStateBlobReceptacle, createMemoryHostileBlobStorage } from "./HOSTILE_STATE_BLOB_RECEPTACLE.js";
+import { createYomaEncounterAuthority } from "./COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js";
+import { createYomaManifestationAuthority } from "./COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js";
 
 globalThis.crypto ||= webcrypto;
 
@@ -49,4 +51,51 @@ test("Hostile canonical payload rejects cycles and non-finite values", async () 
     const circular = {}; circular.self = circular;
     await assert.rejects(receptacle.captureCommitted(circular), /circular/);
     await assert.rejects(receptacle.captureCommitted({ value: Infinity }), /non-finite/);
+});
+
+
+test("Yōma source owners validate and restore Hostile state without replacing ownership", async () => {
+    const battle = { getStatus: () => ({ active: false }), beginBattle: () => ({ phase: "active" }) };
+    const context = { getAuthority: id => id === "battle" ? battle : null };
+    const encounter = createYomaEncounterAuthority({ random: () => 0.5 });
+    await encounter.initialize(context);
+    await encounter.start();
+    const encounterSnapshot = encounter.getState();
+    const encounterTarget = {
+        ...encounterSnapshot,
+        movementSteps: 3,
+        encounterNumber: 4,
+        lastEncounter: {
+            encounterId: "yoma-random-4",
+            yomaId: "oni",
+            yomaName: "Oni",
+            yomaIds: ["oni"],
+            yomaNames: ["Oni"],
+            formationPattern: 6,
+            encounterNumber: 4,
+            source: "random"
+        }
+    };
+    const stagedEncounter = encounter.validateSnapshot(encounterTarget);
+    assert.equal(encounter.getState().movementSteps, encounterSnapshot.movementSteps);
+    encounter.restoreSnapshot(stagedEncounter);
+    assert.equal(encounter.getState().movementSteps, 3);
+    assert.equal(encounter.getState().encounterNumber, 4);
+
+    const manifestation = createYomaManifestationAuthority();
+    await manifestation.initialize(context);
+    await manifestation.start();
+    manifestation.registerManifestation({
+        id: "map-test-manifestation-1",
+        yomaId: "tengu",
+        position: { x: 2, z: 3 },
+        active: false,
+        metadata: { source: "test" }
+    });
+    const manifestationSnapshot = manifestation.getState();
+    const stagedManifestation = manifestation.validateSnapshot(manifestationSnapshot);
+    manifestation.removeManifestation("map-test-manifestation-1");
+    manifestation.restoreSnapshot(stagedManifestation);
+    assert.equal(manifestation.getManifestation("map-test-manifestation-1")?.active, false);
+    assert.equal(manifestation.getManifestation("map-test-manifestation-1")?.metadata.source, "test");
 });
