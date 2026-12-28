@@ -63,6 +63,7 @@ export function createHostileBlobRuntime({
                 pendingCount -= 1;
             }
         });
+        return pending;
     }
 
     for (const source of sources) {
