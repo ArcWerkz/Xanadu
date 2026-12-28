@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.18
+   Version: 1.7.19
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1134,6 +1134,15 @@ export function createWorldInstance(options = {}) {
         return inspectableTargets.delete(id);
     }
 
+    const CHEST_SCALE = 0.5;
+    function depleteChest(chestState) {
+        if (!chestState || chestState.destroyed || chestState.empty) return false;
+        chestState.opened = true;
+        chestState.empty = true;
+        chestState.glow.intensity = 0;
+        return true;
+    }
+
     function createChestCluster(material) {
         const cluster = new THREE.Group(), cubeSize = 0.21, spacing = 0.105;
         for (let ix=0;ix<3;ix++) for(let iy=0;iy<3;iy++) for(let iz=0;iz<3;iz++) {
@@ -1147,17 +1156,18 @@ export function createWorldInstance(options = {}) {
     function addChest(x,z,id,lootSettings={}) {
         if(occupiedTiles.has(tileKey(x,z))) throw new Error(`[XANADU] Loot chest position ${id} is obstructed.`);
         const chest=new THREE.Group(); chest.name=`LOOT_CHEST_${id}`;
+        chest.scale.setScalar(CHEST_SCALE);
         const cluster=createChestCluster(chestMaterials.cluster); chest.add(cluster);
-        const glow=new THREE.PointLight(0x4caa59,0.48,2.6,2); chest.add(glow);
+        const glow=new THREE.PointLight(0x4caa59,0.48,1.3,2); chest.add(glow);
         chest.position.set(x+0.5,1.38,z+0.5); world.add(chest); placementObstacles.push(chest);
-        const chestState={opened:false,empty:false,destroyed:false,dynamic:false,chest,cluster,glow,x,z,lootSettings:{...lootSettings},spinDirection:1,floatPhase:Math.random()*Math.PI*2,floorY:0.42,settled:false,lastFrameTime:null};
+        const chestState={opened:false,empty:false,destroyed:false,dynamic:false,chest,cluster,glow,x,z,lootSettings:{...lootSettings},spinDirection:1,floatPhase:Math.random()*Math.PI*2,floorY:0.21,settled:false,lastFrameTime:null};
         chestById.set(id,chestState);
         const deceptionState=getDeception("p:"+x+","+z+",center,,chest");
         registerObservationTarget({id:"loot_chest_"+id,type:deceptionState==="boobyTrappedChest"?"booby_trapped_chest":"loot_chest",object:chest,x,z,label:deceptionState==="boobyTrappedChest"?"Booby Trapped Chest":"Chest",metadata:{chestId:id,deceptionState},describe:()=>chestState.empty?"A cube cluster rests inert on the floor.":deceptionState==="boobyTrappedChest"?"A suspicious chest waits to be disarmed.":"A floating cluster of small green-lit cubes turns slowly in the air."});
         registerInspectableTarget({id:"loot_chest_"+id,type:deceptionState==="boobyTrappedChest"?"booby_trapped_chest":"loot_chest",x,z,inspect(){
             if(deceptionState==="boobyTrappedChest")return {message:"A booby-trapped instance chest must be disarmed with the Eye."};
             if(chestState.opened)return {opened:false,alreadyOpened:true,roomId:id,accessoryType:lootSettings.accessoryType||"random",accessoryRarity:lootSettings.accessoryRarity||"random"};
-            chestState.opened=true; chestState.empty=true; chestState.glow.intensity=0;
+            depleteChest(chestState);
             return {opened:true,alreadyOpened:false,roomId:id,accessoryType:lootSettings.accessoryType||"random",accessoryRarity:lootSettings.accessoryRarity||"random"};
         }});
         occupiedTiles.add(tileKey(x,z)); chestPositions.push(Object.freeze({chestId:id,x,z})); return chest;
@@ -2245,7 +2255,7 @@ export function createWorldInstance(options = {}) {
         getCandleState(id) { const candle=candleById.get(id);return candle?Object.freeze({id,extinguished:candle.extinguished,x:candle.x,z:candle.z,deceptionState:candle.deceptionState}):null; },
         inspectTarget(id) { const target=inspectableTargets.get(id);if(!target)return Object.freeze({success:false,reason:"That object cannot be inspected."});return Object.freeze({success:true,target:Object.freeze({id:target.id,type:target.type,x:target.x,z:target.z}),result:target.inspect()}); },
         extinguishCandle(id) { const candle=candleById.get(id); if(!candle||candle.extinguished)return false;candle.extinguished=true;candle.flame.visible=false;candle.light.intensity=0;return true; },
-        destroyChest(id) { const chest=chestById.get(id);if(!chest||chest.destroyed)return false;chest.destroyed=true;chest.opened=true;chest.empty=true;chest.chest.visible=false;chest.glow.intensity=0;const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);occupiedTiles.delete(tileKey(chest.x,chest.z));removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);return true; },
+        destroyChest(id) { const chest=chestById.get(id);if(!chest||chest.destroyed)return false;depleteChest(chest);chest.destroyed=true;chest.chest.visible=false;chest.glow.intensity=0;const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);occupiedTiles.delete(tileKey(chest.x,chest.z));removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);return true; },
         setDoorDamaged(id) { const door=doorById.get(id);if(!door||door.opened||door.damaged)return false;door.damaged=true;door.mesh.material=materials.wall;return true; },
         dispelDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
         demolishDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
@@ -2259,7 +2269,7 @@ export function createWorldInstance(options = {}) {
             }
             return addMimicChest(x, z, id);
         },
-        setChestEmpty(id){const chest=chestById.get(id);if(!chest)return false;chest.opened=true;chest.empty=true;chest.glow.intensity=0;return true;},
+        setChestEmpty(id){return depleteChest(chestById.get(id));},
         createObelisk(x, z, id) { return addObelisk(x, z, id); },
         setSafeRoomTiles,
         unlockDoor(doorId, keyType) {
@@ -2319,7 +2329,7 @@ export function createWorldInstance(options = {}) {
             for (const id of openedChests) {
                 const chest = chestById.get(id);
                 if (!chest) continue;
-                chest.opened=true; chest.empty=true; chest.glow.intensity=0;
+                depleteChest(chest);
                 chest.chest.position.y=chest.floorY; chest.settled=true;
             }
             for(const id of destroyedChests){const chest=chestById.get(id);if(!chest)continue;chest.destroyed=true;chest.opened=true;chest.empty=true;chest.chest.visible=false;chest.glow.intensity=0;const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);occupiedTiles.delete(tileKey(chest.x,chest.z));removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);}
