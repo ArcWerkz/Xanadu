@@ -1,4 +1,4 @@
-## Soul Etcher Crystallize duration and action updates — CORE_ENTRY 1.9.133
+## Soul Etcher Crystallize duration and action updates — CORE_ENTRY 1.9.134
 
 Crystallize remains active through two complete Player turns after its casting turn. Its boundary counter is initialized to three so the casting turn's return boundary is excluded: the first and second subsequent returns decrement the counter, and Crystallize expires on the third subsequent return, before that Player turn's action. The Player-turn round marker prevents bonus Player actions within the same turn from consuming duration. Expiration clears the existing Crystal facets, Enemy Crystal Stacks, and accumulated Stun buildup, then enters the existing one-Player-turn cooldown. The cooldown and all other Soul Etcher timing are unchanged. During the active window, each successful Player or Perfect Clone Shoot hit has a High Chance (65%) to fire one additional Shoot at the same target and an independent Medium Chance (40%) to Reverberate, making Shoot hit every living enemy. Follow-up hits apply normal Shoot damage and Crystallize hit effects but do not recursively roll either follow-up effect.
 
@@ -256,7 +256,7 @@ CORE_ENTRY routes `dog.brace` from Dog's Discipline. Brace costs 0 MP, has a 2-t
 Call / Dismiss is a shared Player-level ability, not a Dosa Purification Discipline ability. The Charm Inventory route requires an empty Companion slot, summons the selected Charm Yōma, and consumes a base 3 MP without consuming Talismans or draining the Player's remaining MP. The Skill Ledger now records Call with Player ownership, `player_ability` classification, and `mp: 3`, with no Discipline assignment. Accessory MP-cost modifiers remain applied by the existing CORE cost helper. Skill Ledger version: **1.0.25**.
 
 
-## Soul Etcher class Action Commands and Body Horror integration — CORE_ENTRY 1.9.133
+## Soul Etcher class Action Commands and Body Horror integration — CORE_ENTRY 1.9.134
 
 CORE resolves Soul Etcher's Shoot, Absorb, and Point as class Action Commands through the existing class-ability validation and execution pipeline. They share the class Action Command route used by Dosa's Lantern and Mirror; no separate Soul Etcher combat-action category or dependency is registered. Absorb selects a random living Companion and applies its Medium Chance (40%) kill / caster regeneration or 2-damage failure result. On success, the caster also receives the shared Guard protection: incoming damage is capped at 1 per hit during the following Enemy turn, expiring at round end. Point spends 1 HP (requiring at least 2 current HP) and either commands all living Companions to deal 1 flat damage each or creates an Organelle that strikes for half current Player HP after cost and joins a Companion slot after the Player turn.
 
