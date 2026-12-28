@@ -376,3 +376,8 @@ The Player turn-end hook is part of Turn Authority **1.3.7**; CORE_ENTRY **1.9.1
 ### Press Turn participant-action consumption — Turn Authority 1.3.15
 
 Every action that advances a participant's turn consumes exactly one full icon from the shared pool for that participant's side. Player and Companion actions consume Party icons; Enemy actions consume Enemy icons. Scheduled actions that are skipped or interrupted still consume their full icon when their turn is advanced. Turn Authority publishes the updated pool snapshot immediately after each consumption, allowing the Interface to render the depleted icon at once. No half-icon or partial attenuation behavior is active in this interim implementation.
+
+
+## Press Turn action-resolution boundary
+
+A Press Turn icon is spent by its participant's resolved action, not by phase or round progression. Player Combat Authority consumes one Party icon immediately after a valid Player action resolves and before advancing the phase. Turn Authority publishes the changed pool immediately and prevents a second charge when the Player action is subsequently completed. Direct Player command routes that complete through Turn Authority retain one fallback charge at action completion. Companion and Enemy icons are consumed by their individual action handlers; phase transitions do not independently spend icons.
