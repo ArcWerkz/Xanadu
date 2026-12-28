@@ -1,8 +1,10 @@
-## Soul Etcher combat updates — CORE_ENTRY 1.9.136
+## Soul Etcher combat updates — CORE_ENTRY 1.9.137
 
 Crystallize remains active through two complete Player turns after its casting turn. Its boundary counter is initialized to three so the casting turn's return boundary is excluded: the first and second subsequent returns decrement the counter, and Crystallize expires on the third subsequent return, before that Player turn's action. The Player-turn round marker prevents bonus Player actions within the same turn from consuming duration. Expiration clears the existing Crystal facets, Enemy Crystal Stacks, and accumulated Stun buildup, then enters the existing one-Player-turn cooldown. The cooldown and all other Soul Etcher timing are unchanged. During the active window, each successful Player or Perfect Clone Shoot hit has a High Chance (65%) to fire one additional Shoot at the same target and an independent Medium Chance (40%) to Reverberate, making Shoot hit every living enemy. Follow-up hits apply normal Shoot damage and Crystallize hit effects but do not recursively roll either follow-up effect.
 
-A successful Soul Etcher Absorb also applies the shared Guard condition to its caster: incoming damage is capped at 1 per hit during the following Enemy turn, and the protection expires at round end. The existing 2-turn regeneration is unchanged. Point now costs 1 Player HP and requires at least 2 current Player HP; its existing Companion attack and no-Companion Organelle behavior otherwise remain unchanged. If an Organelle dies during the same combat round in which it was summoned, CORE transfers its maximum HP (the tracked Organelle peak HP) to the Player as temporary Bio Resilience. The bonus HP absorbs incoming damage before underlying Player HP and any unspent amount expires at the start of the next Player turn.
+Pound of Flesh created by Split Off starts at 30% of the Player's current MaxHP. When Pound of Flesh evolves into Organelle, naturally or through forced evolution, the Organelle's base starting HP is 60% of the Player's current MaxHP; the Pound's full current HP is added separately as temporary Bio Resilience. These percentages use MaxHP at the time of creation or evolution. Perfect Clone is unchanged. The 60% Organelle base applies to the flesh-clone evolution path and the existing non-Point Organelle creation path, not to Point's spontaneous Organelle spawn.
+
+A successful Soul Etcher Absorb also applies the shared Guard condition to its caster: incoming damage is capped at 1 per hit during the following Enemy turn, and the protection expires at round end. The existing 2-turn regeneration is unchanged. Point now costs 1 Player HP and requires at least 2 current Player HP; its existing Companion attack and spontaneous Organelle spawn remain unchanged. Point-created Organelles retain their original 2-HP base plus the separate Bio Resilience bonus equal to 50% of current Player HP; they do not use the new flesh-clone starting HP rules. If an Organelle dies during the same combat round in which it was summoned, CORE transfers its maximum HP (the tracked Organelle peak HP) to the Player as temporary Bio Resilience. The bonus HP absorbs incoming damage before underlying Player HP and any unspent amount expires at the start of the next Player turn.
 
 ## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.126
 
@@ -16,7 +18,7 @@ Magically Sealed Door DISPEL costs 1 MP per attempt. Medium Chance opens and dis
 
 False Candle EXTINGUISH resolves its linked door switches or, if unlinked, rolls the specified room event: Low Chance normal chest spawn, Low Chance Stalker draw, Medium Chance nothing. False Door DEMOLISH opens only after all assigned switches are extinguished, or immediately when no candle is associated. Multiple nearby doors receive a rolled switch requirement; more candles than doors raises the minimum requirement. Links honor 75 tiles and at most one floor difference, with switch state retained across floor transitions within the active run.
 
-CORE_ENTRY: **1.9.136**. Runtime interaction and Soul Etcher round processing.
+CORE_ENTRY: **1.9.137**. Runtime interaction and Soul Etcher round processing.
 
 
 ## Historical design contract — superseded by implementation above
