@@ -47,6 +47,7 @@ try {
             mapId: "map-test",
             stalkerEncounterNumber: 1
         };
+        const stable = value => Array.isArray(value) ? "[" + value.map(stable).join(",") + "]" : value && typeof value === "object" ? "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stable(value[key])).join(",") + "}" : JSON.stringify(value);
         const store = makeStore();
         const first = await store.captureCommitted(payload, { reason: "initial-baseline", source: ["YOMA_MANIFESTATION"] });
         const second = await store.captureCommitted(payload, { reason: "stalker-committed", source: ["CORE_ENTRY"], forceEvent: true });
@@ -57,7 +58,7 @@ try {
         const reopened = makeStore();
         const recovered = await reopened.readBlob(first.blobToken);
         const latest = await reopened.getLatestEvent();
-        if (JSON.stringify(recovered.payload) !== JSON.stringify(payload) || latest.sequence !== 2 ||
+        if (stable(recovered.payload) !== stable(payload) || latest.sequence !== 2 ||
             latest.parentBlobToken !== first.blobToken) {
             throw new Error("Hostile state or event history did not survive storage reinitialization.");
         }
@@ -67,7 +68,7 @@ try {
             apply: async value => { live = structuredClone(value); return true; },
             read: async () => structuredClone(live)
         });
-        if (!restored.restored || JSON.stringify(live) !== JSON.stringify(payload)) {
+        if (!restored.restored || stable(live) !== stable(payload)) {
             throw new Error("Hostile exact restoration did not reproduce the source payload.");
         }
         return { captureSequences: [first.event.sequence, second.event.sequence], deduplicated: !second.blobStored, restored: true, latestReason: latest.reason };
