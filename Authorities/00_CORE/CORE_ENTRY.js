@@ -1539,7 +1539,7 @@ function closeSoulEtcherCrystallizeWindow(reason, cooldownStartedRound = null) {
             ...(player.metadata || {}),
             soulEtcherCrystallizeWindowEndRound: 0,
             soulEtcherCrystallizeCooldownTurnsRemaining: 1,
-            soulEtcherCrystallizeCooldownStartedRound: Number.isFinite(Number(cooldownStartedRound)) ? Number(cooldownStartedRound) : round
+            soulEtcherCrystallizeCooldownStartedRound: cooldownStartedRound !== null && cooldownStartedRound !== undefined && Number.isFinite(Number(cooldownStartedRound)) ? Number(cooldownStartedRound) : round
         }
     });
     clearSoulEtcherCrystalStacks();
