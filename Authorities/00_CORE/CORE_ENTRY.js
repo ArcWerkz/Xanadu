@@ -5415,7 +5415,7 @@ function resolvePlayerRoundStartDurations() {
         "chamber_devil", "chamber_empress", "chamber_tower",
         "haggle", "coin_toss", "inspired", "vigilance",
         "embolden", "adrenaline", "ironhide", "shield",
-        "guard", "reflex", "brawler_athletics", "hound_wolf_frenzy"
+        "guard", "reflex", "brawler_athletics", "hound_wolf_frenzy", "subsume_active"
     ]);
     for (const participant of BATTLE_AUTHORITY.getParticipants()) {
         if (!Array.isArray(participant.conditions) || participant.vitals?.hp <= 0) continue;
@@ -5466,7 +5466,20 @@ function resolvePlayerRoundStartDurations() {
             }
         }
         if (JSON.stringify(participant.conditions) !== JSON.stringify(conditions)) {
-            BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
+            BATTLE_AUTHORITY.updateParticipant(participant.id, {
+                conditions,
+                ...(participant.id === "dog" && !conditions.some(condition => condition.type === "subsume_active")
+                    ? { vitals: { ...participant.vitals, targetable: true } }
+                    : {})
+            });
+            if (participant.id === "dog" && !conditions.some(condition => condition.type === "hound_wolf_frenzy") &&
+                (participant.conditions || []).some(condition => condition.type === "hound_wolf_frenzy")) {
+                logCombat("Hound's wolf-form surge ended.");
+            }
+            if (participant.id === "dog" && !conditions.some(condition => condition.type === "subsume_active") &&
+                (participant.conditions || []).some(condition => condition.type === "subsume_active")) {
+                logCombat("Subsume's Player-round restraint expired. Dog can be targeted again.");
+            }
         }
     }
 }
