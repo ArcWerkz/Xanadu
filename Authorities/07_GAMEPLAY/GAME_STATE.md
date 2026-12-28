@@ -121,9 +121,20 @@ Multiple levels gained from one XP award apply the complete transaction once per
 
 ## Player primary stats and level-up transaction
 
-The four shared Player primary stats begin at 1: **WIT** governs Spell damage, **SOUL** governs Discipline damage, **HUMANITY** governs Companion damage, and **MIGHT** governs Class Ability damage. These are category-specific scaling inputs, not universal flat damage bonuses; each ability applies its corresponding stat only when its own definition specifies that scaling.
+The four shared Player primary stats begin at 1 and provide these contributions:
+
+| Stat | Contribution per point |
+|---|---|
+| **WIT** | +0.5 Spell damage; +0.5 Discipline damage; +1 MAX MP for every 2 WIT |
+| **SOUL** | +1 MAX HP; +0.1 MAX MP; +0.25 Companion damage |
+| **HUMANITY** | +3 percentage points to ailment evasion for every 5 HUMANITY; +0.01% to favorable event outcomes |
+| **MIGHT** | +0.25 Class Ability damage; +0.20 Discipline damage; +0.01% general damage reduction |
+
+Damage contributions are additive flat amounts. WIT and MIGHT contributions combine for Discipline damage. WIT's MAX MP contribution is granted for each complete 2-point increment; SOUL contributes 0.1 MAX MP per point. Stat-derived MAX HP and MAX MP are separate from the random resource increases granted by level-up.
 
 Each level-up performs one progression transaction: randomly increase one primary stat by 1–3; independently increase maximum HP by either 1 or 3 and maximum MP by either 1 or 2; then restore current HP and MP to the new maxima. The existing XP threshold formula remains Player Level + (Dog Form × the lowest primary stat). This transaction is shared by all Player classes.
+
+**Runtime status:** Gameplay State continues to own stat values and the existing random per-level resource transaction. The new stat-derived resource and performance contributions are specified here but are not yet wired into runtime.
 
 
 ## Main Menu Help — progression and item reference
