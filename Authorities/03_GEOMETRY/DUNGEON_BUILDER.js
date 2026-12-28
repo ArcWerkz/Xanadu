@@ -321,10 +321,19 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     const deceptions = (Array.isArray(data.deceptions) ? data.deceptions : []).map((entry,index) => {
         if (!entry || typeof entry.target !== "string" || !validDeceptionStates.has(entry.state)) throw new TypeError("[XANADU] Invalid deceptive object state at entry " + index + ".");
         const target = entry.target;
-        if (entry.state === "boobyTrappedChest" && !target.startsWith("p:")) throw new TypeError("[XANADU] Booby Trapped Chest must target a placement.");
-        if (entry.state === "falseCandle" && !target.startsWith("p:")) throw new TypeError("[XANADU] False Candle must target a placement.");
-        if (["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(entry.state) && !target.startsWith("e:")) throw new TypeError("[XANADU] Door states must target a door edge.");
-        if (entry.state === "falseWall" && !target.startsWith("w:")) throw new TypeError("[XANADU] False Wall must target a wall profile.");
+        const parts=target.slice(2).split(",");
+        if(entry.state==="boobyTrappedChest"||entry.state==="falseCandle"){
+            if(!target.startsWith("p:")||parts.length!==5)throw new TypeError("[XANADU] Chest and candle deceptive states must target a centered placement.");
+            const expectedType=entry.state==="boobyTrappedChest"?"chest":"candle";
+            const placement=placements.find(item=>[item.x,item.z,item.slot,item.direction||"",item.type].join(",")===parts.join(","));
+            if(!placement||placement.type!==expectedType)throw new TypeError("[XANADU] Deceptive chest/candle state does not match its base placement.");
+        }
+        if(["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(entry.state)){
+            if(!target.startsWith("e:")||parts.length!==3||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||Number(parts[0])<0||Number(parts[1])<0||Number(parts[0])>=mapWidth||Number(parts[1])>=mapHeight||!["N","E","S","W"].includes(parts[2]))throw new TypeError("[XANADU] Door deceptive states must target an in-bounds door edge.");
+        }
+        if(entry.state==="falseWall"){
+            if(!target.startsWith("w:")||parts.length!==2||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||!walls.some(wall=>wall.kind!=="segment"&&wall.x===Number(parts[0])&&wall.z===Number(parts[1])))throw new TypeError("[XANADU] False Wall must target an authored wall profile.");
+        }
         return Object.freeze({ target, state: entry.state });
     });
     if (new Set(deceptions.map(entry=>entry.target)).size !== deceptions.length) throw new Error("[XANADU] Duplicate deceptive object target.");
