@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.15";
+const AUTHORITY_VERSION = "1.3.16";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -25,6 +25,7 @@ function createTurnAuthority(dependencies = {}) {
         activeActorIds: [],
         actionRequired: false,
         playerBonusActions: 0,
+        playerActionConsumed: false,
         pressTurns: {
             party: { total: 0, remaining: 0, spent: 0, bonus: 0 },
             enemy: { total: 0, remaining: 0, spent: 0, bonus: 0 }
@@ -144,10 +145,21 @@ function createTurnAuthority(dependencies = {}) {
 
     function consumePressTurnAction(side, actorId = null) {
         if (!isBattleActive()) return false;
-        if (side === "party" && state.phase !== TURN_PHASES.DOG) return false;
+        if (side === "party") {
+            if (state.phase === TURN_PHASES.PLAYER) {
+                if (actorId !== "player" || state.playerActionConsumed) return false;
+            } else if (state.phase === TURN_PHASES.DOG) {
+                if (actorId && !state.activeActorIds.includes(actorId)) return false;
+            } else return false;
+        }
         if (side === "enemy" && state.phase !== TURN_PHASES.ENEMY) return false;
         const consumed = consumePressTurnActionInternal(side);
-        if (consumed) publish();
+        if (consumed) {
+            if (side === "party" && state.phase === TURN_PHASES.PLAYER && actorId === "player") {
+                state.playerActionConsumed = true;
+            }
+            publish();
+        }
         return consumed;
     }
 
@@ -199,6 +211,7 @@ function createTurnAuthority(dependencies = {}) {
         state.activeActorIds = [];
         state.actionRequired = false;
         state.playerBonusActions = 0;
+        state.playerActionConsumed = false;
         clearPressTurnPools();
         state.advancing = false;
 
@@ -489,12 +502,13 @@ function createTurnAuthority(dependencies = {}) {
             return false;
         }
 
-        if (state.phase === TURN_PHASES.PLAYER &&
-            !isTalkEncounter() &&
-            !consumePressTurnActionInternal("party")) {
-            setError("Player action completed without an available Party Press Turn.");
-            publish();
-            return false;
+        if (state.phase === TURN_PHASES.PLAYER && !isTalkEncounter()) {
+            if (!state.playerActionConsumed && !consumePressTurnActionInternal("party")) {
+                setError("Player action completed without an available Party Press Turn.");
+                publish();
+                return false;
+            }
+            state.playerActionConsumed = false;
         }
 
         state.advancing = true;
@@ -801,6 +815,7 @@ function createTurnAuthority(dependencies = {}) {
         state.activeActorIds = [];
         state.actionRequired = false;
         state.playerBonusActions = 0;
+        state.playerActionConsumed = false;
         clearPressTurnPools();
         state.advancing = false;
         state.error = null;
