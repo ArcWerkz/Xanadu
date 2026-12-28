@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.132
+   Version: 1.9.133
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1619,23 +1619,26 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
     return { shardCount: shards.length, stacks, generated: true, chance: crystallizeActive ? 1 : LOW_CHANCE };
 }
 
-function resolveSoulEtcherCrystallizeFollowupShoot(targetId, sourceId) {
+function resolveSoulEtcherCrystallizeFollowupShoot(targetId, sourceId, baseDamageOverride = null) {
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) return null;
     const source = sourceId === "player" ? "player" : sourceId;
-    const baseDamage = source === "player" ? 1 : Math.max(1, Number(BATTLE_AUTHORITY.getParticipant(source)?.vitals?.damage) || 1);
-    const tripleShot = resolveSoulEtcherTripleShot(targetId, baseDamage, source, source === "player" ? "might" : null);
-    const damage = tripleShot || applyCombatDamage(targetId, baseDamage, source, false, false, source === "player" ? "might" : false);
+    const baseDamage = Number.isFinite(Number(baseDamageOverride))
+        ? Number(baseDamageOverride)
+        : source === "player" ? 1 : Math.max(1, Number(BATTLE_AUTHORITY.getParticipant(source)?.vitals?.damage) || 1);
+    const damageSourceId = source === "player" ? "player" : null;
+    const tripleShot = resolveSoulEtcherTripleShot(targetId, baseDamage, damageSourceId, source === "player" ? "might" : null);
+    const damage = tripleShot || applyCombatDamage(targetId, baseDamage, damageSourceId, false, false, source === "player" ? "might" : false);
     if (damage.damage > 0 && !tripleShot) addSoulEtcherShootCrystal(targetId, source);
     if (damage.remainingHP !== null && damage.remainingHP <= 0) recordEnemyDefeat(targetId);
     return { targetId, damage: damage.damage, tripleShot: Boolean(tripleShot) };
 }
 
-function resolveSoulEtcherCrystallizeShootProcs(targetId, sourceId) {
+function resolveSoulEtcherCrystallizeShootProcs(targetId, sourceId, baseDamageOverride = null) {
     if (!isSoulEtcherCrystallizeWindowActive(BATTLE_AUTHORITY.getParticipant("player"))) return [];
     const results = [];
     if (Math.random() < HIGH_CHANCE) {
-        const repeat = resolveSoulEtcherCrystallizeFollowupShoot(targetId, sourceId);
+        const repeat = resolveSoulEtcherCrystallizeFollowupShoot(targetId, sourceId, baseDamageOverride);
         if (repeat) {
             results.push({ type: "crystallize_repeat_shot", ...repeat });
             logCombat("Crystallize fired an additional Shoot at the original target for " + repeat.damage + " damage.");
@@ -1645,7 +1648,7 @@ function resolveSoulEtcherCrystallizeShootProcs(targetId, sourceId) {
     if (Math.random() < MEDIUM_CHANCE) {
         logCombat("Crystallize Reverberated: Shoot struck every living enemy.");
         for (const enemy of getLivingEnemies()) {
-            const hit = resolveSoulEtcherCrystallizeFollowupShoot(enemy.id, sourceId);
+            const hit = resolveSoulEtcherCrystallizeFollowupShoot(enemy.id, sourceId, baseDamageOverride);
             if (hit) results.push({ type: "crystallize_reverberate", ...hit });
         }
     }
@@ -2152,7 +2155,7 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         const damage = tripleShot || applyCombatDamage(target.id, shotDamage, null, false, false, false);
         if (damage.damage > 0 && !tripleShot) {
             addSoulEtcherShootCrystal(target.id, cloneId);
-            resolveSoulEtcherCrystallizeShootProcs(target.id, cloneId);
+            resolveSoulEtcherCrystallizeShootProcs(target.id, cloneId, shotDamage);
         }
         logCombat("Perfect Clone survived destabilization and used its High Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
         if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
@@ -3141,7 +3144,7 @@ async function executePlayerClassAbility(action) {
         }
 
         const followupShots = classId === "soul_etcher" && damage.damage > 0 && !tripleShot
-            ? resolveSoulEtcherCrystallizeShootProcs(targetId, "player")
+            ? resolveSoulEtcherCrystallizeShootProcs(targetId, "player", amount)
             : [];
         logCombat(`Player used Shoot on ${target.name}: ${damage.damage} damage.`);
 
