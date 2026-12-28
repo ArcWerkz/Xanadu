@@ -5877,6 +5877,7 @@ async function resolveRoundEffects() {
 }
 
 function handleTurnPhaseChange(phase) {
+    INTERFACE_AUTHORITY.setPressTurns(phase?.pressTurns || null);
     if (phase?.phase === "player" && phase.activeActorId === "player") {
         resolvePlayerRoundStartDurations();
         resolveDosaBalanceCapAtPlayerTurnStart();
