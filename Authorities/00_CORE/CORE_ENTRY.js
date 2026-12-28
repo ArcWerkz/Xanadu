@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.126
+   Version: 1.9.127
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5410,6 +5410,103 @@ async function runEnemyTurn(payload) {
     }
 }
 
+
+function resolvePlayerRoundStartDurations() {
+    if (BATTLE_AUTHORITY.getState().phase !== "active") return;
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    const playerRoundTypes = new Set([
+        "chamber_devil", "chamber_empress", "chamber_tower",
+        "haggle", "coin_toss", "inspired", "vigilance",
+        "embolden", "adrenaline", "ironhide", "shield",
+        "guard", "reflex", "brawler_athletics"
+    ]);
+    for (const participant of BATTLE_AUTHORITY.getParticipants()) {
+        if (!Array.isArray(participant.conditions) || participant.vitals?.hp <= 0) continue;
+        let conditions = [...participant.conditions];
+        for (const condition of participant.conditions) {
+            if (!playerRoundTypes.has(condition.type) || !Number.isFinite(Number(condition.remainingTurns))) continue;
+            if (condition.type === "brawler_athletics" &&
+                round <= Number(condition.createdRound ?? -1)) continue;
+            if (condition.type === "inspired" && participant.id === "player") {
+                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                const nextMp = Math.min(playerState.maxMp, playerState.mp + (Number(condition.mpPerTurn) || 1));
+                if (nextMp > playerState.mp) {
+                    GAME_STATE_AUTHORITY.updatePlayer({ mp: nextMp });
+                    const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
+                    if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
+                        vitals: { ...currentPlayer.vitals, mp: nextMp }
+                    });
+                    logCombat("Inspired restored 1 Player MP.");
+                }
+            }
+            if (condition.type === "shield" && participant.id === "player" &&
+                Number(condition.recoveryRemainingTurns) > 0) {
+                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                const healed = Math.min(Number(condition.recoveryPerTurn) || 1, playerState.maxHp - playerState.hp);
+                if (healed > 0) {
+                    GAME_STATE_AUTHORITY.updatePlayer({ hp: playerState.hp + healed });
+                    recordPlayerRegeneration(playerState.hp, playerState.hp + healed);
+                    const current = BATTLE_AUTHORITY.getParticipant("player");
+                    if (current) BATTLE_AUTHORITY.updateParticipant("player", {
+                        vitals: { ...current.vitals, hp: playerState.hp + healed }
+                    });
+                    logCombat("Shield restored " + healed + " Player HP.");
+                }
+            }
+            conditions = conditions.filter(item => item !== condition);
+            const remainingTurns = Number(condition.remainingTurns) - 1;
+            if (remainingTurns > 0) {
+                conditions.push({
+                    ...condition,
+                    remainingTurns,
+                    ...(condition.type === "shield"
+                        ? { recoveryRemainingTurns: Math.max(0, Number(condition.recoveryRemainingTurns) - 1) }
+                        : {})
+                });
+            } else if (["vigilance", "chamber_devil", "haggle"].includes(condition.type)) {
+                logCombat(condition.type === "chamber_devil" ? "Devil's effect expired." :
+                    condition.type === "haggle" ? "Haggle expired." : "Vigilance expired.");
+            }
+        }
+        if (JSON.stringify(participant.conditions) !== JSON.stringify(conditions)) {
+            BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
+        }
+    }
+}
+
+function resolvePlayerTurnEndDurations() {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    if (!player || player.vitals?.hp <= 0) return;
+    let conditions = [...(player.conditions || [])];
+    for (const condition of player.conditions || []) {
+        if (condition.type === "spellbook_condition" && Number(condition.remainingTurns) > 0) {
+            if (condition.conditionId === "burned") {
+                const damage = Math.max(0, Number(getSkillRules("burned")?.effect?.combat?.damagePerTurn) || 0);
+                const result = applyCombatDamage("player", damage);
+                logCombat("Burned dealt " + result.damage + " damage to the Player.");
+            }
+            const advanced = GAME_STATE_AUTHORITY.advanceSpellbookConditionTurn(condition.conditionId, condition.source || "player");
+            conditions = conditions.filter(item => item !== condition);
+            if (advanced.condition) conditions.push({
+                ...condition,
+                remainingTurns: advanced.condition.remainingTurns,
+                ...(Number.isInteger(advanced.condition.remainingSteps) ? { remainingSteps: advanced.condition.remainingSteps } : {})
+            });
+            else logCombat(condition.conditionName + " expired.");
+        } else if (["roar_stagger", "chamber_fool_seal"].includes(condition.type) &&
+            Number(condition.remainingTurns) > 0) {
+            conditions = conditions.filter(item => item !== condition);
+            const remainingTurns = Number(condition.remainingTurns) - 1;
+            if (remainingTurns > 0) conditions.push({ ...condition, remainingTurns });
+            else if (condition.type === "chamber_fool_seal") logCombat("Fool's seal expired.");
+        }
+    }
+    const latest = BATTLE_AUTHORITY.getParticipant("player");
+    if (latest && JSON.stringify(latest.conditions) !== JSON.stringify(conditions)) {
+        BATTLE_AUTHORITY.updateParticipant("player", { conditions });
+    }
+}
+
 async function resolveRoundEffects() {
     try {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return;
@@ -5769,6 +5866,7 @@ async function resolveRoundEffects() {
 
 function handleTurnPhaseChange(phase) {
     if (phase?.phase === "player" && phase.activeActorId === "player") {
+        resolvePlayerRoundStartDurations();
         resolveDosaBalanceCapAtPlayerTurnStart();
         resolveDogGreatHuntAtPlayerTurnStart();
         resolveSoulEtcherPlayerTurnStart();
@@ -5843,6 +5941,7 @@ const TURN_AUTHORITY =
     createTurnAuthority({
         battleAuthority: BATTLE_AUTHORITY,
         onPlayerTurn: handleTalkerPlayerTurn,
+        onPlayerTurnEnd: resolvePlayerTurnEndDurations,
         onDogTurn: runDogTurn,
         onEnemyTurn: runEnemyTurn,
         onRoundEnd: resolveRoundEffects,
