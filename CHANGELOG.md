@@ -4232,4 +4232,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Runtime startup reuses the existing seed after reload; the explicit `session.resetRun` and `session.returnToMenu` fresh-session paths plant a new seed after Gameplay reset succeeds.
 - Updated `Authorities/00_CORE/CORE_ENTRY.js` to version **1.9.148** and connect the packet at startup and both reset paths.
 - The seed packet fails visibly if secure randomness or persistent local storage is unavailable rather than silently producing a non-stable ID.
+- Extended the browser integration test and workflow path filters to verify reload stability and fresh-session seed replacement.
 - Identity establishment only: no blob adapter startup wiring or live state persistence was added.
