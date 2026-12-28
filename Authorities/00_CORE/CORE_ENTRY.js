@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.135
+   Version: 1.9.136
 
    Responsibilities:
    - Register all runtime authorities.
@@ -2001,9 +2001,22 @@ function attemptSoulEtcherGrowth(cloneId, round) {
             metadata.soulEtcherOrganelleEvolutionPending = true;
             metadata.soulEtcherExpiryTurnsRemaining = Math.max(0, Number(metadata.soulEtcherExpiryTurnsRemaining) || 2) + 1;
             metadata.organelleHpGained = 0;
-            metadata.organellePeakHp = 2;
-            BATTLE_AUTHORITY.updateParticipant(cloneId, { name: "Organelle", vitals: { hp: 2, damage: 1 }, metadata });
-            logCombat("Pound of Flesh evolved into Organelle: 2 HP and 1 additional expiry turn.");
+            const inheritedHp = Math.max(0, Number(clone.vitals?.hp) || 0);
+            const organelleHp = 2 + inheritedHp;
+            metadata.organellePeakHp = organelleHp;
+            metadata.soulEtcherBioResilienceHpRemaining = inheritedHp;
+            metadata.soulEtcherBioResilienceExpiresRound = round + 1;
+            const conditions = [
+                ...(clone.conditions || []).filter(condition => condition.type !== "bio_resilience"),
+                { type: "bio_resilience", sourceId: cloneId, bonusHp: inheritedHp, remainingTurns: 1 }
+            ];
+            BATTLE_AUTHORITY.updateParticipant(cloneId, {
+                name: "Organelle",
+                vitals: { hp: organelleHp, damage: 1 },
+                conditions,
+                metadata
+            });
+            logCombat("Pound of Flesh evolved into Organelle. Its " + inheritedHp + " current HP carried over as temporary Bio Resilience; the Organelle has " + organelleHp + " HP.");
             return true;
         }
         BATTLE_AUTHORITY.updateParticipant(cloneId, { metadata });
@@ -2139,6 +2152,22 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
     if (!clone || clone.metadata?.soulEtcherClone !== true || Number(clone.vitals?.hp) <= 0) return;
     const stage = clone.metadata.soulEtcherStage;
     const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    if (stage !== "perfect_clone" && Math.random() < MEDIUM_CHANCE) {
+        const latest = BATTLE_AUTHORITY.getParticipant(cloneId);
+        if (latest && Number(latest.vitals?.hp) > 0) {
+            const hp = Number(latest.vitals.hp) + 1;
+            const metadata = { ...(latest.metadata || {}) };
+            if (stage === "organelle") {
+                metadata.organelleHpGained = Math.max(0, Number(metadata.organelleHpGained) || 0) + 1;
+                metadata.organellePeakHp = Math.max(Number(metadata.organellePeakHp) || 2, hp);
+            }
+            BATTLE_AUTHORITY.updateParticipant(cloneId, {
+                vitals: { ...latest.vitals, hp, ...(latest.vitals.maxHp ? { maxHp: Math.max(Number(latest.vitals.maxHp), hp) } : {}) },
+                metadata
+            });
+            logCombat(clone.name + " regenerated 1 HP at the start of its turn (Medium Chance).");
+        }
+    }
     if (stage === "pound_of_flesh") {
         logCombat("Pound of Flesh passive Substantiate triggered.");
         if (Math.random() < MEDIUM_CHANCE) {
