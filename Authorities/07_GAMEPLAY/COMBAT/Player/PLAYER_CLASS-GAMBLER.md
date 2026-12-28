@@ -169,3 +169,7 @@ The Gambler validator bullet displays **?** while ready and remains concealed th
 ### Sharpshooter cylinder rotation presentation
 
 The Sharpshooter cylinder face turns around a stationary central pin, with its six chambers and loaded rounds rotating as one assembly. Its three counterclockwise revolutions sustain motion before progressively slowing into the selected landing chamber; the Gambler pick is revealed only after the face settles.
+
+## Duration clock clarification
+
+Positive timed Gambler effects (including Haggle and timed 12 Chambers outcomes) advance on Player returns. Negative conditions applied to the Player, including Fool's seal, advance after the Player completes a turn; negative effects applied to Yōma, including Judgement's damage-over-time condition, advance on Yōma turns. These clocks do not change the existing effect counts, immediate damage, prevention windows, or cooldowns. Runtime clock contract: CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, Skill Ledger **1.0.41**.
