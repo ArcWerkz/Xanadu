@@ -1,8 +1,17 @@
+## Directional object rotation — implemented
+
+In Select mode, select a wall-mounted Torch or Pillar to reveal its red-arrow rotational handle. Drag the handle around the tile to change its authored mounting direction; double-click remains a rotation shortcut. Torches rotate among the four cardinal tile edges. Pillars rotate among four cardinal edges or four diagonal corners, depending on their current mounting slot. The editor changes the existing placement slot/direction key, so undo/history, floor switching, JSON sidecars, `.mapdata`, and XMAP import/export retain the orientation without a format migration.
+
+The same shared handle continues to edit Player Position, Battle Player, Preview Player, and selected UP/DN stair facing. Stair counterparts stay synchronized. Area Portal Pairs remain omnidirectional. Centered props and room markers have no facing and are not rotatable; doors and wall profiles remain grid-edge/profile aligned.
+
+The Designer's two inline scripts pass syntax parsing. Pointer behavior has source-level checks only; no live browser interaction test was performed.
+
+
 ## Falsifier Tool and deceptive map states — implemented
 
 The Dungeon Map Designer provides a one-tile black open-square Falsifier Tool and a dropdown for False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, and Magically Sealed Door. The tool applies the chosen state to a compatible existing object/edge/wall profile. The authored base object remains in the map data; the additional state is stored independently.
 
-XMAP mapdata stores each state as deception=target|state; JSON object sidecars may provide a deceptions array of {target,state} records. Dungeon Builder validates and carries the states into each floor's decoded map data. Runtime World and CORE resolve the state. DUNGEON_BUILDER version: **1.7.2**.
+XMAP mapdata stores each state as deception=target|state; JSON object sidecars may provide a deceptions array of {target,state} records. Dungeon Builder validates and carries the states into each floor's decoded map data. Runtime World and CORE resolve the state. DUNGEON_BUILDER version: **1.7.3**.
 
 
 ## Historical Falsifier design contract — superseded by implementation above
