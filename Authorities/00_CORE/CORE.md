@@ -1,4 +1,4 @@
-## Eye Scan action contexts and deceptive-object resolution — CORE_ENTRY 1.9.145
+## Eye Scan action contexts and deceptive-object resolution — CORE_ENTRY 1.9.146
 
 The interaction button defaults to **INSPECT**. A completed full Eye Scan changes that button to the action appropriate to the acquired target; the scan does not replace the default before completion. Interface Authority supplies the committed target and action, World Instance supplies target identity/state, and CORE dispatches the action to the owning world/gameplay operation. Ordinary Inspect, normal chest loot, matching-key door opening, and NPC Talk remain on their existing paths.
 
@@ -22,7 +22,7 @@ False Candle EXTINGUISH activates its assigned False Door switch. If no False Do
 
 False Door and False Wall remain distinct object types. A False Door with no nearby False Candles uses LOCKPICK as specified above; it is not routed through the False Wall DEMOLISH operation.
 
-CORE_ENTRY version: **1.9.145**. Runtime behavior is implemented in CORE_ENTRY.js; source-level syntax and path checks completed. No live browser or in-game interaction test has been performed.
+CORE_ENTRY version: **1.9.146**. Runtime behavior is implemented in CORE_ENTRY.js; source-level verification completed. No live browser or in-game interaction test has been performed.
 
 ## Soul Etcher combat updates — CORE_ENTRY 1.9.138
 
@@ -203,7 +203,7 @@ Damage contributions are additive flat amounts per stat point. WIT and MIGHT bot
 
 Gameplay State owns the level-up transaction. Each level randomly increases one primary stat by 1–3, independently adds either 1 or 3 maximum HP and either 1 or 2 maximum MP, then restores current HP and MP to their new maxima. CORE reports the HP/MP gains and restoration in the combat log. The existing XP threshold formula is unchanged.
 
-**Runtime status:** CORE_ENTRY still applies the legacy +0.10-per-point damage contribution. The new damage, vitality, MP, evasion, event-outcome, and damage-reduction contributions above are the current specification and have not yet been implemented in runtime.
+**Runtime status:** CORE_ENTRY **1.9.146** applies WIT (+0.5 Spell / Discipline damage per point), MIGHT (+0.20 Discipline and +0.25 Class Ability damage per point), SOUL (+0.25 Companion damage per point), and MIGHT's +0.01% per-point Player damage reduction. Gameplay State Authority **1.5.14** applies SOUL-derived MAX HP / MAX MP and WIT-derived MAX MP, including level-up stat increases. Skill Execution Authority **1.1.11** applies SOUL Companion damage, MIGHT Player damage reduction, and HUMANITY ailment evasion to the current hostile Roar stagger application. No connected Player Spellbook Spell currently deals direct damage, so WIT's Spell damage route is ready but has no active direct-damage Spell to exercise it. HUMANITY's +0.01% favorable-event outcome modifier remains pending; the dossiers do not specify how it redistributes mutually exclusive multi-outcome event tables.
 
 
 ## Main Menu Help reference architecture
