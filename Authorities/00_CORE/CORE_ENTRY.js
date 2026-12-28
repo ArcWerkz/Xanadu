@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.140
+   Version: 1.9.141
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4909,8 +4909,8 @@ async function continueCompanionTurn() {
                 continue;
             }
             if (current.metadata?.soulEtcherClone === true) {
-                await resolveSoulEtcherCloneTurn(current.id);
                 TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                await resolveSoulEtcherCloneTurn(current.id);
                 if (finishBattleIfResolved()) {
                     companionTurnState = null;
                     return;
@@ -5072,12 +5072,12 @@ async function executeActiveCompanionGuard() {
         return false;
     }
     const conditions = Array.isArray(current.conditions) ? current.conditions : [];
+    TURN_AUTHORITY.consumePressTurnAction("party", current.id);
     BATTLE_AUTHORITY.updateParticipant(current.id, {
         conditions: [...conditions.filter(condition => condition.type !== "guard"),
             { type: "guard", sourceId: current.id, remainingTurns: 1, maxIncomingDamage: 1 }]
     });
     logCombat(current.name + " used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
-    TURN_AUTHORITY.consumePressTurnAction("party", current.id);
     turn.awaitingCompanion = false;
     turn.index += 1;
     await continueCompanionTurn();
@@ -5106,6 +5106,7 @@ async function executeHoundTurnAction(skillId) {
             logCombat("Hound can only Revert after the human-form gauge reaches 50%.");
             return false;
         }
+        TURN_AUTHORITY.consumePressTurnAction("party", "hound");
         updateHound({ humanForm: false });
         const participant = BATTLE_AUTHORITY.getParticipant("hound");
         const fullGauge = hound.hp >= hound.maxHp;
@@ -5118,20 +5119,19 @@ async function executeHoundTurnAction(skillId) {
         logCombat(fullGauge
             ? "Hound filled the human-form gauge and reverted to wolf form: +2 damage and +1 HP regeneration for 2 Hound turns."
             : "Hound reverted to wolf form and regained its full skill set.");
-        TURN_AUTHORITY.consumePressTurnAction("party", "hound");
         turn.awaitingCompanion = false;
         turn.index += 1;
         await continueCompanionTurn();
         return true;
     }
     const targetId = getLivingEnemies()[0]?.id || null;
+    TURN_AUTHORITY.consumePressTurnAction("party", "hound");
     turn.awaitingCompanion = false;
     try {
         await executeHoundDisciplineSkill({ actionId: skillId, targets: targetId ? [targetId] : [] });
     } catch (error) {
         logCombat("Hound could not use " + skillId.toUpperCase() + ": " + error.message);
     }
-    TURN_AUTHORITY.consumePressTurnAction("party", "hound");
     flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
@@ -5150,9 +5150,9 @@ async function resolveActiveCompanionAction() {
         logCombat("No non-Dog companion is awaiting its normal action.");
         return false;
     }
+    TURN_AUTHORITY.consumePressTurnAction("party", companion.id);
     turn.awaitingCompanion = false;
     await resolveCompanionSlot(companion);
-    TURN_AUTHORITY.consumePressTurnAction("party", companion.id);
     flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
@@ -5173,6 +5173,7 @@ async function executeDogBrace() {
     const rules = getSkillRules("brace");
     if (round < (abilityCooldowns.get("brace") || 0)) throw new Error("Brace is on cooldown.");
     const durationTurns = Math.max(1, Number(rules?.effect?.durationTurns) || 1);
+    TURN_AUTHORITY.consumePressTurnAction("party", "dog");
     BATTLE_AUTHORITY.updateParticipant("dog", {
         conditions: [
             ...(dog.conditions || []).filter(condition => condition.type !== "brace_active"),
@@ -5181,7 +5182,6 @@ async function executeDogBrace() {
     });
     abilityCooldowns.set("brace", round + Math.max(1, Number(rules?.cooldownTurns) || 2));
     logCombat("Dog used Brace: 0 MP. For 1 turn, each damaging hit has a Medium Chance to trigger a free Swipe; a hit can trigger Great Hunt, which may find a Mirror under Light or a Lantern under Dark for the next Player turn.");
-    TURN_AUTHORITY.consumePressTurnAction("party", "dog");
     expireDogTurnEffects(); turn.dogActionsRemaining = 0; turn.awaitingDog = false; turn.index += 1;
     await continueCompanionTurn(); return true;
 }
@@ -5194,10 +5194,10 @@ async function executeDogAction(skillId, options = {}) {
     }
     if (turn.dogActionProcessing) return false;
     turn.dogActionProcessing = true;
+    TURN_AUTHORITY.consumePressTurnAction("party", "dog");
 
     const dog = BATTLE_AUTHORITY.getParticipant("dog");
     if (!dog || dog.vitals?.hp <= 0) {
-        TURN_AUTHORITY.consumePressTurnAction("party", "dog");
         turn.dogActionProcessing = false;
         logCombat("Dog cannot act because it is not an active living companion.");
         turn.dogActionsRemaining = 0;
@@ -5298,7 +5298,6 @@ async function executeDogAction(skillId, options = {}) {
         logCombat("Dog could not act: " + error.message);
     }
     turn.dogActionProcessing = false;
-    TURN_AUTHORITY.consumePressTurnAction("party", "dog");
     // Each selection consumes one opportunity; Pester grants two more in this same slot next turn.
     turn.dogActionsRemaining -= 1;
     if (turn.dogActionsRemaining > 0) TURN_AUTHORITY.grantCompanionBonusAction();
