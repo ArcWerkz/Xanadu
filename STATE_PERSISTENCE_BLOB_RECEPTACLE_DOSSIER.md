@@ -968,7 +968,7 @@ Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the s
 ### Remaining boundaries
 
 - Battle persistence is not part of Hostile. Battle remains a separate category and still requires its own player-turn-opening checkpoint model.
-- The current Hostile adapter captures the two subscribable Yōma owners and includes CORE stalker state at those notification boundaries. CORE-only stalker mutations that do not coincide with a Yōma owner notification or map persistence boundary need explicit committed capture hooks before every such interaction can be guaranteed durable.
+- CORE-owned stalker progression now has explicit capture hooks at successful exploration-step processing, safe-room transitions, marker registration, mimic activation, and map persistence boundaries. The adapter snapshots synchronously at each notification/capture boundary so queued writes cannot collapse later state into an earlier event.
 - The Logs applet/UI is not implemented by this pass. The read/restore API is exposed for integration, but no new always-visible UI control was added.
 - Automated restore on page reload is intentionally not enabled. A caller must explicitly select and restore a retained token.
 - IndexedDB transaction failure handling prevents an event reference from being committed without its blob. No retention pruning or garbage collection is implemented.
