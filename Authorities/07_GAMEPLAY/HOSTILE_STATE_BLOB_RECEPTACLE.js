@@ -205,8 +205,27 @@ export function createHostileStateBlobReceptacle({ storage = createIndexedDbHost
         if (result === false) throw new Error("Hostile owner authorities did not confirm restoration.");
         const verification = await read();
         if (canonical(verification) !== canonical(source.payload)) throw new Error("Hostile restored live state does not match the source payload.");
-        const retained = await captureCommitted(source.payload, { reason: "exact-restore", source: ["Hostile restore", token], forceEvent: true });
-        return Object.freeze({ restored: true, sourceBlobToken: token, restoreEventId: retained.event.eventId, payload: clone(source.payload) });
+        let retained = null;
+        let retentionError = null;
+        try {
+            retained = await captureCommitted(source.payload, {
+                reason: "exact-restore",
+                source: ["Hostile restore", token],
+                forceEvent: true
+            });
+        } catch (error) {
+            // The live owner state has already been restored and verified.
+            // A failed history write must not misreport that restoration as failed.
+            retentionError = String(error?.message || error);
+        }
+        return Object.freeze({
+            restored: true,
+            sourceBlobToken: token,
+            restoreEventId: retained?.event?.eventId || null,
+            restoreEventRetained: Boolean(retained),
+            persistenceError: retentionError,
+            payload: clone(source.payload)
+        });
     }
     return Object.freeze({
         version: RECEPTACLE_VERSION,
