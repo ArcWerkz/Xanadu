@@ -167,13 +167,13 @@ export function createHostileStateBlobReceptacle({ storage = createIndexedDbHost
     if (typeof sessionId !== "string" || !sessionId.trim()) throw new TypeError("Stable Hostile sessionId is required.");
     if (!storage || ["getBlob", "getLatest", "getEvent", "commit"].some(key => typeof storage[key] !== "function")) throw new TypeError("Compatible Hostile storage is required.");
     let queue = Promise.resolve();
-    async function capture(payload, { reason = "committed-hostile-state", source = [] } = {}) {
+    async function capture(payload, { reason = "committed-hostile-state", source = [], forceEvent = false } = {}) {
         if (!payload || typeof payload !== "object" || Array.isArray(payload) || Object.getPrototypeOf(payload) !== Object.prototype) throw new TypeError("Hostile payload must be a plain object.");
         const encoded = canonical(payload), payloadHash = await digest(encoded);
         const blobToken = "hostile:v" + RECEPTACLE_VERSION + ":sha256:" + payloadHash;
         const previous = await storage.getLatest(sessionId);
-        if (previous?.blobToken === blobToken) return Object.freeze({ duplicatePayload: true, blobStored: false, blobToken, event: clone(previous) });
-        const event = { eventId: idFactory(), sessionId, category: "Hostile", reason, source: [...source], blobToken, payloadHash, createdAt: clock() };
+        if (previous?.blobToken === blobToken && forceEvent !== true) return Object.freeze({ duplicatePayload: true, blobStored: false, blobToken, event: clone(previous) });
+        const event = { eventId: idFactory(), sessionId, category: "Hostile", reason, source: [...source], forceEvent: forceEvent === true, blobToken, payloadHash, createdAt: clock() };
         const blob = { type: BLOB_TYPE, schemaVersion: 1, category: "Hostile", receptacleVersion: RECEPTACLE_VERSION, blobToken, payloadEncoding: encoded, payloadHash, createdAt: event.createdAt, integrity: { algorithm: "SHA-256", verified: true } };
         const existing = await storage.getBlob(blobToken);
         if (existing && (existing.payloadHash !== payloadHash || await digest(existing.payloadEncoding) !== payloadHash)) throw new Error("Existing Hostile blob failed integrity verification.");
