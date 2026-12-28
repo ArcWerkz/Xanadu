@@ -5419,8 +5419,8 @@ async function runEnemyTurn(payload) {
         try {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
-        TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
+        TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id);
         const mercenaryFreeze = (current.conditions || []).find(condition => condition.type === "mercenary_freeze" && Number(condition.remainingTurns) > 0);
         if (mercenaryFreeze) {
             const remainingTurns = Number(mercenaryFreeze.remainingTurns) - 1;
