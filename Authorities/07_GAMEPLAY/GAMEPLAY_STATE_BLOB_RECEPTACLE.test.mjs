@@ -183,6 +183,30 @@ test("exact restoration validates before changing live state and records the res
     assert.equal(operation.arguments.sourceBlobToken, source.blobToken);
 });
 
+test("rejects an invalid exact restore without changing the live Authority", async () => {
+    const receptacle = makeReceptacle();
+    const invalidState = makeState(-1);
+    const source = await receptacle.captureCommittedState({
+        revision: 1,
+        payload: invalidState,
+        operation: { method: "commit" }
+    });
+    const authority = fakeAuthority(makeState(5), 8);
+    const before = authority.getState();
+
+    authority.validateSnapshot = snapshot => {
+        if (snapshot.player.hp < 0) throw new RangeError("Invalid player HP");
+        return structuredClone(snapshot);
+    };
+
+    await assert.rejects(
+        () => receptacle.restoreExact({ blobToken: source.blobToken, authority }),
+        /Invalid player HP/
+    );
+    assert.deepEqual(authority.getState(), before);
+    assert.equal(authority.getRevision(), 8);
+});
+
 test("capture adapter serializes initial and subsequent committed snapshots", async () => {
     const receptacle = makeReceptacle();
     const authority = fakeAuthority(makeState(11), 0);
