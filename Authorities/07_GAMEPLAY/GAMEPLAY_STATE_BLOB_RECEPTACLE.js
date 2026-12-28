@@ -213,9 +213,13 @@ export function createMemoryGameplayBlobStorage() {
     const operations = new Map();
 
     return Object.freeze({
-        async getBlob(token) { return blobs.get(token) || null; },
+        async getBlob(token) {
+            const blob = blobs.get(token);
+            return blob ? cloneJson(blob, "Memory Gameplay blob") : null;
+        },
         async getRevisionRecord(sessionId, authorityId, captureSequence) {
-            return revisions.get(makeRevisionKey(sessionId, authorityId, captureSequence)) || null;
+            const record = revisions.get(makeRevisionKey(sessionId, authorityId, captureSequence));
+            return record ? cloneJson(record, "Memory Gameplay revision record") : null;
         },
         async getLatestRevisionRecord(sessionId, authorityId) {
             let latest = null;
@@ -223,9 +227,12 @@ export function createMemoryGameplayBlobStorage() {
                 if (record.sessionId === sessionId && record.authorityId === authorityId &&
                     (!latest || record.captureSequence > latest.captureSequence)) latest = record;
             }
-            return latest;
+            return latest ? cloneJson(latest, "Latest memory Gameplay revision record") : null;
         },
-        async getOperation(operationId) { return operations.get(operationId) || null; },
+        async getOperation(operationId) {
+            const record = operations.get(operationId);
+            return record ? cloneJson(record, "Memory Gameplay operation record") : null;
+        },
         async commitCapture({ blob, revisionRecord, operationRecord }) {
             let previous = null;
             for (const record of revisions.values()) {
@@ -248,9 +255,9 @@ export function createMemoryGameplayBlobStorage() {
                 ...operationRecord, captureSequence, revisionKey: key, blobToken: blob.blobToken
             };
             const blobStored = !blobs.has(blob.blobToken);
-            if (blobStored) blobs.set(blob.blobToken, blob);
-            revisions.set(key, committedRevisionRecord);
-            operations.set(operationRecord.operationId, committedOperationRecord);
+            if (blobStored) blobs.set(blob.blobToken, cloneJson(blob, "Stored memory Gameplay blob"));
+            revisions.set(key, cloneJson(committedRevisionRecord, "Stored memory Gameplay revision record"));
+            operations.set(operationRecord.operationId, cloneJson(committedOperationRecord, "Stored memory Gameplay operation record"));
             return { blobStored, revisionRecord: committedRevisionRecord };
         }
     });
