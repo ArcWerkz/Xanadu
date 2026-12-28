@@ -1,3 +1,9 @@
+## Test sandbox identification — Interface Authority 1.26.115
+
+A persistent, non-interactive **TEST SANDBOX** indicator is rendered at the top-right of the Interface Authority root. It identifies the active published environment as **PERFORMANCE / GARBAGE-COLLECTION**. Because it is mounted outside the Main Menu section, it remains visible on both the Main Menu and gameplay screens, including menu sub-screens. It does not alter navigation, input, gameplay state, or the hidden-by-default Service Panel.
+
+Interface Authority: **1.26.115**. Runtime implementation completed; visual browser verification remains outstanding.
+
 ## Eye Scan default and target-specific action button — Interface Authority 1.26.113
 
 The interaction button's default label and action are **INSPECT**. A full Eye Scan must complete before the button changes. On completion, the button changes to the action context assigned to that specific target; pressing it dispatches the committed target identity and selected action to CORE. The action list includes **ANALYZE**, and False Door action context is read from the World observation's current action field so nearby-candle association state selects ANALYZE or LOCKPICK. The action label is not a generic replacement for Inspect and is not selected merely because the Eye is being held.
