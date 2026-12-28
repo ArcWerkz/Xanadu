@@ -2,7 +2,7 @@
 
 import { createWorldInstance } from "../01_WORLD/WORLD_INSTANCE.js";
 
-export const MAP_SNAPSHOT_VERSION = "1.1.0";
+export const MAP_SNAPSHOT_VERSION = "1.1.1";
 const DATABASE_NAME = "xanadu-map-snapshots";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "snapshots";
@@ -224,6 +224,7 @@ export async function generateXmapSnapshots(archives, materialAuthority = null) 
             const key = dungeonId + ":" + floor.id + ":" + MAP_SNAPSHOT_VERSION + ":" + digest;
             const cached = await readRecord(key);
             if (cached?.blob) {
+                await pruneMapRecords(dungeonId, key);
                 results.push({ mapId: dungeonId, status: "cached" });
                 continue;
             }
