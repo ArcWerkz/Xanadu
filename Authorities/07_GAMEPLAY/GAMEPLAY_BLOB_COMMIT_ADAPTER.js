@@ -36,7 +36,7 @@ export function connectGameplayBlobCapture({
     let queue = Promise.resolve();
     let lastError = null;
 
-    function enqueue(payload, revision, method) {
+    function enqueue(payload, revision, operation = {}) {
         if (!accepting || !Number.isInteger(revision) || revision <= lastQueuedRevision) return;
         lastQueuedRevision = revision;
         pendingCount += 1;
@@ -47,8 +47,11 @@ export function connectGameplayBlobCapture({
                     revision,
                     payload,
                     operation: {
-                        method,
+                        method: operation.method || "commit",
+                        operationId: operation.operationId || undefined,
+                        eventId: operation.eventId || undefined,
                         arguments: {
+                            ...(operation.arguments || {}),
                             source: "Gameplay Authority subscription",
                             authorityRevision: revision
                         }
@@ -70,12 +73,12 @@ export function connectGameplayBlobCapture({
         return queue;
     }
 
-    const unsubscribe = authority.subscribe((snapshot, revision) => {
-        enqueue(snapshot, revision, "commit");
+    const unsubscribe = authority.subscribe((snapshot, revision, operation) => {
+        enqueue(snapshot, revision, operation || { method: "commit" });
     });
 
     if (captureInitialState) {
-        enqueue(authority.getState(), authority.getRevision(), "initialSnapshot");
+        enqueue(authority.getState(), authority.getRevision(), { method: "initialSnapshot" });
     }
 
     return Object.freeze({
