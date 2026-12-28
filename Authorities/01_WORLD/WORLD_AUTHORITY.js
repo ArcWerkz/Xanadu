@@ -600,6 +600,7 @@ function replaceWorld(mapData, playerPosition = null, persistentState = null) {
         state.instance.setMovementLocked(previousLock);
         state.movementLocked = previousLock;
 
+        publishPersistentCommit("replaceWorld", { mapId: mapData.id });
         console.info("[XANADU] World Instance replaced.", {
             previousMap: previousMap?.id || null,
             currentMap: mapData.id,
@@ -739,6 +740,7 @@ function getPersistentState() {
 function getState() {
     return Object.freeze({
         mapId: state.mapData?.id || null,
+        mapData: state.mapData ? JSON.parse(JSON.stringify(state.mapData)) : null,
         world: getPersistentState(),
         fieldObjects: Object.freeze([...state.fieldObjectRecords.values()].map(record => Object.freeze({ ...record })))
     });
@@ -765,6 +767,7 @@ function publishPersistentCommit(method, args = {}) {
 
 function validateSnapshot(snapshot) {
     if (!snapshot || typeof snapshot !== "object" || snapshot.mapId !== state.mapData?.id ||
+        !snapshot.mapData || snapshot.mapData.id !== state.mapData?.id ||
         !snapshot.world || typeof snapshot.world !== "object" || !Array.isArray(snapshot.fieldObjects)) {
         throw new TypeError("[XANADU] World snapshot is incompatible with the active map.");
     }
@@ -783,6 +786,9 @@ function restoreSnapshot(snapshot, metadata = {}) {
     if (!requireWorld().restorePersistentState(staged.world)) {
         throw new Error("[XANADU] World owner rejected the staged persistent state.");
     }
+    state.mapData = Object.freeze(staged.mapData);
+    const safeTiles = staged.mapData.tiles.filter(tile => tile.terrain === "safeRoom");
+    if (safeTiles.length) requireWorld().setSafeRoomTiles(safeTiles, true);
     state.fieldObjectRecords = new Map(staged.fieldObjects.map(record => [record.id, Object.freeze({ ...record })]));
     publishPersistentCommit("restoreSnapshot", { sourceBlobToken: metadata.sourceBlobToken || null });
     return getState();
@@ -827,6 +833,48 @@ function removeFieldObject(id) {
 function setYomaEdgeBlocked(x, z, direction, blocked = true) {
     const changed = requireWorld().setYomaEdgeBlocked(x, z, direction, blocked);
     if (changed) publishPersistentCommit("setYomaEdgeBlocked", { x, z, direction, blocked });
+    return changed;
+}
+
+function extinguishCandle(id) {
+    const changed = requireWorld().extinguishCandle(id);
+    if (changed) publishPersistentCommit("extinguishCandle", { id });
+    return changed;
+}
+
+function destroyFalseWall(id) {
+    const changed = requireWorld().destroyFalseWall(id);
+    if (changed) publishPersistentCommit("destroyFalseWall", { id });
+    return changed;
+}
+
+function destroyChest(id) {
+    const changed = requireWorld().destroyChest(id);
+    if (changed) publishPersistentCommit("destroyChest", { id });
+    return changed;
+}
+
+function setDoorDamaged(id) {
+    const changed = requireWorld().setDoorDamaged(id);
+    if (changed) publishPersistentCommit("setDoorDamaged", { id });
+    return changed;
+}
+
+function dispelDoor(id) {
+    const changed = requireWorld().dispelDoor(id);
+    if (changed) publishPersistentCommit("dispelDoor", { id });
+    return changed;
+}
+
+function demolishDoor(id) {
+    const changed = requireWorld().demolishDoor(id);
+    if (changed) publishPersistentCommit("demolishDoor", { id });
+    return changed;
+}
+
+function spawnNormalChest(x, z, id) {
+    const changed = requireWorld().spawnNormalChest(x, z, id);
+    if (changed) publishPersistentCommit("spawnNormalChest", { x, z, id });
     return changed;
 }
 
@@ -1026,6 +1074,13 @@ export const WORLD_AUTHORITY = Object.freeze({
     updateFieldObject,
     removeFieldObject,
     setYomaEdgeBlocked,
+    extinguishCandle,
+    destroyFalseWall,
+    destroyChest,
+    setDoorDamaged,
+    dispelDoor,
+    demolishDoor,
+    spawnNormalChest,
     isPlacementClear,
     validateYomaFootprint,
     createMimicChest,
