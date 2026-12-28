@@ -909,7 +909,7 @@ function activateGamblerTakeCoverEffect(effect) {
             if (afterHit?.vitals?.hp > 0) {
                 BATTLE_AUTHORITY.updateParticipant(enemy.id, {
                     conditions: [...(afterHit.conditions || []).filter(condition => condition.type !== "chamber_judgement"),
-                        { type: "chamber_judgement", sourceId: "player", damagePerAction: 1, remainingTurns: 4 }]
+                        { type: "chamber_judgement", sourceId: "player", damagePerAction: 1, remainingTurns: 3 }]
                 });
             }
             if (immediate.damage > 0 || afterHit?.vitals?.hp > 0) applied = true;
@@ -3153,7 +3153,7 @@ async function executePlayerClassAbility(action) {
         if (currentPlayer) BATTLE_AUTHORITY.updateParticipant("player", {
             conditions: [
                 ...(currentPlayer.conditions || []).filter(condition => condition.type !== "mercenary_craft_lockout"),
-                { type: "mercenary_craft_lockout", sourceId: "player", remainingTurns: 3 }
+                { type: "mercenary_craft_lockout", sourceId: "player", remainingTurns: 3, createdRound: TURN_AUTHORITY.getState().round }
             ]
         });
         logCombat("Mercenary launched a " + (element === "fire" ? "Incendiary" : "Stasis") +
@@ -3419,7 +3419,7 @@ async function executePlayerClassAbility(action) {
         if (chamber === "devil") {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => condition.type !== "chamber_devil"),
-                    { type: "chamber_devil", sourceId: "player", damageBonus: 1, remainingTurns: 3 }]
+                    { type: "chamber_devil", sourceId: "player", damageBonus: 1, remainingTurns: 2 }]
             });
             effects.push({ type: "chamber_effect", chamber, damageBonus: 1, selfDamagePerAction: 1, durationTurns: 2 });
         } else if (chamber === "empress") {
@@ -3468,7 +3468,7 @@ async function executePlayerClassAbility(action) {
         } else if (chamber === "fool") {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => !["chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)),
-                    { type: "chamber_fool_seal", sourceId: "player", remainingTurns: 2 },
+                    { type: "chamber_fool_seal", sourceId: "player", remainingTurns: 1 },
                     { type: "chamber_fool_bonus", sourceId: "player", damageBonus: 3 }]
             });
             effects.push({ type: "chamber_effect", chamber, sealsAbilitiesForTurns: 1, nextAbilityDamageBonus: 3 });
@@ -5509,6 +5509,13 @@ function resolvePlayerTurnEndDurations() {
             const remainingTurns = Number(condition.remainingTurns) - 1;
             if (remainingTurns > 0) conditions.push({ ...condition, remainingTurns });
             else if (condition.type === "chamber_fool_seal") logCombat("Fool's seal expired.");
+        } else if (condition.type === "mercenary_craft_lockout" &&
+            Number(condition.remainingTurns) > 0 &&
+            Number(condition.createdRound ?? -1) < (Number(TURN_AUTHORITY.getState().round) || 1)) {
+            conditions = conditions.filter(item => item !== condition);
+            const remainingTurns = Number(condition.remainingTurns) - 1;
+            if (remainingTurns > 0) conditions.push({ ...condition, remainingTurns });
+            else logCombat("Craft Bullet is available again.");
         }
     }
     const latest = BATTLE_AUTHORITY.getParticipant("player");
@@ -5627,14 +5634,7 @@ async function resolveRoundEffects() {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
             }
-            if (condition.type === "mercenary_craft_lockout" && participant.id === "player") {
-                conditions = conditions.filter(item => item !== condition);
-                if (Number(condition.remainingTurns) > 1) {
-                    conditions.push({ ...condition, remainingTurns: Number(condition.remainingTurns) - 1 });
-                } else {
-                    logCombat("Craft Bullet is available again.");
-                }
-            }
+            if (condition.type === "mercenary_craft_lockout" && participant.id === "player" && false) {}
             if (condition.type === "inspired" && participant.id === "player" && false) {
                 const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                 const nextMp = Math.min(playerState.maxMp, playerState.mp + (Number(condition.mpPerTurn) || 1));
