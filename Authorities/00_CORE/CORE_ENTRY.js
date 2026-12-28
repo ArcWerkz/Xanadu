@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.141
+   Version: 1.9.142
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4825,7 +4825,6 @@ async function continueCompanionTurn() {
             const houndHumanForm = current?.id === "hound" && getHoundState().humanForm;
             const hibernatingDog = current?.id === "dog" && GAME_STATE_AUTHORITY.getDogState().hibernating === true;
             if (!current || (current.vitals?.hp <= 0 && !houndHumanForm && !hibernatingDog)) {
-                TURN_AUTHORITY.consumePressTurnAction("party", companion.id);
                 turn.index += 1;
                 continue;
             }
@@ -6125,18 +6124,21 @@ function handleTurnPhaseChange(phase) {
     );
     if (hunterPoachSkipNextPlayerTurn) {
         hunterPoachSkipNextPlayerTurn = false;
+        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) return;
         logCombat("Hunter forfeited the Player turn after failing to Poach.");
         TURN_AUTHORITY.completeAction("player");
         return;
     }
     if (mercenarySedativeSkipNextPlayerTurn) {
         mercenarySedativeSkipNextPlayerTurn = false;
+        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) return;
         logCombat("Mercenary forfeited the Player turn after Sedative failed.");
         TURN_AUTHORITY.completeAction("player");
         return;
     }
     if (!stagger) return;
 
+    if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) return;
     logCombat("Player lost the action to Roar.");
     TURN_AUTHORITY.completeAction("player");
 }
@@ -9255,6 +9257,9 @@ console.info(
                     if (!Number.isFinite(playerMp) || playerMp < callMpCost) {
                         throw new Error("Call requires " + callMpCost + " MP.");
                     }
+                    if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
+                        throw new Error("Charm Call could not consume the Player's Press Turn icon.");
+                    }
                     const encounterId = BATTLE_AUTHORITY.getState().encounterId;
                     const participantId = `charm-${encounterId}-${charm.id}-${companionSlot}`;
                     CHARM_YOMA_AUTHORITY.summonCharm({
@@ -9625,6 +9630,9 @@ console.info(
                         if (!commandState) throw new Error("Osmose requires active Dosa battle charges.");
                         const lanternCharges = Math.min(3, Number(commandState.lanternCharges) + 1);
                         const mirrorCharges = Math.min(2, Number(commandState.mirrorCharges) + 1);
+                        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
+                            throw new Error("Osmose could not consume the Player's Press Turn icon.");
+                        }
                         GAME_STATE_AUTHORITY.updatePlayer({ hp: current.hp - 1, mp: current.mp - 1 });
                         syncDosaPlayerBattleVitals();
                         updateDosaCommandState({
@@ -9668,6 +9676,9 @@ console.info(
                         if (!target) throw new Error(eligibleTargets.length === 0
                             ? "Embalm requires a living enemy without an active Embalm mark."
                             : "Select an eligible Embalm target using occult.embalm.<participantId>.");
+                        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
+                            throw new Error("Embalm could not consume the Player's Press Turn icon.");
+                        }
                         BATTLE_AUTHORITY.updateParticipant(target.id, {
                             conditions: [
                                 ...(target.conditions || []),
@@ -9695,6 +9706,9 @@ console.info(
                             ? getLivingEnemies().find(enemy => enemy.id === requestedTargetId)
                             : getLivingEnemies()[0];
                         if (!target) throw new Error("Purify requires a living enemy target.");
+                        if (!TURN_AUTHORITY.consumePressTurnAction("party", "player")) {
+                            throw new Error("Purify could not consume the Player's Press Turn icon.");
+                        }
                         const remainingMirrorCharges = Math.max(0, Number(commandState.mirrorCharges) - 1);
                         updateDosaCommandState({
                             mirrorCharges: remainingMirrorCharges,
