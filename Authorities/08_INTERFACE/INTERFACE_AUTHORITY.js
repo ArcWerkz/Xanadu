@@ -66,9 +66,7 @@ const state = {
     unsubscribeGameplay: null,
     battle: null,
     unsubscribeBattle: null,
-    turn: null,
-    unsubscribeTurn: null,
-    turnSnapshot: null,
+    pressTurnSnapshot: null,
     combatParticipants: [],
     soulEtcherAbsorbResult: null,
     soulEtcherHeartFlash: null,
@@ -3599,24 +3597,11 @@ function connectGameplay(context) {
     });
 }
 
-function connectTurn(context) {
-    const turn = context.getAuthority?.("turn") || context.runtime?.getAuthority?.("turn") ||
-        window.XANADU_RUNTIME?.getAuthority?.("turn") || null;
-    if (!turn || typeof turn.getState !== "function" || typeof turn.subscribe !== "function") return false;
-    state.turn = turn;
-    state.turnSnapshot = turn.getState();
-    state.unsubscribeTurn = turn.subscribe(snapshot => {
-        state.turnSnapshot = snapshot;
-        renderPressTurns();
-    });
-    return true;
-}
-
 function renderPressTurns() {
     const root = state.root;
     if (!root) return;
     let display = root.querySelector(".xan-press-turns");
-    const snapshot = state.turnSnapshot;
+    const snapshot = state.pressTurnSnapshot;
     const battleActive = state.battle?.getState?.()?.phase === "active";
     const inCombat = Boolean(battleActive && snapshot?.phase && snapshot.phase !== "idle");
     if (!inCombat || !snapshot?.pressTurns) {
@@ -4176,6 +4161,12 @@ function renderTurnMenu() {
     top = Math.max(56, Math.min(top, rootRect.height - height - 128));
     menu.style.left = left + "px";
     menu.style.top = top + "px";
+}
+
+function setPressTurnState(snapshot = null) {
+    state.pressTurnSnapshot = snapshot && typeof snapshot === "object" ? snapshot : null;
+    renderPressTurns();
+    return state.pressTurnSnapshot;
 }
 
 function setCombatTurn(turn = null) {
@@ -7586,7 +7577,6 @@ function initialize(context = {}) {
         connectWorld(context);
         connectGameplay(context);
         connectBattle(context);
-        connectTurn(context);
 
         const mount =
             context.mounts?.interface ||
@@ -7840,15 +7830,12 @@ function shutdown() {
     if (typeof state.unsubscribeBattle === "function") {
         state.unsubscribeBattle();
     }
-    if (typeof state.unsubscribeTurn === "function") state.unsubscribeTurn();
 
     state.unsubscribeGameplay = null;
     state.gameplay = null;
     state.unsubscribeBattle = null;
     state.battle = null;
-    state.unsubscribeTurn = null;
-    state.turn = null;
-    state.turnSnapshot = null;
+    state.pressTurnSnapshot = null;
     state.world = null; state.eyeDrag = null;
     state.combatParticipants = [];
     state.soulEtcherAbsorbResult = null;
@@ -7924,6 +7911,7 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     openDoorKeyInventory,
     closeDoorKeyInventory,
     setCombatTurn,
+    setPressTurnState,
 
     mountWorldCanvas,
     onCommand
@@ -7945,6 +7933,7 @@ export {
     getPanel,
     setTalkEncounter,
     setCombatTurn,
+    setPressTurnState,
 
     mountWorldCanvas,
     onCommand
