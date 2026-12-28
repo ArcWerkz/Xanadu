@@ -437,3 +437,9 @@ The audit found unresolved source/dossier discrepancies; these are intentionally
 ## Character Select viewport presentation
 
 Character Select presents the selected Player class, starting stats, class abilities / Player Combat actions, and every Discipline in that class loadout. Disciplines are not independently selected. The Soul Etcher class entry includes the complete Homunculus Arts crystal / Crystallize / Process / Point / Prime-Detonate rules, with Body Horror retained as a separate peer Discipline. The Character Select card is fitted to the viewport without an internal vertical scroll region. RETURN TO MAIN MENU is bottom-left and CONTINUE TO MAP SELECT is bottom-right.
+
+## Combat effect duration clocks
+
+Positive timed effects on the Player are measured in Player rounds/returns and advance when Player control returns. Negative conditions affecting the Player are measured in Player turns and advance after the Player completes a turn. Negative conditions affecting Yōma use the Yōma-turn clock instead. Utility effects tied to a specific unit, such as hostile Split Off copies, advance after that unit completes its own turn. These are effect-duration rules; cooldowns, damage-over-time ticks, movement-step durations, and Companion lifetimes remain separate.
+
+CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, and Skill Ledger **1.0.41** implement and declare these distinctions. See [Combat.md](../Combat.md) and [CombatFlow.md](../CombatFlow.md) for the phase-boundary contract.
