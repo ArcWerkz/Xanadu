@@ -10,7 +10,7 @@ A chest remains active while it still contains its reward or encounter: it float
 
 The same depletion transition is used by ordinary chest opening, special chest resolution, Mimic activation, destruction, and persistent-state restoration. Depleted chests restore in their settled empty state; active chests restore with their floating/glowing behavior intact.
 
-World Instance registers the Eye-observable world targets and exposes their stable identity and current object metadata to CORE. The default interaction button remains **INSPECT** until a full Eye Scan completes; Interface Authority then selects the action context for the acquired target. The eligible set includes False Walls, False Candles, Booby-Trapped Chests, Booby-Trapped Doors, Magically Sealed Doors, all NPCs, and other distinct world objects. Ordinary walls, floors, and ordinary non-special candles are excluded. Existing ordinary loot chests, decorative Stalker Mimic Chests, torches, pillars, and Talker/NPC models remain eligible where registered.
+World Instance registers the Eye-observable world targets and exposes their stable identity and current object metadata to CORE. The default interaction button remains **INSPECT** until a full Eye Scan completes; Interface Authority then selects the action context for the acquired target. Every authored false/deceptive item is an Eye target: False Walls (both tile-wall and wall-segment targets), False Candles, False Doors, Booby-Trapped Chests, Booby-Trapped Doors, and Magically Sealed Doors. Ordinary walls, floors, and ordinary non-special candles are excluded. Existing ordinary loot chests, decorative Stalker Mimic Chests, torches, pillars, and Talker/NPC models remain eligible where registered. Eye ray selection must resolve registered false-item targets even when their target proxy overlaps the corresponding authored wall surface; unrelated nearer geometry remains an occluder.
 
 False Doors and False Candles receive the hinting outline only while the Player is in the same room as the outlined object. The outline must be hidden when the Player is in a different room; World Instance resolves room membership from active map room tiles and refreshes outline visibility as the Player position changes. Target registration and outline visibility are separate concerns.
 
@@ -20,7 +20,7 @@ False Candle **EXTINGUISH** activates its associated False Door switch. Associat
 
 Booby-Trapped Chests remain special instance chests and distinct from Mimic Chests and ordinary loot chests. Their DISARM outcomes are resolved by CORE. Booby-Trapped Doors and Magically Sealed Doors retain their own observation identities and state, separate from normal keyed doors. World Instance exposes the target lookup and world-state operations needed by CORE without merging these object types.
 
-World Authority: **1.14.2**. World Instance: **1.7.19**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and False Wall demolition support are implemented in WORLD_INSTANCE.js. Source-level checks only; no live browser or in-game test has been performed.
+World Authority: **1.14.2**. World Instance: **1.7.20**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and False Wall demolition support are implemented in WORLD_INSTANCE.js. Source-level checks only; no live browser or in-game test has been performed.
 
 ## Deceptive object registration and Eye target data — World Instance 1.7.14
 
