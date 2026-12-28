@@ -24,7 +24,7 @@ import {
 } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_ENCOUNTER";
-const AUTHORITY_VERSION = "1.4.1";
+const AUTHORITY_VERSION = "1.4.2";
 
 /*
  * Ordinary random encounter pool.
@@ -137,6 +137,56 @@ export function createYomaEncounterAuthority(options = {}) {
                 "Yōma Encounter Authority has not started."
             );
         }
+    }
+
+    function validateSnapshot(snapshot) {
+        if (!snapshot || typeof snapshot !== "object") throw new TypeError("Hostile encounter snapshot must be an object.");
+        const fields = ["movementSteps", "currentThreshold", "minimumSteps", "maximumSteps", "encounterNumber"];
+        for (const field of fields) {
+            if (!Number.isInteger(snapshot[field]) || snapshot[field] < 0) throw new TypeError("Hostile encounter snapshot has an invalid " + field + ".");
+        }
+        if (snapshot.minimumSteps < 1 || snapshot.maximumSteps < snapshot.minimumSteps ||
+            snapshot.currentThreshold < snapshot.minimumSteps || snapshot.currentThreshold > snapshot.maximumSteps ||
+            snapshot.movementSteps > snapshot.currentThreshold) {
+            throw new RangeError("Hostile encounter snapshot step counters are inconsistent.");
+        }
+        if (snapshot.lastEncounter !== null && snapshot.lastEncounter !== undefined) {
+            const last = snapshot.lastEncounter;
+            if (!last || typeof last !== "object" || !isNonEmptyString(last.encounterId) ||
+                !Array.isArray(last.yomaIds) || !Array.isArray(last.yomaNames) ||
+                last.yomaIds.length !== last.yomaNames.length ||
+                last.yomaIds.some(id => !isNonEmptyString(id)) ||
+                last.yomaNames.some(name => !isNonEmptyString(name))) {
+                throw new TypeError("Hostile encounter snapshot last encounter is invalid.");
+            }
+            for (const id of last.yomaIds) if (!getYomaDefinition(id)) throw new Error("Unknown saved Yōma: " + id);
+        }
+        return {
+            movementSteps: snapshot.movementSteps,
+            currentThreshold: snapshot.currentThreshold,
+            minimumSteps: snapshot.minimumSteps,
+            maximumSteps: snapshot.maximumSteps,
+            encounterNumber: snapshot.encounterNumber,
+            lastEncounter: snapshot.lastEncounter ? {
+                ...snapshot.lastEncounter,
+                yomaIds: [...snapshot.lastEncounter.yomaIds],
+                yomaNames: [...snapshot.lastEncounter.yomaNames]
+            } : null
+        };
+    }
+
+    function restoreSnapshot(snapshot) {
+        requireStarted();
+        const staged = validateSnapshot(snapshot);
+        movementSteps = staged.movementSteps;
+        currentThreshold = staged.currentThreshold;
+        minimumSteps = staged.minimumSteps;
+        maximumSteps = staged.maximumSteps;
+        encounterNumber = staged.encounterNumber;
+        lastEncounter = staged.lastEncounter;
+        lastError = null;
+        notify("hostile-snapshot-restored");
+        return getSnapshot();
     }
 
     function selectThreshold() {
@@ -669,7 +719,7 @@ export const resetEncounterCounter = (...args) =>
 export const subscribe = (...args) =>
     YOMA_ENCOUNTER_AUTHORITY.subscribe(...args);
 
-export const getState = (...args) =>
+export const validateSnapshot = (...args) =>\n    YOMA_ENCOUNTER_AUTHORITY.validateSnapshot(...args);\n\nexport const restoreSnapshot = (...args) =>\n    YOMA_ENCOUNTER_AUTHORITY.restoreSnapshot(...args);\n\nexport const getState = (...args) =>
     YOMA_ENCOUNTER_AUTHORITY.getState(...args);
 
 export const getStatus = (...args) =>
