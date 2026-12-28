@@ -883,7 +883,7 @@ The subscriber supplies a committed state snapshot and revision. Ordinary existi
 ### F.10.4 Schema and identity
 
 - Receptacle version: **0.1.0**.
-- Blob schema: **2**.
+- New blob schema: **3**; schema **2** object-payload blobs remain readable through their legacy canonical verification path.
 - IndexedDB database schema: **4**.
 - Canonical encoding: **typed-json-v1**.
 - Gameplay Authority version: **1.5.16**.
@@ -893,9 +893,18 @@ The subscriber supplies a committed state snapshot and revision. Ordinary existi
 
 ### F.10.5 Verification and remaining production integration
 
-A Node test suite has been added for content deduplication, ordered capture records, parent linkage, typed-value fidelity, integrity failure, exact restoration, prevalidation failure isolation, subscriber capture ordering, and fail-safe startup. The suite has been authored but has not been executed in this environment. IndexedDB browser behavior also remains to be exercised in an actual browser runtime.
+A Node test suite has been added for content deduplication, ordered capture records, parent linkage, typed-value fidelity, integrity failure, exact restoration, prevalidation failure isolation, subscriber capture ordering, and fail-safe startup. The suite has been authored and has passed in GitHub Actions for the real Gameplay Authority validation path and in-memory persistence adapter. IndexedDB browser behavior still needs to be exercised in an actual browser runtime.
 
 The model is not yet a measured garbage-collection optimization. The existing Gameplay \`commit()\` return clone and \`notifySubscribers()\` snapshot clone remain. Capture currently receives the already-created subscriber snapshot and performs canonicalization/storage work asynchronously; no reduction in heap allocation, garbage-collection pauses, or frame time is claimed.
 
 Production bootstrap integration remains intentionally separate until the game supplies a canonical stable Gameplay run/session identifier. No \`CORE_ENTRY.js\`, \`index.html\`, applet, popup, or visual interface changes are part of this model. No World, Hostile, Battle, or Runtime owner changes are included.
 
+
+
+### F.10.6 Canonical payload storage and allocation boundary
+
+New schema-3 blobs store the canonical typed payload string directly. The commit adapter already receives the detached snapshot created by Gameplay's subscriber notification; the receptacle canonicalizes that snapshot without making another recursive object clone. IndexedDB stores the encoded string rather than structured-cloning another full nested Gameplay object. Retrieval verifies the encoded bytes and decodes them into a detached payload object for consumers.
+
+This removes one explicit full-state object clone from the capture path and avoids storing a second nested object graph in IndexedDB. Canonical string construction still allocates memory proportional to the state payload, and the existing Gameplay notification snapshot and commit return snapshot remain unchanged. This is a targeted allocation reduction in the model, not a measured claim of lower GC pauses or frame time.
+
+Legacy schema-2 records store the prior payload object representation. The reader and deduplication check retain a legacy canonicalization path for those records; all new captures write schema 3. The IndexedDB database schema remains version **4** because the object-store layout did not change for this payload representation update.
