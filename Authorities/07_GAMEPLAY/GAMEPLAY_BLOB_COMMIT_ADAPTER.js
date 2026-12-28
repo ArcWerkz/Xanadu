@@ -29,17 +29,19 @@ export function connectGameplayBlobCapture({
         throw new Error("[XANADU] Gameplay blob capture adapter received an incompatible Authority or receptacle.");
     }
 
+    let accepting = true;
     let active = true;
+    let pendingCount = 0;
     let lastQueuedRevision = -1;
     let queue = Promise.resolve();
     let lastError = null;
 
     function enqueue(payload, revision, method) {
-        if (!active || !Number.isInteger(revision) || revision <= lastQueuedRevision) return;
+        if (!accepting || !Number.isInteger(revision) || revision <= lastQueuedRevision) return;
         lastQueuedRevision = revision;
+        pendingCount += 1;
 
         queue = queue.then(async () => {
-            if (!active) return null;
             try {
                 return await receptacle.captureCommittedState({
                     revision,
@@ -60,6 +62,8 @@ export function connectGameplayBlobCapture({
                     console.error("[XANADU] Gameplay blob error callback failed:", callbackError);
                 }
                 return null;
+            } finally {
+                pendingCount -= 1;
             }
         });
 
@@ -85,19 +89,21 @@ export function connectGameplayBlobCapture({
         },
 
         async close() {
-            if (active) {
-                active = false;
+            if (accepting) {
+                accepting = false;
                 unsubscribe();
             }
             await queue;
+            active = false;
             return Object.freeze({ active: false, lastError: lastError ? String(lastError.message || lastError) : null });
         },
 
         getStatus() {
             return Object.freeze({
                 active,
+                accepting,
                 lastQueuedRevision,
-                pending: active && queue !== Promise.resolve(),
+                pending: pendingCount,
                 lastError: lastError ? String(lastError.message || lastError) : null
             });
         }
