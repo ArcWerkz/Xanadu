@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.103";
+const AUTHORITY_VERSION = "1.26.104";
 
 const xmapPreviewTasks = new Map();
 
@@ -1796,16 +1796,24 @@ function createStyles() {
         }
 
         .xan-press-turns {
+            position: absolute;
+            top: 58px;
+            left: 50%;
+            transform: translateX(-50%);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
-            padding: 5px 9px;
+            gap: 18px;
+            padding: 6px 11px;
             border: 1px solid rgba(190, 174, 128, .24);
-            background: rgba(8, 9, 9, .72);
+            background: rgba(8, 9, 9, .88);
             font: 8px monospace;
             letter-spacing: 1px;
+            white-space: nowrap;
+            z-index: 12;
+            pointer-events: none;
         }
+        .xan-press-turns[hidden] { display: none !important; }
         .xan-press-turn-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
         .xan-press-turn-label { color: var(--xan-muted); white-space: nowrap; }
         .xan-press-turn-icons { display: inline-flex; gap: 3px; }
@@ -3236,8 +3244,8 @@ function createInterface(mount) {
             ></section>
         </aside>
 
+        <div class="xan-press-turns" data-role="press-turns" aria-label="Press Turn pools" hidden></div>
         <section class="xan-party-strip" data-role="party-slots" aria-label="Party status slots">
-            <div class="xan-press-turns" data-role="press-turns" aria-label="Press Turn pools"></div>
             <button class="xan-inspect-button" type="button" data-command="ability.inspect" data-role="interaction-button">INSPECT</button>
             <section class="xan-party-card" data-party-slot="player"></section>
             <section class="xan-party-card" data-party-slot="companion-1"></section>
@@ -3755,8 +3763,11 @@ function renderVitals() {
     const strip = state.root.querySelector('[data-role="party-slots"]');
     if (!strip) return;
 
-    const pressTurnBar = strip.querySelector('[data-role="press-turns"]');
+    const pressTurnBar = state.root.querySelector('[data-role="press-turns"]');
     if (pressTurnBar) {
+        const hasCombatPool = Number(state.pressTurns?.party?.initial) > 0 ||
+            Number(state.pressTurns?.enemy?.initial) > 0;
+        pressTurnBar.hidden = !hasCombatPool;
         clear(pressTurnBar);
         for (const [side, label] of [["party", "PARTY"], ["enemy", "ENEMY"]]) {
             const pool = state.pressTurns?.[side] || { initial: 0, remaining: 0 };
