@@ -1,7 +1,7 @@
 ## 2026-12-28 — Add first Gameplay exact-state blob model
 
-- Added `Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js` **0.1.0**, a standalone Gameplay-only blob receptacle with IndexedDB storage, an in-memory model adapter, canonical SHA-256 payload identity, deduplicated immutable blobs, revision references, and operation/event records.
-- Added blob integrity verification and staged exact snapshot restoration. Restoration requires an isolated Gameplay Authority factory and verifies the staged payload before applying it through the live Authority's normal restore interface.
+- Added `Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js` **0.1.0**, a standalone Gameplay-only blob receptacle with IndexedDB storage, an in-memory model adapter, Authority-version-scoped SHA-256 payload identity, deduplicated immutable blobs, revision references, and operation/event records.
+- Added blob integrity verification, an IndexedDB schema migration, and staged exact snapshot restoration. Restoration requires an isolated Gameplay Authority factory and verifies the staged payload before applying it through the live Authority's normal restore interface.
 - The model is not wired into `GAME_STATE_AUTHORITY.js`; Gameplay Authority remains **1.5.15**. No live commit capture, method-call instrumentation, applet, UI, or `index.html` changes were made.
 - Updated `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md` Section F.10 with implementation boundaries and remaining integration requirements.
 - Source-level review only. No browser persistence, restoration, or performance benchmark has been run.
