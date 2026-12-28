@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.139
+   Version: 1.9.140
 
    Responsibilities:
    - Register all runtime authorities.
@@ -7788,22 +7788,31 @@ function resolveDeceptivePrompt(accepted) {
     }else if(pending.kind==="booby_trapped_chest"){
         const pool=new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
         const stalkers=getYomaByCategory("Stalker").filter(yoma=>pool.has(yoma.id));
+        const outcomeRoll=Math.random();
         let encounterStarted=false;
-        if(Math.random()<MEDIUM_CHANCE&&stalkers.length){
+        if(outcomeRoll<MEDIUM_CHANCE&&stalkers.length){
             const yoma=stalkers[Math.floor(Math.random()*stalkers.length)];
             const playerState=WORLD_AUTHORITY.getPlayerState();
             const marker={id:"booby-chest-stalker-"+(++stalkerEncounterNumber),index:stalkerEncounterNumber,mapId:WORLD_AUTHORITY.getMapData()?.id||"map",yomaId:yoma.id,position:{x:playerState.x,z:playerState.z},roomId:getMapRoomId(playerState),mimic:false,armed:false,ambushTriggered:false};
             encounterStarted=beginStalkerEncounter(marker,playerState,"booby-chest");
-            if(encounterStarted){world?.setChestEmpty?.(target.metadata?.chestId);GAME_STATE_AUTHORITY.addLog("A Stalker emerges from the chest. It will drop Gold when defeated.","exploration");}
+            if(encounterStarted){
+                world?.setChestEmpty?.(target.metadata?.chestId);
+                GAME_STATE_AUTHORITY.addLog("A Stalker emerges from the chest. It will drop Gold when defeated.","exploration");
+            }
+        }else if(outcomeRoll<MEDIUM_CHANCE+0.35){
+            awardSpecialChestLoot();
+            world?.setChestEmpty?.(target.metadata?.chestId);
         }
-        if(Math.random()<LOW_CHANCE){
+        if(!encounterStarted&&outcomeRoll>=MEDIUM_CHANCE){
             world?.destroyChest?.(target.metadata?.chestId);
             const player=GAME_STATE_AUTHORITY.getPlayerState();
             GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,player.hp-1)});
             GAME_STATE_AUTHORITY.addLog("The chest is destroyed and its trap deals 1 damage.","interaction");
-        }else if(!encounterStarted&&Math.random()<HIGH_CHANCE){
-            awardSpecialChestLoot();
-            world?.setChestEmpty?.(target.metadata?.chestId);
+        }else if(outcomeRoll<MEDIUM_CHANCE&&!encounterStarted){
+            world?.destroyChest?.(target.metadata?.chestId);
+            const player=GAME_STATE_AUTHORITY.getPlayerState();
+            GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,player.hp-1)});
+            GAME_STATE_AUTHORITY.addLog("The chest is destroyed and its trap deals 1 damage.","interaction");
         }
     }else if(pending.kind==="booby_trapped_door"){
         const roll=Math.random();
