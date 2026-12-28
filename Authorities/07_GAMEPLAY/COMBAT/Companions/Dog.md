@@ -231,4 +231,4 @@ Dog's Subsume has two independent durations. Dog's own restraint is a positive P
 
 ## Companion Press Turn action boundary
 
-When Dog's scheduled Companion action begins, one icon is consumed from the shared Party Press Turn pool before the action resolves. Turn Authority publishes the pool update immediately; subsequent phase progression does not charge the same action again. A defeated or missing Companion has no action and does not consume an icon; action interruptions and scheduled non-attack actions do consume their action icon.
+When Dog's scheduled Companion action begins, one icon is consumed from the shared Party Press Turn pool before the action resolves. Turn Authority publishes the pool update immediately; subsequent phase progression does not charge the same action again. A defeated or missing Companion has no action and does not consume an icon. A Companion action is rejected or skipped if the Party pool has no remaining icon; action interruptions and scheduled non-attack actions consume their action icon.
