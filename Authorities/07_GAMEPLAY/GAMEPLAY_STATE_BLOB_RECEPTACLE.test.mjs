@@ -167,6 +167,8 @@ test("exact restoration validates before changing live state and records the res
         operation: { method: "commit" }
     });
     const authority = fakeAuthority(makeState(2), 12);
+    const adapter = connectGameplayBlobCapture({ authority, receptacle });
+    await adapter.flush();
 
     const result = await receptacle.restoreExact({
         blobToken: source.blobToken,
@@ -178,9 +180,11 @@ test("exact restoration validates before changing live state and records the res
     assert.deepEqual(authority.getState(), sourceState);
     assert.equal(result.restoredRevision, 13);
     assert.equal(result.restoreOperationRetained, true);
+    await adapter.flush();
     const operation = await receptacle.readOperation(result.restoreOperationId);
     assert.equal(operation.method, "restoreSnapshot");
     assert.equal(operation.arguments.sourceBlobToken, source.blobToken);
+    await adapter.close();
 });
 
 test("rejects an invalid exact restore without changing the live Authority", async () => {
@@ -205,6 +209,19 @@ test("rejects an invalid exact restore without changing the live Authority", asy
     );
     assert.deepEqual(authority.getState(), before);
     assert.equal(authority.getRevision(), 8);
+});
+
+test("blob runtime disables itself when durable browser storage is unavailable", async () => {
+    const { createGameplayBlobRuntime } = await import("./GAMEPLAY_BLOB_COMMIT_ADAPTER.js");
+    const authority = fakeAuthority(makeState(11), 0);
+    const runtime = createGameplayBlobRuntime({
+        authority,
+        sessionId: "test-session-no-indexeddb"
+    });
+
+    assert.equal(runtime.enabled, false);
+    assert.match(runtime.error, /IndexedDB is unavailable/);
+    assert.equal((await runtime.close()).disabled, true);
 });
 
 test("capture adapter serializes initial and subsequent committed snapshots", async () => {
