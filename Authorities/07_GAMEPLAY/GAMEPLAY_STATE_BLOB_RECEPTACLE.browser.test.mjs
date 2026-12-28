@@ -214,6 +214,22 @@ try {
         throw new Error("Gameplay snapshot restoration mutated World-owned objects.");
     }
 
+    const {
+        ensureSessionSeed,
+        plantSessionSeed,
+        getSessionSeed
+    } = await import("/Authorities/00_CORE/SESSION_SEED.js");
+    localStorage.removeItem("xanadu.session.seed.v1");
+    const initialSeed = ensureSessionSeed();
+    const reloadSeed = ensureSessionSeed();
+    if (!initialSeed || reloadSeed !== initialSeed || getSessionSeed() !== initialSeed) {
+        throw new Error("Canonical session seed was not stable across reload initialization.");
+    }
+    const freshSeed = plantSessionSeed();
+    if (!freshSeed || freshSeed === initialSeed || ensureSessionSeed() !== freshSeed) {
+        throw new Error("Explicit fresh-session initialization did not plant a new stable seed.");
+    }
+
     return {
         databaseName,
         captureSequences: [first.captureSequence, second.captureSequence, duplicate.captureSequence],
@@ -229,7 +245,9 @@ try {
             sameRunRecoveredAfterReopen: true,
             differentRunIsolated: true,
             exactGameplayRestoreAfterReopen: true,
-            worldObjectsUnchanged: true
+            worldObjectsUnchanged: true,
+            canonicalSessionSeedStableAcrossReload: true,
+            freshSessionPlantsNewSeed: true
         }
     };
     });
