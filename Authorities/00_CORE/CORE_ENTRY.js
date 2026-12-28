@@ -4706,7 +4706,6 @@ async function continueCompanionTurn() {
                 const damage = applyCombatDamage("player", dissonanceDamage, current.id);
                 logCombat(current.name + " was overcome by Dissonance and struck the Player for " + damage.damage + " damage.");
                 if (current.id === "dog") expireDogTurnEffects();
-                if (current.id === "hound") expireHoundFrenzyTurn();
                 turn.index += 1;
                 continue;
             }
@@ -4885,7 +4884,6 @@ async function executeActiveCompanionGuard() {
             { type: "guard", sourceId: current.id, remainingTurns: 1, maxIncomingDamage: 1 }]
     });
     logCombat(current.name + " used Guard: incoming damage is capped at 1 per hit for the next enemy turn.");
-    if (current.id === "hound") expireHoundFrenzyTurn();
     turn.awaitingCompanion = false;
     turn.index += 1;
     await continueCompanionTurn();
@@ -4938,7 +4936,6 @@ async function executeHoundTurnAction(skillId) {
     } catch (error) {
         logCombat("Hound could not use " + skillId.toUpperCase() + ": " + error.message);
     }
-    expireHoundFrenzyTurn();
     flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
@@ -5418,7 +5415,7 @@ function resolvePlayerRoundStartDurations() {
         "chamber_devil", "chamber_empress", "chamber_tower",
         "haggle", "coin_toss", "inspired", "vigilance",
         "embolden", "adrenaline", "ironhide", "shield",
-        "guard", "reflex", "brawler_athletics"
+        "guard", "reflex", "brawler_athletics", "hound_wolf_frenzy"
     ]);
     for (const participant of BATTLE_AUTHORITY.getParticipants()) {
         if (!Array.isArray(participant.conditions) || participant.vitals?.hp <= 0) continue;
