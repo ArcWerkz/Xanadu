@@ -1,3 +1,10 @@
+## 2026-12-28 — Add source-branch startup interstitial
+
+- Added a compact page-load interstitial that asks the player to select or enter a Git branch before the game runtime starts. The branch list is populated from GitHub, with `main` and `Performance/garbage-collection` as offline-list fallbacks.
+- The selected branch's `CORE_ENTRY.js` and its relative ES-module dependencies are loaded from that branch's raw GitHub source. CORE_ENTRY now uses the same selected ref for XMAP directory discovery and archive fallback URLs; legacy and XMAP asset URLs derived from module locations therefore resolve against the selected branch.
+- CORE_ENTRY: **1.9.157**. Updated the Gameplay browser wiring version assertion.
+- The branch choice is requested on every page load; no branch preference is silently persisted.
+
 ## 2026-12-28 — Repair Hostile startup wiring and XMAP menu backdrop
 
 - Imported the existing Hostile blob runtime factory into CORE_ENTRY; startup no longer references an undefined factory.
