@@ -26,3 +26,6 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 - **Quickstep** — Its 4-tile forward-warp effect is recorded in the Skill Ledger, but no Player Spell execution route is registered; it remains unavailable.
 - **Befuddled** — Connected; blocks Player Class Abilities for 2 combat turns. **Confused** — Connected; dormant after field acquisition, activates at the next combat encounter, and redirects attacks with Medium Chance (40%) for 2 combat turns; READ during combat activates it immediately. Transfer can equip either Condition from Melancholy, selected explicitly in the Condition-choice prompt.
 
+## Runtime duration clock
+
+Befuddled and Confused are negative conditions on the Player and advance after the Player completes a turn. Enthrall is target-bound to a Yōma and remains governed by its target-death rule rather than a fixed turn countdown. Their existing counts and effects are unchanged. See [Combat.md](../Combat.md).
