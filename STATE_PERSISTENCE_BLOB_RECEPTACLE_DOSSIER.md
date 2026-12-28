@@ -893,7 +893,7 @@ The subscriber supplies a committed state snapshot and revision. Ordinary existi
 
 ### F.10.5 Verification and remaining production integration
 
-A Node test suite has been added for content deduplication, ordered capture records, parent linkage, typed-value fidelity, integrity failure, exact restoration, prevalidation failure isolation, subscriber capture ordering, and fail-safe startup. The suite has been authored and has passed in GitHub Actions for the real Gameplay Authority validation path and in-memory persistence adapter. IndexedDB browser behavior still needs to be exercised in an actual browser runtime.
+A ten-test Node suite has passed in GitHub Actions. It covers the real Gameplay Authority's non-mutating snapshot validation, content deduplication, ordered capture records, parent linkage, typed-value fidelity (including sparse arrays and negative zero), integrity failure, exact restoration, prevalidation failure isolation, subscriber capture ordering, and fail-safe startup. IndexedDB browser behavior still needs to be exercised in an actual browser runtime.
 
 The model is not yet a measured garbage-collection optimization. The existing Gameplay \`commit()\` return clone and \`notifySubscribers()\` snapshot clone remain. Capture currently receives the already-created subscriber snapshot and performs canonicalization/storage work asynchronously; no reduction in heap allocation, garbage-collection pauses, or frame time is claimed.
 
