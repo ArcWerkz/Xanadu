@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.14
+   Version: 1.7.15
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1260,6 +1260,14 @@ export function createWorldInstance(options = {}) {
         const targetMesh=new THREE.Mesh(new THREE.BoxGeometry(0.82,2.4,0.10),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
         targetMesh.position.set(x+0.5,1.2,z+0.5);targetMesh.name="FALSE_WALL_TARGET_"+x+"_"+z;world.add(targetMesh);
         registerObservationTarget({id:"false_wall_"+x+"_"+z,type:"false_wall",object:targetMesh,x,z,label:"False Wall",metadata:{x,z},describe:()=>"The wall surface feels subtly out of place."});
+    }
+    for(const entry of mapData?.deceptions||[])if(entry.state==="falseWall"&&entry.target.startsWith("ws:")){
+        const coords=entry.target.slice(3).split(",").map(Number);if(coords.length!==4||!coords.every(Number.isFinite))continue;
+        const [x1,z1,x2,z2]=coords,midX=(x1+x2)/2+0.5,midZ=(z1+z2)/2+0.5;
+        const horizontal=Math.abs(z2-z1)<0.0001,length=Math.hypot(x2-x1,z2-z1);
+        const targetMesh=new THREE.Mesh(new THREE.BoxGeometry(horizontal?length:0.10,2.4,horizontal?0.10:length),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false}));
+        targetMesh.position.set(midX,1.2,midZ);targetMesh.name="FALSE_WALL_SEGMENT_TARGET_"+coords.join("_");world.add(targetMesh);
+        registerObservationTarget({id:"false_wall_segment_"+coords.join("_"),type:"false_wall",object:targetMesh,x:Math.max(0,Math.min(mapData.width-1,Math.floor(midX))),z:Math.max(0,Math.min(mapData.height-1,Math.floor(midZ))),label:"False Wall",metadata:{x1,z1,x2,z2},describe:()=>"The wall surface feels subtly out of place."});
     }
 
     /* -----------------------------------------------------
