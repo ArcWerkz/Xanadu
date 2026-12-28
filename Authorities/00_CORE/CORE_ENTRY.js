@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.128
+   Version: 1.9.129
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5892,6 +5892,7 @@ async function resolveRoundEffects() {
 }
 
 function handleTurnPhaseChange(phase) {
+    INTERFACE_AUTHORITY.setPressTurnState(phase);
     if (phase?.phase === "player" && phase.activeActorId === "player") {
         resolvePlayerRoundStartDurations();
         resolveDosaBalanceCapAtPlayerTurnStart();
