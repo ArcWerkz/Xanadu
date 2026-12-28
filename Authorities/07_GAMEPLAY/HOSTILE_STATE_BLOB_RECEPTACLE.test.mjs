@@ -28,7 +28,8 @@ test("Hostile exact restore validates before applying and verifies the resulting
     const captured = await receptacle.captureCommitted(source, { reason: "checkpoint" });
     let live = { encounter: { movementSteps: 0 }, manifestations: [], stalkers: [] };
     const validate = async value => structuredClone(value);
-    const apply = async value => { live = structuredClone(value); return true; };\n    const read = async () => structuredClone(live);
+    const apply = async value => { live = structuredClone(value); return true; };
+    const read = async () => structuredClone(live);
     const restored = await receptacle.restoreExact(captured.blobToken, { validate, apply, read });
     assert.equal(restored.restored, true);
     assert.deepEqual(live, source);
@@ -41,7 +42,8 @@ test("Hostile restore rejects normalization before live state is touched", async
     let applied = false;
     await assert.rejects(receptacle.restoreExact(captured.blobToken, {
         validate: async value => ({ state: { value: 2 } }),
-        apply: async () => { applied = true; return true; }
+        apply: async () => { applied = true; return true; },
+        read: async () => ({ state: { value: 3 } })
     }), /normalize/);
     assert.equal(applied, false);
 });
