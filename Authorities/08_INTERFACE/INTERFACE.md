@@ -7,7 +7,7 @@ Dedicated labels: Booby Trapped Chest — **DISARM**; Booby Trapped Door — **L
 Interface Authority: **1.26.103**. Runtime UI implementation.
 
 
-## Exploration Eye acquisition and object actions — design contract
+## Historical design contract — superseded by runtime implementation above
 
 The Eye interaction layer extends the existing free-floating Eye without changing its glyph, silhouette, resting position, cardinal readout, or established camera look/recenter behavior. A separate acquisition ring surrounds the Eye; its tick marks progressively fill while the held Eye remains aimed at an eligible registered target. Once acquisition completes, releasing the Eye commits the target, returns the Eye to its resting position, and changes the action button from **INSPECT** to the target-specific action. Pressing that button dispatches the target's interaction through CORE and the owning gameplay/world authority. The ring is separate UI and must not be drawn into or substituted for the existing Eye glyph.
 
