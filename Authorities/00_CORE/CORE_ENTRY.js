@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.146
+   Version: 1.9.147
 
    Responsibilities:
    - Register all runtime authorities.
@@ -7915,11 +7915,41 @@ function drawFalseCandleStalker(target) {
     try{return beginStalkerEncounter(marker,WORLD_AUTHORITY.getPlayerState(),"false-candle");}
     catch(error){console.error("[XANADU] False Candle Stalker draw failed.",error);return false;}
 }
+function getWorldEventHumanityBonus() {
+    const humanity = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState()?.stats?.humanity) || 0);
+    return humanity * 0.0001;
+}
+function rollWorldEventOutcome(outcomes) {
+    const entries = Array.isArray(outcomes) ? outcomes.map(entry => ({ ...entry })) : [];
+    const positiveCount = entries.filter(entry => entry.polarity === "positive").length;
+    const negativeCount = entries.filter(entry => entry.polarity === "negative").length;
+    if (!entries.length) return null;
+    const totalPositiveBonus = getWorldEventHumanityBonus() * positiveCount;
+    const negativeReduction = negativeCount ? totalPositiveBonus / negativeCount : 0;
+    for (const entry of entries) {
+        if (entry.polarity === "positive") entry.chance += getWorldEventHumanityBonus();
+        else if (entry.polarity === "negative") entry.chance -= negativeReduction;
+        entry.chance = Math.max(0, Number(entry.chance) || 0);
+    }
+    const total = entries.reduce((sum, entry) => sum + entry.chance, 0);
+    if (total <= 0) return entries[entries.length - 1].id;
+    let roll = Math.random() * total;
+    for (const entry of entries) {
+        roll -= entry.chance;
+        if (roll < 0) return entry.id;
+    }
+    return entries[entries.length - 1].id;
+}
 function resolveFalseCandleEvent(target) {
-    const roll=Math.random();
-    if(roll<LOW_CHANCE){spawnFalseCandleRoomChest(target);return;}
-    if(roll<LOW_CHANCE*2){drawFalseCandleStalker(target);return;}
-    if(roll<LOW_CHANCE*2+MEDIUM_CHANCE){GAME_STATE_AUTHORITY.addLog("The candle goes dark. Nothing else happens.","exploration");return;}
+    const outcome = rollWorldEventOutcome([
+        { id: "chest", chance: LOW_CHANCE, polarity: "positive" },
+        { id: "stalker", chance: LOW_CHANCE, polarity: "negative" },
+        { id: "nothing", chance: MEDIUM_CHANCE, polarity: "neutral" },
+        { id: "unclear", chance: 1 - LOW_CHANCE * 2 - MEDIUM_CHANCE, polarity: "neutral" }
+    ]);
+    if (outcome === "chest") { spawnFalseCandleRoomChest(target); return; }
+    if (outcome === "stalker") { drawFalseCandleStalker(target); return; }
+    if (outcome === "nothing") { GAME_STATE_AUTHORITY.addLog("The candle goes dark. Nothing else happens.","exploration"); return; }
     GAME_STATE_AUTHORITY.addLog("The candle goes dark, but its effect is unclear.","exploration");
 }
 function awardSpecialChestLoot() {
@@ -7946,7 +7976,11 @@ function resolveDeceptivePrompt(accepted) {
         if(player.mp<1){GAME_STATE_AUTHORITY.addLog("Dispel requires 1 MP.","interaction");}
         else{
             GAME_STATE_AUTHORITY.updatePlayer({mp:player.mp-1});
-            if(Math.random()<MEDIUM_CHANCE){
+            const dispelOutcome=rollWorldEventOutcome([
+                {id:"success",chance:MEDIUM_CHANCE,polarity:"positive"},
+                {id:"failure",chance:1-MEDIUM_CHANCE,polarity:"neutral"}
+            ]);
+            if(dispelOutcome==="success"){
                 const afterCost=GAME_STATE_AUTHORITY.getPlayerState();
                 const surcharge=afterCost.mp>0&&Math.random()<LOW_CHANCE;
                 if(surcharge)GAME_STATE_AUTHORITY.updatePlayer({mp:afterCost.mp-1});
@@ -7957,9 +7991,13 @@ function resolveDeceptivePrompt(accepted) {
     }else if(pending.kind==="booby_trapped_chest"){
         const pool=new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
         const stalkers=getYomaByCategory("Stalker").filter(yoma=>pool.has(yoma.id));
-        const outcomeRoll=Math.random();
+        const chestOutcome=rollWorldEventOutcome([
+            {id:"stalker",chance:MEDIUM_CHANCE,polarity:"negative"},
+            {id:"reward",chance:0.35,polarity:"positive"},
+            {id:"self_destruct",chance:0.25,polarity:"negative"}
+        ]);
         let encounterStarted=false;
-        if(outcomeRoll<MEDIUM_CHANCE){
+        if(chestOutcome==="stalker"){
             if(stalkers.length){
                 const yoma=stalkers[Math.floor(Math.random()*stalkers.length)];
                 const playerState=WORLD_AUTHORITY.getPlayerState();
@@ -7972,7 +8010,7 @@ function resolveDeceptivePrompt(accepted) {
             }else{
                 GAME_STATE_AUTHORITY.addLog("The chest shudders, but the Stalker cannot emerge. The chest remains active.","system");
             }
-        }else if(outcomeRoll<MEDIUM_CHANCE+0.35){
+        }else if(chestOutcome==="reward"){
             awardSpecialChestLoot();
             world?.setChestEmpty?.(target.metadata?.chestId);
         }else{
@@ -7982,9 +8020,13 @@ function resolveDeceptivePrompt(accepted) {
             GAME_STATE_AUTHORITY.addLog("The chest is destroyed and its trap deals 1 damage.","interaction");
         }
     }else if(pending.kind==="booby_trapped_door"){
-        const roll=Math.random();
-        if(roll<MEDIUM_CHANCE){if(world?.dispelDoor?.(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The trapped door opens without harming you.","interaction");else GAME_STATE_AUTHORITY.addLog("The door resists the lockpick.","interaction");}
-        else if(roll<MEDIUM_CHANCE*2){world?.setDoorDamaged?.(target.metadata?.doorId);GAME_STATE_AUTHORITY.addLog("The lockpick damages the door. It is now blocked.","interaction");}
+        const outcome=rollWorldEventOutcome([
+            {id:"open",chance:MEDIUM_CHANCE,polarity:"positive"},
+            {id:"damaged",chance:MEDIUM_CHANCE,polarity:"negative"},
+            {id:"failed",chance:1-MEDIUM_CHANCE*2,polarity:"neutral"}
+        ]);
+        if(outcome==="open"){if(world?.dispelDoor?.(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The trapped door opens without harming you.","interaction");else GAME_STATE_AUTHORITY.addLog("The door resists the lockpick.","interaction");}
+        else if(outcome==="damaged"){world?.setDoorDamaged?.(target.metadata?.doorId);GAME_STATE_AUTHORITY.addLog("The lockpick damages the door. It is now blocked.","interaction");}
         else GAME_STATE_AUTHORITY.addLog("The lockpick catches, but the door does not yield.","interaction");
     }
     INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
@@ -8028,11 +8070,15 @@ function resolveEyeTargetAction(targetId,action) {
     if(action==="LOCKPICK"&&target.type==="false_door"){
         const doorId=target.metadata?.doorId;
         if(target.metadata?.damaged){GAME_STATE_AUTHORITY.addLog("The damaged false door is blocked and cannot be lockpicked again.","interaction");INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;}
-        const roll=Math.random();
-        if(roll<MEDIUM_CHANCE){
+        const outcome=rollWorldEventOutcome([
+            {id:"open",chance:MEDIUM_CHANCE,polarity:"positive"},
+            {id:"damaged",chance:MEDIUM_CHANCE,polarity:"negative"},
+            {id:"failed",chance:1-MEDIUM_CHANCE*2,polarity:"neutral"}
+        ]);
+        if(outcome==="open"){
             if(world.dispelDoor(doorId))GAME_STATE_AUTHORITY.addLog("The false door opens.","interaction");
             else GAME_STATE_AUTHORITY.addLog("The false door resists the lockpick.","interaction");
-        }else if(roll<MEDIUM_CHANCE*2){
+        }else if(outcome==="damaged"){
             world.setDoorDamaged(doorId);
             GAME_STATE_AUTHORITY.addLog("The false door is damaged and becomes impassable.","interaction");
         }else GAME_STATE_AUTHORITY.addLog("The lockpick fails. The false door remains closed.","interaction");
