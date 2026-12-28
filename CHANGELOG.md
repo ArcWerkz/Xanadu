@@ -1,3 +1,14 @@
+## 2026-12-28 — Finalize Gameplay blob persistence model and verification
+
+- Changed new Gameplay blobs to store the typed canonical payload string (\`payloadEncoding\`) rather than a second cloned nested object. Capture now canonicalizes the detached Gameplay subscriber snapshot directly; retrieval verifies the hash before decoding.
+- Advanced new blob records to schema **3** and retained verified reads/deduplication for legacy schema **2** object-payload blobs. IndexedDB object-store schema remains **4**.
+- Preserved explicit \`undefined\`, sparse array slots, negative zero, and typed primitive/object/array values in canonical payload encoding.
+- Corrected integrity handling so corrupted canonical bytes fail hash verification before JSON decoding.
+- Added the focused GitHub Actions workflow \`.github/workflows/gameplay-blob-model-tests.yml\`.
+- The expanded Node suite passed **10/10 tests** in GitHub Actions (run: [Gameplay Blob Model Tests](https://github.com/ArcWerkz/Xanadu/actions/runs/52392723384)).
+- Updated Section F.10 of \`STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md\` with the canonical-string storage model, allocation boundary, schema compatibility, and test result.
+- No production bootstrap integration was made because the runtime does not yet expose a canonical stable Gameplay run/session identifier. No visual applet, \`index.html\`, or non-Gameplay owner changes were made. IndexedDB browser execution and real GC/frame-time benchmarking remain outstanding.
+
 ## 2026-12-28 — Complete first Gameplay exact-state blob model
 
 - Added \`Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js\` to observe successful Gameplay commits, queue persistent captures in order, retain an initial baseline, and isolate persistence failures from Gameplay execution.
