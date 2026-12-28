@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.11";
+const AUTHORITY_VERSION = "1.3.12";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -490,6 +490,7 @@ function createTurnAuthority(dependencies = {}) {
         }
 
         if (state.phase === TURN_PHASES.PLAYER &&
+            !isTalkEncounter() &&
             !consumePressTurnActionInternal("party")) {
             setError("Player action completed without an available Party Press Turn.");
             publish();
