@@ -25,3 +25,6 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 - **Inspired** — Connected; grants +1 MP per turn and +1 damage for 2 turns.
 - **Stalwart** — Connected; reduces incoming Player damage by 1 for 3 combat turns.
 
+## Runtime duration clock
+
+Positive timed Player effects from this book, including Vigilance and Inspired, advance on Player returns. Stalwart uses the duration unit declared for its Condition in Skill Ledger **1.0.41**. The existing effect counts, per-hit Vigilance rolls, Inspired regeneration, and damage modifiers are unchanged.
