@@ -3397,7 +3397,7 @@ const EYE_ACTIONS = Object.freeze({
 });
 function updateCompassFrame() {
     const compass=state.root?.querySelector('[data-role="compass"]'); if(!compass||!state.world)return;
-    const unavailable=state.menuActive||isBattleActive(); compass.hidden=unavailable; if(unavailable){if(state.eyeDrag)endEyeDrag();return;}
+    const unavailable=state.menuActive||isBattleActive(); compass.hidden=unavailable; if(unavailable){if(state.eyeDrag){state.eyeDrag.acquired=null;endEyeDrag();}return;}
     const look=state.world.getEyeLookState?.(),bearing=compass.querySelector('[data-role="compass-bearing"]');
     if(look&&bearing) bearing.textContent=["N","E","S","W"][Math.round(look.headingDegrees/90)%4];
     const observation=state.world.getEyeObservation?.(),tooltip=compass.querySelector('[data-role="eye-tooltip"]');
@@ -3406,7 +3406,7 @@ function updateCompassFrame() {
     if(ring)ensureEyeAcquisitionTicks(ring);
     if(state.eyeDrag&&observation?.available&&observation?.found){
         const now=performance.now(),id=observation.id;
-        if(!state.eyeAcquisition||state.eyeAcquisition.id!==id)state.eyeAcquisition={id,type:observation.type,startedAt:now,complete:false};
+        if(!state.eyeAcquisition||state.eyeAcquisition.id!==id){state.eyeAcquisition={id,type:observation.type,startedAt:now,complete:false};state.eyeDrag.acquired=null;}
         const progress=Math.min(1,(now-state.eyeAcquisition.startedAt)/EYE_ACQUISITION_DURATION_MS);
         if(ring){ring.hidden=false;setEyeAcquisitionProgress(ring,progress);}
         if(progress>=1&&!state.eyeAcquisition.complete){
@@ -3416,6 +3416,7 @@ function updateCompassFrame() {
         }
     }else{
         state.eyeAcquisition=null;
+        if(state.eyeDrag)state.eyeDrag.acquired=null;
         if(ring){ring.hidden=true;setEyeAcquisitionProgress(ring,0);}
     }
 }
