@@ -237,12 +237,69 @@ function startHostileBlobCapture() {
         },
         onError: (error, context) => console.error("[XANADU] Hostile persistence capture failed.", context, error)
     });
+    if (typeof window !== "undefined") {
+        window.XANADU_HOSTILE_PERSISTENCE = Object.freeze({
+            getStatus: () => hostileBlobRuntime?.getStatus?.() || { enabled: false },
+            getLatestEvent: () => hostileBlobRuntime?.receptacle?.getLatestEvent?.() || null,
+            readBlob: token => hostileBlobRuntime?.receptacle?.readBlob?.(token),
+            restoreExact: token => restoreHostileBlobExact(token),
+            flush: () => hostileBlobRuntime?.flush?.()
+        });
+    }
     console.info("[XANADU] Hostile blob capture connected.", {
         sessionId,
         category: "Hostile",
         sources: ["YOMA_ENCOUNTER", "YOMA_MANIFESTATION", "CORE_ENTRY"]
     });
     return hostileBlobRuntime;
+}
+
+async function restoreHostileBlobExact(blobToken) {
+    if (!hostileBlobRuntime?.enabled) throw new Error("[XANADU] Hostile persistence is unavailable.");
+    return hostileBlobRuntime.receptacle.restoreExact(blobToken, {
+        validate: async payload => {
+            if (!payload || typeof payload !== "object" || payload.mapId !== (WORLD_AUTHORITY.getMapData()?.id || null)) {
+                throw new Error("Hostile snapshot belongs to a different or unavailable map.");
+            }
+            const encounter = YOMA_ENCOUNTER_AUTHORITY.validateSnapshot(payload.encounter);
+            const manifestations = YOMA_MANIFESTATION_AUTHORITY.validateSnapshot({
+                manifestations: payload.manifestations,
+                lastTriggeredManifestation: payload.lastTriggeredManifestation
+            });
+            if (!Array.isArray(payload.stalkerMarkers) || !Number.isInteger(payload.stalkerEncounterNumber) || payload.stalkerEncounterNumber < 0) {
+                throw new TypeError("Hostile stalker state is invalid.");
+            }
+            const ids = new Set();
+            const stalkerMarkers = payload.stalkerMarkers.map(marker => {
+                if (!marker || typeof marker !== "object" || typeof marker.id !== "string" || !marker.id.trim() || ids.has(marker.id)) {
+                    throw new TypeError("Hostile stalker marker identity is invalid.");
+                }
+                ids.add(marker.id);
+                if (marker.position && (!Number.isFinite(marker.position.x) || !Number.isFinite(marker.position.z))) {
+                    throw new TypeError("Hostile stalker marker position is invalid.");
+                }
+                return structuredClone(marker);
+            });
+            return {
+                encounter,
+                manifestations: manifestations.manifestations,
+                lastTriggeredManifestation: manifestations.lastTriggeredManifestation,
+                stalkerMarkers,
+                mapId: payload.mapId,
+                stalkerEncounterNumber: payload.stalkerEncounterNumber
+            };
+        },
+        apply: async payload => {
+            YOMA_ENCOUNTER_AUTHORITY.restoreSnapshot(payload.encounter);
+            YOMA_MANIFESTATION_AUTHORITY.restoreSnapshot({
+                manifestations: payload.manifestations,
+                lastTriggeredManifestation: payload.lastTriggeredManifestation
+            });
+            activeStalkerMarkers = structuredClone(payload.stalkerMarkers);
+            stalkerEncounterNumber = payload.stalkerEncounterNumber;
+            return true;
+        }
+    });
 }
 
 function createRoomKeyLootProvider(mapData, persistentQueues = null) {
