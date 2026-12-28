@@ -4224,3 +4224,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Corrected Point's full-Crystal interaction: when targeting an enemy with three Enemy Crystal Stacks, Point clears the Player's accumulated facets and preserves the enemy's Stacks before applying its existing Companion slot-order effect.
 - Updated CORE_ENTRY to 1.9.117, Skill Execution Authority to 1.2.2 (runtime authority 1.1.10), Skill Ledger to 1.0.38, and Interface Authority to 1.26.101. The live crystal counter now labels the resource as PLAYER FACETS, Character Select describes the revised Homunculus Arts rules, and primed Companions are no longer held in reserve during their turn. Updated Soul Etcher, Player, Combat, CombatFlow, Interface, Glossary, and this changelog.
 - Static source and documentation checks only; no live browser or in-game combat test was performed.
+
+
+## 2026-12-28 — Add canonical Gameplay session seed
+
+- Added `Authorities/00_CORE/SESSION_SEED.js` v1.0.0 to create and persist the canonical active-session identifier.
+- Runtime startup reuses the existing seed after reload; the explicit `session.resetRun` and `session.returnToMenu` fresh-session paths plant a new seed after Gameplay reset succeeds.
+- Updated `Authorities/00_CORE/CORE_ENTRY.js` to version **1.9.148** and connect the packet at startup and both reset paths.
+- The seed packet fails visibly if secure randomness or persistent local storage is unavailable rather than silently producing a non-stable ID.
+- Identity establishment only: no blob adapter startup wiring or live state persistence was added.
