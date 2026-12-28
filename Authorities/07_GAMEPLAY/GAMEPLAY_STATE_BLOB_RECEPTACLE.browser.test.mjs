@@ -249,7 +249,7 @@ try {
         player: { hp: 7 },
         inventory: ["session-test-item"]
     });
-    const runtimeSessionId = freshSeed;
+    const runtimeSessionId = initialSeed;
     const connectedRuntime = createGameplayBlobRuntime({
         authority: runtimeAuthority,
         sessionId: runtimeSessionId,
