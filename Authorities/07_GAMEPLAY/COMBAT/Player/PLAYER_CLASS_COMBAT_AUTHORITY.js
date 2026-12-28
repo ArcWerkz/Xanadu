@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.4.7";
+const AUTHORITY_VERSION = "1.4.8";
 
 const CLASS_ABILITIES = Object.freeze({
     dosa: Object.freeze(["lantern", "mirror"]),
@@ -42,7 +42,7 @@ const DISCIPLINE_ABILITIES = Object.freeze({
         twelve_chambers: Object.freeze(["twelve_chambers"])
     }),
     soul_etcher: Object.freeze({
-        homunculus_arts: Object.freeze(["crystallize", "process", "prime_detonate"]),
+        homunculus_arts: Object.freeze(["crystallize", "process", "prime_detonate", "re_genesis"]),
         body_horror: Object.freeze(["body_horror_heart"])
     })
 });
@@ -57,7 +57,7 @@ const EXECUTABLE_DISCIPLINE_ABILITIES = Object.freeze({
         twelve_chambers: Object.freeze(["twelve_chambers"])
     }),
     soul_etcher: Object.freeze({
-        homunculus_arts: Object.freeze(["crystallize", "process", "prime_detonate"]),
+        homunculus_arts: Object.freeze(["crystallize", "process", "prime_detonate", "re_genesis"]),
         body_horror: Object.freeze(["body_horror_heart"])
     }),
     mercenary: Object.freeze({
