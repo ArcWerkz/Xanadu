@@ -600,6 +600,10 @@ function replaceWorld(mapData, playerPosition = null, persistentState = null) {
         state.mapData = mapData;
         state.instance.setMovementLocked(previousLock);
         state.movementLocked = previousLock;
+        if (previousMap?.id !== mapData.id) {
+            state.fieldObjectRecords.clear();
+            state.runtimeRecords.clear();
+        }
 
         publishPersistentCommit("replaceWorld", { mapId: mapData.id });
         console.info("[XANADU] World Instance replaced.", {
@@ -788,6 +792,8 @@ function restoreSnapshot(snapshot, metadata = {}) {
     if (!requireWorld().restorePersistentState(staged.world)) {
         throw new Error("[XANADU] World owner rejected the staged persistent state.");
     }
+    const previousSafeTiles = (state.mapData?.tiles || []).filter(tile => tile.terrain === "safeRoom");
+    if (previousSafeTiles.length) requireWorld().setSafeRoomTiles(previousSafeTiles, false);
     state.mapData = Object.freeze(staged.mapData);
     const safeTiles = staged.mapData.tiles.filter(tile => tile.terrain === "safeRoom");
     if (safeTiles.length) requireWorld().setSafeRoomTiles(safeTiles, true);
