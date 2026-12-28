@@ -8161,7 +8161,7 @@ function buildFalseCandleAssociations(mapData) {
     }
     for(const [doorKey,doorId] of falseDoorWorldIds){
         const required=falseDoorSwitches.get(doorKey)||[];
-        if(required.length&&required.every(candleId=>extinguishedFalseCandles.has(candleId)))world?.demolishDoor?.(doorId);
+        if(required.length&&required.every(candleId=>extinguishedFalseCandles.has(candleId)))WORLD_AUTHORITY.demolishDoor(doorId);
         world?.setObservationTargetAction?.(doorId,required.length?"ANALYZE":"LOCKPICK");
     }
 }
@@ -8311,7 +8311,7 @@ function resolveDeceptivePrompt(accepted) {
             {id:"damaged",chance:MEDIUM_CHANCE,polarity:"negative"},
             {id:"failed",chance:1-MEDIUM_CHANCE*2,polarity:"neutral"}
         ]);
-        if(outcome==="open"){if(world?.dispelDoor?.(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The trapped door opens without harming you.","interaction");else GAME_STATE_AUTHORITY.addLog("The door resists the lockpick.","interaction");}
+        if(outcome==="open"){if(WORLD_AUTHORITY.dispelDoor(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The trapped door opens without harming you.","interaction");else GAME_STATE_AUTHORITY.addLog("The door resists the lockpick.","interaction");}
         else if(outcome==="damaged"){WORLD_AUTHORITY.setDoorDamaged(target.metadata?.doorId);GAME_STATE_AUTHORITY.addLog("The lockpick damages the door. It is now blocked.","interaction");}
         else GAME_STATE_AUTHORITY.addLog("The lockpick catches, but the door does not yield.","interaction");
     }
