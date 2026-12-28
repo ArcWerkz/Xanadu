@@ -55,7 +55,7 @@ The shared Guard action's 1-damage cap must not be used to describe, explain, or
 | **HUMANITY** | +3 percentage points to ailment evasion for every 5 points; +0.01% to favorable event outcomes per point. |
 | **MIGHT** | +0.25 Class Ability damage, +0.20 Discipline damage, and +0.01% general damage reduction per point. |
 
-Damage additions are flat and cumulative; WIT and MIGHT both contribute to Discipline damage. WIT MAX MP uses complete 2-point increments, while SOUL MAX MP is cumulative at 0.1 per point. Runtime implements the damage, vitality, MP, damage-reduction, and current hostile-ailment-evasion contributions. WIT's direct Spell damage route has no currently connected damaging Spellbook Spell. HUMANITY's favorable-event modifier remains pending because multi-outcome redistribution is not specified.
+Damage additions are flat and cumulative; WIT and MIGHT both contribute to Discipline damage. WIT MAX MP uses complete 2-point increments, while SOUL MAX MP is cumulative at 0.1 per point. Runtime implements the damage, vitality, MP, damage-reduction, current hostile-ailment-evasion, and favorable world-event contributions. Each positive world-event outcome gains 0.01 percentage points per HUMANITY point; the combined increase is subtracted evenly from negative outcomes, while neutral outcomes remain unchanged. WIT's direct Spell damage route has no currently connected damaging Spellbook Spell.
 
 ## Combat terms
 
