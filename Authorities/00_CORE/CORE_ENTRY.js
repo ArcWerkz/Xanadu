@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.134
+   Version: 1.9.135
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1307,6 +1307,32 @@ function removeSoulEtcherCloneOnDeath(participantId, reason = "was defeated") {
     const participant = BATTLE_AUTHORITY.getParticipant(participantId);
     if (!participant || participant.metadata?.soulEtcherClone !== true ||
         Number(participant.vitals?.hp) > 0) return false;
+    const currentRound = Number(TURN_AUTHORITY.getState().round) || 1;
+    if (participant.metadata?.soulEtcherStage === "organelle" &&
+        Number(participant.metadata?.soulEtcherCreatedRound) === currentRound &&
+        participant.metadata?.soulEtcherBioResilienceGranted !== true) {
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        if (player) {
+            const bonusHp = Math.max(0, Number(participant.metadata?.organellePeakHp) || 2);
+            if (bonusHp > 0) {
+                const metadata = { ...(player.metadata || {}) };
+                const existingBonusHp = Math.max(0, Number(metadata.soulEtcherBioResilienceHpRemaining) || 0);
+                metadata.soulEtcherBioResilienceHpRemaining = existingBonusHp + bonusHp;
+                metadata.soulEtcherBioResilienceExpiresRound = currentRound + 1;
+                BATTLE_AUTHORITY.updateParticipant("player", {
+                    vitals: { ...player.vitals, hp: Math.max(0, Number(player.vitals?.hp) || 0) + bonusHp },
+                    metadata,
+                    conditions: [
+                        ...(player.conditions || []).filter(condition => condition.type !== "bio_resilience"),
+                        { type: "bio_resilience", sourceId: participantId, bonusHp: existingBonusHp + bonusHp, remainingTurns: 1 }
+                    ]
+                });
+                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                GAME_STATE_AUTHORITY.updatePlayer({ hp: Math.max(0, Number(player.vitals?.hp) || 0) + bonusHp });
+                logCombat("The Organelle's death transferred " + bonusHp + " HP to Soul Etcher as temporary Bio Resilience.");
+            }
+        }
+    }
     BATTLE_AUTHORITY.removeParticipant(participantId);
     logCombat(participant.name + " " + reason + ".");
     return true;
@@ -2003,6 +2029,22 @@ function attemptSoulEtcherGrowth(cloneId, round) {
 }
 
 function expireSoulEtcherBioResilience(round) {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    const playerExpiresRound = Number(player?.metadata?.soulEtcherBioResilienceExpiresRound) || 0;
+    if (player && playerExpiresRound && round >= playerExpiresRound) {
+        const remainingBonusHp = Math.max(0, Number(player.metadata?.soulEtcherBioResilienceHpRemaining) || 0);
+        const hp = Math.max(0, Number(player.vitals?.hp) - remainingBonusHp);
+        const metadata = { ...player.metadata };
+        delete metadata.soulEtcherBioResilienceHpRemaining;
+        delete metadata.soulEtcherBioResilienceExpiresRound;
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: { ...player.vitals, hp },
+            metadata,
+            conditions: (player.conditions || []).filter(condition => condition.type !== "bio_resilience")
+        });
+        GAME_STATE_AUTHORITY.updatePlayer({ hp });
+        logCombat("Soul Etcher lost " + remainingBonusHp + " remaining temporary Bio Resilience HP.");
+    }
     for (const clone of getSoulEtcherCloneParticipants()) {
         const expiresRound = Number(clone.metadata?.soulEtcherBioResilienceExpiresRound) || 0;
         if (!expiresRound || round < expiresRound) continue;
