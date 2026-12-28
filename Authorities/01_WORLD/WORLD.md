@@ -37,7 +37,7 @@ World Authority: **1.14.2**. World Instance: **1.7.14**. Runtime implementation 
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.12**.
+World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.14**.
 
 ## Isolated map snapshot rendering
 
