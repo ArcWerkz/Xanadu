@@ -5439,22 +5439,6 @@ function resolvePlayerRoundStartDurations() {
         if (!Array.isArray(participant.conditions) || participant.vitals?.hp <= 0) continue;
         let conditions = [...participant.conditions];
         for (const condition of participant.conditions) {
-            if (condition.type === "spellbook_condition" && participant.id === "player" &&
-                Number(condition.remainingTurns) > 0) {
-                const rules = getSkillRules(condition.conditionId)?.effect || {};
-                const durationUnit = rules.combat?.durationUnit || rules.durationUnit;
-                if (durationUnit === "player_rounds") {
-                    const advanced = GAME_STATE_AUTHORITY.advanceSpellbookConditionTurn(condition.conditionId, condition.source || "player");
-                    conditions = conditions.filter(item => item !== condition);
-                    if (advanced.condition) conditions.push({
-                        ...condition,
-                        remainingTurns: advanced.condition.remainingTurns,
-                        ...(Number.isInteger(advanced.condition.remainingSteps) ? { remainingSteps: advanced.condition.remainingSteps } : {})
-                    });
-                    else logCombat(condition.conditionName + " expired.");
-                    continue;
-                }
-            }
             if (!playerRoundTypes.has(condition.type) || !Number.isFinite(Number(condition.remainingTurns))) continue;
             if (condition.type === "brawler_athletics" &&
                 round <= Number(condition.createdRound ?? -1)) continue;
@@ -5583,32 +5567,18 @@ async function resolveRoundEffects() {
                     logCombat("Dog's Brace expired.");
                 }
             }
-            if (condition.type === "spellbook_condition" && participant.id === "player" && false && Number(condition.remainingTurns) > 0) {
-                if (condition.conditionId === "burned") {
-                    const burnedDamage = Math.max(0, Number(getSkillRules("burned")?.effect?.combat?.damagePerTurn) || 0);
-                    const damage = applyCombatDamage("player", burnedDamage);
-                    const latestPlayerConditions = BATTLE_AUTHORITY.getParticipant("player")?.conditions || [];
-                    conditions = [
-                        ...conditions.filter(item => !["gambler_take_cover", "coin_toss"].includes(item.type)),
-                        ...latestPlayerConditions.filter(item => ["gambler_take_cover", "coin_toss"].includes(item.type))
-                    ];
-                    logCombat("Burned dealt " + damage.damage + " damage to the Player.");
-                }
-                const advanced = GAME_STATE_AUTHORITY.advanceSpellbookConditionTurn(condition.conditionId, condition.source || "player");
-                conditions = conditions.filter(item => item !== condition);
-                if (advanced.condition) conditions.push({
-                    ...condition,
-                    remainingTurns: advanced.condition.remainingTurns,
-                    ...(Number.isInteger(advanced.condition.remainingSteps) ? { remainingSteps: advanced.condition.remainingSteps } : {})
-                });
-                else {
-                    logCombat(condition.conditionName + " expired.");
-                    if (condition.source === "dog") {
-                        const dog = BATTLE_AUTHORITY.getParticipant("dog");
-                        if (dog) BATTLE_AUTHORITY.updateParticipant("dog", {
-                            conditions: (dog.conditions || []).filter(item => !(item.type === "spellbook_condition" && item.conditionId === condition.conditionId))
-                        });
-                    }
+            if (condition.type === "spellbook_condition" && participant.id === "player" && Number(condition.remainingTurns) > 0) {
+                const rules = getSkillRules(condition.conditionId)?.effect || {};
+                const durationUnit = rules.combat?.durationUnit || rules.durationUnit;
+                if (durationUnit === "player_rounds") {
+                    const advanced = GAME_STATE_AUTHORITY.advanceSpellbookConditionTurn(condition.conditionId, condition.source || "player");
+                    conditions = conditions.filter(item => item !== condition);
+                    if (advanced.condition) conditions.push({
+                        ...condition,
+                        remainingTurns: advanced.condition.remainingTurns,
+                        ...(Number.isInteger(advanced.condition.remainingSteps) ? { remainingSteps: advanced.condition.remainingSteps } : {})
+                    });
+                    else logCombat(condition.conditionName + " expired.");
                 }
             }
             if (condition.type === "mark" && participant.side === "enemy") {
