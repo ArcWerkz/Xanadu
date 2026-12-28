@@ -651,7 +651,10 @@ function createStyles() {
         .xan-eye-control { position:relative; width:48px; height:48px; display:grid; place-items:center; padding:0; color:#e2c58f; background:radial-gradient(circle,rgba(52,43,29,.98),rgba(12,12,11,.98) 72%); border:2px solid #b9965c; border-radius:50%; box-shadow:inset 0 0 0 3px rgba(0,0,0,.7),0 0 12px rgba(0,0,0,.9); transform:translate(var(--eye-x,0px),var(--eye-y,0px)); transition:transform 420ms cubic-bezier(.18,1.45,.42,1),border-color 120ms ease,box-shadow 120ms ease; pointer-events:auto; cursor:grab; touch-action:none; }
         .xan-eye-control svg { width:28px; height:28px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
         .xan-eye-control:hover,.xan-eye-control.is-dragging { color:#fff0c9; border-color:#f0d6a0; box-shadow:inset 0 0 0 3px rgba(0,0,0,.7),0 0 17px rgba(210,170,100,.5); } .xan-eye-control.is-dragging { cursor:grabbing; transition:none; }
-        .xan-eye-acquisition { position:absolute; z-index:0; left:50%; top:24px; width:70px; height:70px; border-radius:50%; transform:translate(-50%,-50%); pointer-events:none; background:conic-gradient(from -90deg,#f0d6a0 calc(var(--eye-progress,0)*1turn),rgba(240,214,160,.12) 0),repeating-conic-gradient(from -90deg,rgba(240,214,160,.7) 0deg 2deg,transparent 2deg 15deg); mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px)); }
+        .xan-eye-acquisition { position:absolute; z-index:0; left:50%; top:24px; width:70px; height:70px; transform:translate(-50%,-50%); pointer-events:none; }
+        .xan-eye-acquisition svg { width:100%; height:100%; overflow:visible; }
+        .xan-eye-acquisition line { stroke:rgba(240,214,160,.2); stroke-width:2.4; stroke-linecap:round; transition:stroke .06s linear; }
+        .xan-eye-acquisition line.is-filled { stroke:#f0d6a0; filter:drop-shadow(0 0 2px rgba(240,214,160,.7)); }
         .xan-eye-acquisition[hidden] { display:none!important; }
         .xan-eye-direction { min-width:14px; color:#f0d6a0; font:bold 11px/1 monospace; text-align:center; text-shadow:0 2px 5px #000; }
         .xan-eye-tooltip { position:absolute; top:66px; left:50%; width:max-content; max-width:260px; padding:5px 9px; color:#dfd0b2; background:rgba(8,8,7,.92); border:1px solid rgba(194,154,84,.48); font:10px/1.35 monospace; text-align:center; transform:translateX(-50%); }
@@ -3369,6 +3372,24 @@ function runMinimapFrame() {
 
 function isBattleActive() { const phase=state.battle?.getState?.()?.phase; return Boolean(phase && phase!=="idle" && phase!=="ended"); }
 const EYE_ACQUISITION_DURATION_MS = 1000;
+function ensureEyeAcquisitionTicks(ring) {
+    if(!ring||ring.dataset.ticksReady==="true")return;
+    const namespace="http://www.w3.org/2000/svg",svg=document.createElementNS(namespace,"svg");
+    svg.setAttribute("viewBox","0 0 70 70");svg.setAttribute("aria-hidden","true");
+    for(let index=0;index<24;index++){
+        const angle=(index/24)*Math.PI*2-Math.PI/2;
+        const tick=document.createElementNS(namespace,"line");
+        tick.setAttribute("x1",String(35+Math.cos(angle)*26));tick.setAttribute("y1",String(35+Math.sin(angle)*26));
+        tick.setAttribute("x2",String(35+Math.cos(angle)*32));tick.setAttribute("y2",String(35+Math.sin(angle)*32));
+        svg.appendChild(tick);
+    }
+    ring.appendChild(svg);ring.dataset.ticksReady="true";
+}
+function setEyeAcquisitionProgress(ring,progress) {
+    if(!ring)return;ensureEyeAcquisitionTicks(ring);
+    const filled=Math.ceil(Math.max(0,Math.min(1,progress))*24);
+    ring.querySelectorAll("line").forEach((tick,index)=>tick.classList.toggle("is-filled",index<filled));
+}
 const EYE_ACTIONS = Object.freeze({
     booby_trapped_chest:"DISARM", booby_trapped_door:"LOCKPICK",
     false_candle:"EXTINGUISH", false_door:"DEMOLISH",
@@ -3382,11 +3403,12 @@ function updateCompassFrame() {
     const observation=state.world.getEyeObservation?.(),tooltip=compass.querySelector('[data-role="eye-tooltip"]');
     if(tooltip){const visible=Boolean(observation?.available&&observation?.found&&observation?.message);tooltip.hidden=!visible;if(visible)tooltip.textContent=observation.message;}
     const ring=compass.querySelector('[data-role="eye-acquisition"]');
+    if(ring)ensureEyeAcquisitionTicks(ring);
     if(state.eyeDrag&&observation?.available&&observation?.found&&EYE_ACTIONS[observation.type]||state.eyeDrag&&observation?.available&&observation?.found){
         const now=performance.now(),id=observation.id;
         if(!state.eyeAcquisition||state.eyeAcquisition.id!==id)state.eyeAcquisition={id,type:observation.type,startedAt:now,complete:false};
         const progress=Math.min(1,(now-state.eyeAcquisition.startedAt)/EYE_ACQUISITION_DURATION_MS);
-        if(ring){ring.hidden=false;ring.style.setProperty("--eye-progress",String(progress));}
+        if(ring){ring.hidden=false;setEyeAcquisitionProgress(ring,progress);}
         if(progress>=1&&!state.eyeAcquisition.complete){
             state.eyeAcquisition.complete=true;
             state.eyeDrag.acquired={id,type:observation.type,action:EYE_ACTIONS[observation.type]||"INTERACT",message:observation.message,label:observation.label};
@@ -3394,7 +3416,7 @@ function updateCompassFrame() {
         }
     }else{
         state.eyeAcquisition=null;
-        if(ring){ring.hidden=true;ring.style.setProperty("--eye-progress","0");}
+        if(ring){ring.hidden=true;setEyeAcquisitionProgress(ring,0);}
     }
 }
 function beginEyeDrag(event) {
@@ -3407,7 +3429,7 @@ function moveEyeDrag(event) {const drag=state.eyeDrag;if(!drag||event.pointerId!
 function endEyeDrag(event=null) {
     const drag=state.eyeDrag;if(!drag||(event&&event.pointerId!==undefined&&event.pointerId!==drag.pointerId))return;
     state.eyeDrag=null;drag.button.classList.remove("is-dragging");drag.button.style.setProperty("--eye-x","0px");drag.button.style.setProperty("--eye-y","0px");
-    const ring=state.root?.querySelector('[data-role="eye-acquisition"]');if(ring){ring.hidden=true;ring.style.setProperty("--eye-progress","0");}
+    const ring=state.root?.querySelector('[data-role="eye-acquisition"]');if(ring){ring.hidden=true;setEyeAcquisitionProgress(ring,0);}
     state.pendingEyeTarget=drag.acquired||null;
     if(state.pendingEyeTarget)setInteractionButtonMode(state.pendingEyeTarget.action,state.pendingEyeTarget);
     else setInteractionButtonMode("INSPECT");
