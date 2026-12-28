@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.129
+   Version: 1.9.130
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1504,9 +1504,7 @@ function getSoulEtcherCrystalShards(player = BATTLE_AUTHORITY.getParticipant("pl
 }
 
 function isSoulEtcherCrystallizeWindowActive(player = BATTLE_AUTHORITY.getParticipant("player")) {
-    const round = Number(TURN_AUTHORITY.getState().round) || 1;
-    const endRound = Number(player?.metadata?.soulEtcherCrystallizeWindowEndRound) || 0;
-    return endRound > 0 && round < endRound;
+    return Number(player?.metadata?.soulEtcherCrystallizePlayerTurnsRemaining) > 0;
 }
 
 function clearSoulEtcherCrystalStacks() {
@@ -1537,7 +1535,8 @@ function closeSoulEtcherCrystallizeWindow(reason, cooldownStartedRound = null) {
     BATTLE_AUTHORITY.updateParticipant("player", {
         metadata: {
             ...(player.metadata || {}),
-            soulEtcherCrystallizeWindowEndRound: 0,
+            soulEtcherCrystallizePlayerTurnsRemaining: 0,
+            soulEtcherCrystallizeLastPlayerTurnRound: 0,
             soulEtcherCrystallizeCooldownTurnsRemaining: 1,
             soulEtcherCrystallizeCooldownStartedRound: cooldownStartedRound !== null && cooldownStartedRound !== undefined && Number.isFinite(Number(cooldownStartedRound)) ? Number(cooldownStartedRound) : round
         }
@@ -1640,13 +1639,14 @@ function resolveSoulEtcherCrystallize(action) {
         vitals: { ...latest.vitals, mp: Number(player.mp) - 2 },
         metadata: {
             ...(latest.metadata || {}),
-            soulEtcherCrystallizeWindowEndRound: round + 2,
+            soulEtcherCrystallizePlayerTurnsRemaining: 2,
+            soulEtcherCrystallizeLastPlayerTurnRound: round,
             soulEtcherCrystallizeCooldownTurnsRemaining: 0,
             soulEtcherCrystallizeCooldownStartedRound: 0
         }
     });
-    logCombat("Soul Etcher opened a two-round Crystallize window. It remains active through the first return to Player control and expires on the second return.");
-    return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_crystallize", durationRounds: 2, durationPlayerReturns: 2 }], resourceChanges: [{ resource: "mp", amount: -2 }] };
+    logCombat("Soul Etcher opened a two-Player-turn Crystallize window. It remains active through the first return to Player control and expires on the second return.");
+    return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_crystallize", durationPlayerTurns: 2 }], resourceChanges: [{ resource: "mp", amount: -2 }] };
 }
 
 function resolveSoulEtcherProcess(action) {
@@ -1988,12 +1988,23 @@ function resolveSoulEtcherPlayerTurnStart() {
     if (BATTLE_AUTHORITY.getState().phase !== "active" || activeTalkerEncounter) return;
     const returningRound = Number(TURN_AUTHORITY.getState().round) || 1;
     const returningPlayer = BATTLE_AUTHORITY.getParticipant("player");
-    const crystallizeEndRound = Number(returningPlayer?.metadata?.soulEtcherCrystallizeWindowEndRound) || 0;
-    if (crystallizeEndRound > 0 && returningRound >= crystallizeEndRound) {
-        closeSoulEtcherCrystallizeWindow(
-            "Crystallize's two-round window expired on the second return to Player control.",
-            returningRound - 1
-        );
+    const crystallizeTurnsRemaining = Number(returningPlayer?.metadata?.soulEtcherCrystallizePlayerTurnsRemaining) || 0;
+    const lastCrystallizePlayerTurnRound = Number(returningPlayer?.metadata?.soulEtcherCrystallizeLastPlayerTurnRound) || 0;
+    if (crystallizeTurnsRemaining > 0 && returningRound > lastCrystallizePlayerTurnRound) {
+        if (crystallizeTurnsRemaining <= 1) {
+            closeSoulEtcherCrystallizeWindow(
+                "Crystallize's two-Player-turn duration expired on the second return to Player control.",
+                returningRound - 1
+            );
+        } else {
+            BATTLE_AUTHORITY.updateParticipant("player", {
+                metadata: {
+                    ...(returningPlayer.metadata || {}),
+                    soulEtcherCrystallizePlayerTurnsRemaining: crystallizeTurnsRemaining - 1,
+                    soulEtcherCrystallizeLastPlayerTurnRound: returningRound
+                }
+            });
+        }
     }
     tickSoulEtcherAbsorbRegeneration("player");
     if (finishBattleIfResolved()) return;
