@@ -1,3 +1,11 @@
+## 2026-12-28 — Room-local feathered glow for all false items
+
+- Replaced the hard-edged hint boxes on False Candles and False Doors with a restrained beige multi-ring contour and soft radial glow.
+- Added the same outline treatment to both False Wall target forms (tile-wall and wall-segment), Booby-Trapped Chests, Booby-Trapped Doors, and Magically Sealed Doors.
+- Every false-item outline is visible only while the Player occupies the same room as its target; it hides on room exit and reappears on room entry. Ordinary walls, floors, candles, and non-false objects receive no hint outline.
+- Eye target registration, scan timing, action verbs, and action resolution are unchanged.
+- World Instance advanced to **1.7.21**. Source-level verification only; no live browser or in-game visual test was performed.
+
 ## 2026-12-28 — False-item Eye Scan visibility
 
 - Completed the World Instance Eye-observation selection so registered false-item targets are not rejected merely because an unrelated mesh is encountered earlier in the raycast result.
