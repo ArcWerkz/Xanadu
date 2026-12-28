@@ -251,10 +251,10 @@ Gameplay State owns key inventory and exposes canonical key recognition by decla
 
 ## Player stat effects and level-up growth
 
-- **WIT** governs Spell damage.
-- **SOUL** governs Discipline damage.
-- **HUMANITY** governs Companion damage.
-- **MIGHT** governs Class Ability damage.
+- **WIT** adds +0.5 Spell damage and +0.5 Discipline damage per point, plus +1 MAX MP for every 2 WIT.
+- **SOUL** adds +1 MAX HP, +0.1 MAX MP, and +0.25 Companion damage per point.
+- **HUMANITY** adds 3 percentage points of ailment evasion for every 5 points and +0.01% to favorable event outcomes per point.
+- **MIGHT** adds +0.25 Class Ability damage, +0.20 Discipline damage, and +0.01% general damage reduction per point.
 
 Each stat inherently contributes to damage in its assigned category using the additive formula above. No stat contributes to unrelated damage categories; enemy and environmental damage do not receive Player stat bonuses.
 
@@ -263,9 +263,20 @@ All four stats begin at 1. Each Player level randomly increases one stat by 1–
 
 ## Shared Player stats and progression
 
-Player damage scaling is divided into four primary-stat categories: **WIT** for Spells, **SOUL** for Disciplines, **HUMANITY** for Companions, and **MIGHT** for Class Abilities. All begin at 1. These are not automatic flat bonuses; individual ability definitions determine whether and how the relevant stat scales their damage.
+All four Player primary stats begin at 1 and contribute to Player performance:
+
+| Stat | Contribution per point |
+|---|---|
+| **WIT** | +0.5 Spell damage; +0.5 Discipline damage; +1 MAX MP for every 2 WIT |
+| **SOUL** | +1 MAX HP; +0.1 MAX MP; +0.25 Companion damage |
+| **HUMANITY** | +3 percentage points to ailment evasion for every 5 HUMANITY; +0.01% to favorable event outcomes |
+| **MIGHT** | +0.25 Class Ability damage; +0.20 Discipline damage; +0.01% general damage reduction |
+
+Damage additions are flat and cumulative. WIT and MIGHT both contribute to Discipline damage. WIT grants +1 MAX MP per complete 2 points; SOUL adds +0.1 MAX MP per point. The stat-derived resource contributions are separate from the random resource gains on level-up.
 
 Each Player level-up randomly increases one primary stat by 1–3, independently increases maximum HP by either 1 or 3 and maximum MP by either 1 or 2, then fully restores current HP and MP to their new maximums. The existing XP threshold formula remains Player Level + (Dog Form × the lowest primary stat). All classes use the same progression transaction.
+
+**Runtime status:** CORE and Skill Execution Authority still apply the legacy +0.10-per-point damage formula. The contributions above are the current stat specification; runtime conversion is pending.
 
 
 ## Main Menu Help — Combat reference
