@@ -260,6 +260,91 @@
         }
 
         /* -----------------------------------------------------
+           SOURCE BRANCH INTERSTITIAL
+           ----------------------------------------------------- */
+
+        #branch-screen {
+            position: absolute;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(8, 9, 11, 0.82);
+            z-index: 150;
+        }
+
+        #branch-screen .branch-panel {
+            display: flex;
+            width: min(340px, 88vw);
+            flex-direction: column;
+            align-items: stretch;
+            gap: 11px;
+            padding: 20px;
+            border: 1px solid #494337;
+            background: #0d0e10;
+            box-shadow: 0 12px 42px rgba(0, 0, 0, 0.55);
+        }
+
+        #branch-screen.hidden {
+            display: none;
+        }
+
+        #branch-screen h2 {
+            margin: 0 0 2px;
+            color: var(--xanadu-accent);
+            font-size: 19px;
+            font-weight: 400;
+            letter-spacing: 0.2em;
+            text-align: center;
+        }
+
+        #branch-screen p {
+            margin: 0;
+            color: var(--xanadu-muted);
+            font-size: 12px;
+            letter-spacing: 0.08em;
+            text-align: center;
+        }
+
+        #branch-name {
+            width: 100%;
+            min-height: 38px;
+            padding: 8px 10px;
+            border: 1px solid #494337;
+            border-radius: 0;
+            outline: none;
+            background: #111214;
+            color: var(--xanadu-foreground);
+            font-size: 12px;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+        #branch-start {
+            min-height: 36px;
+            padding: 9px 16px;
+            border: 1px solid var(--xanadu-accent);
+            background: transparent;
+            color: var(--xanadu-accent);
+            font-size: 10px;
+            letter-spacing: 0.16em;
+            cursor: pointer;
+        }
+
+        #branch-start:disabled {
+            opacity: 0.45;
+            cursor: wait;
+        }
+
+        #branch-status {
+            min-height: 14px;
+            color: var(--xanadu-muted);
+            font-size: 10px;
+            text-align: center;
+        }
+
+        /* -----------------------------------------------------
            FATAL ERROR SCREEN
            ----------------------------------------------------- */
 
@@ -411,6 +496,24 @@
         ></section>
 
         <!-- -------------------------------------------------
+             SOURCE BRANCH SELECTION
+             ------------------------------------------------- -->
+
+        <section id="branch-screen" aria-labelledby="branch-title">
+            <div class="branch-panel">
+                <h2 id="branch-title">XANADU</h2>
+                <p>SELECT SOURCE BRANCH</p>
+                <select id="branch-name" aria-label="Git branch">
+                    <option value="">Choose a branch…</option>
+                    <option value="main">main</option>
+                    <option value="Performance/garbage-collection">Performance/garbage-collection</option>
+                </select>
+                <button id="branch-start" type="button">LOAD</button>
+                <p id="branch-status" role="status">Choose the branch to load.</p>
+            </div>
+        </section>
+
+        <!-- -------------------------------------------------
              INITIALIZATION DISPLAY
              ------------------------------------------------- -->
 
@@ -494,12 +597,61 @@
 
             const runtimeState = {
                 initialized: false,
-                failed: false
+                failed: false,
+                sourceBranch: null,
+                sourceCommit: null
             };
+
+            const branchScreen = document.getElementById("branch-screen");
+            const branchSelect = document.getElementById("branch-name");
+            const branchStart = document.getElementById("branch-start");
+            const branchStatus = document.getElementById("branch-status");
 
             window.XANADU_BOOT = {
                 state: runtimeState,
 
+                async start(sourceBranch) {
+                    const ref = String(sourceBranch || "").trim();
+                    if (!ref || !/^[A-Za-z0-9._/-]+$/.test(ref) || ref.includes("..")) {
+                        branchStatus.textContent = "Choose a valid branch first.";
+                        return;
+                    }
+
+                    branchStart.disabled = true;
+                    branchSelect.disabled = true;
+                    branchStatus.textContent = "RESOLVING " + ref;
+                    runtimeState.sourceBranch = ref;
+
+                    try {
+                        const commitResponse = await fetch(
+                            "https://api.github.com/repos/ArcWerkz/Xanadu/commits?sha=" +
+                                encodeURIComponent(ref) + "&per_page=1",
+                            { headers: { Accept: "application/vnd.github+json" } }
+                        );
+                        if (!commitResponse.ok) {
+                            throw new Error("Could not resolve branch " + ref + " (HTTP " + commitResponse.status + ").");
+                        }
+
+                        const commits = await commitResponse.json();
+                        const commitSha = Array.isArray(commits) ? commits[0]?.sha : null;
+                        if (!/^[a-f0-9]{40}$/i.test(String(commitSha || ""))) {
+                            throw new Error("GitHub did not return a valid commit for branch " + ref + ".");
+                        }
+
+                        runtimeState.sourceCommit = commitSha;
+                        branchStatus.textContent = "LOADING " + ref + " (" + commitSha.slice(0, 7) + ")";
+                        const entryUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                            commitSha + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
+                            encodeURIComponent(ref);
+                        await import(entryUrl);
+                        branchScreen.classList.add("hidden");
+                    } catch (error) {
+                        branchStart.disabled = false;
+                        branchSelect.disabled = false;
+                        branchStatus.textContent = "Could not load branch: " + ref + ". Choose another branch or retry.";
+                        console.error("[XANADU] Selected source branch could not be loaded:", error);
+                    }
+                },
                 setStatus(message) {
                     if (loadingStatus) {
                         loadingStatus.textContent = String(message);
@@ -560,6 +712,32 @@
                 }
             };
 
+            branchStart.addEventListener("click", () => {
+                window.XANADU_BOOT.start(branchSelect.value);
+            });
+
+            fetch("https://api.github.com/repos/ArcWerkz/Xanadu/branches?per_page=100", {
+                headers: { Accept: "application/vnd.github+json" }
+            }).then(response => {
+                if (!response.ok) throw new Error("HTTP " + response.status);
+                return response.json();
+            }).then(branches => {
+                const knownBranches = new Set(
+                    Array.from(branchSelect.options).map(option => option.value).filter(Boolean)
+                );
+                for (const item of branches) {
+                    if (!item || typeof item.name !== "string" || knownBranches.has(item.name)) continue;
+                    const option = document.createElement("option");
+                    option.value = item.name;
+                    option.textContent = item.name;
+                    branchSelect.appendChild(option);
+                    knownBranches.add(item.name);
+                }
+                branchStatus.textContent = "Choose the branch to load.";
+            }).catch(() => {
+                branchStatus.textContent = "Branch list unavailable; choose one of the listed branches.";
+            });
+
             window.addEventListener("error", (event) => {
                 if (runtimeState.initialized) return;
 
@@ -578,7 +756,6 @@
         })();
     </script>
 
-    <!-- Core Authority owns the actual runtime bootstrap. -->
-    <script type="module" src="./Authorities/00_CORE/CORE_ENTRY.js"></script>
+    <!-- Runtime modules are loaded from the selected branch after confirmation. -->
 </body>
 </html>
