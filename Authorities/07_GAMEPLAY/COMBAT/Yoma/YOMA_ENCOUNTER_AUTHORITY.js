@@ -666,6 +666,9 @@ export function createYomaEncounterAuthority(options = {}) {
 
         subscribe,
 
+        validateSnapshot,
+        restoreSnapshot,
+
         getState: getSnapshot,
 
         getRandomEncounterPool() {
