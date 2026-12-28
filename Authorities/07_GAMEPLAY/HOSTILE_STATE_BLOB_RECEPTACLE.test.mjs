@@ -143,3 +143,35 @@ test("Hostile adapter captures owner commits synchronously and suppresses unchan
     assert.equal(unchanged.sequence, latest.sequence);
     await runtime.close();
 });
+
+
+test("Hostile retrieval rejects a corrupted stored payload", async () => {
+    const base = createMemoryHostileBlobStorage();
+    let corrupt = false;
+    const storage = {
+        getBlob: async token => {
+            const blob = await base.getBlob(token);
+            if (corrupt && blob) blob.payloadEncoding += "corrupt";
+            return blob;
+        },
+        getLatest: sessionId => base.getLatest(sessionId),
+        getEvent: eventId => base.getEvent(eventId),
+        commit: input => base.commit(input)
+    };
+    const receptacle = createHostileStateBlobReceptacle({ storage, sessionId: "integrity-session" });
+    const captured = await receptacle.captureCommitted({ marker: { armed: true } });
+    corrupt = true;
+    await assert.rejects(receptacle.readBlob(captured.blobToken), /integrity/);
+});
+
+test("Hostile write failure does not publish an event reference", async () => {
+    const storage = {
+        async getBlob() { return null; },
+        async getLatest() { return null; },
+        async getEvent() { return null; },
+        async commit() { throw new Error("simulated durable write failure"); }
+    };
+    const receptacle = createHostileStateBlobReceptacle({ storage, sessionId: "failed-write-session" });
+    await assert.rejects(receptacle.captureCommitted({ encounter: { step: 2 } }), /simulated durable write failure/);
+    assert.equal(await receptacle.getLatestEvent(), null);
+});
