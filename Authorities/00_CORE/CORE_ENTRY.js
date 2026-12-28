@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.149
+   Version: 1.9.150
 
    Responsibilities:
    - Register all runtime authorities.
@@ -9375,15 +9375,19 @@ console.info(
                         gameplayBlobRuntime.close().catch(error => console.error("[XANADU] Gameplay capture close failed during run reset.", error));
                         gameplayBlobRuntime = null;
                     }
+                    if (hostileBlobRuntime) {
+                        hostileBlobRuntime.close().catch(error => console.error("[XANADU] Hostile capture close failed during fresh-session reset.", error));
+                        hostileBlobRuntime = null;
+                    }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
-                    startHostileBlobCapture();
                     roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
                     CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions=0;
                     hunterPoachSkipNextPlayerTurn=false; hunterShotCorrection=null; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
+                    startHostileBlobCapture();
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
                 } catch(error){GAME_STATE_AUTHORITY.addLog("Run reset failed: "+error.message,"system");console.error("[XANADU] Run reset failed.",error);}
@@ -9402,10 +9406,13 @@ console.info(
                         gameplayBlobRuntime.close().catch(error => console.error("[XANADU] Gameplay capture close failed during menu reset.", error));
                         gameplayBlobRuntime = null;
                     }
+                    if (hostileBlobRuntime) {
+                        hostileBlobRuntime.close().catch(error => console.error("[XANADU] Hostile capture close failed during fresh-session reset.", error));
+                        hostileBlobRuntime = null;
+                    }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
-                    startHostileBlobCapture();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
                     YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
@@ -9426,6 +9433,7 @@ console.info(
                     companionTurnState = null;
                     spectreProtectionStepsRemaining = 0;
                     activeTalkerEncounter = null;
+                    startHostileBlobCapture();
                     console.info("[XANADU] Fresh gameplay session prepared at the map's authored starting position.", {
                         player: GAME_STATE_AUTHORITY.getPlayerState(),
                         world: WORLD_AUTHORITY.getPlayerState()
