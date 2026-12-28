@@ -97,7 +97,6 @@ export function createIndexedDbGameplayBlobStorage({
                 const db = request.result;
                 if (!db.objectStoreNames.contains("blobs")) {
                     const store = db.createObjectStore("blobs", { keyPath: "blobToken" });
-                    store.createIndex("payloadHash", "payloadHash", { unique: true });
                 }
                 if (!db.objectStoreNames.contains("revisions")) {
                     db.createObjectStore("revisions", { keyPath: "revisionKey" });
@@ -205,7 +204,7 @@ export function createGameplayStateBlobReceptacle({
 
         const safePayload = cloneJson(payload, "Gameplay payload");
         const payloadHash = await hashPayload(safePayload);
-        const blobToken = "gameplay:sha256:" + payloadHash;
+        const blobToken = "gameplay:v" + authorityVersion + ":sha256:" + payloadHash;
         const previous = revision > 0
             ? await storage.getRevisionRecord(sessionId, authorityId, revision - 1)
             : null;
@@ -220,10 +219,7 @@ export function createGameplayStateBlobReceptacle({
             owner: "Gameplay",
             authorityId,
             authorityVersion,
-            sessionId,
-            revision,
             blobToken,
-            parentBlobToken: previous?.blobToken || null,
             payload: safePayload,
             payloadHash,
             createdAt,
@@ -250,14 +246,15 @@ export function createGameplayStateBlobReceptacle({
     }
 
     async function readBlob(blobToken) {
-        if (typeof blobToken !== "string" || !blobToken.startsWith("gameplay:sha256:")) {
-            throw new TypeError("[XANADU] Invalid Gameplay blob token.");
+        const expectedPrefix = "gameplay:v" + authorityVersion + ":sha256:";
+        if (typeof blobToken !== "string" || !blobToken.startsWith(expectedPrefix)) {
+            throw new TypeError("[XANADU] Invalid or incompatible Gameplay blob token.");
         }
         const blob = await storage.getBlob(blobToken);
         if (!blob) return null;
         const payload = cloneJson(blob.payload, "Stored Gameplay payload");
         const actualHash = await hashPayload(payload);
-        if (actualHash !== blob.payloadHash || blobToken !== "gameplay:sha256:" + actualHash) {
+        if (actualHash !== blob.payloadHash || blobToken !== expectedPrefix + actualHash) {
             throw new Error("[XANADU] Gameplay blob integrity verification failed.");
         }
         return cloneJson(blob, "Gameplay blob");
