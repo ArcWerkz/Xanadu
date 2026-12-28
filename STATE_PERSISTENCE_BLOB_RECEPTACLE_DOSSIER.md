@@ -826,73 +826,76 @@ The Gameplay portion of Section One is ready for implementation verification onl
 
 ## F.10 First Gameplay blob model — implementation status
 
-**Implementation:** `Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js`  
-**Receptacle version:** `0.1.0`  
-**Gameplay Authority baseline:** `GAME_STATE_AUTHORITY.js` **1.5.15**  
-**Status:** Standalone model implemented; not connected to the live Gameplay commit path.
+**Receptacle:** \`Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js\` **0.1.0**  
+**Commit adapter:** \`Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js\`  
+**Tests:** \`Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs\`  
+**Gameplay Authority:** \`GAME_STATE_AUTHORITY.js\` **1.5.16**  
+**Status:** Complete standalone Gameplay exact-state model; not connected to the production bootstrap.
 
-The first code model implements the Gameplay-only persistence boundary described in F.1–F.9. It does not change the existing Gameplay Authority, its public method signatures, or its live state ownership.
+This model is limited to Section 1 of this dossier. Gameplay remains the sole live state owner. The receptacle is a persistence service; the adapter observes successful Gameplay commits and passes detached committed snapshots to it. Neither component decides gameplay behavior or mutates live Gameplay during capture.
 
-### Implemented
+### F.10.1 Implemented components
 
-- A separate `GAMEPLAY_STATE_BLOB_RECEPTACLE` module.
-- IndexedDB-backed durable storage with three records stores: immutable blobs, revision references, and operation records.
-- An in-memory storage adapter for isolated model checks; this adapter is not durable.
-- Deterministic key-sorted JSON canonicalization and SHA-256 content identity.
-- Content-addressed blob tokens in the form `gameplay:sha256:<digest>`.
-- Separate revision and operation/event identities, allowing distinct commits to reference identical deduplicated payloads.
-- Parent-blob linkage through the immediately preceding retained Gameplay revision.
-- Explicit blob read and integrity verification.
-- Exact snapshot restoration through the owning Authority's `restoreSnapshot` interface.
-- A mandatory isolated-Authority factory for staging and verifying a restore before applying it to the live Authority.
-- A post-restore capture record identifying the source blob.
+- A separate \`GAMEPLAY_STATE_BLOB_RECEPTACLE\` module.
+- IndexedDB durable storage with four object stores: immutable content blobs, ordered revision/capture records, operation records, and persistent capture-sequence metadata.
+- An in-memory storage adapter for deterministic model tests; it is not durable.
+- Typed canonical encoding (\`typed-json-v1\`) that preserves explicit \`undefined\` values as well as arrays, objects, and primitive types.
+- SHA-256 payload integrity and Authority-version-scoped content tokens: \`gameplay:v<authority-version>:sha256:<digest>\`.
+- Immutable content deduplication, while distinct commit occurrences retain separate capture-sequence, operation, and event identities.
+- Durable monotonic \`captureSequence\` per \`sessionId + authorityId\`. The Authority's in-memory \`revision\` is recorded separately and is not used as the durable history key because it restarts with a new runtime instance.
+- Parent-blob linkage based on the latest persisted capture, rather than assuming that the in-memory Authority revision is continuous across reloads.
+- Read-only retrieval of blobs, capture records, latest capture, and operation records, with integrity verification before a blob is returned.
+- A commit adapter that subscribes to Gameplay's existing notification path, serializes asynchronous writes, captures an initial baseline, drains queued writes on close, and reports persistence errors without throwing into the Gameplay commit.
+- A fail-safe runtime factory. If IndexedDB or required setup is unavailable, it returns a disabled persistence handle rather than making game startup fail.
+- A non-mutating \`validateSnapshot(snapshot)\` method on Gameplay Authority **1.5.16**. It clones, normalizes, and validates the supplied snapshot using Gameplay's actual validation rules without committing it or changing live state.
+- Exact restoration that verifies blob integrity, validates the detached payload through \`validateSnapshot\`, rejects any normalization that would change the payload, restores through \`restoreSnapshot\`, and verifies the resulting live payload hash.
+- Restore operation identity and source-blob metadata propagated through the Authority's existing subscriber notification as an optional third callback argument. Existing two-argument subscribers remain compatible.
 
-### Deliberately not connected yet
+### F.10.2 Capture and persistence boundaries
 
-- `GAME_STATE_AUTHORITY.js` is unchanged and remains **1.5.15**.
-- No automatic capture hook is installed in `commit()`.
-- Existing Gameplay methods do not yet supply their method names and original arguments to the receptacle automatically. The capture API accepts that metadata from a future commit adapter.
-- No isolated Gameplay Authority factory currently exists in the inspected runtime. Exact restoration therefore requires that factory to be implemented before the restore API can be used by the game.
-- No applet, popup, detached window, UI control, or `index.html` change is included.
-- No blob retention/deletion policy or garbage-collection scheduler is included.
-- No method-call replay is implemented. This model restores canonical snapshots only.
+The capture path is:
 
-### Restoration safety
+1. Gameplay completes its existing validation and commit.
+2. Gameplay emits its existing detached subscriber snapshot and revision.
+3. The commit adapter queues the snapshot in commit order.
+4. The receptacle canonicalizes and hashes the payload.
+5. The storage adapter atomically assigns the next durable capture sequence and writes the revision reference, operation record, metadata pointer, and new blob when content is not already present.
+6. Retrieval verifies the stored payload against its content token before returning it.
 
-The adapter refuses to restore without an isolated Authority factory. It loads and integrity-checks the target blob, stages the payload in the isolated Authority, and compares the staged state hash with the source blob before touching the live Authority. It then restores through the live Authority's normal `restoreSnapshot` path and verifies the resulting payload.
+The commit adapter is an explicit connection. It is not currently instantiated by \`CORE_ENTRY.js\`. The caller must provide a stable \`sessionId\` identifying the persisted Gameplay run. No canonical save/run identity currently exists in the inspected bootstrap, so the model deliberately does not invent one or silently bind persistence to a browser tab.
 
-The live Authority's revision advances through its normal commit behavior; exact restoration means the canonical Gameplay payload matches the source blob, not that the live revision counter is rewound.
+The subscriber supplies a committed state snapshot and revision. Ordinary existing mutation methods do not yet pass their individual public method names and original argument lists through the commit boundary. Their operation records therefore identify the generic commit and source revision. Exact restoration does not depend on method replay: the canonical snapshot is the restoration target. The explicit restore operation records its source blob token and restore options.
 
-If the live restore verification or the subsequent retention write fails, the adapter reports failure. The source blob remains immutable and available; the model does not claim transactional rollback of a live Authority after its restore call.
+### F.10.3 Exact restoration guarantees
 
-### Performance and verification status
+- The selected blob must exist, pass SHA-256 verification, and match the current Gameplay Authority ID and version.
+- The Authority's non-mutating \`validateSnapshot\` must accept the payload.
+- If validation would normalize or clamp any value, the hash comparison fails before live Gameplay is touched. The adapter does not silently alter a supposedly exact snapshot.
+- The actual restore uses Gameplay's normal \`restoreSnapshot\` and commit path.
+- The resulting live Gameplay payload is hashed and compared with the source payload.
+- The Authority revision advances normally. Exact restoration restores payload values; it does not rewind the in-memory revision counter.
+- The existing log is not preserved over the source snapshot. The source snapshot's log is part of the exact payload.
+- The source blob is immutable and remains available after restoration.
+- A restore capture is retained as a new history occurrence. If that additional retention write fails after the live restore has been verified, the result reports successful exact restoration with \`restoreOperationRetained=false\` and the persistence error. It does not misreport the already completed state restoration as failed.
+- Validation failures occur before the live restore call and leave the live state unchanged.
+- No transactional rollback is claimed for an unexpected failure after the live Authority has accepted the restore. The prevalidation and normal validation path are intended to make that case exceptional and diagnosable.
 
-This is a standalone model, not yet a performance optimization to the active commit path. It has not removed the existing full-state clones in `notifySubscribers()` or the `commit()` return path. No allocation, heap, garbage-collection, or frame-time improvement is claimed.
+### F.10.4 Schema and identity
 
-Before runtime integration, the next required work is to provide an isolated Gameplay Authority factory and a narrow commit adapter that supplies the committed payload, revision, and operation metadata without adding redundant full-state clones. Integration must then be measured against the Section One baseline.
+- Receptacle version: **0.1.0**.
+- Blob schema: **2**.
+- IndexedDB database schema: **4**.
+- Canonical encoding: **typed-json-v1**.
+- Gameplay Authority version: **1.5.16**.
+- Durable capture sequence is separate from the Authority's runtime revision.
+- Session, revision, parent token, operation/event identity, and timestamps live in history records, not in the content-addressed payload. The same payload can therefore be stored once and referenced by multiple history occurrences.
+- IndexedDB schema version 4 adds persistent capture-sequence metadata. The earlier unique payload-hash index is removed because the payload hash is not a globally unique key across Authority-version namespaces.
 
+### F.10.5 Verification and remaining production integration
 
+A Node test suite has been added for content deduplication, ordered capture records, parent linkage, typed-value fidelity, integrity failure, exact restoration, prevalidation failure isolation, subscriber capture ordering, and fail-safe startup. The suite has been authored but has not been executed in this environment. IndexedDB browser behavior also remains to be exercised in an actual browser runtime.
 
-### F.10.1 Identity and occurrence metadata clarification
+The model is not yet a measured garbage-collection optimization. The existing Gameplay \`commit()\` return clone and \`notifySubscribers()\` snapshot clone remain. Capture currently receives the already-created subscriber snapshot and performs canonicalization/storage work asynchronously; no reduction in heap allocation, garbage-collection pauses, or frame time is claimed.
 
-The implemented token is version-scoped: `gameplay:v<authority-version>:sha256:<payload-hash>`. The payload hash is calculated from the canonical Gameplay payload; the Authority version is part of the token namespace so identical payload bytes from incompatible Authority versions do not resolve to one another.
+Production bootstrap integration remains intentionally separate until the game supplies a canonical stable Gameplay run/session identifier. No \`CORE_ENTRY.js\`, \`index.html\`, applet, popup, or visual interface changes are part of this model. No World, Hostile, Battle, or Runtime owner changes are included.
 
-Revision, session, parent-token, operation, event, and timestamp data belong to revision/operation records rather than the immutable content payload. Reusing a blob therefore does not reuse or overwrite the identity of a later commit occurrence.
-
-The IndexedDB schema is at database version **3**. The upgrade removes the earlier unique `payloadHash` index because payload hashes may legitimately recur across Authority-version namespaces.
-
-
-### F.10.2 Inspection and deduplication safeguards
-
-The receptacle exposes read access for a retained blob, a Gameplay revision record, and an operation record. These reads return detached data and do not mutate Gameplay or create new blobs.
-
-Before reusing an existing content-addressed blob, capture verifies that the stored payload still hashes to the expected digest and that its Authority version matches the current receptacle. A mismatch rejects reuse rather than publishing another revision reference to an unverified payload.
-
-The IndexedDB upgrade path is database version **2** and removes the earlier unique payload-hash index if present. Blob tokens are Authority-version-scoped; payload hashes remain hashes of canonical Gameplay payload content.
-
-
-### F.10.3 Canonical value fidelity
-
-Canonical encoding uses explicit type tags for primitive values, arrays, and objects. It preserves object properties and array entries whose value is `undefined`, rather than silently dropping them as ordinary JSON serialization would. This is required because the existing Gameplay Authority's clone routine preserves such values.
-
-The blob schema is **2**, the IndexedDB database schema is **3**, and the canonical encoding identifier is `typed-json-v1`. Reads reject blobs with an incompatible schema or canonical encoding instead of attempting a lossy restore.
