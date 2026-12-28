@@ -7924,10 +7924,16 @@ function rollWorldEventOutcome(outcomes) {
     const positiveCount = entries.filter(entry => entry.polarity === "positive").length;
     const negativeCount = entries.filter(entry => entry.polarity === "negative").length;
     if (!entries.length) return null;
-    const totalPositiveBonus = getWorldEventHumanityBonus() * positiveCount;
+    const requestedBonus = getWorldEventHumanityBonus();
+    const negativeTotal = entries.filter(entry => entry.polarity === "negative")
+        .reduce((sum, entry) => sum + Math.max(0, Number(entry.chance) || 0), 0);
+    const appliedBonus = positiveCount > 0
+        ? Math.min(requestedBonus, negativeTotal / positiveCount)
+        : 0;
+    const totalPositiveBonus = appliedBonus * positiveCount;
     const negativeReduction = negativeCount ? totalPositiveBonus / negativeCount : 0;
     for (const entry of entries) {
-        if (entry.polarity === "positive") entry.chance += getWorldEventHumanityBonus();
+        if (entry.polarity === "positive") entry.chance += appliedBonus;
         else if (entry.polarity === "negative") entry.chance -= negativeReduction;
         entry.chance = Math.max(0, Number(entry.chance) || 0);
     }
@@ -7978,7 +7984,7 @@ function resolveDeceptivePrompt(accepted) {
             GAME_STATE_AUTHORITY.updatePlayer({mp:player.mp-1});
             const dispelOutcome=rollWorldEventOutcome([
                 {id:"success",chance:MEDIUM_CHANCE,polarity:"positive"},
-                {id:"failure",chance:1-MEDIUM_CHANCE,polarity:"neutral"}
+                {id:"failure",chance:1-MEDIUM_CHANCE,polarity:"negative"}
             ]);
             if(dispelOutcome==="success"){
                 const afterCost=GAME_STATE_AUTHORITY.getPlayerState();
