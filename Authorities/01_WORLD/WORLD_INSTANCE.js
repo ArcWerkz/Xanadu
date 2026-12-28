@@ -1197,6 +1197,7 @@ export function createWorldInstance(options = {}) {
         const chest = addChest(x, z, id);
         removeInspectableTarget("loot_chest_" + id);
         removeObservationTarget("loot_chest_" + id);
+        registerObservationTarget({id:"stalker_mimic_chest_"+id,type:"mimic_chest",object:chest,x,z,label:"Uncanny Chest",metadata:{markerId:id},describe:()=>"An uncanny decorative chest. It is not an ordinary loot chest and cannot be opened."});
         registerInspectableTarget({
             id: "stalker_mimic_chest_" + id,
             type: "stalker_mimic_chest",
