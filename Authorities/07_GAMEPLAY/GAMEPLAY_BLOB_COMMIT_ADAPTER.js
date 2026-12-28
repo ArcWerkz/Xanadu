@@ -60,7 +60,7 @@ export function connectGameplayBlobCapture({
             } catch (error) {
                 lastError = error;
                 try {
-                    onError(error, { revision, method });
+                    onError(error, { revision, method: operation.method || "commit" });
                 } catch (callbackError) {
                     console.error("[XANADU] Gameplay blob error callback failed:", callbackError);
                 }
