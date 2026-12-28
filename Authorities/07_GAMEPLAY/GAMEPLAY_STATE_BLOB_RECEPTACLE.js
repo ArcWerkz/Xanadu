@@ -227,7 +227,14 @@ export function createMemoryGameplayBlobStorage() {
         },
         async getOperation(operationId) { return operations.get(operationId) || null; },
         async commitCapture({ blob, revisionRecord, operationRecord }) {
-            const previous = await this.getLatestRevisionRecord(revisionRecord.sessionId, revisionRecord.authorityId);
+            let previous = null;
+            for (const record of revisions.values()) {
+                if (record.sessionId === revisionRecord.sessionId &&
+                    record.authorityId === revisionRecord.authorityId &&
+                    (!previous || record.captureSequence > previous.captureSequence)) {
+                    previous = record;
+                }
+            }
             const captureSequence = (previous?.captureSequence || 0) + 1;
             const key = makeRevisionKey(revisionRecord.sessionId, revisionRecord.authorityId, captureSequence);
             if (revisions.has(key) || operations.has(operationRecord.operationId)) {
