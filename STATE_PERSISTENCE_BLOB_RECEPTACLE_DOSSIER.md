@@ -897,7 +897,7 @@ A ten-test Node suite has passed in GitHub Actions. It covers the real Gameplay 
 
 The model removes one explicit full-state object clone from the capture path by canonicalizing the detached subscriber snapshot directly and storing its encoded string. The existing Gameplay commit() return clone and notifySubscribers() snapshot clone remain. Canonical string construction still allocates memory proportional to payload size. No measured reduction in heap usage, garbage-collection pauses, or frame time is claimed.
 
-Production bootstrap integration remains intentionally separate until the game supplies a canonical stable Gameplay run/session identifier. No \`CORE_ENTRY.js\`, \`index.html\`, applet, popup, or visual interface changes are part of this model. No World, Hostile, Battle, or Runtime owner changes are included.
+No automatic blob pruning or deletion is implemented. Retained snapshots remain available for exact restoration; any future retention/compaction policy must be explicit so it cannot silently remove a required restore point.\n\nProduction bootstrap integration remains intentionally separate until the game supplies a canonical stable Gameplay run/session identifier. No \`CORE_ENTRY.js\`, \`index.html\`, applet, popup, or visual interface changes are part of this model. No World, Hostile, Battle, or Runtime owner changes are included.
 
 
 
