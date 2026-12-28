@@ -1,3 +1,9 @@
+## 2026-12-28 — Harden Hostile exact-restore result semantics
+
+- Hostile exact restoration now reports verified live-state restoration as successful even if writing the separate restore-history event fails.
+- The result exposes `restoreEventRetained`, nullable `restoreEventId`, and `persistenceError` so the history failure remains visible without misreporting the restored owner state.
+- Added a regression test that forces the restore-history write to fail after a successful owner apply/read-back.
+
 ## 2026-12-28 — Reconcile Gameplay browser wiring assertion with CORE version
 
 - Updated the Gameplay Chromium lifecycle test's expected CORE_ENTRY version to **1.9.155** after the Hostile exact-restore correction.
