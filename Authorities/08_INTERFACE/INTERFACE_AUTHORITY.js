@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.115";
+const AUTHORITY_VERSION = "1.26.116";
 
 const xmapPreviewTasks = new Map();
 
@@ -6980,16 +6980,30 @@ async function loadMenuBackground() {
     if (!image || !label) return;
 
     try {
-        const mapId = window.XANADU_RUNTIME?.getAsset?.("worldMap")?.id;
+        const mapAsset = window.XANADU_RUNTIME?.getAsset?.("worldMap");
+        const mapId = mapAsset?.id;
         if (typeof mapId !== "string" || !/^[A-Za-z0-9_-]+$/.test(mapId)) {
             throw new Error("The selected world map is unavailable.");
         }
 
-        const mapUrl = new URL(`../03_GEOMETRY/MAPS/${mapId}.bmp`, import.meta.url);
-        const mapResponse = await fetch(mapUrl);
-        if (!mapResponse.ok) throw new Error(`Map "${mapId}" request failed (HTTP ${mapResponse.status}).`);
+        if (mapAsset.archiveSource && typeof mapAsset.dungeonId === "string" && mapAsset.dungeonId) {
+            await ensureXmapPreviewSnapshot({
+                dungeonId: mapAsset.dungeonId,
+                archiveUrl: mapAsset.archiveSource
+            });
+            const snapshot = await getCachedXmapSnapshot(mapAsset.dungeonId);
+            if (!snapshot) throw new Error("The XMAP Preview Floor snapshot is unavailable.");
+            const objectUrl = URL.createObjectURL(snapshot);
+            if (state.menuMapObjectUrl) URL.revokeObjectURL(state.menuMapObjectUrl);
+            state.menuMapObjectUrl = objectUrl;
+            image.src = objectUrl;
+        } else {
+            const mapUrl = new URL(`../03_GEOMETRY/MAPS/${mapId}.bmp`, import.meta.url);
+            const mapResponse = await fetch(mapUrl);
+            if (!mapResponse.ok) throw new Error(`Map "${mapId}" request failed (HTTP ${mapResponse.status}).`);
+            image.src = mapUrl.href;
+        }
 
-        image.src = mapUrl.href;
         image.addEventListener("error", () => {
             label.textContent = "MAP BACKDROP UNAVAILABLE";
         }, { once: true });
