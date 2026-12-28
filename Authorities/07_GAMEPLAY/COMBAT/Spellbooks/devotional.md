@@ -25,3 +25,6 @@ This pager reproduces the canonical Spellbook catalogue assignment and records t
 - **Renew** — Connected; consumes one living friendly Charm Yōma and restores 30% of the Player's maximum HP. Dog and class-based Companions are rejected.
 - **Frenzied** — Connected; doubles Player outgoing and incoming damage for 3 combat turns.
 
+## Runtime duration clock
+
+Frenzied remains a Player-applied combat Condition with its existing three-turn count and doubled outgoing/incoming damage. Condition countdowns use the clock declared in Skill Ledger **1.0.41**: negative Player conditions advance after the Player turn; positive timed Player effects advance on Player returns; Yōma-targeted negative conditions advance on Yōma turns.
