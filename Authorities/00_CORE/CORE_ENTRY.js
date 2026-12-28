@@ -3468,7 +3468,7 @@ async function executePlayerClassAbility(action) {
         } else if (chamber === "fool") {
             BATTLE_AUTHORITY.updateParticipant("player", {
                 conditions: [...(currentPlayer?.conditions || []).filter(condition => !["chamber_fool_seal", "chamber_fool_bonus"].includes(condition.type)),
-                    { type: "chamber_fool_seal", sourceId: "player", remainingTurns: 1 },
+                    { type: "chamber_fool_seal", sourceId: "player", remainingTurns: 1, createdRound: TURN_AUTHORITY.getState().round },
                     { type: "chamber_fool_bonus", sourceId: "player", damageBonus: 3 }]
             });
             effects.push({ type: "chamber_effect", chamber, sealsAbilitiesForTurns: 1, nextAbilityDamageBonus: 3 });
@@ -5504,7 +5504,9 @@ function resolvePlayerTurnEndDurations() {
             });
             else logCombat(condition.conditionName + " expired.");
         } else if (["roar_stagger", "chamber_fool_seal"].includes(condition.type) &&
-            Number(condition.remainingTurns) > 0) {
+            Number(condition.remainingTurns) > 0 &&
+            !(condition.type === "chamber_fool_seal" &&
+                Number(condition.createdRound ?? -1) >= (Number(TURN_AUTHORITY.getState().round) || 1))) {
             conditions = conditions.filter(item => item !== condition);
             const remainingTurns = Number(condition.remainingTurns) - 1;
             if (remainingTurns > 0) conditions.push({ ...condition, remainingTurns });
