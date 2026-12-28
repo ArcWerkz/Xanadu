@@ -826,29 +826,29 @@ The Gameplay portion of Section One is ready for implementation verification onl
 
 ## F.10 First Gameplay blob model — implementation status
 
-**Receptacle:** \`Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js\` **0.1.0**  
-**Commit adapter:** \`Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js\`  
-**Tests:** \`Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs\`  
-**Gameplay Authority:** \`GAME_STATE_AUTHORITY.js\` **1.5.16**  
+**Receptacle:** `Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js` **0.1.0**  
+**Commit adapter:** `Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js`  
+**Tests:** `Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs`  
+**Gameplay Authority:** `GAME_STATE_AUTHORITY.js` **1.5.16**  
 **Status:** Complete standalone Gameplay exact-state model; not connected to the production bootstrap.
 
 This model is limited to Section 1 of this dossier. Gameplay remains the sole live state owner. The receptacle is a persistence service; the adapter observes successful Gameplay commits and passes detached committed snapshots to it. Neither component decides gameplay behavior or mutates live Gameplay during capture.
 
 ### F.10.1 Implemented components
 
-- A separate \`GAMEPLAY_STATE_BLOB_RECEPTACLE\` module.
+- A separate `GAMEPLAY_STATE_BLOB_RECEPTACLE` module.
 - IndexedDB durable storage with four object stores: immutable content blobs, ordered revision/capture records, operation records, and persistent capture-sequence metadata.
 - An in-memory storage adapter for deterministic model tests; it is not durable.
-- Typed canonical encoding (\`typed-json-v1\`) that preserves explicit \`undefined\` values, sparse array slots, negative zero, arrays, objects, and primitive types. New blobs persist this canonical representation as a string (\`payloadEncoding\`) rather than storing a second cloned object tree; reads decode it back into the Gameplay payload.
-- SHA-256 payload integrity and Authority-version-scoped content tokens: \`gameplay:v<authority-version>:sha256:<digest>\`.
+- Typed canonical encoding (`typed-json-v1`) that preserves explicit `undefined` values, sparse array slots, negative zero, arrays, objects, and primitive types. New blobs persist this canonical representation as a string (`payloadEncoding`) rather than storing a second cloned object tree; reads decode it back into the Gameplay payload.
+- SHA-256 payload integrity and Authority-version-scoped content tokens: `gameplay:v<authority-version>:sha256:<digest>`.
 - Immutable content deduplication, while distinct commit occurrences retain separate capture-sequence, operation, and event identities.
-- Durable monotonic \`captureSequence\` per \`sessionId + authorityId\`. The Authority's in-memory \`revision\` is recorded separately and is not used as the durable history key because it restarts with a new runtime instance.
+- Durable monotonic `captureSequence` per `sessionId + authorityId`. The Authority's in-memory `revision` is recorded separately and is not used as the durable history key because it restarts with a new runtime instance.
 - Parent-blob linkage based on the latest persisted capture, rather than assuming that the in-memory Authority revision is continuous across reloads.
 - Read-only retrieval of blobs, capture records, latest capture, and operation records, with integrity verification before a blob is returned.
 - A commit adapter that subscribes to Gameplay's existing notification path, serializes asynchronous writes, captures an initial baseline, drains queued writes on close, and reports persistence errors without throwing into the Gameplay commit.
 - A fail-safe runtime factory. If IndexedDB or required setup is unavailable, it returns a disabled persistence handle rather than making game startup fail.
-- A non-mutating \`validateSnapshot(snapshot)\` method on Gameplay Authority **1.5.16**. It clones, normalizes, and validates the supplied snapshot using Gameplay's actual validation rules without committing it or changing live state.
-- Exact restoration that verifies blob integrity, validates the detached payload through \`validateSnapshot\`, rejects any normalization that would change the payload, restores through \`restoreSnapshot\`, and verifies the resulting live payload hash.
+- A non-mutating `validateSnapshot(snapshot)` method on Gameplay Authority **1.5.16**. It clones, normalizes, and validates the supplied snapshot using Gameplay's actual validation rules without committing it or changing live state.
+- Exact restoration that verifies blob integrity, validates the detached payload through `validateSnapshot`, rejects any normalization that would change the payload, restores through `restoreSnapshot`, and verifies the resulting live payload hash.
 - Restore operation identity and source-blob metadata propagated through the Authority's existing subscriber notification as an optional third callback argument. Existing two-argument subscribers remain compatible.
 
 ### F.10.2 Capture and persistence boundaries
@@ -862,21 +862,21 @@ The capture path is:
 5. The storage adapter atomically assigns the next durable capture sequence and writes the revision reference, operation record, metadata pointer, and new blob when content is not already present.
 6. Retrieval verifies the stored payload against its content token before returning it.
 
-The commit adapter is an explicit connection. It is not currently instantiated by \`CORE_ENTRY.js\`. The caller must provide a stable \`sessionId\` identifying the persisted Gameplay run. No canonical save/run identity currently exists in the inspected bootstrap, so the model deliberately does not invent one or silently bind persistence to a browser tab.
+The commit adapter is an explicit connection. It is not currently instantiated by `CORE_ENTRY.js`. The caller must provide a stable `sessionId` identifying the persisted Gameplay run. No canonical save/run identity currently exists in the inspected bootstrap, so the model deliberately does not invent one or silently bind persistence to a browser tab.
 
 The subscriber supplies a committed state snapshot and revision. Ordinary existing mutation methods do not yet pass their individual public method names and original argument lists through the commit boundary. Their operation records therefore identify the generic commit and source revision. Exact restoration does not depend on method replay: the canonical snapshot is the restoration target. The explicit restore operation records its source blob token and restore options.
 
 ### F.10.3 Exact restoration guarantees
 
 - The selected blob must exist, pass SHA-256 verification, and match the current Gameplay Authority ID and version.
-- The Authority's non-mutating \`validateSnapshot\` must accept the payload.
+- The Authority's non-mutating `validateSnapshot` must accept the payload.
 - If validation would normalize or clamp any value, the hash comparison fails before live Gameplay is touched. The adapter does not silently alter a supposedly exact snapshot.
-- The actual restore uses Gameplay's normal \`restoreSnapshot\` and commit path.
+- The actual restore uses Gameplay's normal `restoreSnapshot` and commit path.
 - The resulting live Gameplay payload is hashed and compared with the source payload.
 - The Authority revision advances normally. Exact restoration restores payload values; it does not rewind the in-memory revision counter.
 - The existing log is not preserved over the source snapshot. The source snapshot's log is part of the exact payload.
 - The source blob is immutable and remains available after restoration.
-- A restore capture is retained as a new history occurrence. If that additional retention write fails after the live restore has been verified, the result reports successful exact restoration with \`restoreOperationRetained=false\` and the persistence error. It does not misreport the already completed state restoration as failed.
+- A restore capture is retained as a new history occurrence. If that additional retention write fails after the live restore has been verified, the result reports successful exact restoration with `restoreOperationRetained=false` and the persistence error. It does not misreport the already completed state restoration as failed.
 - Validation failures occur before the live restore call and leave the live state unchanged.
 - No transactional rollback is claimed for an unexpected failure after the live Authority has accepted the restore. The prevalidation and normal validation path are intended to make that case exceptional and diagnosable.
 
@@ -897,7 +897,9 @@ The ten-test Node suite passed in GitHub Actions. The Playwright/Chromium integr
 
 The model removes one explicit full-state object clone from the capture path by canonicalizing the detached subscriber snapshot directly and storing its encoded string. The existing Gameplay commit() return clone and notifySubscribers() snapshot clone remain. Canonical string construction still allocates memory proportional to payload size. No measured reduction in heap usage, garbage-collection pauses, or frame time is claimed.
 
-No automatic blob pruning or deletion is implemented. Retained snapshots remain available for exact restoration; any future retention/compaction policy must be explicit so it cannot silently remove a required restore point.\n\nProduction bootstrap integration remains intentionally separate until the game supplies a canonical stable Gameplay run/session identifier. No \`CORE_ENTRY.js\`, \`index.html\`, applet, popup, or visual interface changes are part of this model. No World, Hostile, Battle, or Runtime owner changes are included.
+No automatic blob pruning or deletion is implemented. Retained snapshots remain available for exact restoration; any future retention/compaction policy must be explicit so it cannot silently remove a required restore point.
+
+Production bootstrap integration remains intentionally separate until the game supplies a canonical stable Gameplay run/session identifier. No `CORE_ENTRY.js`, `index.html`, applet, popup, or visual interface changes are part of this model. No World, Hostile, Battle, or Runtime owner changes are included.
 
 
 
