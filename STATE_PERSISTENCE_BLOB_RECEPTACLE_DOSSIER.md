@@ -908,3 +908,17 @@ New schema-3 blobs store the canonical typed payload string directly. The commit
 This removes one explicit full-state object clone from the capture path and avoids storing a second nested object graph in IndexedDB. Canonical string construction still allocates memory proportional to the state payload, and the existing Gameplay notification snapshot and commit return snapshot remain unchanged. This is a targeted allocation reduction in the model, not a measured claim of lower GC pauses or frame time.
 
 Legacy schema-2 records store the prior payload object representation. The reader and deduplication check retain a legacy canonicalization path for those records; all new captures write schema 3. The IndexedDB database schema remains version **4** because the object-store layout did not change for this payload representation update.
+
+
+## 10.7 Canonical Gameplay session seed — 2026-12-28
+
+A small Core packet, `Authorities/00_CORE/SESSION_SEED.js` v1.0.0, owns the canonical stable identifier for the active Gameplay session.
+
+- On runtime module startup, `ensureSessionSeed()` reuses the persisted seed or creates and stores one if none exists.
+- The seed is stored under `xanadu.session.seed.v1` in browser localStorage and verified after writing.
+- The two explicit fresh-session reset paths in `CORE_ENTRY.js` — `session.resetRun` and `session.returnToMenu` — call `plantSessionSeed()` after Gameplay's `resetSession()` succeeds.
+- Browser reloads reuse the existing seed. Explicit fresh-session resets plant a new seed.
+- Seed creation uses browser cryptographic randomness. If secure randomness or persistent storage is unavailable, the packet throws rather than silently issuing an unstable identity.
+- This packet establishes identity only. It does not yet instantiate the Gameplay blob capture adapter, persist Gameplay state across reloads, or establish World/Hostile/Battle persistence.
+
+Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the sandbox branch only.
