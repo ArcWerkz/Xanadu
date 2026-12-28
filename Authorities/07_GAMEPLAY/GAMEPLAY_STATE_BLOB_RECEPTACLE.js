@@ -13,7 +13,7 @@ const RECEPTACLE_ID = "GAMEPLAY_STATE_BLOB_RECEPTACLE";
 const RECEPTACLE_VERSION = "0.1.0";
 const BLOB_TYPE = "XANADU_GAMEPLAY_STATE_BLOB";
 const DATABASE_NAME = "xanadu-gameplay-state";
-const DATABASE_VERSION = 1;
+const DATABASE_VERSION = 2;
 
 function cloneJson(value, label = "value", seen = new WeakSet()) {
     if (value === null || typeof value === "string" || typeof value === "boolean") return value;
