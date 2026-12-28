@@ -7,16 +7,7 @@ Special door and chest states retain their underlying world identity and are exp
 False Candle / False Door links are resolved by CORE from the authored dungeon bundle: maximum 75-tile distance and maximum one-floor difference. Required switch sets are rolled once per dungeon session and retained while moving between floors. Extinguished candle state is retained across floor transitions for that session; a door opens when every assigned switch is extinguished. World Instance: **1.7.14**; World Authority remains **1.14.2**.
 
 
-## Deceptive object registration and Eye target data — World Instance 1.7.14
-
-World Instance loads the authored deceptions map-data collection and applies it to the matching chest placement, candle placement, door edge, or wall profile. Eligible Eye observations include ordinary loot chests, torches, pillars, all registered Talker/NPC models, special False Candles, False Walls, False Doors, Booby Trapped Chests, Booby Trapped Doors, and Magically Sealed Doors. Ordinary candles are not registered as Eye targets. False Doors and False Candles receive a world-space outline.
-
-Special door and chest states retain their underlying world identity and are exposed through observation metadata. World Instance provides target lookup, candle extinguishing, special chest destruction, normal chest spawning, door damage, door dispel/open, and false-door demolition operations. Normal chest/key-door state remains separate. False Wall is kept distinct from False Door.
-
-False Candle / False Door links are resolved by CORE from the authored dungeon bundle: maximum 75-tile distance and maximum one-floor difference. Required switch sets are rolled once per dungeon session and retained while moving between floors. Extinguished candle state is retained across floor transitions for that session; a door opens when every assigned switch is extinguished. World Instance: **1.7.14**; World Authority remains **1.14.2**.
-
-
-## Deceptive world objects and Eye interaction — design contract
+## Historical design contract — superseded by implementation above
 
 World Instance owns the Eye's center-ray observation and target identity; World Authority owns stable world-object registration and world-state operations. CORE coordinates the interaction transaction and calls the owning gameplay authority. Interface Authority owns only the acquisition presentation, Event Log display, and action-button routing. The Eye's existing glyph remains unchanged; its acquisition tick-ring is a separate Interface element.
 
@@ -37,7 +28,7 @@ A Booby Trapped Door uses LOCKPICK and a Yes / No prompt. Yes has a Medium Chanc
 
 A Magically Sealed Door uses DISPEL. Each attempt costs 1 MP. Medium Chance opens the door and disables the seal; Low Chance deals 1 damage and fails; Low Chance charges an additional 1 MP on success.
 
-World Authority: 1.14.2. World Instance: 1.7.13. This is a documentation/design contract; runtime implementation is pending.
+World Authority: **1.14.2**. World Instance: **1.7.14**. Runtime implementation is recorded above.
 
 
 # WORLD Runtime Dossier
