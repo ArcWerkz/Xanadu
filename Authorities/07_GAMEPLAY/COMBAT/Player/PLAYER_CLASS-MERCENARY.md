@@ -128,3 +128,7 @@ The Interface Authority renders the Bullet Arts Discipline tab with inline vecto
 ## Shared Player Discipline interface construction
 
 This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The number and contents of tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
+
+## Duration clock clarification
+
+Positive timed Player effects such as Adrenaline and Ironhide advance on Player returns. Negative conditions on the Player advance after the Player completes a turn; negative conditions applied to Yōma, such as Burn and Freeze, advance on Yōma turns. Grenade damage / MP-drain schedules and the post-grenade Craft Bullet lockout remain separate: the lockout advances on Player turns and is not a positive buff duration. Existing damage, ammunition, effect counts, and cooldowns are unchanged. Runtime clock contract: CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, Skill Ledger **1.0.41**.
