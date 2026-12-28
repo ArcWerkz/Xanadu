@@ -443,3 +443,8 @@ Character Select presents the selected Player class, starting stats, class abili
 Positive timed effects on the Player are measured in Player rounds/returns and advance when Player control returns. Negative conditions affecting the Player are measured in Player turns and advance after the Player completes a turn. Negative conditions affecting Yōma use the Yōma-turn clock instead. Utility effects tied to a specific unit, such as hostile Split Off copies, advance after that unit completes its own turn. These are effect-duration rules; cooldowns, damage-over-time ticks, movement-step durations, and Companion lifetimes remain separate.
 
 CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, and Skill Ledger **1.0.41** implement and declare these distinctions. See [Combat.md](../Combat.md) and [CombatFlow.md](../CombatFlow.md) for the phase-boundary contract.
+
+
+## Player Press Turn action boundary
+
+A validated Player action consumes one Party Press Turn icon at action start, before hit, miss, dodge, or other resolution outcomes. The charge belongs to the action itself and is not applied by later phase progression. Turn Authority publishes the changed pool immediately so the Interface can show the spent glyph during the action.
