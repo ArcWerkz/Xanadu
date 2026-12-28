@@ -96,12 +96,23 @@ test("Yōma source owners validate and restore Hostile state without replacing o
         active: false,
         metadata: { source: "test" }
     });
+    const generated = manifestation.registerManifestation({
+        yomaId: "tengu",
+        position: { x: 3, z: 4 }
+    });
+    assert.equal(generated.id, "yoma-manifestation-1");
     const manifestationSnapshot = manifestation.getState();
     const stagedManifestation = manifestation.validateSnapshot(manifestationSnapshot);
     manifestation.removeManifestation("map-test-manifestation-1");
+    manifestation.removeManifestation(generated.id);
     manifestation.restoreSnapshot(stagedManifestation);
     assert.equal(manifestation.getManifestation("map-test-manifestation-1")?.active, false);
     assert.equal(manifestation.getManifestation("map-test-manifestation-1")?.metadata.source, "test");
+    const afterRestore = manifestation.registerManifestation({
+        yomaId: "tengu",
+        position: { x: 4, z: 5 }
+    });
+    assert.equal(afterRestore.id, "yoma-manifestation-2");
 });
 
 
