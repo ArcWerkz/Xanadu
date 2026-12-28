@@ -7440,12 +7440,12 @@ function resolveFalseCandleEvent(target) {
 function awardSpecialChestLoot() {
     const reward=Math.floor(Math.random()*3);
     if(reward===0){
-        const yomas=["Unit","Swarm","Stalker","Boss"].flatMap(category=>getYomaByCategory(category));
-        const candidates=yomas.flatMap(yoma=>(Array.isArray(yoma.skills)?yoma.skills:[]).map(skill=>({yoma,skill:typeof skill==="string"?skill:skill?.id}))).filter(entry=>typeof entry.skill==="string"&&entry.skill);
-        if(candidates.length){const chosen=candidates[Math.floor(Math.random()*candidates.length)];GAME_STATE_AUTHORITY.addCollectionItem("inventory",{category:"TAROT",type:"TAROT",itemType:"TAROT",name:"Tarot",skill:chosen.skill,sourceYomaId:chosen.yoma.id,sourceYomaName:chosen.yoma.name});GAME_STATE_AUTHORITY.addLog("The chest yields a Tarot carrying "+chosen.skill+".","exploration");return;}
+        const tarotId="tarot-"+Date.now()+"-"+Math.floor(Math.random()*1000000);
+        GAME_STATE_AUTHORITY.addCollectionItem("inventory",{id:tarotId,category:"TAROT",type:"TAROT",itemType:"TAROT",name:"Tarot"});
+        GAME_STATE_AUTHORITY.addLog("The chest yields a Tarot.","exploration");return;
     }else if(reward===1&&Object.keys(CHARM_PROFILES).length){
         const charmProfiles=Object.values(CHARM_PROFILES);const charm=charmProfiles[Math.floor(Math.random()*charmProfiles.length)];
-        GAME_STATE_AUTHORITY.addCollectionItem("inventory",{id:"booby-chest-charm-"+Date.now(),category:"CHARM",type:"CHARM",itemType:"CHARM",charmId:charm.id,name:charm.name,rarity:"Novice",battlesRemaining:7,battlesSummoned:0});
+        GAME_STATE_AUTHORITY.addCollectionItem("inventory",{id:"booby-chest-charm-"+Date.now(),category:"CHARM",type:"CHARM",itemType:"CHARM",charmId:charm.id,name:charm.name});
         GAME_STATE_AUTHORITY.addLog("The chest yields a Yōma Charm: "+charm.name+".","exploration");return;
     }
     const gold=2000+Math.floor(Math.random()*3001),player=GAME_STATE_AUTHORITY.getPlayerState();
