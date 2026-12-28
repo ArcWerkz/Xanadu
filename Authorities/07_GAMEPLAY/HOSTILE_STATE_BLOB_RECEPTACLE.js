@@ -100,10 +100,13 @@ export function createMemoryHostileBlobStorage() {
             if (events.has(event.eventId)) throw new Error("Duplicate Hostile event identity.");
             const sequence = (counters.get(event.sessionId) || 0) + 1;
             const stored = { ...event, sequence, parentBlobToken: (await this.getLatest(event.sessionId))?.blobToken || null };
-            if (!blobs.has(blob.blobToken)) blobs.set(blob.blobToken, clone(blob));
-            events.set(event.sessionId + "::" + String(sequence).padStart(12, "0"), clone(stored));
+            const blobStored = !blobs.has(blob.blobToken);
+            if (blobStored) blobs.set(blob.blobToken, clone(blob));
+            const eventKey = event.sessionId + "::" + String(sequence).padStart(12, "0");
+            events.set(eventKey, clone(stored));
             counters.set(event.sessionId, sequence);
-            return { blobStored: blobs.get(blob.blobToken) === blob, event: clone(stored) };
+            latestKeys.set(event.sessionId, eventKey);
+            return { blobStored, event: clone(stored) };
         }
     });
 }
