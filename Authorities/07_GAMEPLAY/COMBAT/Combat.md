@@ -90,7 +90,7 @@ These probabilities determine success of a named skill effect. They do not rando
 
 All four stats begin at 1. Damage additions are flat and cumulative; WIT and MIGHT both contribute to Discipline damage. WIT grants +1 MAX MP per complete 2-point increment; SOUL adds +0.1 MAX MP per point. Stat-derived MAX HP and MAX MP are separate from random per-level resource gains. The previous +0.10-per-point damage formula is superseded.
 
-**Runtime status:** CORE_ENTRY **1.9.146**, Skill Execution Authority **1.1.11**, and Gameplay State Authority **1.5.14** now apply the documented damage contributions, stat-derived Player MAX HP / MAX MP, MIGHT damage reduction, and HUMANITY ailment evasion for the current hostile Roar stagger application. WIT Spell damage is wired but no connected Player Spellbook Spell currently deals direct damage. HUMANITY's favorable-event modifier remains pending because mutually exclusive multi-outcome redistribution is not specified.
+**Runtime status:** CORE_ENTRY **1.9.146**, Skill Execution Authority **1.1.11**, and Gameplay State Authority **1.5.15** now apply the documented damage contributions, stat-derived Player MAX HP / MAX MP, MIGHT damage reduction, and HUMANITY ailment evasion for the current hostile Roar stagger application. WIT Spell damage is wired but no connected Player Spellbook Spell currently deals direct damage. HUMANITY's favorable-event modifier remains pending because mutually exclusive multi-outcome redistribution is not specified.
 
 
 ## Player class and discipline catalogue
