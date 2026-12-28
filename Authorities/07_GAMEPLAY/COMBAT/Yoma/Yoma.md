@@ -238,3 +238,10 @@ Hostile Split Off copies use a separate utility-turn lifetime: each copy loses o
 ## Enemy Press Turn action boundary
 
 When a hostile Yōma's scheduled Enemy action begins, one icon is consumed from the shared Enemy Press Turn pool before its attack or skill resolves. One action consumes one icon regardless of the number of targets affected. Turn Authority publishes the changed pool immediately; phase progression does not charge the same action again. A missing or defeated Enemy has no action and does not consume an icon. An Enemy action does not resolve if the Enemy pool has no remaining icon.
+
+
+## Hostile persistence ownership
+
+Yōma Encounter Authority remains the owner of ordinary random encounter progression and last encounter selection. Its current snapshot validation/restoration interface is version **1.4.2**. Yōma Manifestation Authority remains the owner of map manifestation records and encounter triggers; its snapshot validation/restoration interface is version **1.3.0**. These are source owners, not persistence services.
+
+The Hostile persistence category captures committed state from these owners and CORE-owned stalker lifecycle data. It does not own active Battle participants or World field objects. Per-map manifestation and stalker state are maintained in a separate Hostile map ledger rather than being embedded in the World map persistence payload. Hostile exact restore validates through the owning Yōma authorities before applying state. See STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md, Section 10.9.
