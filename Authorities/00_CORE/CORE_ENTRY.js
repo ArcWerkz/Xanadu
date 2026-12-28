@@ -9453,7 +9453,7 @@ console.info(
                     startGameplayBlobCapture();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
-                    buildStalkerMarkers(talkerMapData);
+                    if (talkerMapData) buildStalkerMarkers(talkerMapData);
                     YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for (const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
                         includeInactive: true,
