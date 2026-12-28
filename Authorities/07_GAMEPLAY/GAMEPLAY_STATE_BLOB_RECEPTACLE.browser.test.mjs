@@ -223,7 +223,7 @@ try {
         !coreSource.includes("createGameplayBlobRuntime({") ||
         connectionCalls !== 3 ||
         closeCalls !== 2 ||
-        !coreSource.includes('Version: 1.9.152') ||
+        !coreSource.includes('Version: 1.9.153') ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         (coreSource.match(/startHostileBlobCapture\(\);/g) || []).length !== 3 ||
         (coreSource.match(/Hostile capture close failed during fresh-session reset/g) || []).length !== 2) {
