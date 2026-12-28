@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.106";
+const AUTHORITY_VERSION = "1.26.107";
 
 const xmapPreviewTasks = new Map();
 
@@ -66,6 +66,9 @@ const state = {
     unsubscribeGameplay: null,
     battle: null,
     unsubscribeBattle: null,
+    turn: null,
+    unsubscribeTurn: null,
+    turnSnapshot: null,
     combatParticipants: [],
     soulEtcherAbsorbResult: null,
     soulEtcherHeartFlash: null,
@@ -3043,6 +3046,14 @@ function createStyles() {
             font: 9px/1.5 monospace;
         }
 
+        .xan-press-turns { position:absolute; z-index:80; top:14px; right:16px; display:flex; align-items:center; gap:12px; pointer-events:none; }
+        .xan-press-turn-side { display:flex; align-items:center; gap:3px; min-height:24px; }
+        .xan-press-turn-glyph { display:block; width:clamp(15px,2.4vw,23px); height:clamp(15px,2.4vw,23px); flex:0 0 auto; background:currentColor; -webkit-mask:url("./ASSETS/press-turn-glyph.svg") center / contain no-repeat; mask:url("./ASSETS/press-turn-glyph.svg") center / contain no-repeat; filter:drop-shadow(0 0 3px currentColor); }
+        .xan-press-turn-side.is-party { color:#4b9cff; }
+        .xan-press-turn-side.is-enemy { color:#e23b45; }
+        .xan-press-turn-glyph.is-spent { opacity:.18; filter:none; }
+        .xan-press-turn-glyph.is-bonus { filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 3px currentColor); }
+        .xan-press-turns[hidden] { display:none; }
         .xan-combat-stim-skull { display:block; margin:0 auto 10px; text-align:center; font:700 clamp(38px,7vw,58px)/1 Georgia,serif; transition:color .12s ease, text-shadow .12s ease; }
         .xan-combat-stim-skull.is-fire { color:#ed1828; text-shadow:0 0 12px rgba(237,24,40,.62); }
         .xan-combat-stim-skull.is-ice { color:#4ca8f2; text-shadow:0 0 12px rgba(76,168,242,.62); }
@@ -3586,6 +3597,60 @@ function connectGameplay(context) {
         state.data = snapshot;
         render();
     });
+}
+
+function connectTurn(context) {
+    const turn = context.getAuthority?.("turn") || context.runtime?.getAuthority?.("turn") ||
+        window.XANADU_RUNTIME?.getAuthority?.("turn") || null;
+    if (!turn || typeof turn.getState !== "function" || typeof turn.subscribe !== "function") return false;
+    state.turn = turn;
+    state.turnSnapshot = turn.getState();
+    state.unsubscribeTurn = turn.subscribe(snapshot => {
+        state.turnSnapshot = snapshot;
+        renderPressTurns();
+    });
+    return true;
+}
+
+function renderPressTurns() {
+    const root = state.root;
+    if (!root) return;
+    let display = root.querySelector(".xan-press-turns");
+    const snapshot = state.turnSnapshot;
+    const inCombat = Boolean(snapshot && snapshot.status === "active" &&
+        snapshot.phase && snapshot.phase !== "ended" && snapshot.phase !== "idle");
+    if (!inCombat || !snapshot?.pressTurns) {
+        if (display) display.hidden = true;
+        return;
+    }
+    if (!display) {
+        display = element("div", "xan-press-turns");
+        display.setAttribute("aria-label", "Press Turn availability");
+        display.setAttribute("role", "img");
+        root.appendChild(display);
+    }
+    display.hidden = false;
+    clear(display);
+    const activeSide = snapshot.phase === "enemy" ? "enemy" :
+        ["player", "dog"].includes(snapshot.phase) ? "party" : null;
+    for (const side of ["party", "enemy"]) {
+        const pool = snapshot.pressTurns[side];
+        if (!pool || Number(pool.total) < 1) continue;
+        const group = element("div", "xan-press-turn-side is-" + side);
+        group.setAttribute("aria-label", side === "party" ? "Party Press Turns" : "Enemy Press Turns");
+        const total = Math.max(0, Math.floor(Number(pool.total) || 0));
+        const remaining = Math.max(0, Math.min(total, Math.floor(Number(pool.remaining) || 0)));
+        const bonus = Math.max(0, Math.floor(Number(pool.bonus) || 0));
+        for (let index = 0; index < total; index += 1) {
+            const glyph = element("span", "xan-press-turn-glyph" +
+                (index >= remaining ? " is-spent" : "") +
+                (index >= total - bonus ? " is-bonus" : ""));
+            glyph.setAttribute("aria-hidden", "true");
+            group.appendChild(glyph);
+        }
+        group.style.opacity = activeSide && activeSide !== side ? ".68" : "1";
+        display.appendChild(group);
+    }
 }
 
 function connectBattle(context) {
@@ -7493,6 +7558,7 @@ function render() {
     renderLog();
     renderTurnMenu();
     renderDoorPrompt();
+    renderPressTurns();
     const deathScreen = state.root.querySelector('[data-role="death-screen"]');
     if (deathScreen) deathScreen.hidden = !state.deathScreenVisible;
 }
@@ -7517,6 +7583,7 @@ function initialize(context = {}) {
         connectWorld(context);
         connectGameplay(context);
         connectBattle(context);
+        connectTurn(context);
 
         const mount =
             context.mounts?.interface ||
@@ -7770,11 +7837,15 @@ function shutdown() {
     if (typeof state.unsubscribeBattle === "function") {
         state.unsubscribeBattle();
     }
+    if (typeof state.unsubscribeTurn === "function") state.unsubscribeTurn();
 
     state.unsubscribeGameplay = null;
     state.gameplay = null;
     state.unsubscribeBattle = null;
     state.battle = null;
+    state.unsubscribeTurn = null;
+    state.turn = null;
+    state.turnSnapshot = null;
     state.world = null; state.eyeDrag = null;
     state.combatParticipants = [];
     state.soulEtcherAbsorbResult = null;
