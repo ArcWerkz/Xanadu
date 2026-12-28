@@ -5608,7 +5608,7 @@ async function resolveRoundEffects() {
                 conditions = conditions.filter(item => item !== condition);
                 logCombat("Haggle expired.");
             }
-            if (condition.type === "coin_toss" && participant.side !== "party") {
+            if (condition.type === "coin_toss" && false) {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
@@ -5636,7 +5636,7 @@ async function resolveRoundEffects() {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
             }
-            if (["vigilance", "embolden", "adrenaline", "ironhide"].includes(condition.type) && condition.remainingTurns > 0 && participant.side !== "party") {
+            if (["vigilance", "embolden", "adrenaline", "ironhide"].includes(condition.type) && condition.remainingTurns > 0 && false) {
                 conditions = conditions.filter(item => item !== condition);
                 if (condition.remainingTurns > 1) conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 else if (condition.type === "vigilance") logCombat("Vigilance expired.");
@@ -5692,7 +5692,7 @@ async function resolveRoundEffects() {
                 });
                 logCombat("Stasis grenade drained " + Math.min(mpBefore, mpBefore - mpAfter) + " MP from " + participant.name + ".");
             }
-            if (condition.type === "shield" && participant.side !== "party") {
+            if (condition.type === "shield" && false) {
                 if (participant.id === "player" && Number(condition.recoveryRemainingTurns) > 0) {
                     const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                     const healed = Math.min(condition.recoveryPerTurn || 1, playerState.maxHp - playerState.hp);
