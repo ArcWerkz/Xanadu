@@ -2,7 +2,7 @@
 
 import { createWorldInstance } from "../01_WORLD/WORLD_INSTANCE.js";
 
-export const MAP_SNAPSHOT_VERSION = "1.1.1";
+export const MAP_SNAPSHOT_VERSION = "1.1.2";
 const DATABASE_NAME = "xanadu-map-snapshots";
 const DATABASE_VERSION = 1;
 const STORE_NAME = "snapshots";
@@ -72,21 +72,6 @@ async function fingerprint(floor) {
     return "fallback-" + (a >>> 0).toString(16) + (b >>> 0).toString(16);
 }
 
-function selectPreviewCamera(floor) {
-    const preview = floor.previewPosition;
-    if (floor.role !== "previewFloor" || !preview ||
-        !Number.isInteger(preview.x) || !Number.isInteger(preview.z) ||
-        !Number.isInteger(preview.direction) || preview.direction < 0 || preview.direction > 3) {
-        throw new Error("[XANADU] Preview Floor requires a valid authored Preview Player.");
-    }
-    const tile = (floor.tiles || []).find(item => item.x === preview.x && item.z === preview.z);
-    if (!tile) throw new Error("[XANADU] Preview Player must stand on a walkable Preview Floor tile.");
-    const directions = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-    const [dx, dz] = directions[preview.direction];
-    const position = { x: preview.x + 0.5, y: 1.65, z: preview.z + 0.5 };
-    const target = { x: position.x + dx * 2, y: 1.55, z: position.z + dz * 2 };
-    return { position, target };
-}
 
 export async function attachPreviewBossModels(instance, floor) {
     const bossMarkers = (floor?.placements || []).filter(item => item.type === "bossMarker" && item.slot === "center");
@@ -244,8 +229,8 @@ export async function generateXmapSnapshots(archives, materialAuthority = null) 
             });
             await applySnapshotMaterials(instance, materialAuthority);
             await attachPreviewBossModels(instance, floor);
-            const camera = selectPreviewCamera(floor);
-            const blob = await instance.renderSnapshot(camera);
+            instance.setPlayerPosition(floor.previewPosition);
+            const blob = await instance.renderSnapshot();
             await writeRecord({
                 key,
                 mapId: dungeonId,
