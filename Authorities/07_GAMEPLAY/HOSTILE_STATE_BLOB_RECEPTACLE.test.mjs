@@ -135,6 +135,7 @@ test("Hostile adapter captures owner commits synchronously and suppresses unchan
     const latest = await runtime.receptacle.getLatestEvent();
     const stored = await runtime.receptacle.readBlob(latest.blobToken);
     assert.equal(stored.payload.encounter.steps, 1);
+    encounter.mutateWithoutCommit({ steps: 1 });
     await runtime.captureNow("no-op-core-checkpoint", "CORE_ENTRY");
     await runtime.flush();
     const unchanged = await runtime.receptacle.getLatestEvent();
