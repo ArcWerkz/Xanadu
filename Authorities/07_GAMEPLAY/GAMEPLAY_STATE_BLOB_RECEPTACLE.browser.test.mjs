@@ -153,9 +153,8 @@ try {
     };
     const worldObjectsBeforeRestore = clone(worldObjects);
     const lifecycleAuthority = makeTestAuthority({
-        player: { hp: 11, gold: 0 },
-        inventory: ["starter-key"],
-        session: { chestsOpened: 0 }
+        player: { hp: 11, gold: 0, reroll: { die: 3 } },
+        inventory: ["starter-key"]
     });
     const lifecycleStore = makeLifecycleStore();
     const capture = connectGameplayBlobCapture({
@@ -168,10 +167,9 @@ try {
     const baseline = await lifecycleStore.readLatestRevisionRecord();
 
     lifecycleAuthority.commit({
-        player: { hp: 8, gold: 25 },
-        inventory: ["starter-key", "herb"],
-        session: { chestsOpened: 1 }
-    }, "collectReward", { item: "herb", gold: 25 });
+        player: { hp: 8, gold: 25, reroll: { die: 5 } },
+        inventory: ["starter-key", "herb"]
+    }, "reroll", { target: "die", result: 5 });
     await capture.flush();
     const committed = await lifecycleStore.readLatestRevisionRecord();
     await capture.close();
@@ -181,9 +179,10 @@ try {
         throw new Error("Gameplay commit adapter did not retain baseline and committed state in order.");
     }
     const committedOperation = await lifecycleStore.readOperation(committed.operationId);
-    if (committedOperation.method !== "collectReward" ||
-        committedOperation.arguments.item !== "herb") {
-        throw new Error("Gameplay commit operation metadata was not retained.");
+    if (committedOperation.method !== "reroll" ||
+        committedOperation.arguments.target !== "die" ||
+        committedOperation.arguments.result !== 5) {
+        throw new Error("Gameplay reroll operation metadata was not retained.");
     }
 
     // Reopen the same database under the same explicitly supplied test run ID.
@@ -199,9 +198,8 @@ try {
     // Exact Gameplay restoration is intentionally unable to mutate World-owned
     // objects: they are not part of the Gameplay snapshot or restore interface.
     const restoreTarget = makeTestAuthority({
-        player: { hp: 2, gold: 0 },
-        inventory: [],
-        session: { chestsOpened: 0 }
+        player: { hp: 2, gold: 0, reroll: { die: 1 } },
+        inventory: []
     });
     const restoreResult = await reopenedLifecycleStore.restoreExact({
         blobToken: baseline.blobToken,
@@ -227,7 +225,7 @@ try {
         priorBlobRetained: true,
         lifecycle: {
             baselineAndCommitCaptured: true,
-            operationMetadataRecovered: true,
+            rerollOperationMetadataRecovered: true,
             sameRunRecoveredAfterReopen: true,
             differentRunIsolated: true,
             exactGameplayRestoreAfterReopen: true,
