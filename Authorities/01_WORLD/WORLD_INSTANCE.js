@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.16
+   Version: 1.7.17
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -2170,12 +2170,10 @@ export function createWorldInstance(options = {}) {
         camera,
         renderer,
 
-        renderSnapshot(pose = {}) {
+        renderSnapshot() {
             if (!previewOnly) throw new Error("[XANADU] Snapshot rendering is available only on isolated preview instances.");
-            const position = pose.position || { x: 0.5, y: 1.65, z: 0.5 };
-            const target = pose.target || { x: position.x, y: position.y, z: position.z - 1 };
-            camera.position.set(Number(position.x), Number(position.y), Number(position.z));
-            camera.lookAt(Number(target.x), Number(target.y), Number(target.z));
+            // The authored Preview Player is applied through setPlayerPosition().
+            // Render the World Instance's real first-person camera without replacing its transform.
             camera.aspect = previewWidth / previewHeight;
             camera.updateProjectionMatrix();
             renderer.render(scene, camera);
