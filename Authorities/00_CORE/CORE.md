@@ -1,4 +1,4 @@
-## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.126
+## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.127
 
 CORE resolves the target committed by the Interface after the Eye acquisition ring completes. Acquisition writes the live object description and action instructions to the Event Log. Dedicated actions are DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL; other eligible targets use INTERACT. Normal chest loot, matching-key door opening, and Talker initiation remain routed through their existing gameplay paths.
 
@@ -277,3 +277,11 @@ Character Select is an Interface Authority presentation of the selected Player c
 
 
 CORE_ENTRY **1.9.102** coordinates Player-facing door interaction. Red locked-edge doors and green unlocked-edge doors both instantiate inspectable physical door models. A matching key is consumed to change a red door from locked to unlocked/closed; the Player then uses the door's Talk menu **OPEN** action. Authored green unlocked doors enter the same Talk menu directly on inspection. Unlocking preserves the closed model and collision; opening hides the model and removes the physical door obstacle. Unlocked and opened states are retained separately by the session-scoped per-map persistence ledger.
+
+## Combat duration clock execution — CORE_ENTRY 1.9.127; Turn Authority 1.3.7; Skill Ledger 1.0.41
+
+Combat duration is resolved by the clock declared for each effect, not by one universal round-end decrement. Positive timed Player effects use Player returns: their duration advances when the Player phase begins. Negative conditions on the Player use Player turns: their duration advances after the Player completes the turn. Negative conditions on Yōma use Yōma turns / the Yōma round-resolution path. Utility lifetimes such as hostile Split Off copies use the affected copy's own completed turn. Cooldowns, damage-over-time schedules, and Companion lifetimes remain separate unless their own rule explicitly assigns one of these clocks.
+
+CORE routes Player turn completion through Turn Authority's `onPlayerTurnEnd` callback. Player-return effects and positive Spellbook effects declared `player_rounds` are advanced at Player-phase entry; Player Spellbook Conditions declared `player_turns` are advanced at Player-turn completion. Hostile Split Off copies decrement after their own enemy action and are removed when their utility-turn count reaches zero. Dog's Subsume restraint and the enemy latch are independent: the Dog-side restraint advances on Player returns, while the target-side negative condition advances on Yōma turns. Dog's targetability is restored only when its restraint is removed.
+
+Exceptions remain explicit: Enemy Crystal Stacks and accumulated Stun buildup expire after their separately defined two-turn interval; Crystallize remains a two-Player-return window and expires at the second return before the Player acts. This clock contract does not convert cooldowns into effect durations or change the documented duration counts.
