@@ -213,16 +213,28 @@ function startHostileBlobCapture() {
     hostileBlobRuntime = createHostileBlobRuntime({
         sessionId,
         sources: [YOMA_ENCOUNTER_AUTHORITY, YOMA_MANIFESTATION_AUTHORITY],
-        getPayload: snapshots => ({
-            encounter: snapshots[YOMA_ENCOUNTER_AUTHORITY.id],
-            manifestations: snapshots[YOMA_MANIFESTATION_AUTHORITY.id]?.manifestations || [],
-            stalkerMarkers: activeStalkerMarkers.map(marker => ({
-                ...marker,
-                position: marker.position ? { ...marker.position } : null
-            })),
-            mapId: WORLD_AUTHORITY.getMapData()?.id || null,
-            stalkerEncounterNumber
-        }),
+        getPayload: snapshots => {
+            const encounter = snapshots[YOMA_ENCOUNTER_AUTHORITY.id] || {};
+            const manifestations = snapshots[YOMA_MANIFESTATION_AUTHORITY.id] || {};
+            return {
+                encounter: {
+                    movementSteps: encounter.movementSteps,
+                    currentThreshold: encounter.currentThreshold,
+                    minimumSteps: encounter.minimumSteps,
+                    maximumSteps: encounter.maximumSteps,
+                    encounterNumber: encounter.encounterNumber,
+                    lastEncounter: encounter.lastEncounter
+                },
+                manifestations: manifestations.manifestations || [],
+                lastTriggeredManifestation: manifestations.lastTriggeredManifestation || null,
+                stalkerMarkers: activeStalkerMarkers.map(marker => ({
+                    ...marker,
+                    position: marker.position ? { ...marker.position } : null
+                })),
+                mapId: WORLD_AUTHORITY.getMapData()?.id || null,
+                stalkerEncounterNumber
+            };
+        },
         onError: (error, context) => console.error("[XANADU] Hostile persistence capture failed.", context, error)
     });
     console.info("[XANADU] Hostile blob capture connected.", {
