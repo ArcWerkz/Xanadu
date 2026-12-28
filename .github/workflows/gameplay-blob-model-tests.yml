@@ -1,0 +1,31 @@
+name: Gameplay Blob Model Tests
+
+on:
+  push:
+    branches:
+      - Performance/garbage-collection
+    paths:
+      - "Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js"
+      - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js"
+      - "Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js"
+      - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs"
+      - ".github/workflows/gameplay-blob-model-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gameplay-blob-model:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Run Gameplay blob model tests
+        run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs
