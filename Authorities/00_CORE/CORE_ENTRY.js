@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.145
+   Version: 1.9.146
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4409,9 +4409,23 @@ function getAccessoryAdjustedPlayerMpCost(baseCost) {
 }
 
 function getPlayerDamageStatBonus(statKey) {
-    const stats = GAME_STATE_AUTHORITY.getPlayerState()?.stats;
-    const stat = Number(stats?.[statKey]);
-    return Number.isFinite(stat) ? stat * 0.10 : 0;
+    const stats = GAME_STATE_AUTHORITY.getPlayerState()?.stats || {};
+    const wit = Math.max(0, Number(stats.wit) || 0);
+    const soul = Math.max(0, Number(stats.soul) || 0);
+    const might = Math.max(0, Number(stats.might) || 0);
+    const humanity = Math.max(0, Number(stats.humanity) || 0);
+    switch (String(statKey || "").toLowerCase()) {
+        case "wit":
+        case "spell": return wit * 0.5;
+        case "soul":
+        case "discipline": return wit * 0.5 + might * 0.20;
+        case "might":
+        case "class": return might * 0.25;
+        case "companion": return soul * 0.25;
+        // Dog's Light Embody retains its separately documented Humanity × 0.10 bonus.
+        case "humanity": return humanity * 0.10;
+        default: return 0;
+    }
 }
 
 function releaseBrawlerCounter(stage, attackerId, reason = "gauge") {
@@ -4472,7 +4486,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         if (!alternate) return { damage: 0, remainingHP: target.vitals.hp, ignored: true };
         return applyCombatDamage(alternate.id, baseAmount, sourceActorId, suppressWildInstinct, pierceResistance, damageStat);
     }
-    const resolvedDamageStat = damageStat === false ? null : damageStat || (source?.side === "party" && source.id !== "player" ? "humanity" : null);
+    const resolvedDamageStat = damageStat === false ? null : damageStat || (source?.side === "party" && source.id !== "player" ? "companion" : null);
     let outgoingDamage = baseAmount + (resolvedDamageStat ? getPlayerDamageStatBonus(resolvedDamageStat) : 0);
     if (source?.side === "enemy") {
         const concussed = sourceConditions.find(condition => condition.type === "brawler_concussed");
@@ -4647,6 +4661,10 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
             logCombat("Substitution redirected " + substitution.damage + " incoming damage to " + substitution.actorName + ".");
             return { damage: 0, remainingHP: target.vitals.hp, redirected: true, substitution: true, substituteId: substitution.actorId };
         }
+    }
+    if (target.id === "player" && damage > 0) {
+        const might = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState()?.stats?.might) || 0);
+        damage *= 1 - Math.min(1, might * 0.0001);
     }
     let hp = Math.max(0, target.vitals.hp - damage);
     if (killerMpRedirect) hp = target.vitals.hp;
