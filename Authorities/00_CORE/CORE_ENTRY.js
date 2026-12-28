@@ -7027,6 +7027,7 @@ function relocateTalkerToAnotherRoom(record, successMessage, failureMessage) {
         if (!WORLD_AUTHORITY.isPlacementClear(record.model)) continue;
         record.position = { x: tile.x, z: tile.z };
         WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, tile.x, tile.z);
+        WORLD_AUTHORITY.updateFieldObject(record.id, { x: tile.x, z: tile.z });
         GAME_STATE_AUTHORITY.addLog(successMessage, "interaction");
         return true;
     }
@@ -7105,6 +7106,7 @@ function finishTalkerEncounter(outcome) {
                 WORLD_AUTHORITY.removeInspectableTarget(targetId);
             }
             YOMA_INSTANCE_AUTHORITY.removeYomaInstance(record.id);
+            WORLD_AUTHORITY.removeFieldObject(record.id);
             talkerRecords.delete(record.id);
         }
     }
@@ -8048,6 +8050,10 @@ function spawnTalkerInstance({
         edges: [], ...recordFields
     };
     talkerRecords.set(instanceId, record);
+    WORLD_AUTHORITY.registerFieldObject({
+        id: instanceId, kind: "talker", talkerId,
+        x: position.x, z: position.z, encounterStart: "talk"
+    });
     const eyeTargetId="talker-eye-"+instanceId;
     WORLD_AUTHORITY.registerObservationTarget({id:eyeTargetId,type:"talker",object:model,x:position.x,z:position.z,label:getTalkerName({talkerId}),metadata:{talkerId:instanceId},describe:()=>getTalkerName({talkerId})+" is here. Hold the Eye to acquire this character."});
     record.eyeObservationId=eyeTargetId;
@@ -8377,6 +8383,7 @@ function activateMapContent(mapData, persistence = null) {
     roomKeyLootProvider = createRoomKeyLootProvider(mapData, persistence?.keyLootQueues || null);
     INTERFACE_AUTHORITY.setTalkEncounter(null);
     talkerMapData = mapData;
+    for (const record of talkerRecords.values()) WORLD_AUTHORITY.removeFieldObject(record.id);
     talkerRecords.clear();
     activeTalkerEncounter = null;
     activeMapRoomLookup = buildMapRoomLookup(mapData);
@@ -8596,6 +8603,7 @@ function restoreMapContentPersistence(persistence) {
             record.model?.position.set(saved.position.x + 0.5, 0, saved.position.z + 0.5);
             record.model?.updateMatrixWorld(true);
             if (record.inspectTargetId) WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, saved.position.x, saved.position.z);
+            WORLD_AUTHORITY.updateFieldObject(record.id, saved.position);
         }
     }
     return true;
@@ -9328,6 +9336,7 @@ console.info(
         startGameplayBlobCapture();
                     startHostileBlobCapture();
                     startWorldBlobCapture();
+                    startWorldBlobCapture();
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
@@ -9465,6 +9474,7 @@ console.info(
                     CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions=0;
                     hunterPoachSkipNextPlayerTurn=false; hunterShotCorrection=null; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
                     startHostileBlobCapture();
+                    startWorldBlobCapture();
                     GAME_STATE_AUTHORITY.addLog("Run reset. The instance has returned to its beginning.","system");
                     console.info("[XANADU] Run reset to the current instance starting position.");
                 } catch(error){GAME_STATE_AUTHORITY.addLog("Run reset failed: "+error.message,"system");console.error("[XANADU] Run reset failed.",error);}
@@ -9512,6 +9522,7 @@ console.info(
                     spectreProtectionStepsRemaining = 0;
                     activeTalkerEncounter = null;
                     startHostileBlobCapture();
+                    startWorldBlobCapture();
                     console.info("[XANADU] Fresh gameplay session prepared at the map's authored starting position.", {
                         player: GAME_STATE_AUTHORITY.getPlayerState(),
                         world: WORLD_AUTHORITY.getPlayerState()
