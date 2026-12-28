@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.111";
+const AUTHORITY_VERSION = "1.26.112";
 
 const xmapPreviewTasks = new Map();
 
@@ -2559,7 +2559,6 @@ function createStyles() {
             display: flex;
         }
 
-        #xanadu-interface.xan-menu-active > .xan-header,
         #xanadu-interface.xan-menu-active > .xan-sidebar,
         #xanadu-interface.xan-menu-active > .xan-log,
         #xanadu-interface.xan-menu-active > .xan-footer,
