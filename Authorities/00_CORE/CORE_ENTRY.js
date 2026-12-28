@@ -7790,25 +7790,26 @@ function resolveDeceptivePrompt(accepted) {
         const stalkers=getYomaByCategory("Stalker").filter(yoma=>pool.has(yoma.id));
         const outcomeRoll=Math.random();
         let encounterStarted=false;
-        if(outcomeRoll<MEDIUM_CHANCE&&stalkers.length){
-            const yoma=stalkers[Math.floor(Math.random()*stalkers.length)];
-            const playerState=WORLD_AUTHORITY.getPlayerState();
-            const marker={id:"booby-chest-stalker-"+(++stalkerEncounterNumber),index:stalkerEncounterNumber,mapId:WORLD_AUTHORITY.getMapData()?.id||"map",yomaId:yoma.id,position:{x:playerState.x,z:playerState.z},roomId:getMapRoomId(playerState),mimic:false,armed:false,ambushTriggered:false};
-            encounterStarted=beginStalkerEncounter(marker,playerState,"booby-chest");
+        if(outcomeRoll<MEDIUM_CHANCE){
+            if(stalkers.length){
+                const yoma=stalkers[Math.floor(Math.random()*stalkers.length)];
+                const playerState=WORLD_AUTHORITY.getPlayerState();
+                const marker={id:"booby-chest-stalker-"+(++stalkerEncounterNumber),index:stalkerEncounterNumber,mapId:WORLD_AUTHORITY.getMapData()?.id||"map",yomaId:yoma.id,position:{x:playerState.x,z:playerState.z},roomId:getMapRoomId(playerState),mimic:false,armed:false,ambushTriggered:false};
+                encounterStarted=beginStalkerEncounter(marker,playerState,"booby-chest");
+            }
             if(encounterStarted){
                 world?.setChestEmpty?.(target.metadata?.chestId);
                 GAME_STATE_AUTHORITY.addLog("A Stalker emerges from the chest. It will drop Gold when defeated.","exploration");
+            }else{
+                world?.destroyChest?.(target.metadata?.chestId);
+                const player=GAME_STATE_AUTHORITY.getPlayerState();
+                GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,player.hp-1)});
+                GAME_STATE_AUTHORITY.addLog("The chest is destroyed and its trap deals 1 damage.","interaction");
             }
         }else if(outcomeRoll<MEDIUM_CHANCE+0.35){
             awardSpecialChestLoot();
             world?.setChestEmpty?.(target.metadata?.chestId);
-        }
-        if(!encounterStarted&&outcomeRoll>=MEDIUM_CHANCE){
-            world?.destroyChest?.(target.metadata?.chestId);
-            const player=GAME_STATE_AUTHORITY.getPlayerState();
-            GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,player.hp-1)});
-            GAME_STATE_AUTHORITY.addLog("The chest is destroyed and its trap deals 1 damage.","interaction");
-        }else if(outcomeRoll<MEDIUM_CHANCE&&!encounterStarted){
+        }else{
             world?.destroyChest?.(target.metadata?.chestId);
             const player=GAME_STATE_AUTHORITY.getPlayerState();
             GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,player.hp-1)});
