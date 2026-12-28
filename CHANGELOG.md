@@ -1,3 +1,9 @@
+## 2026-12-28 — Identify the test sandbox in the game UI
+
+- Added a persistent, non-interactive **TEST SANDBOX** label to the Interface Authority root, identifying **PERFORMANCE / GARBAGE-COLLECTION**.
+- The label is visible on both the Main Menu and gameplay screens and remains independent of menu navigation and the Service Panel.
+- Interface Authority: **1.26.115**. Source-level implementation completed; visual browser verification remains outstanding.
+
 ## 2026-12-28 — Extend Gameplay persistence browser lifecycle verification
 
 - Extended the Chromium/IndexedDB browser test to exercise `connectGameplayBlobCapture` using an explicitly supplied test run ID and a controlled Gameplay-shaped Authority.
