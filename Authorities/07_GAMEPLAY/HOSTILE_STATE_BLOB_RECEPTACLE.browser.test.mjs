@@ -43,7 +43,7 @@ try {
         };
         const store = makeStore();
         const first = await store.captureCommitted(payload, { reason: "initial-baseline", source: ["YOMA_MANIFESTATION"] });
-        const second = await store.captureCommitted(payload, { reason: "stalker-committed", source: ["CORE_ENTRY"] });
+        const second = await store.captureCommitted(payload, { reason: "stalker-committed", source: ["CORE_ENTRY"], forceEvent: true });
         if (!first.blobStored || second.blobStored || first.blobToken !== second.blobToken ||
             first.event.eventId === second.event.eventId || second.event.sequence !== 2) {
             throw new Error("Hostile IndexedDB deduplication or distinct event sequence failed.");
