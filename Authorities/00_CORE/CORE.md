@@ -13,22 +13,7 @@ False Candle EXTINGUISH resolves its linked door switches or, if unlinked, rolls
 CORE_ENTRY: **1.9.125**. Runtime interaction implementation.
 
 
-## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.125
-
-CORE resolves the target committed by the Interface after the Eye acquisition ring completes. Acquisition writes the live object description and action instructions to the Event Log. Dedicated actions are DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL; other eligible targets use INTERACT. Normal chest loot, matching-key door opening, and Talker initiation remain routed through their existing gameplay paths.
-
-Booby Trapped Chest is a special instance chest. DISARM presents Yes / No. Yes makes a Medium Chance reward check and a separate Medium Chance 1-damage check, then destroys the special chest. A successful reward check grants one random Tarot, Yōma Charm, or 2,000–5,000 Gold. No turns the Player 180 degrees and closes the prompt. Ordinary chests, including those spawned by False Candle events, retain normal loot rules.
-
-Booby Trapped Door LOCKPICK presents Yes / No. Yes uses mutually exclusive outcome bands: Medium Chance to open unharmed, Medium Chance to damage and block the door, with the remaining band left as a non-success. No turns the Player 180 degrees.
-
-Magically Sealed Door DISPEL costs 1 MP per attempt. Medium Chance opens and disables the seal; Low Chance deals 1 damage and fails; the remaining failure band leaves the seal intact. A successful attempt has a separate Low Chance to consume 1 additional MP.
-
-False Candle EXTINGUISH resolves its linked door switches or, if unlinked, rolls the specified room event: Low Chance normal chest spawn, Low Chance Stalker draw, Medium Chance nothing. False Door DEMOLISH opens only after all assigned switches are extinguished, or immediately when no candle is associated. Multiple nearby doors receive a rolled switch requirement; more candles than doors raises the minimum requirement. Links honor 75 tiles and at most one floor difference, with switch state retained across floor transitions within the active run.
-
-CORE_ENTRY: **1.9.125**. Runtime interaction implementation.
-
-
-## Exploration Eye interactions and deceptive-object resolution — design contract
+## Historical design contract — superseded by implementation above
 
 CORE is the orchestration point for completed Eye interactions. Interface Authority owns the hold-to-acquire ring, Event Log presentation, and action label; World Instance supplies the Eye raycast/target identity; World Authority owns world-object registration and world state. CORE validates and dispatches the completed action to the owning world/gameplay transaction. The Eye glyph and existing camera look/recenter behavior are unchanged. Acquisition completes only after the held Eye remains over an eligible target until the separate tick-ring fills; releasing commits the target and returns the Eye to rest.
 
@@ -53,7 +38,7 @@ Booby Trapped Door LOCKPICK presents Yes / No. Yes has a Medium Chance to open u
 
 Magically Sealed Door DISPEL costs 1 MP per attempt. Medium Chance opens the door and disables the seal; Low Chance deals 1 Player damage and fails; Low Chance adds 1 MP to the cost on success (2 MP total).
 
-CORE_ENTRY version: 1.9.124. This is a documentation/design contract; runtime implementation is pending.
+CORE_ENTRY version: **1.9.125**. This is a documentation/design contract; runtime implementation is pending.
 
 
 ## XMAP room snapshot generation — CORE_ENTRY 1.9.111
