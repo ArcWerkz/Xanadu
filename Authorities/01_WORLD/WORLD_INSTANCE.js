@@ -771,6 +771,43 @@ export function createWorldInstance(options = {}) {
     // Observation registries must exist before pillar construction registers targets.
     const observationTargets = new Map();
     const observationTargetById = new Map();
+    const hintOutlineRecords = [];
+    const hintRoomByTile = new Map();
+    if (mapData?.tiles?.length) {
+        const tileByKey = new Map(mapData.tiles.map(tile => [tileKey(tile.x, tile.z), tile]));
+        const visited = new Set();
+        let roomNumber = 0;
+        for (const tile of mapData.tiles) {
+            if (!["room", "startroom", "saferoom"].includes(String(tile.terrain || "").toLowerCase())) continue;
+            const start = tileKey(tile.x, tile.z);
+            if (visited.has(start)) continue;
+            const roomId = "hint-room-" + (++roomNumber);
+            const queue = [{ x: tile.x, z: tile.z }];
+            visited.add(start);
+            while (queue.length) {
+                const current = queue.shift();
+                hintRoomByTile.set(tileKey(current.x, current.z), roomId);
+                for (const [dx, dz] of [[0,-1],[1,0],[0,1],[-1,0]]) {
+                    const x = current.x + dx, z = current.z + dz, key = tileKey(x, z);
+                    if (visited.has(key) || !["room", "startroom", "saferoom"].includes(String(tileByKey.get(key)?.terrain || "").toLowerCase())) continue;
+                    visited.add(key);
+                    queue.push({ x, z });
+                }
+            }
+        }
+    }
+    function getHintRoomId(x, z) {
+        const candidates = [[Math.floor(x),Math.floor(z)],[Math.floor(x)-1,Math.floor(z)],[Math.floor(x)+1,Math.floor(z)],[Math.floor(x),Math.floor(z)-1],[Math.floor(x),Math.floor(z)+1]];
+        for (const [tx,tz] of candidates) {
+            const roomId = hintRoomByTile.get(tileKey(tx,tz));
+            if (roomId) return roomId;
+        }
+        return null;
+    }
+    function refreshHintOutlines() {
+        const roomId = getHintRoomId(player.x, player.z);
+        for (const record of hintOutlineRecords) record.outline.visible = Boolean(roomId && roomId === record.roomId);
+    }
 
     const occupiedTiles = new Set();
 
@@ -934,7 +971,7 @@ export function createWorldInstance(options = {}) {
         if (typeof id !== "string" || !id.trim() || !(object instanceof THREE.Object3D) || !Number.isInteger(x) || !Number.isInteger(z) || typeof label !== "string" || typeof describe !== "function") throw new TypeError("[XANADU] Observation targets require an ID, Object3D, grid position, label, and description provider.");
         if (observationTargets.has(object) || observationTargetById.has(id)) throw new Error("[XANADU] Duplicate observation target: " + id);
         object.userData.xanaduObservationId = id;
-        const record = { id, type, object, x, z, label, describe, metadata: metadata && typeof metadata === "object" ? { ...metadata } : null };
+        const record = { id, type, object, x, z, label, describe, action: null, metadata: metadata && typeof metadata === "object" ? { ...metadata } : null };
         observationTargets.set(object, record); observationTargetById.set(id, object); return id;
     }
     function removeObservationTarget(id) {
@@ -1033,7 +1070,7 @@ export function createWorldInstance(options = {}) {
                 const observationType = ({falseDoor:"false_door",boobyTrappedDoor:"booby_trapped_door",magicallySealedDoor:"magically_sealed_door"})[deceptionState] || "locked_door";
                 const observationLabel = ({falseDoor:"False Door",boobyTrappedDoor:"Booby Trapped Door",magicallySealedDoor:"Magically Sealed Door"})[deceptionState] || (door.unlocked ? "Unlocked door" : "Locked door");
                 registerObservationTarget({ id: door.id, type: observationType, object: mesh, x: Math.floor(mesh.position.x), z: Math.floor(mesh.position.z), label: observationLabel, metadata:{doorId:door.id,deceptionState,doorClass,keyType:door.keyType,unlocked:door.unlocked}, describe: () => door.opened ? "The doorway stands open." : door.damaged ? "The door has been damaged and is now blocked." : deceptionState==="falseDoor" ? "A deceptive doorway conceals its true nature." : deceptionState==="boobyTrappedDoor" ? "The door is trapped. It may open cleanly or become blocked when picked." : deceptionState==="magicallySealedDoor" ? "A magical seal resists the doorway." : door.unlocked ? "An unlocked door stands closed." : "A locked door blocks the way. Its surface is worn and unwelcoming." });
-                if(deceptionState==="falseDoor"){const outline=new THREE.BoxHelper(mesh,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);door.outline=outline;}
+                if(deceptionState==="falseDoor"){const outline=new THREE.BoxHelper(mesh,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);door.outline=outline;hintOutlineRecords.push({outline,roomId:getHintRoomId(mesh.position.x,mesh.position.z)});}
 
                 const direction = group.direction;
                 const opposite = { north: "south", east: "west", south: "north", west: "east" }[direction];
@@ -1246,7 +1283,7 @@ export function createWorldInstance(options = {}) {
         const flame=new THREE.Mesh(new THREE.SphereGeometry(0.045,8,8),new THREE.MeshBasicMaterial({color:0xffc76a}));flame.position.y=0.36;group.add(flame);
         const light=new THREE.PointLight(0xffb85c,0.55,2.2,2);light.position.y=0.4;group.add(light);group.position.set(x+0.5,0,z+0.5);world.add(group);
         const candleId="candle_"+id,candleState={group,flame,light,x,z,extinguished:false,deceptionState};
-        if(deceptionState==="falseCandle"){const bounds=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x+0.5,0.45,z+0.5),new THREE.Vector3(0.82,0.9,0.82));const outline=new THREE.Box3Helper(bounds,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>candleState.extinguished?"The false candle is extinguished. Its switch has been triggered.":"A candle burns with an unnatural stillness. It appears to be a switch."});}
+        if(deceptionState==="falseCandle"){const bounds=new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(x+0.5,0.45,z+0.5),new THREE.Vector3(0.82,0.9,0.82));const outline=new THREE.Box3Helper(bounds,0xffe3a0);outline.material.depthTest=false;outline.renderOrder=10;world.add(outline);hintOutlineRecords.push({outline,roomId:getHintRoomId(x,z)});registerObservationTarget({id:candleId,type:"false_candle",object:group,x,z,label:"False Candle",metadata:{candleId,deceptionState},describe:()=>candleState.extinguished?"The false candle is extinguished. Its switch has been triggered.":"A candle burns with an unnatural stillness. It appears to be a switch."});}
         return candleState;
     }
     const candleById=new Map();
@@ -1547,7 +1584,7 @@ export function createWorldInstance(options = {}) {
             if (!object) return Object.freeze({ available: true, found: false, message: "Nothing distinct catches the Eye." });
             if (hidden || !object.visible) continue;
             const target = observationTargets.get(object);
-            return Object.freeze({ available: true, found: true, id: target.id, type: target.type, label: target.label, message: String(target.describe()), distance: hit.distance });
+            return Object.freeze({ available: true, found: true, id: target.id, type: target.type, action: target.action, label: target.label, message: String(target.describe()), distance: hit.distance });
         }
         return Object.freeze({ available: true, found: false, message: "Nothing distinct catches the Eye." });
     }
@@ -1562,6 +1599,7 @@ export function createWorldInstance(options = {}) {
         }
 
         applyCameraLook();
+        refreshHintOutlines();
     }
 
     function updateMovementAnimation(timestamp) {
@@ -2199,7 +2237,9 @@ export function createWorldInstance(options = {}) {
         releaseEyeLook,
         getEyeLookState,
         getEyeObservation,
-        getObservationTarget(id) { const object=observationTargetById.get(id); const record=object&&observationTargets.get(object); if(!record)return null;const metadata=record.metadata?{...record.metadata}:null;if(metadata?.doorId){const door=doorById.get(metadata.doorId);if(door){metadata.unlocked=door.unlocked;metadata.opened=door.opened;metadata.damaged=door.damaged;}}return Object.freeze({id:record.id,type:record.type,x:record.x,z:record.z,label:record.label,metadata,message:String(record.describe())}); },
+        getObservationTarget(id) { const object=observationTargetById.get(id); const record=object&&observationTargets.get(object); if(!record)return null;const metadata=record.metadata?{...record.metadata}:null;if(metadata?.doorId){const door=doorById.get(metadata.doorId);if(door){metadata.unlocked=door.unlocked;metadata.opened=door.opened;metadata.damaged=door.damaged;}}return Object.freeze({id:record.id,type:record.type,x:record.x,z:record.z,label:record.label,action:record.action,metadata,message:String(record.describe())}); },
+        setObservationTargetAction(id, action) { const object=observationTargetById.get(id),record=object&&observationTargets.get(object);if(!record||typeof action!=="string")return false;record.action=action;return true; },
+        destroyFalseWall(id) { const object=observationTargetById.get(id),record=object&&observationTargets.get(object);if(!record||record.type!=="false_wall")return false;scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(object);let removed=false;for(const obstacle of [...placementObstacles]){if(!obstacle?.name||!obstacle.name.toUpperCase().includes("WALL"))continue;const obstacleBounds=new THREE.Box3().setFromObject(obstacle);if(!bounds.intersectsBox(obstacleBounds))continue;world.remove(obstacle);const index=placementObstacles.indexOf(obstacle);if(index>=0)placementObstacles.splice(index,1);removed=true;}world.remove(object);removeObservationTarget(id);return removed; },
         getObservationTargets() { return Object.freeze([...observationTargets.values()].map(record=>Object.freeze({id:record.id,type:record.type,x:record.x,z:record.z,label:record.label,metadata:record.metadata?{...record.metadata}:null,message:String(record.describe())}))); },
         getDoorAtEdge(x,z,side) { const direction=({N:"north",E:"east",S:"south",W:"west",north:"north",east:"east",south:"south",west:"west"})[side];if(!Number.isInteger(x)||!Number.isInteger(z)||!direction)return null;const door=doorRecords.get(tileKey(x,z)+","+direction);return door?Object.freeze({id:door.id,deceptionState:door.deceptionState,opened:door.opened,damaged:door.damaged}):null; },
         getCandleState(id) { const candle=candleById.get(id);return candle?Object.freeze({id,extinguished:candle.extinguished,x:candle.x,z:candle.z,deceptionState:candle.deceptionState}):null; },
