@@ -1,3 +1,12 @@
+## 2026-12-28 — Implement HUMANITY favorable world-event modifier
+
+- CORE_ENTRY advanced to **1.9.147**. HUMANITY now contributes +0.01 percentage points per point to each positive outcome in supported world-event tables.
+- The aggregate positive increase is subtracted evenly from negative outcomes; neutral outcomes are unchanged. Adjustments are capped so negative outcomes cannot fall below zero.
+- Wired the modifier into unlinked False Candle room events, False Door lockpicks, Booby-Trapped Door lockpicks, Booby-Trapped Chest disarm outcomes, and Magically Sealed Door dispels. Combat ability probabilities and unrelated random selections are unchanged.
+- Updated CORE, Gameplay State, Glossary, and this changelog. Source-level verification only; no live browser or in-game event test performed.
+
+
+
 ## 2026-12-28 — Implement Player primary-stat runtime contributions
 
 - CORE_ENTRY **1.9.146** replaces the legacy +0.10-per-point damage calculation with WIT +0.5 Spell damage and +0.5 Discipline damage, MIGHT +0.20 Discipline damage, MIGHT +0.25 Class Ability damage, and SOUL +0.25 Companion damage per point. WIT and MIGHT contributions stack for Discipline damage.
