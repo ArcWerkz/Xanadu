@@ -257,7 +257,7 @@ export function createGameplayStateBlobReceptacle({
     clock = () => new Date().toISOString(),
     idFactory = makeId
 } = {}) {
-    if (!storage || ["commitCapture", "getBlob", "getRevisionRecord", "getOperation"]
+    if (!storage || ["commitCapture", "getBlob", "getRevisionRecord", "getLatestRevisionRecord", "getOperation"]
         .some(method => typeof storage[method] !== "function")) {
         throw new TypeError("[XANADU] A compatible Gameplay blob storage adapter is required.");
     }
@@ -266,7 +266,9 @@ export function createGameplayStateBlobReceptacle({
         throw new TypeError("[XANADU] authorityVersion is required.");
     }
 
-    async function captureCommittedState({ revision, payload, operation = {} }) {
+    let captureQueue = Promise.resolve();
+
+    async function captureCommittedStateInternal({ revision, payload, operation = {} }) {
         if (!Number.isInteger(revision) || revision < 0) {
             throw new TypeError("[XANADU] A non-negative committed revision is required.");
         }
@@ -278,6 +280,20 @@ export function createGameplayStateBlobReceptacle({
         const safePayload = cloneJson(payload, "Gameplay payload");
         const payloadHash = await hashPayload(safePayload);
         const blobToken = "gameplay:v" + authorityVersion + ":sha256:" + payloadHash;
+        const latest = await storage.getLatestRevisionRecord(sessionId, authorityId);
+        if (latest && latest.revision === revision && latest.blobToken === blobToken) {
+            return Object.freeze({
+                blobToken,
+                payloadHash,
+                revision,
+                captureSequence: latest.captureSequence,
+                operationId: latest.operationId,
+                eventId: latest.eventId,
+                blobStored: false,
+                duplicateCapture: true,
+                revisionRecord: cloneJson(latest, "Existing Gameplay revision record")
+            });
+        }
         const operationId = operation.operationId || idFactory("op");
         const eventId = operation.eventId || idFactory("event");
         const createdAt = clock();
@@ -323,6 +339,12 @@ export function createGameplayStateBlobReceptacle({
             operationId, eventId, blobStored: result.blobStored,
             revisionRecord: result.revisionRecord
         });
+    }
+
+    function captureCommittedState(args) {
+        const next = captureQueue.then(() => captureCommittedStateInternal(args));
+        captureQueue = next.catch(() => null);
+        return next;
     }
 
     async function readBlob(blobToken) {
@@ -399,20 +421,28 @@ export function createGameplayStateBlobReceptacle({
         }
 
         const restoredRevision = authority.getRevision();
-        const retained = await captureCommittedState({
-            revision: restoredRevision,
-            payload: livePayload,
-            operation: { method: "restoreSnapshot", arguments: { sourceBlobToken: blobToken } }
-        });
+        let retained = null;
+        let retentionError = null;
+        try {
+            retained = await captureCommittedState({
+                revision: restoredRevision,
+                payload: livePayload,
+                operation: { method: "restoreSnapshot", arguments: { sourceBlobToken: blobToken } }
+            });
+        } catch (error) {
+            retentionError = String(error?.message || error);
+        }
 
         return Object.freeze({
             success: true,
             sourceBlobToken: blobToken,
             sourceRevision: blob.revision,
             restoredRevision,
-            captureSequence: retained.captureSequence,
+            captureSequence: retained?.captureSequence ?? null,
             payloadHash: liveHash,
-            retainedBlobToken: retained.blobToken,
+            retainedBlobToken: retained?.blobToken ?? null,
+            restoreOperationRetained: Boolean(retained),
+            retentionError,
             exactMatch: true
         });
     }
