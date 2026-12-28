@@ -9,7 +9,12 @@ const mime = { ".js": "text/javascript", ".mjs": "text/javascript", ".html": "te
 const server = createServer(async (request, response) => {
     try {
         const pathname = decodeURIComponent(new URL(request.url, "http://localhost").pathname);
-        const file = pathname === "/" ? resolve(root, "index.html") : resolve(root, "." + pathname);
+        if (pathname === "/") {
+            response.writeHead(200, { "content-type": "text/html" });
+            response.end("<!doctype html><html><body></body></html>");
+            return;
+        }
+        const file = resolve(root, "." + pathname);
         if (file !== root && !file.startsWith(root + sep)) throw new Error("Invalid path");
         const body = await readFile(file);
         response.writeHead(200, { "content-type": mime[extname(file)] || "application/octet-stream" });
