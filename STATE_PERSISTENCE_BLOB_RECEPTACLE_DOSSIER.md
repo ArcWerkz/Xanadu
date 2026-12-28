@@ -919,6 +919,7 @@ A small Core packet, `Authorities/00_CORE/SESSION_SEED.js` v1.0.0, owns the cano
 - The two explicit fresh-session reset paths in `CORE_ENTRY.js` — `session.resetRun` and `session.returnToMenu` — call `plantSessionSeed()` after Gameplay's `resetSession()` succeeds.
 - Browser reloads reuse the existing seed. Explicit fresh-session resets plant a new seed.
 - Seed creation uses browser cryptographic randomness. If secure randomness or persistent storage is unavailable, the packet throws rather than silently issuing an unstable identity.
+- The browser integration test verifies stable reuse across reload initialization and a new seed after explicit fresh-session initialization.
 - This packet establishes identity only. It does not yet instantiate the Gameplay blob capture adapter, persist Gameplay state across reloads, or establish World/Hostile/Battle persistence.
 
 Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the sandbox branch only.
