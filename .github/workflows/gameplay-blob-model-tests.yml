@@ -10,6 +10,7 @@ on:
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs"
+      - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.browser.test.mjs"
       - ".github/workflows/gameplay-blob-model-tests.yml"
   workflow_dispatch:
 
