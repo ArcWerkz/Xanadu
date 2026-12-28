@@ -339,7 +339,7 @@ export function createMemoryWorldBlobStorage() {
 export function createWorldStateBlobReceptacle({
     storage = createIndexedDbWorldBlobStorage(),
     sessionId,
-    authorityId = "GAME_STATE",
+    authorityId = "WORLD",
     authorityVersion,
     clock = () => new Date().toISOString(),
     idFactory = makeId
