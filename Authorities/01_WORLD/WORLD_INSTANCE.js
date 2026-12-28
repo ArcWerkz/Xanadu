@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.19
+   Version: 1.7.20
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1588,13 +1588,22 @@ export function createWorldInstance(options = {}) {
         if (movementLocked) return Object.freeze({ available: false, message: "The Eye is unavailable during Combat." });
         scene.updateMatrixWorld(true); camera.updateMatrixWorld(true); eyeRaycaster.setFromCamera(new THREE.Vector2(0, 0), camera); eyeRaycaster.near = 0; eyeRaycaster.far = 3;
         const hits = eyeRaycaster.intersectObjects(scene.children, true);
+        let nearestTarget = null, nearestBlockerDistance = Infinity;
         for (const hit of hits) {
             let object = hit.object, hidden = false;
             while (object && !observationTargets.has(object)) { if (!object.visible) hidden = true; object = object.parent; }
-            if (!object) return Object.freeze({ available: true, found: false, message: "Nothing distinct catches the Eye." });
-            if (hidden || !object.visible) continue;
-            const target = observationTargets.get(object);
-            return Object.freeze({ available: true, found: true, id: target.id, type: target.type, action: target.action, label: target.label, message: String(target.describe()), distance: hit.distance });
+            if (object) {
+                if (hidden || !object.visible) continue;
+                if (!nearestTarget) nearestTarget = { target: observationTargets.get(object), distance: hit.distance };
+                continue;
+            }
+            const materialList = Array.isArray(hit.object?.material) ? hit.object.material : [hit.object?.material];
+            const blocksEye = Boolean(hit.object?.isMesh && materialList.some(material => material && material.visible !== false && Number(material.opacity ?? 1) > 0.05));
+            if (blocksEye) nearestBlockerDistance = Math.min(nearestBlockerDistance, hit.distance);
+        }
+        if (nearestTarget && nearestTarget.distance <= nearestBlockerDistance + 0.12) {
+            const { target, distance } = nearestTarget;
+            return Object.freeze({ available: true, found: true, id: target.id, type: target.type, action: target.action, label: target.label, message: String(target.describe()), distance });
         }
         return Object.freeze({ available: true, found: false, message: "Nothing distinct catches the Eye." });
     }
