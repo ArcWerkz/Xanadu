@@ -166,6 +166,7 @@ export function createYomaManifestationAuthority() {
             initialized,
             started,
             manifestationCount: manifestations.size,
+            nextManifestationNumber,
             availableCount: records.filter(record =>
                 record.active && !record.triggered
             ).length,
@@ -327,12 +328,16 @@ export function createYomaManifestationAuthority() {
                 metadata: saved.metadata && typeof saved.metadata === "object" && !Array.isArray(saved.metadata) ? clone(saved.metadata) : {}
             };
         });
+        const generatedNumbers = records.map(record => /^yoma-manifestation-(\\d+)$/.exec(record.id)).filter(Boolean).map(match => Number(match[1]));
+        const minimumNextNumber = Math.max(1, ...generatedNumbers.map(number => number + 1));
+        const nextNumber = snapshot.nextManifestationNumber === undefined ? minimumNextNumber : snapshot.nextManifestationNumber;
+        if (!Number.isInteger(nextNumber) || nextNumber < minimumNextNumber) throw new RangeError("Saved next manifestation number is invalid.");
         const last = snapshot.lastTriggeredManifestation ?? null;
         if (last !== null && (!last || typeof last !== "object" || !isNonEmptyString(last.id) || !isNonEmptyString(last.yomaId))) {
             throw new TypeError("Saved last-triggered manifestation metadata is invalid.");
         }
         if (last) validateYoma(last.yomaId);
-        return { manifestations: records, lastTriggeredManifestation: last ? clone(last) : null };
+        return { manifestations: records, lastTriggeredManifestation: last ? clone(last) : null, nextManifestationNumber: nextNumber };
     }
 
     function restoreSnapshot(snapshot) {
@@ -341,6 +346,7 @@ export function createYomaManifestationAuthority() {
         manifestations.clear();
         for (const record of staged.manifestations) manifestations.set(record.id, clone(record));
         lastTriggeredManifestation = staged.lastTriggeredManifestation;
+        nextManifestationNumber = staged.nextManifestationNumber;
         lastError = null;
         notify("hostile-snapshot-restored");
         return getSnapshot();
