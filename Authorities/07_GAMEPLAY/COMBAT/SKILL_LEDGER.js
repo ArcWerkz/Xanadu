@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.40
+ * Version: 1.0.41
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.40";
+const VERSION = "1.0.41";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -1211,7 +1211,7 @@ const DEFINITIONS = {
       type: "halt_enemy_actions",
       chance: 0.2,
       durationTurns: 1,
-      durationUnit: "yoma_rounds"
+      durationUnit: "player_turns"
     }
   },
 
@@ -1245,6 +1245,7 @@ const DEFINITIONS = {
       hitEvents: 4,
       damagePerSuccessfulHit: 1,
       durationTurns: 2,
+      durationUnit: "player_turns",
       hitResolution: "random_hit_or_miss"
     },
     rulesStatus: "target_randomization_undefined"
@@ -1542,8 +1543,10 @@ const DEFINITIONS = {
       type: "damage_modifier",
       outgoingDamageMultiplier: 2,
       outgoingDurationTurns: 1,
+      outgoingDurationUnit: "player_rounds",
       incomingDamageMultiplier: 2,
-      incomingDurationTurns: 2
+      incomingDurationTurns: 2,
+      incomingDurationUnit: "player_rounds"
     }
   },
 
@@ -1577,9 +1580,10 @@ const DEFINITIONS = {
       dogUntargetable: true,
       dogCannotPerformOtherActions: true,
       dogDurationRounds: 2,
+      dogDurationUnit: "player_rounds",
       targetDurationRounds: 2,
+      targetDurationUnit: "yoma_rounds",
       durationTurns: 2,
-      durationUnit: "split_actor_and_target_clocks",
       onTargetDeath: {
         restoreDogMaxHP: true,
         damageMultiplier: 2,
@@ -1639,7 +1643,8 @@ const DEFINITIONS = {
     effect: {
       type: "independent_incoming_hit_dodge",
       chancePerHit: 0.50,
-      durationTurns: 1
+      durationTurns: 1,
+      durationUnit: "player_rounds"
     }
   },
 
