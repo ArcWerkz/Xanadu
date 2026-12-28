@@ -5,7 +5,10 @@
 - Outcome penalties and additional icon consumption for miss, dodge, block, null, absorb, or reflect remain excluded. No half-icon logic is introduced.
 - Updated the Combat, Combat Flow, Player, Dog, Charm Yōma, Enemy Yōma, and Interface dossiers before runtime changes.
 - CORE_ENTRY now consumes Companion icons before Companion action resolution, including commanded Dog / Hound actions, Guard, automatic clone actions, and the scheduled Companion interruption paths. Enemy consumption was already at the start of each Enemy handler; Player Combat Authority already consumes before Player action resolution. Turn Authority's immediate publish callback already updates the Interface snapshot.
-- CORE_ENTRY version: **1.9.142**. Turn Authority: **1.3.17**; Player Combat Authority remains **1.2.1**. Source-level verification only; no live battle or browser test was performed.
+- CORE_ENTRY version: **1.9.142**. Turn Authority: **1.3.17**; Player Combat Authority remains **1.2.1**.
+- Removed Turn Authority's late Player-action fallback charge. Every non-Talk Player action must now reserve its icon at action start or action completion is rejected. Wired direct Charm Call, Osmose, Embalm, Purify, and automatic Player forfeits / Roar interruptions to reserve before their effects or completion.
+- Enemy icons are no longer consumed for missing or defeated participants that have no action. The same no-action rule applies to missing or defeated Companions. Frozen, stunned, staggered, and other scheduled interrupted actions still consume their action icon.
+- Restored the full Combat and Combat Flow dossier contents after the previous Press Turn section update had truncated their trailing content; retained the revised action-start specification. Source-level verification only; no live battle or browser test was performed.
 
 ## 2026-12-28 — Press Turn action-resolution consumption
 
