@@ -1,3 +1,11 @@
+## 2026-12-28 — Extend Gameplay persistence browser lifecycle verification
+
+- Extended the Chromium/IndexedDB browser test to exercise `connectGameplayBlobCapture` using an explicitly supplied test run ID and a controlled Gameplay-shaped Authority.
+- Verified initial baseline capture, a committed reroll occurrence with retained operation metadata, ordered capture history, reload-style storage reinitialization, and isolation between distinct run IDs.
+- Verified exact Gameplay snapshot restoration after reopening IndexedDB. A World-owned chest and false-door fixture remain outside the Gameplay snapshot and unchanged by the Gameplay restore.
+- This is a controlled adapter and ownership-boundary test; it does not claim live World/Hostile integration or production reroll wiring. CI verification of this extended browser test is pending.
+- No production bootstrap, session-ID policy, World/Hostile/Battle owner, UI, or retention-policy changes were made.
+
 ## 2026-12-28 — Verify Gameplay blob persistence in Chromium
 
 - Added `GAMEPLAY_STATE_BLOB_RECEPTACLE.browser.test.mjs`, a Playwright/Chromium integration test using the browser's real IndexedDB implementation.
