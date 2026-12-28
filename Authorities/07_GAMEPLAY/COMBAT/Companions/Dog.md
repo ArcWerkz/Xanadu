@@ -227,3 +227,8 @@ Brace's current runtime matches the active design: 0 MP, 2-turn cooldown, 1-turn
 ## Duration clock clarification
 
 Dog's Subsume has two independent durations. Dog's own restraint is a positive Player-round effect and advances when Player control returns; the enemy's negative latch advances on the Yōma-turn clock. The two counters must not be merged: the target takes its defined damage and loses its own action while latched, and Dog becomes targetable/available again only when Dog's restraint expires (or the target dies and the existing death resolution releases him). Other Dog Companion-turn effects, including Brace and Hibernate recovery, remain on Dog's own turn. Player Spellbook Conditions retain their Player-turn or Player-return clock as declared in Skill Ledger **1.0.41**. Runtime: CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**.
+
+
+## Companion Press Turn action boundary
+
+When Dog's scheduled Companion action begins, one icon is consumed from the shared Party Press Turn pool before the action resolves. Turn Authority publishes the pool update immediately; subsequent phase progression does not charge the same action again.
