@@ -1,3 +1,10 @@
+## 2026-12-28 — Press Turn action-resolution consumption
+
+- Player Combat Authority now consumes the Party icon immediately after a valid Player action resolves and before turn advancement.
+- Turn Authority accepts Player-side consumption during the Player phase and publishes the updated pool immediately.
+- Turn completion recognizes an already-consumed Player action and does not charge it twice. Direct Player command routes that still complete through Turn Authority retain a single fallback charge at action completion.
+- Companion and Enemy action consumption remains attached to their individual action handlers; phase progression itself does not spend an icon.
+
 ## 2026-12-28 — Press Turn participant-action depletion
 
 - Enforced one full-icon consumption for every action that advances a participant's turn, across both Party and Enemy shared pools. Player actions, Companion actions, and Enemy actions all deplete their side's pool; skipped / interrupted scheduled actions also deplete one full icon when their turn advances.
