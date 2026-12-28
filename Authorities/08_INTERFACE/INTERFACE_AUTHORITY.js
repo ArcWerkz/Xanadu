@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.113";
+const AUTHORITY_VERSION = "1.26.114";
 
 const xmapPreviewTasks = new Map();
 
@@ -4060,8 +4060,24 @@ function renderTurnMenu() {
                     addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
                 }
             } else if (classId !== "dosa" && classId !== "soul_etcher") addOption("GUARD", "ability.guard");
-            const classAbilities = PLAYER_CLASS_ABILITIES[classId] || [];
+            const classAbilities = [...(PLAYER_CLASS_ABILITIES[classId] || [])];
             const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
+            if (classId === "soul_etcher") {
+                const playerHp = Number(brawlerParticipant?.vitals?.hp ?? state.data.player?.hp);
+                const playerMaxHp = Number(state.data.player?.maxHp ?? brawlerParticipant?.vitals?.maxHp);
+                const livingFleshClone = state.combatParticipants.some(participant =>
+                    participant.id !== "player" && participant.side === "party" &&
+                    participant.metadata?.soulEtcherClone === true &&
+                    Number(participant.vitals?.hp) > 0
+                );
+                if (brawlerParticipant?.metadata?.soulEtcherPrimed === true &&
+                    brawlerParticipant?.metadata?.soulEtcherDetonateReady === true &&
+                    livingFleshClone && Number.isFinite(playerHp) &&
+                    Number.isFinite(playerMaxHp) && playerMaxHp > 0 &&
+                    playerHp <= playerMaxHp * 0.5) {
+                    classAbilities.push("re_genesis");
+                }
+            }
             const dosaCommandState = (brawlerParticipant?.conditions || []).find(condition => condition.type === "dosa_command_state");
             const brawlerConditions = brawlerParticipant?.conditions || [];
             const brawlerStance = brawlerConditions.find(condition => condition.type === "brawler_stance")?.stance || "neutral";
@@ -4102,7 +4118,9 @@ function renderTurnMenu() {
                     dosaChargeCount <= 0 ||
                     (skillId === "mirror" && dosaCommandState?.mirrorArmed === true)
                 );
-                const commandLabel = skillId === "lantern"
+                const commandLabel = skillId === "re_genesis"
+                    ? "RE-GENESIS"
+                    : skillId === "lantern"
                     ? "LANTERN // " + dosaChargeCount
                     : skillId === "mirror"
                         ? "MIRROR // " + dosaChargeCount
