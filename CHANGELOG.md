@@ -4332,3 +4332,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Clarified that Gameplay remains the unchanged global state record; CORE_ENTRY is orchestration only; and Hostile hands active combat ownership to Battle.
 - Reconciled the dossier's current implementation boundary: Gameplay and Hostile capture models are connected; World, Battle, and the three Runtime interaction owners still require their own persistence integrations. Logs access, retention/GC, and measured performance benchmarks remain outstanding.
 - Documentation-only update. No runtime authority, code, or root `Persistence_Catalog.md` was changed.
+
+
+## 2026-12-28 — Implement World persistence category
+
+- Added `Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `WORLD_BLOB_COMMIT_ADAPTER.js` with immutable content-addressed blobs, SHA-256 integrity verification, deduplication, session-scoped revision/event history, IndexedDB storage, and exact owner-mediated restoration.
+- Updated `WORLD_AUTHORITY.js` to **1.15.0** with committed-state subscriptions, owner revision tracking, detached snapshots, non-mutating validation, exact restore, World runtime records, and field-object registration/location updates.
+- Expanded `WORLD_INSTANCE.js` snapshots to include door/chest progression, extinguished candles, blocked Yōma edges, and destroyed false-wall state, including reversible false-wall target restoration.
+- Updated `CORE_ENTRY.js` to **1.9.158** to connect World capture after runtime startup and both explicit fresh-session resets. Talker field identity/location and Obelisk field identity/location now belong to World; Talker demand/dialogue state is excluded.
+- Routed World mutations through World Authority commit APIs and retained room key-loot queues, false-door requirements, and candle progression as World runtime records. CORE remains orchestration and restore projection only.
+- Added World Node and Chromium IndexedDB tests and extended CI to run Gameplay, Hostile, and World persistence suites.
+- Exact World restoration is explicit and requires the matching map to be active. Automatic reload restore remains disabled. Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party, Battle, Logs UI, retention pruning, and measured GC/frame-time benchmarks remain outstanding.
