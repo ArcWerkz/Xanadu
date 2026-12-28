@@ -1751,14 +1751,30 @@ function forceSoulEtcherEvolution(companion, sourceLabel = "Point cleared the Pl
     if (!latest || latest.metadata?.soulEtcherClone !== true) return false;
     const stage = latest.metadata.soulEtcherStage;
     if (stage === "pound_of_flesh") {
+        const inheritedHp = Math.max(0, Number(latest.vitals?.hp) || 0);
+        const organelleHp = 2 + inheritedHp;
+        const round = Number(TURN_AUTHORITY.getState().round) || 1;
         const metadata = {
             ...latest.metadata, soulEtcherStage: "organelle",
             soulEtcherExpiryTurnsRemaining: Math.max(0, Number(latest.metadata.soulEtcherExpiryTurnsRemaining) || 2) + 1,
-            organelleHpGained: 0, organellePeakHp: 2, geneticHardeningDamage: 0,
-            soulEtcherOrganelleEvolutionPending: true
+            organelleHpGained: 0, organellePeakHp: organelleHp, geneticHardeningDamage: 0,
+            soulEtcherOrganelleEvolutionPending: true,
+            soulEtcherBioResilienceHpRemaining: inheritedHp,
+            soulEtcherBioResilienceExpiresRound: round + 1
         };
-        BATTLE_AUTHORITY.updateParticipant(latest.id, { name: "Organelle", vitals: { hp: 2, damage: 1 }, metadata });
-        logCombat(sourceLabel === "Split Off" ? "Split Off forced Pound of Flesh into Organelle." : "Point cleared the Player's Crystal facets and forced Pound of Flesh into Organelle.");
+        const conditions = [
+            ...(latest.conditions || []).filter(condition => condition.type !== "bio_resilience"),
+            { type: "bio_resilience", sourceId: latest.id, bonusHp: inheritedHp, remainingTurns: 1 }
+        ];
+        BATTLE_AUTHORITY.updateParticipant(latest.id, {
+            name: "Organelle",
+            vitals: { hp: organelleHp, damage: 1 },
+            conditions,
+            metadata
+        });
+        logCombat((sourceLabel === "Split Off" ? "Split Off" : "Point") +
+            " evolved Pound of Flesh into Organelle. Its " + inheritedHp +
+            " current HP carried over as temporary Bio Resilience; the Organelle has " + organelleHp + " HP.");
         return true;
     }
     if (stage === "organelle") {
