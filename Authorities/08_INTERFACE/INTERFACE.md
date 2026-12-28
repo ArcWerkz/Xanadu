@@ -1,6 +1,6 @@
-## Service panel access — Interface Authority 1.26.110
+## Service panel access — Interface Authority 1.26.111
 
-The Service Panel remains hidden by default, with only the top-left gear glyph visible. Activating the gear reveals the header and service choices. Clicks within the header area keep it open; clicking anywhere outside the header area (except the gear control itself) closes the header and restores the gear-only state. Any gameplay movement input (W/A/S/D or the arrow keys) or emitted gameplay command also closes the header and restores the gear-only state. Selecting a service retains the existing behavior: the header closes and the selected service pane opens. The service pane and its actions are otherwise unchanged.
+The Service Panel remains hidden by default, with only the top-left gear glyph visible. Activating the gear reveals the header and service choices. Clicks within the header area keep it open; clicking anywhere outside the header area (except the gear control itself) closes the header and restores the gear-only state. Any gameplay movement input (W/A/S/D or the arrow keys) or emitted gameplay command also closes the header and restores the gear-only state. Selecting or otherwise interacting within the header leaves it open; the selected service pane opens beneath it. The service pane and its actions are otherwise unchanged.
 
 Source-level interaction-path checks completed. No live browser/gameplay interaction test has been performed.
 
