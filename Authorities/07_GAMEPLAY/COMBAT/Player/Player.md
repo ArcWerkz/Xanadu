@@ -307,18 +307,16 @@ The Player action pipeline validates and executes Player abilities, base Class A
 
 ## Player stats and level progression
 
-The Player starts with WIT 1, SOUL 1, HUMANITY 1, and MIGHT 1.
+The Player starts with WIT 1, SOUL 1, HUMANITY 1, and MIGHT 1. The four stats contribute as follows:
 
-The Player's four level-up stats are:
-
-| Stat | Governs |
+| Stat | Contribution per point |
 |---|---|
-| WIT | Spell damage |
-| SOUL | Discipline damage |
-| HUMANITY | Companion damage |
-| MIGHT | Class Ability damage |
+| **WIT** | +0.5 Spell damage; +0.5 Discipline damage; +1 MAX MP for every 2 WIT |
+| **SOUL** | +1 MAX HP; +0.1 MAX MP; +0.25 Companion damage |
+| **HUMANITY** | +3 percentage points to ailment evasion for every 5 HUMANITY; +0.01% to favorable event outcomes |
+| **MIGHT** | +0.25 Class Ability damage; +0.20 Discipline damage; +0.01% general damage reduction |
 
-Each stat inherently contributes to damage in its own category. For a damage instance in that category, the stat contribution is additive: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. The relevant stat does not affect damage outside its assigned category. CORE adds the contribution once to the base damage before existing outgoing modifiers; each hit in a multi-hit or area action is resolved independently. Supported damage-over-time effects retain the originating category and receive the contribution once per tick. Companion-origin attacks and skills receive HUMANITY in CORE or Skill Execution Authority.
+Damage contributions are additive flat amounts per stat point. Discipline damage receives the combined WIT and MIGHT contributions. WIT's MAX MP contribution is +1 for each full 2 WIT; SOUL contributes +0.1 MAX MP per point. Stat-derived MAX HP / MAX MP contributions are separate from the random per-level resource gains.
 
 XP required for the next Player level is:
 
@@ -377,16 +375,16 @@ Player Position is authored separately from room placements and includes a cardi
 
 ## Shared Player stats and level progression
 
-All Player classes use the same four primary stats. Each begins at **1**.
+All Player classes use the same four primary stats, each starting at **1**. Their contributions are:
 
-- **WIT — Spell damage:** Adds WIT × 0.10 to the base damage of Player Spells.
-- **SOUL — Discipline damage:** Adds SOUL × 0.10 to the base damage of Discipline abilities.
-- **HUMANITY — Companion damage:** Adds HUMANITY × 0.10 to the base damage of Companion attacks and abilities.
-- **MIGHT — Class Ability damage:** Adds MIGHT × 0.10 to the base damage of Player Class Abilities.
+- **WIT:** +0.5 Spell damage and +0.5 Discipline damage per point; +1 MAX MP for every 2 WIT.
+- **SOUL:** +1 MAX HP, +0.1 MAX MP, and +0.25 Companion damage per point.
+- **HUMANITY:** +3 percentage points to ailment evasion for every 5 points; +0.01% to favorable event outcomes per point.
+- **MIGHT:** +0.25 Class Ability damage, +0.20 Discipline damage, and +0.01% general damage reduction per point.
 
-**Damage formula:** `Final Damage = Base Damage + (Relevant Stat × 0.10)`. This is additive, not a multiplier of base damage. Only the stat assigned to that damage category contributes; unrelated stats do not. A stat value of 1 adds 0.1 damage, a value of 10 adds 1 damage, and a value of 20 adds 2 damage.
+Damage contributions are additive flat amounts per stat point. WIT and MIGHT contributions combine for Discipline damage. WIT MAX MP is granted for each full 2-point increment; SOUL MAX MP is fractional and cumulative. These stat contributions are the current specification.
 
-**Runtime status:** Additive scaling is active in CORE and Skill Execution Authority for implemented Player Class Ability, Discipline Ability, and Companion damage routes. WIT remains wired as the defined Player Spell category, but none of the currently connected Player Spellbook Spells deals direct damage, so no live Spell damage route currently exercises it.
+**Runtime status:** Runtime still uses the legacy +0.10-per-point damage contribution in CORE and Skill Execution Authority. The new stat contributions above are documented specifications and have not yet been implemented in runtime.
 
 On each level-up, the Player receives all of the following:
 - One randomly selected primary stat increases by **1–3**.
