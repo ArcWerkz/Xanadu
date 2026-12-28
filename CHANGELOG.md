@@ -4,6 +4,8 @@
 - One action consumes one icon regardless of target count. Turn Authority publishes the updated pool immediately, allowing the Interface to render the depleted glyph without waiting for phase progression.
 - Outcome penalties and additional icon consumption for miss, dodge, block, null, absorb, or reflect remain excluded. No half-icon logic is introduced.
 - Updated the Combat, Combat Flow, Player, Dog, Charm Yōma, Enemy Yōma, and Interface dossiers before runtime changes.
+- CORE_ENTRY now consumes Companion icons before Companion action resolution, including commanded Dog / Hound actions, Guard, automatic clone actions, and the scheduled Companion interruption paths. Enemy consumption was already at the start of each Enemy handler; Player Combat Authority already consumes before Player action resolution. Turn Authority's immediate publish callback already updates the Interface snapshot.
+- CORE_ENTRY version: **1.9.141**. Turn Authority remains **1.3.16**; Player Combat Authority remains **1.2.1**. Source-level verification only; no live battle or browser test was performed.
 
 ## 2026-12-28 — Press Turn action-resolution consumption
 
