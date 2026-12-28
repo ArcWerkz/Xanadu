@@ -3048,7 +3048,7 @@ function createStyles() {
 
         .xan-press-turns { position:absolute; z-index:80; top:14px; right:16px; display:flex; align-items:center; gap:12px; pointer-events:none; }
         .xan-press-turn-side { display:flex; align-items:center; gap:3px; min-height:24px; }
-        .xan-press-turn-glyph { display:block; width:clamp(15px,2.4vw,23px); height:clamp(15px,2.4vw,23px); flex:0 0 auto; background:currentColor; -webkit-mask:url("./ASSETS/press-turn-glyph.svg") center / contain no-repeat; mask:url("./ASSETS/press-turn-glyph.svg") center / contain no-repeat; filter:drop-shadow(0 0 3px currentColor); }
+        .xan-press-turn-glyph { display:block; width:clamp(15px,2.4vw,23px); height:clamp(15px,2.4vw,23px); flex:0 0 auto; background:currentColor; filter:drop-shadow(0 0 3px currentColor); }
         .xan-press-turn-side.is-party { color:#4b9cff; }
         .xan-press-turn-side.is-enemy { color:#e23b45; }
         .xan-press-turn-glyph.is-spent { opacity:.18; filter:none; }
@@ -3617,8 +3617,8 @@ function renderPressTurns() {
     if (!root) return;
     let display = root.querySelector(".xan-press-turns");
     const snapshot = state.turnSnapshot;
-    const inCombat = Boolean(snapshot && snapshot.status === "active" &&
-        snapshot.phase && snapshot.phase !== "ended" && snapshot.phase !== "idle");
+    const battleActive = state.battle?.getState?.()?.phase === "active";
+    const inCombat = Boolean(battleActive && snapshot?.phase && snapshot.phase !== "idle");
     if (!inCombat || !snapshot?.pressTurns) {
         if (display) display.hidden = true;
         return;
@@ -3646,6 +3646,9 @@ function renderPressTurns() {
                 (index >= remaining ? " is-spent" : "") +
                 (index >= total - bonus ? " is-bonus" : ""));
             glyph.setAttribute("aria-hidden", "true");
+            const glyphUrl = new URL("./ASSETS/press-turn-glyph.svg", import.meta.url).href;
+            glyph.style.maskImage = `url("${glyphUrl}")`;
+            glyph.style.webkitMaskImage = `url("${glyphUrl}")`;
             group.appendChild(glyph);
         }
         group.style.opacity = activeSide && activeSide !== side ? ".68" : "1";
