@@ -5502,7 +5502,9 @@ function resolvePlayerRoundStartDurations() {
         if (JSON.stringify(participant.conditions) !== JSON.stringify(conditions)) {
             BATTLE_AUTHORITY.updateParticipant(participant.id, {
                 conditions,
-                ...(participant.id === "dog" && !conditions.some(condition => condition.type === "subsume_active")
+                ...(participant.id === "dog" &&
+                    (participant.conditions || []).some(condition => condition.type === "subsume_active") &&
+                    !conditions.some(condition => condition.type === "subsume_active")
                     ? { vitals: { ...participant.vitals, targetable: true } }
                     : {})
             });
