@@ -4234,3 +4234,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - The seed packet fails visibly if secure randomness or persistent local storage is unavailable rather than silently producing a non-stable ID.
 - Extended the browser integration test and workflow path filters to verify reload stability and fresh-session seed replacement.
 - Identity establishment only: no blob adapter startup wiring or live state persistence was added.
+
+
+## 2026-12-28 — Connect Gameplay blob capture to canonical session identity
+
+- Updated `Authorities/00_CORE/CORE_ENTRY.js` to version **1.9.149**.
+- After runtime startup, connect `createGameplayBlobRuntime()` to Gameplay Authority using the canonical session seed and capture the initial baseline plus subsequent committed Gameplay snapshots.
+- On both explicit fresh-session reset paths, close the previous adapter, reset Gameplay, plant a new seed, and connect a new session-scoped adapter.
+- Persistence initialization/capture errors remain isolated from gameplay startup and actions.
+- No automatic reload restoration, World/Hostile/Battle persistence, or retention pruning was added.
