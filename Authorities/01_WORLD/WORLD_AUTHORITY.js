@@ -933,7 +933,12 @@ function updateObeliskPlacement(oldX, oldZ, newX, newZ) {
         }
         return placement;
     });
-    if (updated) { state.mapData = Object.freeze({ ...current, placements: Object.freeze(placements) }); publishPersistentCommit("updateObeliskPlacement", { oldX, oldZ, newX, newZ }); }
+    if (updated) {
+        state.mapData = Object.freeze({ ...current, placements: Object.freeze(placements) });
+        const obelisk = [...state.fieldObjectRecords.values()].find(record => record.kind === "obelisk" && record.x === oldX && record.z === oldZ);
+        if (obelisk) state.fieldObjectRecords.set(obelisk.id, Object.freeze({ ...obelisk, x: newX, z: newZ }));
+        publishPersistentCommit("updateObeliskPlacement", { oldX, oldZ, newX, newZ });
+    }
     return updated;
 }
 
