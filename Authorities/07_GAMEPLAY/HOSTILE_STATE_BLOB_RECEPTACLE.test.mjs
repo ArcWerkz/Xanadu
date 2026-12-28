@@ -35,6 +35,7 @@ test("Hostile exact restore validates before applying and verifies the resulting
     assert.equal(restored.restored, true);
     assert.deepEqual(live, source);
     assert.equal(restored.sourceBlobToken, captured.blobToken);
+    assert.notEqual(restored.restoreEventId, captured.event.eventId);
 });
 
 test("Hostile restore rejects normalization before live state is touched", async () => {
