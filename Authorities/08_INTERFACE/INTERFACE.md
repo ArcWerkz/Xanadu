@@ -1,3 +1,23 @@
+## Eye Scan default and target-specific action button — Interface Authority 1.26.112
+
+The interaction button's default label and action are **INSPECT**. A full Eye Scan must complete before the button changes. On completion, the button changes to the action context assigned to that specific target; pressing it dispatches the committed target identity and selected action to CORE. The action label is not a generic replacement for Inspect and is not selected merely because the Eye is being held.
+
+Target-specific button contexts:
+- False Wall — **DEMOLISH**.
+- False Candle — **EXTINGUISH**.
+- False Door with nearby False Candles — **ANALYZE**.
+- False Door with no nearby False Candles — **LOCKPICK**.
+- Booby-Trapped Chest — **DISARM** (not PRY).
+- Booby-Trapped Door — **LOCKPICK**.
+- Magically Sealed Door — **DISPEL**.
+- NPCs and other eligible objects without a dedicated verb — **INTERACT**.
+
+The button returns to its default **INSPECT** context when there is no committed Eye target. The completed scan continues to provide the acquired object's description and interaction instructions through the Event Log. The Eye's existing glyph, acquisition tick-ring, release/return lifecycle, and camera recenter behavior remain unchanged. The Eye remains unavailable during Combat and Talk; ordinary Inspect and existing door/key interactions remain intact.
+
+False Door action selection is conditional on the acquired target's current association context: nearby False Candles select **ANALYZE**; no nearby False Candles select **LOCKPICK**. False Doors and False Candles retain their hinting outlines, with visibility limited to the Player's current room.
+
+Interface Authority: **1.26.112**. This is a dossier/specification update; runtime code is not changed by this entry.
+
 ## Service panel access — Interface Authority 1.26.111
 
 The Service Panel remains hidden by default, with only the top-left gear glyph visible. Activating the gear reveals the header and service choices. Clicks within the header area keep it open; clicking anywhere outside the header area (except the gear control itself) closes the header and restores the gear-only state. Any gameplay movement input (W/A/S/D or the arrow keys) or emitted gameplay command also closes the header and restores the gear-only state. Selecting or otherwise interacting within the header leaves it open; the selected service pane opens beneath it. The service pane and its actions are otherwise unchanged.
