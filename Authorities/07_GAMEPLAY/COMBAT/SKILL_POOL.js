@@ -19,7 +19,7 @@ import {
    Authority: 07_GAMEPLAY / COMBAT
    File: SKILL_POOL.js
 
-   Version: 1.3.15
+   Version: 1.3.17
 
    Responsibilities:
    - Maintain canonical skill definitions.
@@ -44,7 +44,7 @@ import {
    ========================================================= */
 
 const MODULE_ID = "SKILL_POOL";
-const MODULE_VERSION = "1.3.16";
+const MODULE_VERSION = "1.3.17";
 
 /* =========================================================
    SKILL CATEGORIES
@@ -165,6 +165,7 @@ const SKILL_DEFINITIONS = [
     { id: "crystallize", name: "Crystallize", category: "discipline" },
     { id: "process", name: "Process", category: "discipline" },
     { id: "prime_detonate", name: "Prime / Detonate", category: "discipline" },
+    { id: "re_genesis", name: "Re-Genesis", category: "discipline" },
     { id: "absorb", name: "Absorb", category: "class" },
     { id: "point", name: "Point", category: "class" },
     { id: "body_horror_heart", name: "Body Horror Heart", category: "discipline" },
