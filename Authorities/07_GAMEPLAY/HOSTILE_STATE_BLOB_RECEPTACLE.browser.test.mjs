@@ -58,7 +58,8 @@ try {
         let live = { marker: "before" };
         const restored = await reopened.restoreExact(first.blobToken, {
             validate: async value => structuredClone(value),
-            apply: async value => { live = structuredClone(value); return true; },\n            read: async () => structuredClone(live)
+            apply: async value => { live = structuredClone(value); return true; },
+            read: async () => structuredClone(live)
         });
         if (!restored.restored || JSON.stringify(live) !== JSON.stringify(payload)) {
             throw new Error("Hostile exact restoration did not reproduce the source payload.");
