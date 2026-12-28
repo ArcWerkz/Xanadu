@@ -73,7 +73,7 @@ export function createHostileBlobRuntime({
         unsubscribers.push(unsubscribe);
     }
 
-    enqueue("initial-baseline", "Hostile");
+    if (captureInitialState) enqueue("initial-baseline", "Hostile");
 
     return Object.freeze({
         enabled: true,
