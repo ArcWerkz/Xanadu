@@ -946,7 +946,7 @@ Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the s
 - Authorities/07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js: subscribes to the existing Yōma Encounter and Yōma Manifestation state owners, serializes capture work, captures a session baseline, and isolates persistence errors from gameplay.
 - YOMA_ENCOUNTER_AUTHORITY.js **1.4.2**: non-mutating validateSnapshot() and owner-mediated restoreSnapshot() for movement threshold/counter and last encounter state.
 - YOMA_MANIFESTATION_AUTHORITY.js **1.3.1**: non-mutating validateSnapshot() and owner-mediated restoreSnapshot() for complete manifestation records, last-triggered metadata, and the next generated-ID allocator value.
-- CORE_ENTRY.js **1.9.152**: connects Hostile capture to the canonical SESSION_SEED session ID after runtime startup and after each explicit fresh-session reset. The composite payload contains encounter state, manifestation state, map ID, stalker marker state, and stalker encounter counter. A read/restore bridge is exposed as window.XANADU_HOSTILE_PERSISTENCE.
+- CORE_ENTRY.js **1.9.153**: connects Hostile capture to the canonical SESSION_SEED session ID after runtime startup and after each explicit fresh-session reset. The composite payload contains encounter state, manifestation state, map ID, stalker marker state, and stalker encounter counter. A read/restore bridge is exposed as window.XANADU_HOSTILE_PERSISTENCE.
 - CORE_ENTRY.js maintains a separate in-memory Hostile map-state ledger. captureMapPersistence() now retains World state and Talker state only; manifestation and stalker progress are captured/restored through the separate Hostile ledger. This keeps World and Hostile payload ownership distinct while preserving map transition behavior.
 
 ### Capture and restore boundaries
@@ -956,7 +956,7 @@ Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the s
 - A captured event can reuse an existing immutable blob when payload content is identical; event IDs and event sequence records remain distinct.
 - Exact restoration resolves and verifies the selected blob, validates encounter and manifestation payloads through their owning authorities, validates map identity and stalker marker shape, then applies state through those owner APIs. A post-restore validation comparison is required before success is returned.
 - Map-bound Hostile state is also kept in a separate in-memory ledger for map transitions. This ledger is not the durable blob store.
-- The Hostile restore bridge currently requires the target map to be the active map. Cross-map restoration must first establish the appropriate World map through its owner; Hostile does not replace World.
+- The Hostile restore bridge currently requires the target map to be the active map. Cross-map restoration must first establish the appropriate World map through its owner; Hostile does not replace World. Fresh-session resets clear the separate Hostile map ledger and rebuild authored Stalker markers before the new session baseline is captured.
 
 ### Diagnostics
 
