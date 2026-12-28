@@ -324,3 +324,15 @@ Skill Execution Authority returns immutable execution results. Dosa's Dark Gnash
 ## Character Select loadout reference
 
 The Character Select card is generated from the class catalogue and presents the selected class's starting stats, class abilities / Player Combat actions, and complete Discipline loadout. Soul Etcher's Homunculus Arts description includes the three-shard crystal system: Crystallize / Process, Point's Crystal interaction, and Prime / Detonate. Character Select is informational apart from selecting the Player class; it does not add a separate Discipline-selection step. Its responsive card is fitted to the viewport without internal scrolling, with Return to Main Menu bottom-left and Continue to Map Select bottom-right. Interface Authority owns this layout; combat authority and turn scheduling are unchanged.
+
+## Combat duration clocks — runtime contract
+
+Timed combat effects use their declared clock:
+
+- **Positive timed Player effects:** advance at Player-phase entry, measured in returns to Player control. A two-round effect remains active on the first return and expires on the second.
+- **Negative conditions on the Player:** advance after the Player completes a turn. They do not consume duration merely because a Companion or Yōma acted.
+- **Negative conditions on Yōma:** advance on Yōma turns / the Yōma round-resolution path, independently of Player-turn conditions.
+- **Utility lifetimes:** advance after the affected unit completes its own turn. Hostile Split Off copies use this rule and no longer decrement at round end.
+- **Cooldowns, damage-over-time schedules, and Companion lifetimes:** remain distinct clocks and retain their own execution rules.
+
+Turn Authority **1.3.7** exposes the Player turn-end callback; CORE_ENTRY **1.9.127** executes the clock-specific countdowns. Skill Ledger **1.0.41** declares the intended duration units. Dog's Subsume uses two independent clocks: Dog's restraint advances on Player returns and the target's negative latch advances on Yōma turns. Enemy Crystal Stacks retain their explicit two-turn expiry; Soul Etcher Crystallize retains its two-Player-return window, expiring on the second return before the Player acts.
