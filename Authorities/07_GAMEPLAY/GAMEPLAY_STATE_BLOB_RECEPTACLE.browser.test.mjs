@@ -225,6 +225,32 @@ try {
     if (!initialSeed || reloadSeed !== initialSeed || getSessionSeed() !== initialSeed) {
         throw new Error("Canonical session seed was not stable across reload initialization.");
     }
+    const {
+        createGameplayBlobRuntime
+    } = await import("/Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js");
+    const runtimeDatabase = "xanadu-gameplay-runtime-seed-test-" + crypto.randomUUID();
+    const runtimeAuthority = makeTestAuthority({
+        player: { hp: 7 },
+        inventory: ["session-test-item"]
+    });
+    const runtimeSessionId = freshSeed;
+    const connectedRuntime = createGameplayBlobRuntime({
+        authority: runtimeAuthority,
+        sessionId: runtimeSessionId,
+        storage: createIndexedDbGameplayBlobStorage({ databaseName: runtimeDatabase }),
+        captureInitialState: true,
+        onError: error => { throw error; }
+    });
+    if (!connectedRuntime.enabled) {
+        throw new Error("Gameplay blob runtime did not enable with the canonical session seed.");
+    }
+    await connectedRuntime.capture.flush();
+    const runtimeBaseline = await connectedRuntime.receptacle.readLatestRevisionRecord();
+    if (runtimeBaseline?.sessionId !== runtimeSessionId || runtimeBaseline.captureSequence !== 1) {
+        throw new Error("Gameplay blob runtime did not capture its baseline under the canonical session ID.");
+    }
+    await connectedRuntime.close();
+
     const freshSeed = plantSessionSeed();
     if (!freshSeed || freshSeed === initialSeed || ensureSessionSeed() !== freshSeed) {
         throw new Error("Explicit fresh-session initialization did not plant a new stable seed.");
