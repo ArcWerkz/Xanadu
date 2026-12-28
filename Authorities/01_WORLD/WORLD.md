@@ -1,4 +1,14 @@
-## Eye Scan target registration, room-local outlines, and deceptive objects — World Instance 1.7.18
+## Chest scale and depletion lifecycle; Eye Scan target registration — World Instance 1.7.19
+
+World Instance uses one shared chest construction path for ordinary loot chests, Booby-Trapped Chests, and Stalker Mimic Chests. The in-game chest model scale is **0.5** of its previous size; the glow radius is reduced proportionally. This shared construction path applies the size reduction to every chest variant, including dynamically spawned normal chests and restored map-persistent chests.
+
+A chest remains active while it still contains its reward or encounter: it floats, rotates, and keeps its type-specific glow (green for ordinary/special loot chests, purple for Stalker Mimic Chests). It does not fall or lose its glow merely because it has been inspected or targeted. Depletion is an explicit state transition:
+- Ordinary loot chest: depleted when its opening transaction begins and its contents are awarded.
+- Booby-Trapped Chest: remains active if the DISARM attempt produces no encounter, reward, or destruction. It depletes when a Stalker emerges or a reward is awarded; the specified destruction outcome destroys it.
+- Stalker Mimic Chest: remains active until its Stalker encounter successfully begins, then depletes as the Mimic is revealed.
+- Depleted chest: glow and rotation stop; the chest descends to the floor and remains as an inert empty chest. A destroyed chest is removed from the world and its interaction/placement registrations.
+
+The same depletion transition is used by ordinary chest opening, special chest resolution, Mimic activation, destruction, and persistent-state restoration. Depleted chests restore in their settled empty state; active chests restore with their floating/glowing behavior intact.
 
 World Instance registers the Eye-observable world targets and exposes their stable identity and current object metadata to CORE. The default interaction button remains **INSPECT** until a full Eye Scan completes; Interface Authority then selects the action context for the acquired target. The eligible set includes False Walls, False Candles, Booby-Trapped Chests, Booby-Trapped Doors, Magically Sealed Doors, all NPCs, and other distinct world objects. Ordinary walls, floors, and ordinary non-special candles are excluded. Existing ordinary loot chests, decorative Stalker Mimic Chests, torches, pillars, and Talker/NPC models remain eligible where registered.
 
@@ -10,7 +20,7 @@ False Candle **EXTINGUISH** activates its associated False Door switch. Associat
 
 Booby-Trapped Chests remain special instance chests and distinct from Mimic Chests and ordinary loot chests. Their DISARM outcomes are resolved by CORE. Booby-Trapped Doors and Magically Sealed Doors retain their own observation identities and state, separate from normal keyed doors. World Instance exposes the target lookup and world-state operations needed by CORE without merging these object types.
 
-World Authority: **1.14.2**. World Instance: **1.7.18**. Runtime room-local hint visibility, observation action metadata, and False Wall demolition support are implemented in WORLD_INSTANCE.js. Source-level checks only; no live browser or in-game test has been performed.
+World Authority: **1.14.2**. World Instance: **1.7.19**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and False Wall demolition support are implemented in WORLD_INSTANCE.js. Source-level checks only; no live browser or in-game test has been performed.
 
 ## Deceptive object registration and Eye target data — World Instance 1.7.14
 
