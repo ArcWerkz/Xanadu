@@ -4242,4 +4242,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - After runtime startup, connect `createGameplayBlobRuntime()` to Gameplay Authority using the canonical session seed and capture the initial baseline plus subsequent committed Gameplay snapshots.
 - On both explicit fresh-session reset paths, close the previous adapter, reset Gameplay, plant a new seed, and connect a new session-scoped adapter.
 - Persistence initialization/capture errors remain isolated from gameplay startup and actions.
+- Browser verification now covers canonical-seed adapter creation and static `CORE_ENTRY.js` lifecycle wiring for startup and both reset paths.
 - No automatic reload restoration, World/Hostile/Battle persistence, or retention pruning was added.
