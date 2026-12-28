@@ -38,7 +38,7 @@ Booby Trapped Door LOCKPICK presents Yes / No. Yes has a Medium Chance to open u
 
 Magically Sealed Door DISPEL costs 1 MP per attempt. Medium Chance opens the door and disables the seal; Low Chance deals 1 Player damage and fails; Low Chance adds 1 MP to the cost on success (2 MP total).
 
-CORE_ENTRY version: **1.9.125**. This is a documentation/design contract; runtime implementation is pending.
+CORE_ENTRY version: **1.9.125**. Runtime implementation is documented at the top of this dossier.
 
 
 ## XMAP room snapshot generation — CORE_ENTRY 1.9.111
