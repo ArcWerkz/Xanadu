@@ -1,3 +1,11 @@
+## 2026-12-28 — Replace source-branch text entry with compact dropdown
+
+- Replaced the free-text/datalist branch prompt with a compact native dropdown in a small centered panel before runtime startup.
+- The dropdown retains `main` and `Performance/garbage-collection` as immediate choices and adds repository branches returned by GitHub without duplicates. Loading requires an explicit selection.
+- LOAD imports `CORE_ENTRY.js` from the selected branch and passes that exact branch as `xanaduRef`; CORE's branch-aware XMAP discovery and relative asset/module URLs therefore continue using the selected ref.
+- A failed branch import returns control to the selector for retry rather than trapping the player behind the fatal initialization overlay.
+- No gameplay Authority version changed; this is root entry-shell behavior.
+
 ## 2026-12-28 — Add source-branch startup interstitial
 
 - Added a compact page-load interstitial that asks the player to select or enter a Git branch before the game runtime starts. The branch list is populated from GitHub, with `main` and `Performance/garbage-collection` as offline-list fallbacks.
