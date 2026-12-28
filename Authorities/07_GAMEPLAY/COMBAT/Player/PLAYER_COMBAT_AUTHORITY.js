@@ -10,7 +10,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_COMBAT";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.2.1";
 
 function createPlayerCombatAuthority(dependencies = {}) {
     const state = {
@@ -199,6 +199,12 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 throw new Error(
                     "Player turn changed before action completion."
                 );
+            }
+
+            // Spend the Party Press Turn on the resolved Player action,
+            // before advancing to the next participant phase.
+            if (!state.turnAuthority.consumePressTurnAction("party", "player")) {
+                throw new Error("Turn Authority did not accept the resolved Player action's Press Turn.");
             }
 
             const advanced =
