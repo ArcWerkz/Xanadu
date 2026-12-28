@@ -13,7 +13,7 @@ const RECEPTACLE_ID = "GAMEPLAY_STATE_BLOB_RECEPTACLE";
 const RECEPTACLE_VERSION = "0.1.0";
 const BLOB_TYPE = "XANADU_GAMEPLAY_STATE_BLOB";
 const DATABASE_NAME = "xanadu-gameplay-state";
-const DATABASE_VERSION = 2;
+const DATABASE_VERSION = 3;
 
 function cloneJson(value, label = "value", seen = new WeakSet()) {
     if (value === undefined) return undefined;
@@ -228,7 +228,7 @@ export function createGameplayStateBlobReceptacle({
 
         const blob = {
             type: BLOB_TYPE,
-            schemaVersion: 1,
+            schemaVersion: 2,
             owner: "Gameplay",
             authorityId,
             authorityVersion,
@@ -236,7 +236,7 @@ export function createGameplayStateBlobReceptacle({
             payload: safePayload,
             payloadHash,
             createdAt,
-            integrity: { algorithm: "SHA-256", verified: true }
+            integrity: { algorithm: "SHA-256", canonicalEncoding: "typed-json-v1", verified: true }
         };
         const revisionRecord = {
             revisionKey: key, sessionId, authorityId, authorityVersion, revision,
@@ -277,6 +277,10 @@ export function createGameplayStateBlobReceptacle({
         }
         const blob = await storage.getBlob(blobToken);
         if (!blob) return null;
+        if (blob.schemaVersion !== 2 ||
+            blob.integrity?.canonicalEncoding !== "typed-json-v1") {
+            throw new Error("[XANADU] Gameplay blob schema or canonical encoding is incompatible.");
+        }
         const payload = cloneJson(blob.payload, "Stored Gameplay payload");
         const actualHash = await hashPayload(payload);
         if (actualHash !== blob.payloadHash || blobToken !== expectedPrefix + actualHash) {
