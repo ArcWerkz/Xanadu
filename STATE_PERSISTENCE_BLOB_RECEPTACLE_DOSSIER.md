@@ -880,3 +880,12 @@ The implemented token is version-scoped: `gameplay:v<authority-version>:sha256:<
 Revision, session, parent-token, operation, event, and timestamp data belong to revision/operation records rather than the immutable content payload. Reusing a blob therefore does not reuse or overwrite the identity of a later commit occurrence.
 
 The IndexedDB schema is at database version **2**. The upgrade removes the earlier unique `payloadHash` index because payload hashes may legitimately recur across Authority-version namespaces.
+
+
+### F.10.2 Inspection and deduplication safeguards
+
+The receptacle exposes read access for a retained blob, a Gameplay revision record, and an operation record. These reads return detached data and do not mutate Gameplay or create new blobs.
+
+Before reusing an existing content-addressed blob, capture verifies that the stored payload still hashes to the expected digest and that its Authority version matches the current receptacle. A mismatch rejects reuse rather than publishing another revision reference to an unverified payload.
+
+The IndexedDB upgrade path is database version **2** and removes the earlier unique payload-hash index if present. Blob tokens are Authority-version-scoped; payload hashes remain hashes of canonical Gameplay payload content.
