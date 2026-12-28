@@ -230,6 +230,7 @@ function startHostileBlobCapture(captureInitialState = true) {
                 },
                 manifestations: manifestations.manifestations || [],
                 lastTriggeredManifestation: manifestations.lastTriggeredManifestation || null,
+                nextManifestationNumber: manifestations.nextManifestationNumber,
                 stalkerMarkers: activeStalkerMarkers.map(marker => ({
                     ...marker,
                     position: marker.position ? { ...marker.position } : null
@@ -272,7 +273,8 @@ async function restoreHostileBlobExact(blobToken) {
             const encounter = YOMA_ENCOUNTER_AUTHORITY.validateSnapshot(payload.encounter);
             const manifestations = YOMA_MANIFESTATION_AUTHORITY.validateSnapshot({
                 manifestations: payload.manifestations,
-                lastTriggeredManifestation: payload.lastTriggeredManifestation
+                lastTriggeredManifestation: payload.lastTriggeredManifestation,
+                nextManifestationNumber: payload.nextManifestationNumber
             });
             if (!Array.isArray(payload.stalkerMarkers) || !Number.isInteger(payload.stalkerEncounterNumber) || payload.stalkerEncounterNumber < 0 || (payload.lastStalkerRoomId !== null && typeof payload.lastStalkerRoomId !== "string")) {
                 throw new TypeError("Hostile stalker state is invalid.");
@@ -302,7 +304,8 @@ async function restoreHostileBlobExact(blobToken) {
             YOMA_ENCOUNTER_AUTHORITY.restoreSnapshot(payload.encounter);
             YOMA_MANIFESTATION_AUTHORITY.restoreSnapshot({
                 manifestations: payload.manifestations,
-                lastTriggeredManifestation: payload.lastTriggeredManifestation
+                lastTriggeredManifestation: payload.lastTriggeredManifestation,
+                nextManifestationNumber: payload.nextManifestationNumber
             });
             activeStalkerMarkers = structuredClone(payload.stalkerMarkers);
             stalkerEncounterNumber = payload.stalkerEncounterNumber;
@@ -323,6 +326,7 @@ async function restoreHostileBlobExact(blobToken) {
                 },
                 manifestations: manifestations.manifestations || [],
                 lastTriggeredManifestation: manifestations.lastTriggeredManifestation || null,
+                nextManifestationNumber: manifestations.nextManifestationNumber,
                 stalkerMarkers: activeStalkerMarkers.map(marker => ({
                     ...marker,
                     position: marker.position ? { ...marker.position } : null
@@ -8530,7 +8534,8 @@ function restoreHostileMapPersistence(mapId) {
     lastStalkerRoomId = saved.lastStalkerRoomId ?? null;
     YOMA_MANIFESTATION_AUTHORITY.restoreSnapshot({
         manifestations: restored,
-        lastTriggeredManifestation: state.lastTriggeredManifestation
+        lastTriggeredManifestation: state.lastTriggeredManifestation,
+        nextManifestationNumber: state.nextManifestationNumber
     });
     return true;
 }
