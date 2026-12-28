@@ -1,3 +1,10 @@
+## 2026-12-28 — Verify Gameplay blob persistence in Chromium
+
+- Added `GAMEPLAY_STATE_BLOB_RECEPTACLE.browser.test.mjs`, a Playwright/Chromium integration test using the browser's real IndexedDB implementation.
+- Verified three ordered capture occurrences, content-addressed deduplication, and persistence across a fresh storage/receptacle instance (reload simulation), including latest revision, payload, operation record, parent linkage, and retention of an earlier blob.
+- Extended the Gameplay blob model workflow to install Playwright Chromium and run the browser integration test after the existing Node suite. Both test stages passed in GitHub Actions: [Chromium IndexedDB integration run](https://github.com/ArcWerkz/Xanadu/actions/runs/52393590687).
+- Updated Section F.10.5 of the persistence dossier. No production bootstrap wiring, run/session identity, other owner, UI, or retention-policy changes were made. No GC/frame-time improvement is claimed.
+
 ## 2026-12-28 — Finalize Gameplay blob persistence model and verification
 
 - Changed new Gameplay blobs to store the typed canonical payload string (\`payloadEncoding\`) rather than a second cloned nested object. Capture now canonicalizes the detached Gameplay subscriber snapshot directly; retrieval verifies the hash before decoding.
