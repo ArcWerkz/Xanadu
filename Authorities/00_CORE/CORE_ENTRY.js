@@ -5472,7 +5472,7 @@ function resolvePlayerRoundStartDurations() {
                     ? { vitals: { ...participant.vitals, targetable: true } }
                     : {})
             });
-            if (participant.id === "dog" && !conditions.some(condition => condition.type === "hound_wolf_frenzy") &&
+            if (participant.id === "hound" && !conditions.some(condition => condition.type === "hound_wolf_frenzy") &&
                 (participant.conditions || []).some(condition => condition.type === "hound_wolf_frenzy")) {
                 logCombat("Hound's wolf-form surge ended.");
             }
