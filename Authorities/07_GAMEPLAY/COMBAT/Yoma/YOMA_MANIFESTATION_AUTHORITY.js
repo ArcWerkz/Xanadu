@@ -328,7 +328,7 @@ export function createYomaManifestationAuthority() {
                 metadata: saved.metadata && typeof saved.metadata === "object" && !Array.isArray(saved.metadata) ? clone(saved.metadata) : {}
             };
         });
-        const generatedNumbers = records.map(record => /^yoma-manifestation-(\\d+)$/.exec(record.id)).filter(Boolean).map(match => Number(match[1]));
+        const generatedNumbers = records.map(record => /^yoma-manifestation-(\d+)$/.exec(record.id)).filter(Boolean).map(match => Number(match[1]));
         const minimumNextNumber = Math.max(1, ...generatedNumbers.map(number => number + 1));
         const nextNumber = snapshot.nextManifestationNumber === undefined ? minimumNextNumber : snapshot.nextManifestationNumber;
         if (!Number.isInteger(nextNumber) || nextNumber < minimumNextNumber) throw new RangeError("Saved next manifestation number is invalid.");
