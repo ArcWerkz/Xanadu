@@ -1,3 +1,10 @@
+## 2026-12-27 — Falsifier deceptive-state serialization
+
+- Dungeon Map Designer adds the one-tile black open-square Falsifier Tool, state dropdown, candle placement, and False Door / False Candle preview outlines.
+- XMAP mapdata now carries additive deception=target|state records; JSON object sidecars may carry a deceptions array. Supported states: False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, and Magically Sealed Door.
+- Dungeon Builder validates each state against its base placement, wall profile, or in-bounds door-edge target and returns normalized deceptions on the decoded floor. XMAP archive version is unchanged.
+- Dungeon Builder advanced to **1.7.2**. Static syntax and parser round-trip checks passed; no live browser Designer session was run.
+
 ## 2026-12-27 — Authored Preview Floor and temporary Designer render
 
 - Added the `previewFloor` role to the Dungeon Map Designer. An exported XMAP must contain exactly one Preview Floor and exactly one `previewPlayer=x|z|direction` marker on walkable terrain; the Preview Player is distinct from the ordinary Player start and carries the camera's cardinal facing.
