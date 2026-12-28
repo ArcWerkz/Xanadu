@@ -48,6 +48,23 @@ try {
             stalkerEncounterNumber: 1
         };
         const stable = value => Array.isArray(value) ? "[" + value.map(stable).join(",") + "]" : value && typeof value === "object" ? "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stable(value[key])).join(",") + "}" : JSON.stringify(value);
+        const coreResponse = await fetch("/Authorities/00_CORE/CORE_ENTRY.js");
+        const encounterResponse = await fetch("/Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js");
+        const manifestationResponse = await fetch("/Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js");
+        if (!coreResponse.ok || !encounterResponse.ok || !manifestationResponse.ok) throw new Error("Hostile owner source could not be loaded for wiring verification.");
+        const coreSource = await coreResponse.text();
+        const encounterSource = await encounterResponse.text();
+        const manifestationSource = await manifestationResponse.text();
+        const mapCapture = coreSource.match(/function captureMapPersistence\\(mapData\\) \\{[\\s\\S]*?\\n\\}/)?.[0] || "";
+        if (!coreSource.includes("restoreHostileBlobExact") ||
+            !coreSource.includes("YOMA_ENCOUNTER_AUTHORITY.validateSnapshot") ||
+            !coreSource.includes("YOMA_MANIFESTATION_AUTHORITY.validateSnapshot") ||
+            !coreSource.includes("restoreHostileMapPersistence") ||
+            mapCapture.includes("manifestations:") || mapCapture.includes("stalkerMarkers:") ||
+            !encounterSource.includes('const AUTHORITY_VERSION = "1.4.2"') ||
+            !manifestationSource.includes('const AUTHORITY_VERSION = "1.3.1"')) {
+            throw new Error("Hostile owner wiring or World/Hostile persistence separation is incomplete.");
+        }
         const store = makeStore();
         const first = await store.captureCommitted(payload, { reason: "initial-baseline", source: ["YOMA_MANIFESTATION"] });
         const second = await store.captureCommitted(payload, { reason: "stalker-committed", source: ["CORE_ENTRY"], forceEvent: true });
