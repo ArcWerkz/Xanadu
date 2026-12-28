@@ -1,3 +1,9 @@
+## 2026-12-28 — Press Turn participant-action depletion
+
+- Enforced one full-icon consumption for every action that advances a participant's turn, across both Party and Enemy shared pools. Player actions, Companion actions, and Enemy actions all deplete their side's pool; skipped / interrupted scheduled actions also deplete one full icon when their turn advances.
+- Turn Authority now publishes its updated pool snapshot immediately after each consumption so the Interface refreshes the spent glyph state without waiting for a phase transition. Half-icons and partial attenuation remain out of scope for this interim rule.
+- Runtime version: Turn Authority **1.3.15**. Updated Combat and Combat Flow dossiers. Source-level verification only; no live browser / gameplay test was performed.
+
 ## 2026-12-27 — Dungeon Map Designer directional rotation handles
 
 - Unified the on-map red-arrow rotation handle across directional authored elements. Selected wall-mounted Torches now rotate among cardinal edges; selected Pillars rotate among cardinal edges or diagonal corners. Double-click rotation remains as a shortcut.
