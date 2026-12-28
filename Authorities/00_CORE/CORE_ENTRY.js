@@ -4569,7 +4569,14 @@ async function resolveCompanionSlot(companion) {
             }
         }
     } else {
-        logCombat(current.name + " held position; its passive effects remain active.");
+        const target = getLivingEnemies()[0];
+        if (target) {
+            const baseDamage = Math.max(1, Number(current.metadata?.baseDamage) || 1);
+            const damage = applyCombatDamage(target.id, baseDamage, current.id);
+            logCombat(current.name + " made an automatic basic attack on " + target.name + ": " + damage.damage + " damage. Its passive effects remain active.");
+        } else {
+            logCombat(current.name + " held position; its passive effects remain active.");
+        }
     }
     flushPendingEnemyRewards();
 }
