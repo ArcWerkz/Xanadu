@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.114";
+const AUTHORITY_VERSION = "1.26.115";
 
 const xmapPreviewTasks = new Map();
 
@@ -2554,6 +2554,30 @@ function createStyles() {
 
         }
 
+        /* TEST SANDBOX IDENTIFIER — persistent across menu and gameplay */
+        .xan-sandbox-indicator {
+            position: absolute;
+            top: max(10px, env(safe-area-inset-top, 0px));
+            right: max(12px, env(safe-area-inset-right, 0px));
+            z-index: 10000;
+            padding: 6px 9px;
+            border: 1px solid rgba(190, 151, 91, .72);
+            background: rgba(8, 9, 11, .82);
+            color: #d6ad70;
+            font: 10px/1.25 monospace;
+            letter-spacing: 1.2px;
+            text-align: right;
+            text-shadow: 0 1px 5px rgba(0,0,0,.9);
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .xan-sandbox-indicator strong {
+            display: block;
+            color: #e8c58e;
+            font-weight: 700;
+        }
+
         /* MAIN MENU */
         #xanadu-interface.xan-menu-active > .xan-main-menu {
             display: flex;
@@ -3151,6 +3175,10 @@ function createInterface(mount) {
     root.id = "xanadu-interface";
 
     root.innerHTML = `
+        <div class="xan-sandbox-indicator" role="note" aria-label="Test sandbox environment">
+            <strong>TEST SANDBOX</strong>
+            PERFORMANCE / GARBAGE-COLLECTION
+        </div>
         <section class="xan-main-menu" data-role="main-menu" aria-label="Xanadu main menu">
             <div class="xan-menu-backdrop" aria-hidden="true">
                 <img data-role="menu-map-background" alt="">
