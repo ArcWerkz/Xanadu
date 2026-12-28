@@ -258,7 +258,8 @@ test("blob runtime disables itself when durable browser storage is unavailable",
     const authority = fakeAuthority(makeState(11), 0);
     const runtime = createGameplayBlobRuntime({
         authority,
-        sessionId: "test-session-no-indexeddb"
+        sessionId: "test-session-no-indexeddb",
+        onError: () => {}
     });
 
     assert.equal(runtime.enabled, false);
