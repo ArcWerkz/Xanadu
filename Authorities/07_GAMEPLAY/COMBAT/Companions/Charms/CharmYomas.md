@@ -138,4 +138,4 @@ The current design specifies a **100 Gold** payment per Cursed Pot combat-turn r
 
 ## Charm Yōma Press Turn action boundary
 
-When a summoned Charm Yōma's scheduled Companion action begins, one icon is consumed from the shared Party Press Turn pool before its attack or skill resolves. Each Charm Yōma action consumes one icon regardless of the number of targets affected. The updated pool is published immediately; phase progression does not charge the same action again.
+When a summoned Charm Yōma's scheduled Companion action begins, one icon is consumed from the shared Party Press Turn pool before its attack or skill resolves. Each Charm Yōma action consumes one icon regardless of the number of targets affected. Its action does not resolve if the Party pool has no remaining icon. The updated pool is published immediately; phase progression does not charge the same action again.
