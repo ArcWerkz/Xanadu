@@ -122,3 +122,7 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 ## Shared Player Discipline interface construction
 
 This class uses the shared Player interface process: Character Select selects the class, and the Stance Discipline receives its own peer tab in the fixed Discipline sidebar. The current stance and its effects are presented in one view, with Grit and Grin as the only stance controls. Pugilism remains a combat-action grouping whose commands appear in the Player Combat action menu, not a second Discipline tab. Class differences determine tab count and content, not a different Player construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
+
+## Duration clock clarification
+
+Athletics' positive 2-turn effect is measured in Player returns, not in each individual enemy action. It advances when Player control returns. The first two non-evaded incoming hits still trigger their separate Counter responses; those responses do not refresh or end Athletics. Runtime clock contract: CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, Skill Ledger **1.0.41**.
