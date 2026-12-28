@@ -202,7 +202,7 @@ export function createHostileStateBlobReceptacle({ storage = createIndexedDbHost
         if (result === false) throw new Error("Hostile owner authorities did not confirm restoration.");
         const verification = await read();
         if (canonical(verification) !== canonical(source.payload)) throw new Error("Hostile restored live state does not match the source payload.");
-        const retained = await captureCommitted(source.payload, { reason: "exact-restore", source: ["Hostile restore", token] });
+        const retained = await captureCommitted(source.payload, { reason: "exact-restore", source: ["Hostile restore", token], forceEvent: true });
         return Object.freeze({ restored: true, sourceBlobToken: token, restoreEventId: retained.event.eventId, payload: clone(source.payload) });
     }
     return Object.freeze({
