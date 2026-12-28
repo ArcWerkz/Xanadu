@@ -142,6 +142,10 @@ function createTurnAuthority(dependencies = {}) {
         state.activeActorIds = [];
         state.actionRequired = false;
         state.playerBonusActions = 0;
+        state.pressTurns = {
+            party: { initial: 0, remaining: 0 },
+            enemy: { initial: 0, remaining: 0 }
+        };
         state.advancing = false;
 
         publish();
