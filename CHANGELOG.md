@@ -1,8 +1,8 @@
 ## 2026-12-28 — Implement Player primary-stat runtime contributions
 
-- CORE_ENTRY **1.9.146** replaces the legacy +0.10-per-point damage calculation with WIT +0.5 Spell / Discipline damage, WIT +0.5 Discipline damage, MIGHT +0.20 Discipline damage, MIGHT +0.25 Class Ability damage, and SOUL +0.25 Companion damage per point. WIT and MIGHT contributions stack for Discipline damage.
+- CORE_ENTRY **1.9.146** replaces the legacy +0.10-per-point damage calculation with WIT +0.5 Spell damage and +0.5 Discipline damage, MIGHT +0.20 Discipline damage, MIGHT +0.25 Class Ability damage, and SOUL +0.25 Companion damage per point. WIT and MIGHT contributions stack for Discipline damage.
 - CORE's shared damage pipeline applies MIGHT's +0.01% general damage reduction per point to damage received by the Player.
-- Gameplay State Authority **1.5.14** starts the Player at 11/11 HP and 5.1/5.1 MP from the baseline SOUL contribution, applies SOUL / WIT resource gains as stats increase, includes equipped SOUL / WIT stat bonuses in effective maxima, and retains the existing random level-up resource gains and full restoration.
+- Gameplay State Authority **1.5.15** starts the Player at 11/11 HP and 5.1/5.1 MP from the baseline SOUL contribution, applies SOUL / WIT resource gains as stats increase, includes equipped SOUL / WIT stat bonuses in effective maxima, and retains the existing random level-up resource gains and full restoration.
 - Skill Execution Authority **1.1.11** applies SOUL Companion damage and MIGHT Player damage reduction to Yōma skill damage. HUMANITY ailment evasion applies at the current hostile Roar stagger application, at +3 percentage points per complete 5 HUMANITY.
 - WIT Spell damage is wired in the shared stat resolver; no currently connected Player Spellbook Spell deals direct damage.
 - HUMANITY's +0.01% favorable-event outcome modifier is not yet wired. Existing multi-outcome event tables do not specify which unfavorable outcome(s) surrender probability to the favorable result; no redistribution rule was invented.
