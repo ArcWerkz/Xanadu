@@ -10,7 +10,7 @@ test("Hostile category writes immutable content and separate event identities", 
     const receptacle = createHostileStateBlobReceptacle({ storage, sessionId: "hostile-test-session", idFactory: (() => { let id = 0; return () => "event-" + (++id); })() });
     const payload = { encounter: { movementSteps: 4, encounterNumber: 2 }, manifestations: [{ id: "m1", active: false, triggered: true }], stalkers: [] };
     const first = await receptacle.captureCommitted(payload, { reason: "manifestation-triggered", source: ["YOMA_MANIFESTATION"] });
-    const second = await receptacle.captureCommitted(payload, { reason: "stalker-state-committed", source: ["CORE_ENTRY"] });
+    const second = await receptacle.captureCommitted(payload, { reason: "stalker-state-committed", source: ["CORE_ENTRY"], forceEvent: true });
     assert.equal(first.blobStored, true);
     assert.equal(second.blobStored, false);
     assert.notEqual(first.event.eventId, second.event.eventId);
