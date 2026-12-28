@@ -458,6 +458,7 @@ function processStalkerRoomStep(playerState) {
     const roomId = getMapRoomId(playerState);
     if (isSafeRoom(playerState)) {
         lastStalkerRoomId = roomId;
+        hostileBlobRuntime?.captureNow?.("stalker-safe-room-step", "CORE_ENTRY");
         return true;
     }
     if (roomId !== lastStalkerRoomId) {
@@ -477,7 +478,7 @@ function processStalkerRoomStep(playerState) {
             console.error("[XANADU] Stalker room ambush could not begin.", error);
         }
     }
-    if (!roomId) return false;
+    if (!roomId) { hostileBlobRuntime?.captureNow?.("stalker-room-step", "CORE_ENTRY"); return false; }
     for (const marker of activeStalkerMarkers) {
         if (marker.roomId !== roomId || marker.armed || marker.ambushTriggered) continue;
         marker.stepsInsideRoom++;
@@ -486,6 +487,7 @@ function processStalkerRoomStep(playerState) {
             GAME_STATE_AUTHORITY.addLog("Something is approaching fast.", "exploration");
         }
     }
+    hostileBlobRuntime?.captureNow?.("stalker-room-step", "CORE_ENTRY");
     return false;
 }
 
@@ -8504,9 +8506,11 @@ function captureHostileMapPersistence(mapData) {
         stalkerMarkers: activeStalkerMarkers.map(marker => ({
             ...marker,
             position: marker.position ? { ...marker.position } : null
-        }))
+        })),
+        lastStalkerRoomId
     };
     hostileMapPersistenceLedger.set(mapData.id, structuredClone(snapshot));
+    hostileBlobRuntime?.captureNow?.("hostile-map-state-commit", "CORE_ENTRY");
     return snapshot;
 }
 
@@ -8527,6 +8531,7 @@ function restoreHostileMapPersistence(mapId) {
         lastTriggeredManifestation: state.lastTriggeredManifestation
     });
     activeStalkerMarkers = structuredClone(saved.stalkerMarkers);
+    lastStalkerRoomId = saved.lastStalkerRoomId ?? null;
     return true;
 }
 
