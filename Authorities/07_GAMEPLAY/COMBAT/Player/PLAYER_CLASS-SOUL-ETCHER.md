@@ -80,6 +80,7 @@ Body Horror is a living-flesh cultivation Discipline. Its interface is a heart g
 
 #### Organelle
 - **Starting HP:** 2; has no MAX HP cap.
+- **Same-turn death:** If an Organelle dies during the same combat round in which it was summoned, the Player gains temporary Bio Resilience equal to the Organelle's maximum HP at death (tracked by its peak HP). This temporary HP is non-subtractive, absorbs incoming damage before underlying Player HP, and any unspent amount expires at the start of the next Player turn.
 - **Expiry:** Reaching Organelle stage extends the clone's expiry by 1 turn.
 - **Substitution:** Medium Chance (40%) to sacrifice itself and absorb the Player's next incoming damage instance instead of drawing aggro. This passive is shared by Pound of Flesh and Organelle; Perfect Clone does not have Substitution.
 - **Absorb behaviour:** If another living Companion is present, High Chance (65%) to cast Absorb on its turn. The Organelle is the caster, so it receives the 2-turn regeneration on success or takes the 2-damage failure penalty.
@@ -159,4 +160,4 @@ The normalized Heart ratio is displayed to six decimal places: four primary digi
 
 ## Duration clock clarification
 
-Crystallize's active window is measured in two returns to Player control and expires on the second return, before the Player acts. Enemy Crystal Stacks and their accumulated Stun buildup remain a separate two-turn expiry rule; they do not inherit Crystallize's Player-return clock. Body Horror's Split Off is a different mechanic from hostile Yōma Split Off: Body Horror creates/evolves flesh Companions, whose Substantiate, evolution, and expiry remain tied to their own scheduled Companion behavior. Runtime clock contract: CORE_ENTRY **1.9.134**, Turn Authority **1.3.7**, Skill Ledger **1.0.41**.
+Crystallize's active window is measured in two returns to Player control and expires on the second return, before the Player acts. Enemy Crystal Stacks and their accumulated Stun buildup remain a separate two-turn expiry rule; they do not inherit Crystallize's Player-return clock. Body Horror's Split Off is a different mechanic from hostile Yōma Split Off: Body Horror creates/evolves flesh Companions, whose Substantiate, evolution, and expiry remain tied to their own scheduled Companion behavior. Runtime clock and Bio Resilience contract: CORE_ENTRY **1.9.135**, Turn Authority **1.3.7**, Skill Ledger **1.0.41**.
