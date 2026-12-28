@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.12";
+const AUTHORITY_VERSION = "1.3.13";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -146,16 +146,12 @@ function createTurnAuthority(dependencies = {}) {
         if (!isBattleActive()) return false;
         if (side === "party" && state.phase !== TURN_PHASES.DOG) return false;
         if (side === "enemy" && state.phase !== TURN_PHASES.ENEMY) return false;
-        const consumed = consumePressTurnActionInternal(side);
-        if (consumed) publish();
-        return consumed;
+        return consumePressTurnActionInternal(side);
     }
 
     function grantCompanionBonusAction(count = 1) {
         if (state.phase !== TURN_PHASES.DOG || !isBattleActive()) return false;
-        const granted = addPressTurnActions("party", count);
-        if (granted) publish();
-        return granted;
+        return addPressTurnActions("party", count);
     }
 
     function isBattleActive() {
