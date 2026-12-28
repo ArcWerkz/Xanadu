@@ -4250,3 +4250,14 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Persistence initialization/capture errors remain isolated from gameplay startup and actions.
 - Browser verification now covers canonical-seed adapter creation and static `CORE_ENTRY.js` lifecycle wiring for startup and both reset paths.
 - No automatic reload restoration, World/Hostile/Battle persistence, or retention pruning was added.
+
+
+## 2026-12-28 — Implement Hostile persistence category
+
+- Added `HOSTILE_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `HOSTILE_BLOB_COMMIT_ADAPTER.js`. Hostile is a persistence category spanning existing owners, not a new Authority.
+- Added immutable canonical Hostile blobs, SHA-256 integrity verification, content deduplication, separate event identities, durable session-scoped event sequencing, parent-blob linkage, IndexedDB storage, and deterministic memory storage.
+- Added owner-mediated snapshot validation/restoration to Yōma Encounter Authority **1.4.2** and Yōma Manifestation Authority **1.3.0**.
+- Updated CORE_ENTRY to **1.9.150**. Hostile capture uses the canonical session seed and observes Yōma Encounter and Yōma Manifestation commits; the composite payload includes CORE stalker markers and map identity. Fresh-session capture is reconnected after reset state is established.
+- Split map-bound manifestation/stalker persistence into a separate Hostile ledger, leaving World map persistence with World and Talker state.
+- Added Node and real-browser IndexedDB diagnostics and extended the existing workflow to run both Gameplay and Hostile suites.
+- No Battle persistence, Logs applet/UI, automatic reload restore, pruning, or measured GC/frame-time benchmark is claimed. CORE-only stalker changes without an owner notification or map persistence boundary remain a known capture-hook gap.
