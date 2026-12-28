@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.152
+   Version: 1.9.153
 
    Responsibilities:
    - Register all runtime authorities.
@@ -9417,8 +9417,11 @@ console.info(
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
+                    hostileMapPersistenceLedger.clear();
                     roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
-                    WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
+                    WORLD_AUTHORITY.resetSession();
+                    buildStalkerMarkers(talkerMapData);
+                    YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
                     CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions=0;
                     hunterPoachSkipNextPlayerTurn=false; hunterShotCorrection=null; mercenarySedativeSkipNextPlayerTurn=false; gamblerCylinderState=null; companionTurnState=null; spectreProtectionStepsRemaining=0; activeTalkerEncounter=null;
@@ -9433,7 +9436,7 @@ console.info(
                     flushPendingEnemyRewards();
                     BATTLE_AUTHORITY.resetBattle();
                     pendingDoorUnlock = null;
-                    pendingDeceptivePrompt = null;extinguishedFalseCandles.clear();falseDoorRequirementLedger.clear();falseDoorSwitches.clear();falseCandleDoorLinks.clear();falseDoorWorldIds.clear();falseDoorKeyById.clear();mapPersistenceLedger.clear();
+                    pendingDeceptivePrompt = null;extinguishedFalseCandles.clear();falseDoorRequirementLedger.clear();falseDoorSwitches.clear();falseCandleDoorLinks.clear();falseDoorWorldIds.clear();falseDoorKeyById.clear();mapPersistenceLedger.clear();hostileMapPersistenceLedger.clear();
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
                     INTERFACE_AUTHORITY.setTalkEncounter(null);
@@ -9450,6 +9453,7 @@ console.info(
                     startGameplayBlobCapture();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
+                    buildStalkerMarkers(talkerMapData);
                     YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for (const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
                         includeInactive: true,
