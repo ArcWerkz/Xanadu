@@ -16,6 +16,7 @@ const DATABASE_NAME = "xanadu-gameplay-state";
 const DATABASE_VERSION = 2;
 
 function cloneJson(value, label = "value", seen = new WeakSet()) {
+    if (value === undefined) return undefined;
     if (value === null || typeof value === "string" || typeof value === "boolean") return value;
     if (typeof value === "number") {
         if (!Number.isFinite(value)) throw new TypeError("[XANADU] " + label + " contains a non-finite number.");
@@ -39,12 +40,17 @@ function cloneJson(value, label = "value", seen = new WeakSet()) {
 }
 
 function canonicalize(value) {
-    if (Array.isArray(value)) return "[" + value.map(canonicalize).join(",") + "]";
-    if (value && typeof value === "object") {
-        return "{" + Object.keys(value).sort()
-            .map(key => JSON.stringify(key) + ":" + canonicalize(value[key])).join(",") + "}";
+    if (value === undefined) return '["undefined"]';
+    if (value === null) return '["null"]';
+    if (typeof value === "string") return '["string",' + JSON.stringify(value) + "]";
+    if (typeof value === "boolean") return '["boolean",' + String(value) + "]";
+    if (typeof value === "number") return '["number",' + JSON.stringify(value) + "]";
+    if (Array.isArray(value)) {
+        return '["array",[' + value.map(canonicalize).join(",") + "]]";
     }
-    return JSON.stringify(value);
+    return '["object",[' + Object.keys(value).sort()
+        .map(key => "[" + JSON.stringify(key) + "," + canonicalize(value[key]) + "]")
+        .join(",") + "]]";
 }
 
 async function hashPayload(payload) {
@@ -191,7 +197,8 @@ export function createGameplayStateBlobReceptacle({
     clock = () => new Date().toISOString(),
     idFactory = makeId
 } = {}) {
-    if (!storage || typeof storage.commitCapture !== "function") {
+    if (!storage || ["commitCapture", "getBlob", "getRevisionRecord", "getOperation"]
+        .some(method => typeof storage[method] !== "function")) {
         throw new TypeError("[XANADU] A compatible Gameplay blob storage adapter is required.");
     }
     if (typeof sessionId !== "string" || !sessionId.trim()) throw new TypeError("[XANADU] sessionId is required.");
