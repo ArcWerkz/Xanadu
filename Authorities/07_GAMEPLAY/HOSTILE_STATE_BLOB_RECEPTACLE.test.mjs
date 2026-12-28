@@ -115,7 +115,8 @@ test("Hostile adapter captures owner commits synchronously and suppresses unchan
             commit(next, event) {
                 state = structuredClone(next);
                 for (const listener of listeners) listener(structuredClone(state), event);
-            }
+            },
+            mutateWithoutCommit(next) { state = structuredClone(next); }
         };
     }
     const encounter = makeSource("YOMA_ENCOUNTER", { steps: 0 });
@@ -129,11 +130,11 @@ test("Hostile adapter captures owner commits synchronously and suppresses unchan
     await runtime.flush();
     encounter.commit({ steps: 1 }, "movement-step");
     // A later uncommitted mutation must not replace the state already queued.
-    encounter.commit({ steps: 2 }, "movement-step");
+    encounter.mutateWithoutCommit({ steps: 2 });
     await runtime.flush();
     const latest = await runtime.receptacle.getLatestEvent();
     const stored = await runtime.receptacle.readBlob(latest.blobToken);
-    assert.equal(stored.payload.encounter.steps, 2);
+    assert.equal(stored.payload.encounter.steps, 1);
     await runtime.captureNow("no-op-core-checkpoint", "CORE_ENTRY");
     await runtime.flush();
     const unchanged = await runtime.receptacle.getLatestEvent();
