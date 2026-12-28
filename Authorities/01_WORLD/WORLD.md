@@ -1,4 +1,4 @@
-## Chest scale and depletion lifecycle; Eye Scan target registration — World Instance 1.7.19
+## False-item room-local glow outlines; chest lifecycle and Eye Scan targets — World Instance 1.7.21
 
 World Instance uses one shared chest construction path for ordinary loot chests, Booby-Trapped Chests, and Stalker Mimic Chests. The in-game chest model scale is **0.5** of its previous size; the glow radius is reduced proportionally. This shared construction path applies the size reduction to every chest variant, including dynamically spawned normal chests and restored map-persistent chests.
 
@@ -12,7 +12,7 @@ The same depletion transition is used by ordinary chest opening, special chest r
 
 World Instance registers the Eye-observable world targets and exposes their stable identity and current object metadata to CORE. The default interaction button remains **INSPECT** until a full Eye Scan completes; Interface Authority then selects the action context for the acquired target. Every authored false/deceptive item is an Eye target: False Walls (both tile-wall and wall-segment targets), False Candles, False Doors, Booby-Trapped Chests, Booby-Trapped Doors, and Magically Sealed Doors. Ordinary walls, floors, and ordinary non-special candles are excluded. Existing ordinary loot chests, decorative Stalker Mimic Chests, torches, pillars, and Talker/NPC models remain eligible where registered. Eye ray selection must resolve registered false-item targets even when their target proxy overlaps the corresponding authored wall surface; unrelated nearer geometry remains an occluder.
 
-False Doors and False Candles receive the hinting outline only while the Player is in the same room as the outlined object. The outline must be hidden when the Player is in a different room; World Instance resolves room membership from active map room tiles and refreshes outline visibility as the Player position changes. Target registration and outline visibility are separate concerns.
+All six false/deceptive item types receive a faint, feathered beige glowing outline while the Player is in the same room: False Walls (tile-wall and wall-segment targets), False Candles, False Doors, Booby-Trapped Chests, Booby-Trapped Doors, and Magically Sealed Doors. The glow uses a soft outer halo with a restrained beige contour; it is not an Eye Scan requirement and does not reveal ordinary walls, floors, ordinary candles, or other non-false objects. Each outline is hidden when the Player is outside that item's room and becomes visible again on room entry. World Instance resolves room membership from active map room tiles and refreshes visibility as the Player position changes. Target registration, outline rendering, and outline visibility remain separate concerns.
 
 False Wall and False Door are distinct types. False Wall's **DEMOLISH** action removes the matching authored wall geometry and its observation target, exposing the passage. False Door action context is supplied to the Eye observation from the active candle-association state. False Door action context depends on nearby False Candles: **ANALYZE** when candles are nearby, with the interaction explaining that a switch must be found elsewhere; **LOCKPICK** when no candles are nearby. False Door LOCKPICK has a Medium Chance (40%) to open and a Medium Chance (40%) to leave the door damaged and impassable.
 
@@ -20,7 +20,7 @@ False Candle **EXTINGUISH** activates its associated False Door switch. Associat
 
 Booby-Trapped Chests remain special instance chests and distinct from Mimic Chests and ordinary loot chests. Their DISARM outcomes are resolved by CORE. Booby-Trapped Doors and Magically Sealed Doors retain their own observation identities and state, separate from normal keyed doors. World Instance exposes the target lookup and world-state operations needed by CORE without merging these object types.
 
-World Authority: **1.14.2**. World Instance: **1.7.20**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and False Wall demolition support are implemented in WORLD_INSTANCE.js. Source-level checks only; no live browser or in-game test has been performed.
+World Authority: **1.14.2**. World Instance: **1.7.21**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and False Wall demolition support are implemented in WORLD_INSTANCE.js. Source-level checks only; no live browser or in-game test has been performed.
 
 ## Deceptive object registration and Eye target data — World Instance 1.7.14
 
