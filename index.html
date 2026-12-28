@@ -598,7 +598,8 @@
             const runtimeState = {
                 initialized: false,
                 failed: false,
-                sourceBranch: null
+                sourceBranch: null,
+                sourceCommit: null
             };
 
             const branchScreen = document.getElementById("branch-screen");
@@ -618,12 +619,29 @@
 
                     branchStart.disabled = true;
                     branchSelect.disabled = true;
-                    branchStatus.textContent = "LOADING " + ref;
+                    branchStatus.textContent = "RESOLVING " + ref;
                     runtimeState.sourceBranch = ref;
 
                     try {
-                        const entryUrl = "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" +
-                            ref + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
+                        const commitResponse = await fetch(
+                            "https://api.github.com/repos/ArcWerkz/Xanadu/commits?sha=" +
+                                encodeURIComponent(ref) + "&per_page=1",
+                            { headers: { Accept: "application/vnd.github+json" } }
+                        );
+                        if (!commitResponse.ok) {
+                            throw new Error("Could not resolve branch " + ref + " (HTTP " + commitResponse.status + ").");
+                        }
+
+                        const commits = await commitResponse.json();
+                        const commitSha = Array.isArray(commits) ? commits[0]?.sha : null;
+                        if (!/^[a-f0-9]{40}$/i.test(String(commitSha || ""))) {
+                            throw new Error("GitHub did not return a valid commit for branch " + ref + ".");
+                        }
+
+                        runtimeState.sourceCommit = commitSha;
+                        branchStatus.textContent = "LOADING " + ref + " (" + commitSha.slice(0, 7) + ")";
+                        const entryUrl = "https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@" +
+                            commitSha + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
                             encodeURIComponent(ref);
                         await import(entryUrl);
                         branchScreen.classList.add("hidden");
@@ -634,7 +652,6 @@
                         console.error("[XANADU] Selected source branch could not be loaded:", error);
                     }
                 },
-
                 setStatus(message) {
                     if (loadingStatus) {
                         loadingStatus.textContent = String(message);
