@@ -1,3 +1,8 @@
+## Service panel access — Interface Authority 1.26.109
+
+The service header is hidden by default. The only visible service-panel control is the gear glyph fixed in the top-left corner. Activating the gear reveals the header and service choices; selecting a service closes the header and opens the existing service pane. Activating the gear again closes the header. Existing service actions and panel content are unchanged.
+
+
 ## Service panel access — Interface Authority 1.26.108
 
 The Service tray is hidden by default. A gear glyph in the top-left of the gameplay header toggles the service tray open and closed. Selecting a service closes the tray and opens that service's existing panel. Service actions, content, and the separate panel close control retain their existing behavior.
