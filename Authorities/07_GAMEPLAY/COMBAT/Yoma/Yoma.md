@@ -237,4 +237,4 @@ Hostile Split Off copies use a separate utility-turn lifetime: each copy loses o
 
 ## Enemy Press Turn action boundary
 
-When a hostile Yōma's scheduled Enemy action begins, one icon is consumed from the shared Enemy Press Turn pool before its attack or skill resolves. One action consumes one icon regardless of the number of targets affected. Turn Authority publishes the changed pool immediately; phase progression does not charge the same action again.
+When a hostile Yōma's scheduled Enemy action begins, one icon is consumed from the shared Enemy Press Turn pool before its attack or skill resolves. One action consumes one icon regardless of the number of targets affected. Turn Authority publishes the changed pool immediately; phase progression does not charge the same action again. A missing or defeated Enemy has no action and does not consume an icon.
