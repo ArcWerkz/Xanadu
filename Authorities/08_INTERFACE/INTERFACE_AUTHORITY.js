@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.110";
+const AUTHORITY_VERSION = "1.26.111";
 
 const xmapPreviewTasks = new Map();
 
@@ -7200,7 +7200,6 @@ function handleClick(event) {
             return;
         }
         state.activeService = state.activeService === requested ? null : requested;
-        state.serviceTrayOpen = false;
         renderPanel();
         return;
     }
