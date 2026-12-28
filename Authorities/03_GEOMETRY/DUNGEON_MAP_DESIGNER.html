@@ -73,8 +73,8 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
     <details class="toolSection" open><summary>Walls · top-down profiles</summary><div class="toolSectionBody"><div class="palette" id="wallPalette"></div><div class="wallBrushControls"><label>Brush<select id="wallBrush" data-tip="Choose a 1×1, 3×3, or 5×5 wall-painting area."><option value="1">1×1 · 1 segment</option><option value="3">3×3 · 9 segments</option><option value="5">5×5 · 25 segments</option></select></label><button class="action" id="wallSubtract" type="button" aria-pressed="false" data-tip="Erase wall profiles by brushing across tiles, or erase traced wall segments by clicking or dragging across them.">ERASE WALLS</button></div><button class="action" id="wallLineMode" type="button" aria-pressed="false" data-tip="Smart Trace: drag along grid points and edges. The wall follows snapped boundaries only.">SMART TRACE</button></div></details>
     <details class="toolSection" open><summary>Edge markings</summary><div class="toolSectionBody"><div class="palette" id="edgePalette"></div></div></details>
     <details class="toolSection" open><summary>Room markers</summary><div class="toolSectionBody"><div class="palette" id="markerPalette"></div></div></details>
-    <details class="toolSection" open><summary>Selection</summary><div class="toolSectionBody"><div class="palette" id="selectionPalette"></div></div></details>
-    <details class="toolSection" open><summary>Objects</summary><div class="toolSectionBody"><div class="palette" id="objectPalette"></div><label>Falsifier state<select id="falsifierState" data-tip="Choose the deceptive state applied to an existing object, door edge, or wall profile."><option value="falseWall">False Wall</option><option value="falseDoor">False Door</option><option value="falseCandle">False Candle</option><option value="boobyTrappedChest">Booby Trapped Chest</option><option value="boobyTrappedDoor">Booby Trapped Door</option><option value="magicallySealedDoor">Magically Sealed Door</option></select></label></div></details>
+    <details class="toolSection" open><summary>Selection</summary><div class="toolSectionBody"><div class="palette" id="selectionPalette"></div><label>Falsifier state<select id="falsifierState" data-tip="Choose the deceptive state for the selected object, door edge, or wall profile."><option value="falseWall">False Wall</option><option value="falseDoor">False Door</option><option value="falseCandle">False Candle</option><option value="boobyTrappedChest">Booby Trapped Chest</option><option value="boobyTrappedDoor">Booby Trapped Door</option><option value="magicallySealedDoor">Magically Sealed Door</option></select></label><div id="falsifierTarget" class="muted">No Falsifier target selected.</div><button class="action" id="applyFalsifier" type="button" disabled>APPLY FALSIFIER</button></div></details>
+    <details class="toolSection" open><summary>Objects</summary><div class="toolSectionBody"><div class="palette" id="objectPalette"></div></div></details>
     <details class="toolSection" open><summary>Transitions</summary><div class="toolSectionBody"><div class="palette" id="transitionPalette"></div></div></details>
     
   </aside>
@@ -220,7 +220,7 @@ let chestSettings = new Map();
 let startPosition = null, battlePosition = null, previewPosition = null;
 let voidSettings = {voidDepth:2,voidEdgeThickness:0.04,voidMaterial:"black"};
 let transitions=new Map(),selectedTransitionId=null,transitionPending=null,floorLayers=[],activeFloorIndex=0,transitionSerial=1;
-let deceptions=new Map(),falsifierHover=null;
+let deceptions=new Map(),falsifierHover=null,falsifierSelection=null;
 let architecturalProfile={wallHeight:3};
 let lastStairStamp=null,stairStrokeLast=null;
 let selectedPlacementKey=null,selectDrag=null,facingDrag=null;
@@ -301,7 +301,7 @@ function makeMarkerPalette(){
   }
 }
 makeMarkerPalette();
-function makeSelectionPalette(){const root=document.getElementById("selectionPalette");const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip="Select placed objects, room markers, stairs, and portals. Click to select; drag to move; right-click to delete; double-click to rotate torches and pillars clockwise by 90 degrees.";b.innerHTML='<span class="swatch" style="background:#d8dce0;border-color:#fff"></span><span>Select objects</span>';activateTool(b,"select","select");root.appendChild(b);}
+function makeSelectionPalette(){const root=document.getElementById("selectionPalette");const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip="Select placed objects, room markers, stairs, and portals. Click to select; drag to move; right-click to delete; double-click to rotate torches and pillars clockwise by 90 degrees.";b.innerHTML='<span class="swatch" style="background:#d8dce0;border-color:#fff"></span><span>Select objects</span>';activateTool(b,"select","select");root.appendChild(b);const f=document.createElement("button");f.className="tool";f.type="button";f.dataset.tip="Select an existing object, door edge, or wall profile first. Choose its deceptive state, then press Apply Falsifier.";f.innerHTML='<span class="swatch" style="background:transparent;border:2px solid #000;outline:1px solid #d8dce0"></span><span>Falsifier Select</span>';activateTool(f,"falsifier","falsifier");root.appendChild(f);}
 makeSelectionPalette();
 function makeObjectPalette(){
   const root=document.getElementById("objectPalette");
@@ -310,7 +310,6 @@ function makeObjectPalette(){
     b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';
     activateTool(b,id,"object");root.appendChild(b);
   }
-  const falsifier=document.createElement("button");falsifier.className="tool";falsifier.type="button";falsifier.dataset.tip="Apply the selected deceptive state to an existing chest, candle, door edge, or wall profile. The black open square marks one tile.";falsifier.innerHTML='<span class="swatch" style="background:transparent;border:2px solid #000;outline:1px solid #d8dce0"></span><span>Falsifier Tool</span>';activateTool(falsifier,"falsifier","falsifier");root.appendChild(falsifier);
 }
 makeObjectPalette();
 function makeTransitionPalette(){const root=document.getElementById("transitionPalette");for(const [id,color,label] of TRANSITION_TOOLS){const b=document.createElement("button");b.className="tool";b.type="button";b.dataset.tip=TOOL_TIPS[id]||label;b.innerHTML='<span class="swatch" style="background:'+color+'"></span><span>'+label+'</span>';activateTool(b,id,"transition");root.appendChild(b);}}
@@ -369,7 +368,7 @@ function updateFacingFromPointer(event){if(!facingDrag)return;const rect=canvas.
 function renderTransitionRegistry(){syncActiveFloor();const list=document.getElementById("transitionList");if(!list)return;list.innerHTML="";const items=floorLayers.flatMap((f,i)=>[...f.transitions.values()].map(t=>({...t,floorIndex:i})));if(!items.length){list.textContent="No transitions placed.";return;}for(const t of items){const b=document.createElement("button");b.type="button";b.className="transitionItem"+(t.id===selectedTransitionId?" selected":"");b.textContent=t.id+" · "+t.kind.toUpperCase()+" · floor "+(t.floorIndex+1)+(t.destination?" → "+(t.destination.mapId||"map"):(t.kind==="area"?" · local portal pair":" · paired stair"))+(transitionUsesFacing(t)?" · "+(t.facing||"north"):"");b.dataset.tip=(t.kind==="area"?"Area Portal Pair · either endpoint activates":t.kind==="up"?"UP Stair":"DN Stair")+" · floor "+(t.floorIndex+1)+(transitionUsesFacing(t)?" · facing "+(t.facing||"north"):" · omnidirectional")+(t.destination?" · destination assigned":(t.kind==="area"?" · local paired endpoints":" · adjacent-floor pair"))+". Select to edit.";b.addEventListener("click",()=>{selectedTransitionId=t.id;if(t.floorIndex!==activeFloorIndex)loadFloor(t.floorIndex);document.getElementById("destMap").value=t.destination?.mapId||"";document.getElementById("destFloor").value=t.destination?.floor==null?"":t.destination.floor+1;document.getElementById("destTransition").value=t.destination?.transitionId||"";render();});list.appendChild(b);}}
 
 function updateStatus(){
-  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="wall"?(active==="lineSegment"?"wall: smart trace · drag along grid points/edges": "wall: "+(wallSubtract?"subtract":active)+" · "+wallBrushSize+"×"+wallBrushSize):mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":mode==="transition"?"transition: ":mode==="select"?"select objects":"object: ")+(mode==="select"||mode==="wall"&&active==="lineSegment"?"":active);
+  document.getElementById("status").textContent=width+" × "+height+" cells · "+(mode==="wall"?(active==="lineSegment"?"wall: smart trace · drag along grid points/edges": "wall: "+(wallSubtract?"subtract":active)+" · "+wallBrushSize+"×"+wallBrushSize):mode==="terrain"?"terrain: ":mode==="edge"?"edge: ":mode==="marker"?"marker: ":mode==="transition"?"transition: ":mode==="select"?"select objects":mode==="falsifier"?"falsifier select":"object: ")+(mode==="select"||mode==="wall"&&active==="lineSegment"?"":active);
 }
 function renderObjectProperties(){
   const label=document.getElementById("propertySelection"),typeSelect=document.getElementById("chestAccessoryType"),raritySelect=document.getElementById("chestAccessoryRarity");
@@ -453,6 +452,7 @@ function render(){
   renderTransitionRegistry();
   updateStatus();
   renderObjectProperties();
+  updateFalsifierSelectionUI();
   syncCanvasView();
 }
 function syncCanvasView(){
@@ -559,6 +559,52 @@ function commitWallTrace(){
   if(segments.length){snapshot();for(const segment of segments){let id="segment-"+(wallSegmentSerial++);while(walls.has(id))id="segment-"+(wallSegmentSerial++);walls.set(id,segment);}}
   wallSegmentStart=null;wallSegmentPreview=null;render();
 }
+function updateFalsifierSelectionUI(){
+  const label=document.getElementById("falsifierTarget"),button=document.getElementById("applyFalsifier");
+  if(!label||!button)return;
+  button.disabled=!falsifierSelection;
+  label.textContent=falsifierSelection?"Selected target: "+falsifierSelection.label:"No Falsifier target selected.";
+}
+function selectFalsifierTarget(event){
+  const p=pointerCell(event),hit=placementAt(event);
+  let selection=null;
+  if(hit){selection={target:"p:"+hit,kind:"placement",key:hit,label:(placements.get(hit)||"Object")+" at "+hit.split(",").slice(0,2).join(", ")};}
+  if(!selection){
+    const ek=edgeKey(p.x,p.y,p.side),edge=edges.get(ek);
+    if(edge==="locked"||edge==="unlocked")selection={target:"e:"+ek,kind:"edge",key:ek,label:(edge==="locked"?"Locked":"Unlocked")+" door edge at "+p.x+", "+p.y+" ("+p.side+")"};
+  }
+  if(!selection){
+    const wallKey=wallProfileAt(event);
+    if(wallKey)selection={target:"w:"+wallKey,kind:"wall",key:wallKey,label:"Wall profile at "+wallKey.replace(",",", ")};
+  }
+  falsifierSelection=selection;
+  falsifierHover=selection?(selection.kind==="wall"?{wallKey:selection.key}:{x:p.x,z:p.y}):null;
+  render();
+  document.getElementById("status").textContent=selection?"Falsifier target selected: "+selection.label+". Choose a state and apply.":"No selectable object, door edge, or wall profile at that point.";
+}
+function applySelectedFalsifier(){
+  if(!falsifierSelection){document.getElementById("status").textContent="Select a Falsifier target first.";return;}
+  const state=document.getElementById("falsifierState").value,selection=falsifierSelection;
+  let valid=false;
+  if(selection.kind==="placement"){
+    const type=placements.get(selection.key);
+    valid=(state==="boobyTrappedChest"&&type==="chest")||(state==="falseCandle"&&type==="candle");
+  }else if(selection.kind==="edge"){
+    const edge=edges.get(selection.key);
+    valid=["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(state)&&(edge==="locked"||edge==="unlocked");
+  }else if(selection.kind==="wall"){
+    valid=state==="falseWall"&&walls.has(selection.key)&&walls.get(selection.key)?.kind!=="segment";
+  }
+  if(!valid){
+    document.getElementById("status").textContent="That target does not support "+state+". Select a matching chest, candle, door edge, or wall profile.";
+    return;
+  }
+  snapshot();
+  deceptions.set(selection.target,state);
+  render();
+  document.getElementById("status").textContent=state+" applied to "+selection.label+".";
+}
+document.getElementById("applyFalsifier").addEventListener("click",applySelectedFalsifier);
 function applyAt(event){
   const p=pointerCell(event);
   if(mode==="wall"&&wallSubtract&&(event.type==="pointerdown"||event.type==="pointermove")){const rect=canvas.getBoundingClientRect(),sx=canvas.width/rect.width,sy=canvas.height/rect.height,px=(event.clientX-rect.left)*sx,py=(event.clientY-rect.top)*sy;let hit=null,best=7;for(const [key,wall] of walls){if(wall?.kind!=="segment")continue;const x1=(wall.x1+.5)*CELL,y1=(wall.z1+.5)*CELL,x2=(wall.x2+.5)*CELL,y2=(wall.z2+.5)*CELL,dx=x2-x1,dy=y2-y1,t=Math.max(0,Math.min(1,((px-x1)*dx+(py-y1)*dy)/(dx*dx+dy*dy))),distance=Math.hypot(px-(x1+t*dx),py-(y1+t*dy));if(distance<best){best=distance;hit=key;}}if(hit){walls.delete(hit);render();return;}}
@@ -591,19 +637,6 @@ function applyAt(event){
     const adjacent=lastStairStamp&&lastStairStamp.floor===activeFloorIndex&&lastStairStamp.kind===kind&&Math.abs(lastStairStamp.x-p.x)+Math.abs(lastStairStamp.z-p.y)===1,facing=adjacent?lastStairStamp.facing:"north";
     if(adjacent)stampStairPath(lastStairStamp,{x:p.x,z:p.y},kind,facing);else addStairTile(p.x,p.y,kind,facing);
     stairStrokeLast={x:p.x,z:p.y};render();return;
-  }
-  if(mode==="falsifier"){
-    const state=document.getElementById("falsifierState").value;let target=null;
-    const hit=placementAt(event),hitType=hit?placements.get(hit):null;
-    if(hit&&state==="boobyTrappedChest"&&hitType==="chest")target="p:"+hit;
-    if(hit&&state==="falseCandle"&&hitType==="candle")target="p:"+hit;
-    if(!target&&["falseDoor","boobyTrappedDoor","magicallySealedDoor"].includes(state)){
-      const ek=edgeKey(p.x,p.y,p.side);if(edges.has(ek)&&(edges.get(ek)==="locked"||edges.get(ek)==="unlocked"))target="e:"+ek;
-    }
-    if(!target&&state==="falseWall"){const wallHit=wallProfileAt(event);if(wallHit)target="w:"+wallHit;}
-    if(!target){document.getElementById("status").textContent="No compatible base object under the Falsifier Tool. False Candle requires a candle, Booby Trapped Chest requires a chest, door states require a door edge, and False Wall requires pointing at a wall profile stroke.";return;}
-    deceptions.set(target,state);render();document.getElementById("status").textContent=state+" assigned.";
-    return;
   }
   if(mode==="select")return;
   if(mode==="terrain"){
@@ -656,10 +689,11 @@ canvas.addEventListener("pointerdown",e=>{
   if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=mode==="select"?placementAt(e):null,transitionHit=transitionAt(e);if(hit||transitionHit){snapshot();if(hit){chestSettings.delete(hit);deceptions.delete("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);render();}return;}
   if(e.button!==0)return;e.preventDefault();
   const facingTarget=facingHandleHit(e);if(facingTarget){snapshot();facingDrag={pointerId:e.pointerId,...facingTarget};canvas.setPointerCapture(e.pointerId);return;}
+  if(mode==="falsifier"){selectFalsifierTarget(e);canvas.setPointerCapture(e.pointerId);return;}
   if(mode==="select"){selectedPlacementKey=placementAt(e);const transitionId=selectedPlacementKey?null:transitionAt(e);if(transitionId)selectedTransitionId=transitionId;selectDrag=selectedPlacementKey?{pointerId:e.pointerId,key:selectedPlacementKey,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:transitionId?{pointerId:e.pointerId,transitionId,startX:e.clientX,startY:e.clientY,moved:false,saved:false}:null;render();canvas.setPointerCapture(e.pointerId);return;}
   if(!(mode==="wall"&&active==="lineSegment"))snapshot();painting=true;canvas.setPointerCapture(e.pointerId);applyAt(e);
 });
-canvas.addEventListener("pointermove",e=>{if(mode==="falsifier"){const state=document.getElementById("falsifierState").value,p=pointerCell(e),next=state==="falseWall"?{wallKey:wallProfileAt(e)}:{x:p.x,z:p.y};if(!falsifierHover||falsifierHover.wallKey!==next.wallKey||falsifierHover.x!==next.x||falsifierHover.z!==next.z){falsifierHover=next;render();}}if(facingDrag&&e.pointerId===facingDrag.pointerId){updateFacingFromPointer(e);return;}if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}if(selectDrag.transitionId){const p=pointerCell(e);moveTransitionTo(selectDrag.transitionId,p.x,p.y);render();}else moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
+canvas.addEventListener("pointermove",e=>{if(facingDrag&&e.pointerId===facingDrag.pointerId){updateFacingFromPointer(e);return;}if(mode==="select"&&selectDrag&&e.pointerId===selectDrag.pointerId){if(!selectDrag.moved&&Math.hypot(e.clientX-selectDrag.startX,e.clientY-selectDrag.startY)>3)selectDrag.moved=true;if(selectDrag.moved){if(!selectDrag.saved){snapshot();selectDrag.saved=true;}if(selectDrag.transitionId){const p=pointerCell(e);moveTransitionTo(selectDrag.transitionId,p.x,p.y);render();}else moveSelectedPlacement(e);}return;}if(!painting||panning)return;applyAt(e);});
 canvas.addEventListener("pointerup",()=>{if(mode==="wall"&&active==="lineSegment")commitWallTrace();painting=false;wallStrokeLast=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}});
 canvas.addEventListener("pointercancel",()=>{painting=false;wallStrokeLast=null;wallSegmentStart=null;wallSegmentPreview=null;selectDrag=null;facingDrag=null;if(stairStrokeLast){lastStairStamp={...stairStrokeLast,floor:activeFloorIndex,kind:active==="upStairs"?"up":"down",facing:transitions.get(selectedTransitionId)?.facing||"north"};stairStrokeLast=null;}panning=false;panPointerId=null;scroll.style.cursor="grab";});
 canvas.addEventListener("dblclick",e=>{if(mode!=="select")return;const hit=placementAt(e);if(!hit)return;selectedPlacementKey=hit;rotateSelectedPlacement();});
