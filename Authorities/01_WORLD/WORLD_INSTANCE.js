@@ -349,6 +349,7 @@ export function createWorldInstance(options = {}) {
             tileKey(edge.x, edge.z) + "," + edge.direction
         )
     );
+    const destroyedFalseWalls = new Set();
     const blockedYomaEdges = new Set(
         (mapData?.edges || [])
             .filter(edge => edge.type === "yoma")
@@ -2327,7 +2328,7 @@ export function createWorldInstance(options = {}) {
         getEyeObservation,
         getObservationTarget(id) { const object=observationTargetById.get(id); const record=object&&observationTargets.get(object); if(!record)return null;const metadata=record.metadata?{...record.metadata}:null;if(metadata?.doorId){const door=doorById.get(metadata.doorId);if(door){metadata.unlocked=door.unlocked;metadata.opened=door.opened;metadata.damaged=door.damaged;}}return Object.freeze({id:record.id,type:record.type,x:record.x,z:record.z,label:record.label,action:record.action,metadata,message:String(record.describe())}); },
         setObservationTargetAction(id, action) { const object=observationTargetById.get(id),record=object&&observationTargets.get(object);if(!record||typeof action!=="string")return false;record.action=action;return true; },
-        destroyFalseWall(id) { const object=observationTargetById.get(id),record=object&&observationTargets.get(object);if(!record||record.type!=="false_wall")return false;scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(object);let removed=false;for(const obstacle of [...placementObstacles]){if(!obstacle?.name||!obstacle.name.toUpperCase().includes("WALL"))continue;const obstacleBounds=new THREE.Box3().setFromObject(obstacle);if(!bounds.intersectsBox(obstacleBounds))continue;world.remove(obstacle);const index=placementObstacles.indexOf(obstacle);if(index>=0)placementObstacles.splice(index,1);removed=true;}world.remove(object);removeObservationTarget(id);return removed; },
+        destroyFalseWall(id) { const object=observationTargetById.get(id),record=object&&observationTargets.get(object);if(!record||record.type!=="false_wall")return false;destroyedFalseWalls.add(id);scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(object);let removed=false;for(const obstacle of [...placementObstacles]){if(!obstacle?.name||!obstacle.name.toUpperCase().includes("WALL"))continue;const obstacleBounds=new THREE.Box3().setFromObject(obstacle);if(!bounds.intersectsBox(obstacleBounds))continue;world.remove(obstacle);const index=placementObstacles.indexOf(obstacle);if(index>=0)placementObstacles.splice(index,1);removed=true;}world.remove(object);removeObservationTarget(id);return removed; },
         getObservationTargets() { return Object.freeze([...observationTargets.values()].map(record=>Object.freeze({id:record.id,type:record.type,x:record.x,z:record.z,label:record.label,metadata:record.metadata?{...record.metadata}:null,message:String(record.describe())}))); },
         getDoorAtEdge(x,z,side) { const direction=({N:"north",E:"east",S:"south",W:"west",north:"north",east:"east",south:"south",west:"west"})[side];if(!Number.isInteger(x)||!Number.isInteger(z)||!direction)return null;const door=doorRecords.get(tileKey(x,z)+","+direction);return door?Object.freeze({id:door.id,deceptionState:door.deceptionState,opened:door.opened,damaged:door.damaged}):null; },
         getCandleState(id) { const candle=candleById.get(id);return candle?Object.freeze({id,extinguished:candle.extinguished,x:candle.x,z:candle.z,deceptionState:candle.deceptionState}):null; },
@@ -2375,7 +2376,11 @@ export function createWorldInstance(options = {}) {
                 damagedDoors: Object.freeze([...doorById.values()].filter(door => door.damaged).map(door => door.id)),
                 openedChests: Object.freeze([...chestById.entries()].filter(([, chest]) => chest.opened).map(([id]) => id)),
                 destroyedChests: Object.freeze([...chestById.entries()].filter(([, chest]) => chest.destroyed).map(([id]) => id)),
-                spawnedChests: Object.freeze([...chestById.entries()].filter(([, chest]) => chest.dynamic).map(([id,chest])=>Object.freeze({id,x:chest.x,z:chest.z,lootSettings:{...chest.lootSettings}})))
+                spawnedChests: Object.freeze([...chestById.entries()].filter(([, chest]) => chest.dynamic).map(([id,chest])=>Object.freeze({id,x:chest.x,z:chest.z,lootSettings:{...chest.lootSettings}}))),
+                emptyChests: Object.freeze([...chestById.entries()].filter(([, chest]) => chest.empty && !chest.opened && !chest.destroyed).map(([id]) => id)),
+                extinguishedCandles: Object.freeze([...candleById.entries()].filter(([, candle]) => candle.extinguished).map(([id]) => id)),
+                blockedYomaEdges: Object.freeze([...blockedYomaEdges]),
+                destroyedFalseWalls: Object.freeze([...destroyedFalseWalls])
             });
         },
         restorePersistentState(persistentState = null) {
@@ -2388,6 +2393,8 @@ export function createWorldInstance(options = {}) {
             const openedChests = new Set(Array.isArray(persistentState.openedChests) ? persistentState.openedChests : []);
             const damagedDoors = new Set(Array.isArray(persistentState.damagedDoors) ? persistentState.damagedDoors : []);
             const destroyedChests = new Set(Array.isArray(persistentState.destroyedChests) ? persistentState.destroyedChests : []);
+            const emptyChests = new Set(Array.isArray(persistentState.emptyChests) ? persistentState.emptyChests : []);
+            const extinguishedCandles = new Set(Array.isArray(persistentState.extinguishedCandles) ? persistentState.extinguishedCandles : []);
             for(const entry of Array.isArray(persistentState.spawnedChests)?persistentState.spawnedChests:[]){if(!entry||typeof entry.id!=="string"||!Number.isInteger(entry.x)||!Number.isInteger(entry.z)||chestById.has(entry.id))continue;try{addChest(entry.x,entry.z,entry.id,entry.lootSettings||{});const spawned=chestById.get(entry.id);if(spawned)spawned.dynamic=true;}catch{}}
             for (const id of unlockedDoors) {
                 const door = doorById.get(id);
@@ -2411,6 +2418,10 @@ export function createWorldInstance(options = {}) {
                 chest.chest.position.y=chest.floorY; chest.settled=true;
             }
             for(const id of destroyedChests){const chest=chestById.get(id);if(!chest)continue;chest.destroyed=true;chest.opened=true;chest.empty=true;chest.chest.visible=false;chest.glow.intensity=0;const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);occupiedTiles.delete(tileKey(chest.x,chest.z));removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);}
+            for(const id of emptyChests){const chest=chestById.get(id);if(chest&&!chest.destroyed&&!chest.opened)depleteChest(chest);}
+            for(const id of extinguishedCandles){const candle=candleById.get(id);if(candle){candle.extinguished=true;candle.flame.visible=false;candle.light.intensity=0;}}
+            blockedYomaEdges.clear();for(const key of Array.isArray(persistentState.blockedYomaEdges)?persistentState.blockedYomaEdges:[])if(typeof key==="string")blockedYomaEdges.add(key);
+            destroyedFalseWalls.clear();for(const id of Array.isArray(persistentState.destroyedFalseWalls)?persistentState.destroyedFalseWalls:[])if(typeof id==="string")destroyFalseWall(id);
             return true;
         },
 
