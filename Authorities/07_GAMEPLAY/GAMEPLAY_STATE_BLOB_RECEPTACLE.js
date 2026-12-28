@@ -244,6 +244,18 @@ export function createGameplayStateBlobReceptacle({
             resultType: "committed-state", createdAt
         };
 
+        const existingBlob = await storage.getBlob(blobToken);
+        if (existingBlob) {
+            const existingPayload = cloneJson(existingBlob.payload, "Existing Gameplay blob payload");
+            if (
+                existingBlob.payloadHash !== payloadHash ||
+                await hashPayload(existingPayload) !== payloadHash ||
+                existingBlob.authorityVersion !== authorityVersion
+            ) {
+                throw new Error("[XANADU] Existing content-addressed Gameplay blob failed reuse verification.");
+            }
+        }
+
         const result = await storage.commitCapture({ blob, revisionRecord, operationRecord });
         return Object.freeze({
             blobToken, payloadHash, revision, operationId, eventId,
@@ -264,6 +276,22 @@ export function createGameplayStateBlobReceptacle({
             throw new Error("[XANADU] Gameplay blob integrity verification failed.");
         }
         return cloneJson(blob, "Gameplay blob");
+    }
+
+    async function readRevisionRecord(revision) {
+        if (!Number.isInteger(revision) || revision < 0) {
+            throw new TypeError("[XANADU] A non-negative Gameplay revision is required.");
+        }
+        const record = await storage.getRevisionRecord(sessionId, authorityId, revision);
+        return record ? cloneJson(record, "Gameplay revision record") : null;
+    }
+
+    async function readOperation(operationId) {
+        if (typeof operationId !== "string" || !operationId.trim()) {
+            throw new TypeError("[XANADU] An operation ID is required.");
+        }
+        const record = await storage.getOperation(operationId);
+        return record ? cloneJson(record, "Gameplay operation record") : null;
     }
 
     async function restoreExact({ blobToken, authority, createIsolatedAuthority }) {
@@ -329,6 +357,8 @@ export function createGameplayStateBlobReceptacle({
         sessionId,
         captureCommittedState,
         readBlob,
+        readRevisionRecord,
+        readOperation,
         restoreExact
     });
 }
