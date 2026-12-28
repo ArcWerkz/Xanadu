@@ -7,6 +7,7 @@
 - Added the focused GitHub Actions workflow \`.github/workflows/gameplay-blob-model-tests.yml\`.
 - The expanded Node suite passed **10/10 tests** in GitHub Actions (run: [Gameplay Blob Model Tests](https://github.com/ArcWerkz/Xanadu/actions/runs/52392723384)).
 - Updated Section F.10 of \`STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md\` with the canonical-string storage model, allocation boundary, schema compatibility, and test result.
+- No automatic blob pruning/deletion is enabled; historical restore points are retained until an explicit retention policy is defined.
 - No production bootstrap integration was made because the runtime does not yet expose a canonical stable Gameplay run/session identifier. No visual applet, \`index.html\`, or non-Gameplay owner changes were made. IndexedDB browser execution and real GC/frame-time benchmarking remain outstanding.
 
 ## 2026-12-28 — Complete first Gameplay exact-state blob model
