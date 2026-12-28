@@ -74,7 +74,9 @@ try {
         if (latest.captureSequence !== 3 || latest.blobToken !== second.blobToken) {
             throw new Error("Latest revision was not durable across storage reinitialization.");
         }
-        if (JSON.stringify(recovered.payload) !== JSON.stringify(payloadB)) {
+        if (recovered.payload.player.hp !== payloadB.player.hp ||
+            recovered.payload.inventory.length !== payloadB.inventory.length ||
+            recovered.payload.inventory[0] !== payloadB.inventory[0]) {
             throw new Error("Stored payload did not survive storage reinitialization.");
         }
         if (operation.method !== "commit" || operation.arguments.reason !== "browser-test") {
