@@ -32,7 +32,7 @@ import {
 } from "../SPELLBOOK_CATALOGUE.js";
 
 const AUTHORITY_ID = "YOMA_MANIFESTATION";
-const AUTHORITY_VERSION = "1.2.0";
+const AUTHORITY_VERSION = "1.3.0";
 
 /*
  * Stronger map encounters.
@@ -303,6 +303,47 @@ export function createYomaManifestationAuthority() {
                 ? clone(input.metadata)
                 : {}
         };
+    }
+
+    function validateSnapshot(snapshot) {
+        if (!snapshot || typeof snapshot !== "object" || !Array.isArray(snapshot.manifestations)) {
+            throw new TypeError("Hostile manifestation snapshot requires a manifestations array.");
+        }
+        const seen = new Set();
+        const records = snapshot.manifestations.map(saved => {
+            if (!saved || typeof saved !== "object" || !isNonEmptyString(saved.id) ||
+                seen.has(saved.id) || typeof saved.active !== "boolean" || typeof saved.triggered !== "boolean") {
+                throw new TypeError("Hostile manifestation snapshot contains an invalid or duplicate record.");
+            }
+            seen.add(saved.id);
+            const definition = validateYoma(saved.yomaId);
+            const position = normalizePosition(saved.position);
+            const contactRadius = saved.contactRadius === undefined ? DEFAULT_CONTACT_RADIUS : saved.contactRadius;
+            if (!isFiniteNumber(contactRadius) || contactRadius <= 0) throw new RangeError("Saved manifestation contact radius is invalid.");
+            return {
+                id: saved.id, yomaId: saved.yomaId, name: definition.name,
+                category: definition.category, size: definition.size, position,
+                contactRadius, active: saved.active, triggered: saved.triggered,
+                metadata: saved.metadata && typeof saved.metadata === "object" && !Array.isArray(saved.metadata) ? clone(saved.metadata) : {}
+            };
+        });
+        const last = snapshot.lastTriggeredManifestation ?? null;
+        if (last !== null && (!last || typeof last !== "object" || !isNonEmptyString(last.id) || !isNonEmptyString(last.yomaId))) {
+            throw new TypeError("Saved last-triggered manifestation metadata is invalid.");
+        }
+        if (last) validateYoma(last.yomaId);
+        return { manifestations: records, lastTriggeredManifestation: last ? clone(last) : null };
+    }
+
+    function restoreSnapshot(snapshot) {
+        requireStarted();
+        const staged = validateSnapshot(snapshot);
+        manifestations.clear();
+        for (const record of staged.manifestations) manifestations.set(record.id, clone(record));
+        lastTriggeredManifestation = staged.lastTriggeredManifestation;
+        lastError = null;
+        notify("hostile-snapshot-restored");
+        return getSnapshot();
     }
 
     function getPartyParticipants() {
@@ -717,7 +758,7 @@ export function createYomaManifestationAuthority() {
 
         subscribe,
 
-        getState: getSnapshot,
+        validateSnapshot,\n        restoreSnapshot,\n\n        getState: getSnapshot,
 
         getManifestationPool() {
             return [...MANIFESTATION_POOL];
@@ -787,7 +828,7 @@ export const setEnemyMetadataProvider = (...args) =>
 export const subscribe = (...args) =>
     YOMA_MANIFESTATION_AUTHORITY.subscribe(...args);
 
-export const getState = (...args) =>
+export const validateSnapshot = (...args) =>\n    YOMA_MANIFESTATION_AUTHORITY.validateSnapshot(...args);\n\nexport const restoreSnapshot = (...args) =>\n    YOMA_MANIFESTATION_AUTHORITY.restoreSnapshot(...args);\n\nexport const getState = (...args) =>
     YOMA_MANIFESTATION_AUTHORITY.getState(...args);
 
 export const getStatus = (...args) =>
