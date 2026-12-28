@@ -9161,6 +9161,7 @@ console.info(
 
         // Gameplay is initialized now; capture its initial committed baseline.
         startGameplayBlobCapture();
+                    startHostileBlobCapture();
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
@@ -9281,6 +9282,7 @@ console.info(
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
+                    startHostileBlobCapture();
                     roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
@@ -9307,6 +9309,7 @@ console.info(
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
+                    startHostileBlobCapture();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
                     YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
