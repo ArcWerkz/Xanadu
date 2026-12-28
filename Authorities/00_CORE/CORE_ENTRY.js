@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.156
+   Version: 1.9.157
 
    Responsibilities:
    - Register all runtime authorities.
@@ -18,6 +18,8 @@
    - Register and initialize turn management.
    - Register shared combat target validation.
    ========================================================= */
+
+const XANADU_SOURCE_REF = new URL(import.meta.url).searchParams.get("xanaduRef") || "main";
 
 import "./BOOTSTRAP.js";
 
@@ -667,14 +669,14 @@ async function registerStartingWorldMap(runtime, requestedMapId = null) {
 
     const discoveredDungeonIds = [];
     const discoveredArchives = new Map();
-    const mapsDirectoryApi = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=main";
+    const mapsDirectoryApi = "https://api.github.com/repos/ArcWerkz/Xanadu/contents/Authorities/03_GEOMETRY/MAPS?ref=" + encodeURIComponent(XANADU_SOURCE_REF);
     const directoryResponse = await fetch(mapsDirectoryApi, { headers: { Accept: "application/vnd.github+json" } });
     if (directoryResponse.ok) {
         const directoryItems = await directoryResponse.json();
         for (const item of directoryItems.filter(file => file.type === "file" && typeof file.name === "string" && file.name.endsWith(".xmap"))) {
             const archiveId = item.name.slice(0, -5);
             if (!/^[A-Za-z0-9_-]+$/.test(archiveId)) continue;
-            const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/main/Authorities/03_GEOMETRY/MAPS/" + item.name;
+            const archiveUrl = item.download_url || "https://raw.githubusercontent.com/ArcWerkz/Xanadu/" + XANADU_SOURCE_REF + "/Authorities/03_GEOMETRY/MAPS/" + item.name;
             let archiveBuffer = null;
             let rawFailure = null;
             try {
