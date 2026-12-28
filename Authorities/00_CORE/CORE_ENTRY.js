@@ -4651,6 +4651,9 @@ async function continueCompanionTurn() {
                 turn.index += 1;
                 continue;
             }
+            // Consume this Companion's shared Party icon when its slot begins.
+            // Do not deduct the entire Companion group at phase entry.
+            TURN_AUTHORITY.consumePressTurn("party", 1);
             resolveAccessoryCompanionTurn(current);
             if (current.id === "hound" && hunterShotCorrection) {
                 await resolveHunterShotCorrectionAtHoundTurn();
