@@ -2185,7 +2185,7 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
             const evolved = attemptSoulEtcherGrowth(cloneId, round);
             if (evolved) return;
         }
-        logCombat("Pound of Flesh survived Substantiate but did not evolve. It remains at 1 HP and takes no attack action.");
+        logCombat("Pound of Flesh survived Substantiate but did not evolve. It remains at " + (Number(BATTLE_AUTHORITY.getParticipant(cloneId)?.vitals?.hp) || 0) + " HP and takes no attack action.");
         return;
     }
     if (stage === "organelle") {
