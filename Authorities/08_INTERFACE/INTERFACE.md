@@ -1,6 +1,6 @@
-## Eye Scan default and target-specific action button — Interface Authority 1.26.112
+## Eye Scan default and target-specific action button — Interface Authority 1.26.113
 
-The interaction button's default label and action are **INSPECT**. A full Eye Scan must complete before the button changes. On completion, the button changes to the action context assigned to that specific target; pressing it dispatches the committed target identity and selected action to CORE. The action label is not a generic replacement for Inspect and is not selected merely because the Eye is being held.
+The interaction button's default label and action are **INSPECT**. A full Eye Scan must complete before the button changes. On completion, the button changes to the action context assigned to that specific target; pressing it dispatches the committed target identity and selected action to CORE. The action list includes **ANALYZE**, and False Door action context is read from the World observation's current action field so nearby-candle association state selects ANALYZE or LOCKPICK. The action label is not a generic replacement for Inspect and is not selected merely because the Eye is being held.
 
 Target-specific button contexts:
 - False Wall — **DEMOLISH**.
@@ -16,7 +16,7 @@ The button returns to its default **INSPECT** context when there is no committed
 
 False Door action selection is conditional on the acquired target's current association context: nearby False Candles select **ANALYZE**; no nearby False Candles select **LOCKPICK**. False Doors and False Candles retain their hinting outlines, with visibility limited to the Player's current room.
 
-Interface Authority: **1.26.112**. This is a dossier/specification update; runtime code is not changed by this entry.
+Interface Authority: **1.26.113**. Runtime implementation updated; source-level checks only, with no live browser or in-game interaction test performed.
 
 ## Service panel access — Interface Authority 1.26.111
 
