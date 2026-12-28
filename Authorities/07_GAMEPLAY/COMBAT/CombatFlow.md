@@ -371,3 +371,8 @@ Character Select presents the chosen class's complete Discipline loadout and sta
 Duration countdowns are attached to the relevant phase boundary rather than treated as one generic round-end operation. At Player-phase entry, CORE advances positive timed Player effects measured in Player rounds/returns. At Player-turn completion, Turn Authority invokes CORE's Player turn-end resolver for negative Player conditions. Negative conditions on Yōma advance on the Yōma turn / round-resolution path. Utility effects such as hostile Split Off advance after the affected copy completes its own turn. Cooldowns and damage-over-time effects retain their separately defined triggers.
 
 The Player turn-end hook is part of Turn Authority **1.3.7**; CORE_ENTRY **1.9.127** consumes it; Skill Ledger **1.0.41** declares each effect's duration unit. Dog's Subsume restraint is Player-return timed, while the target latch is Yōma-turn timed. Enemy Crystal Stacks retain their separate two-turn expiry, and Crystallize expires on the second return to Player control, before that Player turn's action.
+
+
+### Press Turn participant-action consumption — Turn Authority 1.3.15
+
+Every action that advances a participant's turn consumes exactly one full icon from the shared pool for that participant's side. Player and Companion actions consume Party icons; Enemy actions consume Enemy icons. Scheduled actions that are skipped or interrupted still consume their full icon when their turn is advanced. Turn Authority publishes the updated pool snapshot immediately after each consumption, allowing the Interface to render the depleted icon at once. No half-icon or partial attenuation behavior is active in this interim implementation.
