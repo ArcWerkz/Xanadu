@@ -1,3 +1,14 @@
+## 2026-12-28 — Complete first Gameplay exact-state blob model
+
+- Added \`Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js\` to observe successful Gameplay commits, queue persistent captures in order, retain an initial baseline, and isolate persistence failures from Gameplay execution.
+- Expanded \`GAMEPLAY_STATE_BLOB_RECEPTACLE.js\` with durable monotonic capture sequencing independent of the Authority's resettable runtime revision, latest-capture lookup, serialized capture operations, duplicate-event suppression, and restore-operation identity retention.
+- Added \`validateSnapshot(snapshot)\` to \`GAME_STATE_AUTHORITY.js\`, which clones, normalizes, and validates a snapshot without committing or mutating live state. Gameplay Authority header and internal version are now **1.5.16**.
+- Exact restoration now stages through Gameplay's real non-mutating validation path, verifies that validation did not alter the payload, restores through the normal Authority commit path, and verifies the live payload hash.
+- Added \`GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs\` covering content deduplication, ordered captures, parent linkage, typed-value fidelity, integrity failure, exact restoration, prevalidation isolation, subscription capture, and fail-safe startup.
+- Rewrote Section F.10 of \`STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md\` to document the completed model, exact restoration rules, schema versions, verification limits, and the remaining need for a canonical Gameplay run/session identifier before production bootstrap integration.
+- IndexedDB schema version is **4**; blob schema remains **2**; receptacle version remains **0.1.0**.
+- The adapter is not instantiated by \`CORE_ENTRY.js\`. No \`index.html\`, visual applet, popup, or non-Gameplay owner changes were made. The test suite and browser IndexedDB behavior have not yet been executed in this environment; no performance improvement is claimed.
+
 ## 2026-12-28 — Add first Gameplay exact-state blob model
 
 - Added `Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js` **0.1.0**, a standalone Gameplay-only blob receptacle with IndexedDB storage, an in-memory model adapter, Authority-version-scoped SHA-256 payload identity, deduplicated immutable blobs, revision references, operation/event records, and read-only history access.
