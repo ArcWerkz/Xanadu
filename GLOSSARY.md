@@ -305,3 +305,14 @@ These links point to the files that own the detailed rules or implementation. Th
 
 - **Soul Etcher Heart ratio:** the Body Horror Heart's normalized HP display, formatted to six decimal places from 0.000000 (empty) to 1.000000 (full). The first four decimal places form the primary readout; a smaller two-digit micro value supplies the final two places. Both and the clipped blood fill use the same current-HP / maximum-HP ratio.
 - **Door state:** a physical map-edge door progresses from `locked` to `unlocked/closed` to `opened`. Green authored edges begin `unlocked/closed`; red authored edges begin `locked/closed`. A matching key is consumed to unlock a red door; the separate Talk-menu **OPEN** action opens either type. Unlocked and opened states persist separately per map for the current session.
+
+## Combat duration clock terms
+
+- **Player return / Player round** — A return to the Player phase. Positive timed Player effects declared `player_rounds` advance when Player control returns; a two-round effect remains through the first return and expires on the second.
+- **Player turn duration** — A countdown for a negative condition affecting the Player. A `player_turns` count advances after the Player completes a turn, not after each Companion or Yōma action.
+- **Yōma round duration** — A countdown for a negative condition affecting a Yōma. A `yoma_rounds` count advances on the Yōma turn / round-resolution path.
+- **Utility turn duration** — A lifetime advanced after the affected unit completes its own turn. Hostile Split Off copies use this clock.
+- **Cooldown** — A separate action-availability timer; it is not interchangeable with effect duration.
+- **Damage-over-time schedule** — The trigger schedule for damage or resource drain. It remains distinct from the condition's duration clock unless explicitly defined otherwise.
+- **Enemy Crystal Stack expiry** — Explicit two-turn exception; do not convert it to the Crystallize Player-return clock.
+- **Crystallize window** — Two Player returns; expires on the second return before the Player acts.
