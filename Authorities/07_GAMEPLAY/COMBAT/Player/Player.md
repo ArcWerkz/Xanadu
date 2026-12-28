@@ -384,7 +384,7 @@ All Player classes use the same four primary stats, each starting at **1**. Thei
 
 Damage contributions are additive flat amounts per stat point. WIT and MIGHT contributions combine for Discipline damage. WIT MAX MP is granted for each full 2-point increment; SOUL MAX MP is fractional and cumulative. These stat contributions are the current specification.
 
-**Runtime status:** CORE_ENTRY **1.9.146**, Skill Execution Authority **1.1.11**, and Gameplay State Authority **1.5.14** implement the documented damage contributions, stat-derived MAX HP / MAX MP, MIGHT damage reduction, and HUMANITY ailment evasion for the current hostile Roar stagger application. WIT Spell damage is wired but no connected Player Spellbook Spell currently deals direct damage. HUMANITY's favorable-event modifier remains pending because the dossiers do not specify how it redistributes mutually exclusive multi-outcome event tables.
+**Runtime status:** CORE_ENTRY **1.9.146**, Skill Execution Authority **1.1.11**, and Gameplay State Authority **1.5.15** implement the documented damage contributions, stat-derived MAX HP / MAX MP, MIGHT damage reduction, and HUMANITY ailment evasion for the current hostile Roar stagger application. WIT Spell damage is wired but no connected Player Spellbook Spell currently deals direct damage. HUMANITY's favorable-event modifier remains pending because the dossiers do not specify how it redistributes mutually exclusive multi-outcome event tables.
 
 On each level-up, the Player receives all of the following:
 - One randomly selected primary stat increases by **1–3**.
