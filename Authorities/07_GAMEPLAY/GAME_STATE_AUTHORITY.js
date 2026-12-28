@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.15";
+const AUTHORITY_VERSION = "1.5.16";
 
 const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -533,6 +533,14 @@ function updateState(patch) {
     mergeObject(next, patch);
     clampPlayerVitalsToEffectiveMaxima(next);
     return commit(next);
+}
+
+function validateSnapshot(snapshot) {
+    assertObject(snapshot, "Gameplay state snapshot");
+    const validated = cloneData(snapshot);
+    clampPlayerVitalsToEffectiveMaxima(validated);
+    validateState(validated);
+    return validated;
 }
 
 function restoreSnapshot(snapshot, options = {}) {
@@ -1933,6 +1941,7 @@ export const GAME_STATE_AUTHORITY = Object.freeze({
     getMerchantInventory,
 
     updateState,
+    validateSnapshot,
     restoreSnapshot,
     updatePlayer,
     updateDog,
@@ -2003,6 +2012,7 @@ export {
     getSession,
     getMerchantInventory,
     updateState,
+    validateSnapshot,
     restoreSnapshot,
     updatePlayer,
     updateDog,
