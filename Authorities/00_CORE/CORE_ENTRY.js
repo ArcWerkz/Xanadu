@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.142
+   Version: 1.9.143
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4837,7 +4837,10 @@ async function continueCompanionTurn() {
                 }
             }
             if (hibernatingDog && !turn.awaitingDog) {
-                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                    turn.index += 1;
+                    continue;
+                }
                 const dogState = GAME_STATE_AUTHORITY.getDogState();
                 const maxHp = Math.max(1, Number(dogState.maxHp) || 1);
                 const healedHp = Math.min(maxHp, Math.max(0, Number(dogState.hp) || 0) + Math.ceil(maxHp * 0.25));
@@ -4874,7 +4877,10 @@ async function continueCompanionTurn() {
                 resolveDogEmbodyTurn();
                 const dogAfterEmbody = GAME_STATE_AUTHORITY.getDogState();
                 if (dogAfterEmbody.hibernating === true || Number(dogAfterEmbody.hp) <= 0) {
-                    TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                    if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                        turn.index += 1;
+                        continue;
+                    }
                     turn.index += 1;
                     continue;
                 }
@@ -4889,7 +4895,10 @@ async function continueCompanionTurn() {
             if (dissonance && !dissonanceBlocked &&
                 (current.metadata?.yomaOrigin === true || current.category === "unit" || current.id === "hound") &&
                 Math.random() < (Number(getSkillRules("dissonance")?.effect?.chance) || 0)) {
-                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                    turn.index += 1;
+                    continue;
+                }
                 const dissonanceDamage = Math.max(0, Number(getSkillRules("dissonance")?.effect?.damage) || 0);
                 const damage = applyCombatDamage("player", dissonanceDamage, current.id);
                 logCombat(current.name + " was overcome by Dissonance and struck the Player for " + damage.damage + " damage.");
@@ -4901,14 +4910,20 @@ async function continueCompanionTurn() {
                 condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
             );
             if (stagger) {
-                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                    turn.index += 1;
+                    continue;
+                }
                 logCombat(current.name + " lost its action to Roar.");
                 if (current.id === "dog") dogBonusActions = 0;
                 turn.index += 1;
                 continue;
             }
             if (current.metadata?.soulEtcherClone === true) {
-                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                    turn.index += 1;
+                    continue;
+                }
                 await resolveSoulEtcherCloneTurn(current.id);
                 if (finishBattleIfResolved()) {
                     companionTurnState = null;
@@ -4919,7 +4934,10 @@ async function continueCompanionTurn() {
             }
             if (current.id === "dog") {
                 if ((current.conditions || []).some(condition => condition.type === "subsume_active")) {
-                    TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                    if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                        turn.index += 1;
+                        continue;
+                    }
                     logCombat("Dog cannot act while Subsume is active.");
                     turn.index += 1;
                     continue;
@@ -4928,7 +4946,10 @@ async function continueCompanionTurn() {
                     // Scratch Fleas is Dog's 20% passive action interruption.
                     // It consumes the entire Dog slot, including any Pester bonus actions.
                     if (Math.random() < 0.2) {
-                        TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                        if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                            turn.index += 1;
+                            continue;
+                        }
                         const dogState = GAME_STATE_AUTHORITY.getDogState();
                         const restoredMp = Math.min(1, dogState.maxMp - dogState.mp);
                         const hpLimit = dogState.hibernating ? Math.ceil(dogState.maxHp * 0.5) : dogState.maxHp;
@@ -5071,7 +5092,7 @@ async function executeActiveCompanionGuard() {
         return false;
     }
     const conditions = Array.isArray(current.conditions) ? current.conditions : [];
-    TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+    if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) return false;
     BATTLE_AUTHORITY.updateParticipant(current.id, {
         conditions: [...conditions.filter(condition => condition.type !== "guard"),
             { type: "guard", sourceId: current.id, remainingTurns: 1, maxIncomingDamage: 1 }]
@@ -5105,7 +5126,7 @@ async function executeHoundTurnAction(skillId) {
             logCombat("Hound can only Revert after the human-form gauge reaches 50%.");
             return false;
         }
-        TURN_AUTHORITY.consumePressTurnAction("party", "hound");
+        if (!TURN_AUTHORITY.consumePressTurnAction("party", "hound")) return false;
         updateHound({ humanForm: false });
         const participant = BATTLE_AUTHORITY.getParticipant("hound");
         const fullGauge = hound.hp >= hound.maxHp;
@@ -5124,7 +5145,7 @@ async function executeHoundTurnAction(skillId) {
         return true;
     }
     const targetId = getLivingEnemies()[0]?.id || null;
-    TURN_AUTHORITY.consumePressTurnAction("party", "hound");
+    if (!TURN_AUTHORITY.consumePressTurnAction("party", "hound")) return false;
     turn.awaitingCompanion = false;
     try {
         await executeHoundDisciplineSkill({ actionId: skillId, targets: targetId ? [targetId] : [] });
@@ -5149,7 +5170,7 @@ async function resolveActiveCompanionAction() {
         logCombat("No non-Dog companion is awaiting its normal action.");
         return false;
     }
-    TURN_AUTHORITY.consumePressTurnAction("party", companion.id);
+    if (!TURN_AUTHORITY.consumePressTurnAction("party", companion.id)) return false;
     turn.awaitingCompanion = false;
     await resolveCompanionSlot(companion);
     flushPendingEnemyRewards();
@@ -5172,7 +5193,9 @@ async function executeDogBrace() {
     const rules = getSkillRules("brace");
     if (round < (abilityCooldowns.get("brace") || 0)) throw new Error("Brace is on cooldown.");
     const durationTurns = Math.max(1, Number(rules?.effect?.durationTurns) || 1);
-    TURN_AUTHORITY.consumePressTurnAction("party", "dog");
+    if (!TURN_AUTHORITY.consumePressTurnAction("party", "dog")) {
+        throw new Error("Dog cannot Brace without an available Party Press Turn icon.");
+    }
     BATTLE_AUTHORITY.updateParticipant("dog", {
         conditions: [
             ...(dog.conditions || []).filter(condition => condition.type !== "brace_active"),
@@ -5193,7 +5216,11 @@ async function executeDogAction(skillId, options = {}) {
     }
     if (turn.dogActionProcessing) return false;
     turn.dogActionProcessing = true;
-    TURN_AUTHORITY.consumePressTurnAction("party", "dog");
+    if (!TURN_AUTHORITY.consumePressTurnAction("party", "dog")) {
+        turn.dogActionProcessing = false;
+        logCombat("Dog has no available Party Press Turn icon.");
+        return false;
+    }
 
     const dog = BATTLE_AUTHORITY.getParticipant("dog");
     if (!dog || dog.vitals?.hp <= 0) {
@@ -5420,7 +5447,7 @@ async function runEnemyTurn(payload) {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
-        TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id);
+        if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
         const mercenaryFreeze = (current.conditions || []).find(condition => condition.type === "mercenary_freeze" && Number(condition.remainingTurns) > 0);
         if (mercenaryFreeze) {
             const remainingTurns = Number(mercenaryFreeze.remainingTurns) - 1;
