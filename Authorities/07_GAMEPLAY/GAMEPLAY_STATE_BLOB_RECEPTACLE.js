@@ -451,6 +451,8 @@ export function createGameplayStateBlobReceptacle({
             sourceRevision: blob.revision,
             restoredRevision,
             captureSequence: retained?.captureSequence ?? null,
+            restoreOperationId,
+            restoreEventId,
             payloadHash: liveHash,
             retainedBlobToken: retained?.blobToken ?? null,
             restoreOperationRetained: Boolean(retained),
