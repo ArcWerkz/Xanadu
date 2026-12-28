@@ -130,10 +130,12 @@ import {
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 
-let gameplayBlobRuntime = null;\nlet hostileBlobRuntime = null;
+let gameplayBlobRuntime = null;
+let hostileBlobRuntime = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
-const mapPersistenceLedger = new Map();\nconst hostileMapPersistenceLedger = new Map();
+const mapPersistenceLedger = new Map();
+const hostileMapPersistenceLedger = new Map();
 let activeTalkerEncounter = null;
 let pendingDoorUnlock = null;
 let pendingDeceptivePrompt = null;
@@ -212,7 +214,8 @@ function startHostileBlobCapture(captureInitialState = true) {
     }
     hostileBlobRuntime = createHostileBlobRuntime({
         sessionId,
-        sources: [YOMA_ENCOUNTER_AUTHORITY, YOMA_MANIFESTATION_AUTHORITY],\n        captureInitialState,
+        sources: [YOMA_ENCOUNTER_AUTHORITY, YOMA_MANIFESTATION_AUTHORITY],
+        captureInitialState,
         getPayload: snapshots => {
             const encounter = snapshots[YOMA_ENCOUNTER_AUTHORITY.id] || {};
             const manifestations = snapshots[YOMA_MANIFESTATION_AUTHORITY.id] || {};
@@ -232,7 +235,8 @@ function startHostileBlobCapture(captureInitialState = true) {
                     position: marker.position ? { ...marker.position } : null
                 })),
                 mapId: WORLD_AUTHORITY.getMapData()?.id || null,
-                stalkerEncounterNumber
+                stalkerEncounterNumber,
+                lastStalkerRoomId
             };
         },
         onError: (error, context) => console.error("[XANADU] Hostile persistence capture failed.", context, error)
@@ -290,7 +294,8 @@ async function restoreHostileBlobExact(blobToken) {
                 lastTriggeredManifestation: manifestations.lastTriggeredManifestation,
                 stalkerMarkers,
                 mapId: payload.mapId,
-                stalkerEncounterNumber: payload.stalkerEncounterNumber
+                stalkerEncounterNumber: payload.stalkerEncounterNumber,
+                lastStalkerRoomId: payload.lastStalkerRoomId ?? null
             };
         },
         apply: async payload => {
@@ -300,7 +305,8 @@ async function restoreHostileBlobExact(blobToken) {
                 lastTriggeredManifestation: payload.lastTriggeredManifestation
             });
             activeStalkerMarkers = structuredClone(payload.stalkerMarkers);
-            stalkerEncounterNumber = payload.stalkerEncounterNumber;\n            lastStalkerRoomId = payload.lastStalkerRoomId ?? null;
+            stalkerEncounterNumber = payload.stalkerEncounterNumber;
+            lastStalkerRoomId = payload.lastStalkerRoomId ?? null;
             return true;
         },
         read: async () => {
@@ -322,7 +328,8 @@ async function restoreHostileBlobExact(blobToken) {
                     position: marker.position ? { ...marker.position } : null
                 })),
                 mapId: WORLD_AUTHORITY.getMapData()?.id || null,
-                stalkerEncounterNumber
+                stalkerEncounterNumber,
+                lastStalkerRoomId
             };
         }
         });
@@ -515,7 +522,8 @@ function buildStalkerMarkers(mapData) {
             catch (error) { console.warn("[XANADU] Mimic Chest model could not be placed.", placement, error); }
         }
     });
-    hostileBlobRuntime?.captureNow?.("stalker-markers-registered", "CORE_ENTRY");\n    console.info("[XANADU] Condition-driven Stalker room markers registered.", {
+    hostileBlobRuntime?.captureNow?.("stalker-markers-registered", "CORE_ENTRY");
+    console.info("[XANADU] Condition-driven Stalker room markers registered.", {
         mapId: mapData.id, markers: activeStalkerMarkers.length,
         ambushSteps: STALKER_AMBUSH_STEP_THRESHOLD,
         mimicChests: activeStalkerMarkers.filter(marker => marker.mimic).length
@@ -8525,22 +8533,7 @@ function restoreHostileMapPersistence(mapId) {
 function restoreMapContentPersistence(persistence) {
     if (!persistence || typeof persistence !== "object") return false;
     for(const candleId of persistence.extinguishedFalseCandles||[])extinguishedFalseCandles.add(candleId);
-
-    for (const saved of persistence.manifestations || []) {
-        const current = YOMA_MANIFESTATION_AUTHORITY.getManifestation(saved.id);
-        if (!current) continue;
-        YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(saved.id, saved.active === true && saved.triggered !== true);
-        if (saved.triggered === true) YOMA_INSTANCE_AUTHORITY.removeYomaInstance(saved.id);
-    }
-
-    const markerStates = new Map((persistence.stalkerMarkers || []).map(marker => [marker.id, marker]));
-    for (const marker of activeStalkerMarkers) {
-        const saved = markerStates.get(marker.id);
-        if (!saved) continue;
-        Object.assign(marker, saved, {
-            position: saved.position ? { ...saved.position } : { ...marker.position }
-        });
-    }
+    restoreHostileMapPersistence(persistence.mapData?.id);
 
     const savedTalkers = new Map((persistence.talkers || []).map(record => [record.id, record]));
     for (const record of [...talkerRecords.values()]) {
