@@ -12,7 +12,7 @@ Target action mapping:
 - Magically Sealed Door — **DISPEL**; presents **Yes / No**. Yes costs 1 MP, has Medium Chance (40%) to open, and on success has a separate Low Chance (20%) to consume 1 additional MP. Failure causes no damage. No turns the Player 180 degrees and closes the interaction.
 - NPCs and other eligible world objects without a dedicated action — **INTERACT**.
 
-A Booby-Trapped Chest is a special instance chest, distinct from an ordinary loot chest and from a Mimic Chest. DISARM presents **Yes / No**. No turns the Player 180 degrees and closes the interaction. On Yes, the runtime makes independent checks: Medium Chance (40%) to begin a Stalker encounter; Low Chance (20%) to destroy the chest and deal 1 damage to the Player; and, only when no Stalker encounter began, High Chance (75%) to award one random Tarot, one Spellbook, or 2,000–5,000 Gold. The specified chances are not normalized into a single mutually exclusive roll; the Low Chance destruction/damage result can coincide with another result. A Stalker spawned by the chest uses the existing enemy-defeat reward path and drops its Gold when defeated. Ordinary chests, including those spawned by False Candle events, retain ordinary loot behavior.
+A Booby-Trapped Chest is a special instance chest, distinct from an ordinary loot chest and from a Mimic Chest. DISARM presents **Yes / No**. No turns the Player 180 degrees and closes the interaction. On Yes, one roll selects exactly one outcome: 0–40% begins a Stalker encounter (Medium Chance, 40%); 40–75% awards one random Tarot, one Spellbook, or 2,000–5,000 Gold (the next 35 percentage points); and 75–100% self-destructs the chest and deals 1 damage to the Player (the remaining 25 percentage points). These outcomes are mutually exclusive. The self-destruct is the catch-all for the portion of the roll not assigned to the Stalker or reward outcomes; it is not a separate overlapping Low Chance check. Every Yes resolution depletes or destroys the chest immediately, so a Booby-Trapped Chest never remains active after DISARM. A Stalker spawned by the chest uses the existing enemy-defeat reward path and drops its Gold when defeated. Ordinary chests, including those spawned by False Candle events, retain ordinary loot behavior.
 
 Booby-Trapped Door LOCKPICK presents **Yes / No**. Yes has a Medium Chance (40%) to open unharmed and a Medium Chance (40%) to damage the door, leaving it impassable; the remaining outcome does not open it. No turns the Player 180 degrees and closes the interaction.
 
@@ -22,7 +22,7 @@ False Candle EXTINGUISH activates its assigned False Door switch. If no False Do
 
 False Door and False Wall remain distinct object types. A False Door with no nearby False Candles uses LOCKPICK as specified above; it is not routed through the False Wall DEMOLISH operation.
 
-CORE_ENTRY version: **1.9.139**. Runtime behavior is implemented in CORE_ENTRY.js; source-level syntax and path checks completed. No live browser or in-game interaction test has been performed.
+CORE_ENTRY version: **1.9.140**. Runtime behavior is implemented in CORE_ENTRY.js; source-level syntax and path checks completed. No live browser or in-game interaction test has been performed.
 
 ## Soul Etcher combat updates — CORE_ENTRY 1.9.138
 
