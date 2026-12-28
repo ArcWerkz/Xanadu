@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.147
+   Version: 1.9.148
 
    Responsibilities:
    - Register all runtime authorities.
@@ -20,6 +20,12 @@
    ========================================================= */
 
 import "./BOOTSTRAP.js";
+
+import { ensureSessionSeed, plantSessionSeed }
+    from "./SESSION_SEED.js";
+
+// Reuse the active run identity across browser reloads.
+ensureSessionSeed();
 
 import CORE_AUTHORITY
     from "./CORE_AUTHORITY.js";
@@ -9192,7 +9198,8 @@ console.info(
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
                     INTERFACE_AUTHORITY.setTalkEncounter(null);
-                    GAME_STATE_AUTHORITY.resetSession(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
+                    GAME_STATE_AUTHORITY.resetSession();
+                    plantSessionSeed(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
                     CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions=0;
