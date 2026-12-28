@@ -141,6 +141,7 @@ import {
 let gameplayBlobRuntime = null;
 let hostileBlobRuntime = null;
 let worldBlobRuntime = null;
+let worldRestoreUnsubscribe = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
 const mapPersistenceLedger = new Map();
@@ -209,6 +210,46 @@ function startGameplayBlobCapture() {
         authorityVersion: GAME_STATE_AUTHORITY.version
     });
     return gameplayBlobRuntime;
+}
+
+function connectWorldRestoreProjection() {
+    if (worldRestoreUnsubscribe) return;
+    worldRestoreUnsubscribe = WORLD_AUTHORITY.subscribe((snapshot, revision, operation) => {
+        if (operation?.method !== "restoreSnapshot") return;
+        const restoredTalkers = new Map(
+            (snapshot.fieldObjects || [])
+                .filter(record => record.kind === "talker")
+                .map(record => [record.id, record])
+        );
+        for (const record of talkerRecords.values()) {
+            const saved = restoredTalkers.get(record.id);
+            if (!saved) continue;
+            record.position = { x: saved.x, z: saved.z };
+            record.model?.position.set(saved.x + 0.5, 0, saved.z + 0.5);
+            record.model?.updateMatrixWorld(true);
+            if (record.inspectTargetId) WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, saved.x, saved.z);
+        }
+        const runtimeRecords = new Map((snapshot.runtimeRecords || []).map(record => [record.key, record.value]));
+        const savedCandles = runtimeRecords.get("extinguishedFalseCandles");
+        if (Array.isArray(savedCandles)) {
+            extinguishedFalseCandles.clear();
+            for (const id of savedCandles) if (typeof id === "string") extinguishedFalseCandles.add(id);
+        }
+        const savedRequirements = runtimeRecords.get("falseDoorRequirementLedger");
+        if (Array.isArray(savedRequirements)) {
+            falseDoorRequirementLedger.clear();
+            for (const entry of savedRequirements) {
+                if (entry && typeof entry.key === "string" && Array.isArray(entry.value)) {
+                    falseDoorRequirementLedger.set(entry.key, [...entry.value]);
+                }
+            }
+        }
+        const savedQueues = runtimeRecords.get("roomKeyLootQueues");
+        if (talkerMapData && savedQueues && typeof savedQueues === "object") {
+            roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData, savedQueues);
+        }
+        if (talkerMapData) buildFalseCandleAssociations(talkerMapData);
+    });
 }
 
 function startWorldBlobCapture(captureInitialState = true) {
