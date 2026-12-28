@@ -163,6 +163,17 @@ function createTurnAuthority(dependencies = {}) {
         return consumed;
     }
 
+    function refundPressTurnAction(side, actorId = null) {
+        if (side !== "party" || state.phase !== TURN_PHASES.PLAYER ||
+            actorId !== "player" || !state.playerActionConsumed || !isBattleActive()) return false;
+        const pool = state.pressTurns.party;
+        pool.remaining += 1;
+        pool.spent = Math.max(0, pool.spent - 1);
+        state.playerActionConsumed = false;
+        publish();
+        return true;
+    }
+
     function grantCompanionBonusAction(count = 1) {
         if (state.phase !== TURN_PHASES.DOG || !isBattleActive()) return false;
         const granted = addPressTurnActions("party", count);
@@ -841,6 +852,7 @@ function createTurnAuthority(dependencies = {}) {
         grantPlayerBonusAction,
         grantCompanionBonusAction,
         consumePressTurnAction,
+        refundPressTurnAction,
         isDogTurn,
         isEnemyTurn,
         isRoundEnd,
