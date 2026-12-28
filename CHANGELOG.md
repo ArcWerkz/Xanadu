@@ -1,3 +1,8 @@
+## 2026-12-28 — Reconcile Gameplay browser wiring assertion with CORE version
+
+- Updated the Gameplay Chromium lifecycle test's expected CORE_ENTRY version to **1.9.155** after the Hostile exact-restore correction.
+- The initial combined workflow run had passed source syntax and both Node suites, then stopped at the stale Gameplay browser-test version assertion before Hostile Chromium integration could run.
+
 ## 2026-12-28 — Correct Hostile exact-restore staging
 
 - Fixed CORE_ENTRY's Hostile exact-restore staging to retain `nextManifestationNumber` from the Yōma Manifestation Authority. Without this field, the staged composite differed from the source blob and the allocator state could not be restored exactly.
