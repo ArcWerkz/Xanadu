@@ -140,16 +140,21 @@ test("typed canonical encoding distinguishes undefined from absent properties", 
 });
 
 test("rejects a corrupted stored payload during retrieval", async () => {
-    const storage = createMemoryGameplayBlobStorage();
+    const baseStorage = createMemoryGameplayBlobStorage();
+    const storage = {
+        ...baseStorage,
+        async getBlob(token) {
+            const blob = await baseStorage.getBlob(token);
+            if (blob) blob.payload.player.hp = 99;
+            return blob;
+        }
+    };
     const receptacle = makeReceptacle(storage);
     const captured = await receptacle.captureCommittedState({
         revision: 1,
         payload: makeState(11),
         operation: { method: "commit" }
     });
-
-    const stored = await storage.getBlob(captured.blobToken);
-    stored.payload.player.hp = 99;
 
     await assert.rejects(
         () => receptacle.readBlob(captured.blobToken),
