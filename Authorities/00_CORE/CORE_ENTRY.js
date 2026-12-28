@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.144
+   Version: 1.9.145
 
    Responsibilities:
    - Register all runtime authorities.
@@ -7945,17 +7945,14 @@ function resolveDeceptivePrompt(accepted) {
             if(stalkers.length){
                 const yoma=stalkers[Math.floor(Math.random()*stalkers.length)];
                 const playerState=WORLD_AUTHORITY.getPlayerState();
-                const marker={id:"booby-chest-stalker-"+(++stalkerEncounterNumber),index:stalkerEncounterNumber,mapId:WORLD_AUTHORITY.getMapData()?.id||"map",yomaId:yoma.id,position:{x:playerState.x,z:playerState.z},roomId:getMapRoomId(playerState),mimic:false,armed:false,ambushTriggered:false};
-                encounterStarted=beginStalkerEncounter(marker,playerState,"booby-chest");
+                const marker={id:"booby-chest-stalker-"+(++stalkerEncounterNumber),index:stalkerEncounterNumber,mapId:WORLD_AUTHORITY.getMapData()?.id||"map",yomaId:yoma.id,position:{x:target.x,z:target.z},roomId:getMapRoomId({x:target.x,z:target.z}),mimic:false,armed:false,ambushTriggered:false};
+                encounterStarted=beginStalkerEncounter(marker,{x:target.x,z:target.z},"booby-chest");
             }
             if(encounterStarted){
                 world?.setChestEmpty?.(target.metadata?.chestId);
                 GAME_STATE_AUTHORITY.addLog("A Stalker emerges from the chest. It will drop Gold when defeated.","exploration");
             }else{
-                world?.destroyChest?.(target.metadata?.chestId);
-                const player=GAME_STATE_AUTHORITY.getPlayerState();
-                GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,player.hp-1)});
-                GAME_STATE_AUTHORITY.addLog("The chest is destroyed and its trap deals 1 damage.","interaction");
+                GAME_STATE_AUTHORITY.addLog("The chest shudders, but the Stalker cannot emerge. The chest remains active.","system");
             }
         }else if(outcomeRoll<MEDIUM_CHANCE+0.35){
             awardSpecialChestLoot();
