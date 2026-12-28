@@ -4838,6 +4838,7 @@ async function continueCompanionTurn() {
                 }
             }
             if (hibernatingDog && !turn.awaitingDog) {
+                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
                 const dogState = GAME_STATE_AUTHORITY.getDogState();
                 const maxHp = Math.max(1, Number(dogState.maxHp) || 1);
                 const healedHp = Math.min(maxHp, Math.max(0, Number(dogState.hp) || 0) + Math.ceil(maxHp * 0.25));
@@ -4868,7 +4869,6 @@ async function continueCompanionTurn() {
                 }
                 logCombat("Dog remains in a stupor and cannot attack. Hibernate restored " + healedHp + "/" + maxHp + " HP.");
                 expireDogTurnEffects(); dogBonusActions = 0; turn.dogActionsRemaining = 0;
-                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
                 turn.index += 1; continue;
             }
             if (current.id === "dog" && !hibernatingDog && !turn.awaitingDog) {
@@ -4890,11 +4890,11 @@ async function continueCompanionTurn() {
             if (dissonance && !dissonanceBlocked &&
                 (current.metadata?.yomaOrigin === true || current.category === "unit" || current.id === "hound") &&
                 Math.random() < (Number(getSkillRules("dissonance")?.effect?.chance) || 0)) {
+                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
                 const dissonanceDamage = Math.max(0, Number(getSkillRules("dissonance")?.effect?.damage) || 0);
                 const damage = applyCombatDamage("player", dissonanceDamage, current.id);
                 logCombat(current.name + " was overcome by Dissonance and struck the Player for " + damage.damage + " damage.");
                 if (current.id === "dog") expireDogTurnEffects();
-                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
                 turn.index += 1;
                 continue;
             }
@@ -4902,9 +4902,9 @@ async function continueCompanionTurn() {
                 condition.type === "roar_stagger" && Number(condition.remainingTurns) > 0
             );
             if (stagger) {
+                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
                 logCombat(current.name + " lost its action to Roar.");
                 if (current.id === "dog") dogBonusActions = 0;
-                TURN_AUTHORITY.consumePressTurnAction("party", current.id);
                 turn.index += 1;
                 continue;
             }
@@ -4920,8 +4920,8 @@ async function continueCompanionTurn() {
             }
             if (current.id === "dog") {
                 if ((current.conditions || []).some(condition => condition.type === "subsume_active")) {
-                    logCombat("Dog cannot act while Subsume is active.");
                     TURN_AUTHORITY.consumePressTurnAction("party", current.id);
+                    logCombat("Dog cannot act while Subsume is active.");
                     turn.index += 1;
                     continue;
                 }
@@ -4929,6 +4929,7 @@ async function continueCompanionTurn() {
                     // Scratch Fleas is Dog's 20% passive action interruption.
                     // It consumes the entire Dog slot, including any Pester bonus actions.
                     if (Math.random() < 0.2) {
+                        TURN_AUTHORITY.consumePressTurnAction("party", current.id);
                         const dogState = GAME_STATE_AUTHORITY.getDogState();
                         const restoredMp = Math.min(1, dogState.maxMp - dogState.mp);
                         const hpLimit = dogState.hibernating ? Math.ceil(dogState.maxHp * 0.5) : dogState.maxHp;
@@ -4945,7 +4946,6 @@ async function continueCompanionTurn() {
                         expireDogTurnEffects();
                         dogBonusActions = 0;
                         turn.dogActionsRemaining = 0;
-                        TURN_AUTHORITY.consumePressTurnAction("party", current.id);
                         turn.index += 1;
                         continue;
                     }
