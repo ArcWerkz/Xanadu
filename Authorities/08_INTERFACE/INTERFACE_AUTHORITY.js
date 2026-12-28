@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.112";
+const AUTHORITY_VERSION = "1.26.113";
 
 const xmapPreviewTasks = new Map();
 
@@ -3429,9 +3429,9 @@ function setEyeAcquisitionProgress(ring,progress) {
     ring.querySelectorAll("line").forEach((tick,index)=>tick.classList.toggle("is-filled",index<filled));
 }
 const EYE_ACTIONS = Object.freeze({
-    booby_trapped_chest:"DISARM", booby_trapped_door:"LOCKPICK",
-    false_candle:"EXTINGUISH", false_door:"DEMOLISH",
-    magically_sealed_door:"DISPEL"
+    false_wall:"DEMOLISH", booby_trapped_chest:"DISARM",
+    booby_trapped_door:"LOCKPICK", false_candle:"EXTINGUISH",
+    false_door:"LOCKPICK", magically_sealed_door:"DISPEL"
 });
 function updateCompassFrame() {
     const compass=state.root?.querySelector('[data-role="compass"]'); if(!compass||!state.world)return;
@@ -3449,7 +3449,7 @@ function updateCompassFrame() {
         if(ring){ring.hidden=false;setEyeAcquisitionProgress(ring,progress);}
         if(progress>=1&&!state.eyeAcquisition.complete){
             state.eyeAcquisition.complete=true;
-            state.eyeDrag.acquired={id,type:observation.type,action:EYE_ACTIONS[observation.type]||"INTERACT",message:observation.message,label:observation.label};
+            state.eyeDrag.acquired={id,type:observation.type,action:observation.action||EYE_ACTIONS[observation.type]||"INTERACT",message:observation.message,label:observation.label};
             emitCommand("eye.acquire:"+id);
         }
     }else{
@@ -7507,7 +7507,7 @@ function setDoorPrompt(prompt = null) {
 
 function setInteractionButtonMode(mode = "INSPECT", target = null) {
     const requested=String(mode).toUpperCase();
-    const label=["OPEN","TALK","DISARM","LOCKPICK","EXTINGUISH","DEMOLISH","DISPEL","INTERACT"].includes(requested)?requested:"INSPECT";
+    const label=["OPEN","TALK","DISARM","LOCKPICK","ANALYZE","EXTINGUISH","DEMOLISH","DISPEL","INTERACT"].includes(requested)?requested:"INSPECT";
     const button=state.root?.querySelector('[data-role="interaction-button"]');
     if(button){button.textContent=label;button.dataset.command=target?.id?"eye.action:"+target.id+":"+label:"ability.inspect";button.setAttribute("aria-label",label);button.title=label;}
     if(target)state.pendingEyeTarget={...target};else if(label==="INSPECT")state.pendingEyeTarget=null;
