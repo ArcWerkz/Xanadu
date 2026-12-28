@@ -139,3 +139,7 @@ Eye observations are read-only descriptions supplied by registered World objects
 ## Dosa and Dog runtime identifiers
 
 Gameplay State's canonical Player class value is `dosa`; Dog's persistent state is stored under `dog`. The exported companion API uses `getDogState`, `updateDog`, `awardDogGp`, `getDogGpCap`, `feedDogTarot`, `infuseDogTarot`, `learnDogSpellbookSkill`, and the corresponding Dog Spellbook transfer functions. These are naming migrations of the existing state and transactions; progression, validation, Tarot behavior, and other gameplay effects are unchanged. Gameplay State Authority version: **1.5.8**.
+
+## Condition duration boundary
+
+Gameplay State stores acquired Player Conditions and equipped Spellbook data; it does not own the active combat turn clock. CORE advances timed combat effects at their declared phase boundary: positive Player effects on Player returns, negative Player conditions after the Player completes a turn, and negative Yōma conditions on Yōma turns. Movement-step Conditions such as Temperance retain their exploration-step clock. Expiry removes the acquired Condition through the existing Gameplay State transaction. Runtime clock execution is in CORE_ENTRY **1.9.127** and Turn Authority **1.3.7**; declarative duration units are in Skill Ledger **1.0.41**.
