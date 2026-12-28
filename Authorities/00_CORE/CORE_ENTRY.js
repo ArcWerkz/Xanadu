@@ -7479,6 +7479,7 @@ function resolveEyeTargetAction(targetId,action) {
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="LOCKPICK"&&target.type==="booby_trapped_door"){
+        if(target.metadata?.damaged){GAME_STATE_AUTHORITY.addLog("The damaged door is blocked and cannot be lockpicked again.","interaction");INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;}
         pendingDeceptivePrompt={kind:"booby_trapped_door",target};
         INTERFACE_AUTHORITY.setDoorPrompt({kicker:"BOOBY TRAPPED DOOR",message:"The lock may yield cleanly, or the door may become blocked.",question:"Attempt to lockpick it?",yesCommand:"deception.confirm",noCommand:"deception.decline"});
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
