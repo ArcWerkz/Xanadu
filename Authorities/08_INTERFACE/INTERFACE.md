@@ -36,7 +36,12 @@ The Main Menu map selector chooses its preview renderer from the selected catalo
 
 When CORE begins a door Talk encounter, the Player command menu is titled **TALK // DOOR** and presents one action: **OPEN**. This is the same menu path for authored green-edge unlocked doors and red-edge doors unlocked with a matching key. Locked doors continue using the existing key prompt and key-only Inventory selection; the OPEN action is not offered until the door is unlocked. Interface Authority only renders and routes the command; CORE and World Authority own the interaction and door state.
 
-<!-- Interface Authority version: 1.26.103 -->
+<!-- Interface Authority version: 1.26.107 -->
+
+
+## Press Turn display — Interface Authority 1.26.107
+
+During active combat, the Interface displays individual Press Turn glyphs at the upper-right of the combat view. Party glyphs are blue and Enemy glyphs are red. Each glyph represents one available action from the corresponding shared pool; consumed glyphs remain visible in a subdued state for the current side turn. Bonus actions appear as additional glyphs. The display reads the existing Turn Authority snapshot and does not own or modify Press Turn state. It is hidden outside active combat and does not add a panel, labels, counters, or party-strip slots.
 
 ## Brawler combat interface
 
