@@ -84,9 +84,15 @@ function decodeCanonical(encoded) {
             case "string": return node[1];
             case "boolean": return node[1];
             case "number": return node[1] === "-0" ? -0 : node[1];
-            case "array": return node[1].map(item =>
-                Array.isArray(item) && item[0] === "array-hole" ? undefined : decode(item)
-            );
+            case "array": {
+                const result = new Array(node[1].length);
+                node[1].forEach((item, index) => {
+                    if (!(Array.isArray(item) && item[0] === "array-hole")) {
+                        result[index] = decode(item);
+                    }
+                });
+                return result;
+            }
             case "object": {
                 const result = {};
                 for (const [key, value] of node[1]) result[key] = decode(value);
