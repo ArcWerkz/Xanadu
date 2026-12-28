@@ -72,6 +72,7 @@ const state = {
     soulEtcherHeartFlashTimer: null,
     lastSoulEtcherPlayerHp: null,
     activeCombatTurn: null,
+    pressTurns: { party: { initial: 0, remaining: 0 }, enemy: { initial: 0, remaining: 0 } },
     callSelectionSlot: null,
     activePanel: "ABILITIES",
     brawlerStatusTab: null,
@@ -1794,6 +1795,23 @@ function createStyles() {
             background: rgba(12, 12, 11, .62);
         }
 
+        .xan-press-turns {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 5px 9px;
+            border: 1px solid rgba(190, 174, 128, .24);
+            background: rgba(8, 9, 9, .72);
+            font: 8px monospace;
+            letter-spacing: 1px;
+        }
+        .xan-press-turn-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
+        .xan-press-turn-label { color: var(--xan-muted); white-space: nowrap; }
+        .xan-press-turn-icons { display: inline-flex; gap: 3px; }
+        .xan-press-turn-icon { width: 8px; height: 8px; border: 1px solid var(--xan-accent); transform: rotate(45deg); background: var(--xan-accent); opacity: .9; }
+        .xan-press-turn-icon.is-spent { background: transparent; opacity: .3; }
+
         .xan-party-slot-label {
             color: var(--xan-muted);
             font: 8px monospace;
@@ -3219,6 +3237,7 @@ function createInterface(mount) {
         </aside>
 
         <section class="xan-party-strip" data-role="party-slots" aria-label="Party status slots">
+            <div class="xan-press-turns" data-role="press-turns" aria-label="Press Turn pools"></div>
             <button class="xan-inspect-button" type="button" data-command="ability.inspect" data-role="interaction-button">INSPECT</button>
             <section class="xan-party-card" data-party-slot="player"></section>
             <section class="xan-party-card" data-party-slot="companion-1"></section>
@@ -3736,6 +3755,27 @@ function renderVitals() {
     const strip = state.root.querySelector('[data-role="party-slots"]');
     if (!strip) return;
 
+    const pressTurnBar = strip.querySelector('[data-role="press-turns"]');
+    if (pressTurnBar) {
+        clear(pressTurnBar);
+        for (const [side, label] of [["party", "PARTY"], ["enemy", "ENEMY"]]) {
+            const pool = state.pressTurns?.[side] || { initial: 0, remaining: 0 };
+            const group = element("div", "xan-press-turn-group");
+            group.appendChild(element("span", "xan-press-turn-label", label));
+            const icons = element("span", "xan-press-turn-icons");
+            const initial = Math.max(0, Math.min(12, Number(pool.initial) || 0));
+            const remaining = Math.max(0, Math.min(initial, Number(pool.remaining) || 0));
+            for (let n = 0; n < initial; n++) {
+                const icon = element("span", "xan-press-turn-icon" + (n >= remaining ? " is-spent" : ""));
+                icon.setAttribute("aria-hidden", "true");
+                icons.appendChild(icon);
+            }
+            group.appendChild(icons);
+            group.appendChild(element("span", "xan-press-turn-label", remaining + "/" + initial));
+            pressTurnBar.appendChild(group);
+        }
+    }
+
     const playerState = state.data.player || {};
     const dogState = state.data.dog || {};
     const charmItems = (Array.isArray(state.data.inventory) ? state.data.inventory : [])
@@ -4108,6 +4148,19 @@ function renderTurnMenu() {
     top = Math.max(56, Math.min(top, rootRect.height - height - 128));
     menu.style.left = left + "px";
     menu.style.top = top + "px";
+}
+
+function setPressTurns(pressTurns = null) {
+    if (pressTurns && typeof pressTurns === "object") {
+        state.pressTurns = {
+            party: { initial: Number(pressTurns.party?.initial) || 0, remaining: Number(pressTurns.party?.remaining) || 0 },
+            enemy: { initial: Number(pressTurns.enemy?.initial) || 0, remaining: Number(pressTurns.enemy?.remaining) || 0 }
+        };
+    } else {
+        state.pressTurns = { party: { initial: 0, remaining: 0 }, enemy: { initial: 0, remaining: 0 } };
+    }
+    if (state.root) renderVitals();
+    return { party: { ...state.pressTurns.party }, enemy: { ...state.pressTurns.enemy } };
 }
 
 function setCombatTurn(turn = null) {
@@ -7850,6 +7903,7 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     openDoorKeyInventory,
     closeDoorKeyInventory,
     setCombatTurn,
+    setPressTurns,
 
     mountWorldCanvas,
     onCommand
@@ -7871,6 +7925,7 @@ export {
     getPanel,
     setTalkEncounter,
     setCombatTurn,
+    setPressTurns,
 
     mountWorldCanvas,
     onCommand
