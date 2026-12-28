@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.157
+   Version: 1.9.158
 
    Responsibilities:
    - Register all runtime authorities.
@@ -40,6 +40,9 @@ import { createGameplayBlobRuntime }
 
 import { createHostileBlobRuntime }
     from "../07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js";
+
+import { createWorldBlobRuntime }
+    from "../01_WORLD/WORLD_BLOB_COMMIT_ADAPTER.js";
 
 import { PLAYER_CLASS_ABILITIES }
     from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
@@ -137,6 +140,7 @@ import {
 
 let gameplayBlobRuntime = null;
 let hostileBlobRuntime = null;
+let worldBlobRuntime = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
 const mapPersistenceLedger = new Map();
@@ -205,6 +209,30 @@ function startGameplayBlobCapture() {
         authorityVersion: GAME_STATE_AUTHORITY.version
     });
     return gameplayBlobRuntime;
+}
+
+function startWorldBlobCapture(captureInitialState = true) {
+    if (worldBlobRuntime) {
+        worldBlobRuntime.close().catch(error => console.error("[XANADU] Previous World capture did not close cleanly.", error));
+        worldBlobRuntime = null;
+    }
+    const sessionId = getSessionSeed();
+    if (!sessionId) {
+        console.error("[XANADU] World persistence was not started because the canonical session seed is missing.");
+        return null;
+    }
+    worldBlobRuntime = createWorldBlobRuntime({
+        authority: WORLD_AUTHORITY,
+        sessionId,
+        captureInitialState,
+        onError: (error, context) => console.error("[XANADU] World persistence capture failed.", context, error)
+    });
+    if (!worldBlobRuntime.enabled) {
+        console.warn("[XANADU] World persistence is disabled for this session.", worldBlobRuntime.error);
+        return worldBlobRuntime;
+    }
+    console.info("[XANADU] World blob capture connected.", { sessionId, authorityVersion: WORLD_AUTHORITY.version });
+    return worldBlobRuntime;
 }
 
 function startHostileBlobCapture(captureInitialState = true) {
