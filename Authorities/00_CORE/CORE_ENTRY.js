@@ -2042,7 +2042,7 @@ function resolveSoulEtcherReGenesis() {
         BATTLE_AUTHORITY.updateParticipant("player", {
             vitals: {
                 ...(latestPlayer?.vitals || {}),
-                hp: maxHp + bioResilience,
+                hp: maxHp + existingBonusHp + bioResilience,
                 mp: 0
             },
             metadata,
@@ -2058,7 +2058,7 @@ function resolveSoulEtcherReGenesis() {
                 ]
             } : {})
         });
-        GAME_STATE_AUTHORITY.updatePlayer({ hp: maxHp + bioResilience, mp: 0 });
+        GAME_STATE_AUTHORITY.updatePlayer({ hp: maxHp + existingBonusHp + bioResilience, mp: 0 });
         logCombat("Re-Genesis consumed " + consumedEnemy.name + ", emptied Soul Etcher's MP, and restored HP to maximum." +
             (bioResilience > 0 ? " Bio Resilience added " + bioResilience + " temporary HP from the enemy's remaining HP." : ""));
     } else {
