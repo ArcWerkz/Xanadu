@@ -934,3 +934,41 @@ Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the s
 - Browser reloads reuse the localStorage seed and therefore reconnect to the same IndexedDB session history.
 - Browser CI also statically checks that `CORE_ENTRY.js` uses the canonical seed, connects after runtime startup, and rotates the adapter at both explicit fresh-session reset paths.
 - This connects Gameplay state capture only. It does not implement automatic state restoration on page reload, World/Hostile/Battle persistence, storage pruning, or replay of method calls. Existing persisted snapshots remain available through the receptacle read/restore API; no automatic restore policy is introduced here.
+
+
+## 10.9 Hostile persistence category — 2026-12-28
+
+**Hostile is a persistence category, not an Authority.** It coordinates committed state owned by existing authorities and CORE orchestration. No HOSTILE_AUTHORITY was created.
+
+### Implemented components
+
+- Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.js **0.1.0**: immutable Hostile payload blobs, typed canonical encoding, SHA-256 verification, content-addressed deduplication, distinct event identities, durable per-session event sequence, parent-blob linkage, IndexedDB storage, and deterministic memory storage for tests.
+- Authorities/07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js: subscribes to the existing Yōma Encounter and Yōma Manifestation state owners, serializes capture work, captures a session baseline, and isolates persistence errors from gameplay.
+- YOMA_ENCOUNTER_AUTHORITY.js **1.4.2**: non-mutating validateSnapshot() and owner-mediated restoreSnapshot() for movement threshold/counter and last encounter state.
+- YOMA_MANIFESTATION_AUTHORITY.js **1.3.0**: non-mutating validateSnapshot() and owner-mediated restoreSnapshot() for complete manifestation records and last-triggered metadata.
+- CORE_ENTRY.js **1.9.150**: connects Hostile capture to the canonical SESSION_SEED session ID after runtime startup and after each explicit fresh-session reset. The composite payload contains encounter state, manifestation state, map ID, stalker marker state, and stalker encounter counter. A read/restore bridge is exposed as window.XANADU_HOSTILE_PERSISTENCE.
+- CORE_ENTRY.js maintains a separate in-memory Hostile map-state ledger. captureMapPersistence() now retains World state and Talker state only; manifestation and stalker progress are captured/restored through the separate Hostile ledger. This keeps World and Hostile payload ownership distinct while preserving map transition behavior.
+
+### Capture and restore boundaries
+
+- Hostile capture observes successful state notifications from Yōma Encounter and Yōma Manifestation. CORE-owned stalker state is included in each composite capture and at map persistence boundaries.
+- The category payload excludes active Battle participants, turn order, eliminative slots, Gameplay, World field objects, and Runtime_Talk state.
+- A captured event can reuse an existing immutable blob when payload content is identical; event IDs and event sequence records remain distinct.
+- Exact restoration resolves and verifies the selected blob, validates encounter and manifestation payloads through their owning authorities, validates map identity and stalker marker shape, then applies state through those owner APIs. A post-restore validation comparison is required before success is returned.
+- Map-bound Hostile state is also kept in a separate in-memory ledger for map transitions. This ledger is not the durable blob store.
+- The Hostile restore bridge currently requires the target map to be the active map. Cross-map restoration must first establish the appropriate World map through its owner; Hostile does not replace World.
+
+### Diagnostics
+
+- Node tests cover content deduplication with distinct event IDs, exact payload retrieval, exact restore, rejection of normalization before apply, and invalid cyclic/non-finite payloads.
+- Playwright/Chromium browser integration covers real IndexedDB capture ordering, deduplication, reinitialization/reload-style retrieval, parent linkage, and exact restore.
+- The existing Gameplay model tests remain in the same workflow and continue to run alongside Hostile diagnostics.
+- No heap/GC/frame-time benchmark is claimed. Hostile payload serialization remains proportional to the retained Hostile payload size.
+
+### Remaining boundaries
+
+- Battle persistence is not part of Hostile. Battle remains a separate category and still requires its own player-turn-opening checkpoint model.
+- The current Hostile adapter captures the two subscribable Yōma owners and includes CORE stalker state at those notification boundaries. CORE-only stalker mutations that do not coincide with a Yōma owner notification or map persistence boundary need explicit committed capture hooks before every such interaction can be guaranteed durable.
+- The Logs applet/UI is not implemented by this pass. The read/restore API is exposed for integration, but no new always-visible UI control was added.
+- Automated restore on page reload is intentionally not enabled. A caller must explicitly select and restore a retained token.
+- IndexedDB transaction failure handling prevents an event reference from being committed without its blob. No retention pruning or garbage collection is implemented.
