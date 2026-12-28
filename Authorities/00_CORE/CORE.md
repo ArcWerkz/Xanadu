@@ -1,3 +1,29 @@
+## Eye Scan action contexts and deceptive-object resolution — CORE_ENTRY 1.9.138
+
+The interaction button defaults to **INSPECT**. A completed full Eye Scan changes that button to the action appropriate to the acquired target; the scan does not replace the default before completion. Interface Authority supplies the committed target and action, World Instance supplies target identity/state, and CORE dispatches the action to the owning world/gameplay operation. Ordinary Inspect, normal chest loot, matching-key door opening, and NPC Talk remain on their existing paths.
+
+Target action mapping:
+- False Wall — **DEMOLISH**; destroys the False Wall.
+- False Candle — **EXTINGUISH**; activates its associated False Door switch.
+- False Door with nearby False Candles — **ANALYZE**; reports that a switch must be found elsewhere.
+- False Door with no nearby False Candles — **LOCKPICK**; Medium Chance (40%) to open, and Medium Chance (40%) to become damaged and impassable.
+- Booby-Trapped Chest — **DISARM**.
+- Booby-Trapped Door — **LOCKPICK**.
+- Magically Sealed Door — **DISPEL**.
+- NPCs and other eligible world objects without a dedicated action — **INTERACT**.
+
+A Booby-Trapped Chest is a special instance chest, distinct from an ordinary loot chest and from a Mimic Chest. DISARM presents **Yes / No**. Yes resolves the specified outcomes: Medium Chance (40%) to spawn a Stalker; Low Chance (20%) to destroy the chest and deal 1 damage to the Player; High Chance (75%) for no encounter and a reward of one random Tarot, one Spellbook, or 2,000–5,000 Gold. Gold associated with the Stalker outcome is dropped when that Stalker is defeated. No turns the Player 180 degrees and closes the interaction. Ordinary chests, including those spawned by False Candle events, retain ordinary loot behavior. The three stated chest chances are recorded independently as specified; this dossier does not normalize or alter their values.
+
+Booby-Trapped Door LOCKPICK presents **Yes / No**. Yes has a Medium Chance (40%) to open unharmed and a Medium Chance (40%) to damage the door, leaving it impassable; the remaining outcome does not open it. No turns the Player 180 degrees and closes the interaction.
+
+Magically Sealed Door DISPEL presents **Yes / No**. Yes spends 1 MP for a Medium Chance (40%) to open the door. A successful opening has a separate Low Chance (20%) to spend 1 additional MP. No turns the Player 180 degrees and closes the interaction. The current contract does not include a damage-on-failure outcome.
+
+False Candle EXTINGUISH activates its assigned False Door switch. If no False Door is associated, it resolves the room event: Low Chance (20%) to spawn an ordinary chest, Low Chance (20%) to draw a Stalker, or Medium Chance (40%) for nothing. False Door switch associations use a maximum 75-tile distance and maximum one-floor difference. Multiple candles assigned to one door are multiple required switches. When multiple doors and candles are present, weighted sorting determines the candle requirement per door; no numeric weights are specified here. Door state and extinguished-candle state persist across floor transitions within the active run.
+
+False Door and False Wall remain distinct object types. A False Door with no nearby False Candles uses LOCKPICK as specified above; it is not routed through the False Wall DEMOLISH operation.
+
+CORE_ENTRY version: **1.9.138**. This is a dossier/specification update; runtime code is not changed by this entry.
+
 ## Soul Etcher combat updates — CORE_ENTRY 1.9.138
 
 Crystallize remains active through two complete Player turns after its casting turn. Its boundary counter is initialized to three so the casting turn's return boundary is excluded: the first and second subsequent returns decrement the counter, and Crystallize expires on the third subsequent return, before that Player turn's action. The Player-turn round marker prevents bonus Player actions within the same turn from consuming duration. Expiration clears the existing Crystal facets, Enemy Crystal Stacks, and accumulated Stun buildup, then enters the existing one-Player-turn cooldown. The cooldown and all other Soul Etcher timing are unchanged. During the active window, each successful Player or Perfect Clone Shoot hit has a High Chance (65%) to fire one additional Shoot at the same target and an independent Medium Chance (40%) to Reverberate, making Shoot hit every living enemy. Follow-up hits apply normal Shoot damage and Crystallize hit effects but do not recursively roll either follow-up effect.
