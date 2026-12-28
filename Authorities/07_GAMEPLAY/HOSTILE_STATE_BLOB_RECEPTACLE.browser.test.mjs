@@ -60,6 +60,7 @@ try {
             !coreSource.includes("YOMA_ENCOUNTER_AUTHORITY.validateSnapshot") ||
             !coreSource.includes("YOMA_MANIFESTATION_AUTHORITY.validateSnapshot") ||
             !coreSource.includes("restoreHostileMapPersistence") ||
+            !coreSource.includes("nextManifestationNumber: manifestations.nextManifestationNumber") ||
             mapCapture.includes("manifestations:") || mapCapture.includes("stalkerMarkers:") ||
             !encounterSource.includes('const AUTHORITY_VERSION = "1.4.2"') ||
             !manifestationSource.includes('const AUTHORITY_VERSION = "1.3.1"')) {
