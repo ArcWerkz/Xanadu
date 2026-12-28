@@ -355,12 +355,12 @@ function validateState(next) {
    NOTIFICATIONS
    ========================================================= */
 
-function notifySubscribers() {
+function notifySubscribers(operation = {}) {
     const snapshot = getState();
 
     for (const subscriber of subscribers) {
         try {
-            subscriber(snapshot, state.revision);
+            subscriber(snapshot, state.revision, operation);
         } catch (error) {
             console.error(
                 "[XANADU] Gameplay state subscriber failed:",
@@ -370,7 +370,7 @@ function notifySubscribers() {
     }
 }
 
-function commit(nextData) {
+function commit(nextData, operation = {}) {
     if (nextData.player && typeof nextData.player === "object") {
         delete nextData.player.subclass;
         delete nextData.player.subclassId;
@@ -380,7 +380,7 @@ function commit(nextData) {
     data = nextData;
     state.revision++;
 
-    notifySubscribers();
+    notifySubscribers(operation);
 
     return getState();
 }
@@ -550,7 +550,15 @@ function restoreSnapshot(snapshot, options = {}) {
         restored.log = cloneData(data.log);
     }
     clampPlayerVitalsToEffectiveMaxima(restored);
-    return commit(restored);
+    return commit(restored, {
+        method: "restoreSnapshot",
+        arguments: {
+            preserveLog: options.preserveLog === true,
+            sourceBlobToken: options.sourceBlobToken || null
+        },
+        operationId: options.operationId || null,
+        eventId: options.eventId || null
+    });
 }
 
 function updatePlayer(patch) {
