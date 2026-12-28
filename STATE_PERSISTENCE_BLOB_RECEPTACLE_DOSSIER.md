@@ -839,7 +839,7 @@ This model is limited to Section 1 of this dossier. Gameplay remains the sole li
 - A separate \`GAMEPLAY_STATE_BLOB_RECEPTACLE\` module.
 - IndexedDB durable storage with four object stores: immutable content blobs, ordered revision/capture records, operation records, and persistent capture-sequence metadata.
 - An in-memory storage adapter for deterministic model tests; it is not durable.
-- Typed canonical encoding (\`typed-json-v1\`) that preserves explicit \`undefined\` values as well as arrays, objects, and primitive types.
+- Typed canonical encoding (\`typed-json-v1\`) that preserves explicit \`undefined\` values, sparse array slots, negative zero, arrays, objects, and primitive types. New blobs persist this canonical representation as a string (\`payloadEncoding\`) rather than storing a second cloned object tree; reads decode it back into the Gameplay payload.
 - SHA-256 payload integrity and Authority-version-scoped content tokens: \`gameplay:v<authority-version>:sha256:<digest>\`.
 - Immutable content deduplication, while distinct commit occurrences retain separate capture-sequence, operation, and event identities.
 - Durable monotonic \`captureSequence\` per \`sessionId + authorityId\`. The Authority's in-memory \`revision\` is recorded separately and is not used as the durable history key because it restarts with a new runtime instance.
