@@ -336,3 +336,8 @@ Timed combat effects use their declared clock:
 - **Cooldowns, damage-over-time schedules, and Companion lifetimes:** remain distinct clocks and retain their own execution rules.
 
 Turn Authority **1.3.7** exposes the Player turn-end callback; CORE_ENTRY **1.9.127** executes the clock-specific countdowns. Skill Ledger **1.0.41** declares the intended duration units. Dog's Subsume uses two independent clocks: Dog's restraint advances on Player returns and the target's negative latch advances on Yōma turns. Enemy Crystal Stacks retain their explicit two-turn expiry; Soul Etcher Crystallize retains its two-Player-return window, expiring on the second return before the Player acts.
+
+
+## Press Turn pool consumption — Turn Authority 1.3.15
+
+Each completed participant action consumes one full icon from that participant's side's shared Press Turn pool. This applies equally to the Player and every Party Companion, and to every Enemy. Skipped or interrupted scheduled actions also consume the scheduled participant's full icon when they advance that participant's turn. The pool snapshot is published immediately after each consumption so the Interface updates the spent glyph state without waiting for the next phase transition. Half-icons, partial attenuation, and weakness / critical bonuses are not part of this interim rule.
