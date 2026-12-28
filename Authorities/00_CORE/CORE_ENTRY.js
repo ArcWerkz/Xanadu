@@ -9219,6 +9219,7 @@ console.info(
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
                     INTERFACE_AUTHORITY.setTalkEncounter(null);
                     GAME_STATE_AUTHORITY.resetSession();
+                    plantSessionSeed();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
                     YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
