@@ -758,7 +758,10 @@ export function createYomaManifestationAuthority() {
 
         subscribe,
 
-        validateSnapshot,\n        restoreSnapshot,\n\n        getState: getSnapshot,
+        validateSnapshot,
+        restoreSnapshot,
+
+        getState: getSnapshot,
 
         getManifestationPool() {
             return [...MANIFESTATION_POOL];
@@ -828,7 +831,13 @@ export const setEnemyMetadataProvider = (...args) =>
 export const subscribe = (...args) =>
     YOMA_MANIFESTATION_AUTHORITY.subscribe(...args);
 
-export const validateSnapshot = (...args) =>\n    YOMA_MANIFESTATION_AUTHORITY.validateSnapshot(...args);\n\nexport const restoreSnapshot = (...args) =>\n    YOMA_MANIFESTATION_AUTHORITY.restoreSnapshot(...args);\n\nexport const getState = (...args) =>
+export const validateSnapshot = (...args) =>
+    YOMA_MANIFESTATION_AUTHORITY.validateSnapshot(...args);
+
+export const restoreSnapshot = (...args) =>
+    YOMA_MANIFESTATION_AUTHORITY.restoreSnapshot(...args);
+
+export const getState = (...args) =>
     YOMA_MANIFESTATION_AUTHORITY.getState(...args);
 
 export const getStatus = (...args) =>
