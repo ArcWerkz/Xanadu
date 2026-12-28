@@ -1327,7 +1327,6 @@ function removeSoulEtcherCloneOnDeath(participantId, reason = "was defeated") {
                         { type: "bio_resilience", sourceId: participantId, bonusHp: existingBonusHp + bonusHp, remainingTurns: 1 }
                     ]
                 });
-                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                 GAME_STATE_AUTHORITY.updatePlayer({ hp: Math.max(0, Number(player.vitals?.hp) || 0) + bonusHp });
                 logCombat("The Organelle's death transferred " + bonusHp + " HP to Soul Etcher as temporary Bio Resilience.");
             }
