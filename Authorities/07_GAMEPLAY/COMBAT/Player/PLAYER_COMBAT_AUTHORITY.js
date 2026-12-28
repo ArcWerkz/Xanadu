@@ -156,6 +156,12 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 };
             }
 
+            // Reserve the Party icon as the Player action begins, before
+            // hit, miss, dodge, or other action outcomes are resolved.
+            if (!state.turnAuthority.consumePressTurnAction("party", "player")) {
+                throw new Error("Turn Authority did not accept the Player action's Press Turn.");
+            }
+
             const resolution = await state.resolveAction(action);
 
             const resolutionValidation =
@@ -170,6 +176,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
             if (
                 resolution.status !== RESOLUTION_STATUSES.RESOLVED
             ) {
+                state.turnAuthority.refundPressTurnAction("party", "player");
                 return {
                     success: false,
                     status: resolution.status,
@@ -187,6 +194,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
             }
 
             if (!resolution.turnConsumed) {
+                state.turnAuthority.refundPressTurnAction("party", "player");
                 return {
                     success: true,
                     status: resolution.status,
@@ -199,12 +207,6 @@ function createPlayerCombatAuthority(dependencies = {}) {
                 throw new Error(
                     "Player turn changed before action completion."
                 );
-            }
-
-            // Spend the Party Press Turn on the resolved Player action,
-            // before advancing to the next participant phase.
-            if (!state.turnAuthority.consumePressTurnAction("party", "player")) {
-                throw new Error("Turn Authority did not accept the resolved Player action's Press Turn.");
             }
 
             const advanced =
@@ -224,6 +226,7 @@ function createPlayerCombatAuthority(dependencies = {}) {
             };
 
         } catch (error) {
+            state.turnAuthority?.refundPressTurnAction?.("party", "player");
             setError(error);
             publish();
 
