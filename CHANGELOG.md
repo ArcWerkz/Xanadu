@@ -1,3 +1,10 @@
+## 2026-12-28 — Repair Hostile startup wiring and XMAP menu backdrop
+
+- Imported the existing Hostile blob runtime factory into CORE_ENTRY; startup no longer references an undefined factory.
+- Updated the menu backdrop loader to use the cached/generated Preview Floor snapshot for XMAP-backed maps instead of requesting a nonexistent per-floor BMP.
+- CORE_ENTRY: **1.9.156**. INTERFACE_AUTHORITY: **1.26.116**.
+- Updated the Gameplay Chromium wiring assertion for the CORE_ENTRY version change.
+
 ## 2026-12-28 — Harden Hostile exact-restore result semantics
 
 - Hostile exact restoration now reports verified live-state restoration as successful even if writing the separate restore-history event fails.
