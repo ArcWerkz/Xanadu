@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.7";
+const AUTHORITY_VERSION = "1.3.8";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -25,6 +25,10 @@ function createTurnAuthority(dependencies = {}) {
         activeActorIds: [],
         actionRequired: false,
         playerBonusActions: 0,
+        pressTurns: {
+            party: { initial: 0, remaining: 0 },
+            enemy: { initial: 0, remaining: 0 }
+        },
 
         advancing: false,
         revision: 0
@@ -179,6 +183,30 @@ function createTurnAuthority(dependencies = {}) {
        PHASE ENTRY
        ===================================================== */
 
+    function initializePressTurnPools() {
+        const participants = getParticipants();
+        const partyCount = participants.filter(participant =>
+            participant.side === "party" && isAlive(participant)
+        ).length;
+        const enemyCount = participants.filter(participant =>
+            participant.side === "enemy" && isAlive(participant)
+        ).length;
+        state.pressTurns = {
+            party: { initial: partyCount, remaining: partyCount },
+            enemy: { initial: enemyCount, remaining: enemyCount }
+        };
+    }
+
+    function spendPressTurns(side, count = 1) {
+        if (side !== "party" && side !== "enemy") return 0;
+        const amount = Math.max(0, Math.floor(Number(count) || 0));
+        const pool = state.pressTurns[side];
+        const spent = Math.min(pool.remaining, amount);
+        pool.remaining -= spent;
+        publish();
+        return spent;
+    }
+
     function beginPlayerPhase() {
         if (!isBattleActive()) {
             resetTurnState();
@@ -197,6 +225,7 @@ function createTurnAuthority(dependencies = {}) {
         }
 
         clearError();
+        if (!isTalkEncounter()) initializePressTurnPools();
 
         setPhase(
             TURN_PHASES.PLAYER,
@@ -240,6 +269,10 @@ function createTurnAuthority(dependencies = {}) {
         if (companions.length === 0) {
             return beginEnemyPhase();
         }
+
+        // The party pool is shared: Player and every eligible Companion
+        // each begin the round with one action icon.
+        spendPressTurns("party", companions.length);
 
         const activeCompanion = companions.find(participant =>
             participant.id === "dog"
@@ -298,6 +331,10 @@ function createTurnAuthority(dependencies = {}) {
         }
 
         const enemyIds = enemies.map(enemy => enemy.id);
+        state.pressTurns.enemy = {
+            initial: enemies.length,
+            remaining: enemies.length
+        };
 
         setPhase(
             TURN_PHASES.ENEMY,
@@ -423,6 +460,7 @@ function createTurnAuthority(dependencies = {}) {
             clearError();
 
             if (state.phase === TURN_PHASES.PLAYER) {
+                if (!isTalkEncounter()) spendPressTurns("party", 1);
                 state.advancing = false;
                 if (isTalkEncounter()) {
                     state.round += 1;
@@ -472,6 +510,8 @@ function createTurnAuthority(dependencies = {}) {
 
         try {
             clearError();
+            state.pressTurns.enemy.remaining = 0;
+            publish();
             return await finishRound();
         } finally {
             state.advancing = false;
@@ -619,6 +659,10 @@ function createTurnAuthority(dependencies = {}) {
             ]),
             actionRequired: state.actionRequired,
             playerBonusActions: state.playerBonusActions,
+            pressTurns: Object.freeze({
+                party: Object.freeze({ ...state.pressTurns.party }),
+                enemy: Object.freeze({ ...state.pressTurns.enemy })
+            }),
             advancing: state.advancing,
             error: state.error,
             revision: state.revision
@@ -651,6 +695,8 @@ function createTurnAuthority(dependencies = {}) {
         const amount = Math.max(0, Math.floor(Number(count) || 0));
         if (state.phase !== TURN_PHASES.PLAYER || !isBattleActive() || amount < 1) return false;
         state.playerBonusActions += amount;
+        state.pressTurns.party.initial += amount;
+        state.pressTurns.party.remaining += amount;
         publish();
         return true;
     }
@@ -684,6 +730,10 @@ function createTurnAuthority(dependencies = {}) {
             activeActorId: state.activeActorId,
             activeActorCount: state.activeActorIds.length,
             actionRequired: state.actionRequired,
+            pressTurns: Object.freeze({
+                party: Object.freeze({ ...state.pressTurns.party }),
+                enemy: Object.freeze({ ...state.pressTurns.enemy })
+            }),
             battleConnected: Boolean(state.battle),
             error: state.error
         });
