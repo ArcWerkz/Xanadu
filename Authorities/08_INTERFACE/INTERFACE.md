@@ -1,3 +1,9 @@
+## Service panel access — Interface Authority 1.26.108
+
+The Service tray is hidden by default. A gear glyph in the top-left of the gameplay header toggles the service tray open and closed. Selecting a service closes the tray and opens that service's existing panel. Service actions, content, and the separate panel close control retain their existing behavior.
+
+Interface Authority: **1.26.108**. Runtime UI implementation.
+
 ## Eye target acquisition and action routing — Interface Authority 1.26.103
 
 The existing Eye glyph is unchanged. A separate radial tick-ring appears around it while the Player holds the Eye over an eligible registered target. Acquisition completes after 1,000 ms of continuous target lock; losing the target resets progress. Completion appends the target description and action instruction to the Event Log. Releasing after completion snaps the Eye back through the existing camera recenter lifecycle and changes the interaction button from INSPECT to the acquired target's action. The button routes the committed target identity to CORE.
