@@ -155,3 +155,7 @@ The Heart's white counter displays current Player HP divided by maximum Player H
 ## Body Horror Heart six-decimal HP precision
 
 The normalized Heart ratio is displayed to six decimal places: four primary digits followed by a smaller two-digit micro value. Together, the two visual parts represent one six-decimal normalized ratio (for example, 0.4625 with micro value 46 represents 0.462546). The blood fill and both readout parts derive from the same clamped Player HP / maximum HP ratio. The combined display remains the clickable HP-transfer control.
+
+## Duration clock clarification
+
+Crystallize's active window is measured in two returns to Player control and expires on the second return, before the Player acts. Enemy Crystal Stacks and their accumulated Stun buildup remain a separate two-turn expiry rule; they do not inherit Crystallize's Player-return clock. Body Horror's Split Off is a different mechanic from hostile Yōma Split Off: Body Horror creates/evolves flesh Companions, whose Substantiate, evolution, and expiry remain tied to their own scheduled Companion behavior. Runtime clock contract: CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, Skill Ledger **1.0.41**.
