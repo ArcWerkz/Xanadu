@@ -48,18 +48,28 @@ export function createHostileBlobRuntime({
     }
 
     function enqueue(reason, sourceId) {
-        if (!accepting) return;
+        if (!accepting) return Promise.resolve(null);
+        let payload;
+        try {
+            // Snapshot synchronously at the owner commit boundary. Deferring this
+            // read until the write queue runs could collapse multiple commits.
+            payload = snapshotPayload();
+        } catch (error) {
+            lastError = error;
+            try { onError(error, { reason, sourceId, phase: "snapshot" }); } catch {}
+            return Promise.resolve(null);
+        }
         pendingCount += 1;
         pending = pending.then(async () => {
             try {
-                const payload = snapshotPayload();
-                await receptacle.captureCommitted(payload, {
+                return await receptacle.captureCommitted(payload, {
                     reason: reason || "hostile-owner-commit",
                     source: sourceId ? [sourceId] : sources.map(source => source.id)
                 });
             } catch (error) {
                 lastError = error;
-                try { onError(error, { reason, sourceId }); } catch {}
+                try { onError(error, { reason, sourceId, phase: "write" }); } catch {}
+                return null;
             } finally {
                 pendingCount -= 1;
             }
@@ -74,8 +84,6 @@ export function createHostileBlobRuntime({
         if (typeof unsubscribe !== "function") throw new TypeError("Hostile source subscription did not return an unsubscribe function: " + source.id);
         unsubscribers.push(unsubscribe);
     }
-
-    if (captureInitialState) enqueue("initial-baseline", "Hostile");
 
     if (captureInitialState) enqueue("initial-baseline", "Hostile");
 
