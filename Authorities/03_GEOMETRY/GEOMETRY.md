@@ -35,15 +35,15 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.3**; Architecture reports **1.1.1**. World Instance reports **1.7.15**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.7**. The Dungeon Builder reports **1.7.3**; Architecture reports **1.1.1**. World Instance reports **1.7.17**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
 ## XMAP runtime room snapshots
 
-CORE discovers and decodes XMAP archives during game launch, then invokes MAP_SNAPSHOT_CACHE.js once per discovered archive. Each XMAP must designate exactly one `previewFloor` and one `previewPlayer` position. The cache constructs an isolated World Instance in preview-only mode, builds the entire designated floor and its authored placements, attaches the generated Boss Yōma model for each Boss Marker, and captures one 960×540 WebP frame from the Preview Player's authored tile and cardinal facing.
+CORE discovers and decodes XMAP archives during game launch, then invokes MAP_SNAPSHOT_CACHE.js once per discovered archive. Each XMAP must designate exactly one `previewFloor` and one `previewPlayer` position. The cache constructs an isolated World Instance in preview-only mode, builds the entire designated floor and its authored placements, attaches the generated Boss Yōma model for each Boss Marker, and applies the Preview Player through the World Instance's normal `setPlayerPosition` path, then captures one 960×540 WebP frame using that same first-person camera and cardinal facing. The Designer temporary preview uses the identical path; neither renderer reconstructs a separate camera pose.
 
-Snapshots are stored persistently as WebP Blobs in IndexedDB (xanadu-map-snapshots), keyed by the XMAP dungeon ID. Cache identity includes the designated Preview Floor ID, its complete render data, Preview Player coordinates/facing, and snapshot version 1.1.0. Matching records are reused; changed floor content, camera pose, or a bumped snapshot version triggers regeneration. The Main Menu map selector continues to retrieve the cached image by the XMAP dungeon ID. Legacy BMP, .mapdata, .objects.json, and .dungeon entries continue through the existing logical 2D canvas preview path unchanged.
+Snapshots are stored persistently as WebP Blobs in IndexedDB (xanadu-map-snapshots), keyed by the XMAP dungeon ID. Cache identity includes the designated Preview Floor ID, its complete render data, Preview Player coordinates/facing, and snapshot version 1.1.2. Matching records are reused; changed floor content, camera pose, or a bumped snapshot version triggers regeneration. The Main Menu map selector continues to retrieve the cached image by the XMAP dungeon ID. Legacy BMP, .mapdata, .objects.json, and .dungeon entries continue through the existing logical 2D canvas preview path unchanged.
 
 The snapshot renderer is deliberately isolated: it does not move the active camera, alter Player state, attach preview geometry to the live scene, or start an exploration render loop. MAP_SNAPSHOT_CACHE.js owns persistent generation and cache access; WORLD_INSTANCE.js owns the one-frame render operation. The Designer's Preview control is a separate, temporary render of the current unsaved editor state; it does not call the cache writer, and closing it releases the WebGL instance and temporary image URL.
 
@@ -69,7 +69,7 @@ The Dungeon Map Designer includes a light-pink `safeRoom` terrain and a centered
 
 Every exported XMAP contains exactly one floor with role `previewFloor`. That floor remains an ordinary playable floor with its normal terrain, wall profiles, edge markings, transitions, and object placements. It also contains exactly one `previewPlayer=x|z|direction` record on walkable terrain. Preview Player is distinct from the exploration Player start and supplies the first-person camera position and cardinal facing for both the Designer render and the in-game cached thumbnail. Other floors cannot contain a Preview Player. Dungeon Builder validates the role, marker, walkable tile, and direction when decoding XMAP data, and enforces single-floor cardinality when encoding. Pre-contract XMAP archives remain loadable but do not receive a runtime thumbnail until re-exported with the new Preview Floor contract.
 
-The Designer's **PREVIEW** action renders the current Preview Floor configuration in a temporary pane. Re-rendering uses current edits. Closing the pane discards the image and shuts down the isolated preview renderer; nothing is written to IndexedDB or the XMAP archive until the author exports the map.
+The Designer's **PREVIEW** action renders the current Preview Floor configuration in a temporary pane using the World Instance camera after applying the authored Preview Player position through `setPlayerPosition`. Re-rendering uses current edits. Closing the pane discards the image and shuts down the isolated preview renderer; nothing is written to IndexedDB or the XMAP archive until the author exports the map.
 
 ## Structural map behavior
 
