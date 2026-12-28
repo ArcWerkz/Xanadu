@@ -1,4 +1,4 @@
-## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.125
+## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.126
 
 CORE resolves the target committed by the Interface after the Eye acquisition ring completes. Acquisition writes the live object description and action instructions to the Event Log. Dedicated actions are DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL; other eligible targets use INTERACT. Normal chest loot, matching-key door opening, and Talker initiation remain routed through their existing gameplay paths.
 
@@ -10,7 +10,7 @@ Magically Sealed Door DISPEL costs 1 MP per attempt. Medium Chance opens and dis
 
 False Candle EXTINGUISH resolves its linked door switches or, if unlinked, rolls the specified room event: Low Chance normal chest spawn, Low Chance Stalker draw, Medium Chance nothing. False Door DEMOLISH opens only after all assigned switches are extinguished, or immediately when no candle is associated. Multiple nearby doors receive a rolled switch requirement; more candles than doors raises the minimum requirement. Links honor 75 tiles and at most one floor difference, with switch state retained across floor transitions within the active run.
 
-CORE_ENTRY: **1.9.125**. Runtime interaction implementation.
+CORE_ENTRY: **1.9.126**. Runtime interaction and Soul Etcher round processing.
 
 
 ## Historical design contract — superseded by implementation above
@@ -264,7 +264,7 @@ On a successful Absorb, CORE sets the selected living Companion to 0 HP and runs
 
 ## Soul Etcher Homunculus Arts runtime — CORE_ENTRY 1.9.98; Skill Pool 1.3.16; Skill Ledger 1.0.33; Combat Actors 1.4.11; Player Class Combat Authority 1.4.7; Interface Authority 1.26.78
 
-CORE registers Crystallize, Process, and the shared Prime / Detonate control as executable Soul Etcher Homunculus Arts Discipline abilities through the existing Player class action validation and execution pipeline; Skill Ledger 1.0.33 now records their declarative costs, targets, durations, and effects. Crystallize costs 2 MP and opens a two-Player-turn Shoot-stack application window covering the activation Player turn and the immediately following Player turn. It closes at the end of that following turn, then enters a one-Player-turn cooldown. Shoot hits by Soul Etcher and automated Perfect Clone Shoot add up to three Crystal stacks to the struck enemy while the window is active; stacks persist after the application window closes. Process is exposed when an enemy has three stacks, kills the selected fully crystallized enemy, consumes its stacks, and restores 3 HP to the Player and each living Companion, respecting defined maximum HP.
+CORE registers Crystallize, Process, and the shared Prime / Detonate control as executable Soul Etcher Homunculus Arts Discipline abilities through the existing Player class action validation and execution pipeline; Skill Ledger 1.0.33 now records their declarative costs, targets, durations, and effects. Crystallize costs 2 MP and opens a two-round Shoot-stack application window. It remains active at the first return to Player control and expires on the second return, before the Player takes that turn's action; it does not expire during the preceding round-end processing. It then enters a one-Player-turn cooldown. Shoot hits by Soul Etcher and automated Perfect Clone Shoot add up to three Crystal stacks to the struck enemy while the window is active; stacks persist after the application window closes. Process is exposed when an enemy has three stacks, kills the selected fully crystallized enemy, consumes its stacks, and restores 3 HP to the Player and each living Companion, respecting defined maximum HP.
 
 The three-shard crystal tracks successful Soul Etcher Shoot and Perfect Clone Shoot hits. Each shard remains active through the Player turn after its creation and expires at the end of that following Player turn. Point consumes a fully stacked target's Crystal and checks living Companions in slot order: skip Perfect Clones, force the next flesh-clone evolution, or kill the first non-flesh Companion without a bonus; if both living Companion slots contain Perfect Clones, restore 1 Player HP. Point retains its existing HP cost and normal attack / no-Companion behavior.
 
