@@ -4,6 +4,7 @@ import { webcrypto } from "node:crypto";
 import { createHostileStateBlobReceptacle, createMemoryHostileBlobStorage } from "./HOSTILE_STATE_BLOB_RECEPTACLE.js";
 import { createYomaEncounterAuthority } from "./COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js";
 import { createYomaManifestationAuthority } from "./COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js";
+import { createHostileBlobRuntime } from "./HOSTILE_BLOB_COMMIT_ADAPTER.js";
 
 globalThis.crypto ||= webcrypto;
 
@@ -100,4 +101,42 @@ test("Yōma source owners validate and restore Hostile state without replacing o
     manifestation.restoreSnapshot(stagedManifestation);
     assert.equal(manifestation.getManifestation("map-test-manifestation-1")?.active, false);
     assert.equal(manifestation.getManifestation("map-test-manifestation-1")?.metadata.source, "test");
+});
+
+
+test("Hostile adapter captures owner commits synchronously and suppresses unchanged state", async () => {
+    function makeSource(id, initial) {
+        let state = structuredClone(initial);
+        const listeners = new Set();
+        return {
+            id,
+            getState: () => structuredClone(state),
+            subscribe(callback) { listeners.add(callback); return () => listeners.delete(callback); },
+            commit(next, event) {
+                state = structuredClone(next);
+                for (const listener of listeners) listener(structuredClone(state), event);
+            }
+        };
+    }
+    const encounter = makeSource("YOMA_ENCOUNTER", { steps: 0 });
+    const manifestation = makeSource("YOMA_MANIFESTATION", { records: [] });
+    const runtime = createHostileBlobRuntime({
+        sessionId: "adapter-session",
+        sources: [encounter, manifestation],
+        storage: createMemoryHostileBlobStorage(),
+        getPayload: snapshots => ({ encounter: snapshots.YOMA_ENCOUNTER, manifestations: snapshots.YOMA_MANIFESTATION.records })
+    });
+    await runtime.flush();
+    encounter.commit({ steps: 1 }, "movement-step");
+    // A later uncommitted mutation must not replace the state already queued.
+    encounter.commit({ steps: 2 }, "movement-step");
+    await runtime.flush();
+    const latest = await runtime.receptacle.getLatestEvent();
+    const stored = await runtime.receptacle.readBlob(latest.blobToken);
+    assert.equal(stored.payload.encounter.steps, 2);
+    await runtime.captureNow("no-op-core-checkpoint", "CORE_ENTRY");
+    await runtime.flush();
+    const unchanged = await runtime.receptacle.getLatestEvent();
+    assert.equal(unchanged.sequence, latest.sequence);
+    await runtime.close();
 });
