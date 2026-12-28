@@ -1021,7 +1021,7 @@ This section records the user's canonical ownership model and is authoritative o
 
 - **Gameplay:** canonical session identity and runtime blob capture are connected. Exact-state capture/restore model and browser integration tests exist. Automatic reload restoration is not enabled.
 - **Hostile:** capture and exact-restore model are connected to runtime startup and fresh-session reset. Encounter, manifestation, map identity, and stalker progression are included. Allocator continuity and post-restore history-retention failure behavior are covered.
-- **World:** persistence ownership is assigned, but a complete World-owned durable capture/restore integration is not yet established by the implemented Gameplay and Hostile models.
+- **World:** World-owned durable capture and exact-restore interfaces are implemented and connected to runtime startup and both fresh-session paths. Capture covers the active map identity/data, World Instance object progression, World-owned field-object identity/location, and World runtime progression records. Restore is explicit and restricted to the matching active map. No automatic reload restoration is enabled.
 - **Battle:** separate persistence model remains outstanding. Its scope is the active battle session and the three named Battle records; it must not be folded into Hostile.
 - **Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party:** ownership is assigned; dedicated persistence capture/restore integrations remain outstanding.
 - **Logs access/interface, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks:** remain outstanding. No implementation or performance result is implied by this ownership update.
@@ -1034,3 +1034,30 @@ This section records the user's canonical ownership model and is authoritative o
 - A Hostile restore does not restore Battle state. A Gameplay restore does not overwrite World field objects or Runtime interaction state.
 - A checkpoint occurrence remains distinct even when its immutable payload is deduplicated against another occurrence.
 - Battle creates a silent checkpoint at each player-turn opening, with a unique checkpoint identity and relevant battle/participant state. Identical payload content may reuse a blob.
+
+
+## 10.11 World persistence implementation — 2026-12-28
+
+### Owner integration
+
+- Added `Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `WORLD_BLOB_COMMIT_ADAPTER.js`. World is the owner; the receptacle is storage only.
+- `WORLD_AUTHORITY.js` advanced to **1.15.0**. It now exposes a versioned committed-state subscription, monotonically increasing owner revision, detached state snapshots, non-mutating snapshot validation, and owner-mediated exact restoration.
+- `CORE_ENTRY.js` advanced to **1.9.158**. It starts World capture with the canonical session seed after runtime startup and reconnects it after both explicit fresh-session reset paths. Persistence errors are logged and isolated from gameplay.
+- World capture records the active map identity and map data, the World Instance persistent state, registered World field-object identity/location, and World-owned runtime progression records. World Instance snapshots now include opened/unlocked/damaged doors, opened/destroyed/dynamic chests, extinguished candles, blocked Yōma edges, and destroyed false-wall targets.
+- Talker field identity, presence/location, and the NPC-conversation encounter-start classification are registered through World Authority. Talker demands, dialogue state, and outcomes are excluded from the World blob. Obelisk field identity/location is also registered and relocation is reflected in World snapshots.
+- Room key-loot queues, false-door requirements, and extinguished-candle progression are retained as World runtime records. Successful field-object and progression mutations publish owner commits; CORE only routes and projects those commits.
+
+### Capture and exact restore
+
+- World capture uses the same immutable, content-addressed, SHA-256 verified blob format, session-scoped revision/event history, deduplication, parent linkage, and IndexedDB storage contract as the other owner models.
+- Exact restore validates the blob and active map identity through World Authority before applying the World Instance state and World field/runtime records. The adapter then verifies the owner read-back against the selected blob. Restore-history retention failure does not undo an already verified live restore.
+- CORE's restore projection updates existing Talker models/Inspect positions and reconstructs local World progression indexes from the restored World runtime records. It does not restore Talker demands or dialogue outcomes.
+- Map transitions continue to use the existing in-memory map ledger for transition handoff. That ledger is not the durable blob store. Its temporary Talker demand compatibility data remains outside World blobs pending the dedicated Runtime_Talk model.
+- Automatic restoration after reload remains disabled. A caller must explicitly select a World blob. The selected blob must target the currently active map; cross-map restore must first establish the destination map through World ownership.
+
+### Diagnostics and remaining work
+
+- Added World Node regression tests and real Chromium IndexedDB integration coverage. CI now runs source syntax checks plus Gameplay, Hostile, and World Node/browser persistence suites.
+- World field-object restoration projects positions for Talkers already instantiated for the active map; the model does not autonomously create arbitrary missing NPC model instances. CORE remains the orchestrator for model construction.
+- Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party, and Battle remain separate outstanding owner models. Talker demand/dialogue persistence belongs to Runtime_Talk, not World.
+- No automatic reload restore, retention pruning/garbage collection, or measured allocation/GC/frame-time benchmark is claimed.
