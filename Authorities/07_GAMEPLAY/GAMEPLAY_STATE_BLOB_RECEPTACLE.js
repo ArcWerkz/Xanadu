@@ -119,14 +119,21 @@ function decodeCanonical(encoded) {
     return decode(root);
 }
 
-async function hashPayload(payload) {
+async function sha256(encoded) {
     if (!globalThis.crypto?.subtle || typeof TextEncoder === "undefined") {
         throw new Error("[XANADU] Web Crypto is required for Gameplay blob integrity.");
     }
-    const bytes = new TextEncoder().encode(canonicalize(payload));
+    if (typeof encoded !== "string") {
+        throw new TypeError("[XANADU] SHA-256 input must be a canonical string.");
+    }
+    const bytes = new TextEncoder().encode(encoded);
     const digest = await globalThis.crypto.subtle.digest("SHA-256", bytes);
     return Array.from(new Uint8Array(digest))
         .map(byte => byte.toString(16).padStart(2, "0")).join("");
+}
+
+async function hashPayload(payload) {
+    return sha256(canonicalize(payload));
 }
 
 function makeId(prefix) {
