@@ -14,7 +14,7 @@ Eye observation descriptions remain read-only World data; the new action that fo
 
 Gameplay State Authority owns persistent gameplay data and validated state transactions. It is the source of truth for Player, Dog, Hunter's Hound, Inventory, Equipment, learned abilities, conditions, merchant offers, session counters, and the event log.
 
-The exported runtime version is **1.5.12**.
+The exported runtime version is **1.5.14**.
 
 Gameplay State does not own world position or movement, rendering/interface presentation, battle participant state, turn order, or the effects of combat skills. Temporary encounter participants belong to Battle Authority; CORE and the combat authorities coordinate changes to persistent resources.
 
@@ -22,7 +22,7 @@ Gameplay State does not own world position or movement, rendering/interface pres
 
 The initial state currently defines:
 
-- Player: Dosa, 10/10 HP, 5/5 MP, Level 1, 0 XP, 0 Gold, and WIT/SOUL/HUMANITY/MIGHT each at 1.
+- Player: Dosa, 11/11 HP, 5.1/5.1 MP, Level 1, 0 XP, 0 Gold, and WIT/SOUL/HUMANITY/MIGHT each at 1. SOUL contributes +1 MAX HP and +0.1 MAX MP at this baseline; WIT's first +1 MAX MP increment occurs at 2 WIT.
 - Dog: 8/8 HP, 5/5 MP, 0 GP, Form 0, present, with no acquired Spellbook skills or equipped Condition.
 - Hunter's Hound: 12/12 HP, 8/8 MP, 0 GP, wolf form.
 - Empty Inventory, Equipment, learned-ability collection, and Condition collection.
@@ -134,7 +134,7 @@ Damage contributions are additive flat amounts. WIT and MIGHT contributions comb
 
 Each level-up performs one progression transaction: randomly increase one primary stat by 1–3; independently increase maximum HP by either 1 or 3 and maximum MP by either 1 or 2; then restore current HP and MP to the new maxima. The existing XP threshold formula remains Player Level + (Dog Form × the lowest primary stat). This transaction is shared by all Player classes.
 
-**Runtime status:** Gameplay State continues to own stat values and the existing random per-level resource transaction. The new stat-derived resource and performance contributions are specified here but are not yet wired into runtime.
+**Runtime status:** Gameplay State Authority **1.5.14** applies SOUL-derived MAX HP (+1 per SOUL) and MAX MP (+0.1 per SOUL), plus WIT-derived MAX MP (+1 per complete 2 WIT). Stat increases during level-up update these maxima before the existing random +1/+3 HP and +1/+2 MP gains; the existing full resource restoration remains. Equipped SOUL/WIT accessory stat bonuses also contribute to effective Player maxima. CORE_ENTRY and Skill Execution apply the documented damage and mitigation routes. HUMANITY's favorable-event outcome modifier remains pending.
 
 
 ## Main Menu Help — progression and item reference
