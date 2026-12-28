@@ -456,10 +456,6 @@ export function createGameplayStateBlobReceptacle({
         let actualHash;
         if (blob.schemaVersion === 3 && typeof blob.payloadEncoding === "string") {
             actualHash = await sha256(blob.payloadEncoding);
-            payload = decodeCanonical(blob.payloadEncoding);
-            if (canonicalize(payload) !== blob.payloadEncoding) {
-                throw new Error("[XANADU] Gameplay blob canonical payload encoding is not stable.");
-            }
         } else if (blob.schemaVersion === 2 && blob.payload && typeof blob.payload === "object") {
             payload = cloneJson(blob.payload, "Legacy Gameplay payload");
             actualHash = await sha256(canonicalizeLegacyV2(payload));
@@ -469,6 +465,13 @@ export function createGameplayStateBlobReceptacle({
 
         if (actualHash !== blob.payloadHash || blobToken !== expectedPrefix + actualHash) {
             throw new Error("[XANADU] Gameplay blob integrity verification failed.");
+        }
+
+        if (blob.schemaVersion === 3) {
+            payload = decodeCanonical(blob.payloadEncoding);
+            if (canonicalize(payload) !== blob.payloadEncoding) {
+                throw new Error("[XANADU] Gameplay blob canonical payload encoding is not stable.");
+            }
         }
         const result = cloneJson(blob, "Gameplay blob");
         result.payload = payload;
