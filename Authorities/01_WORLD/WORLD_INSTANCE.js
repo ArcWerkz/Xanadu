@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.15
+   Version: 1.7.16
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -768,6 +768,10 @@ export function createWorldInstance(options = {}) {
        PILLARS
        ----------------------------------------------------- */
 
+    // Observation registries must exist before pillar construction registers targets.
+    const observationTargets = new Map();
+    const observationTargetById = new Map();
+
     const occupiedTiles = new Set();
 
     const pillarWidth = 0.62;
@@ -922,8 +926,6 @@ export function createWorldInstance(options = {}) {
 
     const chestPositions = [];
     const inspectableTargets = new Map();
-    const observationTargets = new Map();
-    const observationTargetById = new Map();
 
     const deceptionByTarget = new Map((mapData?.deceptions || []).map(entry => [entry.target, entry.state]));
     function getDeception(target) { return deceptionByTarget.get(target) || null; }
