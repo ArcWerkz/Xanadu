@@ -5421,6 +5421,22 @@ function resolvePlayerRoundStartDurations() {
         if (!Array.isArray(participant.conditions) || participant.vitals?.hp <= 0) continue;
         let conditions = [...participant.conditions];
         for (const condition of participant.conditions) {
+            if (condition.type === "spellbook_condition" && participant.id === "player" &&
+                Number(condition.remainingTurns) > 0) {
+                const rules = getSkillRules(condition.conditionId)?.effect || {};
+                const durationUnit = rules.combat?.durationUnit || rules.durationUnit;
+                if (durationUnit === "player_rounds") {
+                    const advanced = GAME_STATE_AUTHORITY.advanceSpellbookConditionTurn(condition.conditionId, condition.source || "player");
+                    conditions = conditions.filter(item => item !== condition);
+                    if (advanced.condition) conditions.push({
+                        ...condition,
+                        remainingTurns: advanced.condition.remainingTurns,
+                        ...(Number.isInteger(advanced.condition.remainingSteps) ? { remainingSteps: advanced.condition.remainingSteps } : {})
+                    });
+                    else logCombat(condition.conditionName + " expired.");
+                    continue;
+                }
+            }
             if (!playerRoundTypes.has(condition.type) || !Number.isFinite(Number(condition.remainingTurns))) continue;
             if (condition.type === "brawler_athletics" &&
                 round <= Number(condition.createdRound ?? -1)) continue;
@@ -5490,6 +5506,9 @@ function resolvePlayerTurnEndDurations() {
     let conditions = [...(player.conditions || [])];
     for (const condition of player.conditions || []) {
         if (condition.type === "spellbook_condition" && Number(condition.remainingTurns) > 0) {
+            const rules = getSkillRules(condition.conditionId)?.effect || {};
+            const durationUnit = rules.combat?.durationUnit || rules.durationUnit || "player_turns";
+            if (durationUnit !== "player_turns") continue;
             if (condition.conditionId === "burned") {
                 const damage = Math.max(0, Number(getSkillRules("burned")?.effect?.combat?.damagePerTurn) || 0);
                 const result = applyCombatDamage("player", damage);
