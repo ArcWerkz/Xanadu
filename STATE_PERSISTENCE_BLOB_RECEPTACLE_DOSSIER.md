@@ -540,3 +540,90 @@ The system should only be considered implemented when:
 **The runtime owns active behavior. The receptacle owns retained state. The event journal owns the record of what happened. The Logs applet provides the interface between the two.**
 
 The purpose is not to serialize everything more efficiently after the fact. The purpose is to stop treating the entire recursive runtime state as the unit of persistence when only a specific committed result or checkpoint needs to be retained.
+
+
+---
+
+# Authority Ownership Addendum — 2026-12-28
+
+**Authority:** This addendum records the user's explicit ownership model. It supersedes the generic four-category ownership taxonomy in Sections 5 and 16 wherever they conflict. The earlier taxonomy remains historical context only. This is an architecture/ownership update, not authorization to implement or refactor runtime code.
+
+## A. Authoritative ownership model
+
+The persistence and event-record system is organized around the following owners:
+
+| Owner/category | Authoritative responsibility | Boundary |
+|---|---|---|
+| **Gameplay** | Remains the global state record. | Leave the existing global state record as-is. It remains the source of truth for global gameplay values, including actual inventory contents and amounts. |
+| **World** | All non-living field objects, plus encounter starts that lead to talking to NPCs. | Owns persistent field-object state and the world-side identity/result of an NPC conversation encounter start. It does not own dialogue progression/results. |
+| **Hostile** | All bosses, stalkers, and encounter starts that lead to combat. | Owns hostile entities/threat state and the combat encounter-start record. It does not own the subsequent battle participant/turn registry. |
+| **Runtime_Talk** | Dialogue. | Owns dialogue interaction state/results after a conversation is entered. |
+| **Runtime_Inspect** | Results of Inspect usage. | Owns the result record produced by Inspect. World may own the inspected object's identity and field state, but not the Inspect result record. |
+| **Runtime_Notification_Party** | Party interactions, including Dog's Feed item command, and inventory interactions that change inventory amounts or contents. | Owns the interaction/action result record. Gameplay remains authoritative for the resulting global inventory state; do not create a competing inventory state store here. |
+| **Battle** | Participant Log, Turn Order Registry, and Eliminative slot mechanics. | Owns battle-session participant and turn/slot mechanics after a combat encounter is handed off from Hostile. |
+
+**Runtime is a namespace/grouping, not one monolithic state owner.** Its named categories are separately owned and must remain separable for later expansion. The three Runtime categories defined here are Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party. Do not collapse them into one generic Runtime record.
+
+## B. Ownership hand-offs and exclusions
+
+1. **World → Runtime_Talk:** World owns the field-side NPC/talker and the encounter start that opens a conversation. Runtime_Talk owns dialogue state and results once dialogue is active.
+2. **Hostile → Battle:** Hostile owns the boss/stalker/threat and the encounter start that leads to combat. Battle owns the resulting battle session, Participant Log, Turn Order Registry, and Eliminative slot mechanics.
+3. **Runtime_Notification_Party → Gameplay:** Runtime_Notification_Party records the party/inventory interaction and its result. Gameplay remains the sole authoritative global inventory record and owns the resulting amounts/contents.
+4. **World ↔ Runtime_Inspect:** World retains the non-living field object and its persistent field state. Runtime_Inspect retains the outcome/result of using Inspect against it. These are related records, not duplicate ownership.
+5. **Gameplay is not to be split or replaced** as part of this ownership model. The persistence system must adapt to the existing global record rather than redesigning it.
+6. **Battle does not absorb Hostile ownership.** The threat/encounter-start record remains Hostile; the active combat mechanics and participant/turn records belong to Battle.
+7. A cross-owner event may reference multiple owner records, but a reference does not transfer ownership or create a second authoritative copy.
+
+## C. Existing-code mapping observed during the read-only audit
+
+The following describes the inspected branch state and is not a claim that the proposed owner modules already exist.
+
+| Target owner | Existing implementation locations observed | Current state / gap |
+|---|---|---|
+| Gameplay | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — v1.5.15 | Existing global player/gameplay state, inventory and related records. It exposes state/revision, commit, subscriber, and snapshot restoration pathways. Preserve this authority's global-record role; no redesign is specified. |
+| World | `Authorities/01_WORLD/WORLD_AUTHORITY.js` — v1.14.2; `Authorities/01_WORLD/WORLD_INSTANCE.js` — v1.7.21 (version observed in the prior audit; re-verify before implementation) | Existing persistent world/object state APIs and map-content persistence paths exist. Coverage must be aligned to all non-living field objects and NPC-conversation encounter starts. |
+| Hostile | `Authorities/07_GAMEPLAY/COMBAT/YOMA_ENCOUNTER_AUTHORITY.js`; `Authorities/07_GAMEPLAY/COMBAT/YOMA_MANIFESTATION_AUTHORITY.js`; orchestration in `Authorities/00_CORE/CORE_ENTRY.js` | Boss, stalker, manifestation, and combat-start responsibilities are distributed. A definitive owner interface and complete source-function inventory remain to be established. |
+| Runtime_Talk | Primarily dialogue/talker handling in `Authorities/00_CORE/CORE_ENTRY.js` | No dedicated Runtime_Talk owner module was found in the initial tree inspection. Dialogue state/results need to be distinguished from World-owned talker identity and conversation encounter start. |
+| Runtime_Inspect | Inspect handling and target registration distributed through `Authorities/00_CORE/CORE_ENTRY.js` and World-facing APIs | No dedicated Runtime_Inspect owner module was found in the initial tree inspection. Inspect result records must be separated from World-owned field-object state. |
+| Runtime_Notification_Party | Party/inventory interaction pathways in `Authorities/00_CORE/CORE_ENTRY.js` and Gameplay APIs | No dedicated Runtime_Notification_Party owner module was found in the initial tree inspection. Dog's Feed and inventory-changing interaction records belong here; final inventory state remains in Gameplay. |
+| Battle | `Authorities/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js` — file header v1.1.0, internal `AUTHORITY_VERSION` v1.1.1; `Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js` — v1.3.17; orchestration in `Authorities/00_CORE/CORE_ENTRY.js` | Battle lifecycle/participants and turn resolution are present. Participant Log and Eliminative slot mechanics still require exact function/data ownership tracing. Turn Authority has state access but no general restoration interface was observed. |
+
+### C.1 Persistence status observed
+
+- No durable persistence adapter or durable IndexedDB/OPFS integration was found in the inspected branch state.
+- No browser lifecycle persistence integration for refresh/interruption was found in the inspected bootstrap/state-access paths.
+- World map persistence structures observed in CORE_ENTRY are in-memory; they support transitions during one runtime but do not by themselves survive browser refresh.
+- The existing battle retry snapshot is a gameplay retry mechanism, not general refresh-durable restoration.
+- Existing World persistent-state APIs provide a starting boundary, but current capture paths assemble broad object/state collections rather than a verified targeted committed-change record interface.
+- Battle and Turn expose state snapshots, but a general coordinated restore path for the complete battle state was not observed.
+- Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party do not yet exist as dedicated owner modules in the inspected tree. This is a finding about current structure, not a requirement to create three modules without further design/implementation authorization.
+
+### C.2 Version discrepancy retained as an audit note
+
+`Authorities/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js` had a header version of **1.1.0** while its internal `AUTHORITY_VERSION` constant was **1.1.1** in the inspected branch state. This dossier records the discrepancy only; it does not authorize changing the file or selecting which version is correct.
+
+## D. Required follow-on ownership audit
+
+Before defining coordinator wiring or implementation changes, trace the concrete records and functions for each ownership boundary:
+
+1. **World:** enumerate all non-living field object state and the exact NPC conversation encounter-start path.
+2. **Hostile:** enumerate boss/stalker lifecycle state and the exact combat encounter-start path, including hand-off into Battle.
+3. **Runtime_Talk:** identify dialogue entry, active dialogue state, choice/result commits, exit, and any retained dialogue result.
+4. **Runtime_Inspect:** identify Inspect request, target resolution, result construction, result display/notification, and any result state that must persist. Keep field-object state in World.
+5. **Runtime_Notification_Party:** trace Dog's Feed command and other party/inventory interactions that alter inventory amounts or contents. Record the interaction result here while preserving Gameplay as the only global inventory state owner.
+6. **Battle:** locate Participant Log records, Turn Order Registry, and Eliminative slot mechanics; establish their current files/functions and whether they share or split existing state.
+7. **Gameplay:** document the existing commit/revision/restoration boundary without redesigning or splitting the global record.
+
+For each path, record the source file, current Authority version, function/data owner, commit point, resulting record, and cross-owner references. Do not infer ownership solely from UI placement or from which module currently orchestrates the action.
+
+## E. Persistence design constraints updated by this ownership model
+
+- The owner categories in Section A are authoritative for classification.
+- A record must be assigned to the owner of the state/result described, not merely the module that happens to call the persistence hook.
+- Orchestration in CORE_ENTRY does not automatically make CORE_ENTRY the long-term owner of the record.
+- Runtime interaction records must not become duplicate authoritative gameplay/world/battle state.
+- The persistence layer may coordinate multiple owner records for one interaction, but must preserve each owner's distinct authority and record identity.
+- Gameplay remains the global state record and is explicitly out of scope for structural splitting.
+- The earlier four-category table (Gameplay, Battle, World, Logs) is superseded as the ownership taxonomy. Logs remains the journal/index/access interface described elsewhere in this dossier; it is not a replacement for any of the seven owners above.
+
+**Updated governing principle:** Gameplay remains the global state record. World owns non-living field objects and NPC-conversation encounter starts. Hostile owns bosses, stalkers, and combat encounter starts. Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party own their respective interaction results. Battle owns Participant Log, Turn Order Registry, and Eliminative slot mechanics. The receptacle retains immutable payloads; the journal records occurrences and references; Logs provides inspection and restoration access.
