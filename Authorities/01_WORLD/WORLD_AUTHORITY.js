@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.14.2
+   Version: 1.15.0
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.14.2";
+const AUTHORITY_VERSION = "1.15.0";
 
 const state = {
     status: "uninitialized",
@@ -50,7 +50,10 @@ const state = {
 
     movementSteps: 0,
     randomEncountersTriggered: 0,
-    manifestationsTriggered: 0
+    manifestationsTriggered: 0,
+    persistenceRevision: 0,
+    persistenceSubscribers: new Set(),
+    fieldObjectRecords: new Map()
 };
 
 /* =========================================================
@@ -713,26 +716,118 @@ function getEyeLookState() { return requireWorld().getEyeLookState(); }
 function getEyeObservation() { if (state.movementLocked) return Object.freeze({ available: false, message: "The Eye is unavailable during Combat." }); return requireWorld().getEyeObservation(); }
 
 function unlockDoor(doorId, keyType) {
-    return requireWorld().unlockDoor(doorId, keyType);
+    const changed = requireWorld().unlockDoor(doorId, keyType);
+    if (changed) publishPersistentCommit("unlockDoor", { doorId, keyType });
+    return changed;
 }
 
 function openDoor(doorId) {
-    return requireWorld().openDoor(doorId);
+    const changed = requireWorld().openDoor(doorId);
+    if (changed) publishPersistentCommit("openDoor", { doorId });
+    return changed;
 }
 function setChestEmpty(id) {
-    return requireWorld().setChestEmpty(id);
+    const changed = requireWorld().setChestEmpty(id);
+    if (changed) publishPersistentCommit("setChestEmpty", { id });
+    return changed;
 }
 
 function getPersistentState() {
     return requireWorld().getPersistentState();
 }
 
+function getState() {
+    return Object.freeze({
+        mapId: state.mapData?.id || null,
+        world: getPersistentState(),
+        fieldObjects: Object.freeze([...state.fieldObjectRecords.values()].map(record => Object.freeze({ ...record })))
+    });
+}
+
+function getRevision() { return state.persistenceRevision; }
+
+function subscribe(callback) {
+    if (typeof callback !== "function") throw new TypeError("[XANADU] World persistence subscriber must be a function.");
+    state.persistenceSubscribers.add(callback);
+    return () => state.persistenceSubscribers.delete(callback);
+}
+
+function publishPersistentCommit(method, args = {}) {
+    state.persistenceRevision += 1;
+    const snapshot = getState();
+    const operation = Object.freeze({ method, arguments: Object.freeze({ ...args }) });
+    for (const callback of [...state.persistenceSubscribers]) {
+        try { callback(snapshot, state.persistenceRevision, operation); }
+        catch (error) { console.error("[XANADU] World persistence subscriber failed:", error); }
+    }
+    return snapshot;
+}
+
+function validateSnapshot(snapshot) {
+    if (!snapshot || typeof snapshot !== "object" || snapshot.mapId !== state.mapData?.id ||
+        !snapshot.world || typeof snapshot.world !== "object" || !Array.isArray(snapshot.fieldObjects)) {
+        throw new TypeError("[XANADU] World snapshot is incompatible with the active map.");
+    }
+    const ids = new Set();
+    for (const record of snapshot.fieldObjects) {
+        if (!record || typeof record.id !== "string" || !record.id.trim() ||
+            typeof record.kind !== "string" || !Number.isFinite(record.x) || !Number.isFinite(record.z) ||
+            ids.has(record.id)) throw new TypeError("[XANADU] World field-object snapshot is invalid.");
+        ids.add(record.id);
+    }
+    return JSON.parse(JSON.stringify(snapshot));
+}
+
+function restoreSnapshot(snapshot, metadata = {}) {
+    const staged = validateSnapshot(snapshot);
+    if (!requireWorld().restorePersistentState(staged.world)) {
+        throw new Error("[XANADU] World owner rejected the staged persistent state.");
+    }
+    state.fieldObjectRecords = new Map(staged.fieldObjects.map(record => [record.id, Object.freeze({ ...record })]));
+    publishPersistentCommit("restoreSnapshot", { sourceBlobToken: metadata.sourceBlobToken || null });
+    return getState();
+}
+
 function restorePersistentState(persistentState) {
-    return requireWorld().restorePersistentState(persistentState);
+    const restored = requireWorld().restorePersistentState(persistentState);
+    if (restored) publishPersistentCommit("restorePersistentState");
+    return restored;
+}
+
+function registerFieldObject(record) {
+    if (!record || typeof record.id !== "string" || !record.id.trim() ||
+        typeof record.kind !== "string" || !Number.isFinite(record.x) || !Number.isFinite(record.z)) {
+        throw new TypeError("[XANADU] World field-object registration requires an ID, kind, and tile position.");
+    }
+    const stored = Object.freeze({
+        id: record.id, kind: record.kind, x: record.x, z: record.z,
+        ...(typeof record.talkerId === "string" ? { talkerId: record.talkerId } : {}),
+        ...(typeof record.encounterStart === "string" ? { encounterStart: record.encounterStart } : {}),
+        ...(record.metadata && typeof record.metadata === "object" ? { metadata: JSON.parse(JSON.stringify(record.metadata)) } : {})
+    });
+    state.fieldObjectRecords.set(stored.id, stored);
+    publishPersistentCommit("registerFieldObject", { id: stored.id, kind: stored.kind });
+    return stored;
+}
+
+function updateFieldObject(id, position) {
+    const current = state.fieldObjectRecords.get(id);
+    if (!current || !position || !Number.isFinite(position.x) || !Number.isFinite(position.z)) return false;
+    state.fieldObjectRecords.set(id, Object.freeze({ ...current, x: position.x, z: position.z }));
+    publishPersistentCommit("updateFieldObject", { id });
+    return true;
+}
+
+function removeFieldObject(id) {
+    const removed = state.fieldObjectRecords.delete(id);
+    if (removed) publishPersistentCommit("removeFieldObject", { id });
+    return removed;
 }
 
 function setYomaEdgeBlocked(x, z, direction, blocked = true) {
-    return requireWorld().setYomaEdgeBlocked(x, z, direction, blocked);
+    const changed = requireWorld().setYomaEdgeBlocked(x, z, direction, blocked);
+    if (changed) publishPersistentCommit("setYomaEdgeBlocked", { x, z, direction, blocked });
+    return changed;
 }
 
 function isPlacementClear(object) {
@@ -744,11 +839,15 @@ function validateYomaFootprint(center, width, depth, yaw, reservedFootprints = [
 }
 
 function createMimicChest(x, z, id) {
-    return requireWorld().createMimicChest(x, z, id);
+    const created = requireWorld().createMimicChest(x, z, id);
+    if (created) publishPersistentCommit("createMimicChest", { x, z, id });
+    return created;
 }
 
 function createObelisk(x, z, id) {
-    return requireWorld().createObelisk(x, z, id);
+    const created = requireWorld().createObelisk(x, z, id);
+    if (created) publishPersistentCommit("createObelisk", { x, z, id });
+    return created;
 }
 
 function updateObeliskPlacement(oldX, oldZ, newX, newZ) {
@@ -763,7 +862,7 @@ function updateObeliskPlacement(oldX, oldZ, newX, newZ) {
         }
         return placement;
     });
-    if (updated) state.mapData = Object.freeze({ ...current, placements: Object.freeze(placements) });
+    if (updated) { state.mapData = Object.freeze({ ...current, placements: Object.freeze(placements) }); publishPersistentCommit("updateObeliskPlacement", { oldX, oldZ, newX, newZ }); }
     return updated;
 }
 
@@ -778,6 +877,7 @@ function setSafeRoom(tiles, safe = true) {
     });
     const changed = requireWorld().setSafeRoomTiles(tiles, safe);
     state.mapData = Object.freeze({ ...current, tiles: Object.freeze(nextTiles) });
+    if (changed) publishPersistentCommit("setSafeRoom", { safe });
     return changed;
 }
 
@@ -917,6 +1017,14 @@ export const WORLD_AUTHORITY = Object.freeze({
     setChestEmpty,
     getPersistentState,
     restorePersistentState,
+    getState,
+    getRevision,
+    subscribe,
+    validateSnapshot,
+    restoreSnapshot,
+    registerFieldObject,
+    updateFieldObject,
+    removeFieldObject,
     setYomaEdgeBlocked,
     isPlacementClear,
     validateYomaFootprint,
