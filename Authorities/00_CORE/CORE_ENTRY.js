@@ -2024,7 +2024,7 @@ function attemptSoulEtcherGrowth(cloneId, round) {
             metadata.organelleHpGained = 0;
             const inheritedHp = Math.max(0, Number(clone.vitals?.hp) || 0);
             const organelleBaseHp = Math.max(0, Number(GAME_STATE_AUTHORITY.getPlayerState().maxHp) || 0) * 0.6;
-        const organelleHp = organelleBaseHp + inheritedHp;
+            const organelleHp = organelleBaseHp + inheritedHp;
             metadata.organellePeakHp = organelleHp;
             metadata.soulEtcherBioResilienceHpRemaining = inheritedHp;
             metadata.soulEtcherBioResilienceExpiresRound = round + 1;
