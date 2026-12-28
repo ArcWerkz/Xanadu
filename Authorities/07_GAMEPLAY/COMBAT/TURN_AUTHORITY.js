@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.10";
+const AUTHORITY_VERSION = "1.3.11";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -25,6 +25,10 @@ function createTurnAuthority(dependencies = {}) {
         activeActorIds: [],
         actionRequired: false,
         playerBonusActions: 0,
+        pressTurns: {
+            party: { total: 0, remaining: 0, spent: 0, bonus: 0 },
+            enemy: { total: 0, remaining: 0, spent: 0, bonus: 0 }
+        },
 
         advancing: false,
         revision: 0
@@ -97,6 +101,63 @@ function createTurnAuthority(dependencies = {}) {
         );
     }
 
+    function getLivingSideCount(side) {
+        return getParticipants().filter(participant =>
+            participant.side === side && isAlive(participant)
+        ).length;
+    }
+
+    function resetPressTurnPool(side, count = 0) {
+        const total = Math.max(0, Math.floor(Number(count) || 0));
+        state.pressTurns[side] = { total, remaining: total, spent: 0, bonus: 0 };
+    }
+
+    function clearPressTurnPools() {
+        resetPressTurnPool("party", 0);
+        resetPressTurnPool("enemy", 0);
+    }
+
+    function reconcilePartyPressTurns(companionCount) {
+        const pool = state.pressTurns.party;
+        const remaining = Math.max(0, Math.floor(Number(companionCount) || 0));
+        pool.total = pool.spent + remaining;
+        pool.remaining = remaining;
+    }
+
+    function addPressTurnActions(side, count = 1) {
+        const pool = state.pressTurns[side];
+        const amount = Math.max(0, Math.floor(Number(count) || 0));
+        if (!pool || amount < 1) return false;
+        pool.total += amount;
+        pool.remaining += amount;
+        pool.bonus += amount;
+        return true;
+    }
+
+    function consumePressTurnActionInternal(side) {
+        const pool = state.pressTurns[side];
+        if (!pool || pool.remaining < 1) return false;
+        pool.remaining -= 1;
+        pool.spent += 1;
+        return true;
+    }
+
+    function consumePressTurnAction(side, actorId = null) {
+        if (!isBattleActive()) return false;
+        if (side === "party" && state.phase !== TURN_PHASES.DOG) return false;
+        if (side === "enemy" && state.phase !== TURN_PHASES.ENEMY) return false;
+        const consumed = consumePressTurnActionInternal(side);
+        if (consumed) publish();
+        return consumed;
+    }
+
+    function grantCompanionBonusAction(count = 1) {
+        if (state.phase !== TURN_PHASES.DOG || !isBattleActive()) return false;
+        const granted = addPressTurnActions("party", count);
+        if (granted) publish();
+        return granted;
+    }
+
     function isBattleActive() {
         return getBattleState()?.phase === "active";
     }
@@ -138,6 +199,7 @@ function createTurnAuthority(dependencies = {}) {
         state.activeActorIds = [];
         state.actionRequired = false;
         state.playerBonusActions = 0;
+        clearPressTurnPools();
         state.advancing = false;
 
         publish();
@@ -198,6 +260,13 @@ function createTurnAuthority(dependencies = {}) {
 
         clearError();
 
+        if (isTalkEncounter()) {
+            clearPressTurnPools();
+        } else {
+            resetPressTurnPool("party", getLivingSideCount("party"));
+            resetPressTurnPool("enemy", getLivingSideCount("enemy"));
+        }
+
         setPhase(
             TURN_PHASES.PLAYER,
             player.id,
@@ -236,6 +305,8 @@ function createTurnAuthority(dependencies = {}) {
         if (isTalkEncounter()) {
             return beginPlayerPhase();
         }
+
+        reconcilePartyPressTurns(companions.length);
 
         if (companions.length === 0) {
             return beginEnemyPhase();
@@ -297,6 +368,7 @@ function createTurnAuthority(dependencies = {}) {
             return isBattleActive();
         }
 
+        resetPressTurnPool("enemy", enemies.length);
         const enemyIds = enemies.map(enemy => enemy.id);
 
         setPhase(
@@ -414,6 +486,13 @@ function createTurnAuthority(dependencies = {}) {
                 `Cannot complete action: ${actorId} is not an active living participant.`
             );
 
+            return false;
+        }
+
+        if (state.phase === TURN_PHASES.PLAYER &&
+            !consumePressTurnActionInternal("party")) {
+            setError("Player action completed without an available Party Press Turn.");
+            publish();
             return false;
         }
 
@@ -619,6 +698,10 @@ function createTurnAuthority(dependencies = {}) {
             ]),
             actionRequired: state.actionRequired,
             playerBonusActions: state.playerBonusActions,
+            pressTurns: Object.freeze({
+                party: Object.freeze({ ...state.pressTurns.party }),
+                enemy: Object.freeze({ ...state.pressTurns.enemy })
+            }),
             advancing: state.advancing,
             error: state.error,
             revision: state.revision
@@ -651,6 +734,7 @@ function createTurnAuthority(dependencies = {}) {
         const amount = Math.max(0, Math.floor(Number(count) || 0));
         if (state.phase !== TURN_PHASES.PLAYER || !isBattleActive() || amount < 1) return false;
         state.playerBonusActions += amount;
+        addPressTurnActions("party", amount);
         publish();
         return true;
     }
@@ -716,6 +800,7 @@ function createTurnAuthority(dependencies = {}) {
         state.activeActorIds = [];
         state.actionRequired = false;
         state.playerBonusActions = 0;
+        clearPressTurnPools();
         state.advancing = false;
         state.error = null;
         state.status = "uninitialized";
@@ -738,6 +823,8 @@ function createTurnAuthority(dependencies = {}) {
 
         isPlayerTurn,
         grantPlayerBonusAction,
+        grantCompanionBonusAction,
+        consumePressTurnAction,
         isDogTurn,
         isEnemyTurn,
         isRoundEnd,
