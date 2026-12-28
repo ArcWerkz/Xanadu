@@ -116,33 +116,53 @@ export function connectGameplayBlobCapture({
 export function createGameplayBlobRuntime({
     authority,
     sessionId,
-    storage = createIndexedDbGameplayBlobStorage(),
+    storage = null,
     captureInitialState = true,
-    onError
+    onError = error => console.error("[XANADU] Gameplay blob runtime unavailable:", error)
 } = {}) {
     if (!authority || typeof authority.id !== "string" || typeof authority.version !== "string") {
         throw new Error("[XANADU] A versioned Gameplay Authority is required.");
     }
 
-    const receptacle = createGameplayStateBlobReceptacle({
-        storage,
-        sessionId,
-        authorityId: authority.id,
-        authorityVersion: authority.version
-    });
+    try {
+        const storageAdapter = storage || createIndexedDbGameplayBlobStorage();
+        const receptacle = createGameplayStateBlobReceptacle({
+            storage: storageAdapter,
+            sessionId,
+            authorityId: authority.id,
+            authorityVersion: authority.version
+        });
 
-    const capture = connectGameplayBlobCapture({
-        authority,
-        receptacle,
-        captureInitialState,
-        onError
-    });
+        const capture = connectGameplayBlobCapture({
+            authority,
+            receptacle,
+            captureInitialState,
+            onError
+        });
 
-    return Object.freeze({
-        receptacle,
-        capture,
-        async close() {
-            return capture.close();
+        return Object.freeze({
+            enabled: true,
+            receptacle,
+            capture,
+            async close() {
+                return capture.close();
+            }
+        });
+    } catch (error) {
+        try {
+            onError(error, { phase: "initialization" });
+        } catch (callbackError) {
+            console.error("[XANADU] Gameplay blob initialization callback failed:", callbackError);
         }
-    });
+
+        return Object.freeze({
+            enabled: false,
+            error: String(error?.message || error),
+            receptacle: null,
+            capture: null,
+            async close() {
+                return Object.freeze({ active: false, disabled: true });
+            }
+        });
+    }
 }
