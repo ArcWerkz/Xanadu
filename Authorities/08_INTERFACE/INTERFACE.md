@@ -78,7 +78,7 @@ When CORE begins a door Talk encounter, the Player command menu is titled **TALK
 
 ## Press Turn display — Interface Authority 1.26.107
 
-During active combat, the Interface displays individual Press Turn glyphs at the upper-right of the combat view. Party glyphs are blue and Enemy glyphs are red. Each glyph represents one available action from the corresponding shared pool; consumed glyphs remain visible in a subdued state for the current side turn. Bonus actions appear as additional glyphs. The display reads the existing Turn Authority snapshot and does not own or modify Press Turn state. It is hidden outside active combat and does not add a panel, labels, counters, or party-strip slots.
+During active combat, the Interface displays individual Press Turn glyphs at the upper-right of the combat view. Party glyphs are blue and Enemy glyphs are red. Each glyph represents one available action from the corresponding shared pool; consumed glyphs remain visible in a subdued state for the current side turn. Bonus actions appear as additional glyphs. Turn Authority publishes a new pool snapshot immediately when a Player, Companion, or Enemy action consumes an icon, and the display renders that snapshot without waiting for phase progression. The display does not own or modify Press Turn state. It is hidden outside active combat and does not add a panel, labels, counters, or party-strip slots.
 
 ## Brawler combat interface
 
