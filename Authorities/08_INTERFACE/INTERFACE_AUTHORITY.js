@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.104";
+const AUTHORITY_VERSION = "1.26.105";
 
 const xmapPreviewTasks = new Map();
 
@@ -1798,27 +1798,21 @@ function createStyles() {
         .xan-press-turns {
             position: absolute;
             top: 58px;
-            left: 50%;
-            transform: translateX(-50%);
+            right: 18px;
             display: flex;
             align-items: center;
-            justify-content: space-between;
-            gap: 18px;
-            padding: 6px 11px;
-            border: 1px solid rgba(190, 174, 128, .24);
-            background: rgba(8, 9, 9, .88);
-            font: 8px monospace;
-            letter-spacing: 1px;
+            gap: 14px;
             white-space: nowrap;
             z-index: 12;
             pointer-events: none;
         }
         .xan-press-turns[hidden] { display: none !important; }
-        .xan-press-turn-group { display: flex; align-items: center; gap: 6px; min-width: 0; }
-        .xan-press-turn-label { color: var(--xan-muted); white-space: nowrap; }
-        .xan-press-turn-icons { display: inline-flex; gap: 3px; }
-        .xan-press-turn-icon { width: 8px; height: 8px; border: 1px solid var(--xan-accent); transform: rotate(45deg); background: var(--xan-accent); opacity: .9; }
-        .xan-press-turn-icon.is-spent { background: transparent; opacity: .3; }
+        .xan-press-turn-group { display: inline-flex; align-items: center; min-width: 0; }
+        .xan-press-turn-icons { display: inline-flex; align-items: center; gap: 5px; }
+        .xan-press-turn-group.is-party { color: #68aaff; }
+        .xan-press-turn-group.is-enemy { color: #e36a62; }
+        .xan-press-turn-icon { width: 10px; height: 10px; box-sizing: border-box; border: 1.5px solid currentColor; transform: rotate(45deg); background: currentColor; opacity: .95; }
+        .xan-press-turn-icon.is-spent { background: transparent; opacity: .32; }
 
         .xan-party-slot-label {
             color: var(--xan-muted);
@@ -3769,10 +3763,10 @@ function renderVitals() {
             Number(state.pressTurns?.enemy?.initial) > 0;
         pressTurnBar.hidden = !hasCombatPool;
         clear(pressTurnBar);
-        for (const [side, label] of [["party", "PARTY"], ["enemy", "ENEMY"]]) {
+        for (const side of ["party", "enemy"]) {
             const pool = state.pressTurns?.[side] || { initial: 0, remaining: 0 };
-            const group = element("div", "xan-press-turn-group");
-            group.appendChild(element("span", "xan-press-turn-label", label));
+            const group = element("div", "xan-press-turn-group is-" + side);
+            group.setAttribute("aria-label", side === "party" ? "Player side Press Turn icons" : "Enemy side Press Turn icons");
             const icons = element("span", "xan-press-turn-icons");
             const initial = Math.max(0, Math.min(12, Number(pool.initial) || 0));
             const remaining = Math.max(0, Math.min(initial, Number(pool.remaining) || 0));
@@ -3782,7 +3776,6 @@ function renderVitals() {
                 icons.appendChild(icon);
             }
             group.appendChild(icons);
-            group.appendChild(element("span", "xan-press-turn-label", remaining + "/" + initial));
             pressTurnBar.appendChild(group);
         }
     }
