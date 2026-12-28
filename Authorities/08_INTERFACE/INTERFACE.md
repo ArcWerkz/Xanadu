@@ -25,7 +25,7 @@ DISPEL on a Magically Sealed Door costs 1 MP per attempt. The attempt has a Medi
 
 False Door / False Wall naming is intentionally retained as authored: the exact mapping between a False Door and the hidden entrance created by a False Wall remains unresolved. Do not silently merge them into one object state.
 
-Interface Authority: 1.26.98. This is a documentation/design contract; runtime implementation is pending.
+Interface Authority: **1.26.103**. Runtime implementation is recorded above.
 
 
 ## Format-specific map-selection previews — Interface Authority 1.26.98
