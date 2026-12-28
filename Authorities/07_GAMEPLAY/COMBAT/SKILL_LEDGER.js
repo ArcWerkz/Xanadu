@@ -916,7 +916,9 @@ const DEFINITIONS = {
     target: "none",
     effect: {
       type: "shoot_crystal_application_window",
-      durationPlayerTurns: 2,
+      durationRounds: 2,
+      durationPlayerReturns: 2,
+      expiresOnPlayerReturn: 2,
       stacksPerShootHit: 1,
       inactiveGenerationChance: 0.20,
       activeGenerationChance: 1,
