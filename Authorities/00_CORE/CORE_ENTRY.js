@@ -298,6 +298,28 @@ async function restoreHostileBlobExact(blobToken) {
             activeStalkerMarkers = structuredClone(payload.stalkerMarkers);
             stalkerEncounterNumber = payload.stalkerEncounterNumber;
             return true;
+        },
+        read: async () => {
+            const encounter = YOMA_ENCOUNTER_AUTHORITY.getState();
+            const manifestations = YOMA_MANIFESTATION_AUTHORITY.getState();
+            return {
+                encounter: {
+                    movementSteps: encounter.movementSteps,
+                    currentThreshold: encounter.currentThreshold,
+                    minimumSteps: encounter.minimumSteps,
+                    maximumSteps: encounter.maximumSteps,
+                    encounterNumber: encounter.encounterNumber,
+                    lastEncounter: encounter.lastEncounter
+                },
+                manifestations: manifestations.manifestations || [],
+                lastTriggeredManifestation: manifestations.lastTriggeredManifestation || null,
+                stalkerMarkers: activeStalkerMarkers.map(marker => ({
+                    ...marker,
+                    position: marker.position ? { ...marker.position } : null
+                })),
+                mapId: WORLD_AUTHORITY.getMapData()?.id || null,
+                stalkerEncounterNumber
+            };
         }
     });
 }
