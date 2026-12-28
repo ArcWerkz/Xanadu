@@ -37,6 +37,14 @@ jobs:
         with:
           node-version: 22
 
+      - name: Check Hostile source syntax
+        run: |
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.js
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js
+          node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js
+          node --experimental-default-type=module --check Authorities/00_CORE/CORE_ENTRY.js
+
       - name: Run Gameplay blob model tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs
 
