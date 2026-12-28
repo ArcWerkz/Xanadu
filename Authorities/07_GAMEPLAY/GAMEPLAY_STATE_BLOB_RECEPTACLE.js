@@ -39,18 +39,64 @@ function cloneJson(value, label = "value", seen = new WeakSet()) {
     return result;
 }
 
-function canonicalize(value) {
+function canonicalize(value, seen = new WeakSet()) {
     if (value === undefined) return '["undefined"]';
     if (value === null) return '["null"]';
     if (typeof value === "string") return '["string",' + JSON.stringify(value) + "]";
     if (typeof value === "boolean") return '["boolean",' + String(value) + "]";
-    if (typeof value === "number") return '["number",' + JSON.stringify(value) + "]";
-    if (Array.isArray(value)) {
-        return '["array",[' + value.map(canonicalize).join(",") + "]]";
+    if (typeof value === "number") {
+        if (!Number.isFinite(value)) throw new TypeError("[XANADU] Gameplay payload contains a non-finite number.");
+        return '["number",' + (Object.is(value, -0) ? '"-0"' : JSON.stringify(value)) + "]";
     }
-    return '["object",[' + Object.keys(value).sort()
-        .map(key => "[" + JSON.stringify(key) + "," + canonicalize(value[key]) + "]")
-        .join(",") + "]]";
+    if (typeof value !== "object") throw new TypeError("[XANADU] Gameplay payload contains an unsupported value.");
+    if (seen.has(value)) throw new TypeError("[XANADU] Gameplay payload contains a circular reference.");
+    seen.add(value);
+    let encoded;
+    if (Array.isArray(value)) {
+        const entries = [];
+        for (let index = 0; index < value.length; index += 1) {
+            entries.push(Object.prototype.hasOwnProperty.call(value, index)
+                ? canonicalize(value[index], seen)
+                : '["array-hole"]');
+        }
+        encoded = '["array",[' + entries.join(",") + "]]";
+    } else {
+        if (Object.getPrototypeOf(value) !== Object.prototype) {
+            throw new TypeError("[XANADU] Gameplay payload objects must be plain objects.");
+        }
+        encoded = '["object",[' + Object.keys(value).sort()
+            .map(key => "[" + JSON.stringify(key) + "," + canonicalize(value[key], seen) + "]")
+            .join(",") + "]]";
+    }
+    seen.delete(value);
+    return encoded;
+}
+
+function decodeCanonical(encoded) {
+    const root = JSON.parse(encoded);
+    function decode(node) {
+        if (!Array.isArray(node) || typeof node[0] !== "string") {
+            throw new TypeError("[XANADU] Stored Gameplay canonical payload is malformed.");
+        }
+        switch (node[0]) {
+            case "undefined": return undefined;
+            case "null": return null;
+            case "string": return node[1];
+            case "boolean": return node[1];
+            case "number": return node[1] === "-0" ? -0 : node[1];
+            case "array": return node[1].map(item =>
+                Array.isArray(item) && item[0] === "array-hole" ? undefined : decode(item)
+            );
+            case "object": {
+                const result = {};
+                for (const [key, value] of node[1]) result[key] = decode(value);
+                return result;
+            }
+            default:
+                throw new TypeError("[XANADU] Stored Gameplay canonical payload has an unknown type tag.");
+        }
+    }
+    return decode(root);
 }
 
 async function hashPayload(payload) {
@@ -291,8 +337,8 @@ export function createGameplayStateBlobReceptacle({
             throw new TypeError("[XANADU] Gameplay payload must be a plain object.");
         }
 
-        const safePayload = cloneJson(payload, "Gameplay payload");
-        const payloadHash = await hashPayload(safePayload);
+        const payloadEncoding = canonicalize(payload);
+        const payloadHash = await sha256(payloadEncoding);
         const blobToken = "gameplay:v" + authorityVersion + ":sha256:" + payloadHash;
         const latest = await storage.getLatestRevisionRecord(sessionId, authorityId);
         if (latest && latest.revision === revision && latest.blobToken === blobToken) {
@@ -319,7 +365,7 @@ export function createGameplayStateBlobReceptacle({
             authorityId,
             authorityVersion,
             blobToken,
-            payload: safePayload,
+            payloadEncoding,
             payloadHash,
             createdAt,
             integrity: { algorithm: "SHA-256", canonicalEncoding: "typed-json-v1", verified: true }
@@ -337,10 +383,10 @@ export function createGameplayStateBlobReceptacle({
 
         const existingBlob = await storage.getBlob(blobToken);
         if (existingBlob) {
-            const existingPayload = cloneJson(existingBlob.payload, "Existing Gameplay blob payload");
             if (
                 existingBlob.payloadHash !== payloadHash ||
-                await hashPayload(existingPayload) !== payloadHash ||
+                typeof existingBlob.payloadEncoding !== "string" ||
+                await sha256(existingBlob.payloadEncoding) !== payloadHash ||
                 existingBlob.authorityVersion !== authorityVersion
             ) {
                 throw new Error("[XANADU] Existing content-addressed Gameplay blob failed reuse verification.");
@@ -372,12 +418,20 @@ export function createGameplayStateBlobReceptacle({
             blob.integrity?.canonicalEncoding !== "typed-json-v1") {
             throw new Error("[XANADU] Gameplay blob schema or canonical encoding is incompatible.");
         }
-        const payload = cloneJson(blob.payload, "Stored Gameplay payload");
-        const actualHash = await hashPayload(payload);
+        if (typeof blob.payloadEncoding !== "string") {
+            throw new Error("[XANADU] Gameplay blob is missing its canonical payload encoding.");
+        }
+        const actualHash = await sha256(blob.payloadEncoding);
         if (actualHash !== blob.payloadHash || blobToken !== expectedPrefix + actualHash) {
             throw new Error("[XANADU] Gameplay blob integrity verification failed.");
         }
-        return cloneJson(blob, "Gameplay blob");
+        const payload = decodeCanonical(blob.payloadEncoding);
+        if (canonicalize(payload) !== blob.payloadEncoding) {
+            throw new Error("[XANADU] Gameplay blob canonical payload encoding is not stable.");
+        }
+        const result = cloneJson(blob, "Gameplay blob");
+        result.payload = payload;
+        return result;
     }
 
     async function readRevisionRecord(captureSequence) {
