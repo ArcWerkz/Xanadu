@@ -1993,7 +1993,7 @@ function resolveSoulEtcherPlayerTurnStart() {
     if (crystallizeTurnsRemaining > 0 && returningRound > lastCrystallizePlayerTurnRound) {
         if (crystallizeTurnsRemaining <= 1) {
             closeSoulEtcherCrystallizeWindow(
-                "Crystallize's two-Player-turn duration expired on the second return to Player control.",
+                "Crystallize's two-Player-turn duration expired on the third return to Player control.",
                 returningRound - 1
             );
         } else {
