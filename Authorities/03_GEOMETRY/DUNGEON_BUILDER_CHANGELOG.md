@@ -1,3 +1,11 @@
+## 2026-12-27 — Unified rotational handles for directional placements
+
+- Extended the Designer's shared red-arrow handle to selected wall-mounted Torches and Pillars. Torches rotate across cardinal edges; Pillars rotate across cardinal edges or diagonal corners according to their mounting slot. Double-click rotation remains available.
+- Fixed Preview Player facing-handle drag dispatch, which previously referenced an undefined variable. Scoped pointer-up and pointer-cancel cleanup to the pointer that initiated the active drag.
+- Preserved Player Position, Battle Player, Preview Player, and UP/DN stair facing controls; paired stairs continue to share facing. Area Portal Pairs remain omnidirectional, and centered props/room markers remain non-rotatable.
+- Rotation continues to use existing placement slot/direction and marker/transition facing fields. No map-data schema migration, Dungeon Builder, or World Instance source change was required. Dungeon Builder remains **1.7.3**.
+- Both Designer inline scripts passed JavaScript syntax parsing; static orientation and pointer-ownership checks passed. No live browser Designer interaction test was performed.
+
 ## 2026-12-27 — Falsifier deceptive-state serialization
 
 - Dungeon Map Designer adds the one-tile black open-square Falsifier Tool, state dropdown, candle placement, and False Door / False Candle preview outlines.
