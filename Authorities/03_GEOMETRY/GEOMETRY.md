@@ -5,7 +5,7 @@ The Dungeon Map Designer now includes the Falsifier Tool as a one-tile black ope
 The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.2**.
 
 
-## Falsifier Tool — deceptive object authoring contract
+## Historical Falsifier design contract — superseded by implementation above
 
 The Falsifier Tool is an authoring/editor control, not a gameplay authority. Its visual is a black open square with a one-tile footprint. Placing it over an eligible authored object converts that object into the selected deceptive/trick state. A dropdown selects the state to apply so door-state variants remain explicit and unambiguous.
 
@@ -13,7 +13,7 @@ The named deceptive states covered by the current design are False Wall / False 
 
 False Candle / False Door association constraints are runtime design rules carried by the authored objects: a corresponding candle may be no more than 75 tiles from its door and no more than one floor difference away. Multiple candles may be assigned to a door; when multiple doors are in range, the required candle associations are rolled per door. The authoring tool selects and records deceptive states; runtime authorities remain responsible for validating associations and resolving interactions.
 
-This is a design contract; implementation and serialized map-data representation are pending.
+The implemented Falsifier Tool and mapdata serialization are described in the implementation section above; this historical design text is superseded.
 
 
 # GEOMETRY Runtime Dossier
