@@ -13,7 +13,7 @@ const RECEPTACLE_ID = "GAMEPLAY_STATE_BLOB_RECEPTACLE";
 const RECEPTACLE_VERSION = "0.1.0";
 const BLOB_TYPE = "XANADU_GAMEPLAY_STATE_BLOB";
 const DATABASE_NAME = "xanadu-gameplay-state";
-const DATABASE_VERSION = 3;
+const DATABASE_VERSION = 4;
 
 function cloneJson(value, label = "value", seen = new WeakSet()) {
     if (value === undefined) return undefined;
@@ -69,8 +69,12 @@ function makeId(prefix) {
         : Date.now().toString(36) + "-" + Math.random().toString(36).slice(2));
 }
 
-function makeRevisionKey(sessionId, authorityId, revision) {
-    return sessionId + "::" + authorityId + "::" + String(revision).padStart(12, "0");
+function makeRevisionKey(sessionId, authorityId, captureSequence) {
+    return sessionId + "::" + authorityId + "::capture::" + String(captureSequence).padStart(12, "0");
+}
+
+function makeCounterKey(sessionId, authorityId) {
+    return sessionId + "::" + authorityId;
 }
 
 function requestValue(request) {
@@ -116,6 +120,9 @@ export function createIndexedDbGameplayBlobStorage({
                 if (!db.objectStoreNames.contains("operations")) {
                     db.createObjectStore("operations", { keyPath: "operationId" });
                 }
+                if (!db.objectStoreNames.contains("meta")) {
+                    db.createObjectStore("meta", { keyPath: "counterKey" });
+                }
             };
             request.onsuccess = () => resolve(request.result);
             request.onerror = () => reject(request.error);
@@ -129,10 +136,18 @@ export function createIndexedDbGameplayBlobStorage({
             const db = await openDatabase();
             return requestValue(db.transaction("blobs", "readonly").objectStore("blobs").get(token));
         },
-        async getRevisionRecord(sessionId, authorityId, revision) {
+        async getRevisionRecord(sessionId, authorityId, captureSequence) {
             const db = await openDatabase();
-            const key = makeRevisionKey(sessionId, authorityId, revision);
+            const key = makeRevisionKey(sessionId, authorityId, captureSequence);
             return requestValue(db.transaction("revisions", "readonly").objectStore("revisions").get(key));
+        },
+        async getLatestRevisionRecord(sessionId, authorityId) {
+            const db = await openDatabase();
+            const metaTx = db.transaction("meta", "readonly");
+            const meta = await requestValue(metaTx.objectStore("meta").get(makeCounterKey(sessionId, authorityId)));
+            if (!meta?.latestRevisionKey) return null;
+            const readTx = db.transaction("revisions", "readonly");
+            return requestValue(readTx.objectStore("revisions").get(meta.latestRevisionKey));
         },
         async getOperation(operationId) {
             const db = await openDatabase();
@@ -140,26 +155,54 @@ export function createIndexedDbGameplayBlobStorage({
         },
         async commitCapture({ blob, revisionRecord, operationRecord }) {
             const db = await openDatabase();
-            const tx = db.transaction(["blobs", "revisions", "operations"], "readwrite");
+            const tx = db.transaction(["blobs", "revisions", "operations", "meta"], "readwrite");
             const blobs = tx.objectStore("blobs");
             const revisions = tx.objectStore("revisions");
             const operations = tx.objectStore("operations");
+            const metaStore = tx.objectStore("meta");
             const done = transactionDone(tx);
             let blobStored = false;
+            let committedRevisionRecord = null;
+            const counterKey = makeCounterKey(revisionRecord.sessionId, revisionRecord.authorityId);
 
-            const existingRequest = blobs.get(blob.blobToken);
-            existingRequest.onsuccess = () => {
-                if (!existingRequest.result) {
-                    blobs.add(blob);
-                    blobStored = true;
-                }
+            const metaRequest = metaStore.get(counterKey);
+            metaRequest.onsuccess = () => {
+                const previous = metaRequest.result || { counterKey, captureSequence: 0 };
+                const captureSequence = previous.captureSequence + 1;
+                const key = makeRevisionKey(revisionRecord.sessionId, revisionRecord.authorityId, captureSequence);
+                committedRevisionRecord = {
+                    ...revisionRecord,
+                    captureSequence,
+                    revisionKey: key,
+                    parentBlobToken: previous.latestBlobToken || null
+                };
+                const committedOperationRecord = {
+                    ...operationRecord,
+                    captureSequence,
+                    revisionKey: key,
+                    blobToken: blob.blobToken
+                };
+                revisions.add(committedRevisionRecord);
+                operations.add(committedOperationRecord);
+                metaStore.put({
+                    counterKey,
+                    captureSequence,
+                    latestRevisionKey: key,
+                    latestBlobToken: blob.blobToken
+                });
+                const existingRequest = blobs.get(blob.blobToken);
+                existingRequest.onsuccess = () => {
+                    if (!existingRequest.result) {
+                        blobs.add(blob);
+                        blobStored = true;
+                    }
+                };
+                existingRequest.onerror = () => tx.abort();
             };
-            existingRequest.onerror = () => tx.abort();
-            revisions.add(revisionRecord);
-            operations.add(operationRecord);
+            metaRequest.onerror = () => tx.abort();
 
             await done;
-            return { blobStored };
+            return { blobStored, revisionRecord: committedRevisionRecord };
         }
     });
 }
@@ -171,20 +214,37 @@ export function createMemoryGameplayBlobStorage() {
 
     return Object.freeze({
         async getBlob(token) { return blobs.get(token) || null; },
-        async getRevisionRecord(sessionId, authorityId, revision) {
-            return revisions.get(makeRevisionKey(sessionId, authorityId, revision)) || null;
+        async getRevisionRecord(sessionId, authorityId, captureSequence) {
+            return revisions.get(makeRevisionKey(sessionId, authorityId, captureSequence)) || null;
+        },
+        async getLatestRevisionRecord(sessionId, authorityId) {
+            let latest = null;
+            for (const record of revisions.values()) {
+                if (record.sessionId === sessionId && record.authorityId === authorityId &&
+                    (!latest || record.captureSequence > latest.captureSequence)) latest = record;
+            }
+            return latest;
         },
         async getOperation(operationId) { return operations.get(operationId) || null; },
         async commitCapture({ blob, revisionRecord, operationRecord }) {
-            const key = revisionRecord.revisionKey;
+            const previous = await this.getLatestRevisionRecord(revisionRecord.sessionId, revisionRecord.authorityId);
+            const captureSequence = (previous?.captureSequence || 0) + 1;
+            const key = makeRevisionKey(revisionRecord.sessionId, revisionRecord.authorityId, captureSequence);
             if (revisions.has(key) || operations.has(operationRecord.operationId)) {
-                throw new Error("[XANADU] Duplicate Gameplay revision or operation identity.");
+                throw new Error("[XANADU] Duplicate Gameplay capture or operation identity.");
             }
+            const committedRevisionRecord = {
+                ...revisionRecord, captureSequence, revisionKey: key,
+                parentBlobToken: previous?.blobToken || null
+            };
+            const committedOperationRecord = {
+                ...operationRecord, captureSequence, revisionKey: key, blobToken: blob.blobToken
+            };
             const blobStored = !blobs.has(blob.blobToken);
             if (blobStored) blobs.set(blob.blobToken, blob);
-            revisions.set(key, revisionRecord);
-            operations.set(operationRecord.operationId, operationRecord);
-            return { blobStored };
+            revisions.set(key, committedRevisionRecord);
+            operations.set(operationRecord.operationId, committedOperationRecord);
+            return { blobStored, revisionRecord: committedRevisionRecord };
         }
     });
 }
@@ -218,13 +278,9 @@ export function createGameplayStateBlobReceptacle({
         const safePayload = cloneJson(payload, "Gameplay payload");
         const payloadHash = await hashPayload(safePayload);
         const blobToken = "gameplay:v" + authorityVersion + ":sha256:" + payloadHash;
-        const previous = revision > 0
-            ? await storage.getRevisionRecord(sessionId, authorityId, revision - 1)
-            : null;
         const operationId = operation.operationId || idFactory("op");
         const eventId = operation.eventId || idFactory("event");
         const createdAt = clock();
-        const key = makeRevisionKey(sessionId, authorityId, revision);
 
         const blob = {
             type: BLOB_TYPE,
@@ -239,16 +295,14 @@ export function createGameplayStateBlobReceptacle({
             integrity: { algorithm: "SHA-256", canonicalEncoding: "typed-json-v1", verified: true }
         };
         const revisionRecord = {
-            revisionKey: key, sessionId, authorityId, authorityVersion, revision,
-            blobToken, parentBlobToken: previous?.blobToken || null,
-            operationId, eventId, createdAt
+            sessionId, authorityId, authorityVersion, revision,
+            blobToken, operationId, eventId, createdAt
         };
         const operationRecord = {
             operationId, eventId, sessionId, authorityId, authorityVersion,
             method: operation.method || "commit",
             arguments: cloneJson(operation.arguments || {}, "Operation arguments"),
-            revision, revisionKey: key, blobToken,
-            resultType: "committed-state", createdAt
+            revision, resultType: "committed-state", createdAt
         };
 
         const existingBlob = await storage.getBlob(blobToken);
@@ -265,8 +319,9 @@ export function createGameplayStateBlobReceptacle({
 
         const result = await storage.commitCapture({ blob, revisionRecord, operationRecord });
         return Object.freeze({
-            blobToken, payloadHash, revision, operationId, eventId,
-            blobStored: result.blobStored, revisionRecord
+            blobToken, payloadHash, revision, captureSequence: result.revisionRecord.captureSequence,
+            operationId, eventId, blobStored: result.blobStored,
+            revisionRecord: result.revisionRecord
         });
     }
 
@@ -289,12 +344,17 @@ export function createGameplayStateBlobReceptacle({
         return cloneJson(blob, "Gameplay blob");
     }
 
-    async function readRevisionRecord(revision) {
-        if (!Number.isInteger(revision) || revision < 0) {
-            throw new TypeError("[XANADU] A non-negative Gameplay revision is required.");
+    async function readRevisionRecord(captureSequence) {
+        if (!Number.isInteger(captureSequence) || captureSequence < 1) {
+            throw new TypeError("[XANADU] A positive Gameplay capture sequence is required.");
         }
-        const record = await storage.getRevisionRecord(sessionId, authorityId, revision);
+        const record = await storage.getRevisionRecord(sessionId, authorityId, captureSequence);
         return record ? cloneJson(record, "Gameplay revision record") : null;
+    }
+
+    async function readLatestRevisionRecord() {
+        const record = await storage.getLatestRevisionRecord(sessionId, authorityId);
+        return record ? cloneJson(record, "Latest Gameplay revision record") : null;
     }
 
     async function readOperation(operationId) {
@@ -369,6 +429,7 @@ export function createGameplayStateBlobReceptacle({
         captureCommittedState,
         readBlob,
         readRevisionRecord,
+        readLatestRevisionRecord,
         readOperation,
         restoreExact
     });
