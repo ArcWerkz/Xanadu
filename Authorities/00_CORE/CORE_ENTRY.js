@@ -3442,7 +3442,7 @@ async function executePlayerClassAbility(action) {
                 const afterHit = BATTLE_AUTHORITY.getParticipant(enemy.id);
                 if (afterHit?.vitals?.hp > 0) BATTLE_AUTHORITY.updateParticipant(enemy.id, {
                     conditions: [...(afterHit.conditions || []).filter(condition => condition.type !== "chamber_judgement"),
-                        { type: "chamber_judgement", sourceId: "player", damagePerAction: 1, remainingTurns: 4 }]
+                        { type: "chamber_judgement", sourceId: "player", damagePerAction: 1, remainingTurns: 3 }]
                 });
                 effects.push({ type: "chamber_judgement", targetId: enemy.id, immediateDamage: immediate.damage, damagePerAction: 1, durationTurns: 3 });
             }
