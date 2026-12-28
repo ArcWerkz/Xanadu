@@ -200,7 +200,7 @@ function startGameplayBlobCapture() {
     return gameplayBlobRuntime;
 }
 
-function startHostileBlobCapture() {
+function startHostileBlobCapture(captureInitialState = true) {
     if (hostileBlobRuntime) {
         hostileBlobRuntime.close().catch(error => console.error("[XANADU] Previous Hostile capture did not close cleanly.", error));
         hostileBlobRuntime = null;
@@ -212,7 +212,7 @@ function startHostileBlobCapture() {
     }
     hostileBlobRuntime = createHostileBlobRuntime({
         sessionId,
-        sources: [YOMA_ENCOUNTER_AUTHORITY, YOMA_MANIFESTATION_AUTHORITY],
+        sources: [YOMA_ENCOUNTER_AUTHORITY, YOMA_MANIFESTATION_AUTHORITY],\n        captureInitialState,
         getPayload: snapshots => {
             const encounter = snapshots[YOMA_ENCOUNTER_AUTHORITY.id] || {};
             const manifestations = snapshots[YOMA_MANIFESTATION_AUTHORITY.id] || {};
@@ -256,7 +256,11 @@ function startHostileBlobCapture() {
 
 async function restoreHostileBlobExact(blobToken) {
     if (!hostileBlobRuntime?.enabled) throw new Error("[XANADU] Hostile persistence is unavailable.");
-    return hostileBlobRuntime.receptacle.restoreExact(blobToken, {
+    const previousRuntime = hostileBlobRuntime;
+    await previousRuntime.close();
+    hostileBlobRuntime = null;
+    try {
+        const result = await previousRuntime.receptacle.restoreExact(blobToken, {
         validate: async payload => {
             if (!payload || typeof payload !== "object" || payload.mapId !== (WORLD_AUTHORITY.getMapData()?.id || null)) {
                 throw new Error("Hostile snapshot belongs to a different or unavailable map.");
@@ -321,7 +325,13 @@ async function restoreHostileBlobExact(blobToken) {
                 stalkerEncounterNumber
             };
         }
-    });
+        });
+        startHostileBlobCapture(false);
+        return result;
+    } catch (error) {
+        startHostileBlobCapture(false);
+        throw error;
+    }
 }
 
 function createRoomKeyLootProvider(mapData, persistentQueues = null) {
