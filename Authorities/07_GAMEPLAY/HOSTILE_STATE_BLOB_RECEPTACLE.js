@@ -91,10 +91,10 @@ function transactionDone(tx) {
 }
 
 export function createMemoryHostileBlobStorage() {
-    const blobs = new Map(), events = new Map(), counters = new Map();
+    const blobs = new Map(), events = new Map(), counters = new Map(), latestKeys = new Map();
     return Object.freeze({
         async getBlob(token) { return clone(blobs.get(token) || null); },
-        async getLatest(sessionId) { return clone(events.get(counters.get(sessionId)) || null); },
+        async getLatest(sessionId) { return clone(events.get(latestKeys.get(sessionId)) || null); },
         async getEvent(eventId) { for (const record of events.values()) if (record.eventId === eventId) return clone(record); return null; },
         async commit({ blob, event }) {
             if (events.has(event.eventId)) throw new Error("Duplicate Hostile event identity.");
