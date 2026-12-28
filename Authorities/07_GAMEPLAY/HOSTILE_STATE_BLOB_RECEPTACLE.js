@@ -192,8 +192,8 @@ export function createHostileStateBlobReceptacle({ storage = createIndexedDbHost
         if (actual !== blob.payloadHash || actual !== token.split(":sha256:")[1]) throw new Error("Hostile blob integrity check failed.");
         return Object.freeze({ blob: clone(blob), payload: decode(blob.payloadEncoding) });
     }
-    async function restoreExact(token, { validate, apply } = {}) {
-        if (typeof validate !== "function" || typeof apply !== "function") throw new TypeError("Hostile restore requires owner validation and apply callbacks.");
+    async function restoreExact(token, { validate, apply, read } = {}) {
+        if (typeof validate !== "function" || typeof apply !== "function" || typeof read !== "function") throw new TypeError("Hostile restore requires owner validation, apply, and live-state read callbacks.");
         const source = await readBlob(token);
         const staged = await validate(clone(source.payload));
         if (staged === false || staged == null) throw new Error("Hostile payload was rejected by its owning authorities.");
