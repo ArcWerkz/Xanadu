@@ -448,3 +448,6 @@ CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, and Skill Ledger **1.0.41** im
 ## Player Press Turn action boundary
 
 A validated Player action consumes one Party Press Turn icon at action start, before hit, miss, dodge, or other resolution outcomes. The charge belongs to the action itself and is not applied by later phase progression. Turn Authority publishes the changed pool immediately so the Interface can show the spent glyph during the action. Direct Player command routes (Charm Call, Osmose, Embalm, and Purify) reserve the icon after validation and before applying effects. Automatic Player forfeits and interruptions reserve it before completing the skipped action. Turn Authority rejects Player action completion if no icon was reserved at action start.
+
+
+A non-Talk Player action cannot complete unless its Party icon was consumed at action start. Turn Authority no longer charges a missing reservation at completion; invalid or unavailable reservations reject the action. This applies to direct command routes and automatic Player forfeits as well as Player Combat Authority actions.
