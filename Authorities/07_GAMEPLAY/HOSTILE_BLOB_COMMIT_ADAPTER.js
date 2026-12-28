@@ -13,6 +13,7 @@ export function createHostileBlobRuntime({
     sessionId,
     sources = [],
     getPayload,
+    captureInitialState = true,
     storage = null,
     onError = (error, context) => console.error("[XANADU] Hostile persistence failed.", context, error)
 } = {}) {
@@ -76,9 +77,12 @@ export function createHostileBlobRuntime({
 
     if (captureInitialState) enqueue("initial-baseline", "Hostile");
 
+    if (captureInitialState) enqueue("initial-baseline", "Hostile");
+
     return Object.freeze({
         enabled: true,
         receptacle,
+        captureNow(reason = "hostile-core-commit", sourceId = "CORE_ENTRY") { return enqueue(reason, sourceId); },
         async flush() {
             await pending;
             await receptacle.flush();
