@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.143
+   Version: 1.9.144
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1697,11 +1697,11 @@ function resolveSoulEtcherCrystallize(action) {
     const cooldownTurns = Number(participant?.metadata?.soulEtcherCrystallizeCooldownTurnsRemaining) || 0;
     if (isSoulEtcherCrystallizeWindowActive(participant)) throw new Error("Crystallize is already active.");
     if (cooldownTurns > 0) throw new Error("Crystallize is on cooldown for " + cooldownTurns + " more Player turn(s).");
-    if (Number(player.mp) < 2) throw new Error("Crystallize requires 2 MP.");
-    GAME_STATE_AUTHORITY.updatePlayer({ mp: Number(player.mp) - 2 });
+    if (Number(player.mp) < 1) throw new Error("Crystallize requires 1 MP.");
+    GAME_STATE_AUTHORITY.updatePlayer({ mp: Number(player.mp) - 1 });
     const latest = BATTLE_AUTHORITY.getParticipant("player");
     BATTLE_AUTHORITY.updateParticipant("player", {
-        vitals: { ...latest.vitals, mp: Number(player.mp) - 2 },
+        vitals: { ...latest.vitals, mp: Number(player.mp) - 1 },
         metadata: {
             ...(latest.metadata || {}),
             soulEtcherCrystallizePlayerTurnsRemaining: 3,
@@ -1711,7 +1711,7 @@ function resolveSoulEtcherCrystallize(action) {
         }
     });
     logCombat("Soul Etcher opened a two-Player-turn Crystallize window. It remains active through the first two returns to Player control and expires on the third return.");
-    return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_crystallize", durationPlayerTurns: 2 }], resourceChanges: [{ resource: "mp", amount: -2 }] };
+    return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_crystallize", durationPlayerTurns: 2 }], resourceChanges: [{ resource: "mp", amount: -1 }] };
 }
 
 function resolveSoulEtcherProcess(action) {
@@ -1844,8 +1844,8 @@ function resolveSoulEtcherPrimeDetonate() {
         const companions = getSoulEtcherLivingCompanions();
         if (companions.length === 0) throw new Error("Prime requires at least one living Companion.");
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
-        if (Number(playerState.mp) < 2) throw new Error("Prime requires 2 MP.");
-        const remainingMp = Number(playerState.mp) - 2;
+        if (Number(playerState.mp) < 1) throw new Error("Prime requires 1 MP.");
+        const remainingMp = Number(playerState.mp) - 1;
         const companionIds = companions.map(companion => companion.id);
         GAME_STATE_AUTHORITY.updatePlayer({ mp: remainingMp });
         const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
@@ -1871,12 +1871,12 @@ function resolveSoulEtcherPrimeDetonate() {
                 }
             });
         }
-        logCombat("Soul Etcher spent 2 MP to Prime all living Companions. Their normal actions remain available and each gains +1 damage for its upcoming Companion turn; a Primed Companion killed before Detonate deals 1 damage to its attacker.");
+        logCombat("Soul Etcher spent 1 MP to Prime all living Companions. Their normal actions remain available and each gains +1 damage for its upcoming Companion turn; a Primed Companion killed before Detonate deals 1 damage to its attacker.");
         return {
             outcome: "success",
             turnConsumed: false,
             effects: [{ type: "soul_etcher_primed", companions: companionIds, companionDamageBonus: 1, duration: "next_companion_turn" }],
-            resourceChanges: [{ resource: "mp", amount: -2 }]
+            resourceChanges: [{ resource: "mp", amount: -1 }]
         };
     }
 
@@ -1968,6 +1968,124 @@ function resolveSoulEtcherPrimeDetonate() {
         turnConsumed: true,
         effects,
         resourceChanges: [{ resource: "crystal_facets", amount: -shards.length }]
+    };
+}
+
+function resolveSoulEtcherReGenesis() {
+    const player = BATTLE_AUTHORITY.getParticipant("player");
+    const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+    if (!player || player.metadata?.soulEtcherPrimed !== true ||
+        player.metadata?.soulEtcherDetonateReady !== true) {
+        throw new Error("Re-Genesis requires active Prime before Detonate is used.");
+    }
+    const currentHp = Number(player.vitals?.hp ?? playerState?.hp);
+    const maxHp = Number(playerState?.maxHp) || Number(player.vitals?.maxHp) || currentHp;
+    if (!Number.isFinite(currentHp) || !Number.isFinite(maxHp) || maxHp <= 0 ||
+        currentHp > maxHp * 0.5) {
+        throw new Error("Re-Genesis requires Soul Etcher to be Weakened (50% HP or less).");
+    }
+    if (getSoulEtcherCloneParticipants().length === 0) {
+        throw new Error("Re-Genesis requires at least one living Soul Etcher flesh clone Companion.");
+    }
+
+    const companions = getSoulEtcherLivingCompanions();
+    const effects = [];
+    for (const companion of companions) {
+        const latest = BATTLE_AUTHORITY.getParticipant(companion.id);
+        if (!latest || Number(latest.vitals?.hp) <= 0) continue;
+        BATTLE_AUTHORITY.updateParticipant(companion.id, {
+            vitals: { ...latest.vitals, hp: 0 }
+        });
+        effects.push({ type: "soul_etcher_regenesis_companion_consumed", actorId: companion.id });
+    }
+    // Consumption is an instant removal, not an ordinary death event. In
+    // particular, it must not trigger Organelle-death Bio Resilience.
+    getSoulEtcherSlotOccupants(true);
+
+    let consumedEnemy = null;
+    const enemies = getLivingEnemies();
+    if (enemies.length > 0 && Math.random() < MEDIUM_CHANCE) {
+        const selected = enemies[Math.floor(Math.random() * enemies.length)];
+        const latestEnemy = BATTLE_AUTHORITY.getParticipant(selected.id);
+        if (latestEnemy && Number(latestEnemy.vitals?.hp) > 0) {
+            const remainingHp = Math.max(0, Number(latestEnemy.vitals.hp) || 0);
+            BATTLE_AUTHORITY.updateParticipant(selected.id, {
+                vitals: { ...latestEnemy.vitals, hp: 0 }
+            });
+            recordEnemyDefeat(selected.id);
+            consumedEnemy = { id: selected.id, name: selected.name, remainingHp };
+            effects.push({
+                type: "soul_etcher_regenesis_enemy_consumed",
+                targetId: selected.id,
+                remainingHp
+            });
+        }
+    }
+
+    const round = Number(TURN_AUTHORITY.getState().round) || 1;
+    const latestPlayer = BATTLE_AUTHORITY.getParticipant("player");
+    let restoredHp = 0;
+    let mpLost = 0;
+    let bioResilience = 0;
+    if (consumedEnemy) {
+        mpLost = Math.max(0, Number(playerState.mp) || 0);
+        restoredHp = Math.max(0, maxHp - currentHp);
+        if (Math.random() < MEDIUM_CHANCE) {
+            bioResilience = consumedEnemy.remainingHp;
+        }
+        const metadata = { ...(latestPlayer?.metadata || {}) };
+        const existingBonusHp = Math.max(0, Number(metadata.soulEtcherBioResilienceHpRemaining) || 0);
+        if (bioResilience > 0) {
+            metadata.soulEtcherBioResilienceHpRemaining = existingBonusHp + bioResilience;
+            metadata.soulEtcherBioResilienceExpiresRound = round + 1;
+        }
+        BATTLE_AUTHORITY.updateParticipant("player", {
+            vitals: {
+                ...(latestPlayer?.vitals || {}),
+                hp: maxHp + bioResilience,
+                mp: 0
+            },
+            metadata,
+            ...(bioResilience > 0 ? {
+                conditions: [
+                    ...(latestPlayer?.conditions || []).filter(condition => condition.type !== "bio_resilience"),
+                    {
+                        type: "bio_resilience",
+                        sourceId: consumedEnemy.id,
+                        bonusHp: existingBonusHp + bioResilience,
+                        remainingTurns: 1
+                    }
+                ]
+            } : {})
+        });
+        GAME_STATE_AUTHORITY.updatePlayer({ hp: maxHp + bioResilience, mp: 0 });
+        logCombat("Re-Genesis consumed " + consumedEnemy.name + ", emptied Soul Etcher's MP, and restored HP to maximum." +
+            (bioResilience > 0 ? " Bio Resilience added " + bioResilience + " temporary HP from the enemy's remaining HP." : ""));
+    } else {
+        restoredHp = Math.max(0, maxHp - currentHp) * 0.5;
+        const nextHp = Math.min(maxHp, currentHp + restoredHp);
+        restoredHp = nextHp - currentHp;
+        syncSoulEtcherPlayerHp(nextHp);
+        logCombat("Re-Genesis consumed all living Companions. No enemy was consumed; Soul Etcher recovered 50% of lost HP and gained no Bio Resilience.");
+    }
+
+    effects.push({
+        type: "soul_etcher_regenesis_resolution",
+        consumedEnemyId: consumedEnemy?.id || null,
+        playerHpRestored: restoredHp,
+        playerMpLost: mpLost,
+        bioResilience
+    });
+    finishBattleIfResolved();
+    return {
+        outcome: "success",
+        turnConsumed: true,
+        effects,
+        resourceChanges: [
+            ...(restoredHp > 0 ? [{ resource: "hp", amount: restoredHp }] : []),
+            ...(mpLost > 0 ? [{ resource: "mp", amount: -mpLost }] : []),
+            ...(bioResilience > 0 ? [{ resource: "bio_resilience", amount: bioResilience }] : [])
+        ]
     };
 }
 
@@ -3902,6 +4020,11 @@ async function executePlayerClassAbility(action) {
     if (skillId === "prime_detonate") {
         if (classId !== "soul_etcher") throw new Error("Prime and Detonate are only available to the Soul Etcher.");
         return resolveSoulEtcherPrimeDetonate();
+    }
+
+    if (skillId === "re_genesis") {
+        if (classId !== "soul_etcher") throw new Error("Re-Genesis is only available to the Soul Etcher.");
+        return resolveSoulEtcherReGenesis();
     }
 
     if (skillId === "absorb") {
