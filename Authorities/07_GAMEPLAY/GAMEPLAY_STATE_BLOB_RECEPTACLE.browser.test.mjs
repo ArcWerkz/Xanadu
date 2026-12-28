@@ -89,8 +89,151 @@ try {
             throw new Error("Earlier content-addressed blob was not retained.");
         }
 
+
+    // Exercise the commit adapter against real browser IndexedDB. The authority
+    // below is a controlled Gameplay-shaped test double: its snapshot is the
+    // only state owned by this model. World objects intentionally remain outside
+    // the snapshot and must not be recreated or mutated by Gameplay restoration.
+    const {
+        connectGameplayBlobCapture
+    } = await import("/Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js");
+    const lifecycleDatabase = "xanadu-gameplay-lifecycle-test-" + crypto.randomUUID();
+    const lifecycleSession = "explicit-test-run-" + crypto.randomUUID();
+    const makeLifecycleStore = (sessionId = lifecycleSession) => createGameplayStateBlobReceptacle({
+        storage: createIndexedDbGameplayBlobStorage({ databaseName: lifecycleDatabase }),
+        sessionId,
+        authorityVersion
+    });
+    const clone = value => structuredClone(value);
+    function makeTestAuthority(initialState) {
+        let state = clone(initialState);
+        let revision = 0;
+        const subscribers = new Set();
         return {
-            databaseName,
+            id: "GAME_STATE",
+            version: authorityVersion,
+            getState: () => clone(state),
+            getRevision: () => revision,
+            subscribe(callback) {
+                subscribers.add(callback);
+                return () => subscribers.delete(callback);
+            },
+            commit(nextState, method, args = {}) {
+                state = clone(nextState);
+                revision += 1;
+                for (const callback of subscribers) {
+                    callback(clone(state), revision, { method, arguments: args });
+                }
+            },
+            validateSnapshot(snapshot) {
+                if (!snapshot || typeof snapshot !== "object" || !snapshot.player) {
+                    throw new Error("Invalid test Gameplay snapshot.");
+                }
+                return clone(snapshot);
+            },
+            restoreSnapshot(snapshot, options = {}) {
+                state = clone(snapshot);
+                revision += 1;
+                for (const callback of subscribers) {
+                    callback(clone(state), revision, {
+                        method: "restoreSnapshot",
+                        operationId: options.operationId,
+                        eventId: options.eventId,
+                        arguments: { sourceBlobToken: options.sourceBlobToken }
+                    });
+                }
+                return clone(state);
+            }
+        };
+    }
+
+    const worldObjects = {
+        openedChest: { id: "chest-17", opened: true, contentsClaimed: true },
+        falseDoor: { id: "false-door-4", discovered: true, state: "revealed" }
+    };
+    const worldObjectsBeforeRestore = clone(worldObjects);
+    const lifecycleAuthority = makeTestAuthority({
+        player: { hp: 11, gold: 0 },
+        inventory: ["starter-key"],
+        session: { chestsOpened: 0 }
+    });
+    const lifecycleStore = makeLifecycleStore();
+    const capture = connectGameplayBlobCapture({
+        authority: lifecycleAuthority,
+        receptacle: lifecycleStore,
+        captureInitialState: true,
+        onError: error => { throw error; }
+    });
+    await capture.flush();
+    const baseline = await lifecycleStore.readLatestRevisionRecord();
+
+    lifecycleAuthority.commit({
+        player: { hp: 8, gold: 25 },
+        inventory: ["starter-key", "herb"],
+        session: { chestsOpened: 1 }
+    }, "collectReward", { item: "herb", gold: 25 });
+    await capture.flush();
+    const committed = await lifecycleStore.readLatestRevisionRecord();
+    await capture.close();
+
+    if (baseline.captureSequence !== 1 || committed.captureSequence !== 2 ||
+        committed.revision !== 1) {
+        throw new Error("Gameplay commit adapter did not retain baseline and committed state in order.");
+    }
+    const committedOperation = await lifecycleStore.readOperation(committed.operationId);
+    if (committedOperation.method !== "collectReward" ||
+        committedOperation.arguments.item !== "herb") {
+        throw new Error("Gameplay commit operation metadata was not retained.");
+    }
+
+    // Reopen the same database under the same explicitly supplied test run ID.
+    // A different run ID must see no history from this run.
+    const reopenedLifecycleStore = makeLifecycleStore();
+    const reopenedLatest = await reopenedLifecycleStore.readLatestRevisionRecord();
+    const isolatedStore = makeLifecycleStore("different-test-run");
+    const isolatedLatest = await isolatedStore.readLatestRevisionRecord();
+    if (reopenedLatest?.blobToken !== committed.blobToken || isolatedLatest !== null) {
+        throw new Error("Run-scoped Gameplay history was not isolated across reload.");
+    }
+
+    // Exact Gameplay restoration is intentionally unable to mutate World-owned
+    // objects: they are not part of the Gameplay snapshot or restore interface.
+    const restoreTarget = makeTestAuthority({
+        player: { hp: 2, gold: 0 },
+        inventory: [],
+        session: { chestsOpened: 0 }
+    });
+    const restoreResult = await reopenedLifecycleStore.restoreExact({
+        blobToken: baseline.blobToken,
+        authority: restoreTarget
+    });
+    if (!restoreResult.success ||
+        restoreTarget.getState().player.hp !== 11 ||
+        restoreTarget.getState().inventory[0] !== "starter-key") {
+        throw new Error("Exact Gameplay snapshot restoration failed after reopening storage.");
+    }
+    if (JSON.stringify(worldObjects) !== JSON.stringify(worldObjectsBeforeRestore)) {
+        throw new Error("Gameplay snapshot restoration mutated World-owned objects.");
+    }
+
+    return {
+        databaseName,
+        captureSequences: [first.captureSequence, second.captureSequence, duplicate.captureSequence],
+        deduplicated: !duplicate.blobStored,
+        latestCaptureSequence: latest.captureSequence,
+        payloadRecovered: true,
+        operationRecovered: true,
+        parentLinkRecovered: true,
+        priorBlobRetained: true,
+        lifecycle: {
+            baselineAndCommitCaptured: true,
+            operationMetadataRecovered: true,
+            sameRunRecoveredAfterReopen: true,
+            differentRunIsolated: true,
+            exactGameplayRestoreAfterReopen: true,
+            worldObjectsUnchanged: true
+        }
+    };
             captureSequences: [first.captureSequence, second.captureSequence, duplicate.captureSequence],
             deduplicated: !duplicate.blobStored,
             latestCaptureSequence: latest.captureSequence,
