@@ -8121,7 +8121,7 @@ function spawnTalkerInstance({
 function buildFalseCandleAssociations(mapData) {
     falseDoorSwitches.clear(); falseCandleDoorLinks.clear(); falseDoorWorldIds.clear(); falseDoorKeyById.clear();
     const world=WORLD_AUTHORITY.getWorld();
-    for(const candleId of extinguishedFalseCandles)world?.extinguishCandle?.(candleId);
+    for(const candleId of extinguishedFalseCandles)WORLD_AUTHORITY.extinguishCandle(candleId);
     const floors=Array.isArray(activeDungeonBundle?.floors)&&activeDungeonBundle.floors.length
         ? activeDungeonBundle.floors.map((floor,index)=>({floor,index}))
         : [{floor:mapData,index:0}];
