@@ -2364,6 +2364,15 @@ export function createWorldInstance(options = {}) {
         setPlayerPosition,
         beginEyeLook,
         registerObservationTarget,
+        updateObservationTarget(id, x, z) {
+            if (typeof id !== "string" || !Number.isFinite(x) || !Number.isFinite(z)) return false;
+            const object = observationTargetById.get(id);
+            const record = object && observationTargets.get(object);
+            if (!record) return false;
+            record.x = x;
+            record.z = z;
+            return true;
+        },
         removeObservationTarget,
         setEyeLookOffset,
         releaseEyeLook,
