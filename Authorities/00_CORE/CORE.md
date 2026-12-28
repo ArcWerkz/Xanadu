@@ -1,3 +1,7 @@
+## Soul Etcher Crystallize duration — CORE_ENTRY 1.9.130
+
+Crystallize uses a two-Player-turn duration, tracked only at actual Player-turn boundaries. It remains active through the first return to Player control and expires on the second return. The Player-turn round marker prevents bonus Player actions within the same turn from consuming duration. Expiration clears the existing Crystal facets, Enemy Crystal Stacks, and accumulated Stun buildup, then enters the existing one-Player-turn cooldown. The cooldown and all other Soul Etcher timing are unchanged.
+
 ## Exploration Eye interactions and deceptive-object resolution — CORE_ENTRY 1.9.126
 
 CORE resolves the target committed by the Interface after the Eye acquisition ring completes. Acquisition writes the live object description and action instructions to the Event Log. Dedicated actions are DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL; other eligible targets use INTERACT. Normal chest loot, matching-key door opening, and Talker initiation remain routed through their existing gameplay paths.
