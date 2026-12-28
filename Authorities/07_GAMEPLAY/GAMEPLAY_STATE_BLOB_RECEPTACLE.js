@@ -365,15 +365,13 @@ export function createGameplayStateBlobReceptacle({
         return record ? cloneJson(record, "Gameplay operation record") : null;
     }
 
-    async function restoreExact({ blobToken, authority, createIsolatedAuthority }) {
-        if (typeof createIsolatedAuthority !== "function") {
-            throw new Error("[XANADU] Exact restoration requires an isolated Authority factory.");
-        }
+    async function restoreExact({ blobToken, authority }) {
         if (!authority || authority.id !== authorityId || authority.version !== authorityVersion ||
+            typeof authority.validateSnapshot !== "function" ||
             typeof authority.restoreSnapshot !== "function" ||
             typeof authority.getState !== "function" ||
             typeof authority.getRevision !== "function") {
-            throw new Error("[XANADU] Gameplay Authority identity, version, or interface mismatch.");
+            throw new Error("[XANADU] Gameplay Authority identity, version, or exact-restore interface mismatch.");
         }
 
         const blob = await readBlob(blobToken);
@@ -383,19 +381,17 @@ export function createGameplayStateBlobReceptacle({
             throw new Error("[XANADU] Stored Gameplay blob is incompatible with the active Authority.");
         }
 
-        const isolated = await createIsolatedAuthority();
-        if (!isolated || isolated.id !== authorityId || isolated.version !== authorityVersion ||
-            typeof isolated.restoreSnapshot !== "function" || typeof isolated.getState !== "function") {
-            throw new Error("[XANADU] Isolated Gameplay Authority factory returned an incompatible instance.");
-        }
-
-        isolated.restoreSnapshot(cloneJson(blob.payload, "Staged restore payload"), { preserveLog: false });
-        const stagedPayload = cloneJson(isolated.getState(), "Staged Gameplay state");
+        // validateSnapshot applies the Authority's real normalization and validation rules
+        // to a detached copy without committing or changing the live state.
+        const stagedPayload = cloneJson(
+            authority.validateSnapshot(cloneJson(blob.payload, "Staged restore payload")),
+            "Validated Gameplay restore payload"
+        );
         if (await hashPayload(stagedPayload) !== blob.payloadHash) {
-            throw new Error("[XANADU] Isolated exact-restoration verification failed; live state was untouched.");
+            throw new Error("[XANADU] Gameplay snapshot would be normalized or rejected; live state was untouched.");
         }
 
-        authority.restoreSnapshot(cloneJson(blob.payload, "Live restore payload"), { preserveLog: false });
+        authority.restoreSnapshot(cloneJson(stagedPayload, "Live restore payload"), { preserveLog: false });
         const livePayload = cloneJson(authority.getState(), "Restored Gameplay state");
         const liveHash = await hashPayload(livePayload);
         if (liveHash !== blob.payloadHash) {
@@ -414,6 +410,7 @@ export function createGameplayStateBlobReceptacle({
             sourceBlobToken: blobToken,
             sourceRevision: blob.revision,
             restoredRevision,
+            captureSequence: retained.captureSequence,
             payloadHash: liveHash,
             retainedBlobToken: retained.blobToken,
             exactMatch: true
