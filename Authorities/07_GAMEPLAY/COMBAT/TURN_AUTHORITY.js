@@ -2,7 +2,7 @@
 "use strict";
 
 const AUTHORITY_ID = "TURN";
-const AUTHORITY_VERSION = "1.3.6";
+const AUTHORITY_VERSION = "1.3.7";
 
 const TURN_PHASES = Object.freeze({
     IDLE: "idle",
@@ -32,6 +32,7 @@ function createTurnAuthority(dependencies = {}) {
 
     let callbacks = {
         onPlayerTurn: null,
+        onPlayerTurnEnd: null,
         onDogTurn: null,
         onEnemyTurn: null,
         onRoundEnd: null,
@@ -435,6 +436,16 @@ function createTurnAuthority(dependencies = {}) {
                         return true;
                     }
                 }
+                invokeCallback(
+                    callbacks.onPlayerTurnEnd,
+                    {
+                        round: state.round,
+                        participant: clone(getLivingParticipant("player")),
+                        participantId: "player",
+                        battle: clone(getBattleState())
+                    },
+                    "Player turn-end"
+                );
                 const advanced = beginDogPhase();
                 return advanced || !isBattleActive();
             }
@@ -523,6 +534,10 @@ function createTurnAuthority(dependencies = {}) {
 
             if (typeof dependencies.onPlayerTurn === "function") {
                 callbacks.onPlayerTurn = dependencies.onPlayerTurn;
+            }
+
+            if (typeof dependencies.onPlayerTurnEnd === "function") {
+                callbacks.onPlayerTurnEnd = dependencies.onPlayerTurnEnd;
             }
 
             if (typeof dependencies.onDogTurn === "function") {
@@ -688,6 +703,7 @@ function createTurnAuthority(dependencies = {}) {
 
         callbacks = {
             onPlayerTurn: null,
+            onPlayerTurnEnd: null,
             onDogTurn: null,
             onEnemyTurn: null,
             onRoundEnd: null,
