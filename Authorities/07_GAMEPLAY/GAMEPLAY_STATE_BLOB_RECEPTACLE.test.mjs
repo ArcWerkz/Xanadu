@@ -178,8 +178,9 @@ test("exact restoration validates before changing live state and records the res
     assert.deepEqual(authority.getState(), sourceState);
     assert.equal(result.restoredRevision, 13);
     assert.equal(result.restoreOperationRetained, true);
-    const operation = await receptacle.readOperation(result.restoreOperationId || result.captureSequence);
-    assert.ok(operation || result.captureSequence === 2);
+    const operation = await receptacle.readOperation(result.restoreOperationId);
+    assert.equal(operation.method, "restoreSnapshot");
+    assert.equal(operation.arguments.sourceBlobToken, source.blobToken);
 });
 
 test("capture adapter serializes initial and subsequent committed snapshots", async () => {
