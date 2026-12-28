@@ -130,7 +130,7 @@ import {
 } from "../07_GAMEPLAY/COMBAT/Companions/Charms/CHARM_YOMA_PROFILE.js";
 
 
-let gameplayBlobRuntime = null;
+let gameplayBlobRuntime = null;\nlet hostileBlobRuntime = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
 const mapPersistenceLedger = new Map();
@@ -198,6 +198,39 @@ function startGameplayBlobCapture() {
         authorityVersion: GAME_STATE_AUTHORITY.version
     });
     return gameplayBlobRuntime;
+}
+
+function startHostileBlobCapture() {
+    if (hostileBlobRuntime) {
+        hostileBlobRuntime.close().catch(error => console.error("[XANADU] Previous Hostile capture did not close cleanly.", error));
+        hostileBlobRuntime = null;
+    }
+    const sessionId = getSessionSeed();
+    if (!sessionId) {
+        console.error("[XANADU] Hostile persistence was not started because the canonical session seed is missing.");
+        return null;
+    }
+    hostileBlobRuntime = createHostileBlobRuntime({
+        sessionId,
+        sources: [YOMA_ENCOUNTER_AUTHORITY, YOMA_MANIFESTATION_AUTHORITY],
+        getPayload: snapshots => ({
+            encounter: snapshots[YOMA_ENCOUNTER_AUTHORITY.id],
+            manifestations: snapshots[YOMA_MANIFESTATION_AUTHORITY.id]?.manifestations || [],
+            stalkerMarkers: activeStalkerMarkers.map(marker => ({
+                ...marker,
+                position: marker.position ? { ...marker.position } : null
+            })),
+            mapId: WORLD_AUTHORITY.getMapData()?.id || null,
+            stalkerEncounterNumber
+        }),
+        onError: (error, context) => console.error("[XANADU] Hostile persistence capture failed.", context, error)
+    });
+    console.info("[XANADU] Hostile blob capture connected.", {
+        sessionId,
+        category: "Hostile",
+        sources: ["YOMA_ENCOUNTER", "YOMA_MANIFESTATION", "CORE_ENTRY"]
+    });
+    return hostileBlobRuntime;
 }
 
 function createRoomKeyLootProvider(mapData, persistentQueues = null) {
