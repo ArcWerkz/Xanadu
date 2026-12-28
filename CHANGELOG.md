@@ -1,3 +1,12 @@
+## 2026-12-28 — Soul Etcher Re-Genesis
+
+- Updated Crystallize and Prime to cost 1 MP each in the Skill Ledger and runtime. Prime retains its existing no-Player-turn cost behavior.
+- Added Re-Genesis as a registered, executable Soul Etcher Homunculus Arts Action Command. It appears only after Primed Companions complete their turn, while Prime remains active and Detonate has not been used, when Player HP is at or below 50% and at least one living Soul Etcher flesh clone remains.
+- Re-Genesis consumes every living Companion instantly. It has a Medium Chance (40%) to also consume one random living Enemy instantly. If an Enemy is consumed, Player MP is set to zero and HP is restored to maximum; an independent Medium Chance (40%) grants temporary Bio Resilience equal to that Enemy's remaining HP before consumption. If no Enemy is consumed, Player restores 50% of lost HP and gains no Bio Resilience.
+- Re-Genesis bypasses ordinary Companion death effects so consumed Companions do not trigger retaliation or Organelle-death Bio Resilience. Companion slots and summoned Yōma are cleared through the existing slot cleanup path.
+- Updated the Soul Etcher dossier before runtime changes. Source-level verification only; no live browser or in-game combat test was performed.
+- CORE_ENTRY: **1.9.144**. Interface Authority: **1.26.114**. Player Class Combat Authority: **1.4.8**. Skill Ledger: **1.0.42**. Skill Pool: **1.3.17**.
+
 ## 2026-12-28 — Press Turn action-start consumption
 
 - Defined icon consumption at action start for all three actor categories: validated Player actions consume one Party icon before outcome resolution; Companion actions consume one Party icon when their action handler begins; Enemy actions consume one Enemy icon when their action handler begins.
