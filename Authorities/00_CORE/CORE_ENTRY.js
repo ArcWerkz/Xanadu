@@ -9327,6 +9327,7 @@ console.info(
         // Gameplay is initialized now; capture its initial committed baseline.
         startGameplayBlobCapture();
                     startHostileBlobCapture();
+                    startWorldBlobCapture();
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
@@ -9447,6 +9448,10 @@ console.info(
                     if (hostileBlobRuntime) {
                         hostileBlobRuntime.close().catch(error => console.error("[XANADU] Hostile capture close failed during fresh-session reset.", error));
                         hostileBlobRuntime = null;
+                    }
+                    if (worldBlobRuntime) {
+                        worldBlobRuntime.close().catch(error => console.error("[XANADU] World capture close failed during fresh-session reset.", error));
+                        worldBlobRuntime = null;
                     }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
