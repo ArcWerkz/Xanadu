@@ -1,3 +1,10 @@
+## 2026-12-28 — Correct Hostile exact-restore staging
+
+- Fixed CORE_ENTRY's Hostile exact-restore staging to retain `nextManifestationNumber` from the Yōma Manifestation Authority. Without this field, the staged composite differed from the source blob and the allocator state could not be restored exactly.
+- Added a Chromium integration wiring assertion for the allocator field.
+- Reconciled Yōma Encounter and Yōma Manifestation source header versions with their internal Authority versions: **1.4.2** and **1.3.1**.
+- CORE_ENTRY: **1.9.155**. No encounter behavior, ownership, or World/Battle state was changed.
+
 ## 2026-12-28 — Add root persistence ownership catalog
 
 - Added root `Persistence_Catalog.md`, indexing the seven persistence sections and their owning authorities/categories, method responsibilities, ownership boundaries, Battle checkpoint rule, and remaining implementation areas.
