@@ -63,7 +63,7 @@ During an active run, the header **OPTIONS** button opens a direct-entry dropdow
 | Category | Source | Distinction |
 |---|---|---|
 | Class Ability | Current Player class | Uses class ability rules; MIGHT inherently contributes to its damage. |
-| Discipline Ability | Selected Player class's discipline catalogue | Uses discipline rules; SOUL inherently contributes to its damage. |
+| Discipline Ability | Selected Player class's discipline catalogue | WIT and MIGHT contribute to its damage. |
 | Spellbook Spell | Player | Learned Spellbook skill; WIT governs Spell damage. |
 | Yōma Skill | Acting Yōma | Uses that Yōma's own skill catalogue and execution rules. |
 | Item / Other | Item or action-specific | Must have an explicit execution route. |
@@ -81,14 +81,17 @@ These probabilities determine success of a named skill effect. They do not rando
 
 ## Player damage and stat scaling
 
-| Stat | Governs |
+| Stat | Contributions |
 |---|---|
-| WIT | Spell damage |
-| SOUL | Discipline damage |
-| HUMANITY | Companion damage |
-| MIGHT | Class Ability damage |
+| WIT | +0.5 Spell damage and +0.5 Discipline damage per point; +1 MAX MP for every 2 WIT |
+| SOUL | +1 MAX HP, +0.1 MAX MP, and +0.25 Companion damage per point |
+| HUMANITY | +3 percentage points to ailment evasion for every 5 points; +0.01% to favorable event outcomes per point |
+| MIGHT | +0.25 Class Ability damage, +0.20 Discipline damage, and +0.01% general damage reduction per point |
 
-The Player starts with all four stats at 1. Each damage instance receives an additive contribution from the stat assigned to its category: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. This is not a percentage multiplier of base damage; for example, a relevant stat of 10 adds 1 damage. Do not substitute one category's stat for another. CORE applies the contribution to implemented Player Class Ability and Discipline Ability damage; CORE and Skill Execution apply HUMANITY to Companion-origin attacks and skills. The contribution is added to base damage before existing outgoing modifiers and is resolved once per hit, including supported multi-hit, area, redirected, and damage-over-time instances. No currently connected Player Spellbook Spell deals direct damage, so WIT has no live damage-producing Spell route yet. Player level progression and XP formula are recorded in the Player dossier.
+All four stats begin at 1. Damage additions are flat and cumulative; WIT and MIGHT both contribute to Discipline damage. WIT grants +1 MAX MP per complete 2-point increment; SOUL adds +0.1 MAX MP per point. Stat-derived MAX HP and MAX MP are separate from random per-level resource gains. The previous +0.10-per-point damage formula is superseded.
+
+**Runtime status:** CORE and Skill Execution Authority still apply the legacy +0.10-per-point damage calculation. The contributions above are the current specification; runtime conversion is pending.
+
 
 ## Player class and discipline catalogue
 
