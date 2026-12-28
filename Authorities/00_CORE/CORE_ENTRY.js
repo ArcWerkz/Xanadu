@@ -5187,6 +5187,20 @@ function selectEnemySkill(enemy, assigned, party = []) {
     return null;
 }
 
+function advanceSplitOffUtilityTurn(participantId) {
+    const clone = BATTLE_AUTHORITY.getParticipant(participantId);
+    if (!clone || !clone.metadata?.splitSourceId || Number(clone.vitals?.hp) <= 0) return;
+    const remaining = Math.max(0, Number(clone.metadata.splitRemainingTurns) || 0) - 1;
+    if (remaining <= 0) {
+        BATTLE_AUTHORITY.removeParticipant(clone.id);
+        logCombat(clone.name + " dissolved as its Split utility-turn duration expired.");
+        return;
+    }
+    BATTLE_AUTHORITY.updateParticipant(clone.id, {
+        metadata: { ...clone.metadata, splitRemainingTurns: remaining }
+    });
+}
+
 async function runEnemyTurn(payload) {
     try {
     if (String(GAME_STATE_AUTHORITY.getPlayerState().class || "").toLowerCase() === "dosa" && isDosaDarkDominant()) {
@@ -5203,6 +5217,7 @@ async function runEnemyTurn(payload) {
         }
     }
     for (const enemy of payload.participants) {
+        try {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
@@ -5398,6 +5413,9 @@ async function runEnemyTurn(payload) {
 
         flushPendingEnemyRewards();
         if (finishBattleIfResolved()) return;
+        } finally {
+            advanceSplitOffUtilityTurn(enemy.id);
+        }
     }
     flushPendingEnemyRewards();
     if (BATTLE_AUTHORITY.getState().phase === "active") await payload.complete();
@@ -5551,25 +5569,6 @@ async function resolveRoundEffects() {
 
     resolveSoulEtcherRoundEnd();
 
-    // Split copies remain active for exactly two round-end resolutions.
-    for (const clone of BATTLE_AUTHORITY.getParticipants("enemy").filter(participant =>
-        participant.metadata?.splitSourceId
-    )) {
-        const createdRound = Number(clone.metadata.splitCreatedRound);
-        if (Number.isFinite(createdRound) && TURN_AUTHORITY.getState().round <= createdRound) continue;
-        const remaining = Number(clone.metadata.splitRemainingTurns) || 0;
-        if (remaining <= 1) {
-            BATTLE_AUTHORITY.removeParticipant(clone.id);
-            logCombat(`${clone.name} dissolved as Split expired.`);
-        } else {
-            BATTLE_AUTHORITY.updateParticipant(clone.id, {
-                metadata: {
-                    ...clone.metadata,
-                    splitRemainingTurns: remaining - 1
-                }
-            });
-        }
-    }
     for (const participant of BATTLE_AUTHORITY.getParticipants()) {
         if (participant.vitals?.hp <= 0 || !Array.isArray(participant.conditions)) continue;
         let conditions = [...participant.conditions];
