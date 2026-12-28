@@ -190,9 +190,20 @@ Gameplay State owns Player level progression, primary stats, maximum HP/MP growt
 
 ## Player stats and level-up behavior
 
-CORE presents the shared Player stat profile and routes level-up feedback. The four primary stats begin at 1: WIT (Spell damage), SOUL (Discipline damage), HUMANITY (Companion damage), and MIGHT (Class Ability damage). Each stat inherently contributes to damage in its assigned category using **Final Damage = Base Damage + (Relevant Stat × 0.10)**. This is additive, not a base-damage multiplier; unrelated stats do not contribute. WIT is assigned to Player Spell damage, though no currently connected Player Spellbook Spell deals direct damage.
+The four Player primary stats begin at 1. Their current specification is:
+
+| Stat | Contribution per point |
+|---|---|
+| **WIT** | +0.5 Spell damage; +0.5 Discipline damage; +1 MAX MP for every 2 WIT |
+| **SOUL** | +1 MAX HP; +0.1 MAX MP; +0.25 Companion damage |
+| **HUMANITY** | +3 percentage points to ailment evasion for every 5 HUMANITY; +0.01% to favorable event outcomes |
+| **MIGHT** | +0.25 Class Ability damage; +0.20 Discipline damage; +0.01% general damage reduction |
+
+Damage contributions are additive flat amounts per stat point. WIT and MIGHT both contribute to Discipline damage. WIT grants +1 MAX MP for each full 2-point increment; SOUL contributes +0.1 MAX MP per point. These stat-derived resource contributions are separate from the existing random per-level resource increases.
 
 Gameplay State owns the level-up transaction. Each level randomly increases one primary stat by 1–3, independently adds either 1 or 3 maximum HP and either 1 or 2 maximum MP, then restores current HP and MP to their new maxima. CORE reports the HP/MP gains and restoration in the combat log. The existing XP threshold formula is unchanged.
+
+**Runtime status:** CORE_ENTRY still applies the legacy +0.10-per-point damage contribution. The new damage, vitality, MP, evasion, event-outcome, and damage-reduction contributions above are the current specification and have not yet been implemented in runtime.
 
 
 ## Main Menu Help reference architecture
