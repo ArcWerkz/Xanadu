@@ -95,8 +95,14 @@ export function createIndexedDbGameplayBlobStorage({
             const request = indexedDBFactory.open(databaseName, DATABASE_VERSION);
             request.onupgradeneeded = () => {
                 const db = request.result;
+                let blobs;
                 if (!db.objectStoreNames.contains("blobs")) {
-                    const store = db.createObjectStore("blobs", { keyPath: "blobToken" });
+                    blobs = db.createObjectStore("blobs", { keyPath: "blobToken" });
+                } else {
+                    blobs = request.transaction.objectStore("blobs");
+                }
+                if (blobs.indexNames.contains("payloadHash")) {
+                    blobs.deleteIndex("payloadHash");
                 }
                 if (!db.objectStoreNames.contains("revisions")) {
                     db.createObjectStore("revisions", { keyPath: "revisionKey" });
