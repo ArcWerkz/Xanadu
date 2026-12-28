@@ -223,3 +223,7 @@ Physical Spellbook records can be added to Player inventory through `addSpellboo
 ## Brace implementation status
 
 Brace's current runtime matches the active design: 0 MP, 2-turn cooldown, 1-turn duration, 40% reactive Swipe after positive damage if Dog survives, and a damaging reactive Swipe can trigger Great Hunt (65% trigger chance, then a separate 65% chance to find a Mirror charge under Light or a Lantern charge under Dark at the next Player-turn start). The former Light heal and Dark Freeze effects are retired. Dog Guard and the old aggro/fatal-survival behavior are retired.
+
+## Duration clock clarification
+
+Dog's Subsume has two independent durations. Dog's own restraint is a positive Player-round effect and advances when Player control returns; the enemy's negative latch advances on the Yōma-turn clock. The two counters must not be merged: the target takes its defined damage and loses its own action while latched, and Dog becomes targetable/available again only when Dog's restraint expires (or the target dies and the existing death resolution releases him). Other Dog Companion-turn effects, including Brace and Hibernate recovery, remain on Dog's own turn. Player Spellbook Conditions retain their Player-turn or Player-return clock as declared in Skill Ledger **1.0.41**. Runtime: CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**.
