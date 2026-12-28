@@ -25,7 +25,7 @@ import {
    Authority: 07_GAMEPLAY
    File: GAME_STATE_AUTHORITY.js
 
-   Version: 1.5.14
+   Version: 1.5.15
 
    Responsibilities:
    - Own persistent runtime gameplay state.
@@ -42,7 +42,7 @@ import {
    ========================================================= */
 
 const AUTHORITY_ID = "GAME_STATE";
-const AUTHORITY_VERSION = "1.5.14";
+const AUTHORITY_VERSION = "1.5.15";
 
 const DOG_GP_CAPS = Object.freeze([
     3, 6, 12, 24, 48, 96, 192, 384,
@@ -515,13 +515,23 @@ function getMerchantInventory() {
    STATE UPDATES
    ========================================================= */
 
+function clampPlayerVitalsToEffectiveMaxima(next) {
+    const bonuses = getEquippedAccessoryBonuses(next.equipment);
+    const baseWit = Number(next.player.stats.wit) || 0;
+    const effectiveMaxHp = next.player.maxHp + bonuses.maxHp + bonuses.stats.soul;
+    const effectiveMaxMp = next.player.maxMp + bonuses.maxMp +
+        (Math.floor((baseWit + bonuses.stats.wit) / 2) - Math.floor(baseWit / 2)) +
+        bonuses.stats.soul * 0.1;
+    next.player.hp = Math.min(next.player.hp, effectiveMaxHp);
+    next.player.mp = Math.min(next.player.mp, effectiveMaxMp);
+}
+
 function updateState(patch) {
     assertObject(patch, "Gameplay state patch");
 
     const next = cloneData(data);
-
     mergeObject(next, patch);
-
+    clampPlayerVitalsToEffectiveMaxima(next);
     return commit(next);
 }
 
@@ -531,6 +541,7 @@ function restoreSnapshot(snapshot, options = {}) {
     if (options.preserveLog === true) {
         restored.log = cloneData(data.log);
     }
+    clampPlayerVitalsToEffectiveMaxima(restored);
     return commit(restored);
 }
 
