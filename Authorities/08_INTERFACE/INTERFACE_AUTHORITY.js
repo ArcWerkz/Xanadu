@@ -3404,7 +3404,7 @@ function updateCompassFrame() {
     if(tooltip){const visible=Boolean(observation?.available&&observation?.found&&observation?.message);tooltip.hidden=!visible;if(visible)tooltip.textContent=observation.message;}
     const ring=compass.querySelector('[data-role="eye-acquisition"]');
     if(ring)ensureEyeAcquisitionTicks(ring);
-    if(state.eyeDrag&&observation?.available&&observation?.found&&EYE_ACTIONS[observation.type]||state.eyeDrag&&observation?.available&&observation?.found){
+    if(state.eyeDrag&&observation?.available&&observation?.found){
         const now=performance.now(),id=observation.id;
         if(!state.eyeAcquisition||state.eyeAcquisition.id!==id)state.eyeAcquisition={id,type:observation.type,startedAt:now,complete:false};
         const progress=Math.min(1,(now-state.eyeAcquisition.startedAt)/EYE_ACQUISITION_DURATION_MS);
