@@ -1,3 +1,11 @@
+## 2026-12-28 — Correct branch module MIME and pin startup to branch commit
+
+- Fixed startup module loading: GitHub raw JavaScript responses are served as `text/plain`, which browsers reject for ES modules.
+- The branch selector now resolves the selected branch to its current 40-character commit SHA through the GitHub commits API, then imports `CORE_ENTRY.js` from jsDelivr using that immutable SHA.
+- Relative ES-module imports and relative assets therefore resolve from the same selected commit, avoiding branch movement during startup and preserving the selected branch's source ref for XMAP discovery.
+- The resolved commit SHA is retained in the boot runtime state for diagnostics. Failed resolution or module loading returns to the branch selector for retry.
+- No gameplay Authority version changed; this is root entry-shell loading behavior.
+
 ## 2026-12-28 — Replace source-branch text entry with compact dropdown
 
 - Replaced the free-text/datalist branch prompt with a compact native dropdown in a small centered panel before runtime startup.
