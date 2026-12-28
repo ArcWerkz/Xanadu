@@ -139,14 +139,16 @@ Additional skills may be learned into Miser or 12 Chambers for a class or indivi
 
 ## Shared Player stats and progression
 
-All Player classes use the same four primary stats. Each begins at **1**.
+All Player classes use the same four primary stats. Each begins at **1**. These contributions apply to every class; class starting-stat allocations have not been assigned.
 
-- **WIT — Player Spell damage.**
-- **SOUL — Player Discipline Ability damage.**
-- **HUMANITY — Companion attacks and abilities.**
-- **MIGHT — Player Class Ability damage.**
+| Stat | Contribution per point |
+|---|---|
+| **WIT** | +0.5 Spell damage; +0.5 Discipline damage; +1 MAX MP for every 2 WIT |
+| **SOUL** | +1 MAX HP; +0.1 MAX MP; +0.25 Companion damage |
+| **HUMANITY** | +3 percentage points to ailment evasion for every 5 HUMANITY; +0.01% to favorable event outcomes |
+| **MIGHT** | +0.25 Class Ability damage; +0.20 Discipline damage; +0.01% general damage reduction |
 
-Each stat inherently contributes to damage in its assigned category using the additive formula: **Final Damage = Base Damage + (Relevant Stat × 0.10)**. This is not a multiplier of base damage. Only the matching stat contributes; unrelated damage categories receive no contribution. The bonus is applied once per damage instance before existing outgoing modifiers.
+Stat damage contributions are additive flat amounts per stat point, not the former +0.10-per-point formula. Where multiple stats contribute to one category, their contributions are added together: Discipline damage receives both WIT and MIGHT. MAX MP contributions from WIT and SOUL are cumulative; WIT grants each full 2-point increment, while SOUL grants 0.1 MAX MP per point. The existing random per-level MAX HP / MAX MP gains and full resource restoration remain separate progression effects.
 
 On each level-up, the Player receives all of the following:
 - One randomly selected primary stat increases by **1–3**.
@@ -154,7 +156,7 @@ On each level-up, the Player receives all of the following:
 - Maximum MP independently increases by either **1 or 2**.
 - Current HP and current MP are both restored to their respective new maximums.
 
-The HP and MP gains are independent of the primary-stat increase. The existing XP threshold remains **Player Level + (Dog Form × the lowest primary stat)**. These rules apply to every Player class.
+The existing XP threshold remains **Player Level + (Dog Form × the lowest primary stat)**. These progression rules apply to every Player class.
 
 ## Shared Player Discipline interface construction
 
