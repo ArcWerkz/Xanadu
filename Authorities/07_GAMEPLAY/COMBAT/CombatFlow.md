@@ -365,3 +365,9 @@ The initial Gnash and any successful Low Chance second hit are recorded together
 
 ### Character Select presentation boundary
 Character Select presents the chosen class's complete Discipline loadout and starting-stat profile; the Player selects a class, not an individual Discipline. Soul Etcher's Homunculus Arts summary includes the crystal / Crystallize / Process / Point / Prime-Detonate systems. Tarot Invocation is WIP-only and does not enter the active turn/action flow. The viewport-fitted Character Select layout has no internal vertical scrolling and anchors Return to Main Menu bottom-left and Continue to Map Select bottom-right. This interface change does not alter Player / Companion / Enemy phase order, action scheduling, or the Homunculus Arts round windows.
+
+## Duration resolution boundaries
+
+Duration countdowns are attached to the relevant phase boundary rather than treated as one generic round-end operation. At Player-phase entry, CORE advances positive timed Player effects measured in Player rounds/returns. At Player-turn completion, Turn Authority invokes CORE's Player turn-end resolver for negative Player conditions. Negative conditions on Yōma advance on the Yōma turn / round-resolution path. Utility effects such as hostile Split Off advance after the affected copy completes its own turn. Cooldowns and damage-over-time effects retain their separately defined triggers.
+
+The Player turn-end hook is part of Turn Authority **1.3.7**; CORE_ENTRY **1.9.127** consumes it. Dog's Subsume restraint is Player-return timed, while the target latch is Yōma-turn timed. Enemy Crystal Stacks retain their separate two-turn expiry, and Crystallize expires on the second return to Player control, before that Player turn's action.
