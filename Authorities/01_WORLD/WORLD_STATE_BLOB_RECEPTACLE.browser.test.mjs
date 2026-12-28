@@ -32,7 +32,7 @@ try {
         const {
             createWorldStateBlobReceptacle,
             createIndexedDbWorldBlobStorage
-        } = await import("/Authorities/07_WORLD/WORLD_STATE_BLOB_RECEPTACLE.js");
+        } = await import("/Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.js");
 
         const databaseName = "xanadu-world-blob-browser-test-" + crypto.randomUUID();
         const sessionId = "browser-integration-session";
@@ -96,7 +96,7 @@ try {
     // the snapshot and must not be recreated or mutated by World restoration.
     const {
         connectWorldBlobCapture
-    } = await import("/Authorities/07_WORLD/WORLD_BLOB_COMMIT_ADAPTER.js");
+    } = await import("/Authorities/01_WORLD/WORLD_BLOB_COMMIT_ADAPTER.js");
     const lifecycleDatabase = "xanadu-world-lifecycle-test-" + crypto.randomUUID();
     const lifecycleSession = "explicit-test-run-" + crypto.randomUUID();
     const makeLifecycleStore = (sessionId = lifecycleSession) => createWorldStateBlobReceptacle({
@@ -110,7 +110,7 @@ try {
         let revision = 0;
         const subscribers = new Set();
         return {
-            id: "GAME_STATE",
+            id: "WORLD",
             version: authorityVersion,
             getState: () => clone(state),
             getRevision: () => revision,
@@ -245,7 +245,7 @@ try {
     }
     const {
         createWorldBlobRuntime
-    } = await import("/Authorities/07_WORLD/WORLD_BLOB_COMMIT_ADAPTER.js");
+    } = await import("/Authorities/01_WORLD/WORLD_BLOB_COMMIT_ADAPTER.js");
     const runtimeDatabase = "xanadu-world-runtime-seed-test-" + crypto.randomUUID();
     const runtimeAuthority = makeTestAuthority({
         player: { hp: 7 },
