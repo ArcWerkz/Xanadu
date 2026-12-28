@@ -9248,7 +9248,7 @@ console.info(
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
-                    startGameplayBlobCapture(); roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
+                    roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession(); YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
                     for(const manifestation of YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({includeInactive:true,includeTriggered:true})){YOMA_MANIFESTATION_AUTHORITY.setManifestationActive(manifestation.id,true);YOMA_MANIFESTATION_AUTHORITY.rearmManifestation(manifestation.id);}
                     CHARM_YOMA_AUTHORITY.clearRegistrations(); recordedEnemyDefeats.clear(); abilityCooldowns.clear(); dogBonusActions=0;
@@ -9267,8 +9267,13 @@ console.info(
                     INTERFACE_AUTHORITY.setDoorPrompt(null);
                     INTERFACE_AUTHORITY.closeDoorKeyInventory();
                     INTERFACE_AUTHORITY.setTalkEncounter(null);
+                    if (gameplayBlobRuntime) {
+                        gameplayBlobRuntime.close().catch(error => console.error("[XANADU] Gameplay capture close failed during menu reset.", error));
+                        gameplayBlobRuntime = null;
+                    }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
+                    startGameplayBlobCapture();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
                     YOMA_ENCOUNTER_AUTHORITY.resetEncounterCounter();
