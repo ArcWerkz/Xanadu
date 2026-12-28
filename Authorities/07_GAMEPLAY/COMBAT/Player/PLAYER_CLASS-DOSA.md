@@ -156,3 +156,7 @@ The HP and MP gains are independent of the primary-stat increase. The existing X
 ## Shared Player Discipline interface construction
 
 This class uses the shared Player interface process: Character Select selects the class, and each Player Discipline defined for this class receives its own peer tab in the fixed Discipline sidebar. The number and contents of tabs are class data, not a class-specific interface construction. Dosa is the proof of concept: Mystic Arts and Dog's Discipline are separate tabs; Occultism and Purification remain composed inside Mystic Arts. See [Player.md](./Player.md) and [INTERFACE.md](../../../08_INTERFACE/INTERFACE.md) for the shared contract.
+
+## Duration clock clarification
+
+Lantern's Burn and Embalm's enemy mark are negative effects on Yōma and advance on the Yōma-turn clock. Their tick damage and mark rewards remain governed by their existing effect rules; the clock clarification does not change their duration counts or damage values. Dog's separate Subsume restraint is measured in Player returns, while the latched target's condition advances on Yōma turns. Runtime clock contract: CORE_ENTRY **1.9.127**, Turn Authority **1.3.7**, Skill Ledger **1.0.41**.
