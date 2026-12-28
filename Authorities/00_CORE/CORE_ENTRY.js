@@ -7772,7 +7772,20 @@ function resolveDeceptivePrompt(accepted) {
     if(!pending)return;
     const world=WORLD_AUTHORITY.getWorld(),target=pending.target;
     if(!accepted){WORLD_AUTHORITY.turn(2);GAME_STATE_AUTHORITY.addLog("You turn away from the "+pending.kind.replaceAll("_"," ")+".","interaction");INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;}
-    if(pending.kind==="booby_trapped_chest"){
+    if(pending.kind==="magically_sealed_door"){
+        const player=GAME_STATE_AUTHORITY.getPlayerState();
+        if(player.mp<1){GAME_STATE_AUTHORITY.addLog("Dispel requires 1 MP.","interaction");}
+        else{
+            GAME_STATE_AUTHORITY.updatePlayer({mp:player.mp-1});
+            if(Math.random()<MEDIUM_CHANCE){
+                const afterCost=GAME_STATE_AUTHORITY.getPlayerState();
+                const surcharge=afterCost.mp>0&&Math.random()<LOW_CHANCE;
+                if(surcharge)GAME_STATE_AUTHORITY.updatePlayer({mp:afterCost.mp-1});
+                if(world?.dispelDoor?.(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The seal breaks and the door opens."+(surcharge?" The attempt consumes an additional 1 MP." : ""),"interaction");
+                else GAME_STATE_AUTHORITY.addLog("The seal fades, but the door cannot open.","interaction");
+            }else GAME_STATE_AUTHORITY.addLog("The dispel fails. The seal remains.","interaction");
+        }
+    }else if(pending.kind==="booby_trapped_chest"){
         const pool=new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
         const stalkers=getYomaByCategory("Stalker").filter(yoma=>pool.has(yoma.id));
         let encounterStarted=false;
@@ -7815,16 +7828,8 @@ function resolveEyeTargetAction(targetId,action) {
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="DISPEL"&&target.type==="magically_sealed_door"){
-        const player=GAME_STATE_AUTHORITY.getPlayerState();
-        if(player.mp<1){GAME_STATE_AUTHORITY.addLog("Dispel requires 1 MP.","interaction");return;}
-        GAME_STATE_AUTHORITY.updatePlayer({mp:player.mp-1});
-        const attemptRoll=Math.random();
-        if(attemptRoll<MEDIUM_CHANCE){
-            const afterCost=GAME_STATE_AUTHORITY.getPlayerState();let surcharge=false;
-            if(Math.random()<LOW_CHANCE&&afterCost.mp>0){GAME_STATE_AUTHORITY.updatePlayer({mp:afterCost.mp-1});surcharge=true;}
-            if(world.dispelDoor(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The seal breaks and the door opens."+(surcharge?" The attempt consumes an additional 1 MP.":""),"interaction");
-            else GAME_STATE_AUTHORITY.addLog("The seal fades, but the door cannot open.","interaction");
-        }else GAME_STATE_AUTHORITY.addLog("The dispel fails. The seal remains.","interaction");
+        pendingDeceptivePrompt={kind:"magically_sealed_door",target};
+        INTERFACE_AUTHORITY.setDoorPrompt({kicker:"MAGICALLY SEALED DOOR",message:"A magical seal bars the doorway.",question:"Attempt to dispel the seal for 1 MP?",yesCommand:"deception.confirm",noCommand:"deception.decline"});
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
     if(action==="EXTINGUISH"&&target.type==="false_candle"){
