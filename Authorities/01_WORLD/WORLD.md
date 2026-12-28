@@ -4,7 +4,7 @@ World Instance uses one shared chest construction path for ordinary loot chests,
 
 A chest remains active while it still contains its reward or encounter: it floats, rotates, and keeps its type-specific glow (green for ordinary/special loot chests, purple for Stalker Mimic Chests). It does not fall or lose its glow merely because it has been inspected or targeted. Depletion is an explicit state transition:
 - Ordinary loot chest: depleted when its opening transaction begins and its contents are awarded.
-- Booby-Trapped Chest: remains active if the DISARM attempt produces no encounter, reward, or destruction. It depletes when a Stalker emerges or a reward is awarded; the specified destruction outcome destroys it.
+- Booby-Trapped Chest: each completed Yes resolution consumes the chest according to CORE's single-roll outcome. It depletes when a Stalker emerges or a reward is awarded; the specified destruction outcome destroys it. A failed encounter initialization is a runtime failure, not a fourth gameplay outcome, and must not be converted into the self-destruct result.
 - Stalker Mimic Chest: remains active until its Stalker encounter successfully begins, then depletes as the Mimic is revealed.
 - Depleted chest: glow and rotation stop; the chest descends to the floor and remains as an inert empty chest. A destroyed chest is removed from the world and its interaction/placement registrations.
 
