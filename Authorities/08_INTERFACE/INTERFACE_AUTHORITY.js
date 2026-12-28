@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.107";
+const AUTHORITY_VERSION = "1.26.108";
 
 const xmapPreviewTasks = new Map();
 
@@ -77,6 +77,7 @@ const state = {
     activePanel: "ABILITIES",
     brawlerStatusTab: null,
     activeService: null,
+    serviceTrayOpen: false,
     statusSessionExpanded: false,
     listeners: [],
     commandListeners: [],
@@ -602,6 +603,30 @@ function createStyles() {
             border-bottom: 1px solid rgba(194, 154, 84, 0.22);
             pointer-events: none;
         }
+
+        .xan-service-gear {
+            flex: 0 0 34px;
+            width: 34px;
+            height: 32px;
+            display: grid;
+            place-items: center;
+            padding: 0;
+            color: var(--xan-accent);
+            background: rgba(8, 8, 7, .92);
+            border: 1px solid var(--xan-border);
+            cursor: pointer;
+            font: 22px/1 Georgia, serif;
+            pointer-events: auto;
+        }
+
+        .xan-service-gear:hover,
+        .xan-service-gear[aria-expanded="true"] {
+            color: #f0dfbd;
+            border-color: var(--xan-accent);
+            background: #29251e;
+        }
+
+        .xan-service-tray[hidden] { display: none !important; }
 
         .xan-service-tray {
             display: flex;
@@ -3166,8 +3191,9 @@ function createInterface(mount) {
             </section>
         </section>
         <header class="xan-header">
+            <button class="xan-service-gear" type="button" data-service-gear aria-label="Open service panel" title="Services" aria-expanded="false">⚙</button>
             <h1 class="xan-title">XANADU</h1>
-            <nav class="xan-service-tray" aria-label="Service tray">
+            <nav class="xan-service-tray" data-role="service-tray" aria-label="Service tray" hidden>
                 ${SERVICE_PANELS.map(panel => `
                     <button class="xan-service-button" type="button" data-service="${panel}" aria-expanded="false">
                         ${SERVICE_PANEL_LABELS[panel]}
@@ -6287,6 +6313,14 @@ function renderServicePane() {
         renderPanelContent(content, state.activeService);
     }
 
+    const tray = state.root.querySelector('[data-role="service-tray"]');
+    const gear = state.root.querySelector("[data-service-gear]");
+    if (tray) tray.hidden = !state.serviceTrayOpen;
+    if (gear) {
+        gear.setAttribute("aria-expanded", String(state.serviceTrayOpen));
+        gear.setAttribute("aria-label", state.serviceTrayOpen ? "Close service panel" : "Open service panel");
+    }
+
     for (const button of state.root.querySelectorAll("[data-service]")) {
         const active = button.dataset.service === state.activeService;
         button.classList.toggle("active", active);
@@ -7118,6 +7152,13 @@ function handleClick(event) {
         return;
     }
 
+    const serviceGear = target.closest("[data-service-gear]");
+    if (serviceGear && state.root.contains(serviceGear)) {
+        state.serviceTrayOpen = !state.serviceTrayOpen;
+        renderPanel();
+        return;
+    }
+
     const serviceButton = target.closest("[data-service]");
     if (serviceButton && state.root.contains(serviceButton)) {
         const requested = serviceButton.dataset.service;
@@ -7132,6 +7173,7 @@ function handleClick(event) {
             return;
         }
         state.activeService = state.activeService === requested ? null : requested;
+        state.serviceTrayOpen = false;
         renderPanel();
         return;
     }
