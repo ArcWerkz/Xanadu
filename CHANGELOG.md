@@ -1,3 +1,10 @@
+## 2026-12-28 — False-item Eye Scan visibility
+
+- Completed the World Instance Eye-observation selection so registered false-item targets are not rejected merely because an unrelated mesh is encountered earlier in the raycast result.
+- The Eye now selects the nearest registered observation target when it is unobstructed; visible solid mesh geometry remains an occluder. Co-planar false-wall target proxies are allowed a 0.12-world-unit surface tolerance so the authored wall surface does not hide its own deceptive target. Non-mesh helper outlines do not block acquisition.
+- Explicitly documented all false-item Eye targets: tile False Walls, wall-segment False Walls, False Candles, False Doors, Booby-Trapped Chests, Booby-Trapped Doors, and Magically Sealed Doors. Ordinary walls, floors, and ordinary candles remain excluded.
+- World Instance: **1.7.20**. Source-level verification only; no live browser or in-game scan test was performed.
+
 ## 2026-12-28 — Align deceptive-object runtime with Eye Scan dossiers
 
 - Corrected Booby-Trapped Chest Stalker resolution: the Stalker now manifests at the chest's world position rather than at the Player's position.
