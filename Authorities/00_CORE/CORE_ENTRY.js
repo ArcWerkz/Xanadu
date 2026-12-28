@@ -8526,12 +8526,12 @@ function restoreHostileMapPersistence(mapId) {
     const retained = current.filter(record => !record.id.startsWith(prefix));
     const restored = [...retained, ...saved.manifestations];
     const state = YOMA_MANIFESTATION_AUTHORITY.getState();
+    activeStalkerMarkers = structuredClone(saved.stalkerMarkers);
+    lastStalkerRoomId = saved.lastStalkerRoomId ?? null;
     YOMA_MANIFESTATION_AUTHORITY.restoreSnapshot({
         manifestations: restored,
         lastTriggeredManifestation: state.lastTriggeredManifestation
     });
-    activeStalkerMarkers = structuredClone(saved.stalkerMarkers);
-    lastStalkerRoomId = saved.lastStalkerRoomId ?? null;
     return true;
 }
 
@@ -9764,6 +9764,7 @@ console.info(
                                 marker.ambushTriggered = true;
                                 marker.armed = false;
                                 WORLD_AUTHORITY.setChestEmpty(marker.id);
+                                hostileBlobRuntime?.captureNow?.("stalker-mimic-triggered", "CORE_ENTRY");
                                 GAME_STATE_AUTHORITY.addLog("The chest snaps open. Something inside lunges at you!", "exploration");
                             } else {
                                 GAME_STATE_AUTHORITY.addLog("The chest remains motionless.", "exploration");
