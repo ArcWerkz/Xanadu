@@ -580,7 +580,7 @@ The following describes the inspected branch state and is not a claim that the p
 
 | Target owner | Existing implementation locations observed | Current state / gap |
 |---|---|---|
-| Gameplay | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — v1.5.15 | Existing global player/gameplay state, inventory and related records. It exposes state/revision, commit, subscriber, and snapshot restoration pathways. Preserve this authority's global-record role; no redesign is specified. |
+| Gameplay | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — v1.5.16 | Existing global player/gameplay state, inventory and related records. It exposes state/revision, commit, subscriber, and snapshot restoration pathways. Preserve this authority's global-record role; no redesign is specified. |
 | World | `Authorities/01_WORLD/WORLD_AUTHORITY.js` — v1.14.2; `Authorities/01_WORLD/WORLD_INSTANCE.js` — v1.7.21 (version observed in the prior audit; re-verify before implementation) | Existing persistent world/object state APIs and map-content persistence paths exist. Coverage must be aligned to all non-living field objects and NPC-conversation encounter starts. |
 | Hostile | `Authorities/07_GAMEPLAY/COMBAT/YOMA_ENCOUNTER_AUTHORITY.js`; `Authorities/07_GAMEPLAY/COMBAT/YOMA_MANIFESTATION_AUTHORITY.js`; orchestration in `Authorities/00_CORE/CORE_ENTRY.js` | Boss, stalker, manifestation, and combat-start responsibilities are distributed. A definitive owner interface and complete source-function inventory remain to be established. |
 | Runtime_Talk | Primarily dialogue/talker handling in `Authorities/00_CORE/CORE_ENTRY.js` | No dedicated Runtime_Talk owner module was found in the initial tree inspection. Dialogue state/results need to be distinguished from World-owned talker identity and conversation encounter start. |
@@ -660,7 +660,7 @@ The following is the conceptual object shape for one retained Gameplay state pay
   type: "XANADU_GAMEPLAY_STATE_BLOB",
   owner: "Gameplay",
   authority_id: "GAME_STATE",
-  authority_version: "1.5.15",
+  authority_version: "1.5.16",
   revision: 1043,
 
   blob_token: "blob://gameplay/<content-identity>",
