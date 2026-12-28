@@ -822,3 +822,52 @@ The Gameplay portion of Section One is ready for implementation verification onl
 - Instrumentation demonstrates reduced allocation pressure and no regression in gameplay responsiveness.
 
 **Implementation status:** No code implementation is asserted by this addendum. The method registry, blob schema, applet interface, popup host, detached-window host, fallback, and storage adapter remain design requirements until separately implemented and verified.
+
+
+## F.10 First Gameplay blob model — implementation status
+
+**Implementation:** `Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js`  
+**Receptacle version:** `0.1.0`  
+**Gameplay Authority baseline:** `GAME_STATE_AUTHORITY.js` **1.5.15**  
+**Status:** Standalone model implemented; not connected to the live Gameplay commit path.
+
+The first code model implements the Gameplay-only persistence boundary described in F.1–F.9. It does not change the existing Gameplay Authority, its public method signatures, or its live state ownership.
+
+### Implemented
+
+- A separate `GAMEPLAY_STATE_BLOB_RECEPTACLE` module.
+- IndexedDB-backed durable storage with three records stores: immutable blobs, revision references, and operation records.
+- An in-memory storage adapter for isolated model checks; this adapter is not durable.
+- Deterministic key-sorted JSON canonicalization and SHA-256 content identity.
+- Content-addressed blob tokens in the form `gameplay:sha256:<digest>`.
+- Separate revision and operation/event identities, allowing distinct commits to reference identical deduplicated payloads.
+- Parent-blob linkage through the immediately preceding retained Gameplay revision.
+- Explicit blob read and integrity verification.
+- Exact snapshot restoration through the owning Authority's `restoreSnapshot` interface.
+- A mandatory isolated-Authority factory for staging and verifying a restore before applying it to the live Authority.
+- A post-restore capture record identifying the source blob.
+
+### Deliberately not connected yet
+
+- `GAME_STATE_AUTHORITY.js` is unchanged and remains **1.5.15**.
+- No automatic capture hook is installed in `commit()`.
+- Existing Gameplay methods do not yet supply their method names and original arguments to the receptacle automatically. The capture API accepts that metadata from a future commit adapter.
+- No isolated Gameplay Authority factory currently exists in the inspected runtime. Exact restoration therefore requires that factory to be implemented before the restore API can be used by the game.
+- No applet, popup, detached window, UI control, or `index.html` change is included.
+- No blob retention/deletion policy or garbage-collection scheduler is included.
+- No method-call replay is implemented. This model restores canonical snapshots only.
+
+### Restoration safety
+
+The adapter refuses to restore without an isolated Authority factory. It loads and integrity-checks the target blob, stages the payload in the isolated Authority, and compares the staged state hash with the source blob before touching the live Authority. It then restores through the live Authority's normal `restoreSnapshot` path and verifies the resulting payload.
+
+The live Authority's revision advances through its normal commit behavior; exact restoration means the canonical Gameplay payload matches the source blob, not that the live revision counter is rewound.
+
+If the live restore verification or the subsequent retention write fails, the adapter reports failure. The source blob remains immutable and available; the model does not claim transactional rollback of a live Authority after its restore call.
+
+### Performance and verification status
+
+This is a standalone model, not yet a performance optimization to the active commit path. It has not removed the existing full-state clones in `notifySubscribers()` or the `commit()` return path. No allocation, heap, garbage-collection, or frame-time improvement is claimed.
+
+Before runtime integration, the next required work is to provide an isolated Gameplay Authority factory and a narrow commit adapter that supplies the committed payload, revision, and operation metadata without adding redundant full-state clones. Integration must then be measured against the Section One baseline.
+
