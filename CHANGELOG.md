@@ -1,3 +1,11 @@
+## 2026-12-28 — Align deceptive-object runtime with Eye Scan dossiers
+
+- Corrected Booby-Trapped Chest Stalker resolution: the Stalker now manifests at the chest's world position rather than at the Player's position.
+- A failed Stalker encounter initialization no longer changes the selected 40% Stalker outcome into the 25% self-destruct outcome or deals the self-destruct damage. The chest remains available for retry because no defined outcome completed.
+- Retained the dossier's single-roll 40% Stalker / 35% reward / 25% self-destruct distribution, reward contents, chest depletion on successful encounter/reward, and 1-damage self-destruction.
+- Reconciled the World dossier's stale chest-depletion wording with CORE's outcome contract. False Wall, False Candle, False Door, Booby-Trapped Door, and Magically Sealed Door action routing was audited against their target-specific dossier contexts; no additional runtime changes were required.
+- CORE_ENTRY: **1.9.145**. Source-level verification only; no live browser or in-game interaction test was performed.
+
 ## 2026-12-28 — Soul Etcher Re-Genesis
 
 - Updated Crystallize and Prime to cost 1 MP each in the Skill Ledger and runtime. Prime retains its existing no-Player-turn cost behavior.
