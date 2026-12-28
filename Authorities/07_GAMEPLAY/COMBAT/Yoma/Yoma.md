@@ -221,7 +221,7 @@ While Dissonance is active, each friendly Yōma Companion (including Dog, Hunter
 
 Yōma Instance Authority owns the attachment point for instantiated Yōma models. CORE now clears map-bound Yōma instances before disposing the old World Instance, then rebinds the authority to the replacement World root before recreating map-authored Yōma. `rebindWorldRoot(worldRoot)` performs the cleanup and attachment-point update. Shared model templates remain owned by Yōma Generator and are not disposed during a world change.
 
-Map-authored Old Hag and Nurikabe instances are recreated for the destination map. Boss and Stalker manifestations are re-registered from that map's markers. Per-map manifestation progress and room key-drop assignments are not yet persisted when leaving and revisiting a map.
+Map-authored Old Hag and Nurikabe instances are recreated for the destination map. Boss and Stalker manifestations are re-registered from that map's markers. Per-map manifestation and Stalker progress are retained through the Hostile persistence category and its separate map-state ledger. Room key-drop assignments remain World-owned.
 
 
 ## Source audit note — Dissonance scope
