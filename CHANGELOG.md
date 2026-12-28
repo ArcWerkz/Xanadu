@@ -1,3 +1,11 @@
+## 2026-12-28 — Retain source branch across map loads
+
+- The entry page now stores the successfully loaded source branch in session storage and automatically resumes that branch when the page is reloaded in the same browser tab.
+- Map loads and gameplay navigation no longer reopen the source-branch selector or require the player to choose a sandbox again.
+- A failed automatic resume clears the stale selection and restores the branch selector so another branch can be chosen.
+- Selection is scoped to the browser tab session; a new tab/session starts with branch selection.
+- Updated the root entry page only; gameplay Authorities and branch runtime code are unchanged.
+
 ## 2026-12-28 — Implement HUMANITY favorable world-event modifier
 
 - CORE_ENTRY advanced to **1.9.147**. HUMANITY now contributes +0.01 percentage points per point to each positive outcome in supported world-event tables.
