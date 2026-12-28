@@ -879,7 +879,7 @@ The implemented token is version-scoped: `gameplay:v<authority-version>:sha256:<
 
 Revision, session, parent-token, operation, event, and timestamp data belong to revision/operation records rather than the immutable content payload. Reusing a blob therefore does not reuse or overwrite the identity of a later commit occurrence.
 
-The IndexedDB schema is at database version **2**. The upgrade removes the earlier unique `payloadHash` index because payload hashes may legitimately recur across Authority-version namespaces.
+The IndexedDB schema is at database version **3**. The upgrade removes the earlier unique `payloadHash` index because payload hashes may legitimately recur across Authority-version namespaces.
 
 
 ### F.10.2 Inspection and deduplication safeguards
@@ -889,3 +889,10 @@ The receptacle exposes read access for a retained blob, a Gameplay revision reco
 Before reusing an existing content-addressed blob, capture verifies that the stored payload still hashes to the expected digest and that its Authority version matches the current receptacle. A mismatch rejects reuse rather than publishing another revision reference to an unverified payload.
 
 The IndexedDB upgrade path is database version **2** and removes the earlier unique payload-hash index if present. Blob tokens are Authority-version-scoped; payload hashes remain hashes of canonical Gameplay payload content.
+
+
+### F.10.3 Canonical value fidelity
+
+Canonical encoding uses explicit type tags for primitive values, arrays, and objects. It preserves object properties and array entries whose value is `undefined`, rather than silently dropping them as ordinary JSON serialization would. This is required because the existing Gameplay Authority's clone routine preserves such values.
+
+The blob schema is **2**, the IndexedDB database schema is **3**, and the canonical encoding identifier is `typed-json-v1`. Reads reject blobs with an incompatible schema or canonical encoding instead of attempting a lossy restore.
