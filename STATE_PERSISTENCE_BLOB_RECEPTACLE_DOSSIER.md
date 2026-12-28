@@ -923,3 +923,13 @@ A small Core packet, `Authorities/00_CORE/SESSION_SEED.js` v1.0.0, owns the cano
 - This packet establishes identity only. It does not yet instantiate the Gameplay blob capture adapter, persist Gameplay state across reloads, or establish World/Hostile/Battle persistence.
 
 Runtime entry version: `CORE_ENTRY.js` **1.9.148**. This is implemented on the sandbox branch only.
+
+
+## 10.8 Runtime Gameplay blob capture connection — 2026-12-28
+
+- `CORE_ENTRY.js` v1.9.149 imports `createGameplayBlobRuntime()` and starts the capture adapter immediately after `runtime.start()`, when Gameplay Authority initialization has completed.
+- The adapter receives `getSessionSeed()` as its `sessionId`, uses the existing IndexedDB receptacle, and captures an initial baseline followed by successful Gameplay Authority commits.
+- Both explicit fresh-session paths close/unsubscribe the prior capture adapter before resetting Gameplay, plant a new canonical seed, and connect a new adapter for the new session. The old adapter drains already queued writes to the old session; the reset commit is not attributed to that old session.
+- Adapter/storage initialization errors are reported and disable persistence without blocking game startup. Capture errors are reported by the adapter and do not throw into gameplay.
+- Browser reloads reuse the localStorage seed and therefore reconnect to the same IndexedDB session history.
+- This connects Gameplay state capture only. It does not implement automatic state restoration on page reload, World/Hostile/Battle persistence, storage pruning, or replay of method calls. Existing persisted snapshots remain available through the receptacle read/restore API; no automatic restore policy is introduced here.
