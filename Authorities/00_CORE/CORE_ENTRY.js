@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.155
+   Version: 1.9.156
 
    Responsibilities:
    - Register all runtime authorities.
@@ -35,6 +35,9 @@ import GAME_STATE_AUTHORITY
 
 import { createGameplayBlobRuntime }
     from "../07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js";
+
+import { createHostileBlobRuntime }
+    from "../07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js";
 
 import { PLAYER_CLASS_ABILITIES }
     from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
