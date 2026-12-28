@@ -53,7 +53,8 @@ const state = {
     manifestationsTriggered: 0,
     persistenceRevision: 0,
     persistenceSubscribers: new Set(),
-    fieldObjectRecords: new Map()
+    fieldObjectRecords: new Map(),
+    runtimeRecords: new Map()
 };
 
 /* =========================================================
@@ -742,7 +743,8 @@ function getState() {
         mapId: state.mapData?.id || null,
         mapData: state.mapData ? JSON.parse(JSON.stringify(state.mapData)) : null,
         world: getPersistentState(),
-        fieldObjects: Object.freeze([...state.fieldObjectRecords.values()].map(record => Object.freeze({ ...record })))
+        fieldObjects: Object.freeze([...state.fieldObjectRecords.values()].map(record => Object.freeze({ ...record }))),
+        runtimeRecords: Object.freeze([...state.runtimeRecords.entries()].map(([key, value]) => Object.freeze({ key, value: JSON.parse(JSON.stringify(value)) })))
     });
 }
 
@@ -768,7 +770,7 @@ function publishPersistentCommit(method, args = {}) {
 function validateSnapshot(snapshot) {
     if (!snapshot || typeof snapshot !== "object" || snapshot.mapId !== state.mapData?.id ||
         !snapshot.mapData || snapshot.mapData.id !== state.mapData?.id ||
-        !snapshot.world || typeof snapshot.world !== "object" || !Array.isArray(snapshot.fieldObjects)) {
+        !snapshot.world || typeof snapshot.world !== "object" || !Array.isArray(snapshot.fieldObjects) || !Array.isArray(snapshot.runtimeRecords)) {
         throw new TypeError("[XANADU] World snapshot is incompatible with the active map.");
     }
     const ids = new Set();
@@ -790,6 +792,7 @@ function restoreSnapshot(snapshot, metadata = {}) {
     const safeTiles = staged.mapData.tiles.filter(tile => tile.terrain === "safeRoom");
     if (safeTiles.length) requireWorld().setSafeRoomTiles(safeTiles, true);
     state.fieldObjectRecords = new Map(staged.fieldObjects.map(record => [record.id, Object.freeze({ ...record })]));
+    state.runtimeRecords = new Map(staged.runtimeRecords.map(record => [record.key, record.value]));
     publishPersistentCommit("restoreSnapshot", { sourceBlobToken: metadata.sourceBlobToken || null });
     return getState();
 }
@@ -828,6 +831,20 @@ function removeFieldObject(id) {
     const removed = state.fieldObjectRecords.delete(id);
     if (removed) publishPersistentCommit("removeFieldObject", { id });
     return removed;
+}
+
+function setWorldRuntimeRecord(key, value) {
+    if (typeof key !== "string" || !key.trim()) throw new TypeError("[XANADU] World runtime record key is required.");
+    const stored = JSON.parse(JSON.stringify(value));
+    state.runtimeRecords.set(key, stored);
+    publishPersistentCommit("setWorldRuntimeRecord", { key });
+    return true;
+}
+
+function getWorldRuntimeRecord(key) {
+    if (typeof key !== "string") return null;
+    const value = state.runtimeRecords.get(key);
+    return value === undefined ? null : JSON.parse(JSON.stringify(value));
 }
 
 function setYomaEdgeBlocked(x, z, direction, blocked = true) {
@@ -1073,6 +1090,8 @@ export const WORLD_AUTHORITY = Object.freeze({
     registerFieldObject,
     updateFieldObject,
     removeFieldObject,
+    setWorldRuntimeRecord,
+    getWorldRuntimeRecord,
     setYomaEdgeBlocked,
     extinguishCandle,
     destroyFalseWall,
