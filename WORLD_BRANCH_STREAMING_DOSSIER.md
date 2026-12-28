@@ -1,9 +1,10 @@
 # World Branch Streaming Architecture Dossier
 
-**Status:** Proposed architecture / revisit reference  
-**Authority:** Design exploration only. This dossier does not authorize runtime implementation.  
-**Scope:** Loading independently developed Xanadu world areas from separate Git branches in the browser-based WebGL game hosted from GitHub.  
-**Core proposal:** Treat each major-area branch as a development sandbox and stream browser-readable world data directly from that branch when a transition marker requests it. Keep the executable and shared authorities on the stable game branch.
+**Status:** Partially implemented — runtime source-sandbox selection is implemented; cross-world data streaming remains proposed.  
+**Authority:** The implemented entry-page behavior is documented as current runtime behavior. The separate world-data streaming design remains exploratory and does not authorize its implementation.  
+**Scope:** Distinguishes selecting an entire Xanadu runtime from a Git branch from the future capability of streaming independent world-area data during gameplay.  
+**Current capability:** The browser entry page lets the user select a repository branch, resolves it to an immutable commit SHA, and loads the complete runtime entry module from that revision. The selected branch is retained for the current browser tab session.  
+**Future proposal:** Treat each major-area branch as a content sandbox and stream declarative world data from it when a transition marker requests it, while keeping shared executable authorities on a stable runtime branch.
 
 ## 1. Intent
 
@@ -268,3 +269,37 @@ This supports the desired model: each major area is independently developed as a
 It does not require a separate full-world download package. It does require network retrieval, manifest/version discipline, and runtime loading logic. Browser or operating-system caching may still occur. GitHub should be treated as a convenient source for the prototype, not assumed to be the final high-scale content-delivery service.
 
 **Implementation status:** Not implemented. This dossier is a design proposal for future review.
+
+
+## 15. Implemented runtime source-sandbox selection
+
+The repository now has a working entry-page mechanism for selecting which complete Xanadu source branch supplies the runtime.
+
+### Entry and selection behavior
+
+- The published root `index.html` on `main` presents a branch selector before runtime initialization.
+- The branch list is populated from the GitHub Branches API, with `main` and `Performance/garbage-collection` available as initial options.
+- The selected branch is resolved through the GitHub Commits API to its current 40-character commit SHA.
+- The runtime entry module is imported from jsDelivr using that immutable commit SHA. All relative ES module imports therefore resolve within the same repository revision.
+- The original branch name is passed to CORE through the `xanaduRef` query parameter so branch-sensitive repository content discovery can use the selected source ref.
+- The successful branch choice is stored in `sessionStorage` under `xanadu.sourceBranch`. On reload in the same tab session, the entry page automatically resumes that branch without reopening the selector.
+- If automatic resume or module loading fails, the stale stored selection is cleared and the selector is restored for manual retry.
+- A new tab/session begins with branch selection. The selection is not a cross-device account preference or a durable server-side setting.
+
+### Isolation boundary
+
+Selecting a branch selects a complete source revision for that browser runtime. It does not merge code or data into another branch, write to the selected branch, or alter another player's independently loaded browser session. A player choosing one branch does not change the branch selected by another player.
+
+This establishes a practical basis for branch-backed development sandboxes and separate game-mode/runtime builds. It is not, by itself, a hosted multiplayer server, a server-side virtual machine, a concurrent multi-tenant authority service, or an access-control boundary. Each browser tab runs its own client runtime and its own selected source revision.
+
+### Important distinction from world streaming
+
+The implemented selector switches the source revision for the entire runtime at entry/reload. It does not yet load a second branch's maps or assets into an already-running runtime when a transition marker is activated. It does not implement a World Registry, world manifests, cross-branch destination resolution, remote world-instance migration, or per-world persistence. Sections 1–14 remain a proposal for that separate capability and must be reconciled with the current map/world architecture before implementation.
+
+### Verified implementation location
+
+- `index.html` on `main`: branch selection, branch-to-commit resolution, immutable jsDelivr module import, session retention, automatic resume, and recoverable failure behavior.
+- `CHANGELOG.md` on `main`: implementation and session-retention history.
+- No gameplay Authority version was changed for this entry-page behavior.
+
+**Implementation status:** Runtime source-sandbox selection — implemented. Cross-branch world-data streaming — not implemented.
