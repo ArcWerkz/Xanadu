@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.133
+   Version: 1.9.134
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1623,7 +1623,7 @@ function resolveSoulEtcherCrystallizeFollowupShoot(targetId, sourceId, baseDamag
     const target = BATTLE_AUTHORITY.getParticipant(targetId);
     if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) return null;
     const source = sourceId === "player" ? "player" : sourceId;
-    const baseDamage = Number.isFinite(Number(baseDamageOverride))
+    const baseDamage = baseDamageOverride !== null && baseDamageOverride !== undefined && Number.isFinite(Number(baseDamageOverride))
         ? Number(baseDamageOverride)
         : source === "player" ? 1 : Math.max(1, Number(BATTLE_AUTHORITY.getParticipant(source)?.vitals?.damage) || 1);
     const damageSourceId = source === "player" ? "player" : null;
