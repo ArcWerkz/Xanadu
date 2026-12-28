@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.131
+   Version: 1.9.132
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1619,6 +1619,39 @@ function addSoulEtcherShootCrystal(targetId, sourceId) {
     return { shardCount: shards.length, stacks, generated: true, chance: crystallizeActive ? 1 : LOW_CHANCE };
 }
 
+function resolveSoulEtcherCrystallizeFollowupShoot(targetId, sourceId) {
+    const target = BATTLE_AUTHORITY.getParticipant(targetId);
+    if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) return null;
+    const source = sourceId === "player" ? "player" : sourceId;
+    const baseDamage = source === "player" ? 1 : Math.max(1, Number(BATTLE_AUTHORITY.getParticipant(source)?.vitals?.damage) || 1);
+    const tripleShot = resolveSoulEtcherTripleShot(targetId, baseDamage, source, source === "player" ? "might" : null);
+    const damage = tripleShot || applyCombatDamage(targetId, baseDamage, source, false, false, source === "player" ? "might" : false);
+    if (damage.damage > 0 && !tripleShot) addSoulEtcherShootCrystal(targetId, source);
+    if (damage.remainingHP !== null && damage.remainingHP <= 0) recordEnemyDefeat(targetId);
+    return { targetId, damage: damage.damage, tripleShot: Boolean(tripleShot) };
+}
+
+function resolveSoulEtcherCrystallizeShootProcs(targetId, sourceId) {
+    if (!isSoulEtcherCrystallizeWindowActive(BATTLE_AUTHORITY.getParticipant("player"))) return [];
+    const results = [];
+    if (Math.random() < HIGH_CHANCE) {
+        const repeat = resolveSoulEtcherCrystallizeFollowupShoot(targetId, sourceId);
+        if (repeat) {
+            results.push({ type: "crystallize_repeat_shot", ...repeat });
+            logCombat("Crystallize fired an additional Shoot at the original target for " + repeat.damage + " damage.");
+        }
+    }
+    if (!isSoulEtcherCrystallizeWindowActive(BATTLE_AUTHORITY.getParticipant("player"))) return results;
+    if (Math.random() < MEDIUM_CHANCE) {
+        logCombat("Crystallize Reverberated: Shoot struck every living enemy.");
+        for (const enemy of getLivingEnemies()) {
+            const hit = resolveSoulEtcherCrystallizeFollowupShoot(enemy.id, sourceId);
+            if (hit) results.push({ type: "crystallize_reverberate", ...hit });
+        }
+    }
+    return results;
+}
+
 function syncSoulEtcherPlayerHp(hp) {
     GAME_STATE_AUTHORITY.updatePlayer({ hp });
     const participant = BATTLE_AUTHORITY.getParticipant("player");
@@ -1902,8 +1935,11 @@ function resolveSoulEtcherAbsorb(casterId, automatic = false) {
         const latestCaster = BATTLE_AUTHORITY.getParticipant(casterId);
         BATTLE_AUTHORITY.updateParticipant(casterId, {
             conditions: [
-                ...(latestCaster.conditions || []).filter(condition => condition.type !== "soul_etcher_absorb_regen"),
-                { type: "soul_etcher_absorb_regen", sourceId: casterId, remainingTurns: 2, hpPerTurn: 1 }
+                ...(latestCaster.conditions || []).filter(condition =>
+                    condition.type !== "soul_etcher_absorb_regen" && condition.type !== "guard"
+                ),
+                { type: "soul_etcher_absorb_regen", sourceId: casterId, remainingTurns: 2, hpPerTurn: 1 },
+                { type: "guard", sourceId: casterId, remainingTurns: 1, maxIncomingDamage: 1 }
             ],
             ...(casterId === "player" ? {
                 metadata: { ...(latestCaster.metadata || {}), soulEtcherAbsorbResult: "success" }
@@ -2114,7 +2150,10 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         const shotDamage = baseDamage + primeDamageBonus;
         const tripleShot = resolveSoulEtcherTripleShot(target.id, shotDamage, null, null);
         const damage = tripleShot || applyCombatDamage(target.id, shotDamage, null, false, false, false);
-        if (damage.damage > 0 && !tripleShot) addSoulEtcherShootCrystal(target.id, cloneId);
+        if (damage.damage > 0 && !tripleShot) {
+            addSoulEtcherShootCrystal(target.id, cloneId);
+            resolveSoulEtcherCrystallizeShootProcs(target.id, cloneId);
+        }
         logCombat("Perfect Clone survived destabilization and used its High Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
         if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
     }
@@ -3101,12 +3140,15 @@ async function executePlayerClassAbility(action) {
             }
         }
 
+        const followupShots = classId === "soul_etcher" && damage.damage > 0 && !tripleShot
+            ? resolveSoulEtcherCrystallizeShootProcs(targetId, "player")
+            : [];
         logCombat(`Player used Shoot on ${target.name}: ${damage.damage} damage.`);
 
         return {
             outcome: "success",
             turnConsumed: true,
-            effects: [{ type: "damage", targetId, amount: damage.damage }],
+            effects: [{ type: "damage", targetId, amount: damage.damage }, ...followupShots],
             resourceChanges: wager?.result === "heads"
                 ? [{ resource: "hp", amount: -1 }]
                 : []
@@ -3756,7 +3798,7 @@ async function executePlayerClassAbility(action) {
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         const playerVitals = BATTLE_AUTHORITY.getParticipant("player")?.vitals;
         const currentHp = Number(playerVitals?.hp ?? playerState.hp);
-        if (!Number.isFinite(currentHp) || currentHp <= 2) throw new Error("Point requires at least 3 Player HP.");
+        if (!Number.isFinite(currentHp) || currentHp <= 1) throw new Error("Point requires at least 2 Player HP.");
         const targetId = getActionTargetId(action);
         const target = targetId && BATTLE_AUTHORITY.getParticipant(targetId);
         if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) throw new Error("Point requires a living enemy target.");
@@ -3764,8 +3806,8 @@ async function executePlayerClassAbility(action) {
         const pointCrystalInteraction = resolveSoulEtcherPointCrystal(target);
         const companions = getSoulEtcherLivingCompanions();
         const currentPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        const hp = Number(currentPlayer?.vitals?.hp) - 2;
-        if (!currentPlayer || !Number.isFinite(hp) || hp < 0) throw new Error("Point requires at least 3 current Player HP.");
+        const hp = Number(currentPlayer?.vitals?.hp) - 1;
+        if (!currentPlayer || !Number.isFinite(hp) || hp < 1) throw new Error("Point requires at least 2 current Player HP.");
         GAME_STATE_AUTHORITY.updatePlayer({ hp });
         BATTLE_AUTHORITY.updateParticipant("player", { vitals: { ...currentPlayer.vitals, hp } });
         if (companionsBeforeCrystal.length > 0) {
@@ -3781,7 +3823,7 @@ async function executePlayerClassAbility(action) {
                     break;
                 }
             }
-            return { outcome: "success", turnConsumed: true, effects: [...(pointCrystalInteraction ? [{ type: "soul_etcher_point_crystal", targetId }] : []), ...effects], resourceChanges: [{ resource: "hp", amount: -2 }] };
+            return { outcome: "success", turnConsumed: true, effects: [...(pointCrystalInteraction ? [{ type: "soul_etcher_point_crystal", targetId }] : []), ...effects], resourceChanges: [{ resource: "hp", amount: -1 }] };
         }
         const slot = findSoulEtcherFreeCompanionSlot();
         if (!slot) throw new Error("Point cannot place an Organelle because both Companion slots are occupied.");
@@ -3799,7 +3841,7 @@ async function executePlayerClassAbility(action) {
             outcome: "success",
             turnConsumed: true,
             effects: [{ type: "point_organelle_strike", actorId: organelle.id, targetId, damage: strike.damage, entersCompanionSlotAfterPlayerTurn: true }],
-            resourceChanges: [{ resource: "hp", amount: -2 }]
+            resourceChanges: [{ resource: "hp", amount: -1 }]
         };
     }
 
