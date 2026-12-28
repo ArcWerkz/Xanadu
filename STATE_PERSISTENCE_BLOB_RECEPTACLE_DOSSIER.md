@@ -895,7 +895,7 @@ The subscriber supplies a committed state snapshot and revision. Ordinary existi
 
 A ten-test Node suite has passed in GitHub Actions. It covers the real Gameplay Authority's non-mutating snapshot validation, content deduplication, ordered capture records, parent linkage, typed-value fidelity (including sparse arrays and negative zero), integrity failure, exact restoration, prevalidation failure isolation, subscriber capture ordering, and fail-safe startup. IndexedDB browser behavior still needs to be exercised in an actual browser runtime.
 
-The model is not yet a measured garbage-collection optimization. The existing Gameplay \`commit()\` return clone and \`notifySubscribers()\` snapshot clone remain. Capture currently receives the already-created subscriber snapshot and performs canonicalization/storage work asynchronously; no reduction in heap allocation, garbage-collection pauses, or frame time is claimed.
+The model removes one explicit full-state object clone from the capture path by canonicalizing the detached subscriber snapshot directly and storing its encoded string. The existing Gameplay \\`commit()\\` return clone and \\`notifySubscribers()\\` snapshot clone remain. Canonical string construction still allocates memory proportional to payload size. No measured reduction in heap usage, garbage-collection pauses, or frame time is claimed.
 
 Production bootstrap integration remains intentionally separate until the game supplies a canonical stable Gameplay run/session identifier. No \`CORE_ENTRY.js\`, \`index.html\`, applet, popup, or visual interface changes are part of this model. No World, Hostile, Battle, or Runtime owner changes are included.
 
