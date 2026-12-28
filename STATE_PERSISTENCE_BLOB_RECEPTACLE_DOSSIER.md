@@ -627,3 +627,198 @@ For each path, record the source file, current Authority version, function/data 
 - The earlier four-category table (Gameplay, Battle, World, Logs) is superseded as the ownership taxonomy. Logs remains the journal/index/access interface described elsewhere in this dossier; it is not a replacement for any of the seven owners above.
 
 **Updated governing principle:** Gameplay remains the global state record. World owns non-living field objects and NPC-conversation encounter starts. Hostile owns bosses, stalkers, and combat encounter starts. Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party own their respective interaction results. Battle owns Participant Log, Turn Order Registry, and Eliminative slot mechanics. The receptacle retains immutable payloads; the journal records occurrences and references; Logs provides inspection and restoration access.
+
+
+---
+
+# Gameplay Blob Model Addendum — 2026-12-28
+
+**Scope:** Section One of the runtime performance audit — Gameplay global-state allocation and persistence boundary.  
+**Status:** Agreed conceptual model; not implemented.  
+**Authority:** Gameplay remains the existing global state record. This addendum defines how its committed outputs are retained as immutable blobs without splitting or replacing that authority.
+
+## F.1 Purpose and boundary
+
+The Gameplay blob model treats the outputs of the existing Gameplay state methods as one coherent data set. It does not create separate authoritative stores for player, dog, conditions, equipment, inventory, abilities, merchant, session, or log data.
+
+The canonical retained payload is the committed Gameplay state object produced by the existing authority. Method-specific information is retained as operation/event metadata alongside a reference to that payload. This preserves the distinction between:
+
+- **Gameplay state:** the authoritative global state payload.
+- **Method output/operation record:** what method was called, its relevant arguments or patch metadata, and the result classification.
+- **Blob identity:** the immutable content identity of the canonical state payload.
+- **Revision identity:** the authority revision at which the state was committed.
+- **Event identity:** the unique occurrence in the journal.
+
+The blob receptacle must not become a second live Gameplay authority. The live authority continues to own and mutate the active global state.
+
+## F.2 Canonical Gameplay blob object
+
+The following is the conceptual object shape for one retained Gameplay state payload:
+
+```js
+{
+  type: "XANADU_GAMEPLAY_STATE_BLOB",
+  owner: "Gameplay",
+  authority_id: "GAME_STATE",
+  authority_version: "1.5.15",
+  revision: 1043,
+
+  blob_token: "blob://gameplay/<content-identity>",
+  parent_blob_token: "blob://gameplay/<prior-content-identity>",
+
+  operation: {
+    method: "updatePlayer",
+    operation_id: "OP-...",
+    event_id: "EVT-...",
+    arguments_summary: {},
+    result_type: "committed-state"
+  },
+
+  payload: {
+    // Canonical full Gameplay state:
+    // player, dog, conditions, equipment, inventory,
+    // abilities, merchant, session, log.
+  },
+
+  payload_hash: "<deterministic-hash-of-canonical-payload>",
+  created_at: "<timestamp>",
+  integrity: {
+    verified: true,
+    schema_version: 1
+  }
+}
+```
+
+This is a conceptual schema, not a selected wire format or implementation. Exact token syntax, canonical serialization, hash algorithm, timestamps, and envelope field requirements remain open decisions.
+
+The `payload` is the single canonical Gameplay data set. The operation metadata is not part of the state payload hash. The revision, event ID, operation ID, and timestamp are also excluded from content hashing so identical state payloads can reuse one blob while preserving distinct commit and event identities.
+
+The `parent_blob_token` may record the prior retained Gameplay state for lineage. It must not be treated as a mutable alias or as proof that every method requires a full parent-state copy.
+
+## F.3 Method-output registry
+
+The model processes the relevant method outputs as one registry. The methods do not each create independent state owners or independent payload formats.
+
+| Gameplay method/output | Classification | Retention behavior |
+|---|---|---|
+| `commit(nextData)` | Committed global-state boundary | After successful commit, retain the resulting canonical Gameplay state as a blob, subject to content deduplication. Record the operation/event separately. |
+| `getState()` | Read/export of global state | Returns the existing state view. It does not create a new blob when the current revision/state is already retained. It may be used to export or inspect the canonical data set. |
+| `getRevision()` | Revision metadata | Read-only metadata. No state blob is created. |
+| `restoreSnapshot(snapshot)` | Restore operation followed by commit | Record the restore operation separately. If the resulting committed Gameplay payload is new, retain it; if identical, reuse the matching blob token. |
+| `getInventory()` | Projection of Gameplay state | Inventory remains inside the canonical Gameplay payload. Do not create a separate inventory owner/blob merely because this getter returns an inventory projection. |
+| `replaceCollection(collection, items)` | Mutation routed through global commit | Record collection/operation metadata and retain the resulting full canonical Gameplay state payload. Do not treat the collection as a separate authoritative state owner. |
+| `updatePlayer(patch)` | Mutation routed through global commit | Record patch/operation metadata and retain the resulting full canonical Gameplay state payload. The patch is not a replacement for the canonical state. |
+| `subscribe(callback)` | Observation/subscription interface | Subscription itself creates no blob. A committed notification may expose the revision/token reference to interested consumers without requiring a new blob per subscriber. |
+| `addLog(...)` | Mutation routed through global commit | The resulting log is part of the canonical Gameplay payload. Record the operation and retain the resulting state only at the successful commit boundary. |
+| `resetState()` / `resetSession()` | Reset operation followed by commit | Record reset identity and retain/reuse the resulting canonical state blob according to content identity. |
+
+This registry describes the observed Gameplay methods and the intended persistence treatment. It does not authorize changing their current signatures or semantics.
+
+## F.4 Commit capture and processing sequence
+
+1. The existing Gameplay method performs its normal work.
+2. The existing Gameplay authority validates and commits the resulting global state.
+3. The persistence interface receives the successful commit boundary, authority identity, revision, and operation context.
+4. A targeted canonical Gameplay payload is obtained for retention.
+5. The payload is deterministically canonicalized.
+6. A content hash is calculated from the canonical payload only.
+7. The receptacle checks for an existing verified blob with the same content identity.
+8. If one exists, its exact token is reused. Otherwise, a new immutable blob is written.
+9. The written/reused payload is verified.
+10. A unique operation/event record is committed with the authority revision and resulting blob token.
+11. Subscribers and the applet-facing data interface can consume the revision/token metadata without each requiring another full-state clone.
+
+A read-only method such as `getState()`, `getInventory()`, or `getRevision()` must not manufacture a new state blob. A getter may resolve an existing revision-to-token mapping.
+
+The commit and persistence integration must avoid turning the existing notification and return paths into additional full-state deep-clone operations. The model's purpose is to reduce allocation pressure, not to add a third or fourth whole-state copy around the current commit.
+
+## F.5 Method result versus canonical state
+
+Method outputs are not all equivalent to state payloads.
+
+- A mutating method's operation metadata records the action/patch/collection/reset/restore context.
+- The canonical payload records the resulting committed Gameplay state.
+- A getter's return value is a projection/read result and does not independently become a new authoritative payload.
+- A subscriber notification is a delivery mechanism, not a separate state owner.
+- A restore request is an operation record; the resulting committed state is represented by the normal Gameplay blob model.
+
+This separation allows the method registry to be presented as one data set in a spreadsheet or chart while retaining a single canonical state object for persistence.
+
+## F.6 Applet visualization and presentation hosts
+
+The Gameplay blob model requires a visualization applet that is bundled as part of Xanadu and can be presented noninvasively through either of two hosts. Both hosts use the same applet implementation and the same read-only applet data interface.
+
+### In-game popup host
+
+- The applet is part of the game codebase.
+- It mounts in the existing `#system-overlay-root` host in `index.html`.
+- The popup is a presentation surface over the game, not a new gameplay authority.
+- It must not pause gameplay, advance turns, or alter simulation state.
+- It must not use a blocking modal backdrop.
+- It must not capture gameplay input outside the applet's own interactive surface.
+- Closing or failing to render the applet must have no gameplay effect.
+
+The existing overlay root is the intended mounting point; this addendum does not authorize changing `index.html` or adding a new always-visible control.
+
+### Detached-window host
+
+- The same bundled applet may be opened in a separate same-origin browser window.
+- The detached window reads the same retained blob/index data through the applet data interface.
+- It is a second presentation host, not a second persistence service or state owner.
+- It must not require an external hosted service.
+- If the browser/device blocks or does not support opening the detached window, the system falls back to the in-game popup host.
+
+### Shared applet constraints
+
+- Read-only access to retained Gameplay state and method/event metadata.
+- No direct mutation of Gameplay or other authority state.
+- No pause, turn advancement, or input interception outside the applet.
+- Applet close, crash, or unavailable host cannot interrupt gameplay or the persistence write path.
+- The applet can visualize method/output registry data, blob metadata, revisions, deduplication relationships, and the canonical persistent data object.
+- The applet is not required to be open for state retention to occur.
+
+The detached-window mechanism, lifecycle synchronization, and exact popup controls remain implementation decisions. The two presentation modes and in-game fallback are agreed requirements.
+
+## F.7 Performance constraints specific to Gameplay
+
+The existing Gameplay authority's observed commit path includes full-state cloning in subscriber notification and again for the returned state snapshot. The blob model must not preserve that duplication as an unavoidable prerequisite for persistence.
+
+Required constraints:
+
+- Capture only at successful commit boundaries, not on every getter.
+- Do not create blobs for read-only outputs.
+- Do not persist a separate inventory blob when inventory is already represented in Gameplay.
+- Do not recursively clone the full Gameplay state multiple times to create operation metadata, notification data, applet data, and the persistent payload.
+- Keep operation/event metadata compact and independent of the canonical payload.
+- Reuse a blob when canonical payload content is identical, while retaining distinct revision/operation/event records.
+- Expose token/revision metadata to subscribers where possible rather than broadcasting another full snapshot solely for the applet.
+- Keep applet reads outside the Gameplay commit critical path.
+- Measure allocation volume, heap behavior, GC activity, and frame-time impact before and after implementation. Do not claim improvement based only on moving serialization or cloning elsewhere.
+
+## F.8 Data presentation outputs
+
+The model's inspection/export layer should expose two complementary views:
+
+1. **Method/output registry:** a spreadsheet/chart-style view showing method, method classification, whether it mutates state, commit boundary, payload relationship, blob creation/reuse behavior, and operation/event identity.
+2. **Persistent Gameplay object:** a structured view of the canonical retained state payload with its authority/version/revision, blob token, content hash, integrity status, and parent/reference metadata.
+
+These are two views of the same retained data model. The registry is not a second state store. The persistent object view is read-only and does not grant the applet authority to modify Gameplay.
+
+## F.9 Acceptance criteria for the Gameplay blob model
+
+The Gameplay portion of Section One is ready for implementation verification only when:
+
+- The existing Gameplay global state record remains the sole authoritative global state.
+- The method-output registry covers the relevant existing Gameplay methods and distinguishes reads from commits.
+- Each successful state commit can be associated with an operation/event record and a resulting blob token.
+- Read-only calls do not create new blobs.
+- Inventory remains within Gameplay's canonical payload.
+- Identical canonical payloads reuse an immutable blob token.
+- Distinct commits and events retain distinct revision/operation/event identities even when they reuse a blob.
+- Restore operations are recorded separately from their resulting state payload.
+- Blob writes and integrity checks complete before a reference is published as retained.
+- The visualization applet can present the registry and persistent object through either the in-game popup or detached-window host, with in-game fallback.
+- Applet unavailability cannot block gameplay or persistence.
+- Instrumentation demonstrates reduced allocation pressure and no regression in gameplay responsiveness.
+
+**Implementation status:** No code implementation is asserted by this addendum. The method registry, blob schema, applet interface, popup host, detached-window host, fallback, and storage adapter remain design requirements until separately implemented and verified.
