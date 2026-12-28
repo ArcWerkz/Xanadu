@@ -242,6 +242,6 @@ When a hostile Yōma's scheduled Enemy action begins, one icon is consumed from 
 
 ## Hostile persistence ownership
 
-Yōma Encounter Authority remains the owner of ordinary random encounter progression and last encounter selection. Its current snapshot validation/restoration interface is version **1.4.2**. Yōma Manifestation Authority remains the owner of map manifestation records and encounter triggers; its snapshot validation/restoration interface is version **1.3.0**. These are source owners, not persistence services.
+Yōma Encounter Authority remains the owner of ordinary random encounter progression and last encounter selection. Its current snapshot validation/restoration interface is version **1.4.2**. Yōma Manifestation Authority remains the owner of map manifestation records and encounter triggers; its snapshot validation/restoration interface is version **1.3.1**, including the next generated-manifestation-ID counter. These are source owners, not persistence services.
 
 The Hostile persistence category captures committed state from these owners and CORE-owned stalker lifecycle data. It does not own active Battle participants or World field objects. Per-map manifestation and stalker state are maintained in a separate Hostile map ledger rather than being embedded in the World map persistence payload. Hostile exact restore validates through the owning Yōma authorities before applying state. See STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md, Section 10.9.
