@@ -1,8 +1,23 @@
+## Dungeon Map Designer — directional rotation handles (implemented)
+
+The Designer uses one red-arrow rotational handle for every authored placement that has a meaningful facing or mounting direction. The handle is a canvas editor control; it does not add a gameplay authority or alter runtime object transforms.
+
+- **Player Position, Battle Player, Preview Player:** cardinal facing (North/East/South/West). Each marker retains its own `direction` value and can be rotated by dragging its on-map handle. Preview Player handle dragging now uses the correct marker discriminator and no longer references an undefined variable.
+- **UP/DN stairs:** cardinal facing. The handle appears on the selected stair; rotating it updates the paired stair on the adjacent floor to the same facing.
+- **Wall-mounted torches:** cardinal edge mounting (N/E/S/W). Select the torch and drag its handle to move it clockwise/counter-clockwise around the tile. The existing double-click rotation remains available.
+- **Pillars:** edge mounting (N/E/S/W) or corner mounting (NW/NE/SE/SW). The handle supports both four-way cardinal and four-way diagonal orientation. The existing double-click rotation remains available.
+- **Area Portal Pair** remains omnidirectional and has no facing handle. Centered props (chests, candles, Old Hag) and room markers have no authored directional orientation and are not rotatable. Doors and wall profiles remain aligned to their authored grid edges/profiles rather than receiving free-rotation handles.
+
+Placement rotation updates only the existing placement slot/direction key. It preserves the tile, object type, chest settings, and associated deception metadata. The existing JSON sidecar and mapdata `slot`/`direction` fields already serialize all supported cardinal and corner values; no map-format migration or Dungeon Builder / World Instance change is required. Pointer-up and pointer-cancel handling is scoped to the initiating pointer so unrelated pointer events cannot terminate an active rotation drag.
+
+Verification: both Designer inline scripts pass JavaScript syntax parsing; static checks cover cardinal/corner handle mapping, Preview Player dispatch, placement-key updates, and pointer ownership. No live browser Designer interaction test was performed.
+
+
 ## Falsifier Tool — implemented authoring contract
 
 The Dungeon Map Designer now includes the Falsifier Tool as a one-tile black open-square cursor. Its dropdown selects False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, or Magically Sealed Door. Clicking/painting an existing compatible base object applies the selected deceptive state without replacing its underlying placement or door edge. False Candle requires a centered candle placement; Booby Trapped Chest requires a chest placement; door states require an authored door edge; False Wall requires a wall profile. False Doors and False Candles are outlined in the designer preview.
 
-The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.2**.
+The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.3**.
 
 
 ## Historical Falsifier design contract — superseded by implementation above
@@ -20,7 +35,7 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.2**; Architecture reports **1.1.1**. World Instance reports **1.7.14**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.6**. The Dungeon Builder reports **1.7.3**; Architecture reports **1.1.1**. World Instance reports **1.7.15**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -79,7 +94,7 @@ The standalone Dungeon Map Designer owns the editor interaction for authored fac
 - The generated stair counterpart on the adjacent floor receives the same facing. The facing remains part of the existing JSON and mapdata transition records; no sidecar migration or new orientation field is introduced.
 - New stairs default to North. The Transition Registry reports the selected stair's current facing; the former Facing dropdown is removed.
 - Area Portal Pair endpoints are entry points but intentionally omnidirectional: either endpoint activates on contact from any approach direction. They therefore do not display a facing arrow and do not gain a facing requirement.
-- Torch and Pillar placement `direction` identifies their edge/corner mounting slot, not a cardinal entry/facing requirement. Their existing placement behavior is distinct from stair facing and is not altered by the stair handle.
+- Torch and Pillar placement `direction` identifies their edge/corner mounting slot. They now use the same red-arrow editor handle with cardinal edge and diagonal corner orientations; this edits the existing placement slot/direction only and does not change runtime transform semantics.
 
 The eligibility rule is semantic rather than tied to a visual category: if a future map object introduces a real directional facing or directional entry side, it should use the same editor handle rather than adding another facing dropdown.
 
