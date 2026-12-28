@@ -1,3 +1,14 @@
+## 2026-12-27 — Combat duration clock runtime reconciliation
+
+- Connected the Skill Ledger's explicit duration clocks to runtime phase boundaries. Positive timed Player effects advance on Player returns; negative conditions on the Player advance after the Player completes a turn; negative conditions on Yōma advance on Yōma turns/round resolution.
+- Added a dedicated Player turn-end callback to Turn Authority (**1.3.7**) and routed Player-turn condition expiry through CORE (**1.9.127**). Positive Spellbook effects declared as `player_rounds` now advance at Player-phase entry; Player Spellbook Conditions declared as `player_turns` advance at Player-turn completion.
+- Moved Player-round effects including Adrenaline, Ironhide, Gambler's timed effects, Brawler Athletics, Hound's full-gauge reward, and Dog's Player-return restraint to the Player-return clock. Removed their duplicate round-end countdown paths.
+- Split Dog's Subsume restraint and its target's latch into independent clocks: Dog's restraint advances on Player returns; the target's negative condition advances on Yōma turns. Dog becomes targetable again only when its restraint actually expires.
+- Changed hostile Split Off copies to consume their utility duration after each copy's own completed turn, rather than during round-end processing.
+- Preserved Enemy Crystal Stack expiry as its separate two-turn rule and preserved Crystallize's two-Player-return window and cooldown behavior.
+- Reconciled CORE, Combat, Combat Flow, Player, class, Yōma, and Dog dossiers with the runtime clock contract. Skill Ledger remains **1.0.41**; no costs, chances, damage values, or cooldown lengths were intentionally changed.
+- Source-level JavaScript syntax and phase-hook checks passed. No live browser/gameplay test was performed.
+
 ## 2026-12-27 — Falsifier Tool and Exploration Eye interaction implementation
 
 - Added the Dungeon Map Designer's one-tile black open-square Falsifier Tool, deceptive-state dropdown, candle placement, target outlines, undo/resize/floor persistence, and XMAP deception=target|state serialization.
