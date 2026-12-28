@@ -1,3 +1,11 @@
+## 2026-12-27 — Dungeon Map Designer directional rotation handles
+
+- Unified the on-map red-arrow rotation handle across directional authored elements. Selected wall-mounted Torches now rotate among cardinal edges; selected Pillars rotate among cardinal edges or diagonal corners. Double-click rotation remains as a shortcut.
+- Fixed Preview Player handle dragging and constrained pointer-up / pointer-cancel cleanup to the pointer that owns the drag.
+- Preserved Player Position, Battle Player, Preview Player, and UP/DN stair facing behavior, including paired-stair synchronization. Area Portal Pairs remain omnidirectional; centered props and room markers remain non-rotatable.
+- Orientation remains in the existing placement slot/direction and marker/transition facing fields. No map-data format migration or Dungeon Builder / World Instance change was needed.
+- Updated Geometry and MAPS authoring documentation. Both Designer inline scripts passed JavaScript syntax parsing; no live browser interaction test was performed.
+
 ## 2026-12-27 — Combat duration clock runtime reconciliation
 
 - Connected the Skill Ledger's explicit duration clocks to runtime phase boundaries. Positive timed Player effects advance on Player returns; negative conditions on the Player advance after the Player completes a turn; negative conditions on Yōma advance on Yōma turns/round resolution.
