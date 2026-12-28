@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.39
+ * Version: 1.0.40
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -13,6 +13,14 @@
  * - Activation conditions
  * - Special restrictions
  *
+ * DURATION SEMANTICS
+ * - Positive timed effects use player_rounds (returns to Player control).
+ * - Utility lifetimes such as hostile Yōma Split use utility_turns.
+ * - Negative conditions on the Player use player_turns.
+ * - Negative conditions on Yōma use yoma_rounds.
+ * - durationTurns remains the legacy numeric count; durationUnit declares
+ *   its clock. Explicit exceptions retain their specifically named clocks.
+ *
  * This module does NOT execute skills.
  * It does not modify HP, MP, GP, turns, actors, or battle state.
  *
@@ -22,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.38";
+const VERSION = "1.0.40";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -128,7 +136,7 @@ export const COMBAT_RULES = Object.freeze({
       wolf: ["guard", "roar", "swipe"],
       human: ["guard", "eat", "revert_at_half_hp"]
     },
-    fullHumanGaugeRevertBonus: { damageBonus: 2, hpRegeneration: 1, durationTurns: 2 },
+    fullHumanGaugeRevertBonus: { damageBonus: 2, hpRegeneration: 1, durationTurns: 2, durationUnit: "player_rounds" },
     skills: ["eat", "roar", "swipe", "revert"]
   }),
   companions: Object.freeze({
@@ -187,6 +195,7 @@ const DEFINITIONS = {
       initialDamage: 1,
       damagePerTurn: 1,
       durationTurns: 3,
+      durationUnit: "yoma_rounds",
       dynamicBonus: { source: "dog", stat: "missing_hp", perPoint: 1 },
       usesPerBattle: 3,
       onCast: { dosaBalance: { dark: 1, opposingLightDelta: -1 }, independentOfHitOrMiss: true }
@@ -282,6 +291,7 @@ const DEFINITIONS = {
       type: "two_turn_damage_mark",
       damagePerTurn: 1,
       durationTurns: 2,
+      durationUnit: "yoma_rounds",
       onDeathFromAnySource: "leave_unstable_talisman",
       normalCombatLoot: "unchanged"
     },
@@ -384,7 +394,7 @@ const DEFINITIONS = {
       type: "shrapnel_area_damage",
       hitChance: 0.4,
       damage: 2,
-      burn: { chance: 0.2, chanceRollScope: "per_hit_enemy", damagePerTurn: 1, durationTurns: 2 }
+      burn: { chance: 0.2, chanceRollScope: "per_hit_enemy", damagePerTurn: 1, durationTurns: 2, durationUnit: "yoma_rounds" }
     }
   },
 
@@ -419,7 +429,8 @@ const DEFINITIONS = {
     effect: {
       type: "outgoing_damage_modifier",
       amount: 1,
-      durationTurns: 1
+      durationTurns: 1,
+      durationUnit: "player_rounds"
     }
   },
 
@@ -446,7 +457,8 @@ const DEFINITIONS = {
     effect: {
       type: "incoming_damage_modifier",
       multiplier: 0.5,
-      durationTurns: 2
+      durationTurns: 2,
+      durationUnit: "player_rounds"
     }
   },
 
@@ -461,7 +473,8 @@ const DEFINITIONS = {
       type: "augment_next_attack",
       damageType: "fire",
       targetDamagePerTurn: 1,
-      durationTurns: 3
+      durationTurns: 3,
+      durationUnit: "yoma_rounds"
     }
   },
 
@@ -606,7 +619,7 @@ const DEFINITIONS = {
     effect: {
       type: "change_form",
       form: "wolf",
-      fullGaugeBonus: { damageBonus: 2, hpRegeneration: 1, durationTurns: 2 }
+      fullGaugeBonus: { damageBonus: 2, hpRegeneration: 1, durationTurns: 2, durationUnit: "player_rounds" }
     }
   },
 
@@ -709,6 +722,7 @@ const DEFINITIONS = {
     effect: {
       type: "evade_and_counter",
       durationTurns: 2,
+      durationUnit: "player_rounds",
       evadeChancePerIncomingEnemyHit: 0.2,
       counterTriggersOnNonEvadedEnemyHits: [1, 2],
       firstHit: { stage: 1, damage: 2 },
@@ -732,6 +746,7 @@ const DEFINITIONS = {
       type: "random_two_outcome",
       chancePerOutcome: 0.5,
       durationTurns: 2,
+      durationUnit: "player_rounds",
       heads: {
         shootDamageBonus: 1,
         hpDrainPerSuccessfulShoot: 1
@@ -772,6 +787,7 @@ const DEFINITIONS = {
       result: "tails",
       bluffSuccessChance: 0.5,
       durationTurns: 2,
+      durationUnit: "player_rounds",
       cast: false,
       additionalPlayerAction: false,
       normalSkillCooldown: { skillId: "coin_toss", turns: 1 }
@@ -787,7 +803,8 @@ const DEFINITIONS = {
     effect: {
       type: "skill_cost_modifier",
       multiplier: 0.5,
-      durationTurns: 1
+      durationTurns: 1,
+      durationUnit: "player_rounds"
     }
   },
 
@@ -873,20 +890,24 @@ const DEFINITIONS = {
         devil: {
           outgoingDamageModifier: 1,
           selfDamagePerActionPerTurn: 1,
-          durationTurns: 2
+          durationTurns: 2,
+          durationUnit: "player_rounds"
         },
         empress: {
           enemiesIgnoreActor: true,
-          durationTurns: 1
+          durationTurns: 1,
+          durationUnit: "player_rounds"
         },
         tower: {
           incomingDamageReduction: 2,
-          durationTurns: 2
+          durationTurns: 2,
+          durationUnit: "player_rounds"
         },
         judgement: {
           enemyDamage: 1,
           enemyDamagePerActionPerTurn: 1,
-          durationTurns: 3
+          durationTurns: 3,
+          durationUnit: "yoma_rounds"
         },
         hierophant: {
           restoreMPByCurrentHP: true,
@@ -897,6 +918,7 @@ const DEFINITIONS = {
         fool: {
           sealsAbilities: true,
           sealDurationTurns: 1,
+          sealDurationUnit: "player_turns",
           nextAbilityDamageBonus: 3
         }
       }
@@ -933,7 +955,7 @@ const DEFINITIONS = {
       clearAllEnemyCrystalStacksOnWindowExpiry: true,
       clearPlayerCrystalFacetsOnWindowExpiry: true,
       enemyCrystalStackDurationTurns: 2,
-      enemyStunChanceDurationTurns: 2,
+      enemyStunChanceDurationRounds: 2,
       stacksPersistAfterWindow: false,
       cooldownTurnsAfterWindow: 1
     }
@@ -999,7 +1021,7 @@ const DEFINITIONS = {
     effect: {
       type: "companion_absorption",
       successChance: 0.40,
-      success: { killTarget: true, casterRegeneration: { hpPerTurn: 1, durationTurns: 2 } },
+      success: { killTarget: true, casterRegeneration: { hpPerTurn: 1, durationTurns: 2, durationUnit: "player_rounds" } },
       failure: { casterDamage: 2 }
     }
   },
@@ -1120,6 +1142,7 @@ const DEFINITIONS = {
       statRatio: 0.5,
       damageRatio: 0.5,
       durationTurns: 2,
+      durationUnit: "utility_turns",
       occupiesCompanionSlot: true,
       joinsCombatLineup: true
     }
@@ -1165,6 +1188,7 @@ const DEFINITIONS = {
     effect: {
       type: "protect_player",
       durationTurns: 3,
+      durationUnit: "player_rounds",
       companionCannotAct: true,
       damageReduction: 0.5,
       chance: null
@@ -1186,7 +1210,8 @@ const DEFINITIONS = {
     effect: {
       type: "halt_enemy_actions",
       chance: 0.2,
-      durationTurns: 1
+      durationTurns: 1,
+      durationUnit: "yoma_rounds"
     }
   },
 
@@ -1237,6 +1262,7 @@ const DEFINITIONS = {
       evadesNextAttack: true,
       untargetable: true,
       durationTurns: 2,
+      durationUnit: "player_rounds",
       recoveryPerTurn: {
         hp: 1
       },
@@ -1256,6 +1282,7 @@ const DEFINITIONS = {
     effect: {
       type: "counter_projectiles",
       durationTurns: 2,
+      durationUnit: "player_rounds",
       projectileTreatment: "melee_ability"
     }
   },
@@ -1292,6 +1319,7 @@ const DEFINITIONS = {
       effect: {
         type: "reactive_stance",
         durationTurns: 1,
+        durationUnit: "player_rounds",
         afterTakingDamage: { chance: "medium", chanceValue: 0.40, action: "swipe", requiresDogAlive: true },
         onSwipeHit: {
           greatHuntTriggerChance: "high",
@@ -1454,31 +1482,31 @@ const DEFINITIONS = {
   burned: {
     id: "burned", name: "Burned", classification: "condition", target: "player",
     description: "During exploration, the Player takes 1 damage per movement step for 3 steps. In combat, the Player takes 1 damage per turn for 3 turns.",
-    effect: { type: "movement_and_combat_damage_over_time", exploration: { damagePerStep: 1, durationSteps: 3 }, combat: { damagePerTurn: 1, durationTurns: 3 } }
+    effect: { type: "movement_and_combat_damage_over_time", exploration: { damagePerStep: 1, durationSteps: 3 }, combat: { damagePerTurn: 1, durationTurns: 3, durationUnit: "player_turns" } }
   },
 
   befuddled: {
     id: "befuddled", name: "Befuddled", classification: "condition", target: "player",
     description: "The Player cannot use Player Class Abilities for 2 turns during combat.",
-    effect: { type: "ability_restriction", restriction: "player_class_abilities", durationTurns: 2 }
+    effect: { type: "ability_restriction", restriction: "player_class_abilities", durationTurns: 2, durationUnit: "player_turns" }
   },
 
   confused: {
     id: "confused", name: "Confused", classification: "condition", target: "player",
     description: "During combat only, Medium Chance (40%): when attacking, the Player can accidentally target a living friendly Yōma. If acquired outside combat, it activates at the start of the next combat encounter; if acquired during combat, it activates immediately. It lasts for 2 combat turns.",
-    effect: { type: "friendly_yoma_target_misdirection", chance: 0.40, durationTurns: 2, activation: "combat_start" }
+    effect: { type: "friendly_yoma_target_misdirection", chance: 0.40, durationTurns: 2, durationUnit: "player_turns", activation: "combat_start" }
   },
 
   stalwart: {
     id: "stalwart", name: "Stalwart", classification: "condition", target: "player",
     description: "The Player receives 1 less damage for 3 turns in battle.",
-    effect: { type: "incoming_damage_reduction", amount: 1, durationTurns: 3 }
+    effect: { type: "incoming_damage_reduction", amount: 1, durationTurns: 3, durationUnit: "player_rounds" }
   },
 
   frenzied: {
     id: "frenzied", name: "Frenzied", classification: "condition", target: "player",
     description: "Doubles damage dealt and damage received for 3 turns in battle.",
-    effect: { type: "damage_modifier", outgoingDamageMultiplier: 2, incomingDamageMultiplier: 2, durationTurns: 3 }
+    effect: { type: "damage_modifier", outgoingDamageMultiplier: 2, incomingDamageMultiplier: 2, durationTurns: 3, durationUnit: "player_turns" }
   },
 
   temperance: {
@@ -1490,19 +1518,19 @@ const DEFINITIONS = {
   curse_word: {
     id: "curse_word", name: "Curse Word", classification: "condition", target: "self",
     description: "Draws aggro to the caster and halves incoming damage for 2 turns.",
-    effect: { type: "draw_aggro", durationTurns: 2, incomingDamageMultiplier: 0.5 }
+    effect: { type: "draw_aggro", durationTurns: 2, durationUnit: "player_rounds", incomingDamageMultiplier: 0.5 }
   },
 
   dissonance: {
     id: "dissonance", name: "Dissonance", classification: "condition", target: "companion_yoma",
     description: "Companion Yōma feel compelled to attack the Player. Low Chance (20%): on a Companion turn, a Yōma Companion may strike the Player for 1 damage. The effect lasts 2 turns.",
-    effect: { type: "companion_attack_player", chance: 0.20, damage: 1, durationTurns: 2 }
+    effect: { type: "companion_attack_player", chance: 0.20, damage: 1, durationTurns: 2, durationUnit: "yoma_rounds" }
   },
 
   silenced: {
     id: "silenced", name: "Silenced", classification: "condition", target: "player",
     description: "Prevents the Player from using Spells and discipline Skills for 2 turns.",
-    effect: { type: "ability_restriction", restrictions: ["spells", "discipline_skills"], durationTurns: 2 }
+    effect: { type: "ability_restriction", restrictions: ["spells", "discipline_skills"], durationTurns: 2, durationUnit: "player_turns" }
   },
 
   instigate: {
@@ -1548,7 +1576,10 @@ const DEFINITIONS = {
       restrictsEnemyActions: true,
       dogUntargetable: true,
       dogCannotPerformOtherActions: true,
+      dogDurationRounds: 2,
+      targetDurationRounds: 2,
       durationTurns: 2,
+      durationUnit: "split_actor_and_target_clocks",
       onTargetDeath: {
         restoreDogMaxHP: true,
         damageMultiplier: 2,
@@ -1621,7 +1652,8 @@ const DEFINITIONS = {
       type: "mp_recovery_and_damage_modifier",
       mpPerTurn: 1,
       damageBonus: 1,
-      durationTurns: 2
+      durationTurns: 2,
+      durationUnit: "player_rounds"
     }
   },
 
