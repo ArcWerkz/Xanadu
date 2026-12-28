@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.130
+   Version: 1.9.131
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1639,13 +1639,13 @@ function resolveSoulEtcherCrystallize(action) {
         vitals: { ...latest.vitals, mp: Number(player.mp) - 2 },
         metadata: {
             ...(latest.metadata || {}),
-            soulEtcherCrystallizePlayerTurnsRemaining: 2,
+            soulEtcherCrystallizePlayerTurnsRemaining: 3,
             soulEtcherCrystallizeLastPlayerTurnRound: round,
             soulEtcherCrystallizeCooldownTurnsRemaining: 0,
             soulEtcherCrystallizeCooldownStartedRound: 0
         }
     });
-    logCombat("Soul Etcher opened a two-Player-turn Crystallize window. It remains active through the first return to Player control and expires on the second return.");
+    logCombat("Soul Etcher opened a two-Player-turn Crystallize window. It remains active through the first two returns to Player control and expires on the third return.");
     return { outcome: "success", turnConsumed: true, effects: [{ type: "soul_etcher_crystallize", durationPlayerTurns: 2 }], resourceChanges: [{ resource: "mp", amount: -2 }] };
 }
 
