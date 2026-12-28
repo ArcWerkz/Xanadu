@@ -270,7 +270,7 @@ async function restoreHostileBlobExact(blobToken) {
                 manifestations: payload.manifestations,
                 lastTriggeredManifestation: payload.lastTriggeredManifestation
             });
-            if (!Array.isArray(payload.stalkerMarkers) || !Number.isInteger(payload.stalkerEncounterNumber) || payload.stalkerEncounterNumber < 0) {
+            if (!Array.isArray(payload.stalkerMarkers) || !Number.isInteger(payload.stalkerEncounterNumber) || payload.stalkerEncounterNumber < 0 || (payload.lastStalkerRoomId !== null && typeof payload.lastStalkerRoomId !== "string")) {
                 throw new TypeError("Hostile stalker state is invalid.");
             }
             const ids = new Set();
@@ -300,7 +300,7 @@ async function restoreHostileBlobExact(blobToken) {
                 lastTriggeredManifestation: payload.lastTriggeredManifestation
             });
             activeStalkerMarkers = structuredClone(payload.stalkerMarkers);
-            stalkerEncounterNumber = payload.stalkerEncounterNumber;
+            stalkerEncounterNumber = payload.stalkerEncounterNumber;\n            lastStalkerRoomId = payload.lastStalkerRoomId ?? null;
             return true;
         },
         read: async () => {
@@ -515,7 +515,7 @@ function buildStalkerMarkers(mapData) {
             catch (error) { console.warn("[XANADU] Mimic Chest model could not be placed.", placement, error); }
         }
     });
-    console.info("[XANADU] Condition-driven Stalker room markers registered.", {
+    hostileBlobRuntime?.captureNow?.("stalker-markers-registered", "CORE_ENTRY");\n    console.info("[XANADU] Condition-driven Stalker room markers registered.", {
         mapId: mapData.id, markers: activeStalkerMarkers.length,
         ambushSteps: STALKER_AMBUSH_STEP_THRESHOLD,
         mimicChests: activeStalkerMarkers.filter(marker => marker.mimic).length
@@ -8279,7 +8279,7 @@ function resolveEyeTargetAction(targetId,action) {
         const marker=activeStalkerMarkers.find(entry=>entry.id===target.metadata?.markerId&&entry.mimic);
         if(!marker){GAME_STATE_AUTHORITY.addLog("The chest no longer responds.","exploration");return;}
         if(marker.mimicTriggered||marker.ambushTriggered){GAME_STATE_AUTHORITY.addLog("The chest has already fallen still.","exploration");return;}
-        try{if(beginStalkerEncounter(marker,WORLD_AUTHORITY.getPlayerState(),"mimic-chest")){marker.mimicTriggered=true;marker.ambushTriggered=true;marker.armed=false;WORLD_AUTHORITY.setChestEmpty(marker.id);GAME_STATE_AUTHORITY.addLog("The chest snaps open. Something inside lunges at you!","exploration");}else GAME_STATE_AUTHORITY.addLog("The chest remains motionless.","exploration");}
+        try{if(beginStalkerEncounter(marker,WORLD_AUTHORITY.getPlayerState(),"mimic-chest")){marker.mimicTriggered=true;marker.ambushTriggered=true;marker.armed=false;WORLD_AUTHORITY.setChestEmpty(marker.id);hostileBlobRuntime?.captureNow?.("stalker-mimic-triggered", "CORE_ENTRY");GAME_STATE_AUTHORITY.addLog("The chest snaps open. Something inside lunges at you!","exploration");}else GAME_STATE_AUTHORITY.addLog("The chest remains motionless.","exploration");}
         catch(error){GAME_STATE_AUTHORITY.addLog("The chest stirs, but the encounter cannot begin.","system");console.error("[XANADU] Mimic Chest encounter could not begin.",error);}
         INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");return;
     }
