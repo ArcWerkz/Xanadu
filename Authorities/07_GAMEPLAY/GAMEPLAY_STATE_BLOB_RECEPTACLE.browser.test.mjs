@@ -214,6 +214,19 @@ try {
         throw new Error("Gameplay snapshot restoration mutated World-owned objects.");
     }
 
+    const coreResponse = await fetch("/Authorities/00_CORE/CORE_ENTRY.js");
+    if (!coreResponse.ok) throw new Error("CORE_ENTRY source could not be loaded for wiring verification.");
+    const coreSource = await coreResponse.text();
+    const connectionCalls = (coreSource.match(/startGameplayBlobCapture\(\);/g) || []).length;
+    const closeCalls = (coreSource.match(/gameplayBlobRuntime\.close\(\)/g) || []).length;
+    if (!coreSource.includes("getSessionSeed()") ||
+        !coreSource.includes("createGameplayBlobRuntime({") ||
+        connectionCalls !== 3 ||
+        closeCalls !== 2 ||
+        !coreSource.includes('Version: 1.9.149')) {
+        throw new Error("CORE_ENTRY does not connect and rotate Gameplay blob capture at the expected session lifecycle points.");
+    }
+
     const {
         ensureSessionSeed,
         plantSessionSeed,
