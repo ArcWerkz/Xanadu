@@ -8,6 +8,7 @@ on:
     paths:
       - "Authorities/00_CORE/SESSION_SEED.js"
       - "Authorities/00_CORE/CORE_ENTRY.js"
+      - "Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js"
@@ -44,6 +45,7 @@ jobs:
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js
           node --experimental-default-type=module --check Authorities/00_CORE/CORE_ENTRY.js
+          node --experimental-default-type=module --check Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js
 
       - name: Run Gameplay blob model tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs
