@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.2";
+const DUNGEON_BUILDER_VERSION = "1.7.3";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -332,7 +332,9 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
             if(!target.startsWith("e:")||parts.length!==3||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||Number(parts[0])<0||Number(parts[1])<0||Number(parts[0])>=mapWidth||Number(parts[1])>=mapHeight||!["N","E","S","W"].includes(parts[2]))throw new TypeError("[XANADU] Door deceptive states must target an in-bounds door edge.");
         }
         if(entry.state==="falseWall"){
-            if(!target.startsWith("w:")||parts.length!==2||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||!walls.some(wall=>wall.kind!=="segment"&&wall.x===Number(parts[0])&&wall.z===Number(parts[1])))throw new TypeError("[XANADU] False Wall must target an authored wall profile.");
+            if(target.startsWith("w:")){if(parts.length!==2||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||!walls.some(wall=>wall.kind!=="segment"&&wall.x===Number(parts[0])&&wall.z===Number(parts[1])))throw new TypeError("[XANADU] False Wall must target an authored wall profile.");}
+            else if(target.startsWith("ws:")){const coords=target.slice(3).split(",").map(Number);if(coords.length!==4||!coords.every(Number.isFinite)||!walls.some(wall=>wall.kind==="segment"&&[wall.x1,wall.z1,wall.x2,wall.z2].every((value,i)=>Math.abs(value-coords[i])<0.0001)))throw new TypeError("[XANADU] False Wall must target an authored Smart Trace segment.");}
+            else throw new TypeError("[XANADU] Invalid False Wall target.");
         }
         return Object.freeze({ target, state: entry.state });
     });
