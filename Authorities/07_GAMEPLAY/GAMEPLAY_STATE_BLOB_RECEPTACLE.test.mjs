@@ -11,8 +11,9 @@ import {
     createMemoryGameplayBlobStorage
 } from "./GAMEPLAY_STATE_BLOB_RECEPTACLE.js";
 import { connectGameplayBlobCapture } from "./GAMEPLAY_BLOB_COMMIT_ADAPTER.js";
+import GAME_STATE_AUTHORITY from "./GAME_STATE_AUTHORITY.js";
 
-const AUTHORITY_VERSION = "1.5.16";
+const AUTHORITY_VERSION = GAME_STATE_AUTHORITY.version;
 
 function fakeAuthority(initialState, revision = 0) {
     let state = structuredClone(initialState);
@@ -75,6 +76,25 @@ function makeReceptacle(storage = createMemoryGameplayBlobStorage()) {
         authorityVersion: AUTHORITY_VERSION
     });
 }
+
+test("real Gameplay Authority validates snapshots without committing them", () => {
+    const before = GAME_STATE_AUTHORITY.getState();
+    const revision = GAME_STATE_AUTHORITY.getRevision();
+    const validated = GAME_STATE_AUTHORITY.validateSnapshot(before);
+
+    assert.deepEqual(validated, before);
+    assert.deepEqual(GAME_STATE_AUTHORITY.getState(), before);
+    assert.equal(GAME_STATE_AUTHORITY.getRevision(), revision);
+
+    const invalid = structuredClone(before);
+    invalid.session.steps = -1;
+    assert.throws(
+        () => GAME_STATE_AUTHORITY.validateSnapshot(invalid),
+        /Session steps/
+    );
+    assert.deepEqual(GAME_STATE_AUTHORITY.getState(), before);
+    assert.equal(GAME_STATE_AUTHORITY.getRevision(), revision);
+});
 
 test("captures immutable content and distinct ordered revision records", async () => {
     const storage = createMemoryGameplayBlobStorage();
