@@ -267,13 +267,23 @@
             position: absolute;
             inset: 0;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 12px;
-            padding: 28px;
-            background: #08090b;
+            padding: 20px;
+            background: rgba(8, 9, 11, 0.82);
             z-index: 150;
+        }
+
+        #branch-screen .branch-panel {
+            display: flex;
+            width: min(340px, 88vw);
+            flex-direction: column;
+            align-items: stretch;
+            gap: 11px;
+            padding: 20px;
+            border: 1px solid #494337;
+            background: #0d0e10;
+            box-shadow: 0 12px 42px rgba(0, 0, 0, 0.55);
         }
 
         #branch-screen.hidden {
@@ -281,11 +291,12 @@
         }
 
         #branch-screen h2 {
-            margin: 0 0 6px;
+            margin: 0 0 2px;
             color: var(--xanadu-accent);
-            font-size: clamp(18px, 3vw, 24px);
+            font-size: 19px;
             font-weight: 400;
             letter-spacing: 0.2em;
+            text-align: center;
         }
 
         #branch-screen p {
@@ -297,25 +308,26 @@
         }
 
         #branch-name {
-            width: min(340px, 86vw);
-            padding: 11px 13px;
+            width: 100%;
+            min-height: 38px;
+            padding: 8px 10px;
             border: 1px solid #494337;
             border-radius: 0;
             outline: none;
             background: #111214;
             color: var(--xanadu-foreground);
-            font-size: 13px;
+            font-size: 12px;
             user-select: text;
             -webkit-user-select: text;
         }
 
         #branch-start {
-            min-width: 150px;
-            padding: 10px 18px;
+            min-height: 36px;
+            padding: 9px 16px;
             border: 1px solid var(--xanadu-accent);
             background: transparent;
             color: var(--xanadu-accent);
-            font-size: 11px;
+            font-size: 10px;
             letter-spacing: 0.16em;
             cursor: pointer;
         }
@@ -488,24 +500,17 @@
              ------------------------------------------------- -->
 
         <section id="branch-screen" aria-labelledby="branch-title">
-            <h2 id="branch-title">XANADU</h2>
-            <p>SELECT SOURCE BRANCH</p>
-            <input
-                id="branch-name"
-                type="text"
-                list="branch-options"
-                value=""
-                placeholder="Select or enter a branch"
-                autocomplete="off"
-                spellcheck="false"
-                aria-label="Git branch"
-            >
-            <datalist id="branch-options">
-                <option value="main"></option>
-                <option value="Performance/garbage-collection"></option>
-            </datalist>
-            <button id="branch-start" type="button">LOAD</button>
-            <p id="branch-status" role="status">Choose the branch to load.</p>
+            <div class="branch-panel">
+                <h2 id="branch-title">XANADU</h2>
+                <p>SELECT SOURCE BRANCH</p>
+                <select id="branch-name" aria-label="Git branch">
+                    <option value="">Choose a branch…</option>
+                    <option value="main">main</option>
+                    <option value="Performance/garbage-collection">Performance/garbage-collection</option>
+                </select>
+                <button id="branch-start" type="button">LOAD</button>
+                <p id="branch-status" role="status">Choose the branch to load.</p>
+            </div>
         </section>
 
         <!-- -------------------------------------------------
@@ -597,7 +602,7 @@
             };
 
             const branchScreen = document.getElementById("branch-screen");
-            const branchInput = document.getElementById("branch-name");
+            const branchSelect = document.getElementById("branch-name");
             const branchOptions = document.getElementById("branch-options");
             const branchStart = document.getElementById("branch-start");
             const branchStatus = document.getElementById("branch-status");
@@ -607,13 +612,13 @@
 
                 async start(sourceBranch) {
                     const ref = String(sourceBranch || "").trim();
-                    if (!/^[A-Za-z0-9._/-]+$/.test(ref) || ref.includes("..")) {
-                        branchStatus.textContent = "Enter a valid branch name.";
+                    if (!ref || !/^[A-Za-z0-9._/-]+$/.test(ref) || ref.includes("..")) {
+                        branchStatus.textContent = "Choose a valid branch first.";
                         return;
                     }
 
                     branchStart.disabled = true;
-                    branchInput.disabled = true;
+                    branchSelect.disabled = true;
                     branchStatus.textContent = "LOADING " + ref;
                     runtimeState.sourceBranch = ref;
 
@@ -625,9 +630,9 @@
                         branchScreen.classList.add("hidden");
                     } catch (error) {
                         branchStart.disabled = false;
-                        branchInput.disabled = false;
-                        branchStatus.textContent = "Could not load branch: " + ref;
-                        window.XANADU_BOOT.fail(error);
+                        branchSelect.disabled = false;
+                        branchStatus.textContent = "Could not load branch: " + ref + ". Choose another branch or retry.";
+                        console.error("[XANADU] Selected source branch could not be loaded:", error);
                     }
                 },
 
@@ -692,11 +697,7 @@
             };
 
             branchStart.addEventListener("click", () => {
-                window.XANADU_BOOT.start(branchInput.value);
-            });
-
-            branchInput.addEventListener("keydown", event => {
-                if (event.key === "Enter") window.XANADU_BOOT.start(branchInput.value);
+                window.XANADU_BOOT.start(branchSelect.value);
             });
 
             fetch("https://api.github.com/repos/ArcWerkz/Xanadu/branches?per_page=100", {
@@ -705,15 +706,20 @@
                 if (!response.ok) throw new Error("HTTP " + response.status);
                 return response.json();
             }).then(branches => {
+                const knownBranches = new Set(
+                    Array.from(branchSelect.options).map(option => option.value).filter(Boolean)
+                );
                 for (const item of branches) {
-                    if (!item || typeof item.name !== "string") continue;
+                    if (!item || typeof item.name !== "string" || knownBranches.has(item.name)) continue;
                     const option = document.createElement("option");
                     option.value = item.name;
-                    branchOptions.appendChild(option);
+                    option.textContent = item.name;
+                    branchSelect.appendChild(option);
+                    knownBranches.add(item.name);
                 }
                 branchStatus.textContent = "Choose the branch to load.";
             }).catch(() => {
-                branchStatus.textContent = "Enter a branch name; branch list is unavailable.";
+                branchStatus.textContent = "Branch list unavailable; choose one of the listed branches.";
             });
 
             window.addEventListener("error", (event) => {
