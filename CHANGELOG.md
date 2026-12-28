@@ -1,3 +1,10 @@
+## 2026-12-28 — Press Turn action-start consumption
+
+- Defined icon consumption at action start for all three actor categories: validated Player actions consume one Party icon before outcome resolution; Companion actions consume one Party icon when their action handler begins; Enemy actions consume one Enemy icon when their action handler begins.
+- One action consumes one icon regardless of target count. Turn Authority publishes the updated pool immediately, allowing the Interface to render the depleted glyph without waiting for phase progression.
+- Outcome penalties and additional icon consumption for miss, dodge, block, null, absorb, or reflect remain excluded. No half-icon logic is introduced.
+- Updated the Combat, Combat Flow, Player, Dog, Charm Yōma, Enemy Yōma, and Interface dossiers before runtime changes.
+
 ## 2026-12-28 — Press Turn action-resolution consumption
 
 - Player Combat Authority now reserves the Party icon at the start of a validated Player action, before hit/miss/dodge outcomes.
