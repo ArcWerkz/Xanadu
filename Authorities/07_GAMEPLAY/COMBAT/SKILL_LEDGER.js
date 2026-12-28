@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.41
+ * Version: 1.0.42
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.41";
+const VERSION = "1.0.42";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -934,7 +934,7 @@ const DEFINITIONS = {
     name: "Crystallize",
     classification: "discipline_ability",
     owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
-    cost: { mp: 2 },
+    cost: { mp: 1 },
     target: "none",
     effect: {
       type: "shoot_crystal_application_window",
@@ -985,7 +985,7 @@ const DEFINITIONS = {
     name: "Prime / Detonate",
     classification: "discipline_ability",
     owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
-    cost: { mp: 2 },
+    cost: { mp: 1 },
     target: "state_dependent",
     effect: {
       type: "prime_companions_or_detonate",
@@ -1007,6 +1007,35 @@ const DEFINITIONS = {
         companionSurvivalChance: 0.20,
         survivorBondingChance: 0.65,
         bondingResult: "perfect_clone"
+      }
+    }
+  },
+
+  re_genesis: {
+    id: "re_genesis",
+    name: "Re-Genesis",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "soul_etcher", id: "homunculus_arts" },
+    cost: { mp: 0 },
+    target: "none",
+    condition: {
+      playerHpAtOrBelowMaxPercent: 50,
+      primeActive: true,
+      detonateReady: true,
+      atLeastOneLivingSoulEtcherFleshClone: true
+    },
+    effect: {
+      type: "consume_companions_and_enemy",
+      consumeAllLivingCompanions: { chance: 1, instantKill: true },
+      consumeOneRandomLivingEnemy: { chance: 0.40, instantKill: true },
+      enemyConsumed: {
+        playerMp: "set_to_zero",
+        playerHp: "restore_to_maximum",
+        bioResilience: { chance: 0.40, amount: "consumed_enemy_remaining_hp_before_consumption" }
+      },
+      noEnemyConsumed: {
+        playerHpRestoration: "50_percent_of_lost_hp",
+        bioResilience: false
       }
     }
   },
