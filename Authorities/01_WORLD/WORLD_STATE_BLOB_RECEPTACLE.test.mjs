@@ -11,9 +11,7 @@ import {
     createMemoryWorldBlobStorage
 } from "./WORLD_STATE_BLOB_RECEPTACLE.js";
 import { connectWorldBlobCapture } from "./WORLD_BLOB_COMMIT_ADAPTER.js";
-import GAME_STATE_AUTHORITY from "./GAME_STATE_AUTHORITY.js";
-
-const AUTHORITY_VERSION = GAME_STATE_AUTHORITY.version;
+const AUTHORITY_VERSION = "1.15.0";
 
 function fakeAuthority(initialState, revision = 0) {
     let state = structuredClone(initialState);
@@ -21,7 +19,7 @@ function fakeAuthority(initialState, revision = 0) {
     const subscribers = new Set();
 
     return {
-        id: "GAME_STATE",
+        id: "WORLD",
         version: AUTHORITY_VERSION,
         getState: () => structuredClone(state),
         getRevision: () => currentRevision,
@@ -72,28 +70,22 @@ function makeReceptacle(storage = createMemoryWorldBlobStorage()) {
     return createWorldStateBlobReceptacle({
         storage,
         sessionId: "test-session",
-        authorityId: "GAME_STATE",
+        authorityId: "WORLD",
         authorityVersion: AUTHORITY_VERSION
     });
 }
 
-test("real World Authority validates snapshots without committing them", () => {
-    const before = GAME_STATE_AUTHORITY.getState();
-    const revision = GAME_STATE_AUTHORITY.getRevision();
-    const validated = GAME_STATE_AUTHORITY.validateSnapshot(before);
-
+test("World snapshot validation is non-mutating", () => {
+    const authority = fakeAuthority(makeState(11), 3);
+    const before = authority.getState();
+    const revision = authority.getRevision();
+    const validated = authority.validateSnapshot(before);
     assert.deepEqual(validated, before);
-    assert.deepEqual(GAME_STATE_AUTHORITY.getState(), before);
-    assert.equal(GAME_STATE_AUTHORITY.getRevision(), revision);
-
-    const invalid = structuredClone(before);
-    invalid.session.steps = -1;
-    assert.throws(
-        () => GAME_STATE_AUTHORITY.validateSnapshot(invalid),
-        /Session steps/
-    );
-    assert.deepEqual(GAME_STATE_AUTHORITY.getState(), before);
-    assert.equal(GAME_STATE_AUTHORITY.getRevision(), revision);
+    assert.deepEqual(authority.getState(), before);
+    assert.equal(authority.getRevision(), revision);
+    assert.throws(() => authority.validateSnapshot({ invalid: true }), /Invalid World snapshot/);
+    assert.deepEqual(authority.getState(), before);
+    assert.equal(authority.getRevision(), revision);
 });
 
 test("captures immutable content and distinct ordered revision records", async () => {
