@@ -341,3 +341,8 @@ Turn Authority **1.3.7** exposes the Player turn-end callback; CORE_ENTRY **1.9.
 ## Press Turn pool consumption — Turn Authority 1.3.15
 
 Each completed participant action consumes one full icon from that participant's side's shared Press Turn pool. This applies equally to the Player and every Party Companion, and to every Enemy. Skipped or interrupted scheduled actions also consume the scheduled participant's full icon when they advance that participant's turn. The pool snapshot is published immediately after each consumption so the Interface updates the spent glyph state without waiting for the next phase transition. Half-icons, partial attenuation, and weakness / critical bonuses are not part of this interim rule.
+
+
+## Press Turn action-resolution boundary
+
+A Press Turn icon is spent by its participant's resolved action, not by phase or round progression. Player Combat Authority consumes one Party icon immediately after a valid Player action resolves and before advancing the phase. Turn Authority publishes the changed pool immediately and prevents a second charge when the Player action is subsequently completed. Direct Player command routes that complete through Turn Authority retain one fallback charge at action completion. Companion and Enemy icons are consumed by their individual action handlers; phase transitions do not independently spend icons.
