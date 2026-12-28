@@ -6963,6 +6963,7 @@ function resolveBattleEnemyPosition(formationPosition, enemy, index, reservedFoo
 }
 
 function rebindActiveWorld(mapData, playerPosition, persistence, dungeonBundle, floorIndex) {
+    for(const candleId of persistence?.extinguishedFalseCandles||[])extinguishedFalseCandles.add(candleId);
     WORLD_AUTHORITY.replaceWorld(mapData, playerPosition, persistence?.worldState || null);
     const world = WORLD_AUTHORITY.getWorld();
     SPATIAL_AUTHORITY.rebindWorld(world);
@@ -7724,6 +7725,7 @@ function activateMapContent(mapData, persistence = null) {
 
 function restoreMapContentPersistence(persistence) {
     if (!persistence || typeof persistence !== "object") return false;
+    for(const candleId of persistence.extinguishedFalseCandles||[])extinguishedFalseCandles.add(candleId);
 
     for (const saved of persistence.manifestations || []) {
         const current = YOMA_MANIFESTATION_AUTHORITY.getManifestation(saved.id);
@@ -7972,6 +7974,7 @@ function captureMapPersistence(mapData) {
     return Object.freeze({
         mapData: WORLD_AUTHORITY.getMapData() || mapData,
         worldState: WORLD_AUTHORITY.getPersistentState(),
+        extinguishedFalseCandles: Object.freeze([...extinguishedFalseCandles].filter(id=>id.startsWith("candle_map_"+mapData.id+"_"))),
         keyLootQueues: roomKeyLootProvider?.getPersistentState?.() || null,
         manifestations: Object.freeze(YOMA_MANIFESTATION_AUTHORITY.getAllManifestations({
             includeInactive: true,
@@ -8026,6 +8029,7 @@ async function replaceActiveWorld(mapData, playerPosition, dungeonBundle = null,
         GEOMETRY_AUTHORITY.rebindWorld(world);
         RENDERING_AUTHORITY.rebindWorld();
         YOMA_INSTANCE_AUTHORITY.rebindWorldRoot(world.getWorldRoot());
+        for(const candleId of destinationPersistence?.extinguishedFalseCandles||[])extinguishedFalseCandles.add(candleId);
         activeDungeonBundle = dungeonBundle;
         activeDungeonFloorIndex = floorIndex;
         activateMapContent(destinationMap, destinationPersistence);
