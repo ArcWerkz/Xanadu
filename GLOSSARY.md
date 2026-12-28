@@ -46,6 +46,17 @@ The Brawler's Pummel replaces the shared Guard action in the Brawler Combat acti
 
 The shared Guard action's 1-damage cap must not be used to describe, explain, or implement the Brawler Guard Stance damage gate. Conversely, the Brawler's 3-point damage gate must not be attributed to the shared Guard action.
 
+## Player primary stats
+
+| Stat | Canonical contribution |
+|---|---|
+| **WIT** | +0.5 Spell damage and +0.5 Discipline damage per point; +1 MAX MP for every 2 WIT. |
+| **SOUL** | +1 MAX HP, +0.1 MAX MP, and +0.25 Companion damage per point. |
+| **HUMANITY** | +3 percentage points to ailment evasion for every 5 points; +0.01% to favorable event outcomes per point. |
+| **MIGHT** | +0.25 Class Ability damage, +0.20 Discipline damage, and +0.01% general damage reduction per point. |
+
+Damage additions are flat and cumulative; WIT and MIGHT both contribute to Discipline damage. WIT MAX MP uses complete 2-point increments, while SOUL MAX MP is cumulative at 0.1 per point. These stat contributions are documented specifications; runtime implementation remains pending.
+
 ## Combat terms
 
 | Term | Canonical meaning / usage |
