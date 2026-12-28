@@ -5,7 +5,7 @@ The Dungeon Map Designer provides a one-tile black open-square Falsifier Tool an
 XMAP mapdata stores each state as deception=target|state; JSON object sidecars may provide a deceptions array of {target,state} records. Dungeon Builder validates and carries the states into each floor's decoded map data. Runtime World and CORE resolve the state. DUNGEON_BUILDER version: **1.7.2**.
 
 
-## Falsifier Tool and deceptive object states — design contract
+## Historical Falsifier design contract — superseded by implementation above
 
 The planned Falsifier Tool is a one-tile authoring control shown as a black open square. Placing it over an eligible map object converts that object to the deceptive state selected in its dropdown. The dropdown makes the intended door/object state explicit rather than relying on ambiguous automatic interpretation.
 
@@ -13,7 +13,7 @@ Current named states: False Wall, False Door, False Candle, Booby Trapped Chest,
 
 False Candle / False Door associations are constrained to 75 tiles maximum and no more than one floor difference. Multiple candles can be required for one door; if multiple doors are in range, requirements are rolled per door. Runtime World / CORE authorities own association resolution and interaction outcomes.
 
-This is a design contract; no new map sidecar fields or runtime serialization behavior are established by this entry.
+The implemented mapdata serialization is described in the section above; this historical design text is superseded.
 
 
 # XMAP archives
