@@ -172,7 +172,7 @@ export function createHostileStateBlobReceptacle({ storage = createIndexedDbHost
         const encoded = canonical(payload), payloadHash = await digest(encoded);
         const blobToken = "hostile:v" + RECEPTACLE_VERSION + ":sha256:" + payloadHash;
         const previous = await storage.getLatest(sessionId);
-        if (previous?.blobToken === blobToken && previous.reason === reason) return Object.freeze({ duplicatePayload: true, blobStored: false, blobToken, event: clone(previous) });
+        if (previous?.blobToken === blobToken) return Object.freeze({ duplicatePayload: true, blobStored: false, blobToken, event: clone(previous) });
         const event = { eventId: idFactory(), sessionId, category: "Hostile", reason, source: [...source], blobToken, payloadHash, createdAt: clock() };
         const blob = { type: BLOB_TYPE, schemaVersion: 1, category: "Hostile", receptacleVersion: RECEPTACLE_VERSION, blobToken, payloadEncoding: encoded, payloadHash, createdAt: event.createdAt, integrity: { algorithm: "SHA-256", verified: true } };
         const existing = await storage.getBlob(blobToken);
