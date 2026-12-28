@@ -338,6 +338,15 @@ Timed combat effects use their declared clock:
 Turn Authority **1.3.7** exposes the Player turn-end callback; CORE_ENTRY **1.9.127** executes the clock-specific countdowns. Skill Ledger **1.0.41** declares the intended duration units. Dog's Subsume uses two independent clocks: Dog's restraint advances on Player returns and the target's negative latch advances on Yōma turns. Enemy Crystal Stacks retain their explicit two-turn expiry; Soul Etcher Crystallize retains its two-Player-return window, expiring on the second return before the Player acts.
 
 
+## Press Turn pool consumption — Turn Authority 1.3.15
+
+Each completed participant action consumes one full icon from that participant's side's shared Press Turn pool. This applies equally to the Player and every Party Companion, and to every Enemy. Skipped or interrupted scheduled actions also consume the scheduled participant's full icon when they advance that participant's turn. The pool snapshot is published immediately after each consumption so the Interface updates the spent glyph state without waiting for the next phase transition. Half-icons, partial attenuation, and weakness / critical bonuses are not part of this interim rule.
+
+
+## Press Turn action-resolution boundary
+
+A Press Turn icon is spent by its participant's resolved action, not by phase or round progression. Player Combat Authority reserves one Party icon when a validated Player action begins, before hit, miss, dodge, or other outcome resolution. Turn Authority publishes the changed pool immediately; the subsequent action-completion call advances the phase without charging a second icon. Actions that resolve without consuming the Player turn refund the reservation. Direct Player command routes that complete through Turn Authority retain one fallback charge at action completion. Companion and Enemy icons are consumed by their individual action handlers; phase transitions do not independently spend icons.
+
 ## Press Turn action-start consumption — Turn Authority 1.3.16
 
 A Press Turn icon is consumed at the beginning of the participant's action, not by turn or phase progression. A validated Player action consumes one Party icon before hit, miss, dodge, or other action outcomes are resolved. A Companion consumes one Party icon when its individual action handler begins that action. An Enemy consumes one Enemy icon when its individual action handler begins that action. One action consumes one icon regardless of the number of targets affected. Turn Authority publishes the changed pool immediately after consumption, and the Interface renders the updated spent glyphs from that snapshot without waiting for phase progression. Turn progression does not independently consume an icon for an action that has already been charged. Outcome penalties and additional consumption for miss, dodge, block, null, absorb, or reflect are not defined by this rule.
