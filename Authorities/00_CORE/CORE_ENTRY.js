@@ -5424,7 +5424,7 @@ function resolvePlayerRoundStartDurations() {
             if (!playerRoundTypes.has(condition.type) || !Number.isFinite(Number(condition.remainingTurns))) continue;
             if (condition.type === "brawler_athletics" &&
                 round <= Number(condition.createdRound ?? -1)) continue;
-            if (condition.type === "inspired" && participant.id === "player" && false) {
+            if (condition.type === "inspired" && participant.id === "player") {
                 const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                 const nextMp = Math.min(playerState.maxMp, playerState.mp + (Number(condition.mpPerTurn) || 1));
                 if (nextMp > playerState.mp) {
@@ -5635,7 +5635,7 @@ async function resolveRoundEffects() {
                     logCombat("Craft Bullet is available again.");
                 }
             }
-            if (condition.type === "inspired" && participant.id === "player") {
+            if (condition.type === "inspired" && participant.id === "player" && false) {
                 const playerState = GAME_STATE_AUTHORITY.getPlayerState();
                 const nextMp = Math.min(playerState.maxMp, playerState.mp + (Number(condition.mpPerTurn) || 1));
                 if (nextMp > playerState.mp) {
