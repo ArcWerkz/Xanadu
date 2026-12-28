@@ -328,3 +328,8 @@ The Body Horror Heart's white mechanical-counter readout now displays the normal
 The Body Horror Heart's normalized HP readout now carries six decimal places of precision. The primary counter displays the first four decimal places (for example, 0.4625); a smaller superscript micro value displays the remaining two digits (46), representing the same six-decimal ratio (0.462546). Both portions are formatted from the same clamped current-HP / maximum-HP ratio that drives the blood fill. The micro value is part of the same unframed clickable Heart transfer control; the accessible label continues to announce actual HP and percentage.
 
 XMAP map-selection thumbnails are keyed by the archive ID, not the individual floor ID. When a map is selected, the Interface resolves the archive's designated `previewFloor` snapshot and generates it on demand if the persistent cache is empty. Every floor entry in the same XMAP uses that archive thumbnail; the camera pose comes from that floor's `previewPlayer` marker.
+
+
+## Service Panel availability in the Main Menu — Interface Authority 1.26.112
+
+The Service Panel gear and opened header remain available while the Main Menu is active. The Main Menu no longer applies its header-hiding rule to the Service Panel. The gear opens the header and the selected service pane above the Main Menu; service navigation and existing service actions remain usable. Gameplay movement dismissal remains disabled while the Main Menu is active, so navigating menu controls does not unexpectedly close the Service Panel. Source-level verification only; no live browser or menu interaction test has been performed.
