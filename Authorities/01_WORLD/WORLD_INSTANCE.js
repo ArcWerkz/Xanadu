@@ -2287,6 +2287,43 @@ export function createWorldInstance(options = {}) {
         );
     }
 
+    function restoreFalseWallTarget(id) {
+        if (observationTargetById.has(id)) return true;
+        if (id.startsWith("false_wall_segment_")) {
+            const coords = id.slice("false_wall_segment_".length).split("_").map(Number);
+            if (coords.length !== 4 || !coords.every(Number.isFinite)) return false;
+            const [x1, z1, x2, z2] = coords;
+            const midX = (x1 + x2) / 2 + 0.5, midZ = (z1 + z2) / 2 + 0.5;
+            const horizontal = Math.abs(z2 - z1) < 0.0001, length = Math.hypot(x2 - x1, z2 - z1);
+            const targetMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(horizontal ? length : 0.10, 2.4, horizontal ? 0.10 : length),
+                new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+            );
+            targetMesh.position.set(midX, 1.2, midZ);
+            targetMesh.name = "FALSE_WALL_SEGMENT_TARGET_" + coords.join("_");
+            world.add(targetMesh);
+            const hintX = Math.max(0, Math.min(mapData.width - 1, Math.floor(midX)));
+            const hintZ = Math.max(0, Math.min(mapData.height - 1, Math.floor(midZ)));
+            registerObservationTarget({ id, type: "false_wall", object: targetMesh, x: hintX, z: hintZ, label: "False Wall", metadata: { x1, z1, x2, z2 }, describe: () => "The wall surface feels subtly out of place." });
+            addHintOutline(targetMesh, hintX, hintZ);
+        } else {
+            const match = /^false_wall_(-?\d+)_(-?\d+)$/.exec(id);
+            if (!match) return false;
+            const x = Number(match[1]), z = Number(match[2]);
+            const targetMesh = new THREE.Mesh(
+                new THREE.BoxGeometry(0.82, 2.4, 0.10),
+                new THREE.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false })
+            );
+            targetMesh.position.set(x + 0.5, 1.2, z + 0.5);
+            targetMesh.name = "FALSE_WALL_TARGET_" + x + "_" + z;
+            world.add(targetMesh);
+            registerObservationTarget({ id, type: "false_wall", object: targetMesh, x, z, label: "False Wall", metadata: { x, z }, describe: () => "The wall surface feels subtly out of place." });
+            addHintOutline(targetMesh, x, z);
+        }
+        destroyedFalseWalls.delete(id);
+        return true;
+    }
+
     /* -----------------------------------------------------
        INSTANCE API
        ----------------------------------------------------- */
@@ -2421,7 +2458,9 @@ export function createWorldInstance(options = {}) {
             for(const id of emptyChests){const chest=chestById.get(id);if(chest&&!chest.destroyed&&!chest.opened)depleteChest(chest);}
             for(const id of extinguishedCandles){const candle=candleById.get(id);if(candle){candle.extinguished=true;candle.flame.visible=false;candle.light.intensity=0;}}
             blockedYomaEdges.clear();for(const key of Array.isArray(persistentState.blockedYomaEdges)?persistentState.blockedYomaEdges:[])if(typeof key==="string")blockedYomaEdges.add(key);
-            destroyedFalseWalls.clear();for(const id of Array.isArray(persistentState.destroyedFalseWalls)?persistentState.destroyedFalseWalls:[])if(typeof id==="string")destroyFalseWall(id);
+            const desiredDestroyedFalseWalls = new Set(Array.isArray(persistentState.destroyedFalseWalls) ? persistentState.destroyedFalseWalls : []);
+            for (const id of [...destroyedFalseWalls]) if (!desiredDestroyedFalseWalls.has(id)) restoreFalseWallTarget(id);
+            for (const id of desiredDestroyedFalseWalls) if (typeof id === "string" && !destroyedFalseWalls.has(id)) this.destroyFalseWall(id);
             return true;
         },
 
