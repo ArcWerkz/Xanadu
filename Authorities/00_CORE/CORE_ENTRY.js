@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.154
+   Version: 1.9.155
 
    Responsibilities:
    - Register all runtime authorities.
@@ -294,6 +294,7 @@ async function restoreHostileBlobExact(blobToken) {
                 encounter,
                 manifestations: manifestations.manifestations,
                 lastTriggeredManifestation: manifestations.lastTriggeredManifestation,
+                nextManifestationNumber: manifestations.nextManifestationNumber,
                 stalkerMarkers,
                 mapId: payload.mapId,
                 stalkerEncounterNumber: payload.stalkerEncounterNumber,
