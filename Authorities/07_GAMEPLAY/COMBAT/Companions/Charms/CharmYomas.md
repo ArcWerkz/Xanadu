@@ -134,3 +134,8 @@ The current Skill Ledger assigns Dissonance to `companion_yoma`. This dossier's 
 ## Source discrepancies — Cursed Pot and Dissonance
 
 The current design specifies a **100 Gold** payment per Cursed Pot combat-turn resolution (for its existing two-resolution lifecycle). `CORE_ENTRY.js` still deducts **1,000 Gold** per resolution. Runtime has not yet been reconciled with this dossier. Dissonance scope is described in the Yōma dossier as friendly Yōma Companions broadly and is supported by CORE's Companion-turn check; the Skill Ledger labels its target `companion_yoma`. Confirm the exact intended category boundary if the runtime predicate is changed.
+
+
+## Charm Yōma Press Turn action boundary
+
+When a summoned Charm Yōma's scheduled Companion action begins, one icon is consumed from the shared Party Press Turn pool before its attack or skill resolves. Each Charm Yōma action consumes one icon regardless of the number of targets affected. The updated pool is published immediately; phase progression does not charge the same action again.
