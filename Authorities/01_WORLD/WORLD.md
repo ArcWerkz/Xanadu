@@ -10,7 +10,7 @@ False Candle **EXTINGUISH** activates its associated False Door switch. Associat
 
 Booby-Trapped Chests remain special instance chests and distinct from Mimic Chests and ordinary loot chests. Their DISARM outcomes are resolved by CORE. Booby-Trapped Doors and Magically Sealed Doors retain their own observation identities and state, separate from normal keyed doors. World Instance exposes the target lookup and world-state operations needed by CORE without merging these object types.
 
-World Authority: **1.14.2**. World Instance: **1.7.17**. This is a dossier/specification update; runtime code is not changed by this entry.
+World Authority: **1.14.2**. World Instance: **1.7.18**. Runtime room-local hint visibility, observation action metadata, and False Wall demolition support are implemented in WORLD_INSTANCE.js. Source-level checks only; no live browser or in-game test has been performed.
 
 ## Deceptive object registration and Eye target data — World Instance 1.7.14
 
