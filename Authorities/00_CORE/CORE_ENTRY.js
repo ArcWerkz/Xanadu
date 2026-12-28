@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.137
+   Version: 1.9.138
 
    Responsibilities:
    - Register all runtime authorities.
@@ -1977,26 +1977,54 @@ function resolveSoulEtcherAbsorb(casterId, automatic = false) {
     if (!caster || Number(caster.vitals?.hp) <= 0 || targets.length === 0) return false;
     const target = targets[Math.floor(Math.random() * targets.length)];
     if (Math.random() < MEDIUM_CHANCE) {
+        const absorbedRemainingHp = Math.max(0, Number(target.vitals?.hp) || 0);
+        const absorbedMaxHp = Math.max(0, Number(target.vitals?.maxHp) || absorbedRemainingHp);
+        const immediateRecovery = Math.min(absorbedRemainingHp, Math.floor(absorbedMaxHp * 0.5));
         BATTLE_AUTHORITY.updateParticipant(target.id, { vitals: { ...target.vitals, hp: 0 } });
         resolveSoulEtcherPrimedCompanionDeath(target.id, casterId);
         getSoulEtcherSlotOccupants(true);
         logCombat(target.name + " was killed by Absorb.");
         const latestCaster = BATTLE_AUTHORITY.getParticipant(casterId);
+        if (latestCaster && immediateRecovery > 0) {
+            if (casterId === "player") {
+                const playerState = GAME_STATE_AUTHORITY.getPlayerState();
+                const currentHp = Number(latestCaster.vitals?.hp) || 0;
+                const maxPlayerHp = Number(playerState?.maxHp) || Number(latestCaster.vitals?.maxHp) || currentHp;
+                const restoredHp = Math.min(maxPlayerHp, currentHp + immediateRecovery);
+                GAME_STATE_AUTHORITY.updatePlayer({ hp: restoredHp });
+                BATTLE_AUTHORITY.updateParticipant(casterId, {
+                    vitals: { ...latestCaster.vitals, hp: restoredHp }
+                });
+            } else {
+                const restoredHp = (Number(latestCaster.vitals?.hp) || 0) + immediateRecovery;
+                const metadata = { ...(latestCaster.metadata || {}) };
+                if (metadata.soulEtcherStage === "organelle") {
+                    metadata.organelleHpGained = Math.max(0, Number(metadata.organelleHpGained) || 0) + immediateRecovery;
+                    metadata.organellePeakHp = Math.max(Number(metadata.organellePeakHp) || 2, restoredHp);
+                }
+                BATTLE_AUTHORITY.updateParticipant(casterId, {
+                    vitals: { ...latestCaster.vitals, hp: restoredHp, ...(latestCaster.vitals.maxHp ? { maxHp: Math.max(latestCaster.vitals.maxHp, restoredHp) } : {}) },
+                    metadata
+                });
+            }
+        }
+        const casterAfterRecovery = BATTLE_AUTHORITY.getParticipant(casterId);
         BATTLE_AUTHORITY.updateParticipant(casterId, {
             conditions: [
-                ...(latestCaster.conditions || []).filter(condition =>
+                ...(casterAfterRecovery.conditions || []).filter(condition =>
                     condition.type !== "soul_etcher_absorb_regen" && condition.type !== "guard"
                 ),
                 { type: "soul_etcher_absorb_regen", sourceId: casterId, remainingTurns: 2, hpPerTurn: 1 },
                 { type: "guard", sourceId: casterId, remainingTurns: 1, maxIncomingDamage: 1 }
             ],
             ...(casterId === "player" ? {
-                metadata: { ...(latestCaster.metadata || {}), soulEtcherAbsorbResult: "success" }
+                metadata: { ...(casterAfterRecovery.metadata || {}), soulEtcherAbsorbResult: "success" }
             } : {})
         });
         logCombat(caster.name + (automatic ? " automatically used" : " used") +
-            " Absorb and killed " + target.name + ". " + caster.name +
-            " will recover 1 HP at the start of its next 2 turns.");
+            " Absorb and killed " + target.name + ". " + caster.name + " recovered " +
+            immediateRecovery + " HP from the target's remaining HP and will recover 1 HP " +
+            "at the start of its next 2 turns.");
         return { success: true, targetId: target.id };
     }
     const damage = applyCombatDamage(casterId, 2, null, false, false, false);
