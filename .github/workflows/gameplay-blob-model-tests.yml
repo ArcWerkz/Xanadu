@@ -1,5 +1,5 @@
 # Focused regression checks for the Section One Gameplay persistence model.
-name: Gameplay Blob Model Tests
+name: Gameplay and Hostile Blob Model Tests
 
 on:
   push:
@@ -12,7 +12,7 @@ on:
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_BLOB_COMMIT_ADAPTER.js"
       - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs"
-      - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.browser.test.mjs"
+      - "Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.browser.test.mjs"\n      - "Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.js"\n      - "Authorities/07_GAMEPLAY/HOSTILE_BLOB_COMMIT_ADAPTER.js"\n      - "Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.test.mjs"\n      - "Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.browser.test.mjs"\n      - "Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_ENCOUNTER_AUTHORITY.js"\n      - "Authorities/07_GAMEPLAY/COMBAT/Yoma/YOMA_MANIFESTATION_AUTHORITY.js"
       - ".github/workflows/gameplay-blob-model-tests.yml"
   workflow_dispatch:
 
@@ -34,7 +34,7 @@ jobs:
       - name: Run Gameplay blob model tests
         run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/GAMEPLAY_STATE_BLOB_RECEPTACLE.test.mjs
 
-      - name: Set up browser test dependencies
+      - name: Run Hostile blob model tests\n        run: node --experimental-default-type=module --test Authorities/07_GAMEPLAY/HOSTILE_STATE_BLOB_RECEPTACLE.test.mjs\n\n      - name: Set up browser test dependencies
         run: |
           npm install --no-save playwright
           npx playwright install --with-deps chromium
