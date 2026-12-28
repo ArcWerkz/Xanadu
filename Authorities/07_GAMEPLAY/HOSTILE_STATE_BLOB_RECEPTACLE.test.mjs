@@ -24,7 +24,7 @@ test("Hostile category writes immutable content and separate event identities", 
 });
 
 test("Hostile exact restore validates before applying and verifies the resulting owner state", async () => {
-    const receptacle = createHostileStateBlobReceptacle({ storage: createMemoryHostileBlobStorage(), sessionId: "restore-session", idFactory: () => "restore-event" });
+    const receptacle = createHostileStateBlobReceptacle({ storage: createMemoryHostileBlobStorage(), sessionId: "restore-session", idFactory: (() => { let id = 0; return () => "restore-event-" + (++id); })() });
     const source = { encounter: { movementSteps: 7 }, manifestations: [{ id: "m2", active: true, triggered: false }], stalkers: [] };
     const captured = await receptacle.captureCommitted(source, { reason: "checkpoint" });
     let live = { encounter: { movementSteps: 0 }, manifestations: [], stalkers: [] };
