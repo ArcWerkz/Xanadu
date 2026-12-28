@@ -1,10 +1,10 @@
-## 2026-12-28 — Retain source branch across map loads
+## 2026-12-28 — Retain selected runtime sandbox across page reloads
 
-- The entry page now stores the successfully loaded source branch in session storage and automatically resumes that branch when the page is reloaded in the same browser tab.
-- Map loads and gameplay navigation no longer reopen the source-branch selector or require the player to choose a sandbox again.
-- A failed automatic resume clears the stale selection and restores the branch selector so another branch can be chosen.
-- Selection is scoped to the browser tab session; a new tab/session starts with branch selection.
-- Updated the root entry page only; gameplay Authorities and branch runtime code are unchanged.
+- The published entry page stores the successfully loaded source branch in `sessionStorage` and automatically resumes that branch when the page is reloaded in the same browser tab. Map loads and gameplay navigation do not reopen the branch selector.
+- The entry page resolves the selected branch to an immutable Git commit SHA and imports the runtime entry module from jsDelivr at that exact revision. The selected branch name is passed to CORE as `xanaduRef` for branch-sensitive content discovery.
+- A failed automatic resume clears the stale selection and restores the branch selector for retry. A new tab/session starts with branch selection.
+- This selects the complete client runtime source revision for the current tab. It does not implement cross-branch world-data streaming, multiplayer server isolation, or server-side virtual machines.
+- Updated `index.html`, this changelog, and `WORLD_BRANCH_STREAMING_DOSSIER.md`. No gameplay Authorities or Authority versions changed.
 
 ## 2026-12-28 — Implement HUMANITY favorable world-event modifier
 
