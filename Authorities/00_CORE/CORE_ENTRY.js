@@ -8229,7 +8229,7 @@ function resolveDeceptivePrompt(accepted) {
                 const afterCost=GAME_STATE_AUTHORITY.getPlayerState();
                 const surcharge=afterCost.mp>0&&Math.random()<LOW_CHANCE;
                 if(surcharge)GAME_STATE_AUTHORITY.updatePlayer({mp:afterCost.mp-1});
-                if(world?.dispelDoor?.(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The seal breaks and the door opens."+(surcharge?" The attempt consumes an additional 1 MP." : ""),"interaction");
+                if(WORLD_AUTHORITY.dispelDoor(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The seal breaks and the door opens."+(surcharge?" The attempt consumes an additional 1 MP." : ""),"interaction");
                 else GAME_STATE_AUTHORITY.addLog("The seal fades, but the door cannot open.","interaction");
             }else GAME_STATE_AUTHORITY.addLog("The dispel fails. The seal remains.","interaction");
         }
@@ -8250,16 +8250,16 @@ function resolveDeceptivePrompt(accepted) {
                 encounterStarted=beginStalkerEncounter(marker,{x:target.x,z:target.z},"booby-chest");
             }
             if(encounterStarted){
-                world?.setChestEmpty?.(target.metadata?.chestId);
+                WORLD_AUTHORITY.setChestEmpty(target.metadata?.chestId);
                 GAME_STATE_AUTHORITY.addLog("A Stalker emerges from the chest. It will drop Gold when defeated.","exploration");
             }else{
                 GAME_STATE_AUTHORITY.addLog("The chest shudders, but the Stalker cannot emerge. The chest remains active.","system");
             }
         }else if(chestOutcome==="reward"){
             awardSpecialChestLoot();
-            world?.setChestEmpty?.(target.metadata?.chestId);
+            WORLD_AUTHORITY.setChestEmpty(target.metadata?.chestId);
         }else{
-            world?.destroyChest?.(target.metadata?.chestId);
+            WORLD_AUTHORITY.destroyChest(target.metadata?.chestId);
             const player=GAME_STATE_AUTHORITY.getPlayerState();
             GAME_STATE_AUTHORITY.updatePlayer({hp:Math.max(0,player.hp-1)});
             GAME_STATE_AUTHORITY.addLog("The chest is destroyed and its trap deals 1 damage.","interaction");
@@ -8271,7 +8271,7 @@ function resolveDeceptivePrompt(accepted) {
             {id:"failed",chance:1-MEDIUM_CHANCE*2,polarity:"neutral"}
         ]);
         if(outcome==="open"){if(world?.dispelDoor?.(target.metadata?.doorId))GAME_STATE_AUTHORITY.addLog("The trapped door opens without harming you.","interaction");else GAME_STATE_AUTHORITY.addLog("The door resists the lockpick.","interaction");}
-        else if(outcome==="damaged"){world?.setDoorDamaged?.(target.metadata?.doorId);GAME_STATE_AUTHORITY.addLog("The lockpick damages the door. It is now blocked.","interaction");}
+        else if(outcome==="damaged"){WORLD_AUTHORITY.setDoorDamaged(target.metadata?.doorId);GAME_STATE_AUTHORITY.addLog("The lockpick damages the door. It is now blocked.","interaction");}
         else GAME_STATE_AUTHORITY.addLog("The lockpick catches, but the door does not yield.","interaction");
     }
     INTERFACE_AUTHORITY.setInteractionButtonMode("INSPECT");
@@ -8297,8 +8297,9 @@ function resolveEyeTargetAction(targetId,action) {
     }
     if(action==="EXTINGUISH"&&target.type==="false_candle"){
         const candleId=target.metadata?.candleId;
-        if(!world.extinguishCandle(candleId)){GAME_STATE_AUTHORITY.addLog("The candle is already extinguished.","exploration");return;}
+        if(!WORLD_AUTHORITY.extinguishCandle(candleId)){GAME_STATE_AUTHORITY.addLog("The candle is already extinguished.","exploration");return;}
         extinguishedFalseCandles.add(candleId);
+        WORLD_AUTHORITY.setWorldRuntimeRecord("extinguishedFalseCandles", [...extinguishedFalseCandles]);
         const doorKeys=falseCandleDoorLinks.get(candleId)||[];
         if(doorKeys.length){
             let opened=0,waiting=0,remoteReady=0;
@@ -9341,7 +9342,6 @@ console.info(
         startGameplayBlobCapture();
                     startHostileBlobCapture();
                     startWorldBlobCapture();
-                    startWorldBlobCapture();
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
@@ -9501,6 +9501,10 @@ console.info(
                     if (hostileBlobRuntime) {
                         hostileBlobRuntime.close().catch(error => console.error("[XANADU] Hostile capture close failed during fresh-session reset.", error));
                         hostileBlobRuntime = null;
+                    }
+                    if (worldBlobRuntime) {
+                        worldBlobRuntime.close().catch(error => console.error("[XANADU] World capture close failed during menu reset.", error));
+                        worldBlobRuntime = null;
                     }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
