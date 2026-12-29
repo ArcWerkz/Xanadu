@@ -282,9 +282,9 @@ The repository now has a working entry-page mechanism for selecting which comple
 - The selected branch is resolved through the GitHub Commits API to its current 40-character commit SHA.
 - The runtime entry module is imported from jsDelivr using that immutable commit SHA. All relative ES module imports therefore resolve within the same repository revision.
 - The original branch name is passed to CORE through the `xanaduRef` query parameter so branch-sensitive repository content discovery can use the selected source ref.
-- The successful branch choice is stored in `sessionStorage` under `xanadu.sourceBranch`. On reload in the same tab session, the entry page automatically resumes that branch without reopening the selector.
-- If automatic resume or module loading fails, the stale stored selection is cleared and the selector is restored for manual retry.
-- A new tab/session begins with branch selection. The selection is not a cross-device account preference or a durable server-side setting.
+- The branch choice is not stored in browser storage. Every fresh page load and reload begins with the selector visible and requires an explicit branch selection.
+- After the selected entry module imports successfully, the entry shell sets the in-memory `window.XANADU_BOOT.state.branchSelected` flag and hides the selector for that runtime. The flag is recreated as false on reload.
+- If branch resolution or module loading fails, the selector remains or becomes visible and the controls are restored for retry.
 
 ### Isolation boundary
 
@@ -298,8 +298,8 @@ The implemented selector switches the source revision for the entire runtime at 
 
 ### Verified implementation location
 
-- `index.html` on `main`: branch selection, branch-to-commit resolution, immutable jsDelivr module import, session retention, automatic resume, and recoverable failure behavior.
-- `CHANGELOG.md` on `main`: implementation and session-retention history.
+- `index.html` on `Performance/garbage-collection`: branch selection, branch-to-commit resolution, immutable jsDelivr module import, in-memory selector dismissal, reload-visible selection, and recoverable failure behavior.
+- `CHANGELOG.md` on `Performance/garbage-collection`: implementation and lifecycle history.
 - No gameplay Authority version was changed for this entry-page behavior.
 
 **Implementation status:** Runtime source-sandbox selection — implemented. Cross-branch world-data streaming — not implemented.
