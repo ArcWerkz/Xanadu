@@ -5033,3 +5033,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 ## 2026-12-29 — Reconcile Map-Map dossier branch metadata
 
 - Updated the root Map-Map dossier's current working-branch metadata to `Designer/map-suite`; retained historical `Performance/garbage-collection` references inside the earlier implementation record.
+
+
+## 2026-12-29 — Add WebGL 3D prop transform gizmo
+
+- Added Move / Rotate / Scale raycast gizmo handles to the existing Three.js Structure Editor.
+- Persisted prop offset, Euler rotation, and scale separately from structure association, snap-point identity, and pin data.
+- Updated the room Viewfinder runtime path to apply authored transforms to matching placements.
+- Added cleanup for transient gizmo geometry/materials and stale prop selection when replacing structure models.
+- No new dependencies, renderer architecture, map-format version, or World Instance Authority version changes.
+- Source checks only; browser/WebGL interaction remains unverified.
