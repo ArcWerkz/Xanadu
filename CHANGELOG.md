@@ -1,3 +1,14 @@
+## 2026-12-28 — Reconcile gameplay dossiers and record code discrepancies
+
+- Audited all 39 Markdown dossiers under `Authorities/` on `Performance/garbage-collection` against the current runtime source and gameplay contracts.
+- Updated the Player, Combat, Combat Flow, CORE, Dog, Charm Yōma, Yōma, Hunter, Mercenary, Soul Etcher, Dosa, Gameplay State, and Interface dossiers where current rules, probabilities, or implementation status had drifted.
+- Reconciled High Chance to **75%** throughout the affected dossiers. Updated Dog Brace to its current 40% reactive Swipe / 75% Great Hunt / 75% reward behavior, retained the current 1-turn duration and 2-turn cooldown, and removed obsolete Light-heal / Dark-Freeze behavior from the Player dossier.
+- Corrected Player dossier references for Mercenary Adrenaline (normal cast does not consume ammunition) and Dosa Purify's reciprocal Light/Dark balance delta.
+- Corrected Gameplay State documentation: Dog's Form 5 Spellbook Transfer UI and replacement flow are connected; Gameplay State remains the transaction owner.
+- Added `CODE_DISCREPANCY_REGISTER.md` with confirmed runtime defects, source/registry mismatches, missing execution routes, and architecture drift. No gameplay code was changed in this documentation pass.
+- Confirmed findings include Cursed Pot charging 1,000 rather than 100 Gold; Hound Eat and Fire Shot Burn using hard-coded 65% despite High Chance being 75%; Skill Ledger probability and Purify balance metadata drift; missing Spellbook execution routes; incomplete Old Hag accessory shop stock/pricing; Dog Form 1 / Form 15 abilities not implemented; and missing end-to-end World-object inline links in runtime logs.
+- Live in-game playtest and visual verification were not performed.
+
 ## 2026-12-28 — Make battle phase indicator non-obstructive
 
 - Interface Authority **1.27.13** removes the dim full-screen background and backdrop blur from the transient battle phase presentation.
