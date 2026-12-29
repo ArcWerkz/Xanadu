@@ -3,7 +3,7 @@
 World Instance retains ownership of player position, orientation, collision, traversal, movement animation, and successful-step processing. Input is routed through the World-local `WORLD_ACTUATION.js` support module; this is not a new Authority and does not move player or world-state ownership.
 
 The actuation gate separates three input paths:
-- **Forward:** holding W / Up drives a continuous one-tile impulse stream. While a movement animation is active, the gate retains at most one pending step. When the current animation completes, that step is dispatched through the existing World movement method and is validated against the then-current World state. Releasing Forward clears the pending step. A blocked step stops further attempts until the key is released and pressed again.
+- **Forward:** holding W / Up drives a continuous one-tile impulse stream. While a movement animation is active, the gate retains at most one pending step. When the current animation completes, that step is dispatched through the existing World movement method and is validated against the then-current World state. Releasing Forward or losing window focus clears the pending step. A blocked step stops further attempts until the key is released and pressed again.
 - **Turn:** A / Left and D / Right dispatch independent discrete quarter-turn commands. They do not use the Forward buffer.
 - **Pop:** S / Down dispatches one discrete 180-degree turn command. It is not implemented as two quarter-turn commands and uses a deterministic half-turn animation direction.
 
