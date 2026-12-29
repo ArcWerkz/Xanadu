@@ -49,14 +49,19 @@ The File dropdown is positioned immediately left of Toolbox controls and provide
 
 | Action | Contract |
 |---|---|
-| Open Map | Opens one XMAP archive, or one BMP with an optional matching `.mapdata` or `.objects.json` sidecar. Supported sidecar data is restored, including placements, walls, deceptive states, transitions, and backdrop paint records. |
+| Open Map | Decodes one XMAP archive, or one BMP with an optional matching `.mapdata` or `.objects.json` sidecar, into a staged candidate. A YES / NO dialog describes the replacement before the working document is changed. Supported sidecar data is restored, including placements, walls, deceptive states, transitions, and backdrop paint records. |
 | Export Map · XMAP | Exports the complete multi-floor dungeon as one ZIP-based XMAP archive. |
 | Export Map · BMP | Exports the active floor BMP plus matching `.mapdata` sidecar. |
 | Share Map | Creates an XMAP and uses the operating-system share sheet when Web Share file support exists; otherwise downloads the XMAP. Destinations such as email/Bluetooth depend on device share targets. |
+| Inspect cached preview | Reads the existing Map Snapshot Cache through its read-only `getCachedXmapSnapshot()` API and displays the stored Preview Floor image. It does not write or prune cache records. |
+| Cache working XMAP revision | Adds a complete XMAP Blob as a new immutable revision to the Designer's separate IndexedDB cache. A YES / NO prompt precedes the write; existing revisions are never replaced or deleted by this UI. |
+| Restore latest cached XMAP | Reads the latest cached revision for the current map ID and stages it for replacement. A YES / NO prompt is required; the cached revision remains stored. |
 | Git-commit | Uploads the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/<id>.xmap` on a branch selected from the live GitHub branch list. The current suite branch is preselected when available; the target path remains fixed to the Maps directory. The Map-Map applet's four panes can each be popped out as movable, resizable in-application windows and docked back into the workspace. Requires a fine-grained GitHub token with Contents: Read and write for `ArcWerkz/Xanadu`; token is requested at action time and is not stored in browser storage or map data. Existing files are updated using their current blob SHA. |
-| Import BMP | Imports raw BMP terrain and edge channels as a working base; deliberately ignores sidecars. |
+| Import BMP | Stages raw BMP terrain and edge channels, then requires YES / NO confirmation before replacing the working document; deliberately ignores sidecars. |
 
-Git-commit is one XMAP file per operation. It does not upload a loose BMP/sidecar pair or multiple files atomically. Network access and GitHub authorization are required.
+Git-commit is one XMAP file per operation. It does not upload a loose BMP/sidecar pair or multiple files atomically. Network access and GitHub authorization are required. Branch enumeration and authenticated upload are source-inspected but not yet browser-tested.
+
+**Cache safety boundary:** the Designer's working-document cache uses a separate IndexedDB database and append-only `add()` writes. The UI does not expose deletion or overwrite operations. The existing Map Snapshot Cache is accessed read-only; its current `generateXmapSnapshots()` routine prunes older records, so the Designer does not call it for cache writes.
 
 **Interchange constraints**
 - XMAP is the primary whole-dungeon package: one ZIP-based `.xmap` contains `dungeon.json`, ordered floors, BMP terrain, and complete per-floor mapdata.
@@ -134,3 +139,11 @@ When a test is performed, record its environment, exact operation, result, and a
 - Added POPOUT / DOCK controls to the Map-Map Room View, Prop Browser, Structure Editor, and Object Lighting / Ambient panes.
 - Detached panes remain the original DOM nodes, retaining their controls and active preview/editor instances. They can be dragged by their title bars, resized, and docked back. Closing Map-Map restores all panes to the grid.
 - This is an in-app window system, not separate OS/browser windows. Source inspection only; browser drag, resize, and WebGL interaction remain unverified.
+
+
+### 2026-12-29 — Confirmed import, immutable working cache, and restore
+- Open Map and raw BMP import now decode into a candidate and show a YES / NO replacement prompt before `applyOpenedMap()` changes the working document. Cancelling leaves the current document and undo history untouched.
+- Added read-only inspection of the existing Map Snapshot Cache through its current `getCachedXmapSnapshot()` API.
+- Added a separate `xanadu-map-authoring-cache` IndexedDB store. Cache Working XMAP adds an immutable revision only after explicit YES confirmation; Restore Latest Cached XMAP stages and validates the latest revision and requires a second explicit confirmation before replacing the working document.
+- Existing cached revisions are never overwritten or deleted by the Designer UI. The existing Map Snapshot Cache write routine is not used because it prunes prior records.
+- Static source checks only; browser IndexedDB, file picker, import confirmation, and restore behavior remain unverified.
