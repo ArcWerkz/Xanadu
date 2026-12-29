@@ -196,3 +196,12 @@ Implemented Map-Map behavior:
 These capabilities are distinct from unimplemented Map-Map work. Ambient AO is stored but not rendered as surface attenuation; there is no shadow pipeline. Zone footprint behavior, full prop/model editing, snap-point editing, and the remaining disconnected panes are not claimed implemented. The Viewfinder remains a captured image rather than a continuously interactive GL viewport.
 
 Verification to date is source-level. Browser interaction, WebGL appearance, texture loading, and XMAP save/load round-trip testing remain outstanding. See the root `MAP_MAP_DOSSIER.md` for the pass-by-pass implementation record and persistence/runtime boundary.
+
+
+## Smart Trace wall connection geometry — implemented
+
+Smart Trace resolves its pointer anchor against each existing independent authored wall segment. Every segment exposes derived connection nodes at both endpoints, the quarter points, midpoint, and three-quarter point. A nearby pointer may attach to those nodes within 0.18 map-cell units; otherwise the existing grid-intersection fallback is retained. The snap test projects onto actual segment geometry and therefore also works for angled records.
+
+Committed orthogonal runs retain their existing one-cell independent segment records. Angled runs are now accepted as independent segment records using the same coordinate convention and XMAP serialization. Coincident angled records are suppressed without merging or rewriting existing records. Connection nodes are derived at edit time and are not serialized, so Map-Map record identity and the existing wallSegment format remain unchanged.
+
+Verification boundary: source-level checks confirm the snapping candidates, angled record path, and unchanged XMAP serialization. Browser pointer feel, 3D seam appearance, and measured performance have not been benchmarked.
