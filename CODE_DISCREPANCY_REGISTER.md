@@ -7,6 +7,12 @@ This register records differences between the current runtime, its declarative r
 
 ## Resolved in this pass
 
+### Purify execution chain and declarative rules now agree
+- **Runtime:** CORE implements the redesigned Purify costs, cooldown, independent instant-kill and Yōma-backlash rolls, and automatic Bakaneko Coin byproduct lifecycle.
+- **Skill Ledger:** Purify now declares all-MP/all-5-Light cost, the 3-Player-turn cooldown, canonical 40%/20%/75% chance tiers, 50%-MAX-HP backlash, and non-inventory automatic Coin semantics.
+- **Player and Dosa dossiers:** The Player, canonical Dosa, and Dosa path dossiers now describe the same execution chain and temporary Coin behavior.
+- **Status:** Resolved in runtime and documentation. No separate Coin inventory or activation route exists.
+
 ### High Chance is now consistently 75%
 - **Canonical tiers:** Low 20%, Medium 40%, High 75%, Inevitable 100%.
 - **Runtime:** `CORE_ENTRY.js` now uses the shared `HIGH_CHANCE` constant for Hunter's Hound Eat and Mercenary Fire Shot Burn.
@@ -16,18 +22,13 @@ This register records differences between the current runtime, its declarative r
 
 ## Runtime / registry discrepancies still present
 
-### 1. Purify's declared opposing-balance delta differs from runtime
-- **Runtime truth:** CORE calls `gainDosaBalance("light", 2)`; the helper subtracts the same amount from the opposing side. Purify therefore applies Light +2 / Dark -2.
-- **Registry:** `SKILL_LEDGER.js` declares `balance: { light: 2, dark: -1 }`.
-- **Status:** Registry drift. Runtime behavior is the implemented truth; the ledger declaration remains inconsistent.
-
-### 2. Hunter Hound has conflicting Discipline ownership metadata
+### 1. Hunter Hound has conflicting Discipline ownership metadata
 - **Runtime class registry:** `PLAYER_CLASS_COMBAT_AUTHORITY.js` registers `eat`, `roar`, and `swipe` under Hunter's `hound` Discipline group and executable set.
 - **Actor catalogue:** `COMBAT_ACTORS.js` exposes Hunter's `hunt` Discipline only.
 - **Presentation:** Hound is exposed as a separate Companion panel; Hunt is the Player Discipline.
 - **Status:** Metadata/architecture mismatch. The Hound CORE action handler exists; no player-facing action failure was established.
 
-### 3. Player Action Pipeline retains a mandatory Dosa-specific executor
+### 2. Player Action Pipeline retains a mandatory Dosa-specific executor
 - **Runtime:** `PLAYER_ACTION_PIPELINE.js` imports and instantiates `createDosaSkillExecutor` for every Player action pipeline and wires it as the resolver's Dosa skill route.
 - **Status:** Architecture coupling remains in runtime. The audit did not establish a current failure for non-Dosa classes.
 
