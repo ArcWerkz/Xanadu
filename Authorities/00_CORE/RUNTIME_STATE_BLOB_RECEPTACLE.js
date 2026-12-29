@@ -243,12 +243,13 @@ export function createRuntimeStateBlobReceptacle({
             const operationId = makeId("RUNTIME-OP");
             const revisionRecord = {
                 revisionKey, sessionId, revision: nextRevision, segment,
-                eventId: eventRecord.eventId, blobToken, payloadHash,
+                operationId, eventId: eventRecord.eventId, blobToken, payloadHash,
                 parentBlobToken: (await storage.getFile(sessionId))?.latestBlobToken || null,
                 timestamp: eventRecord.timestamp
             };
             const operationRecord = {
                 operationId, sessionId, revision: nextRevision, segment,
+                method: "append-event",
                 eventId: eventRecord.eventId, eventType: eventRecord.eventType,
                 blobToken, timestamp: eventRecord.timestamp
             };
@@ -308,11 +309,42 @@ export function createRuntimeStateBlobReceptacle({
             return row ? storage.getRevision(sessionId, row.revision) : null;
         },
         async restoreExact(token) {
-            const restored = await this.readBlob(token);
-            currentFile = validateFile(restored, sessionId);
-            const row = await storage.getFile(sessionId);
-            revision = row?.revision || revision;
-            return clone(currentFile);
+            const task = queue.then(async () => {
+                await initialize();
+                const blob = await storage.getBlob(token);
+                if (!blob || blob.blobToken !== token ||
+                    blob.blobToken !== "runtime://sha256/" + blob.payloadHash ||
+                    blob.payloadHash !== await hash(blob.payload)) {
+                    throw new Error("[XANADU] Runtime restore blob is missing or failed integrity verification.");
+                }
+                const restored = validateFile(blob.payload, sessionId);
+                const nextRevision = revision + 1;
+                const revisionKey = sessionId + "::" + String(nextRevision).padStart(12, "0");
+                const operationId = makeId("RUNTIME-OP");
+                const timestamp = Date.now();
+                const parentBlobToken = (await storage.getFile(sessionId))?.latestBlobToken || null;
+                const revisionRecord = {
+                    revisionKey, sessionId, revision: nextRevision,
+                    segment: "Runtime_FILE", operationId, eventId: null,
+                    blobToken: token, sourceBlobToken: token,
+                    payloadHash: blob.payloadHash, parentBlobToken, timestamp
+                };
+                const operationRecord = {
+                    operationId, sessionId, revision: nextRevision,
+                    segment: "Runtime_FILE", method: "restore-exact",
+                    eventId: null, blobToken: token, sourceBlobToken: token, timestamp
+                };
+                const fileRow = {
+                    sessionId, revision: nextRevision,
+                    latestBlobToken: token, updatedAt: timestamp
+                };
+                await storage.commit({ fileRow, blob, revisionRecord, operationRecord });
+                currentFile = restored;
+                revision = nextRevision;
+                return clone(currentFile);
+            });
+            queue = task.catch(() => undefined);
+            return task;
         },
         async flush() { await queue; return this.getStatus(); }
     });
