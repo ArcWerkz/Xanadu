@@ -5793,6 +5793,7 @@ async function continueCompanionTurn() {
     turn.processing = true;
     try {
         while (turn.index < turn.companions.length) {
+            await enemyRewardDrainPromise;
             if (BATTLE_AUTHORITY.getState().phase !== "active") {
                 companionTurnState = null;
                 return;
@@ -6441,6 +6442,7 @@ async function runEnemyTurn(payload) {
     }
     for (const enemy of payload.participants) {
         try {
+        await enemyRewardDrainPromise;
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
@@ -6649,6 +6651,7 @@ async function runEnemyTurn(payload) {
         }
     }
     flushPendingEnemyRewards();
+    await enemyRewardDrainPromise;
     if (BATTLE_AUTHORITY.getState().phase === "active" && TURN_AUTHORITY.getState().phase === "enemy") {
         await payload.complete();
     }
