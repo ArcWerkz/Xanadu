@@ -1,3 +1,14 @@
+## 2026-12-28 — Implement model-backed Log Book presentation
+
+- Advanced `INTERFACE_AUTHORITY.js` to **1.27.0** with a separate scroll glyph/window and Runtime, UI/UX, Gameplay, and World tabs. Runtime has Talk, Inspect, and Notification/Party subtabs.
+- Added owner-data rendering: Runtime segments are injected from the single Runtime persistence file; Gameplay displays the canonical Gameplay Event Log; World displays World-owned field-object/runtime-record sections; UI/UX displays persistence status/latest event.
+- Added UI/UX **Refresh UI** live recovery. It rereads current in-memory Gameplay, World, and Runtime authority state and rerenders without page reload, session/run reset, or historical snapshot restore.
+- Added cosmetic Gameplay message reveal speed, retained in the Interact UI/UX presentation snapshot; it does not alter combat or turn timing.
+- Advanced `WORLD_AUTHORITY.js` to **1.16.0** and `WORLD_INSTANCE.js` to **1.7.22**. CORE injects structured `worldReferences` into Runtime event results; Interface renders resolved World object labels as gold inline links and delegates highlighting to World. World clears the active outline when its target is unregistered.
+- Advanced `CORE_ENTRY.js` to **1.9.165** to inject Runtime segment and World model sections and subscribe to their commits.
+- Updated `Persistence_Catalog.md`, `Authorities/08_INTERFACE/INTERFACE.md`, `Authorities/01_WORLD/WORLD.md`, and `STATE_PERSISTENCE_BLOB_RECEPTACLE_DOSSIER.md`.
+- CI and live browser/gameplay interaction verification remain pending; no visual verification is claimed.
+
 ## 2026-12-28 — Add World-owned object reference and highlight bridge
 
 - Advanced `Authorities/01_WORLD/WORLD_AUTHORITY.js` to **1.16.0**.
