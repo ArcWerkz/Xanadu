@@ -82,6 +82,10 @@ try {
         if (!restored.restored || stable(live) !== stable(payload)) {
             throw new Error("Interact UI/UX exact restoration did not reproduce the source presentation record.");
         }
+        const history = await reopened.getEvents(10);
+        if (history.length !== 3 || history[0].sequence !== 1 || history[2].reason !== "exact-restore") {
+            throw new Error("Interact UI/UX ordered event history did not survive IndexedDB reinitialization.");
+        }
         const db = await new Promise((resolve, reject) => {
             const request = indexedDB.open(databaseName);
             request.onsuccess = () => resolve(request.result);
@@ -89,12 +93,13 @@ try {
         });
         const stores = Array.from(db.objectStoreNames).sort();
         db.close();
-        return { firstSequence: first.event.sequence, secondSequence: second.event.sequence, deduplicated: !second.blobStored, restored: true, stores };
+        return { firstSequence: first.event.sequence, secondSequence: second.event.sequence, historyCount: history.length, deduplicated: !second.blobStored, restored: true, stores };
     });
     assert.equal(result.firstSequence, 1);
     assert.equal(result.secondSequence, 2);
     assert.equal(result.deduplicated, true);
     assert.equal(result.restored, true);
+    assert.equal(result.historyCount, 3);
     assert.ok(result.stores.includes("events"));
     assert.ok(result.stores.includes("blobs"));
     console.log("Browser Interact UI/UX IndexedDB integration passed:", JSON.stringify(result));
