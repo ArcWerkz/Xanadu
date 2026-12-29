@@ -4731,3 +4731,13 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Reconciled `CharmYomas.md` and `CODE_DISCREPANCY_REGISTER.md` to runtime truth: Cursed Pot currently charges **1,000 Gold** per combat-turn resolution, for at most two resolutions. The former 100-Gold dossier statement was stale; no Cursed Pot runtime behavior was changed.
 - Rewrote the discrepancy register so remaining entries describe actual runtime/registry mismatches or unavailable functionality, rather than treating unimplemented dossier contracts as implemented behavior.
 - Source-level checks only; no live browser or in-game combat test was performed.
+
+
+## 2026-12-28 — Add Detonate as a separate Soul Etcher Action Command
+
+- Added Detonate to Soul Etcher's class Action Command access and canonical skill registry / ledger. Detonate becomes available on the first Player return after Primed Companions complete their next Companion turn, subject to the existing Player-facet and living-enemy requirements.
+- Routed the new Detonate command through the existing Prime / Detonate resolver. No duplicate detonation executor or altered detonation effects were introduced.
+- Restored Point as an independent command at all times; it no longer changes its label, availability, or execution behavior when Soul Etcher is Primed.
+- Updated the Player, Combat, and Interface dossiers and command presentation. Prime remains a 1 MP, no-turn Discipline action; the existing 20% Companion survival and 65% Perfect Clone bonding chances are preserved.
+- Updated Combat Actors to 1.4.12, Skill Pool to 1.3.20, Skill Ledger to 1.0.49, CORE_ENTRY to 1.9.188, and Interface Authority to 1.27.16.
+- Source-level verification only; no live browser or in-game combat test was performed.
