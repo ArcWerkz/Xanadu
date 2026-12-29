@@ -570,7 +570,7 @@ The purpose is not to serialize everything more efficiently after the fact. The 
 
 # Authority Ownership Addendum — 2026-12-28
 
-**Authority:** This addendum records the user's explicit ownership model. It supersedes the generic four-category ownership taxonomy in Sections 5 and 16 wherever they conflict. The earlier taxonomy remains historical context only. This is an architecture/ownership update, not authorization to implement or refactor runtime code.
+**Authority:** This addendum records the user's explicit ownership model. It supersedes the generic four-category ownership taxonomy in Sections 5 and 16 wherever they conflict. The earlier taxonomy remains historical context only. The initial addendum was an architecture clarification; the user's subsequent instruction authorizes implementation of the single-file Runtime persistence model. Its implemented boundary is recorded in Section 10.13.
 
 ## A. Authoritative ownership model
 
@@ -609,9 +609,9 @@ The following describes the inspected branch state and is not a claim that the p
 | Gameplay | `Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js` — v1.5.16 | Existing global player/gameplay state, inventory and related records. It exposes state/revision, commit, subscriber, and snapshot restoration pathways. Preserve this authority's global-record role; no redesign is specified. |
 | World | `Authorities/01_WORLD/WORLD_AUTHORITY.js` — v1.14.2; `Authorities/01_WORLD/WORLD_INSTANCE.js` — v1.7.21 (version observed in the prior audit; re-verify before implementation) | Existing persistent world/object state APIs and map-content persistence paths exist. Coverage must be aligned to all non-living field objects and NPC-conversation encounter starts. |
 | Hostile | `Authorities/07_GAMEPLAY/COMBAT/YOMA_ENCOUNTER_AUTHORITY.js`; `Authorities/07_GAMEPLAY/COMBAT/YOMA_MANIFESTATION_AUTHORITY.js`; orchestration in `Authorities/00_CORE/CORE_ENTRY.js` | Boss, stalker, manifestation, and combat-start responsibilities are distributed. A definitive owner interface and complete source-function inventory remain to be established. |
-| Runtime_Talk | Primarily dialogue/talker handling in `Authorities/00_CORE/CORE_ENTRY.js` | No dedicated Runtime_Talk owner module was found in the initial tree inspection. Dialogue state/results need to be distinguished from World-owned talker identity and conversation encounter start. |
-| Runtime_Inspect | Inspect handling and target registration distributed through `Authorities/00_CORE/CORE_ENTRY.js` and World-facing APIs | No dedicated Runtime_Inspect owner module was found in the initial tree inspection. Inspect result records must be separated from World-owned field-object state. |
-| Runtime_Notification_Party | Party/inventory interaction pathways in `Authorities/00_CORE/CORE_ENTRY.js` and Gameplay APIs | No dedicated Runtime_Notification_Party owner module was found in the initial tree inspection. Dog's Feed and inventory-changing interaction records belong here; final inventory state remains in Gameplay. |
+| Runtime_Talk | `Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js` segment, invoked by `Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js` and CORE event hooks | Implemented as one segment in the shared Runtime file; dialogue/talker events are routed through the contextual Runtime_Talk headless call. |
+| Runtime_Inspect | `Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js` segment, invoked by `Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js` and CORE Inspect hooks | Implemented as a segment in the shared Runtime file; Inspect outcomes are logged without transferring field-object ownership from World. |
+| Runtime_Notification_Party | `Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js` segment; `RUNTIME_BLOB_COMMIT_ADAPTER.js` Gameplay subscription; CORE Dog Feed/Infuse hooks | Implemented as a segment in the shared Runtime file. Inventory deltas are observed from Gameplay commits; Dog Feed/Infuse results are recorded contextually. Gameplay remains the sole global inventory state owner. |
 | Battle | `Authorities/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js` — file header v1.1.0, internal `AUTHORITY_VERSION` v1.1.1; `Authorities/07_GAMEPLAY/COMBAT/TURN_AUTHORITY.js` — v1.3.17; orchestration in `Authorities/00_CORE/CORE_ENTRY.js` | Battle lifecycle/participants and turn resolution are present. Participant Log and Eliminative slot mechanics still require exact function/data ownership tracing. Turn Authority has state access but no general restoration interface was observed. |
 
 ### C.1 Persistence status observed
@@ -622,7 +622,7 @@ The following describes the inspected branch state and is not a claim that the p
 - The existing battle retry snapshot is a gameplay retry mechanism, not general refresh-durable restoration.
 - Existing World persistent-state APIs provide a starting boundary, but current capture paths assemble broad object/state collections rather than a verified targeted committed-change record interface.
 - Battle and Turn expose state snapshots, but a general coordinated restore path for the complete battle state was not observed.
-- Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party do not yet exist as dedicated owner modules in the inspected tree. This is a finding about current structure, not a requirement to create three modules without further design/implementation authorization.
+- The initial audit found no Runtime persistence handler. This finding is superseded by Section 10.13: one Runtime file/handler now contains the three segments; no per-segment files or independent persistence models were created.
 
 ### C.2 Version discrepancy retained as an audit note
 
@@ -634,9 +634,9 @@ Before defining coordinator wiring or implementation changes, trace the concrete
 
 1. **World:** enumerate all non-living field object state and the exact NPC conversation encounter-start path.
 2. **Hostile:** enumerate boss/stalker lifecycle state and the exact combat encounter-start path, including hand-off into Battle.
-3. **Runtime_Talk:** identify dialogue entry, active dialogue state, choice/result commits, exit, and any retained dialogue result.
-4. **Runtime_Inspect:** identify Inspect request, target resolution, result construction, result display/notification, and any result state that must persist. Keep field-object state in World.
-5. **Runtime_Notification_Party:** trace Dog's Feed command and other party/inventory interactions that alter inventory amounts or contents. Record the interaction result here while preserving Gameplay as the only global inventory state owner.
+3. **Runtime_Talk — completed in Section 10.13:** dialogue encounter start/end, player-turn prompts, talk commands, and offering results route to the Runtime_Talk segment.
+4. **Runtime_Inspect — completed in Section 10.13:** Inspect outcomes route to Runtime_Inspect while field-object state remains World-owned.
+5. **Runtime_Notification_Party — completed in Section 10.13:** Dog Feed/Infuse and inventory-content/amount deltas route to Runtime_Notification_Party while Gameplay remains the sole global inventory state owner.
 6. **Battle:** locate Participant Log records, Turn Order Registry, and Eliminative slot mechanics; establish their current files/functions and whether they share or split existing state.
 7. **Gameplay:** document the existing commit/revision/restoration boundary without redesigning or splitting the global record.
 
@@ -1025,7 +1025,7 @@ This section records the user's canonical ownership model and is authoritative o
 - **Hostile:** capture and exact-restore model are connected to runtime startup and fresh-session reset. Encounter, manifestation, map identity, and stalker progression are included. Allocator continuity and post-restore history-retention failure behavior are covered.
 - **World:** World-owned durable capture and exact-restore interfaces are implemented and connected to runtime startup and both fresh-session paths. Capture covers the active map identity/data, World Instance object progression, World-owned field-object identity/location, and World runtime progression records. Restore is explicit and restricted to the matching active map. No automatic reload restoration is enabled.
 - **Battle:** a separate Battle + Turn persistence model is now implemented and connected. It captures the active battle session, Participant Log, participant slot metadata, Turn Order Registry, Press Turn pools, and unique Player-turn-opening checkpoints. Exact restore is explicit; no automatic reload restoration is enabled.
-- **Runtime:** the persistence model is one Runtime file and one handler containing three separately addressable segments: Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party. Each segment is invoked contextually through its own headless call. On a matching event, only the corresponding segment log is updated with that event entry. This shared-file Runtime persistence integration remains outstanding.
+- **Runtime:** one Runtime file and one handler contain three separately addressable segments: Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party. Each segment is invoked contextually through its own headless call. On a matching event, only the corresponding segment log is appended; the other segment logs remain unchanged. The shared-file integration is implemented; details are in Section 10.13.
 - **Logs access/interface, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks:** remain outstanding. No implementation or performance result is implied by this ownership update.
 
 ### Capture and restore invariants
@@ -1054,14 +1054,14 @@ This section records the user's canonical ownership model and is authoritative o
 - World capture uses the same immutable, content-addressed, SHA-256 verified blob format, session-scoped revision/event history, deduplication, parent linkage, and IndexedDB storage contract as the other owner models.
 - Exact restore validates the blob and active map identity through World Authority before applying the World Instance state and World field/runtime records. The adapter then verifies the owner read-back against the selected blob. Restore-history retention failure does not undo an already verified live restore.
 - CORE's restore projection restores Talker field presence, model transforms, Eye/Inspect targets, and local World progression indexes from the restored World records. Known Talker model types are reconstructed when absent and removed when absent from the selected snapshot. It does not restore Talker demands or dialogue outcomes.
-- Map transitions continue to use the existing in-memory map ledger for transition handoff. That ledger is not the durable blob store. Its temporary Talker demand compatibility data remains outside World blobs pending the dedicated Runtime_Talk model.
+- Map transitions continue to use the existing in-memory map ledger for transition handoff. That ledger is not the durable blob store. Its temporary Talker demand compatibility data remains outside World blobs and is now retained as Runtime_Talk segment events.
 - Automatic restoration after reload remains disabled. A caller must explicitly select a World blob. The selected blob must target the currently active map; cross-map restore must first establish the destination map through World ownership.
 
 ### Diagnostics and remaining work
 
 - Added World Node regression tests and real Chromium IndexedDB integration coverage. CI now runs source syntax checks plus Gameplay, Hostile, World, and Battle Node/browser persistence suites.
 - CORE remains the orchestrator for Talker model construction and projection; the World owner stores only field identity, presence/location, model transform, inspect target geometry, and conversation-start classification. Runtime_Talk owns demands and dialogue outcomes.
-- Runtime is one outstanding persistence model/file, not three owner files. Its Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party segments are separately addressable and contextually invoked by one Runtime handler through matching headless calls. Talker demand/dialogue persistence belongs to the Runtime_Talk segment, not World.
+- Runtime is one implemented persistence model/file, not three owner files. Its Runtime_Talk, Runtime_Inspect, and Runtime_Notification_Party segments are separately addressable and contextually invoked by one Runtime handler through matching headless calls. Talker demand/dialogue events belong to Runtime_Talk, not World.
 - No automatic reload restore, retention pruning/garbage collection, or measured allocation/GC/frame-time benchmark is claimed.
 
 
@@ -1094,5 +1094,29 @@ This section records the user's canonical ownership model and is authoritative o
 ### Diagnostics and remaining work
 
 - Added Battle Node regression tests and a real Chromium IndexedDB integration test covering baseline capture, Player-turn checkpoint creation, owner-version validation, participant/turn restoration, and exact read-back.
-- The shared persistence workflow now checks Battle and Turn source syntax and runs the Battle Node and browser integration suites alongside Gameplay, Hostile, and World.
-- The single Runtime persistence file/handler and its three contextual segments (Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party) remain outstanding. Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks also remain outstanding.
+- The shared persistence workflow checks Battle, Turn, and Runtime source syntax and runs the Gameplay, Hostile, World, Battle, and Runtime Node suites plus their browser IndexedDB integration suites.
+- The single Runtime persistence file/handler and its three contextual segments are implemented (Section 10.13). Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks remain outstanding.
+
+## 10.13 Runtime segmented persistence implementation — 2026-12-28
+
+### One file, one handler, three contextual segments
+
+- Added `Authorities/00_CORE/RUNTIME_STATE_BLOB_RECEPTACLE.js` **0.1.0**. It stores one Runtime file per canonical session. The file has three separately addressable event-log segments: `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party`. No segment has its own file, receptacle, or independent persistence model.
+- Added `Authorities/00_CORE/RUNTIME_BLOB_COMMIT_ADAPTER.js` as the single Runtime handler. It exposes three contextual headless calls: `Runtime_Talk(event)`, `Runtime_Inspect(event)`, and `Runtime_Notification_Party(event)`.
+- A matching event appends one entry to its matching segment. The other segment logs are preserved unchanged. Each append commits a new immutable snapshot of the complete shared Runtime file.
+- The Runtime file uses the established persistence pattern: canonical content hashing, SHA-256 integrity verification, content-addressed immutable blobs, session-scoped revision/event identities, parent-blob linkage, and IndexedDB storage. A `files` record identifies the latest immutable file snapshot for each session.
+- Runtime capture is connected from `CORE_ENTRY` after Gameplay initialization and reconnected after both explicit fresh-session reset paths. The handler subscribes to Gameplay commits to detect inventory-content/amount deltas; Gameplay remains the sole authoritative inventory state owner. Capture errors remain isolated from gameplay actions and startup.
+
+### Contextual event routing
+
+- **Runtime_Talk:** CORE routes successful talk encounter starts/finishes, talker player-turn prompts, talk commands, talker/Obelisk Inspect interactions, and item/Gold offering results to the Runtime_Talk segment.
+- **Runtime_Inspect:** CORE routes world Inspect outcomes (including unsuccessful results), active-battle condition inspection, talker/Obelisk Inspect results, and targeted Inspect outcomes to the Runtime_Inspect segment. World retains inspected field-object identity and state.
+- **Runtime_Notification_Party:** Gameplay inventory changes are summarized as interaction deltas and appended to this segment. Dog's Feed and Infuse results are also recorded as explicit Party interaction events. The segment records the interaction/result; it does not become a competing inventory store.
+
+### Integration and verification
+
+- Updated `Authorities/00_CORE/CORE_ENTRY.js` to **1.9.160**. Added the Runtime persistence inspection bridge at `window.XANADU_RUNTIME_PERSISTENCE` for status, shared-file/segment reads, blob reads, explicit exact restore, and flush. No always-visible UI or Logs applet was added.
+- Added four Runtime Node regression tests covering the shared-file/three-segment shape, segment isolation, contextual headless routing, Gameplay inventory-delta capture, and malformed-event rejection.
+- Added a real Chromium IndexedDB integration test confirming that all three segments persist in one Runtime file and that the latest immutable blob can be read back.
+- Extended `.github/workflows/gameplay-blob-model-tests.yml` to syntax-check Runtime source and run Runtime Node/browser tests alongside Gameplay, Hostile, World, and Battle.
+- Automatic reload restoration is not enabled. Runtime restoration is explicit through the persistence bridge. Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks remain outstanding.
