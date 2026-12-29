@@ -4164,7 +4164,9 @@ function renderTurnMenu() {
             else if (classId === "gambler") {
                 const actions = PLAYER_COMBAT_ACTIONS[classId] || [];
                 for (const skillId of actions) {
-                    addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+                    const playerPrimed = classId === "soul_etcher" && skillId === "point" && brawlerParticipant?.metadata?.soulEtcherPrimed === true;
+                    const pointReady = playerPrimed && brawlerParticipant?.metadata?.soulEtcherDetonateReady === true;
+                    addOption(playerPrimed ? (pointReady ? "DETONATE" : "POINT // PRIMED") : skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
                 }
             } else if (classId !== "dosa" && classId !== "soul_etcher") addOption("GUARD", "ability.guard");
             const classAbilities = [...(PLAYER_CLASS_ABILITIES[classId] || [])];
@@ -5211,11 +5213,9 @@ function renderSoulEtcherHomunculusArts(section) {
 
     const primed = metadata.soulEtcherPrimed === true;
     const detonateReady = primed && metadata.soulEtcherDetonateReady === true;
-    const primeLabel = detonateReady ? "DETONATE" : primed ? "PRIMED" : "PRIME";
-    const primeDisabled = primed
-        ? !detonateReady || shards.length < 1 || enemies.length === 0
-        : companions.length === 0 || Number(state.data.player?.mp) < 2;
-    const primeButton = makeCommand(primeLabel, "ability.prime_detonate", primeDisabled);
+    const primeLabel = primed ? "PRIMED" : "PRIME";
+    const primeDisabled = primed || companions.length === 0 || Number(state.data.player?.mp) < 1;
+    const primeButton = makeCommand(primeLabel, "ability.prime", primeDisabled);
     primeButton.classList.add("xan-homunculus-command");
     primeButton.prepend(createHomunculusArtsButtonGlyph());
     commands.appendChild(primeButton);
@@ -6898,7 +6898,7 @@ function renderCharacterSelect() {
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-facet Player Crystal system. Successful Shoot hits are the only source of Player facets and also apply temporary Enemy Crystal Stacks for Stun buildup.", abilities: [
                     ["Crystallize / Process", "Costs 1 MP; active through the next 2 complete Player turns. Successful Player and Perfect Clone Shoot hits guarantee a Player Facet and Enemy Crystal Stack; each hit adds 10 percentage points to Stun chance. At 3 facets, the next Shoot deals triple damage and clears crystal state. Process unlocks against an enemy with 3 stacks: instant kill and heal Player and living Companions by 3 HP."],
                     ["Point // Crystal", "If target has 3 Enemy Crystal Stacks, clears Player Facets but keeps enemy stacks, then resolves the next living Companion in slot order: skips Perfect Clone, evolves flesh clones one stage, kills a non-flesh Companion, or heals Player 1 HP if both slots are Perfect Clones."],
-                    ["Prime / Detonate", "Prime costs 1 MP and no Player turn; Companions keep normal actions and gain +1 damage on their next turn. A Primed Companion killed before Detonate deals 1 damage to its attacker. Detonate on the next Player turn requires a Facet and hits all enemies for consumed Facets + surviving Primed Companions. Survivors have 20% survival and 65% bonding chances."],
+                    ["Prime", "1 MP; no Player turn cost. Living Companions retain normal actions and gain +1 damage on their next turn. A Primed Companion killed before Detonate deals 1 damage to its attacker. On the first Player return after their Companion turn, Point becomes Detonate."],
                     ["Re-Genesis", "Conditional Action Command after Prime's Companion phase: requires Soul Etcher at 50% HP or less and a living flesh clone. Consumes all living Companions; 40% chance to consume one enemy. On enemy kill, restores Player to MAX HP and empties MP; independent 40% chance for Bio Resilience equal to enemy's remaining HP. Otherwise restores 50% of lost HP."]
                 ]},
                 { id: "body_horror", name: "Body Horror", description: "A living-flesh cultivation system represented by a Player-HP Heart and two clone-growth slots.", abilities: [
@@ -6928,7 +6928,7 @@ function renderCharacterSelect() {
         "Haggle":"1 HP + 1 GOLD", "Bribe":"333 / 666 / 999 GOLD", "Extort":"3 MP", "Devil":"CHAMBER EFFECT",
         "Empress":"CHAMBER EFFECT", "Tower":"CHAMBER EFFECT", "Judgement":"CHAMBER EFFECT", "Hierophant":"CHAMBER EFFECT", "Fool":"CHAMBER EFFECT",
         "Absorb":"0 MP", "Point":"1 HP", "Crystallize / Process":"1 MP", "Point // Crystal":"1 HP",
-        "Prime / Detonate":"1 MP TO PRIME", "Re-Genesis":"PLAYER TURN", "Split Off":"PASSIVE", "Pound of Flesh":"PASSIVE",
+        "Prime":"1 MP", "Re-Genesis":"PLAYER TURN", "Split Off":"PASSIVE", "Pound of Flesh":"PASSIVE",
         "Organelle":"PASSIVE", "Perfect Clone":"PASSIVE", "Heart":"1 HP"
     };
     const abilityMarkup = ability => {
