@@ -1233,7 +1233,7 @@ Runtime event results carry structured `worldReferences` when their data refers 
 
 Gameplay message speed changes only cosmetic message reveal pacing and is retained in the Interact UI/UX presentation snapshot. It does not affect combat or turn timing.
 
-Authority versions: Interface **1.27.1**, World **1.16.1**, World Instance **1.7.22**, CORE_ENTRY **1.9.167**. GitHub Actions runs **247**, **248**, and **250** passed all model Node suites, all six IndexedDB browser suites, and the Chromium Log Book integration test. Run 248 verified Runtime-to-Log Book subscription reconnection after Runtime capture replacement during session reset. Run 250 verified the tabs/subtabs, Runtime and World field-object links, World-link click delegation, message-speed persistence, UI/UX event history, and Refresh UI. Full live-game visual/transition verification remains outstanding.
+Authority versions: Interface **1.27.1**, World **1.16.1**, World Instance **1.7.22**, CORE_ENTRY **1.9.167**. GitHub Actions runs **247**, **248**, and **250** passed all model Node suites, all six IndexedDB browser suites, and the Chromium Log Book integration test. Run 248 verified Runtime-to-Log Book subscription reconnection after Runtime capture replacement during session reset. Run 250 verified the tabs/subtabs, Runtime and World field-object links, World-link click delegation, message-speed persistence, UI/UX event history, and Refresh UI. Run **252** additionally verified that Refresh UI rereads the latest Runtime segment while preserving Gameplay session state and the current page without reload. Full live-game visual/transition verification remains outstanding.
 
 
 ## 10.20 UI/UX event history for Log Book — 2026-12-28
