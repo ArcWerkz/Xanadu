@@ -2096,7 +2096,7 @@ function recordConsumedEnemy(enemy, actorName = "Dog") {
     const player = GAME_STATE_AUTHORITY.getPlayerState();
     GAME_STATE_AUTHORITY.updatePlayer({ kills: player.kills + 1 });
     GAME_STATE_AUTHORITY.incrementSession("enemiesKilled");
-    BATTLE_AUTHORITY.removeParticipant(enemy.id);
+    if (enemy.side === "enemy") BATTLE_AUTHORITY.removeParticipant(enemy.id);
     flushPendingEnemyRewards();
 }
 
