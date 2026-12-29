@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.5";
+const AUTHORITY_VERSION = "1.27.6";
 
 const xmapPreviewTasks = new Map();
 
@@ -2912,7 +2912,7 @@ function createStyles() {
         .xan-class-detail-card .xan-class-section-title { margin:5px 0 3px; padding-bottom:2px; font-size:7px; letter-spacing:1px; }
         .xan-class-detail-card .xan-class-ability { margin:0 0 4px; padding-left:5px; }
         .xan-class-detail-card .xan-class-ability strong { font-size:clamp(8px,1vh,10px); }
-        .xan-class-detail-card .xan-class-ability p { margin-top:1px; font:clamp(7px,.88vh,8px)/1.22 monospace; }
+        .xan-class-detail-card .xan-class-ability p { margin-top:1px; font:clamp(7px,.88vh,8px)/1.2 monospace; -webkit-line-clamp:2; }
         .xan-class-detail-card .xan-class-stat-profile { gap:3px; }
         .xan-class-detail-card .xan-class-stat-profile .xan-class-stat { padding:3px 2px; }
         .xan-class-detail-card .xan-class-stat-profile .xan-class-stat strong { font-size:8px; }
@@ -3098,10 +3098,18 @@ function createStyles() {
 
 
         .xan-class-ability p {
+            display: -webkit-box;
+            -webkit-box-orient: vertical;
+            -webkit-line-clamp: 2;
+            overflow: hidden;
             margin: 3px 0 0;
             color: #aaa18f;
-            font: 10px/1.45 monospace;
+            font: 10px/1.35 monospace;
         }
+
+        .xan-class-ability { cursor: help; }
+        .xan-class-ability:focus-visible { outline: 1px solid #c29a54; outline-offset: 2px; }
+        .xan-class-ability strong { display:block; margin-bottom:1px; }
 
         .xan-class-discipline {
             margin-top: 9px;
@@ -3116,6 +3124,18 @@ function createStyles() {
             font: 11px Georgia, "Times New Roman", serif;
             letter-spacing: .5px;
         }
+        .xan-class-discipline.discipline-mystic_arts h5,
+        .xan-class-discipline.discipline-occultism h5 { color:#b78ad8; }
+        .xan-class-discipline.discipline-dog h5,
+        .xan-class-discipline.discipline-hound h5 { color:#9bb6c9; }
+        .xan-class-discipline.discipline-combat_stim h5 { color:#c97866; }
+        .xan-class-discipline.discipline-bullet_arts h5 { color:#7e9fc8; }
+        .xan-class-discipline.discipline-hunt h5 { color:#b4a16e; }
+        .xan-class-discipline.discipline-stance h5 { color:#d18b62; }
+        .xan-class-discipline.discipline-miser h5 { color:#c9aa70; }
+        .xan-class-discipline.discipline-twelve_chambers h5 { color:#a98bc9; }
+        .xan-class-discipline.discipline-homunculus_arts h5 { color:#8fb9a0; }
+        .xan-class-discipline.discipline-body_horror h5 { color:#bd777d; }
 
         .xan-class-discipline > p {
             margin: 0 0 8px;
@@ -6887,19 +6907,19 @@ function renderCharacterSelect() {
 
     const abilityMarkup = ability => {
         const [name, description] = ability;
+        const cleanName = String(name).replace(/^(?:OCCULTISM|PURIFICATION)\\s*\\/\\/\\s*/i, "").replace(/\\s+— Player Combat action$/i, "");
+        const fullDescription = String(description || "");
+        const preview = fullDescription.replace(/\\s+/g, " ").trim();
         return `
-            <div class="xan-class-ability">
-                <div class="xan-class-ability-head">
-                    <strong>${name}</strong>
-                </div>
-                <p>${description}</p>
+            <div class="xan-class-ability" tabindex="0" title="${fullDescription.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" aria-label="${cleanName}. ${fullDescription.replace(/"/g, "&quot;")}">
+                <strong>${cleanName}</strong>
+                <p>${preview.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
             </div>`;
     };
 
-    const disciplineMarkup = discipline => `
-        <section class="xan-class-discipline">
+    const disciplineMarkup = (discipline, index) => `
+        <section class="xan-class-discipline discipline-${String(discipline.id).replace(/[^a-z0-9_-]/gi, "")}" data-discipline-type="${discipline.id}">
             <h5>${discipline.id === "hound" ? "COMPANION // " : ""}${discipline.name}</h5>
-            ${selectedClass.id === "soul_etcher" ? "" : "<p>" + discipline.description + "</p>"}
             ${discipline.abilities.map(abilityMarkup).join("")}
         </section>`;
 
