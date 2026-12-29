@@ -223,10 +223,14 @@ try {
         !coreSource.includes("createGameplayBlobRuntime({") ||
         connectionCalls !== 3 ||
         closeCalls !== 2 ||
-        !coreSource.includes('Version: 1.9.159') ||
+        !coreSource.includes('Version: 1.9.160') ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         (coreSource.match(/startHostileBlobCapture\(\);/g) || []).length !== 3 ||
-        (coreSource.match(/Hostile capture close failed during fresh-session reset/g) || []).length !== 2) {
+        (coreSource.match(/Hostile capture close failed during fresh-session reset/g) || []).length !== 2 ||
+        !coreSource.includes("createRuntimeBlobRuntime({") ||
+        (coreSource.match(/startRuntimeBlobCapture\(\);/g) || []).length !== 3 ||
+        (coreSource.match(/Runtime capture close failed during fresh-session reset/g) || []).length !== 1 ||
+        (coreSource.match(/Runtime capture close failed during menu reset/g) || []).length !== 1) {
         throw new Error("CORE_ENTRY does not connect and rotate Gameplay blob capture at the expected session lifecycle points.");
     }
 
