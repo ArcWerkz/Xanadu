@@ -4164,10 +4164,7 @@ function renderTurnMenu() {
             else if (classId === "gambler") {
                 const actions = PLAYER_COMBAT_ACTIONS[classId] || [];
                 for (const skillId of actions) {
-                    const pointState = state.combatParticipants.find(participant => participant.id === "player");
-                    const playerPrimed = classId === "soul_etcher" && skillId === "point" && pointState?.metadata?.soulEtcherPrimed === true;
-                    const pointReady = playerPrimed && pointState?.metadata?.soulEtcherDetonateReady === true;
-                    addOption(playerPrimed ? (pointReady ? "DETONATE" : "POINT // PRIMED") : skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
+                    addOption(skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
                 }
             } else if (classId !== "dosa" && classId !== "soul_etcher") addOption("GUARD", "ability.guard");
             const classAbilities = [...(PLAYER_CLASS_ABILITIES[classId] || [])];
@@ -4217,7 +4214,9 @@ function renderTurnMenu() {
                 );
                 const soulEtcherUnavailable = classId === "soul_etcher" && (
                     (skillId === "absorb" && livingCompanions.length === 0) ||
-                    (skillId === "point" && Number(brawlerParticipant?.vitals?.hp ?? state.data.player?.hp) <= 2)
+                    (skillId === "point" && (pointPrimed
+                        ? !pointReady || (Array.isArray(brawlerParticipant?.metadata?.soulEtcherCrystalShards) && brawlerParticipant.metadata.soulEtcherCrystalShards.length < 1) || !state.combatParticipants.some(participant => participant.side === "enemy" && Number(participant.vitals?.hp) > 0)
+                        : Number(brawlerParticipant?.vitals?.hp ?? state.data.player?.hp) <= 2))
                 );
                 const dosaChargeCount = skillId === "lantern"
                     ? Math.max(0, Number(dosaCommandState?.lanternCharges) || 0)
@@ -4228,7 +4227,11 @@ function renderTurnMenu() {
                     dosaChargeCount <= 0 ||
                     (skillId === "mirror" && dosaCommandState?.mirrorArmed === true)
                 );
-                const commandLabel = skillId === "re_genesis"
+                const pointPrimed = skillId === "point" && brawlerParticipant?.metadata?.soulEtcherPrimed === true;
+                const pointReady = pointPrimed && brawlerParticipant?.metadata?.soulEtcherDetonateReady === true;
+                const commandLabel = skillId === "point" && pointPrimed
+                    ? (pointReady ? "DETONATE" : "POINT // PRIMED")
+                    : skillId === "re_genesis"
                     ? "RE-GENESIS"
                     : skillId === "lantern"
                     ? "LANTERN // " + dosaChargeCount
@@ -5207,7 +5210,7 @@ function renderSoulEtcherHomunculusArts(section) {
         windowActive ? "CRYSTALLIZE // ACTIVE" :
         cooldownTurns > 0 ? "CRYSTALLIZE // COOLDOWN" : "CRYSTALLIZE";
     const crystallizeButton = makeCommand(crystallizeLabel, crystallizeId,
-        !processTargets.length && (Number(state.data.player?.mp) < 2 || windowActive || cooldownTurns > 0));
+        !processTargets.length && (Number(state.data.player?.mp) < 1 || windowActive || cooldownTurns > 0));
     crystallizeButton.classList.add("xan-homunculus-command");
     crystallizeButton.prepend(createHomunculusArtsButtonGlyph());
     commands.appendChild(crystallizeButton);
