@@ -9,7 +9,8 @@
  * - Identify Yōma enemy participants.
  * - Calculate their enemy formation.
  * - Instantiate their models through Yōma Instance Authority.
- * - Remove battle instances when battle ends.
+ * - Despawn each generated model when its Battle participant dies or is removed.
+ * - Clear remaining battle instances when battle ends.
  *
  * Exclusions:
  * - No player-side model generation.
