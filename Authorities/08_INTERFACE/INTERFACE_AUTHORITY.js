@@ -5003,7 +5003,6 @@ function renderDosaMysticArts(panel) {
         targetPicker.appendChild(element("div", "xan-bullet-counter", "SELECT EMBALM TARGET"));
         const eligibleTargets = state.combatParticipants.filter(enemy =>
             enemy.side === "enemy" && Number(enemy.vitals?.hp) > 0 &&
-            enemy.vitals?.targetable !== false && enemy.metadata?.targetable !== false &&
             !(enemy.conditions || []).some(condition => condition.type === "embalm_mark" && Number(condition.remainingTurns) > 0)
         );
         if (!eligibleTargets.length) {
