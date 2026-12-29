@@ -20,11 +20,11 @@ This register records differences between the current runtime, its declarative r
 - **Independent probability retained:** Soul Etcher's survivor-to-Perfect-Clone bonding remains 65%; it is a separately specified roll, not a High-tier roll.
 - **Status:** Resolved in runtime and registry. The shared chance denotations now match all identified High-tier handlers and declarations.
 
-### False Wall demolition — World Instance 1.7.35
-- Replaced exact endpoint matching, which failed when the wall builder split an authored span around reserved door openings.
-- False Wall target resolution now uses tile registration, supporting-line identity, and projected segment overlap to find every intersecting physical wall mesh. Each physical span is indexed across its covered tile bounds, avoiding midpoint-only lookup failures.
-- The centered aperture is projected into each matched mesh's local horizontal interval and subtracted only from intersecting spans. Transactional rollback and restoration remain in place.
-- Static source verification only; browser/gameplay geometry and collision verification remain outstanding.
+### False Wall demolition — World Instance 1.7.36
+- DEMOLISH now removes each complete registered physical wall mesh intersected by the False Wall target. No aperture, geometry rebuild, door profile, or replacement door/frame is used.
+- Tile registration, supporting-line identity, and projected segment overlap remain the lookup mechanism for resolving the target to physical wall sections.
+- Removed meshes are retained by False Wall ID and restored through the existing persistent-state restoration path; placement-obstacle registration is updated alongside scene membership.
+- Source-level verification only; browser/gameplay geometry and collision verification remain outstanding.
 
 ## Runtime / registry discrepancies still present
 
