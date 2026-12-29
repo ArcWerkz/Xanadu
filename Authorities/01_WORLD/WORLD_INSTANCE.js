@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.43
+   Version: 1.7.44
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -456,6 +456,10 @@ export function createWorldInstance(options = {}) {
     }
     let mapMapObjects = mapMapPayload?.data?.objects;
     const mapMapLights = new Map();
+    const mapMapZoneMeshes = new Map();
+    const mapMapZoneGroup = new THREE.Group();
+    mapMapZoneGroup.name = "XANADU_MAP_MAP_ZONE_FOOTPRINTS";
+    world.add(mapMapZoneGroup);
     if (mapMapObjects !== undefined && (
         !mapMapObjects ||
         typeof mapMapObjects !== "object" ||
@@ -2654,6 +2658,75 @@ export function createWorldInstance(options = {}) {
        MAP-MAP LIVE PREVIEW UPDATES
        ----------------------------------------------------- */
 
+    function updateMapMapZones(payload) {
+        const zones = payload?.data?.zones || {};
+        if (!zones || typeof zones !== "object" || Array.isArray(zones)) {
+            throw new TypeError("[XANADU] Map-Map zones must be an object keyed by event instance.");
+        }
+        const next = new Map();
+        const walkable = new Set((mapData?.tiles || []).map(tile => tile.x + "," + tile.z));
+        for (const [instanceId, zone] of Object.entries(zones)) {
+            if (!instanceId || !zone || typeof zone !== "object" || Array.isArray(zone) ||
+                !["trap", "trigger"].includes(zone.eventType) || !Array.isArray(zone.tiles)) {
+                throw new TypeError("[XANADU] Map-Map zone records require a supported event type and tile array.");
+            }
+            const occupied = new Set();
+            for (const tile of zone.tiles) {
+                if (!tile || !Number.isInteger(tile.x) || !Number.isInteger(tile.z) ||
+                    !walkable.has(tile.x + "," + tile.z)) {
+                    throw new TypeError("[XANADU] Map-Map zone footprint contains an invalid or non-walkable tile.");
+                }
+                const key = tile.x + "," + tile.z;
+                if (occupied.has(key)) throw new TypeError("[XANADU] Map-Map zone footprint contains duplicate tiles.");
+                occupied.add(key);
+            }
+            next.set(instanceId, { eventType: zone.eventType, tiles: occupied });
+        }
+        for (const [id, group] of mapMapZoneMeshes) {
+            if (!next.has(id)) {
+                mapMapZoneGroup.remove(group);
+                group.traverse(object => {
+                    if (object.geometry) object.geometry.dispose();
+                    if (object.material) {
+                        const materials = Array.isArray(object.material) ? object.material : [object.material];
+                        materials.forEach(material => material.dispose());
+                    }
+                });
+                mapMapZoneMeshes.delete(id);
+            }
+        }
+        for (const [id, zone] of next) {
+            let group = mapMapZoneMeshes.get(id);
+            if (!group) {
+                group = new THREE.Group();
+                group.name = "MAP_MAP_ZONE_" + id;
+                mapMapZoneMeshes.set(id, group);
+                mapMapZoneGroup.add(group);
+            } else {
+                for (const child of [...group.children]) {
+                    group.remove(child);
+                    child.geometry?.dispose();
+                    if (child.material) {
+                        const materials = Array.isArray(child.material) ? child.material : [child.material];
+                        materials.forEach(material => material.dispose());
+                    }
+                }
+            }
+            for (const tileKey of zone.tiles) {
+                const [x, z] = tileKey.split(",").map(Number);
+                const volume = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.94, 0.18, 0.94),
+                    new THREE.MeshBasicMaterial({ color: 0x63a9c7, transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide })
+                );
+                volume.name = "MAP_MAP_ZONE_TILE_" + x + "_" + z;
+                volume.position.set(x + 0.5, 0.12, z + 0.5);
+                volume.userData.mapMapEventType = zone.eventType;
+                group.add(volume);
+            }
+        }
+        return next.size;
+    }
+
     function updateMapMapData(payload) {
         if (payload !== null && (
             !payload || payload.version !== 1 || !payload.data ||
@@ -2696,6 +2769,7 @@ export function createWorldInstance(options = {}) {
         }
         mapMapPayload = payload;
         mapMapObjects = objects;
+        updateMapMapZones(payload);
         for (const placement of mapData?.placements || []) {
             if (placement.type !== "candle" || placement.slot !== "center") continue;
             const id = "map_" + (mapData.id || "map") + "_" + placement.x + "_" + placement.z;
@@ -2860,6 +2934,8 @@ export function createWorldInstance(options = {}) {
     /* -----------------------------------------------------
        STARTUP REPORT
        ----------------------------------------------------- */
+
+    updateMapMapZones(mapMapPayload);
 
     if (typeof mapMapPayload?.data?.materialOverridesXml === "string") {
         applyMapMapMaterialOverrides(mapMapPayload.data.materialOverridesXml).catch(error => {
