@@ -279,7 +279,7 @@ Black terrain cells are decoded as void cells and rendered below floor elevation
 
 ## Designer Toolbox layout
 
-The Toolbox presents Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions as separate stacked, bordered sections. Each section has an independent disclosure header and can be expanded or collapsed without changing the state or contents of other sections. Sections start expanded. Tool-specific guidance is provided through contextual tooltips on the relevant controls and tools rather than persistent explanatory paragraphs in the Toolbox.
+The Toolbox presents Terrain, Backdrop Paint, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions as separate stacked, bordered sections. Each section has an independent disclosure header and can be expanded or collapsed without changing the state or contents of other sections. Sections start expanded. Tool-specific guidance is provided through contextual tooltips on the relevant controls and tools rather than persistent explanatory paragraphs in the Toolbox.
 
 
 ## Runtime floor, wall, and void behavior
@@ -304,7 +304,7 @@ The currently implemented Map-Map payload includes per-placement Light settings,
 
 World Instance reconstructs runtime point lights and candle emitter positions from authored values. The Viewfinder uses an isolated temporary runtime instance; transient preview overrides are not written into gameplay World state or XMAP. Generated Three.js/GL resources are runtime-owned and are never part of the persisted payload.
 
-Ambient AO remains an authored value only, not a functioning AO/shadow implementation. Zone footprints, full prop/model editing, and snap-point editing remain unimplemented. The Viewfinder is a captured snapshot, not an interactive live GL viewport. Source-level verification has been performed; browser rendering and XMAP round-trip tests remain outstanding. See `MAP_MAP_DOSSIER.md` for the complete implementation history and exact pass limits.
+Ambient AO is consumed by the Map-Map preview/runtime path. When a surface material supplies an AO texture, that texture is used; otherwise the runtime samples the floor surface from the associated light/emitter position and applies distance-attenuated contact occlusion. Zone footprints are authored per event instance, validated, and rendered as translucent presentation volumes; they do not define gameplay activation semantics. The Prop Browser and Structure Editor use separate interactive Three.js model editors. The Structure Editor supports Material/Texture inspection, generated virtual envelope vertices, prop attachment, snap-point dragging, and prop rotation/pin editing. These editor-only snap points do not alter physical structure geometry. The room Viewfinder remains a captured runtime scene snapshot, not an interactive live GL viewport. Map-Map edits are staged in a working payload and copied to the active floor only after the user confirms RECOMPILE. Browser/WebGL visual interaction and full XMAP round-trip tests remain outstanding. See `MAP_MAP_DOSSIER.md` for the complete pass-by-pass implementation history and exact verification limits.
 
 
 ## Smart Trace segment adhesion
