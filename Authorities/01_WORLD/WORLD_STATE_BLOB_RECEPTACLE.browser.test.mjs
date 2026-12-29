@@ -244,12 +244,17 @@ try {
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
         !worldAuthoritySource.includes("function setWorldRuntimeRecord(key, value)") ||
         !worldAuthoritySource.includes("function subscribe(callback)") ||
+        !worldAuthoritySource.includes('record.encounterStart !== "talk"') ||
+        !worldInstanceSource.includes("restoreFalseWallTarget") ||
+        !worldInstanceSource.includes("falseWallRemovedObstacles") ||
         !worldInstanceSource.includes("extinguishedCandles") ||
         !worldInstanceSource.includes("blockedYomaEdges") ||
         !worldInstanceSource.includes("destroyedFalseWalls") ||
         !coreSource.includes('kind: "talker"') ||
         !coreSource.includes('encounterStart: "talk"') ||
-        !coreSource.includes("connectWorldRestoreProjection")) {
+        !coreSource.includes("connectWorldRestoreProjection") ||
+        !coreSource.includes("createYomaInstance(saved.talkerId") ||
+        !coreSource.includes("restoredTalkers.values()")) {
         throw new Error("World owner snapshot, field-object boundary, or restore projection is incomplete.");
     }
 
