@@ -50,6 +50,20 @@ Mark applies a 2-turn condition to one living enemy. At Player-turn command cons
 
 Mercenary combat actions include Shoot, shared Guard, conditional elemental shots, and a loaded Grenade. Bullet Arts state is stored on the active Player battle participant and resets with the encounter. At 0 rounds, normal Shoot is available; at 1–4 rounds, Fire Shot and Ice Shot replace Shoot. Two consecutive successful shots of the same element load its grenade; four matching shots fully charge it. Incendiary Grenade deals 3 immediate damage plus 1 per turn for 2 turns; Stasis Grenade deals 4 immediate damage plus 1 MP drain per turn for 3 turns. Full charge doubles grenade damage. Launch empties all remaining rounds and locks Craft Bullet for the next 2 Player turns. Craft Bullet is shown only below the four-round capacity and outside the post-grenade lockout. Each elemental shot spends one round and updates the last-fired rifle color. Sedative can be used at any ammunition count; its success chance scales with current ammunition: Low 20% at 1 or fewer bullets, Medium 40% at 2, High 75% at 3 or more. A miss skips the next Player turn unless the rifle is blue; blue-rifle Sedative consumes one available bullet per attempt and never schedules the missed-turn penalty. Adrenaline normally consumes one Player turn to prepare; the subsequent normal cast requires no Bullet Arts ammunition and grants +1 Class Ability damage for 1 Player turn. Red rifle skips preparation, overrides cooldown, consumes one round per cast, and stacks +1 Class Ability damage per cast up to 4×. Only the red-rifle effect persists while bullets remain and ends immediately at zero bullets. Freeze is resolved in the enemy-turn pipeline and removes the enemy action for each of its two affected turns.
 
+## Class-neutral Player targeting and action dispatch — implementation
+
+Combat Target Validator and Player Combat Authority remain class-agnostic: they validate participant identity, side, living/targetable state, Player-turn ownership, and the submitted action contract without using a Player class as the targeting template. Interface targeting obtains action-specific target policy from the registered Skill Ledger rules and the active action command, not from a class identity.
+
+The two input sequences are intentionally different while sharing the same targeting service:
+
+- **Player Action Commands:** select an eligible enemy first; then show the available Commands for that selected target. Changing the target updates the contextual Command menu.
+- **Discipline abilities:** choose the Discipline ability first; if its registered target rule requires a recipient, enter the shared targeting layer and select a valid target before submitting the action. Untargeted Discipline abilities proceed directly without opening targeting.
+- Both routes use the same candidate enumeration, targetability checks, side validation, selection state, cancellation behavior, and final target validation. Target-specific command encoding is an adapter detail and must not change the target policy or validation rules.
+
+Player Action Resolver dispatches every class-sourced action through the generic class-skill handler. The pipeline retains Dosa's existing executor only as a class-specific compatibility adapter; it is no longer the resolver's routing model or a prerequisite for initializing combat for another class. Player Class Combat Authority does not infer Dosa when class state is absent: action eligibility requires the actual active class identity. Class-specific catalogues and executors remain data/handler registrations behind the shared Player action contract.
+
+Runtime versions for this pass: Player Action Pipeline **1.2.2**, Player Action Resolver **1.1.2**, Player Class Combat Authority **1.4.11**. The shared Combat Target Validator remains **1.0.0**. Source-level integration and browser interaction tests are required to verify every registered target-requiring Discipline and the two distinct UI sequences.
+
 # Combat Flow
 
 ## Enemy-first Player Action Command targeting — Interface Authority 1.27.22
