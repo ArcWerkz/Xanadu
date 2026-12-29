@@ -1,3 +1,11 @@
+## Single-file Runtime persistence integration — CORE_ENTRY 1.9.160
+
+CORE_ENTRY connects the Runtime persistence model through the single Runtime handler in `RUNTIME_BLOB_COMMIT_ADAPTER.js`. The handler writes one session-scoped Runtime file with three separately addressable segments: `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party`. Each segment has a contextual headless call; matching events append to only that segment's log. The three segments are not separate files or persistence models.
+
+CORE routes Talk encounter lifecycle, player-turn, command, and offering events to Runtime_Talk; world/talker/combat Inspect results to Runtime_Inspect; and Dog Feed/Infuse plus Gameplay-observed inventory deltas to Runtime_Notification_Party. Gameplay remains the authoritative global inventory record. Runtime capture starts after Gameplay initialization and is reconnected after both explicit fresh-session reset paths. Capture errors are isolated from gameplay. The Runtime file uses immutable SHA-256 content-addressed blobs, session-scoped revision/event records, parent linkage, and IndexedDB. Explicit inspection and exact-restore access is exposed through `window.XANADU_RUNTIME_PERSISTENCE`; automatic reload restoration and a visible Logs applet are not enabled.
+
+Runtime source: `RUNTIME_STATE_BLOB_RECEPTACLE.js` 0.1.0; handler: `RUNTIME_BLOB_COMMIT_ADAPTER.js`; CORE_ENTRY: **1.9.160**. Node and Chromium IndexedDB regression coverage is registered in the shared persistence workflow.
+
 ## Eye Scan action contexts and deceptive-object resolution — CORE_ENTRY 1.9.147
 
 The interaction button defaults to **INSPECT**. A completed full Eye Scan changes that button to the action appropriate to the acquired target; the scan does not replace the default before completion. Interface Authority supplies the committed target and action, World Instance supplies target identity/state, and CORE dispatches the action to the owning world/gameplay operation. Ordinary Inspect, normal chest loot, matching-key door opening, and NPC Talk remain on their existing paths.
