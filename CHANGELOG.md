@@ -1,3 +1,10 @@
+## 2026-12-29 — Add connection-node snapping and angled Smart Trace walls
+
+- Updated Dungeon Map Designer Smart Trace to resolve nearby pointer positions against the endpoints, quarter points, midpoint, and three-quarter points of existing wall segments, with a 0.18-cell snap radius and grid-intersection fallback.
+- Preserved independent wall records. Orthogonal traces retain one-cell subdivision; angled spans now commit as independent XMAP-compatible segment records, with coincident angled duplicates suppressed.
+- Documented derived connection nodes and the unchanged wallSegment persistence contract in the Geometry and Maps dossiers.
+- Source-level implementation only. Browser interaction, 3D seam cohesion, Map-Map round-trip, and measured performance remain unverified.
+
 ## 2026-12-29 — Loaded-skill point-and-click combat targeting
 
 - Interface Authority advanced to **1.27.21** and CORE_ENTRY to **1.9.197**.
