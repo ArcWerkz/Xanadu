@@ -1233,7 +1233,7 @@ Runtime event results carry structured `worldReferences` when their data refers 
 
 Gameplay message speed changes only cosmetic message reveal pacing and is retained in the Interact UI/UX presentation snapshot. It does not affect combat or turn timing.
 
-Authority versions: Interface **1.27.0**, World **1.16.0**, World Instance **1.7.22**, CORE_ENTRY **1.9.165**. Source-level implementation is recorded; live browser visual/interaction verification and final CI completion remain pending.
+Authority versions: Interface **1.27.1**, World **1.16.0**, World Instance **1.7.22**, CORE_ENTRY **1.9.166**. Source-level implementation is recorded; live browser visual/interaction verification and final CI completion remain pending.
 
 
 ## 10.20 UI/UX event history for Log Book — 2026-12-28
