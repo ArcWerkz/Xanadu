@@ -8,7 +8,7 @@ UI click/input/change events and explicit panel changes notify the persistence a
 
 Temperance is applied through the explicit allowlist and exclusion of transient interaction mechanics. Permanence is applied through session-scoped immutable UI records and explicit restoration. Exact restore requires matching owner context; transition restore can rebind presentation to current owner context and writes a new record. Automatic browser-reload restoration is not enabled.
 
-Implementation files: `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.2.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. CORE_ENTRY **1.9.165** coordinates the cross-model reader. GitHub Actions run **197** passed source syntax checks, all six persistence-model Node suites, and all six Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
+Implementation files: `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.2.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. CORE_ENTRY **1.9.166** coordinates the cross-model reader. GitHub Actions run **197** passed source syntax checks, all six persistence-model Node suites, and all six Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
 
 ## Test sandbox identification — Interface Authority 1.26.119
 
@@ -386,7 +386,7 @@ This section records the approved Log Book behavior and is not an implementation
 World Authority **1.16.0** now exposes stable-ID reference lookup and presentation-only object highlighting. Interface can consume these through `getObjectReference(id)` and `highlightObject(id)` once the Log Book renderer is wired. Structured Runtime reference fields and inline link rendering remain outstanding; this World-side API does not claim the Log Book is implemented.
 
 
-## Log Book — Interface Authority 1.27.0
+## Log Book — Interface Authority 1.27.1
 
 The Log Book is a separate presentation window opened by its own scroll glyph beside the Service Panel gear. It is independent of the Service Panel and contains Runtime, UI/UX, Gameplay, and World tabs. Runtime has separate Talk, Inspect, and Notification/Party subtabs. The window reads owner-provided sections; it does not create a duplicate event store or take ownership of their records.
 
