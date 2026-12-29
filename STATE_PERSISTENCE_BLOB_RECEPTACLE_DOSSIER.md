@@ -1151,4 +1151,43 @@ All UI/UX persistence capture, retention, transition continuity, and restoration
 
 ### Implementation status
 
-This section specifies the required architecture and ownership boundary. It does not claim that the cross-model read path, UI presentation/context record store, transition capture/restore hooks, or Temperance/Permanence enforcement are implemented. Those require a separate implementation audit and verified runtime tests. No gameplay behavior or existing owner-model contract is changed by this documentation update.
+This section defines the architecture and ownership boundary implemented in Section 10.15. The implementation is a first pass: the registered owner readers, allowlisted presentation record, capture triggers, and explicit exact/reconciled restore paths are present. Full interface-element inventory, transition-specific automatic reapplication, visual/browser verification, and formal Temperance/Permanence policy definitions remain outstanding. No gameplay behavior or existing owner-model contract is changed.
+
+
+## 10.15 Interact UI/UX persistence implementation — 2026-12-28
+
+### Separate presentation persistence model
+
+- Added `Authorities/08_INTERFACE/INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** as a separate Interact UI/UX receptacle. It uses immutable content-addressed blobs, canonical payload encoding, SHA-256 integrity verification, per-session event identities/sequences, parent-blob linkage, IndexedDB storage, memory test storage, and owner-mediated exact restore.
+- Added `Authorities/08_INTERFACE/INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js` as the single UI/UX persistence handler. It stores an Interface presentation snapshot plus a cross-model context record. It does not copy the underlying Gameplay, World, Hostile, Runtime, or Battle payloads into UI/UX storage.
+- The adapter reads the presentation snapshot synchronously at the UI event boundary, then reads every registered model context before committing. Content-identical payloads reuse the immutable blob; distinct event identities remain distinct when an event is explicitly retained.
+
+### Cross-model reader and owner boundary
+
+- Updated `CORE_ENTRY.js` to **1.9.161** with registered model readers for **Gameplay**, **World**, **Hostile**, **Runtime**, and **Battle**. Each reader reads its native owner state and records model identity/version, revision or context fingerprint, and the relevant presentation context summary.
+- Hostile is read across Yōma Encounter, Yōma Manifestation, and CORE-owned stalker marker state. Runtime is read through its one shared file status and three segment event counts. Battle reads the composite Battle/Turn state. Gameplay and World remain their own authorities.
+- The reader registry supports future persistence models through `window.XANADU_INTERACT_UIUX_PERSISTENCE.registerModelReader(modelId, reader)`. New model readers become part of subsequent UI/UX context records.
+- UI/UX context references and summaries provide display context; they do not replace native owner records or write data back into those owners.
+
+### Interface presentation capture and Temperance gate
+
+- Updated Interface Authority to **1.26.117** with `getPersistenceState()`, `validatePersistenceState()`, `restorePersistenceState()`, and `subscribePersistence()`.
+- The retained presentation allowlist includes active panel, Brawler status tab, discipline-sidebar disclosure, menu screen and map selection, Help category/topic, minimap opacity, Inventory category/sort, and Merchant category.
+- Transient search text, hover/drag state, pending prompts, temporary targeting/interaction state, fusion selections, and the open Service Panel state are excluded. The Service Panel remains hidden by default; restoring UI/UX state does not reopen it.
+- Interface click/input/change events and explicit panel selection notify the persistence adapter. Commits from Gameplay, World, Hostile source authorities, and Battle also trigger a context capture. Runtime events trigger a follow-up context capture through CORE's Runtime event routing.
+- This is the first Temperance gate: only the explicit presentation allowlist is retained. It does not authorize broad DOM snapshots or promote transient interaction mechanics into durable presentation records.
+
+### Permanence and restoration boundary
+
+- Every retained UI/UX record is session-scoped and immutable. The model exposes status, latest event, blob read, explicit exact restore, reconciled presentation restore, capture, flush, and future model-reader registration through `window.XANADU_INTERACT_UIUX_PERSISTENCE`.
+- **Exact restore** validates the stored presentation and requires its owner-model context record to match the current model context before applying it.
+- **Transition restore** reads a retained presentation record, compares its saved Player class with the current Gameplay class, falls back to Abilities if a saved class-specific Discipline is no longer valid, reconciles saved map selections against the current map catalogue, applies the presentation, then captures a new record against the current owner context.
+- The Interface remains live across ordinary map transitions, so its allowlisted state is retained in memory while owner commits record the updated context. The explicit transition-restore API is available when a presentation must be reapplied. Automatic browser-reload restoration remains disabled, consistent with the other persistence models.
+- The model does not implement automatic pruning or deletion. Retention/garbage-collection policy remains undecided.
+
+### Verification and remaining work
+
+- Added Node regression tests for immutable blob deduplication, distinct event identity, cross-model reads on UI and owner commits, exact restore with matching context, context-mismatch rejection, and reconciled transition restoration.
+- Added a Chromium IndexedDB integration test for durable read-back, integrity, distinct event records, content deduplication, and exact restoration.
+- Extended `.github/workflows/gameplay-blob-model-tests.yml` to syntax-check the UI/UX modules and run Node and browser integration tests alongside Gameplay, Hostile, World, Battle, and Runtime.
+- Runtime code has been connected, but the workflow result and live visual/gameplay transition behavior must be verified before marking the entire UI/UX transition contract complete.
