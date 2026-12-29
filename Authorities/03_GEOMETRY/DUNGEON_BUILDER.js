@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.13";
+const DUNGEON_BUILDER_VERSION = "1.7.14";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -171,7 +171,7 @@ function parseMapImageData(imageData) {
 }
 
 
-function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
+function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null, mapEdges = []) {
     if (!data || data.format !== "XANADU_DUNGEON_OBJECTS_V1" ||
         data.width !== mapWidth || data.height !== mapHeight ||
         !Array.isArray(data.placements)) {
@@ -334,9 +334,9 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         if(["falseDoor","boobyTrappedDoor","magicallySealedDoor","blockedDoor"].includes(entry.state)){
             if(!target.startsWith("e:")||parts.length!==3||!Number.isInteger(Number(parts[0]))||!Number.isInteger(Number(parts[1]))||Number(parts[0])<0||Number(parts[1])<0||Number(parts[0])>=mapWidth||Number(parts[1])>=mapHeight||!["N","E","S","W"].includes(parts[2]))throw new TypeError("[XANADU] Door deceptive states must target an in-bounds door edge.");
             const side=parts[2],x=Number(parts[0]),z=Number(parts[1]);
-            const edge=edges.find(item=>item.x===x&&item.z===z&&({north:"N",east:"E",south:"S",west:"W"}[item.direction]===side));
+            const edge=mapEdges.find(item=>item.x===x&&item.z===z&&({north:"N",east:"E",south:"S",west:"W"}[item.direction]===side));
             const horizontal=side==="N"||side==="S",line=horizontal?(side==="N"?z:z+1):(side==="W"?x:x+1),index=horizontal?x:z;
-            const sameRun=edges.filter(item=>{const dir=String(item.direction||"").toLowerCase(),isHorizontal=dir==="north"||dir==="south",fixed=dir==="north"?item.z:dir==="south"?item.z+1:dir==="west"?item.x:item.x+1;return item.type===edge?.type&&isHorizontal===horizontal&&fixed===line;}).map(item=>horizontal?item.x:item.z).sort((a,b)=>a-b);
+            const sameRun=mapEdges.filter(item=>{const dir=String(item.direction||"").toLowerCase(),isHorizontal=dir==="north"||dir==="south",fixed=dir==="north"?item.z:dir==="south"?item.z+1:dir==="west"?item.x:item.x+1;return item.type===edge?.type&&isHorizontal===horizontal&&fixed===line;}).map(item=>horizontal?item.x:item.z).sort((a,b)=>a-b);
             let left=index,right=index;while(sameRun.includes(left-1))left--;while(sameRun.includes(right+1))right++;const runWidth=right-left+1;
             if(entry.state==="blockedDoor"&&(edge?.type!=="locked"||![1,3].includes(runWidth)))throw new TypeError("[XANADU] Blocked doors require exactly 1 red segment or 3 consecutive red segments.");
             if(entry.state==="magicallySealedDoor"&&(edge?.type!=="unlocked"||![1,3].includes(runWidth)))throw new TypeError("[XANADU] Magically sealed doors require exactly 1 green segment or 3 consecutive green segments.");
@@ -743,7 +743,7 @@ async function encodeXmapBuffer(id, floors, architecturalProfile = { wallHeight:
             typeof floor.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(floor.id))
             throw new TypeError("[XANADU] XMAP floor " + index + " requires a valid ID, BMP buffer, and mapdata text.");
         const decodedMap = parseMapBitmap(floor.bitmap);
-        const sidecar = parseMapDataText(floor.mapdata, decodedMap.tiles);
+        const sidecar = parseMapDataText(floor.mapdata, decodedMap.tiles, decodedMap.edges);
         const role = floor.role || sidecar.role || "dungeon";
         if (role !== sidecar.role || (role === "previewFloor") !== !!sidecar.previewPosition) throw new TypeError("[XANADU] XMAP floor role and Preview Player sidecar data must agree.");
         const bytes = new Uint8Array(floor.bitmap); let binary = "";
@@ -757,7 +757,7 @@ async function encodeXmapBuffer(id, floors, architecturalProfile = { wallHeight:
     return zipStore([{ name: XMAP_ARCHIVE_ENTRY, data: payload }, ...extras]);
 }
 
-function parseMapDataText(text, mapTiles = null) {
+function parseMapDataText(text, mapTiles = null, mapEdges = []) {
     if (typeof text !== "string") throw new TypeError("[XANADU] Map data must be plain text.");
     const lines = text.split(/\r?\n/).map(line => line.trim()).filter(line => line && !line.startsWith("#"));
     if (lines.shift() !== "XANADU_MAPDATA_V1") throw new TypeError("[XANADU] Unsupported mapdata header.");
@@ -845,7 +845,7 @@ function parseMapDataText(text, mapTiles = null) {
             voidMaterial: values.get("voidMaterial")
         },
         wallHeight: values.has("wallHeight") ? Number(values.get("wallHeight")) : 3
-    }, width, height, mapTiles);
+    }, width, height, mapTiles, mapEdges);
     if (role !== "battleMap" && (battlePosition || battleFloorSizeSeen || battleFloorTypeSeen)) throw new Error("[XANADU] Battle Floor metadata requires a Battle Map floor.");
     if (role !== "battleMap" && Array.isArray(mapTiles) && mapTiles.some(tile => ["bossRoom", "stalkerRoom"].includes(tile.terrain))) throw new Error("[XANADU] Battle Room, Boss Room, and Stalker Room terrain require a Battle Map floor.");
     if (battlePosition && (role !== "battleMap" || !Number.isInteger(battlePosition.x) || !Number.isInteger(battlePosition.z) || !Number.isInteger(battlePosition.direction) || battlePosition.x < 0 || battlePosition.z < 0 || battlePosition.x >= width || battlePosition.z >= height || battlePosition.direction < 0 || battlePosition.direction > 3)) throw new Error("[XANADU] Battle Player marker is invalid for this map.");
