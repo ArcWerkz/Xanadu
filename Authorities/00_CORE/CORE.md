@@ -1,3 +1,11 @@
+## Interact UI/UX cross-model persistence coordination — requirement; implementation not yet verified
+
+CORE must coordinate read access from Interact UI/UX to all persistence models, including future models, so the Interface Authority can compose UI status and relevant contextual presentation according to each element's native owner model(s). A displayed element may combine multiple model sources (for example, map presentation may combine World, Hostile, Gameplay, and other relevant state).
+
+Interact UI/UX records the visual/context presentation state and the owner/model references or revision context needed to re-establish a coherent display. It does not own or overwrite the underlying Gameplay, World, Hostile, Runtime, Battle, or future model data. Each native model remains authoritative for its own state.
+
+CORE coordinates access and transition handoffs; it is not a UI state owner. UI/UX capture, retention, transition continuity, and restoration must pass both Temperance and Permanence. The exact retention durations, transition classes, reset boundaries, and enforcement mechanics remain unspecified and require separate implementation audit. This contract is not evidence that cross-model read access or UI persistence is already implemented. No CORE_ENTRY runtime version is changed by this documentation entry.
+
 ## Single-file Runtime persistence integration — CORE_ENTRY 1.9.160
 
 CORE_ENTRY connects the Runtime persistence model through the single Runtime handler in `RUNTIME_BLOB_COMMIT_ADAPTER.js`. The handler writes one session-scoped Runtime file with three separately addressable segments: `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party`. Each segment has a contextual headless call; matching events append to only that segment's log. The three segments are not separate files or persistence models.
