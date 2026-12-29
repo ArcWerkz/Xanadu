@@ -407,3 +407,25 @@ The current implementation has point-light construction for authored Light setti
 - Re-fetched the World Instance source before editing and applied the change to the authorized branch.
 - Source-level verification is still required after the write. No browser scene test has been run.
 - This pass establishes target identity only. XML parsing/persistence, material selection/application, Material Authority loading, and runtime/preview consumption remain outstanding; no material-editing functionality is claimed complete.
+
+
+## 22. Implementation pass 12 — XML-backed per-target material assignment
+
+- `Authorities/01_WORLD/WORLD_INSTANCE.js` — World Instance **1.7.41 → 1.7.43**.
+  - Added version-1 XML parsing for `<material-overrides>` with explicit `<target id="…" material="…"/>` assignments. Malformed XML, duplicate target IDs, unknown target IDs, and unknown registry material IDs are rejected.
+  - Material profiles are loaded through the existing Material Authority and Material Resources pipeline. The implementation does not create a parallel texture or material registry.
+  - Every registered target retains its original `xanaduMaterialFallbackId`. An explicit XML assignment overrides that profile; clearing an assignment reapplies the original metadata profile.
+  - Persisted XML is consumed at World Instance startup, including gameplay map assets. The async application method is also exposed for Map-Map preview updates.
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Replaced the disconnected Structure Editor placeholder with a runtime target dropdown, material-profile dropdown, Apply to Target, and Clear Override.
+  - The target list comes from the actual preview World Instance registry, so floor tiles, authored wall meshes, and pillars use their real runtime IDs rather than guessed editor-side IDs.
+  - Assignments are serialized as version-1 XML in `mapMap.data.materialOverridesXml`, inside the existing version-1 Map-Map payload in `dungeon.json`. The XML is authored configuration; no renderer/GPU resources are stored in XMAP.
+  - Applying or clearing an assignment updates the active floor's Map-Map data, schedules the Viewfinder refresh, and applies the change through Material Authority to the actual preview meshes. Unassigned targets retain their metadata material fallback.
+  - The Viewfinder waits for the initial asynchronous material load before taking its first snapshot.
+- `MAP_MAP_DOSSIER.md` — recorded this implementation pass.
+
+### Verification and limits
+
+- Re-fetched the updated World Instance and Designer from the authorized branch and verified the XML parser, registry validation, Material Authority integration, metadata fallback, startup consumer, preview synchronization, target dropdown, apply/clear handlers, and XMAP persistence field.
+- The Map-Map XML is embedded in the existing `dungeon.json` Map-Map payload, not a separate ZIP entry. Existing XMAP unknown-entry preservation remains unchanged.
+- Source-level checks only. No browser/WebGL interaction, texture-load, XMAP round-trip, or gameplay visual test has been run. The editor currently assigns one runtime target per Apply action; bulk multi-selection is not part of this pass.
