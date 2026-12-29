@@ -921,12 +921,7 @@ function createMimicChest(x, z, id) {
 }
 
 function createObelisk(x, z, id) {
-    const created = requireWorld().createObelisk(x, z, id);
-    if (created) {
-        state.fieldObjectRecords.set(id, Object.freeze({ id, kind: "obelisk", x, z, encounterStart: "inspect" }));
-        publishPersistentCommit("createObelisk", { x, z, id });
-    }
-    return created;
+    return requireWorld().createObelisk(x, z, id);
 }
 
 function updateObeliskPlacement(oldX, oldZ, newX, newZ) {
