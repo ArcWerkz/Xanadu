@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.21";
+const AUTHORITY_VERSION = "1.27.22";
 
 const xmapPreviewTasks = new Map();
 
@@ -4381,7 +4381,19 @@ function scheduleCombatTargetingRender() {
 
 function startCombatTargeting(command) {
     const policy = getCombatTargetPolicy(command);
-    if (!policy ||
+    if (!policy) return false;
+    const commandSelection = state.pendingCombatTargeting?.mode === "command-select"
+        ? state.pendingCombatTargeting
+        : null;
+    if (commandSelection && policy.side === "enemy" &&
+        (policy.mode === "multiple" || commandSelection.selectedId)) {
+        commandSelection.command = command;
+        commandSelection.policy = policy;
+        return commitCombatTargeting(
+            commandSelection.candidates.find(candidate => candidate.id === commandSelection.selectedId) || null
+        );
+    }
+    if (
         state.battle?.getState?.()?.phase !== "active" ||
         state.activeCombatTurn?.actorId !== "player" ||
         state.talkEncounter?.active ||
@@ -4413,6 +4425,54 @@ function startCombatTargeting(command) {
         selectedTarget: state.pendingCombatTargeting.candidates.find(candidate =>
             candidate.id === state.pendingCombatTargeting.selectedId
         )?.participant || null
+    });
+    return true;
+}
+
+function startCombatCommandSelection(clientX, clientY) {
+    if (state.battle?.getState?.()?.phase !== "active" ||
+        state.activeCombatTurn?.actorId !== "player" ||
+        state.talkEncounter?.active || state.menuActive || !state.worldCanvas) return false;
+
+    endCombatTargeting();
+    const policy = {
+        actionType: "ability",
+        actionId: "target",
+        prefix: "ability",
+        side: "enemy",
+        mode: "single",
+        targetRule: "single_enemy"
+    };
+    state.pendingCombatTargeting = {
+        command: null,
+        policy,
+        candidates: [],
+        index: 0,
+        selectedId: null,
+        mode: "command-select",
+        menuPosition: { x: clientX, y: clientY }
+    };
+    state.root?.classList.add("xan-combat-targeting");
+    state.targetingLayer = element("div", "xan-targeting-layer");
+    state.targetingLayer.setAttribute("aria-live", "polite");
+    state.targetingLayer.appendChild(element("div", "xan-targeting-hint"));
+    state.root?.appendChild(state.targetingLayer);
+    refreshCombatTargetingCandidates();
+    const candidate = pickCombatTargetAt(clientX, clientY);
+    if (!candidate) {
+        endCombatTargeting();
+        return false;
+    }
+    setCombatTarget(candidate);
+    renderTurnMenu();
+    scheduleCombatTargetingRender();
+    emitCombatTargetingEvent("started", {
+        actionId: "target",
+        mode: "command-select",
+        side: "enemy",
+        eligibleTargetIds: state.pendingCombatTargeting.candidates.map(entry => entry.id),
+        selectedTargetId: candidate.id,
+        selectedTarget: candidate.participant
     });
     return true;
 }
@@ -4499,7 +4559,7 @@ function commitCombatTargeting(candidate = null) {
 }
 
 function handleCombatTargetingPointerMove(event) {
-    if (!state.pendingCombatTargeting) return;
+    if (!state.pendingCombatTargeting || state.pendingCombatTargeting.mode === "command-select") return;
     state.targetingPointerClient = { x: event.clientX, y: event.clientY };
     const overCanvas = event.target === state.worldCanvas;
     const partyCard = event.target instanceof Element
@@ -4522,7 +4582,27 @@ function handleCombatTargetingPointerMove(event) {
 
 function handleCombatTargetingClick(event) {
     const targeting = state.pendingCombatTargeting;
-    if (!targeting) return;
+    if (!targeting) {
+        if (event.target === state.worldCanvas &&
+            startCombatCommandSelection(event.clientX, event.clientY)) {
+            event.preventDefault();
+            event.stopPropagation();
+            event.stopImmediatePropagation();
+        }
+        return;
+    }
+    if (targeting.mode === "command-select") {
+        if (event.target !== state.worldCanvas) return;
+        const candidate = pickCombatTargetAt(event.clientX, event.clientY);
+        if (!candidate) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        targeting.menuPosition = { x: event.clientX, y: event.clientY };
+        setCombatTarget(candidate);
+        renderTurnMenu();
+        return;
+    }
     const card = event.target instanceof Element
         ? event.target.closest(".xan-party-card.is-targetable")
         : null;
@@ -4843,14 +4923,20 @@ function renderTurnMenu() {
     if (!menu || !heading || !options) return;
 
     const turn = state.activeCombatTurn;
+    const commandSelection = state.pendingCombatTargeting?.mode === "command-select" &&
+        turn.kind === "player";
     if (!turn || state.menuActive || (state.talkEncounter?.active && state.talkEncounter.inventoryMode)) {
+        menu.hidden = true;
+        return;
+    }
+    if (turn.kind === "player" && !commandSelection && !state.talkEncounter?.active) {
         menu.hidden = true;
         return;
     }
 
     const card = [...state.root.querySelectorAll("[data-party-slot]")]
         .find(slot => slot.dataset.actorId === turn.actorId);
-    if (!card) {
+    if (!card && !commandSelection) {
         menu.hidden = true;
         return;
     }
@@ -5050,15 +5136,31 @@ function renderTurnMenu() {
 
     menu.hidden = false;
     const rootRect = state.root.getBoundingClientRect();
-    const cardRect = card.getBoundingClientRect();
     const menuRect = menu.getBoundingClientRect();
     const width = menuRect.width || 204;
     const height = menuRect.height || 180;
-    let left = cardRect.right - rootRect.left + 8;
-    if (left + width > rootRect.width - 8) left = cardRect.left - rootRect.left - width - 8;
-    left = Math.max(8, Math.min(left, rootRect.width - width - 8));
-    let top = cardRect.top - rootRect.top + (cardRect.height - height) / 2;
-    top = Math.max(56, Math.min(top, rootRect.height - height - 128));
+    let left;
+    let top;
+    if (commandSelection) {
+        const point = state.pendingCombatTargeting.menuPosition || { x: rootRect.left + 24, y: rootRect.top + 72 };
+        left = point.x - rootRect.left + 12;
+        top = point.y - rootRect.top + 12;
+        left = Math.max(8, Math.min(left, rootRect.width - width - 8));
+        top = Math.max(56, Math.min(top, rootRect.height - height - 128));
+        const selected = state.pendingCombatTargeting.candidates.find(candidate =>
+            candidate.id === state.pendingCombatTargeting.selectedId
+        );
+        heading.textContent = "TARGET // " + String(
+            selected?.participant?.name || selected?.id || "ENEMY"
+        ).toUpperCase();
+    } else {
+        const cardRect = card.getBoundingClientRect();
+        left = cardRect.right - rootRect.left + 8;
+        if (left + width > rootRect.width - 8) left = cardRect.left - rootRect.left - width - 8;
+        left = Math.max(8, Math.min(left, rootRect.width - width - 8));
+        top = cardRect.top - rootRect.top + (cardRect.height - height) / 2;
+        top = Math.max(56, Math.min(top, rootRect.height - height - 128));
+    }
     menu.style.left = left + "px";
     menu.style.top = top + "px";
 }
