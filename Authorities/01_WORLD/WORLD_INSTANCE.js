@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.42
+   Version: 1.7.43
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -2853,6 +2853,12 @@ export function createWorldInstance(options = {}) {
     /* -----------------------------------------------------
        STARTUP REPORT
        ----------------------------------------------------- */
+
+    if (typeof mapMapPayload?.data?.materialOverridesXml === "string") {
+        applyMapMapMaterialOverrides(mapMapPayload.data.materialOverridesXml).catch(error => {
+            console.error("[XANADU] Map-Map material overrides could not be applied.", error);
+        });
+    }
 
     console.info(
         "[XANADU] World instance created.",
