@@ -3,7 +3,7 @@
 **Repository:** ArcWerkz/Xanadu  
 **Working branch:** `Performance/garbage-collection`  
 **Authority area:** `Authorities/03_GEOMETRY/`  
-**Status:** Map-Map XMAP persistence foundation implemented; editor applet and authoring controls remain in progress.
+**Status:** Map-Map XMAP persistence foundation and preservation of unknown payload fields / uncompressed ZIP entries implemented; editor applet and authoring controls remain in progress.
 
 ## 1. Purpose and boundary
 
@@ -178,3 +178,38 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
 - Unknown top-level payload properties and unrelated ZIP entries are not yet round-trip preserved by the editor's current archive reconstruction path. The compatibility/preservation requirement in Section 6 remains open and must be addressed before claiming full XMAP extension preservation.
 
 **Pass 1 outcome:** the versioned storage and floor-state transport foundation is implemented. This is not completion of the Map-Map utility.
+
+
+## 12. Implementation pass 2 — preserve unknown XMAP payload and archive data
+
+**Branch:** `Performance/garbage-collection`
+
+### Changed source files
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - XMAP import now reads every ZIP entry, validates its CRC, and retains every non-`dungeon.json` entry as byte data in editor state.
+  - XMAP export writes the updated `dungeon.json` plus the retained archive entries. Existing entry names and uncompressed entry contents are retained; ZIP storage metadata is regenerated.
+  - Unknown top-level `dungeon.json` properties are retained separately from known schema properties and merged back during export.
+  - Unknown per-floor properties are retained on their floor record and survive floor cloning, active-floor synchronization, and export.
+  - Archive-level extension state is included in undo snapshots/restoration.
+  - Duplicate ZIP entry names, malformed directory bounds, invalid local headers, and CRC mismatches fail import rather than silently discarding data.
+  - The editor currently accepts only ZIP entries using standard uncompressed storage (ZIP method 0). An archive containing compressed entries is rejected with an explicit error before editing; it is not silently rewritten with missing data.
+
+- `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` — Dungeon Builder **1.7.9**.
+  - Added full stored-entry enumeration and validation to the XMAP ZIP reader.
+  - Parsed floor records expose unknown fields as `xmapUnknown`; the parsed manifest exposes unknown top-level JSON properties as `xmapPayloadUnknown` and unrelated ZIP entries as `xmapArchiveEntries`.
+  - `encodeXmapBuffer()` accepts an optional fourth `extensions` argument for re-emitting unknown top-level properties and unrelated ZIP entries; floor-level unknown fields are re-emitted from `floor.xmapUnknown`.
+  - Known schema fields take precedence over unknown fields during reconstruction, preventing extension data from overriding core XMAP fields.
+  - Existing three-argument encoder calls remain valid.
+
+- `Authorities/03_GEOMETRY/GEOMETRY_AUTHORITY.js` — Geometry Authority **1.6.9**.
+  - Advanced the Authority version for the expanded XMAP parser/encoder contract.
+
+### Verification and limits
+
+- Source changes were applied sequentially on the authorized branch using the current blob SHA for each file update.
+- The Designer import path now rejects unsupported compression rather than dropping entries. Preservation of ZIP method-0 entries is implemented; DEFLATE-compressed unknown entries, ZIP64 archives, archive comments, and central-directory digital-signature records are not supported by this pass and must not be described as preserved.
+- ZIP entry names and uncompressed contents are retained, but the writer rebuilds the ZIP container. Original compression flags, timestamps, extra fields, entry ordering, and other ZIP metadata are not byte-preserved.
+- No browser execution, fixture-based XMAP round-trip, automated test suite, or runtime consumer test has yet been run. Source-level checks do not establish runtime correctness.
+
+**Pass 2 outcome:** unknown JSON properties and unrelated uncompressed ZIP entries are now carried through the Map Designer's import/edit/export state instead of being unconditionally discarded. This is not full arbitrary-ZIP compatibility and does not complete Map-Map.
