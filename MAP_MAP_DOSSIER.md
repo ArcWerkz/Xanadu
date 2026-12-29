@@ -568,3 +568,21 @@ The current implementation has point-light construction for authored Light setti
 - Live browser/WebGL pointer interaction has not been exercised in this environment.
 
 **Pass 19 outcome:** attached props can be slid directly between virtual envelope vertices in the 3D Structure Editor without changing physical structure geometry.
+
+
+## 30. Implementation pass 20 — stage Map-Map edits until confirmed Recompile
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Map-Map editing now stages changes in the working Map-Map payload instead of automatically copying each change into the active floor's `mapMap` data.
+  - Added a persistent **RECOMPILE** button to the Map-Map footer. Clicking it asks for confirmation; only after confirmation is the complete staged Map-Map payload copied into the active floor data.
+  - Snap/prop edits, Zone edits, lighting offsets, object settings, and material overrides no longer auto-commit their working payload to the floor. The Viewfinder can still refresh against staged edits while editing.
+  - Cancelling the confirmation leaves the staged edits uncompiled and does not replace the active floor's Map-Map payload.
+
+### Verification and limits
+
+- Re-fetched the Designer from `Performance/garbage-collection` after the change.
+- Both inline scripts pass JavaScript syntax compilation.
+- Source checks confirm the Recompile control, confirmation gate, staged preview path, and that the sole active-floor Map-Map assignment is inside the confirmed Recompile action.
+- Live browser confirmation, cancel, and XMAP round-trip behavior have not been exercised in this environment.
+
+**Pass 20 outcome:** Map-Map changes are staged and become part of the floor's Map-Map data only after the user clicks RECOMPILE and confirms.
