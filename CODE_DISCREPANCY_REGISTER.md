@@ -75,6 +75,11 @@ The following dossier/catalogue contracts are not currently implemented end-to-e
 - **Persistence boundary:** Runtime remains one file with three segments. Party / Notifications is presentation-only and does not split the Runtime persistence segment.
 - **Status:** Documentation now reflects the required two-subtab contract. Runtime UI correction remains outstanding. DIAG is present as a top-level Log Book tab.
 
+### 9. World Authority source header and exported version disagree
+- **Runtime source:** `WORLD_AUTHORITY.js` file header reports **1.16.3**, while its exported `AUTHORITY_VERSION` constant is **1.16.2**.
+- **Runtime Instance:** `WORLD_INSTANCE.js` is **1.7.28** and exposes the required `findNearestWalkableTileOutsideView` method.
+- **Status:** Documentation records both World Authority values; the source version mismatch remains unresolved and has not been silently normalized.
+
 ## Audited runtime behavior that is not a discrepancy
 
 - **Cursed Pot:** Runtime profile charges **1,000 Gold** per combat-turn resolution, for at most two resolutions, and then applies its curse/departure rules. `CharmYomas.md` now records this runtime value; the former 100-Gold dossier statement was stale.
