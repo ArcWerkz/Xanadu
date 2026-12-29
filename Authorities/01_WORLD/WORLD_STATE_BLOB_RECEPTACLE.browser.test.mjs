@@ -257,6 +257,7 @@ try {
         !interfaceSource.includes("data-message-speed") ||
         !coreSource.includes("function addWorldReferences(result = {})") ||
         !coreSource.includes("function connectLogBookModels()") ||
+        !coreSource.slice(coreSource.indexOf("function startRuntimeBlobCapture()"), coreSource.indexOf("function registerInteractUiuxModelReader(")).includes("connectLogBookModels();") ||
         !worldAuthoritySource.includes("function getObjectReference(id)") ||
         !worldAuthoritySource.includes("function highlightObject(id)") ||
         !worldInstanceSource.includes("highlightObservationTarget(id)") ||
