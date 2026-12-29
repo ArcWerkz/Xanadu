@@ -2,7 +2,7 @@
 /*
  * XANADU — YŌMA BATTLE ADAPTER
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/Yoma/YOMA_BATTLE_ADAPTER.js
- * Version: 1.3.3
+ * Version: 1.3.4
  *
  * Responsibilities:
  * - Listen for Battle Authority lifecycle events.
@@ -23,7 +23,7 @@
 import { getYomaDefinition } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_BATTLE_ADAPTER";
-const AUTHORITY_VERSION = "1.3.3";
+const AUTHORITY_VERSION = "1.3.4";
 
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
@@ -366,17 +366,17 @@ export function createYomaBattleAdapter() {
                     error
                 );
             }
-
-            return;
         }
 
-        // Reconcile both the adapter's registry and the Instance Authority's
-        // actual scene instances. This also catches an orphaned model if the
-        // two registries were separated by a World rebind or restore.
+        // Reconcile both registries against the current encounter. Any
+        // encounter-scoped model outside the active encounter is stale, and
+        // any current-encounter model without a living hostile participant
+        // must be removed. This catches orphaned scene objects even when the
+        // adapter's local registry was reset or lost during a World rebind.
         const participants = new Map(
             (snapshot.participants || []).map(participant => [participant.id, participant])
         );
-        const encounterPrefix = isNonEmptyString(snapshot.encounterId)
+        const encounterPrefix = snapshot.phase === "active" && isNonEmptyString(snapshot.encounterId)
             ? `battle-${snapshot.encounterId}-`
             : null;
         const instanceRecords = typeof instanceAuthority.getYomaInstanceRecords === "function"
@@ -384,7 +384,19 @@ export function createYomaBattleAdapter() {
             : [];
 
         for (const instance of instanceRecords) {
-            if (!encounterPrefix || !instance.id.startsWith(encounterPrefix)) continue;
+            if (!instance.id.startsWith("battle-")) continue;
+            if (!encounterPrefix || !instance.id.startsWith(encounterPrefix)) {
+                try {
+                    instanceAuthority.removeYomaInstance(instance.id);
+                    activeInstances.delete(instance.id);
+                } catch (error) {
+                    console.error(
+                        `[XANADU] Could not remove stale battle Yōma instance ${instance.id}:`,
+                        error
+                    );
+                }
+                continue;
+            }
             const participantId = instance.id.slice(encounterPrefix.length);
             const participant = participants.get(participantId);
             if (participant?.side === "enemy" && Number(participant.vitals?.hp) > 0) continue;
