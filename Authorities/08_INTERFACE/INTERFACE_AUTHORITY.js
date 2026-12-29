@@ -6907,13 +6907,14 @@ function renderCharacterSelect() {
 
     const abilityMarkup = ability => {
         const [name, description] = ability;
-        const cleanName = String(name).replace(/^(?:OCCULTISM|PURIFICATION)\\s*\\/\\/\\s*/i, "").replace(/\\s+— Player Combat action$/i, "");
+        const cleanName = String(name).replace(/^(?:OCCULTISM|PURIFICATION)\s*\/\/\s*/i, "").replace(/\s+— Player Combat action$/i, "");
         const fullDescription = String(description || "");
-        const preview = fullDescription.replace(/\\s+/g, " ").trim();
+        const escapeAttribute = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        const preview = fullDescription.replace(/\s+/g, " ").trim();
         return `
-            <div class="xan-class-ability" tabindex="0" title="${fullDescription.replace(/&/g, "&amp;").replace(/"/g, "&quot;")}" aria-label="${cleanName}. ${fullDescription.replace(/"/g, "&quot;")}">
-                <strong>${cleanName}</strong>
-                <p>${preview.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</p>
+            <div class="xan-class-ability" tabindex="0" title="${escapeAttribute(fullDescription)}" aria-label="${escapeAttribute(cleanName + ". " + fullDescription)}">
+                <strong>${escapeAttribute(cleanName)}</strong>
+                <p>${escapeAttribute(preview)}</p>
             </div>`;
     };
 
