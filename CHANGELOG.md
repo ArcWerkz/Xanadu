@@ -1,3 +1,10 @@
+## 2026-12-28 — Add dark-grey Battle Room terrain
+
+- Added dark-grey `battleRoomDark` terrain (`#404040`) to the Dungeon Map Designer as a third Battle Room type alongside yellow Battle Room and red Boss Room.
+- Dungeon Builder advanced to **1.7.6** with BMP import, mapdata/XMAP validation, Battle Player placement, and preset support for the new terrain.
+- CORE_ENTRY advanced to **1.9.194** and includes the new terrain in contiguous Battle Room capacity/formation sizing. Boss Yōma remain restricted to red Boss Room terrain.
+- Updated the Geometry dossier and Dungeon Builder changelog. Source-level wiring checked; live Designer and encounter tests remain outstanding.
+
 ## 2026-12-28 — Place Stalker footprints on nearest off-screen walkable tiles
 
 - CORE_ENTRY **1.9.193** now asks World Authority for the nearest walkable, unoccupied floor tile whose complete tile bounds are outside the active camera frustum instead of assuming the tile behind the Player is available.
