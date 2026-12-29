@@ -1,3 +1,15 @@
+## False Wall demolition spatial contract — World Instance 1.7.32
+
+False Wall demolition follows the shared execution path CORE tool action → World Authority → World Instance spatial solver → wall-geometry rebuild. CORE supplies only the registered target ID. World Authority forwards the operation to the active World Instance; it does not calculate geometry or require map-specific parameters.
+
+The spatial solver uses the target mesh's actual geometry bounds transformed into each registered wall mesh's local coordinate space. It derives the cut interval from the transformed bounds and checks overlap against the wall's original local geometry bounds. Candidate identity comes from the World material registry (WALL), not object-name text or the placement-obstacle list. The solver does not use authored map coordinates, map identity, wall-facing fields, BoxGeometry parameters, or world-axis AABB intersection as its match contract.
+
+Every segment of a multi-segment target must resolve to at least one registered wall mesh before mutation begins. Resolved intervals are grouped by physical wall, then applied through the existing transactional geometry rebuild and rollback path. The opening remains 2.0 world units high from floor level and spans the wall's full thickness; the upper lintel and uncut wall geometry remain. Existing cutout restoration behavior is retained.
+
+Authority boundary: World Authority 1.16.3 (source header; exported version remains 1.16.2, an existing discrepancy) → World Instance 1.7.32. CORE's DEMOLISH routing remains unchanged. Source-level checks only; live browser/gameplay geometry and collision verification remain outstanding.
+
+---
+
 ## Modular World actuation throughput — World Instance 1.7.30
 
 World Instance retains ownership of player position, orientation, collision, traversal, movement animation, and successful-step processing. Input is routed through the World-local `WORLD_ACTUATION.js` support module; this is not a new Authority and does not move player or world-state ownership.
