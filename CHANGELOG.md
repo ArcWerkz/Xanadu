@@ -1,3 +1,11 @@
+## 2026-12-28 — Define Interact UI/UX cross-model presentation persistence
+
+- Clarified Interact UI/UX as a cross-model presentation/context persistence category, not merely local toggle or map-selection memory.
+- Required it to read all persistence models (including future models) and record UI-element visual status and relevant context according to each element's native owner model(s).
+- Defined the read/own boundary: UI/UX may compose presentation from multiple models and retain its own visual/context record plus owner references, but it does not own, overwrite, or duplicate the underlying model data.
+- Required Temperance and Permanence to gate UI capture, retention, transition continuity, and restoration; detailed transition/retention policies remain unspecified.
+- Updated the Persistence Catalog, persistence dossier, Interface Authority documentation, and CORE documentation. This is a documentation/specification update only; no runtime code or Authority version changed, and implementation remains unverified.
+
 ## 2026-12-28 — Add Interact UI/UX persistence category
 
 - Added Interact UI/UX as a persistence category for the visual state of interface elements, including toggles, maps, and other interface selections/presentation state that must remain consistent across transitions.
