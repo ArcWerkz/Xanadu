@@ -369,3 +369,13 @@ XMAP map-selection thumbnails are keyed by the archive ID, not the individual fl
 ## Service Panel availability in the Main Menu — Interface Authority 1.26.112
 
 The Service Panel gear and opened header remain available while the Main Menu is active. The Main Menu no longer applies its header-hiding rule to the Service Panel. The gear opens the header and the selected service pane above the Main Menu; service navigation and existing service actions remain usable. Gameplay movement dismissal remains disabled while the Main Menu is active, so navigating menu controls does not unexpectedly close the Service Panel. Source-level verification only; no live browser or menu interaction test has been performed.
+
+## World object references in runtime log text — Log Book specification
+
+When runtime-displayed log text references an object or interaction point handled by World, that object's name is presented as a **gold clickable link** inside the sentence. The rest of the sentence remains in its normal text styling. This includes World-handled objects such as false objects and doors.
+
+Clicking the gold text highlights the exact referenced object in the world. This is a presentation-only interaction: it does not alter the object's state, behavior, interaction rules, or persistence ownership.
+
+There is no separate manual Mark Object function. The inline World-object reference itself is the affordance for highlighting. World remains the owner of the object; Runtime remains the owner of its applicable log segment; Interface/UI/UX only renders the reference and presents the highlight interaction.
+
+This section records the approved Log Book behavior and is not an implementation claim.
