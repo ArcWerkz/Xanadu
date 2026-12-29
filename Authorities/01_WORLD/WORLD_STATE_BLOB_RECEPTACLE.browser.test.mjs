@@ -256,6 +256,9 @@ try {
         !worldInstanceSource.includes("function createStalkerFootprintDecal") ||
         !worldInstanceSource.includes("function updateStalkerFootprintAnimations") ||
         !worldInstanceSource.includes("updateStalkerFootprintAnimations(frameTime)") ||
+        !worldInstanceSource.includes("mesh.rotation.set(-Math.PI / 2, -direction * Math.PI / 2, 0)") ||
+        !worldInstanceSource.includes("record.mesh.rotation.y = -direction * Math.PI / 2") ||
+        worldInstanceSource.includes("record.mesh.rotation.z = -direction * Math.PI / 2") ||
         !worldInstanceSource.includes("FOOTPRINT_DECAL.svg")) {
         throw new Error("Stalker footprint asset or World decal rendering integration is incomplete.");
     }
