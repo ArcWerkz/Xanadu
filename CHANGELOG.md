@@ -1,3 +1,14 @@
+## 2026-12-29 — Reconcile Xanadu dossiers through current runtime state
+
+- Updated CORE, World, Geometry, Movement Input, Interface, and Stalker dossiers to reflect the current source contracts and implementation versions.
+- Recorded World Instance **1.7.28** exposing the existing `findNearestWalkableTileOutsideView` method required by World Authority initialization. No resolver algorithm or persistence schema changed.
+- Recorded the one-step Forward buffer (buffer +1), dedicated `stalkerRoom` Battle Map type, Stalker encounter room eligibility, and current CORE integration.
+- Corrected World object-reference documentation: structured Runtime references, gold inline links, and click-to-highlight wiring are implemented and presentation-only.
+- Recorded DIAG as an existing top-level Log Book tab. Corrected the required Battle presentation to Party and Notifications only; current Interface Authority **1.27.18** still exposes an extra Battle subtab, retained as an explicit code discrepancy rather than described as complete.
+- Updated the World branch-streaming dossier for same-tab `sessionStorage` sandbox resume and corrected its older contradictory lifecycle statements.
+- Recorded World Authority's source header **1.16.3** versus exported `AUTHORITY_VERSION` **1.16.2** discrepancy. No code version was changed in this documentation pass.
+- Dossier source checks passed. Live browser verification remains outstanding.
+
 ## 2026-12-29 — Restore World Instance off-screen tile resolver API
 
 - World Instance **1.7.28** now exposes its existing `findNearestWalkableTileOutsideView(originX, originZ)` implementation through the frozen instance API. World Authority **1.16.3** already validates and delegates this method; the omission caused runtime initialization to fail before startup.
