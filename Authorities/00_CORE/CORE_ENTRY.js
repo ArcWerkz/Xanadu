@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.172
+   Version: 1.9.173
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6898,11 +6898,10 @@ async function resolveRoundEffects() {
 
 function getBattlePhasePresentationKey(phase) {
     if (!phase || typeof phase !== "object") return null;
+    // Actor identity changes update glyph presentation, not the phase-transition lifecycle.
     return [
         phase.phase || "idle",
-        Number(phase.round) || 0,
-        phase.activeActorId || "",
-        Array.isArray(phase.activeActorIds) ? phase.activeActorIds.join(",") : ""
+        Number(phase.round) || 0
     ].join("|");
 }
 
