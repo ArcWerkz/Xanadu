@@ -300,12 +300,43 @@ Locked and unlocked door edges establish doorway openings on exact grid edges. R
 
 Map-Map authored configuration is stored per floor in the existing `dungeon.json` payload as an optional version-1 `mapMap` envelope. Older XMAP files without this field remain valid. The Designer carries Map-Map state through floor cloning, active-floor synchronization, undo, import, and export. XMAP and BMP imports are decoded to a candidate and require explicit YES confirmation before replacing the current working document; cancellation leaves the active document untouched. Unknown top-level JSON properties, unknown per-floor properties, and supported uncompressed non-`dungeon.json` ZIP entries are retained by the existing extension-preservation path; compressed unknown ZIP entries and ZIP64 are not claimed supported.
 
-The currently implemented Map-Map payload includes per-placement Light settings, Ambient AO authoring values, Candleholder emitter offsets, and version-1 XML material assignments under `data.materialOverridesXml`. Material assignments target stable runtime IDs for floor tiles, authored wall meshes, and pillars. Light and Candleholder emitter X/Z offsets can also be adjusted by dragging the selected emitter's crosshair handle on the main Designer canvas in Select mode. The handle moves the emitter only, not the placed object.
+### Authored data and runtime boundary
+
+The current Map-Map payload includes:
+- Per-placement Light settings and Candleholder emitter offsets.
+- Ambient AO authoring values.
+- Version-1 XML material assignments under `data.materialOverridesXml`, targeting stable runtime IDs for floor tiles, authored wall meshes, and pillars.
+- Prop-to-structure associations, generated virtual snap-point/envelope data, singular pin data, and authored prop transforms.
+- Material-layer assignments and UV brush dabs under the existing `mapMap.data.materialLayers` payload.
+
+Light and Candleholder emitter X/Z offsets can be adjusted by dragging the selected emitter's crosshair handle on the main Designer canvas in Select mode. The handle moves the emitter only, not the placed object.
 
 World Instance reconstructs runtime point lights and candle emitter positions from authored values. The Viewfinder uses an isolated temporary runtime instance; transient preview overrides are not written into gameplay World state or XMAP. Generated Three.js/GL resources are runtime-owned and are never part of the persisted payload.
 
-Ambient AO is consumed by the Map-Map preview/runtime path. When a surface material supplies an AO texture, that texture is used; otherwise the runtime samples the floor surface from the associated light/emitter position and applies distance-attenuated contact occlusion. Zone footprints are authored per event instance, validated, and rendered as translucent presentation volumes; they do not define gameplay activation semantics. The Prop Browser and Structure Editor use separate interactive Three.js model editors. The Structure Editor supports Material/Texture inspection, generated virtual envelope vertices, prop attachment, snap-point dragging, and prop rotation/pin editing. These editor-only snap points do not alter physical structure geometry. The room Viewfinder remains a captured runtime scene snapshot, not an interactive live GL viewport. Map-Map edits are staged in a working payload and copied to the active floor only after the user confirms RECOMPILE. The Room View / Viewfinder, Prop Browser, Structure Editor, and Object Lighting / Ambient panes can each be popped out into movable, resizable in-app windows and docked back without replacing their controls or preview/editor instances. Browser/WebGL visual interaction and full XMAP round-trip tests remain outstanding. See `MAP_MAP_DOSSIER.md` for the complete pass-by-pass implementation history and exact verification limits.
+### 3D model tools and material editing
 
+The Prop Browser and Structure Editor use separate interactive Three.js 0.180.0 WebGL model editors. The Structure Editor supports:
+- Material/Texture inspection and object-specific material overrides. An override replaces the internal texture only for the selected object; it does not rewrite the shared base material profile.
+- Generated virtual envelope vertices and snap-point editing. These are editor attachment guides and do not alter physical structure geometry.
+- Prop attachment, snap-point dragging, and singular pin editing.
+- **Move / Rotate / Scale** 3D transform gizmos. Handles are raycast in the existing WebGL scene; the resulting position offset, Euler rotation, and scale are persisted separately from structure association, snap-point identity, and pin data. The room Viewfinder applies the authored transform to the corresponding runtime placement.
+- **Paint on 3D Model**. Pointer rays intersect the selected model mesh and capture its actual UV coordinates. Brush color, UV radius, and opacity are stored per dab in the selected material layer. World Instance reconstructs a 1024×1024 CanvasTexture from those records and samples it through the existing material shader. The base Material Authority profile remains intact.
+
+UV paint validation limits each target to 32 material layers, each layer to 4,096 brush dabs, and the complete material payload to 16,384 dabs. Paint layers use existing UV-mapped targets. Generated CanvasTextures, shader programs, and GPU resources are runtime-only and are disposed with their owning material clones. Paint strokes, material assignments, and prop transforms remain inside the existing Map-Map XMAP payload; no XMAP envelope or Map-Map payload version change was introduced.
+
+### Preview, staging, and pane controls
+
+The Room View / Viewfinder is an isolated runtime scene snapshot, not a directly interactive model-editing viewport. It can be refreshed against staged in-memory Map-Map edits before those edits are compiled into the active floor. The Prop Browser and Structure Editor are the interactive 3D model-editing surfaces.
+
+Map-Map edits are staged in a working payload. Lighting, object settings, material overrides, prop configuration/transforms, snap edits, Zone edits, and material painting are previewed from staged state; they are copied into the active floor only after the user confirms **RECOMPILE**. Cancelling leaves the active floor's previously compiled Map-Map payload unchanged.
+
+The Room View / Viewfinder, Prop Browser, Structure Editor, and Object Lighting / Ambient panes can each be popped out into movable, resizable in-app windows and docked back. Pop-out retains the original DOM node, controls, renderer, and editor instance; it does not create a separate OS/browser window or duplicate the renderer.
+
+### Current scope and verification limits
+
+Ambient AO authoring values are consumed by the Map-Map preview/runtime path. When a surface material supplies an AO texture, that texture is used; otherwise the runtime samples the floor surface from the associated light/emitter position and applies distance-attenuated contact occlusion. Zone footprints are authored per event instance, validated, and rendered as translucent presentation volumes; they do not define gameplay activation semantics.
+
+The current Map-Map toolset does not claim a complete multi-channel material-authoring suite or a general-purpose UV unwrap/UV editor. UV painting operates on the existing UVs of supported runtime meshes. AO/shadow visual quality, UV seam behavior and texture orientation, browser pointer interaction, pop-out rendering, and full XMAP export/import round-trip still require live browser/WebGL verification. Authored Zone presentation does not implement gameplay event activation. See `MAP_MAP_DOSSIER.md` for the pass-by-pass implementation history and exact verification limits.
 
 ## Smart Trace segment adhesion
 
