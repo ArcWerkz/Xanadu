@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.7";
+const AUTHORITY_VERSION = "1.27.8";
 
 const xmapPreviewTasks = new Map();
 
@@ -4164,8 +4164,9 @@ function renderTurnMenu() {
             else if (classId === "gambler") {
                 const actions = PLAYER_COMBAT_ACTIONS[classId] || [];
                 for (const skillId of actions) {
-                    const playerPrimed = classId === "soul_etcher" && skillId === "point" && brawlerParticipant?.metadata?.soulEtcherPrimed === true;
-                    const pointReady = playerPrimed && brawlerParticipant?.metadata?.soulEtcherDetonateReady === true;
+                    const pointState = state.combatParticipants.find(participant => participant.id === "player");
+                    const playerPrimed = classId === "soul_etcher" && skillId === "point" && pointState?.metadata?.soulEtcherPrimed === true;
+                    const pointReady = playerPrimed && pointState?.metadata?.soulEtcherDetonateReady === true;
                     addOption(playerPrimed ? (pointReady ? "DETONATE" : "POINT // PRIMED") : skillId.replace(/_/g, " ").toUpperCase(), "ability." + skillId);
                 }
             } else if (classId !== "dosa" && classId !== "soul_etcher") addOption("GUARD", "ability.guard");
