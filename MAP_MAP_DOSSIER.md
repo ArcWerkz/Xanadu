@@ -266,3 +266,20 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
 - Browser interaction and XMAP round-trip tests were not run in this pass.
 
 **Pass 4 outcome:** Light and Ambient have functional per-object authoring and undo-backed XMAP state transport. Map-Map is not complete.
+
+
+## 14. Implementation pass 5 — runtime Light consumption
+
+- `Authorities/01_WORLD/WORLD_INSTANCE.js`
+  - Advanced World Instance version from `1.7.36` to `1.7.37`.
+  - Reads the optional version-1 Map-Map payload carried on the runtime `mapData` asset.
+  - Resolves each authored object record using the Map Designer placement key: `x,z,slot,direction,type`.
+  - Creates a real Three.js point light for enabled per-object Light settings, with authored color, intensity, warmth/coolness tint, and X/Z offsets.
+  - Validates all consumed values against the editor's supported ranges before creating lights.
+  - Lights are attached to the World root and therefore participate in the actual game scene as well as any World Instance preview created with the same map asset.
+- `Authorities/01_WORLD/WORLD_AUTHORITY.js`
+  - Advanced Authority version from `1.16.2` to `1.16.3`.
+  - The existing initialization and world-replacement paths pass the full map asset into World Instance construction, so the optional XMAP `mapMap` property reaches the runtime consumer without a parallel data channel.
+- Ambient occlusion is **not** represented as a lighting multiplier. It remains unimplemented pending a real surface-attenuation implementation or texture input path; the existing renderer does not expose a verified AO pass here.
+- Candleholder/emitter behavior, Zone footprints, prop/material/texture editing, snap points, and complete Viewfinder integration remain outstanding.
+- Verification for this pass: source-level validation of the data path and code changes only. No browser render, gameplay scene, or XMAP fixture round-trip was executed.
