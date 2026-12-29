@@ -42,7 +42,7 @@ False Candle **EXTINGUISH** activates its associated False Door switch. Associat
 
 Booby-Trapped Chests remain special instance chests and distinct from Mimic Chests and ordinary loot chests. Their DISARM outcomes are resolved by CORE. Booby-Trapped Doors and Magically Sealed Doors retain their own observation identities and state, separate from normal keyed doors. World Instance exposes the target lookup and world-state operations needed by CORE without merging these object types.
 
-World Authority: **1.14.2**. World Instance: **1.7.30**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and 2.0-unit geometric False Wall cutouts are implemented in WORLD_INSTANCE.js. False Wall observation targets are built from the authored profile/Smart Trace segments with matching orientation and dimensions; demolition cuts each corresponding physical wall segment in its own local axis, preserving full wall thickness and the upper lintel. Destroyed-wall cutouts remain part of the wall mesh and are restored from the original geometry when the matching persistent state is removed. Source-level checks only; no live browser or in-game test has been performed. Source-level checks only; no live browser or in-game test has been performed.
+World Authority: **1.14.2**. World Instance: **1.7.36**. Runtime chest scale and shared depletion lifecycle, room-local hint visibility, observation action metadata, and whole-section False Wall demolition are implemented in WORLD_INSTANCE.js. False Wall targets resolve physical wall meshes from their authored profile/Smart Trace segments; DEMOLISH removes the complete registered physical wall sections intersected by the target. Removed meshes are restored from the False Wall ID's retained references when the matching persistent state is removed. Source-level checks only; no live browser or in-game test has been performed.
 
 ## Deceptive object registration and Eye target data — World Instance 1.7.14
 
@@ -235,15 +235,15 @@ World Authority exposes the narrow lifecycle and tile-selection API:
 CORE selects the nearest walkable, unoccupied floor tile where the complete 1 × 1 tile bounds are outside the active camera frustum when the existing `stalkerSpawnMarker` first activates. It no longer assumes the tile directly behind the Player is usable. The decal then advances along the recorded route on successful in-room Player movement and is removed when the Stalker manifestation begins. There is no separate footprint marker placement. The decal is presentation-only and is not part of World persistence.
 
 
-## False Wall target geometry and demolition — World Instance 1.7.30
+## False Wall target geometry and demolition — original World Instance 1.7.30 implementation (superseded)
 
-False Wall targets no longer use a fixed horizontal proxy for `w:` wall profiles or an axis-only proxy for `ws:` Smart Trace segments. Each target is assembled from the same authored segment endpoints and orientation used to construct the physical wall. DEMOLISH preflights each authored segment against the matching wall mesh's local axis before changing geometry, then projects its exact width onto that axis. A failed multi-segment demolition therefore cannot leave partial cuts, and nearby misaligned wall meshes are rejected. The existing 2.0-world-unit opening, full wall-thickness cut, upper lintel, and original-geometry restoration behavior are retained. Removing a deceptive observation target also clears its associated room hint outline and glow.
+False Wall targets are assembled from the same authored segment endpoints and orientation used to construct the physical wall. The former DEMOLISH implementation attempted a local-axis geometric cutout; that behavior is superseded by World Instance 1.7.36, which removes complete registered physical wall sections. Removing a deceptive observation target also clears its associated room hint outline and glow.
 
 The Falsifier action mapping remains in CORE: False Wall → DEMOLISH, False Door → ANALYZE/LOCKPICK or linked False Candle switch resolution, False Candle → EXTINGUISH, Booby-Trapped Chest → DISARM, Booby-Trapped Door → LOCKPICK, and Magically Sealed Door → DISPEL. No action semantics or probabilities were changed in this pass. Source-level verification only; live in-game Eye targeting, demolition, and deceptive-object interaction tests remain outstanding.
 
 
-## Atomic False Wall demolition — World Instance 1.7.31
+## Atomic False Wall demolition — original World Instance 1.7.31 implementation (superseded)
 
-False Wall demolition groups target-segment cuts by matching physical wall mesh and applies one rebuilt cutout per mesh. Before geometry changes, World Instance snapshots affected mesh geometry, original-geometry references, and existing cutout-registry entries. If any cutout rebuild fails, every touched mesh and registry entry is restored and demolition reports failure; the observation target remains available. This prevents a multi-segment False Wall from being left partially demolished. Existing target/profile alignment, 2.0-unit opening height, full-thickness cut, upper lintel, and persistent-state restoration are unchanged.
+The former cutout transaction grouped target-segment cuts and rebuilt wall geometry with rollback. This implementation is no longer active. World Instance 1.7.36 instead removes complete registered physical wall sections and restores the removed meshes through the existing persistent-state path.
 
-World Instance: **1.7.31**. Source-level verification only; live Eye targeting, demolition, collision, and restoration tests remain outstanding.
+Current World Instance: **1.7.36**. Source-level verification only; live Eye targeting, demolition, collision, and restoration tests remain outstanding.
