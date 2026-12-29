@@ -611,7 +611,7 @@
             window.XANADU_BOOT = {
                 state: runtimeState,
 
-                async start(sourceBranch, options = {}) {
+                async start(sourceBranch) {
                     const ref = String(sourceBranch || "").trim();
                     if (!ref || !/^[A-Za-z0-9._/-]+$/.test(ref) || ref.includes("..")) {
                         branchStatus.textContent = "Choose a valid branch first.";
