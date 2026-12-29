@@ -76,7 +76,7 @@ World Authority: **1.14.2**. World Instance: **1.7.14**. Runtime implementation 
 
 World Authority is the stable API for the active World Instance. It exposes world/map state, Player movement and inspection, collision/walkability queries, world-root attachment, and integration points for encounters and Gameplay State.
 
-World Authority reports runtime version **1.14.2**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.14**.
+World Authority reports runtime version **1.16.1**. The exported `AUTHORITY_VERSION` is authoritative. World Instance reports version **1.7.23**. World-local actuation throughput is provided by `WORLD_ACTUATION.js` **0.1.0**.
 
 ## Isolated map snapshot rendering
 
@@ -167,6 +167,7 @@ Both red `locked` edge runs and green `unlocked` edge runs instantiate physical,
 
 - World Authority: `WORLD_AUTHORITY.js`
 - World implementation: `WORLD_INSTANCE.js`
+- World-local actuation throughput: `WORLD_ACTUATION.js`
 - Map parsing/plans: `../03_GEOMETRY/GEOMETRY.md`
 - Movement services: `../02_SPATIAL/SPATIAL.md`
 - Encounter rules and Yōma roster: `../07_GAMEPLAY/COMBAT/Yoma/Yoma.md`
