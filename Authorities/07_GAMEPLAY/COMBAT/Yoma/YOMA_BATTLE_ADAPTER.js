@@ -23,7 +23,7 @@
 import { getYomaDefinition } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_BATTLE_ADAPTER";
-const AUTHORITY_VERSION = "1.3.1";
+const AUTHORITY_VERSION = "1.3.2";
 
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
@@ -370,25 +370,29 @@ export function createYomaBattleAdapter() {
             return;
         }
 
-        if (event === "participant-updated" || event === "participant-removed") {
-            const participants = new Map(
-                (snapshot.participants || []).map(participant => [participant.id, participant])
-            );
-            for (const [instanceId, record] of Array.from(activeInstances.entries())) {
-                const participant = participants.get(record.participantId);
-                if (participant && Number(participant.vitals?.hp) > 0) continue;
-                try {
-                    instanceAuthority.removeYomaInstance(instanceId);
-                    activeInstances.delete(instanceId);
-                } catch (error) {
-                    console.error(
-                        `[XANADU] Could not despawn defeated Yōma instance ${instanceId}:`,
-                        error
-                    );
-                }
+        // Reconcile every active model against the latest Battle snapshot.
+        // A dead participant is despawned immediately on the HP update; a
+        // missing participant is also stale and must not leave a scene model.
+        // Running this on every event makes cleanup resilient to alternate
+        // defeat/removal routes and does not wait for reward-log pacing.
+        const participants = new Map(
+            (snapshot.participants || []).map(participant => [participant.id, participant])
+        );
+        for (const [instanceId, record] of Array.from(activeInstances.entries())) {
+            const participant = participants.get(record.participantId);
+            if (participant && Number(participant.vitals?.hp) > 0) continue;
+            try {
+                instanceAuthority.removeYomaInstance(instanceId);
+                activeInstances.delete(instanceId);
+            } catch (error) {
+                console.error(
+                    `[XANADU] Could not despawn defeated Yōma instance ${instanceId}:`,
+                    error
+                );
             }
-            return;
         }
+
+        if (event === "participant-updated" || event === "participant-removed") return;
 
         if (
             event === "battle-ended" ||
