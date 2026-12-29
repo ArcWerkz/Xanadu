@@ -23,6 +23,8 @@
 - The Runtime handler contextually invokes the matching headless call: `Runtime_Talk(event)`, `Runtime_Inspect(event)`, or `Runtime_Notification_Party(event)`. A matching event appends to its corresponding segment while preserving the other two segments.
 - Runtime segments use the same immutable blob, event-reference, integrity, and restoration pattern as the other persistence streams. Inventory remains Gameplay-owned; Runtime records the interaction/result and does not become a competing inventory store.
 - Battle creates a distinct silent checkpoint occurrence at every player-turn opening. Identical payloads may reuse an immutable content blob without merging checkpoint identities.
+- Interact UI/UX persistence retains the visual state of interface elements across relevant transitions, including toggles and map presentation/selection state. The interface state must be restored consistently with the persistence model(s) that own the underlying data; it must not become a competing owner of that data.
+- Interact UI/UX is a persistence gate: UI/UX state changes and restoration must adhere to both Temperance and Permanence. This catalog records those governing requirements without inventing further definitions for either principle.
 - All participating categories use the canonical Gameplay run/session ID established by the session seed. A browser tab or runtime instance ID is not a substitute.
 - `CORE_ENTRY` coordinates startup, capture, routing, restoration, and owner handoffs. It is not a persistence state owner.
 - Restoration is explicit and owner-mediated. Automatic restoration after browser reload is not enabled.
@@ -36,6 +38,7 @@
 | World | Implemented and connected | World owner/receptacle/adapter capture field-object and World Instance state; exact restore validates through World Authority and verifies read-back. |
 | Runtime | Implemented and connected | One shared Runtime file and handler; three contextual segments; matching-event append and segment isolation; explicit exact restore. |
 | Battle | Implemented and connected | Composite Battle/Turn capture and owner-mediated exact restore; distinct Player-turn-opening checkpoint occurrences. |
+| Interact UI/UX | Requirement added; implementation status not yet verified | Visual-state persistence and transition continuity are now catalogued, with Temperance and Permanence as mandatory gates. No dedicated UI-state persistence implementation or verification is claimed by this catalog update. |
 
 ### Runtime implementation reference
 
@@ -49,6 +52,7 @@
 
 - **Logs applet/access interface:** The persistence Logs applet described in the dossier is not implemented. The existing event-log UI is not a substitute for token browsing, payload inspection, or validated recall.
 - **Retention and garbage collection:** No automatic retention pruning or blob deletion is implemented. The retention policy remains undecided; do not delete historical records or blobs until the policy and reference-safety rules are explicitly approved.
+- **Interact UI/UX persistence implementation and verification:** The category and its governing requirements are specified in this catalog; the runtime capture/restore path, transition coverage, and Temperance/Permanence enforcement still require implementation audit and verification.
 - **Measured performance verification:** Allocation, garbage-collection, and frame-time benchmarks remain outstanding. No performance improvement is claimed without measurements.
 
 ## Specification and scope
