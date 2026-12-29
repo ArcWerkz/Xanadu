@@ -3,7 +3,7 @@
 **Repository:** ArcWerkz/Xanadu  
 **Working branch:** `Performance/garbage-collection`  
 **Authority area:** `Authorities/03_GEOMETRY/`  
-**Status:** Map-Map XMAP persistence and extension preservation, Light/Candleholder authoring and runtime consumption, runtime Viewfinder, per-target material overrides, and Zone footprint authoring/runtime visualization are implemented. Prop model preview, prop/structure snap editing, and full Ambient AO remain outstanding.
+**Status:** The specified Map-Map editor and runtime functions are implemented: XMAP persistence and extension preservation, Light/Candleholder authoring, runtime Viewfinder, per-target material overrides, Zone footprints, prop and structure WebGL previews, Material/Texture controls, virtual snap-point editing, prop snapping and pin/rotation configuration, and ambient-occlusion texture/surface attenuation. Browser/WebGL interaction verification remains outstanding.
 
 ## 1. Purpose and boundary
 
@@ -489,3 +489,27 @@ The current implementation has point-light construction for authored Light setti
 - Prop model preview, Material/Texture browser controls, snap-point generation/dragging, snap mode, and prop pin/rotation editing remain outstanding.
 
 **Pass 15 outcome:** Zone tile footprints are authored, persisted per event instance, validated, and visualized in the runtime scene. Gameplay activation semantics remain unchanged.
+
+
+## 26. Implementation pass 16 — complete the Map-Map editor surfaces and runtime AO
+
+- \`Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html\`
+  - The Prop Browser now places the object list beside its attached WebGL model viewport. Placement entries are draggable into the viewport; dropping or selecting an entry previews its authored runtime model. The two unspecified toggle controls are present but disabled and have no invented labels or semantics.
+  - The Structure Editor now lists one entry per structure type present on the active room/floor. Selecting an entry updates the structure WebGL preview and selects its corresponding runtime material target.
+  - Added the vertical, book-spine-style Material and Texture controls. Material retains the existing per-target override/clear workflow. Texture displays the selected runtime material's texture source without creating a new asset pipeline.
+  - Generate Snap Points creates 27 virtual vertices in a 3×3×3 subdivision. Points can be dragged within the structure viewport; Clear Snap Points removes the selected structure's generated set.
+  - Enable Snap Mode accepts a dragged prop from the Prop Browser and anchors it to the nearest generated point. Prop configuration persists its structure association, snap point, rotation, and singular pin vertex. The isolated Viewfinder applies saved prop position/rotation settings when rendering the room.
+  - Preview rendering is serialized so room, prop, and structure snapshots do not concurrently change the shared preview camera or scene visibility.
+- \`Authorities/01_WORLD/WORLD_INSTANCE.js\` — World Instance **1.7.44 → 1.7.45**.
+  - Ambient power is now consumed per Map-Map placement. When a surface material provides an AO texture, the AO preview uses that texture. Otherwise, a downward ray samples the floor surface from the associated light/emitter position and applies distance-attenuated contact occlusion.
+  - Ambient surfaces are updated with the Map-Map payload at startup and on live preview updates. AO geometry, materials, and the shared fallback texture are disposed during preview shutdown.
+- The Map-Map Viewfinder import is pinned to the World Instance revision containing the AO implementation.
+
+### Verification and limits
+
+- Re-fetched the current Map-Map Designer and World Instance from \`Performance/garbage-collection\`.
+- JavaScript syntax compilation passed for both inline Designer scripts and the World Instance module body. Confirmed the Map-Map import pin resolves to the World Instance revision containing version 1.7.45 and the AO startup/update path.
+- Source checks confirm the prop viewport, structure WebGL preview, structure type list, Material/Texture controls, 27-point generation, point dragging, prop drop/snap, prop pin/rotation controls, XMAP Map-Map persistence, and AO surface sampling are present.
+- No browser/WebGL session was available to execute pointer interactions or visually inspect rendered AO/model snapshots. These are runtime visual checks, not unimplemented source features.
+
+**Pass 16 outcome:** all editor and runtime functions specified by the Map-Map dossier now have implementation paths. No additional event semantics, unspecified toggle meanings, or separate material/texture asset pipeline were introduced.
