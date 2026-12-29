@@ -1,3 +1,10 @@
+## 2026-12-28 — Document branch-backed runtime sandboxes and selector lifecycle
+
+- Expanded WORLD_BRANCH_STREAMING_DOSSIER.md to define Git branches as independently selectable runtime/game-mode sandboxes and distinguish client-side isolation from hosted virtual servers, multiplayer sessions, server-side authority, or security boundaries.
+- Documented the root index.html selector lifecycle: branch list retrieval, explicit selection, branch-to-commit resolution, pinned jsDelivr module import, xanaduRef propagation, tab-scoped session storage, same-tab automatic resume, new-tab selection, and retry after load failure.
+- Recorded current reload behavior accurately: a valid remembered branch is automatically resumed and the selector is hidden. Showing the selector on every reload would be a separate entry-shell behavior change.
+- Documentation only. No runtime code, gameplay Authority, or branch behavior changed.
+
 ## 2026-12-28 — Retain selected runtime sandbox across page reloads
 
 - The published entry page stores the successfully loaded source branch in `sessionStorage` and automatically resumes that branch when the page is reloaded in the same browser tab. Map loads and gameplay navigation do not reopen the branch selector.
