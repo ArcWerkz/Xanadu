@@ -78,7 +78,7 @@ Call / Dismiss is independent of class and applies only to summoned Charm Yōma;
 - **Embalm** — Marks any living enemy for 2 turns and deals 1 base damage plus SOUL at each round end. If any damage source kills the enemy while the mark is active, it leaves an Unstable Talisman. Normal combat loot is unchanged. The Talisman expires after 5 successful movement steps once the battle has ended.
 
 **Purification**
-- **Purify** — Costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 1.
+- **Purify** — Costs 2 MP and 1 Mirror charge for a 20% Low Chance to instantly kill one living enemy. A miss consumes 1 additional Mirror charge. Raises Light balance by 2 and lowers Dark by 2.
 - **Osmose** — Costs 1 HP and 1 MP; restores 1 Lantern and 1 Mirror charge. When Light dominates, additionally restores 2 Player HP, 1 Dog HP, and 1 Dog MP. When Dark dominates, a 40% chance deals 1 damage to a random enemy at Enemy-turn start; Dog deals 1 more damage and takes 1 less damage.
 - **Transmog** is retired from active gameplay and retained only as an unassigned, non-executable concept in [WIP_PLAYER_CLASSES.md](./WIP_PLAYER_CLASSES.md).
 
@@ -93,7 +93,7 @@ Fuse Tarots is available to every Player class from Inventory, outside battle. D
 ## Dog defeat and recovery
 - Brace is a Dog Combat Action, not a Discipline action. It costs 0 MP, has a 2-Player-turn cooldown, and lasts 1 Player round. Each positive damage instance Dog takes while active has a 40% chance to trigger a free Swipe if Dog survives. A damaging reactive Swipe has a 75% chance to trigger Great Hunt, followed by a separate 75% chance to find a Mirror charge under Light dominance or a Lantern charge under Dark dominance at the next Player-turn start. The former Light healing and Dark Freeze effects are retired. Fatal damage enters automatic Hibernate at 0 HP.
 - During combat, Dog recovers 25% MAX HP per Dog turn; reaching 50% MAX HP immediately revives him and triggers a free Swipe. After battle, he recovers 1 HP per successful world movement step until reaching 50% MAX HP and reviving.
-- Dog's Discipline presents Brace, the live Hibernation recovery countdown, and the Form 5 Transfer interface. Hibernate itself is automatic, not a selectable combat skill.
+- Dog's Discipline presents the live Hibernation recovery display and the Form 5 Transfer interface. Brace is a Dog Combat Action; Hibernate itself is automatic, not a selectable combat skill.
 - Dog revives automatically at 50% MAX HP: during combat, he restores 25% MAX HP per Dog turn and immediately uses a free Swipe; after battle, he restores 1 HP per successful world movement step until he reaches the same threshold.
 
 ## Mercenary
