@@ -8,7 +8,7 @@ UI click/input/change events and explicit panel changes notify the persistence a
 
 Temperance is applied through the explicit allowlist and exclusion of transient interaction mechanics. Permanence is applied through session-scoped immutable UI records and explicit restoration. Exact restore requires matching owner context; transition restore can rebind presentation to current owner context and writes a new record. Automatic browser-reload restoration is not enabled.
 
-Implementation files: `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. CORE_ENTRY **1.9.163** coordinates the cross-model reader. GitHub Actions run **192** passed source syntax checks, all persistence-model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
+Implementation files: `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. CORE_ENTRY **1.9.163** coordinates the cross-model reader. GitHub Actions run **192** passed source syntax checks, all persistence-model Node suites, and all six Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition verification remains outstanding.
 
 ## Test sandbox identification — Interface Authority 1.26.115
 
