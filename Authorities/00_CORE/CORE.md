@@ -1,3 +1,5 @@
+> Branch audit: [Gameplay Code Discrepancy Register](../../CODE_DISCREPANCY_REGISTER.md).
+
 ## Battle actor registration and phase transition gate — implementation
 
 CORE_ENTRY **1.9.171** coordinates the Battle-facing actor registration contract and phase presentation without taking ownership of actor state. Player, Dog, and Hound registrations explicitly identify family, control mode, stable registration order, and owner; Dog and Hound also specify their fixed Companion slot. Battle Authority fills the same contract for other Companion, summoned Charm Yōma, hostile Yōma, and Talker participants from their existing identifiers and metadata.
