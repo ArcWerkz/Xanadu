@@ -1,3 +1,10 @@
+## 2026-12-28 — Complete Purify's independent rolls and Coin round-end resolution
+
+- CORE_ENTRY advanced to **1.9.178**. Purify now pre-rolls its Medium instant-kill and Low Yōma-backlash branches independently, applies each successful branch, and records every enemy defeat caused by either effect before flushing rewards.
+- Bakaneko Coin now rolls only on a positive enemy damage instance that would leave Player HP below 20% MAX HP. A successful roll protects the Player through the remainder of that Enemy round; the exact 20%-MAX-HP restoration now occurs after all other round-end effects, preventing later round-end damage from bypassing it. Failed and unused Coins still dissolve within their single-round window.
+- Skill Ledger advanced to **1.0.48** with the enemy-kill trigger, exact survival trigger, protection window, and restoration timing. Reconciled the Player and Dosa dossiers and discrepancy register.
+- Source-level verification only; live in-game combat verification remains outstanding.
+
 ## 2026-12-28 — Rebuild Dosa Purify and its Bakaneko Coin byproduct
 
 - Replaced the obsolete Purify MP/Mirror-charge/Low-Chance rules with the current execution chain: all MP + all 5 Light charges, a 3-Player-turn cooldown, Medium Chance (40%) instant kill, and an independent Low Chance (20%) 50%-MAX-HP backlash against living enemy Yōma and Dog.
