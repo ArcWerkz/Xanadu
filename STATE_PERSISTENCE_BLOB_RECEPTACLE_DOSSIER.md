@@ -1116,7 +1116,7 @@ This section records the user's canonical ownership model and is authoritative o
 ### Integration and verification
 
 - Updated `Authorities/00_CORE/CORE_ENTRY.js` to **1.9.160**. Added the Runtime persistence inspection bridge at `window.XANADU_RUNTIME_PERSISTENCE` for status, shared-file/segment reads, blob reads, explicit exact restore, and flush. No always-visible UI or Logs applet was added.
-- Added four Runtime Node regression tests covering the shared-file/three-segment shape, segment isolation, contextual headless routing, Gameplay inventory-delta capture, and malformed-event rejection.
-- Added a real Chromium IndexedDB integration test confirming that all three segments persist in one Runtime file and that the latest immutable blob can be read back.
+- Added five Runtime Node regression tests covering the shared-file/three-segment shape, segment isolation, contextual headless routing, Gameplay inventory-delta capture, malformed-event rejection, and exact-restore revision behavior.
+- Added a real Chromium IndexedDB integration test confirming that all three segments persist in one Runtime file, the latest immutable blob can be read back, and explicit exact restore writes a new revision that points to the selected immutable file snapshot.
 - Extended `.github/workflows/gameplay-blob-model-tests.yml` to syntax-check Runtime source and run Runtime Node/browser tests alongside Gameplay, Hostile, World, and Battle.
-- Automatic reload restoration is not enabled. Runtime restoration is explicit through the persistence bridge. Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks remain outstanding.
+- Automatic reload restoration is not enabled. Explicit exact restore commits a new `restore-exact` revision and moves the session's latest-file pointer to the selected immutable snapshot; it does not mutate that blob. Logs applet access, retention pruning/garbage collection, and measured allocation/GC/frame-time benchmarks remain outstanding.
