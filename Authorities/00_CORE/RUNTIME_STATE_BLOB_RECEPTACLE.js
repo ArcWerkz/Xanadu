@@ -245,7 +245,7 @@ export function createRuntimeStateBlobReceptacle({
             const operationId = makeId("RUNTIME-OP");
             const revisionRecord = {
                 revisionKey, sessionId, revision: nextRevision, segment,
-                operationId, eventId: eventRecord.eventId, blobToken, payloadHash,
+                operationId, method: "append-event", eventId: eventRecord.eventId, blobToken, payloadHash,
                 parentBlobToken: (await storage.getFile(sessionId))?.latestBlobToken || null,
                 timestamp: eventRecord.timestamp
             };
@@ -328,7 +328,7 @@ export function createRuntimeStateBlobReceptacle({
                 const parentBlobToken = (await storage.getFile(sessionId))?.latestBlobToken || null;
                 const revisionRecord = {
                     revisionKey, sessionId, revision: nextRevision,
-                    segment: "Runtime_FILE", operationId, eventId: null,
+                    segment: "Runtime_FILE", operationId, method: "restore-exact", eventId: null,
                     blobToken: token, sourceBlobToken: token,
                     payloadHash: blob.payloadHash, parentBlobToken, timestamp
                 };
