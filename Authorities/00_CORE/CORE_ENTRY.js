@@ -6150,10 +6150,18 @@ async function executeHoundTurnAction(skillId, targetId = null) {
         await continueCompanionTurn();
         return true;
     }
-    const selectedTargetId = targetId || getLivingEnemies()[0]?.id || null;
     const targetRule = getSkillRules(skillId)?.target;
-    if (targetRule && !["self", "all_enemies", "all_living_enemies", "enemy_party"].includes(targetRule) && !selectedTargetId) {
-        logCombat("Hound's " + skillId.toUpperCase() + " requires a selected target.");
+    const selectedTargetId = targetId || (
+        ["single_enemy", "single_living_enemy", "living_enemy", "enemy", "single_eligible_enemy",
+            "single_unit_class_yoma", "single_marked_enemy", "single_fully_crystallized_enemy",
+            "hunter_indicated_enemy"].includes(targetRule)
+            ? null
+            : getLivingEnemies()[0]?.id || null
+    );
+    if (["single_enemy", "single_living_enemy", "living_enemy", "enemy", "single_eligible_enemy",
+        "single_unit_class_yoma", "single_marked_enemy", "single_fully_crystallized_enemy",
+        "hunter_indicated_enemy"].includes(targetRule) && !targetId) {
+        logCombat("Hound's " + skillId.toUpperCase() + " requires an explicitly selected target.");
         return false;
     }
     if (!TURN_AUTHORITY.consumePressTurnAction("party", "hound")) return false;
@@ -6245,6 +6253,15 @@ async function executeDogAction(skillId, options = {}) {
         turn.awaitingDog = false;
         turn.index += 1;
         await continueCompanionTurn();
+        return false;
+    }
+    const skillTargetRule = getSkillRules(skillId)?.target;
+    const singleTargetRules = ["single_enemy", "single_living_enemy", "living_enemy", "enemy",
+        "single_eligible_enemy", "single_unit_class_yoma", "single_marked_enemy",
+        "single_fully_crystallized_enemy", "hunter_indicated_enemy"];
+    if (singleTargetRules.includes(skillTargetRule) && !options.targetId && options.automatic !== true) {
+        turn.dogActionProcessing = false;
+        logCombat("Dog's " + skillId.toUpperCase() + " requires an explicitly selected target.");
         return false;
     }
     const targetId = options.targetId || getLivingEnemies()[0]?.id;
