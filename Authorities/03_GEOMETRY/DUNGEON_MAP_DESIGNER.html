@@ -1360,7 +1360,6 @@ async function commitCurrentMap(){
     select.appendChild(option);
   }
   if([...select.options].some(option=>option.value==="Designer/map-suite"))select.value="Designer/map-suite";
-  else if([...select.options].some(option=>option.value==="Performance/garbage-collection"))select.value="Performance/garbage-collection";
   document.getElementById("gitCommitDestination").textContent="Authorities/03_GEOMETRY/MAPS/"+id+".xmap";
   document.getElementById("gitCommitDialog").style.display="flex";
   document.getElementById("gitCommitDialog").setAttribute("aria-hidden","false");
