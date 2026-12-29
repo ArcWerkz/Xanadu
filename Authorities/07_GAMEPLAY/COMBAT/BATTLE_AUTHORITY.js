@@ -2,7 +2,7 @@
 /*
  * XANADU — BATTLE AUTHORITY
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/BATTLE_AUTHORITY.js
- * Version: 1.1.2
+ * Version: 1.1.3
  *
  * Generic battle lifecycle and participant registry.
  *
@@ -22,7 +22,7 @@
  */
 
 const AUTHORITY_ID = "BATTLE";
-const AUTHORITY_VERSION = "1.1.2";
+const AUTHORITY_VERSION = "1.1.3";
 
 const VALID_PHASES = new Set([
     "idle",
@@ -380,6 +380,7 @@ export function createBattleAuthority() {
             phase: state.phase, encounterId: state.encounterId, source: state.source,
             metadata: clone(state.metadata), participants: getParticipantArray(),
             result: clone(state.result), participantLog: clone(state.participantLog),
+            initialEncounter: clone(initialEncounter),
             startedAt: state.startedAt, endedAt: state.endedAt
         };
     }
@@ -403,13 +404,17 @@ export function createBattleAuthority() {
             throw new Error("An active Battle snapshot requires party and enemy participants.");
         }
         if (!Array.isArray(input.participantLog)) throw new TypeError("Battle Participant Log must be an array.");
+        const initial = input.initialEncounter == null ? null : validateEncounter(input.initialEncounter);
+        if (!idle && (!initial || initial.encounterId !== input.encounterId)) {
+            throw new TypeError("Battle persistence snapshot requires the matching initial encounter setup.");
+        }
         const result = input.result == null ? null : clone(input.result);
         if (result && !["victory", "defeat", "escaped"].includes(result.outcome)) throw new TypeError("Invalid Battle result.");
         return {
             phase: input.phase, encounterId: idle ? null : input.encounterId.trim(),
             source: idle ? null : source,
             metadata: input.metadata && typeof input.metadata === "object" ? clone(input.metadata) : {},
-            participants, result, participantLog: clone(input.participantLog),
+            participants, result, participantLog: clone(input.participantLog), initialEncounter: initial,
             startedAt: input.startedAt ?? null, endedAt: input.endedAt ?? null
         };
     }
@@ -423,10 +428,7 @@ export function createBattleAuthority() {
             participants: new Map(validated.participants.map(item => [item.id, clone(item)])),
             revision: previousRevision
         };
-        initialEncounter = validated.phase === "idle" ? null : {
-            encounterId: validated.encounterId, source: validated.source || "other",
-            metadata: clone(validated.metadata), participants: clone(validated.participants)
-        };
+        initialEncounter = clone(validated.initialEncounter);
         if (options.silent === true) state.revision += 1;
         else commit("battle-restored");
         return getPersistenceSnapshot();
