@@ -5,8 +5,8 @@
 - Wired CORE Talk lifecycle/command/offering events, World/talker/combat Inspect results, Dog Feed/Infuse events, and Gameplay-observed inventory deltas into the corresponding Runtime segment.
 - Runtime uses immutable SHA-256 content-addressed blobs, session-scoped revisions/event identities, parent linkage, IndexedDB storage, integrity verification, explicit read/restore access, and isolated capture errors.
 - Advanced `Authorities/00_CORE/CORE_ENTRY.js` to **1.9.160** and connected Runtime capture at startup and both explicit fresh-session reset paths. Gameplay remains the global state record; Runtime does not duplicate inventory state.
-- Added four Runtime Node regression tests and a Chromium IndexedDB integration test. Extended the shared persistence workflow to syntax-check and test Runtime with Gameplay, Hostile, World, and Battle.
-- Verification: GitHub Actions run **156** passed. Runtime Node tests (4/4), Runtime IndexedDB integration, and all existing Gameplay/Hostile/World/Battle suites passed.
+- Added five Runtime Node regression tests and a Chromium IndexedDB integration test, including explicit exact-restore revision verification. Extended the shared persistence workflow to syntax-check and test Runtime with Gameplay, Hostile, World, and Battle.
+- Verification: GitHub Actions run **162** passed. Runtime Node tests (5/5), Runtime IndexedDB integration (including exact restore), and all existing Gameplay/Hostile/World/Battle suites passed.
 - Updated the Persistence Model dossier and `Authorities/00_CORE/CORE.md`. Root `Persistence_Catalog.md` remains untouched.
 
 ## 2026-12-28 — Clarify single-file Runtime persistence architecture
