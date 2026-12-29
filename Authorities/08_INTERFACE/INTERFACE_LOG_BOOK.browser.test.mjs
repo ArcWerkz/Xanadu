@@ -33,6 +33,8 @@ try {
         const { default: gameplay } = await import("/Authorities/07_GAMEPLAY/GAME_STATE_AUTHORITY.js");
         const { default: interfaceAuthority } = await import("/Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js");
         gameplay.initialize();
+        gameplay.addLog("Battle-only test entry.", "combat");
+        gameplay.addLog("Map-only test entry.", "exploration");
         const gameplayAdapter = {
             getState: () => gameplay.getState(),
             updateState: value => gameplay.updateState(value),
@@ -88,13 +90,18 @@ try {
         const root = mount.querySelector("#xanadu-interface");
         root.querySelector("[data-logbook-toggle]").click();
         if (root.querySelector('[data-role="logbook"]').hidden) throw new Error("Log Book did not open.");
-        if (root.querySelectorAll("[data-logbook-tab]").length !== 4) throw new Error("Log Book main tabs are incomplete.");
+        if (root.querySelectorAll("[data-logbook-tab]").length !== 5) throw new Error("Log Book main tabs are incomplete.");
         if (root.querySelectorAll("[data-runtime-segment]").length !== 3) throw new Error("Runtime subtabs are incomplete.");
         const objectLink = root.querySelector("[data-world-object-reference='door-1']");
         if (!objectLink || !objectLink.textContent.includes("False Door")) throw new Error("Runtime World object reference did not render as an inline link.");
         objectLink.click();
         if (highlighted !== "door-1") throw new Error("World highlight action was not delegated.");
-        root.querySelector("[data-logbook-tab='Gameplay']").click();
+        root.querySelector("[data-logbook-tab='Battle']").click();
+        let logContent = root.querySelector('[data-role="logbook-content"]');
+        if (!logContent.textContent.includes("Battle-only test entry.") || logContent.textContent.includes("Map-only test entry.")) throw new Error("Battle tab did not isolate combat records.");
+        root.querySelector("[data-logbook-tab='Map']").click();
+        logContent = root.querySelector('[data-role="logbook-content"]');
+        if (!logContent.textContent.includes("Map-only test entry.") || logContent.textContent.includes("Battle-only test entry.")) throw new Error("Map tab did not isolate non-combat records.");
         const speed = root.querySelector("[data-message-speed]");
         speed.value = "1.5";
         speed.dispatchEvent(new Event("input", { bubbles: true }));
