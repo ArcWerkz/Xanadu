@@ -1043,7 +1043,7 @@ This section records the user's canonical ownership model and is authoritative o
 - Added `Authorities/01_WORLD/WORLD_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `WORLD_BLOB_COMMIT_ADAPTER.js`. World is the owner; the receptacle is storage only.
 - `WORLD_AUTHORITY.js` advanced to **1.15.0**. It now exposes a versioned committed-state subscription, monotonically increasing owner revision, detached state snapshots, non-mutating snapshot validation, and owner-mediated exact restoration.
 - `CORE_ENTRY.js` advanced to **1.9.158**. It starts World capture with the canonical session seed after runtime startup and reconnects it after both explicit fresh-session reset paths. Persistence errors are logged and isolated from gameplay.
-- World capture records the active map identity and map data, the World Instance persistent state, registered World field-object identity/location, and World-owned runtime progression records. World Instance snapshots now include opened/unlocked/damaged doors, opened/destroyed/dynamic chests, extinguished candles, blocked Yōma edges, and destroyed false-wall targets.
+- World capture records the active map identity and map data, the World Instance persistent state, registered World field-object identity/location, and World-owned runtime progression records. World Instance snapshots now include opened/unlocked/damaged doors, opened/destroyed/dynamic chests, extinguished candles, blocked Yōma edges, and destroyed false-wall targets and their removable wall geometry references, allowing exact restoration in the active World Instance.
 - Talker field identity, presence/location, and the NPC-conversation encounter-start classification are registered through World Authority. Talker demands, dialogue state, and outcomes are excluded from the World blob. Obelisk field identity/location is also registered and relocation is reflected in World snapshots.
 - Room key-loot queues, false-door requirements, and extinguished-candle progression are retained as World runtime records. Successful field-object and progression mutations publish owner commits; CORE only routes and projects those commits.
 
@@ -1051,13 +1051,13 @@ This section records the user's canonical ownership model and is authoritative o
 
 - World capture uses the same immutable, content-addressed, SHA-256 verified blob format, session-scoped revision/event history, deduplication, parent linkage, and IndexedDB storage contract as the other owner models.
 - Exact restore validates the blob and active map identity through World Authority before applying the World Instance state and World field/runtime records. The adapter then verifies the owner read-back against the selected blob. Restore-history retention failure does not undo an already verified live restore.
-- CORE's restore projection updates existing Talker models/Inspect positions and reconstructs local World progression indexes from the restored World runtime records. It does not restore Talker demands or dialogue outcomes.
+- CORE's restore projection restores Talker field presence, model transforms, Eye/Inspect targets, and local World progression indexes from the restored World records. Known Talker model types are reconstructed when absent and removed when absent from the selected snapshot. It does not restore Talker demands or dialogue outcomes.
 - Map transitions continue to use the existing in-memory map ledger for transition handoff. That ledger is not the durable blob store. Its temporary Talker demand compatibility data remains outside World blobs pending the dedicated Runtime_Talk model.
 - Automatic restoration after reload remains disabled. A caller must explicitly select a World blob. The selected blob must target the currently active map; cross-map restore must first establish the destination map through World ownership.
 
 ### Diagnostics and remaining work
 
 - Added World Node regression tests and real Chromium IndexedDB integration coverage. CI now runs source syntax checks plus Gameplay, Hostile, and World Node/browser persistence suites.
-- World field-object restoration projects positions for Talkers already instantiated for the active map; the model does not autonomously create arbitrary missing NPC model instances. CORE remains the orchestrator for model construction.
+- CORE remains the orchestrator for Talker model construction and projection; the World owner stores only field identity, presence/location, model transform, inspect target geometry, and conversation-start classification. Runtime_Talk owns demands and dialogue outcomes.
 - Runtime_Talk, Runtime_Inspect, Runtime_Notification_Party, and Battle remain separate outstanding owner models. Talker demand/dialogue persistence belongs to Runtime_Talk, not World.
 - No automatic reload restore, retention pruning/garbage collection, or measured allocation/GC/frame-time benchmark is claimed.
