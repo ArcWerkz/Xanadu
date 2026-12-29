@@ -456,6 +456,8 @@ export function createWorldInstance(options = {}) {
     }
     let mapMapObjects = mapMapPayload?.data?.objects;
     const mapMapLights = new Map();
+    const mapMapAoMeshes = new Map();
+    let mapMapAoTexture = null;
     const mapMapZoneMeshes = new Map();
     const mapMapZoneGroup = new THREE.Group();
     mapMapZoneGroup.name = "XANADU_MAP_MAP_ZONE_FOOTPRINTS";
@@ -2767,6 +2769,74 @@ export function createWorldInstance(options = {}) {
             light.intensity = intensity;
             light.position.set(placement.x + 0.5 + offsetX, 1.4, placement.z + 0.5 + offsetZ);
         }
+        for (const placement of mapData?.placements || []) {
+            const key = [placement.x, placement.z, placement.slot || "center", placement.direction || "", placement.type].join(",");
+            const settings = objects[key]?.ambient;
+            let shadow = mapMapAoMeshes.get(key);
+            const power = Number(settings?.power ?? 0);
+            if (!settings || !Number.isFinite(power) || power < 0 || power > 1 || power === 0) {
+                if (shadow) {
+                    world.remove(shadow);
+                    shadow.geometry?.dispose();
+                    shadow.material?.dispose();
+                    mapMapAoMeshes.delete(key);
+                }
+                continue;
+            }
+            const light = mapMapLights.get(key);
+            const sampleOrigin = light
+                ? light.position.clone()
+                : new THREE.Vector3(placement.x + 0.5, 1.4, placement.z + 0.5);
+            const raycaster = new THREE.Raycaster(sampleOrigin, new THREE.Vector3(0, -1, 0), 0, 4);
+            const surfaces = [...floorTileMeshes.values()];
+            const hit = raycaster.intersectObjects(surfaces, false)[0];
+            if (!hit) {
+                if (shadow) {
+                    world.remove(shadow);
+                    shadow.geometry?.dispose();
+                    shadow.material?.dispose();
+                    mapMapAoMeshes.delete(key);
+                }
+                continue;
+            }
+            if (!mapMapAoTexture) {
+                const canvas = document.createElement("canvas");
+                canvas.width = 128;
+                canvas.height = 128;
+                const context = canvas.getContext("2d");
+                if (!context) throw new Error("[XANADU] Map-Map AO texture canvas is unavailable.");
+                const gradient = context.createRadialGradient(64, 64, 3, 64, 64, 62);
+                gradient.addColorStop(0, "rgba(0,0,0,0.88)");
+                gradient.addColorStop(0.45, "rgba(0,0,0,0.48)");
+                gradient.addColorStop(1, "rgba(0,0,0,0)");
+                context.fillStyle = gradient;
+                context.fillRect(0, 0, 128, 128);
+                mapMapAoTexture = new THREE.CanvasTexture(canvas);
+                mapMapAoTexture.needsUpdate = true;
+            }
+            const attenuation = 1 / (1 + hit.distance * 0.25);
+            const opacity = Math.max(0, Math.min(1, power * attenuation));
+            if (!shadow) {
+                shadow = new THREE.Mesh(
+                    new THREE.PlaneGeometry(1.45, 1.45),
+                    new THREE.MeshBasicMaterial({
+                        map: mapMapAoTexture,
+                        color: 0x000000,
+                        transparent: true,
+                        opacity,
+                        depthWrite: false,
+                        side: THREE.DoubleSide
+                    })
+                );
+                shadow.name = "MAP_MAP_AMBIENT_OCCLUSION_" + key;
+                shadow.rotation.x = -Math.PI / 2;
+                shadow.renderOrder = 3;
+                mapMapAoMeshes.set(key, shadow);
+                world.add(shadow);
+            }
+            shadow.material.opacity = opacity;
+            shadow.position.set(hit.point.x, hit.point.y + 0.012, hit.point.z);
+        }
         mapMapPayload = payload;
         mapMapObjects = objects;
         updateMapMapZones(payload);
@@ -3265,6 +3335,10 @@ export function createWorldInstance(options = {}) {
             }
             for (const light of mapMapLights.values()) world.remove(light);
             mapMapLights.clear();
+            for (const shadow of mapMapAoMeshes.values()) { world.remove(shadow); shadow.geometry?.dispose(); shadow.material?.dispose(); }
+            mapMapAoMeshes.clear();
+            mapMapAoTexture?.dispose();
+            mapMapAoTexture = null;
             stalkerFootprintTexture?.dispose();
             stalkerFootprintTexture = null;
 
