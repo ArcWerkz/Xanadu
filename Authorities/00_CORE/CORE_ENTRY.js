@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.187
+   Version: 1.9.188
 
    Responsibilities:
    - Register all runtime authorities.
@@ -4808,6 +4808,11 @@ async function executePlayerClassAbility(action) {
         return resolveSoulEtcherPrimeDetonate();
     }
 
+    if (skillId === "detonate") {
+        if (classId !== "soul_etcher") throw new Error("Detonate is only available to the Soul Etcher.");
+        return resolveSoulEtcherPrimeDetonate(true);
+    }
+
     if (skillId === "re_genesis") {
         if (classId !== "soul_etcher") throw new Error("Re-Genesis is only available to the Soul Etcher.");
         return resolveSoulEtcherReGenesis();
@@ -4827,13 +4832,6 @@ async function executePlayerClassAbility(action) {
 
     if (skillId === "point") {
         if (classId !== "soul_etcher") throw new Error("Point is only available to the Soul Etcher.");
-        const primedPlayer = BATTLE_AUTHORITY.getParticipant("player");
-        if (primedPlayer?.metadata?.soulEtcherPrimed === true) {
-            if (primedPlayer.metadata?.soulEtcherDetonateReady !== true) {
-                throw new Error("Point becomes Detonate on the Player return after the Primed Companions complete their turn.");
-            }
-            return resolveSoulEtcherPrimeDetonate(true);
-        }
         const playerState = GAME_STATE_AUTHORITY.getPlayerState();
         const playerVitals = BATTLE_AUTHORITY.getParticipant("player")?.vitals;
         const currentHp = Number(playerVitals?.hp ?? playerState.hp);
