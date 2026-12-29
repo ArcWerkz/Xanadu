@@ -93,7 +93,7 @@ try {
         const root = mount.querySelector("#xanadu-interface");
         root.querySelector("[data-logbook-toggle]").click();
         if (root.querySelector('[data-role="logbook"]').hidden) throw new Error("Log Book did not open.");
-        if (root.querySelectorAll("[data-logbook-tab]").length !== 5) throw new Error("Log Book main tabs are incomplete.");
+        if (root.querySelectorAll("[data-logbook-tab]").length !== 6) throw new Error("Log Book main tabs are incomplete.");
         if (root.querySelectorAll("[data-runtime-segment]").length !== 2) throw new Error("Runtime subtabs are incomplete.");
         if (root.querySelectorAll("[data-battle-log-tab]").length !== 3) throw new Error("Battle subtabs are incomplete.");
         const objectLink = root.querySelector("[data-world-object-reference='door-1']");
@@ -121,6 +121,12 @@ try {
         const worldContent = root.querySelector('[data-role="logbook-content"]');
         if (!worldContent.textContent.includes("False Door")) throw new Error("World-owned field-object label was not rendered: " + worldContent.textContent);
         if (!worldContent.querySelector("[data-world-object-reference='door-1']")) throw new Error("World-owned field-object link was not rendered: " + worldContent.textContent);
+        root.querySelector("[data-logbook-tab='Diagnostics']").click();
+        if (!root.querySelector("[data-diagnostics-capture]") || !root.querySelector("[data-diagnostics-download]") || !root.querySelector("[data-diagnostics-refresh]")) throw new Error("Diagnostics controls are incomplete.");
+        root.querySelector("[data-diagnostics-capture]").click();
+        if (!root.querySelector("[data-diagnostics-live-fps]")) throw new Error("FPS capture did not add its live readout beside Log Book.");
+        root.querySelector("[data-diagnostics-capture]").click();
+        if (root.querySelector("[data-diagnostics-live-fps]")) throw new Error("FPS capture did not stop cleanly.");
         root.querySelector("[data-logbook-tab='UI/UX']").click();
         await new Promise(resolve => setTimeout(resolve, 20));
         if (!root.querySelector('[data-role="logbook-content"]').textContent.includes("panel-changed")) throw new Error("UI/UX persistence event history was not rendered.");
@@ -138,7 +144,7 @@ try {
         const persistedSpeed = interfaceAuthority.getPersistenceState().messageSpeed;
         interfaceAuthority.shutdown();
         gameplay.shutdown();
-        return { opened: true, mainTabs: 4, runtimeSegments: 3, worldLinkDelegated: true, messageSpeed: persistedSpeed, uiuxHistoryRendered: true, refreshUiAvailable: true };
+        return { opened: true, mainTabs: 6, runtimeSegments: 3, worldLinkDelegated: true, messageSpeed: persistedSpeed, uiuxHistoryRendered: true, refreshUiAvailable: true };
     });
     assert.equal(result.opened, true);
     assert.equal(result.mainTabs, 4);
