@@ -1,3 +1,11 @@
+## 2026-12-29 — Add blocked, magically sealed, and lockpickable door segment rules
+
+- Dungeon Builder advanced to **1.7.13**. Falsifier door validation now checks the contiguous edge run and its color: Blocked Door requires 1 or 3 red segments; Magically Sealed Door requires 1 or 3 green segments; False Door and Booby Trapped Door require exactly 2 red or green segments.
+- Added Blocked Door to the Designer's Falsifier selector and mapdata/XMAP sidecar parsing.
+- World Instance advanced to **1.7.46**. Blocked doors expose a dedicated observation target and reject key unlock, opening, dispel, damage, demolition, and persistent unlock/open restoration.
+- CORE logs the exact interaction response: “The door won't budge.”
+- Source-level changes only; browser interaction and runtime gameplay verification remain outstanding.
+
 # 2026-12-29 — Give Stalkers a dedicated Battle Map room type
 
 - Dungeon Builder advanced to **1.7.7**.
