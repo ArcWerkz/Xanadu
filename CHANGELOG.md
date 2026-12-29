@@ -4739,5 +4739,5 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Routed the new Detonate command through the existing Prime / Detonate resolver. No duplicate detonation executor or altered detonation effects were introduced.
 - Restored Point as an independent command at all times; it no longer changes its label, availability, or execution behavior when Soul Etcher is Primed.
 - Updated the Player, Combat, and Interface dossiers and command presentation. Prime remains a 1 MP, no-turn Discipline action; the existing 20% Companion survival and 65% Perfect Clone bonding chances are preserved.
-- Updated Combat Actors to 1.4.12, Skill Pool to 1.3.20, Skill Ledger to 1.0.49, CORE_ENTRY to 1.9.188, and Interface Authority to 1.27.16.
+- Updated Combat Actors to 1.4.12, Skill Pool to 1.3.20, Skill Ledger to 1.0.49, CORE_ENTRY to 1.9.189, and Interface Authority to 1.27.16.
 - Source-level verification only; no live browser or in-game combat test was performed.
