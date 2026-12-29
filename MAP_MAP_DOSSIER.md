@@ -656,3 +656,24 @@ The current implementation has point-light construction for authored Light setti
 - Browser IndexedDB persistence, cache write/read/restore, and browser UI interaction remain unverified.
 
 **Pass 24 outcome:** the Designer can inspect existing preview cache data and maintain its own append-only XMAP revision cache without overwriting or deleting prior revisions.
+
+
+## 35. Implementation pass 25 — WebGL 3D transform gizmo for authored prop manipulation
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Added a 3D Transform mode selector to the Structure Editor: **Move**, **Rotate**, and **Scale**.
+  - Added a camera-scaled WebGL gizmo attached to the selected prop model. The gizmo is drawn in the existing Three.js structure editor scene; it does not create another renderer or alter the room runtime.
+  - Gizmo handles are raycast in 3D. Move constrains translation to the selected world axis, Rotate applies an axis-angle rotation, and Scale adjusts the selected axis with a positive lower bound.
+  - Transform edits update the selected 3D prop immediately. On release, the authored transform is stored in `mapMap.data.props[key].transform` as position offset, Euler rotation, and scale.
+  - Existing structure association, snap-point identity, and singular pin remain separate fields. Reattaching or sliding a prop between snap vertices retains its saved transform offset.
+  - The room Viewfinder applies the authored transform to the matching runtime placement through the existing World Instance scene graph. No renderer-generated objects, GPU buffers, or textures are written to XMAP.
+  - Replacing the structure model clears the prior transient prop selection; closing the applet disposes gizmo geometry and materials with the existing editor lifecycle.
+  - No new dependency was added. The gizmo uses the already-loaded Three.js **0.180.0** module.
+
+### Verification and limits
+
+- Source inspection confirms all three gizmo modes, 3D raycast handles, axis-constrained updates, persisted transform data, runtime transform consumption, preservation of snap/pin offsets, and disposal of transient gizmo resources.
+- Both inline scripts were checked with the same syntax-compilation method used on the source branch. Script 2 passes. Script 1 produces the same pre-existing generic Function-constructor parse failure on both the source branch baseline and this suite branch; this is not a new regression signal.
+- Browser pointer interaction, transform orientation, snapping after free movement, and visual parity between the structure editor and room Viewfinder have not been exercised.
+
+**Pass 25 outcome:** prop manipulation now has explicit WebGL Move / Rotate / Scale controls in the existing 3D structure editor, and the resulting authored transforms flow through Map-Map into the runtime preview.
