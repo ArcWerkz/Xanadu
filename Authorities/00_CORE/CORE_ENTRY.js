@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.191
+   Version: 1.9.192
 
    Responsibilities:
    - Register all runtime authorities.
@@ -6962,7 +6962,13 @@ async function resolveRoundEffects() {
                 if (condition.remainingTurns > 1 && hp > 0) {
                     conditions.push({ ...condition, remainingTurns: condition.remainingTurns - 1 });
                 }
-                BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
+                // applyCombatDamage records and removes a defeated enemy
+                // immediately. Do not write its remaining Conditions back
+                // after that removal; doing so would throw and interrupt the
+                // round-end death/reward processing queue.
+                if (hp > 0) {
+                    BATTLE_AUTHORITY.updateParticipant(participant.id, { conditions });
+                }
                 const sourceLabel = condition.type === "dosa_lantern_burn" ? "Lantern" :
                     condition.type === "phosphorous_burn" ? "Phosphorous" :
                     condition.type === "grenade_burn" ? "Incendiary grenade" : "Burn";
