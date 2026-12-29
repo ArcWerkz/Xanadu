@@ -1,3 +1,9 @@
+## 2026-12-28 — Tune Stalker Footsteps approach and browser coverage
+
+- Changed the decal's approach from accelerating interpolation to a steady relative creep along the recorded cardinal path: it appears behind the Player on step 1, advances while the Player moves, and reaches the Player on step 12.
+- Extended the World browser integration test to decode the SVG in Chromium, verify World Instance decal lifecycle/render-loop wiring, and parse the Footsteps marker from the `test-002` sidecar.
+- CORE_ENTRY is now version 1.9.185. The encounter threshold remains the existing Stalker 11-step arm / 12th-step trigger; no separate encounter counter was added.
+
 ## 2026-12-28 — Clarify Stalker decal asset ownership
 
 - Documented the footprint SVG as a transient World presentation asset loaded by World Instance, separate from the environment material source-set pipeline.
