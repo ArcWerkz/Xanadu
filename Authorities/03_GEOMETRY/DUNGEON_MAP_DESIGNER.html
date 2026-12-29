@@ -1347,7 +1347,7 @@ async function renderMapMapViewfinder(placementKey){
     syncActiveFloor();
     const floor=floorLayers[activeFloorIndex];
     if(!floor)throw new Error("No active floor is available.");
-    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@9290bc45e355ef7cd72e1e97561bb67f5169fbe3/Authorities/01_WORLD/WORLD_INSTANCE.js");
+    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://cdn.jsdelivr.net/gh/ArcWerkz/Xanadu@82f672dc2d0dac63a80e9efe19d3070b8d5afe16/Authorities/01_WORLD/WORLD_INSTANCE.js");
     const [{createWorldInstance}]=await Promise.all([mapMapWorldModulePromise]);
     if(token!==mapMapPreviewToken)return;
     const tiles=[];
