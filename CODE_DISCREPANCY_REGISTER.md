@@ -20,6 +20,11 @@ This register records differences between the current runtime, its declarative r
 - **Independent probability retained:** Soul Etcher's survivor-to-Perfect-Clone bonding remains 65%; it is a separately specified roll, not a High-tier roll.
 - **Status:** Resolved in runtime and registry. The shared chance denotations now match all identified High-tier handlers and declarations.
 
+### False Wall target geometry and demolition — resolved
+- **Previous runtime defect:** `w:` targets used a fixed horizontal box regardless of authored wall profile. `ws:` targets did not rotate diagonal segment proxies. DEMOLISH then intersected those proxies against physical wall meshes, so valid vertical, diagonal, or multi-segment False Walls could fail or select the wrong geometry.
+- **Runtime correction:** World Instance **1.7.30** builds target meshes from the authored profile/segment endpoints and orientation. Each target segment is cut independently in the matching wall mesh's local axis, with alignment checks. The 2.0-unit opening, full thickness, upper lintel, and restoration from original geometry remain intact.
+- **Status:** Corrected in source. CORE action routing and other deceptive-object outcomes were audited and left unchanged. Live gameplay verification remains outstanding.
+
 ## Runtime / registry discrepancies still present
 
 ### Companion and Enemy phase completion could become stranded
@@ -77,7 +82,7 @@ The following dossier/catalogue contracts are not currently implemented end-to-e
 
 ### 9. World Authority source header and exported version disagree
 - **Runtime source:** `WORLD_AUTHORITY.js` file header reports **1.16.3**, while its exported `AUTHORITY_VERSION` constant is **1.16.2**.
-- **Runtime Instance:** `WORLD_INSTANCE.js` is **1.7.28** and exposes the required `findNearestWalkableTileOutsideView` method.
+- **Runtime Instance:** `WORLD_INSTANCE.js` is **1.7.30** and exposes the required `findNearestWalkableTileOutsideView` method. False Wall authored-segment target geometry and demolition were corrected in 1.7.30.
 - **Status:** Documentation records both World Authority values; the source version mismatch remains unresolved and has not been silently normalized.
 
 ## Audited runtime behavior that is not a discrepancy
