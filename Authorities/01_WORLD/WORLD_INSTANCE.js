@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.41
+   Version: 1.7.42
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -408,6 +408,7 @@ export function createWorldInstance(options = {}) {
         }
 
         mesh.userData.xanaduMaterialId = materialId;
+        mesh.userData.xanaduMaterialFallbackId = materialId;
         mesh.userData.xanaduMaterialTargetId = targetId;
 
         targets.push(mesh);
@@ -2751,10 +2752,86 @@ export function createWorldInstance(options = {}) {
             Object.freeze({
                 id,
                 name: mesh.name,
-                materialId: mesh.userData.xanaduMaterialId,
+                materialId: mesh.userData.xanaduMaterialFallbackId || mesh.userData.xanaduMaterialId,
                 mesh
             })
         ));
+    }
+
+    let mapMapMaterialAuthorityPromise = null;
+    let mapMapMaterialAuthority = null;
+
+    async function applyMapMapMaterialOverrides(xmlText) {
+        const overrides = new Map();
+        if (xmlText != null && String(xmlText).trim() !== "") {
+            if (typeof xmlText !== "string" || xmlText.length > 1024 * 1024) {
+                throw new TypeError("[XANADU] Map-Map material XML must be a string no larger than 1 MiB.");
+            }
+            const documentNode = new DOMParser().parseFromString(xmlText, "application/xml");
+            if (documentNode.querySelector("parsererror")) {
+                throw new Error("[XANADU] Map-Map material XML is malformed.");
+            }
+            const root = documentNode.documentElement;
+            if (!root || root.tagName !== "material-overrides" || root.getAttribute("version") !== "1") {
+                throw new Error("[XANADU] Map-Map material XML requires a version-1 material-overrides root.");
+            }
+            for (const node of [...root.children]) {
+                if (node.tagName !== "target" || node.children.length) {
+                    throw new Error("[XANADU] Map-Map material XML contains an unsupported element.");
+                }
+                const id = node.getAttribute("id");
+                const materialId = node.getAttribute("material");
+                if (!id || !materialId || overrides.has(id)) {
+                    throw new Error("[XANADU] Map-Map material XML contains a missing or duplicate target assignment.");
+                }
+                overrides.set(id, materialId);
+            }
+        }
+
+        if (!mapMapMaterialAuthorityPromise) {
+            mapMapMaterialAuthorityPromise = (async () => {
+                const [{ createMaterialAuthority }, { createMaterialResources }] = await Promise.all([
+                    import("../03_GEOMETRY/04_MATERIAL/MATERIAL_AUTHORITY.js"),
+                    import("../03_GEOMETRY/04_MATERIAL/MATERIAL_RESOURCES.js")
+                ]);
+                const authority = createMaterialAuthority();
+                authority.initialize({
+                    world: { scene },
+                    materialBlobs: createMaterialResources()
+                });
+                mapMapMaterialAuthority = authority;
+                return authority;
+            })().catch(error => {
+                mapMapMaterialAuthorityPromise = null;
+                mapMapMaterialAuthority = null;
+                throw error;
+            });
+        }
+        const authority = await mapMapMaterialAuthorityPromise;
+        const targets = getMaterialTargetsById();
+        const targetIds = new Set(targets.map(target => target.id));
+        for (const id of overrides.keys()) {
+            if (!targetIds.has(id)) {
+                throw new Error("[XANADU] Map-Map material override references an unknown target: " + id);
+            }
+        }
+        const assignments = targets.map(target => ({
+            target,
+            materialId: overrides.get(target.id) || target.materialId
+        }));
+        const materialIds = [...new Set(assignments.map(item => item.materialId))];
+        const knownProfiles = new Set(authority.getProfiles().map(profile => profile.id));
+        for (const materialId of materialIds) {
+            if (!knownProfiles.has(materialId)) {
+                throw new Error("[XANADU] Map-Map material override references an unknown material: " + materialId);
+            }
+            await authority.loadMaterial(materialId);
+        }
+        for (const item of assignments) {
+            authority.applyMaterial(item.target.mesh, item.materialId);
+            item.target.mesh.userData.xanaduMaterialFallbackId = item.target.materialId;
+        }
+        return Object.freeze({ targets: assignments.length, overrides: overrides.size });
     }
 
     function getMaterialTargetCounts() {
@@ -3076,6 +3153,7 @@ export function createWorldInstance(options = {}) {
         getMaterialTargetsById,
         getMaterialTargetCounts,
         updateMapMapData,
+        applyMapMapMaterialOverrides,
 
         shutdown() {
             running = false;
@@ -3105,6 +3183,9 @@ export function createWorldInstance(options = {}) {
                 }
             });
 
+            if (mapMapMaterialAuthorityPromise) {
+                mapMapMaterialAuthorityPromise.then(authority => authority.shutdown()).catch(() => {});
+            }
             for (const material of Object.values(materials)) {
                 material.dispose();
             }
