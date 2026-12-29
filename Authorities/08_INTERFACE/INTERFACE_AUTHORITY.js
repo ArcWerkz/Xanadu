@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.22";
+const AUTHORITY_VERSION = "1.27.23";
 
 const xmapPreviewTasks = new Map();
 
@@ -130,7 +130,6 @@ const state = {
     eventLogMinimized: false,
     utilityBoxTab: "EVENT_LOG",
     combatDataTargetId: null,
-    pendingTargetAction: null,
     talkEncounter: null,
     optionsConfirmation: null,
     optionsSubmenu: "MENU",
@@ -4013,10 +4012,6 @@ function connectBattle(context) {
         state.combatParticipants = snapshot?.phase === "active"
             ? participants.map(participant => ({ ...participant })) : [];
         if (!state.combatParticipants.some(participant => participant.id === state.combatDataTargetId && participant.side === "enemy" && Number(participant.vitals?.hp) > 0)) state.combatDataTargetId = null;
-        if (state.pendingTargetAction === "occult.embalm" && !state.combatParticipants.some(participant =>
-            participant.side === "enemy" && Number(participant.vitals?.hp) > 0 &&
-            !(participant.conditions || []).some(condition => condition.type === "embalm_mark" && Number(condition.remainingTurns) > 0)
-        )) state.pendingTargetAction = null;
         if (state.pendingCombatTargeting) {
             if (snapshot?.phase !== "active") endCombatTargeting();
             else refreshCombatTargetingCandidates();
@@ -5782,26 +5777,6 @@ function renderDosaMysticArts(panel) {
     const embalmGlyph = element("span", "glyph", "파");
     embalm.prepend(embalmGlyph);
     commands.appendChild(embalm);
-
-    if (state.pendingTargetAction === "occult.embalm") {
-        const targetPicker = element("div", "xan-target-picker");
-        targetPicker.appendChild(element("div", "xan-bullet-counter", "SELECT EMBALM TARGET"));
-        const eligibleTargets = state.combatParticipants.filter(enemy =>
-            enemy.side === "enemy" && Number(enemy.vitals?.hp) > 0 &&
-            !(enemy.conditions || []).some(condition => condition.type === "embalm_mark" && Number(condition.remainingTurns) > 0)
-        );
-        if (!eligibleTargets.length) {
-            targetPicker.appendChild(element("div", "xan-bullet-counter", "NO ELIGIBLE TARGETS"));
-        }
-        for (const enemy of eligibleTargets) {
-            const targetButton = makeCommand(enemy.name || enemy.id, "target.select:" + enemy.id);
-            targetButton.classList.add("xan-target-picker-option");
-            targetButton.dataset.targetParticipantId = enemy.id;
-            targetPicker.appendChild(targetButton);
-        }
-        targetPicker.appendChild(makeCommand("CANCEL", "target.cancel"));
-        section.appendChild(targetPicker);
-    }
 
     const osmose = makeCommand("OSMOSE", "purification.osmose",
         !commandState || Number(state.data.player?.hp) < 1 || Number(state.data.player?.mp) < 1);
@@ -8624,33 +8599,6 @@ function handleClick(event) {
             return;
         }
         const command = commandButton.dataset.command || "";
-        if (command === "occult.embalm") {
-            state.pendingTargetAction = command;
-            renderPanel();
-            return;
-        }
-        if (command === "target.cancel") {
-            state.pendingTargetAction = null;
-            setCombatDataTarget(null);
-            renderPanel();
-            return;
-        }
-        if (command.startsWith("target.select:")) {
-            const participantId = command.slice("target.select:".length);
-            const enemy = state.combatParticipants.find(participant =>
-                participant.id === participantId && participant.side === "enemy" && Number(participant.vitals?.hp) > 0 &&
-                !(participant.conditions || []).some(condition => condition.type === "embalm_mark" && Number(condition.remainingTurns) > 0)
-            );
-            if (!enemy || state.pendingTargetAction !== "occult.embalm") return;
-            state.pendingTargetAction = null;
-            setCombatDataTarget(enemy.id);
-            state.utilityBoxTab = "COMBAT_DATA";
-            for (const button of state.root.querySelectorAll("[data-utility-tab]")) button.classList.toggle("active", button.dataset.utilityTab === "COMBAT_DATA");
-            for (const view of state.root.querySelectorAll("[data-utility-view]")) view.hidden = view.dataset.utilityView !== "COMBAT_DATA";
-            emitCommand("occult.embalm." + enemy.id);
-            renderPanel();
-            return;
-        }
         if (command === "gambler.bribeMenu") {
             state.gamblerBribeMenuOpen = !state.gamblerBribeMenuOpen;
             renderPanel();
