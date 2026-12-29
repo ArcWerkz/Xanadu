@@ -39,7 +39,7 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.7**. The Dungeon Builder reports **1.7.12**; Architecture reports **1.1.1**. World Instance reports **1.7.28**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.10**. The Dungeon Builder reports **1.7.13**; Architecture reports **1.1.1**. World Instance reports **1.7.46**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -47,7 +47,7 @@ Geometry Authority depends on Spatial Authority and the active World scene. It c
 
 The dedicated Stalker room is a distinct Battle Map floor type, `stalkerRoom`, with dark-grey terrain `#404040`. It is parallel to the standard yellow `battleRoom` and red `bossRoom` types, not a color variant of the standard room. Designer presets, Free Draw terrain painting, floor metadata, map parsing, and room-footprint sizing recognize the dedicated type. Legacy `battleRoomDark` records are normalized to `stalkerRoom` during loading; new exports use `stalkerRoom`.
 
-CORE_ENTRY **1.9.196** requires Stalker-category encounters to arrive on Stalker Room terrain, rejects non-Stalker encounters in that room, and retains Boss Room / standard Battle Room eligibility. Supporting non-Stalker enemies may accompany a Stalker encounter. The exploration `stalkerSpawnMarker` and Mimic Chest markers remain separate encounter triggers and are not Battle Map room types.
+CORE_ENTRY **1.9.200** requires Stalker-category encounters to arrive on Stalker Room terrain, rejects non-Stalker encounters in that room, and retains Boss Room / standard Battle Room eligibility. Supporting non-Stalker enemies may accompany a Stalker encounter. The exploration `stalkerSpawnMarker` and Mimic Chest markers remain separate encounter triggers and are not Battle Map room types.
 
 Current Dungeon Builder version: **1.7.13**. World Instance version: **1.7.46**.
 
@@ -209,7 +209,27 @@ Smart Trace resolves its pointer anchor against each existing independent author
 Committed orthogonal runs retain their existing one-cell independent segment records. Angled runs are now accepted as independent segment records using the same coordinate convention and XMAP serialization. Coincident angled records are suppressed without merging or rewriting existing records. Connection nodes are derived at edit time and are not serialized, so Map-Map record identity and the existing wallSegment format remain unchanged.
 
 Verification boundary: source-level checks confirm the snapping candidates, angled record path, and unchanged XMAP serialization. Browser pointer feel, 3D seam appearance, and measured performance have not been benchmarked.
-\n\n## Backdrop Paint — presentational scenery\n\nDungeon Map Designer includes a separate Backdrop Paint layer. Presets are Village, Mountains, Forest, Ruins, and Junk / Clutter. Each painted tile persists as a `backdrop=x|z|preset|height|depth` record in XANADU_MAPDATA_V1; it does not change the underlying floor terrain, walls, placements, or navigation. Height is a vertical world-space offset; Depth offsets along the map Z axis. Both are editable per painted tile and validated to bounded numeric ranges. Runtime renders grouped InstancedMesh scenery in a dedicated presentational group, excluded from collision, placement obstacles, interaction, material targets, and gameplay registries.\n
 
-Dungeon Builder **1.7.12** validates and carries Backdrop Paint records; World Instance renders the presets as non-colliding instanced scenery. The Map Designer Room View preview imports the backdrop-capable World Instance revision.
-\n\n## Object Properties inspector — Falsifier and advanced editing\n\nThe Dungeon Map Designer Object Properties inspector exposes the existing Falsifier states for the current selected placement or Falsifier target. The state selector and Apply/Clear actions live in the inspector rather than the Toolbox disclosure. Applying a state continues to use the existing target-type and door-run validation; invalid combinations remain rejected. Clearing removes only the selected target's appended deception record. Chest accessory type and rarity remain in the Chest Loot group. The Other Editing Processes group identifies the existing Toolbox workflows; it does not claim additional editing operations or properties that are not yet connected to inspector controls.\n
+
+## Backdrop Paint — presentational scenery
+
+Dungeon Map Designer includes a separate Backdrop Paint layer. Presets are Village, Mountains, Forest, Ruins, and Junk / Clutter. Each painted tile persists as a `backdrop=x|z|preset|height|depth` record in XANADU_MAPDATA_V1; it does not change the underlying floor terrain, walls, placements, or navigation. Height is a vertical world-space offset; Depth offsets along the map Z axis. Both are editable per painted tile and validated to bounded numeric ranges. Runtime renders grouped InstancedMesh scenery in a dedicated presentational group, excluded from collision, placement obstacles, interaction, material targets, and gameplay registries.
+
+
+Dungeon Builder **1.7.13** validates and carries Backdrop Paint records; World Instance renders the presets as non-colliding instanced scenery. The Map Designer Room View preview imports the backdrop-capable World Instance revision.
+
+
+## Object Properties inspector — Falsifier and advanced editing
+
+The Dungeon Map Designer Object Properties inspector exposes the existing Falsifier states for the current selected placement or Falsifier target. The state selector and Apply/Clear actions live in the inspector rather than the Toolbox disclosure. Applying a state continues to use the existing target-type and door-run validation; invalid combinations remain rejected. Clearing removes only the selected target's appended deception record. Chest accessory type and rarity remain in the Chest Loot group. The Other Editing Processes group identifies the existing Toolbox workflows; it does not claim additional editing operations or properties that are not yet connected to inspector controls.
+
+## Dungeon Map Designer — icon-led tool dock and Object Properties inspector
+
+The left Toolbox is organized as an icon-led, two-column dock. Each of the eight tool groups is an independent collapsed disclosure with its own icon. The tool name and purpose are available through the shared hover/focus tooltip and accessible label. Opening a group exposes its existing controls in a separate, width-preserving panel beside the dock. The change preserves existing control IDs, tool routing, map data, and authoring behavior; all groups are collapsed on initial load.
+
+The Object Properties inspector exposes the existing appended Falsifier states for the currently selected placement or Falsifier target. The selector and Apply/Clear actions are located in the inspector rather than the Toolbox. Applying a state continues through the existing target-type and door-run validation. Clearing removes only the selected target's deception record. Standard Select mode clears a previous Falsifier target before selecting a placement or transition, preventing stale inspector targeting. Chest accessory type and rarity controls remain in the Chest Loot group.
+
+The Other Editing Processes group is descriptive only: it identifies existing Toolbox workflows and does not claim that placement, movement, rotation, deletion, or specialized editing have been newly implemented as inspector controls.
+
+Verification: static source checks confirm eight independent tool groups, collapsed initial state, tooltip/accessibility labels, inspector state/apply/clear controls, preserved Falsifier door validation, and Falsifier-selection reset on standard selection. No live browser layout or interaction test has been performed. No runtime Authority version or map format changed in this UI pass.
+
