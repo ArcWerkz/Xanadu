@@ -27,7 +27,7 @@
       <ellipse cx="-31" cy="-105" rx="6" ry="8" fill="#3b0d15"/>
     </g>
   </defs>
-  <g opacity=".94">
+  <g opacity=".94" transform="translate(51.2 51.2) scale(.8) translate(-51.2 -51.2)">
     <g transform="translate(174 330) rotate(-8) scale(1.02 1.02)">
       <use href="#sole" xmlns:xlink="http://www.w3.org/1999/xlink" xlink:href="#sole"/>
     </g>
