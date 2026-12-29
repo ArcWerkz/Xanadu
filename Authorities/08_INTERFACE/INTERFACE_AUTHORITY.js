@@ -6505,8 +6505,8 @@ function appendRuntimeText(container, text, references) {
         const label = typeof reference === "object" ? reference.label : null;
         const world = state.world;
         const resolved = id && world?.getObjectReference?.(id);
-        const name = label || resolved?.label || id;
-        if (!id || !name) continue;
+        const name = resolved?.label || label || id;
+        if (!id || !resolved || !name) continue;
         const position = source.indexOf(name, cursor);
         if (position < 0) continue;
         container.appendChild(document.createTextNode(source.slice(cursor, position)));
