@@ -2816,11 +2816,15 @@ export function createWorldInstance(options = {}) {
             }
             const attenuation = 1 / (1 + hit.distance * 0.25);
             const opacity = Math.max(0, Math.min(1, power * attenuation));
+            const surfaceMaterial = Array.isArray(hit.object.material)
+                ? hit.object.material[0]
+                : hit.object.material;
+            const aoTexture = surfaceMaterial?.aoMap || mapMapAoTexture;
             if (!shadow) {
                 shadow = new THREE.Mesh(
                     new THREE.PlaneGeometry(1.45, 1.45),
                     new THREE.MeshBasicMaterial({
-                        map: mapMapAoTexture,
+                        map: aoTexture,
                         color: 0x000000,
                         transparent: true,
                         opacity,
@@ -2833,6 +2837,10 @@ export function createWorldInstance(options = {}) {
                 shadow.renderOrder = 3;
                 mapMapAoMeshes.set(key, shadow);
                 world.add(shadow);
+            }
+            if (shadow.material.map !== aoTexture) {
+                shadow.material.map = aoTexture;
+                shadow.material.needsUpdate = true;
             }
             shadow.material.opacity = opacity;
             shadow.position.set(hit.point.x, hit.point.y + 0.012, hit.point.z);
@@ -3005,7 +3013,7 @@ export function createWorldInstance(options = {}) {
        STARTUP REPORT
        ----------------------------------------------------- */
 
-    updateMapMapZones(mapMapPayload);
+    updateMapMapData(mapMapPayload);
 
     if (typeof mapMapPayload?.data?.materialOverridesXml === "string") {
         applyMapMapMaterialOverrides(mapMapPayload.data.materialOverridesXml).catch(error => {
