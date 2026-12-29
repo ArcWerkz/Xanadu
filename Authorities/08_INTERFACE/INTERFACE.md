@@ -1,3 +1,11 @@
+## Character Select class and Discipline presentation — Interface Authority 1.27.6
+
+- Character Select skill entries show the skill name and a compact preview constrained to two lines. The full existing skill description is available through the browser hover tooltip and keyboard focus tooltip.
+- Removed Discipline explanatory paragraphs from the per-skill presentation; Discipline headings identify the parallel class sections without repeating descriptive tags under each header.
+- Discipline headers use distinct restrained palette colors by Discipline type while retaining the game's dark, parchment, and muted-metal visual language.
+- Existing class catalogue data, skill registration, costs, effects, class selection, and gameplay routing are unchanged by this presentation pass. The six class dossiers remain the authority for any future class-catalogue content reconciliation.
+- Live browser visual verification has not yet been performed.
+
 8a8b7e5529cbfa0c579a9a## Battle Log Book subcategories — Interface Authority 1.27.4
 
 The Battle section has three subtabs: **Battle**, **Party**, and **Notifications**. Battle displays Gameplay Event Log entries classified as combat. Party displays Runtime_Notification_Party records whose event types identify player or companion actions/reactions (`party.*`, `player.*`, or `companion.*`). Notifications displays all remaining records from that same Runtime segment. Runtime persistence remains one file with its existing three segments; the interface split is presentation-only. The Runtime section retains Talk and Inspect as its own subtabs.
