@@ -543,7 +543,7 @@ function moveMapMapLightHandle(event){
   if(lightDrag.usesCandleholder)record.candleholder={...(record.candleholder||{}),offsetX:Number(offsetX.toFixed(2)),offsetZ:Number(offsetZ.toFixed(2))};
   else record.light={...(record.light||{}),offsetX:Number(offsetX.toFixed(2)),offsetZ:Number(offsetZ.toFixed(2))};
   const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
-  render();scheduleMapMapViewfinder(lightDrag.key);
+  render();if(document.getElementById("mapMapDialog").getAttribute("aria-hidden")==="false")scheduleMapMapViewfinder(lightDrag.key);
 }
 function placementAt(event){const r=canvas.getBoundingClientRect(),sx=canvas.width/r.width,sy=canvas.height/r.height,px=(event.clientX-r.left)*sx,py=(event.clientY-r.top)*sy;for(const [key] of [...placements.entries()].reverse()){const [xs,zs,slot,side]=key.split(","),x=Number(xs),z=Number(zs),left=x*CELL,top=z*CELL,cx=left+CELL/2,cy=top+CELL/2;let hit=false;if(slot==="center")hit=Math.hypot(px-cx,py-cy)<=10;else if(slot==="corner"){const tx=left+(side.includes("E")?CELL:0),ty=top+(side.includes("S")?CELL:0);hit=Math.hypot(px-tx,py-ty)<=7;}else if(slot==="edge"){if(side==="N"||side==="S"){const ey=top+(side==="N"?2:CELL-2);hit=Math.abs(py-ey)<=6&&Math.abs(px-cx)<=8;}else{const ex=left+(side==="W"?2:CELL-2);hit=Math.abs(px-ex)<=6&&Math.abs(py-cy)<=8;}}if(hit)return key;}return null;}
 function moveSelectedPlacement(event){if(!selectDrag||!placements.has(selectDrag.key))return;const oldKey=selectDrag.key,parts=oldKey.split(","),type=parts[4],p=pointerCell(event);let slot="center",side="";if(type==="torch"){slot="edge";side=p.side;}else if(type==="pillar"){if(p.cornerDistance<=7){slot="corner";side=p.corner;}else{slot="edge";side=p.side;}}else if(type==="obelisk"&&cells[keyCell(p.x,p.y)]!=="safeRoom"||["bossMarker","stalkerSpawnMarker","rustyKey","silverKey","bossKey"].includes(type)&&!["room","startRoom"].includes(cells[keyCell(p.x,p.y)]))return;const nextKey=[p.x,p.y,slot,side,type].join(",");if(nextKey===oldKey)return;const value=placements.get(oldKey),chestConfig=chestSettings.get(oldKey);placements.delete(oldKey);chestSettings.delete(oldKey);placements.set(nextKey,value);if(chestConfig)chestSettings.set(nextKey,chestConfig);selectDrag.key=nextKey;selectedPlacementKey=nextKey;render();}
@@ -803,7 +803,9 @@ function renderMapMapControls(key){
 function updateMapMapRecord(key,section,value){
   ensureMapMapObject(key);snapshot();mapMapData.data.objects[key][section]=value;
   const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
-  renderMapMapControls(key);scheduleMapMapViewfinder(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
+  render();renderMapMapControls(key);
+  if(document.getElementById("mapMapDialog").getAttribute("aria-hidden")==="false")scheduleMapMapViewfinder(key);
+  document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
 }
 document.addEventListener("DOMContentLoaded",()=>{
   document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);
