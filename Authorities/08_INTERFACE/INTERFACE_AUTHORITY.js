@@ -1710,6 +1710,7 @@ function createStyles() {
         .xan-logbook-tabs button,.xan-logbook-subtabs button,.xan-logbook-actions button{padding:6px 10px;background:#211f1a;border:1px solid #494238;color:#b8aa91;font:10px monospace;letter-spacing:1px;cursor:pointer}
         .xan-logbook-tabs button.active,.xan-logbook-subtabs button.active,.xan-logbook-actions button:hover{color:#f0d6a0;border-color:#c29a54}
         .xan-logbook-content{overflow:auto;flex:1;padding:12px 14px;font:13px/1.55 Georgia,serif;color:#ded6c5}
+.xan-log-entry{animation:xan-log-message-in 350ms ease both}
         .xan-logbook-entry{padding:7px 0;border-bottom:1px solid rgba(120,105,82,.18);white-space:pre-wrap;overflow-wrap:anywhere;animation:xan-log-message-in 350ms ease both}@keyframes xan-log-message-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
         .xan-logbook-entry time{display:block;color:#938873;font:9px monospace;margin-bottom:3px}
         .xan-world-link{color:#d6ad58;text-decoration:underline;text-decoration-color:rgba(214,173,88,.5);cursor:pointer;background:none;border:0;padding:0;font:inherit}
