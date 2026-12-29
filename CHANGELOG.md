@@ -1,3 +1,11 @@
+## 2026-12-29 — Correct the shared False Wall spatial solver
+
+- World Instance advanced to 1.7.32.
+- False Wall DEMOLISH now resolves target geometry bounds in each registered WALL mesh's local space. Candidate wall identity comes from the material registry, replacing object-name matching and world-axis AABB prefiltering.
+- The solver no longer depends on BoxGeometry parameters or authored map coordinates for spatial matching. CORE continues to send the target ID through World Authority; no facing data or map-specific routing was added.
+- Existing all-segment preflight, grouped transactional cuts, rollback, 2.0-unit opening, full wall thickness, lintel retention, and cutout restoration remain.
+- Source inspection completed. Live browser/gameplay geometry and collision verification remain outstanding.
+
 ## 2026-12-29 — Cut 2-unit openings into destructible wall geometry
 
 - World Instance advanced to **1.7.29**. False Wall DEMOLISH now cuts a 2.0-world-unit-high opening from floor level through the wall's full thickness, using the False Wall target's horizontal footprint.
