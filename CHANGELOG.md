@@ -4927,3 +4927,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Clicking an action reuses the existing target validator and command dispatch. Single-enemy actions receive the selected enemy participant ID; multi-enemy actions retain their existing full target set. Clicking another eligible enemy changes the selected target and repositions the menu. Escape closes without spending the action.
 - Companion/non-Player turn menu positioning and all Combat, Skill, Battle, and Turn execution authorities remain unchanged.
 - Source-level verification only; browser pointer interaction, menu placement, and live combat execution have not been tested.
+
+
+## 2026-12-29 — Soul Etcher Perfect Clone commands
+
+- Perfect Clone is no longer an automatic attacker. After its existing 20% destabilization check, it becomes a manually commanded Companion with exactly two actions: Shoot and Absorb.
+- Shoot uses shared enemy targeting and retains Genetic Hardening, Prime damage, and Soul Etcher crystal / Crystallize hit effects.
+- Absorb retains the existing random-other-Companion target selection and caster-specific success/failure effects.
+- Removed the automatic 75% Shoot roll and random enemy selection.
+- Implemented in CORE_ENTRY **1.9.199** and Interface Authority **1.27.27**; Soul Etcher dossier updated.
