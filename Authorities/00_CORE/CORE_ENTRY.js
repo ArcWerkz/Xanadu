@@ -5623,6 +5623,7 @@ async function continueCompanionTurn() {
                 continue;
             }
             const current = BATTLE_AUTHORITY.getParticipant(companion.id);
+            if (current) TURN_AUTHORITY.setActiveActor(current.id);
             const houndHumanForm = current?.id === "hound" && getHoundState().humanForm;
             const hibernatingDog = current?.id === "dog" && GAME_STATE_AUTHORITY.getDogState().hibernating === true;
             if (!current || (current.vitals?.hp <= 0 && !houndHumanForm && !hibernatingDog)) {
@@ -6127,7 +6128,7 @@ async function executeDogAction(skillId, options = {}) {
     turn.dogActionProcessing = false;
     // Each selection consumes one opportunity; Pester grants two more in this same slot next turn.
     turn.dogActionsRemaining -= 1;
-    if (turn.dogActionsRemaining > 0) TURN_AUTHORITY.grantCompanionBonusAction();
+    if (turn.dogActionsRemaining > 0) TURN_AUTHORITY.grantCompanionBonusAction(1, "dog");
     flushPendingEnemyRewards();
     if (finishBattleIfResolved()) {
         companionTurnState = null;
@@ -6248,6 +6249,7 @@ async function runEnemyTurn(payload) {
         if (BATTLE_AUTHORITY.getState().phase !== "active") return;
         const current = BATTLE_AUTHORITY.getParticipant(enemy.id);
         if (!current || current.vitals.hp <= 0) continue;
+        TURN_AUTHORITY.setActiveActor(current.id);
         if (!TURN_AUTHORITY.consumePressTurnAction("enemy", enemy.id)) continue;
         const mercenaryFreeze = (current.conditions || []).find(condition => condition.type === "mercenary_freeze" && Number(condition.remainingTurns) > 0);
         if (mercenaryFreeze) {
