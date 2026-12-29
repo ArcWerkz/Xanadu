@@ -24,4 +24,5 @@ A separate Asset Authority is not implemented. The current distributed ownership
 - **Format:** Transparent-background SVG floor decal.
 - **Appearance:** One paired set of bare human footprints, rendered in dark, dried, stale-blood crimson with worn, mottled edges.
 - **Orientation:** The footprint pair is authored facing toward the top of its texture and can be rotated to match the direction of travel.
-- **Scope:** Artwork asset only. Runtime placement, floor projection, and movement synchronization remain owned by the World / CORE integration and are not implemented by this asset.
+- **Runtime use:** World Instance loads this presentation SVG directly for the transient Stalker floor decal and owns its mesh/material lifecycle. It is not an environment material source set and does not alter the existing floor-material pipeline.
+- **Scope:** The asset itself remains artwork only; placement, movement synchronization, and encounter progression are owned by World / CORE integration.
