@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.22
+   Version: 1.7.23
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -42,6 +42,7 @@
 
 import * as THREE from
     "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
+import { createWorldActuation } from "./WORLD_ACTUATION.js";
 
 /* =========================================================
    CANONICAL WORLD DATA
@@ -1641,6 +1642,7 @@ export function createWorldInstance(options = {}) {
     const EYE_MAX_YAW_DEGREES = 30, EYE_MAX_PITCH_DEGREES = 45;
     const CAMERA_REST_HEIGHT = 1.65;
     let movementAnimation = null, turnAnimation = null;
+    let worldActuation = null;
     let renderedDirectionYaw = -player.direction * Math.PI / 2;
     let eyeLookYaw = 0, eyeLookPitch = 0, eyeLookEngaged = false, eyeReturnAnimation = null;
     const eyeRaycaster = new THREE.Raycaster();
@@ -1755,6 +1757,7 @@ export function createWorldInstance(options = {}) {
         }
 
         movementAnimation = null; turnAnimation = null;
+        worldActuation?.cancelForward();
         eyeLookYaw = 0; eyeLookPitch = 0; eyeLookEngaged = false; eyeReturnAnimation = null;
         Object.assign(player, {
             x: position.x,
@@ -1769,6 +1772,7 @@ export function createWorldInstance(options = {}) {
 
     function resetPlayerPosition() {
         movementAnimation = null; turnAnimation = null;
+        worldActuation?.cancelForward();
         eyeLookYaw = 0; eyeLookPitch = 0; eyeLookEngaged = false; eyeReturnAnimation = null;
         Object.assign(player, initialPlayerPosition);
         renderedDirectionYaw = -player.direction * Math.PI / 2;
@@ -1791,6 +1795,7 @@ export function createWorldInstance(options = {}) {
         }
 
         movementLocked = locked;
+        if (movementLocked) worldActuation?.cancelForward();
         if (movementLocked && eyeLookEngaged) releaseEyeLook();
 
         return movementLocked;
@@ -2067,10 +2072,11 @@ export function createWorldInstance(options = {}) {
 
         const normalizedAmount = ((amount % 4) + 4) % 4;
         if (normalizedAmount === 0) return false;
-        let signedSteps = amount;
-        if (normalizedAmount === 2) signedSteps = Math.random() < 0.5 ? -2 : 2;
-        else if (normalizedAmount === 3) signedSteps = -1;
-        else signedSteps = 1;
+        const signedSteps = normalizedAmount === 2
+            ? 2
+            : normalizedAmount === 3
+                ? -1
+                : 1;
 
         const fromYaw = renderedDirectionYaw;
         player.direction = (player.direction + normalizedAmount) % 4;
@@ -2085,12 +2091,19 @@ export function createWorldInstance(options = {}) {
     }
 
     /* -----------------------------------------------------
-       INPUT
+       WORLD-LOCAL ACTUATION AND INPUT
        ----------------------------------------------------- */
 
-    function handleKeyDown(event) {
-        if (event.repeat) return;
+    worldActuation = createWorldActuation({
+        moveForward,
+        turn,
+        isMovementAnimating: () => movementAnimation !== null,
+        isTurnAnimating: () => turnAnimation !== null,
+        isMovementLocked: () => movementLocked,
+        isEyeLookEngaged: () => eyeLookEngaged || eyeReturnAnimation !== null
+    });
 
+    function handleKeyDown(event) {
         const key = event.key.toLowerCase();
 
         if (
@@ -2103,34 +2116,43 @@ export function createWorldInstance(options = {}) {
             event.preventDefault();
         }
 
-        if (movementLocked || movementAnimation || turnAnimation) {
-            return;
-        }
+        if (event.repeat) return;
 
         switch (key) {
             case "w":
             case "arrowup":
-                moveForward(1);
+                worldActuation.pressForward();
                 break;
 
             case "s":
             case "arrowdown":
-                turn(2);
+                worldActuation.requestPop();
                 break;
 
             case "a":
             case "arrowleft":
-                turn(-1);
+                worldActuation.requestTurn(-1);
                 break;
 
             case "d":
             case "arrowright":
-                turn(1);
+                worldActuation.requestTurn(1);
                 break;
         }
     }
 
-    if (!previewOnly) window.addEventListener("keydown", handleKeyDown);
+    function handleKeyUp(event) {
+        const key = event.key.toLowerCase();
+        if (key === "w" || key === "arrowup") {
+            event.preventDefault();
+            worldActuation.releaseForward();
+        }
+    }
+
+    if (!previewOnly) {
+        window.addEventListener("keydown", handleKeyDown);
+        window.addEventListener("keyup", handleKeyUp);
+    }
 
     /* -----------------------------------------------------
        RESIZE
@@ -2164,6 +2186,7 @@ export function createWorldInstance(options = {}) {
 
         const frameTime = Number.isFinite(timestamp) ? timestamp : performance.now();
         updateMovementAnimation(frameTime); updateTurnAnimation(frameTime); updateEyeReturn(frameTime);
+        worldActuation?.update();
         for (const effect of obeliskEffects) {
             const pulse = 0.5 + 0.5 * Math.sin(frameTime * 0.0017 + effect.phase);
             effect.material.emissiveIntensity = 1.15 + pulse * 1.0;
@@ -2529,11 +2552,13 @@ export function createWorldInstance(options = {}) {
 
         shutdown() {
             running = false;
+            worldActuation?.shutdown();
 
             cancelAnimationFrame(animationFrame);
 
             if (!previewOnly) {
                 window.removeEventListener("keydown", handleKeyDown);
+                window.removeEventListener("keyup", handleKeyUp);
                 window.removeEventListener("resize", handleResize);
             }
 
