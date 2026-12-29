@@ -1,14 +1,15 @@
 ## 2026-12-28 — Reconcile Player class gameplay data and Character Select
 
 - Audited the six Player classes against their current class dossiers, Player Class Combat Authority, Skill Pool, Skill Ledger, and CORE execution paths.
-- Corrected Skill Ledger to remove the duplicate Hunter Poach definition that overwrote its class-ability classification; Poach now retains its canonical Hunter class-ability definition.
-- Corrected Hunter Mark's declared two-round duration.
+- Corrected the Skill Ledger's Mercenary hierarchy to the active Combat Stim and Bullet Arts disciplines, including Shoot / Conditional Grenade, Adrenaline / Sedative, and Craft Bullet / Fire Shot / Ice Shot. Replaced the obsolete Grenade rule with the current two-shot / four-shot conditional elemental grenade behavior.
+- Added declarative Skill Ledger rules for Sedative and Bullet Arts actions, and registered active class / Companion actions missing from the shared Skill Pool.
+- Removed the duplicate Hunter Poach definition that overwrote its class-ability classification; Poach now retains its canonical Hunter class-ability definition. Corrected Hunter Mark's declared two-round duration.
 - Corrected Soul Etcher Point's Skill Ledger cost and minimum-HP condition to match the live 1-HP cost and 2-HP minimum.
 - Corrected Body Horror Heart's Skill Ledger conditions and no-Companion behavior to match its once-per-Player-turn runtime action, including Organelle creation when no Companion is present.
 - Documented Absorb's immediate caster recovery from the defeated Companion's remaining HP in the Skill Ledger, Soul Etcher dossier, and Character Select. The existing two-turn regeneration and Guard effect remain unchanged.
 - Updated Character Select to place Point's full-Crystal interaction under Point rather than presenting it as a separate Discipline ability, and clarified the Heart's once-per-turn behavior.
-- Updated all six Player class dossiers to reference Character Select / Interface Authority 1.27.9 and refreshed Skill Ledger references. Corrected Dosa's Player Class Combat Authority reference to 1.4.9.
-- Updated Skill Ledger to **1.0.44** and Interface Authority to **1.27.9**.
+- Updated all six Player class dossiers to reference Character Select / Interface Authority 1.27.9, Skill Pool 1.3.19, and Skill Ledger 1.0.45. Corrected Dosa's Player Class Combat Authority reference to 1.4.9.
+- Updated Skill Pool to **1.3.19**, Skill Ledger to **1.0.45**, and Interface Authority to **1.27.9**.
 - Static source and documentation verification only; no live in-game visual or combat test was performed.
 
 ## 2026-12-28 — Align Character Select class catalogue with Player dossiers
