@@ -110,7 +110,7 @@ If Gnash fails its execution validation and falls back to Swipe, no balance is c
 | Lantern / Mirror | Dosa class action pipeline and Dosa Skill Executor; registered, validated, routed, and executed |
 | Embalm | Occultism command route; two-turn mark, 1 base damage plus SOUL per round-end tick, any-source lethal Unstable Talisman drop |
 | Fuse Tarots | Shared Inventory function for all Players outside battle; connected |
-| Purify | Purification command route; 2 MP + 1 Mirror charge, 20% instant-kill chance, miss consumes another Mirror charge |
+| Purify | Purification command route; all MP + 5 Light, 3-Player-turn cooldown, Medium 40% instant kill, Low 20% all-Yōma 50%-MAX-HP backlash, High 75% automatic Bakaneko Coin byproduct on kill |
 | Osmose | Restores Dosa Action Command charges and applies balance effects |
 | Brace / Hibernate | Dog's Discipline tab; Brace is activated, Hibernate is automatic |
 | Call / Dismiss | General Player ability; Charm inventory availability |
