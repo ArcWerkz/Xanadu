@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.50
+ * Version: 1.0.51
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.50";
+const VERSION = "1.0.51";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -1086,6 +1086,7 @@ const DEFINITIONS = {
   detonate: {
     id: "detonate", name: "Detonate", classification: "class_ability",
     owner: { type: "class", id: "soul_etcher" }, cost: { mp: 0, hp: 0 }, target: "all_living_enemies",
+    turnCost: "sacrifices_turn",
     condition: { primeActive: true, detonateReady: true, atLeastOnePlayerCrystalFacet: true },
     effect: { type: "soul_etcher_detonation", resolvesThrough: "existing_prime_detonate_resolver",
       damage: "playerCrystalFacetsConsumed + survivingPrimedCompanions", consumesAllPlayerCrystalFacets: true,
