@@ -433,3 +433,4 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - The prior `refs/heads/` raw-GitHub URL adjustment did not address browser ES-module loading: `raw.githubusercontent.com` serves JavaScript source with a non-JavaScript MIME type, which strict browser module loading rejects.
 - Replaced the Room View import with a jsDelivr URL pinned to the verified `Performance/garbage-collection` commit `328aa69b81386e99ec3d1123acf722e7982a66ef`. The relative `WORLD_ACTUATION.js` dependency consequently resolves from that same commit.
 - The pin must be advanced when World Instance or its relative module dependencies change. Browser rendering remains unverified.
+- Updated Temporary Preview's `WORLD_INSTANCE.js` and `MAP_SNAPSHOT_CACHE.js` dynamic imports from raw GitHub to jsDelivr, pinned to the same commit as Room View (`328aa69b81386e99ec3d1123acf722e7982a66ef`). Relative module dependencies resolve from that immutable revision.
