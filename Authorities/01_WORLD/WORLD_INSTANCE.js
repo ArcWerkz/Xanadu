@@ -703,6 +703,18 @@ export function createWorldInstance(options = {}) {
         return match?.mesh || null;
     }
 
+    function getTileDoorOpeningProfile(authoredSegment) {
+        if (!authoredSegment) return doorOpeningProfile;
+        const { tileX, tileZ } = authoredSegment;
+        for (const direction of ["north", "east", "south", "west"]) {
+            const door = doorRecords.get(tileKey(tileX, tileZ) + "," + direction);
+            if (door?.openingProfile) return door.openingProfile;
+        }
+        // A False Wall has no physical door record of its own. Reuse the
+        // same canonical clear-aperture profile used by door construction.
+        return doorOpeningProfile;
+    }
+
     function addWallSpan(x1, z1, x2, z2, label) {
         const dx = x2 - x1;
         const dz = z2 - z1;
@@ -2760,14 +2772,14 @@ export function createWorldInstance(options = {}) {
                 // the opening dimensions; no door panel or frame is spawned.
                 const obstacle = findRegisteredFalseWallObstacle(targetSegment);
                 if (!obstacle) return false;
+                const authoredSegment = targetSegment.userData.xanaduAuthoredSegment;
+                const tileDoorProfile = getTileDoorOpeningProfile(authoredSegment);
                 const apertureWidth = Math.min(
-                    doorOpeningProfile.clearWidth,
-                    obstacle.userData.xanaduAuthoredSegment
-                        ? Math.hypot(
-                            obstacle.userData.xanaduAuthoredSegment.x2 - obstacle.userData.xanaduAuthoredSegment.x1,
-                            obstacle.userData.xanaduAuthoredSegment.z2 - obstacle.userData.xanaduAuthoredSegment.z1
-                        )
-                        : doorOpeningProfile.clearWidth
+                    tileDoorProfile.clearWidth,
+                    Math.hypot(
+                        authoredSegment.x2 - authoredSegment.x1,
+                        authoredSegment.z2 - authoredSegment.z1
+                    )
                 );
                 if (apertureWidth <= 0.0001) return false;
                 plannedCuts.push({
