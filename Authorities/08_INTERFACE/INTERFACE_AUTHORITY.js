@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.1";
+const AUTHORITY_VERSION = "1.27.2";
 
 const xmapPreviewTasks = new Map();
 
@@ -1703,7 +1703,7 @@ function createStyles() {
             display: none !important;
         }
 
-        .xan-logbook-glyph{position:absolute;z-index:30;top:8px;left:48px;width:34px;height:32px;display:grid;place-items:center;padding:0;color:#d6ad58;background:rgba(8,8,7,.92);border:1px solid #494238;cursor:pointer;font:21px/1 Georgia,serif;pointer-events:auto}
+        .xan-logbook-glyph{position:absolute;z-index:30;top:8px;left:48px;width:34px;height:32px;display:grid;place-items:center;padding:0;color:#d6ad58;background:rgba(8,8,7,.92);border:1px solid #494238;cursor:pointer;pointer-events:auto}.xan-logbook-glyph svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
         .xan-logbook-glyph:hover,.xan-logbook-glyph[aria-expanded="true"]{color:#fff0c9;border-color:#c29a54;background:#29251e}
         .xan-logbook{position:absolute;z-index:29;top:56px;left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 28px));height:min(560px,calc(100% - 90px));display:flex;flex-direction:column;background:rgba(17,16,14,.98);border:1px solid #8c7045;box-shadow:0 12px 38px rgba(0,0,0,.72);pointer-events:auto}
         .xan-logbook[hidden]{display:none!important}.xan-logbook-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;color:#d6ad58;border-bottom:1px solid #494238;letter-spacing:3px;font:12px monospace}
@@ -3247,7 +3247,7 @@ function createInterface(mount) {
                 </div>
             </section>
         </section>
-        <button class="xan-logbook-glyph" type="button" data-logbook-toggle aria-label="Open Log Book" title="Log Book" aria-expanded="false">▤</button>
+        <button class="xan-logbook-glyph" type="button" data-logbook-toggle aria-label="Open Log Book" title="Log Book" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6.2C9.5 4.8 6.3 4.5 2.8 5.6v13c3.5-1.1 6.7-.8 9.2.6 2.5-1.4 5.7-1.7 9.2-.6v-13c-3.5-1.1-6.7-.8-9.2.6Z"/><path d="M12 6.2v13M5.5 8.6c1.7-.3 3.3-.2 4.8.4M18.5 8.6c-1.7-.3-3.3-.2-4.8.4M5.5 12c1.7-.3 3.3-.2 4.8.4M18.5 12c-1.7-.3-3.3-.2-4.8.4"/></svg></button>
         <section class="xan-logbook" data-role="logbook" aria-label="Log Book" hidden>
             <header class="xan-logbook-head"><span>FIELD RECORDS</span><button class="xan-logbook-close" type="button" data-logbook-close aria-label="Close Log Book">×</button></header>
             <nav class="xan-logbook-tabs" aria-label="Log categories">
