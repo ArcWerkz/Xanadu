@@ -1,3 +1,16 @@
+## 10.21 Battle actor registration and transient phase presentation boundary — 2026-12-28
+
+The next Battle architecture pass preserves the existing composite Battle + Turn persistence model while clarifying actor registration and phase-transition presentation.
+
+- Battle remains the owner of the active encounter participant registry, participant metadata, Participant Log, and battle-local participant state. Turn Authority remains the owner of phase, round, active actor identities/order, action-consumption state, and Party / Enemy Press Turn pools.
+- CORE coordinates actor registration and phase dispatch without becoming a third owner of actor state. Registration is expected to expose a consistent Battle-facing identity, actor family, side, slot/order, control mode, eligibility, and reference to the existing authoritative owner. Actor stats, skills, effects, and persistent progression are not duplicated or relocated by this contract. Exact fields remain subject to source audit.
+- Phase transition presentation uses commit-then-present-then-release. Turn Authority commits the destination phase and Press Turn state; CORE gates input and phase-opening actor execution while Interface presents the transition; CORE releases the already-committed phase once presentation completes.
+- The transition gate is transient presentation state and is excluded from Battle / Turn snapshots and immutable persistence blobs. Capture continues to record committed owner state. Restoration must not replay phase callbacks, spend actions, or advance turns, and must not leave the runtime gated. The exact restore-time presentation behavior is an implementation verification item.
+- The new gate does not replace encounter-start/end presentation or change the existing Press Turn consumption rule: an icon is consumed at the beginning of an individual actor action, with immediate Turn snapshot publication.
+
+No persistence schema migration or new persistence owner is implied by this architecture direction. The implementation must verify exact owner versions, snapshot fields, restore ordering, and retry behavior before any code change. This section does not claim that actor registration or transition gating is implemented.
+
+
 81242d9d34cc438e4e6a7e5f6adc5ca04f902321# Xanadu — Interaction State Persistence and Blob Receptacle
 
 **Document type:** Architecture dossier  
