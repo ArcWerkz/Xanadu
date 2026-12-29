@@ -3161,11 +3161,12 @@ function createStyles() {
         .xan-press-turn-side.is-enemy { color:#e23b45; }
         .xan-press-turn-glyph.is-spent { opacity:.18; filter:none; }
         .xan-press-turn-glyph.is-bonus { filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 3px currentColor); }
-        .xan-press-turn-glyph.is-active { outline:1px solid rgba(224,205,164,.55); outline-offset:2px; filter:drop-shadow(0 0 2px rgba(224,205,164,.52)); }
+        .xan-press-turn-glyph.is-active { filter:drop-shadow(0 0 1px rgba(224,205,164,.55)) drop-shadow(0 0 2px rgba(224,205,164,.32)); }
         .xan-press-turn-glyph.is-wounded { animation:xan-press-turn-wounded 2.4s ease-in-out infinite; }
-        .xan-press-turn-glyph.is-ailment { background:#f2d34e; animation:xan-press-turn-ailment 2.4s ease-in-out infinite; }
-        @keyframes xan-press-turn-wounded { 0%,100% { outline-color:rgba(224,205,164,.25); filter:drop-shadow(0 0 1px rgba(224,205,164,.22)); } 50% { outline-color:rgba(224,205,164,.9); filter:drop-shadow(0 0 5px rgba(224,205,164,.72)); } }
-        @keyframes xan-press-turn-ailment { 0%,100% { background:#c6a92f; filter:drop-shadow(0 0 1px rgba(242,211,78,.25)); } 50% { background:#ffe66a; filter:drop-shadow(0 0 6px rgba(242,211,78,.8)); } }
+        .xan-press-turn-glyph.is-ailment { background:#f2d34e; filter:drop-shadow(0 0 2px rgba(242,211,78,.38)); animation:xan-press-turn-ailment 2.4s ease-in-out infinite; }
+        .xan-press-turn-glyph.is-wounded.is-ailment { animation:xan-press-turn-wounded 2.4s ease-in-out infinite, xan-press-turn-ailment 2.4s ease-in-out infinite; }
+        @keyframes xan-press-turn-wounded { 0%,100% { filter:drop-shadow(0 0 1px rgba(224,205,164,.24)) drop-shadow(0 0 2px rgba(224,205,164,.12)); } 50% { filter:drop-shadow(0 0 4px rgba(224,205,164,.78)) drop-shadow(0 0 7px rgba(224,205,164,.42)); } }
+        @keyframes xan-press-turn-ailment { 0%,100% { background:#c6a92f; } 50% { background:#ffe66a; } }
         .xan-press-turns[hidden] { display:none; }
         .xan-combat-stim-skull { display:block; margin:0 auto 10px; text-align:center; font:700 clamp(38px,7vw,58px)/1 Georgia,serif; transition:color .12s ease, text-shadow .12s ease; }
         .xan-combat-stim-skull.is-fire { color:#ed1828; text-shadow:0 0 12px rgba(237,24,40,.62); }
