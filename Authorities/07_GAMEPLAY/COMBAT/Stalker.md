@@ -1,0 +1,124 @@
+# Stalker Dossier
+
+**Status:** Canonical gameplay/design dossier. Existing marker and encounter behavior is implemented in CORE; the Footsteps / Bakaneko presentation is specified here but is not yet implemented.
+
+## 1. Identity and role
+
+A Stalker is a map-authored hostile presence that escalates exploration into a Stalker Yōma manifestation encounter. Stalker markers are authored in map placement data and resolved by CORE against the active map's room lookup and the eligible Stalker manifestation pool.
+
+The Stalker is not a continuously roaming enemy actor during exploration. Its room pressure is driven by successful Player grid movement. Turning, blocked movement, and other non-movement actions do not advance the room-step counter.
+
+CORE coordinates marker lifecycle and encounter dispatch. Yōma Manifestation Authority owns the manifested hostile encounter. Hostile persistence captures marker progression with the encounter and manifestation state.
+
+## 2. Forms and appearances
+
+Stalker forms are map-authored variants. Each form defines how the presence presents itself before the underlying Stalker encounter is triggered.
+
+### 2.1 Room Ambush Marker — implemented
+
+**Map placement type:** `stalkerSpawnMarker`
+
+- Registers a Stalker marker at its authored map tile and associates it with the containing room.
+- Selects an eligible Stalker Yōma from the current manifestation pool when the marker is registered.
+- Counts successful Player movement steps while the Player is inside the marker's room.
+- The 11th successful in-room step arms the ambush and records the warning: “Something is approaching fast.”
+- The next successful movement step triggers the Stalker manifestation at the Player's current world position.
+- A marker that has already triggered does not trigger again during that marker's active lifecycle.
+
+**Appearance:** The existing marker is a hidden encounter condition. The current implementation does not render a pursuing creature or a visible trail.
+
+### 2.2 Mimic Chest — implemented
+
+**Map placement type:** `stalkerMimicChestMarker`
+
+- Uses the same room association and Stalker Yōma selection as the Room Ambush Marker.
+- Creates a World-owned Mimic Chest at the authored marker position.
+- On first entry into the containing room, CORE records a subtle hint that the chest's proportions seem slightly wrong.
+- The chest is the visible deceptive object; the Stalker manifestation is still resolved through the existing Stalker encounter path.
+
+**Appearance:** An ordinary-looking chest with subtly incorrect proportions. The current implementation does not expose the Stalker Yōma before the encounter.
+
+### 2.3 Footsteps / Bakaneko — specified; runtime implementation outstanding
+
+**Proposed map placement type:** `stalkerFootstepsMarker`
+
+This form presents the Stalker as an impossible trail of footsteps rather than a visible pursuer.
+
+**Footstep appearance**
+- Footprints are deep, stale-blood red: dark, dried, muted crimson, not bright red or fresh glossy blood.
+- They are floor-level marks, not floating particles or a visible creature.
+- Their appearance should read as old blood that has somehow appeared on the floor and is moving.
+
+**Grid movement and progression**
+- The sequence is driven by successful Player grid movement inside the marker's room.
+- Each successful Player movement step advances the footsteps one discrete step toward the Player's current tile, following the Player's actual grid movement rather than a free-running animation or an independently moving actor.
+- The footsteps do not advance while the Player is stationary. Turning, blocked movement, and non-movement actions do not advance them.
+- The endpoint tracks the Player's current position as the sequence advances.
+- On the 12th successful movement step, the footsteps reach the Player and trigger the Stalker encounter.
+- The progression is a visual/presentation layer over the Stalker's existing room-step encounter lifecycle; it must not create a second encounter counter or bypass CORE's existing encounter dispatch.
+
+**Eye inspection reveal**
+- A completed Inspector Eye scan of the footsteps reveals a Bakaneko sitting on the exact tile where the footsteps end at the time of inspection.
+- The cat is sitting calmly and grooming itself, as if the strange trail were entirely ordinary.
+- The cat is not revealed at the original marker tile unless that is also the current endpoint.
+- The reveal should be quiet and uncanny, not a combat transformation or an aggressive attack animation.
+- The reveal is tied to the footsteps' terminal tile and must not alter encounter progression, marker state, or Stalker selection.
+
+**Folklore-informed appearance direction**
+- The bakeneko is a supernatural cat associated in Japanese folklore with transformation, age, uncanny behavior, and deceptive or human-like abilities.
+- It can appear almost indistinguishable from an ordinary domestic cat; an overtly monstrous body is not required.
+- Keep the revealed cat recognizably feline and initially mundane. Its calm grooming behavior should contrast with the impossible blood-red footprints.
+- This form is specifically a **bakeneko**, not a nekomata. Do not add a forked / two-tailed silhouette as a default visual shorthand; that feature is more strongly associated with nekomata in common folkloric descriptions.
+- The grooming pose and stale-blood footprints are Xanadu's original presentation choices, not claims about a fixed traditional bakeneko legend.
+
+**Lore references**
+- [YOKAI.JP — Bakeneko](https://yokai.jp/en/yokai/bake-neko): old-cat transformation, uncanny behavior, human-like forms, and historical depictions.
+- [Springer Nature — Rikuchiku](https://link.springer.com/chapter/10.1007/978-3-032-08005-9_4): distinguishes bakeneko and nekomata and discusses age-related supernatural transformation and deceptive behavior.
+- [The Inuyasha Companion — Bakeneko cultural notes](https://2fwww.furinkan.com/iycompanion/culture/references/bakeneko.html): folklore examples of shape-changing cats, including both harmful and benevolent manifestations.
+
+**Implementation boundary:** This form is a design specification only. The new map placement type, floor-footprint rendering, movement-synchronized progression presentation, Eye target acquisition for the trail, and Bakaneko reveal have not been implemented or verified in runtime.
+
+## 3. Shared Stalker encounter rules
+
+- Stalker markers are registered from map placements and associated with the room containing the authored marker tile.
+- A marker selects an eligible Stalker Yōma from the manifestation pool at registration.
+- The room-step ambush is independent of the post-battle follow-up roll.
+- After a non-Talk battle ends in a room containing a Stalker marker, CORE independently rolls Low Chance (20%) to begin a Stalker follow-up battle immediately.
+- The post-battle follow-up does not recursively trigger another follow-up and does not consume or reset the room-step ambush progression.
+- Stalker encounters use the existing Yōma Manifestation / Battle lifecycle and normal encounter resolution. The marker does not own a parallel combat system.
+
+## 4. Safe rooms and room boundaries
+
+- Safe Room terrain suppresses Stalker room-step progression for the Player's current tile.
+- Safe-room suppression is based on the current tile's terrain, not merely membership in a connected room lookup component.
+- A marker's step progression is associated with its authored room. Movement outside that room does not increment its room-step counter.
+- A Stalker marker must resolve to a valid room and an eligible Stalker Yōma; invalid placements are skipped with a diagnostic warning.
+
+## 5. State and persistence
+
+CORE currently stores each active marker's identity, map identity, authored index, selected Yōma ID, authored position, room ID, mimic flag, mimic-hint state, room-step count, armed state, and ambush-triggered state.
+
+The Hostile persistence payload captures the Stalker marker collection, Stalker encounter number, and last Stalker room ID alongside Yōma Encounter and Yōma Manifestation snapshots. Marker restore validates unique identities and finite saved positions.
+
+The Footsteps / Bakaneko form will require its presentation state to be derived from or persisted consistently with the owning marker. Do not create an independent persistence owner for the visual trail. Any future endpoint or reveal state must remain subordinate to the marker and active map identity.
+
+## 6. Ownership and implementation map
+
+| Concern | Owner |
+|---|---|
+| Map-authored marker registration and room-step orchestration | CORE_ENTRY |
+| Stalker Yōma selection and manifestation encounter | Yōma Manifestation Authority |
+| Active battle membership and encounter lifecycle | Battle Authority |
+| Map chest object creation and world placement | World Authority |
+| Marker / manifestation / encounter persistence | Hostile persistence integration in CORE |
+| Eye scan presentation and target acquisition | Interface / World interaction path, coordinated by CORE |
+
+The Footsteps / Bakaneko presentation is not a new Stalker combat executor, Yōma category, or persistence authority. It is a new map-marker form and presentation path.
+
+## 7. Verification status
+
+- Existing Room Ambush and Mimic Chest marker behavior is present in CORE source.
+- Existing room-step threshold is 11 to arm, with the next successful movement step triggering the encounter.
+- Existing post-battle follow-up is a separate 20% roll.
+- Footsteps / Bakaneko behavior is documented design and is not currently implemented.
+- No live in-game visual or movement verification is claimed by this dossier.
