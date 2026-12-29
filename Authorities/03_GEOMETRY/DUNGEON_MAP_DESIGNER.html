@@ -83,6 +83,12 @@ body.hideTools main{grid-template-columns:0 minmax(0,1fr) 260px}body.hideTools #
 .mapMapPane.detached>h2{cursor:move;background:#30373e;margin:-9px -9px 0;padding:7px 9px;border-bottom:1px solid #4a535d}
 .mapMapPane.detached:focus-within{border-color:#b6c3cf}
 @media(max-width:760px){.mapMapPane.detached{left:3vw;top:5vh;width:94vw;height:70vh;max-width:94vw}}
+
+#mapImportConfirmDialog{display:none;position:fixed;inset:0;z-index:22000;align-items:center;justify-content:center;padding:18px;background:#05070be6}
+#mapImportConfirmPanel{width:min(560px,100%);padding:16px;background:#20252b;border:1px solid #697581;box-shadow:0 16px 48px #000c;display:flex;flex-direction:column;gap:12px}
+#mapImportConfirmPanel h2{color:#e4e9ee;font-size:11px}
+#mapImportConfirmDetails{margin:0;color:#c3ccd4;font-size:11px;line-height:1.55}
+#mapImportConfirmActions{display:flex;justify-content:flex-end;gap:7px}
 </style>
 </head>
 <body>
@@ -1182,7 +1188,52 @@ async function decodeManifestFloor(entry,bmpFile,sidecarFile){
 function applyOpenedMap(nextFloors,id,profile={wallHeight:3},extras={}){if(!Array.isArray(nextFloors)||!nextFloors.length)throw new Error("The selected map contains no floors.");snapshot();floorLayers=nextFloors;xmapPayloadUnknown=extras.xmapPayloadUnknown||{};xmapArchiveEntries=extras.xmapArchiveEntries||[];architecturalProfile={wallHeight:profile.wallHeight??nextFloors[0]?.wallHeight??3};for(const floor of floorLayers)floor.wallHeight=floor.wallHeight??architecturalProfile.wallHeight;activeFloorIndex=0;mapBaseName=id;dungeonBaseName=id;document.getElementById("dungeonName").value=id;document.getElementById("floorCount").value=floorLayers.length;loadFloor(0,true);mapBaseName=id;dungeonBaseName=id;}
 function fileStem(name){return String(name||"").replace(/\.[^.]+$/,"");}
 function findMatchingSidecar(files,name){const stem=fileStem(name).toLowerCase();return files.find(file=>file.name.toLowerCase()===stem+".mapdata")||files.find(file=>file.name.toLowerCase()===stem+".objects.json")||null;}
-async function openSelectedMap(){const files=Array.from(document.getElementById("loadDungeon").files||[]);if(!files.length){alert("Choose an .xmap archive or a BMP map. You may also select its matching sidecar.");return;}try{const archive=files.find(file=>file.name.toLowerCase().endsWith(".xmap"));if(archive){const manifest=await decodeLocalXmap(archive);applyOpenedMap(manifest.floors,manifest.id,manifest.architecturalProfile,manifest);document.getElementById("status").textContent="Opened "+manifest.id+".xmap · "+manifest.floors.length+" floor(s)";return;}const bitmaps=files.filter(file=>file.name.toLowerCase().endsWith(".bmp"));if(bitmaps.length!==1)throw new Error("Open Map accepts one BMP at a time. Select one BMP and optionally its matching sidecar.");const bmp=bitmaps[0],sidecar=findMatchingSidecar(files,bmp.name),id=fileStem(bmp.name),floor=await decodeManifestFloor({mapId:id},bmp,sidecar);applyOpenedMap([floor],id,{wallHeight:floor.wallHeight??3});document.getElementById("status").textContent="Opened "+bmp.name+(sidecar?" with "+sidecar.name:" · terrain and edges only");}catch(error){alert("Could not open map: "+(error?.message||String(error)));}}
+async function confirmMapImport(title,details){
+  const dialog=document.getElementById("mapImportConfirmDialog");
+  document.getElementById("mapImportConfirmTitle").textContent=title;
+  document.getElementById("mapImportConfirmDetails").textContent=details;
+  dialog.style.display="flex";dialog.setAttribute("aria-hidden","false");
+  return await new Promise(resolve=>{
+    const finish=value=>{
+      dialog.style.display="none";dialog.setAttribute("aria-hidden","true");
+      document.getElementById("mapImportConfirmYes").removeEventListener("click",yes);
+      document.getElementById("mapImportConfirmNo").removeEventListener("click",no);
+      resolve(value);
+    };
+    const yes=()=>finish(true),no=()=>finish(false);
+    document.getElementById("mapImportConfirmYes").addEventListener("click",yes);
+    document.getElementById("mapImportConfirmNo").addEventListener("click",no);
+  });
+}
+async function openSelectedMap(){
+  const input=document.getElementById("loadDungeon"),files=Array.from(input.files||[]);
+  if(!files.length){alert("Choose an .xmap archive or a BMP map. You may also select its matching sidecar.");return;}
+  try{
+    const archive=files.find(file=>file.name.toLowerCase().endsWith(".xmap"));
+    if(archive){
+      const manifest=await decodeLocalXmap(archive);
+      const details="YES will replace the current working document with "+manifest.id+".xmap ("+manifest.floors.length+" floor(s)), including its imported map records and preserved XMAP extension entries. NO leaves the current document, undo history, and cache untouched. This import does not write to GitHub or modify the source file.";
+      if(!await confirmMapImport("IMPORT XMAP · REPLACE WORKING DOCUMENT",details)){
+        document.getElementById("status").textContent="Import cancelled; current map document unchanged.";
+        return;
+      }
+      applyOpenedMap(manifest.floors,manifest.id,manifest.architecturalProfile,manifest);
+      document.getElementById("status").textContent="Opened "+manifest.id+".xmap · "+manifest.floors.length+" floor(s)";
+      return;
+    }
+    const bitmaps=files.filter(file=>file.name.toLowerCase().endsWith(".bmp"));
+    if(bitmaps.length!==1)throw new Error("Open Map accepts one BMP at a time. Select one BMP and optionally its matching sidecar.");
+    const bmp=bitmaps[0],sidecar=findMatchingSidecar(files,bmp.name),id=fileStem(bmp.name),floor=await decodeManifestFloor({mapId:id},bmp,sidecar);
+    const details="YES will replace the current working document with "+bmp.name+(sidecar?" and its matching "+sidecar.name:"")+" as a one-floor map. "+(sidecar?"Supported sidecar records will be imported.":"Only BMP terrain and edge channels will be imported.")+" NO leaves the current document and undo history untouched. This import does not write to GitHub or modify the source file.";
+    if(!await confirmMapImport("IMPORT BMP · REPLACE WORKING DOCUMENT",details)){
+      document.getElementById("status").textContent="Import cancelled; current map document unchanged.";
+      return;
+    }
+    applyOpenedMap([floor],id,{wallHeight:floor.wallHeight??3});
+    document.getElementById("status").textContent="Opened "+bmp.name+(sidecar?" with "+sidecar.name:" · terrain and edges only");
+  }catch(error){alert("Could not open map: "+(error?.message||String(error)));}
+  finally{input.value="";}
+}
 document.getElementById("fileOpen").addEventListener("click",()=>{document.getElementById("fileMenu").open=false;document.getElementById("loadDungeon").click();});
 document.getElementById("loadDungeon").addEventListener("change",openSelectedMap);
 
@@ -1423,13 +1474,35 @@ document.getElementById("fileExportBmp").addEventListener("click",async()=>{docu
 document.getElementById("fileShare").addEventListener("click",async()=>{document.getElementById("fileMenu").open=false;try{await shareCurrentMap();}catch(error){if(error.name!=="AbortError")alert("Could not share map: "+error.message);}});
 document.getElementById("fileGitCommit").addEventListener("click",async()=>{document.getElementById("fileMenu").open=false;try{await commitCurrentMap();}catch(error){alert("Git commit failed: "+error.message);}});
 document.getElementById("fileImportBmp").addEventListener("click",()=>{document.getElementById("fileMenu").open=false;document.getElementById("importBitmap").click();});
-document.getElementById("importBitmap").addEventListener("change",async event=>{const bmp=event.target.files?.[0];if(!bmp)return;try{const id=fileStem(bmp.name),floor=await decodeManifestFloor({mapId:id},bmp,null);floor.backdrops=new Map();floor.deceptions=new Map();applyOpenedMap([floor],id,{wallHeight:floor.wallHeight??3});document.getElementById("status").textContent="Imported "+bmp.name+" as a raw BMP working base. No sidecar data was loaded.";}catch(error){alert("Could not import BMP: "+error.message);}event.target.value="";});
+document.getElementById("importBitmap").addEventListener("change",async event=>{
+  const bmp=event.target.files?.[0];if(!bmp)return;
+  try{
+    const id=fileStem(bmp.name),floor=await decodeManifestFloor({mapId:id},bmp,null);
+    const details="YES will replace the current working document with raw BMP terrain and edge channels from "+bmp.name+". Matching sidecars are deliberately not loaded by this action. NO leaves the current document and undo history untouched. This import does not write to GitHub or modify the source file.";
+    if(!await confirmMapImport("IMPORT RAW BMP · REPLACE WORKING DOCUMENT",details)){
+      document.getElementById("status").textContent="BMP import cancelled; current map document unchanged.";
+      return;
+    }
+    floor.backdrops=new Map();floor.deceptions=new Map();
+    applyOpenedMap([floor],id,{wallHeight:floor.wallHeight??3});
+    document.getElementById("status").textContent="Imported "+bmp.name+" as a raw BMP working base. No sidecar data was loaded.";
+  }catch(error){alert("Could not import BMP: "+error.message);}
+  finally{event.target.value="";}
+});document.getElementById("status").textContent="Imported "+bmp.name+" as a raw BMP working base. No sidecar data was loaded.";}catch(error){alert("Could not import BMP: "+error.message);}event.target.value="";});
 floorLayers=[cloneFloor({width,height,mapBaseName,cells,edges,walls,placements,chestSettings,backdrops,startPosition,voidSettings,wallHeight,transitions,battleFloorSize:"free",battleFloorType:"battleRoom"})];writeVoidSettingsControls();writeWallHeightControls();populateFloorSelect();
 render();
 requestAnimationFrame(fitView);
 document.getElementById("undo").disabled=true;
 </script>
 
+
+<div id="mapImportConfirmDialog" role="dialog" aria-modal="true" aria-labelledby="mapImportConfirmTitle" aria-hidden="true">
+  <div id="mapImportConfirmPanel">
+    <h2 id="mapImportConfirmTitle">IMPORT MAP</h2>
+    <p id="mapImportConfirmDetails"></p>
+    <div id="mapImportConfirmActions"><button class="action" id="mapImportConfirmNo" type="button">NO · KEEP CURRENT MAP</button><button class="action primary" id="mapImportConfirmYes" type="button">YES · REPLACE WORKING MAP</button></div>
+  </div>
+</div>
 <div id="gitCommitDialog" role="dialog" aria-modal="true" aria-labelledby="gitCommitTitle" aria-hidden="true">
   <div id="gitCommitPanel">
     <h2 id="gitCommitTitle">COMMIT XMAP TO GITHUB</h2>
