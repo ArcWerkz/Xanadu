@@ -182,3 +182,10 @@ World Instance retains ownership of the first-person camera and exposes constrai
 World Instance owns a center-screen observation raycast and observation-target registry. The ray is limited to three world units (three tiles), and the first visible world surface blocks observations behind it. Current registrations cover authored torches, loot chests, and locked doors. Each target supplies a live description callback so changes such as an opened chest are reflected without writing to Gameplay State or the Event Log. Other authorities can register/unregister their own Object3D targets through World Authority's observation API. Only registered objects are described; proximity alone does not reveal an object.
 
 Battle movement locking releases and disables Eye look. Existing forward Inspect registration and behavior are unchanged. No objective/quest/destination markers or automatic enemy tracking are provided.
+
+
+## Runtime log object-reference bridge — World Authority 1.16.0
+
+World exposes `getObjectReference(id)` to resolve a stable observation-target ID into its World-owned identity and display label, and `highlightObject(id)` to request a presentation-only highlight. The World Instance resolves the ID through its observation-target registry and draws a gold outline around the live object; a later highlight replaces the previous one. Unknown or non-visible targets are rejected. This does not mutate World persistence, object state, or interaction behavior.
+
+The bridge currently covers objects registered in the observation-target registry, including doors (including false doors), loot chests, and other registered observation targets. Runtime event records do not yet carry a standardized structured `worldReferences` field, and Interface inline-link rendering is not yet implemented; therefore this API is a World-side prerequisite, not completion of the Log Book feature.
