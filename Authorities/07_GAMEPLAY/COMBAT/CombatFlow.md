@@ -1,3 +1,24 @@
+## Committed phase transitions and actor execution gate — architecture direction
+
+The next phase-flow revision uses a **commit-then-present-then-release** sequence:
+
+1. The current action/phase completes under the existing Turn Authority rules.
+2. Turn Authority commits the next phase, active actor set, round state, and corresponding Party / Enemy Press Turn pool.
+3. CORE receives the committed phase-change result and starts the appropriate transient transition presentation.
+4. While presentation is pending, player input and all phase-opening actor execution are gated. No Companion or Enemy action handler, Player phase-opening callback, or other phase-entry effect may run ahead of the presentation.
+5. When the presentation completes, CORE releases the gate and dispatches the already-committed phase's normal opening callbacks and actor execution exactly once.
+
+The presentation is a pacing and clarity boundary only. It does not own or modify phase state, actor selection, action availability, Press Turn icon counts, action consumption, or combat outcomes. Press Turn consumption remains attached to the beginning of each individual actor action and the Interface continues to render the latest Turn Authority snapshot, including immediate spent-glyph changes.
+
+The transition gate is transient and is not persisted as a Battle or Turn field. Snapshot capture continues to represent the committed gameplay state. Restoration must restore the committed owner state without replaying phase callbacks or consuming actions; the transition lifecycle must then release safely and must not strand input or actor execution. Exact restore-time presentation handling is to be verified during implementation.
+
+The gate applies to ordinary Player / Companion / Enemy phase handoffs. Encounter-start and encounter-end effects (including ambush, boss-entry, victory, defeat, escape, and chained encounter handoffs) retain their own lifecycle and must be audited for ordering rather than treated as ordinary phase transitions.
+
+### Actor registration boundary
+
+CORE coordinates registration and phase dispatch but does not become the owner of actor state. Battle's participant registry is the encounter-facing registration boundary; Turn Authority consumes the resulting eligible actor identities/order for phase execution. Registration must consistently describe stable identity, actor family, side, slot/order, control mode, active/living/eligible status, and a reference to the actor's existing authoritative state owner. Player-commanded special Companions and automatic Companion-turn actors remain distinguishable. Summoned Charm Yōma and hostile Yōma remain separate actor families/roles. Exact schema and compatibility behavior require source-level validation before implementation.
+
+
 ## Exploration deceptive-object interaction boundary
 
 Eye hold-to-acquire and target-specific actions run only during exploration. The Eye remains unavailable during active battle and Talk phases. DISARM, LOCKPICK, EXTINGUISH, DEMOLISH, and DISPEL do not add or alter combat phases, participants, or turn flow.
