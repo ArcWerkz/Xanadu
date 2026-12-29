@@ -14,7 +14,7 @@ import {
 } from "./Classes/DOSA/DOSA_SKILL_EXECUTOR.js";
 
 const PIPELINE_ID = "PLAYER_ACTION_PIPELINE";
-const PIPELINE_VERSION = "1.2.1";
+const PIPELINE_VERSION = "1.2.2";
 
 function createPlayerActionPipeline(dependencies = {}) {
     const state = {
@@ -47,10 +47,9 @@ function createPlayerActionPipeline(dependencies = {}) {
     });
 
     const resolver = createPlayerActionResolver({
-        dosaSkill: action =>
-            dosaExecutor.executeSkill(action),
-
-        classSkill: dependencies.classSkill,
+        classSkill: action => action.source?.id === "dosa"
+            ? dosaExecutor.executeSkill(action)
+            : dependencies.classSkill(action),
 
         playerSkill: dependencies.playerSkill,
         ability: dependencies.ability,
@@ -153,12 +152,6 @@ function createPlayerActionPipeline(dependencies = {}) {
         }
 
         try {
-            if (!dosaAuthority) {
-                throw new Error(
-                    "Dosa Combat Authority is required."
-                );
-            }
-
             if (!classAuthority || typeof classAuthority.validateAction !== "function") {
                 throw new Error("Player Class Combat Authority is required.");
             }
@@ -170,15 +163,6 @@ function createPlayerActionPipeline(dependencies = {}) {
             if (!combatAuthority) {
                 throw new Error(
                     "Combat Authority is required."
-                );
-            }
-
-            if (
-                typeof dosaAuthority.validateAction !==
-                "function"
-            ) {
-                throw new Error(
-                    "Dosa Combat Authority must provide validateAction()."
                 );
             }
 
