@@ -1,3 +1,10 @@
+## 2026-12-28 — Place Stalker footprints on nearest off-screen walkable tiles
+
+- CORE_ENTRY **1.9.193** now asks World Authority for the nearest walkable, unoccupied floor tile outside the active camera frustum instead of assuming the tile behind the Player is available.
+- World Authority **1.16.3** exposes the tile resolver API. World Instance **1.7.27** creates a persistent invisible 1 × 0.02 × 1 tile resolver volume, snaps the 1 × 1 decal plane from its world-space bounds, and keeps the resolver aligned during decal animation.
+- Scaled the paired-footprint SVG artwork to approximate bipedal foot dimensions for a person about 5 ft 11 in (1.80 m) tall while retaining a full-tile decal surface.
+- Updated the World dossier. Source-level wiring verified; live in-game visibility and camera-frustum placement still require browser verification.
+
 ## 2026-12-28 — Reconcile defeated enemy models and guard death processing
 
 - Yōma Battle Adapter **1.3.5** now reconciles both its active-instance registry and the Yōma Instance Authority's actual scene-instance records against Battle snapshots. Orphaned or defeated encounter models are removed by exact encounter / participant ID, without clearing surviving enemies. The adapter also rebuilds models if it starts during an already-active encounter.
