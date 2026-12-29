@@ -180,7 +180,6 @@ const OBJECTS = [
   ["bossMarker","#d83a3a","Red · Boss Marker (room)"],
   ["stalkerSpawnMarker","#a84fce","Violet · Stalker Spawn (room)"],
   ["stalkerMimicChestMarker","#c17bd1","Lilac · Stalker Mimic Chest (room)"],
-  ["stalkerFootstepsMarker","#651b25","Deep crimson · Stalker Footsteps (room)"],
   ["rustyKey","#b56c35","Copper · Rusty Key (room)"],
   ["silverKey","#c5cbd2","Silver · Silver Key (room)"],
   ["bossKey","#e1b82e","Gold · Boss Key (room)"]
@@ -191,7 +190,6 @@ const ROOM_MARKERS = [
   ["bossMarker","#d83a3a","Boss Marker"],
   ["stalkerSpawnMarker","#a84fce","Stalker Spawn Marker"],
   ["stalkerMimicChestMarker","#c17bd1","Stalker (Mimic Chest)"],
-  ["stalkerFootstepsMarker","#651b25","Stalker Footsteps"],
   ["rustyKey","#b56c35","Rusty Key"],
   ["silverKey","#c5cbd2","Silver Key"],
   ["bossKey","#e1b82e","Boss Key"],
@@ -250,7 +248,7 @@ function restore(){
   if(width!==previousWidth||height!==previousHeight)fitView();
   document.getElementById("undo").disabled=!history.length;
 }
-const TOOL_TIPS={black:"Paint the map boundary or an impassable black cell.",corridor:"Paint walkable grey corridor terrain.",room:"Paint brown room terrain. Room markers and keys can be placed on room cells.",startRoom:"Paint beige start-room terrain. Player Position must be placed on this terrain.",safeRoom:"Paint light-pink safe-room terrain. The Obelisk must be placed inside this room; enemies do not spawn here.",water:"Paint blue water terrain.",unlocked:"Mark an open green door edge.",locked:"Mark a red locked-door edge. Door width determines its required key.",yoma:"Mark a purple wall Yōma edge.",torch:"Mount a torch flush to the nearest tile boundary. The orange line sits directly on that wall edge.",chest:"Place a chest at the center of a tile.",pillar:"Place a pillar on the nearest tile edge or corner.",oldHag:"Place an Old Hag at the center of a tile.",obelisk:"Place the Obelisk at the center of a light-pink safe-room tile.",playerStart:"Set the Player Position on a beige start-room tile.",bossMarker:"Place a Boss encounter marker on brown room or beige start-room terrain.",stalkerSpawnMarker:"Place a Stalker spawn marker on brown room or beige start-room terrain.",stalkerFootstepsMarker:"Place a Stalker Footsteps marker on brown room or beige start-room terrain. The stale-blood footprint follows Player grid movement for twelve in-room steps.",rustyKey:"Place a Rusty Key loot marker in a room. A Yōma in that room carries the key.",silverKey:"Place a Silver Key loot marker in a room. A Yōma in that room carries the key.",bossKey:"Place a Boss Key loot marker in a room. A Yōma in that room carries the key.",areaTransition:"Click portal tile 1, then portal tile 2. Contact with either tile transports the Player to the other, regardless of approach direction.",upStairs:"Stamp one tile-sized UP staircase. Drag across tiles or click an orthogonally adjacent tile to extend the run; each tile creates a matching DN stair below.",downStairs:"Stamp one tile-sized DN staircase. Drag across tiles or click an orthogonally adjacent tile to extend the run; each tile creates a matching UP stair above.",moveTransition:"Move the transition selected in the Transition Registry."};
+const TOOL_TIPS={black:"Paint the map boundary or an impassable black cell.",corridor:"Paint walkable grey corridor terrain.",room:"Paint brown room terrain. Room markers and keys can be placed on room cells.",startRoom:"Paint beige start-room terrain. Player Position must be placed on this terrain.",safeRoom:"Paint light-pink safe-room terrain. The Obelisk must be placed inside this room; enemies do not spawn here.",water:"Paint blue water terrain.",unlocked:"Mark an open green door edge.",locked:"Mark a red locked-door edge. Door width determines its required key.",yoma:"Mark a purple wall Yōma edge.",torch:"Mount a torch flush to the nearest tile boundary. The orange line sits directly on that wall edge.",chest:"Place a chest at the center of a tile.",pillar:"Place a pillar on the nearest tile edge or corner.",oldHag:"Place an Old Hag at the center of a tile.",obelisk:"Place the Obelisk at the center of a light-pink safe-room tile.",playerStart:"Set the Player Position on a beige start-room tile.",bossMarker:"Place a Boss encounter marker on brown room or beige start-room terrain.",stalkerSpawnMarker:"Place the Stalker marker on brown room or beige start-room terrain. Its paired stale-blood footprints appear and creep toward the Player as they move.",rustyKey:"Place a Rusty Key loot marker in a room. A Yōma in that room carries the key.",silverKey:"Place a Silver Key loot marker in a room. A Yōma in that room carries the key.",bossKey:"Place a Boss Key loot marker in a room. A Yōma in that room carries the key.",areaTransition:"Click portal tile 1, then portal tile 2. Contact with either tile transports the Player to the other, regardless of approach direction.",upStairs:"Stamp one tile-sized UP staircase. Drag across tiles or click an orthogonally adjacent tile to extend the run; each tile creates a matching DN stair below.",downStairs:"Stamp one tile-sized DN staircase. Drag across tiles or click an orthogonally adjacent tile to extend the run; each tile creates a matching UP stair above.",moveTransition:"Move the transition selected in the Transition Registry."};
 function makePalette(target,items,kind){
   const root=document.getElementById(target);
   for(const [id,label] of items){
@@ -929,10 +927,10 @@ function decodeLocalBitmap(buffer){
 
 function validateLocalSidecar(data,mapWidth,mapHeight,mapCells){
   if(!data||data.format!=="XANADU_DUNGEON_OBJECTS_V1"||data.width!==mapWidth||data.height!==mapHeight||!Array.isArray(data.placements))throw new Error("JSON sidecar format or dimensions do not match the BMP.");
-  const types=new Set(["torch","candle","chest","pillar","oldHag","obelisk","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","stalkerFootstepsMarker","rustyKey","silverKey","bossKey"]);
+  const types=new Set(["torch","candle","chest","pillar","oldHag","obelisk","bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   if(data.placements.filter(item=>item.type==="obelisk").length>1)throw new Error("Only one Obelisk may be placed on a floor.");
   const placements=new Map(),chestSettings=new Map(),walls=new Map(),seen=new Set();
-  const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","stalkerFootstepsMarker","rustyKey","silverKey","bossKey"]);
+  const roomTypes=new Set(["bossMarker","stalkerSpawnMarker","stalkerMimicChestMarker","rustyKey","silverKey","bossKey"]);
   const centerTypes=new Set(["candle","chest","oldHag","obelisk",...roomTypes]);
   const edgeDirections=new Set(["N","E","S","W","north","east","south","west"]);
   const cornerDirections=new Set(["NW","NE","SW","SE"]);
