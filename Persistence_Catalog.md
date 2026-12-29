@@ -1,3 +1,10 @@
+## Battle / Turn presentation boundary update — 2026-12-28
+
+Battle and Turn remain separate state owners coordinated by the existing composite adapter. Battle owns encounter participants and battle-local participant state; Turn owns phase/round, active actor identities/order, action consumption, and Press Turn pools. CORE coordinates registration and phase dispatch. Interface presents committed state.
+
+The next implementation direction is commit-then-present-then-release: Turn commits the destination phase and Press Turn state first; CORE gates input and phase-opening actor execution while Interface presents a transient transition; CORE releases the committed phase once presentation completes. Transition gate state is not persisted. Existing snapshot/restore ownership and action-consumption semantics remain unchanged. Actor registration is to be standardized at the Battle-facing boundary without moving or duplicating actor-specific state. Exact schema and restore-time gate handling remain implementation verification items.
+
+
 # Persistence Catalog
 
 **Purpose:** Canonical ownership and implementation index for Xanadu's persistence model. This catalog identifies existing state owners and summarizes their persistence boundaries and current implementation status. It does not create gameplay authorities or move live state.
