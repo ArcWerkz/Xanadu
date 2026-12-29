@@ -179,7 +179,7 @@ A large werebeast and technically a Yōma, distinct from Dog and ordinary Charm 
 - **Revert:** Once the human-form gauge reaches 50% of maximum HP, Revert appears on Hound's turn. The Hunter chooses when to revert; the threshold does not force the change. If the gauge is full before Revert is selected, Hound gains +2 damage and +1 HP regeneration for 2 Hound turns.
 
 ### Skills
-- **Eat** — Human-form only. High Chance (65%) against any living enemy. On success, deals 1 damage and leeches up to 3 HP and 1 MP to Hound. The enemy is not consumed and remains eligible for normal combat loot.
+- **Eat** — Human-form only. High Chance (75%) against any living enemy. On success, deals 1 damage and leeches up to 3 HP and 1 MP to Hound. The enemy is not consumed and remains eligible for normal combat loot.
 - **Roar / Swipe** — Wolf-form Hound Yōma skills; consult the Yōma Ability Ledger for their definitions.
 
 Hound's MP pool is separate from Hunter's. Bodyguard, Assault, and Poach are not Hound skills; they belong to the Hunter's Hunt discipline and spend Hunter MP.
