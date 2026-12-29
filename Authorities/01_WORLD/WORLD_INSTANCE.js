@@ -2149,9 +2149,14 @@ export function createWorldInstance(options = {}) {
         }
     }
 
+    function handleWindowBlur() {
+        worldActuation.releaseForward();
+    }
+
     if (!previewOnly) {
         window.addEventListener("keydown", handleKeyDown);
         window.addEventListener("keyup", handleKeyUp);
+        window.addEventListener("blur", handleWindowBlur);
     }
 
     /* -----------------------------------------------------
@@ -2559,6 +2564,7 @@ export function createWorldInstance(options = {}) {
             if (!previewOnly) {
                 window.removeEventListener("keydown", handleKeyDown);
                 window.removeEventListener("keyup", handleKeyUp);
+                window.removeEventListener("blur", handleWindowBlur);
                 window.removeEventListener("resize", handleResize);
             }
 
