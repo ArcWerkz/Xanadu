@@ -11,6 +11,14 @@ import {
     createIndexedDbInteractUiuxBlobStorage
 } from "./INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js";
 
+function stable(value) {
+    if (Array.isArray(value)) return "[" + value.map(stable).join(",") + "]";
+    if (value && typeof value === "object") {
+        return "{" + Object.keys(value).sort().map(key => JSON.stringify(key) + ":" + stable(value[key])).join(",") + "}";
+    }
+    return JSON.stringify(value);
+}
+
 export function createInteractUiuxBlobRuntime({
     sessionId,
     interfaceAuthority,
@@ -134,6 +142,10 @@ export function createInteractUiuxBlobRuntime({
                 }
                 if (typeof interfaceAuthority.validatePersistenceState === "function") {
                     interfaceAuthority.validatePersistenceState(payload.presentation);
+                }
+                const currentContext = await readModels();
+                if (stable(currentContext) !== stable(payload.modelContext)) {
+                    throw new Error("Interact UI/UX owner context no longer matches this presentation snapshot.");
                 }
                 return structuredClone(payload);
             },
