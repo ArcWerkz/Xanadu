@@ -164,6 +164,42 @@ export function createInteractUiuxBlobRuntime({
         });
     }
 
+    async function restorePresentation(blobToken) {
+        if (!accepting) throw new Error("Interact UI/UX persistence is closed.");
+        await pending;
+        const source = await receptacle.readBlob(blobToken);
+        const payload = source.payload;
+        if (!payload || payload.schemaVersion !== 1 ||
+            !payload.presentation || typeof payload.presentation !== "object" ||
+            !payload.modelContext || typeof payload.modelContext !== "object") {
+            throw new TypeError("Interact UI/UX snapshot schema is invalid.");
+        }
+        const currentContext = await readModels();
+        const presentation = structuredClone(payload.presentation);
+        const savedClass = payload.modelContext.Gameplay?.playerClass;
+        const currentClass = currentContext.Gameplay?.playerClass;
+        if (savedClass && currentClass && savedClass !== currentClass &&
+            typeof presentation.activePanel === "string" &&
+            presentation.activePanel.startsWith("DISCIPLINE_")) {
+            presentation.activePanel = "ABILITIES";
+        }
+        const validated = typeof interfaceAuthority.validatePersistenceState === "function"
+            ? interfaceAuthority.validatePersistenceState(presentation)
+            : presentation;
+        interfaceAuthority.restorePersistenceState(validated, {
+            savedModelContext: payload.modelContext,
+            currentModelContext: currentContext,
+            source: "Interact UI/UX transition restore"
+        });
+        const retained = await enqueue("presentation-restored-for-current-context", "Interact UI/UX");
+        return Object.freeze({
+            restored: true,
+            sourceBlobToken: blobToken,
+            modelContextReconciled: stable(payload.modelContext) !== stable(currentContext),
+            capture: retained
+        });
+    }
+
     return Object.freeze({
         enabled: true,
         receptacle,
@@ -180,6 +216,9 @@ export function createInteractUiuxBlobRuntime({
         },
         async restoreExact(blobToken) {
             return restoreExact(blobToken);
+        },
+        async restorePresentation(blobToken) {
+            return restorePresentation(blobToken);
         },
         async close() {
             if (accepting) {
