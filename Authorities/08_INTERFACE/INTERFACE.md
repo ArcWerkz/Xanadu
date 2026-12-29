@@ -1,3 +1,7 @@
+## Non-obstructive battle phase transition — Interface Authority 1.27.13
+
+The transient Player / Companion / Enemy phase presentation retains its existing text, typography, alignment, spacing, divider, round label, and centered layout. The full-screen dim background and blur are removed; the overlay is transparent and does not intercept pointer input. Phase timing, transition lifecycle, and Turn Authority behavior are unchanged.
+
 ## Battle phase transition presentation — implementation
 
 Interface Authority **1.27.10** exposes presentBattlePhaseTransition, cancelBattlePhaseTransition, and isBattleTransitionActive for CORE coordination. The transient overlay identifies **PLAYER PHASE**, **COMPANION PHASE**, **ENEMY PHASE**, or **ROUND END**, and remains visible for 360 ms by default. A reduced-motion preference removes the timed hold. It blocks pointer input while active; CORE also rejects routed commands until the presentation finishes.
