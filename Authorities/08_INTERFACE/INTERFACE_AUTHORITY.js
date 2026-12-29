@@ -6561,7 +6561,7 @@ function renderLogBook() {
         entries.push({kind:"uiux",text:"Message presentation speed: " + state.messageSpeed.toFixed(1) + "×"});
     }
     if (!entries.length) content.appendChild(element("div","xan-logbook-empty","No records in this section."));
-    for (const [entryIndex, entry] of entries.entries()) {
+    for (const entry of entries) {
         const row = element("div","xan-logbook-entry");
         row.style.animationDuration = (350 / state.messageSpeed) + "ms";
         if (entry.timestamp) {
