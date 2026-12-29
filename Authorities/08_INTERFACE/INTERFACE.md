@@ -1,10 +1,11 @@
-## Character Select class and Discipline presentation — Interface Authority 1.27.6
+## Character Select class and Discipline presentation — Interface Authority 1.27.7
 
-- Character Select skill entries show the skill name and a compact preview constrained to two lines. The full existing skill description is available through the browser hover tooltip and keyboard focus tooltip.
-- Removed Discipline explanatory paragraphs from the per-skill presentation; Discipline headings identify the parallel class sections without repeating descriptive tags under each header.
+- Character Select class catalogue summaries are reconciled against the six Player Class dossiers for current class actions, discipline abilities, companion panels, and their costs / turn requirements where specified.
+- Each skill entry shows its name, a compact cost label, and a description constrained to two visible lines. Hovering or keyboard-focusing the entry exposes the full description through the native tooltip.
+- Discipline explanatory paragraphs and redundant skill-heading tags are omitted. Peer Discipline sections remain parallel; Hunter's Hound status is presented as its companion panel, and Brawler retains its single Stance Discipline.
 - Discipline headers use distinct restrained palette colors by Discipline type while retaining the game's dark, parchment, and muted-metal visual language.
-- Existing class catalogue data, skill registration, costs, effects, class selection, and gameplay routing are unchanged by this presentation pass. The six class dossiers remain the authority for any future class-catalogue content reconciliation.
-- Live browser visual verification has not yet been performed.
+- Class selection, skill registration, gameplay effects, and routing are unchanged. This is a Character Select presentation/catalogue-content pass only; it does not implement Player and Party Input and Preferences persistence.
+- Source-level verification completed. Live browser visual verification and automated regression tests remain outstanding.
 
 8a8b7e5529cbfa0c579a9a## Battle Log Book subcategories — Interface Authority 1.27.4
 
