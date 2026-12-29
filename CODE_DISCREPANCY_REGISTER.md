@@ -22,7 +22,7 @@ This register records differences between the current runtime, its declarative r
 
 ### False Wall target geometry and demolition — resolved
 - **Previous runtime defect:** `w:` targets used a fixed horizontal box regardless of authored wall profile. `ws:` targets did not rotate diagonal segment proxies. DEMOLISH then intersected those proxies against physical wall meshes, so valid vertical, diagonal, or multi-segment False Walls could fail or select the wrong geometry.
-- **Runtime correction:** World Instance **1.7.30** builds target meshes from the authored profile/segment endpoints and orientation. Each target segment is cut independently in the matching wall mesh's local axis, with alignment checks. The 2.0-unit opening, full thickness, upper lintel, and restoration from original geometry remain intact.
+- **Runtime correction:** World Instance **1.7.30** builds target meshes from the authored profile/segment endpoints and orientation. Every target segment is preflighted against the matching wall mesh's local axis before any cut is applied, preventing partial geometry changes when a multi-segment target cannot be fully resolved. The 2.0-unit opening, full thickness, upper lintel, and restoration from original geometry remain intact. Removing a deceptive observation target also removes its associated room hint outline and glow.
 - **Status:** Corrected in source. CORE action routing and other deceptive-object outcomes were audited and left unchanged. Live gameplay verification remains outstanding.
 
 ## Runtime / registry discrepancies still present
