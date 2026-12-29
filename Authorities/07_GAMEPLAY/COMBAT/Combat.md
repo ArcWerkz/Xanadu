@@ -420,3 +420,8 @@ This is a specification update. Runtime registration, state publication, renderi
 - CORE_ENTRY **1.9.173** updates the active actor before Companion and Enemy execution. Actor changes refresh the Interface snapshot but do not trigger a new phase-transition overlay; transition identity is phase + round, not actor identity.
 - Wounded is derived from HP at or below 50% of maximum HP. Yellow ailment pulse covers all DoT and disabling conditions enumerated in the Interface dossier. Dead, inactive, ineligible, or removed participants are omitted from glyph rendering.
 - These visual states do not modify action order, availability, condition effects, or combat outcomes.
+
+
+## Verification status
+- Runtime versions for this implementation: Battle Authority **1.1.5**, Turn Authority **1.3.21**, CORE_ENTRY **1.9.174**, Interface Authority **1.27.11**.
+- Actor-linked Turn snapshot regression coverage is included in the Battle persistence Node suite. Full CI verification is pending after the CORE phase-key assertion update.
