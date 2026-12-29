@@ -348,3 +348,10 @@ Combat duration is resolved by the clock declared for each effect, not by one un
 CORE routes Player turn completion through Turn Authority's `onPlayerTurnEnd` callback. Player-return effects and positive Spellbook effects declared `player_rounds` are advanced at Player-phase entry; Player Spellbook Conditions declared `player_turns` are advanced at Player-turn completion. Hostile Split Off copies decrement after their own enemy action and are removed when their utility-turn count reaches zero. Dog's Subsume restraint and the enemy latch are independent: the Dog-side restraint advances on Player returns, while the target-side negative condition advances on Yōma turns. Dog's targetability is restored only when its restraint is removed.
 
 Exceptions remain explicit: Enemy Crystal Stacks and accumulated Stun buildup expire after their separately defined two-turn interval; Crystallize remains active through two complete Player turns after casting and expires at the third subsequent return before the Player acts. This clock contract does not convert cooldowns into effect durations or change the documented duration counts.
+
+
+## Log Book model injection and World references — CORE_ENTRY 1.9.166
+
+CORE injects the three Runtime segments and the current World persistence snapshot into the Interface Log Book. Runtime remains one persistence file with three segments; Interface is only a presentation consumer. CORE's Runtime recording wrappers add a structured `worldReferences` array to event results when a result identifies a World object through `talkerInstanceId`, `targetId`, or `target.id`. Each reference is resolved by World Authority and stored as the stable World observation-target ID and display label. Interface renders the label as an inline gold link and delegates highlighting to World Authority. CORE does not parse event prose or create a parallel object registry.
+
+CORE connects Runtime and World commit notifications to Log Book section refresh. UI/UX **Refresh UI** is a live read/re-render of current in-memory owner state; it does not reload, reset, restart, or restore an older persistence snapshot.
