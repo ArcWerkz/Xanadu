@@ -1,3 +1,10 @@
+## 2026-12-28 — Add Stalker Footsteps map placement
+
+- Bumped DUNGEON_BUILDER to 1.7.4.
+- Added `stalkerFootstepsMarker` to the accepted centered room marker types.
+- Included the new marker in ordinary room terrain validation and Obelisk Safe Room exclusion.
+- Existing placement serialization and all other map placement types remain unchanged.
+
 ## 2026-12-27 — Unified rotational handles for directional placements
 
 - Extended the Designer's shared red-arrow handle to selected wall-mounted Torches and Pillars. Torches rotate across cardinal edges; Pillars rotate across cardinal edges or diagonal corners according to their mounting slot. Double-click rotation remains available.
