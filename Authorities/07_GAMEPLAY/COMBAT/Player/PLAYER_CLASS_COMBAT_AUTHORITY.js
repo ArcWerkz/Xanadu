@@ -6,7 +6,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_CLASS_COMBAT";
-const AUTHORITY_VERSION = "1.4.10";
+const AUTHORITY_VERSION = "1.4.11";
 
 const CLASS_ABILITIES = Object.freeze({
     dosa: Object.freeze(["lantern", "mirror"]),
@@ -94,7 +94,7 @@ function createPlayerClassCombatAuthority(dependencies = {}) {
 
     function getActiveClassId() {
         const player = gameStateAuthority?.getPlayerState?.() || {};
-        return normalizeClassId(player.class || "dosa");
+        return normalizeClassId(player.class || "");
     }
 
     function getClassSkills(classId = getActiveClassId()) {
