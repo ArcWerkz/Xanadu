@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.181
+   Version: 1.9.182
 
    Responsibilities:
    - Register all runtime authorities.
@@ -916,6 +916,7 @@ function updateStalkerFootsteps(marker, playerState, stepCount, onComplete = nul
         { x: 0, z: 1 },
         { x: -1, z: 0 }
     ];
+    let created = false;
     if (!marker.footstepsStartPosition) {
         const facing = directions[playerState.direction] || directions[0];
         const start = {
@@ -924,17 +925,63 @@ function updateStalkerFootsteps(marker, playerState, stepCount, onComplete = nul
         };
         if (!WORLD_AUTHORITY.isWalkable(start.x, start.z)) return false;
         marker.footstepsStartPosition = start;
+        marker.footstepsPath = [start];
         if (!WORLD_AUTHORITY.createStalkerFootprintDecal(
             marker.id, start.x, start.z, playerState.direction
         )) {
             marker.footstepsStartPosition = null;
+            marker.footstepsPath = [];
             return false;
         }
+        created = true;
     }
+    if (!Array.isArray(marker.footstepsPath) || marker.footstepsPath.length === 0) {
+        marker.footstepsPath = [marker.footstepsStartPosition];
+    }
+    const last = marker.footstepsPath[marker.footstepsPath.length - 1];
+    const playerTile = { x: Math.floor(playerState.x), z: Math.floor(playerState.z) };
+    const dx = playerTile.x - last.x;
+    const dz = playerTile.z - last.z;
+    const distance = Math.abs(dx) + Math.abs(dz);
+    if (distance > 0 && (dx === 0 || dz === 0)) {
+        const stepX = Math.sign(dx);
+        const stepZ = Math.sign(dz);
+        for (let index = 1; index <= distance; index++) {
+            marker.footstepsPath.push({
+                x: last.x + stepX * index,
+                z: last.z + stepZ * index
+            });
+        }
+    }
+    const path = marker.footstepsPath;
+    const segments = path.length - 1;
+    if (segments <= 0) return false;
     const progress = Math.min(1, Math.max(0, stepCount / (STALKER_AMBUSH_STEP_THRESHOLD + 1)));
-    const start = marker.footstepsStartPosition;
-    const targetX = start.x + (playerState.x - start.x) * progress;
-    const targetZ = start.z + (playerState.z - start.z) * progress;
+    const travel = segments * progress;
+    let targetX, targetZ;
+    if (travel >= segments) {
+        const endpoint = path[path.length - 1];
+        targetX = endpoint.x;
+        targetZ = endpoint.z;
+    } else {
+        const segmentIndex = Math.floor(travel);
+        const segmentProgress = travel - segmentIndex;
+        const from = path[segmentIndex];
+        const to = path[segmentIndex + 1];
+        targetX = from.x + (to.x - from.x) * segmentProgress;
+        targetZ = from.z + (to.z - from.z) * segmentProgress;
+    }
+    if (!created) {
+        const updated = WORLD_AUTHORITY.updateStalkerFootprintDecal(
+            marker.id, targetX, targetZ, playerState.direction, onComplete
+        );
+        if (updated) return true;
+        if (!WORLD_AUTHORITY.createStalkerFootprintDecal(
+            marker.id, targetX, targetZ, playerState.direction
+        )) return false;
+        if (onComplete) onComplete();
+        return true;
+    }
     return WORLD_AUTHORITY.updateStalkerFootprintDecal(
         marker.id, targetX, targetZ, playerState.direction, onComplete
     );
@@ -1035,6 +1082,7 @@ function buildStalkerMarkers(mapData) {
             footsteps: placement.type === "stalkerFootstepsMarker",
             mimicHintShown: false,
             footstepsStartPosition: null,
+            footstepsPath: [],
             ambushPending: false,
             stepsInsideRoom: 0,
             armed: false,
