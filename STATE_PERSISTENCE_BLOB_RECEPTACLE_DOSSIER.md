@@ -1164,7 +1164,7 @@ This section defines the architecture and ownership boundary implemented in Sect
 
 ### Cross-model reader and owner boundary
 
-- Updated `CORE_ENTRY.js` to **1.9.162** with registered model readers for **Gameplay**, **World**, **Hostile**, **Runtime**, and **Battle**. Each reader reads its native owner state and records model identity/version, revision or context fingerprint, and the relevant presentation context summary.
+- Updated `CORE_ENTRY.js` to **1.9.163** with registered model readers for **Gameplay**, **World**, **Hostile**, **Runtime**, and **Battle**. Each reader reads its native owner state and records model identity/version, revision or context fingerprint, and the relevant presentation context summary.
 - Hostile is read across Yōma Encounter, Yōma Manifestation, and CORE-owned stalker marker state. Hostile and Runtime persistence handlers now publish commit notifications, so UI/UX subscribes to the persistence categories rather than relying only on their underlying owner authorities. Runtime is read through its one shared file status and three segment event counts. Battle reads the composite Battle/Turn state. Gameplay and World remain their own authorities.
 - The reader registry supports future persistence models through `window.XANADU_INTERACT_UIUX_PERSISTENCE.registerModelReader(modelId, reader)`. New model readers become part of subsequent UI/UX context records.
 - UI/UX context references and summaries provide display context; they do not replace native owner records or write data back into those owners.
@@ -1190,4 +1190,4 @@ This section defines the architecture and ownership boundary implemented in Sect
 - Added Node regression tests for immutable blob deduplication, distinct event identity, cross-model reads on UI and owner commits, exact restore with matching context, context-mismatch rejection, and reconciled transition restoration.
 - Added a Chromium IndexedDB integration test for durable read-back, integrity, distinct event records, content deduplication, and exact restoration.
 - Extended `.github/workflows/gameplay-blob-model-tests.yml` to syntax-check the UI/UX modules and run Node and browser integration tests alongside Gameplay, Hostile, World, Battle, and Runtime.
-- GitHub Actions run **180** passed all source syntax checks, all five persistence-model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition behavior and the full transition contract remain to be verified.
+- GitHub Actions run **192** passed all source syntax checks, all five persistence-model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/gameplay transition behavior and the full transition contract remain to be verified.
