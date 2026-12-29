@@ -191,6 +191,6 @@ World exposes `getObjectReference(id)` to resolve a stable observation-target ID
 The bridge currently covers objects registered in the observation-target registry, including doors (including false doors), loot chests, and other registered observation targets. Runtime event records do not yet carry a standardized structured `worldReferences` field, and Interface inline-link rendering is not yet implemented; therefore this API is a World-side prerequisite, not completion of the Log Book feature.
 
 
-## World object reference API — World Authority 1.16.0 / World Instance 1.7.22
+## World object reference API — World Authority 1.16.1 / World Instance 1.7.22
 
 World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Reference lookup resolves observation-target IDs, including the `talker-eye-` registration form used for World-owned Talkers. Highlighting is performed by World Instance using a gold Box3 outline around the live target. Only one highlight is retained; replacing it disposes the prior helper, and unregistering the highlighted target clears its helper. Unknown or non-visible targets return false. Highlighting does not mutate World persistence or object behavior.
