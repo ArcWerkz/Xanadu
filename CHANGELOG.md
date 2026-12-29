@@ -1,3 +1,11 @@
+## 2026-12-28 — Establish canonical Stalker forms and appearance dossier
+
+- Added `Authorities/07_GAMEPLAY/COMBAT/Stalker.md` as the canonical Stalker dossier, separating the implemented Room Ambush and Mimic Chest marker forms from the specified Footsteps / Bakaneko form.
+- Documented existing room-step and post-battle follow-up behavior, map-marker ownership, manifestation routing, Safe Room handling, and Hostile persistence.
+- Added folklore-informed Bakaneko appearance guidance: an uncanny but ordinary-looking cat, calm grooming reveal, and no default nekomata forked-tail shorthand. The dossier distinguishes historical folklore from Xanadu's original footprint / grooming presentation.
+- Specified deep stale-blood-red footprints, grid-synchronized movement, stationary pause, step-12 arrival, and Inspector Eye reveal on the current endpoint tile. These presentation features are documented only and are not implemented in runtime.
+- Linked the dossier from Combat and Combat Flow documentation and recorded the implementation gap in the discrepancy register. Documentation-only pass; no Authority versions changed.
+
 ## 2026-12-28 — Prevent Companion and Enemy phases from becoming stranded
 
 - Turn Authority advanced to **1.3.22**. The Companion phase completion callback now resolves against the currently active companion instead of retaining the first companion's ID across the full companion sequence.
