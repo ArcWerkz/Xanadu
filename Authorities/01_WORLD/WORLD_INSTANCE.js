@@ -2501,6 +2501,20 @@ export function createWorldInstance(options = {}) {
             if (!placementObstacles.includes(obstacle)) placementObstacles.push(obstacle);
         }
         falseWallRemovedObstacles.delete(id);
+        for (const [obstacle, cuts] of [...falseWallCutoutsByObstacle.entries()]) {
+            cuts.delete(id);
+            if (cuts.size) rebuildFalseWallCutoutGeometry(obstacle,[...cuts.values()]);
+            else {
+                const original = obstacle.userData?.xanaduOriginalWallGeometry;
+                if (original) {
+                    const previous = obstacle.geometry;
+                    obstacle.geometry = original;
+                    delete obstacle.userData.xanaduOriginalWallGeometry;
+                    if (previous !== original) previous.dispose?.();
+                }
+                falseWallCutoutsByObstacle.delete(obstacle);
+            }
+        }
         if (id.startsWith("false_wall_segment_")) {
             const coords = id.slice("false_wall_segment_".length).split("_").map(Number);
             if (coords.length !== 4 || !coords.every(Number.isFinite)) return false;
@@ -2590,8 +2604,26 @@ export function createWorldInstance(options = {}) {
         getEyeObservation,
         getObservationTarget(id) { const object=observationTargetById.get(id); const record=object&&observationTargets.get(object); if(!record)return null;const metadata=record.metadata?{...record.metadata}:null;if(metadata?.doorId){const door=doorById.get(metadata.doorId);if(door){metadata.unlocked=door.unlocked;metadata.opened=door.opened;metadata.damaged=door.damaged;}}return Object.freeze({id:record.id,type:record.type,x:record.x,z:record.z,label:record.label,visible:object.visible!==false,action:record.action,metadata,message:String(record.describe())}); },
         setObservationTargetAction(id, action) { const object=observationTargetById.get(id),record=object&&observationTargets.get(object);if(!record||typeof action!=="string")return false;record.action=action;return true; },
-        destroyFalseWall(id) { const object=observationTargetById.get(id),record=object&&observationTargets.get(object);if(!record||record.type!=="false_wall")return false;destroyedFalseWalls.add(id);scene.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(object);let removed=false;const removedObstacles=[];for(const obstacle of [...placementObstacles]){if(!obstacle?.name||!obstacle.name.toUpperCase().includes("WALL"))continue;const obstacleBounds=new THREE.Box3().setFromObject(obstacle);if(!bounds.intersectsBox(obstacleBounds))continue;world.remove(obstacle);removedObstacles.push(obstacle);const index=placementObstacles.indexOf(obstacle);if(index>=0)placementObstacles.splice(index,1);removed=true;}if(removedObstacles.length)falseWallRemovedObstacles.set(id,removedObstacles);world.remove(object);removeObservationTarget(id);return true; },
-        getObservationTargets() { return Object.freeze([...observationTargets.values()].map(record=>Object.freeze({id:record.id,type:record.type,x:record.x,z:record.z,label:record.label,metadata:record.metadata?{...record.metadata}:null,message:String(record.describe())}))); },
+        destroyFalseWall(id) {
+            const object = observationTargetById.get(id);
+            const record = object && observationTargets.get(object);
+            if (!record || record.type !== "false_wall" || destroyedFalseWalls.has(id)) return false;
+            scene.updateMatrixWorld(true);
+            const bounds = new THREE.Box3().setFromObject(object);
+            let cut = false;
+            for (const obstacle of [...placementObstacles]) {
+                if (!obstacle?.isMesh || !obstacle.name?.toUpperCase().includes("WALL")) continue;
+                const obstacleBounds = new THREE.Box3().setFromObject(obstacle);
+                if (!bounds.intersectsBox(obstacleBounds)) continue;
+                cut = addFalseWallCutout(obstacle,bounds,id) || cut;
+            }
+            if (!cut) return false;
+            destroyedFalseWalls.add(id);
+            world.remove(object);
+            removeObservationTarget(id);
+            return true;
+        },
+                getObservationTargets() { return Object.freeze([...observationTargets.values()].map(record=>Object.freeze({id:record.id,type:record.type,x:record.x,z:record.z,label:record.label,metadata:record.metadata?{...record.metadata}:null,message:String(record.describe())}))); },
         highlightObservationTarget(id) { const object=observationTargetById.get(id);if(!object||!object.visible)return false;scene.updateMatrixWorld(true);if(activeObjectHighlight){world.remove(activeObjectHighlight);activeObjectHighlight.geometry?.dispose?.();activeObjectHighlight.material?.dispose?.();activeObjectHighlight=null;activeObjectHighlightId=null;}const bounds=new THREE.Box3().setFromObject(object);if(bounds.isEmpty())return false;const helper=new THREE.Box3Helper(bounds,0xd6ad58);helper.material.transparent=true;helper.material.opacity=0.95;helper.material.depthTest=false;helper.material.depthWrite=false;helper.renderOrder=1000;world.add(helper);activeObjectHighlight=helper;activeObjectHighlightId=id;return true; },
         getDoorAtEdge(x,z,side) { const direction=({N:"north",E:"east",S:"south",W:"west",north:"north",east:"east",south:"south",west:"west"})[side];if(!Number.isInteger(x)||!Number.isInteger(z)||!direction)return null;const door=doorRecords.get(tileKey(x,z)+","+direction);return door?Object.freeze({id:door.id,deceptionState:door.deceptionState,opened:door.opened,damaged:door.damaged}):null; },
         getCandleState(id) { const candle=candleById.get(id);return candle?Object.freeze({id,extinguished:candle.extinguished,x:candle.x,z:candle.z,deceptionState:candle.deceptionState}):null; },
