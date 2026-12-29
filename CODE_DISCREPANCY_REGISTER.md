@@ -1,7 +1,7 @@
 # Gameplay Code Discrepancy Register
 
 Audit branch: `Performance/garbage-collection`
-Audit date: 2026-12-28
+Audit date: 2026-12-29
 
 This register records differences between the current runtime, its declarative registries, and the documented feature contracts. Runtime behavior is recorded as the implemented truth; a dossier requirement that is not implemented is identified as missing functionality, not described as current behavior.
 
@@ -64,10 +64,16 @@ The following dossier/catalogue contracts are not currently implemented end-to-e
 - **Runtime truth:** No corresponding CORE/Gameplay State handlers are present.
 - **Status:** Design-defined but unavailable in runtime.
 
-### 7. World-object inline links in runtime logs are not connected end-to-end
-- **Documented contract:** World-handled object names appear as gold inline links; clicking highlights the referenced object without changing its behavior.
-- **Runtime truth:** CORE can attach World references to Runtime records and World Authority exposes object-reference lookup/highlighting, but Interface inline-link rendering and end-to-end click wiring are not implemented.
-- **Status:** Partial runtime prerequisites only; the Log Book feature does not yet function end-to-end.
+### 7. World-object inline links in runtime logs — resolved
+- **Runtime:** CORE attaches structured `worldReferences` to relevant Runtime event results. Interface renders the referenced object-name span as a gold inline link and delegates click handling to World Authority `highlightObject(id)`. World Instance draws and manages the presentation-only outline.
+- **Scope:** The link/highlight does not change object state, interaction behavior, or persistence. There is no separate manual Mark Object command.
+- **Status:** End-to-end source wiring is present. Live visual verification remains separate.
+
+### 8. Battle Log Book still exposes an extra Battle subtab
+- **Required specification:** The top-level Battle section contains exactly two subtabs: **Party** (all Player and Companion actions/reactions) and **Notifications** (everything else).
+- **Runtime truth:** Interface Authority **1.27.18** still renders three subtabs: Battle, Party, and Notifications. The current Battle subtab filters Gameplay combat log entries; Party and Notifications filter the shared `Runtime_Notification_Party` segment.
+- **Persistence boundary:** Runtime remains one file with three segments. Party / Notifications is presentation-only and does not split the Runtime persistence segment.
+- **Status:** Documentation now reflects the required two-subtab contract. Runtime UI correction remains outstanding. DIAG is present as a top-level Log Book tab.
 
 ## Audited runtime behavior that is not a discrepancy
 
