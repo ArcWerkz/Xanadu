@@ -3086,7 +3086,7 @@ export function createWorldInstance(options = {}) {
                 ids.add(layer.id);
                 return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode,
                     ...(layer.paintStrokes?.length ? { paintStrokes: layer.paintStrokes.map(stroke => Object.freeze({u:stroke.u,v:stroke.v,radius:stroke.radius,color:stroke.color,opacity:stroke.opacity})) } : {}) });
-            }).filter(layer => layer.enabled && layer.opacity > 0);
+            }).filter(layer => layer.enabled && (layer.opacity > 0 || layer.paintStrokes?.length));
             totalLayers += layers.length;
             if (totalLayers > 512) throw new RangeError("[XANADU] Map-Map material layer payload exceeds 512 active layers.");
             normalized.set(targetId, layers);
