@@ -3851,7 +3851,7 @@ function connectBattle(context) {
     state.battle = battle;
     const initial = battle.getState();
     state.combatParticipants = initial?.phase === "active" && Array.isArray(initial.participants)
-        ? initial.participants.filter(participant => participant.side === "party") : [];
+        ? initial.participants.map(participant => ({ ...participant })) : [];
     const initialPlayer = Array.isArray(initial?.participants)
         ? initial.participants.find(participant => participant.id === "player") : null;
     state.lastSoulEtcherPlayerHp = initialPlayer ? Number(initialPlayer.vitals?.hp) : null;
@@ -6892,9 +6892,9 @@ function renderCombatData() {
         condition.displayName || condition.name || String(condition.type || "").replace(/_/g, " ")
     ).filter(Boolean);
     row("AFFLICTION", afflictions.length ? afflictions.join(", ") : "NONE");
-    const ratio = Number(vitals.maxHp) > 0 ? Number(vitals.hp) / Number(vitals.maxHp) : 1;
-    const status = target.metadata?.critical === true || ratio <= 0.25 ? "CRITICAL" :
-        target.metadata?.weakened === true ? "WEAKENED" : "NORMAL";
+    const conditionTypes = (target.conditions || []).map(condition => String(condition.type || "").toLowerCase());
+    const status = target.metadata?.critical === true || conditionTypes.includes("critical") ? "CRITICAL" :
+        target.metadata?.weakened === true || conditionTypes.includes("weakened") ? "WEAKENED" : "NORMAL";
     row("STATUS", status);
 }
 
