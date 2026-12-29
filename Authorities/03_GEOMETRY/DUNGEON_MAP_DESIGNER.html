@@ -761,7 +761,13 @@ function updateMapMapRecord(key,section,value){
   const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
   renderMapMapControls(key);scheduleMapMapViewfinder(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
 }
-document.addEventListener("DOMContentLoaded",()=>{document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);document.getElementById("mapMapDialog").addEventListener("click",event=>{if(event.target.id==="mapMapDialog")closeMapMapApplet();});});
+document.addEventListener("DOMContentLoaded",()=>{
+  document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);
+  document.getElementById("mapMapDialog").addEventListener("click",event=>{if(event.target.id==="mapMapDialog")closeMapMapApplet();});
+  document.getElementById("mapMapApplyMaterial").addEventListener("click",()=>commitMapMapMaterialOverride(false));
+  document.getElementById("mapMapClearMaterial").addEventListener("click",()=>commitMapMapMaterialOverride(true));
+  document.getElementById("mapMapMaterialTarget").addEventListener("change",refreshMapMapMaterialSelection);
+});
 canvas.addEventListener("pointerdown",e=>{
   if(e.button===1||(e.button===0&&spaceDown)){e.preventDefault();panning=true;panPointerId=e.pointerId;panLast={x:e.clientX,y:e.clientY};scroll.style.cursor="grabbing";scroll.setPointerCapture(e.pointerId);return;}
   if((mode==="select"||mode==="object"&&active==="erase")&&e.button===2){e.preventDefault();const hit=mode==="select"?placementAt(e):null,transitionHit=transitionAt(e);if(hit||transitionHit){snapshot();if(hit){chestSettings.delete(hit);deceptions.delete("p:"+hit);placements.delete(hit);selectedPlacementKey=null;}if(transitionHit)deleteTransition(transitionHit);render();}return;}
@@ -1190,7 +1196,7 @@ document.getElementById("undo").disabled=true;
     <div id="mapMapWorkspace">
       <section class="mapMapPane" id="mapMapRoomPane"><h2>ROOM VIEW · VIEWFINDER</h2><div class="mapMapSurface"><img id="mapMapViewfinderImage" alt="Live Map-Map room view" style="display:none;width:100%;height:100%;object-fit:contain;background:#08090b"><span id="mapMapViewfinderStatus">Preparing runtime room view…</span></div></section>
       <section class="mapMapPane" id="mapMapPropPane"><h2>PROP BROWSER</h2><div id="mapMapObjectList"></div><div class="mapMapSurface">Select an object above. Model preview is not connected yet.</div></section>
-      <section class="mapMapPane" id="mapMapStructurePane"><h2>STRUCTURE EDITOR</h2><div class="mapMapSurface">Structure GL preview and snap-point editing are not connected yet.</div></section>
+      <section class="mapMapPane" id="mapMapStructurePane"><h2>STRUCTURE MATERIAL EDITOR</h2><label>Target ID<select id="mapMapMaterialTarget"><option value="">Waiting for runtime targets…</option></select></label><label>Material profile<select id="mapMapMaterialSelect"><option value="MAT-FLOOR-001">Charcoal and Pale Checkerboard Marble</option><option value="MAT-FLOOR-START-001">Start Room Floor</option><option value="MAT-WALL-001">Weathered Cool Grey Masonry</option><option value="MAT-PILLAR-001">Weathered Vertical Masonry</option></select></label><div class="panelActions"><button class="action" id="mapMapApplyMaterial" type="button">APPLY TO TARGET</button><button class="action" id="mapMapClearMaterial" type="button">CLEAR OVERRIDE</button></div><div id="mapMapMaterialStatus" class="mapMapSurface">Material target registry is loading.</div></section>
       <section class="mapMapPane" id="mapMapConfigPane"><h2>OBJECT LIGHTING · AMBIENT</h2><div id="mapMapConfigForm"></div></section>
     </div>
     <div id="mapMapFooter">Map-Map preview · temporary runtime simulation · not baked.</div>
@@ -1242,6 +1248,7 @@ async function renderMapMapViewfinder(placementKey){
     const samePreview=mapMapPreviewWorldInstance&&mapMapPreviewPlacementKey===placementKey&&mapMapPreviewFloorIndex===activeFloorIndex;
     if(samePreview){
       mapMapPreviewWorldInstance.updateMapMapData(floor.mapMap||mapMapData||null);
+      await mapMapPreviewWorldInstance.applyMapMapMaterialOverrides(floor.mapMap?.data?.materialOverridesXml||mapMapData?.data?.materialOverridesXml||null);
     }else{
       mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
       mapMapPreviewPlacementKey=null;mapMapPreviewFloorIndex=-1;
@@ -1250,7 +1257,9 @@ async function renderMapMapViewfinder(placementKey){
       mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewMapMap:floor.mapMap||mapMapData||null,previewOnly:true,previewWidth:960,previewHeight:540});
       mapMapPreviewWorldInstance.setPlayerPosition(previewPosition);
       mapMapPreviewPlacementKey=placementKey;mapMapPreviewFloorIndex=activeFloorIndex;
+      await mapMapPreviewWorldInstance.applyMapMapMaterialOverrides(floor.mapMap?.data?.materialOverridesXml||mapMapData?.data?.materialOverridesXml||null);
     }
+    populateMapMapMaterialTargets();
     const blob=await mapMapPreviewWorldInstance.renderSnapshot();
     if(token!==mapMapPreviewToken)return;
     const nextUrl=URL.createObjectURL(blob);
@@ -1262,6 +1271,77 @@ async function renderMapMapViewfinder(placementKey){
     mapMapPreviewPlacementKey=null;mapMapPreviewFloorIndex=-1;
     status.textContent="Room view unavailable: "+(error?.message||String(error));
   }
+}
+
+
+function readMapMapMaterialOverrides(){
+  const xml=mapMapData?.data?.materialOverridesXml;
+  const overrides=new Map();
+  if(xml==null||String(xml).trim()==="")return overrides;
+  if(typeof xml!=="string"||xml.length>1024*1024)throw new Error("Material override XML exceeds its supported size.");
+  const parsed=new DOMParser().parseFromString(xml,"application/xml");
+  if(parsed.querySelector("parsererror"))throw new Error("Material override XML is malformed.");
+  const root=parsed.documentElement;
+  if(!root||root.tagName!=="material-overrides"||root.getAttribute("version")!=="1")throw new Error("Material override XML has an unsupported root or version.");
+  for(const node of [...root.children]){
+    if(node.tagName!=="target"||node.children.length)throw new Error("Material override XML contains an unsupported element.");
+    const id=node.getAttribute("id"),material=node.getAttribute("material");
+    if(!id||!material||overrides.has(id))throw new Error("Material override XML contains a missing or duplicate target.");
+    overrides.set(id,material);
+  }
+  return overrides;
+}
+function writeMapMapMaterialOverrides(overrides){
+  const doc=document.implementation.createDocument("","material-overrides");
+  const root=doc.documentElement;root.setAttribute("version","1");
+  for(const [id,material] of [...overrides.entries()].sort((a,b)=>a[0].localeCompare(b[0]))){
+    const target=doc.createElement("target");target.setAttribute("id",id);target.setAttribute("material",material);root.appendChild(target);
+  }
+  return new XMLSerializer().serializeToString(doc);
+}
+function populateMapMapMaterialTargets(){
+  const targetSelect=document.getElementById("mapMapMaterialTarget"),status=document.getElementById("mapMapMaterialStatus");
+  if(!targetSelect||!status)return;
+  const previous=targetSelect.value;
+  targetSelect.replaceChildren();
+  const targets=mapMapPreviewWorldInstance?.getMaterialTargetsById?.()||[];
+  for(const target of targets){
+    const option=document.createElement("option");option.value=target.id;
+    option.textContent=target.name+" · fallback "+target.materialId;
+    targetSelect.appendChild(option);
+  }
+  if(previous&&targets.some(target=>target.id===previous))targetSelect.value=previous;
+  if(!targets.length){
+    const option=document.createElement("option");option.value="";option.textContent="No material targets available";targetSelect.appendChild(option);
+  }
+  status.textContent=targets.length+" runtime material targets · XML overrides are per target ID; clearing an override restores the target's metadata material.";
+  refreshMapMapMaterialSelection();
+}
+function refreshMapMapMaterialSelection(){
+  const target=document.getElementById("mapMapMaterialTarget"),material=document.getElementById("mapMapMaterialSelect"),clear=document.getElementById("mapMapClearMaterial");
+  if(!target||!material||!clear)return;
+  let overrides;
+  try{overrides=readMapMapMaterialOverrides();}catch(error){document.getElementById("mapMapMaterialStatus").textContent=error.message;return;}
+  const value=overrides.get(target.value);
+  if(value)material.value=value;
+  clear.disabled=!value;
+}
+async function commitMapMapMaterialOverride(clearOverride=false){
+  const target=document.getElementById("mapMapMaterialTarget"),material=document.getElementById("mapMapMaterialSelect"),status=document.getElementById("mapMapMaterialStatus");
+  if(!target?.value||!mapMapPreviewWorldInstance){status.textContent="No runtime material target is selected.";return;}
+  try{
+    const overrides=readMapMapMaterialOverrides();
+    if(clearOverride)overrides.delete(target.value);else overrides.set(target.value,material.value);
+    ensureMapMapObject(selectedPlacementKey);
+    snapshot();
+    mapMapData.data.materialOverridesXml=writeMapMapMaterialOverrides(overrides);
+    const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
+    await mapMapPreviewWorldInstance.applyMapMapMaterialOverrides(mapMapData.data.materialOverridesXml);
+    status.textContent=clearOverride?"Override cleared; metadata fallback restored.":"Material applied to "+target.value+".";
+    document.getElementById("mapMapFooter").textContent="Per-ID material assignment saved to active floor Map-Map XML.";
+    scheduleMapMapViewfinder(selectedPlacementKey);
+    refreshMapMapMaterialSelection();
+  }catch(error){status.textContent="Material assignment failed: "+(error?.message||String(error));}
 }
 
 function closeTemporaryPreview(){previewRenderToken++;if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;previewWorldInstance?.shutdown();previewWorldInstance=null;document.getElementById("previewImage").removeAttribute("src");document.getElementById("previewImage").style.display="none";document.getElementById("previewDialog").style.display="none";}
