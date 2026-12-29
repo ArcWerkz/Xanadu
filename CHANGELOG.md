@@ -1,3 +1,13 @@
+## 2026-12-29 — Add Dungeon Map Designer File menu and BMP interchange
+
+- Added a File dropdown immediately to the left of Toolbox controls: Open Map, Export Map (XMAP/BMP), Share Map, Git-commit, and Import BMP.
+- Open Map now accepts one XMAP archive or one BMP with an optional matching `.mapdata` / `.objects.json` sidecar. Mapdata restoration now retains backdrop paint and deceptive-state records.
+- BMP export writes the active floor bitmap and its `.mapdata` sidecar. Raw BMP import intentionally ignores sidecars and creates a terrain/edge working base.
+- Share Map uses the operating-system Web Share API for XMAP files when supported, with a download fallback.
+- Git-commit writes the current XMAP into `Authorities/03_GEOMETRY/MAPS/` on `Performance/garbage-collection`; it prompts for a just-in-time GitHub fine-grained token, confirms the target, and supports both new and existing map files. Tokens are not stored.
+- Updated `Authorities/03_GEOMETRY/GEOMETRY.md`. No runtime Authority version or map format version changed.
+- Static source checks completed; browser file-picker, share-sheet, and authenticated GitHub commit tests remain outstanding.
+
 ## 2026-12-29 — Reorganize Dungeon Map Designer tools and expose Falsifier state in Object Properties
 
 - Reworked the Toolbox into an icon-led, two-column dock with eight independent collapsed tool groups. Each icon exposes the tool name and purpose through hover/focus tooltip text and an accessible label; opening a group reveals its existing controls in a separate panel.
