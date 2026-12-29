@@ -488,6 +488,6 @@ All animation is decorative and must not alter Turn / Battle state, action avail
 
 
 ## Verification status
-Interface Authority **1.27.12** contains the actor-registered glyph rendering and state animation. Browser verification of these new visual states remains outstanding; repository regression runs are being completed.
+Interface Authority **1.27.12** contains the actor-registered glyph rendering and state animation. The full Chromium IndexedDB integration suite passed in GitHub Actions run **52451973065**. It verifies runtime integration and source loading, not live in-game visual appearance; that visual check remains outstanding.
 
 - Interface Authority **1.27.12** detects DoT by explicit DoT / burn condition type or positive per-turn / per-round damage metadata, and detects disabling conditions including Hidden Potential Stun and Subsume Active. Only active conditions pulse.
