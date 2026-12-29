@@ -729,7 +729,7 @@ function ensureMapMapObject(key){
   if(!mapMapData)mapMapData={version:1,data:{objects:{}}};
   if(!mapMapData.data||typeof mapMapData.data!=="object")mapMapData.data={};
   if(!mapMapData.data.objects||typeof mapMapData.data.objects!=="object")mapMapData.data.objects={};
-  if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,color:"#ffd39a",intensity:1,warmth:0,offsetX:0,offsetZ:0},ambient:{power:0.5}};
+  if(!mapMapData.data.objects[key])mapMapData.data.objects[key]={light:{enabled:false,color:"#ffd39a",intensity:1,warmth:0,offsetX:0,offsetZ:0},ambient:{power:0.5},candleholder:{offsetX:0,offsetY:0,offsetZ:0}};
 }
 function renderMapMapControls(key){
   ensureMapMapObject(key);const record=mapMapData.data.objects[key],light=record.light||{},ambient=record.ambient||{};
@@ -746,7 +746,15 @@ function renderMapMapControls(key){
   const ambientBox=document.createElement("div");ambientBox.style.display="grid";ambientBox.style.gap="6px";
   ambientBox.append(makeInput("Ambient occlusion power","range",Number.isFinite(ambient.power)?ambient.power:0.5,0,1,0.01,input=>updateMapMapRecord(key,"ambient",{...ambient,power:Number(input.value)})));
   root.append(field("LIGHT",lightBox),field("AMBIENT",ambientBox));
-  const hint=document.createElement("div");hint.id="mapMapConfigHint";hint.className="wide";hint.textContent="Values are saved to this placed object in the active floor's Map-Map XMAP data. Runtime rendering is a separate integration step.";root.append(hint);
+  const placement=placements.get(key);
+  if(placement?.type==="candle"&&placement.slot==="center"){
+    const holder=record.candleholder||{},holderBox=document.createElement("div");holderBox.style.display="grid";holderBox.style.gap="6px";
+    holderBox.append(makeInput("Light X offset","number",Number.isFinite(holder.offsetX)?holder.offsetX:0,-10,10,0.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetX:Number(input.value)})));
+    holderBox.append(makeInput("Light Y offset","number",Number.isFinite(holder.offsetY)?holder.offsetY:0,-5,5,0.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetY:Number(input.value)})));
+    holderBox.append(makeInput("Light Z offset","number",Number.isFinite(holder.offsetZ)?holder.offsetZ:0,-10,10,0.1,input=>updateMapMapRecord(key,"candleholder",{...holder,offsetZ:Number(input.value)})));
+    root.append(field("CANDLEHOLDER · EMITTER POSITION",holderBox));
+  }
+  const hint=document.createElement("div");hint.id="mapMapConfigHint";hint.className="wide";hint.textContent="Values are saved to this placed object in the active floor's Map-Map XMAP data. Light and Candleholder emitter settings are consumed by the World runtime.";root.append(hint);
 }
 function updateMapMapRecord(key,section,value){
   ensureMapMapObject(key);snapshot();mapMapData.data.objects[key][section]=value;
