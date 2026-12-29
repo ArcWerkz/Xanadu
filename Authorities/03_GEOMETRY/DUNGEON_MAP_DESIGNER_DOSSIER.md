@@ -2,7 +2,7 @@
 
 **Authority:** `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`  
 **Owning Authority:** Geometry (`Authorities/03_GEOMETRY/GEOMETRY.md`)  
-**Branch verified:** `Performance/garbage-collection`  
+**Branch verified:** `Designer/map-suite` (based on `Performance/garbage-collection`)  
 **Dossier status:** Current implementation record; update this document after every Designer implementation pass.  
 **Last dossier update:** 2026-12-29
 
@@ -21,7 +21,7 @@ The Dungeon Map Designer is the authoring interface for Xanadu dungeon maps and 
 
 The Designer is a desktop-first, responsive workspace:
 - Top application bar: editing and document actions, including undo, erase, object erase, Player Position rotation/removal, clear, and export actions.
-- Left Toolbox: Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions. Tool groups are independently collapsible; tool panels start closed to preserve map width.
+- Left Toolbox: Terrain, Backdrop Paint, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions (eight independently collapsible groups). Tool groups are independently collapsible; tool panels start closed to preserve map width.
 - Central map viewport: checkerboard work surface and pixelated canvas, clipped to its viewport. Zoom and pan do not change map coordinates or authoring semantics.
 - Properties: existing contextual object/property controls, independently collapsible from the Toolbox.
 - Settings: one overlay sidebar over the map viewport. It contains independently collapsible DOCUMENT, FLOORS, and TRANSITIONS sections. Document dimensions, floor count/selection, and transition destination controls remain in their respective sections.
@@ -53,7 +53,7 @@ The File dropdown is positioned immediately left of Toolbox controls and provide
 | Export Map · XMAP | Exports the complete multi-floor dungeon as one ZIP-based XMAP archive. |
 | Export Map · BMP | Exports the active floor BMP plus matching `.mapdata` sidecar. |
 | Share Map | Creates an XMAP and uses the operating-system share sheet when Web Share file support exists; otherwise downloads the XMAP. Destinations such as email/Bluetooth depend on device share targets. |
-| Git-commit | Uploads the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/<id>.xmap` on `Performance/garbage-collection`. Requires a fine-grained GitHub token with Contents: Read and write for `ArcWerkz/Xanadu`; token is requested at action time and is not stored in browser storage or map data. Existing files are updated using their current blob SHA. |
+| Git-commit | Uploads the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/<id>.xmap` on a branch selected from the live GitHub branch list. The current suite branch is preselected when available; the target path remains fixed to the Maps directory. Requires a fine-grained GitHub token with Contents: Read and write for `ArcWerkz/Xanadu`; token is requested at action time and is not stored in browser storage or map data. Existing files are updated using their current blob SHA. |
 | Import BMP | Imports raw BMP terrain and edge channels as a working base; deliberately ignores sidecars. |
 
 Git-commit is one XMAP file per operation. It does not upload a loose BMP/sidecar pair or multiple files atomically. Network access and GitHub authorization are required.
@@ -85,7 +85,7 @@ The Maps README is the detailed interchange/runtime companion. In particular, it
 - Added File dropdown with Open Map, Export Map · XMAP, Export Map · BMP, Share Map, Git-commit, and Import BMP.
 - Added BMP export with a matching mapdata sidecar; raw BMP import intentionally ignores sidecars.
 - Added XMAP share-sheet/download behavior and a confirmed GitHub upload path targeting the Maps directory on the authorized branch.
-- Static checks covered menu wiring, file routing, restoration of supported mapdata records, and fixed Git target. Live file-picker, share-sheet, and authenticated GitHub upload tests remain outstanding.
+- Static checks covered menu wiring, file routing, restoration of supported mapdata records, and fixed Git target. Live file-picker, share-sheet, and authenticated GitHub upload tests remain outstanding. The branch selector was subsequently added; live branch enumeration and authenticated upload remain untested.
 
 ### 2026-12-29 — Settings panel layout repair
 - Moved the existing Map Settings sidebar out of the narrowable map-scroll viewport and made it a workspace overlay sized against the viewport.
@@ -119,3 +119,11 @@ When a test is performed, record its environment, exact operation, result, and a
 - Repository changelog: `CHANGELOG.md`
 - This dossier: `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER_DOSSIER.md`
 
+
+
+### 2026-12-29 — Map Authoring Suite branch-aware Git commit
+- Created the authorized working branch `Designer/map-suite` from `Performance/garbage-collection`.
+- Replaced the Git-commit action's hardcoded branch with a branch list fetched from the GitHub repository API after the user supplies a fine-grained token.
+- Added an explicit YES / NO confirmation dialog that displays the selected branch and exact `Authorities/03_GEOMETRY/MAPS/<id>.xmap` destination before writing.
+- The token is used only for the request and is not saved. Existing-file SHA lookup and create/update behavior remain intact. Cancelling does not write repository data.
+- Source inspection confirms branch enumeration, selected-branch validation, selected-branch destination lookup, and the same selected branch in the Contents API payload. Authenticated network execution and upload remain unverified.
