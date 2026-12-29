@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.16.3
+   Version: 1.16.4
 
    Responsibilities:
    - Own World Instance lifecycle.
