@@ -129,8 +129,8 @@ The standalone Designer uses a compact, desktop-first workspace:
 
 - Boss Marker and Stalker Spawn Marker use skull-shaped icons in the Designer toolbox and on the map canvas.
 - Stalker (Mimic Chest) retains its lilac marker symbol.
-- Stalker Footsteps is a separate centered room marker with a deep stale-blood-crimson symbol. It uses the room's existing Stalker manifestation selection and 12-step approach, displaying the moving floor footprint decal rather than a chest or visible creature.
-- Boss remains red and the original Stalker Spawn marker remains violet.
+- The existing Stalker Spawn Marker remains the only room-ambush placement. It automatically produces the paired deep stale-blood-red floor decal as the Player moves; there is no separate footprint marker or toolbox entry.
+- Boss remains red and the Stalker Spawn marker remains violet.
 
 
 
@@ -293,4 +293,4 @@ Locked and unlocked door edges establish doorway openings on exact grid edges. R
 
 ### Runtime test fixture
 
-- `test-002` now carries the `stalkerFootstepsMarker` placement in place of its previous generic Stalker spawn marker. Use this isolated test floor to exercise the footprint decal without changing a production dungeon floor.
+- `test-002` carries the existing `stalkerSpawnMarker` and exercises its automatic footprint trail. No separate footprint placement is authored.
