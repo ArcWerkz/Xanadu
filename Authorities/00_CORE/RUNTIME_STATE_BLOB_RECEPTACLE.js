@@ -200,7 +200,9 @@ export function createRuntimeStateBlobReceptacle({
         const row = await storage.getFile(sessionId);
         if (row) {
             const blob = await storage.getBlob(row.latestBlobToken);
-            if (!blob || blob.payloadHash !== await hash(blob.payload)) {
+            if (!blob || blob.blobToken !== row.latestBlobToken ||
+                blob.blobToken !== "runtime://sha256/" + blob.payloadHash ||
+                blob.payloadHash !== await hash(blob.payload)) {
                 throw new Error("[XANADU] Latest Runtime file blob is missing or failed integrity verification.");
             }
             currentFile = validateFile(blob.payload, sessionId);
@@ -256,7 +258,8 @@ export function createRuntimeStateBlobReceptacle({
             const fileRow = { sessionId, revision: nextRevision, latestBlobToken: blobToken, updatedAt: Date.now() };
             await storage.commit({ fileRow, blob, revisionRecord, operationRecord });
             const storedBlob = await storage.getBlob(blobToken);
-            if (!storedBlob || storedBlob.payloadHash !== await hash(storedBlob.payload)) {
+            if (!storedBlob || storedBlob.blobToken !== blobToken ||
+                storedBlob.payloadHash !== await hash(storedBlob.payload)) {
                 throw new Error("[XANADU] Runtime blob failed post-write read-back verification.");
             }
             currentFile = nextFile;
@@ -343,6 +346,7 @@ export function createRuntimeStateBlobReceptacle({
                 const storedBlob = await storage.getBlob(token);
                 if (!storedFileRow || storedFileRow.revision !== nextRevision ||
                     storedFileRow.latestBlobToken !== token || !storedBlob ||
+                    storedBlob.blobToken !== token ||
                     storedBlob.payloadHash !== await hash(storedBlob.payload)) {
                     throw new Error("[XANADU] Runtime exact restore failed post-write read-back verification.");
                 }
