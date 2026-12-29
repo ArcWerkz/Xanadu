@@ -1,3 +1,9 @@
+## 2026-12-29 — Restore World Instance off-screen tile resolver API
+
+- World Instance **1.7.28** now exposes its existing `findNearestWalkableTileOutsideView(originX, originZ)` implementation through the frozen instance API. World Authority **1.16.3** already validates and delegates this method; the omission caused runtime initialization to fail before startup.
+- Updated the World dossier with the API ownership and return contract. No algorithm, encounter, movement, or authority-validation behavior was changed.
+- Source-level contract wiring checked; browser startup verification remains outstanding.
+
 ## 2026-12-29 — Give Stalkers a dedicated Battle Map room type
 
 - Replaced the ambiguous dark-grey `battleRoomDark` terrain with the dedicated `stalkerRoom` floor type (`#404040`), parallel to standard `battleRoom` and red `bossRoom`. The Designer exposes Stalker Room in the Battle Floor selector, presets, and Free Draw terrain tools.
