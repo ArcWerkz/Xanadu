@@ -512,7 +512,7 @@ Interface Authority **1.27.14** contains actor-registered glyph rendering and an
 - Interface Authority **1.27.14** retains the existing DoT and disabling-condition classification. Only active conditions pulse. Active and wounded beige outlines render independently of these yellow glyph-fill animations.
 
 
-## Utility Box — Interface Authority 1.27.19
+## Utility Box — Interface Authority 1.27.20
 
 The former standalone Event Log panel is now presented inside the **Utility Box**, a compact resizable interface container in the existing Event Log position beneath the Map UI. Utility Box has two sibling tabs:
 
@@ -521,6 +521,13 @@ The former standalone Event Log panel is now presented inside the **Utility Box*
 
 The Utility Box retains the existing drag, resize, minimize, restore, and presentation-persistence behavior of the Event Log. Its active tab is transient presentation state. The Log Book remains a separate interface and is unchanged.
 
-Interface Authority exposes setCombatDataTarget(participantId) for the targeting owner to supply or clear the currently selected enemy. The Combat Data view validates that the supplied participant is a living enemy and refreshes from the latest Battle participant snapshot. The targeting-selection owner has not yet been wired to this setter; until that integration is implemented, Combat Data displays **No enemy selected**. This pass establishes the Utility Box and data presentation contract; it does not claim that the general targeting system is implemented.
+Interface Authority exposes setCombatDataTarget(participantId) for the targeting owner to supply or clear the currently selected enemy. The Dosa Embalm action now opens an eligible-enemy picker; choosing an enemy sets Combat Data attribution, switches Utility Box to Combat Data, and submits `occult.embalm.<participantId>`. The picker eligibility filter matches CORE: living enemies without an active Embalm mark. The general world-space targeting system and target attribution for other actions remain outside this pass.
 
 Source-level verification only. Live browser layout, interaction, and target-selection integration remain outstanding.
+
+
+## Enemy selection — Interface Authority 1.27.20
+
+Dosa Embalm now enters a target-selection step rather than submitting a bare command. The picker lists living enemy participants that do not have an active Embalm mark. Selecting an entry attributes the selected participant to Combat Data, switches Utility Box to the Combat Data tab, and submits the existing `occult.embalm.<participantId>` command route. Cancel clears the pending selection and Combat Data target. Battle snapshot updates clear stale/dead selected targets and close a pending Embalm picker when no eligible targets remain.
+
+This is the first action-specific use of the target-selection contract. It does not introduce world-space enemy hit-testing, anatomical targeting, or a universal target picker for all skills. Those remain subsequent targeting work. Source-level verification only; no live browser or in-game interaction test was performed.
