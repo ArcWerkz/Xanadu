@@ -1,3 +1,10 @@
+## 2026-12-29 — Repair Dungeon Map Designer Settings panel
+
+- Replaced the transform/visibility-only sidebar state with explicit `aria-hidden` display control and one shared open/close handler used by the Settings button, close button, and Escape key.
+- Restored native `details` disclosure behavior in the Settings sidebar so collapsed sections do not render their controls; made the overlay stacking and scroll bounds explicit.
+- Preserved all existing settings controls and action routing. Updated `Authorities/03_GEOMETRY/GEOMETRY.md`. No runtime Authority version or map-format version changed.
+- Static source checks passed; live browser interaction remains unverified.
+
 ## 2026-12-29 — Fix Dungeon Map Designer Settings panel layout
 - Moved the existing Map Settings sidebar out of the narrowable map-scroll viewport and made it a workspace overlay sized against the viewport; preserved all existing controls and toggle behavior.
 - Updated `Authorities/03_GEOMETRY/GEOMETRY.md`. No runtime Authority version or map-format version changed.
