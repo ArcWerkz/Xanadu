@@ -223,7 +223,7 @@ World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Refe
 
 CORE attaches structured `worldReferences` to relevant Runtime event results before persistence. Interface renders only the referenced object-name span as a gold clickable link within the surrounding sentence and delegates clicks to World Authority `highlightObject(id)`. This applies to registered World-handled objects and interaction points, including doors and false objects. No prose parsing or manual Mark Object command exists. The link/highlight is presentation-only and does not change object behavior, interaction rules, or persistence.
 
-Current World Instance version: **1.7.30**. World Authority source header: **1.16.3**; exported `AUTHORITY_VERSION`: **1.16.2**. The source header/export mismatch is retained as an explicit version discrepancy; neither value is silently normalized in this dossier.
+Current World Instance version: **1.7.49**. World Authority source header and exported `AUTHORITY_VERSION` are aligned at **1.16.4**. The earlier 1.16.3 / 1.16.2 header-export discrepancy is resolved.
 
 
 ## Off-screen walkable tile resolver API — World Instance 1.7.28
@@ -283,6 +283,6 @@ The Map Designer exposes a draggable crosshair on the main map canvas for a sele
 
 ### Current limits and verification
 
-Ambient AO power remains authored data only; no surface-attenuation or shadow pipeline is implemented. Zone footprints, full prop/model editing, snap-point editing, and other unconnected Map-Map panes remain outside the implemented behavior described here. Source-level checks have been performed for the implementation paths. Browser pointer interaction, WebGL appearance, texture-load behavior, and XMAP round-trip tests have not been run.
+Map-Map Ambient AO and Zone footprints are implemented in the preview/runtime presentation path; Zone records are authored per placed event instance and rendered as translucent tile volumes, but they do not yet execute Trap / Trigger gameplay effects. Separately, World Instance derives one-tile transition footprints and reserves them against runtime actor placement while leaving them traversable by the Player. Existing material overrides/layers are the intended material-authoring scope; direct UV painting is optional and applies only to meshes with usable UVs, so procedural models do not require it. Browser pointer interaction, WebGL appearance, AO quality, texture-load behavior, and full XMAP round-trip still require live verification.
 
-Current World Instance version: **1.7.43**. World Authority source header/export version discrepancy remains separately documented above and has not been normalized by this Map-Map work.
+Current World Instance version: **1.7.49**. World Authority source header and exported version: **1.16.4**.
