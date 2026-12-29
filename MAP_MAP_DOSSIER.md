@@ -1,9 +1,9 @@
 # Map-Map Dossier
 
 **Repository:** ArcWerkz/Xanadu  
-**Working branch:** `Performance/garbage-collection`  
+**Working branch:** `Designer/map-suite` (branched from `Performance/garbage-collection`)  
 **Authority area:** `Authorities/03_GEOMETRY/`  
-**Status:** The specified Map-Map editor and runtime functions are implemented: XMAP persistence and extension preservation, Light/Candleholder authoring, room Viewfinder, per-target material overrides, Zone footprints, separate interactive 3D prop and structure model editors, a virtual vertex envelope fitted to the selected structure, direct 3D prop drag-and-drop attachment to envelope vertices, Material/Texture controls, prop pin/rotation configuration, and ambient-occlusion texture/surface attenuation. Browser/WebGL interaction verification remains outstanding.
+**Status:** The specified Map-Map editor and runtime functions are implemented: XMAP persistence and extension preservation, Light/Candleholder authoring, room Viewfinder, per-target material overrides, Zone footprints, separate interactive 3D prop and structure model editors, a virtual vertex envelope fitted to the selected structure, direct 3D prop drag-and-drop attachment to envelope vertices, Material/Texture controls, prop pin/rotation configuration, and ambient-occlusion texture/surface attenuation. Browser/WebGL interaction verification remains outstanding. The integrated Map Authoring Suite adds detachable Map-Map panes, staged import confirmation, read-only snapshot-cache inspection, and an append-only working-XMAP cache with confirmed restore.
 
 ## 1. Purpose and boundary
 
