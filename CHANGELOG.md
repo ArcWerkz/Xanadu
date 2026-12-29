@@ -1,3 +1,13 @@
+## 2026-12-28 — Implement Interact UI/UX cross-model persistence
+
+- Added `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js` as a separate session-scoped immutable persistence model for Interface presentation/context records.
+- Updated Interface Authority to **1.26.117** with a validated presentation snapshot, restore API, and persistence subscriptions. The allowlist retains active panel/tab, discipline disclosure, menu/map selection, Help topic, minimap opacity, Inventory category/sort, and Merchant category; transient searches, hover/drag, prompts, targeting, fusion selections, and open Service Panel state are excluded.
+- Updated CORE_ENTRY to **1.9.161** with readers for Gameplay, World, Hostile, Runtime, and Battle. The registry supports future model readers. UI/UX records model versions/revisions/context summaries and does not duplicate or own underlying model data.
+- UI events and owner-model commits trigger capture; Runtime event routing triggers a follow-up context read. Exact restore requires matching owner context; reconciled transition restore reapplies presentation against current context and records the new context. Automatic browser-reload restore remains disabled.
+- Added Node regression coverage and a Chromium IndexedDB integration test; extended the shared persistence workflow to syntax-check and run both.
+- Updated the Persistence Catalog, persistence dossier (Section 10.15), Interface documentation, and CORE documentation. No gameplay behavior or underlying owner model was changed.
+- Verification status: code and test wiring committed; GitHub Actions result and live visual/transition behavior remain to be confirmed.
+
 ## 2026-12-28 — Define Interact UI/UX cross-model presentation persistence
 
 - Clarified Interact UI/UX as a cross-model presentation/context persistence category, not merely local toggle or map-selection memory.
