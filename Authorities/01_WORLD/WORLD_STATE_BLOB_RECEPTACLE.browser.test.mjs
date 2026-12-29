@@ -243,6 +243,39 @@ try {
     const worldInstanceResponse = await fetch("/Authorities/01_WORLD/WORLD_INSTANCE.js");
     if (!worldInstanceResponse.ok) throw new Error("WORLD_INSTANCE source could not be loaded.");
     const worldInstanceSource = await worldInstanceResponse.text();
+
+    const footprintResponse = await fetch("/Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg");
+    if (!footprintResponse.ok) throw new Error("Stalker footprint SVG asset could not be loaded.");
+    const footprintSvg = await footprintResponse.text();
+    const footprintUrl = URL.createObjectURL(new Blob([footprintSvg], { type: "image/svg+xml" }));
+    const footprintImage = new Image();
+    footprintImage.src = footprintUrl;
+    await footprintImage.decode();
+    URL.revokeObjectURL(footprintUrl);
+    if (footprintImage.naturalWidth !== 512 || footprintImage.naturalHeight !== 512 ||
+        !worldInstanceSource.includes("function createStalkerFootprintDecal") ||
+        !worldInstanceSource.includes("function updateStalkerFootprintAnimations") ||
+        !worldInstanceSource.includes("updateStalkerFootprintAnimations(frameTime)") ||
+        !worldInstanceSource.includes("FOOTPRINT_DECAL.svg")) {
+        throw new Error("Stalker footprint asset or World decal rendering integration is incomplete.");
+    }
+
+    const { parseMapObjectData } = await import("/Authorities/03_GEOMETRY/DUNGEON_BUILDER.js");
+    const testMapResponse = await fetch("/Authorities/03_GEOMETRY/MAPS/test-002.objects.json");
+    if (!testMapResponse.ok) throw new Error("Stalker Footsteps test map sidecar could not be loaded.");
+    const testMapSidecar = await testMapResponse.json();
+    const testMapObjects = parseMapObjectData(
+        testMapSidecar,
+        testMapSidecar.width,
+        testMapSidecar.height
+    );
+    if (testMapObjects.placements.filter(item => item.type === "stalkerFootstepsMarker").length !== 1 ||
+        !coreSource.includes("function updateStalkerFootsteps(") ||
+        !coreSource.includes("footstepsPath") ||
+        !coreSource.includes("stalkerFootstepsMarker")) {
+        throw new Error("Stalker Footsteps marker registration or test-map placement is incomplete.");
+    }
+
     if (!/const AUTHORITY_VERSION = "1\.16\.\d+"/.test(worldAuthoritySource) ||
         !/Version:\s*1\.7\.\d+/.test(worldInstanceSource) ||
         !worldAuthoritySource.includes("function validateSnapshot(snapshot)") ||
