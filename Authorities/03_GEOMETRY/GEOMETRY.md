@@ -1,3 +1,7 @@
+## Dungeon Map Designer toolbox layout
+
+The left toolbox is an icon-led, two-column dock. Each tool group is an independent collapsed panel with a distinct icon; the group name and purpose are exposed through the shared hover/focus tooltip and accessible label. Opening an icon reveals that group's existing controls in a separate, width-preserving panel beside the dock. The tool palettes and their controls remain inside their original group containers; the layout change does not alter tool IDs, mode routing, map data, or authoring behavior. Panels are closed by default so the canvas retains workspace width.
+
 ## Dungeon Map Designer — directional rotation handles (implemented)
 
 The Designer uses one red-arrow rotational handle for every authored placement that has a meaningful facing or mounting direction. The handle is a canvas editor control; it does not add a gameplay authority or alter runtime object transforms.
