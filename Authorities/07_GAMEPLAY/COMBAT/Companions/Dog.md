@@ -1,3 +1,5 @@
+> Branch audit: [Gameplay Code Discrepancy Register](../../../../CODE_DISCREPANCY_REGISTER.md).
+
 # Dog
 
 ### Runtime implementation
