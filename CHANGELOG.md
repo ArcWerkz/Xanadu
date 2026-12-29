@@ -1,3 +1,7 @@
+## 2026-12-29 — Fix Dungeon Map Designer Settings panel layout
+- Moved the existing Map Settings sidebar out of the narrowable map-scroll viewport and made it a workspace overlay sized against the viewport; preserved all existing controls and toggle behavior.
+- Updated `Authorities/03_GEOMETRY/GEOMETRY.md`. No runtime Authority version or map-format version changed.
+
 ## 2026-12-29 — Add Dungeon Map Designer File menu and BMP interchange
 
 - Added a File dropdown immediately to the left of Toolbox controls: Open Map, Export Map (XMAP/BMP), Share Map, Git-commit, and Import BMP.
