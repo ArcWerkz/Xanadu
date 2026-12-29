@@ -22,7 +22,7 @@
 import { getYomaDefinition } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_BATTLE_ADAPTER";
-const AUTHORITY_VERSION = "1.3.0";
+const AUTHORITY_VERSION = "1.3.1";
 
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
@@ -366,6 +366,26 @@ export function createYomaBattleAdapter() {
                 );
             }
 
+            return;
+        }
+
+        if (event === "participant-updated" || event === "participant-removed") {
+            const participants = new Map(
+                (snapshot.participants || []).map(participant => [participant.id, participant])
+            );
+            for (const [instanceId, record] of Array.from(activeInstances.entries())) {
+                const participant = participants.get(record.participantId);
+                if (participant && Number(participant.vitals?.hp) > 0) continue;
+                try {
+                    instanceAuthority.removeYomaInstance(instanceId);
+                    activeInstances.delete(instanceId);
+                } catch (error) {
+                    console.error(
+                        `[XANADU] Could not despawn defeated Yōma instance ${instanceId}:`,
+                        error
+                    );
+                }
+            }
             return;
         }
 
