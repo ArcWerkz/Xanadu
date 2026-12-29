@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.48
+ * Version: 1.0.49
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.48";
+const VERSION = "1.0.49";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -105,7 +105,7 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   }),
   soul_etcher: Object.freeze({
     name: "Soul Etcher",
-    abilities: Object.freeze(["shoot", "absorb", "point"]),
+    abilities: Object.freeze(["shoot", "absorb", "point", "detonate"]),
     disciplines: Object.freeze({
       homunculus_arts: Object.freeze({
         name: "Homunculus Arts",
@@ -1081,6 +1081,16 @@ const DEFINITIONS = {
         bondingResult: "perfect_clone"
       }
     }
+  },
+
+  detonate: {
+    id: "detonate", name: "Detonate", classification: "class_ability",
+    owner: { type: "class", id: "soul_etcher" }, cost: { mp: 0, hp: 0 }, target: "all_living_enemies",
+    condition: { primeActive: true, detonateReady: true, atLeastOnePlayerCrystalFacet: true },
+    effect: { type: "soul_etcher_detonation", resolvesThrough: "existing_prime_detonate_resolver",
+      damage: "playerCrystalFacetsConsumed + survivingPrimedCompanions", consumesAllPlayerCrystalFacets: true,
+      excludesCompanionsThatDiedWhilePrimed: true, companionSurvivalChance: 0.20,
+      survivorBondingChance: 0.65, bondingResult: "perfect_clone" }
   },
 
   re_genesis: {
