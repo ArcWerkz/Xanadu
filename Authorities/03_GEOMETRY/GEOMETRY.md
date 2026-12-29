@@ -17,7 +17,7 @@ Verification: both Designer inline scripts pass JavaScript syntax parsing; stati
 
 The Dungeon Map Designer now includes the Falsifier Tool as a one-tile black open-square cursor. Its dropdown selects False Wall, False Door, False Candle, Booby Trapped Chest, Booby Trapped Door, or Magically Sealed Door. Clicking/painting an existing compatible base object applies the selected deceptive state without replacing its underlying placement or door edge. False Candle requires a centered candle placement; Booby Trapped Chest requires a chest placement; door states require an authored door edge; False Wall requires a wall profile. False Doors and False Candles are outlined in the designer preview.
 
-The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.3**.
+The Designer stores each state as a deception=target|state mapdata record. Dungeon Builder parses and validates the state and returns normalized deceptions with the floor data. XMAP floor payload version remains unchanged; this is an additive mapdata record. DUNGEON_BUILDER version: **1.7.4**.
 
 
 ## Historical Falsifier design contract — superseded by implementation above
@@ -35,7 +35,7 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.7**. The Dungeon Builder reports **1.7.3**; Architecture reports **1.1.1**. World Instance reports **1.7.17**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.7**. The Dungeon Builder reports **1.7.4**; Architecture reports **1.1.1**. World Instance reports **1.7.17**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
 
@@ -162,3 +162,8 @@ The left Toolbox groups Terrain, Walls, Edge Markings, Room Markers, Selection, 
 ## Stalker Footsteps map placement
 
 The map placement type `stalkerFootstepsMarker` registers a room-conditioned Stalker marker that presents the footprint decal instead of a hidden room ambush marker or Mimic Chest. It is resolved by CORE alongside `stalkerSpawnMarker` and `stalkerMimicChestMarker`. XMAP placement data preserves the marker type; the map preview uses a dark stale-blood-crimson marker symbol. World Instance owns only the decal rendering, while CORE owns room-step progression and encounter dispatch.
+
+
+## Stalker Footsteps marker authoring
+
+Dungeon Map Designer exposes `Stalker Footsteps` as a centered room marker, using a deep stale-blood-crimson toolbox/map symbol. The object sidecar parser and runtime Dungeon Builder validate it as a room-only Stalker encounter marker, with the same room/start-room terrain restrictions and Safe Room exclusion as the other Stalker markers.
