@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.46
+ * Version: 1.0.47
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.46";
+const VERSION = "1.0.47";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -323,15 +323,29 @@ const DEFINITIONS = {
     owner: { type: "class", id: "dosa" },
     discipline: "purification",
     target: "single_enemy",
-    cost: { mp: 2, mirrorCharges: 1 },
+    cost: { mp: "all", lightBalance: 5 },
+    cooldown: { durationTurns: 3, durationUnit: "player_turns" },
     effect: {
-      type: "instant_kill",
-      chance: "low",
-      chanceValue: 0.20,
-      onSuccess: "record_enemy_defeat",
-      balance: { light: 2, dark: -1 }
+      type: "purify_execution_chain",
+      instantKill: { chance: "medium", chanceValue: 0.40 },
+      yomaBacklash: {
+        chance: "low",
+        chanceValue: 0.20,
+        targets: ["all_living_enemies", "dog"],
+        damageMaxHpPercent: 0.50
+      },
+      onAnyKill: {
+        byproduct: "bakaneko_coin",
+        chance: "high",
+        chanceValue: 0.75,
+        activation: "automatic",
+        inventoryItem: false,
+        window: "next_enemy_round",
+        survivalChance: 0.40,
+        restorePlayerHpToMaxPercent: 0.20,
+        dissolve: ["after_use", "when_player_returns"]
+      }
     },
-    failure: { additionalCost: { mirrorCharges: 1 } },
     rulesStatus: "defined"
   },
 
