@@ -6832,6 +6832,8 @@ function renderCharacterSelect() {
                 ]},
                 { id: "hound", name: "Hound Companion", description: "Hunter-controlled Companion status panel, separate from Hound's commanded-turn skill menu. Baseline 12 HP / 8 MP; wolf form cannot regenerate HP normally. At 0 HP, Hound enters human form and risks death; Eat restores up to 3 HP and 1 MP. Revert is available at 50% HP; reverting at full HP grants +2 damage and +1 HP regeneration for 2 Hound turns.", abilities: [
                     ["Wolf Form", "0 cost; Hound's commanded turn offers Guard, Roar, and Swipe. Eat is unavailable; wolf form cannot regenerate HP normally."],
+                    ["Roar", "1 Hound HP; 20% chance to stagger all living enemies, causing them to lose their next action."],
+                    ["Swipe", "1 Hound HP; deals 1 damage to all living enemies."],
                     ["Human Form", "Automatic at 0 HP; Hound cannot attack and can only Guard or Eat until Hunter chooses Revert."],
                     ["Eat", "High Chance (65%); deals 1 damage and leeches up to 3 HP and 1 MP to Hound. Target remains eligible for normal loot."],
                     ["Revert", "Available on Hound's turn at 50% HP. Reverting at 100% HP grants +2 damage and +1 HP regeneration for 2 Hound turns."]
@@ -6871,7 +6873,8 @@ function renderCharacterSelect() {
                     ["Bribe", "Offer 333 / 666 / 999 Gold; success scales by current HP / MAX HP. Unit: 40% / 75% / 100%; Swarm: 20% / 40% / 75%; Stalker: 0% / 20% / 20%. Gold is spent on success or failure; Bosses are ineligible."],
                     ["Extort", "3 MP; target must be at 30% HP or less. Medium Chance to take Tarot or Gold; Low Chance to take a Yōma Charm."]
                 ]},
-                { id: "twelve_chambers", name: "12 Chambers", description: "A double-tumbler weapon: the ghost gun spins opposite the actual gun. Both must match for the effect; identical ghost-gun landing satisfies the bonus condition. Explosion deals half each target's current HP.", abilities: [
+                { id: "twelve_chambers", name: "12 Chambers", description: "Two six-round revolvers: Gambler's cylinder privately prepares a validator; the Sharpshooter's ghost cylinder passively loads event-triggered rounds and Commitment rounds. A matching landing activates the chamber effect and deals half each living enemy's current HP.", abilities: [
+                    ["12 Chambers", "0 MP; 3-turn cooldown. The ghost cylinder spins three counterclockwise revolutions; its final glyph must match the hidden validator prepared by Gambler's cylinder. A mismatch or empty landing has no effect."],
                     ["Devil", "+1 damage; take 1 damage per Player action for 2 turns."],
                     ["Empress", "Enemies ignore Gambler for 1 turn."],
                     ["Tower", "Reduce incoming damage by 2 for 2 turns."],
@@ -6914,7 +6917,7 @@ function renderCharacterSelect() {
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || classes[0];
 
     const abilityCosts = {
-        "Lantern":"3 / battle", "Mirror":"2 / battle", "Embalm":"—", "Purify":"2 MP + 1 Mirror", "Osmose":"1 HP + 1 MP",
+        "Lantern":"3 / BATTLE", "Mirror":"2 / BATTLE", "Purify":"2 MP + 1 MIRROR", "Osmose":"1 HP + 1 MP",
         "Brace":"0 MP", "Hibernate":"PASSIVE", "Transfer // Form 5":"FORM 5",
         "Shoot":"0", "Conditional Grenade":"0 MP", "Adrenaline":"0 MP", "Sedative":"0 MP", "Craft Bullet":"PLAYER TURN",
         "Ruby // Fire Shot":"1 BULLET", "Sapphire // Ice Shot":"1 BULLET",
