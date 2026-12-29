@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.159
+   Version: 1.9.160
 
    Responsibilities:
    - Register all runtime authorities.
@@ -46,6 +46,9 @@ import { createWorldBlobRuntime }
 
 import { createBattleBlobRuntime }
     from "../07_GAMEPLAY/BATTLE_BLOB_COMMIT_ADAPTER.js";
+
+import { createRuntimeBlobRuntime }
+    from "./RUNTIME_BLOB_COMMIT_ADAPTER.js";
 
 import { PLAYER_CLASS_ABILITIES }
     from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
@@ -145,6 +148,7 @@ let gameplayBlobRuntime = null;
 let hostileBlobRuntime = null;
 let worldBlobRuntime = null;
 let battleBlobRuntime = null;
+let runtimeBlobRuntime = null;
 let worldRestoreUnsubscribe = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
@@ -216,6 +220,56 @@ function startGameplayBlobCapture() {
     return gameplayBlobRuntime;
 }
 
+
+
+function startRuntimeBlobCapture() {
+    if (runtimeBlobRuntime) {
+        runtimeBlobRuntime.close().catch(error => console.error("[XANADU] Previous Runtime capture did not close cleanly.", error));
+        runtimeBlobRuntime = null;
+    }
+    const sessionId = getSessionSeed();
+    if (!sessionId) {
+        console.error("[XANADU] Runtime persistence was not started because the canonical session seed is missing.");
+        return null;
+    }
+    runtimeBlobRuntime = createRuntimeBlobRuntime({
+        sessionId,
+        gameplayAuthority: GAME_STATE_AUTHORITY,
+        onError: (error, context) => console.error("[XANADU] Runtime persistence capture failed.", context, error)
+    });
+    if (typeof window !== "undefined") {
+        window.XANADU_RUNTIME_PERSISTENCE = Object.freeze({
+            getStatus: () => runtimeBlobRuntime?.getStatus?.() || { enabled: false },
+            getFile: () => runtimeBlobRuntime?.receptacle?.getCurrentFile?.(),
+            getSegmentLog: segment => runtimeBlobRuntime?.receptacle?.getSegmentLog?.(segment),
+            readLatestRevisionRecord: () => runtimeBlobRuntime?.receptacle?.readLatestRevisionRecord?.(),
+            flush: () => runtimeBlobRuntime?.flush?.()
+        });
+    }
+    console.info("[XANADU] Runtime segmented blob capture connected.", {
+        sessionId,
+        segments: ["Runtime_Talk", "Runtime_Inspect", "Runtime_Notification_Party"]
+    });
+    return runtimeBlobRuntime;
+}
+
+function recordRuntimeTalk(eventType, result = {}, source = "CORE_ENTRY") {
+    return runtimeBlobRuntime?.headless?.Runtime_Talk?.({
+        eventType, result, source
+    }) || Promise.resolve(null);
+}
+
+function recordRuntimeInspect(eventType, result = {}, source = "CORE_ENTRY") {
+    return runtimeBlobRuntime?.headless?.Runtime_Inspect?.({
+        eventType, result, source
+    }) || Promise.resolve(null);
+}
+
+function recordRuntimeNotificationParty(eventType, result = {}, source = "CORE_ENTRY") {
+    return runtimeBlobRuntime?.headless?.Runtime_Notification_Party?.({
+        eventType, result, source
+    }) || Promise.resolve(null);
+}
 
 function startBattleBlobCapture(captureInitialState = true) {
     if (battleBlobRuntime) {
@@ -7094,6 +7148,10 @@ function handleTalkerPlayerTurn() {
     const active = activeTalkerEncounter;
     if (!active) return;
     const record = active.record;
+    recordRuntimeTalk("talk.player_turn", {
+        talkerId: record.talkerId, talkerInstanceId: record.id,
+        demand: record.demand || null
+    });
     if (record.talkerId === "door") {
         INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
         return;
@@ -7203,6 +7261,12 @@ function finishTalkerEncounter(outcome) {
     if (!active) return false;
     const record = active.record;
     const name = getTalkerName(record);
+    recordRuntimeTalk("talk.encounter.finished", {
+        outcome,
+        talkerId: record.talkerId,
+        talkerInstanceId: record.id,
+        demand: record.demand || null
+    });
 
     if (record.talkerId === "obelisk") {
         if (outcome !== "relocated") GAME_STATE_AUTHORITY.addLog("The Obelisk's glow recedes. Its altar remains silent.", "interaction");
@@ -7272,6 +7336,7 @@ function beginDoorEncounter(doorId, doorClass) {
     const record = { id: doorId, talkerId: "door", doorId, doorClass };
     const encounterId = "talk-door-" + doorId + "-" + Date.now();
     activeTalkerEncounter = { encounterId, record };
+    recordRuntimeTalk("talk.encounter.started", { encounterId, talkerId: "door", talkerInstanceId: doorId, doorClass });
     try {
         BATTLE_AUTHORITY.beginBattle({
             encounterId,
@@ -7296,6 +7361,10 @@ function beginTalkerEncounter(talkerId) {
 
     const encounterId = "talk-" + record.id + "-" + Date.now();
     activeTalkerEncounter = { encounterId, record };
+    recordRuntimeTalk("talk.encounter.started", {
+        encounterId, talkerId: record.talkerId, talkerInstanceId: record.id,
+        demand: record.demand || null
+    });
     try {
         BATTLE_AUTHORITY.beginBattle({
             encounterId,
@@ -7355,6 +7424,10 @@ function giveTalkItem(inventoryIndex) {
     else inventory.splice(inventoryIndex, 1);
 
     GAME_STATE_AUTHORITY.replaceCollection("inventory", inventory);
+    recordRuntimeTalk("talk.item.offered", {
+        talkerId: active.record.talkerId, itemName: item.name || null,
+        itemId: item.id || null, remainingQuantity: quantityKey ? item[quantityKey] : 0
+    });
     finishTalkerEncounter("satisfied");
     return true;
 }
@@ -7369,6 +7442,7 @@ function giveTalkGold() {
         return false;
     }
     GAME_STATE_AUTHORITY.updatePlayer({ gold: player.gold - 1 });
+    recordRuntimeTalk("talk.gold.offered", { talkerId: active.record.talkerId, goldDelta: -1 });
     finishTalkerEncounter("satisfied");
     return true;
 }
@@ -7501,9 +7575,12 @@ function inspectCombatConditions() {
 function handleObeliskTalkCommand(command) {
     const active = activeTalkerEncounter;
     if (!active || active.record.talkerId !== "obelisk") return false;
+    recordRuntimeTalk("talk.obelisk.command", { command, talkerId: "obelisk", talkerInstanceId: active.record.id });
     if (!TURN_AUTHORITY.isPlayerTurn()) return true;
     const record = active.record;
     if (command === "ability.inspect") {
+        recordRuntimeInspect("inspect.obelisk", { talkerId: "obelisk", talkerInstanceId: active.record.id });
+        recordRuntimeTalk("talk.inspect", { talkerId: "obelisk", talkerInstanceId: active.record.id });
         GAME_STATE_AUTHORITY.addLog("The Obelisk is silent. Its surface glows from within, pulsing beside an altar of bone and wire.", "interaction");
         INTERFACE_AUTHORITY.setTalkEncounter({ ...getTalkInterfaceState(true, false), obeliskMenu: true, shopMode: false });
         INTERFACE_AUTHORITY.setPanel("ABILITIES");
@@ -7592,6 +7669,11 @@ function handleObeliskTalkCommand(command) {
 
 function handleTalkerCommand(command) {
     if (!activeTalkerEncounter) return false;
+    recordRuntimeTalk("talk.command", {
+        command,
+        talkerId: activeTalkerEncounter.record.talkerId,
+        talkerInstanceId: activeTalkerEncounter.record.id
+    });
     if (activeTalkerEncounter.record.talkerId === "door") {
         if (command !== "talk.door.open") return true;
         if (!TURN_AUTHORITY.isPlayerTurn()) return true;
@@ -7608,6 +7690,8 @@ function handleTalkerCommand(command) {
     if (command === "ability.inspect") {
         if (TURN_AUTHORITY.isPlayerTurn()) {
             const record = activeTalkerEncounter.record;
+            recordRuntimeInspect("inspect.talker", { talkerId: record.talkerId, talkerInstanceId: record.id });
+            recordRuntimeTalk("talk.inspect", { talkerId: record.talkerId, talkerInstanceId: record.id });
             const mood = getTalkerMood(record);
             const demand = getTalkerDemandLabel(record.demand);
             GAME_STATE_AUTHORITY.addLog(
@@ -8497,6 +8581,11 @@ function resolveEyeTargetAction(targetId,action) {
     }
     if(action==="INTERACT"&&target.type==="loot_chest"){
         const inspection=world.inspectTarget(target.id);
+        recordRuntimeInspect("inspect.target.result", {
+            success: Boolean(inspection.success), targetId: target.id,
+            targetType: target.type || null, result: inspection.result || null,
+            reason: inspection.reason || null
+        });
         if(!inspection.success){GAME_STATE_AUTHORITY.addLog(inspection.reason||"The chest cannot be opened.","exploration");return;}
         if(inspection.result?.alreadyOpened){GAME_STATE_AUTHORITY.addLog("The chest has already been opened.","exploration");return;}
         if(inspection.result?.opened!==true){GAME_STATE_AUTHORITY.addLog("The chest could not be opened.","interaction");return;}
@@ -9493,6 +9582,7 @@ console.info(
 
         // Gameplay is initialized now; capture its initial committed baseline.
         startGameplayBlobCapture();
+        startRuntimeBlobCapture();
                     startHostileBlobCapture();
                     startWorldBlobCapture();
 
@@ -9625,9 +9715,14 @@ console.info(
                         battleBlobRuntime.close().catch(error => console.error("[XANADU] Battle capture close failed during fresh-session reset.", error));
                         battleBlobRuntime = null;
                     }
+                    if (runtimeBlobRuntime) {
+                        runtimeBlobRuntime.close().catch(error => console.error("[XANADU] Runtime capture close failed during fresh-session reset.", error));
+                        runtimeBlobRuntime = null;
+                    }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
+                    startRuntimeBlobCapture();
                     hostileMapPersistenceLedger.clear();
                     roomKeyLootProvider=createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
@@ -9669,9 +9764,14 @@ console.info(
                         battleBlobRuntime.close().catch(error => console.error("[XANADU] Battle capture close failed during menu reset.", error));
                         battleBlobRuntime = null;
                     }
+                    if (runtimeBlobRuntime) {
+                        runtimeBlobRuntime.close().catch(error => console.error("[XANADU] Runtime capture close failed during menu reset.", error));
+                        runtimeBlobRuntime = null;
+                    }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
+                    startRuntimeBlobCapture();
                     roomKeyLootProvider = createRoomKeyLootProvider(talkerMapData);
                     WORLD_AUTHORITY.resetSession();
                     if (talkerMapData) buildStalkerMarkers(talkerMapData);
@@ -9965,9 +10065,18 @@ console.info(
             if (command === "ability.inspect") {
                 try {
                     if (BATTLE_AUTHORITY.getStatus().active) {
-                        if (inspectCombatConditions()) return;
+                        if (inspectCombatConditions()) {
+                            recordRuntimeInspect("inspect.combat.conditions", { success: true, scope: "active-battle" });
+                            return;
+                        }
                     }
                     const inspection = WORLD_AUTHORITY.inspect();
+                    recordRuntimeInspect("inspect.world.result", {
+                        success: Boolean(inspection.success),
+                        reason: inspection.reason || null,
+                        target: inspection.target ? { id: inspection.target.id || null, type: inspection.target.type || null } : null,
+                        result: inspection.result || null
+                    });
                     if (inspection.success && inspection.target.type === "talker") {
                         if (!beginTalkerEncounter(inspection.result?.talkerId)) {
                             GAME_STATE_AUTHORITY.addLog("That Talker cannot be engaged right now.", "interaction");
@@ -10458,6 +10567,11 @@ console.info(
                     if (activeTalkerEncounter) throw new Error("Dog cannot be fed during a Talk encounter.");
                     const gpAward = Math.random() < MEDIUM_CHANCE ? 3 : 1;
                     const result = GAME_STATE_AUTHORITY.feedDogUnstableTalisman(Number(feedUnstableTalismanMatch[1]), gpAward);
+                    recordRuntimeNotificationParty("party.dog.feed", {
+                        inventoryIndex: Number(feedUnstableTalismanMatch[1]),
+                        revived: Boolean(result.revived), hpRestored: result.hpRestored,
+                        gpAward: result.gpAward, evolved: Boolean(result.evolved), form: result.form || null
+                    });
                     GAME_STATE_AUTHORITY.addLog(
                         result.revived
                             ? `Dog awakened from Hibernate at ${result.hpRestored} HP. +${result.gpAward} GP.`
@@ -10471,6 +10585,10 @@ console.info(
                 const result = GAME_STATE_AUTHORITY.infuseDogTarot(
                     Number(infuseMatch[1])
                 );
+                recordRuntimeNotificationParty("party.dog.infuse", {
+                    inventoryIndex: Number(infuseMatch[1]), skill: result.skill,
+                    itemName: result.item?.name || null
+                });
                 GAME_STATE_AUTHORITY.addLog(
                     `Dog learned ${result.skill} through Infuse. ${result.item.name || "Tarot"} consumed.`,
                     "system"
