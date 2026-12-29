@@ -13,6 +13,7 @@
 | Hostile | Hostile persistence category coordinated by CORE and existing Hostile state owners | Bosses, stalkers, Yōma encounter/manifestation state, and encounter starts leading to combat. Hostile is a persistence category, not a new Authority. |
 | Runtime | One Runtime persistence file and one Runtime handler, with three segments: `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party` | Dialogue state/results; Inspect results; Party interactions (including Dog's Feed item command) and inventory interactions that change inventory amounts or contents. Each segment is separately addressable; none has its own file or independent persistence model. |
 | Battle | `BATTLE_AUTHORITY` and `TURN_AUTHORITY` | Active battle session; Participant Log; Turn Order Registry; Eliminative slot mechanics; player-turn-opening checkpoints. Hostile hands off combat encounters to Battle. |
+| Interact UI/UX | Cross-model interface presentation and context persistence category coordinated through Interface Authority and CORE | Reads all persistence models; records UI-element visual state and relevant contextual presentation according to each element's native owner model. It does not own or replace the underlying model data. |
 
 ## Boundary rules
 
@@ -23,8 +24,9 @@
 - The Runtime handler contextually invokes the matching headless call: `Runtime_Talk(event)`, `Runtime_Inspect(event)`, or `Runtime_Notification_Party(event)`. A matching event appends to its corresponding segment while preserving the other two segments.
 - Runtime segments use the same immutable blob, event-reference, integrity, and restoration pattern as the other persistence streams. Inventory remains Gameplay-owned; Runtime records the interaction/result and does not become a competing inventory store.
 - Battle creates a distinct silent checkpoint occurrence at every player-turn opening. Identical payloads may reuse an immutable content blob without merging checkpoint identities.
-- Interact UI/UX persistence retains the visual state of interface elements across relevant transitions, including toggles and map presentation/selection state. The interface state must be restored consistently with the persistence model(s) that own the underlying data; it must not become a competing owner of that data.
-- Interact UI/UX is a persistence gate: UI/UX state changes and restoration must adhere to both Temperance and Permanence. This catalog records those governing requirements without inventing further definitions for either principle.
+- Interact UI/UX is a cross-model presentation/context layer. It must be able to read every persistence model, including future models, and record the visual status and relevant contextual state of UI elements according to the native model(s) that own the represented information.
+- Interact UI/UX records may include presentation state (for example, toggle state, map presentation/selection, and contextual display state) and the owner/model references needed to keep that presentation coherent. They must not become competing copies or authorities for Gameplay, World, Hostile, Runtime, Battle, or future model data.
+- Interact UI/UX acts as a persistence gate for UI/UX state changes and restoration. Both capture and restoration must adhere to Temperance and Permanence. Those principles govern what may be retained and for how long; their detailed enforcement policy remains to be specified rather than inferred here.
 - All participating categories use the canonical Gameplay run/session ID established by the session seed. A browser tab or runtime instance ID is not a substitute.
 - `CORE_ENTRY` coordinates startup, capture, routing, restoration, and owner handoffs. It is not a persistence state owner.
 - Restoration is explicit and owner-mediated. Automatic restoration after browser reload is not enabled.
@@ -38,7 +40,7 @@
 | World | Implemented and connected | World owner/receptacle/adapter capture field-object and World Instance state; exact restore validates through World Authority and verifies read-back. |
 | Runtime | Implemented and connected | One shared Runtime file and handler; three contextual segments; matching-event append and segment isolation; explicit exact restore. |
 | Battle | Implemented and connected | Composite Battle/Turn capture and owner-mediated exact restore; distinct Player-turn-opening checkpoint occurrences. |
-| Interact UI/UX | Requirement added; implementation status not yet verified | Visual-state persistence and transition continuity are now catalogued, with Temperance and Permanence as mandatory gates. No dedicated UI-state persistence implementation or verification is claimed by this catalog update. |
+| Interact UI/UX | Requirement specified; implementation status not yet verified | Must read all persistence models and record UI-element visual status and relevant context according to native model ownership; must gate capture/restoration through Temperance and Permanence. No cross-model reader, UI record store, or enforcement implementation is claimed. |
 
 ### Runtime implementation reference
 
@@ -52,7 +54,7 @@
 
 - **Logs applet/access interface:** The persistence Logs applet described in the dossier is not implemented. The existing event-log UI is not a substitute for token browsing, payload inspection, or validated recall.
 - **Retention and garbage collection:** No automatic retention pruning or blob deletion is implemented. The retention policy remains undecided; do not delete historical records or blobs until the policy and reference-safety rules are explicitly approved.
-- **Interact UI/UX persistence implementation and verification:** The category and its governing requirements are specified in this catalog; the runtime capture/restore path, transition coverage, and Temperance/Permanence enforcement still require implementation audit and verification.
+- **Interact UI/UX persistence implementation and verification:** The cross-model read contract, UI presentation/context record responsibility, and Temperance/Permanence gate are specified. The cross-model read path, UI record store, owner-reference consistency, transition capture/restore coverage, and enforcement still require implementation audit and verification.
 - **Measured performance verification:** Allocation, garbage-collection, and frame-time benchmarks remain outstanding. No performance improvement is claimed without measurements.
 
 ## Specification and scope
