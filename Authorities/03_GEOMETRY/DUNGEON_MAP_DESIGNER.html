@@ -1341,10 +1341,16 @@ async function commitCurrentMap(){
   const headers={"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28"};
   const status=document.getElementById("status");
   status.textContent="Loading repository branches…";
-  const branchResponse=await fetch("https://api.github.com/repos/ArcWerkz/Xanadu/branches?per_page=100",{headers});
-  if(!branchResponse.ok)throw new Error("Could not load Git branches: HTTP "+branchResponse.status);
-  const branches=await branchResponse.json();
-  if(!Array.isArray(branches)||!branches.length)throw new Error("GitHub returned no selectable branches.");
+  const branches=[];
+  for(let page=1;page<=20;page++){
+    const branchResponse=await fetch("https://api.github.com/repos/ArcWerkz/Xanadu/branches?per_page=100&page="+page,{headers});
+    if(!branchResponse.ok)throw new Error("Could not load Git branches: HTTP "+branchResponse.status);
+    const pageItems=await branchResponse.json();
+    if(!Array.isArray(pageItems))throw new Error("GitHub returned an invalid branch list.");
+    branches.push(...pageItems);
+    if(pageItems.length<100)break;
+  }
+  if(!branches.length)throw new Error("GitHub returned no selectable branches.");
   const select=document.getElementById("gitCommitBranch");
   select.replaceChildren();
   for(const item of branches){
