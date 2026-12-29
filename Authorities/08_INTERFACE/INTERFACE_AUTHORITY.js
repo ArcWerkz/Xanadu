@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.10";
+const AUTHORITY_VERSION = "1.27.11";
 
 const xmapPreviewTasks = new Map();
 
@@ -3161,6 +3161,11 @@ function createStyles() {
         .xan-press-turn-side.is-enemy { color:#e23b45; }
         .xan-press-turn-glyph.is-spent { opacity:.18; filter:none; }
         .xan-press-turn-glyph.is-bonus { filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 3px currentColor); }
+        .xan-press-turn-glyph.is-active { outline:1px solid rgba(224,205,164,.55); outline-offset:2px; filter:drop-shadow(0 0 2px rgba(224,205,164,.52)); }
+        .xan-press-turn-glyph.is-wounded { animation:xan-press-turn-wounded 2.4s ease-in-out infinite; }
+        .xan-press-turn-glyph.is-ailment { background:#f2d34e; animation:xan-press-turn-ailment 2.4s ease-in-out infinite; }
+        @keyframes xan-press-turn-wounded { 0%,100% { outline-color:rgba(224,205,164,.25); filter:drop-shadow(0 0 1px rgba(224,205,164,.22)); } 50% { outline-color:rgba(224,205,164,.9); filter:drop-shadow(0 0 5px rgba(224,205,164,.72)); } }
+        @keyframes xan-press-turn-ailment { 0%,100% { background:#c6a92f; filter:drop-shadow(0 0 1px rgba(242,211,78,.25)); } 50% { background:#ffe66a; filter:drop-shadow(0 0 6px rgba(242,211,78,.8)); } }
         .xan-press-turns[hidden] { display:none; }
         .xan-combat-stim-skull { display:block; margin:0 auto 10px; text-align:center; font:700 clamp(38px,7vw,58px)/1 Georgia,serif; transition:color .12s ease, text-shadow .12s ease; }
         .xan-combat-stim-skull.is-fire { color:#ed1828; text-shadow:0 0 12px rgba(237,24,40,.62); }
@@ -3737,12 +3742,25 @@ function connectGameplay(context) {
     });
 }
 
+function isPressTurnAilment(participant) {
+    const conditions = Array.isArray(participant?.conditions) ? participant.conditions : [];
+    const ailmentTypes = new Set([
+        "burn", "damage_over_time", "dosa_lantern_burn", "grenade_burn", "phosphorous_burn",
+        "freeze", "mercenary_freeze", "mercenary_stasis", "roar_stagger", "soul_etcher_stun",
+        "stagger", "concussed", "brawler_concussed", "sedative", "abilities_sealed",
+        "subsume_latched"
+    ]);
+    return conditions.some(condition => ailmentTypes.has(String(condition?.type || "").toLowerCase()) &&
+        (condition.remainingTurns === undefined || Number(condition.remainingTurns) > 0));
+}
+
 function renderPressTurns() {
     const root = state.root;
     if (!root) return;
     let display = root.querySelector(".xan-press-turns");
     const snapshot = state.pressTurnSnapshot;
-    const battleActive = state.battle?.getState?.()?.phase === "active";
+    const battleSnapshot = state.battle?.getState?.();
+    const battleActive = battleSnapshot?.phase === "active";
     const inCombat = Boolean(battleActive && snapshot?.phase && snapshot.phase !== "idle");
     if (!inCombat || !snapshot?.pressTurns) {
         if (display) display.hidden = true;
@@ -3756,6 +3774,8 @@ function renderPressTurns() {
     }
     display.hidden = false;
     clear(display);
+    const participants = Array.isArray(battleSnapshot?.participants) ? battleSnapshot.participants : [];
+    const participantById = new Map(participants.map(participant => [participant.id, participant]));
     const activeSide = snapshot.phase === "enemy" ? "enemy" :
         ["player", "dog"].includes(snapshot.phase) ? "party" : null;
     for (const side of ["party", "enemy"]) {
@@ -3763,14 +3783,27 @@ function renderPressTurns() {
         if (!pool || Number(pool.total) < 1) continue;
         const group = element("div", "xan-press-turn-side is-" + side);
         group.setAttribute("aria-label", side === "party" ? "Party Press Turns" : "Enemy Press Turns");
-        const total = Math.max(0, Math.floor(Number(pool.total) || 0));
-        const remaining = Math.max(0, Math.min(total, Math.floor(Number(pool.remaining) || 0)));
-        const bonus = Math.max(0, Math.floor(Number(pool.bonus) || 0));
-        for (let index = 0; index < total; index += 1) {
-            const glyph = element("span", "xan-press-turn-glyph" +
-                (index >= remaining ? " is-spent" : "") +
-                (index >= total - bonus ? " is-bonus" : ""));
+        const glyphs = Array.isArray(pool.glyphs) ? pool.glyphs : [];
+        for (const record of glyphs) {
+            const participant = participantById.get(record.actorId);
+            if (!participant || participant.active === false || participant.eligibleToAct === false ||
+                !(Number(participant.vitals?.hp) > 0 ||
+                    (participant.id === "dog" && (participant.conditions || []).some(condition => condition.type === "dog_hibernating")) ||
+                    (participant.id === "hound" && participant.metadata?.humanForm === true))) continue;
+            const hp = Number(participant.vitals?.hp);
+            const maxHp = Number(participant.vitals?.maxHp);
+            const wounded = Number.isFinite(hp) && Number.isFinite(maxHp) && maxHp > 0 && hp <= maxHp * 0.5;
+            const ailment = isPressTurnAilment(participant);
+            const active = snapshot.activeActorId === record.actorId;
+            const classes = ["xan-press-turn-glyph"];
+            if (record.spent) classes.push("is-spent");
+            if (record.bonus) classes.push("is-bonus");
+            if (active) classes.push("is-active");
+            if (wounded) classes.push("is-wounded");
+            if (ailment) classes.push("is-ailment");
+            const glyph = element("span", classes.join(" "));
             glyph.setAttribute("aria-hidden", "true");
+            glyph.dataset.actorId = record.actorId;
             const glyphUrl = new URL("./ASSETS/press-turn-glyph.svg", import.meta.url).href;
             glyph.style.maskImage = `url("${glyphUrl}")`;
             glyph.style.webkitMaskImage = `url("${glyphUrl}")`;
@@ -3780,7 +3813,6 @@ function renderPressTurns() {
         display.appendChild(group);
     }
 }
-
 function connectBattle(context) {
     const battle =
         context.getAuthority?.("battle") ||
