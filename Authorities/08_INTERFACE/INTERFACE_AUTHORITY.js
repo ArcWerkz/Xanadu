@@ -4277,6 +4277,7 @@ function emitCombatTargetingEvent(type, detail = {}) {
 
 function endCombatTargeting() {
     const wasTargeting = Boolean(state.pendingCombatTargeting);
+    const wasCommandSelection = state.pendingCombatTargeting?.mode === "command-select";
     if (state.targetingFrame) cancelAnimationFrame(state.targetingFrame);
     state.targetingFrame = 0;
     state.pendingCombatTargeting = null;
@@ -4290,6 +4291,10 @@ function endCombatTargeting() {
     state.targetingCursor?.remove();
     state.targetingLayer = null;
     state.targetingCursor = null;
+    if (wasCommandSelection) {
+        const menu = state.root?.querySelector('[data-role="turn-menu"]');
+        if (menu) menu.hidden = true;
+    }
     for (const card of state.root?.querySelectorAll(".xan-party-card.is-targetable, .xan-party-card.is-target-selected") || []) {
         card.querySelector(".xan-targeting-reticle")?.remove();
         card.classList.remove("is-targetable", "is-target-selected");
@@ -4924,7 +4929,7 @@ function renderTurnMenu() {
 
     const turn = state.activeCombatTurn;
     const commandSelection = state.pendingCombatTargeting?.mode === "command-select" &&
-        turn.kind === "player";
+        turn?.kind === "player";
     if (!turn || state.menuActive || (state.talkEncounter?.active && state.talkEncounter.inventoryMode)) {
         menu.hidden = true;
         return;
