@@ -1,3 +1,11 @@
+## 2026-12-29 — Add confirmed import and append-only XMAP cache
+
+- Open Map and raw BMP import now stage decoded candidates and require explicit YES / NO confirmation before replacing the working document. Cancellation leaves the current document and undo history untouched.
+- Added read-only access to the existing Map Snapshot Cache's Preview Floor image.
+- Added a separate append-only IndexedDB cache for complete working XMAP revisions. Cache writes require YES confirmation and use immutable `add()` records; restore validates the cached XMAP and requires confirmation before replacing the working document. Existing cached revisions are not overwritten or deleted.
+- The existing Map Snapshot Cache writer was deliberately not used because it prunes previous snapshots. No dependency or existing cache Authority was changed.
+- Updated the Designer dossier, Map-Map dossier, Geometry authority, and Maps README. Browser IndexedDB/file-picker interaction remains unverified.
+
 ## 2026-12-29 — Bring Dungeon Builder map-edge fix into Map Authoring Suite
 
 - Updated `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` on `Designer/map-suite` from **1.7.13** to **1.7.14**, incorporating the current map-edge validation fix from `Performance/garbage-collection`.
