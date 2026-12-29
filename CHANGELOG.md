@@ -1,3 +1,10 @@
+## 2026-12-29 — Restore whole-section False Wall demolition (World Instance 1.7.36)
+
+- Replaced the failed aperture/cutout approach with whole-section removal: DEMOLISH removes each complete registered physical wall mesh intersected by the False Wall target.
+- Removed door-profile aperture projection, wall cross-section rebuilding, cutout tracking, and cutout rollback. No replacement geometry, door, or frame is spawned.
+- Removed meshes are stored by False Wall ID and restored through the existing persistent-state path; placement-obstacle registration is removed and restored with the mesh.
+- Source-level verification only; live browser/gameplay geometry and collision verification remain outstanding.
+
 ## 2026-12-29 — False Wall split-span resolution (World Instance 1.7.35)
 - Replaced exact endpoint matching with tile-registered supporting-line and projected-overlap resolution, allowing unsplit False Wall targets to resolve physical wall meshes split around reserved door openings. Physical spans are indexed in every tile covered by their bounds, not only at their midpoint.
 - Projected the centered aperture into each intersecting registered wall span's local horizontal interval; unrelated wall spans remain untouched.
