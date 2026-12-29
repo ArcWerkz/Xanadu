@@ -237,6 +237,10 @@ function startRuntimeBlobCapture() {
         gameplayAuthority: GAME_STATE_AUTHORITY,
         onError: (error, context) => console.error("[XANADU] Runtime persistence capture failed.", context, error)
     });
+    if (!runtimeBlobRuntime.enabled) {
+        console.warn("[XANADU] Runtime persistence is disabled for this session.", runtimeBlobRuntime.error);
+        return runtimeBlobRuntime;
+    }
     if (typeof window !== "undefined") {
         window.XANADU_RUNTIME_PERSISTENCE = Object.freeze({
             getStatus: () => runtimeBlobRuntime?.getStatus?.() || { enabled: false },
