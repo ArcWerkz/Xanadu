@@ -1,8 +1,10 @@
-## False Wall demolition through tile-registered door aperture — World Instance 1.7.33
+## False Wall demolition through tile-registered door aperture — World Instance 1.7.34
 
 False Wall demolition resolves the authored wall segment through a tile registration created when the physical wall mesh is built. Each wall mesh stores its authored endpoints and midpoint tile; each invisible False Wall target segment carries the same authored registration. Demolition looks up the matching wall by tile and exact endpoint pair. It does not search all WALL meshes by proxy bounds or infer a match from map-wide geometry overlap.
 
 Door construction and False Wall demolition share one clear-aperture profile: the same jamb allowance, header height, clear width, and clear height that define the real doorway opening. A real door record, when registered on the False Wall segment's tile edge in `doorRecords`, supplies its opening profile. When no door is physically registered there, the shared canonical single-door profile supplies the opening dimensions. The False Wall operation creates no door panel, jamb, or header.
+
+Axis-aligned authored wall construction also avoids a duplicate-span fallback: the span cursor already emits the full wall when no door opening is registered. This prevents an uncut duplicate mesh from remaining after the registered segment is demolished.
 
 The operation subtracts a floor-connected aperture from the registered wall segment's cross-section and extrudes the remaining wall through its full thickness. The upper header/lintel remains. All target segments are resolved before mutation; cuts remain grouped and transactional with rollback. Persistent restoration rebuilds from the original wall geometry.
 
