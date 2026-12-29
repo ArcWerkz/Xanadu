@@ -392,3 +392,18 @@ The current implementation has point-light construction for authored Light setti
   - Changing floor/placement or closing the applet still disposes the temporary runtime. Failed preview renders clear the cached identity so the next request rebuilds cleanly.
 - Verification: re-fetched source confirms the new runtime method, tracked light lifecycle, candle offset update, preview reuse path, and cleanup. No browser/WebGL visual test or performance benchmark was run. Reuse currently covers Map-Map light and Candleholder setting changes; structural floor edits still require a new preview instance.
 - Material XML overrides, material dropdown application, and other unconnected Map-Map panes remain outstanding.
+
+
+## 21. Implementation pass 11 — stable per-ID material target registry
+
+- `Authorities/01_WORLD/WORLD_INSTANCE.js` — World Instance **1.7.40 → 1.7.41**.
+  - Every registered floor tile, authored wall mesh, and pillar now receives a stable target ID from its existing authored mesh name.
+  - Target registration rejects unnamed meshes and duplicate IDs rather than silently making an XML assignment ambiguous.
+  - Added `getMaterialTargetsById()`, exposing each target's ID, current metadata material ID, and mesh while retaining the existing category-based target APIs.
+  - This gives the Map-Map XML layer a deterministic per-mesh key and preserves the existing `xanaduMaterialId` metadata as the fallback identity.
+
+### Verification and limits
+
+- Re-fetched the World Instance source before editing and applied the change to the authorized branch.
+- Source-level verification is still required after the write. No browser scene test has been run.
+- This pass establishes target identity only. XML parsing/persistence, material selection/application, Material Authority loading, and runtime/preview consumption remain outstanding; no material-editing functionality is claimed complete.
