@@ -16,3 +16,12 @@ Current asset responsibilities are distributed among existing systems:
 ## Status
 
 A separate Asset Authority is not implemented. The current distributed ownership above is the runtime behavior; no future asset-system architecture is inferred by this dossier.
+
+
+## Stalker footprint decal asset
+
+- **File:** `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`
+- **Format:** Transparent-background SVG floor decal.
+- **Appearance:** One paired set of bare human footprints, rendered in dark, dried, stale-blood crimson with worn, mottled edges.
+- **Orientation:** The footprint pair is authored facing toward the top of its texture and can be rotated to match the direction of travel.
+- **Scope:** Artwork asset only. Runtime placement, floor projection, and movement synchronization remain owned by the World / CORE integration and are not implemented by this asset.
