@@ -22,15 +22,17 @@ The Interface presents a transient transition between committed Battle phases. T
 This is a presentation boundary, not a new combat-state owner.
 
 
-## Character Select class and Discipline presentation — Interface Authority 1.27.9
+## Character Select class and Discipline presentation — Interface Authority 1.27.18
 
 - Character Select class catalogue summaries are reconciled against the six Player Class dossiers and current runtime behavior for class actions, discipline abilities, Companion panels, costs, requirements, chances, durations, and conditional states.
 - Each skill entry shows its name, a compact cost label, and a description constrained to two visible lines. Hovering or keyboard-focusing the entry exposes the full description through the native tooltip.
 - Discipline explanatory paragraphs and redundant skill-heading tags are omitted. Peer Discipline sections remain parallel; Hunter's Hound status is presented as its Companion panel, and Brawler retains its single Stance Discipline.
 - Discipline headers use distinct restrained palette colors by Discipline type while retaining the game's dark, parchment, and muted-metal visual language.
-- Soul Etcher's Absorb summary includes its immediate caster recovery from the target's remaining HP, followed by its two-turn regeneration and one-Enemy-turn Guard effect. Point's full-Crystal interaction is described under the Point class action rather than as a separate Discipline skill. Body Horror Heart is once per Player turn and creates an Organelle when no Companion is present.
+- Dosa's Character Select summary now reflects the current Mirror balance change, Purify's all-MP / five-Light cost, cooldown, independent execution rolls and Bakaneko Coin trigger, and Osmose's current Light- and Dark-dominant effects.
+- Soul Etcher's class actions now describe the current 75% Shoot follow-up, 40% Reverberate, caster-owned Absorb recovery and protection, Point's three-stack interaction and Organelle Bio Resilience, and Detonate's survivor / bonding rolls.
+- Soul Etcher's Homunculus Arts summary now includes Crystallize's two-complete-Player-turn window, guaranteed facet and stack generation, cumulative Stun chance, triple-damage resolution, Process healing, Prime, and conditional Re-Genesis. Body Horror summaries reflect the current Split Off, clone-growth, and Heart behavior.
 - Soul Etcher combat presentation routes Prime through its own Discipline skill; a separate Detonate Class Action Command becomes available on the first Player return after the Primed Companion phase, while Point remains unchanged. Re-Genesis shares that availability return when its HP and living-flesh-clone conditions are met. Crystallize expires on the third subsequent Player return; the casting turn does not count.
-- Canonical class skill registration is aligned with Skill Pool **1.3.19** and the current class hierarchy / declarative rules in Skill Ledger **1.0.45**.
+- Canonical class skill registration is aligned with Skill Pool **1.3.20** and Skill Ledger **1.0.51**.
 - Source-level verification completed. Live browser visual verification and automated regression tests remain outstanding.
 
 8a8b7e5529cbfa0c579a9a## Battle Log Book subcategories — Interface Authority 1.27.4
