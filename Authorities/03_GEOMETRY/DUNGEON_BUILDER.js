@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.9";
+const DUNGEON_BUILDER_VERSION = "1.7.10";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -651,6 +651,27 @@ function normalizeMapMapPayload(value, label = "Map-Map data") {
     if (!value || typeof value !== "object" || Array.isArray(value) ||
         value.version !== 1 || !value.data || typeof value.data !== "object" || Array.isArray(value.data)) {
         throw new TypeError("[XANADU] " + label + " must be a version-1 object with a data object.");
+    }
+    if (data.zones !== undefined) {
+        if (!data.zones || typeof data.zones !== "object" || Array.isArray(data.zones)) {
+            throw new TypeError("[XANADU] " + label + " zones must be an object keyed by event instance.");
+        }
+        for (const [instanceId, zone] of Object.entries(data.zones)) {
+            if (!instanceId || !zone || typeof zone !== "object" || Array.isArray(zone) ||
+                !["trap", "trigger"].includes(zone.eventType) || !Array.isArray(zone.tiles)) {
+                throw new TypeError("[XANADU] " + label + " contains an invalid Zone record.");
+            }
+            const seen = new Set();
+            for (const tile of zone.tiles) {
+                if (!tile || !Number.isInteger(tile.x) || tile.x < 0 ||
+                    !Number.isInteger(tile.z) || tile.z < 0) {
+                    throw new TypeError("[XANADU] " + label + " Zone footprint coordinates must be non-negative integers.");
+                }
+                const key = tile.x + "," + tile.z;
+                if (seen.has(key)) throw new TypeError("[XANADU] " + label + " Zone footprint contains duplicate tiles.");
+                seen.add(key);
+            }
+        }
     }
     let serialized;
     try { serialized = JSON.stringify(value.data); }
