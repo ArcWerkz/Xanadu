@@ -415,3 +415,23 @@ A Press Turn icon is spent by its participant's resolved action, not by phase or
 ## Press Turn action-start consumption — Turn Authority 1.3.17
 
 A Press Turn icon is consumed at the beginning of the participant's action, not by turn or phase progression. A validated Player action consumes one Party icon before hit, miss, dodge, or other action outcomes are resolved. A Companion consumes one Party icon when its individual action handler begins that action. An Enemy consumes one Enemy icon when its individual action handler begins that action. One action consumes one icon regardless of the number of targets affected. Turn Authority publishes the changed pool immediately after consumption, and the Interface renders the updated spent glyphs from that snapshot without waiting for phase progression. Turn progression does not independently consume an icon for an action that has already been charged. An action cannot resolve when its side has no remaining icon. Missing or defeated participants do not consume an icon because they have no action. Outcome penalties and additional consumption for miss, dodge, block, null, absorb, or reflect are not defined by this rule.
+
+
+## Actor-registered Press Turn glyphs — architecture direction
+
+Turn Authority's Party and Enemy Press Turn state must carry an explicit actor ID association for every glyph, including spent and bonus glyphs. The actor association is stable for the lifetime of that glyph and must be preserved by state snapshots and persistence. A glyph must never be assigned to an actor by display position or by reconstructing ownership from the pool's aggregate counts.
+
+Battle Authority remains the source of participant identity, current vitals, conditions, and active / removed / defeated state. Turn Authority remains the source of action sequencing, active actor identity, and per-glyph action registration / consumption. CORE coordinates actor execution and publishes the actor currently executing so the active highlight follows the actual participant through sequential Companion and Enemy actions. Interface remains presentation-only and reads the published Turn and Battle snapshots.
+
+When a participant is dead or removed from the active Battle registry, that participant's glyph is removed from presentation and must not remain as an orphaned action. An action's glyph remains associated with its actor when spent. Bonus action registration must identify the actor receiving the additional action rather than create an unowned side-level glyph.
+
+Actor-state presentation rules:
+
+- Active actor: faint feathery beige outline.
+- Wounded: slow flashing feathery beige outline at HP **50% or less of maximum HP**; no separate Wounded condition flag is required.
+- Ailment: slow yellow pulse replacing the usual side color.
+- Otherwise: normal side color (Party blue / Enemy red).
+
+These are visual states only and cannot grant, remove, or consume actions, change eligibility, or affect combat outcomes. Existing phase gating, action-start consumption, registration ordering, and hidden-outside-combat behavior remain intact.
+
+This section records the required architecture and behavior; runtime changes and tests are not yet complete.
