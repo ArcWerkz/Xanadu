@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.18";
+const AUTHORITY_VERSION = "1.27.19";
 
 const xmapPreviewTasks = new Map();
 
@@ -114,6 +114,8 @@ const state = {
     eventLogDrag: null,
     eventLogSuppressClick: false,
     eventLogMinimized: false,
+    utilityBoxTab: "EVENT_LOG",
+    combatDataTargetId: null,
     talkEncounter: null,
     optionsConfirmation: null,
     optionsSubmenu: "MENU",
@@ -1685,28 +1687,17 @@ function createStyles() {
 
                /* EVENT LOG */
 
-        .xan-log {
-            position: absolute;
-            top: 258px;
-            left: 12px;
-            right: auto;
-            bottom: auto;
-            width: 310px;
-            height: calc(min(42vh, 360px) - 40px);
-            min-width: 220px;
-            min-height: 140px;
-            max-width: calc(100% - 14px);
-            max-height: calc(100% - 62px);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-            resize: both;
-            background: rgba(12, 12, 11, 0.90);
-            border: 1px solid rgba(73, 66, 56, 0.8);
-            box-shadow: 0 8px 24px rgba(0,0,0,.28);
-            pointer-events: auto;
-            z-index: 9;
-        }
+        .xan-utility-box { position:absolute; top:258px; left:12px; width:310px; height:calc(min(42vh, 360px) - 40px); min-width:220px; min-height:140px; max-width:calc(100% - 14px); max-height:calc(100% - 62px); display:flex; flex-direction:column; overflow:hidden; resize:both; background:rgba(12,12,11,.94); border:1px solid rgba(73,66,56,.8); box-shadow:0 8px 24px rgba(0,0,0,.28); pointer-events:auto; z-index:9; }
+        .xan-utility-box[hidden], .xan-utility-view[hidden] { display:none!important; }
+        .xan-utility-tabs { display:flex; flex:0 0 auto; gap:4px; padding:6px 8px; border-bottom:1px solid rgba(73,66,56,.8); }
+        .xan-utility-tabs button { flex:1; padding:6px 8px; color:#b8aa91; background:#211f1a; border:1px solid #494238; font:10px monospace; letter-spacing:1px; cursor:pointer; }
+        .xan-utility-tabs button.active { color:#f0d6a0; border-color:#c29a54; }
+        .xan-utility-view { display:flex; flex:1; min-height:0; flex-direction:column; }
+        .xan-log { position:relative; inset:auto; width:100%; height:100%; min-width:0; min-height:0; max-width:none; max-height:none; display:flex; flex:1; flex-direction:column; overflow:hidden; resize:none; background:transparent; border:0; box-shadow:none; pointer-events:auto; z-index:auto; }
+        .xan-combat-data { flex:1; overflow:auto; padding:10px 12px; color:#ded6c5; font:11px/1.5 monospace; }
+        .xan-combat-data-name { color:#d6ad58; font-size:13px; letter-spacing:1px; margin-bottom:8px; }
+        .xan-combat-data-row { display:flex; justify-content:space-between; gap:12px; padding:5px 0; border-bottom:1px solid rgba(120,105,82,.18); }
+        .xan-combat-data-label { color:#938873; }
 
         .xan-log[hidden],
         .xan-log-glyph[hidden] {
@@ -3384,14 +3375,25 @@ function createInterface(mount) {
             <div data-role="turn-menu-options"></div>
         </section>
 
-        <section class="xan-log" data-role="event-log">
-            <header class="xan-log-heading" data-log-drag>
-                <span>EVENT LOG</span>
-                <button class="xan-log-toggle" type="button" data-log-toggle="minimize" aria-label="Minimize event log" title="Minimize event log">−</button>
-            </header>
-            <div class="xan-log-entries" data-role="log" aria-live="polite"></div>
+        <section class="xan-utility-box" data-role="utility-box" aria-label="Utility Box">
+            <nav class="xan-utility-tabs" aria-label="Utility Box tabs">
+                <button type="button" data-utility-tab="EVENT_LOG" class="active">EVENT LOG</button>
+                <button type="button" data-utility-tab="COMBAT_DATA">COMBAT DATA</button>
+            </nav>
+            <section class="xan-utility-view" data-utility-view="EVENT_LOG">
+                <section class="xan-log" data-role="event-log">
+                    <header class="xan-log-heading" data-log-drag>
+                        <span>EVENT LOG</span>
+                        <button class="xan-log-toggle" type="button" data-log-toggle="minimize" aria-label="Minimize Utility Box" title="Minimize Utility Box">−</button>
+                    </header>
+                    <div class="xan-log-entries" data-role="log" aria-live="polite"></div>
+                </section>
+            </section>
+            <section class="xan-utility-view" data-utility-view="COMBAT_DATA" hidden>
+                <div class="xan-combat-data" data-role="combat-data" aria-live="polite"><div class="xan-logbook-empty">No enemy selected.</div></div>
+            </section>
         </section>
-        <button class="xan-log-glyph" type="button" data-log-drag data-log-toggle="restore" aria-label="Restore event log" title="Restore event log" hidden>▤</button>
+        <button class="xan-log-glyph" type="button" data-log-drag data-log-toggle="restore" aria-label="Restore Utility Box" title="Restore Utility Box" hidden>▤</button>
 
     `;
 
@@ -3610,7 +3612,7 @@ function beginEventLogDrag(event) {
     if (!target || target.closest("[data-log-toggle]")) return;
     const dragHandle = target.closest("[data-log-drag]");
     if (!dragHandle || !state.root?.contains(dragHandle)) return;
-    const panel = dragHandle.closest(".xan-log, .xan-log-glyph");
+    const panel = dragHandle.closest(".xan-utility-box, .xan-log-glyph");
     if (!panel) return;
     const panelRect = panel.getBoundingClientRect();
     const rootRect = state.root.getBoundingClientRect();
@@ -3659,7 +3661,7 @@ function endEventLogDrag() {
 }
 
 function toggleEventLog(mode) {
-    const panel = state.root?.querySelector('[data-role="event-log"]');
+    const panel = state.root?.querySelector('[data-role="utility-box"]');
     const glyph = state.root?.querySelector(".xan-log-glyph");
     if (!panel || !glyph) return;
     const rootRect = state.root.getBoundingClientRect();
@@ -3884,7 +3886,8 @@ function connectBattle(context) {
         state.soulEtcherAbsorbResult = ["success", "failure"].includes(playerParticipant?.metadata?.soulEtcherAbsorbResult)
             ? playerParticipant.metadata.soulEtcherAbsorbResult : null;
         state.combatParticipants = snapshot?.phase === "active"
-            ? participants.filter(participant => participant.side === "party") : [];
+            ? participants.map(participant => ({ ...participant })) : [];
+        if (!state.combatParticipants.some(participant => participant.id === state.combatDataTargetId && participant.side === "enemy" && Number(participant.vitals?.hp) > 0)) state.combatDataTargetId = null;
         state.deathScreenVisible = snapshot?.phase === "ended" && snapshot.result?.outcome === "defeat";
         render();
     });
@@ -6865,6 +6868,46 @@ function renderLog() {
     container.scrollTop = container.scrollHeight;
 }
 
+function renderCombatData() {
+    const container = state.root?.querySelector('[data-role="combat-data"]');
+    if (!container) return;
+    clear(container);
+    const target = state.combatParticipants.find(participant =>
+        participant.id === state.combatDataTargetId && participant.side === "enemy" && Number(participant.vitals?.hp) > 0
+    );
+    if (!target) {
+        container.appendChild(element("div", "xan-logbook-empty", "No enemy selected."));
+        return;
+    }
+    container.appendChild(element("div", "xan-combat-data-name", target.name || "UNKNOWN"));
+    const row = (label, value) => {
+        const line = element("div", "xan-combat-data-row");
+        line.append(element("span", "xan-combat-data-label", label), element("strong", "", value));
+        container.appendChild(line);
+    };
+    const vitals = target.vitals || {};
+    row("HP", (Number(vitals.hp) || 0) + " / " + (Number(vitals.maxHp) || 0));
+    if (vitals.mp !== undefined || vitals.maxMp !== undefined) row("MP", (Number(vitals.mp) || 0) + " / " + (Number(vitals.maxMp) || 0));
+    const afflictions = (target.conditions || []).map(condition =>
+        condition.displayName || condition.name || String(condition.type || "").replace(/_/g, " ")
+    ).filter(Boolean);
+    row("AFFLICTION", afflictions.length ? afflictions.join(", ") : "NONE");
+    const ratio = Number(vitals.maxHp) > 0 ? Number(vitals.hp) / Number(vitals.maxHp) : 1;
+    const status = target.metadata?.critical === true || ratio <= 0.25 ? "CRITICAL" :
+        target.metadata?.weakened === true ? "WEAKENED" : "NORMAL";
+    row("STATUS", status);
+}
+
+function setCombatDataTarget(participantId = null) {
+    const id = typeof participantId === "string" && participantId.trim() ? participantId.trim() : null;
+    const target = id ? state.combatParticipants.find(participant =>
+        participant.id === id && participant.side === "enemy" && Number(participant.vitals?.hp) > 0
+    ) : null;
+    state.combatDataTargetId = target?.id || null;
+    if (state.root) renderCombatData();
+    return state.combatDataTargetId;
+}
+
 function addLog(text, type = "system") {
     if (!state.gameplay) {
         throw new Error(
@@ -7501,6 +7544,14 @@ function handleProductContextDocumentClick(event) {
 function handleClick(event) {
     const target = event.target;
     if (!(target instanceof Element)) return;
+    const utilityTab = target.closest("[data-utility-tab]");
+    if (utilityTab && state.root.contains(utilityTab)) {
+        state.utilityBoxTab = utilityTab.dataset.utilityTab === "COMBAT_DATA" ? "COMBAT_DATA" : "EVENT_LOG";
+        for (const button of state.root.querySelectorAll("[data-utility-tab]")) button.classList.toggle("active", button.dataset.utilityTab === state.utilityBoxTab);
+        for (const view of state.root.querySelectorAll("[data-utility-view]")) view.hidden = view.dataset.utilityView !== state.utilityBoxTab;
+        if (state.utilityBoxTab === "COMBAT_DATA") renderCombatData();
+        return;
+    }
     const logBookToggle = target.closest("[data-logbook-toggle]");
     if (logBookToggle && state.root.contains(logBookToggle)) { state.logBookOpen = !state.logBookOpen; renderLogBook(); return; }
     if (target.closest("[data-logbook-close]") && state.root.contains(target.closest("[data-logbook-close]"))) { state.logBookOpen = false; renderLogBook(); return; }
@@ -8116,6 +8167,7 @@ function render() {
     renderVitals();
     renderPanel();
     renderLog();
+    renderCombatData();
     renderLogBook();
     renderTurnMenu();
     renderDoorPrompt();
@@ -8670,6 +8722,7 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     openDoorKeyInventory,
     closeDoorKeyInventory,
     setCombatTurn,
+    setCombatDataTarget,
     setPressTurnState,
     presentBattlePhaseTransition,
     cancelBattlePhaseTransition,
