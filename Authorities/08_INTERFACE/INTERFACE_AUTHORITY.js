@@ -6922,7 +6922,7 @@ function renderCharacterSelect() {
         "Shoot":"0", "Conditional Grenade":"0 MP", "Adrenaline":"0 MP", "Sedative":"0 MP", "Craft Bullet":"PLAYER TURN",
         "Ruby // Fire Shot":"1 BULLET", "Sapphire // Ice Shot":"1 BULLET",
         "Mark":"0", "Shot Correction":"0", "Poach":"1 MP", "Bodyguard":"2 MP", "Assault":"1 MP",
-        "Wolf Form":"COMPANION TURN", "Human Form":"AUTOMATIC", "Eat":"COMPANION TURN", "Revert":"COMPANION TURN",
+        "Wolf Form":"COMPANION TURN", "Human Form":"AUTOMATIC", "Eat":"COMPANION TURN", "Revert":"COMPANION TURN", "Roar":"1 HOUND HP", "Swipe":"1 HOUND HP", "12 Chambers":"0 MP",
         "Pummel":"STANCE-DEPENDENT", "Stinger":"1 MP", "Athletics":"PLAYER TURN", "Neutral":"STANCE", "Guard // Grit":"STANCE",
         "Release":"STANCE", "Killer // Grin":"STANCE", "Take Cover — Player Combat action":"0 MP", "Coin Toss":"5 GOLD + 1 MP",
         "Haggle":"1 HP + 1 GOLD", "Bribe":"333 / 666 / 999 GOLD", "Extort":"3 MP", "Devil":"CHAMBER EFFECT",
