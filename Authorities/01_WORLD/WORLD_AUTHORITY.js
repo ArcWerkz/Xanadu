@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.16.2
+   Version: 1.16.3
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -449,6 +449,7 @@ function initialize(context = {}) {
             "moveForward",
             "turn",
             "isWalkable",
+            "findNearestWalkableTileOutsideView",
             "registerInspectableTarget",
             "updateInspectableTarget",
             "unlockDoor",
@@ -713,6 +714,13 @@ function isWalkable(x, z) {
     validateNumber(x, "Grid X");
     validateNumber(z, "Grid Z");
     return world.isWalkable(x, z);
+}
+
+function findNearestWalkableTileOutsideView(x, z) {
+    const world = requireWorld();
+    validateNumber(x, "Origin X");
+    validateNumber(z, "Origin Z");
+    return world.findNearestWalkableTileOutsideView(x, z);
 }
 
 function registerInspectableTarget(target) {
