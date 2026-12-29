@@ -86,7 +86,8 @@ function createTurnAuthority(dependencies = {}) {
     }
 
     function isAlive(participant) {
-        if (!participant || !participant.vitals) return false;
+        if (!participant || !participant.vitals ||
+            participant.active === false || participant.eligibleToAct === false) return false;
 
         const hp = participant.vitals.hp;
 
