@@ -8,7 +8,7 @@ import {
 } from "./PLAYER_ACTION_CONTRACT.js";
 
 const AUTHORITY_ID = "PLAYER_ACTION_RESOLVER";
-const AUTHORITY_VERSION = "1.1.1";
+const AUTHORITY_VERSION = "1.1.2";
 
 function createPlayerActionResolver(dependencies = {}) {
     const state = {
@@ -43,9 +43,7 @@ function createPlayerActionResolver(dependencies = {}) {
     function getHandler(action) {
         if (action.actionType === "skill") {
             if (action.source.type === "class") {
-                return action.source.id === "dosa"
-                    ? state.handlers.dosaSkill
-                    : state.handlers.classSkill;
+                return state.handlers.classSkill;
             }
 
             if (action.source.type === "player") {
@@ -57,9 +55,7 @@ function createPlayerActionResolver(dependencies = {}) {
 
         if (action.actionType === "ability") {
             if (action.source.type === "class") {
-                return action.source.id === "dosa"
-                    ? state.handlers.dosaSkill
-                    : state.handlers.classSkill;
+                return state.handlers.classSkill;
             }
 
             return action.source.type === "player"
