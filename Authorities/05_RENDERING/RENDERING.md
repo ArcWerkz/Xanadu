@@ -55,4 +55,4 @@ World Instance remains the owner of the camera and render loop. The free-floatin
 
 ## Stalker footprint decal
 
-The Stalker footprint is a World-owned floor mesh textured from `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`. Rendering Authority does not own or animate it; World Instance loads and animates the decal alongside Player movement.
+The existing Stalker marker produces a World-owned floor mesh textured from `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`. Rendering Authority does not own or animate it; World Instance loads and animates the decal alongside Player movement.
