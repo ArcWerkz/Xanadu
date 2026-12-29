@@ -212,6 +212,10 @@ The bridge currently covers objects registered in the observation-target registr
 World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Reference lookup resolves observation-target IDs, including the `talker-eye-` registration form used for World-owned Talkers. Highlighting is performed by World Instance using a gold Box3 outline around the live target. Only one highlight is retained; replacing it disposes the prior helper, and unregistering the highlighted target clears its helper. Lookup returns null for unknown or non-visible targets; highlighting returns false when the target is missing or not visible. Highlighting does not mutate World persistence or object behavior.
 
 
+## Off-screen walkable tile resolver API — World Instance 1.7.28
+
+World Instance exposes `findNearestWalkableTileOutsideView(originX, originZ)` directly on its frozen instance API. The method already owns the camera-frustum and walkability checks; this export makes the implementation available to World Authority, which validates the required method during initialization and delegates the Stalker footprint tile query to it. The method returns the nearest eligible floor tile as `{ x, z }`, or `null` when no candidate exists. No selection logic, collision behavior, or World Authority contract is changed.
+
 ## Stalker footprint decal presentation
 
 World Instance owns the floor-level paired-footprint decal produced by the existing Stalker marker. It loads `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg` onto a horizontal **1 × 1 world-unit plane**, matching one floor tile. The transparent artwork is scaled to approximate the foot dimensions of a bipedal person about **5 ft 11 in (1.80 m)** tall; the transparent plane remains tile-sized for alignment and resolution.
