@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.193
+   Version: 1.9.194
 
    Responsibilities:
    - Register all runtime authorities.
@@ -8350,7 +8350,7 @@ function getBattleRoomRegion(tiles, player) {
     if (!Array.isArray(tiles) || !player) return null;
     const tileMap = new Map(tiles.map(tile => [tile.x + "," + tile.z, tile]));
     const start = tileMap.get(Math.floor(player.x) + "," + Math.floor(player.z));
-    if (!start || !["battleRoom", "bossRoom"].includes(start.terrain)) return null;
+    if (!start || !["battleRoom", "bossRoom", "battleRoomDark"].includes(start.terrain)) return null;
     const visited = new Set(), queue = [{ x: start.x, z: start.z }], region = [];
     visited.add(start.x + "," + start.z);
     while (queue.length) {
@@ -8507,7 +8507,7 @@ function prepareBattleMapForEncounter(encounter) {
     const arrivalTile = arrival && battleMap.tiles.find(tile => tile.x === arrival.x && tile.z === arrival.z);
     if (!arrival || !Number.isInteger(arrival.x) || !Number.isInteger(arrival.z) ||
         !Number.isInteger(arrival.direction) || arrival.direction < 0 || arrival.direction > 3 ||
-        !arrivalTile || !["battleRoom", "bossRoom"].includes(arrivalTile.terrain)) {
+        !arrivalTile || !["battleRoom", "bossRoom", "battleRoomDark"].includes(arrivalTile.terrain)) {
         throw new Error("[XANADU] The authored Battle Map requires a valid Battle Player marker on Battle Room or Boss Room terrain.");
     }
     const roomProfile = getBattleRoomRegion(battleMap.tiles, arrival);
