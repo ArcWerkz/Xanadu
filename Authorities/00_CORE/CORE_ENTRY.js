@@ -44,6 +44,9 @@ import { createHostileBlobRuntime }
 import { createWorldBlobRuntime }
     from "../01_WORLD/WORLD_BLOB_COMMIT_ADAPTER.js";
 
+import { createBattleBlobRuntime }
+    from "../07_GAMEPLAY/BATTLE_BLOB_COMMIT_ADAPTER.js";
+
 import { PLAYER_CLASS_ABILITIES }
     from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 
@@ -141,6 +144,7 @@ import {
 let gameplayBlobRuntime = null;
 let hostileBlobRuntime = null;
 let worldBlobRuntime = null;
+let battleBlobRuntime = null;
 let worldRestoreUnsubscribe = null;
 let talkerMapData = null;
 const talkerRecords = new Map();
@@ -210,6 +214,44 @@ function startGameplayBlobCapture() {
         authorityVersion: GAME_STATE_AUTHORITY.version
     });
     return gameplayBlobRuntime;
+}
+
+
+function startBattleBlobCapture(captureInitialState = true) {
+    if (battleBlobRuntime) {
+        battleBlobRuntime.close().catch(error => console.error("[XANADU] Previous Battle capture did not close cleanly.", error));
+        battleBlobRuntime = null;
+    }
+    const sessionId = getSessionSeed();
+    if (!sessionId) {
+        console.error("[XANADU] Battle persistence was not started because the canonical session seed is missing.");
+        return null;
+    }
+    battleBlobRuntime = createBattleBlobRuntime({
+        battleAuthority: BATTLE_AUTHORITY,
+        turnAuthority: TURN_AUTHORITY,
+        sessionId,
+        captureInitialState,
+        onError: (error, context) => console.error("[XANADU] Battle persistence capture failed.", context, error)
+    });
+    if (!battleBlobRuntime.enabled) {
+        console.warn("[XANADU] Battle persistence is disabled for this session.", battleBlobRuntime.error);
+        return battleBlobRuntime;
+    }
+    if (typeof window !== "undefined") {
+        window.XANADU_BATTLE_PERSISTENCE = Object.freeze({
+            getStatus: () => battleBlobRuntime?.getStatus?.() || { enabled: false },
+            readBlob: token => battleBlobRuntime?.receptacle?.readBlob?.(token),
+            readLatestRevisionRecord: () => battleBlobRuntime?.receptacle?.readLatestRevisionRecord?.(),
+            readRevisionRecord: sequence => battleBlobRuntime?.receptacle?.readRevisionRecord?.(sequence),
+            restoreExact: token => battleBlobRuntime?.restoreExact?.(token)
+        });
+    }
+    console.info("[XANADU] Battle blob capture connected.", {
+        sessionId, battleAuthorityVersion: BATTLE_AUTHORITY.version,
+        turnAuthorityVersion: TURN_AUTHORITY.version
+    });
+    return battleBlobRuntime;
 }
 
 function connectWorldRestoreProjection() {
@@ -1269,14 +1311,16 @@ function publishGamblerCylinderState(cylinderState) {
     if (
         JSON.stringify(participant.metadata?.gamblerCylinder) === JSON.stringify(slots) &&
         JSON.stringify(participant.metadata?.gamblerValidator ?? null) === JSON.stringify(validator) &&
-        JSON.stringify(participant.metadata?.gamblerLastLanding ?? null) === JSON.stringify(lastLanding)
+        JSON.stringify(participant.metadata?.gamblerLastLanding ?? null) === JSON.stringify(lastLanding) &&
+        Number(participant.metadata?.gamblerSpinSequence || 0) === Number(cylinderState.spinSequence || 0)
     ) return true;
     BATTLE_AUTHORITY.updateParticipant("player", {
         metadata: {
             ...(participant.metadata || {}),
             gamblerCylinder: slots,
             gamblerValidator: validator,
-            gamblerLastLanding: lastLanding
+            gamblerLastLanding: lastLanding,
+            gamblerSpinSequence: Number(cylinderState.spinSequence) || 0
         }
     });
     return true;
@@ -1290,12 +1334,14 @@ function getGamblerCylinderState() {
     }
     if (GAME_STATE_AUTHORITY.getPlayerState().class !== "gambler") return null;
     if (!gamblerCylinderState || gamblerCylinderState.encounterId !== battle.encounterId) {
+        const player = BATTLE_AUTHORITY.getParticipant("player");
+        const metadata = player?.metadata || {};
         gamblerCylinderState = {
             encounterId: battle.encounterId,
-            sharpshooterSlots: Array(6).fill(null),
-            validator: null,
-            lastLanding: null,
-            spinSequence: 0
+            sharpshooterSlots: Array.isArray(metadata.gamblerCylinder) ? metadata.gamblerCylinder.map(entry => entry ? { ...entry } : null) : Array(6).fill(null),
+            validator: metadata.gamblerValidator ? { ...metadata.gamblerValidator } : null,
+            lastLanding: metadata.gamblerLastLanding ? { ...metadata.gamblerLastLanding } : null,
+            spinSequence: Math.max(0, Number(metadata.gamblerSpinSequence) || 0)
         };
     }
     publishGamblerCylinderState(gamblerCylinderState);
@@ -9446,6 +9492,7 @@ console.info(
         startGameplayBlobCapture();
                     startHostileBlobCapture();
                     startWorldBlobCapture();
+                    startBattleBlobCapture();
 
         const xmapArchives = runtime.getAsset("xmapArchives");
         if (xmapArchives instanceof Map && xmapArchives.size) {
@@ -9480,6 +9527,7 @@ console.info(
            ================================================= */
 
         connectBattleSystems(runtime);
+        startBattleBlobCapture();
         WORLD_AUTHORITY.setStepHandler(handlePlayerStep);
         WORLD_AUTHORITY.setEncounterStepModifier(() => {
             if (spectreProtectionStepsRemaining <= 0) return 1;
@@ -9571,6 +9619,10 @@ console.info(
                         worldBlobRuntime.close().catch(error => console.error("[XANADU] World capture close failed during fresh-session reset.", error));
                         worldBlobRuntime = null;
                     }
+                    if (battleBlobRuntime) {
+                        battleBlobRuntime.close().catch(error => console.error("[XANADU] Battle capture close failed during fresh-session reset.", error));
+                        battleBlobRuntime = null;
+                    }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
                     startGameplayBlobCapture();
@@ -9609,6 +9661,10 @@ console.info(
                     if (worldBlobRuntime) {
                         worldBlobRuntime.close().catch(error => console.error("[XANADU] World capture close failed during menu reset.", error));
                         worldBlobRuntime = null;
+                    }
+                    if (battleBlobRuntime) {
+                        battleBlobRuntime.close().catch(error => console.error("[XANADU] Battle capture close failed during menu reset.", error));
+                        battleBlobRuntime = null;
                     }
                     GAME_STATE_AUTHORITY.resetSession();
                     plantSessionSeed();
