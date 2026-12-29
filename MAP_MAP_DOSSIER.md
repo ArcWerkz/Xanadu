@@ -310,3 +310,72 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
   - Shuts down the temporary World Instance and revokes the prior image URL to avoid retaining preview renderer resources.
   - Preview remains a captured image, not a continuously interactive viewport; full live GL interaction remains outstanding.
 - Verification: source-level checks only. Browser rendering and visual correctness have not been tested.
+
+
+## 17. Implementation pass 8 — transient Map-Map preview simulation
+
+- `Authorities/01_WORLD/WORLD_INSTANCE.js`
+  - Advanced World Instance version from `1.7.38` to `1.7.39`.
+  - Added the optional `previewMapMap` construction input for isolated preview instances only. Passing this input to a gameplay World Instance is rejected.
+  - The transient preview payload takes precedence over the map asset payload for that preview instance. Existing gameplay loading continues to read the authored XMAP `mapMap` payload.
+  - Preview values are consumed by the same runtime light/emitter construction path; they are not copied into World Authority state, baked into geometry, or written to the map asset by World Instance.
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - The Map-Map Viewfinder now passes the current editor Map-Map state as `previewMapMap`, separately from the base map geometry asset.
+  - The temporary World Instance is rebuilt from the current editor state after each Map-Map edit and shut down after snapshot capture. This includes unsaved in-memory changes and keeps preview simulation separate from runtime asset state.
+- `MAP_MAP_DOSSIER.md`
+  - Recorded the transient preview contract and separation between preview overrides and the authored XMAP payload.
+- Verification: source-level anchor and data-flow checks only. No browser/WebGL visual test or XMAP fixture round-trip was run. Ambient occlusion is still not simulated by this pass; it requires a genuine surface-attenuation implementation rather than an ambient-light multiplier.
+
+## 18. Persistence versus runtime-generated render data — clarified contract
+
+**User clarification — 2026-12-29**
+
+Map-Map persists authored settings and placements. It does not persist accelerated or renderer-generated GL data.
+
+### Persist in XMAP
+
+Persist the authored inputs needed to reconstruct the intended result, including (when their editor controls and runtime consumers are implemented):
+
+- Light color, intensity, warmth/coolness, and authored placement.
+- Candleholder emitter placement offsets.
+- Structure-specific material/texture assignments, including wall material swaps.
+- Prop placement, pin/anchor configuration, and authored snap-point positions or relationships.
+- Zone event-instance identity and its tile footprint.
+- Other authored configuration explicitly defined by the Map-Map editor.
+
+These are configuration values, not baked render resources.
+
+### Generate at runtime
+
+Do not serialize transient renderer resources, including:
+
+- Three.js objects and scene graph instances.
+- GPU buffers, vertex/index buffers, VAOs, and uploaded texture resources.
+- Compiled shader/program state and renderer caches.
+- Generated geometry or other accelerated render data that can be reconstructed from authored settings.
+
+Runtime rebuilds these resources from the XMAP settings and the available assets. The Viewfinder similarly constructs a disposable temporary runtime scene from the current editor state, including unsaved changes. It does not bake the scene or write generated render data back into XMAP.
+
+### Lighting and ambient occlusion boundary
+
+The current implementation has point-light construction for authored Light settings and Candleholder emitter offsets. **Xanadu does not yet have a shadow pipeline.** Ambient AO power is currently only an authored value; it is not evidence of working AO, shadowing, or surface attenuation. Do not simulate AO by changing general ambient-light intensity, and do not claim shadow support until a real pipeline is implemented.
+
+### Implementation consequences
+
+1. Authored configuration must survive XMAP save/load, floor cloning, undo, and export.
+2. Runtime consumers must reconstruct the corresponding scene/material/placement behavior from that configuration.
+3. The preview must use the same runtime consumers as gameplay where possible, but keep its overrides transient and isolated.
+4. GPU/GL resources remain runtime-owned and disposable; they are never Map-Map persistence payload.
+5. Material and prop/snap work must integrate with existing asset and geometry authorities rather than introduce parallel asset or renderer pipelines.
+
+**Status after this clarification:** this section defines the persistence/runtime boundary. It does not claim that wall material overrides, prop model previews, snap editing, Zone footprints, or AO/shadows are implemented.
+
+## 19. Implementation pass 9 — Viewfinder rebuild coalescing
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Map-Map Viewfinder rebuild requests are now coalesced behind a 220 ms debounce. Rapid consecutive authoring changes no longer each construct and render a disposable World Instance.
+  - A newer request invalidates the prior render token and shuts down any currently active temporary preview instance before the next rebuild is scheduled.
+  - Closing the Map-Map applet cancels the pending debounce and invalidates in-flight work, in addition to the existing renderer/object-URL cleanup.
+  - Authored Map-Map state still updates immediately; only the expensive snapshot refresh is delayed/coalesced.
+- Verification: source-level checks confirmed the debounce, call-site routing, cancellation, and cleanup anchors after the commit. No browser/WebGL timing benchmark or visual regression test was available in this pass.
+- This is a preview responsiveness improvement only. It does not implement per-ID XML material overrides, material dropdown application, prop/snap editing, Zone behavior, or AO.

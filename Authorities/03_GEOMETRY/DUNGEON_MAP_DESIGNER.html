@@ -721,7 +721,7 @@ function openMapMapApplet(key){
     item.addEventListener("click",()=>openMapMapApplet(objectKey));list.appendChild(item);
   }
   render();
-  ensureMapMapObject(key);renderMapMapControls(key);renderMapMapViewfinder(key);
+  ensureMapMapObject(key);renderMapMapControls(key);scheduleMapMapViewfinder(key);
   const dialog=document.getElementById("mapMapDialog");dialog.style.display="flex";dialog.setAttribute("aria-hidden","false");
   document.getElementById("mapMapClose").focus();
 }
@@ -759,7 +759,7 @@ function renderMapMapControls(key){
 function updateMapMapRecord(key,section,value){
   ensureMapMapObject(key);snapshot();mapMapData.data.objects[key][section]=value;
   const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
-  renderMapMapControls(key);renderMapMapViewfinder(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
+  renderMapMapControls(key);scheduleMapMapViewfinder(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
 }
 document.addEventListener("DOMContentLoaded",()=>{document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);document.getElementById("mapMapDialog").addEventListener("click",event=>{if(event.target.id==="mapMapDialog")closeMapMapApplet();});});
 canvas.addEventListener("pointerdown",e=>{
@@ -1193,14 +1193,21 @@ document.getElementById("undo").disabled=true;
       <section class="mapMapPane" id="mapMapStructurePane"><h2>STRUCTURE EDITOR</h2><div class="mapMapSurface">Structure GL preview and snap-point editing are not connected yet.</div></section>
       <section class="mapMapPane" id="mapMapConfigPane"><h2>OBJECT LIGHTING · AMBIENT</h2><div id="mapMapConfigForm"></div></section>
     </div>
-    <div id="mapMapFooter">Applet shell · authoring controls and runtime preview are not yet wired.</div>
+    <div id="mapMapFooter">Map-Map preview · temporary runtime simulation · not baked.</div>
   </div>
 </div>
 <script>
 let previewWorldInstance=null,previewObjectUrl=null,previewRenderToken=0;
-let mapMapPreviewWorldInstance=null,mapMapPreviewObjectUrl=null,mapMapPreviewToken=0,mapMapWorldModulePromise=null;
+let mapMapPreviewWorldInstance=null,mapMapPreviewObjectUrl=null,mapMapPreviewToken=0,mapMapWorldModulePromise=null,mapMapPreviewTimer=null;
+function scheduleMapMapViewfinder(placementKey){
+  mapMapPreviewToken++;
+  if(mapMapPreviewTimer!==null){clearTimeout(mapMapPreviewTimer);mapMapPreviewTimer=null;}
+  mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
+  mapMapPreviewTimer=setTimeout(()=>{mapMapPreviewTimer=null;renderMapMapViewfinder(placementKey);},220);
+}
 function closeMapMapViewfinder(){
   mapMapPreviewToken++;
+  if(mapMapPreviewTimer!==null){clearTimeout(mapMapPreviewTimer);mapMapPreviewTimer=null;}
   mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
   if(mapMapPreviewObjectUrl)URL.revokeObjectURL(mapMapPreviewObjectUrl);mapMapPreviewObjectUrl=null;
   const image=document.getElementById("mapMapViewfinderImage"),status=document.getElementById("mapMapViewfinderStatus");
@@ -1228,14 +1235,14 @@ async function renderMapMapViewfinder(placementKey){
     const placements=[...floor.placements].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");const chest=floor.chestSettings.get(key);return {x:Number(x),z:Number(z),slot,direction:direction||null,type,...(chest?{accessoryType:chest.accessoryType||"random",accessoryRarity:chest.accessoryRarity||"random"}:{})};});
     const walls=[...floor.walls].map(([key,value])=>value?.kind==="segment"?{...value}:{x:Number(key.split(",")[0]),z:Number(key.split(",")[1]),profile:value});
     const voids=[];for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++)if(floor.cells[z*floor.width+x]==="black")voids.push({x,z});
-    const mapData={format:"XANADU_DUNGEON_MAP_V1",id:floor.mapBaseName,width:floor.width,height:floor.height,tiles,edges,voids,placements,walls,transitions:[...floor.transitions.values()],voidSettings:floor.voidSettings,wallHeight:floor.wallHeight,mapMap:floor.mapMap||mapMapData||null};
+    const mapData={format:"XANADU_DUNGEON_MAP_V1",id:floor.mapBaseName,width:floor.width,height:floor.height,tiles,edges,voids,placements,walls,transitions:[...floor.transitions.values()],voidSettings:floor.voidSettings,wallHeight:floor.wallHeight};
     const [selectedX,selectedZ]=placementKey.split(",").map(Number);
     const occupied=new Set(placements.filter(item=>item.slot==="center"&&["pillar","chest"].includes(item.type)).map(item=>item.x+","+item.z));
     const previewTile=tiles.filter(tile=>!occupied.has(tile.x+","+tile.z)).sort((a,b)=>(Math.abs(a.x-selectedX)+Math.abs(a.z-selectedZ))-(Math.abs(b.x-selectedX)+Math.abs(b.z-selectedZ)))[0];
     if(!previewTile)throw new Error("The active floor has no unoccupied walkable tile for the Viewfinder camera.");
     const previewPosition={x:previewTile.x,z:previewTile.z,direction:0};
     const canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;
-    mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewOnly:true,previewWidth:960,previewHeight:540});
+    mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewMapMap:floor.mapMap||mapMapData||null,previewOnly:true,previewWidth:960,previewHeight:540});
     mapMapPreviewWorldInstance.setPlayerPosition(previewPosition);
     const blob=await mapMapPreviewWorldInstance.renderSnapshot();
     mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;

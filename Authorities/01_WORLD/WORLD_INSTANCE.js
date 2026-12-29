@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.38
+   Version: 1.7.40
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -428,7 +428,12 @@ export function createWorldInstance(options = {}) {
        MAP-MAP LIGHT OVERRIDES
        ----------------------------------------------------- */
 
-    const mapMapPayload = mapData?.mapMap || null;
+    if (options.previewMapMap !== undefined && !previewOnly) {
+        throw new TypeError("[XANADU] Transient Map-Map overrides are available only on isolated preview instances.");
+    }
+    let mapMapPayload = options.previewMapMap !== undefined
+        ? options.previewMapMap
+        : (mapData?.mapMap || null);
     if (mapMapPayload !== null && (
         mapMapPayload.version !== 1 ||
         !mapMapPayload.data ||
@@ -437,7 +442,8 @@ export function createWorldInstance(options = {}) {
     )) {
         throw new TypeError("[XANADU] World Instance received invalid Map-Map data.");
     }
-    const mapMapObjects = mapMapPayload?.data?.objects;
+    let mapMapObjects = mapMapPayload?.data?.objects;
+    const mapMapLights = new Map();
     if (mapMapObjects !== undefined && (
         !mapMapObjects ||
         typeof mapMapObjects !== "object" ||
@@ -482,6 +488,7 @@ export function createWorldInstance(options = {}) {
             placement.z + 0.5 + offsetZ
         );
         world.add(light);
+        mapMapLights.set(placementKey, light);
     }
 
     /* -----------------------------------------------------
@@ -2632,6 +2639,69 @@ export function createWorldInstance(options = {}) {
     if (!previewOnly) render();
 
     /* -----------------------------------------------------
+       MAP-MAP LIVE PREVIEW UPDATES
+       ----------------------------------------------------- */
+
+    function updateMapMapData(payload) {
+        if (payload !== null && (
+            !payload || payload.version !== 1 || !payload.data ||
+            typeof payload.data !== "object" || Array.isArray(payload.data)
+        )) {
+            throw new TypeError("[XANADU] World Instance received invalid Map-Map data.");
+        }
+        const objects = payload?.data?.objects || {};
+        if (!objects || typeof objects !== "object" || Array.isArray(objects)) {
+            throw new TypeError("[XANADU] Map-Map object settings must be an object.");
+        }
+        for (const placement of mapData?.placements || []) {
+            const key = [placement.x, placement.z, placement.slot || "center", placement.direction || "", placement.type].join(",");
+            const settings = objects[key]?.light;
+            let light = mapMapLights.get(key);
+            if (!settings || settings.enabled !== true) {
+                if (light) { world.remove(light); mapMapLights.delete(key); }
+                continue;
+            }
+            const intensity = Number(settings.intensity), warmth = Number(settings.warmth);
+            const offsetX = Number(settings.offsetX), offsetZ = Number(settings.offsetZ);
+            if (!Number.isFinite(intensity) || intensity < 0 || intensity > 10 ||
+                !Number.isFinite(warmth) || warmth < -1 || warmth > 1 ||
+                !Number.isFinite(offsetX) || offsetX < -10 || offsetX > 10 ||
+                !Number.isFinite(offsetZ) || offsetZ < -10 || offsetZ > 10 ||
+                typeof settings.color !== "string" || !/^#[0-9a-fA-F]{6}$/.test(settings.color)) {
+                throw new TypeError("[XANADU] Map-Map Light settings are outside their supported ranges.");
+            }
+            const color = new THREE.Color(settings.color);
+            color.lerp(new THREE.Color(warmth < 0 ? 0x9bbcff : 0xffa45c), Math.abs(warmth) * 0.65);
+            if (!light) {
+                light = new THREE.PointLight(color, intensity, 8, 2);
+                light.name = "MAP_MAP_LIGHT_" + key;
+                mapMapLights.set(key, light);
+                world.add(light);
+            }
+            light.color.copy(color);
+            light.intensity = intensity;
+            light.position.set(placement.x + 0.5 + offsetX, 1.4, placement.z + 0.5 + offsetZ);
+        }
+        mapMapPayload = payload;
+        mapMapObjects = objects;
+        for (const placement of mapData?.placements || []) {
+            if (placement.type !== "candle" || placement.slot !== "center") continue;
+            const id = "candle_map_" + (mapData.id || "map") + "_" + placement.x + "_" + placement.z;
+            const candle = candleById.get("candle_" + id);
+            if (!candle) continue;
+            const key = [placement.x, placement.z, "center", "", "candle"].join(",");
+            const holder = objects[key]?.candleholder || {};
+            const offsets = [holder.offsetX ?? 0, holder.offsetY ?? 0, holder.offsetZ ?? 0].map(Number);
+            if (!offsets.every(Number.isFinite) || offsets[0] < -10 || offsets[0] > 10 ||
+                offsets[1] < -5 || offsets[1] > 5 || offsets[2] < -10 || offsets[2] > 10) {
+                throw new TypeError("[XANADU] Map-Map Candleholder offsets are outside their supported ranges.");
+            }
+            candle.light.position.set(offsets[0], 0.4 + offsets[1], offsets[2]);
+        }
+        return true;
+    }
+
+    /* -----------------------------------------------------
        MATERIAL TARGET ACCESS
        ----------------------------------------------------- */
 
@@ -2982,6 +3052,7 @@ export function createWorldInstance(options = {}) {
         getMaterialTargets,
         getMaterialTargetMeshes,
         getMaterialTargetCounts,
+        updateMapMapData,
 
         shutdown() {
             running = false;
@@ -2999,6 +3070,8 @@ export function createWorldInstance(options = {}) {
             for (const id of [...stalkerFootprintDecals.keys()]) {
                 removeStalkerFootprintDecal(id);
             }
+            for (const light of mapMapLights.values()) world.remove(light);
+            mapMapLights.clear();
             stalkerFootprintTexture?.dispose();
             stalkerFootprintTexture = null;
 
