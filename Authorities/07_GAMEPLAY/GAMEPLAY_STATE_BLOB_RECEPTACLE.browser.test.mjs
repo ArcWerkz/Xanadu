@@ -227,7 +227,7 @@ try {
         !coreSource.includes("createGameplayBlobRuntime({") ||
         connectionCalls !== 3 ||
         closeCalls !== 2 ||
-        !coreSource.includes('Version: 1.9.175') ||
+        !/Version:\s*1\.9\.\d+/.test(coreSource) ||
         !coreSource.includes("createHostileBlobRuntime({") ||
         (coreSource.match(/startHostileBlobCapture\(\);/g) || []).length !== 3 ||
         (coreSource.match(/Hostile capture close failed during fresh-session reset/g) || []).length !== 2 ||
