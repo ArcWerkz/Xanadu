@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.177
+   Version: 1.9.178
 
    Responsibilities:
    - Register all runtime authorities.
@@ -5337,7 +5337,7 @@ function applyCombatDamage(targetId, baseAmount, sourceActorId = null, suppressW
         const criticalHp = Math.max(0, Number(target.vitals.maxHp) || Number(GAME_STATE_AUTHORITY.getPlayerState()?.maxHp) || 0) * 0.2;
         if (bakanekoCoin.rolled === true) {
             if (hp <= 0) hp = 1;
-        } else if (hp < criticalHp) {
+        } else if (damage > 0 && hp < criticalHp) {
             if (Math.random() < MEDIUM_CHANCE) {
                 resolvedTargetConditions = targetConditions.map((condition, index) =>
                     index === bakanekoCoinIndex ? { ...condition, rolled: true } : condition
@@ -6640,7 +6640,6 @@ async function resolveRoundEffects() {
     try {
     if (BATTLE_AUTHORITY.getState().phase !== "active") return;
 
-    resolveBakanekoCoinRoundEnd();
     resolveSoulEtcherRoundEnd();
 
     for (const participant of BATTLE_AUTHORITY.getParticipants()) {
@@ -6946,6 +6945,7 @@ async function resolveRoundEffects() {
             logCombat("Dog's Brace expired.");
         }
     }
+    resolveBakanekoCoinRoundEnd();
     flushPendingEnemyRewards();
     finishBattleIfResolved();
 
@@ -10883,8 +10883,26 @@ console.info(
                             ]
                         });
 
+                        // Resolve both chance branches independently before applying either effect.
+                        const instantKillSucceeded = Math.random() < MEDIUM_CHANCE;
+                        const yomaBacklashSucceeded = Math.random() < LOW_CHANCE;
                         let purifyKilled = false;
-                        if (Math.random() < LOW_CHANCE) {
+
+                        if (instantKillSucceeded) {
+                            const latestTarget = BATTLE_AUTHORITY.getParticipant(target.id);
+                            if (latestTarget?.vitals?.hp > 0) {
+                                BATTLE_AUTHORITY.updateParticipant(target.id, {
+                                    vitals: { ...latestTarget.vitals, hp: 0 }
+                                });
+                                recordEnemyDefeat(target.id);
+                                purifyKilled = true;
+                                logCombat("Purify transformed fortune: " + target.name + " was instantly destroyed.");
+                            }
+                        } else {
+                            logCombat("Purify's instant destruction did not manifest against " + target.name + ".");
+                        }
+
+                        if (yomaBacklashSucceeded) {
                             const yomaTargets = [
                                 ...BATTLE_AUTHORITY.getParticipants("enemy").filter(participant => participant.vitals?.hp > 0),
                                 BATTLE_AUTHORITY.getParticipant("dog")
@@ -10898,21 +10916,14 @@ console.info(
                                 if (maxHp <= 0) continue;
                                 applyCombatDamage(yoma.id, maxHp * 0.5, null, true, true, false, true);
                                 const after = BATTLE_AUTHORITY.getParticipant(yoma.id);
-                                if (yoma.side === "enemy" && beforeHp > 0 && Number(after?.vitals?.hp) <= 0) purifyKilled = true;
+                                if (yoma.side === "enemy" && beforeHp > 0 && Number(after?.vitals?.hp) <= 0) {
+                                    recordEnemyDefeat(yoma.id);
+                                    purifyKilled = true;
+                                }
                             }
                             logCombat("Purify's misfortune spread through every living Yōma, including Dog, for 50% MAX HP.");
-                        }
-
-                        const latestTarget = BATTLE_AUTHORITY.getParticipant(target.id);
-                        if (latestTarget?.vitals?.hp > 0 && Math.random() < MEDIUM_CHANCE) {
-                            BATTLE_AUTHORITY.updateParticipant(target.id, {
-                                vitals: { ...latestTarget.vitals, hp: 0 }
-                            });
-                            recordEnemyDefeat(target.id);
-                            purifyKilled = true;
-                            logCombat("Purify transformed fortune: " + target.name + " was instantly destroyed.");
-                        } else if (latestTarget?.vitals?.hp > 0) {
-                            logCombat("Purify's instant destruction did not manifest against " + target.name + ".");
+                        } else {
+                            logCombat("Purify's Yōma backlash did not manifest.");
                         }
 
                         flushPendingEnemyRewards();
