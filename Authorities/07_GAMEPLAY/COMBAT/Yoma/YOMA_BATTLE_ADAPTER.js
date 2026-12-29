@@ -2,7 +2,7 @@
 /*
  * XANADU — YŌMA BATTLE ADAPTER
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/Yoma/YOMA_BATTLE_ADAPTER.js
- * Version: 1.3.4
+ * Version: 1.3.5
  *
  * Responsibilities:
  * - Listen for Battle Authority lifecycle events.
@@ -23,7 +23,7 @@
 import { getYomaDefinition } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_BATTLE_ADAPTER";
-const AUTHORITY_VERSION = "1.3.4";
+const AUTHORITY_VERSION = "1.3.5";
 
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
@@ -203,7 +203,16 @@ export function createYomaBattleAdapter() {
     function removeActiveInstances() {
         if (!instanceAuthority) return;
 
-        const instanceIds = Array.from(activeInstances.keys());
+        // The Instance Authority is the source of truth for scene objects.
+        // Sweep every battle-scoped instance, not only IDs still present in
+        // this adapter's local registry; this prevents duplicate or orphaned
+        // models when a battle is restored or the World root is rebound.
+        const instanceIds = new Set(activeInstances.keys());
+        if (typeof instanceAuthority.getYomaInstanceRecords === "function") {
+            for (const record of instanceAuthority.getYomaInstanceRecords()) {
+                if (record.id.startsWith("battle-")) instanceIds.add(record.id);
+            }
+        }
 
         for (const instanceId of instanceIds) {
             try {
