@@ -4,6 +4,7 @@
 - World Instance **1.7.49** now derives a full 1×1 tile footprint for each stair transition and each Area Transition endpoint. Hidden footprint colliders are registered as placement obstacles for runtime-spawned actors, while remaining excluded from Player movement occupancy so the Player can enter and activate the transition.
 - World Authority advanced to **1.16.4** and exposes immutable derived records through `getTransitionFootprints()`. No serialized map field, XMAP version, Dungeon Builder version, or transition-routing behavior changed.
 - Updated World, Geometry, and Maps README contracts. Static source inspection only; live browser actor-placement and stair/portal traversal tests remain outstanding.
+- Reconciled the World dossier's current Authority versions and Map-Map Zone / UV scope; the Maps README now distinguishes Trap / Trigger event Zones from transition footprints.
 
 ## 2026-12-29 — Add confirmed import and append-only XMAP cache
 
