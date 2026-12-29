@@ -706,7 +706,7 @@ function applyAt(event){
   }
 }
 
-function closeMapMapApplet(){const dialog=document.getElementById("mapMapDialog");if(!dialog)return;dialog.style.display="none";dialog.setAttribute("aria-hidden","true");}
+function closeMapMapApplet(){const dialog=document.getElementById("mapMapDialog");if(!dialog)return;dialog.style.display="none";dialog.setAttribute("aria-hidden","true");closeMapMapViewfinder();}
 function openMapMapApplet(key){
   if(!key||!placements.has(key))return;
   const [x,z,slot,side,type]=key.split(","),roomType=cells[keyCell(Number(x),Number(z))]||"unknown";
@@ -721,7 +721,7 @@ function openMapMapApplet(key){
     item.addEventListener("click",()=>openMapMapApplet(objectKey));list.appendChild(item);
   }
   render();
-  ensureMapMapObject(key);renderMapMapControls(key);
+  ensureMapMapObject(key);renderMapMapControls(key);renderMapMapViewfinder(key);
   const dialog=document.getElementById("mapMapDialog");dialog.style.display="flex";dialog.setAttribute("aria-hidden","false");
   document.getElementById("mapMapClose").focus();
 }
@@ -759,7 +759,7 @@ function renderMapMapControls(key){
 function updateMapMapRecord(key,section,value){
   ensureMapMapObject(key);snapshot();mapMapData.data.objects[key][section]=value;
   const floor=floorLayers[activeFloorIndex];if(floor)floor.mapMap=JSON.parse(JSON.stringify(mapMapData));
-  renderMapMapControls(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
+  renderMapMapControls(key);renderMapMapViewfinder(key);document.getElementById("mapMapFooter").textContent="Map-Map settings saved to active floor state · "+section.toUpperCase()+".";
 }
 document.addEventListener("DOMContentLoaded",()=>{document.getElementById("mapMapClose").addEventListener("click",closeMapMapApplet);document.getElementById("mapMapDialog").addEventListener("click",event=>{if(event.target.id==="mapMapDialog")closeMapMapApplet();});});
 canvas.addEventListener("pointerdown",e=>{
@@ -1188,7 +1188,7 @@ document.getElementById("undo").disabled=true;
   <div id="mapMapPanel">
     <div id="mapMapHeader"><strong id="mapMapTitle">MAP-MAP</strong><span id="mapMapContext"></span><button class="action" id="mapMapClose" type="button">CLOSE</button></div>
     <div id="mapMapWorkspace">
-      <section class="mapMapPane" id="mapMapRoomPane"><h2>ROOM VIEW · VIEWFINDER</h2><div class="mapMapSurface">Room GL preview is not connected yet.</div></section>
+      <section class="mapMapPane" id="mapMapRoomPane"><h2>ROOM VIEW · VIEWFINDER</h2><div class="mapMapSurface"><img id="mapMapViewfinderImage" alt="Live Map-Map room view" style="display:none;width:100%;height:100%;object-fit:contain;background:#08090b"><span id="mapMapViewfinderStatus">Preparing runtime room view…</span></div></section>
       <section class="mapMapPane" id="mapMapPropPane"><h2>PROP BROWSER</h2><div id="mapMapObjectList"></div><div class="mapMapSurface">Select an object above. Model preview is not connected yet.</div></section>
       <section class="mapMapPane" id="mapMapStructurePane"><h2>STRUCTURE EDITOR</h2><div class="mapMapSurface">Structure GL preview and snap-point editing are not connected yet.</div></section>
       <section class="mapMapPane" id="mapMapConfigPane"><h2>OBJECT LIGHTING · AMBIENT</h2><div id="mapMapConfigForm"></div></section>
@@ -1198,6 +1198,54 @@ document.getElementById("undo").disabled=true;
 </div>
 <script>
 let previewWorldInstance=null,previewObjectUrl=null,previewRenderToken=0;
+let mapMapPreviewWorldInstance=null,mapMapPreviewObjectUrl=null,mapMapPreviewToken=0,mapMapWorldModulePromise=null;
+function closeMapMapViewfinder(){
+  mapMapPreviewToken++;
+  mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
+  if(mapMapPreviewObjectUrl)URL.revokeObjectURL(mapMapPreviewObjectUrl);mapMapPreviewObjectUrl=null;
+  const image=document.getElementById("mapMapViewfinderImage"),status=document.getElementById("mapMapViewfinderStatus");
+  if(image){image.removeAttribute("src");image.style.display="none";}
+  if(status)status.textContent="Room preview closed.";
+}
+async function renderMapMapViewfinder(placementKey){
+  const token=++mapMapPreviewToken;
+  mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
+  if(mapMapPreviewObjectUrl)URL.revokeObjectURL(mapMapPreviewObjectUrl);mapMapPreviewObjectUrl=null;
+  const image=document.getElementById("mapMapViewfinderImage"),status=document.getElementById("mapMapViewfinderStatus");
+  if(!image||!status)return;
+  image.style.display="none";status.textContent="Rendering runtime room view…";
+  try{
+    syncActiveFloor();
+    const floor=floorLayers[activeFloorIndex];
+    if(!floor)throw new Error("No active floor is available.");
+    if(!mapMapWorldModulePromise)mapMapWorldModulePromise=import("https://raw.githubusercontent.com/ArcWerkz/Xanadu/Performance/garbage-collection/Authorities/01_WORLD/WORLD_INSTANCE.js");
+    const [{createWorldInstance}]=await Promise.all([mapMapWorldModulePromise]);
+    if(token!==mapMapPreviewToken)return;
+    const tiles=[];
+    for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++){const terrain=floor.cells[z*floor.width+x];if(terrain!=="black")tiles.push({x,z,terrain});}
+    const edgeDirection={N:"north",E:"east",S:"south",W:"west"};
+    const edges=[...floor.edges].map(([key,type])=>{const [x,z,side]=key.split(",");return {x:Number(x),z:Number(z),direction:edgeDirection[side],type};});
+    const placements=[...floor.placements].map(([key,type])=>{const [x,z,slot,direction]=key.split(",");const chest=floor.chestSettings.get(key);return {x:Number(x),z:Number(z),slot,direction:direction||null,type,...(chest?{accessoryType:chest.accessoryType||"random",accessoryRarity:chest.accessoryRarity||"random"}:{})};});
+    const walls=[...floor.walls].map(([key,value])=>value?.kind==="segment"?{...value}:{x:Number(key.split(",")[0]),z:Number(key.split(",")[1]),profile:value});
+    const voids=[];for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++)if(floor.cells[z*floor.width+x]==="black")voids.push({x,z});
+    const mapData={format:"XANADU_DUNGEON_MAP_V1",id:floor.mapBaseName,width:floor.width,height:floor.height,tiles,edges,voids,placements,walls,transitions:[...floor.transitions.values()],voidSettings:floor.voidSettings,wallHeight:floor.wallHeight,mapMap:floor.mapMap||mapMapData||null};
+    const [selectedX,selectedZ]=placementKey.split(",").map(Number);
+    const walkable=tiles.some(tile=>tile.x===selectedX&&tile.z===selectedZ);
+    const previewPosition={x:walkable?selectedX:tiles[0]?.x,z:walkable?selectedZ:tiles[0]?.z,direction:0};
+    if(!Number.isInteger(previewPosition.x)||!Number.isInteger(previewPosition.z))throw new Error("The active floor has no walkable tiles.");
+    const canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;
+    mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewOnly:true,previewWidth:960,previewHeight:540});
+    mapMapPreviewWorldInstance.setPlayerPosition(previewPosition);
+    const blob=await mapMapPreviewWorldInstance.renderSnapshot();
+    if(token!==mapMapPreviewToken){mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;return;}
+    mapMapPreviewObjectUrl=URL.createObjectURL(blob);image.src=mapMapPreviewObjectUrl;image.style.display="block";status.textContent="Runtime scene snapshot · current active floor · unsaved edits included.";
+  }catch(error){
+    if(token!==mapMapPreviewToken)return;
+    mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
+    status.textContent="Room view unavailable: "+(error?.message||String(error));
+  }
+}
+
 function closeTemporaryPreview(){previewRenderToken++;if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);previewObjectUrl=null;previewWorldInstance?.shutdown();previewWorldInstance=null;document.getElementById("previewImage").removeAttribute("src");document.getElementById("previewImage").style.display="none";document.getElementById("previewDialog").style.display="none";}
 async function renderTemporaryPreview(){syncActiveFloor();const floor=floorLayers.find(f=>f.role==="previewFloor");if(!floor||!floor.previewPosition){alert("Designate one Preview Floor and place its Preview Player first.");return;}closeTemporaryPreview();const renderToken=previewRenderToken,dialog=document.getElementById("previewDialog"),status=document.getElementById("previewStatus");dialog.style.display="flex";status.textContent="Rendering current Preview Floor…";try{const [{createWorldInstance},{attachPreviewBossModels}]=await Promise.all([import("https://raw.githubusercontent.com/ArcWerkz/Xanadu/main/Authorities/01_WORLD/WORLD_INSTANCE.js"),import("https://raw.githubusercontent.com/ArcWerkz/Xanadu/main/Authorities/03_GEOMETRY/MAP_SNAPSHOT_CACHE.js")]);if(renderToken!==previewRenderToken)return;const tiles=[];for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++){const terrain=floor.cells[z*floor.width+x];if(terrain!=="black")tiles.push({x,z,terrain});}const edgeDirection={N:"north",E:"east",S:"south",W:"west"},edgeRecords=[...floor.edges].map(([k,type])=>{const [x,z,side]=k.split(",");return {x:Number(x),z:Number(z),direction:edgeDirection[side],type};}),placements=[...floor.placements].map(([k,type])=>{const [x,z,slot,direction]=k.split(",");const chest=floor.chestSettings.get(k);return {x:Number(x),z:Number(z),slot,direction:direction||null,type,...(chest?{accessoryType:chest.accessoryType||"random",accessoryRarity:chest.accessoryRarity||"random"}:{})};}),walls=[...floor.walls].map(([k,v])=>v?.kind==="segment"?{...v}:{x:Number(k.split(",")[0]),z:Number(k.split(",")[1]),profile:v}),voids=[];for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++)if(floor.cells[z*floor.width+x]==="black")voids.push({x,z});const mapData={format:"XANADU_DUNGEON_MAP_V1",id:floor.mapBaseName,width:floor.width,height:floor.height,tiles,edges:edgeRecords,voids,placements,walls,transitions:[...floor.transitions.values()],voidSettings:floor.voidSettings,wallHeight:floor.wallHeight};const canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;previewWorldInstance=createWorldInstance({canvas,mapData,previewOnly:true,previewWidth:960,previewHeight:540});await attachPreviewBossModels(previewWorldInstance,floor);if(renderToken!==previewRenderToken){previewWorldInstance?.shutdown();previewWorldInstance=null;return;}previewWorldInstance.setPlayerPosition(floor.previewPosition);const blob=await previewWorldInstance.renderSnapshot();if(renderToken!==previewRenderToken){previewWorldInstance?.shutdown();previewWorldInstance=null;return;}previewObjectUrl=URL.createObjectURL(blob);const image=document.getElementById("previewImage");image.src=previewObjectUrl;image.style.display="block";status.textContent="Temporary render · current editor state · not saved."; }catch(error){if(renderToken!==previewRenderToken)return;status.textContent="Preview failed: "+(error?.message||String(error));previewWorldInstance?.shutdown();previewWorldInstance=null;}}
 document.getElementById("renderPreview").addEventListener("click",renderTemporaryPreview);document.getElementById("closePreview").addEventListener("click",closeTemporaryPreview);document.getElementById("previewDialog").addEventListener("click",e=>{if(e.target.id==="previewDialog")closeTemporaryPreview();});window.addEventListener("keydown",e=>{if(e.key==="Escape"&&document.getElementById("previewDialog").style.display==="flex")closeTemporaryPreview();});
