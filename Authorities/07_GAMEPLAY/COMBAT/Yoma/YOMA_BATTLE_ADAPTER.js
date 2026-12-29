@@ -2,7 +2,7 @@
 /*
  * XANADU — YŌMA BATTLE ADAPTER
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/Yoma/YOMA_BATTLE_ADAPTER.js
- * Version: 1.3.2
+ * Version: 1.3.3
  *
  * Responsibilities:
  * - Listen for Battle Authority lifecycle events.
@@ -23,7 +23,7 @@
 import { getYomaDefinition } from "./YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "YOMA_BATTLE_ADAPTER";
-const AUTHORITY_VERSION = "1.3.2";
+const AUTHORITY_VERSION = "1.3.3";
 
 function isNonEmptyString(value) {
     return typeof value === "string" && value.trim().length > 0;
@@ -370,17 +370,38 @@ export function createYomaBattleAdapter() {
             return;
         }
 
-        // Reconcile every active model against the latest Battle snapshot.
-        // A dead participant is despawned immediately on the HP update; a
-        // missing participant is also stale and must not leave a scene model.
-        // Running this on every event makes cleanup resilient to alternate
-        // defeat/removal routes and does not wait for reward-log pacing.
+        // Reconcile both the adapter's registry and the Instance Authority's
+        // actual scene instances. This also catches an orphaned model if the
+        // two registries were separated by a World rebind or restore.
         const participants = new Map(
             (snapshot.participants || []).map(participant => [participant.id, participant])
         );
+        const encounterPrefix = isNonEmptyString(snapshot.encounterId)
+            ? `battle-${snapshot.encounterId}-`
+            : null;
+        const instanceRecords = typeof instanceAuthority.getYomaInstanceRecords === "function"
+            ? instanceAuthority.getYomaInstanceRecords()
+            : [];
+
+        for (const instance of instanceRecords) {
+            if (!encounterPrefix || !instance.id.startsWith(encounterPrefix)) continue;
+            const participantId = instance.id.slice(encounterPrefix.length);
+            const participant = participants.get(participantId);
+            if (participant?.side === "enemy" && Number(participant.vitals?.hp) > 0) continue;
+            try {
+                instanceAuthority.removeYomaInstance(instance.id);
+                activeInstances.delete(instance.id);
+            } catch (error) {
+                console.error(
+                    `[XANADU] Could not despawn orphaned Yōma instance ${instance.id}:`,
+                    error
+                );
+            }
+        }
+
         for (const [instanceId, record] of Array.from(activeInstances.entries())) {
             const participant = participants.get(record.participantId);
-            if (participant && Number(participant.vitals?.hp) > 0) continue;
+            if (participant?.side === "enemy" && Number(participant.vitals?.hp) > 0) continue;
             try {
                 instanceAuthority.removeYomaInstance(instanceId);
                 activeInstances.delete(instanceId);
@@ -463,7 +484,8 @@ export function createYomaBattleAdapter() {
             typeof battleAuthority.subscribe !== "function" ||
             typeof formationAuthority.calculate !== "function" ||
             typeof instanceAuthority.createYomaInstance !== "function" ||
-            typeof instanceAuthority.removeYomaInstance !== "function"
+            typeof instanceAuthority.removeYomaInstance !== "function" ||
+            typeof instanceAuthority.getYomaInstanceRecords !== "function"
         ) {
             throw new Error(
                 "A required Yōma battle dependency is missing its API."
@@ -493,6 +515,19 @@ export function createYomaBattleAdapter() {
         );
 
         started = true;
+
+        // A restored or already-running encounter may predate this
+        // subscription. Rebuild its models from the current authoritative
+        // Battle snapshot instead of waiting for another battle-started event.
+        const currentBattle = battleAuthority.getState();
+        if (currentBattle?.phase === "active") {
+            try {
+                instantiateBattleEnemies(currentBattle);
+            } catch (error) {
+                lastError = error.message;
+                console.error("[XANADU] Could not reconcile active Yōma battle on adapter start:", error);
+            }
+        }
 
         console.info(
             "[XANADU] Yōma Battle Adapter ready."
