@@ -586,3 +586,21 @@ The current implementation has point-light construction for authored Light setti
 - Live browser confirmation, cancel, and XMAP round-trip behavior have not been exercised in this environment.
 
 **Pass 20 outcome:** Map-Map changes are staged and become part of the floor's Map-Map data only after the user clicks RECOMPILE and confirms.
+
+
+## 31. Implementation pass 21 — detachable Map-Map preview and editor windows
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Renamed the application title to **Xanadu — Map Authoring Suite**.
+  - Added a **POPOUT / DOCK** control to each of the four Map-Map panes: Room View / Viewfinder, Prop Browser, Structure Editor, and Object Lighting / Ambient.
+  - Popping out a pane converts that existing pane into a movable, resizable in-page window. Its existing controls, preview surface, renderer, and event handlers remain in the same DOM node; no duplicate editor state or preview renderer is created.
+  - Windows can be dragged by their title bar and returned to the Map-Map grid with DOCK. Closing the Map-Map applet docks all panes before the applet is hidden.
+  - This is an in-application window system, not a separate browser/OS window. The room Viewfinder remains a runtime snapshot; prop and structure panes remain interactive 3D editors.
+  
+### Verification and limits
+
+- Source inspection confirms all four pane controls are installed once, detached state is reversible, title-bar dragging is pointer-scoped, resize is enabled, and closing the applet restores the original grid.
+- Existing pane IDs and their controls/renderers are preserved. No XMAP schema, World Instance, Dungeon Builder, dependency, or map-data behavior changed.
+- Browser pointer/resize interaction and WebGL rendering after pop-out have not been exercised.
+
+**Pass 21 outcome:** Map-Map preview and editor surfaces can be opened as independent movable, resizable in-app windows without replacing their existing controls or runtime editor instances.
