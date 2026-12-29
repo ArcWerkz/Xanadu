@@ -4497,3 +4497,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Reconciled the persistence architecture dossier and Interface dossier. Specification only; no runtime code or Authority version changed, and implementation is not claimed.
 
 - Interface Authority 1.27.2: replaced the Log Book button's Event Log-like glyph with a distinct open-book line graphic; control behavior and placement are unchanged.
+
+
+## 2026-12-28 — Add in-game Diagnostics Log Book tab
+
+- Interface Authority **1.27.5** adds a DIAG tab with FPS capture, ZIP export of Gameplay Event Log plus Runtime/UI/UX histories, and non-destructive Refresh Logs cache reinitialization.
+- Refresh Logs rereads the latest authority/persistence data and rebuilds cached views; persisted histories and live gameplay/World/service state are preserved.
+- Added browser integration assertions for Diagnostics controls and FPS capture lifecycle. Browser test execution remains pending.
