@@ -2,7 +2,7 @@
 /*
  * XANADU — YŌMA BATTLE ADAPTER
  * File: AUTHORITIES/07_GAMEPLAY/COMBAT/Yoma/YOMA_BATTLE_ADAPTER.js
- * Version: 1.3.1
+ * Version: 1.3.2
  *
  * Responsibilities:
  * - Listen for Battle Authority lifecycle events.
