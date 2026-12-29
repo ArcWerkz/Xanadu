@@ -919,16 +919,19 @@ function updateStalkerFootsteps(marker, playerState, stepCount, onComplete = nul
     ];
     let created = false;
     if (!marker.footstepsStartPosition) {
-        const facing = directions[playerState.direction] || directions[0];
-        const start = {
-            x: Math.floor(playerState.x) - facing.x,
-            z: Math.floor(playerState.z) - facing.z
-        };
-        if (!WORLD_AUTHORITY.isWalkable(start.x, start.z)) return false;
+        const start = WORLD_AUTHORITY.findNearestWalkableTileOutsideView(
+            playerState.x, playerState.z
+        );
+        if (!start) return false;
+        const dxToPlayer = Math.floor(playerState.x) - start.x;
+        const dzToPlayer = Math.floor(playerState.z) - start.z;
+        const startDirection = Math.abs(dxToPlayer) >= Math.abs(dzToPlayer)
+            ? (dxToPlayer >= 0 ? 1 : 3)
+            : (dzToPlayer >= 0 ? 2 : 0);
         marker.footstepsStartPosition = start;
         marker.footstepsPath = [start];
         if (!WORLD_AUTHORITY.createStalkerFootprintDecal(
-            marker.id, start.x, start.z, playerState.direction
+            marker.id, start.x, start.z, startDirection
         )) {
             marker.footstepsStartPosition = null;
             marker.footstepsPath = [];
