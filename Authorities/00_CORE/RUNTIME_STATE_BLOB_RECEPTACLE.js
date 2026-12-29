@@ -339,6 +339,13 @@ export function createRuntimeStateBlobReceptacle({
                     latestBlobToken: token, updatedAt: timestamp
                 };
                 await storage.commit({ fileRow, blob, revisionRecord, operationRecord });
+                const storedFileRow = await storage.getFile(sessionId);
+                const storedBlob = await storage.getBlob(token);
+                if (!storedFileRow || storedFileRow.revision !== nextRevision ||
+                    storedFileRow.latestBlobToken !== token || !storedBlob ||
+                    storedBlob.payloadHash !== await hash(storedBlob.payload)) {
+                    throw new Error("[XANADU] Runtime exact restore failed post-write read-back verification.");
+                }
                 currentFile = restored;
                 revision = nextRevision;
                 return clone(currentFile);
