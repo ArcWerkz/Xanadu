@@ -1,6 +1,6 @@
 # Stalker Dossier
 
-**Status:** Canonical gameplay/design dossier. Existing marker and encounter behavior is implemented in CORE; the Footsteps / Bakaneko presentation is specified here but is not yet implemented.
+**Status:** Canonical gameplay/design dossier. Room Ambush and Mimic Chest behavior are implemented. The Footsteps form now has a runtime floor decal and movement-synchronized progression; the Bakaneko Eye reveal remains outstanding.
 
 ## 1. Identity and role
 
@@ -38,23 +38,23 @@ Stalker forms are map-authored variants. Each form defines how the presence pres
 
 **Appearance:** An ordinary-looking chest with subtly incorrect proportions. The current implementation does not expose the Stalker Yōma before the encounter.
 
-### 2.3 Footsteps / Bakaneko — specified; runtime implementation outstanding
+### 2.3 Footsteps / Bakaneko — footprint runtime implemented; Eye reveal outstanding
 
-**Proposed map placement type:** `stalkerFootstepsMarker`
+**Map placement type:** `stalkerFootstepsMarker`
 
 This form presents the Stalker as an impossible trail of footsteps rather than a visible pursuer.
 
 **Footstep appearance**
-- Footprints use the paired bare-foot SVG decal at `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`. The marks are deep, stale-blood red: dark, dried, muted crimson, not bright red or fresh glossy blood. The asset has a transparent background and is designed to lie flat on one floor tile.
+- Footprints use the paired bare-foot SVG decal at `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`. The marks are deep, stale-blood red: dark, dried, muted crimson, not bright red or fresh glossy blood. The transparent decal is rendered as a floor-level World mesh.
 - They are floor-level marks, not floating particles or a visible creature.
 - Their appearance should read as old blood that has somehow appeared on the floor and is moving.
 
 **Grid movement and progression**
 - The sequence is driven by successful Player grid movement inside the marker's room.
-- The decal begins on a floor tile outside the Player's facing direction (initial placement is behind the Player, opposite the facing vector). As the Player moves, the decal creeps toward the Player in the same world/grid movement direction. Its travel is slow and visual; it does not act as an independently simulated actor.
-- The decal stops completely when the Player stops moving. It does not drift, animate forward, or continue its creep while the Player is stationary. Turning in place, blocked movement, and non-movement actions do not advance it.
-- The endpoint tracks the Player's current position as the sequence advances.
-- On the 12th successful movement step, the footsteps reach the Player and trigger the Stalker encounter.
+- On the first successful in-room movement step, the paired decal appears on the floor tile directly behind the Player, opposite the Player's cardinal facing direction.
+- Each subsequent successful Player movement step advances the decal toward the Player using the Player's current grid position and the 12-step progression. It uses the same 380 ms eased movement window as the Player's World movement animation.
+- The decal receives no updates while the Player is stationary. Turning in place, blocked movement, and non-movement actions do not advance it. It therefore stops between successful movement steps instead of drifting independently.
+- On the 12th successful in-room movement step, the decal completes its approach onto the Player's current tile; the Stalker manifestation begins when that final decal movement completes.
 - The progression is a visual/presentation layer over the Stalker's existing room-step encounter lifecycle; it must not create a second encounter counter or bypass CORE's existing encounter dispatch.
 
 **Eye inspection reveal**
@@ -76,7 +76,7 @@ This form presents the Stalker as an impossible trail of footsteps rather than a
 - [Springer Nature — Rikuchiku](https://link.springer.com/chapter/10.1007/978-3-032-08005-9_4): distinguishes bakeneko and nekomata and discusses age-related supernatural transformation and deceptive behavior.
 - [The Inuyasha Companion — Bakeneko cultural notes](https://2fwww.furinkan.com/iycompanion/culture/references/bakeneko.html): folklore examples of shape-changing cats, including both harmful and benevolent manifestations.
 
-**Implementation boundary:** The transparent footprint decal asset has been created. Runtime placement, floor rendering, movement-synchronized creeping/stopping, the new map placement type, Eye target acquisition, and Bakaneko reveal have not been implemented or verified.
+**Implementation boundary:** The footprint asset, `stalkerFootstepsMarker` registration, floor-level World decal, grid-step progression, stationary stop behavior, and 12th-step arrival are implemented. Inspector Eye acquisition of the footprints and the Bakaneko reveal are not implemented.
 
 ## 3. Shared Stalker encounter rules
 
@@ -107,6 +107,8 @@ The Footsteps / Bakaneko form will require its presentation state to be derived 
 | Concern | Owner |
 |---|---|
 | Map-authored marker registration and room-step orchestration | CORE_ENTRY |
+| Footprint decal mesh, texture loading, and movement animation | World Instance |
+| Public decal lifecycle API | World Authority |
 | Stalker Yōma selection and manifestation encounter | Yōma Manifestation Authority |
 | Active battle membership and encounter lifecycle | Battle Authority |
 | Map chest object creation and world placement | World Authority |
@@ -120,5 +122,8 @@ The Footsteps / Bakaneko presentation is not a new Stalker combat executor, Yōm
 - Existing Room Ambush and Mimic Chest marker behavior is present in CORE source.
 - Existing room-step threshold is 11 to arm, with the next successful movement step triggering the encounter.
 - Existing post-battle follow-up is a separate 20% roll.
-- The Footsteps / Bakaneko decal artwork exists as an SVG asset; runtime placement and movement presentation are not implemented.
-- No live in-game visual or movement verification is claimed by this dossier.
+- The Footsteps marker creates a deep stale-blood-red paired footprint decal behind the Player on first movement in its room.
+- The decal advances only on successful Player grid steps, animates over the Player's 380 ms movement window, and stops when movement stops.
+- On step 12, the decal reaches the Player's current tile and its completion callback starts the Stalker manifestation.
+- Inspector Eye acquisition and the Bakaneko grooming reveal remain unimplemented.
+- Source and workflow verification are recorded in the changelog; no claim of manual visual playtesting is made.
