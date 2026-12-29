@@ -1,3 +1,8 @@
+## 2026-12-29 — Add official Dungeon Map Designer dossier
+
+- Created `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER_DOSSIER.md` as the Designer's maintained implementation record, including current workspace/settings/file-menu contracts, interchange boundaries, implementation history, and an explicit verification ledger.
+- Linked the dossier from `GEOMETRY.md`; future Designer implementation passes must update the dossier alongside relevant authority documentation and the repository changelog.
+
 ## 2026-12-29 — Repair Dungeon Map Designer Settings panel
 
 - Replaced the transform/visibility-only sidebar state with explicit `aria-hidden` display control and one shared open/close handler used by the Settings button, close button, and Escape key.
