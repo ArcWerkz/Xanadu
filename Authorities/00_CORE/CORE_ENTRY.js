@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.194
+   Version: 1.9.195
 
    Responsibilities:
    - Register all runtime authorities.
@@ -8390,6 +8390,8 @@ function resolveBattleFormationOptions(snapshot, enemies) {
     const roomRank = ranks[room.maxSize] || 1;
     const dimensions = { Small: { depth: 0.8 }, Medium: { depth: 1.3 }, Large: { depth: 2 }, "X-Large": { depth: 3 } };
     if (enemies.some(enemy => getYomaDefinition(enemy.yomaId)?.category === "Boss") && room.roomType !== "bossRoom") throw new Error("Boss Yōma require the authored red Boss Room terrain.");
+    if (enemies.some(enemy => getYomaDefinition(enemy.yomaId)?.category === "Stalker") && room.roomType !== "battleRoomDark") throw new Error("Stalker Yōma require the authored dark-grey Stalker Battle Room terrain.");
+    if (room.roomType === "battleRoomDark" && enemies.some(enemy => getYomaDefinition(enemy.yomaId)?.category !== "Stalker")) throw new Error("Dark-grey Stalker Battle Rooms are reserved for Stalker Yōma.");
     const largest = enemies.reduce((size, enemy) => (ranks[enemy.size] || 99) > (ranks[size] || 0) ? enemy.size : size, "Small");
     if ((ranks[largest] || 99) > roomRank) throw new RangeError("Battle Room is too small for " + largest + " Yōma; minimum room span is " + (largest === "Medium" ? 5 : largest === "Large" ? 7 : 9) + " tiles.");
     const maximumDepth = Math.max(...enemies.map(enemy => dimensions[enemy.size]?.depth || dimensions.Medium.depth));
@@ -8514,6 +8516,12 @@ function prepareBattleMapForEncounter(encounter) {
     const encounterYoma = getYomaDefinition(encounter?.metadata?.yomaId);
     if (encounterYoma?.category === "Boss" && arrivalTile.terrain !== "bossRoom") {
         throw new Error("[XANADU] Boss encounters require the authored red Boss Room.");
+    }
+    if (encounterYoma?.category === "Stalker" && arrivalTile.terrain !== "battleRoomDark") {
+        throw new Error("[XANADU] Stalker encounters require the authored dark-grey Stalker Battle Room.");
+    }
+    if (arrivalTile.terrain === "battleRoomDark" && encounterYoma?.category !== "Stalker") {
+        throw new Error("[XANADU] Dark-grey Stalker Battle Rooms are reserved for Stalker encounters.");
     }
     const sizeRanks = { Small: 1, Medium: 2, Large: 3, "X-Large": 4 };
     const roomRank = sizeRanks[roomProfile?.maxSize] || 0;
