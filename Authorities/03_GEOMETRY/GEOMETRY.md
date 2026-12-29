@@ -268,3 +268,6 @@ The official Designer implementation record, current behavior, compatibility bou
 The executable Designer is being developed on `Designer/map-suite`, created from `Performance/garbage-collection`. Its Git-commit action enumerates the repository's current branches after the user provides a fine-grained Contents token, presents the destination branch and exact XMAP path, and requires an explicit YES confirmation before creating or updating the single XMAP file under `Authorities/03_GEOMETRY/MAPS/`. The token is request-scoped and is not persisted. The existing Maps path is not user-editable. Authenticated API execution remains unverified.
 
 The Map-Map implementation boundary is maintained pass-by-pass in the root `MAP_MAP_DOSSIER.md`; the Maps README is the concise current data/runtime contract. The README must not describe completed Zone, AO, prop/structure editor, or staged-Recompile paths as unimplemented.
+
+
+The Map-Map applet's Room View / Viewfinder, Prop Browser, Structure Editor, and Object Lighting / Ambient panes each expose POPOUT / DOCK controls. A popped-out pane is a movable, resizable in-application window that retains its existing DOM, controls, and renderer. Closing the applet returns all panes to the docked grid. This does not create separate OS/browser windows or alter Map-Map persistence.
