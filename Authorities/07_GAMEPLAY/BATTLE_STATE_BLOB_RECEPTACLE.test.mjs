@@ -105,6 +105,50 @@ test("Battle checkpoint captures deduplicate blobs but preserve each Player-turn
     await runtime.close();
 });
 
+test("Press Turn glyphs retain actor identity through consumption, bonus grants, and restoration", async () => {
+    const battle = createBattleAuthority();
+    battle.initialize({});
+    battle.start();
+    battle.beginBattle({
+        encounterId: "actor-registered-press-turns",
+        source: "scripted",
+        metadata: { encounterType: "combat" },
+        participants: [
+            { id: "player", name: "Player", side: "party", vitals: { hp: 10, maxHp: 10, mp: 4 }, metadata: {} },
+            { id: "dog", name: "Dog", side: "party", category: "companion", vitals: { hp: 5, maxHp: 10 }, metadata: {} },
+            { id: "enemy-1", name: "Test Yōma", side: "enemy", vitals: { hp: 5, maxHp: 5 }, metadata: {} }
+        ]
+    });
+    const turn = createTurnAuthority({ battleAuthority: battle });
+    turn.initialize({});
+    turn.start();
+
+    assert.deepEqual(turn.getState().pressTurns.party.glyphs.map(glyph => glyph.actorId), ["player", "dog"]);
+    assert.deepEqual(turn.getState().pressTurns.enemy.glyphs.map(glyph => glyph.actorId), ["enemy-1"]);
+    assert.equal(turn.consumePressTurnAction("party", "player"), true);
+    assert.equal(turn.consumePressTurnAction("party"), false);
+    assert.equal(await turn.completeAction("player"), true);
+    assert.equal(turn.getState().activeActorId, "dog");
+
+    assert.equal(turn.consumePressTurnAction("party", "dog"), true);
+    assert.equal(turn.grantCompanionBonusAction(1, "dog"), true);
+    assert.equal(turn.getState().pressTurns.party.glyphs.filter(glyph => glyph.actorId === "dog").length, 2);
+    assert.equal(turn.getState().pressTurns.party.glyphs.some(glyph => glyph.actorId === "dog" && glyph.bonus && !glyph.spent), true);
+    assert.equal(turn.consumePressTurnAction("party", "dog"), true);
+    assert.equal(await turn.completeAction("dog"), true);
+
+    assert.equal(turn.setActiveActor("enemy-1"), true);
+    assert.equal(turn.getState().activeActorId, "enemy-1");
+    assert.equal(turn.consumePressTurnAction("enemy", "enemy-1"), true);
+    const snapshot = turn.getPersistenceSnapshot();
+    assert.deepEqual(turn.validateSnapshot(snapshot), snapshot);
+
+    turn.restoreSnapshot(snapshot);
+    assert.deepEqual(turn.getPersistenceSnapshot().pressTurns.party.glyphs, snapshot.pressTurns.party.glyphs);
+    assert.deepEqual(turn.getPersistenceSnapshot().pressTurns.enemy.glyphs, snapshot.pressTurns.enemy.glyphs);
+    assert.equal(turn.consumePressTurnAction("enemy", "unregistered-enemy"), false);
+});
+
 test("Battle receptacle rejects incompatible owner versions before applying state", async () => {
     const storage = createMemoryBattleBlobStorage();
     const receptacle = createBattleStateBlobReceptacle({
