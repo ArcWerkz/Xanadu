@@ -8641,6 +8641,7 @@ function restoreMapContentPersistence(persistence) {
             for (const edge of record.edges || []) WORLD_AUTHORITY.setYomaEdgeBlocked(edge.x, edge.z, edge.direction, false);
             for (const targetId of record.inspectTargetIds || []) WORLD_AUTHORITY.removeInspectableTarget(targetId);
             YOMA_INSTANCE_AUTHORITY.removeYomaInstance(record.id);
+            WORLD_AUTHORITY.removeFieldObject(record.id);
             talkerRecords.delete(record.id);
             continue;
         }
