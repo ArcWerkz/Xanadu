@@ -283,3 +283,18 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
 - Ambient occlusion is **not** represented as a lighting multiplier. It remains unimplemented pending a real surface-attenuation implementation or texture input path; the existing renderer does not expose a verified AO pass here.
 - Candleholder/emitter behavior, Zone footprints, prop/material/texture editing, snap points, and complete Viewfinder integration remain outstanding.
 - Verification for this pass: source-level validation of the data path and code changes only. No browser render, gameplay scene, or XMAP fixture round-trip was executed.
+
+
+## 15. Implementation pass 6 — Candleholder emitter positioning
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Added Candleholder emitter-position controls for centered candle placements: local X, Y, and Z offsets.
+  - Values persist in the existing per-placement Map-Map object record under `candleholder`.
+  - Controls are shown only for centered candle placements.
+- `Authorities/01_WORLD/WORLD_INSTANCE.js`
+  - Advanced World Instance version from `1.7.37` to `1.7.38`.
+  - Applies the authored offsets to the existing candle point light while leaving the candle mesh and persistent candle object in place.
+  - Validates supported offset ranges before applying them.
+- The Candleholder moves the emitter only; it does not move the candle mesh or alter candle persistence/deception state.
+- Verification: source-level checks only. No browser interaction, rendered-scene test, or XMAP fixture round-trip was run.
+- Ambient occlusion, Zone footprint editing/runtime behavior, prop model preview, Material/Texture, structure editing, snap points, and full Viewfinder remain outstanding.
