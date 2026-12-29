@@ -261,3 +261,10 @@ The Map Settings sidebar is a direct child of the workspace, not the map-scroll 
 ## Dungeon Map Designer dossier
 
 The official Designer implementation record, current behavior, compatibility boundaries, implementation history, and verification ledger are maintained in [`DUNGEON_MAP_DESIGNER_DOSSIER.md`](DUNGEON_MAP_DESIGNER_DOSSIER.md). Update it after every Designer implementation pass.
+
+
+## Map Authoring Suite — branch-aware commit workflow
+
+The executable Designer is being developed on `Designer/map-suite`, created from `Performance/garbage-collection`. Its Git-commit action enumerates the repository's current branches after the user provides a fine-grained Contents token, presents the destination branch and exact XMAP path, and requires an explicit YES confirmation before creating or updating the single XMAP file under `Authorities/03_GEOMETRY/MAPS/`. The token is request-scoped and is not persisted. The existing Maps path is not user-editable. Authenticated API execution remains unverified.
+
+The Map-Map implementation boundary is maintained pass-by-pass in the root `MAP_MAP_DOSSIER.md`; the Maps README is the concise current data/runtime contract. The README must not describe completed Zone, AO, prop/structure editor, or staged-Recompile paths as unimplemented.
