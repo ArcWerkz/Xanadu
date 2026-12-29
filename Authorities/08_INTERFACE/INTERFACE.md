@@ -1,9 +1,10 @@
-## Character Select class and Discipline presentation — Interface Authority 1.27.8
+## Character Select class and Discipline presentation — Interface Authority 1.27.9
 
-- Character Select class catalogue summaries are reconciled against the six Player Class dossiers for current class actions, discipline abilities, companion panels, and their costs / turn requirements where specified.
+- Character Select class catalogue summaries are reconciled against the six Player Class dossiers and current runtime behavior for class actions, discipline abilities, Companion panels, costs, requirements, chances, durations, and conditional states.
 - Each skill entry shows its name, a compact cost label, and a description constrained to two visible lines. Hovering or keyboard-focusing the entry exposes the full description through the native tooltip.
-- Discipline explanatory paragraphs and redundant skill-heading tags are omitted. Peer Discipline sections remain parallel; Hunter's Hound status is presented as its companion panel, and Brawler retains its single Stance Discipline.
+- Discipline explanatory paragraphs and redundant skill-heading tags are omitted. Peer Discipline sections remain parallel; Hunter's Hound status is presented as its Companion panel, and Brawler retains its single Stance Discipline.
 - Discipline headers use distinct restrained palette colors by Discipline type while retaining the game's dark, parchment, and muted-metal visual language.
+- Soul Etcher's Absorb summary includes its immediate caster recovery from the target's remaining HP, followed by its two-turn regeneration and one-Enemy-turn Guard effect. Point's full-Crystal interaction is described under the Point class action rather than as a separate Discipline skill. Body Horror Heart is once per Player turn and creates an Organelle when no Companion is present.
 - Soul Etcher combat presentation routes Prime through its own Discipline skill; Point changes to Detonate on the first Player return after the Primed Companion phase. Re-Genesis shares that availability return when its HP and living-flesh-clone conditions are met. Crystallize expires on the third subsequent Player return; the casting turn does not count.
 - Source-level verification completed. Live browser visual verification and automated regression tests remain outstanding.
 
