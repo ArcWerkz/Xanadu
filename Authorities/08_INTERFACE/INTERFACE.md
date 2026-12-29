@@ -1,8 +1,10 @@
-## Loaded-skill combat targeting — Interface Authority 1.27.21
+## Detached Player Action Command and enemy-first targeting — Interface Authority 1.27.22
 
-Selecting a targeted Player combat action opens a transient targeting phase only during the active Player turn. The action is not sent to CORE until the Player confirms an eligible target. Single-target enemy actions use a Nocturne-inspired red reticle projected over the eligible 3D Yōma model; point-and-click selects and commits the target. Arrow keys cycle eligible targets, Enter or Space commits, and Escape cancels. Multi-target actions show reticles over every eligible target and commit the full target set when confirmed. The custom red reticle replaces the native cursor only during this phase.
+During the active Player turn, the Player Action Command menu is hidden until the Player clicks an eligible enemy model in the 3D world. That click selects the enemy, displays the existing Nocturne-inspired red reticle, updates Utility Box Combat Data, and reveals the Player's Action Command menu beside the click position. The menu is a detached contextual UI element: it is owned by the active Player turn and is not attached to the Player's party card or model.
 
-The Utility Box's Combat Data preview follows the currently selected enemy. CORE receives the selected participant ID for single-target actions and retains existing action validation and Press Turn behavior. Targeting state and cursor presentation are transient and are not persisted.
+The menu is populated from the active Player class's existing combat-action and class-ability registries, including their existing availability and disabled-state rules. Clicking an action submits it through the existing command route with the selected enemy participant ID when the action is single-enemy targeted. Multi-enemy actions retain their declared full target set. Actions that require a different target side continue through the existing target-selection route. Clicking another eligible enemy changes the selected target and repositions the menu beside that click. Escape closes the contextual menu without spending the Player action.
+
+The menu does not own the acting participant, ability definitions, target legality, costs, effects, or Press Turn behavior. Interface Authority only presents the active Player's available commands and passes the selected participant ID into the existing action pipeline. Targeting and menu position are transient and are not persisted. Companion and other non-Player turn menus retain their existing actor-card positioning.
 
 ## Non-obstructive battle phase transition — Interface Authority 1.27.13
 
