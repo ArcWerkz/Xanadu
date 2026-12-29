@@ -6554,7 +6554,7 @@ function renderLogBook() {
     } else if (state.logBookTab === "World") {
         const world = state.worldLogSnapshot || {};
         for (const record of world.runtimeRecords || []) entries.push({kind:"world",text:record.key + ": " + JSON.stringify(record.value),timestamp:record.value?.timestamp});
-        for (const object of world.fieldObjects || []) entries.push({kind:"world",text:"Field object — " + object.kind + " (" + object.id + ") at " + object.x + ", " + object.z});
+        for (const object of world.fieldObjects || []) { const reference = state.world?.getObjectReference?.(object.id); const label = reference?.label || object.label || object.kind; entries.push({kind:"world",text:"Field object — " + label + " at " + object.x + ", " + object.z,refs:reference?[{id:reference.id,label:reference.label}]:[]}); }
         if (world.mapId) entries.unshift({kind:"world",text:"Active map: " + world.mapId});
     } else {
         const uiux = window.XANADU_INTERACT_UIUX_PERSISTENCE;
@@ -6572,7 +6572,7 @@ function renderLogBook() {
             row.appendChild(time);
         }
         const body = element("div","", "");
-        if (entry.kind === "runtime") appendRuntimeText(body, entry.text, entry.refs);
+        if (entry.kind === "runtime" || (entry.kind === "world" && entry.refs?.length)) appendRuntimeText(body, entry.text, entry.refs);
         else body.textContent = entry.text;
         row.appendChild(body);
         content.appendChild(row);
