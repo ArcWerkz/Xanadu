@@ -471,3 +471,9 @@ The existing top-edge, unframed diamond Press Turn display remains hidden outsid
 These treatments may coexist where applicable: the ailment pulse controls glyph color, while active / wounded states control the beige outline; the wounded outline uses the slower pulse treatment. Spent / bonus state remains visible and does not sever actor association.
 
 All animation is decorative and must not alter Turn / Battle state, action availability, or combat behavior. This is a specification update only; implementation and visual / accessibility verification remain outstanding.
+
+
+### Press Turn runtime presentation
+- Glyphs are rendered from actor-registered Press Turn records; a missing, dead, or inactive participant suppresses its glyph.
+- Active actor receives a faint feathery beige outline. HP at or below 50% of maximum receives a slow beige outline pulse. Damage-over-time and disabling conditions receive a slow yellow glyph pulse in place of the Party blue / Enemy red glyph color.
+- When both wounded and ailment apply, yellow controls glyph color while beige controls the outline. Spent and bonus state remains per actor record.
