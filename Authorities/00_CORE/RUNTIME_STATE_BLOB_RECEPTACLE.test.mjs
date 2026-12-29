@@ -109,6 +109,28 @@ test("Runtime headless calls route contextually and inventory commits update Not
     assert.equal(subscribers.size, 0);
 });
 
+
+test("Runtime exact restore commits a new revision pointing to the selected immutable file", async () => {
+    const runtime = createRuntimeStateBlobReceptacle({
+        sessionId: "runtime-exact-restore",
+        storage: createMemoryRuntimeBlobStorage()
+    });
+    const baseline = await runtime.recordTalk({
+        eventType: "talk.started", result: { talkerId: "old-hag" }
+    });
+    await runtime.recordInspect({
+        eventType: "inspect.result", result: { targetId: "later-target" }
+    });
+    const restored = await runtime.restoreExact(baseline.blobToken);
+    assert.equal(restored.segments.Runtime_Talk.length, 1);
+    assert.equal(restored.segments.Runtime_Inspect.length, 0);
+    assert.equal(restored.segments.Runtime_Notification_Party.length, 0);
+    const latest = await runtime.readLatestRevisionRecord();
+    assert.equal(latest.method, "restore-exact");
+    assert.equal(latest.sourceBlobToken, baseline.blobToken);
+    assert.equal(latest.revision, 3);
+});
+
 test("Runtime capture rejects malformed events without advancing the file", async () => {
     const runtime = createRuntimeStateBlobReceptacle({
         sessionId: "runtime-invalid-event",
