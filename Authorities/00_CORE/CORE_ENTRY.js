@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.184
+   Version: 1.9.185
 
    Responsibilities:
    - Register all runtime authorities.
@@ -956,8 +956,10 @@ function updateStalkerFootsteps(marker, playerState, stepCount, onComplete = nul
     const path = marker.footstepsPath;
     const segments = path.length - 1;
     if (segments <= 0) return false;
-    const progress = Math.min(1, Math.max(0, stepCount / (STALKER_AMBUSH_STEP_THRESHOLD + 1)));
-    const travel = segments * progress;
+    const travel = Math.min(
+        segments,
+        Math.max(0, (stepCount - 1) * (STALKER_AMBUSH_STEP_THRESHOLD + 1) / STALKER_AMBUSH_STEP_THRESHOLD)
+    );
     let targetX, targetZ, pathDirection = playerState.direction;
     let from, to, segmentProgress = 0;
     if (travel >= segments) {
