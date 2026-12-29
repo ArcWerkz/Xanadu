@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.8";
+const AUTHORITY_VERSION = "1.27.9";
 
 const xmapPreviewTasks = new Map();
 
@@ -6895,13 +6895,12 @@ function renderCharacterSelect() {
             description: "A soul-energy combatant who cultivates living flesh into persistent clones and commands its Companions through direct Action Commands.",
             abilities: [
                 ["Shoot", "0 cost; standard Player Shoot. While Crystallize is active, a successful hit has a 65% chance to fire one additional Shoot at the same target and an independent 40% chance to Reverberate against all living enemies."],
-                ["Absorb", "0 MP; requires a living Companion and has a 40% chance to kill one randomly selected Companion. Success: caster regenerates 1 HP at the start of its next 2 turns and takes at most 1 damage per hit during the following Enemy turn. Failure: caster takes 2 damage."],
-                ["Point", "Costs 1 HP; requires at least 2 HP. Living Companions each deal 1 damage to the target. With no living Companion, creates an Organelle that strikes for half post-cost Player HP and enters a slot with Bio Resilience equal to 50% of post-cost Player HP."]
+                ["Absorb", "0 MP; requires a living Companion and has a 40% chance to kill one randomly selected Companion. On success, the caster immediately recovers up to half the target's MAX HP, limited by the target's remaining HP, then regenerates 1 HP at the start of its next 2 turns and takes at most 1 damage per hit during the following Enemy turn. Failure: caster takes 2 damage."],
+                ["Point", "Costs 1 HP; requires at least 2 HP. Living Companions each deal 1 damage to the target. Against an enemy with 3 Crystal Stacks, clears Player Facets but preserves the enemy stacks, then resolves the next Companion in slot order: skips Perfect Clones, evolves a flesh clone, or kills a non-flesh Companion; if both slots hold Perfect Clones, restores 1 Player HP. With no living Companion, creates an Organelle that strikes for half post-cost Player HP and enters a slot with Bio Resilience equal to 50% of post-cost Player HP."]
             ],
             disciplines: [
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-facet Player Crystal system. Successful Shoot hits are the only source of Player facets and also apply temporary Enemy Crystal Stacks for Stun buildup.", abilities: [
                     ["Crystallize / Process", "Costs 1 MP; active through the next 2 complete Player turns. Successful Player and Perfect Clone Shoot hits guarantee a Player Facet and Enemy Crystal Stack; each hit adds 10 percentage points to Stun chance. At 3 facets, the next Shoot deals triple damage and clears crystal state. Process unlocks against an enemy with 3 stacks: instant kill and heal Player and living Companions by 3 HP."],
-                    ["Point // Crystal", "If target has 3 Enemy Crystal Stacks, clears Player Facets but keeps enemy stacks, then resolves the next living Companion in slot order: skips Perfect Clone, evolves flesh clones one stage, kills a non-flesh Companion, or heals Player 1 HP if both slots are Perfect Clones."],
                     ["Prime", "1 MP; no Player turn cost. Living Companions retain normal actions and gain +1 damage on their next turn. A Primed Companion killed before Detonate deals 1 damage to its attacker. On the first Player return after their Companion turn, Point becomes Detonate."],
                     ["Re-Genesis", "Conditional Action Command after Prime's Companion phase: requires Soul Etcher at 50% HP or less and a living flesh clone. Consumes all living Companions; 40% chance to consume one enemy. On enemy kill, restores Player to MAX HP and empties MP; independent 40% chance for Bio Resilience equal to enemy's remaining HP. Otherwise restores 50% of lost HP."]
                 ]},
@@ -6910,7 +6909,7 @@ function renderCharacterSelect() {
                     ["Pound of Flesh", "1 HP; 40% Substantiate chance to die at its Companion-turn start. If it survives, 65% Wild Growth chance to become Organelle; no attack. Expires after 2 turns if unevolved."],
                     ["Organelle", "Starts at 2 HP, no MAX HP cap; expiry +1 turn. 40% Substitution chance to absorb the Player's next hit. 65% chance to Absorb another Companion on its turn; its next turn after evolution prioritizes a 65% Perfect Clone evolution attempt."],
                     ["Perfect Clone", "5 HP, no expiry. Each Companion turn: 20% destabilization death check, then 65% chance to Shoot a random living enemy if it survives. +1 damage per Organelle HP gained above 3."],
-                    ["Heart", "Costs 1 Player HP; once per Player turn, overheals every living Companion by 1 HP without a cap. With no Companion, creates an Organelle if Player has at least 2 HP."]
+                    ["Heart", "Costs 1 Player HP and can be used once per Player turn. Overheals every living Companion by 1 HP without a cap. With no Companion, creates an Organelle instead if Player has at least 2 HP."]
                 ]}
             ]
         }
