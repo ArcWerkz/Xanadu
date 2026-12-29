@@ -477,3 +477,11 @@ All animation is decorative and must not alter Turn / Battle state, action avail
 - Glyphs are rendered from actor-registered Press Turn records; a missing, dead, or inactive participant suppresses its glyph.
 - Active actor receives a faint feathery beige outline. HP at or below 50% of maximum receives a slow beige outline pulse. Damage-over-time and disabling conditions receive a slow yellow glyph pulse in place of the Party blue / Enemy red glyph color.
 - When both wounded and ailment apply, yellow controls glyph color while beige controls the outline. Spent and bonus state remains per actor record.
+
+
+## Actor-registered Press Turn glyph presentation — runtime implementation
+
+- Interface Authority **1.27.11** renders each glyph from its registered Battle participant ID and the latest Turn snapshot. Missing, dead, inactive, or ineligible participants have no glyph.
+- The active actor receives a faint, shape-following beige glow. HP at or below 50% max HP adds a slow beige pulse. DoT and disabling conditions replace the normal Party blue / Enemy red glyph color with a slow yellow pulse. Wounded and ailment effects coexist: yellow controls glyph color while beige controls the outline glow.
+- DoT classification: Burn, generic damage-over-time, Lantern Burn, Grenade Burn, and Phosphorous Burn. Disabling classification: Freeze, Mercenary Freeze, Mercenary Stasis, Roar Stagger, Soul Etcher Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched.
+- Glyph presentation is cosmetic and does not modify combat rules. The unframed top-edge diamond layout remains hidden outside combat.
