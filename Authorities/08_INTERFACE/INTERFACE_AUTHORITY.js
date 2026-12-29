@@ -1710,7 +1710,7 @@ function createStyles() {
         .xan-logbook-tabs button,.xan-logbook-subtabs button,.xan-logbook-actions button{padding:6px 10px;background:#211f1a;border:1px solid #494238;color:#b8aa91;font:10px monospace;letter-spacing:1px;cursor:pointer}
         .xan-logbook-tabs button.active,.xan-logbook-subtabs button.active,.xan-logbook-actions button:hover{color:#f0d6a0;border-color:#c29a54}
         .xan-logbook-content{overflow:auto;flex:1;padding:12px 14px;font:13px/1.55 Georgia,serif;color:#ded6c5}
-        .xan-logbook-entry{padding:7px 0;border-bottom:1px solid rgba(120,105,82,.18);white-space:pre-wrap;overflow-wrap:anywhere}
+        .xan-logbook-entry{padding:7px 0;border-bottom:1px solid rgba(120,105,82,.18);white-space:pre-wrap;overflow-wrap:anywhere;animation:xan-log-message-in 350ms ease both}@keyframes xan-log-message-in{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
         .xan-logbook-entry time{display:block;color:#938873;font:9px monospace;margin-bottom:3px}
         .xan-world-link{color:#d6ad58;text-decoration:underline;text-decoration-color:rgba(214,173,88,.5);cursor:pointer;background:none;border:0;padding:0;font:inherit}
         .xan-logbook-actions{display:flex;align-items:center;gap:8px;padding:9px 12px;border-top:1px solid #494238;color:#9c927f;font:10px monospace}
@@ -3653,7 +3653,7 @@ function restoreWorldCanvas() {
 
 function connectWorld(context) {
     const world=context.getAuthority?.("world")||context.runtime?.getAuthority?.("world")||window.XANADU_RUNTIME?.getAuthority?.("world")||null;
-    if(!world||typeof world.beginEyeLook!=="function"||typeof world.registerObservationTarget!=="function"||typeof world.removeObservationTarget!=="function"||typeof world.setEyeLookOffset!=="function"||typeof world.releaseEyeLook!=="function"||typeof world.getEyeLookState!=="function"||typeof world.getEyeObservation!=="function")throw new Error("[XANADU] World Authority does not expose the Compass/Eye interface.");
+    if(!world||typeof world.getObjectReference!=="function"||typeof world.highlightObject!=="function"||typeof world.beginEyeLook!=="function"||typeof world.registerObservationTarget!=="function"||typeof world.removeObservationTarget!=="function"||typeof world.setEyeLookOffset!=="function"||typeof world.releaseEyeLook!=="function"||typeof world.getEyeLookState!=="function"||typeof world.getEyeObservation!=="function")throw new Error("[XANADU] World Authority does not expose the Compass/Eye interface.");
     state.world=world;return true;
 }
 
@@ -6523,6 +6523,8 @@ function formatRuntimeEvent(event) {
     const details = Object.entries(result).filter(([key,value]) => key !== "worldReferences" && value !== null && typeof value !== "object")
         .map(([key,value]) => key.replace(/[A-Z]/g," $&").replace(/_/g," ") + ": " + value);
     if (details.length) parts.push(details.join(" · "));
+    const references = Array.isArray(result.worldReferences) ? result.worldReferences : [];
+    if (references.length) parts.push(references.map(reference => reference?.label || reference?.id).filter(Boolean).join(", "));
     return parts.join(" — ");
 }
 function renderLogBook() {
@@ -6560,6 +6562,7 @@ function renderLogBook() {
     if (!entries.length) content.appendChild(element("div","xan-logbook-empty","No records in this section."));
     for (const entry of entries) {
         const row = element("div","xan-logbook-entry");
+        row.style.animationDuration = (350 / state.messageSpeed) + "ms";
         if (entry.timestamp) {
             const time = element("time","",new Date(entry.timestamp).toLocaleString());
             row.appendChild(time);
