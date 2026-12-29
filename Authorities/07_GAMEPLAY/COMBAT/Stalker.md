@@ -101,7 +101,7 @@ CORE currently stores each active marker's identity, map identity, authored inde
 
 The Hostile persistence payload captures the Stalker marker collection, Stalker encounter number, and last Stalker room ID alongside Yōma Encounter and Yōma Manifestation snapshots. Marker restore validates unique identities and finite saved positions.
 
-The Footsteps / Bakaneko form will require its presentation state to be derived from or persisted consistently with the owning marker. Do not create an independent persistence owner for the visual trail. Any future endpoint or reveal state must remain subordinate to the marker and active map identity.
+CORE's Hostile snapshot copies the complete marker record, including the Footsteps start tile and recorded cardinal path. The decal mesh, texture, and in-progress animation remain transient World presentation state rather than a separate persistence owner; after a restore, the next successful in-room movement update recreates the decal from the restored marker path. Any future endpoint or reveal state remains subordinate to the marker and active map identity.
 
 ## 6. Ownership and implementation map
 
