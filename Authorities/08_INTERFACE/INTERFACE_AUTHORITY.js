@@ -6522,8 +6522,9 @@ function appendRuntimeText(container, text, references) {
 function formatRuntimeEvent(event) {
     const result = event?.result || {};
     const parts = [String(event?.eventType || "Interaction").replace(/[._]/g, " ")];
-    const details = Object.entries(result).filter(([key,value]) => !["worldReferences","talkerInstanceId","targetId","doorId","target"].includes(key) && value !== null && typeof value !== "object")
-        .map(([key,value]) => key.replace(/[A-Z]/g," $&").replace(/_/g," ") + ": " + value);
+    const details = Object.entries(result).filter(([key,value]) => !["worldReferences","talkerInstanceId","targetId","doorId","target"].includes(key) && value !== null && value !== undefined)
+        .map(([key,value]) => key.replace(/[A-Z]/g," const details = Object.entries(result).filter(([key,value]) => !["worldReferences","talkerInstanceId","targetId","doorId","target"].includes(key) && value !== null && typeof value !== "object")
+        .map(([key,value]) => key.replace(/[A-Z]/g," $&").replace(/_/g," ") + ": " + value);").replace(/_/g," ") + ": " + (typeof value === "object" ? JSON.stringify(value) : value));
     if (details.length) parts.push(details.join(" · "));
     const references = Array.isArray(result.worldReferences) ? result.worldReferences : [];
     if (references.length) parts.push(references.map(reference => reference?.label || reference?.id).filter(Boolean).join(", "));
