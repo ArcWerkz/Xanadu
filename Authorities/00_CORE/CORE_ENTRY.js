@@ -267,6 +267,18 @@ function registerInteractUiuxModelReader(modelId, reader) {
         throw new TypeError("[XANADU] Interact UI/UX model reader registration is invalid.");
     }
     interactUiuxModelReaders.set(modelId, reader);
+    interactUiuxBlobRuntime?.captureNow?.("model-reader-registered", modelId)
+        .catch(error => console.error("[XANADU] Interact UI/UX model registration capture failed.", error));
+}
+
+function interactUiuxFingerprint(value) {
+    const input = JSON.stringify(value);
+    let hash = 2166136261;
+    for (let index = 0; index < input.length; index += 1) {
+        hash ^= input.charCodeAt(index);
+        hash = Math.imul(hash, 16777619);
+    }
+    return (hash >>> 0).toString(16).padStart(8, "0");
 }
 
 async function readInteractUiuxModelContext() {
@@ -313,20 +325,20 @@ function configureInteractUiuxModelReaders() {
             encounterNumber: encounter.encounterNumber,
             manifestationCount: manifestations.manifestationCount,
             activeManifestationCount: manifestations.availableCount,
+            snapshotFingerprint: interactUiuxFingerprint({ encounter, manifestations, stalkerMarkers: activeStalkerMarkers }),
             stalkerMarkerCount: activeStalkerMarkers.length,
             mapId: WORLD_AUTHORITY.getMapData()?.id || null
         };
     });
     registerInteractUiuxModelReader("Runtime", async () => {
-        const file = await runtimeBlobRuntime?.receptacle?.getCurrentFile?.();
-        const segments = file?.segments || {};
+        const status = await runtimeBlobRuntime?.receptacle?.getStatus?.();
         return {
             receptacleVersion: "0.1.0",
-            revision: file?.revision ?? null,
-            eventCounts: {
-                Runtime_Talk: Array.isArray(segments.Runtime_Talk) ? segments.Runtime_Talk.length : 0,
-                Runtime_Inspect: Array.isArray(segments.Runtime_Inspect) ? segments.Runtime_Inspect.length : 0,
-                Runtime_Notification_Party: Array.isArray(segments.Runtime_Notification_Party) ? segments.Runtime_Notification_Party.length : 0
+            revision: status?.revision ?? null,
+            eventCounts: status?.eventCounts || {
+                Runtime_Talk: 0,
+                Runtime_Inspect: 0,
+                Runtime_Notification_Party: 0
             }
         };
     });
