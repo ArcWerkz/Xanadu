@@ -1,0 +1,121 @@
+# Dungeon Map Designer — Official Dossier
+
+**Authority:** `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`  
+**Owning Authority:** Geometry (`Authorities/03_GEOMETRY/GEOMETRY.md`)  
+**Branch verified:** `Performance/garbage-collection`  
+**Dossier status:** Current implementation record; update this document after every Designer implementation pass.  
+**Last dossier update:** 2026-12-29
+
+## 1. Purpose and authority
+
+The Dungeon Map Designer is the authoring interface for Xanadu dungeon maps and multi-floor XMAP archives. Its HTML file is the executable source. Geometry.md and the Maps README define the wider geometry, map interchange, and runtime contracts. This dossier consolidates the Designer's current behavior, constraints, implementation history, and known verification limits; it does not supersede executable code or those authority documents.
+
+**Change discipline**
+- Implement the requested behavior in the Designer; do not treat a dossier update as implementation.
+- After each implementation pass, update this dossier, Geometry.md where the Geometry authority contract changes, and CHANGELOG.md.
+- Preserve existing IDs, action routing, map-data compatibility, undo behavior, and file contracts unless the task explicitly changes them.
+- Do not change Authority versions or map-format versions for presentation-only changes. Record a version change only when the corresponding authority or format is actually versioned in code.
+- Separate source-level checks from live browser verification. Never report an unperformed browser test as passed.
+
+## 2. Workspace and layout
+
+The Designer is a desktop-first, responsive workspace:
+- Top application bar: editing and document actions, including undo, erase, object erase, Player Position rotation/removal, clear, and export actions.
+- Left Toolbox: Terrain, Walls, Edge Markings, Room Markers, Selection, Objects, and Transitions. Tool groups are independently collapsible; tool panels start closed to preserve map width.
+- Central map viewport: checkerboard work surface and pixelated canvas, clipped to its viewport. Zoom and pan do not change map coordinates or authoring semantics.
+- Properties: existing contextual object/property controls, independently collapsible from the Toolbox.
+- Settings: one overlay sidebar over the map viewport. It contains independently collapsible DOCUMENT, FLOORS, and TRANSITIONS sections. Document dimensions, floor count/selection, and transition destination controls remain in their respective sections.
+- Workspace footer: Import Map and Export Map controls.
+- Narrow screens use a responsive fallback with vertical page scrolling.
+
+### Canvas navigation
+- Mouse wheel zooms toward the pointer.
+- + / − zoom around viewport center; 100% sets actual pixel scale; FIT fits the full map.
+- Middle mouse drag, or Space + left-drag, pans without painting.
+- Toolbox, Properties, and Settings visibility are independently controlled.
+- On-map red directional handles edit supported facing/mounting values; facing is not duplicated as a sidebar dropdown.
+
+## 3. Settings panel contract
+
+The Settings button opens and closes the Map Settings sidebar. The close control and Escape dismiss it. The sidebar's DOCUMENT, FLOORS, and TRANSITIONS sections use native disclosure behavior and can be expanded independently. Existing controls and their action handlers are preserved.
+
+**2026-12-29 repair:** sidebar visibility is driven by explicit `aria-hidden` state. A shared `setDocumentSidebarOpen(open)` function synchronizes the body state, Settings button `aria-expanded`, and sidebar `aria-hidden`. CSS explicitly displays the hidden/visible states; native `details` sections retain closed/open control behavior. The overlay has explicit stacking and bounded independent scrolling.
+
+**Verification status:** static source checks passed for sidebar placement, explicit visibility states, shared open/close handling, close-button and Escape routing, native disclosure styling, and preservation of existing settings control IDs. Live browser interaction has not yet been verified.
+
+## 4. File menu and interchange
+
+The File dropdown is positioned immediately left of Toolbox controls and provides:
+
+| Action | Contract |
+|---|---|
+| Open Map | Opens one XMAP archive, or one BMP with an optional matching `.mapdata` or `.objects.json` sidecar. Supported sidecar data is restored, including placements, walls, deceptive states, transitions, and backdrop paint records. |
+| Export Map · XMAP | Exports the complete multi-floor dungeon as one ZIP-based XMAP archive. |
+| Export Map · BMP | Exports the active floor BMP plus matching `.mapdata` sidecar. |
+| Share Map | Creates an XMAP and uses the operating-system share sheet when Web Share file support exists; otherwise downloads the XMAP. Destinations such as email/Bluetooth depend on device share targets. |
+| Git-commit | Uploads the current whole-dungeon XMAP as one file into `Authorities/03_GEOMETRY/MAPS/<id>.xmap` on `Performance/garbage-collection`. Requires a fine-grained GitHub token with Contents: Read and write for `ArcWerkz/Xanadu`; token is requested at action time and is not stored in browser storage or map data. Existing files are updated using their current blob SHA. |
+| Import BMP | Imports raw BMP terrain and edge channels as a working base; deliberately ignores sidecars. |
+
+Git-commit is one XMAP file per operation. It does not upload a loose BMP/sidecar pair or multiple files atomically. Network access and GitHub authorization are required.
+
+**Interchange constraints**
+- XMAP is the primary whole-dungeon package: one ZIP-based `.xmap` contains `dungeon.json`, ordered floors, BMP terrain, and complete per-floor mapdata.
+- Legacy BMP with matching `.mapdata` or `.objects.json` sidecars remains supported.
+- BMP terrain/edge channels cannot encode all authored data; sidecars preserve placements and extended map features.
+- Do not change palette, pixel dimensions, sidecar records, XMAP envelope, or compatibility behavior as a side effect of UI work.
+
+## 5. Map and floor authoring
+
+- Supports independent floor layers and a transition registry across floors.
+- Floor role and Preview Floor/Preview Player author the persistent map-selection snapshot source. Exactly one floor is designated Preview Floor and has a walkable Preview Player camera marker for new XMAP exports.
+- Preview rendering is temporary and is not persisted as a separate preview file.
+- Stairs and Area Portal Pairs are represented by transition records. Stair counterparts are paired across adjacent floors at matching coordinates; Area Portal Pairs have two endpoints.
+- Player Position, Battle Player, Preview Player, and stair facing use on-map directional handles where supported.
+- Existing object placement, room markers, wall profiles, Smart Trace, void geometry, deceptive states, and backdrop records remain part of the Designer's map authoring scope; their data contracts are specified in Geometry.md and the Maps README.
+
+## 6. Map data and compatibility boundaries
+
+The Designer edits a layered map model rather than treating the BMP as the complete document. Terrain and edge channels are encoded in BMP; object placements and extended features are carried by sidecars or XMAP mapdata. The Designer must preserve supported records across import, floor switching, undo/history, and export.
+
+The Maps README is the detailed interchange/runtime companion. In particular, its XMAP archive, BMP requirements, room markers/door edges, floor transitions, and authored wall/void sections remain the detailed data contract. This dossier intentionally summarizes those details rather than creating a second divergent format specification.
+
+## 7. Implementation history
+
+### 2026-12-29 — File menu and BMP interchange
+- Added File dropdown with Open Map, Export Map · XMAP, Export Map · BMP, Share Map, Git-commit, and Import BMP.
+- Added BMP export with a matching mapdata sidecar; raw BMP import intentionally ignores sidecars.
+- Added XMAP share-sheet/download behavior and a confirmed GitHub upload path targeting the Maps directory on the authorized branch.
+- Static checks covered menu wiring, file routing, restoration of supported mapdata records, and fixed Git target. Live file-picker, share-sheet, and authenticated GitHub upload tests remain outstanding.
+
+### 2026-12-29 — Settings panel layout repair
+- Moved the existing Map Settings sidebar out of the narrowable map-scroll viewport and made it a workspace overlay sized against the viewport.
+- Preserved the existing controls and toggle behavior. No Authority or map-format version changed.
+
+### 2026-12-29 — Settings panel visibility and disclosure repair
+- Replaced transform/visibility-only panel state with explicit `aria-hidden` display control.
+- Unified Settings toggle, close control, and Escape dismissal through one state setter.
+- Restored native `details` disclosure behavior for collapsed settings sections and made overlay stacking/scroll bounds explicit.
+- Static checks passed for panel placement, visibility state, close routing, disclosure styling, and preservation of control IDs. Live browser interaction remains unverified.
+- Updated alongside this dossier: Geometry.md and CHANGELOG.md.
+
+## 8. Verification ledger and known limitations
+
+| Area | Current evidence |
+|---|---|
+| Settings sidebar structure/state | Static source checks passed; browser interaction not yet tested. |
+| File menu action wiring | Static source checks recorded in Geometry.md; browser file-picker/share-sheet testing outstanding. |
+| GitHub XMAP upload | Code path and destination documented; authenticated end-to-end upload not yet tested. |
+| XMAP round-trip | Existing archive contract documented in Maps README; do not infer a new round-trip test from static checks. |
+| Canvas pointer/gesture behavior | Source-level checks only unless a specific browser test is recorded. |
+| Runtime Authority versions | No version changed in the 2026-12-29 UI passes. |
+
+When a test is performed, record its environment, exact operation, result, and any failure. Keep unverified behavior explicitly marked.
+
+## 9. Canonical files
+
+- Executable Designer: `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+- Geometry authority and Designer change notes: `Authorities/03_GEOMETRY/GEOMETRY.md`
+- Map interchange and runtime authoring contract: `Authorities/03_GEOMETRY/MAPS/README.md`
+- Repository changelog: `CHANGELOG.md`
+- This dossier: `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER_DOSSIER.md`
+
