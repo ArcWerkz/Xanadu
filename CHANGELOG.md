@@ -1,3 +1,12 @@
+## 2026-12-28 — Add modular World actuation throughput
+
+- Added `Authorities/01_WORLD/WORLD_ACTUATION.js` **0.1.0** as a World-local input/actuation support module; it is not a new Authority and does not take ownership of player position or world state.
+- Advanced `WORLD_INSTANCE.js` to **1.7.23**. Forward input now uses a continuous held-input stream with exactly one pending step during the current movement animation. Releasing Forward clears the pending step; blocked movement waits for release before another attempt; every dispatched step still uses the existing World movement and validation path.
+- Routed quarter-turn input through an independent discrete actuator and made the 180-degree Pop a single discrete command with deterministic half-turn animation direction.
+- Preserved World Authority **1.16.1**, its movement API, movement locks, collision ownership, and CORE successful-step processing.
+- Added `WORLD_ACTUATION.test.mjs` for one-step buffering, release cancellation, blocked-input throttling, discrete turn/Pop behavior, and movement-lock cancellation. Updated the focused GitHub Actions workflow to run these tests and syntax-check the new module.
+- Source-level implementation and regression coverage added; live browser/gameplay movement and performance profiling have not yet been run.
+
 ## 2026-12-28 — Reconcile Log Book documentation with Interface Authority 1.27.4
 
 - Updated the current Log Book structure in INTERFACE.md: Runtime, UI/UX, Battle, Map, and World top-level tabs; Talk and Inspect under Runtime; Battle, Party, and Notifications under Battle.
