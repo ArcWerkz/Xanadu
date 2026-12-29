@@ -1,4 +1,4 @@
-## Interact UI/UX cross-model persistence coordination — CORE_ENTRY 1.9.164
+000bd622c69444888f447805fa4c4bc1902aa86c## Interact UI/UX cross-model persistence coordination — CORE_ENTRY 1.9.164
 
 CORE connects the separate Interact UI/UX persistence model through `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. It registers readers for Gameplay, World, Hostile, Runtime, and Battle. Each reader reads its native model and returns the relevant owner version/revision or context fingerprint and presentation summary; UI/UX stores those references/summaries with its own Interface presentation snapshot rather than duplicating owner payloads.
 
