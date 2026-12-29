@@ -140,7 +140,7 @@ The Player has a standalone **Guard** ability, available independently of class.
 ### Dog commanded actions and Embody
 - **Gnash** and **Swipe** use their Yōma Ledger definitions and remain Dog's innate commanded attacks.
 - **Embody** is a Dog command action. It requires Light or Dark to dominate and remains active until that dominance shifts. Light restores 1 Dog HP per Dog turn and adds Player Humanity × 0.100 damage. Dark adds 1 damage and costs Dog 1 HP per Dog turn. The separate Dark-dominant Osmose bonus (Dog +1 damage / -1 incoming damage) remains active and stacks with Dark Embody.
-- Dog's Spellbook **Transfer** unlocks at Form 5 and remains in Dog's Discipline. Brace and automatic Hibernate remain available.
+- Dog's Spellbook **Transfer** unlocks at Form 5 and remains in Dog's Discipline. Brace is a Dog Combat Action; Hibernate is automatic and its recovery/status display is in Dog's Discipline.
 
 ### Mercenary
 - **Shoot:** 0 cost; 1 damage; cannot be blocked and does not miss. Normal Shoot is hidden while Bullet Arts rounds remain; it returns when the magazine is empty.
