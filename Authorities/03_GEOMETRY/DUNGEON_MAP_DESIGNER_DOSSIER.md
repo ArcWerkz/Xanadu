@@ -153,3 +153,8 @@ When a test is performed, record its environment, exact operation, result, and a
 - Documentation reconciliation: the older Geometry file-menu summary now matches the branch-selectable Git commit and staged import/cache workflows; the Maps README now correctly records that Toolbox groups start collapsed.
 
 - Updated the root Map-Map dossier's working-branch metadata to `Designer/map-suite` and recorded the integrated suite additions; historical source-branch references remain as historical implementation records.
+
+
+### WebGL prop transforms — Pass 25
+
+The Structure Editor's existing Three.js 0.180.0 scene now includes Move / Rotate / Scale gizmo handles for the selected attached prop. Raycast handle manipulation updates the 3D model live and persists a JSON transform (offset, Euler rotation, scale) alongside—not in place of—the structure ID, snap-point ID, and singular pin. The Viewfinder applies these authored transforms to the matching runtime placement. Renderer resources remain transient and are disposed with the editor. Browser interaction and visual parity remain unverified.
