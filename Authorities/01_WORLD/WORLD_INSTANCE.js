@@ -1910,7 +1910,11 @@ export function createWorldInstance(options = {}) {
             const [x, z] = key.split(",").map(Number);
             if (!isWalkable(x, z)) continue;
             const center = new THREE.Vector3(x + 0.5, 0.06, z + 0.5);
-            if (frustum.containsPoint(center)) continue;
+            const tileBounds = new THREE.Box3(
+                new THREE.Vector3(x, -0.12, z),
+                new THREE.Vector3(x + 1, 0, z + 1)
+            );
+            if (frustum.intersectsBox(tileBounds)) continue;
             const dx = center.x - originX, dz = center.z - originZ;
             candidates.push({ x, z, distance: dx * dx + dz * dz });
         }
