@@ -621,3 +621,38 @@ The current implementation has point-light construction for authored Light setti
 - Browser startup and loading an affected XMAP have not been exercised.
 
 **Pass 22 outcome:** the Map Authoring Suite branch contains the current map-edge validation fix and no longer carries the 1.7.13 parser implementation.
+
+
+## 33. Implementation pass 23 — confirm map imports before replacing the working document
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Open Map decodes XMAP or BMP plus an optional supported sidecar into a candidate without changing the active document.
+  - A YES / NO dialog describes the exact replacement: map ID, floor count, whether sidecar records or preserved XMAP extension entries are included, and that no repository write occurs.
+  - Only YES calls `applyOpenedMap()`. NO leaves the active map, undo history, and archive-extension state unchanged.
+  - Raw BMP import has the same confirmation gate and explicitly states that matching sidecars are ignored.
+  
+### Verification and limits
+
+- Source inspection confirms all decode work occurs before the confirmation, and both Open Map and raw BMP call `applyOpenedMap()` only after YES.
+- Cancel paths return before snapshotting or replacing floor state.
+- Browser file-picker and confirmation interaction remain unverified.
+
+**Pass 23 outcome:** map imports are staged in memory and cannot replace the working document without an explicit, described YES action.
+
+
+## 34. Implementation pass 24 — append-only working XMAP cache and read-only snapshot inspection
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Added read-only preview inspection using the existing Map Snapshot Cache **1.1.2** `getCachedXmapSnapshot()` API. This reads the stored Preview Floor image and does not alter cache records.
+  - Added a separate `xanadu-map-authoring-cache` IndexedDB database with a `documents` store and `mapId` index.
+  - Cache Working XMAP builds the current complete XMAP and requires YES confirmation before adding a new immutable record. Writes use `add()`, not `put()`; the Designer UI has no delete or overwrite path.
+  - Restore Latest Cached XMAP reads the latest record for the current map ID, validates it through the existing XMAP decoder, and requires YES confirmation before replacing the working document. The cached source record remains untouched.
+  - The existing Map Snapshot Cache `generateXmapSnapshots()` writer is intentionally not called: its current implementation prunes previous snapshot records, which would violate the non-destructive cache requirement.
+  
+### Verification and limits
+
+- Source inspection confirms read-only access to the existing snapshot cache, append-only IndexedDB writes, pre-write confirmation, XMAP validation before restore confirmation, and no cache delete/overwrite calls.
+- No new external dependency or existing cache Authority was changed.
+- Browser IndexedDB persistence, cache write/read/restore, and browser UI interaction remain unverified.
+
+**Pass 24 outcome:** the Designer can inspect existing preview cache data and maintain its own append-only XMAP revision cache without overwriting or deleting prior revisions.
