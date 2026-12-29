@@ -6,6 +6,7 @@
 - Updated World, Geometry, and Maps README contracts. Static source inspection only; live browser actor-placement and stair/portal traversal tests remain outstanding.
 - Reconciled the World dossier's current Authority versions and Map-Map Zone / UV scope; the Maps README now distinguishes Trap / Trigger event Zones from transition footprints.
 - The Designer now prevents new object/room-marker placements on transition tiles, validates paired stair footprints across both floors, rejects overlapping Area Portal endpoints, and guards transition/object moves against footprint overlap. Legacy imported records remain preserved.
+- World Instance also rejects runtime-spawned normal and Stalker Mimic chests on reserved transition tiles; the Player remains able to traverse and activate those tiles.
 
 ## 2026-12-29 — Add confirmed import and append-only XMAP cache
 
