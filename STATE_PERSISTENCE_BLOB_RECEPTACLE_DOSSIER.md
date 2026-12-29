@@ -1,4 +1,4 @@
-# Xanadu — Interaction State Persistence and Blob Receptacle
+81242d9d34cc438e4e6a7e5f6adc5ca04f902321# Xanadu — Interaction State Persistence and Blob Receptacle
 
 **Document type:** Architecture dossier  
 **Status:** Architecture dossier with canonical ownership assignments and implementation status; historical design notes are retained and superseded where explicitly stated below.  
