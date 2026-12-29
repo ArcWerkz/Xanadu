@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.180
+   Version: 1.9.181
 
    Responsibilities:
    - Register all runtime authorities.
@@ -886,7 +886,7 @@ function beginStalkerEncounter(marker, playerState, triggerType) {
         yomaId: marker.yomaId,
         position: { x: playerState.x + 0.5, z: playerState.z + 0.5 },
         metadata: {
-            mapMarkerType: marker.mimic ? "stalkerMimicChestMarker" : "stalkerSpawnMarker",
+            mapMarkerType: marker.type || (marker.mimic ? "stalkerMimicChestMarker" : "stalkerSpawnMarker"),
             sourceMarkerId: marker.id,
             stalkerAmbush: triggerType === "room-ambush",
             stalkerFollowUp: triggerType === "post-battle-follow-up"
@@ -894,6 +894,7 @@ function beginStalkerEncounter(marker, playerState, triggerType) {
     });
     if (result?.triggered) {
         if (triggerType === "room-ambush") marker.ambushTriggered = true;
+        if (marker.footsteps) WORLD_AUTHORITY.removeStalkerFootprintDecal(marker.id);
         return true;
     }
     return false;
@@ -905,6 +906,38 @@ function isSafeRoom(playerState) {
     const z = Math.floor(playerState.z);
     const tile = (talkerMapData?.tiles || []).find(entry => entry.x === x && entry.z === z);
     return String(tile?.terrain || "").toLowerCase() === "saferoom";
+}
+
+function updateStalkerFootsteps(marker, playerState, stepCount, onComplete = null) {
+    if (!marker?.footsteps) return false;
+    const directions = [
+        { x: 0, z: -1 },
+        { x: 1, z: 0 },
+        { x: 0, z: 1 },
+        { x: -1, z: 0 }
+    ];
+    if (!marker.footstepsStartPosition) {
+        const facing = directions[playerState.direction] || directions[0];
+        const start = {
+            x: Math.floor(playerState.x) - facing.x,
+            z: Math.floor(playerState.z) - facing.z
+        };
+        if (!WORLD_AUTHORITY.isWalkable(start.x, start.z)) return false;
+        marker.footstepsStartPosition = start;
+        if (!WORLD_AUTHORITY.createStalkerFootprintDecal(
+            marker.id, start.x, start.z, playerState.direction
+        )) {
+            marker.footstepsStartPosition = null;
+            return false;
+        }
+    }
+    const progress = Math.min(1, Math.max(0, stepCount / (STALKER_AMBUSH_STEP_THRESHOLD + 1)));
+    const start = marker.footstepsStartPosition;
+    const targetX = start.x + (playerState.x - start.x) * progress;
+    const targetZ = start.z + (playerState.z - start.z) * progress;
+    return WORLD_AUTHORITY.updateStalkerFootprintDecal(
+        marker.id, targetX, targetZ, playerState.direction, onComplete
+    );
 }
 
 function processStalkerRoomStep(playerState) {
@@ -924,6 +957,29 @@ function processStalkerRoomStep(playerState) {
     }
     const pending = activeStalkerMarkers.find(marker => marker.armed && !marker.ambushTriggered);
     if (pending) {
+        if (pending.footsteps && !pending.ambushPending) {
+            pending.ambushPending = true;
+            const queued = updateStalkerFootsteps(
+                pending,
+                playerState,
+                pending.stepsInsideRoom + 1,
+                () => {
+                    pending.ambushPending = false;
+                    try {
+                        if (!beginStalkerEncounter(pending, playerState, "room-ambush")) {
+                            console.warn("[XANADU] Stalker Footsteps reached the Player but the manifestation did not begin.");
+                        }
+                    } catch (error) {
+                        console.error("[XANADU] Stalker Footsteps encounter could not begin.", error);
+                    }
+                }
+            );
+            if (queued) {
+                hostileBlobRuntime?.captureNow?.("stalker-footsteps-arrival", "CORE_ENTRY");
+                return true;
+            }
+            pending.ambushPending = false;
+        }
         try {
             if (beginStalkerEncounter(pending, playerState, "room-ambush")) return true;
         } catch (error) {
@@ -934,7 +990,12 @@ function processStalkerRoomStep(playerState) {
     if (!roomId) { hostileBlobRuntime?.captureNow?.("stalker-room-step", "CORE_ENTRY"); return false; }
     for (const marker of activeStalkerMarkers) {
         if (marker.roomId !== roomId || marker.armed || marker.ambushTriggered) continue;
-        marker.stepsInsideRoom++;
+        const nextStepCount = marker.stepsInsideRoom + 1;
+        if (marker.footsteps) {
+            try { updateStalkerFootsteps(marker, playerState, nextStepCount); }
+            catch (error) { console.warn("[XANADU] Stalker footprint presentation could not update.", marker.id, error); }
+        }
+        marker.stepsInsideRoom = nextStepCount;
         if (marker.stepsInsideRoom >= STALKER_AMBUSH_STEP_THRESHOLD) {
             marker.armed = true;
             GAME_STATE_AUTHORITY.addLog("Something is approaching fast.", "exploration");
@@ -950,7 +1011,11 @@ function buildStalkerMarkers(mapData) {
     activeStalkerMarkers = [];
     lastStalkerRoomId = null;
     const pool = new Set(YOMA_MANIFESTATION_AUTHORITY.getManifestationPool());
-    const placements = (mapData.placements || []).filter(placement => placement.type === "stalkerSpawnMarker" || placement.type === "stalkerMimicChestMarker");
+    const placements = (mapData.placements || []).filter(placement =>
+        placement.type === "stalkerSpawnMarker" ||
+        placement.type === "stalkerMimicChestMarker" ||
+        placement.type === "stalkerFootstepsMarker"
+    );
     placements.forEach((placement, index) => {
         const roomId = activeMapRoomLookup.get(placement.x + "," + placement.z);
         const candidates = getYomaByCategory("Stalker").filter(yoma => pool.has(yoma.id));
@@ -965,8 +1030,12 @@ function buildStalkerMarkers(mapData) {
             yomaId: candidates[Math.floor(Math.random() * candidates.length)].id,
             position: { x: placement.x, z: placement.z },
             roomId,
+            type: placement.type,
             mimic: placement.type === "stalkerMimicChestMarker",
+            footsteps: placement.type === "stalkerFootstepsMarker",
             mimicHintShown: false,
+            footstepsStartPosition: null,
+            ambushPending: false,
             stepsInsideRoom: 0,
             armed: false,
             ambushTriggered: false
@@ -981,7 +1050,8 @@ function buildStalkerMarkers(mapData) {
     console.info("[XANADU] Condition-driven Stalker room markers registered.", {
         mapId: mapData.id, markers: activeStalkerMarkers.length,
         ambushSteps: STALKER_AMBUSH_STEP_THRESHOLD,
-        mimicChests: activeStalkerMarkers.filter(marker => marker.mimic).length
+        mimicChests: activeStalkerMarkers.filter(marker => marker.mimic).length,
+        footsteps: activeStalkerMarkers.filter(marker => marker.footsteps).length
     });
 }
 
@@ -8622,7 +8692,7 @@ function connectBattleSystems(runtime) {
                             id: "map-" + marker.mapId + "-stalker-follow-up-" + (++stalkerEncounterNumber),
                             yomaId: marker.yomaId,
                             position: { x: playerPosition.x + 0.5, z: playerPosition.z + 0.5 },
-                            metadata: { mapMarkerType: marker.mimic ? "stalkerMimicChestMarker" : "stalkerSpawnMarker", sourceMarkerId: marker.id, stalkerFollowUp: true }
+                            metadata: { mapMarkerType: marker.type || (marker.mimic ? "stalkerMimicChestMarker" : "stalkerSpawnMarker"), sourceMarkerId: marker.id, stalkerFollowUp: true }
                         });
                     } catch (error) { console.error("[XANADU] Stalker post-battle follow-up failed.", error); }
                 }
