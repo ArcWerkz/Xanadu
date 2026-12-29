@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.40
+   Version: 1.7.41
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -381,6 +381,7 @@ export function createWorldInstance(options = {}) {
         [MATERIAL_IDS.WALL]: [],
         [MATERIAL_IDS.PILLAR]: []
     };
+    const materialTargetsById = new Map();
 
     const floorTileMeshes = new Map();
     const obeliskEffects = [];
@@ -398,9 +399,19 @@ export function createWorldInstance(options = {}) {
             );
         }
 
+        const targetId = typeof mesh.name === "string" ? mesh.name.trim() : "";
+        if (!targetId) {
+            throw new Error("[XANADU] Material target meshes require a stable authored name.");
+        }
+        if (materialTargetsById.has(targetId)) {
+            throw new Error("[XANADU] Duplicate material target ID: " + targetId);
+        }
+
         mesh.userData.xanaduMaterialId = materialId;
+        mesh.userData.xanaduMaterialTargetId = targetId;
 
         targets.push(mesh);
+        materialTargetsById.set(targetId, mesh);
 
         return mesh;
     }
@@ -2735,6 +2746,17 @@ export function createWorldInstance(options = {}) {
         return Object.freeze([...targets]);
     }
 
+    function getMaterialTargetsById() {
+        return Object.freeze([...materialTargetsById.entries()].map(([id, mesh]) =>
+            Object.freeze({
+                id,
+                name: mesh.name,
+                materialId: mesh.userData.xanaduMaterialId,
+                mesh
+            })
+        ));
+    }
+
     function getMaterialTargetCounts() {
         return Object.freeze({
             [MATERIAL_IDS.FLOOR]:
@@ -3051,6 +3073,7 @@ export function createWorldInstance(options = {}) {
 
         getMaterialTargets,
         getMaterialTargetMeshes,
+        getMaterialTargetsById,
         getMaterialTargetCounts,
         updateMapMapData,
 
