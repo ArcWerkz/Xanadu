@@ -1854,7 +1854,7 @@
       "z": 12,
       "slot": "center",
       "direction": null,
-      "type": "stalkerFootstepsMarker"
+      "type": "stalkerSpawnMarker"
     }
   ]
 }
