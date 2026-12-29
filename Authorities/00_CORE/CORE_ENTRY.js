@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.198
+   Version: 1.9.199
 
    Responsibilities:
    - Register all runtime authorities.
@@ -3196,32 +3196,9 @@ async function resolveSoulEtcherCloneTurn(cloneId) {
         return;
     }
     if (stage === "perfect_clone") {
-        if (Math.random() < LOW_CHANCE) {
-            BATTLE_AUTHORITY.removeParticipant(cloneId);
-            logCombat("Perfect Clone destabilized and died instantly on its Companion turn.");
-            return;
-        }
-        if (Math.random() >= HIGH_CHANCE) {
-            logCombat("Perfect Clone survived destabilization but did not trigger its High Chance automatic Shoot this turn.");
-            return;
-        }
-        const enemies = getLivingEnemies();
-        if (enemies.length === 0) {
-            logCombat("Perfect Clone survived destabilization and triggered Shoot, but no living enemy remained.");
-            return;
-        }
-        const target = enemies[Math.floor(Math.random() * enemies.length)];
-        const baseDamage = Number(clone.vitals?.damage) || 1;
-        const primeDamageBonus = Number(clone.metadata?.soulEtcherPrimeDamageBonusRound) === round ? 1 : 0;
-        const shotDamage = baseDamage + primeDamageBonus;
-        const tripleShot = resolveSoulEtcherTripleShot(target.id, shotDamage, null, null);
-        const damage = tripleShot || applyCombatDamage(target.id, shotDamage, null, false, false, false);
-        if (damage.damage > 0 && !tripleShot) {
-            addSoulEtcherShootCrystal(target.id, cloneId);
-            resolveSoulEtcherCrystallizeShootProcs(target.id, cloneId, shotDamage);
-        }
-        logCombat("Perfect Clone survived destabilization and used its High Chance automatic Shoot on " + target.name + ": " + damage.damage + " damage.");
-        if (damage.remainingHP <= 0) recordEnemyDefeat(target.id);
+        // Perfect Clones are manually commanded; their destabilization check
+        // occurs before the command menu is presented in the Companion phase.
+        return;
     }
 }
 
@@ -5916,17 +5893,35 @@ async function continueCompanionTurn() {
                 continue;
             }
             if (current.metadata?.soulEtcherClone === true) {
-                if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                if (current.metadata?.soulEtcherStage !== "perfect_clone") {
+                    if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                        turn.index += 1;
+                        continue;
+                    }
+                    await resolveSoulEtcherCloneTurn(current.id);
+                    if (finishBattleIfResolved()) {
+                        companionTurnState = null;
+                        return;
+                    }
                     turn.index += 1;
                     continue;
                 }
-                await resolveSoulEtcherCloneTurn(current.id);
-                if (finishBattleIfResolved()) {
-                    companionTurnState = null;
-                    return;
+                if (Math.random() < LOW_CHANCE) {
+                    BATTLE_AUTHORITY.removeParticipant(current.id);
+                    logCombat("Perfect Clone destabilized and died instantly at the start of its Companion turn.");
+                    turn.index += 1;
+                    continue;
                 }
-                turn.index += 1;
-                continue;
+                logCombat("Perfect Clone stabilized and awaits a commanded action.");
+                turn.awaitingCompanion = true;
+                INTERFACE_AUTHORITY.setCombatTurn({
+                    phase: "dog",
+                    actorId: current.id,
+                    kind: "soul_etcher_clone",
+                    participant: current,
+                    skills: ["shoot", "absorb"]
+                });
+                return;
             }
             if (current.id === "dog") {
                 if ((current.conditions || []).some(condition => condition.type === "subsume_active")) {
@@ -6080,6 +6075,66 @@ function expireHoundFrenzyTurn() {
             : (hound.conditions || []).filter(condition => condition.type !== "hound_wolf_frenzy")
     });
     if (remainingTurns === 0) logCombat("Hound's wolf-form surge ended.");
+}
+
+async function executeSoulEtcherCloneAction(skillId, targetId = null) {
+    const turn = companionTurnState;
+    const clone = turn?.companions?.[turn.index];
+    if (!TURN_AUTHORITY.isDogTurn() || !turn || turn.processing || !turn.awaitingCompanion ||
+        !clone || clone.metadata?.soulEtcherClone !== true || clone.metadata?.soulEtcherStage !== "perfect_clone") {
+        logCombat("Perfect Clone commands can only resolve during its active Companion turn.");
+        return false;
+    }
+    if (!["shoot", "absorb"].includes(skillId)) {
+        logCombat("Perfect Clone only has Shoot and Absorb.");
+        return false;
+    }
+    const latestClone = BATTLE_AUTHORITY.getParticipant(clone.id);
+    if (!latestClone || Number(latestClone.vitals?.hp) <= 0) return false;
+    if (skillId === "shoot") {
+        const target = BATTLE_AUTHORITY.getParticipant(targetId);
+        if (!target || target.side !== "enemy" || Number(target.vitals?.hp) <= 0) {
+            logCombat("Perfect Clone Shoot requires a selected living enemy.");
+            return false;
+        }
+    } else if (getSoulEtcherLivingCompanions(clone.id).length === 0) {
+        logCombat("Perfect Clone Absorb requires another living Companion.");
+        return false;
+    }
+    if (!TURN_AUTHORITY.consumePressTurnAction("party", clone.id)) {
+        logCombat("Perfect Clone has no available Party Press Turn icon.");
+        return false;
+    }
+    turn.awaitingCompanion = false;
+    try {
+        if (skillId === "absorb") {
+            resolveSoulEtcherAbsorb(clone.id, false);
+        } else {
+            const round = Number(TURN_AUTHORITY.getState().round) || 1;
+            const baseDamage = Number(latestClone.vitals?.damage) || 1;
+            const primeDamageBonus = Number(latestClone.metadata?.soulEtcherPrimeDamageBonusRound) === round ? 1 : 0;
+            const shotDamage = baseDamage + primeDamageBonus;
+            const target = BATTLE_AUTHORITY.getParticipant(targetId);
+            const tripleShot = resolveSoulEtcherTripleShot(targetId, shotDamage, null, null);
+            const damage = tripleShot || applyCombatDamage(targetId, shotDamage, null, false, false, false);
+            if (damage.damage > 0 && !tripleShot) {
+                addSoulEtcherShootCrystal(targetId, clone.id);
+                resolveSoulEtcherCrystallizeShootProcs(targetId, clone.id, shotDamage);
+            }
+            logCombat("Perfect Clone used Shoot on " + target.name + ": " + damage.damage + " damage.");
+            if (damage.remainingHP <= 0) recordEnemyDefeat(targetId);
+        }
+    } catch (error) {
+        logCombat("Perfect Clone could not use " + skillId.toUpperCase() + ": " + error.message);
+    }
+    flushPendingEnemyRewards();
+    if (finishBattleIfResolved()) {
+        companionTurnState = null;
+        return true;
+    }
+    turn.index += 1;
+    await continueCompanionTurn();
+    return true;
 }
 
 async function executeActiveCompanionGuard() {
@@ -11197,6 +11252,11 @@ console.info(
             if (command === "dog.brace") { try { await executeDogBrace(); } catch (error) { logCombat("Dog could not Brace: " + error.message); } return; }
             if (command === "companion.guard") {
                 await executeActiveCompanionGuard();
+                return;
+            }
+            const soulEtcherCloneActionMatch = /^soul_etcher_clone\.(shoot|absorb)(?::([^:]+))?$/.exec(command);
+            if (soulEtcherCloneActionMatch) {
+                await executeSoulEtcherCloneAction(soulEtcherCloneActionMatch[1], soulEtcherCloneActionMatch[2] || null);
                 return;
             }
             const houndActionMatch = /^hound\.(guard|eat|roar|swipe|revert)(?::([^:]+))?$/.exec(command);
