@@ -407,3 +407,8 @@ A participant's glyph is removed from the display when that participant is dead 
 The state treatments are presentation-only. They do not change participant eligibility, action order, Press Turn availability or consumption, HP, conditions, or combat resolution. Participant identity and icon associations remain owned by Battle / Turn state; Interface renders the latest published state. The existing unframed diamond-glyph layout and hidden-outside-combat behavior remain in force.
 
 This is a specification update. Runtime registration, state publication, rendering, persistence compatibility, and regression coverage remain to be implemented and verified.
+
+
+### Press Turn ailment classification
+- Yellow glyph pulse applies to damage-over-time conditions (Burn, generic damage-over-time, Lantern Burn, Grenade Burn, and Phosphorous Burn) and disabling conditions (Freeze, Mercenary Freeze/Stasis, Roar Stagger, Soul Etcher Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched).
+- The classification affects glyph presentation only; it does not add, remove, or modify the underlying condition.
