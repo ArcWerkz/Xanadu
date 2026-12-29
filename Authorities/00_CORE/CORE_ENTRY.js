@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.183
+   Version: 1.9.184
 
    Responsibilities:
    - Register all runtime authorities.
@@ -958,32 +958,40 @@ function updateStalkerFootsteps(marker, playerState, stepCount, onComplete = nul
     if (segments <= 0) return false;
     const progress = Math.min(1, Math.max(0, stepCount / (STALKER_AMBUSH_STEP_THRESHOLD + 1)));
     const travel = segments * progress;
-    let targetX, targetZ;
+    let targetX, targetZ, pathDirection = playerState.direction;
+    let from, to, segmentProgress = 0;
     if (travel >= segments) {
-        const endpoint = path[path.length - 1];
-        targetX = endpoint.x;
-        targetZ = endpoint.z;
+        to = path[path.length - 1];
+        from = path[path.length - 2];
+        targetX = to.x;
+        targetZ = to.z;
     } else {
         const segmentIndex = Math.floor(travel);
-        const segmentProgress = travel - segmentIndex;
-        const from = path[segmentIndex];
-        const to = path[segmentIndex + 1];
+        segmentProgress = travel - segmentIndex;
+        from = path[segmentIndex];
+        to = path[segmentIndex + 1];
         targetX = from.x + (to.x - from.x) * segmentProgress;
         targetZ = from.z + (to.z - from.z) * segmentProgress;
     }
+    const segmentX = to.x - from.x;
+    const segmentZ = to.z - from.z;
+    if (segmentX > 0) pathDirection = 1;
+    else if (segmentX < 0) pathDirection = 3;
+    else if (segmentZ > 0) pathDirection = 2;
+    else if (segmentZ < 0) pathDirection = 0;
     if (!created) {
         const updated = WORLD_AUTHORITY.updateStalkerFootprintDecal(
-            marker.id, targetX, targetZ, playerState.direction, onComplete
+            marker.id, targetX, targetZ, pathDirection, onComplete
         );
         if (updated) return true;
         if (!WORLD_AUTHORITY.createStalkerFootprintDecal(
-            marker.id, targetX, targetZ, playerState.direction
+            marker.id, targetX, targetZ, pathDirection
         )) return false;
         if (onComplete) onComplete();
         return true;
     }
     return WORLD_AUTHORITY.updateStalkerFootprintDecal(
-        marker.id, targetX, targetZ, playerState.direction, onComplete
+        marker.id, targetX, targetZ, pathDirection, onComplete
     );
 }
 
