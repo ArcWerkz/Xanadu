@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.33
+   Version: 1.7.34
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -815,7 +815,8 @@ export function createWorldInstance(options = {}) {
                 label + "_SPAN_" + spanIndex
             );
         }
-        if (!openings.length) addWallSpan(x1, z1, x2, z2, label);
+        // With no registered door opening, the cursor pass above already
+        // emitted the complete wall span. Do not register a second copy.
     }
 
     for (const [index, wall] of (mapData?.walls || []).entries()) {
