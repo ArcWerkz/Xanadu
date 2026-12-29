@@ -88,7 +88,7 @@ export function createBattlePersistenceAuthority({ battleAuthority, turnAuthorit
             const staged = this.validateSnapshot(input);
             restoring = true;
             try {
-                battleAuthority.restoreSnapshot(staged.battle, options);
+                battleAuthority.restoreSnapshot(staged.battle, { ...options, silent: true });
                 turnAuthority.restoreSnapshot(staged.turn, options);
             } finally {
                 restoring = false;
