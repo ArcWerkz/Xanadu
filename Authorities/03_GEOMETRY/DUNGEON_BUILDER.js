@@ -583,11 +583,14 @@ function crc32(bytes) {
 }
 
 function zipStore(entries) {
-    const encoder = new TextEncoder(), local = [], central = [];
+    if (!Array.isArray(entries) || entries.length > 65535) throw new RangeError("[XANADU] XMAP ZIP archive has an invalid entry count.");
+    const encoder = new TextEncoder(), local = [], central = [], names = new Set();
     let offset = 0;
     for (const entry of entries) {
+        if (!entry || typeof entry.name !== "string" || !entry.name || names.has(entry.name)) throw new TypeError("[XANADU] XMAP ZIP entry names must be unique non-empty strings.");
+        names.add(entry.name);
         const name = encoder.encode(entry.name), data = entry.data instanceof Uint8Array ? entry.data : encoder.encode(entry.data);
-        if (name.length > 65535 || data.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP ZIP entry exceeds format limits.");
+        if (name.length > 65535 || data.length > XMAP_MAX_PAYLOAD || offset + 30 + name.length + data.length > 0xffffffff) throw new RangeError("[XANADU] XMAP ZIP entry exceeds format limits.");
         const crc = crc32(data), header = new Uint8Array(30 + name.length), view = new DataView(header.buffer);
         view.setUint32(0, 0x04034b50, true); view.setUint16(4, 20, true); view.setUint16(6, 0, true);
         view.setUint16(8, 0, true); view.setUint32(14, crc, true); view.setUint32(18, data.length, true); view.setUint32(22, data.length, true);
@@ -660,10 +663,12 @@ function normalizeMapMapPayload(value, label = "Map-Map data") {
 }
 
 async function parseXmapBuffer(buffer) {
-    const payloadBytes = unzipStoredEntry(buffer, XMAP_ARCHIVE_ENTRY);
+    const archiveEntries = unzipStoredEntries(buffer);
+    const payloadEntry = archiveEntries.find(entry => entry.name === XMAP_ARCHIVE_ENTRY);
+    if (!payloadEntry) throw new Error("[XANADU] XMAP archive is missing " + XMAP_ARCHIVE_ENTRY + ".");
+    const payloadBytes = payloadEntry.data;
     if (!payloadBytes.length || payloadBytes.length > XMAP_MAX_PAYLOAD) throw new RangeError("[XANADU] XMAP payload length is invalid.");
     const payload = JSON.parse(new TextDecoder().decode(payloadBytes));
-    const archiveEntries = unzipStoredEntries(buffer);
     if (!payload || payload.format !== "XANADU_XMAP_V1" || payload.version !== 1 ||
         typeof payload.id !== "string" || !/^[A-Za-z0-9_-]+$/.test(payload.id) ||
         !Array.isArray(payload.floors) || payload.floors.length < 1 || payload.floors.length > 32) {
