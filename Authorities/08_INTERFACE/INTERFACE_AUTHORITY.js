@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.6";
+const AUTHORITY_VERSION = "1.27.7";
 
 const xmapPreviewTasks = new Map();
 
@@ -3095,6 +3095,7 @@ function createStyles() {
             color: #e0d4bd;
             font: 11px Georgia, "Times New Roman", serif;
         }
+        .xan-class-cost { color:#c29a54; font:8px/1.2 monospace; letter-spacing:.35px; text-align:right; }
 
 
         .xan-class-ability p {
@@ -6894,7 +6895,8 @@ function renderCharacterSelect() {
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-facet Player Crystal system. Successful Shoot hits are the only source of Player facets and also apply temporary Enemy Crystal Stacks for Stun buildup.", abilities: [
                     ["Crystallize / Process", "Costs 1 MP; active through the next 2 complete Player turns. Successful Player and Perfect Clone Shoot hits guarantee a Player Facet and Enemy Crystal Stack; each hit adds 10 percentage points to Stun chance. At 3 facets, the next Shoot deals triple damage and clears crystal state. Process unlocks against an enemy with 3 stacks: instant kill and heal Player and living Companions by 3 HP."],
                     ["Point // Crystal", "If target has 3 Enemy Crystal Stacks, clears Player Facets but keeps enemy stacks, then resolves the next living Companion in slot order: skips Perfect Clone, evolves flesh clones one stage, kills a non-flesh Companion, or heals Player 1 HP if both slots are Perfect Clones."],
-                    ["Prime / Detonate", "Prime costs 1 MP and no Player turn; Companions keep normal actions and gain +1 damage on their next turn. A Primed Companion killed before Detonate deals 1 damage to its attacker. Detonate on the next Player turn requires a Facet and hits all enemies for consumed Facets + surviving Primed Companions. Survivors have 20% survival and 65% bonding chances."]
+                    ["Prime / Detonate", "Prime costs 1 MP and no Player turn; Companions keep normal actions and gain +1 damage on their next turn. A Primed Companion killed before Detonate deals 1 damage to its attacker. Detonate on the next Player turn requires a Facet and hits all enemies for consumed Facets + surviving Primed Companions. Survivors have 20% survival and 65% bonding chances."],
+                    ["Re-Genesis", "Conditional Action Command after Prime's Companion phase: requires Soul Etcher at 50% HP or less and a living flesh clone. Consumes all living Companions; 40% chance to consume one enemy. On enemy kill, restores Player to MAX HP and empties MP; independent 40% chance for Bio Resilience equal to enemy's remaining HP. Otherwise restores 50% of lost HP."]
                 ]},
                 { id: "body_horror", name: "Body Horror", description: "A living-flesh cultivation system represented by a Player-HP Heart and two clone-growth slots.", abilities: [
                     ["Split Off", "Passive at Player-turn start after its 1-turn cooldown; sheds 1 HP and creates a 1-HP Pound of Flesh in a free slot, or force-evolves the next eligible flesh clone one stage if both slots are occupied. Not an Action Command."],
@@ -6911,15 +6913,31 @@ function renderCharacterSelect() {
         .trim().toLowerCase().replace(/[ōö]/g, "o").replace(/[\s-]+/g, "_");
     const selectedClass = classes.find(playerClass => playerClass.id === currentClassId) || classes[0];
 
+    const abilityCosts = {
+        "Lantern":"3 / battle", "Mirror":"2 / battle", "Embalm":"—", "Purify":"2 MP + 1 Mirror", "Osmose":"1 HP + 1 MP",
+        "Brace":"0 MP", "Hibernate":"PASSIVE", "Transfer // Form 5":"FORM 5",
+        "Shoot":"0", "Conditional Grenade":"0 MP", "Adrenaline":"0 MP", "Sedative":"0 MP", "Craft Bullet":"PLAYER TURN",
+        "Ruby // Fire Shot":"1 BULLET", "Sapphire // Ice Shot":"1 BULLET",
+        "Mark":"0", "Shot Correction":"0", "Poach":"1 MP", "Bodyguard":"2 MP", "Assault":"1 MP",
+        "Wolf Form":"COMPANION TURN", "Human Form":"AUTOMATIC", "Eat":"COMPANION TURN", "Revert":"COMPANION TURN",
+        "Pummel":"STANCE-DEPENDENT", "Stinger":"1 MP", "Athletics":"PLAYER TURN", "Neutral":"STANCE", "Guard // Grit":"STANCE",
+        "Release":"STANCE", "Killer // Grin":"STANCE", "Take Cover — Player Combat action":"0 MP", "Coin Toss":"5 GOLD + 1 MP",
+        "Haggle":"1 HP + 1 GOLD", "Bribe":"333 / 666 / 999 GOLD", "Extort":"3 MP", "Devil":"CHAMBER EFFECT",
+        "Empress":"CHAMBER EFFECT", "Tower":"CHAMBER EFFECT", "Judgement":"CHAMBER EFFECT", "Hierophant":"CHAMBER EFFECT", "Fool":"CHAMBER EFFECT",
+        "Absorb":"0 MP", "Point":"1 HP", "Crystallize / Process":"1 MP", "Point // Crystal":"1 HP",
+        "Prime / Detonate":"1 MP TO PRIME", "Re-Genesis":"PLAYER TURN", "Split Off":"PASSIVE", "Pound of Flesh":"PASSIVE",
+        "Organelle":"PASSIVE", "Perfect Clone":"PASSIVE", "Heart":"1 HP"
+    };
     const abilityMarkup = ability => {
         const [name, description] = ability;
         const cleanName = String(name).replace(/^(?:OCCULTISM|PURIFICATION)\s*\/\/\s*/i, "").replace(/\s+— Player Combat action$/i, "");
         const fullDescription = String(description || "");
         const escapeAttribute = value => String(value).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
         const preview = fullDescription.replace(/\s+/g, " ").trim();
+        const cost = abilityCosts[name] || abilityCosts[cleanName] || "";
         return `
-            <div class="xan-class-ability" tabindex="0" title="${escapeAttribute(fullDescription)}" aria-label="${escapeAttribute(cleanName + ". " + fullDescription)}">
-                <strong>${escapeAttribute(cleanName)}</strong>
+            <div class="xan-class-ability" tabindex="0" title="${escapeAttribute(fullDescription)}" aria-label="${escapeAttribute(cleanName + (cost ? ". Cost: " + cost : "") + ". " + fullDescription)}">
+                <div class="xan-class-ability-head"><strong>${escapeAttribute(cleanName)}</strong>${cost ? `<span class="xan-class-cost">${escapeAttribute(cost)}</span>` : ""}</div>
                 <p>${escapeAttribute(preview)}</p>
             </div>`;
     };
