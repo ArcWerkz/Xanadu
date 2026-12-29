@@ -158,3 +158,5 @@ When a test is performed, record its environment, exact operation, result, and a
 ### WebGL prop transforms — Pass 25
 
 The Structure Editor's existing Three.js 0.180.0 scene now includes Move / Rotate / Scale gizmo handles for the selected attached prop. Raycast handle manipulation updates the 3D model live and persists a JSON transform (offset, Euler rotation, scale) alongside—not in place of—the structure ID, snap-point ID, and singular pin. The Viewfinder applies these authored transforms to the matching runtime placement. Renderer resources remain transient and are disposed with the editor. Browser interaction and visual parity remain unverified.
+
+- Follow-up: the Viewfinder now consumes staged `mapMapData` before the last recompiled floor payload, so prop transform edits are visible in the runtime preview prior to RECOMPILE.
