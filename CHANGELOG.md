@@ -1,3 +1,10 @@
+## 2026-12-29 — Add detachable Map-Map windows to Map Authoring Suite
+
+- Renamed the Designer application title and header to **Xanadu — Map Authoring Suite**.
+- Added movable, resizable POPOUT / DOCK windows for Room View / Viewfinder, Prop Browser, Structure Editor, and Object Lighting / Ambient. Existing pane nodes, controls, and preview/editor instances are retained.
+- Closing the Map-Map applet restores the panes to their original grid. No separate OS/browser windows, XMAP changes, dependency changes, or runtime Authority changes were introduced.
+- Static source inspection only; browser interaction and WebGL appearance remain unverified.
+
 ## 2026-12-29 — Start Map Authoring Suite branch-aware commit work
 
 - Created the `Designer/map-suite` branch from `Performance/garbage-collection`.
