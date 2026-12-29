@@ -78,7 +78,7 @@ export function createBattlePersistenceAuthority({ battleAuthority, turnAuthorit
             return () => subscribers.delete(callback);
         },
         validateSnapshot(input) {
-            const supportedBattleVersions = new Set([battleAuthority.version, "1.1.3"]);
+            const supportedBattleVersions = new Set([battleAuthority.version, "1.1.4", "1.1.3"]);
             const supportedTurnVersions = new Set([turnAuthority.version, "1.3.19"]);
             if (!input || typeof input !== "object" ||
                 !supportedBattleVersions.has(input.ownerVersions?.battle) ||
