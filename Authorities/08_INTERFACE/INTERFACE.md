@@ -1,4 +1,4 @@
-## Battle Log Book subcategories — Interface Authority 1.27.4
+8a8b7e5529cbfa0c579a9a## Battle Log Book subcategories — Interface Authority 1.27.4
 
 The Battle section has three subtabs: **Battle**, **Party**, and **Notifications**. Battle displays Gameplay Event Log entries classified as combat. Party displays Runtime_Notification_Party records whose event types identify player or companion actions/reactions (`party.*`, `player.*`, or `companion.*`). Notifications displays all remaining records from that same Runtime segment. Runtime persistence remains one file with its existing three segments; the interface split is presentation-only. The Runtime section retains Talk and Inspect as its own subtabs.
 
