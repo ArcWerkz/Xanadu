@@ -4504,3 +4504,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Interface Authority **1.27.5** adds a DIAG tab with FPS capture, ZIP export of Gameplay Event Log plus Runtime/UI/UX histories, and non-destructive Refresh Logs cache reinitialization.
 - Refresh Logs rereads the latest authority/persistence data and rebuilds cached views; persisted histories and live gameplay/World/service state are preserved.
 - Added browser integration assertions for Diagnostics controls and FPS capture lifecycle. Browser test execution remains pending.
+
+## 2026-12-28 — Update Persistence Catalog for Diagnostics and log ownership
+
+- Updated `Persistence_Catalog.md` to reflect Interface Authority **1.27.5** and the current Log Book tabs: Runtime, UI/UX, Battle, Map, World, and Diagnostics.
+- Documented Diagnostics as a non-owning debug/presentation surface, not a new persistence model.
+- Recorded the existing data sources for ZIP export and the non-destructive Refresh Logs cache-reinitialization behavior.
+- Clarified that Gameplay, Runtime, and Interact UI/UX remain the owning persistence sources; Runtime remains one file/handler with three segments.
