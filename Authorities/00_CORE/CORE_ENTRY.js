@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.196
+   Version: 1.9.197
 
    Responsibilities:
    - Register all runtime authorities.
@@ -10905,16 +10905,21 @@ console.info(
                 return;
             }
             if (command.startsWith("spell.")) {
-                const actionId = command.slice("spell.".length).trim().toLowerCase().replace(/[\\s-]+/g, "_");
-                const target = actionId === "renew"
-                    ? BATTLE_AUTHORITY.getParticipants("party").find(participant =>
-                        participant.id !== "dog" && participant.category === "unit" &&
-                        participant.metadata?.profileId && participant.vitals?.hp > 0
-                    )
-                    : getLivingEnemies()[0];
-                const targetId = ["renew", "entice", "enthrall"].includes(actionId)
-                    ? target?.id || null
-                    : null;
+                const [requestedSkillId, requestedTargetId] =
+                    command.slice("spell.".length).split(":");
+                const actionId = requestedSkillId.trim().toLowerCase().replace(/[\\s-]+/g, "_");
+                const target = requestedTargetId
+                    ? BATTLE_AUTHORITY.getParticipant(requestedTargetId)
+                    : actionId === "renew"
+                        ? BATTLE_AUTHORITY.getParticipants("party").find(participant =>
+                            participant.id !== "dog" && participant.category === "unit" &&
+                            participant.metadata?.profileId && participant.vitals?.hp > 0
+                        )
+                        : getLivingEnemies()[0];
+                const targetId = requestedTargetId ||
+                    (["renew", "entice", "enthrall"].includes(actionId)
+                        ? target?.id || null
+                        : null);
                 const action = {
                     actorId: "player",
                     actionType: "skill",

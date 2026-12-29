@@ -1,6 +1,8 @@
 
 "use strict";
 
+import * as THREE from
+    "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js";
 import { PLAYER_CLASS_ABILITIES, PLAYER_COMBAT_ACTIONS, PLAYER_DISCIPLINE_ABILITIES } from "../07_GAMEPLAY/COMBAT/COMBAT_ACTORS.js";
 import { parseMapBitmap, parseMapDataText, parseMapObjectData, parseDungeonManifestText, parseXmapBuffer } from "../03_GEOMETRY/DUNGEON_BUILDER.js";
 import { getCachedXmapSnapshot, generateXmapSnapshots } from "../03_GEOMETRY/MAP_SNAPSHOT_CACHE.js";
@@ -11,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.20";
+const AUTHORITY_VERSION = "1.27.21";
 
 const xmapPreviewTasks = new Map();
 
@@ -66,6 +68,18 @@ const state = {
     unsubscribeGameplay: null,
     battle: null,
     unsubscribeBattle: null,
+    rendering: null,
+    yomaBattleAdapter: null,
+    yomaInstanceAuthority: null,
+    targetValidator: null,
+    pendingCombatTargeting: null,
+    targetingFrame: 0,
+    targetingLayer: null,
+    targetingCursor: null,
+    targetingRaycaster: new THREE.Raycaster(),
+    targetingPointer: new THREE.Vector2(),
+    targetingPointerClient: null,
+    worldCanvasCursor: null,
     pressTurnSnapshot: null,
     battleTransitionActive: false,
     battleTransitionTimer: null,
@@ -2371,6 +2385,116 @@ function createStyles() {
             transform: rotate(-35deg);
         }
 
+        .xan-combat-targeting {
+            cursor: none !important;
+        }
+
+        .xan-combat-targeting *,
+        .xan-combat-targeting *::before,
+        .xan-combat-targeting *::after {
+            cursor: none !important;
+        }
+
+        .xan-targeting-layer {
+            position: absolute;
+            inset: 0;
+            z-index: 90;
+            pointer-events: none;
+        }
+
+        .xan-targeting-reticle {
+            position: absolute;
+            width: 42px;
+            height: 42px;
+            transform: translate(-50%, -50%);
+            color: #ff2638;
+            filter: drop-shadow(0 0 4px rgba(255, 0, 24, .9));
+            pointer-events: none;
+            background:
+                linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat,
+                linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+        }
+
+        .xan-targeting-reticle::before,
+        .xan-targeting-reticle::after {
+            content: "";
+            position: absolute;
+            inset: 5px;
+            border: 2px solid currentColor;
+        }
+
+        .xan-targeting-reticle::before {
+            border-radius: 50%;
+        }
+
+        .xan-targeting-reticle::after {
+            inset: 19px;
+            border-width: 1px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .xan-targeting-reticle.is-selected {
+            width: 52px;
+            height: 52px;
+            color: #ff1028;
+            filter: drop-shadow(0 0 7px rgba(255, 0, 24, 1));
+        }
+
+        .xan-targeting-cursor {
+            position: fixed;
+            z-index: 2000;
+            width: 34px;
+            height: 34px;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            color: #ff2638;
+            filter: drop-shadow(0 0 5px rgba(255, 0, 24, .95));
+            background:
+                linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat,
+                linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+        }
+
+        .xan-targeting-cursor::before,
+        .xan-targeting-cursor::after {
+            content: "";
+            position: absolute;
+            inset: 3px;
+            border: 2px solid currentColor;
+            border-radius: 50%;
+        }
+
+        .xan-targeting-cursor::after {
+            inset: 15px;
+            border-width: 1px;
+            background: currentColor;
+        }
+
+        .xan-targeting-hint {
+            position: absolute;
+            left: 50%;
+            bottom: 18px;
+            transform: translateX(-50%);
+            padding: 7px 11px;
+            color: #f0d7d7;
+            background: rgba(15, 5, 7, .9);
+            border: 1px solid rgba(255, 38, 56, .8);
+            font: 10px monospace;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            text-shadow: 0 0 6px rgba(255, 0, 24, .5);
+        }
+
+        .xan-party-card.is-targetable {
+            border-color: rgba(255, 38, 56, .9);
+            box-shadow: 0 0 12px rgba(255, 0, 24, .35);
+        }
+
+        .xan-party-card.is-target-selected {
+            outline: 2px solid #ff2638;
+            outline-offset: 2px;
+        }
+
         @media (prefers-reduced-motion: reduce) {
             .xan-gambler-cylinder.is-spinning {
                 animation-duration: 1ms;
@@ -3893,11 +4017,557 @@ function connectBattle(context) {
             participant.side === "enemy" && Number(participant.vitals?.hp) > 0 &&
             !(participant.conditions || []).some(condition => condition.type === "embalm_mark" && Number(condition.remainingTurns) > 0)
         )) state.pendingTargetAction = null;
+        if (state.pendingCombatTargeting) {
+            if (snapshot?.phase !== "active") endCombatTargeting();
+            else refreshCombatTargetingCandidates();
+        }
         state.deathScreenVisible = snapshot?.phase === "ended" && snapshot.result?.outcome === "defeat";
         render();
     });
 
     return true;
+}
+
+function getRuntimeAuthority(context, name) {
+    return context.getAuthority?.(name) ||
+        context.runtime?.getAuthority?.(name) ||
+        window.XANADU_RUNTIME?.getAuthority?.(name) ||
+        null;
+}
+
+function connectCombatTargeting(context) {
+    state.rendering = getRuntimeAuthority(context, "rendering");
+    state.yomaBattleAdapter = getRuntimeAuthority(context, "yoma-battle-adapter");
+    state.yomaInstanceAuthority = getRuntimeAuthority(context, "yoma-instance");
+    state.targetValidator = getRuntimeAuthority(context, "targetValidator");
+}
+
+const SINGLE_TARGET_RULES = new Map([
+    ["single_enemy", "enemy"],
+    ["single_living_enemy", "enemy"],
+    ["single_eligible_enemy", "enemy"],
+    ["living_enemy", "enemy"],
+    ["enemy", "enemy"],
+    ["single_unit_class_yoma", "enemy"],
+    ["single_marked_enemy", "enemy"],
+    ["single_fully_crystallized_enemy", "enemy"],
+    ["hunter_indicated_enemy", "enemy"],
+    ["single_friendly", "party"],
+    ["single_friendly_yoma", "party"],
+    ["living_body_horror_clones", "party"]
+]);
+
+const MULTI_TARGET_RULES = new Set([
+    "all_enemies",
+    "all_living_enemies",
+    "enemy_party",
+    "random_enemies",
+    "all_friendly_companions"
+]);
+
+const MANUAL_SINGLE_ENEMY_TARGETS = new Set([
+    "fire_shot",
+    "ice_shot",
+    "eat"
+]);
+
+function getCombatTargetPolicy(command) {
+    let actionType = "";
+    let actionId = "";
+    let prefix = "";
+    let suffix = "";
+
+    if (command.startsWith("ability.")) {
+        actionType = "ability";
+        const parts = command.slice("ability.".length).split(":");
+        actionId = parts[0];
+        suffix = parts.slice(1).join(":");
+        prefix = "ability";
+        if (actionId === "bribe" && Number.isFinite(Number(parts[2]))) {
+            suffix = "";
+        }
+    } else if (command.startsWith("spell.")) {
+        actionType = "spell";
+        const parts = command.slice("spell.".length).split(":");
+        actionId = parts[0];
+        suffix = parts.slice(1).join(":");
+        prefix = "spell";
+    } else if (command === "occult.embalm" || command.startsWith("occult.embalm.")) {
+        actionType = "ability";
+        actionId = "embalm";
+        suffix = command.slice("occult.embalm.".length);
+        prefix = "occult";
+    } else if (command === "purification.purify" || command.startsWith("purification.purify.")) {
+        actionType = "ability";
+        actionId = "purify";
+        suffix = command.slice("purification.purify.".length);
+        prefix = "purification";
+    }
+
+    if (!actionId || suffix) return null;
+
+    let targetRule = getSkillRules(actionId)?.target || null;
+    if (actionId === "prime_detonate") {
+        const player = state.combatParticipants.find(participant => participant.id === "player");
+        targetRule = player?.metadata?.soulEtcherPrimed === true &&
+            player.metadata?.soulEtcherDetonateReady === true
+            ? "all_living_enemies"
+            : null;
+    }
+    if (MANUAL_SINGLE_ENEMY_TARGETS.has(actionId)) targetRule = "single_enemy";
+
+    if (MULTI_TARGET_RULES.has(targetRule)) {
+        return {
+            actionType,
+            actionId,
+            prefix,
+            side: targetRule === "all_friendly_companions" ? "party" : "enemy",
+            mode: "multiple",
+            targetRule
+        };
+    }
+
+    const side = SINGLE_TARGET_RULES.get(targetRule);
+    if (!side) return null;
+    return {
+        actionType,
+        actionId,
+        prefix,
+        side,
+        mode: "single",
+        targetRule,
+        goldOffer: actionId === "bribe" ? Number(command.split(":")[2]) : null
+    };
+}
+
+function getCombatTargetParticipants(policy) {
+    const candidates = state.targetValidator?.getTargetableParticipants?.(policy.side) ||
+        state.battle?.getParticipants?.(policy.side) ||
+        [];
+
+    return candidates.filter(participant => {
+        if (!participant || participant.vitals?.targetable === false ||
+            participant.metadata?.targetable === false ||
+            (Number.isFinite(participant.vitals?.hp) && participant.vitals.hp <= 0)) {
+            return false;
+        }
+
+        if (policy.targetRule === "single_marked_enemy" ||
+            policy.targetRule === "hunter_indicated_enemy") {
+            return (participant.conditions || []).some(condition =>
+                ["mark", "hunter_mark"].includes(condition.type) &&
+                Number(condition.remainingTurns ?? 1) > 0
+            );
+        }
+
+        if (policy.targetRule === "single_fully_crystallized_enemy") {
+            return (participant.conditions || []).some(condition =>
+                condition.type === "soul_etcher_crystal" &&
+                Number(condition.stacks) >= 3
+            );
+        }
+
+        if (policy.targetRule === "single_eligible_enemy") {
+            const definition = getYomaDefinition(participant.metadata?.yomaId);
+            const category = String(
+                definition?.combatCategory || participant.metadata?.combatCategory || ""
+            ).toLowerCase();
+            return !["boss", "stalker"].includes(category);
+        }
+
+        if (policy.targetRule === "single_unit_class_yoma") {
+            const definition = getYomaDefinition(participant.metadata?.yomaId);
+            const category = String(
+                definition?.combatCategory || participant.metadata?.combatCategory || ""
+            ).toLowerCase();
+            return category === "unit";
+        }
+
+        if (policy.targetRule === "single_friendly_yoma") {
+            return participant.id !== "dog" &&
+                participant.category === "unit" &&
+                Boolean(participant.metadata?.profileId);
+        }
+
+        if (policy.targetRule === "all_friendly_companions") {
+            return ["companion", "summoned_yoma"].includes(participant.actorFamily);
+        }
+
+        if (policy.actionId === "embalm") {
+            return !(participant.conditions || []).some(condition =>
+                condition.type === "embalm_mark" &&
+                Number(condition.remainingTurns) > 0
+            );
+        }
+
+        if (policy.actionId === "bribe") {
+            const definition = getYomaDefinition(participant.metadata?.yomaId);
+            const category = String(
+                definition?.combatCategory || participant.metadata?.combatCategory || ""
+            ).toLowerCase();
+            return ["unit", "swarm", "stalker"].includes(category);
+        }
+
+        return true;
+    });
+}
+
+function getEnemyTargetModels() {
+    const adapterState = state.yomaBattleAdapter?.getState?.();
+    const records = Array.isArray(adapterState?.activeInstances)
+        ? adapterState.activeInstances
+        : [];
+    return records.map(record => ({
+        participantId: record.participantId,
+        model: state.yomaInstanceAuthority?.getYomaInstance?.(record.instanceId) || null
+    })).filter(record => record.participantId && record.model);
+}
+
+function refreshCombatTargetingCandidates() {
+    const targeting = state.pendingCombatTargeting;
+    if (!targeting) return;
+
+    for (const candidate of targeting.candidates) candidate.reticle?.remove();
+    for (const card of state.root?.querySelectorAll(".xan-party-card.is-targetable, .xan-party-card.is-target-selected") || []) {
+        card.querySelector(".xan-targeting-reticle")?.remove();
+        card.classList.remove("is-targetable", "is-target-selected");
+    }
+    const participants = getCombatTargetParticipants(targeting.policy);
+    const models = targeting.policy.side === "enemy" ? getEnemyTargetModels() : [];
+    const modelByParticipant = new Map(models.map(record => [record.participantId, record.model]));
+    targeting.candidates = participants
+        .filter(participant => targeting.policy.side !== "enemy" || modelByParticipant.has(participant.id))
+        .map(participant => ({
+            id: participant.id,
+            side: participant.side,
+            participant,
+            model: modelByParticipant.get(participant.id) || null,
+            reticle: null,
+            center: null
+        }));
+
+    if (targeting.index >= targeting.candidates.length) targeting.index = 0;
+    if (targeting.candidates.length && !targeting.candidates.some(candidate => candidate.id === targeting.selectedId)) {
+        targeting.selectedId = targeting.candidates[targeting.index]?.id || null;
+    }
+    if (targeting.policy.side === "enemy") setCombatDataTarget(targeting.selectedId);
+    renderCombatTargeting();
+    emitCombatTargetingEvent("updated", {
+        actionId: targeting.policy.actionId,
+        selectedTargetId: targeting.selectedId,
+        eligibleTargetIds: targeting.candidates.map(candidate => candidate.id),
+        selectedTarget: targeting.candidates.find(candidate =>
+            candidate.id === targeting.selectedId
+        )?.participant || null,
+        mode: targeting.policy.mode
+    });
+}
+
+function createTargetReticle() {
+    return element("span", "xan-targeting-reticle");
+}
+
+function emitCombatTargetingEvent(type, detail = {}) {
+    if (typeof document === "undefined") return;
+    document.dispatchEvent(new CustomEvent("xanadu:combat-targeting", {
+        bubbles: true,
+        detail: { type, ...detail }
+    }));
+}
+
+function endCombatTargeting() {
+    const wasTargeting = Boolean(state.pendingCombatTargeting);
+    if (state.targetingFrame) cancelAnimationFrame(state.targetingFrame);
+    state.targetingFrame = 0;
+    state.pendingCombatTargeting = null;
+    state.targetingPointerClient = null;
+    state.root?.classList.remove("xan-combat-targeting");
+    if (state.worldCanvas && state.worldCanvasCursor !== null) {
+        state.worldCanvas.style.cursor = state.worldCanvasCursor;
+    }
+    state.worldCanvasCursor = null;
+    state.targetingLayer?.remove();
+    state.targetingCursor?.remove();
+    state.targetingLayer = null;
+    state.targetingCursor = null;
+    for (const card of state.root?.querySelectorAll(".xan-party-card.is-targetable, .xan-party-card.is-target-selected") || []) {
+        card.querySelector(".xan-targeting-reticle")?.remove();
+        card.classList.remove("is-targetable", "is-target-selected");
+    }
+    if (wasTargeting) emitCombatTargetingEvent("ended");
+}
+
+function positionTargetReticle(candidate, layer, canvasRect, rootRect, selected, showAll) {
+    if (!candidate.model) {
+        const card = [...(state.root?.querySelectorAll(".xan-party-card") || [])]
+            .find(entry => entry.dataset.actorId === candidate.id);
+        if (!card) return;
+        card.classList.add("is-targetable");
+        card.classList.toggle("is-target-selected", selected);
+        if (!candidate.reticle) candidate.reticle = createTargetReticle();
+        if (showAll || selected) {
+            candidate.reticle.classList.toggle("is-selected", selected);
+            if (candidate.reticle.parentElement !== card) card.appendChild(candidate.reticle);
+            candidate.reticle.style.left = "50%";
+            candidate.reticle.style.top = "50%";
+        } else {
+            candidate.reticle.remove();
+        }
+        return;
+    }
+
+    if (!candidate.center) {
+        const bounds = new THREE.Box3().setFromObject(candidate.model);
+        candidate.center = bounds.isEmpty()
+            ? candidate.model.position.clone()
+            : bounds.getCenter(new THREE.Vector3());
+    }
+
+    const projected = candidate.center.clone().project(state.rendering.getCamera());
+    const insideView = projected.z >= -1 && projected.z <= 1 &&
+        projected.x >= -1.15 && projected.x <= 1.15 &&
+        projected.y >= -1.15 && projected.y <= 1.15;
+    if (!insideView || (!showAll && !selected)) {
+        candidate.reticle?.remove();
+        return;
+    }
+
+    if (!candidate.reticle) candidate.reticle = createTargetReticle();
+    candidate.reticle.classList.toggle("is-selected", selected);
+    if (candidate.reticle.parentElement !== layer) layer.appendChild(candidate.reticle);
+    candidate.reticle.style.left =
+        `${canvasRect.left - rootRect.left + ((projected.x + 1) * canvasRect.width) / 2}px`;
+    candidate.reticle.style.top =
+        `${canvasRect.top - rootRect.top + ((1 - projected.y) * canvasRect.height) / 2}px`;
+}
+
+function renderCombatTargeting() {
+    const targeting = state.pendingCombatTargeting;
+    if (!targeting || !state.root || !state.targetingLayer) return;
+
+    const canvasRect = state.worldCanvas?.getBoundingClientRect();
+    const rootRect = state.root.getBoundingClientRect();
+    const showAll = targeting.policy.mode === "multiple";
+
+    for (const candidate of targeting.candidates) {
+        if (candidate.model && (!canvasRect || !state.rendering?.getCamera?.())) continue;
+        positionTargetReticle(candidate, state.targetingLayer, canvasRect, rootRect,
+            candidate.id === targeting.selectedId, showAll);
+    }
+
+    const hint = state.targetingLayer.querySelector(".xan-targeting-hint");
+    if (hint) {
+        hint.textContent = targeting.candidates.length
+            ? `${targeting.policy.actionId.replace(/_/g, " ").toUpperCase()} // CLICK TARGET OR ARROWS + ENTER // ESC CANCEL`
+            : `${targeting.policy.actionId.replace(/_/g, " ").toUpperCase()} // NO ELIGIBLE TARGETS // ESC CANCEL`;
+    }
+
+    if (state.targetingCursor && state.targetingPointerClient) {
+        state.targetingCursor.style.left = `${state.targetingPointerClient.x}px`;
+        state.targetingCursor.style.top = `${state.targetingPointerClient.y}px`;
+    }
+}
+
+function scheduleCombatTargetingRender() {
+    if (!state.pendingCombatTargeting || state.targetingFrame) return;
+    const update = () => {
+        state.targetingFrame = 0;
+        if (!state.pendingCombatTargeting) return;
+        renderCombatTargeting();
+        state.targetingFrame = requestAnimationFrame(update);
+    };
+    state.targetingFrame = requestAnimationFrame(update);
+}
+
+function startCombatTargeting(command) {
+    const policy = getCombatTargetPolicy(command);
+    if (!policy ||
+        state.battle?.getState?.()?.phase !== "active" ||
+        state.activeCombatTurn?.actorId !== "player" ||
+        state.talkEncounter?.active ||
+        state.menuActive) {
+        return false;
+    }
+
+    endCombatTargeting();
+    state.pendingCombatTargeting = { command, policy, candidates: [], index: 0, selectedId: null };
+    state.root?.classList.add("xan-combat-targeting");
+    if (state.worldCanvas) {
+        state.worldCanvasCursor = state.worldCanvas.style.cursor;
+        state.worldCanvas.style.cursor = "none";
+    }
+    state.targetingLayer = element("div", "xan-targeting-layer");
+    state.targetingLayer.setAttribute("aria-live", "polite");
+    state.targetingLayer.appendChild(element("div", "xan-targeting-hint"));
+    state.targetingCursor = element("div", "xan-targeting-cursor");
+    state.targetingCursor.setAttribute("aria-hidden", "true");
+    state.root?.append(state.targetingLayer, state.targetingCursor);
+    refreshCombatTargetingCandidates();
+    scheduleCombatTargetingRender();
+    emitCombatTargetingEvent("started", {
+        actionId: policy.actionId,
+        mode: policy.mode,
+        side: policy.side,
+        eligibleTargetIds: state.pendingCombatTargeting.candidates.map(candidate => candidate.id),
+        selectedTargetId: state.pendingCombatTargeting.selectedId,
+        selectedTarget: state.pendingCombatTargeting.candidates.find(candidate =>
+            candidate.id === state.pendingCombatTargeting.selectedId
+        )?.participant || null
+    });
+    return true;
+}
+
+function pickCombatTargetAt(clientX, clientY) {
+    const targeting = state.pendingCombatTargeting;
+    const canvas = state.worldCanvas;
+    const camera = state.rendering?.getCamera?.();
+    if (!targeting || !canvas || !camera) return null;
+
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height ||
+        clientX < rect.left || clientX > rect.right ||
+        clientY < rect.top || clientY > rect.bottom) {
+        return null;
+    }
+
+    state.targetingPointer.set(
+        ((clientX - rect.left) / rect.width) * 2 - 1,
+        -((clientY - rect.top) / rect.height) * 2 + 1
+    );
+    state.targetingRaycaster.setFromCamera(state.targetingPointer, camera);
+    const modelCandidates = targeting.candidates.filter(candidate => candidate.model);
+    const hits = state.targetingRaycaster.intersectObjects(
+        modelCandidates.map(candidate => candidate.model),
+        true
+    );
+
+    for (const hit of hits) {
+        let object = hit.object;
+        while (object) {
+            const candidate = modelCandidates.find(entry => entry.model === object);
+            if (candidate) return candidate;
+            object = object.parent;
+        }
+    }
+    return null;
+}
+
+function setCombatTarget(candidate) {
+    const targeting = state.pendingCombatTargeting;
+    if (!targeting || !candidate) return;
+    if (targeting.selectedId === candidate.id) return;
+    targeting.index = targeting.candidates.findIndex(entry => entry.id === candidate.id);
+    targeting.selectedId = candidate.id;
+    if (candidate.side === "enemy") setCombatDataTarget(candidate.id);
+    renderCombatTargeting();
+    emitCombatTargetingEvent("updated", {
+        actionId: targeting.policy.actionId,
+        selectedTargetId: candidate.id,
+        eligibleTargetIds: targeting.candidates.map(entry => entry.id),
+        selectedTarget: candidate.participant,
+        mode: targeting.policy.mode
+    });
+}
+
+function commitCombatTargeting(candidate = null) {
+    const targeting = state.pendingCombatTargeting;
+    const selected = candidate || targeting?.candidates.find(entry => entry.id === targeting.selectedId);
+    if (!targeting || !selected) return false;
+
+    const validation = state.targetValidator?.validateTarget?.(selected.id, {
+        expectedSide: targeting.policy.side
+    });
+    if (validation && !validation.valid) {
+        refreshCombatTargetingCandidates();
+        return false;
+    }
+
+    let command = targeting.command;
+    if (targeting.policy.mode === "single") {
+        if (targeting.policy.actionId === "bribe") {
+            command = `ability.bribe:${selected.id}:${targeting.policy.goldOffer}`;
+        } else if (targeting.policy.prefix === "occult" || targeting.policy.prefix === "purification") {
+            command += "." + selected.id;
+        } else {
+            command += ":" + selected.id;
+        }
+    }
+
+    endCombatTargeting();
+    emitCommand(command);
+    return true;
+}
+
+function handleCombatTargetingPointerMove(event) {
+    if (!state.pendingCombatTargeting) return;
+    state.targetingPointerClient = { x: event.clientX, y: event.clientY };
+    const overCanvas = event.target === state.worldCanvas;
+    const partyCard = event.target instanceof Element
+        ? event.target.closest(".xan-party-card.is-targetable")
+        : null;
+    if (!overCanvas && !partyCard) {
+        renderCombatTargeting();
+        return;
+    }
+    const candidate = overCanvas ? pickCombatTargetAt(event.clientX, event.clientY) : null;
+    if (candidate) setCombatTarget(candidate);
+    else {
+        const partyTarget = partyCard && state.pendingCombatTargeting.candidates.find(entry =>
+            entry.id === partyCard.dataset.actorId
+        );
+        if (partyTarget) setCombatTarget(partyTarget);
+        else renderCombatTargeting();
+    }
+}
+
+function handleCombatTargetingClick(event) {
+    const targeting = state.pendingCombatTargeting;
+    if (!targeting) return;
+    const card = event.target instanceof Element
+        ? event.target.closest(".xan-party-card.is-targetable")
+        : null;
+    const partyTarget = card && targeting.candidates.find(entry =>
+        entry.id === card.dataset.actorId
+    );
+    const overCanvas = event.target === state.worldCanvas;
+    if (!partyTarget && !overCanvas) return;
+    event.preventDefault();
+    event.stopPropagation();
+    event.stopImmediatePropagation();
+    const candidate = partyTarget || pickCombatTargetAt(event.clientX, event.clientY);
+    if (!candidate) return;
+
+    setCombatTarget(candidate);
+    commitCombatTargeting(candidate);
+}
+
+function handleCombatTargetingKeydown(event) {
+    const targeting = state.pendingCombatTargeting;
+    if (!targeting) return;
+
+    if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        endCombatTargeting();
+        return;
+    }
+
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) {
+        if (!targeting.candidates.length) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        const delta = event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 1;
+        targeting.index = (targeting.index + delta + targeting.candidates.length) % targeting.candidates.length;
+        setCombatTarget(targeting.candidates[targeting.index]);
+        return;
+    }
+
+    if (event.key === "Enter" || event.key === " ") {
+        if (!targeting.candidates.length) return;
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        commitCombatTargeting();
+    }
 }
 
 /* =========================================================
@@ -4470,6 +5140,9 @@ function setCombatTurn(turn = null) {
             participant: turn.participant ? { ...turn.participant } : null,
             skills: Array.isArray(turn.skills) ? [...turn.skills] : []
         };
+    }
+    if (state.pendingCombatTargeting && state.activeCombatTurn?.actorId !== "player") {
+        endCombatTargeting();
     }
     if (state.root) {
         renderVitals();
@@ -7927,6 +8600,8 @@ function handleClick(event) {
             renderPanel();
             return;
         }
+        if (startCombatTargeting(commandButton.dataset.command || "")) return;
+        if (state.pendingCombatTargeting) endCombatTargeting();
         closeProductContext();
         emitCommand(commandButton.dataset.command);
         return;
@@ -8248,6 +8923,7 @@ function initialize(context = {}) {
         connectWorld(context);
         connectGameplay(context);
         connectBattle(context);
+        connectCombatTargeting(context);
 
         const mount =
             context.mounts?.interface ||
@@ -8303,6 +8979,9 @@ function initialize(context = {}) {
         const productContextDocumentClickHandler = event => handleProductContextDocumentClick(event);
         const serviceTrayDocumentClickHandler = event => handleServiceTrayDocumentClick(event);
         const serviceTrayMovementKeyHandler = event => handleServiceTrayMovementKey(event);
+        const combatTargetingPointerMoveHandler = event => handleCombatTargetingPointerMove(event);
+        const combatTargetingClickHandler = event => handleCombatTargetingClick(event);
+        const combatTargetingKeydownHandler = event => handleCombatTargetingKeydown(event);
         const turnMenuLayoutHandler = () => renderTurnMenu();
 
         state.root.addEventListener("click", clickHandler);
@@ -8323,6 +9002,9 @@ function initialize(context = {}) {
         document.addEventListener("click", productContextDocumentClickHandler);
         document.addEventListener("click", serviceTrayDocumentClickHandler);
         document.addEventListener("keydown", serviceTrayMovementKeyHandler);
+        document.addEventListener("pointermove", combatTargetingPointerMoveHandler);
+        document.addEventListener("click", combatTargetingClickHandler, true);
+        document.addEventListener("keydown", combatTargetingKeydownHandler, true);
         document.addEventListener("scroll", productContextLayoutHandler, true);
         window.addEventListener("resize", productContextLayoutHandler);
         const minimapDragStart = event => beginMinimapDrag(event);
@@ -8372,6 +9054,9 @@ function initialize(context = {}) {
             },
             { target: document, type: "click", handler: serviceTrayDocumentClickHandler },
             { target: document, type: "keydown", handler: serviceTrayMovementKeyHandler },
+            { target: document, type: "pointermove", handler: combatTargetingPointerMoveHandler },
+            { target: document, type: "click", handler: combatTargetingClickHandler, options: true },
+            { target: document, type: "keydown", handler: combatTargetingKeydownHandler, options: true },
             {
                 target: document,
                 type: "scroll",
@@ -8655,6 +9340,7 @@ function shutdown() {
     if (state.diagnosticsFrameHandle !== null) cancelAnimationFrame(state.diagnosticsFrameHandle);
     state.diagnosticsFrameHandle = null;
     state.diagnosticsCapture = false;
+    endCombatTargeting();
     if (state.minimapFrame) cancelAnimationFrame(state.minimapFrame);
     state.minimapFrame = 0;
     state.minimapDrag = null;
@@ -8686,6 +9372,10 @@ function shutdown() {
     state.gameplay = null;
     state.unsubscribeBattle = null;
     state.battle = null;
+    state.rendering = null;
+    state.yomaBattleAdapter = null;
+    state.yomaInstanceAuthority = null;
+    state.targetValidator = null;
     state.pressTurnSnapshot = null;
     state.world = null; state.eyeDrag = null;
     state.combatParticipants = [];

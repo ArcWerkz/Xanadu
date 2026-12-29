@@ -52,6 +52,10 @@ Mercenary combat actions include Shoot, shared Guard, conditional elemental shot
 
 # Combat Flow
 
+## Loaded-skill target selection — Interface Authority 1.27.21 / CORE_ENTRY 1.9.197
+
+Targeted Player actions enter a transient selection phase after the action is selected and before it is sent for resolution. The Interface displays Nocturne-inspired red reticles on eligible targets, supports direct 3D enemy-model clicks and arrow-key cycling, and commits only after click or Enter/Space confirmation. Escape cancels without spending the action. Multi-target actions expose all eligible targets and resolve their existing full target set on confirmation. The Utility Box Combat Data preview tracks the selected enemy. CORE passes explicit single-target participant IDs into the existing action pipeline; Battle/Turn authorities remain responsible for legality, costs, and Press Turn consumption.
+
 ## Enemy defeat, model despawn, and paced death processing — implementation
 
 - CORE_ENTRY **1.9.192** records the defeated enemy's Unstable Talisman outcome, kill count, and reward transaction, then removes the enemy participant from Battle Authority. Enemy consumption through the same enemy-defeat route also removes the hostile participant. Round-end damage-over-time cleanup skips the removed participant rather than throwing during the same death transaction.

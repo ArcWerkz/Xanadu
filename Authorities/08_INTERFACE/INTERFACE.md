@@ -1,3 +1,9 @@
+## Loaded-skill combat targeting — Interface Authority 1.27.21
+
+Selecting a targeted Player combat action opens a transient targeting phase only during the active Player turn. The action is not sent to CORE until the Player confirms an eligible target. Single-target enemy actions use a Nocturne-inspired red reticle projected over the eligible 3D Yōma model; point-and-click selects and commits the target. Arrow keys cycle eligible targets, Enter or Space commits, and Escape cancels. Multi-target actions show reticles over every eligible target and commit the full target set when confirmed. The custom red reticle replaces the native cursor only during this phase.
+
+The Utility Box's Combat Data preview follows the currently selected enemy. CORE receives the selected participant ID for single-target actions and retains existing action validation and Press Turn behavior. Targeting state and cursor presentation are transient and are not persisted.
+
 ## Non-obstructive battle phase transition — Interface Authority 1.27.13
 
 The transient Player / Companion / Enemy phase presentation retains its existing text, typography, alignment, spacing, divider, round label, and centered layout. The full-screen dim background and blur are removed; the overlay is transparent and does not intercept pointer input. Phase timing, transition lifecycle, and Turn Authority behavior are unchanged.

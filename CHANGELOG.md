@@ -1,3 +1,11 @@
+## 2026-12-29 — Loaded-skill point-and-click combat targeting
+
+- Interface Authority advanced to **1.27.21** and CORE_ENTRY to **1.9.197**.
+- Targeted Player actions now enter a transient target-selection phase before command dispatch. Eligible 3D enemy models show red reticles and accept point-and-click selection; arrow keys cycle targets, Enter/Space confirms, and Escape cancels.
+- Multi-target actions display every eligible target and retain their existing full-target-set resolution. The Utility Box Combat Data preview follows the selected enemy.
+- CORE forwards explicit single-target spell IDs through the existing combat action pipeline; Battle/Turn validation and Press Turn consumption remain authoritative.
+- Source syntax and diff checks passed. Live combat/browser interaction verification remains outstanding because the local page bootstrap loads the remote branch.
+
 ## 2026-12-29 — Restore whole-section False Wall demolition (World Instance 1.7.36)
 
 - Replaced the failed aperture/cutout approach with whole-section removal: DEMOLISH removes each complete registered physical wall mesh intersected by the False Wall target.
