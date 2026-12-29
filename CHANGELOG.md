@@ -5048,3 +5048,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Corrected Map-Map Viewfinder data precedence so staged in-memory Map-Map state is passed to runtime update, material override, prop configuration, and preview construction before the last recompiled floor payload.
 - This keeps live WebGL transform edits visible before the explicit RECOMPILE action; the floor's saved payload remains unchanged until confirmation.
+
+
+## 2026-12-29 — Add direct 3D UV material painting
+
+- World Instance **1.7.47 → 1.7.48** extends the existing WebGL material-layer shader to sample runtime-generated UV paint textures.
+- The Map-Map Structure Editor now supports direct brush painting on its 3D model viewport. Brush dabs are captured from raycast hit UVs and stored in the existing Map-Map material-layer XMAP payload.
+- Added configurable brush color, UV radius, and opacity; paint-only layers; stroke validation; shader-cache invalidation; and paint-texture disposal.
+- Both temporary and Map-Map preview imports are pinned to the updated World Instance. No new renderer, external dependency, material-profile asset, or map-format version was introduced.
+- Static source checks only; live WebGL painting and XMAP round-trip remain unverified.
