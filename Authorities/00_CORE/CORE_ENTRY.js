@@ -5,7 +5,7 @@
    XANADU
    CORE ENTRY
 
-   Version: 1.9.162
+   Version: 1.9.163
 
    Responsibilities:
    - Register all runtime authorities.
@@ -644,6 +644,13 @@ function startHostileBlobCapture(captureInitialState = true) {
     return hostileBlobRuntime;
 }
 
+async function reconnectInteractUiuxAfterHostileRestore() {
+    const previous = interactUiuxBlobRuntime;
+    interactUiuxBlobRuntime = null;
+    if (previous) await previous.close();
+    return startInteractUiuxBlobCapture();
+}
+
 async function restoreHostileBlobExact(blobToken) {
     if (!hostileBlobRuntime?.enabled) throw new Error("[XANADU] Hostile persistence is unavailable.");
     const previousRuntime = hostileBlobRuntime;
@@ -724,11 +731,11 @@ async function restoreHostileBlobExact(blobToken) {
         }
         });
         startHostileBlobCapture(false);
-        startInteractUiuxBlobCapture();
+        await reconnectInteractUiuxAfterHostileRestore();
         return result;
     } catch (error) {
         startHostileBlobCapture(false);
-        startInteractUiuxBlobCapture();
+        await reconnectInteractUiuxAfterHostileRestore();
         throw error;
     }
 }
