@@ -123,7 +123,7 @@ Authored map transitions render a diagnostic purple cylinder at each transition 
 
 Area Transition endpoints are paired portal tiles. A successful movement step onto either endpoint immediately transports the Player to the other endpoint regardless of approach direction. The Player's current facing is preserved, and the local portal handoff does not rebuild the map or reset map-local state. Cross-map destination assignments remain supported. Stair tiles retain their existing facing-sensitive activation. If an Area Portal endpoint shares a tile with a stair, the Area Portal takes precedence on contact.
 
-UP and DN staircases render as passable, tile-sized 1×1×1 assemblies. Each has three graduated steps, with each tread occupying one-third of the tile's run, plus banisters on both sides. UP remains blue and DN remains green; both models retain their existing colors and transition activation behavior. Each authored stair tile produces its own staircase and paired transition on the adjacent floor.
+UP and DN staircases render as passable, tile-sized 1×1×1 assemblies. Each has three graduated steps, with each tread occupying one-third of the tile's run, plus banisters on both sides. UP remains blue and DN remains green. The staircase's derived 1×1 tile footprint is reserved against runtime actor placement but remains traversable by the Player; facing-sensitive stair activation and adjacent-floor pairing remain owned by CORE.
 
 ## World Authority responsibilities
 
