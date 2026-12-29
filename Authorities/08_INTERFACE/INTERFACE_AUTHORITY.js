@@ -6493,6 +6493,121 @@ function renderPanel() {
    EVENT LOG
    ========================================================= */
 
+function escapeLogText(value) { return String(value ?? ""); }
+function appendRuntimeText(container, text, references) {
+    const source = escapeLogText(text);
+    const refs = Array.isArray(references) ? references : [];
+    let cursor = 0;
+    for (const reference of refs) {
+        const id = typeof reference === "string" ? reference : reference?.id;
+        const label = typeof reference === "object" ? reference.label : null;
+        const world = state.world;
+        const resolved = id && world?.getObjectReference?.(id);
+        const name = label || resolved?.label || id;
+        if (!id || !name) continue;
+        const position = source.indexOf(name, cursor);
+        if (position < 0) continue;
+        container.appendChild(document.createTextNode(source.slice(cursor, position)));
+        const link = element("button", "xan-world-link", name);
+        link.type = "button";
+        link.dataset.worldObjectReference = id;
+        link.title = "Highlight " + name + " in the world";
+        container.appendChild(link);
+        cursor = position + name.length;
+    }
+    container.appendChild(document.createTextNode(source.slice(cursor)));
+}
+function formatRuntimeEvent(event) {
+    const result = event?.result || {};
+    const parts = [String(event?.eventType || "Interaction").replace(/[._]/g, " ")];
+    const details = Object.entries(result).filter(([key,value]) => key !== "worldReferences" && value !== null && typeof value !== "object")
+        .map(([key,value]) => key.replace(/[A-Z]/g," $&").replace(/_/g," ") + ": " + value);
+    if (details.length) parts.push(details.join(" · "));
+    return parts.join(" — ");
+}
+function renderLogBook() {
+    const panel = state.root?.querySelector('[data-role="logbook"]');
+    if (!panel) return;
+    panel.hidden = !state.logBookOpen;
+    const glyph = state.root.querySelector("[data-logbook-toggle]");
+    if (glyph) glyph.setAttribute("aria-expanded", String(state.logBookOpen));
+    if (!state.logBookOpen) return;
+    for (const button of panel.querySelectorAll("[data-logbook-tab]")) button.classList.toggle("active", button.dataset.logbookTab === state.logBookTab);
+    const subnav = panel.querySelector('[data-role="logbook-subtabs"]');
+    subnav.hidden = state.logBookTab !== "Runtime";
+    for (const button of panel.querySelectorAll("[data-runtime-segment]")) button.classList.toggle("active", button.dataset.runtimeSegment === state.runtimeSegment);
+    const content = panel.querySelector('[data-role="logbook-content"]');
+    const actions = panel.querySelector('[data-role="logbook-actions"]');
+    clear(content); clear(actions);
+    const entries = [];
+    if (state.logBookTab === "Runtime") {
+        entries.push(...(state.runtimeLogs[state.runtimeSegment] || []).map(event => ({ kind:"runtime", event, timestamp:event.timestamp, text:formatRuntimeEvent(event), refs:event.result?.worldReferences || [] })));
+    } else if (state.logBookTab === "Gameplay") {
+        entries.push(...(Array.isArray(state.data?.log) ? state.data.log : []).map(entry => ({kind:"gameplay",timestamp:entry.timestamp,text:entry.text || "",type:entry.type})));
+    } else if (state.logBookTab === "World") {
+        const world = state.worldLogSnapshot || {};
+        for (const record of world.runtimeRecords || []) entries.push({kind:"world",text:record.key + ": " + JSON.stringify(record.value),timestamp:record.value?.timestamp});
+        for (const object of world.fieldObjects || []) entries.push({kind:"world",text:"Field object — " + object.kind + " (" + object.id + ") at " + object.x + ", " + object.z});
+        if (world.mapId) entries.unshift({kind:"world",text:"Active map: " + world.mapId});
+    } else {
+        const uiux = window.XANADU_INTERACT_UIUX_PERSISTENCE;
+        const latest = uiux?.getLatestEvent?.();
+        const status = uiux?.getStatus?.();
+        if (status) entries.push({kind:"uiux",text:"Persistence status: " + (status.enabled ? "enabled" : "disabled") + " · " + (status.active ? "active" : "inactive")});
+        if (latest) entries.push({kind:"uiux",text:"Latest UI/UX persistence event: " + JSON.stringify(latest)});
+        entries.push({kind:"uiux",text:"Message presentation speed: " + state.messageSpeed.toFixed(1) + "×"});
+    }
+    if (!entries.length) content.appendChild(element("div","xan-logbook-empty","No records in this section."));
+    for (const entry of entries) {
+        const row = element("div","xan-logbook-entry");
+        if (entry.timestamp) {
+            const time = element("time","",new Date(entry.timestamp).toLocaleString());
+            row.appendChild(time);
+        }
+        const body = element("div","", "");
+        if (entry.kind === "runtime") appendRuntimeText(body, entry.text, entry.refs);
+        else body.textContent = entry.text;
+        row.appendChild(body);
+        content.appendChild(row);
+    }
+    if (state.logBookTab === "Gameplay") {
+        const label = element("label","","MESSAGE SPEED " + state.messageSpeed.toFixed(1) + "× ");
+        const slider = element("input");
+        slider.type = "range"; slider.min = "0.5"; slider.max = "2"; slider.step = "0.1"; slider.value = String(state.messageSpeed);
+        slider.dataset.messageSpeed = "true"; slider.setAttribute("aria-label","Message presentation speed");
+        label.appendChild(slider); actions.appendChild(label);
+    }
+    if (state.logBookTab === "UI/UX") {
+        const refresh = element("button","","REFRESH UI");
+        refresh.type = "button"; refresh.dataset.logbookRefresh = "true"; actions.appendChild(refresh);
+        actions.appendChild(element("span","","Rebuild interface from current live authority state. Session and run are preserved."));
+    }
+}
+function setRuntimeLogs(logs) {
+    if (!logs || typeof logs !== "object") return false;
+    for (const key of ["Runtime_Talk","Runtime_Inspect","Runtime_Notification_Party"]) {
+        if (Array.isArray(logs[key])) state.runtimeLogs[key] = logs[key].map(entry => ({...entry}));
+    }
+    renderLogBook(); return true;
+}
+function setWorldLogSnapshot(snapshot) {
+    state.worldLogSnapshot = snapshot && typeof snapshot === "object" ? snapshot : null;
+    renderLogBook(); return true;
+}
+async function refreshFromAuthorities() {
+    if (state.gameplay?.getState) state.data = state.gameplay.getState();
+    const world = state.world || window.XANADU_RUNTIME?.getAuthority?.("world");
+    if (world?.getState) state.worldLogSnapshot = world.getState();
+    const runtime = window.XANADU_RUNTIME_PERSISTENCE;
+    if (runtime?.getSegmentLog) {
+        const pairs = await Promise.all(["Runtime_Talk","Runtime_Inspect","Runtime_Notification_Party"].map(async key => [key,await runtime.getSegmentLog(key)]));
+        for (const [key, value] of pairs) state.runtimeLogs[key] = value;
+    }
+    state.minimapLastPosition = null;
+    render();
+    renderLogBook();
+    return Object.freeze({ refreshed:true, sessionPreserved:true, runPreserved:true });
+}
 function renderLog() {
     if (!state.root || !state.data) return;
 
