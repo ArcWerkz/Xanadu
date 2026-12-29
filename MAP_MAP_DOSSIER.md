@@ -513,3 +513,20 @@ The current implementation has point-light construction for authored Light setti
 - No browser/WebGL session was available to execute pointer interactions or visually inspect rendered AO/model snapshots. These are runtime visual checks, not unimplemented source features.
 
 **Pass 16 outcome:** all editor and runtime functions specified by the Map-Map dossier now have implementation paths. No additional event semantics, unspecified toggle meanings, or separate material/texture asset pipeline were introduced.
+
+
+## 27. Implementation pass 17 — fix Map-Map Zone startup initialization
+
+- `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js` — Dungeon Builder **1.7.10 → 1.7.11**.
+  - Corrected `normalizeMapMapPayload()` to validate Zone records through the already-available `value.data` envelope.
+  - Removed the temporal-dead-zone access to the later-declared local `data` variable that caused `ReferenceError: Cannot access 'data' before initialization` while parsing XMAP floors.
+  - Retained the existing Zone validation rules, JSON normalization, 4 MiB limit, and version-1 payload shape.
+- Geometry Authority version remains **1.6.10**; its public contract did not change.
+
+### Verification and limits
+
+- Confirmed the faulty reference and later declaration in the branch source before editing.
+- Re-fetched the updated Builder source and verified the corrected reference and version **1.7.11**.
+- The fix addresses the reported startup exception. A browser startup and XMAP round-trip test have not been run in this environment.
+
+**Pass 17 outcome:** Map-Map Zone payload normalization no longer reads `data` before initialization.
