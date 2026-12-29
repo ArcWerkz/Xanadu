@@ -7261,12 +7261,6 @@ function finishTalkerEncounter(outcome) {
     if (!active) return false;
     const record = active.record;
     const name = getTalkerName(record);
-    recordRuntimeTalk("talk.encounter.finished", {
-        outcome,
-        talkerId: record.talkerId,
-        talkerInstanceId: record.id,
-        demand: record.demand || null
-    });
 
     if (record.talkerId === "obelisk") {
         if (outcome !== "relocated") GAME_STATE_AUTHORITY.addLog("The Obelisk's glow recedes. Its altar remains silent.", "interaction");
@@ -7326,6 +7320,12 @@ function finishTalkerEncounter(outcome) {
             metadata: { talkOutcome: outcome, talkerId: record.talkerId }
         });
     }
+    recordRuntimeTalk("talk.encounter.finished", {
+        outcome,
+        talkerId: record.talkerId,
+        talkerInstanceId: record.id,
+        demand: record.demand || null
+    });
     activeTalkerEncounter = null;
     INTERFACE_AUTHORITY.setTalkEncounter(null);
     return true;
@@ -7336,7 +7336,6 @@ function beginDoorEncounter(doorId, doorClass) {
     const record = { id: doorId, talkerId: "door", doorId, doorClass };
     const encounterId = "talk-door-" + doorId + "-" + Date.now();
     activeTalkerEncounter = { encounterId, record };
-    recordRuntimeTalk("talk.encounter.started", { encounterId, talkerId: "door", talkerInstanceId: doorId, doorClass });
     try {
         BATTLE_AUTHORITY.beginBattle({
             encounterId,
@@ -7347,6 +7346,7 @@ function beginDoorEncounter(doorId, doorClass) {
                 { id: "talker-" + doorId, name: "Door", side: "enemy", category: "talker", sourceAuthority: "DOOR_INTERACTION", abilities: [], conditions: [], metadata: { encounterType: "talk", talkerId: "door", doorId } }
             ]
         });
+        recordRuntimeTalk("talk.encounter.started", { encounterId, talkerId: "door", talkerInstanceId: doorId, doorClass });
         INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
         return true;
     } catch (error) {
@@ -7361,10 +7361,6 @@ function beginTalkerEncounter(talkerId) {
 
     const encounterId = "talk-" + record.id + "-" + Date.now();
     activeTalkerEncounter = { encounterId, record };
-    recordRuntimeTalk("talk.encounter.started", {
-        encounterId, talkerId: record.talkerId, talkerInstanceId: record.id,
-        demand: record.demand || null
-    });
     try {
         BATTLE_AUTHORITY.beginBattle({
             encounterId,
@@ -7392,6 +7388,10 @@ function beginTalkerEncounter(talkerId) {
                     }
                 }
             ]
+        });
+        recordRuntimeTalk("talk.encounter.started", {
+            encounterId, talkerId: record.talkerId, talkerInstanceId: record.id,
+            demand: record.demand || null
         });
         INTERFACE_AUTHORITY.setTalkEncounter(getTalkInterfaceState(false, false));
         return true;
