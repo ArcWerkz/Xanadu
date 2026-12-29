@@ -253,7 +253,11 @@ function startRuntimeBlobCapture() {
             getSegmentLog: segment => runtimeBlobRuntime?.receptacle?.getSegmentLog?.(segment),
             readBlob: token => runtimeBlobRuntime?.receptacle?.readBlob?.(token),
             readLatestRevisionRecord: () => runtimeBlobRuntime?.receptacle?.readLatestRevisionRecord?.(),
-            restoreExact: token => runtimeBlobRuntime?.receptacle?.restoreExact?.(token),
+            restoreExact: async token => {
+                const result = await runtimeBlobRuntime?.receptacle?.restoreExact?.(token);
+                await interactUiuxBlobRuntime?.captureNow?.("runtime-exact-restore", "Runtime");
+                return result;
+            },
             flush: () => runtimeBlobRuntime?.flush?.()
         });
     }
@@ -720,9 +724,11 @@ async function restoreHostileBlobExact(blobToken) {
         }
         });
         startHostileBlobCapture(false);
+        startInteractUiuxBlobCapture();
         return result;
     } catch (error) {
         startHostileBlobCapture(false);
+        startInteractUiuxBlobCapture();
         throw error;
     }
 }
