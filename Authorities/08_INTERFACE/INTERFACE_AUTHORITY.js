@@ -3376,16 +3376,16 @@ function createInterface(mount) {
         </section>
 
         <section class="xan-utility-box" data-role="utility-box" aria-label="Utility Box">
+            <header class="xan-log-heading" data-log-drag>
+                <span>UTILITY BOX</span>
+                <button class="xan-log-toggle" type="button" data-log-toggle="minimize" aria-label="Minimize Utility Box" title="Minimize Utility Box">−</button>
+            </header>
             <nav class="xan-utility-tabs" aria-label="Utility Box tabs">
                 <button type="button" data-utility-tab="EVENT_LOG" class="active">EVENT LOG</button>
                 <button type="button" data-utility-tab="COMBAT_DATA">COMBAT DATA</button>
             </nav>
             <section class="xan-utility-view" data-utility-view="EVENT_LOG">
                 <section class="xan-log" data-role="event-log">
-                    <header class="xan-log-heading" data-log-drag>
-                        <span>EVENT LOG</span>
-                        <button class="xan-log-toggle" type="button" data-log-toggle="minimize" aria-label="Minimize Utility Box" title="Minimize Utility Box">−</button>
-                    </header>
                     <div class="xan-log-entries" data-role="log" aria-live="polite"></div>
                 </section>
             </section>
