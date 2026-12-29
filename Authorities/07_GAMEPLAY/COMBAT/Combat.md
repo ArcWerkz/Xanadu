@@ -1,7 +1,7 @@
 [Stalker forms, room progression, and encounter behavior are specified in the canonical Stalker dossier](Stalker.md). The dossier separates the implemented Room Ambush and Mimic Chest forms from the specified-but-unimplemented Footsteps / Bakaneko form.\n\n## Enemy defeat and model persistence — implementation
 
 - CORE_ENTRY **1.9.192** removes each defeated hostile participant from Battle Authority after capturing its defeat/reward data. Kill counters and resource rewards are applied once; duplicate defeat reports remain idempotent. Round-end damage-over-time cleanup no longer attempts to update a participant after its defeat handler has removed it.
-- Yōma Battle Adapter **1.3.4** reconciles the adapter registry and actual Yōma Instance Authority scene records against every Battle snapshot. Missing or defeated enemies are despawned by exact encounter/participant instance ID; surviving enemy models are retained. An already-active encounter is also reconciled when the adapter starts.
+- Yōma Battle Adapter **1.3.5** reconciles the adapter registry and actual Yōma Instance Authority scene records against every Battle snapshot. Missing or defeated enemies are despawned by exact encounter/participant instance ID; surviving enemy models are retained. An already-active encounter is also reconciled when the adapter starts.
 - Enemy defeat/reward log transactions are paced sequentially with a **120 ms per-enemy gap**. The existing Turn phase-entry gate holds phase progression until queued death processing finishes; Companion and Enemy actor loops wait before advancing to the next actor. Battle resolution is deferred until the queue is empty.
 - Battle Authority remains **1.1.5**; Turn Authority remains **1.3.22**. No persistence schema change.
 
