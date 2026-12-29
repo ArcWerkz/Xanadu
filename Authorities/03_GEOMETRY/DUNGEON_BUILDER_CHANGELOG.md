@@ -1,3 +1,11 @@
+## 2026-12-29 — Add branch selection to Map Designer Git commits
+
+- Created `Designer/map-suite` from `Performance/garbage-collection` for the Map Authoring Suite.
+- Replaced the Git-commit action's hardcoded destination branch with a live branch list fetched from the GitHub repository API after the user supplies a fine-grained Contents token.
+- Added an explicit YES / NO confirmation dialog showing the selected branch and exact `Authorities/03_GEOMETRY/MAPS/<id>.xmap` destination. Existing-file SHA lookup and create/update behavior are preserved; cancellation writes nothing.
+- Updated the Dungeon Map Designer dossier, Geometry authority, and Maps README. No map schema, runtime Authority, or dependency version changed.
+- Source inspection confirms branch enumeration and consistent use of the selected branch for destination lookup and upload. Authenticated network and browser interaction tests remain outstanding.
+
 ## 2026-12-29 — Add blocked, magically sealed, and lockpickable door segment rules
 
 - Dungeon Builder advanced to **1.7.13**. Falsifier door validation now checks the contiguous edge run and its color: Blocked Door requires 1 or 3 red segments; Magically Sealed Door requires 1 or 3 green segments; False Door and Booby Trapped Door require exactly 2 red or green segments.
