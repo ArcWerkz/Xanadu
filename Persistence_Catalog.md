@@ -57,7 +57,7 @@
 - `Authorities/08_INTERFACE/INTERFACE_AUTHORITY.js` **1.26.118** — exposes validated presentation snapshot/restore and persistence subscriptions. Its retained allowlist covers active panel/tab, discipline disclosure, Event Log minimized state, menu/map selection, help topic, minimap opacity, inventory category/sort, and merchant category. Transient searches, hover/drag, prompts, and open Service Panel state are excluded; the Service Panel remains hidden by default.
 - `Authorities/00_CORE/CORE_ENTRY.js` **1.9.163** — reads Gameplay, World, Hostile, Runtime, and Battle context and exposes `window.XANADU_INTERACT_UIUX_PERSISTENCE`; additional model readers can be registered for future models.
 - UI presentation changes and owner-model commits trigger captures. Explicit exact restore requires the saved owner context to match; transition restore can rebind the saved presentation to current context and writes a new record. Automatic reload restoration is not enabled.
-- Node regression tests and Chromium IndexedDB integration tests are registered in the shared persistence workflow. GitHub Actions run **192** passed all source syntax checks, all model Node suites, and all five Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/transition verification remains outstanding.
+- Node regression tests and Chromium IndexedDB integration tests are registered in the shared persistence workflow. GitHub Actions run **192** passed all source syntax checks, all six model Node suites, and all six Chromium IndexedDB integration tests, including Interact UI/UX exact restore. Live visual/transition verification remains outstanding.
 
 ### Remaining work
 
