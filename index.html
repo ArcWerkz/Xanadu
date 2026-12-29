@@ -598,6 +598,7 @@
             const runtimeState = {
                 initialized: false,
                 failed: false,
+                branchSelected: false,
                 sourceBranch: null,
                 sourceCommit: null
             };
@@ -619,9 +620,7 @@
 
                     branchStart.disabled = true;
                     branchSelect.disabled = true;
-                    if (options.resume) {
-                        branchScreen.classList.add("hidden");
-                    }
+                    runtimeState.branchSelected = false;
                     branchStatus.textContent = "RESOLVING " + ref;
                     runtimeState.sourceBranch = ref;
 
@@ -647,18 +646,10 @@
                             commitSha + "/Authorities/00_CORE/CORE_ENTRY.js?xanaduRef=" +
                             encodeURIComponent(ref);
                         await import(entryUrl);
-                        try {
-                            sessionStorage.setItem("xanadu.sourceBranch", ref);
-                        } catch (storageError) {
-                            console.warn("[XANADU] Could not retain selected source branch for this tab:", storageError);
-                        }
+                        runtimeState.branchSelected = true;
                         branchScreen.classList.add("hidden");
                     } catch (error) {
-                        try {
-                            sessionStorage.removeItem("xanadu.sourceBranch");
-                        } catch (storageError) {
-                            // Session storage may be unavailable; keep the selector usable.
-                        }
+                        runtimeState.branchSelected = false;
                         branchScreen.classList.remove("hidden");
                         branchStart.disabled = false;
                         branchSelect.disabled = false;
@@ -729,18 +720,6 @@
             branchStart.addEventListener("click", () => {
                 window.XANADU_BOOT.start(branchSelect.value);
             });
-
-            let rememberedBranch = null;
-            try {
-                rememberedBranch = sessionStorage.getItem("xanadu.sourceBranch");
-            } catch (storageError) {
-                // The branch selector remains available when session storage is blocked.
-            }
-
-            if (rememberedBranch && /^[A-Za-z0-9._/-]+$/.test(rememberedBranch) && !rememberedBranch.includes("..")) {
-                branchSelect.value = rememberedBranch;
-                window.XANADU_BOOT.start(rememberedBranch, { resume: true });
-            }
 
             fetch("https://api.github.com/repos/ArcWerkz/Xanadu/branches?per_page=100", {
                 headers: { Accept: "application/vnd.github+json" }
