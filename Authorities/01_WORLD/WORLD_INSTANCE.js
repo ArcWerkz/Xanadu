@@ -3062,7 +3062,7 @@ export function createWorldInstance(options = {}) {
             throw new TypeError("[XANADU] Map-Map material layers require a version-1 targets object.");
         }
         const normalized = new Map();
-        let totalLayers = 0;
+        let totalLayers = 0, totalPaintStrokes = 0;
         for (const [targetId, sourceLayers] of Object.entries(payload.targets)) {
             if (!targetId || !Array.isArray(sourceLayers) || sourceLayers.length > 32) {
                 throw new TypeError("[XANADU] Map-Map material layer stacks require a target ID and no more than 32 layers.");
@@ -3083,6 +3083,8 @@ export function createWorldInstance(options = {}) {
                         !Number.isFinite(stroke.opacity) || stroke.opacity < 0 || stroke.opacity > 1)) {
                     throw new TypeError("[XANADU] Map-Map material layer contains invalid color, opacity, blend mode, or UV paint stroke data.");
                 }
+                totalPaintStrokes += layer.paintStrokes?.length || 0;
+                if (totalPaintStrokes > 16384) throw new RangeError("[XANADU] Map-Map material payload exceeds 16,384 UV paint dabs.");
                 ids.add(layer.id);
                 return Object.freeze({ id: layer.id, color: layer.color, opacity: layer.opacity, enabled: layer.enabled, blendMode: layer.blendMode,
                     ...(layer.paintStrokes?.length ? { paintStrokes: layer.paintStrokes.map(stroke => Object.freeze({u:stroke.u,v:stroke.v,radius:stroke.radius,color:stroke.color,opacity:stroke.opacity})) } : {}) });
