@@ -250,8 +250,8 @@ try {
         !worldAuthoritySource.includes("function registerFieldObject(record)") ||
         !interfaceSource.includes('const AUTHORITY_VERSION = "1.27.1"') ||
         !interfaceSource.includes("data-logbook-toggle") ||
-        !interfaceSource.includes("data-logbook-tab=\\"Runtime\\"") ||
-        !interfaceSource.includes("data-runtime-segment=\\"Runtime_Talk\\"") ||
+        !interfaceSource.includes('data-logbook-tab="Runtime"') ||
+        !interfaceSource.includes('data-runtime-segment="Runtime_Talk"') ||
         !interfaceSource.includes("data-logbook-refresh") ||
         !interfaceSource.includes("function refreshFromAuthorities()") ||
         !interfaceSource.includes("data-message-speed") ||
