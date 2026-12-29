@@ -2,7 +2,7 @@
 
 Interface Authority **1.27.10** exposes presentBattlePhaseTransition, cancelBattlePhaseTransition, and isBattleTransitionActive for CORE coordination. The transient overlay identifies **PLAYER PHASE**, **COMPANION PHASE**, **ENEMY PHASE**, or **ROUND END**, and remains visible for 360 ms by default. A reduced-motion preference removes the timed hold. It blocks pointer input while active; CORE also rejects routed commands until the presentation finishes.
 
-The overlay is not included in Interface or Battle / Turn persistence. Press Turn rendering remains driven by the latest Turn Authority snapshot and updates immediately on icon consumption. The top-edge diamond glyphs remain unframed and hidden outside combat. Talk encounters bypass phase-transition presentation. Existing battle-entry and battle-end effects are not replaced. Source-level verification only; live in-game visual and accessibility verification remain outstanding.
+The overlay is not included in Interface or Battle / Turn persistence. Press Turn rendering remains driven by the latest Turn Authority snapshot and updates immediately on icon consumption. The top-edge diamond glyphs remain unframed and hidden outside combat. Talk encounters bypass phase-transition presentation. Existing battle-entry and battle-end effects are not replaced. Automated repository syntax and regression suites passed; live in-game visual and accessibility verification remain outstanding.
 
 
 ## Battle phase transition presentation — architecture direction
