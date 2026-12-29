@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.44
+ * Version: 1.0.45
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.44";
+const VERSION = "1.0.45";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -50,15 +50,15 @@ export const PLAYER_CLASS_HIERARCHY = Object.freeze({
   }),
   mercenary: Object.freeze({
     name: "Mercenary",
-    abilities: Object.freeze(["shoot"]),
+    abilities: Object.freeze(["shoot", "grenade"]),
     disciplines: Object.freeze({
       combat_stim: Object.freeze({
         name: "Combat Stim",
-        abilities: Object.freeze(["adrenaline", "panacea", "ironhide"])
+        abilities: Object.freeze(["adrenaline", "sedative"])
       }),
-      bullet: Object.freeze({
-        name: "Bullet",
-        abilities: Object.freeze(["phosphorous", "salpeter", "diamond_rain"])
+      bullet_arts: Object.freeze({
+        name: "Bullet Arts",
+        abilities: Object.freeze(["craft_bullet", "fire_shot", "ice_shot"])
       })
     })
   }),
@@ -384,17 +384,23 @@ const DEFINITIONS = {
 
   grenade: {
     id: "grenade",
-    name: "Grenade",
+    name: "Conditional Grenade",
     classification: "class_ability",
     owner: { type: "class", id: "mercenary" },
-    cost: { mp: 2 },
-    cooldownTurns: 3,
-    target: "all_enemies",
+    cost: { mp: 0 },
+    target: "all_living_enemies",
     effect: {
-      type: "shrapnel_area_damage",
-      hitChance: 0.4,
-      damage: 2,
-      burn: { chance: 0.2, chanceRollScope: "per_hit_enemy", damagePerTurn: 1, durationTurns: 2, durationUnit: "yoma_rounds" }
+      type: "conditional_elemental_grenade",
+      load: {
+        incendiary: { requiredConsecutiveSuccessfulShots: 2, source: "fire_shot" },
+        stasis: { requiredConsecutiveSuccessfulShots: 2, source: "ice_shot" },
+        fullChargeAtConsecutiveSuccessfulShots: 4,
+        alternatingElementResetsOtherStreak: true
+      },
+      incendiary: { immediateDamage: 3, damagePerTurn: 1, durationTurns: 2, durationUnit: "yoma_rounds" },
+      stasis: { immediateDamage: 4, mpDrainPerTurn: 1, durationTurns: 3, durationUnit: "yoma_rounds" },
+      fullChargeDamageMultiplier: 2,
+      launch: { clearsAllRemainingBulletArtsRounds: true, resetsShotStreak: true, craftBulletLockoutPlayerTurns: 2 }
     }
   },
 
@@ -431,6 +437,70 @@ const DEFINITIONS = {
       amount: 1,
       durationTurns: 1,
       durationUnit: "player_rounds"
+    }
+  },
+
+  sedative: {
+    id: "sedative",
+    name: "Sedative",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "combat_stim" },
+    cost: { mp: 0 },
+    target: "single_eligible_enemy",
+    effect: {
+      type: "subdue_and_convert_to_tarot",
+      successChanceByBulletArtsCount: { "0-1": 0.20, "2": 0.40, "3-4": 0.65 },
+      excludedCombatCategories: ["boss", "stalker"],
+      failure: { forfeitNextPlayerTurn: true },
+      blueRifle: { removeFailureTurnPenalty: true, consumeOneBulletWhenAvailableOnEveryAttempt: true }
+    }
+  },
+
+  craft_bullet: {
+    id: "craft_bullet",
+    name: "Craft Bullet",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "bullet_arts" },
+    cost: { mp: 0 },
+    effect: {
+      type: "craft_bullet",
+      consumesPlayerTurn: true,
+      amount: 1,
+      bonusChance: 0.40,
+      bonusAmount: 2,
+      maximumCapacity: 4,
+      unavailableAtCapacity: true,
+      unavailableAfterGrenadeLaunchPlayerTurns: 2
+    }
+  },
+
+  fire_shot: {
+    id: "fire_shot",
+    name: "Fire Shot",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "bullet_arts" },
+    cost: { bulletArts: 1 },
+    target: "single_enemy",
+    effect: {
+      type: "elemental_shot",
+      element: "fire",
+      damage: 2,
+      burn: { chance: 0.65, damagePerTurn: 1, durationTurns: 2, durationUnit: "yoma_rounds" }
+    }
+  },
+
+  ice_shot: {
+    id: "ice_shot",
+    name: "Ice Shot",
+    classification: "discipline_ability",
+    owner: { type: "discipline", classId: "mercenary", id: "bullet_arts" },
+    cost: { bulletArts: 1 },
+    target: "single_enemy",
+    effect: {
+      type: "elemental_shot",
+      element: "ice",
+      damage: 1,
+      freeze: { chance: 0.40, durationTurns: 2, durationUnit: "yoma_rounds" }
     }
   },
 
