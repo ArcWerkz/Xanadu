@@ -1230,14 +1230,16 @@ async function renderMapMapViewfinder(placementKey){
     const voids=[];for(let z=0;z<floor.height;z++)for(let x=0;x<floor.width;x++)if(floor.cells[z*floor.width+x]==="black")voids.push({x,z});
     const mapData={format:"XANADU_DUNGEON_MAP_V1",id:floor.mapBaseName,width:floor.width,height:floor.height,tiles,edges,voids,placements,walls,transitions:[...floor.transitions.values()],voidSettings:floor.voidSettings,wallHeight:floor.wallHeight,mapMap:floor.mapMap||mapMapData||null};
     const [selectedX,selectedZ]=placementKey.split(",").map(Number);
-    const walkable=tiles.some(tile=>tile.x===selectedX&&tile.z===selectedZ);
-    const previewPosition={x:walkable?selectedX:tiles[0]?.x,z:walkable?selectedZ:tiles[0]?.z,direction:0};
-    if(!Number.isInteger(previewPosition.x)||!Number.isInteger(previewPosition.z))throw new Error("The active floor has no walkable tiles.");
+    const occupied=new Set(placements.filter(item=>item.slot==="center"&&["pillar","chest"].includes(item.type)).map(item=>item.x+","+item.z));
+    const previewTile=tiles.filter(tile=>!occupied.has(tile.x+","+tile.z)).sort((a,b)=>(Math.abs(a.x-selectedX)+Math.abs(a.z-selectedZ))-(Math.abs(b.x-selectedX)+Math.abs(b.z-selectedZ)))[0];
+    if(!previewTile)throw new Error("The active floor has no unoccupied walkable tile for the Viewfinder camera.");
+    const previewPosition={x:previewTile.x,z:previewTile.z,direction:0};
     const canvas=document.createElement("canvas");canvas.width=960;canvas.height=540;
     mapMapPreviewWorldInstance=createWorldInstance({canvas,mapData,previewOnly:true,previewWidth:960,previewHeight:540});
     mapMapPreviewWorldInstance.setPlayerPosition(previewPosition);
     const blob=await mapMapPreviewWorldInstance.renderSnapshot();
-    if(token!==mapMapPreviewToken){mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;return;}
+    mapMapPreviewWorldInstance?.shutdown();mapMapPreviewWorldInstance=null;
+    if(token!==mapMapPreviewToken)return;
     mapMapPreviewObjectUrl=URL.createObjectURL(blob);image.src=mapMapPreviewObjectUrl;image.style.display="block";status.textContent="Runtime scene snapshot · current active floor · unsaved edits included.";
   }catch(error){
     if(token!==mapMapPreviewToken)return;
