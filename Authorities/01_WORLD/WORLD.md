@@ -1,3 +1,11 @@
+## Backdrop Paint and instanced presentational scenery — World Instance 1.7.37
+
+- World Instance renders authored Backdrop Paint anchors in a dedicated `XANADU_PRESENTATIONAL_BACKDROP` group. Village, Mountains, Forest, Ruins, and Junk / Clutter presets are batched into one `THREE.InstancedMesh` per preset.
+- Each anchor carries an independent vertical Height offset and world-Z Depth offset. Variation is deterministic from tile coordinates.
+- Backdrop meshes are visual-only. They are not registered as collision, placement obstacles, material targets, interaction targets, navigation geometry, or gameplay objects.
+- Dungeon Builder **1.7.12** validates and forwards the additive `backdrop` mapdata records. XMAP floor payload version and existing terrain/wall/object records remain unchanged.
+- Source-level implementation only; live browser rendering, XMAP round-trip, and visual placement remain unverified.
+
 ## False Wall whole-section demolition — World Instance 1.7.36
 
 False Wall target segments resolve physical wall meshes through the authored tile registry using supporting-line identity and projected segment overlap. DEMOLISH removes each complete registered physical wall mesh intersected by the target, rather than rebuilding or subtracting an aperture. Where the physical wall builder has split a logical run around a reserved door opening, only the registered physical mesh sections intersected by the False Wall target are removed; no door, frame, or replacement geometry is spawned.
