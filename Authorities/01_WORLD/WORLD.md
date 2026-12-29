@@ -1,3 +1,18 @@
+## Modular World actuation throughput — World Instance 1.7.23
+
+World Instance retains ownership of player position, orientation, collision, traversal, movement animation, and successful-step processing. Input is routed through the World-local `WORLD_ACTUATION.js` support module; this is not a new Authority and does not move player or world-state ownership.
+
+The actuation gate separates three input paths:
+- **Forward:** holding W / Up drives a continuous one-tile impulse stream. While a movement animation is active, the gate retains at most one pending step. When the current animation completes, that step is dispatched through the existing World movement method and is validated against the then-current World state. Releasing Forward clears the pending step. A blocked step stops further attempts until the key is released and pressed again.
+- **Turn:** A / Left and D / Right dispatch independent discrete quarter-turn commands. They do not use the Forward buffer.
+- **Pop:** S / Down dispatches one discrete 180-degree turn command. It is not implemented as two quarter-turn commands and uses a deterministic half-turn animation direction.
+
+The gate does not perform collision checks, update player coordinates, bypass movement locks, or own post-step effects. Existing World movement remains the only movement commit path; successful steps continue through the existing World Authority and CORE processing. Eye look, turn animation, battle locks, world replacement, and shutdown cancel or reject pending Forward input as appropriate.
+
+Support module: `WORLD_ACTUATION.js` (**0.1.0**). World Authority remains **1.16.1**. The implementation is covered by `WORLD_ACTUATION.test.mjs`; live browser/gameplay verification is separate from the module-level regression tests.
+
+---
+
 67926f55f43809f79ea8d1251bea386005ce3d9e## False-item room-local glow outlines; chest lifecycle and Eye Scan targets — World Instance 1.7.21
 
 World Instance uses one shared chest construction path for ordinary loot chests, Booby-Trapped Chests, and Stalker Mimic Chests. The in-game chest model scale is **0.5** of its previous size; the glow radius is reduced proportionally. This shared construction path applies the size reduction to every chest variant, including dynamically spawned normal chests and restored map-persistent chests.
