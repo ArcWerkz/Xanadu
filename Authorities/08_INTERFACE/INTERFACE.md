@@ -485,13 +485,13 @@ All animation is decorative and must not alter Turn / Battle state, action avail
 
 ## Actor-registered Press Turn glyph presentation — runtime implementation
 
-- Interface Authority **1.27.12** renders each glyph from its registered Battle participant ID and the latest Turn snapshot. Missing, dead, inactive, or ineligible participants have no glyph.
-- The active actor receives a faint, shape-following beige glow. HP at or below 50% max HP adds a slow beige pulse. DoT and disabling conditions replace the normal Party blue / Enemy red glyph color with a slow yellow pulse. Wounded and ailment effects coexist: yellow controls glyph color while beige controls the outline glow.
+- Interface Authority **1.27.14** renders each glyph from its registered Battle participant ID and the latest Turn snapshot. Missing, dead, inactive, or ineligible participants have no glyph.
+- The active actor receives a faint, feathered beige outline rendered on an independent masked layer behind the diamond glyph. HP at or below 50% max HP adds a slow beige outline pulse. DoT and disabling conditions replace the normal Party blue / Enemy red glyph color with a slow yellow pulse. Active and wounded outlines remain visible independently of the glyph fill and ailment animation, including when the active participant is wounded or afflicted.
 - Active DoT classification uses explicit damage-over-time condition types, `_burn` condition types, positive per-turn / per-round damage metadata, or the `damageOverTime` flag. Disabling classification includes Freeze, Mercenary Freeze/Stasis, Roar Stagger, Soul Etcher Stun, Hidden Potential Stun, Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched/Active.
 - Glyph presentation is cosmetic and does not modify combat rules. The unframed top-edge diamond layout remains hidden outside combat.
 
 
 ## Verification status
-Interface Authority **1.27.12** contains the actor-registered glyph rendering and state animation. The full Chromium IndexedDB integration suite passed in GitHub Actions run **52451973065**. It verifies runtime integration and source loading, not live in-game visual appearance; that visual check remains outstanding.
+Interface Authority **1.27.14** contains actor-registered glyph rendering and an independent feathered beige outline layer for active / wounded states. Source-level checks confirm the active outline is not implemented through the glyph's animated filter and therefore is not suppressed by wounded or ailment animation. Live in-game visual appearance remains unverified.
 
-- Interface Authority **1.27.12** detects DoT by explicit DoT / burn condition type or positive per-turn / per-round damage metadata, and detects disabling conditions including Hidden Potential Stun and Subsume Active. Only active conditions pulse.
+- Interface Authority **1.27.14** retains the existing DoT and disabling-condition classification. Only active conditions pulse. Active and wounded beige outlines render independently of these yellow glyph-fill animations.
