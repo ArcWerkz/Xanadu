@@ -4901,3 +4901,10 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Updated the Dungeon Map Designer's runtime Room View dynamic import of `WORLD_INSTANCE.js` to use the explicit `refs/heads/` raw-GitHub URL for `Performance/garbage-collection`, removing ambiguity from the slash-containing branch name.
 - Updated the Geometry dossier and Dungeon Builder changelog. No World Instance implementation, geometry, or map data changed.
 - Repository and dependency URLs were checked; browser Room View rendering still requires runtime verification.
+
+
+## 2026-12-29 — Correct Map Designer Room View module MIME delivery
+
+- The previous raw-GitHub `refs/heads/` URL change was insufficient: raw GitHub serves JavaScript source as `text/plain`, which browsers reject for ES-module imports under strict MIME checking.
+- Changed the Room View import to jsDelivr, pinned to the verified branch commit `8b9ef1ad5b86dad3e5c8d43cee5c88ab8ac6162`. The World Instance's relative module dependency resolves from the same commit. Update this pin when that module graph changes.
+- This corrects the diagnosed delivery mechanism; browser Room View rendering still requires confirmation.
