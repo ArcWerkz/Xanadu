@@ -1,3 +1,10 @@
+## 2026-12-29 — Reserve authored transition footprints
+
+- Confirmed that existing CORE transition routing was already implemented: Area Transition contact, facing-sensitive UP/DN stair activation, adjacent-floor pairing, destination resolution, movement locking, world replacement, and rollback remain unchanged.
+- World Instance **1.7.49** now derives a full 1×1 tile footprint for each stair transition and each Area Transition endpoint. Hidden footprint colliders are registered as placement obstacles for runtime-spawned actors, while remaining excluded from Player movement occupancy so the Player can enter and activate the transition.
+- World Authority advanced to **1.16.4** and exposes immutable derived records through `getTransitionFootprints()`. No serialized map field, XMAP version, Dungeon Builder version, or transition-routing behavior changed.
+- Updated World, Geometry, and Maps README contracts. Static source inspection only; live browser actor-placement and stair/portal traversal tests remain outstanding.
+
 ## 2026-12-29 — Add confirmed import and append-only XMAP cache
 
 - Open Map and raw BMP import now stage decoded candidates and require explicit YES / NO confirmation before replacing the working document. Cancellation leaves the current document and undo history untouched.
