@@ -362,11 +362,11 @@ The selector is part of the root index.html entry shell, outside CORE and the Ge
 4. **Resolve branch:** The entry shell requests the latest commit for the chosen branch through GitHub's Commits API and validates the returned 40-character SHA.
 5. **Pin and import:** It imports Authorities/00_CORE/CORE_ENTRY.js from jsDelivr using that commit SHA. The selected branch name is also passed as the xanaduRef query parameter so CORE can resolve branch-sensitive content from the same source ref. Relative module imports are rooted at the pinned commit.
 6. **Successful startup:** After module import succeeds, the selected branch name is stored in sessionStorage under xanadu.sourceBranch; the selector is hidden.
-7. **Reload in the same tab session:** The entry shell reads the remembered branch. If valid, it preselects and automatically resumes that branch with the resume option. The selector is hidden while the automatic load runs. Therefore, the current implementation does not show the dropdown again on a same-tab reload when a valid remembered branch exists.
-8. **New tab/session:** A new tab has no prior tab-scoped selection and begins with the selector visible. Clearing that tab's session storage also returns the entry shell to manual selection.
-9. **Load failure:** If branch resolution or module import fails, the stored selection is cleared, the selector is shown again, and the controls are re-enabled for retry. If the branch-list request fails, the two HTML fallback options remain available.
+7. **Successful startup:** The entry shell marks its in-memory `window.XANADU_BOOT.state.branchSelected` flag true and hides the selector after the selected entry module imports successfully.
+8. **Reload:** The browser creates a new entry-shell runtime state with `branchSelected: false`. The selector therefore appears on every fresh page load and reload; no branch choice or selector-dismissal flag is restored from browser storage.
+9. **Load failure:** The in-memory selection flag remains false, the selector is shown, and the controls are re-enabled for retry. If the branch-list request fails, the two HTML fallback options remain available.
 
-The stored value is the branch name, not the commit SHA. A same-tab reload resolves the branch again and follows its current head; it does not guarantee the exact commit used before the reload. Each individual startup is pinned to the SHA it resolves.
+The selected branch is pinned to the commit SHA resolved for that startup. The branch choice is not retained across reloads; the player chooses again.
 
 ### 16.5 UI and ownership boundary
 
