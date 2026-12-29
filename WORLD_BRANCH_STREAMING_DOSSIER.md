@@ -277,7 +277,7 @@ The repository now has a working entry-page mechanism for selecting which comple
 
 ### Entry and selection behavior
 
-- The published root `index.html` on `main` presents a branch selector before runtime initialization.
+- The root `index.html` entry shell on this branch presents a branch selector before runtime initialization.
 - The branch list is populated from the GitHub Branches API, with `main` and `Performance/garbage-collection` available as initial options.
 - The selected branch is resolved through the GitHub Commits API to its current 40-character commit SHA.
 - The runtime entry module is imported from jsDelivr using that immutable commit SHA. All relative ES module imports therefore resolve within the same repository revision.
