@@ -68,7 +68,20 @@ Stalker forms are map-authored variants. Each form defines how the presence pres
 
 **Implementation boundary:** The Stalker marker's paired footprint asset, World decal, grid-step progression, stationary stop behavior, and 12th-step arrival are implemented. Inspector Eye acquisition of the footprints and the Bakaneko reveal are not implemented.
 
-## 3. Shared Stalker encounter rules
+## 3. Stalker Battle Map room type
+
+Stalker encounters use a dedicated authored Battle Map room type, separate from both the standard yellow Battle Room and the red Boss Room.
+
+- **Floor type:** `stalkerRoom`.
+- **Terrain color:** dark grey `#404040`.
+- **Designer control:** on a floor whose role is `Battle Map`, choose **Stalker Room · dark grey** from the **Battle Floor → Room type** selector. The same type is available as a terrain-paint tool for Free Draw.
+- The Battle Floor preset applies the selected room type to its complete square footprint. Free Draw allows irregular Stalker Room footprints.
+- Place the Battle Player on a tile belonging to the Stalker Room. The room uses the existing Battle Map footprint, sizing, and encounter-capacity rules.
+- CORE requires Stalker-category encounters to arrive on `stalkerRoom` terrain and rejects non-Stalker encounters in that room. Boss Yōma continue to require `bossRoom`; standard encounters use `battleRoom`.
+- This floor type defines the destination battle-room terrain only. Stalker Spawn and Mimic Chest markers remain separate exploration-map encounter triggers and continue to dispatch through the existing Stalker manifestation lifecycle.
+- Legacy XMAP/mapdata records using `battleRoomDark` are normalized to `stalkerRoom` when loaded; new Designer exports use `stalkerRoom`.
+
+## 4. Shared Stalker encounter rules
 
 - Stalker markers are registered from map placements and associated with the room containing the authored marker tile.
 - A marker selects an eligible Stalker Yōma from the manifestation pool at registration.
@@ -77,14 +90,14 @@ Stalker forms are map-authored variants. Each form defines how the presence pres
 - The post-battle follow-up does not recursively trigger another follow-up and does not consume or reset the room-step ambush progression.
 - Stalker encounters use the existing Yōma Manifestation / Battle lifecycle and normal encounter resolution. The marker does not own a parallel combat system.
 
-## 4. Safe rooms and room boundaries
+## 5. Safe rooms and room boundaries
 
 - Safe Room terrain suppresses Stalker room-step progression for the Player's current tile.
 - Safe-room suppression is based on the current tile's terrain, not merely membership in a connected room lookup component.
 - A marker's step progression is associated with its authored room. Movement outside that room does not increment its room-step counter.
 - A Stalker marker must resolve to a valid room and an eligible Stalker Yōma; invalid placements are skipped with a diagnostic warning.
 
-## 5. State and persistence
+## 6. State and persistence
 
 CORE currently stores each active marker's identity, map identity, authored index, selected Yōma ID, authored position, room ID, mimic flag, mimic-hint state, room-step count, armed state, and ambush-triggered state.
 
@@ -92,7 +105,7 @@ The Hostile persistence payload captures the Stalker marker collection, Stalker 
 
 CORE's Hostile snapshot copies the complete marker record, including the Footsteps start tile and recorded cardinal path. The decal mesh, texture, and in-progress animation remain transient World presentation state rather than a separate persistence owner; after a restore, the next successful in-room movement update recreates the decal from the restored marker path. Any future endpoint or reveal state remains subordinate to the marker and active map identity.
 
-## 6. Ownership and implementation map
+## 7. Ownership and implementation map
 
 | Concern | Owner |
 |---|---|
@@ -107,7 +120,7 @@ CORE's Hostile snapshot copies the complete marker record, including the Footste
 
 The footprint presentation is not a new Stalker combat executor, Yōma category, or persistence authority. It is attached to the existing Stalker map marker and encounter path.
 
-## 7. Verification status
+## 8. Verification status
 
 - Existing Room Ambush and Mimic Chest marker behavior is present in CORE source.
 - Existing room-step threshold is 11 to arm, with the next successful movement step triggering the encounter.
