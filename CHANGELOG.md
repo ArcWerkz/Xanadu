@@ -4620,3 +4620,12 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Re-Genesis remains eligible on that same first Player return when the existing low-HP and living-flesh-clone conditions are met.
 - Crystallize's cast turn does not count; the active window expires on the third subsequent return to Player control.
 - Updated the Soul Etcher dossier, Skill Pool, Skill Ledger, Player Class Combat Authority, Interface Authority, and Interface dossier.
+
+## 2026-12-28 — Normalize High Chance runtime and registry values; reconcile discrepancy documentation
+
+- Standardized all identified High-tier chance handlers and declarations to the canonical **75%** value: Hunter's Hound Eat, Mercenary Fire Shot Burn, Mercenary Sedative at 3–4 Bullet Arts, and Dog Brace's Great Hunt and reward rolls. CORE handlers now reference the shared `HIGH_CHANCE` constant.
+- Preserved Soul Etcher's separate **65%** survivor-to-Perfect-Clone bonding roll; it is not a High-tier chance.
+- Updated CORE_ENTRY to **1.9.176** and Skill Ledger to **1.0.46**.
+- Reconciled `CharmYomas.md` and `CODE_DISCREPANCY_REGISTER.md` to runtime truth: Cursed Pot currently charges **1,000 Gold** per combat-turn resolution, for at most two resolutions. The former 100-Gold dossier statement was stale; no Cursed Pot runtime behavior was changed.
+- Rewrote the discrepancy register so remaining entries describe actual runtime/registry mismatches or unavailable functionality, rather than treating unimplemented dossier contracts as implemented behavior.
+- Source-level checks only; no live browser or in-game combat test was performed.
