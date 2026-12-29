@@ -510,3 +510,17 @@ All animation is decorative and must not alter Turn / Battle state, action avail
 Interface Authority **1.27.14** contains actor-registered glyph rendering and an independent feathered beige outline layer for active / wounded states. Source-level checks confirm the active outline is not implemented through the glyph's animated filter and therefore is not suppressed by wounded or ailment animation. Live in-game visual appearance remains unverified.
 
 - Interface Authority **1.27.14** retains the existing DoT and disabling-condition classification. Only active conditions pulse. Active and wounded beige outlines render independently of these yellow glyph-fill animations.
+
+
+## Utility Box — Interface Authority 1.27.19
+
+The former standalone Event Log panel is now presented inside the **Utility Box**, a compact resizable interface container in the existing Event Log position beneath the Map UI. Utility Box has two sibling tabs:
+
+- **Event Log** — retains the existing general information feed and its existing event presentation.
+- **Combat Data** — displays the currently selected living enemy's name, HP, MP when applicable, Affliction, and Status (Normal, Weakened, or Critical). Affliction lists only condition records explicitly identified as ailments. Status is read from explicit enemy metadata or critical / weakened condition types; the Interface does not infer Critical from an invented HP threshold.
+
+The Utility Box retains the existing drag, resize, minimize, restore, and presentation-persistence behavior of the Event Log. Its active tab is transient presentation state. The Log Book remains a separate interface and is unchanged.
+
+Interface Authority exposes setCombatDataTarget(participantId) for the targeting owner to supply or clear the currently selected enemy. The Combat Data view validates that the supplied participant is a living enemy and refreshes from the latest Battle participant snapshot. The targeting-selection owner has not yet been wired to this setter; until that integration is implemented, Combat Data displays **No enemy selected**. This pass establishes the Utility Box and data presentation contract; it does not claim that the general targeting system is implemented.
+
+Source-level verification only. Live browser layout, interaction, and target-selection integration remain outstanding.
