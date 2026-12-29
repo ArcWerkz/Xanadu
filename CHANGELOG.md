@@ -1,3 +1,11 @@
+## 2026-12-29 — Resolve False Wall demolition through tile-registered door aperture
+
+- World Instance advanced to **1.7.33**.
+- Physical authored wall segments now register their exact authored endpoints against their midpoint tile. False Wall target segments carry the same tile/endpoint registration, and DEMOLISH resolves the corresponding physical wall directly rather than searching all wall meshes by transformed proxy bounds.
+- Door construction and False Wall demolition share the same opening profile. A door record on the target tile edge supplies its clear aperture; otherwise the canonical single-door profile is reused. The operation subtracts only the clear doorway volume—no door panel, jambs, or header are created.
+- The cut retains the upper lintel and full wall thickness. Multi-segment preflight, transactional rollback, and persistent restoration remain.
+- Source-level checks only; live browser/gameplay geometry and collision verification remain outstanding.
+
 ## 2026-12-29 — Correct the shared False Wall spatial solver
 
 - World Instance advanced to 1.7.32.
