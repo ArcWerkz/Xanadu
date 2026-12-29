@@ -1,3 +1,8 @@
+## 2026-12-28 — Clarify Stalker decal asset ownership
+
+- Documented the footprint SVG as a transient World presentation asset loaded by World Instance, separate from the environment material source-set pipeline.
+- Identified `test-002` in the MAPS dossier as the isolated Stalker Footsteps runtime fixture.
+
 ## 2026-12-28 — Align Stalker decal facing and browser version checks
 
 - Aligned the footprint pair's rotation to the actual cardinal route segment, including when the Player turns or backtracks.
