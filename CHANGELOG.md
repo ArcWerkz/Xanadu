@@ -5029,3 +5029,7 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 
 - Updated the older Geometry file-menu summary to match branch-selectable Git commits, staged import confirmation, and the append-only XMAP cache workflows.
 - Corrected the Maps README Toolbox disclosure default to collapsed, matching the executable Designer.
+
+## 2026-12-29 — Reconcile Map-Map dossier branch metadata
+
+- Updated the root Map-Map dossier's current working-branch metadata to `Designer/map-suite`; retained historical `Performance/garbage-collection` references inside the earlier implementation record.
