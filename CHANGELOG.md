@@ -1,10 +1,10 @@
 ## 2026-12-28 — Implement actor-registered Press Turn glyph states
 
 - Turn Authority **1.3.21** now stores each Press Turn glyph against a stable Battle participant ID, including spent and bonus glyphs. Consumption, refunds, companion bonus actions, snapshots, validation, and restoration preserve actor identity.
-- CORE_ENTRY **1.9.172** updates the active actor as each Companion and Enemy begins its scheduled action; Dog bonus actions register against Dog.
+- CORE_ENTRY **1.9.173** updates the active actor as each Companion and Enemy begins its scheduled action; Dog bonus actions register against Dog. Actor-only publications refresh the glyph snapshot without replaying phase-transition presentation.
 - Interface Authority **1.27.11** renders only living, active Battle participants. The active actor receives a faint beige outline; HP at or below 50% receives a slow beige outline pulse; damage-over-time and disabling conditions receive a slow yellow glyph pulse. Ailment color and wounded/active outline can coexist.
 - Ailment classification covers Burn, generic damage-over-time, Lantern Burn, Grenade Burn, Phosphorous Burn, Freeze, Mercenary Freeze/Stasis, Roar Stagger, Soul Etcher Stun, Stagger, Concussed, Sedative, Abilities Sealed, and Subsume Latched. Presentation does not change combat rules.
-- Updated Combat, CombatFlow, and Interface dossiers. The first CI attempt exposed a stale static CORE version assertion; it was updated to the new CORE version before the verification rerun.
+- Updated Combat, CombatFlow, and Interface dossiers. Added actor-registration regression coverage to the Battle/Turn Node suite. The CI run exposed stale CORE version assertions in the Gameplay and World browser tests; both assertions were updated. The subsequent full run is pending.
 
 ## 2026-12-28 — Repair movement-driven Stalker room triggers
 
