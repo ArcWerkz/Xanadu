@@ -13,7 +13,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.25";
+const AUTHORITY_VERSION = "1.27.26";
 
 const xmapPreviewTasks = new Map();
 
@@ -4097,6 +4097,13 @@ function getCombatTargetPolicy(command) {
         actionId = "purify";
         suffix = command.slice("purification.purify.".length);
         prefix = "purification";
+    } else if (command.startsWith("dog.") || command.startsWith("hound.")) {
+        const separator = command.indexOf(".");
+        prefix = command.slice(0, separator);
+        actionType = "companion_ability";
+        const parts = command.slice(separator + 1).split(":");
+        actionId = parts[0];
+        suffix = parts.slice(1).join(":");
     }
 
     if (!actionId || suffix) return null;
@@ -4397,14 +4404,17 @@ function startCombatTargeting(command) {
     }
     if (
         state.battle?.getState?.()?.phase !== "active" ||
-        state.activeCombatTurn?.actorId !== "player" ||
+        !["player", "dog", "hound"].includes(state.activeCombatTurn?.kind) ||
         state.talkEncounter?.active ||
         state.menuActive) {
         return false;
     }
 
     endCombatTargeting();
-    state.pendingCombatTargeting = { command, policy, candidates: [], index: 0, selectedId: null };
+    state.pendingCombatTargeting = {
+        command, policy, candidates: [], index: 0, selectedId: null,
+        actorId: state.activeCombatTurn.actorId
+    };
     state.root?.classList.add("xan-combat-targeting");
     if (state.worldCanvas) {
         state.worldCanvasCursor = state.worldCanvas.style.cursor;
@@ -4433,7 +4443,7 @@ function startCombatTargeting(command) {
 
 function startCombatCommandSelection(clientX, clientY) {
     if (state.battle?.getState?.()?.phase !== "active" ||
-        state.activeCombatTurn?.actorId !== "player" ||
+        !["player", "dog", "hound"].includes(state.activeCombatTurn?.kind) ||
         state.talkEncounter?.active || state.menuActive || !state.worldCanvas) return false;
 
     endCombatTargeting();
@@ -4452,6 +4462,7 @@ function startCombatCommandSelection(clientX, clientY) {
         index: 0,
         selectedId: null,
         mode: "command-select",
+        actorId: state.activeCombatTurn.actorId,
         menuPosition: { x: clientX, y: clientY }
     };
     state.root?.classList.add("xan-combat-targeting");
@@ -4925,12 +4936,20 @@ function renderTurnMenu() {
     if (!menu || !heading || !options) return;
 
     const turn = state.activeCombatTurn;
-    if (state.pendingCombatTargeting?.mode === "command-select" && turn?.kind !== "player") {
+    const manualActor = ["player", "dog", "hound"].includes(turn?.kind);
+    if (state.pendingCombatTargeting?.mode === "command-select" &&
+        (!manualActor || state.pendingCombatTargeting.actorId !== turn?.actorId)) {
         endCombatTargeting();
     }
     const commandSelection = state.pendingCombatTargeting?.mode === "command-select" &&
-        turn?.kind === "player";
+        manualActor && state.pendingCombatTargeting.actorId === turn?.actorId;
     if (!turn || state.menuActive || (state.talkEncounter?.active && state.talkEncounter.inventoryMode)) {
+        menu.hidden = true;
+        return;
+    }
+    if (["dog", "hound"].includes(turn.kind) && !commandSelection &&
+        !((Array.isArray(turn.skills) ? turn.skills : turn.participant?.abilities || [])
+            .some(skill => getSkillRules(skill)?.classification === "discipline_ability"))) {
         menu.hidden = true;
         return;
     }
@@ -5103,7 +5122,11 @@ function renderTurnMenu() {
         const uniqueSkills = [...new Set(skills.filter(skill =>
             typeof skill === "string" && skill.trim() &&
             !(turn.kind === "dog" && skill.toLowerCase() === "hibernate")
-        ))];
+        ))].filter(skill => {
+            if (!["dog", "hound"].includes(turn.kind)) return true;
+            const disciplineSkill = getSkillRules(skill)?.classification === "discipline_ability";
+            return commandSelection ? !disciplineSkill : disciplineSkill;
+        });
         if (turn.kind === "dog" && !uniqueSkills.includes("brace")) uniqueSkills.push("brace");
         if (turn.kind === "automatic") {
             addOption("END TURN", "companion.end_turn");
@@ -5249,7 +5272,10 @@ function setCombatTurn(turn = null) {
             skills: Array.isArray(turn.skills) ? [...turn.skills] : []
         };
     }
-    if (state.pendingCombatTargeting && state.activeCombatTurn?.actorId !== "player") {
+    if (state.pendingCombatTargeting && (
+        !["player", "dog", "hound"].includes(state.activeCombatTurn?.kind) ||
+        (state.pendingCombatTargeting.actorId && state.pendingCombatTargeting.actorId !== state.activeCombatTurn?.actorId)
+    )) {
         endCombatTargeting();
     }
     if (state.root) {
