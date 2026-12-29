@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.116";
+const AUTHORITY_VERSION = "1.26.117";
 
 const xmapPreviewTasks = new Map();
 
@@ -114,7 +114,10 @@ const state = {
     optionsSubmenu: "MENU",
     doorPrompt: null,
     doorKeyInventoryMode: false,
-    deathScreenVisible: false
+    deathScreenVisible: false,
+    persistenceSubscribers: new Set(),
+    persistenceRevision: 0,
+    lastPersistenceSnapshotKey: null
 };
 
 const PANELS = ["ABILITIES", "DOG", "HOUND", "OCCULT", "PURIFICATION"];
@@ -7613,6 +7616,7 @@ function setPanel(panel) {
     }
 
     if (state.root) renderPanel();
+    notifyPersistenceSubscribers("panel-selection");
     return SERVICE_PANELS.includes(normalized) ? state.activeService : state.activePanel;
 }
 
@@ -7770,6 +7774,12 @@ function initialize(context = {}) {
         state.root.addEventListener("drop", fusionDropHandler);
         state.root.addEventListener("input", inputHandler);
         state.root.addEventListener("change", changeHandler);
+        const persistenceObserverHandler = event => {
+            notifyPersistenceSubscribers("interface-" + event.type);
+        };
+        state.root.addEventListener("click", persistenceObserverHandler);
+        state.root.addEventListener("input", persistenceObserverHandler);
+        state.root.addEventListener("change", persistenceObserverHandler);
         document.addEventListener("click", productContextDocumentClickHandler);
         document.addEventListener("click", serviceTrayDocumentClickHandler);
         document.addEventListener("keydown", serviceTrayMovementKeyHandler);
@@ -7812,6 +7822,9 @@ function initialize(context = {}) {
                 type: "change",
                 handler: changeHandler
             },
+            { target: state.root, type: "click", handler: persistenceObserverHandler },
+            { target: state.root, type: "input", handler: persistenceObserverHandler },
+            { target: state.root, type: "change", handler: persistenceObserverHandler },
             {
                 target: document,
                 type: "click",
@@ -7886,6 +7899,129 @@ function initialize(context = {}) {
 
         throw error;
     }
+}
+
+/* =========================================================
+   INTERACT UI/UX PRESENTATION PERSISTENCE
+   ========================================================= */
+
+function getPersistenceState() {
+    return {
+        schemaVersion: 1,
+        activePanel: state.activePanel,
+        menu: {
+            active: Boolean(state.menuActive),
+            screen: state.menuScreen,
+            mapId: state.menuMapId || null,
+            selectedMapId: state.menuSelectedMapId || null,
+            confirmedMapId: state.menuConfirmedMapId || null
+        },
+        help: {
+            category: state.helpCategory,
+            topic: state.helpTopic
+        },
+        minimap: {
+            opacity: state.minimapOpacity
+        },
+        inventory: {
+            category: state.inventoryCategory,
+            sort: state.inventorySort
+        },
+        merchant: {
+            category: state.merchantCategory
+        }
+    };
+}
+
+function validatePersistenceState(input) {
+    if (!input || typeof input !== "object" || Array.isArray(input) || input.schemaVersion !== 1) {
+        throw new TypeError("[XANADU] Interact UI/UX presentation snapshot has an unsupported schema.");
+    }
+    const activePanel = String(input.activePanel || "ABILITIES").toUpperCase();
+    if (!ALL_PANELS.includes(activePanel) && !isPlayerDisciplinePanel(activePanel)) {
+        throw new TypeError("[XANADU] Interact UI/UX snapshot contains an unknown active panel.");
+    }
+    const menu = input.menu || {};
+    const help = input.help || {};
+    const minimap = input.minimap || {};
+    const inventory = input.inventory || {};
+    const merchant = input.merchant || {};
+    const validNullableId = value => value == null || (typeof value === "string" && value.length <= 256);
+    if (typeof menu.active !== "boolean" ||
+        typeof menu.screen !== "string" || !menu.screen.trim() || menu.screen.length > 64 ||
+        !validNullableId(menu.mapId) || !validNullableId(menu.selectedMapId) || !validNullableId(menu.confirmedMapId)) {
+        throw new TypeError("[XANADU] Interact UI/UX menu context is invalid.");
+    }
+    if (typeof help.category !== "string" || typeof help.topic !== "string" ||
+        typeof inventory.category !== "string" || typeof inventory.sort !== "string" ||
+        typeof merchant.category !== "string" ||
+        !Number.isFinite(minimap.opacity) || minimap.opacity < 0 || minimap.opacity > 1) {
+        throw new TypeError("[XANADU] Interact UI/UX presentation context is invalid.");
+    }
+    return {
+        schemaVersion: 1,
+        activePanel,
+        menu: {
+            active: menu.active,
+            screen: menu.screen,
+            mapId: menu.mapId || null,
+            selectedMapId: menu.selectedMapId || null,
+            confirmedMapId: menu.confirmedMapId || null
+        },
+        help: { category: help.category, topic: help.topic },
+        minimap: { opacity: minimap.opacity },
+        inventory: { category: inventory.category, sort: inventory.sort },
+        merchant: { category: merchant.category }
+    };
+}
+
+function notifyPersistenceSubscribers(reason = "interface-presentation-change") {
+    if (!state.persistenceSubscribers.size) return;
+    const snapshot = getPersistenceState();
+    const key = JSON.stringify(snapshot);
+    if (key === state.lastPersistenceSnapshotKey) return;
+    state.lastPersistenceSnapshotKey = key;
+    state.persistenceRevision += 1;
+    for (const callback of [...state.persistenceSubscribers]) {
+        try {
+            callback(snapshot, state.persistenceRevision, { reason });
+        } catch (error) {
+            console.error("[XANADU] Interact UI/UX persistence subscriber failed.", error);
+        }
+    }
+}
+
+function subscribePersistence(callback) {
+    if (typeof callback !== "function") {
+        throw new TypeError("[XANADU] Interact UI/UX persistence subscriber must be a function.");
+    }
+    state.persistenceSubscribers.add(callback);
+    return () => state.persistenceSubscribers.delete(callback);
+}
+
+function restorePersistenceState(input) {
+    const snapshot = validatePersistenceState(input);
+    state.activePanel = snapshot.activePanel;
+    state.menuActive = snapshot.menu.active;
+    state.menuScreen = snapshot.menu.screen;
+    state.menuMapId = snapshot.menu.mapId;
+    state.menuSelectedMapId = snapshot.menu.selectedMapId;
+    state.menuConfirmedMapId = snapshot.menu.confirmedMapId;
+    state.helpCategory = snapshot.help.category;
+    state.helpTopic = snapshot.help.topic;
+    state.minimapOpacity = snapshot.minimap.opacity;
+    state.inventoryCategory = snapshot.inventory.category;
+    state.inventorySort = snapshot.inventory.sort;
+    state.merchantCategory = snapshot.merchant.category;
+
+    // The service tray is intentionally transient and remains hidden by default.
+    state.activeService = null;
+    state.serviceTrayOpen = false;
+    state.statusSessionExpanded = false;
+    state.lastPersistenceSnapshotKey = JSON.stringify(getPersistenceState());
+    if (state.root) render();
+    notifyPersistenceSubscribers("presentation-restored");
+    return getPersistenceState();
 }
 
 /* =========================================================
@@ -8009,6 +8145,9 @@ function shutdown() {
     state.inventoryCategory = "ALL";
     state.inventorySearch = "";
     state.inventorySort = "NAME";
+    state.persistenceSubscribers.clear();
+    state.persistenceRevision = 0;
+    state.lastPersistenceSnapshotKey = null;
     state.status = "uninitialized";
     state.error = null;
 
@@ -8034,6 +8173,10 @@ export const INTERFACE_AUTHORITY = Object.freeze({
     setState,
     patchState,
     getState,
+    getPersistenceState,
+    validatePersistenceState,
+    restorePersistenceState,
+    subscribePersistence,
     addLog,
 
     setPanel,
@@ -8060,6 +8203,10 @@ export {
     setState,
     patchState,
     getState,
+    getPersistenceState,
+    validatePersistenceState,
+    restorePersistenceState,
+    subscribePersistence,
     addLog,
 
     setPanel,
