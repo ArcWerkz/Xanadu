@@ -1,15 +1,15 @@
-## Modular World actuation throughput — World Instance 1.7.23
+## Modular World actuation throughput — World Instance 1.7.28
 
 World Instance retains ownership of player position, orientation, collision, traversal, movement animation, and successful-step processing. Input is routed through the World-local `WORLD_ACTUATION.js` support module; this is not a new Authority and does not move player or world-state ownership.
 
 The actuation gate separates three input paths:
-- **Forward:** holding W / Up drives a continuous one-tile impulse stream. While a movement animation is active, the gate retains at most one pending step. When the current animation completes, that step is dispatched through the existing World movement method and is validated against the then-current World state. Releasing Forward or losing window focus clears the pending step. A blocked step stops further attempts until the key is released and pressed again.
+- **Forward:** holding W / Up drives a continuous one-tile impulse stream. While a movement animation is active, the gate retains exactly one pending step at most (buffer +1); further Forward input does not accumulate additional queued steps. When the current animation completes, that step is dispatched through the existing World movement method and is validated against the then-current World state. Releasing Forward or losing window focus clears the pending step. A blocked step stops further attempts until the key is released and pressed again.
 - **Turn:** A / Left and D / Right dispatch independent discrete quarter-turn commands. They do not use the Forward buffer.
 - **Pop:** S / Down dispatches one discrete 180-degree turn command. It is not implemented as two quarter-turn commands and uses a deterministic half-turn animation direction.
 
 The gate does not perform collision checks, update player coordinates, bypass movement locks, or own post-step effects. Existing World movement remains the only movement commit path; successful steps continue through the existing World Authority and CORE processing. Eye look, turn animation, battle locks, world replacement, and shutdown cancel or reject pending Forward input as appropriate.
 
-Support module: `WORLD_ACTUATION.js` (**0.1.0**). World Authority remains **1.16.1**. The implementation is covered by `WORLD_ACTUATION.test.mjs`; live browser/gameplay verification is separate from the module-level regression tests.
+Support module: `WORLD_ACTUATION.js` (**0.1.0**). World Authority source header: **1.16.3** (exported `AUTHORITY_VERSION`: **1.16.2**; see version discrepancy note below). The implementation is covered by `WORLD_ACTUATION.test.mjs`; live browser/gameplay verification is separate from the module-level regression tests.
 
 ---
 
@@ -200,16 +200,13 @@ World Instance owns a center-screen observation raycast and observation-target r
 Battle movement locking releases and disables Eye look. Existing forward Inspect registration and behavior are unchanged. No objective/quest/destination markers or automatic enemy tracking are provided.
 
 
-## Runtime log object-reference bridge — World Authority 1.16.0
+## Runtime log object-reference bridge — implemented end-to-end
 
-World exposes `getObjectReference(id)` to resolve a stable observation-target ID into its World-owned identity and display label, and `highlightObject(id)` to request a presentation-only highlight. The World Instance resolves the ID through its observation-target registry and draws a gold outline around the live object; a later highlight replaces the previous one. Unknown or non-visible targets are rejected. This does not mutate World persistence, object state, or interaction behavior.
+World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Reference lookup resolves stable observation-target IDs, including the `talker-eye-` registration form used for World-owned Talkers. World Instance draws a gold Box3 outline around the referenced live object; only one highlight is retained, and replacing or unregistering a target disposes/clears the previous helper. Unknown or non-visible targets are rejected.
 
-The bridge currently covers objects registered in the observation-target registry, including doors (including false doors), loot chests, and other registered observation targets. Runtime event records do not yet carry a standardized structured `worldReferences` field, and Interface inline-link rendering is not yet implemented; therefore this API is a World-side prerequisite, not completion of the Log Book feature.
+CORE attaches structured `worldReferences` to relevant Runtime event results before persistence. Interface renders only the referenced object-name span as a gold clickable link within the surrounding sentence and delegates clicks to World Authority `highlightObject(id)`. This applies to registered World-handled objects and interaction points, including doors and false objects. No prose parsing or manual Mark Object command exists. The link/highlight is presentation-only and does not change object behavior, interaction rules, or persistence.
 
-
-## World object reference API — World Authority 1.16.1 / World Instance 1.7.22
-
-World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Reference lookup resolves observation-target IDs, including the `talker-eye-` registration form used for World-owned Talkers. Highlighting is performed by World Instance using a gold Box3 outline around the live target. Only one highlight is retained; replacing it disposes the prior helper, and unregistering the highlighted target clears its helper. Lookup returns null for unknown or non-visible targets; highlighting returns false when the target is missing or not visible. Highlighting does not mutate World persistence or object behavior.
+Current World Instance version: **1.7.28**. World Authority source header: **1.16.3**; exported `AUTHORITY_VERSION`: **1.16.2**. The source header/export mismatch is retained as an explicit version discrepancy; neither value is silently normalized in this dossier.
 
 
 ## Off-screen walkable tile resolver API — World Instance 1.7.28
