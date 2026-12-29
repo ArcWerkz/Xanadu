@@ -4834,3 +4834,11 @@ Merged in [PR #2](https://github.com/ArcWerkz/Xanadu/pull/2) — *Implement expl
 - Cancel clears pending target selection and Combat Data attribution. Battle snapshot updates clear stale/dead target attribution and close an Embalm picker when no eligible targets remain.
 - Interface Authority advanced to **1.27.20**. Updated the Interface dossier and its earlier Utility Box integration note.
 - Scope is action-specific Embalm selection; universal world-space targeting and other action targeting remain subsequent work. Source-level verification only; no live browser or in-game interaction test was performed.
+
+
+## 2026-12-29 — Correct False Wall target geometry and demolition
+
+- Advanced World Instance to **1.7.30**. False Wall observation targets now derive from the actual authored wall profile or Smart Trace segment endpoints, including diagonal, vertical, and multi-segment profiles; the former fixed-orientation proxy boxes are removed.
+- DEMOLISH now resolves each authored target segment independently, uses its exact width and orientation in the physical wall's local coordinate system, and rejects nearby wall meshes that are not aligned with the target. The existing 2.0-world-unit opening, full wall-thickness cut, upper lintel, and original-geometry restoration are preserved.
+- Kept CORE's Falsifier action routing and the existing False Door, False Candle, Booby-Trapped Chest, Booby-Trapped Door, and Magically Sealed Door outcomes unchanged. Updated the World dossier and discrepancy register to reflect the corrected runtime.
+- Source-level verification only. Live Eye targeting, wall demolition/restoration, and deceptive-object gameplay tests have not been run.
