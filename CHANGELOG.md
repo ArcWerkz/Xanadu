@@ -1,3 +1,10 @@
+## 2026-12-28 — Repair movement-driven Stalker room triggers
+
+- CORE now evaluates the Stalker room-step trigger on every successful movement step before authored stair / Area Transition routing. The eleventh in-room step still arms the warning; the next successful step can now trigger the Stalker even when it lands on a transition tile or exits the marked room.
+- Safe Room encounter suppression now checks the Player's current tile terrain instead of treating every room tile in the same connected room-lookup component as safe. An adjacent ordinary room no longer inherits Safe Room suppression merely because the tiles are connected.
+- Preserved the existing 11-step threshold, Stalker selection pool, encounter dispatch, mimic-chest route, and follow-up probability.
+- CORE_ENTRY advanced to **1.9.171**. Updated the CORE dossier. Source-level checks only; no live browser or in-game movement test was performed.
+
 ## 2026-12-28 — Specify actor-registered Press Turn glyph state
 
 - Defined an explicit participant / actor ID association for every Party and Enemy Press Turn glyph, including spent and bonus icons; glyph ownership must not be inferred from display order or aggregate pool counts.
