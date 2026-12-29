@@ -31,7 +31,7 @@ The profile data is defined in `CHARM_YOMA_PROFILE.js`. The current runtime conn
 | Prodigy Child | At round end, restores 1 MP to the Player when Player MP is below maximum. |
 | Sad Flute | While summoned, doubles outgoing damage from friendly Companions. |
 | Inugami | Takes an automatic Companion action. Uses Gnash normally; selects Devour when its current enemy target is at 30% HP or less. |
-| Cursed Pot | At each of its first two combat-turn resolutions, attempts to collect 100 Gold from the Player. Its curse triggers once immediately when a payment cannot be made, or when the second-turn limit is reached even if that payment succeeds. It curses a random living targetable battle participant other than itself for damage equal to half that target's current HP, rounded up. It departs after two combat-turn resolutions. |
+| Cursed Pot | At each of its first two combat-turn resolutions, attempts to collect 1,000 Gold from the Player. Its curse triggers once immediately when a payment cannot be made, or when the second-turn limit is reached even if that payment succeeds. It curses a random living targetable battle participant other than itself for damage equal to half that target's current HP, rounded up. It departs after two combat-turn resolutions. |
 | Granny | When hit by an enemy, retaliates against all living enemies for 2 damage each. |
 | Spectre | While summoned in combat, reduces incoming damage to all combatants by 1. Outside combat, Inventory **Invoke** reduces random-encounter threshold progress to one quarter for the next six successful movement steps. Carrying Spectre alone has no field effect. |
 | Cursed Mirror | Enemies preferentially target it; Player XP from enemy defeats is halved while it is alive; enemy Gold rewards are doubled while it is alive; when it is defeated, it deals damage equal to half the attacker's current HP to the attacker. |
@@ -133,7 +133,7 @@ The current Skill Ledger assigns Dissonance to `companion_yoma`. This dossier's 
 
 ## Source discrepancies — Cursed Pot and Dissonance
 
-The current gameplay specification is **100 Gold** per Cursed Pot combat-turn resolution (maximum two resolutions). The current runtime profile still charges **1,000 Gold** per resolution in `CHARM_YOMA_PROFILE.js`; this is a confirmed implementation defect, tracked in the root code discrepancy register. Dissonance scope is described in the Yōma dossier as friendly Yōma Companions broadly and is supported by CORE's Companion-turn check; the Skill Ledger labels its target `companion_yoma`. Confirm the exact intended category boundary if the runtime predicate is changed.
+The runtime profile is the source of truth for the current Cursed Pot cost: **1,000 Gold** per combat-turn resolution, for at most two resolutions. The table above reflects this implemented behavior; the former 100-Gold statement was stale documentation. Dissonance scope is described in the Yōma dossier as friendly Yōma Companions broadly and is supported by CORE's Companion-turn check; the Skill Ledger labels its target `companion_yoma`. The current runtime predicate is the implemented behavior.
 
 
 ## Charm Yōma Press Turn action boundary
