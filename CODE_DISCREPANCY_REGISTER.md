@@ -20,10 +20,11 @@ This register records differences between the current runtime, its declarative r
 - **Independent probability retained:** Soul Etcher's survivor-to-Perfect-Clone bonding remains 65%; it is a separately specified roll, not a High-tier roll.
 - **Status:** Resolved in runtime and registry. The shared chance denotations now match all identified High-tier handlers and declarations.
 
-### False Wall target geometry and demolition — resolved
-- **Previous runtime defect:** `w:` targets used a fixed horizontal box regardless of authored wall profile. `ws:` targets did not rotate diagonal segment proxies. DEMOLISH then intersected those proxies against physical wall meshes, so valid vertical, diagonal, or multi-segment False Walls could fail or select the wrong geometry.
-- **Runtime correction:** World Instance **1.7.31** builds target meshes from the authored profile/segment endpoints and orientation. Every target segment is preflighted against the matching wall mesh's local axis before any cut is applied. All cuts are grouped per physical wall mesh and applied transactionally; if a geometry rebuild fails, touched meshes and cutout-registry entries roll back, preventing partial demolition. The 2.0-unit opening, full thickness, upper lintel, and restoration from original geometry remain intact. Removing a deceptive observation target also removes its associated room hint outline and glow.
-- **Status:** Corrected in source. CORE action routing and other deceptive-object outcomes were audited and left unchanged. Live gameplay verification remains outstanding.
+### False Wall demolition spatial matching — source correction, gameplay verification pending
+- **Observed failure:** CORE routes DEMOLISH through World Authority to World Instance, but the previous spatial matcher used object-name text, a world-axis Box3 prefilter, and BoxGeometry parameter dimensions before deriving a cut interval. Those were indirect proxies for the actual target-to-wall spatial relationship.
+- **Runtime correction:** World Instance **1.7.32** identifies candidate walls through the WALL material registry. Its spatial solver transforms the target mesh's actual geometry bounds into each wall mesh's local space and derives the overlap interval against the wall's original local geometry bounds. It does not require map coordinates, wall-facing data, object-name conventions, BoxGeometry parameters, or world-axis AABB matching. CORE still passes only the target ID through World Authority.
+- **Mutation contract retained:** Every target segment is preflighted before mutation; cuts are grouped by physical wall and applied transactionally with rollback. The 2.0-unit floor-up opening, full wall thickness, upper lintel, and original-geometry restoration remain.
+- **Status:** Source correction is present and documented. Automated geometry regression and live browser/gameplay collision verification have not been performed; do not mark the defect fully verified until those checks pass.
 
 ## Runtime / registry discrepancies still present
 
