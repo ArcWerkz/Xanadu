@@ -5,7 +5,7 @@
    XANADU
    PRISON TOWER — WORLD INSTANCE
 
-   Version: 1.7.26
+   Version: 1.7.27
 
    World-space texture mapping:
    - One texture repeat per world unit.
@@ -1898,6 +1898,26 @@ export function createWorldInstance(options = {}) {
             !isBlockedByDoor(x, z);
     }
 
+    function findNearestWalkableTileOutsideView(originX, originZ) {
+        if (!Number.isFinite(originX) || !Number.isFinite(originZ)) return null;
+        camera.updateMatrixWorld(true);
+        const viewProjection = new THREE.Matrix4().multiplyMatrices(
+            camera.projectionMatrix, camera.matrixWorldInverse
+        );
+        const frustum = new THREE.Frustum().setFromProjectionMatrix(viewProjection);
+        const candidates = [];
+        for (const key of worldFloorSet) {
+            const [x, z] = key.split(",").map(Number);
+            if (!isWalkable(x, z)) continue;
+            const center = new THREE.Vector3(x + 0.5, 0.06, z + 0.5);
+            if (frustum.containsPoint(center)) continue;
+            const dx = center.x - originX, dz = center.z - originZ;
+            candidates.push({ x, z, distance: dx * dx + dz * dz });
+        }
+        candidates.sort((a, b) => a.distance - b.distance);
+        return candidates.length ? { x: candidates[0].x, z: candidates[0].z } : null;
+    }
+
     function validateYomaFootprint(center, width, depth, yaw, reservedFootprints = []) {
         if (!center || !Number.isFinite(center.x) || !Number.isFinite(center.z) ||
             !Number.isFinite(width) || width <= 0 || !Number.isFinite(depth) || depth <= 0 ||
@@ -2210,7 +2230,26 @@ export function createWorldInstance(options = {}) {
             return false;
         }
         removeStalkerFootprintDecal(id);
-        const geometry = new THREE.PlaneGeometry(0.84, 0.84);
+        // Resolver volume spans one complete floor tile. Its bounds, rather
+        // than an assumed point origin, determine the decal's snapped center.
+        const resolverGeometry = new THREE.BoxGeometry(1, 0.02, 1);
+        resolverGeometry.computeBoundingBox();
+        const resolver = new THREE.Mesh(
+            resolverGeometry,
+            new THREE.MeshBasicMaterial({ visible: false })
+        );
+        resolver.position.set(x + 0.5, 0.01, z + 0.5);
+        resolver.updateMatrixWorld(true);
+        const resolverBounds = new THREE.Box3().setFromObject(resolver);
+        const snappedX = Math.floor((resolverBounds.min.x + resolverBounds.max.x) * 0.5) + 0.5;
+        const snappedZ = Math.floor((resolverBounds.min.z + resolverBounds.max.z) * 0.5) + 0.5;
+        resolverGeometry.dispose();
+        resolver.material.dispose();
+
+        // The plane covers the tile for stable UV/resolver alignment. The
+        // transparent SVG artwork itself depicts a human-sized bipedal track.
+        const geometry = new THREE.PlaneGeometry(1, 1);
+        geometry.computeBoundingBox();
         const material = new THREE.MeshBasicMaterial({
             map: getStalkerFootprintTexture(),
             transparent: true,
@@ -2225,7 +2264,7 @@ export function createWorldInstance(options = {}) {
         const mesh = new THREE.Mesh(geometry, material);
         mesh.name = "STALKER_FOOTPRINT_DECAL_" + id;
         mesh.rotation.set(-Math.PI / 2, -direction * Math.PI / 2, 0);
-        mesh.position.set(x + 0.5, 0.012, z + 0.5);
+        mesh.position.set(snappedX, 0.012, snappedZ);
         mesh.renderOrder = 10;
         mesh.frustumCulled = false;
         world.add(mesh);
