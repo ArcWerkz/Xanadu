@@ -2825,7 +2825,7 @@ export function createWorldInstance(options = {}) {
                     new THREE.PlaneGeometry(1.45, 1.45),
                     new THREE.MeshBasicMaterial({
                         map: aoTexture,
-                        color: 0x000000,
+                        color: surfaceMaterial?.aoMap ? 0xffffff : 0x000000,
                         transparent: true,
                         opacity,
                         depthWrite: false,
@@ -2840,6 +2840,7 @@ export function createWorldInstance(options = {}) {
             }
             if (shadow.material.map !== aoTexture) {
                 shadow.material.map = aoTexture;
+                shadow.material.color.setHex(surfaceMaterial?.aoMap ? 0xffffff : 0x000000);
                 shadow.material.needsUpdate = true;
             }
             shadow.material.opacity = opacity;
