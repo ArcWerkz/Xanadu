@@ -35,9 +35,17 @@ The implemented Falsifier Tool and mapdata serialization are described in the im
 
 ## Scope and authority
 
-Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.7**. The Dungeon Builder reports **1.7.6**; Architecture reports **1.1.1**. World Instance reports **1.7.17**.
+Geometry Authority coordinates map parsing, structural planning, architecture construction, and material resources for the active World. It reports version **1.6.7**. The Dungeon Builder reports **1.7.7**; Architecture reports **1.1.1**. World Instance reports **1.7.28**.
 
 Geometry Authority depends on Spatial Authority and the active World scene. It creates the Dungeon Builder and Architecture systems, initializes Material Authority/resources, and exposes map loading, dungeon loading, plan building, and world-rebinding operations.
+
+## Stalker Battle Map room type — implementation status
+
+The dedicated Stalker room is a distinct Battle Map floor type, `stalkerRoom`, with dark-grey terrain `#404040`. It is parallel to the standard yellow `battleRoom` and red `bossRoom` types, not a color variant of the standard room. Designer presets, Free Draw terrain painting, floor metadata, map parsing, and room-footprint sizing recognize the dedicated type. Legacy `battleRoomDark` records are normalized to `stalkerRoom` during loading; new exports use `stalkerRoom`.
+
+CORE_ENTRY **1.9.196** requires Stalker-category encounters to arrive on Stalker Room terrain, rejects non-Stalker encounters in that room, and retains Boss Room / standard Battle Room eligibility. Supporting non-Stalker enemies may accompany a Stalker encounter. The exploration `stalkerSpawnMarker` and Mimic Chest markers remain separate encounter triggers and are not Battle Map room types.
+
+Current Dungeon Builder version: **1.7.7**. World Instance version: **1.7.28**.
 
 ## XMAP runtime room snapshots
 
