@@ -680,21 +680,6 @@ export function createWorldInstance(options = {}) {
         });
     })();
 
-    function authoredSegmentMatches(a, b) {
-        const epsilon = 0.0001;
-        const same = (p, q) =>
-            Math.abs(p.x1 - q.x1) <= epsilon &&
-            Math.abs(p.z1 - q.z1) <= epsilon &&
-            Math.abs(p.x2 - q.x2) <= epsilon &&
-            Math.abs(p.z2 - q.z2) <= epsilon;
-        const reverse = (p, q) =>
-            Math.abs(p.x1 - q.x2) <= epsilon &&
-            Math.abs(p.z1 - q.z2) <= epsilon &&
-            Math.abs(p.x2 - q.x1) <= epsilon &&
-            Math.abs(p.z2 - q.z1) <= epsilon;
-        return same(a, b) || reverse(a, b);
-    }
-
     function findRegisteredFalseWallObstacles(targetSegment) {
         const authored = targetSegment?.userData?.xanaduAuthoredSegment;
         if (!authored) return [];
@@ -771,9 +756,21 @@ export function createWorldInstance(options = {}) {
             tileZ: Math.floor((z1 + z2) / 2)
         };
         wall.userData.xanaduAuthoredSegment = authoredSegment;
-        const tile = tileKey(authoredSegment.tileX, authoredSegment.tileZ);
-        if (!authoredWallSegmentsByTile.has(tile)) authoredWallSegmentsByTile.set(tile, []);
-        authoredWallSegmentsByTile.get(tile).push({ ...authoredSegment, mesh: wall });
+        const registration = { ...authoredSegment, mesh: wall };
+        // Index every tile touched by the authored span, not only its
+        // midpoint. A short False Wall target may intersect a long physical
+        // wall mesh whose midpoint lies several tiles away.
+        const minTileX = Math.floor(Math.min(x1, x2));
+        const maxTileX = Math.floor(Math.max(x1, x2));
+        const minTileZ = Math.floor(Math.min(z1, z2));
+        const maxTileZ = Math.floor(Math.max(z1, z2));
+        for (let tileX = minTileX; tileX <= maxTileX; tileX++) {
+            for (let tileZ = minTileZ; tileZ <= maxTileZ; tileZ++) {
+                const tile = tileKey(tileX, tileZ);
+                if (!authoredWallSegmentsByTile.has(tile)) authoredWallSegmentsByTile.set(tile, []);
+                authoredWallSegmentsByTile.get(tile).push(registration);
+            }
+        }
         registerMaterialTarget(wall, MATERIAL_IDS.WALL);
         world.add(wall);
         placementObstacles.push(wall);
