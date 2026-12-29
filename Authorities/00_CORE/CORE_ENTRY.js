@@ -6898,7 +6898,7 @@ async function resolveRoundEffects() {
 
 function getBattlePhasePresentationKey(phase) {
     if (!phase || typeof phase !== "object") return null;
-    // Actor identity changes update glyph presentation, not the phase-transition lifecycle.
+    // Actor identity changes update glyph presentation, not the phase-transition lifecycle; the key is phase + round.
     return [
         phase.phase || "idle",
         Number(phase.round) || 0
