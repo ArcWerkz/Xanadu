@@ -1,3 +1,11 @@
+## 2026-12-29 — Start Map Authoring Suite branch-aware commit work
+
+- Created the `Designer/map-suite` branch from `Performance/garbage-collection`.
+- Added live GitHub branch enumeration to the Dungeon Map Designer's Git-commit action, with the suite branch preselected when available.
+- Added an explicit YES / NO confirmation showing the exact branch and `Authorities/03_GEOMETRY/MAPS/<id>.xmap` destination. The selected branch is used consistently for existence lookup and upload; cancellation performs no write.
+- Reconciled the Designer dossier, Geometry authority, Maps README, and Dungeon Builder changelog. No files were deleted, no map-format or runtime Authority versions changed, and no dependencies were altered.
+- Static source inspection only. Authenticated GitHub upload and browser interaction remain unverified.
+
 ## 2026-12-29 — Add official Dungeon Map Designer dossier
 
 - Created `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER_DOSSIER.md` as the Designer's maintained implementation record, including current workspace/settings/file-menu contracts, interchange boundaries, implementation history, and an explicit verification ledger.
