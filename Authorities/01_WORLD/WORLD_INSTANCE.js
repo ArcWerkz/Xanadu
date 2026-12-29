@@ -3160,6 +3160,9 @@ export function createWorldInstance(options = {}) {
         getMaterialTargetCounts,
         updateMapMapData,
         applyMapMapMaterialOverrides,
+        waitForMapMapMaterials() {
+            return mapMapMaterialAuthorityPromise || Promise.resolve(false);
+        },
 
         shutdown() {
             running = false;
