@@ -1221,3 +1221,16 @@ This is a specification correction for the planned Log Book / runtime log presen
 World Authority **1.16.0** exposes `getObjectReference(id)` and `highlightObject(id)`. World Instance resolves IDs through its observation-target registry and draws a gold outline around the referenced live object. This is presentation-only and does not mutate World state or persistence. The API covers currently registered observation targets, including doors/false doors and loot chests.
 
 This is a World-side implementation prerequisite only. Runtime segments do not yet have a standardized structured `worldReferences` event field, and Interface has not yet implemented inline gold links or the Log Book. No end-to-end Log Book behavior is claimed.
+
+
+## 10.19 Log Book model-backed presentation — 2026-12-28
+
+The Log Book is implemented as an Interface presentation over owner data, not as another persistence model or event store. Its separate scroll glyph opens a window with Runtime, UI/UX, Gameplay, and World tabs. Runtime is divided into `Runtime_Talk`, `Runtime_Inspect`, and `Runtime_Notification_Party` subtabs, all read from the one Runtime file.
+
+CORE injects Runtime segment records and World persistence state into Interface and refreshes those views on owner commits. Gameplay reads the canonical Gameplay Event Log. World reads World-owned field-object and runtime-record sections. UI/UX presents UI/UX persistence status/latest event and exposes **Refresh UI**, which rereads current live Gameplay, World, and Runtime state and rerenders without page reload, session/run reset, or historical snapshot restore.
+
+Runtime event results carry structured `worldReferences` when their data refers to a World observation target. CORE resolves the ID through World before persistence. Interface renders the resolved label as a gold inline link and delegates clicks to World Authority `highlightObject(id)`. World Instance draws and manages the presentation-only outline. No prose parsing or manual Mark Object workflow is used.
+
+Gameplay message speed changes only cosmetic message reveal pacing and is retained in the Interact UI/UX presentation snapshot. It does not affect combat or turn timing.
+
+Authority versions: Interface **1.27.0**, World **1.16.0**, World Instance **1.7.22**, CORE_ENTRY **1.9.165**. Source-level implementation is recorded; live browser visual/interaction verification and final CI completion remain pending.
