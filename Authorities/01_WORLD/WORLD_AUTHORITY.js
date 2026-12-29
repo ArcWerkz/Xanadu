@@ -5,7 +5,7 @@
    XANADU
    WORLD AUTHORITY
 
-   Version: 1.16.1
+   Version: 1.16.2
 
    Responsibilities:
    - Own World Instance lifecycle.
@@ -29,7 +29,7 @@
 import createWorldInstance from "./WORLD_INSTANCE.js";
 
 const AUTHORITY_ID = "WORLD";
-const AUTHORITY_VERSION = "1.16.1";
+const AUTHORITY_VERSION = "1.16.2";
 
 const state = {
     status: "uninitialized",
@@ -439,6 +439,9 @@ function initialize(context = {}) {
         const requiredMethods = [
             "getWorldRoot",
             "getPlayerState",
+            "createStalkerFootprintDecal",
+            "updateStalkerFootprintDecal",
+            "removeStalkerFootprintDecal",
             "beginEyeLook", "registerObservationTarget", "removeObservationTarget", "setEyeLookOffset", "releaseEyeLook", "getEyeLookState", "getEyeObservation", "getObservationTarget", "highlightObservationTarget",
             "resetPlayerPosition",
             "setPlayerPosition",
@@ -645,6 +648,18 @@ function getWorldRoot() {
 
 function getPlayerState() {
     return requireWorld().getPlayerState();
+}
+
+function createStalkerFootprintDecal(id, x, z, direction = 0) {
+    return requireWorld().createStalkerFootprintDecal(id, x, z, direction);
+}
+
+function updateStalkerFootprintDecal(id, x, z, direction = 0, onComplete = null) {
+    return requireWorld().updateStalkerFootprintDecal(id, x, z, direction, onComplete);
+}
+
+function removeStalkerFootprintDecal(id) {
+    return requireWorld().removeStalkerFootprintDecal(id);
 }
 
 function setPlayerPosition(position) {
@@ -1100,6 +1115,9 @@ export const WORLD_AUTHORITY = Object.freeze({
     replaceWorld,
     getWorldRoot,
     getPlayerState,
+    createStalkerFootprintDecal,
+    updateStalkerFootprintDecal,
+    removeStalkerFootprintDecal,
     setPlayerPosition,
     getWorldStatus,
 
@@ -1169,6 +1187,9 @@ export {
     replaceWorld,
     getWorldRoot,
     getPlayerState,
+    createStalkerFootprintDecal,
+    updateStalkerFootprintDecal,
+    removeStalkerFootprintDecal,
     setPlayerPosition,
     getWorldStatus,
 
