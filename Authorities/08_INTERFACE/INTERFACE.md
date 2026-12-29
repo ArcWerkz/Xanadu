@@ -403,3 +403,8 @@ Chromium integration test passed in GitHub Actions run **250**, verifying the Lo
 ## Log Book glyph
 
 - Authority version 1.27.2 uses a distinct open-book line graphic for the Log Book control. It no longer shares the Event Log's stacked-lines glyph (`▤`).
+
+
+## Battle and Map Log Book sections — Interface Authority 1.27.3
+
+The former combined Gameplay Log Book tab is split into **Battle** and **Map**. Both read the canonical Gameplay Authority event log without duplicating or relocating its data: entries with type `combat` appear only in Battle; all non-combat entries appear only in Map. The Event Log continues to display the complete Gameplay event sequence. The cosmetic message-speed control is available in both sections and affects presentation animation only.
