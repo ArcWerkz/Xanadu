@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.26.117";
+const AUTHORITY_VERSION = "1.26.118";
 
 const xmapPreviewTasks = new Map();
 
@@ -109,6 +109,7 @@ const state = {
     gamblerRevealedSpinKey: "",
     eventLogDrag: null,
     eventLogSuppressClick: false,
+    eventLogMinimized: false,
     talkEncounter: null,
     optionsConfirmation: null,
     optionsSubmenu: "MENU",
@@ -3579,12 +3580,14 @@ function toggleEventLog(mode) {
     if (!panel || !glyph) return;
     const rootRect = state.root.getBoundingClientRect();
     if (mode === "minimize") {
+        state.eventLogMinimized = true;
         const rect = panel.getBoundingClientRect();
         glyph.style.left = `${Math.max(0, rect.left - rootRect.left)}px`;
         glyph.style.top = `${Math.max(48, rect.top - rootRect.top)}px`;
         panel.hidden = true;
         glyph.hidden = false;
     } else if (mode === "restore") {
+        state.eventLogMinimized = false;
         panel.hidden = false;
         glyph.hidden = true;
     }
@@ -7911,6 +7914,7 @@ function getPersistenceState() {
         activePanel: state.activePanel,
         brawlerStatusTab: state.brawlerStatusTab || null,
         disciplineSidebarExpanded: Boolean(state.disciplineSidebarExpanded),
+        eventLog: { minimized: Boolean(state.eventLogMinimized) },
         menu: {
             active: Boolean(state.menuActive),
             screen: state.menuScreen,
@@ -7948,9 +7952,11 @@ function validatePersistenceState(input) {
     const minimap = input.minimap || {};
     const inventory = input.inventory || {};
     const merchant = input.merchant || {};
+    const eventLog = input.eventLog || {};
     const validNullableId = value => value == null || (typeof value === "string" && value.length <= 256);
     if ((input.brawlerStatusTab != null && typeof input.brawlerStatusTab !== "string") ||
         typeof input.disciplineSidebarExpanded !== "boolean" ||
+        typeof eventLog.minimized !== "boolean" ||
         typeof menu.active !== "boolean" ||
         typeof menu.screen !== "string" || !menu.screen.trim() || menu.screen.length > 64 ||
         !validNullableId(menu.mapId) || !validNullableId(menu.selectedMapId) || !validNullableId(menu.confirmedMapId)) {
@@ -7967,6 +7973,7 @@ function validatePersistenceState(input) {
         activePanel,
         brawlerStatusTab: input.brawlerStatusTab || null,
         disciplineSidebarExpanded: input.disciplineSidebarExpanded,
+        eventLog: { minimized: eventLog.minimized },
         menu: {
             active: menu.active,
             screen: menu.screen,
@@ -8026,6 +8033,7 @@ function restorePersistenceState(input, options = {}) {
     state.activePanel = snapshot.activePanel;
     state.brawlerStatusTab = snapshot.brawlerStatusTab;
     state.disciplineSidebarExpanded = snapshot.disciplineSidebarExpanded;
+    state.eventLogMinimized = snapshot.eventLog.minimized;
     state.menuActive = snapshot.menu.active;
     state.menuScreen = snapshot.menu.screen;
     state.menuMapId = snapshot.menu.mapId;
@@ -8042,8 +8050,11 @@ function restorePersistenceState(input, options = {}) {
     state.activeService = null;
     state.serviceTrayOpen = false;
     state.statusSessionExpanded = false;
+    if (state.root) {
+        render();
+        toggleEventLog(state.eventLogMinimized ? "minimize" : "restore");
+    }
     state.lastPersistenceSnapshotKey = JSON.stringify(getPersistenceState());
-    if (state.root) render();
     notifyPersistenceSubscribers("presentation-restored");
     return getPersistenceState();
 }
@@ -8104,6 +8115,7 @@ function shutdown() {
     state.minimapSuppressClick = false;
     state.eventLogDrag = null;
     state.eventLogSuppressClick = false;
+    state.eventLogMinimized = false;
     state.minimapLastPosition = null;
 
     for (const listener of state.listeners) {
