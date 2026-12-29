@@ -523,6 +523,8 @@ const DEFINITIONS = {
       type: "incoming_damage_vulnerability",
       amount: 1,
       sources: ["charm_yoma", "companions"],
+      durationTurns: 2,
+      durationUnit: "yoma_rounds",
       duration: "until_target_defeated_or_replaced"
     }
   },
