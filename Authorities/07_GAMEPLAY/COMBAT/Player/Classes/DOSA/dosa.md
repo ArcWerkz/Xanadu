@@ -21,7 +21,7 @@ This path-level dossier records the Dosa class's active runtime boundary. The fu
 - **Charges:** 2 per battle.
 - **Effect:** Arms against the next incoming enemy hit against Dosa or Dog, splitting the hit in half and reflecting the other half.
 - **Reflection:** Dog's successful hits advance the reflection multiplier x1 → x3 → x6. The multiplier resets after the x6 reflection or when Mirror charges are exhausted.
-- **Scaling / balance:** Casting gains 1 Light and subtracts 1 Dark.
+- **Scaling / balance:** Casting gains 1 Light and subtracts 2 Dark.
 
 Great Hunt can add extra encounter-local Lantern or Mirror charges at the start of the next Player turn. These found charges may exceed the initial per-battle allotment.
 
