@@ -78,6 +78,8 @@ A False Candle with no associated door resolves a room event when extinguished: 
 
 A Booby Trapped Chest is a special instance chest. Its DISARM prompt offers Yes / No. Yes resolves a Medium Chance reward roll and a separate Medium Chance chance to take 1 damage, then destroys the special chest. A successful reward roll grants one random Tarot, Yōma Charm, or 2,000–5,000 Gold. No turns the Player 180 degrees and closes the interaction. Ordinary loot chests retain their existing loot rules.
 
+A Blocked Door is authored through the Falsifier on exactly 1 or 3 consecutive red edge segments. It is permanently impassable: keys, lockpicking, dispel, demolition, damage, and persisted unlocked/open states cannot bypass it. INTERACT logs exactly “The door won’t budge.” A Magically Sealed Door requires exactly 1 or 3 consecutive green edge segments. False Door and Booby Trapped Door are the lockpickable door states and require exactly 2 consecutive red or green edge segments.
+
 A Booby Trapped Door uses LOCKPICK and a Yes / No prompt. Yes has a Medium Chance to open it unharmed and a Medium Chance to damage it, leaving it blocked. No turns the Player 180 degrees and closes the interaction.
 
 A Magically Sealed Door uses DISPEL. Each attempt costs 1 MP. Medium Chance opens the door and disables the seal; Low Chance deals 1 damage and fails; Low Chance charges an additional 1 MP on success.
