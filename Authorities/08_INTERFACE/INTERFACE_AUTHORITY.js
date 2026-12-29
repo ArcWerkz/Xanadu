@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.15";
+const AUTHORITY_VERSION = "1.27.16";
 
 const xmapPreviewTasks = new Map();
 
@@ -4227,6 +4227,10 @@ function renderTurnMenu() {
             } else if (classId !== "dosa" && classId !== "soul_etcher") addOption("GUARD", "ability.guard");
             const classAbilities = [...(PLAYER_CLASS_ABILITIES[classId] || [])];
             const brawlerParticipant = state.combatParticipants.find(participant => participant.id === "player");
+            if (classId === "soul_etcher" && brawlerParticipant?.metadata?.soulEtcherDetonateReady !== true) {
+                const detonateIndex = classAbilities.indexOf("detonate");
+                if (detonateIndex >= 0) classAbilities.splice(detonateIndex, 1);
+            }
             if (classId === "soul_etcher") {
                 const playerHp = Number(brawlerParticipant?.vitals?.hp ?? state.data.player?.hp);
                 const playerMaxHp = Number(state.data.player?.maxHp ?? brawlerParticipant?.vitals?.maxHp);
@@ -4272,9 +4276,11 @@ function renderTurnMenu() {
                 );
                 const soulEtcherUnavailable = classId === "soul_etcher" && (
                     (skillId === "absorb" && livingCompanions.length === 0) ||
-                    (skillId === "point" && (brawlerParticipant?.metadata?.soulEtcherPrimed === true
-                        ? brawlerParticipant?.metadata?.soulEtcherDetonateReady !== true || (Array.isArray(brawlerParticipant?.metadata?.soulEtcherCrystalShards) ? brawlerParticipant.metadata.soulEtcherCrystalShards.length : 0) < 1 || !state.combatParticipants.some(participant => participant.side === "enemy" && Number(participant.vitals?.hp) > 0)
-                        : Number(brawlerParticipant?.vitals?.hp ?? state.data.player?.hp) <= 2))
+                    (skillId === "point" && Number(brawlerParticipant?.vitals?.hp ?? state.data.player?.hp) <= 2) ||
+                    (skillId === "detonate" && (brawlerParticipant?.metadata?.soulEtcherPrimed !== true ||
+                        brawlerParticipant?.metadata?.soulEtcherDetonateReady !== true ||
+                        (Array.isArray(brawlerParticipant?.metadata?.soulEtcherCrystalShards) ? brawlerParticipant.metadata.soulEtcherCrystalShards.length : 0) < 1 ||
+                        !state.combatParticipants.some(participant => participant.side === "enemy" && Number(participant.vitals?.hp) > 0)))
                 );
                 const dosaChargeCount = skillId === "lantern"
                     ? Math.max(0, Number(dosaCommandState?.lanternCharges) || 0)
@@ -4285,10 +4291,8 @@ function renderTurnMenu() {
                     dosaChargeCount <= 0 ||
                     (skillId === "mirror" && dosaCommandState?.mirrorArmed === true)
                 );
-                const pointPrimed = skillId === "point" && brawlerParticipant?.metadata?.soulEtcherPrimed === true;
-                const pointReady = pointPrimed && brawlerParticipant?.metadata?.soulEtcherDetonateReady === true;
-                const commandLabel = skillId === "point" && pointPrimed
-                    ? (pointReady ? "DETONATE" : "POINT // PRIMED")
+                const commandLabel = skillId === "detonate"
+                    ? "DETONATE"
                     : skillId === "re_genesis"
                     ? "RE-GENESIS"
                     : skillId === "lantern"
@@ -7019,7 +7023,7 @@ function renderCharacterSelect() {
             disciplines: [
                 { id: "homunculus_arts", name: "Homunculus Arts", description: "A three-facet Player Crystal system. Successful Shoot hits are the only source of Player facets and also apply temporary Enemy Crystal Stacks for Stun buildup.", abilities: [
                     ["Crystallize / Process", "Costs 1 MP; active through the next 2 complete Player turns. Successful Player and Perfect Clone Shoot hits guarantee a Player Facet and Enemy Crystal Stack; each hit adds 10 percentage points to Stun chance. At 3 facets, the next Shoot deals triple damage and clears crystal state. Process unlocks against an enemy with 3 stacks: instant kill and heal Player and living Companions by 3 HP."],
-                    ["Prime", "1 MP; no Player turn cost. Living Companions retain normal actions and gain +1 damage on their next turn. A Primed Companion killed before Detonate deals 1 damage to its attacker. On the first Player return after their Companion turn, Point becomes Detonate."],
+                    ["Prime", "1 MP; no Player turn cost. Living Companions retain normal actions and gain +1 damage on their next turn. A Primed Companion killed before Detonate deals 1 damage to its attacker. On the first Player return after their Companion turn, the separate Detonate Action Command becomes available; Point remains unchanged."],
                     ["Re-Genesis", "Conditional Action Command after Prime's Companion phase: requires Soul Etcher at 50% HP or less and a living flesh clone. Consumes all living Companions; 40% chance to consume one enemy. On enemy kill, restores Player to MAX HP and empties MP; independent 40% chance for Bio Resilience equal to enemy's remaining HP. Otherwise restores 50% of lost HP."]
                 ]},
                 { id: "body_horror", name: "Body Horror", description: "A living-flesh cultivation system represented by a Player-HP Heart and two clone-growth slots.", abilities: [
