@@ -1,6 +1,6 @@
 ## Battle actor registration and phase transition gate — implementation
 
-CORE_ENTRY **1.9.169** coordinates the Battle-facing actor registration contract and phase presentation without taking ownership of actor state. Player, Dog, and Hound registrations now explicitly identify family, control mode, slot, stable registration order, and owner. Battle Authority fills the same contract for other Companion, summoned Charm Yōma, hostile Yōma, and Talker participants from their existing identifiers and metadata.
+CORE_ENTRY **1.9.170** coordinates the Battle-facing actor registration contract and phase presentation without taking ownership of actor state. Player, Dog, and Hound registrations now explicitly identify family, control mode, slot, stable registration order, and owner. Battle Authority fills the same contract for other Companion, summoned Charm Yōma, hostile Yōma, and Talker participants from their existing identifiers and metadata.
 
 Turn Authority **1.3.20** exposes a transient phase-entry callback gate. CORE detects a genuine phase signature change, holds phase-opening callbacks, and asks Interface Authority **1.27.10** to present the committed phase. Once presentation completes, CORE applies Player phase-opening effects and releases the queued actor callback. Ordinary Turn publications (including immediate Press Turn consumption updates) do not retrigger phase-entry work. CORE's command route rejects input during the transition.
 
