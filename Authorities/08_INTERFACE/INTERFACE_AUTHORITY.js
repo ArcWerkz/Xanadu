@@ -11,7 +11,7 @@ import { getCharmProfile, getSummonedYoma, CHARM_PROFILES } from "../07_GAMEPLAY
 import { getYomaDefinition } from "../07_GAMEPLAY/COMBAT/Yoma/YOMA_ROSTER.js";
 
 const AUTHORITY_ID = "INTERFACE";
-const AUTHORITY_VERSION = "1.27.12";
+const AUTHORITY_VERSION = "1.27.13";
 
 const xmapPreviewTasks = new Map();
 
@@ -4399,7 +4399,7 @@ function presentBattlePhaseTransition(snapshot = {}) {
     overlay.setAttribute("role", "status");
     overlay.setAttribute("aria-live", "assertive");
     overlay.setAttribute("aria-label", label + ", round " + String(snapshot.round || 1));
-    overlay.style.cssText = "position:absolute;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:rgba(4,3,3,.78);backdrop-filter:blur(2px);pointer-events:auto;opacity:1;";
+    overlay.style.cssText = "position:absolute;inset:0;z-index:10000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;background:transparent;backdrop-filter:none;pointer-events:none;opacity:1;";
     const heading = element("div", "xan-battle-phase-transition-title", label);
     heading.style.cssText = "color:#ead8b2;font:500 clamp(20px,4vw,34px)/1.2 Georgia,serif;letter-spacing:.24em;text-align:center;text-shadow:0 2px 18px rgba(0,0,0,.9);";
     const divider = element("div", "xan-battle-phase-transition-rule");
