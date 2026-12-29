@@ -2686,7 +2686,7 @@ export function createWorldInstance(options = {}) {
         mapMapObjects = objects;
         for (const placement of mapData?.placements || []) {
             if (placement.type !== "candle" || placement.slot !== "center") continue;
-            const id = "candle_map_" + (mapData.id || "map") + "_" + placement.x + "_" + placement.z;
+            const id = "map_" + (mapData.id || "map") + "_" + placement.x + "_" + placement.z;
             const candle = candleById.get("candle_" + id);
             if (!candle) continue;
             const key = [placement.x, placement.z, "center", "", "candle"].join(",");
