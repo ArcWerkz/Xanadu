@@ -2,7 +2,7 @@
 /*
  * SKILL_LEDGER.js
  * Xanadu — Combat Skill Rules
- * Version: 1.0.43
+ * Version: 1.0.44
  *
  * PURPOSE
  * Stores authoritative, declarative skill rules:
@@ -30,7 +30,7 @@
  * Unspecified mechanics are intentionally left unspecified.
  */
 
-const VERSION = "1.0.43";
+const VERSION = "1.0.44";
 
 /* Shared combat rules and actor baselines. */
 export const PLAYER_CLASS_HIERARCHY = Object.freeze({
@@ -623,24 +623,6 @@ const DEFINITIONS = {
     }
   },
 
-  poach: {
-    id: "poach",
-    name: "Poach",
-    classification: "discipline_ability",
-    owner: { type: "discipline", classId: "hunter", id: "hunt" },
-    cost: { mp: 1 },
-    target: "enemy",
-    effect: {
-      type: "harvest_enemy_materials",
-      materials: ["hide"],
-      hideChance: 0.4,
-      hideSaleValue: 10,
-      saleDestination: "merchant",
-      spellbookDropChance: 0.2,
-      failure: "forfeit_next_player_turn"
-    }
-  },
-
   /* -------------------------------------------------------
      BRAWLER
   ------------------------------------------------------- */
@@ -1051,7 +1033,12 @@ const DEFINITIONS = {
     effect: {
       type: "companion_absorption",
       successChance: 0.40,
-      success: { killTarget: true, casterRegeneration: { hpPerTurn: 1, durationTurns: 2, durationUnit: "player_rounds" } },
+      success: {
+        killTarget: true,
+        immediateCasterRecovery: { amount: "min(target_remaining_hp, floor(target_max_hp * 0.5))" },
+        casterRegeneration: { hpPerTurn: 1, durationTurns: 2, durationUnit: "player_rounds" },
+        casterGuard: { maxIncomingDamage: 1, durationTurns: 1, durationUnit: "player_rounds" }
+      },
       failure: { casterDamage: 2 }
     }
   },
@@ -1061,8 +1048,8 @@ const DEFINITIONS = {
     name: "Point",
     classification: "class_ability",
     owner: { type: "class", id: "soul_etcher" },
-    cost: { hp: 2 },
-    condition: { minimumActorHp: 3 },
+    cost: { hp: 1 },
+    condition: { minimumActorHp: 2 },
     target: "single_enemy",
     effect: {
       type: "command_companions",
@@ -1083,13 +1070,13 @@ const DEFINITIONS = {
     classification: "discipline_ability",
     owner: { type: "discipline", classId: "soul_etcher", id: "body_horror" },
     cost: { hp: 1 },
-    condition: { minimumActorHp: 2, requiresLivingClone: true },
-    target: "living_body_horror_clones",
+    condition: { minimumActorHp: 2, oncePerPlayerTurn: true },
+    target: "self_and_living_body_horror_clones",
     effect: {
       type: "transfer_player_hp",
       hpPerLivingClone: 1,
       appliesToAllLivingClones: true,
-      noLivingClones: "disabled"
+      noLivingClones: { summon: "organelle", trigger: "split_off" }
     }
   },
 
