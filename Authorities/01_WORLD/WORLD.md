@@ -1,4 +1,4 @@
-## False-item room-local glow outlines; chest lifecycle and Eye Scan targets — World Instance 1.7.21
+67926f55f43809f79ea8d1251bea386005ce3d9e## False-item room-local glow outlines; chest lifecycle and Eye Scan targets — World Instance 1.7.21
 
 World Instance uses one shared chest construction path for ordinary loot chests, Booby-Trapped Chests, and Stalker Mimic Chests. The in-game chest model scale is **0.5** of its previous size; the glow radius is reduced proportionally. This shared construction path applies the size reduction to every chest variant, including dynamically spawned normal chests and restored map-persistent chests.
 
