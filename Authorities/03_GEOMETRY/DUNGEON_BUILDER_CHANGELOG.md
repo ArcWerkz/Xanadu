@@ -420,3 +420,9 @@ Component: `Authorities/03_GEOMETRY/DUNGEON_BUILDER.js`
 - Source-level verification only; browser interaction and visual testing were not performed.
 
 - The Toolbox uses its own vertical scrolling when needed so the added Select Objects control remains reachable in shorter browser windows.
+
+## 2026-12-29 — Fix Map Designer runtime Room View module URL
+
+- Updated the runtime Room View's `WORLD_INSTANCE.js` dynamic import to use GitHub's explicit `refs/heads/Performance/garbage-collection/...` raw URL form. This avoids ambiguity between the slash-containing branch name and the repository file path.
+- No World Instance logic, room geometry, map data, or preview rendering behavior changed.
+- Source URL resolution was verified against the branch file and its relative `WORLD_ACTUATION.js` dependency. Browser rendering remains unverified.
