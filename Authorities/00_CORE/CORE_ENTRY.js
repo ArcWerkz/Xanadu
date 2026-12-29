@@ -5907,6 +5907,10 @@ async function continueCompanionTurn() {
                     continue;
                 }
                 if (Math.random() < LOW_CHANCE) {
+                    if (!TURN_AUTHORITY.consumePressTurnAction("party", current.id)) {
+                        turn.index += 1;
+                        continue;
+                    }
                     BATTLE_AUTHORITY.removeParticipant(current.id);
                     logCombat("Perfect Clone destabilized and died instantly at the start of its Companion turn.");
                     turn.index += 1;
