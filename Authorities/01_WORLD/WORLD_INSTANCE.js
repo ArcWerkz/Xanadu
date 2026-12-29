@@ -2234,17 +2234,15 @@ export function createWorldInstance(options = {}) {
         // than an assumed point origin, determine the decal's snapped center.
         const resolverGeometry = new THREE.BoxGeometry(1, 0.02, 1);
         resolverGeometry.computeBoundingBox();
-        const resolver = new THREE.Mesh(
-            resolverGeometry,
-            new THREE.MeshBasicMaterial({ visible: false })
-        );
+        const resolverMaterial = new THREE.MeshBasicMaterial({ visible: false });
+        const resolver = new THREE.Mesh(resolverGeometry, resolverMaterial);
         resolver.position.set(x + 0.5, 0.01, z + 0.5);
         resolver.updateMatrixWorld(true);
         const resolverBounds = new THREE.Box3().setFromObject(resolver);
         const snappedX = Math.floor((resolverBounds.min.x + resolverBounds.max.x) * 0.5) + 0.5;
         const snappedZ = Math.floor((resolverBounds.min.z + resolverBounds.max.z) * 0.5) + 0.5;
-        resolverGeometry.dispose();
-        resolver.material.dispose();
+        resolver.position.set(snappedX, 0.01, snappedZ);
+        world.add(resolver);
 
         // The plane covers the tile for stable UV/resolver alignment. The
         // transparent SVG artwork itself depicts a human-sized bipedal track.
@@ -2268,7 +2266,11 @@ export function createWorldInstance(options = {}) {
         mesh.renderOrder = 10;
         mesh.frustumCulled = false;
         world.add(mesh);
-        stalkerFootprintDecals.set(id, { mesh, geometry, material, animation: null });
+        stalkerFootprintDecals.set(id, {
+            mesh, geometry, material,
+            resolver, resolverGeometry, resolverMaterial,
+            animation: null
+        });
         return true;
     }
 
@@ -2286,6 +2288,7 @@ export function createWorldInstance(options = {}) {
         const fromZ = record.mesh.position.z;
         if (Math.hypot(targetX - fromX, targetZ - fromZ) < 0.0001) {
             record.mesh.position.set(targetX, 0.012, targetZ);
+            record.resolver.position.set(targetX, 0.01, targetZ);
             if (onComplete) onComplete();
             return true;
         }
@@ -2305,8 +2308,11 @@ export function createWorldInstance(options = {}) {
         const record = stalkerFootprintDecals.get(id);
         if (!record) return false;
         world.remove(record.mesh);
+        world.remove(record.resolver);
         record.geometry.dispose();
         record.material.dispose();
+        record.resolverGeometry.dispose();
+        record.resolverMaterial.dispose();
         stalkerFootprintDecals.delete(id);
         return true;
     }
@@ -2324,8 +2330,12 @@ export function createWorldInstance(options = {}) {
                 (animation.toX - animation.fromX) * eased;
             record.mesh.position.z = animation.fromZ +
                 (animation.toZ - animation.fromZ) * eased;
+            record.resolver.position.set(
+                record.mesh.position.x, 0.01, record.mesh.position.z
+            );
             if (progress >= 1) {
                 record.mesh.position.set(animation.toX, 0.012, animation.toZ);
+                record.resolver.position.set(animation.toX, 0.01, animation.toZ);
                 record.animation = null;
                 if (typeof animation.onComplete === "function") {
                     try { animation.onComplete(); }
