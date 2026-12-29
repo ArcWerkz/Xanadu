@@ -1,12 +1,14 @@
-## Interact UI/UX cross-model persistence contract — requirement; implementation not yet verified
+## Interact UI/UX cross-model persistence — Interface Authority 1.26.117
 
-Interact UI/UX is responsible for the visual status and relevant contextual presentation state of interface elements. It must be able to read all persistence models, including future models, and determine what each UI element should display according to the native model(s) that own the represented information.
+Interact UI/UX is responsible for the visual status and relevant contextual presentation state of interface elements. It reads all registered persistence-model context and determines what the interface should display according to each element's native model owner(s). The Interface Authority records its own presentation state and does not own or duplicate the Gameplay, World, Hostile, Runtime, or Battle data it displays.
 
-The Interface Authority presents the composed state and records its own visual/context state for continuity across applicable transitions and restoration. This includes, but is not limited to, toggle status, map presentation/selection, and other contextual UI state. A single interface element may combine information from multiple models. The owning models remain authoritative for their data; Interface Authority must not become a competing store or overwrite owner state.
+The Interface Authority now exposes `getPersistenceState()`, `validatePersistenceState()`, `restorePersistenceState()`, and `subscribePersistence()`. The retained allowlist includes active panel, Brawler status tab, discipline-sidebar disclosure, menu/map selection, Help category/topic, minimap opacity, Inventory category/sort, and Merchant category. Transient search text, hover/drag state, pending prompts, targeting/interaction mechanics, fusion selections, and open Service Panel state are excluded. The Service Panel remains hidden by default and is not reopened by restoration.
 
-The Interact UI/UX persistence gate requires both Temperance and Permanence to govern capture, retention, transition continuity, and restoration. Restored presentation must be reconciled with the relevant owner-model state and must not display stale context as authoritative.
+UI click/input/change events and explicit panel changes notify the persistence adapter. Owner-model commits trigger context refresh. Restored map selections are reconciled against the current map catalogue. If the saved Player class differs from the current Gameplay class, a class-specific Discipline panel falls back to Abilities.
 
-This is a required architecture contract, not a claim of completed runtime behavior. Cross-model read access, presentation/context record storage, transition capture/restore, and Temperance/Permanence enforcement have not yet been verified. No Interface Authority runtime version is changed by this documentation entry.
+Temperance is applied through the explicit allowlist and exclusion of transient interaction mechanics. Permanence is applied through session-scoped immutable UI records and explicit restoration. Exact restore requires matching owner context; transition restore can rebind presentation to current owner context and writes a new record. Automatic browser-reload restoration is not enabled.
+
+Implementation files: `INTERACT_UIUX_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `INTERACT_UIUX_BLOB_COMMIT_ADAPTER.js`. CORE_ENTRY **1.9.161** coordinates the cross-model reader. Node and Chromium IndexedDB tests are registered in the shared persistence workflow; workflow and live visual/transition verification remain outstanding.
 
 ## Test sandbox identification — Interface Authority 1.26.115
 
