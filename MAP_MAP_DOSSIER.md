@@ -3,7 +3,7 @@
 **Repository:** ArcWerkz/Xanadu  
 **Working branch:** `Performance/garbage-collection`  
 **Authority area:** `Authorities/03_GEOMETRY/`  
-**Status:** Map-Map XMAP persistence foundation, unknown-field / uncompressed-entry preservation, and applet shell / non-drag entry point implemented; authoring controls and runtime consumers remain in progress.
+**Status:** Map-Map XMAP persistence foundation, unknown-field / uncompressed-entry preservation, applet shell / non-drag entry point, and per-object Light / Ambient authoring implemented; runtime consumers and remaining editor systems are in progress.
 
 ## 1. Purpose and boundary
 
@@ -242,3 +242,27 @@ The dossier was created on `Performance/garbage-collection` at the repository ro
 - Runtime consumers for Map-Map lighting, ambient occlusion, zones, and prop/structure configuration remain unimplemented.
 
 **Pass 3 outcome:** the applet shell and a click-without-drag entry point are present. This is not a functional Map-Map editor and does not claim runtime preview or authoring behavior.
+
+
+## 13. Implementation pass 4 — object Light and Ambient authoring
+
+**Status:** first functional Map-Map authoring controls implemented; runtime rendering and the other editor systems remain incomplete.
+
+### Changed files
+
+- `Authorities/03_GEOMETRY/DUNGEON_MAP_DESIGNER.html`
+  - Replaced the inert Prop Configuration placeholder with functional Light and Ambient controls for the currently selected placed object.
+  - Light fields: enabled state, color, intensity, warmth/coolness, and X/Z placement offsets.
+  - Ambient field: ambient-occlusion power.
+  - Values are stored under the selected placement key in the active floor's version-1 Map-Map payload: `data.objects[placementKey]`.
+  - Changes use the existing editor snapshot/undo path and synchronize to the active floor's Map-Map state.
+  - Opening a selected object initializes an empty per-object record when needed; existing object records are retained.
+  - No values are applied to the underlying map geometry or layout.
+
+### Limits
+
+- These controls currently author and persist values only. They do not yet create runtime lights, perform ambient-occlusion sampling, or update a GL Viewfinder.
+- Candleholder movement, Zone footprint authoring, prop model browser, Material/Texture editing, structure editing, snap points, and runtime consumers remain outstanding.
+- Browser interaction and XMAP round-trip tests were not run in this pass.
+
+**Pass 4 outcome:** Light and Ambient have functional per-object authoring and undo-backed XMAP state transport. Map-Map is not complete.
