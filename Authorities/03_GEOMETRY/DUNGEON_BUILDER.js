@@ -1,7 +1,7 @@
 
 "use strict";
 
-const DUNGEON_BUILDER_VERSION = "1.7.11";
+const DUNGEON_BUILDER_VERSION = "1.7.12";
 const VOID_MATERIAL_IDS = new Set(["black", "sky", "earth", "stone", "blood"]);
 
 function normalizeVoidSettings(settings = {}) {
@@ -179,6 +179,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
     }
 
     if (data.walls != null && !Array.isArray(data.walls)) throw new TypeError("[XANADU] Dungeon object sidecar walls must be an array.");
+    if (data.backdrops != null && !Array.isArray(data.backdrops)) throw new TypeError("[XANADU] Dungeon object sidecar backdrops must be an array.");
     const wallProfiles = new Set(["slash", "backslash", "leftBracket", "rightBracket"]);
     const walls = (Array.isArray(data.walls) ? data.walls : []).map((wall, index) => {
         if (wall?.kind === "segment") {
@@ -395,7 +396,7 @@ function parseMapObjectData(data, mapWidth, mapHeight, mapTiles = null) {
         });
     });
     const backdropPresets=new Set(["village","mountains","forest","ruins","clutter"]),backdropKeys=new Set();
-    const normalizedBackdrops=backdrops.map((item,index)=>{if(!Number.isInteger(item.x)||!Number.isInteger(item.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!backdropPresets.has(item.preset)||!Number.isFinite(item.height)||item.height< -20||item.height>50||!Number.isFinite(item.depth)||item.depth< -50||item.depth>50)throw new Error(`[XANADU] Invalid backdrop paint record at entry ${index}.`);const key=item.x+","+item.z;if(backdropKeys.has(key))throw new Error("[XANADU] Duplicate backdrop paint tile.");backdropKeys.add(key);return Object.freeze({...item});});
+    const normalizedBackdrops=(Array.isArray(data.backdrops)?data.backdrops:[]).map((item,index)=>{if(!Number.isInteger(item.x)||!Number.isInteger(item.z)||item.x<0||item.z<0||item.x>=mapWidth||item.z>=mapHeight||!backdropPresets.has(item.preset)||!Number.isFinite(item.height)||item.height< -20||item.height>50||!Number.isFinite(item.depth)||item.depth< -50||item.depth>50)throw new Error(`[XANADU] Invalid backdrop paint record at entry ${index}.`);const key=item.x+","+item.z;if(backdropKeys.has(key))throw new Error("[XANADU] Duplicate backdrop paint tile.");backdropKeys.add(key);return Object.freeze({...item});});
     return Object.freeze({
         placements: Object.freeze(placements),
         walls: Object.freeze(walls),
