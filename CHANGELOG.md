@@ -1,6 +1,6 @@
 ## 2026-12-29 — Add blocked door and Falsifier segment constraints
 
-- Dungeon Builder advanced to **1.7.13**; World Instance advanced to **1.7.46**.
+- Dungeon Builder advanced to **1.7.13**, World Instance to **1.7.46**, and CORE_ENTRY to **1.9.200**.
 - Added Blocked Door to the Falsifier. It requires exactly 1 or 3 consecutive red edge segments and responds to interaction with “The door won't budge.”
 - Magically Sealed Door requires exactly 1 or 3 consecutive green edge segments. False Door and Booby Trapped Door require exactly 2 consecutive red or green segments and remain the lockpickable states.
 - World Instance prevents blocked doors from being unlocked, opened, dispelled, damaged, demolished, or restored as unlocked/open through persistence.
