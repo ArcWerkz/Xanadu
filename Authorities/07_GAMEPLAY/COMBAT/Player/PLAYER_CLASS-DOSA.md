@@ -37,7 +37,7 @@ Dosa's Action Commands are class-contextual combat actions, not generic Player a
 - The reflected half is multiplied by the current reflection strength.
 - Reflection strength resets after the x6 reflection resolves or when Mirror charges are exhausted. An armed Mirror still resolves if it consumed the final charge.
 - Only the next incoming hit is affected; Mirror does not persist for the enemy turn.
-- Casting Mirror gains 1 persistent Light and subtracts 1 Dark.
+- Casting Mirror gains 1 persistent Light and subtracts 2 Dark.
 
 The retired generic Dosa actions Burn and Shield are no longer registered or executable as Dosa class actions.
 
