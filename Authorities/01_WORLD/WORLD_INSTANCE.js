@@ -3220,7 +3220,7 @@ export function createWorldInstance(options = {}) {
         destroyChest(id) { const chest=chestById.get(id);if(!chest||chest.destroyed)return false;depleteChest(chest);chest.destroyed=true;chest.chest.visible=false;chest.glow.intensity=0;const obstacleIndex=placementObstacles.indexOf(chest.chest);if(obstacleIndex>=0)placementObstacles.splice(obstacleIndex,1);occupiedTiles.delete(tileKey(chest.x,chest.z));removeObservationTarget("loot_chest_"+id);removeInspectableTarget("loot_chest_"+id);const recordIndex=chestPositions.findIndex(record=>record.chestId===id);if(recordIndex>=0)chestPositions.splice(recordIndex,1);return true; },
         setDoorDamaged(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened||door.damaged)return false;door.damaged=true;door.mesh.material=materials.wall;return true; },
         dispelDoor(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
-        demolishDoor(id) { const door=doorById.get(id);if(!door||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
+        demolishDoor(id) { const door=doorById.get(id);if(!door||door.deceptionState==="blockedDoor"||door.opened)return false;door.unlocked=true;return this.openDoor(id); },
         spawnNormalChest(x,z,id) { if(!Number.isInteger(x)||!Number.isInteger(z)||typeof id!=="string"||!id.trim())return false;try{addChest(x,z,id);const chest=chestById.get(id);if(chest)chest.dynamic=true;return true;}catch{return false;} },
 
         registerInspectableTarget,
