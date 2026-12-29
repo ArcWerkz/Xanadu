@@ -173,6 +173,7 @@ World Instance advanced from **1.7.47** to **1.7.48**. The XMAP and Map-Map payl
 
 - Added floor-aware 1×1 tile footprint checks for authored transitions. New UP/DN stair pairs require a clear footprint on both adjacent floors; Area Portal endpoints cannot overlap existing objects or transitions.
 - New room-marker and object placements are rejected on transition tiles. Moving an object onto a transition footprint is rejected. Moving a stair pair checks both floors, and moving an Area Portal Pair checks both proposed endpoints.
+- World Instance also rejects runtime-spawned normal and Stalker Mimic chests on transition tiles, alongside the existing actor-placement footprint checks.
 - Existing imported records are preserved; no map-format field or migration was added. World Instance independently derives runtime footprint colliders and keeps those tiles passable to the Player.
 - The Designer's Map-Map Trap / Trigger Zones remain a separate per-event-instance tile-footprint feature; their gameplay event effects are not implemented by this pass.
 - Static source checks only. Live pointer interaction, legacy-overlap handling, actor placement, and stair/portal traversal remain unverified in a browser.
