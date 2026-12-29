@@ -885,7 +885,7 @@ function parseMapDataText(text, mapTiles = null) {
     }
     return Object.freeze({
         format: "XANADU_MAPDATA_V1", width, height, role, battleFloorSize, battleFloorType, battlePosition: battlePosition ? Object.freeze(battlePosition) : null, previewPosition: previewPosition ? Object.freeze(previewPosition) : null,
-        placements: legacy.placements, walls: legacy.walls, deceptions: legacy.deceptions, startPosition: legacy.startPosition,
+        placements: legacy.placements, walls: legacy.walls, deceptions: legacy.deceptions, backdrops: legacy.backdrops, startPosition: legacy.startPosition,
         transitions: Object.freeze(transitions),
         voidSettings: legacy.voidSettings,
         wallHeight: legacy.wallHeight
