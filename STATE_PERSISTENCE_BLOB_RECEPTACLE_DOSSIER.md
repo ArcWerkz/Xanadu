@@ -1068,8 +1068,8 @@ This section records the user's canonical ownership model and is authoritative o
 ### Owner integration
 
 - Added `Authorities/07_GAMEPLAY/BATTLE_STATE_BLOB_RECEPTACLE.js` **0.1.0** and `BATTLE_BLOB_COMMIT_ADAPTER.js`. Battle is the persistence category; the adapter composes existing owners without creating a new gameplay Authority.
-- `BATTLE_AUTHORITY.js` advanced to **1.1.2**. It now exposes detached persistence snapshots, non-mutating validation, owner-mediated restoration, a committed Participant Log, and its owner revision.
-- `TURN_AUTHORITY.js` advanced to **1.3.18**. It now exposes detached persistence snapshots, validation, restoration, revision subscriptions, and its player-action-consumed state alongside phase, round, active actors, bonus actions, and both Press Turn pools.
+- `BATTLE_AUTHORITY.js` advanced to **1.1.3**. It now exposes detached persistence snapshots, non-mutating validation, owner-mediated restoration, a committed Participant Log, and its owner revision.
+- `TURN_AUTHORITY.js` advanced to **1.3.19**. It now exposes detached persistence snapshots, validation, restoration, revision subscriptions, and its player-action-consumed state alongside phase, round, active actors, bonus actions, and both Press Turn pools.
 - `CORE_ENTRY.js` advanced to **1.9.159**. It connects Battle capture after combat systems are connected and reconnects it after both explicit fresh-session reset paths. The persistence bridge is exposed as `window.XANADU_BATTLE_PERSISTENCE`; no new always-visible UI was added.
 - The composite payload records both owner snapshots and their exact versions. A restore from a blob created against different Battle or Turn Authority versions is rejected before either owner is changed.
 - Battle participant records retain their existing metadata, including companion-slot assignments. The original encounter setup used by Battle retry is retained alongside the live checkpoint. Gambler cylinder chambers, validator, last landing, and spin sequence are projected into Player participant metadata so that the slot state is included in the Battle snapshot and can rehydrate the runtime projection.
