@@ -1,3 +1,12 @@
+## 2026-12-28 — Despawn defeated enemy models and pace death processing
+
+- CORE_ENTRY **1.9.191** now removes defeated hostile participants from Battle Authority after capturing their death/reward data. Enemy consumption uses the same despawn path; consumed party actors retain their existing handling.
+- Yōma Battle Adapter **1.3.1** now removes an individual generated combat model when its participant is removed or updated to 0 HP, without clearing surviving enemy models.
+- Defeat and reward log transactions process sequentially with a **120 ms gap per enemy**. The existing Turn phase-entry gate holds phase progression while death processing drains; Companion and Enemy actor loops wait before advancing, and battle resolution waits for the queue to finish.
+- Gold, XP, keys, and kill counters remain applied once at defeat registration; the queued sequence paces defeat/reward messages and Dog Subsume completion.
+- Updated CORE, Combat, Combat Flow, and Yōma dossiers. Battle Authority remains **1.1.5** and Turn Authority remains **1.3.22**; no persistence schema change.
+- Source-level verification only; live in-game despawn timing and log pacing remain to be visually verified.
+
 ## 2026-12-28 — Update Dosa and Soul Etcher Character Select descriptions
 
 - Updated the in-game Dosa catalogue to match the current Mirror Light/Dark change, Purify cost / cooldown / independent rolls / Bakaneko Coin effect, and Osmose balance-dependent effects.
