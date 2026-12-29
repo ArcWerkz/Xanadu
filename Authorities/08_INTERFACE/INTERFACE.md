@@ -35,11 +35,18 @@ This is a presentation boundary, not a new combat-state owner.
 - Canonical class skill registration is aligned with Skill Pool **1.3.20** and Skill Ledger **1.0.51**.
 - Source-level verification completed. Live browser visual verification and automated regression tests remain outstanding.
 
-8a8b7e5529cbfa0c579a9a## Battle Log Book subcategories — Interface Authority 1.27.4
+8a8b7e5529cbfa0c579a9a## Battle Log Book subcategories — current presentation specification
 
-The Battle section has three subtabs: **Battle**, **Party**, and **Notifications**. Battle displays Gameplay Event Log entries classified as combat. Party displays Runtime_Notification_Party records whose event types identify player or companion actions/reactions (`party.*`, `player.*`, or `companion.*`). Notifications displays all remaining records from that same Runtime segment. Runtime persistence remains one file with its existing three segments; the interface split is presentation-only. The Runtime section retains Talk and Inspect as its own subtabs.
+The top-level **Battle** Log Book section contains exactly two subtabs: **Party** and **Notifications**.
 
-Interface Authority: **1.27.4**. Browser integration coverage added for Battle/Party/Notifications separation.
+- **Party** contains all Player and Companion actions and reactions, including records whose event types identify `party.*`, `player.*`, or `companion.*`.
+- **Notifications** contains everything else in the Battle section's Runtime notification stream.
+- The Battle section's Gameplay combat event log is not a third subtab; it remains part of the Battle section's main presentation rather than being presented as a separate **Battle** subtab.
+- Runtime persistence remains one file with its existing three segments. Party / Notifications is a presentation categorization over `Runtime_Notification_Party`; it does not split or rename that persistence segment.
+
+**Implementation discrepancy:** Current Interface Authority source **1.27.18** still renders three Battle subtabs (**Battle**, **Party**, **Notifications**). The required two-subtab presentation above is the governing specification and remains to be reconciled in runtime code. Do not treat the existing third subtab as approved.
+
+
 
 ## Interact UI/UX cross-model persistence — Interface Authority 1.26.118
 
@@ -463,6 +470,12 @@ The Log Book includes a **DIAG** tab for lightweight in-game recovery and captur
 
 Diagnostics is a presentation/debug surface; it does not own or mutate the persistence sources it reads.
 
+
+## Diagnostics tab — current implementation
+
+The Log Book includes a top-level **DIAG** tab. It provides Capture FPS, Download Logs (.ZIP), and Refresh Logs. Capture FPS uses a requestAnimationFrame measurement and shows a live readout beside the Log Book glyph while active. Download Logs exports the available Gameplay, Runtime, and UI/UX histories as separate JSON files in a ZIP archive. Refresh Logs rereads current authority state and rebuilds cached views without clearing histories, resetting gameplay, changing World state, or interrupting running services.
+
+Diagnostics is a presentation/debug surface; it does not own or mutate the persistence sources it reads. Interface Authority source version: **1.27.18**.
 
 ## Actor-state Press Turn glyph presentation — specification
 
