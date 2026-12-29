@@ -221,14 +221,62 @@ function connectWorldRestoreProjection() {
                 .filter(record => record.kind === "talker")
                 .map(record => [record.id, record])
         );
-        for (const record of talkerRecords.values()) {
+        for (const record of [...talkerRecords.values()]) {
             const saved = restoredTalkers.get(record.id);
-            if (!saved) continue;
+            if (!saved) {
+                WORLD_AUTHORITY.removeObservationTarget(record.eyeObservationId || ("talker-eye-" + record.id));
+                for (const targetId of record.inspectTargetIds || []) WORLD_AUTHORITY.removeInspectableTarget(targetId);
+                if (record.inspectTargetId) WORLD_AUTHORITY.removeInspectableTarget(record.inspectTargetId);
+                if (record.talkerId === "obelisk") record.model?.parent?.remove(record.model);
+                else YOMA_INSTANCE_AUTHORITY.removeYomaInstance(record.id);
+                talkerRecords.delete(record.id);
+                continue;
+            }
             record.position = { x: saved.x, z: saved.z };
-            record.model?.position.set(saved.x + 0.5, 0, saved.z + 0.5);
+            const transform = saved.metadata?.transform;
+            const position = transform?.position || { x: saved.x + 0.5, y: 0, z: saved.z + 0.5 };
+            record.model?.position.set(position.x, position.y, position.z);
+            if (transform?.rotation) record.model.rotation.y = transform.rotation.y;
+            if (transform?.scale) record.model.scale.set(transform.scale.x, transform.scale.y, transform.scale.z);
             record.model?.updateMatrixWorld(true);
+            record.edges = Array.isArray(saved.metadata?.edges) ? saved.metadata.edges.map(edge => ({ ...edge })) : (record.edges || []);
             if (record.inspectTargetId) WORLD_AUTHORITY.updateInspectableTarget(record.inspectTargetId, saved.x, saved.z);
+            for (const target of saved.metadata?.inspectTargets || []) {
+                WORLD_AUTHORITY.updateInspectableTarget(target.id, target.x, target.z);
+            }
             WORLD_AUTHORITY.updateObservationTarget("talker-eye-" + record.id, saved.x, saved.z);
+        }
+        for (const saved of restoredTalkers.values()) {
+            if (talkerRecords.has(saved.id)) continue;
+            const metadata = saved.metadata || {};
+            const transform = metadata.transform || {};
+            const modelPosition = transform.position || { x: saved.x + 0.5, y: 0, z: saved.z + 0.5 };
+            const rotationY = Number.isFinite(transform.rotation?.y) ? transform.rotation.y : 0;
+            const scale = transform.scale || { x: 1, y: 1, z: 1 };
+            const inspectTargets = Array.isArray(metadata.inspectTargets) ? metadata.inspectTargets : [];
+            const createModel = () => saved.talkerId === "obelisk"
+                ? WORLD_AUTHORITY.createObelisk(saved.x, saved.z, saved.id)
+                : YOMA_INSTANCE_AUTHORITY.createYomaInstance(saved.talkerId, {
+                    instanceId: saved.id,
+                    position: { ...modelPosition },
+                    rotation: { x: 0, y: rotationY, z: 0 },
+                    scale: { ...scale }
+                });
+            const restored = spawnTalkerInstance({
+                instanceId: saved.id,
+                talkerId: saved.talkerId,
+                position: { x: saved.x, z: saved.z },
+                inspectTargetId: metadata.inspectTargetId || ("talker-inspect-" + saved.id),
+                inspectTargets,
+                recordFields: { edges: Array.isArray(metadata.edges) ? metadata.edges.map(edge => ({ ...edge })) : [] },
+                createModel,
+                isPlacementValid: model => WORLD_AUTHORITY.isPlacementClear(model),
+                onPlacementRejected: model => {
+                    if (saved.talkerId === "obelisk") model?.parent?.remove(model);
+                    else YOMA_INSTANCE_AUTHORITY.removeYomaInstance(saved.id);
+                }
+            });
+            if (!restored) console.error("[XANADU] World restore could not recreate a retained Talker field object.", saved.id);
         }
         const runtimeRecords = new Map((snapshot.runtimeRecords || []).map(record => [record.key, record.value]));
         const savedCandles = runtimeRecords.get("extinguishedFalseCandles");
