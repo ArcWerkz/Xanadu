@@ -210,3 +210,15 @@ The bridge currently covers objects registered in the observation-target registr
 ## World object reference API — World Authority 1.16.1 / World Instance 1.7.22
 
 World Authority exposes `getObjectReference(id)` and `highlightObject(id)`. Reference lookup resolves observation-target IDs, including the `talker-eye-` registration form used for World-owned Talkers. Highlighting is performed by World Instance using a gold Box3 outline around the live target. Only one highlight is retained; replacing it disposes the prior helper, and unregistering the highlighted target clears its helper. Lookup returns null for unknown or non-visible targets; highlighting returns false when the target is missing or not visible. Highlighting does not mutate World persistence or object behavior.
+
+
+## Stalker footprint decal presentation
+
+World Instance owns the floor-level paired-footprint decal used by the Stalker Footsteps marker. It loads `Authorities/09_ASSET/STALKER/FOOTPRINT_DECAL.svg`, places the transparent texture on a horizontal plane just above the floor, and animates updates over the same 380 ms eased window as Player movement.
+
+World Authority exposes the narrow lifecycle API:
+- `createStalkerFootprintDecal(id, x, z, direction)`
+- `updateStalkerFootprintDecal(id, x, z, direction, onComplete)`
+- `removeStalkerFootprintDecal(id)`
+
+The decal is presentation-only and is not part of World persistence. CORE creates it behind the Player for `stalkerFootstepsMarker`, updates it only from successful in-room Player movement steps, and removes it when the Stalker manifestation begins. No decal animation advances while the Player is stationary.
